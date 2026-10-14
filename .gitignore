@@ -1,0 +1,22 @@
+# ─── Build tooling ────────────────────────────────────────────────────────────
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# ─── Editor / OS noise ───────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.sublime-workspace
+
+# ─── Local environment leftovers ─────────────────────────────────────────────
+*.log
+.env
+.env.*
+!.env.example
+
+# ─── NOTE ────────────────────────────────────────────────────────────────────
+# assets/css/theme.css and assets/js/*.js ARE committed on purpose: the theme
+# must run on a server with no Node toolchain and no build step at deploy time.
+# Never add assets/ or dist/ to this file.

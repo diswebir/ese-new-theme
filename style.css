@@ -1,0 +1,33 @@
+/*
+Theme Name: Erfan Sanat Pro
+Theme URI: https://erfansanat.com
+Author: Erfan Sanat Isfahan
+Author URI: https://erfansanat.com
+Description: قالب اختصاصی کلاسیک «عرفان صنعت اصفهان» — جایگزین بومی Elementor Pro، JetEngine، JetSmartFilters، JetSearch، JetTabs، Variation Swatches، WPC Product Quantity و افزونه hreflang. راست‌چین، مبتنی بر Tailwind CSS، جاوااسکریپت خالص ES6+ و Swiper.js؛ با معماری OOP (PSR-4) و سازگاری کامل با داده‌های موجود JetEngine.
+Version: 1.0.0
+Requires at least: 6.5
+Tested up to: 7.1
+Requires PHP: 8.1
+License: GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: erfansanat-pro
+Domain Path: /languages
+Tags: rtl-language-support, custom-menu, custom-logo, woocommerce, translation-ready, portfolio, e-commerce
+*/
+
+/*
+ * ─────────────────────────────────────────────────────────────────────────────
+ * This file carries the theme header ONLY.
+ *
+ * Every visual rule is authored once, in the Tailwind source file
+ * `src/css/theme.css`, and compiled to `assets/css/theme.css` — which is what
+ * the frontend actually enqueues (see inc/Core/Assets.php).
+ *
+ *   npm install     # once
+ *   npm run dev     # watch mode during development
+ *   npm run build   # minified production build
+ *
+ * The compiled stylesheet is committed to the repository on purpose so the
+ * theme deploys to a server with no Node toolchain and no build step.
+ * ─────────────────────────────────────────────────────────────────────────────
+ */
