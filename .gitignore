@@ -1,0 +1,28 @@
+# Dependencies (reinstall with `npm ci`)
+node_modules/
+
+# Local tooling output
+.arena/
+tools/data/*.tmp
+
+# Auto-installed Python deps for the verifiers (recreated on demand)
+tools/.pydeps/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+*.code-workspace
+
+# Local design preview (static HTML mock-ups used for review, not shipped)
+preview/
+
+# Build caches
+.esbuild-cache/
+.cache/
+
+# Compiled assets are intentionally committed (the theme must work with no
+# build step on the production server):
+#   assets/css/*.css, assets/js/*.js, assets/vendor/**, assets/fonts/**

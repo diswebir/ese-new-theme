@@ -1,0 +1,406 @@
+/*
+ * Erfan Sanat Pro — meta box UI.
+ *
+ * Loaded only on post/product edit screens and taxonomy term screens.
+ * Built with: npm run build  →  assets/css/admin.css
+ */
+
+@import "tailwindcss" source(none);
+
+@source "../../inc";
+@source "../js/admin.js";
+
+@theme {
+	--font-sans: "Vazirmatn Variable", "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
+
+	--color-ink-900: #0b0e11;
+	--color-ink-800: #12161b;
+	--color-ink-700: #1a2027;
+	--color-steel-800: #2b333d;
+	--color-steel-400: #6b7684;
+	--color-steel-300: #98a2b0;
+	--color-steel-200: #c3cad4;
+	--color-steel-100: #e5e9ef;
+	--color-mist-100: #f6f7f9;
+	--color-copper-400: #d3a05c;
+	--color-copper-500: #c08a3e;
+	--color-copper-700: #7d551f;
+}
+
+/* Meta box shell --------------------------------------------------------- */
+
+.esp-meta-box__intro {
+	margin: 0 0 12px;
+	padding: 8px 12px;
+	background: #f6f7f9;
+	border-inline-start: 3px solid var(--color-copper-500);
+	border-radius: 4px;
+	color: #50575e;
+	font-size: 13px;
+}
+
+.esp-meta-grid {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 14px 20px;
+}
+
+@media (min-width: 900px) {
+	.esp-meta-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.esp-field--repeater,
+	.esp-field--media-list,
+	.esp-field--media,
+	.esp-field--relation-posts {
+		grid-column: 1 / -1;
+	}
+}
+
+.esp-field {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.esp-field__label {
+	font-weight: 600;
+	color: var(--color-ink-800);
+	font-size: 13px;
+}
+
+.esp-field__control {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.esp-field__help {
+	margin: 0;
+	font-size: 12px;
+	color: var(--color-steel-400);
+	line-height: 1.7;
+}
+
+.esp-readonly {
+	display: inline-block;
+	padding: 6px 12px;
+	background: var(--color-mist-100);
+	border: 1px solid var(--color-steel-100);
+	border-radius: 8px;
+	font-weight: 700;
+	color: var(--color-ink-700);
+	font-variant-numeric: tabular-nums;
+}
+
+.esp-input--numeric {
+	direction: ltr;
+	text-align: start;
+}
+
+.esp-badge {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 999px;
+	font-size: 11px;
+	font-weight: 700;
+}
+
+.esp-badge--sale {
+	background: #e6f4ea;
+	color: #1e6b3a;
+}
+
+.esp-badge--inquiry {
+	background: #fdf3e3;
+	color: var(--color-copper-700);
+}
+
+/* Media picker ----------------------------------------------------------- */
+
+.esp-media,
+.esp-media-list {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 12px;
+	border: 1px dashed var(--color-steel-200);
+	border-radius: 10px;
+	background: #fcfcfd;
+}
+
+.esp-media__preview img,
+.esp-media__image,
+.esp-media-list__image {
+	max-width: 180px;
+	height: auto;
+	border-radius: 8px;
+	display: block;
+}
+
+.esp-media__actions {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.esp-media-list__actions {
+	margin: 4px 0 0;
+}
+
+.esp-media-list__preview {
+	display: block;
+}
+
+.esp-media-list__limit {
+	font-size: 11px;
+	color: var(--color-steel-400);
+}
+
+.esp-media__remove,
+.esp-media-list__remove {
+	color: #b32d2e;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.esp-media-list__items {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.esp-media-list__item {
+	position: relative;
+	width: 130px;
+	padding: 6px;
+	border: 1px solid var(--color-steel-100);
+	border-radius: 10px;
+	background: #fff;
+	text-align: center;
+}
+
+.esp-media-list__item img {
+	width: 100%;
+	height: 90px;
+	object-fit: cover;
+	border-radius: 6px;
+}
+
+.esp-media-list__title {
+	display: block;
+	font-size: 11px;
+	color: var(--color-steel-400);
+	margin-top: 4px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.esp-media-list__controls {
+	display: flex;
+	justify-content: center;
+	gap: 6px;
+	margin-top: 4px;
+}
+
+.esp-media-list__controls button {
+	cursor: pointer;
+	border: 1px solid var(--color-steel-100);
+	background: var(--color-mist-100);
+	border-radius: 6px;
+	width: 24px;
+	height: 24px;
+	line-height: 1;
+}
+
+/* Relations -------------------------------------------------------------- */
+
+.esp-relation {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.esp-relation__items {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.esp-relation__item {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 10px;
+	border-radius: 999px;
+	background: var(--color-mist-100);
+	border: 1px solid var(--color-steel-100);
+	font-size: 12px;
+}
+
+.esp-relation__remove {
+	color: #b32d2e;
+	cursor: pointer;
+	text-decoration: none;
+	font-weight: 700;
+}
+
+.esp-relation__results {
+	margin: 0;
+	padding: 4px;
+	list-style: none;
+	max-height: 220px;
+	overflow-y: auto;
+	border: 1px solid var(--color-steel-200);
+	border-radius: 8px;
+	background: #fff;
+}
+
+.esp-relation__result {
+	display: block;
+	width: 100%;
+	text-align: start;
+	padding: 6px 10px;
+	border: 0;
+	background: transparent;
+	cursor: pointer;
+	border-radius: 6px;
+}
+
+.esp-relation__result:hover {
+	background: var(--color-mist-100);
+}
+
+.esp-relation__title {
+	display: block;
+	font-weight: 600;
+	color: var(--color-ink-800);
+}
+
+.esp-relation__search-wrap {
+	display: block;
+}
+
+.esp-relation__search {
+	width: 100%;
+	border: 1px solid var(--color-steel-200);
+	border-radius: 8px;
+	padding: 6px 10px;
+}
+
+.esp-relation__result-title {
+	font-weight: 600;
+}
+
+.esp-relation__result-type {
+	color: var(--color-steel-400);
+	font-size: 11px;
+}
+
+.esp-relation__message {
+	padding: 6px 10px;
+	color: var(--color-steel-400);
+	font-size: 12px;
+}
+
+.esp-relation__terms {
+	min-height: 180px;
+}
+
+/* Repeaters -------------------------------------------------------------- */
+
+.esp-repeater {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 12px;
+	border: 1px dashed var(--color-steel-200);
+	border-radius: 10px;
+	background: #fcfcfd;
+}
+
+.esp-repeater__rows {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.esp-repeater__row {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	padding: 10px;
+	background: #fff;
+	border: 1px solid var(--color-steel-100);
+	border-radius: 10px;
+}
+
+.esp-repeater__row.is-dragging {
+	opacity: 0.5;
+}
+
+.esp-repeater__handle {
+	color: var(--color-steel-200);
+	cursor: grab;
+	user-select: none;
+	padding-top: 22px;
+}
+
+.esp-repeater__cell {
+	flex: 1 1 0;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.esp-repeater__label {
+	font-size: 11px;
+	color: var(--color-steel-400);
+}
+
+.esp-repeater__controls {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding-top: 18px;
+}
+
+.esp-repeater__controls button {
+	cursor: pointer;
+	width: 24px;
+	height: 24px;
+	line-height: 1;
+	border: 1px solid var(--color-steel-100);
+	background: var(--color-mist-100);
+	border-radius: 6px;
+}
+
+.esp-repeater__controls .esp-repeater__remove {
+	color: #b32d2e;
+}
+
+.esp-repeater__actions {
+	margin: 0;
+}
+
+/* Term screens ----------------------------------------------------------- */
+
+.esp-term-field .esp-field {
+	margin-bottom: 8px;
+}
+
+.form-table .esp-term-field th {
+	width: 200px;
+}
+
+.esp-term-field .esp-field__label {
+	font-weight: 600;
+}
