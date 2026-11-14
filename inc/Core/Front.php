@@ -173,6 +173,9 @@ final class Front
         if (Options::bool('footer.show_social', true)) {
             $this->social();
         }
+        if (is_active_sidebar('footer-1')) {
+            dynamic_sidebar('footer-1');
+        }
         echo '</div>';
 
         echo '<div class="esp-footer__col">';
@@ -241,6 +244,11 @@ final class Front
             echo '<p>' . esc_html($text) . '</p>';
             echo '<button type="button" class="esp-btn esp-btn--gold" data-esp-cookie-ok>' . esc_html($btn) . '</button>';
             echo '</div>';
+        }
+
+        $nl = isset($_GET['nl']) ? sanitize_text_field((string) wp_unslash($_GET['nl'])) : '';
+        if ($nl === '1') {
+            echo '<div class="esp-front-toast" data-esp-front-toast>' . esc_html__('ایمیل شما در خبرنامه ثبت شد.', 'erfansanat-pro') . '</div>';
         }
     }
 
@@ -323,7 +331,7 @@ final class Front
 
     public function cartButton(): void
     {
-        if (!Options::bool('header.show_cart', true) || !function_exists('wc_get_cart_url')) {
+        if (!Options::bool('header.show_cart', true) || Options::bool('shop.catalog_mode', false) || !function_exists('wc_get_cart_url')) {
             return;
         }
 
@@ -556,7 +564,9 @@ final class Front
         if (Options::bool('header.show_search', true)) {
             echo '<button type="button" data-esp-search-open>' . $this->icon('search') . '<span>' . esc_html__('جستجو', 'erfansanat-pro') . '</span></button>';
         }
-        echo '<a href="' . esc_url($cart) . '">' . $this->icon('cart') . '<span>' . esc_html__('سبد', 'erfansanat-pro') . '</span></a>';
+        if (!Options::bool('shop.catalog_mode', false)) {
+            echo '<a href="' . esc_url($cart) . '">' . $this->icon('cart') . '<span>' . esc_html__('سبد', 'erfansanat-pro') . '</span></a>';
+        }
         echo '<a href="' . esc_url($cta) . '">' . $this->icon('phone') . '<span>' . esc_html__('تماس', 'erfansanat-pro') . '</span></a>';
         echo '</nav>';
     }

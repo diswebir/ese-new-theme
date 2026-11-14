@@ -37,6 +37,7 @@ final class ShopSettings
         add_filter('woocommerce_get_price_html', [$this, 'maybeHidePrice'], 10, 2);
         add_filter('woocommerce_sale_flash', [$this, 'saleFlash'], 10, 3);
         add_action('wp', [$this, 'catalogMode']);
+        add_action('wp_enqueue_scripts', [$this, 'dropDefaultGalleryAssets'], 99);
     }
 
     public function perPage(mixed $perPage): int
@@ -134,6 +135,20 @@ final class ShopSettings
         }
 
         return '<span class="onsale">' . esc_html($text) . '</span>';
+    }
+
+    public function dropDefaultGalleryAssets(): void
+    {
+        if (!function_exists('is_product') || !is_product()) {
+            return;
+        }
+
+        wp_dequeue_script('flexslider');
+        wp_dequeue_script('zoom');
+        wp_dequeue_script('photoswipe');
+        wp_dequeue_script('photoswipe-ui-default');
+        wp_dequeue_style('photoswipe');
+        wp_dequeue_style('photoswipe-default-skin');
     }
 
     public function catalogMode(): void

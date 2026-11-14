@@ -418,6 +418,15 @@
     });
   }
 
+  function frontToast() {
+    const el = qs('[data-esp-front-toast]');
+    if (!el) return;
+    setTimeout(() => {
+      el.style.opacity = '0';
+      setTimeout(() => el.remove(), 400);
+    }, 4200);
+  }
+
   preloader();
   stickyHeader();
   drawer();
@@ -430,6 +439,7 @@
   productGallery();
   bindLightbox(qsa('[data-esp-lightbox]').filter((a) => !a.closest('[data-esp-pgallery]')));
   stickyCart();
+  frontToast();
   backToTop();
   cookieBar();
   copyLink();

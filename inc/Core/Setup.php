@@ -67,16 +67,6 @@ final class Setup
 
         add_theme_support('woocommerce');
 
-        if (Options::bool('shop.gallery_zoom', true)) {
-            add_theme_support('wc-product-gallery-zoom');
-        }
-        if (Options::bool('shop.gallery_lightbox', true)) {
-            add_theme_support('wc-product-gallery-lightbox');
-        }
-        if (Options::bool('shop.gallery_slider', true)) {
-            add_theme_support('wc-product-gallery-slider');
-        }
-
         remove_theme_support('block-templates');
         remove_theme_support('block-template-parts');
         remove_theme_support('core-block-patterns');

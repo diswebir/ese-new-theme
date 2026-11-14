@@ -1,6 +1,6 @@
 <?php
 /**
- * Default page.
+ * Default page (also cart / checkout / account via shortcode).
  *
  * @package ErfanSanatPro
  */
@@ -10,8 +10,10 @@ declare(strict_types=1);
 defined('ABSPATH') || exit;
 
 get_header();
+
+$wooScreen = function_exists('is_cart') && (is_cart() || is_checkout() || is_account_page());
 ?>
-<main id="primary" class="esp-main">
+<main id="primary" class="esp-main<?php echo $wooScreen ? ' esp-woo-page' : ''; ?>">
     <div class="esp-container">
         <?php while (have_posts()) : the_post(); ?>
             <article id="post-<?php the_ID(); ?>" <?php post_class('esp-entry'); ?>>

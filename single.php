@@ -37,6 +37,11 @@ $sidebar = esp_bool('blog.sidebar', true);
                 <div class="esp-entry__content">
                     <?php the_content(); ?>
                 </div>
+                <?php
+                if (comments_open() || get_comments_number()) {
+                    comments_template();
+                }
+                ?>
             </article>
             <?php
             if (esp_bool('blog.related', true)) {
