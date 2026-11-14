@@ -19,7 +19,10 @@ get_header();
                     <?php the_title('<h1 class="esp-entry__title">', '</h1>'); ?>
                 </header>
                 <div class="esp-entry__content">
-                    <?php the_content(); ?>
+                    <?php
+                    the_content();
+                    esp_link_pages();
+                    ?>
                 </div>
             </article>
         <?php endwhile; ?>

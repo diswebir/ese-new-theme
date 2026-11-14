@@ -42,3 +42,14 @@ function esp_string(string $path, string $default = ''): string
 {
     return ErfanSanatPro\Support\Options::string($path, $default);
 }
+
+/**
+ * Paginated post content (<!--nextpage-->).
+ */
+function esp_link_pages(): void
+{
+    wp_link_pages([
+        'before' => '<nav class="esp-page-links"><span class="esp-page-links__label">' . esc_html__('صفحات:', 'erfansanat-pro') . '</span> ',
+        'after'  => '</nav>',
+    ]);
+}

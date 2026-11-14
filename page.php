@@ -30,7 +30,10 @@ $wooScreen = function_exists('is_cart') && (is_cart() || is_checkout() || is_acc
                     ?>
                 </header>
                 <div class="esp-entry__content">
-                    <?php the_content(); ?>
+                    <?php
+                    the_content();
+                    esp_link_pages();
+                    ?>
                 </div>
             </article>
         <?php endwhile; ?>

@@ -1631,3 +1631,23 @@ body.esp-catalog-mode .single_add_to_cart_button {
 .esp-woo-page .esp-entry__content {
   background: transparent;
 }
+
+.esp-page-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  margin-top: 1.25rem;
+}
+
+.esp-page-links a,
+.esp-page-links > span:not(.esp-page-links__label) {
+  display: inline-flex;
+  min-width: 2rem;
+  min-height: 2rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e5e0d6;
+  border-radius: 8px;
+  padding: 0 0.5rem;
+}

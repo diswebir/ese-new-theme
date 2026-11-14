@@ -72,6 +72,7 @@ if ($title === '') {
             while (have_posts()) {
                 the_post();
                 the_content();
+                esp_link_pages();
             }
             ?>
         </div>

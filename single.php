@@ -35,7 +35,10 @@ $sidebar = esp_bool('blog.sidebar', true);
                     <div class="esp-entry__hero"><?php the_post_thumbnail('esp-project-hero'); ?></div>
                 <?php endif; ?>
                 <div class="esp-entry__content">
-                    <?php the_content(); ?>
+                    <?php
+                    the_content();
+                    esp_link_pages();
+                    ?>
                 </div>
                 <?php
                 if (comments_open() || get_comments_number()) {

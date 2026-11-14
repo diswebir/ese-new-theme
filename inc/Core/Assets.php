@@ -61,6 +61,10 @@ final class Assets
             $this->version(ERFAN_SANAT_PRO_DIR . 'assets/css/front.css')
         );
 
+        if (is_singular() && comments_open() && get_option('thread_comments')) {
+            wp_enqueue_script('comment-reply');
+        }
+
         wp_enqueue_script(
             'esp-front',
             ERFAN_SANAT_PRO_URI . 'assets/js/front.js',
