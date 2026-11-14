@@ -27,3 +27,18 @@ function esp_option(string $path, mixed $default = null): mixed
 {
     return ErfanSanatPro\Support\Options::get($path, $default);
 }
+
+function esp_bool(string $path, bool $default = false): bool
+{
+    return ErfanSanatPro\Support\Options::bool($path, $default);
+}
+
+function esp_int(string $path, int $default = 0): int
+{
+    return ErfanSanatPro\Support\Options::int($path, $default);
+}
+
+function esp_string(string $path, string $default = ''): string
+{
+    return ErfanSanatPro\Support\Options::string($path, $default);
+}

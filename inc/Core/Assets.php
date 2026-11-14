@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace ErfanSanatPro\Core;
 
 use ErfanSanatPro\Admin\PanelSchema;
+use ErfanSanatPro\Support\Options;
 
 defined('ABSPATH') || exit;
 
@@ -34,12 +35,55 @@ final class Assets
 
     public function enqueueFront(): void
     {
+        $font = Options::string('appearance.font', 'vazirmatn');
+        $deps = [];
+        if ($font === 'vazirmatn') {
+            wp_enqueue_style(
+                'esp-font',
+                'https://fonts.bunny.net/css?family=vazirmatn:400,600,700&display=swap',
+                [],
+                null
+            );
+            $deps[] = 'esp-font';
+        }
+
         wp_enqueue_style(
             'erfansanat-pro-style',
             get_stylesheet_uri(),
-            [],
+            $deps,
             $this->version(ERFAN_SANAT_PRO_DIR . 'style.css')
         );
+
+        wp_enqueue_style(
+            'esp-front',
+            ERFAN_SANAT_PRO_URI . 'assets/css/front.css',
+            ['erfansanat-pro-style'],
+            $this->version(ERFAN_SANAT_PRO_DIR . 'assets/css/front.css')
+        );
+
+        wp_enqueue_script(
+            'esp-front',
+            ERFAN_SANAT_PRO_URI . 'assets/js/front.js',
+            [],
+            $this->version(ERFAN_SANAT_PRO_DIR . 'assets/js/front.js'),
+            true
+        );
+
+        wp_localize_script('esp-front', 'espFront', [
+            'ajaxUrl' => admin_url('admin-ajax.php'),
+            'nonce'   => wp_create_nonce('esp_front'),
+            'search'  => [
+                'ajax'        => Options::bool('search.ajax', true),
+                'placeholder' => Options::string('search.placeholder'),
+                'empty'       => __('موردی یافت نشد', 'erfansanat-pro'),
+            ],
+            'hero'    => [
+                'autoplay' => Options::bool('home.hero_autoplay', true),
+                'delay'    => max(2, Options::int('home.hero_delay', 5)) * 1000,
+                'loop'     => Options::bool('home.hero_loop', true),
+            ],
+            'copied'  => __('لینک کپی شد', 'erfansanat-pro'),
+        ]);
     }
 
     public function enqueueAdmin(string $hook): void

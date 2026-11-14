@@ -8,7 +8,9 @@
 declare(strict_types=1);
 
 defined('ABSPATH') || exit;
+
+ErfanSanatPro\Core\Front::instance()->renderFooter();
+wp_footer();
 ?>
-<?php wp_footer(); ?>
 </body>
 </html>

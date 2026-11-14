@@ -385,10 +385,13 @@ final class Panel
         echo '<div class="esp-card__body"><ul class="esp-status">';
         $this->statusRow(__('زبان‌های جایگزین (hreflang)', 'erfansanat-pro'), Options::bool('hreflang.enable', true), 'esp-panel-seo');
         $this->statusRow(__('شمارنده بازدید', 'erfansanat-pro'), Options::bool('views.enable', true), 'esp-panel-seo');
-        $this->statusRow(__('جستجوی هدر', 'erfansanat-pro'), Options::bool('header.show_search', true), 'esp-panel-chrome');
+        $this->statusRow(__('جستجوی زنده', 'erfansanat-pro'), Options::bool('search.ajax', true), 'esp-panel-pages');
         $this->statusRow(__('حالت کاتالوگ', 'erfansanat-pro'), Options::bool('shop.catalog_mode', false), 'esp-panel-shop', true);
         $this->statusRow(__('فیلتر پروژه‌ها', 'erfansanat-pro'), Options::bool('projects.show_filters', true), 'esp-panel-projects');
         $this->statusRow(__('اسلایدر صفحه اصلی', 'erfansanat-pro'), Options::bool('home.hero_enable', true), 'esp-panel-home');
+        $this->statusRow(__('واتساپ شناور', 'erfansanat-pro'), Options::bool('ux.whatsapp_float', true), 'esp-panel-chrome');
+        $this->statusRow(__('نوار پایین موبایل', 'erfansanat-pro'), Options::bool('ux.bottom_nav', true), 'esp-panel-chrome');
+        $this->statusRow(__('JSON-LD سازمان', 'erfansanat-pro'), Options::bool('seo.jsonld', true), 'esp-panel-seo');
         echo '</ul></div></section>';
 
         echo '<section class="esp-card"><header class="esp-card__head"><h2>' . esc_html__('کارهای روزمره', 'erfansanat-pro') . '</h2>';
@@ -402,6 +405,38 @@ final class Panel
         $this->shortcut(admin_url('widgets.php'), __('ابزارک فوتر', 'erfansanat-pro'), __('ستون‌های فوتر و سایدبار', 'erfansanat-pro'));
         echo '</div></div></section>';
         echo '</div>';
+
+        $this->renderCoverage();
+    }
+
+    private function renderCoverage(): void
+    {
+        echo '<section class="esp-card">';
+        echo '<header class="esp-card__head"><h2>' . esc_html__('پوشش تنظیمات قالب', 'erfansanat-pro') . '</h2>';
+        echo '<p>' . esc_html__('هر قابلیت فرانت یک کنترل در همین پنل دارد. برای ویرایش روی ردیف کلیک کنید.', 'erfansanat-pro') . '</p></header>';
+        echo '<div class="esp-card__body"><ul class="esp-status">';
+
+        foreach (PanelSchema::tabs() as $key => $tab) {
+            if ($key === 'dashboard') {
+                continue;
+            }
+
+            $count = 0;
+            foreach (PanelSchema::sections($key) as $section) {
+                $count += count($section['fields'] ?? []);
+            }
+
+            echo '<li>';
+            echo '<a href="' . esc_url(admin_url('admin.php?page=' . $tab['slug'])) . '">' . esc_html((string) $tab['menu']) . '</a>';
+            echo '<span class="esp-pill is-on">' . esc_html(sprintf(
+                /* translators: %d field count */
+                _n('%d فیلد', '%d فیلد', $count, 'erfansanat-pro'),
+                $count
+            )) . '</span>';
+            echo '</li>';
+        }
+
+        echo '</ul></div></section>';
     }
 
     /**
@@ -567,7 +602,7 @@ final class Panel
             'toggle' => is_string($raw)
                 ? in_array($raw, ['true', '1', 'yes', 'on'], true)
                 : (bool) $raw,
-            'number' => (int) $raw,
+            'number' => $this->sanitizeNumber($raw, $field),
             'media' => absint($raw),
             'url' => esc_url_raw(is_scalar($raw) ? (string) $raw : ''),
             'color' => $this->sanitizeColor(is_scalar($raw) ? (string) $raw : ''),
@@ -578,6 +613,22 @@ final class Panel
             'repeater' => $this->sanitizeRepeater(is_array($raw) ? $raw : [], (array) ($field['subfields'] ?? [])),
             default => sanitize_text_field(is_scalar($raw) ? (string) $raw : ''),
         };
+    }
+
+    /**
+     * @param array<string, mixed> $field
+     */
+    private function sanitizeNumber(mixed $raw, array $field): int
+    {
+        $n = (int) $raw;
+        if (isset($field['min'])) {
+            $n = max((int) $field['min'], $n);
+        }
+        if (isset($field['max'])) {
+            $n = min((int) $field['max'], $n);
+        }
+
+        return $n;
     }
 
     /**

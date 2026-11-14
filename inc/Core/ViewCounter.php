@@ -35,6 +35,49 @@ final class ViewCounter
         add_action('save_post', [$this, 'savePost'], 30);
     }
 
+    public static function total(int $id, string $type = 'post'): int
+    {
+        if ($id <= 0) {
+            return 0;
+        }
+
+        $getter = $type === 'term' ? 'get_term_meta' : 'get_post_meta';
+
+        return (int) $getter($id, 'number-viewc', true);
+    }
+
+    public static function unique(int $id, string $type = 'post'): int
+    {
+        if ($id <= 0) {
+            return 0;
+        }
+
+        $getter = $type === 'term' ? 'get_term_meta' : 'get_post_meta';
+
+        return (int) $getter($id, 'number2-viewc', true);
+    }
+
+    public static function showOnFront(): bool
+    {
+        if (!Options::bool('views.enable', true)) {
+            return false;
+        }
+
+        if (Options::bool('views.show_on_front', false)) {
+            return true;
+        }
+
+        if (is_singular('projects')) {
+            return Options::bool('projects.show_views', false);
+        }
+
+        if (is_singular('post')) {
+            return Options::bool('blog.show_views', false);
+        }
+
+        return false;
+    }
+
     public function maybeIncrement(): void
     {
         if (!Options::bool('views.enable', true)) {

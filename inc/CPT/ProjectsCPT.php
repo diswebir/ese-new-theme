@@ -239,5 +239,29 @@ final class ProjectsCPT
         if ($query->is_post_type_archive(self::POST_TYPE) || $query->is_tax([self::TAX_TYPE, self::TAX_CITY])) {
             $query->set('posts_per_page', max(1, Options::int('projects.per_page', 9)));
         }
+
+        if ($query->is_post_type_archive(self::POST_TYPE)) {
+            $taxQuery = ['relation' => 'AND'];
+            $used     = false;
+
+            foreach ([self::TAX_TYPE, self::TAX_CITY] as $taxonomy) {
+                $slug = isset($_GET[$taxonomy])
+                    ? sanitize_title((string) wp_unslash($_GET[$taxonomy]))
+                    : '';
+                if ($slug === '') {
+                    continue;
+                }
+                $taxQuery[] = [
+                    'taxonomy' => $taxonomy,
+                    'field'    => 'slug',
+                    'terms'    => $slug,
+                ];
+                $used = true;
+            }
+
+            if ($used) {
+                $query->set('tax_query', $taxQuery);
+            }
+        }
     }
 }

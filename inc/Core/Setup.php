@@ -95,7 +95,7 @@ final class Setup
 
     public function contentWidth(): void
     {
-        $GLOBALS['content_width'] = 1280;
+        $GLOBALS['content_width'] = max(960, min(1600, Options::int('appearance.container', 1280)));
     }
 
     public function widgets(): void

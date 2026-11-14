@@ -39,7 +39,7 @@ final class PanelSchema
                 'slug'     => 'esp-panel-chrome',
                 'title'    => __('هدر و فوتر', 'erfansanat-pro'),
                 'menu'     => __('هدر و فوتر', 'erfansanat-pro'),
-                'subtitle' => __('نوار بالا، دکمه مشاوره، جستجو، سبد خرید و محتوای فوتر.', 'erfansanat-pro'),
+                'subtitle' => __('نوار بالا، مگامنو، جستجو، سبد، دکمه مشاوره، نوار موبایل و فوتر.', 'erfansanat-pro'),
                 'icon'     => 'dashicons-align-wide',
                 'cluster'  => 'general',
             ],
@@ -75,11 +75,19 @@ final class PanelSchema
                 'icon'     => 'dashicons-lightbulb',
                 'cluster'  => 'content',
             ],
+            'pages'      => [
+                'slug'     => 'esp-panel-pages',
+                'title'    => __('بلاگ، جستجو و صفحات', 'erfansanat-pro'),
+                'menu'     => __('بلاگ و صفحات', 'erfansanat-pro'),
+                'subtitle' => __('آرشیو مقالات، جستجوی زنده، صفحه ۴۰۴، تماس و اطلاع کوکی.', 'erfansanat-pro'),
+                'icon'     => 'dashicons-admin-page',
+                'cluster'  => 'content',
+            ],
             'seo'        => [
                 'slug'     => 'esp-panel-seo',
                 'title'    => __('سئو و بازدید', 'erfansanat-pro'),
                 'menu'     => __('سئو و بازدید', 'erfansanat-pro'),
-                'subtitle' => __('زبان‌های جایگزین (fa/en/ar) و شمارنده بازدید صفحات.', 'erfansanat-pro'),
+                'subtitle' => __('hreflang، تصویر اشتراک، JSON-LD و شمارنده بازدید.', 'erfansanat-pro'),
                 'icon'     => 'dashicons-admin-site-alt3',
                 'cluster'  => 'system',
             ],
@@ -173,6 +181,7 @@ final class PanelSchema
             'home'       => self::home(),
             'shop'       => self::shop(),
             'projects'   => self::projects(),
+            'pages'      => self::pages(),
             'seo'        => self::seo(),
             'appearance' => self::appearance(),
             'optimizer'  => self::optimizer(),
@@ -224,6 +233,7 @@ final class PanelSchema
                     ['key' => 'contact.linkedin', 'type' => 'url', 'label' => __('لینکدین', 'erfansanat-pro')],
                     ['key' => 'contact.aparat', 'type' => 'url', 'label' => __('آپارات', 'erfansanat-pro')],
                     ['key' => 'contact.youtube', 'type' => 'url', 'label' => __('یوتیوب', 'erfansanat-pro')],
+                    ['key' => 'contact.x', 'type' => 'url', 'label' => __('X / توییتر', 'erfansanat-pro')],
                 ],
             ],
         ];
@@ -248,6 +258,20 @@ final class PanelSchema
                     ['key' => 'header.show_phone', 'type' => 'toggle', 'label' => __('نمایش تلفن در هدر', 'erfansanat-pro'), 'help' => __('شماره از بخش «هویت و تماس» خوانده می‌شود.', 'erfansanat-pro')],
                     ['key' => 'header.cta_text', 'type' => 'text', 'label' => __('متن دکمه مشاوره', 'erfansanat-pro')],
                     ['key' => 'header.cta_url', 'type' => 'url', 'label' => __('لینک دکمه مشاوره', 'erfansanat-pro')],
+                    ['key' => 'header.language_switcher', 'type' => 'toggle', 'label' => __('تغییر زبان fa / en / ar در هدر', 'erfansanat-pro'), 'help' => __('برای سایت سه‌زبانه. لینک هر صفحه از hreflang همان صفحه می‌آید.', 'erfansanat-pro')],
+                    ['key' => 'header.show_account', 'type' => 'toggle', 'label' => __('آیکون حساب کاربری', 'erfansanat-pro')],
+                    ['key' => 'header.transparent_home', 'type' => 'toggle', 'label' => __('هدر شفاف روی اسلایدر صفحه اصلی', 'erfansanat-pro')],
+                    ['key' => 'header.show_mobile_cta', 'type' => 'toggle', 'label' => __('دکمه مشاوره در موبایل', 'erfansanat-pro')],
+                ],
+            ],
+            [
+                'title'       => __('موبایل و دکمه‌های شناور', 'erfansanat-pro'),
+                'description' => __('نوار پایین موبایل، واتساپ شناور، بازگشت به بالا و پیش‌لودر.', 'erfansanat-pro'),
+                'fields'      => [
+                    ['key' => 'ux.bottom_nav', 'type' => 'toggle', 'label' => __('نوار پایین موبایل', 'erfansanat-pro'), 'help' => __('خانه، فروشگاه، جستجو، سبد، تماس.', 'erfansanat-pro')],
+                    ['key' => 'ux.whatsapp_float', 'type' => 'toggle', 'label' => __('دکمه شناور واتساپ', 'erfansanat-pro'), 'help' => __('شماره از بخش هویت و تماس خوانده می‌شود.', 'erfansanat-pro')],
+                    ['key' => 'ux.back_to_top', 'type' => 'toggle', 'label' => __('دکمه بازگشت به بالا', 'erfansanat-pro')],
+                    ['key' => 'ux.preloader', 'type' => 'toggle', 'label' => __('پیش‌لودر هنگام ورود', 'erfansanat-pro')],
                 ],
             ],
             [
@@ -256,8 +280,11 @@ final class PanelSchema
                 'fields'      => [
                     ['key' => 'footer.col1_title', 'type' => 'text', 'label' => __('عنوان ستون معرفی', 'erfansanat-pro')],
                     ['key' => 'footer.col1_text', 'type' => 'textarea', 'label' => __('متن ستون معرفی', 'erfansanat-pro'), 'class' => 'esp-field--full'],
+                    ['key' => 'footer.col2_title', 'type' => 'text', 'label' => __('عنوان ستون ۲ (فهرست)', 'erfansanat-pro')],
+                    ['key' => 'footer.col3_title', 'type' => 'text', 'label' => __('عنوان ستون ۳', 'erfansanat-pro')],
                     ['key' => 'footer.show_newsletter', 'type' => 'toggle', 'label' => __('فرم خبرنامه', 'erfansanat-pro')],
                     ['key' => 'footer.newsletter_title', 'type' => 'text', 'label' => __('عنوان خبرنامه', 'erfansanat-pro'), 'depends' => 'footer.show_newsletter'],
+                    ['key' => 'footer.newsletter_placeholder', 'type' => 'text', 'label' => __('متن داخل فیلد ایمیل', 'erfansanat-pro'), 'depends' => 'footer.show_newsletter'],
                     ['key' => 'footer.show_social', 'type' => 'toggle', 'label' => __('آیکون شبکه‌های اجتماعی', 'erfansanat-pro')],
                     ['key' => 'footer.enamad', 'type' => 'media', 'label' => __('اینماد / نشان اعتماد', 'erfansanat-pro')],
                     ['key' => 'footer.samandehi', 'type' => 'media', 'label' => __('ساماندهی', 'erfansanat-pro')],
@@ -293,6 +320,9 @@ final class PanelSchema
                             ['key' => 'button_url', 'label' => __('لینک دکمه', 'erfansanat-pro'), 'type' => 'url'],
                         ],
                     ],
+                    ['key' => 'home.hero_autoplay', 'type' => 'toggle', 'label' => __('پخش خودکار اسلایدر', 'erfansanat-pro'), 'depends' => 'home.hero_enable'],
+                    ['key' => 'home.hero_loop', 'type' => 'toggle', 'label' => __('حلقه بی‌نهایت', 'erfansanat-pro'), 'depends' => 'home.hero_enable'],
+                    ['key' => 'home.hero_delay', 'type' => 'number', 'label' => __('فاصله اسلایدها', 'erfansanat-pro'), 'min' => 2, 'max' => 15, 'suffix' => __('ثانیه', 'erfansanat-pro'), 'depends' => 'home.hero_enable'],
                 ],
             ],
             [
@@ -314,6 +344,7 @@ final class PanelSchema
                     ['key' => 'home.projects_title', 'type' => 'text', 'label' => __('عنوان پروژه‌ها', 'erfansanat-pro'), 'depends' => 'home.projects_enable'],
                     ['key' => 'home.projects_count', 'type' => 'number', 'label' => __('تعداد پروژه‌ها', 'erfansanat-pro'), 'min' => 2, 'max' => 24, 'depends' => 'home.projects_enable'],
                     ['key' => 'home.blog_enable', 'type' => 'toggle', 'label' => __('نمایش مقالات', 'erfansanat-pro')],
+                    ['key' => 'home.blog_title', 'type' => 'text', 'label' => __('عنوان مقالات', 'erfansanat-pro'), 'depends' => 'home.blog_enable'],
                     ['key' => 'home.blog_count', 'type' => 'number', 'label' => __('تعداد مقالات', 'erfansanat-pro'), 'min' => 1, 'max' => 12, 'depends' => 'home.blog_enable'],
                 ],
             ],
@@ -342,6 +373,31 @@ final class PanelSchema
                     ['key' => 'home.brands', 'type' => 'gallery', 'label' => __('لوگوها', 'erfansanat-pro'), 'class' => 'esp-field--full', 'depends' => 'home.brands_enable'],
                 ],
             ],
+            [
+                'title'       => __('ویدئو، نظرات و گواهی‌ها', 'erfansanat-pro'),
+                'description' => __('بخش‌های تکمیلی صفحه اصلی.', 'erfansanat-pro'),
+                'fields'      => [
+                    ['key' => 'home.video_enable', 'type' => 'toggle', 'label' => __('نمایش ویدئو معرفی', 'erfansanat-pro')],
+                    ['key' => 'home.video_url', 'type' => 'url', 'label' => __('لینک ویدئو (آپارات / یوتیوب)', 'erfansanat-pro'), 'depends' => 'home.video_enable'],
+                    ['key' => 'home.video_poster', 'type' => 'media', 'label' => __('کاور ویدئو', 'erfansanat-pro'), 'depends' => 'home.video_enable'],
+                    ['key' => 'home.testimonials_enable', 'type' => 'toggle', 'label' => __('نظرات مشتریان', 'erfansanat-pro')],
+                    [
+                        'key'       => 'home.testimonials',
+                        'type'      => 'repeater',
+                        'label'     => __('نظرها', 'erfansanat-pro'),
+                        'add_label' => __('افزودن نظر', 'erfansanat-pro'),
+                        'class'     => 'esp-field--full',
+                        'depends'   => 'home.testimonials_enable',
+                        'subfields' => [
+                            ['key' => 'name', 'label' => __('نام', 'erfansanat-pro'), 'type' => 'text'],
+                            ['key' => 'role', 'label' => __('سمت / شرکت', 'erfansanat-pro'), 'type' => 'text'],
+                            ['key' => 'text', 'label' => __('متن نظر', 'erfansanat-pro'), 'type' => 'textarea'],
+                        ],
+                    ],
+                    ['key' => 'home.certificates_enable', 'type' => 'toggle', 'label' => __('گواهی‌ها و استانداردها', 'erfansanat-pro')],
+                    ['key' => 'home.certificates', 'type' => 'gallery', 'label' => __('تصاویر گواهی', 'erfansanat-pro'), 'class' => 'esp-field--full', 'depends' => 'home.certificates_enable'],
+                ],
+            ],
         ];
     }
 
@@ -356,8 +412,14 @@ final class PanelSchema
                 'description' => __('جایگزین تنظیمات فروش Elementor / ووکامرس برای حلقه فروشگاه.', 'erfansanat-pro'),
                 'fields'      => [
                     ['key' => 'shop.catalog_mode', 'type' => 'toggle', 'label' => __('حالت کاتالوگ (فقط نمایش، بدون خرید)', 'erfansanat-pro'), 'help' => __('قیمت و دکمه افزودن به سبد در سایت مخفی می‌شود. مناسب فروش B2B با استعلام.', 'erfansanat-pro')],
+                    ['key' => 'shop.inquiry_enable', 'type' => 'toggle', 'label' => __('دکمه استعلام به‌جای خرید', 'erfansanat-pro'), 'depends' => 'shop.catalog_mode'],
+                    ['key' => 'shop.inquiry_text', 'type' => 'text', 'label' => __('متن دکمه استعلام', 'erfansanat-pro'), 'depends' => 'shop.inquiry_enable'],
                     ['key' => 'shop.products_per_page', 'type' => 'number', 'label' => __('تعداد در هر صفحه', 'erfansanat-pro'), 'min' => 4, 'max' => 48],
+                    ['key' => 'shop.columns', 'type' => 'number', 'label' => __('تعداد ستون شبکه', 'erfansanat-pro'), 'min' => 2, 'max' => 5],
+                    ['key' => 'shop.sidebar', 'type' => 'toggle', 'label' => __('سایدبار فیلتر در فروشگاه', 'erfansanat-pro')],
                     ['key' => 'shop.related_count', 'type' => 'number', 'label' => __('تعداد محصولات مرتبط', 'erfansanat-pro'), 'min' => 2, 'max' => 12],
+                    ['key' => 'shop.related_title', 'type' => 'text', 'label' => __('عنوان محصولات مرتبط', 'erfansanat-pro')],
+                    ['key' => 'shop.sale_badge_text', 'type' => 'text', 'label' => __('متن نشان فروش ویژه', 'erfansanat-pro')],
                     ['key' => 'shop.sale_badge', 'type' => 'toggle', 'label' => __('نشان «فروش ویژه» روی محصول', 'erfansanat-pro'), 'help' => __('اگر در ویرایش محصول گزینه فروش ویژه روشن باشد.', 'erfansanat-pro')],
                     ['key' => 'shop.swatches_enable', 'type' => 'toggle', 'label' => __('نمونه رنگی متغیرها', 'erfansanat-pro'), 'help' => __('به‌جای دراپ‌داون، رنگ/ویژگی به‌صورت دکمه نمایش داده می‌شود.', 'erfansanat-pro')],
                 ],
@@ -367,12 +429,26 @@ final class PanelSchema
                 'description' => __('نمایش فیلدهای بومی محصول و تب‌ها (جایگزین JetTabs).', 'erfansanat-pro'),
                 'fields'      => [
                     ['key' => 'shop.show_sku', 'type' => 'toggle', 'label' => __('نمایش SKU', 'erfansanat-pro')],
+                    ['key' => 'shop.show_subtitle', 'type' => 'toggle', 'label' => __('نمایش زیرعنوان محصول', 'erfansanat-pro')],
+                    ['key' => 'shop.show_english_title', 'type' => 'toggle', 'label' => __('نمایش عنوان انگلیسی', 'erfansanat-pro')],
                     ['key' => 'shop.show_ids', 'type' => 'toggle', 'label' => __('شناسه‌های GS1 / ملی / HS / ISIC / CPC', 'erfansanat-pro')],
+                    ['key' => 'shop.show_specs', 'type' => 'toggle', 'label' => __('جدول مشخصات فنی', 'erfansanat-pro')],
                     ['key' => 'shop.show_catalog_btn', 'type' => 'toggle', 'label' => __('دکمه دانلود کاتالوگ', 'erfansanat-pro')],
                     ['key' => 'shop.show_related_projects', 'type' => 'toggle', 'label' => __('پروژه‌های مرتبط', 'erfansanat-pro')],
                     ['key' => 'shop.show_features', 'type' => 'toggle', 'label' => __('تب ویژگی‌ها', 'erfansanat-pro')],
                     ['key' => 'shop.show_usage', 'type' => 'toggle', 'label' => __('تب موارد مصرف', 'erfansanat-pro')],
                     ['key' => 'shop.show_faq', 'type' => 'toggle', 'label' => __('تب سؤالات متداول', 'erfansanat-pro')],
+                    ['key' => 'shop.show_share', 'type' => 'toggle', 'label' => __('دکمه‌های اشتراک‌گذاری', 'erfansanat-pro')],
+                    ['key' => 'shop.sticky_cart', 'type' => 'toggle', 'label' => __('نوار خرید چسبان پایین صفحه محصول', 'erfansanat-pro')],
+                    [
+                        'key'     => 'shop.thumbs_position',
+                        'type'    => 'select',
+                        'label'   => __('جایگاه تصاویر بندانگشتی', 'erfansanat-pro'),
+                        'choices' => [
+                            'bottom' => __('پایین', 'erfansanat-pro'),
+                            'right'  => __('کنار (سمت راست در RTL)', 'erfansanat-pro'),
+                        ],
+                    ],
                     ['key' => 'shop.gallery_zoom', 'type' => 'toggle', 'label' => __('زوم گالری', 'erfansanat-pro')],
                     ['key' => 'shop.gallery_lightbox', 'type' => 'toggle', 'label' => __('لایت‌باکس گالری', 'erfansanat-pro')],
                     ['key' => 'shop.gallery_slider', 'type' => 'toggle', 'label' => __('اسلایدر گالری', 'erfansanat-pro')],
@@ -414,6 +490,71 @@ final class PanelSchema
                     ['key' => 'projects.filter_type', 'type' => 'toggle', 'label' => __('فیلتر نوع پروژه', 'erfansanat-pro'), 'depends' => 'projects.show_filters'],
                     ['key' => 'projects.filter_city', 'type' => 'toggle', 'label' => __('فیلتر محل / شهر', 'erfansanat-pro'), 'depends' => 'projects.show_filters'],
                     ['key' => 'projects.show_related_products', 'type' => 'toggle', 'label' => __('محصولات مرتبط در تک‌پروژه', 'erfansanat-pro')],
+                    ['key' => 'projects.related_title', 'type' => 'text', 'label' => __('عنوان محصولات مرتبط', 'erfansanat-pro'), 'depends' => 'projects.show_related_products'],
+                    ['key' => 'projects.columns', 'type' => 'number', 'label' => __('تعداد ستون آرشیو', 'erfansanat-pro'), 'min' => 2, 'max' => 4],
+                    ['key' => 'projects.show_finish_time', 'type' => 'toggle', 'label' => __('نمایش زمان اتمام', 'erfansanat-pro')],
+                    ['key' => 'projects.show_gallery', 'type' => 'toggle', 'label' => __('گالری تصاویر پروژه', 'erfansanat-pro')],
+                    ['key' => 'projects.show_share', 'type' => 'toggle', 'label' => __('اشتراک‌گذاری پروژه', 'erfansanat-pro')],
+                    ['key' => 'projects.show_views', 'type' => 'toggle', 'label' => __('نمایش تعداد بازدید روی کارت', 'erfansanat-pro')],
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    private static function pages(): array
+    {
+        return [
+            [
+                'title'       => __('بلاگ', 'erfansanat-pro'),
+                'description' => __('آرشیو مقالات و صفحه تک‌مطلب.', 'erfansanat-pro'),
+                'fields'      => [
+                    ['key' => 'blog.per_page', 'type' => 'number', 'label' => __('تعداد در هر صفحه', 'erfansanat-pro'), 'min' => 3, 'max' => 24],
+                    [
+                        'key'     => 'blog.layout',
+                        'type'    => 'select',
+                        'label'   => __('چیدمان', 'erfansanat-pro'),
+                        'choices' => [
+                            'grid' => __('شبکه‌ای', 'erfansanat-pro'),
+                            'list' => __('فهرستی', 'erfansanat-pro'),
+                        ],
+                    ],
+                    ['key' => 'blog.sidebar', 'type' => 'toggle', 'label' => __('سایدبار بلاگ', 'erfansanat-pro')],
+                    ['key' => 'blog.show_date', 'type' => 'toggle', 'label' => __('نمایش تاریخ', 'erfansanat-pro')],
+                    ['key' => 'blog.show_author', 'type' => 'toggle', 'label' => __('نمایش نویسنده', 'erfansanat-pro')],
+                    ['key' => 'blog.show_views', 'type' => 'toggle', 'label' => __('نمایش بازدید', 'erfansanat-pro')],
+                    ['key' => 'blog.related', 'type' => 'toggle', 'label' => __('مطالب مرتبط در تک‌مقاله', 'erfansanat-pro')],
+                    ['key' => 'blog.related_count', 'type' => 'number', 'label' => __('تعداد مطالب مرتبط', 'erfansanat-pro'), 'min' => 2, 'max' => 8, 'depends' => 'blog.related'],
+                ],
+            ],
+            [
+                'title'       => __('جستجو', 'erfansanat-pro'),
+                'description' => __('جایگزین JetSearch. محدوده و متن جعبه جستجو.', 'erfansanat-pro'),
+                'fields'      => [
+                    ['key' => 'search.placeholder', 'type' => 'text', 'label' => __('متن راهنمای جستجو', 'erfansanat-pro'), 'class' => 'esp-field--full'],
+                    ['key' => 'search.ajax', 'type' => 'toggle', 'label' => __('جستجوی زنده (بدون رفرش)', 'erfansanat-pro')],
+                    ['key' => 'search.in_products', 'type' => 'toggle', 'label' => __('جستجو در محصولات', 'erfansanat-pro')],
+                    ['key' => 'search.in_projects', 'type' => 'toggle', 'label' => __('جستجو در پروژه‌ها', 'erfansanat-pro')],
+                    ['key' => 'search.in_posts', 'type' => 'toggle', 'label' => __('جستجو در مقالات', 'erfansanat-pro')],
+                ],
+            ],
+            [
+                'title'       => __('۴۰۴ و تماس', 'erfansanat-pro'),
+                'fields'      => [
+                    ['key' => 'pages.404_title', 'type' => 'text', 'label' => __('عنوان صفحه ۴۰۴', 'erfansanat-pro')],
+                    ['key' => 'pages.404_text', 'type' => 'textarea', 'label' => __('متن ۴۰۴', 'erfansanat-pro'), 'class' => 'esp-field--full'],
+                    ['key' => 'pages.404_btn', 'type' => 'text', 'label' => __('متن دکمه بازگشت', 'erfansanat-pro')],
+                    ['key' => 'pages.contact_title', 'type' => 'text', 'label' => __('عنوان صفحه تماس', 'erfansanat-pro')],
+                ],
+            ],
+            [
+                'title'       => __('اطلاع کوکی', 'erfansanat-pro'),
+                'fields'      => [
+                    ['key' => 'legal.cookie_enable', 'type' => 'toggle', 'label' => __('نمایش نوار رضایت کوکی', 'erfansanat-pro')],
+                    ['key' => 'legal.cookie_text', 'type' => 'textarea', 'label' => __('متن نوار', 'erfansanat-pro'), 'class' => 'esp-field--full', 'depends' => 'legal.cookie_enable'],
+                    ['key' => 'legal.cookie_btn', 'type' => 'text', 'label' => __('متن دکمه تأیید', 'erfansanat-pro'), 'depends' => 'legal.cookie_enable'],
                 ],
             ],
         ];
@@ -442,6 +583,15 @@ final class PanelSchema
                     ],
                     ['key' => 'hreflang.self_reference', 'type' => 'toggle', 'label' => __('اگر hrefmeta_fa خالی بود، URL جاری را به‌عنوان fa بگذار', 'erfansanat-pro')],
                     ['key' => 'hreflang.output_x_default', 'type' => 'toggle', 'label' => __('خروجی hreflang="x-default"', 'erfansanat-pro')],
+                    ['key' => 'hreflang.show_switcher', 'type' => 'toggle', 'label' => __('نمایش تعویض زبان در فرانت', 'erfansanat-pro')],
+                ],
+            ],
+            [
+                'title'       => __('شبکه‌های اجتماعی و داده ساخت‌یافته', 'erfansanat-pro'),
+                'fields'      => [
+                    ['key' => 'seo.og_image', 'type' => 'media', 'label' => __('تصویر پیش‌فرض اشتراک (Open Graph)', 'erfansanat-pro'), 'help' => __('اگر صفحه تصویر شاخص نداشته باشد.', 'erfansanat-pro')],
+                    ['key' => 'seo.jsonld', 'type' => 'toggle', 'label' => __('JSON-LD سازمان (نام، لوگو، تلفن، آدرس)', 'erfansanat-pro')],
+                    ['key' => 'views.show_on_front', 'type' => 'toggle', 'label' => __('نمایش عدد بازدید در فرانت', 'erfansanat-pro')],
                 ],
             ],
             [
@@ -482,6 +632,15 @@ final class PanelSchema
                             'system'    => __('سیستم (Tahoma)', 'erfansanat-pro'),
                         ],
                     ],
+                ],
+            ],
+            [
+                'title'       => __('چیدمان', 'erfansanat-pro'),
+                'description' => __('عرض محتوا، گردی گوشه‌ها و ارتفاع لوگو روی کل فرانت اعمال می‌شود.', 'erfansanat-pro'),
+                'fields'      => [
+                    ['key' => 'appearance.container', 'type' => 'number', 'label' => __('حداکثر عرض محتوا', 'erfansanat-pro'), 'min' => 960, 'max' => 1600, 'suffix' => 'px'],
+                    ['key' => 'appearance.radius', 'type' => 'number', 'label' => __('گردی گوشه دکمه‌ها و کارت‌ها', 'erfansanat-pro'), 'min' => 0, 'max' => 28, 'suffix' => 'px'],
+                    ['key' => 'appearance.logo_height', 'type' => 'number', 'label' => __('ارتفاع لوگو در هدر', 'erfansanat-pro'), 'min' => 28, 'max' => 96, 'suffix' => 'px'],
                 ],
             ],
         ];

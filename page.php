@@ -1,0 +1,38 @@
+<?php
+/**
+ * Default page.
+ *
+ * @package ErfanSanatPro
+ */
+
+declare(strict_types=1);
+
+defined('ABSPATH') || exit;
+
+get_header();
+?>
+<main id="primary" class="esp-main">
+    <div class="esp-container">
+        <?php while (have_posts()) : the_post(); ?>
+            <article id="post-<?php the_ID(); ?>" <?php post_class('esp-entry'); ?>>
+                <header class="esp-entry__header">
+                    <?php
+                    $title = get_the_title();
+                    if (is_page('contact')) {
+                        $override = esp_string('pages.contact_title');
+                        if ($override !== '') {
+                            $title = $override;
+                        }
+                    }
+                    echo '<h1 class="esp-entry__title">' . esc_html($title) . '</h1>';
+                    ?>
+                </header>
+                <div class="esp-entry__content">
+                    <?php the_content(); ?>
+                </div>
+            </article>
+        <?php endwhile; ?>
+    </div>
+</main>
+<?php
+get_footer();

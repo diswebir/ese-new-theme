@@ -43,6 +43,9 @@ final class Appearance
         $muted       = Options::string('appearance.muted', '#6b7280');
         $bg          = Options::string('appearance.bg', '#f7f4ee');
         $font        = Options::string('appearance.font', 'vazirmatn');
+        $container   = max(960, min(1600, Options::int('appearance.container', 1280)));
+        $radius      = max(0, min(28, Options::int('appearance.radius', 12)));
+        $logoHeight  = max(28, min(96, Options::int('appearance.logo_height', 48)));
 
         $stack = match ($font) {
             'iransans' => '"IRANSansX", Tahoma, sans-serif',
@@ -57,6 +60,9 @@ final class Appearance
         echo '--esp-muted:' . esc_html($muted) . ';';
         echo '--esp-bg:' . esc_html($bg) . ';';
         echo '--esp-font:' . $stack . ';';
+        echo '--esp-container:' . esc_html((string) $container) . 'px;';
+        echo '--esp-radius:' . esc_html((string) $radius) . 'px;';
+        echo '--esp-logo-h:' . esc_html((string) $logoHeight) . 'px;';
         echo '}</style>' . "\n";
     }
 
@@ -85,6 +91,11 @@ final class Appearance
     {
         $classes[] = 'esp-theme';
         $classes[] = 'esp-font-' . sanitize_html_class(Options::string('appearance.font', 'vazirmatn'));
+        $classes[] = 'esp-thumbs-' . sanitize_html_class(Options::string('shop.thumbs_position', 'bottom'));
+        $classes[] = 'esp-shop-cols-' . max(2, min(5, Options::int('shop.columns', 4)));
+        $classes[] = 'esp-projects-' . sanitize_html_class(Options::string('projects.archive_layout', 'grid'));
+        $classes[] = 'esp-projects-cols-' . max(2, min(4, Options::int('projects.columns', 3)));
+        $classes[] = 'esp-blog-' . sanitize_html_class(Options::string('blog.layout', 'grid'));
 
         if (Options::bool('header.sticky', true)) {
             $classes[] = 'esp-header-sticky';
@@ -92,8 +103,29 @@ final class Appearance
         if (Options::bool('header.show_topbar', true)) {
             $classes[] = 'esp-has-topbar';
         }
+        if (Options::bool('header.transparent_home', true) && is_front_page()) {
+            $classes[] = 'esp-header-transparent';
+        }
+        if (Options::bool('ux.bottom_nav', true)) {
+            $classes[] = 'esp-has-bottom-nav';
+        }
         if (Options::bool('shop.catalog_mode', false)) {
             $classes[] = 'esp-catalog-mode';
+        }
+        if (Options::bool('shop.sidebar', false)) {
+            $classes[] = 'esp-shop-sidebar';
+        }
+        if (Options::bool('blog.sidebar', true)) {
+            $classes[] = 'esp-blog-sidebar';
+        }
+        if (Options::bool('shop.swatches_enable', true)) {
+            $classes[] = 'esp-swatches';
+        }
+        if (!Options::bool('shop.show_sku', true)) {
+            $classes[] = 'esp-hide-sku';
+        }
+        if (Options::bool('header.show_mobile_cta', true)) {
+            $classes[] = 'esp-mobile-cta';
         }
 
         return $classes;

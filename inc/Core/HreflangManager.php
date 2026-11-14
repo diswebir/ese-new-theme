@@ -53,6 +53,24 @@ final class HreflangManager
         add_action('save_post_page', [$this, 'savePost'], 20);
     }
 
+    /**
+     * Alternate language URLs for the current request (switcher + head tags).
+     *
+     * @return array<string, string>
+     */
+    public function urls(): array
+    {
+        return $this->collectUrls();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function switcherLinks(): array
+    {
+        return self::instance()->collectUrls();
+    }
+
     public function printTags(): void
     {
         if (!Options::bool('hreflang.enable', true)) {
