@@ -296,6 +296,90 @@
     });
   }
 
+  function qty() {
+    qsa('[data-esp-qty]').forEach((wrap) => {
+      const input = qs('input', wrap);
+      if (!input) return;
+      const min = parseFloat(input.min || '1') || 1;
+      const max = parseFloat(input.max || '0') || 0;
+      const step = parseFloat(input.step || '1') || 1;
+      const apply = (delta) => {
+        let v = parseFloat(input.value || String(min)) || min;
+        v += delta * step;
+        if (v < min) v = min;
+        if (max > 0 && v > max) v = max;
+        input.value = String(v);
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      };
+      on(qs('[data-esp-qty-minus]', wrap), 'click', () => apply(-1));
+      on(qs('[data-esp-qty-plus]', wrap), 'click', () => apply(1));
+    });
+  }
+
+  function productGallery() {
+    const root = qs('[data-esp-pgallery]');
+    if (!root) return;
+    const slides = qsa('.esp-pgallery__slide', root);
+    const thumbs = qsa('[data-esp-thumb]', root);
+    if (!slides.length) return;
+    let i = 0;
+
+    const go = (n) => {
+      i = (n + slides.length) % slides.length;
+      slides.forEach((s, idx) => s.classList.toggle('is-active', idx === i));
+      thumbs.forEach((t, idx) => t.classList.toggle('is-active', idx === i));
+    };
+
+    thumbs.forEach((t) => {
+      on(t, 'click', () => go(parseInt(t.getAttribute('data-esp-thumb') || '0', 10)));
+    });
+    on(qs('[data-esp-pgallery-prev]', root), 'click', () => go(i - 1));
+    on(qs('[data-esp-pgallery-next]', root), 'click', () => go(i + 1));
+
+    if (root.dataset.lightbox === '1') {
+      qsa('[data-esp-lightbox]', root).forEach((a) => {
+        on(a, 'click', (e) => {
+          e.preventDefault();
+          const href = a.getAttribute('href');
+          if (!href) return;
+          const overlay = document.createElement('div');
+          overlay.className = 'esp-lightbox';
+          overlay.innerHTML = '<img src="' + href + '" alt="" /><button type="button" class="esp-lightbox__close" aria-label="بستن">×</button>';
+          document.body.appendChild(overlay);
+          const close = () => overlay.remove();
+          on(overlay, 'click', (ev) => {
+            if (ev.target === overlay || ev.target.closest('.esp-lightbox__close')) close();
+          });
+          document.addEventListener('keydown', function esc(ev) {
+            if (ev.key === 'Escape') {
+              close();
+              document.removeEventListener('keydown', esc);
+            }
+          });
+        });
+      });
+    }
+
+    if (root.dataset.zoom === '1') {
+      const stage = qs('.esp-pgallery__stage', root);
+      if (!stage) return;
+      on(stage, 'mousemove', (e) => {
+        const slide = qs('.esp-pgallery__slide.is-active img', root);
+        if (!slide) return;
+        const r = stage.getBoundingClientRect();
+        const x = ((e.clientX - r.left) / r.width) * 100;
+        const y = ((e.clientY - r.top) / r.height) * 100;
+        slide.style.transformOrigin = x + '% ' + y + '%';
+        slide.style.transform = 'scale(1.6)';
+      });
+      on(stage, 'mouseleave', () => {
+        qsa('.esp-pgallery__slide img', root).forEach((img) => {
+          img.style.transform = '';
+        });
+      });
+    }
+  }
+
   preloader();
   stickyHeader();
   drawer();
@@ -304,6 +388,8 @@
   hero();
   tabs();
   swatches();
+  qty();
+  productGallery();
   backToTop();
   cookieBar();
   copyLink();

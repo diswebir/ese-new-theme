@@ -118,9 +118,13 @@ final class ShopSettings
      */
     public function saleFlash(string $html, mixed $post, mixed $product): string
     {
-        unset($post, $product);
+        unset($html, $post);
 
         if (!Options::bool('shop.sale_badge', true)) {
+            return '';
+        }
+
+        if (!ProductDisplay::isSale($product)) {
             return '';
         }
 

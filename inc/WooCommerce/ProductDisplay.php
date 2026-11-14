@@ -30,7 +30,9 @@ final class ProductDisplay
 
     public function hooks(): void
     {
+        add_action('wp', [$this, 'reshapeSingle']);
         add_action('woocommerce_single_product_summary', [$this, 'subtitle'], 6);
+        add_action('woocommerce_single_product_summary', [$this, 'beforeSalePrice'], 11);
         add_action('woocommerce_single_product_summary', [$this, 'ids'], 25);
         add_action('woocommerce_single_product_summary', [$this, 'catalogButton'], 35);
         add_action('woocommerce_single_product_summary', [$this, 'share'], 45);
@@ -38,6 +40,119 @@ final class ProductDisplay
         add_action('woocommerce_after_single_product_summary', [$this, 'relatedProjects'], 22);
         add_action('wp_footer', [$this, 'stickyCart']);
         add_filter('woocommerce_product_get_gallery_image_ids', [$this, 'mergeGallery'], 10, 2);
+    }
+
+    public function reshapeSingle(): void
+    {
+        if (!function_exists('is_product') || !is_product()) {
+            return;
+        }
+
+        remove_action('woocommerce_before_single_product_summary', 'woocommerce_show_product_sale_flash', 10);
+        remove_action('woocommerce_before_single_product_summary', 'woocommerce_show_product_images', 20);
+        remove_action('woocommerce_after_single_product_summary', 'woocommerce_output_product_data_tabs', 10);
+    }
+
+    public static function isSale(mixed $product, int $id = 0): bool
+    {
+        if (is_object($product) && method_exists($product, 'is_on_sale') && $product->is_on_sale()) {
+            return true;
+        }
+
+        $pid = $id;
+        if ($pid <= 0 && is_object($product) && method_exists($product, 'get_id')) {
+            $pid = (int) $product->get_id();
+        }
+
+        return $pid > 0 && (string) Meta::get($pid, 'true_sale') === 'true';
+    }
+
+    public static function renderGallery(\WC_Product $product): void
+    {
+        $ids = [];
+        $main = (int) $product->get_image_id();
+        if ($main > 0) {
+            $ids[] = $main;
+        }
+        foreach ($product->get_gallery_image_ids() as $gid) {
+            $ids[] = (int) $gid;
+        }
+        $ids = array_values(array_unique(array_filter($ids)));
+
+        $pos    = Options::string('shop.thumbs_position', 'bottom');
+        $zoom   = Options::bool('shop.gallery_zoom', true);
+        $light  = Options::bool('shop.gallery_lightbox', true);
+        $slider = Options::bool('shop.gallery_slider', true);
+
+        echo '<div class="esp-pgallery esp-pgallery--' . esc_attr($pos) . '" data-esp-pgallery';
+        echo ' data-zoom="' . ($zoom ? '1' : '0') . '"';
+        echo ' data-lightbox="' . ($light ? '1' : '0') . '"';
+        echo ' data-slider="' . ($slider ? '1' : '0') . '">';
+
+        if (self::isSale($product) && Options::bool('shop.sale_badge', true)) {
+            $text = Options::string('shop.sale_badge_text', __('فروش ویژه', 'erfansanat-pro'));
+            echo '<span class="onsale">' . esc_html($text !== '' ? $text : __('فروش ویژه', 'erfansanat-pro')) . '</span>';
+        }
+
+        echo '<div class="esp-pgallery__stage">';
+        if ($ids === []) {
+            echo '<div class="esp-pgallery__empty">' . esc_html__('بدون تصویر', 'erfansanat-pro') . '</div>';
+        } else {
+            foreach ($ids as $i => $imgId) {
+                $full = wp_get_attachment_image_url($imgId, 'full');
+                $img  = wp_get_attachment_image($imgId, 'esp-product-gallery', false, [
+                    'class'    => $i === 0 ? 'is-active' : '',
+                    'loading'  => $i === 0 ? 'eager' : 'lazy',
+                    'data-full'=> is_string($full) ? $full : '',
+                ]);
+                $class = 'esp-pgallery__slide' . ($i === 0 ? ' is-active' : '');
+                if ($light && is_string($full) && $full !== '') {
+                    echo '<a class="' . esc_attr($class) . '" href="' . esc_url($full) . '" data-esp-lightbox>';
+                    echo $img; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                    echo '</a>';
+                } else {
+                    echo '<div class="' . esc_attr($class) . '">';
+                    echo $img; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                    echo '</div>';
+                }
+            }
+            if ($slider && count($ids) > 1) {
+                echo '<button type="button" class="esp-pgallery__nav esp-pgallery__nav--prev" data-esp-pgallery-prev aria-label="' . esc_attr__('قبلی', 'erfansanat-pro') . '">‹</button>';
+                echo '<button type="button" class="esp-pgallery__nav esp-pgallery__nav--next" data-esp-pgallery-next aria-label="' . esc_attr__('بعدی', 'erfansanat-pro') . '">›</button>';
+            }
+        }
+        echo '</div>';
+
+        if (count($ids) > 1) {
+            echo '<div class="esp-pgallery__thumbs" role="list">';
+            foreach ($ids as $i => $imgId) {
+                echo '<button type="button" class="esp-pgallery__thumb' . ($i === 0 ? ' is-active' : '') . '" data-esp-thumb="' . esc_attr((string) $i) . '">';
+                echo wp_get_attachment_image($imgId, 'esp-admin-thumb');
+                echo '</button>';
+            }
+            echo '</div>';
+        }
+
+        echo '</div>';
+    }
+
+    public function beforeSalePrice(): void
+    {
+        if (!is_product() || Options::bool('shop.catalog_mode', false)) {
+            return;
+        }
+
+        $id = get_the_ID();
+        if (!is_int($id) || $id <= 0) {
+            return;
+        }
+
+        $before = (string) Meta::get($id, 'before-sale-c');
+        if ($before === '') {
+            return;
+        }
+
+        echo '<p class="esp-price-before"><span>' . esc_html__('قیمت قبل', 'erfansanat-pro') . '</span> <s>' . esc_html($before) . '</s></p>';
     }
 
     public function subtitle(): void
@@ -146,6 +261,15 @@ final class ProductDisplay
         }
 
         $panels = [];
+
+        $content = get_post_field('post_content', $id);
+        if (is_string($content) && trim($content) !== '') {
+            $panels[] = [
+                'id'    => 'desc',
+                'label' => __('توضیحات', 'erfansanat-pro'),
+                'html'  => '<div class="esp-entry__content">' . wp_kses_post(apply_filters('the_content', $content)) . '</div>',
+            ];
+        }
 
         if (Options::bool('shop.show_features', true)) {
             $features = Meta::getRepeater($id, 'product-feature');
