@@ -1,0 +1,7 @@
+# Local build dependencies and logs
+node_modules/
+npm-debug.log*
+
+# Editor and operating-system files
+.DS_Store
+Thumbs.db

@@ -64,6 +64,8 @@ final class Setup {
 
 		register_nav_menus(
 			array(
+				'primary'        => __( 'فهرست اصلی', 'erfansanat-pro' ),
+				'footer'         => __( 'فهرست پایین صفحه', 'erfansanat-pro' ),
 				'main-mega-menu' => __( 'مگامنوی اصلی', 'erfansanat-pro' ),
 				'mobile-menu'    => __( 'فهرست موبایل', 'erfansanat-pro' ),
 				'landing'        => __( 'منوی لندینگ', 'erfansanat-pro' ),

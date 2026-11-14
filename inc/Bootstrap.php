@@ -15,6 +15,7 @@ use ErfanSanat\Theme\Core\HreflangManager;
 use ErfanSanat\Theme\Core\Optimizer;
 use ErfanSanat\Theme\Core\Setup;
 use ErfanSanat\Theme\Core\ViewCounter;
+use ErfanSanat\Theme\WooCommerce\ProductDetails;
 use ErfanSanat\Theme\CPT\ProductMetaBoxes;
 use ErfanSanat\Theme\CPT\ProjectMetaBoxes;
 use ErfanSanat\Theme\CPT\ProjectsCPT;
@@ -50,6 +51,10 @@ final class Bootstrap {
 			new TermMetaBoxes(),
 			new RelationshipSearch(),
 		);
+
+		if ( class_exists( 'WooCommerce' ) ) {
+			self::$services[] = new ProductDetails();
+		}
 
 		self::$booted = true;
 	}

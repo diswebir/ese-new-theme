@@ -29,9 +29,9 @@ get_header();
 				<article id="post-<?php the_ID(); ?>" <?php post_class( 'es-entry' ); ?>>
 					<header class="es-entry__header">
 						<?php if ( is_singular() ) : ?>
-							<h1 class="es-entry__title"><?php the_title(); ?></h1>
+							<h1 class="es-entry__title"><?php echo esc_html( get_the_title() ); ?></h1>
 						<?php else : ?>
-						<h2 class="es-entry__title"><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h2>
+						<h2 class="es-entry__title"><a href="<?php the_permalink(); ?>"><?php echo esc_html( get_the_title() ); ?></a></h2>
 						<?php endif; ?>
 						<?php if ( 'post' === get_post_type() ) : ?>
 							<p class="es-entry__meta"><time datetime="<?php echo esc_attr( get_the_date( DATE_W3C ) ); ?>"><?php echo esc_html( get_the_date() ); ?></time></p>
