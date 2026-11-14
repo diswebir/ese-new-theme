@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace ErfanSanatPro\Core;
 
+use ErfanSanatPro\Admin\PanelSchema;
+
 defined('ABSPATH') || exit;
 
 final class Assets
@@ -88,9 +90,12 @@ final class Assets
         );
 
         wp_localize_script('esp-admin', 'espAdmin', [
-            'ajaxUrl' => admin_url('admin-ajax.php'),
-            'nonce'   => wp_create_nonce('esp_admin'),
-            'i18n'    => [
+            'ajaxUrl'     => admin_url('admin-ajax.php'),
+            'nonce'       => wp_create_nonce('esp_admin'),
+            'isPanel'     => $isPanel,
+            'panelIndex'  => $isPanel ? PanelSchema::searchIndex() : [],
+            'panelBase'   => admin_url('admin.php?page='),
+            'i18n'        => [
                 'selectImage'  => __('انتخاب تصویر', 'erfansanat-pro'),
                 'useImage'     => __('استفاده از تصویر', 'erfansanat-pro'),
                 'selectFile'   => __('انتخاب فایل', 'erfansanat-pro'),
@@ -101,6 +106,11 @@ final class Assets
                 'noResults'    => __('موردی یافت نشد', 'erfansanat-pro'),
                 'searching'    => __('در حال جستجو…', 'erfansanat-pro'),
                 'item'         => __('مورد', 'erfansanat-pro'),
+                'unsaved'      => __('تغییرات ذخیره نشده', 'erfansanat-pro'),
+                'savedAll'     => __('همه تغییرات ذخیره شده‌اند', 'erfansanat-pro'),
+                'savedToast'   => __('تنظیمات با موفقیت ذخیره شد', 'erfansanat-pro'),
+                'resetToast'   => __('این بخش به پیش‌فرض برگشت', 'erfansanat-pro'),
+                'otherPages'   => __('در بخش‌های دیگر', 'erfansanat-pro'),
             ],
         ]);
     }

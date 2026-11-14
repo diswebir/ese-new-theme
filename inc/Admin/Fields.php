@@ -58,8 +58,12 @@ final class Fields
      */
     public static function text(string $name, string $label, mixed $value, array $args = []): void
     {
-        $value = is_scalar($value) ? (string) $value : '';
+        $value  = is_scalar($value) ? (string) $value : '';
+        $suffix = (string) ($args['suffix'] ?? '');
         self::openField($name, $label, $args);
+        if ($suffix !== '') {
+            echo '<div class="esp-affix">';
+        }
         printf(
             '<input type="%s" class="esp-input" name="%s" id="%s" value="%s" placeholder="%s" autocomplete="off"%s />',
             esc_attr((string) ($args['type'] ?? 'text')),
@@ -69,6 +73,9 @@ final class Fields
             esc_attr((string) ($args['placeholder'] ?? '')),
             self::extraAttrs($args)
         );
+        if ($suffix !== '') {
+            echo '<span class="esp-affix__txt">' . esc_html($suffix) . '</span></div>';
+        }
         self::closeField($args);
     }
 
@@ -192,7 +199,12 @@ final class Fields
             $on ? ' checked' : ''
         );
         echo '<span class="esp-switch__ui" aria-hidden="true"></span>';
-        echo '<span class="esp-switch__text">' . esc_html((string) ($args['on_label'] ?? __('فعال', 'erfansanat-pro'))) . '</span>';
+        $onLabel = array_key_exists('on_label', $args)
+            ? (string) $args['on_label']
+            : __('فعال', 'erfansanat-pro');
+        if ($onLabel !== '') {
+            echo '<span class="esp-switch__text">' . esc_html($onLabel) . '</span>';
+        }
         echo '</label>';
         self::closeField($args);
     }
@@ -507,7 +519,25 @@ final class Fields
      */
     private static function openField(string $name, string $label, array $args): void
     {
-        $class = 'esp-field' . (!empty($args['class']) ? ' ' . $args['class'] : '');
+        $class  = 'esp-field' . (!empty($args['class']) ? ' ' . $args['class'] : '');
+        $layout = (string) ($args['layout'] ?? '');
+        if ($layout === 'row') {
+            $class .= ' esp-field--row';
+        }
+
+        $data = '';
+        if (!empty($args['depends'])) {
+            $data .= ' data-esp-depends="' . esc_attr((string) $args['depends']) . '"';
+            $data .= ' data-esp-depends-value="' . esc_attr((string) ($args['depends_value'] ?? 'true')) . '"';
+        }
+        if (!empty($args['search'])) {
+            $q = (string) $args['search'];
+            $q = function_exists('mb_strtolower') ? mb_strtolower($q) : strtolower($q);
+            $data .= ' data-esp-q="' . esc_attr($q) . '"';
+        }
+        if (!empty($args['css_var'])) {
+            $data .= ' data-esp-css-var="' . esc_attr((string) $args['css_var']) . '"';
+        }
 
         if (self::$context === 'term-edit') {
             echo '<tr class="form-field ' . esc_attr($class) . '">';
@@ -523,7 +553,19 @@ final class Fields
             return;
         }
 
-        echo '<div class="' . esc_attr($class) . '">';
+        echo '<div class="' . esc_attr($class) . '"' . $data . '>';
+
+        if ($layout === 'row') {
+            echo '<div class="esp-field__copy">';
+            echo '<label class="esp-label" for="' . esc_attr(self::id($name)) . '">' . esc_html($label) . '</label>';
+            $help = (string) ($args['help'] ?? '');
+            if ($help !== '') {
+                echo '<p class="esp-help">' . esc_html($help) . '</p>';
+            }
+            echo '</div><div class="esp-field__control">';
+            return;
+        }
+
         echo '<label class="esp-label" for="' . esc_attr(self::id($name)) . '">' . esc_html($label) . '</label>';
     }
 
@@ -532,6 +574,11 @@ final class Fields
      */
     private static function closeField(array $args): void
     {
+        if (($args['layout'] ?? '') === 'row') {
+            echo '</div></div>';
+            return;
+        }
+
         $help = (string) ($args['help'] ?? '');
         if ($help !== '') {
             echo '<p class="esp-help">' . esc_html($help) . '</p>';
@@ -559,7 +606,7 @@ final class Fields
     private static function extraAttrs(array $args): string
     {
         $html = '';
-        foreach (['min', 'max', 'step'] as $attr) {
+        foreach (['min', 'max', 'step', 'dir', 'inputmode'] as $attr) {
             if (!isset($args[$attr]) || $args[$attr] === '') {
                 continue;
             }

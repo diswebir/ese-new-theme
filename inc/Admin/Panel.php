@@ -1,6 +1,6 @@
 <?php
 /**
- * Theme settings panel (RTL, tabbed, schema-driven).
+ * Theme settings panel (RTL, grouped, searchable).
  *
  * @package ErfanSanatPro
  */
@@ -17,6 +17,8 @@ defined('ABSPATH') || exit;
 
 final class Panel
 {
+    public const MODIFIED_KEY = 'esp_theme_options_modified';
+
     private static ?self $instance = null;
 
     public static function instance(): self
@@ -80,6 +82,15 @@ final class Panel
             'title' => __('عرفان صنعت', 'erfansanat-pro'),
             'href'  => admin_url('admin.php?page=esp-panel'),
         ]);
+
+        foreach (PanelSchema::tabs() as $tab) {
+            $bar->add_node([
+                'id'     => 'esp-panel-' . $tab['slug'],
+                'parent' => 'esp-panel',
+                'title'  => $tab['menu'],
+                'href'   => admin_url('admin.php?page=' . $tab['slug']),
+            ]);
+        }
     }
 
     public function render(): void
@@ -88,11 +99,13 @@ final class Panel
             wp_die(esc_html__('دسترسی غیرمجاز.', 'erfansanat-pro'));
         }
 
-        $tabKey = $this->currentTab() ?: 'dashboard';
-        $tabs   = PanelSchema::tabs();
-        $tab    = $tabs[$tabKey] ?? $tabs['dashboard'];
-        $saved  = isset($_GET['updated']) && $_GET['updated'] === '1';
-        $reset  = isset($_GET['reset']) && $_GET['reset'] === '1';
+        $tabKey  = $this->currentTab() ?: 'dashboard';
+        $tabs    = PanelSchema::tabs();
+        $tab     = $tabs[$tabKey] ?? $tabs['dashboard'];
+        $saved   = isset($_GET['updated']) && $_GET['updated'] === '1';
+        $reset   = isset($_GET['reset']) && $_GET['reset'] === '1';
+        $isDash  = $tabKey === 'dashboard';
+        $modified = (int) get_option(self::MODIFIED_KEY, 0);
 
         echo '<div class="wrap esp-wrap">';
         echo '<div class="esp-panel" dir="rtl">';
@@ -102,64 +115,118 @@ final class Panel
         echo '<span class="esp-panel__mark" aria-hidden="true"></span>';
         echo '<div>';
         echo '<div class="esp-panel__name">' . esc_html__('عرفان صنعت پرو', 'erfansanat-pro') . '</div>';
-        echo '<div class="esp-panel__meta">' . esc_html(sprintf(
-            /* translators: %s theme version */
-            __('پنل قالب · نسخه %s', 'erfansanat-pro'),
-            ERFAN_SANAT_PRO_VERSION
-        )) . '</div>';
-        echo '</div></div>';
-
-        if ($tabKey !== 'dashboard') {
-            echo '<div class="esp-panel__actions">';
-            echo '<button type="submit" form="esp-panel-form" class="esp-btn esp-btn--ghost" name="esp_reset" value="1" onclick="return confirm(\'' . esc_js(__('این بخش به پیش‌فرض برگردد؟', 'erfansanat-pro')) . '\');">';
-            echo esc_html__('بازنشانی بخش', 'erfansanat-pro');
-            echo '</button>';
-            echo '<button type="submit" form="esp-panel-form" class="esp-btn esp-btn--gold">';
-            echo esc_html__('ذخیره تغییرات', 'erfansanat-pro');
-            echo '</button>';
-            echo '</div>';
+        echo '<div class="esp-panel__meta" data-esp-saved-meta>';
+        if ($modified > 0) {
+            echo esc_html(sprintf(
+                /* translators: %s human time diff */
+                __('آخرین ذخیره %s پیش', 'erfansanat-pro'),
+                human_time_diff($modified)
+            ));
+        } else {
+            echo esc_html__('هنوز ذخیره‌ای انجام نشده', 'erfansanat-pro');
         }
-        echo '</header>';
+        echo '</div></div></div>';
+
+        echo '<div class="esp-panel__search-wrap">';
+        echo '<span class="dashicons dashicons-search" aria-hidden="true"></span>';
+        echo '<input type="search" class="esp-panel__search" placeholder="' . esc_attr__('جستجو در تنظیمات؛ مثلاً لوگو، واتساپ، اسلایدر…', 'erfansanat-pro') . '" autocomplete="off" />';
+        echo '<div class="esp-panel__search-results" hidden></div>';
+        echo '</div>';
+
+        echo '<div class="esp-panel__actions">';
+        echo '<a class="esp-btn esp-btn--ghost" href="' . esc_url(home_url('/')) . '" target="_blank" rel="noopener">' . esc_html__('مشاهده سایت', 'erfansanat-pro') . '</a>';
+        if (!$isDash) {
+            echo '<button type="button" class="esp-btn esp-btn--ghost" data-esp-reset-open>' . esc_html__('بازنشانی بخش', 'erfansanat-pro') . '</button>';
+            echo '<button type="submit" form="esp-panel-form" class="esp-btn esp-btn--gold" data-esp-save>' . esc_html__('ذخیره تغییرات', 'erfansanat-pro') . '</button>';
+        }
+        echo '</div></header>';
 
         echo '<div class="esp-panel__layout">';
         echo '<nav class="esp-panel__nav" aria-label="' . esc_attr__('بخش‌های قالب', 'erfansanat-pro') . '">';
-        foreach ($tabs as $key => $item) {
-            $url    = admin_url('admin.php?page=' . $item['slug']);
-            $active = $key === $tabKey ? ' is-active' : '';
-            printf(
-                '<a class="esp-panel__nav-item%s" href="%s"><span class="dashicons %s"></span><span>%s</span></a>',
-                esc_attr($active),
-                esc_url($url),
-                esc_attr((string) $item['icon']),
-                esc_html((string) $item['menu'])
-            );
+
+        $clusters = PanelSchema::clusters();
+        foreach ($clusters as $clusterKey => $clusterLabel) {
+            $items = array_filter($tabs, static fn(array $item): bool => ($item['cluster'] ?? '') === $clusterKey);
+            if ($items === []) {
+                continue;
+            }
+            echo '<p class="esp-panel__nav-label">' . esc_html($clusterLabel) . '</p>';
+            foreach ($items as $key => $item) {
+                $url    = admin_url('admin.php?page=' . $item['slug']);
+                $active = $key === $tabKey;
+                printf(
+                    '<a class="esp-panel__nav-item%s" href="%s"%s data-esp-nav="%s"><span class="dashicons %s"></span><span class="esp-panel__nav-text"><strong>%s</strong></span></a>',
+                    $active ? ' is-active' : '',
+                    esc_url($url),
+                    $active ? ' aria-current="page"' : '',
+                    esc_attr($key),
+                    esc_attr((string) $item['icon']),
+                    esc_html((string) $item['menu'])
+                );
+            }
         }
         echo '</nav>';
 
         echo '<div class="esp-panel__content">';
 
-        if ($saved) {
-            echo '<div class="esp-notice esp-notice--ok">' . esc_html__('تنظیمات ذخیره شد.', 'erfansanat-pro') . '</div>';
-        }
-        if ($reset) {
-            echo '<div class="esp-notice esp-notice--ok">' . esc_html__('این بخش به مقادیر پیش‌فرض برگشت.', 'erfansanat-pro') . '</div>';
-        }
+        echo '<div class="esp-toast" data-esp-toast hidden></div>';
 
         echo '<header class="esp-panel__pagehead">';
+        echo '<p class="esp-kicker">' . esc_html((string) ($clusters[$tab['cluster'] ?? ''] ?? __('تنظیمات قالب', 'erfansanat-pro'))) . '</p>';
         echo '<h1>' . esc_html((string) $tab['title']) . '</h1>';
+        if (!empty($tab['subtitle'])) {
+            echo '<p class="esp-lede">' . esc_html((string) $tab['subtitle']) . '</p>';
+        }
         echo '</header>';
 
-        if ($tabKey === 'dashboard') {
+        if ($isDash) {
             $this->renderDashboard();
         } else {
             $this->renderForm($tabKey, (string) $tab['slug']);
         }
 
-        echo '</div></div></div></div>';
+        echo '</div></div>';
+
+        if (!$isDash) {
+            echo '<footer class="esp-panel__dock">';
+            echo '<span class="esp-panel__dock-status" data-esp-dirty-label>' . esc_html__('همه تغییرات ذخیره شده‌اند', 'erfansanat-pro') . '</span>';
+            echo '<span class="esp-panel__dock-hint">' . esc_html__('Ctrl / ⌘ + S برای ذخیره سریع', 'erfansanat-pro') . '</span>';
+            echo '<button type="submit" form="esp-panel-form" class="esp-btn esp-btn--gold" data-esp-save>' . esc_html__('ذخیره تغییرات', 'erfansanat-pro') . '</button>';
+            echo '</footer>';
+        }
+
+        echo '<div class="esp-modal" data-esp-reset-modal hidden>';
+        echo '<div class="esp-modal__card" role="dialog" aria-modal="true" aria-labelledby="esp-reset-title">';
+        echo '<h3 id="esp-reset-title">' . esc_html__('بازنشانی این بخش؟', 'erfansanat-pro') . '</h3>';
+        echo '<p>' . esc_html__('فقط فیلدهای همین صفحه به پیش‌فرض قالب برمی‌گردند. بقیه تنظیمات دست نمی‌خورند.', 'erfansanat-pro') . '</p>';
+        echo '<div class="esp-modal__actions">';
+        echo '<button type="button" class="esp-btn esp-btn--light" data-esp-reset-cancel>' . esc_html__('انصراف', 'erfansanat-pro') . '</button>';
+        echo '<button type="submit" form="esp-panel-form" class="esp-btn esp-btn--danger" name="esp_reset" value="1">' . esc_html__('بازنشانی', 'erfansanat-pro') . '</button>';
+        echo '</div></div></div>';
+
+        if ($saved) {
+            echo '<div data-esp-flash="saved" hidden></div>';
+        }
+        if ($reset) {
+            echo '<div data-esp-flash="reset" hidden></div>';
+        }
+
+        echo '</div></div>';
     }
 
     private function renderForm(string $tabKey, string $slug): void
     {
+        $sections = PanelSchema::sections($tabKey);
+
+        if (count($sections) > 2) {
+            echo '<nav class="esp-toc" aria-label="' . esc_attr__('بخش‌های این صفحه', 'erfansanat-pro') . '">';
+            foreach ($sections as $i => $section) {
+                $id = 'esp-sec-' . $i;
+                echo '<a href="#' . esc_attr($id) . '">' . esc_html((string) $section['title']) . '</a>';
+            }
+            echo '</nav>';
+        }
+
         echo '<form id="esp-panel-form" class="esp-panel__form" method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
         echo '<input type="hidden" name="action" value="esp_save_panel" />';
         echo '<input type="hidden" name="esp_tab" value="' . esc_attr($tabKey) . '" />';
@@ -168,8 +235,13 @@ final class Panel
 
         Fields::setContext('post');
 
-        foreach (PanelSchema::sections($tabKey) as $section) {
-            echo '<section class="esp-card">';
+        if ($tabKey === 'appearance') {
+            $this->renderAppearancePreview();
+        }
+
+        foreach ($sections as $i => $section) {
+            $id = 'esp-sec-' . $i;
+            echo '<section class="esp-card" id="' . esc_attr($id) . '">';
             echo '<header class="esp-card__head">';
             echo '<h2>' . esc_html((string) $section['title']) . '</h2>';
             if (!empty($section['description'])) {
@@ -184,9 +256,6 @@ final class Panel
             echo '</div></div></section>';
         }
 
-        echo '<div class="esp-panel__form-foot">';
-        echo '<button type="submit" class="esp-btn esp-btn--gold">' . esc_html__('ذخیره تغییرات', 'erfansanat-pro') . '</button>';
-        echo '</div>';
         echo '</form>';
     }
 
@@ -201,14 +270,22 @@ final class Panel
         $name  = $this->fieldName($key);
         $value = Options::get($key);
         $args  = $field;
-        unset($args['key'], $args['type'], $args['label'], $args['subfields'], $args['choices']);
+        unset($args['key'], $args['type'], $args['label'], $args['subfields'], $args['choices'], $args['depends']);
 
-        if (!empty($field['class'])) {
-            $args['class'] = (string) $field['class'];
+        $args['search'] = trim($label . ' ' . (string) ($field['help'] ?? '') . ' ' . $key);
+
+        if (!empty($field['depends'])) {
+            $args['depends'] = $this->fieldName((string) $field['depends']);
+        }
+
+        if ($type === 'toggle') {
+            $args['layout']   = 'row';
+            $args['on_label'] = '';
+            $args['class']    = trim(($args['class'] ?? '') . ' esp-field--row');
         }
 
         match ($type) {
-            'toggle' => Fields::trueFalse($name, $label, $value === true || $value === 'true' || $value === '1' ? 'true' : 'false', $args),
+            'toggle' => Fields::trueFalse($name, $label, $this->boolString($value), $args),
             'textarea' => Fields::textarea($name, $label, $value, $args),
             'url' => Fields::url($name, $label, $value, $args),
             'number' => Fields::number($name, $label, $value, $args),
@@ -228,97 +305,178 @@ final class Panel
         };
     }
 
+    private function boolString(mixed $value): string
+    {
+        if (is_bool($value)) {
+            return $value ? 'true' : 'false';
+        }
+
+        return in_array((string) $value, ['true', '1', 'yes', 'on'], true) ? 'true' : 'false';
+    }
+
+    private function renderAppearancePreview(): void
+    {
+        echo '<section class="esp-card esp-preview-card">';
+        echo '<header class="esp-card__head"><h2>' . esc_html__('پیش‌نمایش زنده', 'erfansanat-pro') . '</h2>';
+        echo '<p>' . esc_html__('با تغییر رنگ‌ها، این کارت همان لحظه به‌روز می‌شود. برای اعمال روی سایت ذخیره کنید.', 'erfansanat-pro') . '</p></header>';
+        echo '<div class="esp-card__body">';
+        echo '<div class="esp-theme-preview" data-esp-theme-preview>';
+        echo '<div class="esp-theme-preview__bar">';
+        echo '<span>' . esc_html(Options::string('brand.site_name_fa') !== '' ? Options::string('brand.site_name_fa') : __('عرفان صنعت', 'erfansanat-pro')) . '</span>';
+        echo '<em>' . esc_html(Options::string('header.cta_text', __('درخواست مشاوره', 'erfansanat-pro'))) . '</em>';
+        echo '</div>';
+        echo '<div class="esp-theme-preview__page">';
+        echo '<strong>' . esc_html__('روشنایی صنعتی، دقیق و ماندگار', 'erfansanat-pro') . '</strong>';
+        echo '<p>' . esc_html__('نمونه متن بدنه با رنگ ثانویه. دکمه‌ها از طلایی اصلی استفاده می‌کنند.', 'erfansanat-pro') . '</p>';
+        echo '<span class="esp-theme-preview__btn">' . esc_html__('مشاهده محصولات', 'erfansanat-pro') . '</span>';
+        echo '</div></div></div></section>';
+    }
+
     private function renderDashboard(): void
     {
         $products = wp_count_posts('product');
         $projects = wp_count_posts(ProjectsCPT::POST_TYPE);
         $posts    = wp_count_posts('post');
-
-        $productCount = isset($products->publish) ? (int) $products->publish : 0;
-        $projectCount = isset($projects->publish) ? (int) $projects->publish : 0;
-        $postCount    = isset($posts->publish) ? (int) $posts->publish : 0;
-        $woo          = class_exists('WooCommerce');
+        $woo      = class_exists('WooCommerce');
 
         echo '<div class="esp-stats">';
-        $this->statCard(__('محصولات', 'erfansanat-pro'), (string) $productCount, admin_url('edit.php?post_type=product'));
-        $this->statCard(__('پروژه‌ها', 'erfansanat-pro'), (string) $projectCount, admin_url('edit.php?post_type=projects'));
-        $this->statCard(__('مقالات', 'erfansanat-pro'), (string) $postCount, admin_url('edit.php'));
+        $this->statCard(__('محصول', 'erfansanat-pro'), (string) ((int) ($products->publish ?? 0)), admin_url('edit.php?post_type=product'), __('منتشرشده', 'erfansanat-pro'));
+        $this->statCard(__('پروژه', 'erfansanat-pro'), (string) ((int) ($projects->publish ?? 0)), admin_url('edit.php?post_type=projects'), __('منتشرشده', 'erfansanat-pro'));
+        $this->statCard(__('مقاله', 'erfansanat-pro'), (string) ((int) ($posts->publish ?? 0)), admin_url('edit.php'), __('بلاگ', 'erfansanat-pro'));
         $this->statCard(
-            __('ووکامرس', 'erfansanat-pro'),
-            $woo ? __('فعال', 'erfansanat-pro') : __('غیرفعال', 'erfansanat-pro'),
-            $woo ? admin_url('admin.php?page=wc-settings') : ''
+            __('فروشگاه', 'erfansanat-pro'),
+            $woo ? __('فعال', 'erfansanat-pro') : __('خاموش', 'erfansanat-pro'),
+            $woo ? admin_url('admin.php?page=wc-admin') : '',
+            'WooCommerce'
         );
         echo '</div>';
 
-        echo '<div class="esp-grid esp-grid--2">';
+        $checks = $this->setupChecks();
+        $total  = count($checks);
+        $done   = count(array_filter($checks, static fn(array $c): bool => $c['ok']));
+        $pct    = $total > 0 ? (int) round(($done / $total) * 100) : 100;
 
-        echo '<section class="esp-card"><header class="esp-card__head"><h2>' . esc_html__('وضعیت ماژول‌ها', 'erfansanat-pro') . '</h2>';
-        echo '<p>' . esc_html__('هر ماژول از همین پنل روشن یا خاموش می‌شود.', 'erfansanat-pro') . '</p></header>';
-        echo '<div class="esp-card__body"><ul class="esp-status">';
-        $this->statusRow(__('Hreflang', 'erfansanat-pro'), Options::bool('hreflang.enable', true), 'esp-panel-seo');
-        $this->statusRow(__('شمارنده بازدید', 'erfansanat-pro'), Options::bool('views.enable', true), 'esp-panel-seo');
-        $this->statusRow(__('جستجوی هدر', 'erfansanat-pro'), Options::bool('header.show_search', true), 'esp-panel-chrome');
-        $this->statusRow(__('نمونه رنگ متغیر', 'erfansanat-pro'), Options::bool('shop.swatches_enable', true), 'esp-panel-shop');
-        $this->statusRow(__('حالت کاتالوگ', 'erfansanat-pro'), Options::bool('shop.catalog_mode', false), 'esp-panel-shop');
-        $this->statusRow(__('فیلتر پروژه‌ها', 'erfansanat-pro'), Options::bool('projects.show_filters', true), 'esp-panel-projects');
-        $this->statusRow(__('حذف ایموجی', 'erfansanat-pro'), Options::bool('optimizer.emoji', true), 'esp-panel-optimizer');
+        echo '<section class="esp-card">';
+        echo '<header class="esp-card__head">';
+        echo '<h2>' . esc_html__('راه‌اندازی سایت', 'erfansanat-pro') . '</h2>';
+        echo '<p>' . esc_html(sprintf(
+            /* translators: 1 done, 2 total */
+            __('%1$d از %2$d مورد ضروری انجام شده. موارد باقی‌مانده را به ترتیب ببندید.', 'erfansanat-pro'),
+            $done,
+            $total
+        )) . '</p></header>';
+        echo '<div class="esp-card__body">';
+        echo '<div class="esp-progress" aria-hidden="true"><span style="width:' . esc_attr((string) $pct) . '%"></span></div>';
+        echo '<p class="esp-progress__label">' . esc_html($pct . '%') . '</p>';
+        echo '<ul class="esp-checks">';
+        foreach ($checks as $check) {
+            echo '<li class="' . ($check['ok'] ? 'is-done' : '') . '">';
+            echo '<span class="esp-checks__mark" aria-hidden="true"></span>';
+            echo '<div><strong>' . esc_html($check['label']) . '</strong>';
+            echo '<span>' . esc_html($check['hint']) . '</span></div>';
+            echo '<a href="' . esc_url($check['url']) . '">' . esc_html($check['ok'] ? __('ویرایش', 'erfansanat-pro') : __('انجام', 'erfansanat-pro')) . '</a>';
+            echo '</li>';
+        }
         echo '</ul></div></section>';
 
-        echo '<section class="esp-card"><header class="esp-card__head"><h2>' . esc_html__('میان‌برها', 'erfansanat-pro') . '</h2>';
-        echo '<p>' . esc_html__('ویرایش محتوا و موقعیت‌های قالب.', 'erfansanat-pro') . '</p></header>';
+        echo '<div class="esp-grid esp-grid--2">';
+        echo '<section class="esp-card"><header class="esp-card__head"><h2>' . esc_html__('وضعیت ماژول‌ها', 'erfansanat-pro') . '</h2>';
+        echo '<p>' . esc_html__('برای تغییر، روی هر ردیف کلیک کنید.', 'erfansanat-pro') . '</p></header>';
+        echo '<div class="esp-card__body"><ul class="esp-status">';
+        $this->statusRow(__('زبان‌های جایگزین (hreflang)', 'erfansanat-pro'), Options::bool('hreflang.enable', true), 'esp-panel-seo');
+        $this->statusRow(__('شمارنده بازدید', 'erfansanat-pro'), Options::bool('views.enable', true), 'esp-panel-seo');
+        $this->statusRow(__('جستجوی هدر', 'erfansanat-pro'), Options::bool('header.show_search', true), 'esp-panel-chrome');
+        $this->statusRow(__('حالت کاتالوگ', 'erfansanat-pro'), Options::bool('shop.catalog_mode', false), 'esp-panel-shop', true);
+        $this->statusRow(__('فیلتر پروژه‌ها', 'erfansanat-pro'), Options::bool('projects.show_filters', true), 'esp-panel-projects');
+        $this->statusRow(__('اسلایدر صفحه اصلی', 'erfansanat-pro'), Options::bool('home.hero_enable', true), 'esp-panel-home');
+        echo '</ul></div></section>';
+
+        echo '<section class="esp-card"><header class="esp-card__head"><h2>' . esc_html__('کارهای روزمره', 'erfansanat-pro') . '</h2>';
+        echo '<p>' . esc_html__('ویرایش محتوا، بدون گشتن در منوی وردپرس.', 'erfansanat-pro') . '</p></header>';
         echo '<div class="esp-card__body"><div class="esp-shortcuts">';
-        $this->shortcut(admin_url('nav-menus.php'), __('فهرست‌ها', 'erfansanat-pro'), __('مگا‌منو، موبایل، لندینگ', 'erfansanat-pro'));
-        $this->shortcut(admin_url('customize.php'), __('سفارشی‌ساز', 'erfansanat-pro'), __('لوگوی وردپرس و هویت سایت', 'erfansanat-pro'));
-        $this->shortcut(admin_url('edit.php?post_type=product'), __('محصولات', 'erfansanat-pro'), __('متاباکس شناسه، FAQ، گالری', 'erfansanat-pro'));
-        $this->shortcut(admin_url('edit.php?post_type=projects'), __('پروژه‌ها', 'erfansanat-pro'), __('نوع پروژه و محل', 'erfansanat-pro'));
-        $this->shortcut(admin_url('edit-tags.php?taxonomy=product_cat&post_type=product'), __('دسته‌بندی محصولات', 'erfansanat-pro'), __('تصویر و FAQ دسته', 'erfansanat-pro'));
-        $this->shortcut(admin_url('edit-tags.php?taxonomy=project_type&post_type=projects'), __('انواع پروژه', 'erfansanat-pro'), __('تاکسونومی سلسله‌مراتبی', 'erfansanat-pro'));
-        $this->shortcut(admin_url('edit-tags.php?taxonomy=city&post_type=projects'), __('محل پروژه‌ها', 'erfansanat-pro'), __('تاکسونومی شهر', 'erfansanat-pro'));
-        $this->shortcut(admin_url('widgets.php'), __('ابزارک‌ها', 'erfansanat-pro'), __('سایدبار کلاسیک', 'erfansanat-pro'));
+        $this->shortcut(admin_url('post-new.php?post_type=product'), __('افزودن محصول', 'erfansanat-pro'), __('شناسه، گالری، FAQ', 'erfansanat-pro'));
+        $this->shortcut(admin_url('post-new.php?post_type=projects'), __('افزودن پروژه', 'erfansanat-pro'), __('تصاویر و محصول مرتبط', 'erfansanat-pro'));
+        $this->shortcut(admin_url('nav-menus.php'), __('فهرست‌های سایت', 'erfansanat-pro'), __('مگامنو، موبایل، لندینگ', 'erfansanat-pro'));
+        $this->shortcut(admin_url('edit-tags.php?taxonomy=product_cat&post_type=product'), __('دسته‌بندی محصولات', 'erfansanat-pro'), __('تصویر و سوالات دسته', 'erfansanat-pro'));
+        $this->shortcut(admin_url('edit-tags.php?taxonomy=project_type&post_type=projects'), __('انواع پروژه', 'erfansanat-pro'), __('فیلتر آرشیو پروژه‌ها', 'erfansanat-pro'));
+        $this->shortcut(admin_url('widgets.php'), __('ابزارک فوتر', 'erfansanat-pro'), __('ستون‌های فوتر و سایدبار', 'erfansanat-pro'));
         echo '</div></div></section>';
-
         echo '</div>';
-
-        echo '<section class="esp-card"><header class="esp-card__head"><h2>' . esc_html__('نقشه قابلیت‌ها', 'erfansanat-pro') . '</h2>';
-        echo '<p>' . esc_html__('هر قابلیت قالب یک صفحه ویرایش در این پنل دارد.', 'erfansanat-pro') . '</p></header>';
-        echo '<div class="esp-card__body"><div class="esp-map">';
-        $map = [
-            'esp-panel-brand'      => __('لوگو، نام برند، تماس، شبکه‌های اجتماعی، نقشه', 'erfansanat-pro'),
-            'esp-panel-chrome'     => __('هدر چسبان، مگامنو، جستجو، سبد، CTA، فوتر، اینماد', 'erfansanat-pro'),
-            'esp-panel-home'       => __('هیرو Swiper، درباره، محصولات، پروژه‌ها، آمار، CTA، برندها', 'erfansanat-pro'),
-            'esp-panel-shop'       => __('کاتالوگ، تعداد، تب‌ها، شناسه‌ها، گالری، quantity، swatches', 'erfansanat-pro'),
-            'esp-panel-projects'   => __('آرشیو، فیلتر نوع/شهر، محصولات مرتبط پروژه', 'erfansanat-pro'),
-            'esp-panel-seo'        => __('hreflang سه‌زبانه و شمارنده‌های number-viewc', 'erfansanat-pro'),
-            'esp-panel-appearance' => __('پالت طلایی صنعتی و فونت', 'erfansanat-pro'),
-            'esp-panel-optimizer'  => __('emoji، embed، migrate، REST head، dashicons', 'erfansanat-pro'),
-            'esp-panel-scripts'    => __('GTM و کدهای head/body/footer', 'erfansanat-pro'),
-        ];
-        $tabIndex = PanelSchema::tabs();
-        foreach ($map as $page => $desc) {
-            $tabId = str_replace('esp-panel-', '', $page);
-            $label = isset($tabIndex[$tabId]['menu']) ? (string) $tabIndex[$tabId]['menu'] : $page;
-            echo '<a class="esp-map__item" href="' . esc_url(admin_url('admin.php?page=' . $page)) . '">';
-            echo '<strong>' . esc_html($label) . '</strong>';
-            echo '<span>' . esc_html($desc) . '</span></a>';
-        }
-        echo '</div></div></section>';
     }
 
-    private function statCard(string $label, string $value, string $url): void
+    /**
+     * @return array<int, array{ok:bool,label:string,hint:string,url:string}>
+     */
+    private function setupChecks(): array
     {
-        $tag = $url !== '' ? 'a' : 'div';
+        $hero = Meta::normalizeRepeater(Options::get('home.hero', []));
+        $menu = has_nav_menu('main-mega-menu');
+
+        return [
+            [
+                'ok'    => Options::int('brand.logo') > 0,
+                'label' => __('لوگوی سایت', 'erfansanat-pro'),
+                'hint'  => __('در هدر و نتایج گوگل دیده می‌شود.', 'erfansanat-pro'),
+                'url'   => admin_url('admin.php?page=esp-panel-brand'),
+            ],
+            [
+                'ok'    => Options::string('contact.phone') !== '' || Options::string('contact.mobile') !== '',
+                'label' => __('شماره تماس', 'erfansanat-pro'),
+                'hint'  => __('برای هدر، فوتر و دکمه تماس.', 'erfansanat-pro'),
+                'url'   => admin_url('admin.php?page=esp-panel-brand'),
+            ],
+            [
+                'ok'    => Options::string('contact.address') !== '',
+                'label' => __('آدرس مجموعه', 'erfansanat-pro'),
+                'hint'  => __('در فوتر و صفحه تماس.', 'erfansanat-pro'),
+                'url'   => admin_url('admin.php?page=esp-panel-brand'),
+            ],
+            [
+                'ok'    => $menu,
+                'label' => __('منوی اصلی', 'erfansanat-pro'),
+                'hint'  => __('یک فهرست به موقعیت «منوی اصلی مگا منو» وصل کنید.', 'erfansanat-pro'),
+                'url'   => admin_url('nav-menus.php'),
+            ],
+            [
+                'ok'    => $hero !== [] || !Options::bool('home.hero_enable', true),
+                'label' => __('اسلاید صفحه اصلی', 'erfansanat-pro'),
+                'hint'  => __('حداقل یک اسلاید با تصویر و عنوان.', 'erfansanat-pro'),
+                'url'   => admin_url('admin.php?page=esp-panel-home'),
+            ],
+            [
+                'ok'    => Options::string('header.cta_url') !== '',
+                'label' => __('لینک دکمه مشاوره', 'erfansanat-pro'),
+                'hint'  => __('دکمه طلایی هدر به کجا برود؟', 'erfansanat-pro'),
+                'url'   => admin_url('admin.php?page=esp-panel-chrome'),
+            ],
+        ];
+    }
+
+    private function statCard(string $label, string $value, string $url, string $hint = ''): void
+    {
+        $tag  = $url !== '' ? 'a' : 'div';
         $href = $url !== '' ? ' href="' . esc_url($url) . '"' : '';
         echo '<' . $tag . ' class="esp-stat"' . $href . '>';
         echo '<span class="esp-stat__value">' . esc_html($value) . '</span>';
         echo '<span class="esp-stat__label">' . esc_html($label) . '</span>';
+        if ($hint !== '') {
+            echo '<span class="esp-stat__hint">' . esc_html($hint) . '</span>';
+        }
         echo '</' . $tag . '>';
     }
 
-    private function statusRow(string $label, bool $on, string $page): void
+    private function statusRow(string $label, bool $on, string $page, bool $warnOn = false): void
     {
+        $pillClass = 'esp-pill';
+        if ($on && $warnOn) {
+            $pillClass .= ' is-warn';
+        } elseif ($on) {
+            $pillClass .= ' is-on';
+        }
+
         echo '<li>';
         echo '<a href="' . esc_url(admin_url('admin.php?page=' . $page)) . '">' . esc_html($label) . '</a>';
-        echo '<span class="esp-pill' . ($on ? ' is-on' : '') . '">' . esc_html($on ? __('روشن', 'erfansanat-pro') : __('خاموش', 'erfansanat-pro')) . '</span>';
+        echo '<span class="' . esc_attr($pillClass) . '">' . esc_html($on ? __('روشن', 'erfansanat-pro') : __('خاموش', 'erfansanat-pro')) . '</span>';
         echo '</li>';
     }
 
@@ -358,6 +516,7 @@ final class Panel
                 }
             }
             Options::save($all);
+            update_option(self::MODIFIED_KEY, time(), false);
             wp_safe_redirect(admin_url('admin.php?page=' . $page . '&reset=1'));
             exit;
         }
@@ -373,6 +532,7 @@ final class Panel
         }
 
         Options::save($all);
+        update_option(self::MODIFIED_KEY, time(), false);
 
         wp_safe_redirect(admin_url('admin.php?page=' . $page . '&updated=1'));
         exit;
@@ -448,10 +608,10 @@ final class Panel
             $allEmpty = true;
 
             foreach ($subfields as $sub) {
-                $key  = $sub['key'];
-                $type = $sub['type'] ?? 'text';
-                $val  = $row[$key] ?? '';
-                $val  = is_array($val) ? '' : (string) $val;
+                $subKey = $sub['key'];
+                $type   = $sub['type'] ?? 'text';
+                $val    = $row[$subKey] ?? '';
+                $val    = is_array($val) ? '' : (string) $val;
 
                 $sanitized = match ($type) {
                     'url' => esc_url_raw($val),
@@ -460,7 +620,7 @@ final class Panel
                     default => sanitize_text_field($val),
                 };
 
-                $item[$key] = $sanitized;
+                $item[$subKey] = $sanitized;
                 if ((is_string($sanitized) && trim($sanitized) !== '') || (is_int($sanitized) && $sanitized > 0)) {
                     $allEmpty = false;
                 }

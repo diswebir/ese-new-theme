@@ -524,5 +524,189 @@
     bindRelation();
     bindTerms();
     bindColor();
+    bindPanel();
   });
+
+  const bindPanel = () => {
+    if (!window.espAdmin || !espAdmin.isPanel) {
+      return;
+    }
+
+    const i18n = espAdmin.i18n || {};
+    const form = document.getElementById('esp-panel-form');
+    const dirtyLabel = document.querySelector('[data-esp-dirty-label]');
+    const toast = document.querySelector('[data-esp-toast]');
+    const search = document.querySelector('.esp-panel__search');
+    const results = document.querySelector('.esp-panel__search-results');
+    const modal = document.querySelector('[data-esp-reset-modal]');
+    let dirty = false;
+
+    const setDirty = (value) => {
+      dirty = value;
+      document.body.classList.toggle('esp-is-dirty', value);
+      if (dirtyLabel) {
+        dirtyLabel.textContent = value ? i18n.unsaved : i18n.savedAll;
+      }
+    };
+
+    const applyDepends = () => {
+      document.querySelectorAll('[data-esp-depends]').forEach((el) => {
+        const name = el.getAttribute('data-esp-depends') || '';
+        const want = el.getAttribute('data-esp-depends-value') || 'true';
+        const input = document.querySelector(`.esp-switch__input[name="${CSS.escape(name)}"]`);
+        const on = !!(input && input.checked);
+        el.hidden = want === 'true' ? !on : on;
+      });
+    };
+
+    const syncPreview = () => {
+      const preview = document.querySelector('[data-esp-theme-preview]');
+      if (!preview) {
+        return;
+      }
+      document.querySelectorAll('[data-esp-css-var]').forEach((wrap) => {
+        const key = wrap.getAttribute('data-esp-css-var');
+        const input = wrap.querySelector('.esp-color__text');
+        if (key && input && input.value) {
+          preview.style.setProperty(key, input.value);
+        }
+      });
+    };
+
+    const showToast = (message) => {
+      if (!toast || !message) {
+        return;
+      }
+      toast.textContent = message;
+      toast.hidden = false;
+      toast.classList.add('is-show');
+      window.setTimeout(() => toast.classList.remove('is-show'), 3400);
+    };
+
+    const flash = document.querySelector('[data-esp-flash]');
+    if (flash) {
+      showToast(flash.getAttribute('data-esp-flash') === 'reset' ? i18n.resetToast : i18n.savedToast);
+      if (window.history.replaceState) {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('updated');
+        url.searchParams.delete('reset');
+        window.history.replaceState({}, '', url);
+      }
+    }
+
+    applyDepends();
+    syncPreview();
+
+    document.addEventListener('change', (e) => {
+      if (e.target instanceof Element && e.target.classList.contains('esp-switch__input')) {
+        applyDepends();
+      }
+    });
+
+    document.addEventListener('input', (e) => {
+      if (e.target instanceof Element && e.target.closest('[data-esp-css-var]')) {
+        syncPreview();
+      }
+    });
+
+    if (form) {
+      form.addEventListener('input', () => setDirty(true));
+      form.addEventListener('change', () => setDirty(true));
+      form.addEventListener('submit', () => setDirty(false));
+    }
+
+    window.addEventListener('beforeunload', (e) => {
+      if (!dirty) {
+        return;
+      }
+      e.preventDefault();
+      e.returnValue = '';
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) {
+        e.preventDefault();
+        form?.requestSubmit();
+      }
+    });
+
+    document.querySelector('[data-esp-reset-open]')?.addEventListener('click', () => {
+      if (modal) {
+        modal.hidden = false;
+      }
+    });
+    document.querySelector('[data-esp-reset-cancel]')?.addEventListener('click', () => {
+      if (modal) {
+        modal.hidden = true;
+      }
+    });
+    modal?.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.hidden = true;
+      }
+    });
+
+    const lower = (value) => String(value || '').toLowerCase();
+
+    const runSearch = (query) => {
+      const q = lower(query.trim());
+      document.querySelectorAll('[data-esp-q]').forEach((el) => {
+        const hay = el.getAttribute('data-esp-q') || '';
+        el.classList.toggle('is-search-hidden', q !== '' && !hay.includes(q));
+      });
+      document.querySelectorAll('.esp-card').forEach((card) => {
+        const fields = [...card.querySelectorAll('.esp-field')];
+        if (!fields.length) {
+          return;
+        }
+        const visible = fields.some((field) => !field.classList.contains('is-search-hidden') && !field.hidden);
+        card.classList.toggle('is-search-hidden', q !== '' && !visible);
+      });
+
+      document.querySelectorAll('[data-esp-nav]').forEach((item) => {
+        const text = lower(item.textContent);
+        item.classList.toggle('is-search-hidden', q !== '' && !text.includes(q));
+      });
+
+      if (!results) {
+        return;
+      }
+      if (q === '') {
+        results.hidden = true;
+        results.innerHTML = '';
+        return;
+      }
+
+      const hits = (espAdmin.panelIndex || [])
+        .filter((item) => lower(`${item.label} ${item.hint} ${item.title} ${item.section}`).includes(q))
+        .slice(0, 8);
+
+      if (!hits.length) {
+        results.innerHTML = `<div class="esp-search-empty">${i18n.noResults || ''}</div>`;
+        results.hidden = false;
+        return;
+      }
+
+      results.innerHTML = hits
+        .map(
+          (item) =>
+            `<a href="${espAdmin.panelBase}${encodeURIComponent(item.slug)}"><strong>${escapeHtml(item.label)}</strong><small>${escapeHtml(item.title)}${item.section ? ' · ' + escapeHtml(item.section) : ''}</small></a>`
+        )
+        .join('');
+      results.hidden = false;
+    };
+
+    search?.addEventListener('input', (e) => {
+      runSearch(e.target.value || '');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!(e.target instanceof Element)) {
+        return;
+      }
+      if (!e.target.closest('.esp-panel__search-wrap') && results) {
+        results.hidden = true;
+      }
+    });
+  };
 })();
