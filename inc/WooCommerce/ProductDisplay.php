@@ -39,7 +39,19 @@ final class ProductDisplay
         add_action('woocommerce_after_single_product_summary', [$this, 'tabs'], 8);
         add_action('woocommerce_after_single_product_summary', [$this, 'relatedProjects'], 22);
         add_action('wp_footer', [$this, 'stickyCart']);
+        add_action('woocommerce_before_add_to_cart_form', [$this, 'cartAnchorOpen']);
+        add_action('woocommerce_after_add_to_cart_form', [$this, 'cartAnchorClose']);
         add_filter('woocommerce_product_get_gallery_image_ids', [$this, 'mergeGallery'], 10, 2);
+    }
+
+    public function cartAnchorOpen(): void
+    {
+        echo '<div id="esp-product-cart">';
+    }
+
+    public function cartAnchorClose(): void
+    {
+        echo '</div>';
     }
 
     public function reshapeSingle(): void
@@ -267,7 +279,7 @@ final class ProductDisplay
             $panels[] = [
                 'id'    => 'desc',
                 'label' => __('توضیحات', 'erfansanat-pro'),
-                'html'  => '<div class="esp-entry__content">' . wp_kses_post(apply_filters('the_content', $content)) . '</div>',
+                'html'  => '<div class="esp-entry__content">' . wp_kses_post(wpautop(do_shortcode($content))) . '</div>',
             ];
         }
 
@@ -428,7 +440,7 @@ final class ProductDisplay
         if (method_exists($product, 'get_price_html')) {
             echo '<span class="esp-sticky-cart__price">' . wp_kses_post($product->get_price_html()) . '</span>';
         }
-        echo '<a class="esp-btn esp-btn--gold" href="#product-' . esc_attr((string) get_the_ID()) . '">' . esc_html__('افزودن به سبد', 'erfansanat-pro') . '</a>';
+        echo '<a class="esp-btn esp-btn--gold" href="#esp-product-cart">' . esc_html__('افزودن به سبد', 'erfansanat-pro') . '</a>';
         echo '</div></div>';
     }
 

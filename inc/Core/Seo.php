@@ -120,6 +120,58 @@ final class Seo
         }
 
         echo '<script type="application/ld+json">' . $json . '</script>' . "\n";
+
+        $this->printProductJsonLd();
+    }
+
+    private function printProductJsonLd(): void
+    {
+        if (!function_exists('is_product') || !is_product() || !function_exists('wc_get_product')) {
+            return;
+        }
+
+        $product = wc_get_product(get_the_ID());
+        if (!$product instanceof \WC_Product) {
+            return;
+        }
+
+        $data = [
+            '@context'    => 'https://schema.org',
+            '@type'       => 'Product',
+            'name'        => $product->get_name(),
+            'url'         => get_permalink($product->get_id()),
+            'description' => wp_strip_all_tags($product->get_short_description() ?: $product->get_description()),
+        ];
+
+        $sku = (string) $product->get_sku();
+        if ($sku !== '') {
+            $data['sku'] = $sku;
+        }
+
+        $img = wp_get_attachment_image_url((int) $product->get_image_id(), 'full');
+        if (is_string($img) && $img !== '') {
+            $data['image'] = $img;
+        }
+
+        $price = $product->get_price();
+        if (!Options::bool('shop.catalog_mode', false) && $price !== null && $price !== '') {
+            $data['offers'] = [
+                '@type'         => 'Offer',
+                'url'           => get_permalink($product->get_id()),
+                'priceCurrency' => get_woocommerce_currency(),
+                'price'         => $price,
+                'availability'  => $product->is_in_stock()
+                    ? 'https://schema.org/InStock'
+                    : 'https://schema.org/OutOfStock',
+            ];
+        }
+
+        $json = wp_json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        if (!is_string($json) || $json === '') {
+            return;
+        }
+
+        echo '<script type="application/ld+json">' . $json . '</script>' . "\n";
     }
 
     private function siteName(): string

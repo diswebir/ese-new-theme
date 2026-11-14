@@ -25,6 +25,10 @@
   color: #fff;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body.esp-theme {
   margin: 0;
   font-family: var(--esp-font, Tahoma, sans-serif);
@@ -148,6 +152,13 @@ a {
   border: 0;
 }
 
+.esp-header--transparent.is-stuck {
+  position: sticky;
+  background: color-mix(in srgb, var(--esp-bg) 94%, #fff);
+  color: var(--esp-ink);
+  border-bottom: 1px solid color-mix(in srgb, var(--esp-ink) 8%, transparent);
+}
+
 .esp-header__inner {
   min-height: 76px;
 }
@@ -173,10 +184,18 @@ a {
 
 .esp-nav__list {
   display: flex;
-  gap: 1.25rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 1.1rem;
   list-style: none;
   margin: 0;
   padding: 0;
+}
+
+.esp-nav__list > li > a {
+  display: inline-block;
+  padding: 0.45rem 0;
+  white-space: nowrap;
 }
 
 .esp-nav__list ul {
@@ -209,6 +228,12 @@ a {
   align-items: center;
   gap: 0.35rem;
   font-weight: 600;
+}
+
+@media (min-width: 1100px) {
+  .esp-header__phone {
+    display: inline-flex;
+  }
 }
 
 .esp-header__menu {
@@ -293,6 +318,12 @@ a {
   padding: 1.25rem;
   border-radius: var(--esp-radius);
   position: relative;
+}
+
+.esp-search-overlay__card > .esp-iconbtn {
+  position: absolute;
+  top: 8px;
+  left: 8px;
 }
 
 .esp-search {
@@ -504,6 +535,15 @@ a {
   box-shadow: 0 12px 40px rgb(0 0 0 / 0.16);
 }
 
+body.esp-has-bottom-nav .esp-cookie {
+  bottom: 84px;
+}
+
+body.esp-has-bottom-nav .esp-float--wa,
+body.esp-has-bottom-nav .esp-float--top {
+  bottom: 96px;
+}
+
 /* Home */
 .esp-hero {
   position: relative;
@@ -531,11 +571,13 @@ body.esp-header-transparent .esp-hero {
   display: flex;
 }
 
-.esp-hero__copy h1 {
+.esp-hero__copy h1,
+.esp-hero__copy h2 {
   font-size: clamp(1.8rem, 4vw, 3.2rem);
   max-width: 16ch;
   line-height: 1.25;
   margin: 0 0 0.75rem;
+  font-weight: 700;
 }
 
 .esp-hero__nav {
@@ -1050,11 +1092,13 @@ ul.products > li .esp-card-item {
   margin: 1rem 0;
 }
 
-.esp-inquiry-btn {
+.esp-inquiry-btn,
+.esp-card-item__cart {
   display: inline-block;
-  margin-top: 0.35rem;
+  margin-top: 0.45rem;
   color: var(--esp-gold-dark);
   font-weight: 600;
+  font-size: 0.88rem;
 }
 
 .woocommerce table.shop_table {

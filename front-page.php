@@ -34,7 +34,8 @@ if (esp_bool('home.hero_enable', true)) {
             echo '<article class="esp-hero__slide' . ($i === 0 ? ' is-active' : '') . '"' . ($src ? ' style="--esp-hero:url(' . esc_url($src) . ')"' : '') . '>';
             echo '<div class="esp-container esp-hero__copy">';
             if ($title !== '') {
-                echo '<h1>' . esc_html($title) . '</h1>';
+                $tag = $i === 0 ? 'h1' : 'h2';
+                echo '<' . $tag . '>' . esc_html($title) . '</' . $tag . '>';
             }
             if ($sub !== '') {
                 echo '<p>' . esc_html($sub) . '</p>';

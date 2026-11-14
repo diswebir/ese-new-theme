@@ -17,6 +17,22 @@
     if (el) el.hidden = false;
   };
 
+  const esc = (value) =>
+    String(value ?? '').replace(/[&<>"']/g, (ch) => {
+      switch (ch) {
+        case '&':
+          return '&amp;';
+        case '<':
+          return '&lt;';
+        case '>':
+          return '&gt;';
+        case '"':
+          return '&quot;';
+        default:
+          return '&#39;';
+      }
+    });
+
   function preloader() {
     const el = qs('[data-esp-preloader]');
     if (!el) return;
@@ -71,10 +87,14 @@
     if (!overlay) return;
     const open = () => {
       show(overlay);
+      qsa('[data-esp-search-open]').forEach((b) => b.setAttribute('aria-expanded', 'true'));
       const input = qs('input[type="search"]', overlay);
       if (input) input.focus();
     };
-    const close = () => hide(overlay);
+    const close = () => {
+      hide(overlay);
+      qsa('[data-esp-search-open]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+    };
     qsa('[data-esp-search-open]').forEach((b) => on(b, 'click', open));
     qsa('[data-esp-search-close]').forEach((b) => on(b, 'click', close));
     on(overlay, 'click', (e) => {
@@ -95,24 +115,24 @@
 
       const render = (items) => {
         if (!items.length) {
-          box.innerHTML = '<p class="esp-search__empty">' + (cfg.search.empty || '') + '</p>';
+          box.innerHTML = '<p class="esp-search__empty">' + esc(cfg.search.empty || '') + '</p>';
           show(box);
           return;
         }
         box.innerHTML = items
           .map((item) => {
             const thumb = item.thumb
-              ? '<img src="' + item.thumb + '" alt="" />'
+              ? '<img src="' + esc(item.thumb) + '" alt="" />'
               : '';
             return (
               '<a class="esp-search__hit" href="' +
-              item.url +
+              esc(item.url) +
               '">' +
               thumb +
               '<span><strong>' +
-              item.title +
+              esc(item.title) +
               '</strong><em>' +
-              item.type +
+              esc(item.type) +
               '</em></span></a>'
             );
           })
@@ -337,27 +357,7 @@
     on(qs('[data-esp-pgallery-next]', root), 'click', () => go(i + 1));
 
     if (root.dataset.lightbox === '1') {
-      qsa('[data-esp-lightbox]', root).forEach((a) => {
-        on(a, 'click', (e) => {
-          e.preventDefault();
-          const href = a.getAttribute('href');
-          if (!href) return;
-          const overlay = document.createElement('div');
-          overlay.className = 'esp-lightbox';
-          overlay.innerHTML = '<img src="' + href + '" alt="" /><button type="button" class="esp-lightbox__close" aria-label="بستن">×</button>';
-          document.body.appendChild(overlay);
-          const close = () => overlay.remove();
-          on(overlay, 'click', (ev) => {
-            if (ev.target === overlay || ev.target.closest('.esp-lightbox__close')) close();
-          });
-          document.addEventListener('keydown', function esc(ev) {
-            if (ev.key === 'Escape') {
-              close();
-              document.removeEventListener('keydown', esc);
-            }
-          });
-        });
-      });
+      bindLightbox(qsa('[data-esp-lightbox]', root));
     }
 
     if (root.dataset.zoom === '1') {
@@ -380,6 +380,44 @@
     }
   }
 
+  function bindLightbox(links) {
+    links.forEach((a) => {
+      on(a, 'click', (e) => {
+        const href = a.getAttribute('href') || '';
+        if (!href || href.startsWith('javascript:')) return;
+        e.preventDefault();
+        const overlay = document.createElement('div');
+        overlay.className = 'esp-lightbox';
+        overlay.innerHTML =
+          '<img src="' +
+          esc(href) +
+          '" alt="" /><button type="button" class="esp-lightbox__close" aria-label="بستن">×</button>';
+        document.body.appendChild(overlay);
+        const close = () => overlay.remove();
+        on(overlay, 'click', (ev) => {
+          if (ev.target === overlay || ev.target.closest('.esp-lightbox__close')) close();
+        });
+        document.addEventListener('keydown', function onEsc(ev) {
+          if (ev.key === 'Escape') {
+            close();
+            document.removeEventListener('keydown', onEsc);
+          }
+        });
+      });
+    });
+  }
+
+  function stickyCart() {
+    const bar = qs('[data-esp-sticky-cart]');
+    if (!bar) return;
+    on(qs('a[href="#esp-product-cart"]', bar), 'click', (e) => {
+      const target = qs('#esp-product-cart');
+      if (!target) return;
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  }
+
   preloader();
   stickyHeader();
   drawer();
@@ -390,6 +428,8 @@
   swatches();
   qty();
   productGallery();
+  bindLightbox(qsa('[data-esp-lightbox]').filter((a) => !a.closest('[data-esp-pgallery]')));
+  stickyCart();
   backToTop();
   cookieBar();
   copyLink();

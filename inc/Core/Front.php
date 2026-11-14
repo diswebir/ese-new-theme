@@ -36,6 +36,7 @@ final class Front
         add_action('admin_post_nopriv_esp_newsletter', [$this, 'handleNewsletter']);
         add_filter('get_search_form', [$this, 'filterSearchForm']);
         add_filter('navigation_markup_template', [$this, 'paginationTemplate']);
+        add_filter('woocommerce_add_to_cart_fragments', [$this, 'cartFragment']);
     }
 
     public function queries(\WP_Query $query): void
@@ -95,7 +96,7 @@ final class Front
         echo $this->icon('menu');
         echo '<span class="screen-reader-text">' . esc_html__('منو', 'erfansanat-pro') . '</span></button>';
 
-        $this->logo(false);
+        $this->logo($trans);
 
         $navClass = 'esp-nav';
         if (Options::bool('header.mega_menu', true)) {
@@ -125,15 +126,7 @@ final class Front
             echo '<span class="screen-reader-text">' . esc_html__('حساب کاربری', 'erfansanat-pro') . '</span></a>';
         }
 
-        if (Options::bool('header.show_cart', true) && function_exists('wc_get_cart_url')) {
-            $count = (function_exists('WC') && WC()->cart) ? (int) WC()->cart->get_cart_contents_count() : 0;
-            echo '<a class="esp-iconbtn esp-cartbtn" href="' . esc_url((string) wc_get_cart_url()) . '">';
-            echo $this->icon('cart');
-            if ($count > 0) {
-                echo '<span class="esp-cartbtn__n">' . esc_html((string) $count) . '</span>';
-            }
-            echo '<span class="screen-reader-text">' . esc_html__('سبد خرید', 'erfansanat-pro') . '</span></a>';
-        }
+        $this->cartButton();
 
         if (Options::bool('header.show_phone', true)) {
             $phone = $this->primaryPhone();
@@ -189,8 +182,6 @@ final class Front
         }
         if (is_active_sidebar('footer-2')) {
             dynamic_sidebar('footer-2');
-        } elseif (is_active_sidebar('footer-1')) {
-            dynamic_sidebar('footer-1');
         }
         echo '</div>';
 
@@ -330,6 +321,41 @@ final class Front
         exit;
     }
 
+    public function cartButton(): void
+    {
+        if (!Options::bool('header.show_cart', true) || !function_exists('wc_get_cart_url')) {
+            return;
+        }
+
+        $count = (function_exists('WC') && WC()->cart) ? (int) WC()->cart->get_cart_contents_count() : 0;
+        echo '<a class="esp-iconbtn esp-cartbtn" href="' . esc_url((string) wc_get_cart_url()) . '">';
+        echo $this->icon('cart');
+        echo '<span class="esp-cartbtn__n"' . ($count > 0 ? '' : ' hidden') . '>' . esc_html((string) $count) . '</span>';
+        echo '<span class="screen-reader-text">' . esc_html__('سبد خرید', 'erfansanat-pro') . '</span></a>';
+    }
+
+    public function cartButtonHtml(): string
+    {
+        ob_start();
+        $this->cartButton();
+
+        return (string) ob_get_clean();
+    }
+
+    /**
+     * @param array<string, string> $fragments
+     * @return array<string, string>
+     */
+    public function cartFragment(array $fragments): array
+    {
+        $html = $this->cartButtonHtml();
+        if ($html !== '') {
+            $fragments['a.esp-cartbtn'] = $html;
+        }
+
+        return $fragments;
+    }
+
     public function brandName(): string
     {
         $name = Options::string('brand.site_name_fa');
@@ -405,9 +431,9 @@ final class Front
 
     private function languageSwitcher(): void
     {
-        $map = HreflangManager::switcherLinks();
-        if ($map === []) {
-            $map = ['fa' => home_url('/')];
+        $map = array_filter(HreflangManager::switcherLinks());
+        if (count($map) < 2) {
+            return;
         }
 
         $labels = [

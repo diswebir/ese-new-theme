@@ -55,7 +55,7 @@ get_header();
                     if ($ids !== []) {
                         echo '<div class="esp-gallery-view">';
                         foreach ($ids as $imgId) {
-                            echo '<a href="' . esc_url((string) wp_get_attachment_image_url($imgId, 'full')) . '">';
+                            echo '<a href="' . esc_url((string) wp_get_attachment_image_url($imgId, 'full')) . '" data-esp-lightbox>';
                             echo wp_get_attachment_image($imgId, 'esp-card');
                             echo '</a>';
                         }

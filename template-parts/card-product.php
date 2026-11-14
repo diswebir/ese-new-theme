@@ -51,6 +51,11 @@ $before    = (string) Meta::get($id, 'before-sale-c');
             }
             echo wp_kses_post($product->get_price_html());
             echo '</div>';
+            if ($product->is_type('simple') && $product->is_purchasable() && $product->is_in_stock()) {
+                echo '<a class="esp-card-item__cart add_to_cart_button ajax_add_to_cart" href="' . esc_url($product->add_to_cart_url()) . '" data-quantity="1" data-product_id="' . esc_attr((string) $id) . '" data-product_sku="' . esc_attr((string) $product->get_sku()) . '" rel="nofollow">';
+                echo esc_html($product->add_to_cart_text());
+                echo '</a>';
+            }
         } elseif (esp_bool('shop.catalog_mode', false) && esp_bool('shop.inquiry_enable', false)) {
             $url  = esp_string('header.cta_url');
             $text = esp_string('shop.inquiry_text', __('استعلام قیمت', 'erfansanat-pro'));

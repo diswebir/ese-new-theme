@@ -248,7 +248,7 @@ final class ProjectsCPT
                 $slug = isset($_GET[$taxonomy])
                     ? sanitize_title((string) wp_unslash($_GET[$taxonomy]))
                     : '';
-                if ($slug === '') {
+                if ($slug === '' || $slug === '0') {
                     continue;
                 }
                 $taxQuery[] = [
