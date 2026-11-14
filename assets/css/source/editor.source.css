@@ -1,0 +1,12 @@
+/*
+ * ---------------------------------------------------------------------------
+ * Editor entry point — compiles to `assets/css/editor.css`.
+ *
+ * Same reasoning as admin.source.css: theme tokens only, no preflight, so the
+ * editor keeps its own structure while inheriting the brand type system.
+ * ---------------------------------------------------------------------------
+ */
+
+@import "tailwindcss/theme.css";
+@import "./tokens.css";
+@import "./editor.css";

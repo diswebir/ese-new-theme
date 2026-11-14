@@ -1,0 +1,105 @@
+/*
+ * ---------------------------------------------------------------------------
+ * Design tokens — Erfan Sanat Pro
+ *
+ * Industrial-lighting brand system: graphite navy structure, warm amber light,
+ * brushed-steel neutrals. Every value below is a Tailwind v4 theme token, so
+ * `--color-accent-500` is usable as `bg-accent-500`, `text-accent-500`, etc.
+ * ---------------------------------------------------------------------------
+ */
+
+@theme {
+	/* Typography ---------------------------------------------------------- */
+	--font-sans:
+		"Vazirmatn Variable", "Vazirmatn", "Segoe UI", Tahoma, system-ui, -apple-system,
+		"Noto Sans Arabic", sans-serif;
+	--font-display:
+		"Space Grotesk Variable", "Vazirmatn Variable", "Vazirmatn", "Segoe UI", system-ui, sans-serif;
+	--font-mono: "Space Grotesk Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+	/* Fluid display sizes (RTL-safe because they are direction-agnostic). */
+	--text-display-xs: clamp(1.25rem, 1.05rem + 0.7vw, 1.6rem);
+	--text-display-sm: clamp(1.5rem, 1.2rem + 1.1vw, 2.1rem);
+	--text-display-md: clamp(1.9rem, 1.4rem + 1.8vw, 2.9rem);
+	--text-display-lg: clamp(2.3rem, 1.6rem + 2.7vw, 3.9rem);
+	--text-display-xl: clamp(2.7rem, 1.8rem + 3.6vw, 4.9rem);
+
+	/* Brand: graphite navy ------------------------------------------------ */
+	--color-ink-50: #f4f6fa;
+	--color-ink-100: #e7ecf4;
+	--color-ink-200: #c9d3e3;
+	--color-ink-300: #9caecd;
+	--color-ink-400: #6680ac;
+	--color-ink-500: #43608f;
+	--color-ink-600: #2f4a75;
+	--color-ink-700: #22395d;
+	--color-ink-800: #162941;
+	--color-ink-850: #101f34;
+	--color-ink-900: #0b1728;
+	--color-ink-950: #060e1a;
+
+	/* Brand: amber light -------------------------------------------------- */
+	--color-accent-50: #fff8ec;
+	--color-accent-100: #ffedcd;
+	--color-accent-200: #ffd894;
+	--color-accent-300: #ffbe5b;
+	--color-accent-400: #fda72f;
+	--color-accent-500: #f28c14;
+	--color-accent-600: #d96f08;
+	--color-accent-700: #b2520a;
+	--color-accent-800: #8f400f;
+	--color-accent-900: #753610;
+	--color-accent-950: #421a02;
+
+	/* Brushed steel neutrals ---------------------------------------------- */
+	--color-steel-50: #f7f8f9;
+	--color-steel-100: #eff1f3;
+	--color-steel-200: #e2e6ea;
+	--color-steel-300: #cbd2d9;
+	--color-steel-400: #9aa5b1;
+	--color-steel-500: #7b8794;
+	--color-steel-600: #616e7c;
+	--color-steel-700: #52606d;
+	--color-steel-800: #3e4c59;
+	--color-steel-900: #323f4b;
+	--color-steel-950: #1f2933;
+
+	/* Semantic aliases used by components. */
+	--color-surface: #ffffff;
+	--color-surface-muted: var(--color-steel-50);
+	--color-surface-sunken: var(--color-steel-100);
+	--color-border: var(--color-steel-200);
+	--color-border-strong: var(--color-steel-300);
+	--color-content: var(--color-steel-950);
+	--color-content-muted: var(--color-steel-600);
+	--color-content-inverse: #ffffff;
+
+	/* Radii — engineered, not bubbly. ------------------------------------- */
+	--radius-xs: 0.25rem;
+	--radius-sm: 0.375rem;
+	--radius-md: 0.625rem;
+	--radius-lg: 0.875rem;
+	--radius-xl: 1.25rem;
+	--radius-2xl: 1.75rem;
+
+	/* Elevation — soft, wide, and physically plausible. -------------------- */
+	--shadow-elevation-1: 0 1px 2px rgb(11 23 40 / 0.06), 0 1px 3px rgb(11 23 40 / 0.06);
+	--shadow-elevation-2: 0 4px 12px rgb(11 23 40 / 0.08), 0 2px 4px rgb(11 23 40 / 0.04);
+	--shadow-elevation-3: 0 12px 32px rgb(11 23 40 / 0.12), 0 4px 8px rgb(11 23 40 / 0.06);
+	--shadow-elevation-4: 0 28px 60px rgb(11 23 40 / 0.18), 0 8px 16px rgb(11 23 40 / 0.08);
+	--shadow-glow: 0 10px 32px rgb(242 140 20 / 0.28);
+
+	/* Motion — quick, confident, never bouncy. ---------------------------- */
+	--ease-industrial: cubic-bezier(0.22, 0.61, 0.36, 1);
+	--ease-snap: cubic-bezier(0.4, 0, 0.2, 1);
+
+	/* Layout -------------------------------------------------------------- */
+	--container-shell: 84rem;
+	--spacing-section: clamp(3.5rem, 2.5rem + 4vw, 7.5rem);
+
+	/* z-index scale ------------------------------------------------------- */
+	--z-header: 40;
+	--z-drawer: 60;
+	--z-modal: 70;
+	--z-toast: 80;
+}

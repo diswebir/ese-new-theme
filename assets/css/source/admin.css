@@ -1,0 +1,540 @@
+/*
+ * ---------------------------------------------------------------------------
+ * Admin component styles — Erfan Sanat Pro
+ *
+ * Loaded in wp-admin only (`assets/css/admin.css`). Deliberately free of
+ * Tailwind preflight so nothing in wp-admin changes outside our own screens,
+ * but it consumes the same design tokens as the front end.
+ *
+ * Every rule uses logical properties (inline-start / inline-end) so the
+ * stylesheet mirrors correctly in the RTL admin.
+ * ---------------------------------------------------------------------------
+ */
+
+.erfan-meta {
+	margin-block: 0.75rem;
+}
+
+.erfan-meta > * + * {
+	margin-block-start: 1.5rem;
+}
+
+.erfan-meta__intro {
+	margin: 0 0 1rem;
+	color: var(--color-content-muted);
+	font-size: 13px;
+	line-height: 1.8;
+}
+
+.erfan-field {
+	margin-block-end: 1.25rem;
+}
+
+.erfan-field__label {
+	display: block;
+	margin-block-end: 0.375rem;
+	font-weight: 600;
+	color: var(--color-steel-950);
+}
+
+.erfan-field__hint {
+	display: block;
+	margin-block-start: 0.25rem;
+	color: var(--color-steel-600);
+	font-size: 12px;
+}
+
+.erfan-field__key {
+	display: inline-block;
+	padding: 1px 6px;
+	border-radius: var(--radius-xs);
+	background: var(--color-steel-100);
+	color: var(--color-steel-800);
+	font-family: var(--font-mono);
+	font-size: 11px;
+	direction: ltr;
+}
+
+.erfan-grid-2 {
+	display: grid;
+	gap: 1rem 1.5rem;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+/* ---------------------------------------------------------------- Tabs --- */
+
+.erfan-tabs__nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem;
+	margin-block-end: 1rem;
+	border-block-end: 1px solid var(--color-border);
+}
+
+.erfan-tabs__button {
+	padding: 0.5rem 1rem;
+	border: 1px solid transparent;
+	border-block-end: 0;
+	border-start-start-radius: var(--radius-sm);
+	border-start-end-radius: var(--radius-sm);
+	background: transparent;
+	color: var(--color-steel-700);
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.erfan-tabs__button:hover {
+	color: var(--color-accent-700);
+}
+
+.erfan-tabs__button[aria-selected="true"] {
+	border-color: var(--color-border);
+	background: #fff;
+	color: var(--color-ink-900);
+	box-shadow: inset 0 2px 0 0 var(--color-accent-500);
+}
+
+.erfan-tabs__panel[hidden] {
+	display: none;
+}
+
+/* ----------------------------------------------------------- Repeater ---- */
+
+.erfan-repeater {
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-md);
+	background: #fff;
+	overflow: hidden;
+}
+
+.erfan-repeater__rows {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.erfan-repeater__row {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.75rem;
+	padding: 0.75rem 1rem;
+	border-block-end: 1px solid var(--color-border);
+	background: #fff;
+}
+
+.erfan-repeater__row:nth-child(even) {
+	background: var(--color-steel-50);
+}
+
+.erfan-repeater__row.is-open {
+	background: #fff;
+}
+
+.erfan-repeater__row.is-dragging {
+	opacity: 0.5;
+}
+
+.erfan-repeater__handle {
+	flex: 0 0 auto;
+	padding: 0.25rem;
+	color: var(--color-steel-400);
+	cursor: grab;
+	line-height: 1;
+}
+
+.erfan-repeater__handle::before {
+	content: "⠿";
+	font-size: 16px;
+}
+
+.erfan-repeater__body {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.erfan-repeater__summary {
+	display: block;
+	overflow: hidden;
+	color: var(--color-steel-800);
+	font-weight: 600;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.erfan-repeater__row:not(.is-open) .erfan-repeater__fields {
+	display: none;
+}
+
+.erfan-repeater__fields {
+	margin-block-start: 0.5rem;
+}
+
+.erfan-repeater__fields > * + * {
+	margin-block-start: 0.75rem;
+}
+
+.erfan-repeater__actions {
+	display: flex;
+	flex: 0 0 auto;
+	gap: 0.25rem;
+}
+
+.erfan-repeater__footer {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 1rem;
+	padding: 0.75rem 1rem;
+	background: var(--color-steel-50);
+}
+
+.erfan-repeater__count {
+	color: var(--color-steel-600);
+	font-size: 12px;
+}
+
+.erfan-field input[type="text"],
+.erfan-field input[type="number"],
+.erfan-field input[type="url"],
+.erfan-field input[type="date"],
+.erfan-field select,
+.erfan-field textarea {
+	width: 100%;
+	max-width: 32rem;
+}
+
+.erfan-field textarea {
+	min-height: 6rem;
+	line-height: 1.9;
+}
+
+/* -------------------------------------------------------- Media picker --- */
+
+.erfan-media {
+	border: 1px dashed var(--color-border-strong);
+	border-radius: var(--radius-md);
+	background: var(--color-steel-50);
+	padding: 0.75rem;
+}
+
+.erfan-media__preview {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin-block-end: 0.75rem;
+}
+
+.erfan-media__preview:empty {
+	display: none;
+}
+
+.erfan-media__item {
+	position: relative;
+	width: 84px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-sm);
+	background: #fff;
+	overflow: hidden;
+}
+
+.erfan-media__item img {
+	display: block;
+	width: 100%;
+	height: 84px;
+	object-fit: cover;
+}
+
+.erfan-media__file {
+	display: block;
+	padding: 0.5rem;
+	font-size: 11px;
+	word-break: break-all;
+	direction: ltr;
+}
+
+.erfan-media__actions {
+	display: flex;
+	justify-content: space-between;
+	gap: 2px;
+	padding: 2px 4px;
+	border-block-start: 1px solid var(--color-border);
+	background: var(--color-steel-50);
+}
+
+.erfan-media__actions .button-link {
+	color: var(--color-steel-700);
+	font-size: 14px;
+	line-height: 1.4;
+	text-decoration: none;
+}
+
+.erfan-media__actions .button-link:hover {
+	color: var(--color-accent-700);
+}
+
+.erfan-media__toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+/* ------------------------------------------------------- Object picker --- */
+
+.erfan-picker {
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-md);
+	background: #fff;
+}
+
+.erfan-picker__chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.375rem;
+	padding: 0.75rem;
+}
+
+.erfan-picker__chips:empty {
+	display: none;
+}
+
+.erfan-picker__chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.375rem;
+	padding: 0.25rem 0.5rem;
+	border: 1px solid var(--color-border);
+	border-radius: 999px;
+	background: var(--color-steel-50);
+	font-size: 12px;
+}
+
+.erfan-picker__chip button {
+	border: 0;
+	background: transparent;
+	color: var(--color-steel-500);
+	cursor: pointer;
+	line-height: 1;
+}
+
+.erfan-picker__chip button:hover {
+	color: #b32d2e;
+}
+
+.erfan-picker__search {
+	display: flex;
+	gap: 0.5rem;
+	padding: 0.75rem;
+	border-block-start: 1px solid var(--color-border);
+	background: var(--color-steel-50);
+}
+
+.erfan-picker__search input[type="search"] {
+	flex: 1 1 auto;
+}
+
+.erfan-picker__results {
+	max-height: 15rem;
+	margin: 0;
+	padding: 0;
+	overflow-y: auto;
+	list-style: none;
+	border-block-start: 1px solid var(--color-border);
+}
+
+.erfan-picker__results:empty {
+	display: none;
+}
+
+.erfan-picker__result {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 1rem;
+	width: 100%;
+	padding: 0.5rem 0.75rem;
+	border: 0;
+	border-block-end: 1px solid var(--color-border);
+	background: #fff;
+	text-align: start;
+	cursor: pointer;
+}
+
+.erfan-picker__result:hover,
+.erfan-picker__result:focus-visible {
+	background: var(--color-accent-50);
+}
+
+.erfan-picker__result[disabled] {
+	opacity: 0.5;
+	cursor: default;
+}
+
+.erfan-picker__result small {
+	color: var(--color-steel-600);
+}
+
+.erfan-picker__status {
+	padding: 0.5rem 0.75rem;
+	color: var(--color-steel-600);
+	font-size: 12px;
+}
+
+/* ------------------------------------------------------- Options pages --- */
+
+.erfan-panel {
+	max-width: 60rem;
+	margin-block-start: 1rem;
+	padding: 1.5rem;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-lg);
+	background: #fff;
+	box-shadow: var(--shadow-elevation-1);
+}
+
+.erfan-panel h2,
+.erfan-panel h3 {
+	margin-block-start: 0;
+}
+
+.erfan-panel__section + .erfan-panel__section {
+	margin-block-start: 1.75rem;
+	padding-block-start: 1.75rem;
+	border-block-start: 1px solid var(--color-border);
+}
+
+.erfan-panel table.form-table th {
+	width: 16rem;
+	font-weight: 600;
+}
+
+.erfan-panel .description {
+	color: var(--color-steel-600);
+}
+
+.erfan-help {
+	padding: 0.75rem 1rem;
+	border-inline-start: 3px solid var(--color-accent-500);
+	border-radius: var(--radius-sm);
+	background: var(--color-accent-50);
+	color: var(--color-steel-800);
+	font-size: 13px;
+	line-height: 1.9;
+}
+
+.erfan-help code {
+	direction: ltr;
+}
+
+/* ---------------------------------------------------------- Dashboard ---- */
+
+.erfan-stats {
+	display: grid;
+	gap: 0.75rem;
+	grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.erfan-stats__item {
+	padding: 1rem;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-md);
+	background: var(--color-steel-50);
+	text-align: center;
+}
+
+.erfan-stats__value {
+	display: block;
+	color: var(--color-ink-900);
+	font-size: 26px;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+.erfan-stats__label {
+	display: block;
+	margin-block-start: 0.25rem;
+	color: var(--color-steel-600);
+	font-size: 12px;
+}
+
+.erfan-leads {
+	margin: 1rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.erfan-leads li {
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 0.5rem 0;
+	border-block-end: 1px solid var(--color-border);
+	font-size: 13px;
+}
+
+.erfan-leads a {
+	font-weight: 600;
+}
+
+.erfan-leads time {
+	color: var(--color-steel-600);
+}
+
+/* --------------------------------------------------------- Integrity ----- */
+
+.erfan-integrity .widefat {
+	margin-block: 1rem;
+	border-radius: var(--radius-sm);
+	overflow: hidden;
+}
+
+.erfan-integrity code {
+	background: transparent;
+	padding: 0;
+	direction: ltr;
+}
+
+.erfan-integrity__ok {
+	color: #16a34a;
+	font-weight: 600;
+}
+
+.erfan-integrity__warn {
+	color: #b45309;
+	font-weight: 600;
+}
+
+.erfan-integrity ul {
+	margin: 0.5rem 0 1.5rem;
+	padding-inline-start: 1.25rem;
+	list-style: disc;
+}
+
+/* ------------------------------------------------------------ Color ----- */
+
+.erfan-color-field {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.erfan-color-field input[type="color"] {
+	width: 46px;
+	height: 32px;
+	padding: 0;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-xs);
+	background: #fff;
+}
+
+@media screen and (max-width: 782px) {
+	.erfan-repeater__row {
+		flex-wrap: wrap;
+	}
+
+	.erfan-panel table.form-table th {
+		width: auto;
+	}
+}

@@ -1,0 +1,139 @@
+/*
+ * ---------------------------------------------------------------------------
+ * Block editor styles — Erfan Sanat Pro
+ *
+ * Loaded via `add_editor_style()` so editors see content that matches the
+ * front end: same font stack, same type scale, same table/button/quote
+ * treatment. Scoped to `.editor-styles-wrapper` so it never leaks into the
+ * admin chrome.
+ * ---------------------------------------------------------------------------
+ */
+
+.editor-styles-wrapper {
+	background: #fff;
+	color: var(--color-content);
+	font-family: var(--font-sans);
+	font-size: 17px;
+	line-height: 2;
+}
+
+.editor-styles-wrapper :where(h1, h2, h3, h4, h5, h6) {
+	margin-block: 1.6em 0.6em;
+	color: var(--color-ink-900);
+	font-weight: 800;
+	line-height: 1.45;
+}
+
+.editor-styles-wrapper h1 {
+	font-size: var(--text-display-sm);
+}
+
+.editor-styles-wrapper h2 {
+	font-size: 1.7rem;
+}
+
+.editor-styles-wrapper h3 {
+	font-size: 1.4rem;
+}
+
+.editor-styles-wrapper h4 {
+	font-size: 1.2rem;
+}
+
+.editor-styles-wrapper p,
+.editor-styles-wrapper li {
+	line-height: 2;
+}
+
+.editor-styles-wrapper :where(ul, ol) {
+	padding-inline-start: 1.5rem;
+}
+
+.editor-styles-wrapper ul {
+	list-style: disc;
+}
+
+.editor-styles-wrapper ol {
+	list-style: decimal;
+}
+
+.editor-styles-wrapper a {
+	color: var(--color-accent-700);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.editor-styles-wrapper blockquote {
+	margin-block: 1.5rem;
+	padding: 1rem 1.5rem;
+	border-inline-start: 3px solid var(--color-accent-500);
+	border-radius: var(--radius-sm);
+	background: var(--color-steel-50);
+	color: var(--color-steel-800);
+}
+
+.editor-styles-wrapper code,
+.editor-styles-wrapper pre {
+	font-family: var(--font-mono);
+	direction: ltr;
+	text-align: left;
+}
+
+.editor-styles-wrapper pre {
+	padding: 1rem 1.25rem;
+	border-radius: var(--radius-md);
+	background: var(--color-ink-900);
+	color: var(--color-steel-100);
+	overflow-x: auto;
+}
+
+.editor-styles-wrapper table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 15px;
+}
+
+.editor-styles-wrapper :where(th, td) {
+	padding: 0.65rem 0.9rem;
+	border: 1px solid var(--color-border);
+	text-align: start;
+}
+
+.editor-styles-wrapper th {
+	background: var(--color-steel-50);
+	font-weight: 700;
+}
+
+.editor-styles-wrapper img {
+	border-radius: var(--radius-md);
+}
+
+.editor-styles-wrapper .wp-block-button__link {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0.7rem 1.5rem;
+	border: 1px solid transparent;
+	border-radius: var(--radius-md);
+	background: var(--color-accent-500);
+	color: #fff;
+	font-weight: 700;
+	text-decoration: none;
+	box-shadow: var(--shadow-elevation-1);
+}
+
+.editor-styles-wrapper .wp-block-button__link:hover {
+	background: var(--color-accent-600);
+}
+
+.editor-styles-wrapper .wp-block-quote {
+	border: 0;
+}
+
+.editor-styles-wrapper .wp-block-separator {
+	border-color: var(--color-border);
+}
+
+.editor-styles-wrapper :where(.wp-block-columns, .wp-block-group) {
+	gap: 1.5rem;
+}
