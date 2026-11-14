@@ -109,7 +109,6 @@ export function initGallery() {
 			if (event.detail?.panel === lightbox && image instanceof HTMLImageElement) {
 				image.src = '';
 				group = [];
-				closeOverlay;
 			}
 		});
 	}

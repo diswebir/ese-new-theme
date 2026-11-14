@@ -10,7 +10,7 @@
  */
 
 import Swiper from 'swiper';
-import { A11y, Autoplay, EffectFade, FreeMode, Keyboard, Navigation, Pagination, Scrollbar, Thumbs } from 'swiper/modules';
+import { A11y, Autoplay, EffectFade, FreeMode, Keyboard, Mousewheel, Navigation, Pagination, Scrollbar, Thumbs } from 'swiper/modules';
 import { $, $$, on, prefersReducedMotion } from '../lib/dom.js';
 
 const isRtl = typeof document !== 'undefined' && document.documentElement.dir === 'rtl';
@@ -20,7 +20,7 @@ const instances = new Map();
 
 /** Shared defaults. */
 const baseOptions = {
-	modules: [A11y, Autoplay, EffectFade, FreeMode, Keyboard, Navigation, Pagination, Scrollbar, Thumbs],
+	modules: [A11y, Autoplay, EffectFade, FreeMode, Keyboard, Mousewheel, Navigation, Pagination, Scrollbar, Thumbs],
 	rtlTranslate: isRtl,
 	watchOverflow: true,
 	observer: true,

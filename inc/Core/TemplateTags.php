@@ -21,7 +21,16 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Reusable markup fragments + view models.
  */
-final class TemplateTags {
+final class TemplateTags implements Module {
+
+	/**
+	 * Attach hooks.
+	 *
+	 * TemplateTags is a pure helper layer: the global `erfan_*` functions in
+	 * `inc/template-tags.php` delegate here, so there is nothing to hook.
+	 */
+	public function register(): void {
+	}
 
 	/**
 	 * Project specification rows (نوع پروژه، محل اجرا، تاریخ تکمیل، مجری…).
