@@ -1,0 +1,21 @@
+<?php
+/**
+ * Erfan Sanat Pro — classic theme bootstrap.
+ *
+ * @package ErfanSanatPro
+ */
+
+declare(strict_types=1);
+
+defined('ABSPATH') || exit;
+
+define('ERFAN_SANAT_PRO_VERSION', '1.0.0');
+define('ERFAN_SANAT_PRO_FILE', __FILE__);
+define('ERFAN_SANAT_PRO_DIR', trailingslashit(get_template_directory()));
+define('ERFAN_SANAT_PRO_URI', trailingslashit(get_template_directory_uri()));
+define('ERFAN_SANAT_PRO_TEXTDOMAIN', 'erfansanat-pro');
+
+require ERFAN_SANAT_PRO_DIR . 'inc/Autoloader.php';
+
+ErfanSanatPro\Autoloader::register();
+ErfanSanatPro\Bootstrap::init();

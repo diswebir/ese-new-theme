@@ -1,0 +1,40 @@
+<?php
+/**
+ * Theme service bootstrap.
+ *
+ * @package ErfanSanatPro
+ */
+
+declare(strict_types=1);
+
+namespace ErfanSanatPro;
+
+use ErfanSanatPro\Admin\AjaxSearch;
+use ErfanSanatPro\Core\Assets;
+use ErfanSanatPro\Core\HreflangManager;
+use ErfanSanatPro\Core\Optimizer;
+use ErfanSanatPro\Core\Setup;
+use ErfanSanatPro\Core\ViewCounter;
+use ErfanSanatPro\CPT\ProductMetaBoxes;
+use ErfanSanatPro\CPT\ProjectMetaBoxes;
+use ErfanSanatPro\CPT\ProjectsCPT;
+use ErfanSanatPro\CPT\TermMetaBoxes;
+
+defined('ABSPATH') || exit;
+
+final class Bootstrap
+{
+    public static function init(): void
+    {
+        Setup::instance()->hooks();
+        Assets::instance()->hooks();
+        Optimizer::instance()->hooks();
+        HreflangManager::instance()->hooks();
+        ViewCounter::instance()->hooks();
+        ProjectsCPT::instance()->hooks();
+        ProjectMetaBoxes::instance()->hooks();
+        ProductMetaBoxes::instance()->hooks();
+        TermMetaBoxes::instance()->hooks();
+        AjaxSearch::instance()->hooks();
+    }
+}

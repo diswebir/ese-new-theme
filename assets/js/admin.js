@@ -1,0 +1,511 @@
+/**
+ * Erfan Sanat Pro — vanilla ES6+ admin metabox behaviours.
+ */
+(() => {
+  'use strict';
+
+  const i18n = (window.espAdmin && window.espAdmin.i18n) || {};
+  const ajaxUrl = (window.espAdmin && window.espAdmin.ajaxUrl) || '';
+  const nonce = (window.espAdmin && window.espAdmin.nonce) || '';
+
+  const debounce = (fn, wait = 280) => {
+    let t;
+    return (...args) => {
+      clearTimeout(t);
+      t = setTimeout(() => fn(...args), wait);
+    };
+  };
+
+  const escapeHtml = (value) =>
+    String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+  const safeDecode = (value) => {
+    try {
+      return decodeURIComponent(value || '');
+    } catch (err) {
+      return value || '';
+    }
+  };
+
+  const on = (root, event, selector, handler) => {
+    root.addEventListener(event, (e) => {
+      const target = e.target instanceof Element ? e.target.closest(selector) : null;
+      if (target && root.contains(target)) {
+        handler(e, target);
+      }
+    });
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Media (single)                                                     */
+  /* ------------------------------------------------------------------ */
+
+  const openMedia = ({ multiple = false, type = 'image', title, button }) =>
+    new Promise((resolve) => {
+      if (!window.wp || !window.wp.media) {
+        resolve(null);
+        return;
+      }
+
+      const frame = window.wp.media({
+        title: title || i18n.selectImage,
+        button: { text: button || i18n.useImage },
+        multiple,
+        library: type ? { type } : undefined,
+      });
+
+      frame.on('select', () => {
+        const selection = frame.state().get('selection');
+        resolve(multiple ? selection.toJSON() : selection.first().toJSON());
+      });
+
+      frame.open();
+    });
+
+  const bindMedia = () => {
+    on(document, 'click', '[data-esp-media] .esp-media__select', async (e, btn) => {
+      e.preventDefault();
+      const wrap = btn.closest('[data-esp-media]');
+      const att = await openMedia({
+        title: i18n.selectImage,
+        button: i18n.useImage,
+        type: 'image',
+      });
+      if (!att || !wrap) {
+        return;
+      }
+
+      const input = wrap.querySelector('.esp-media__id');
+      const preview = wrap.querySelector('.esp-media__preview');
+      const remove = wrap.querySelector('.esp-media__remove');
+      if (input) {
+        input.value = String(att.id || '');
+      }
+      if (preview) {
+        const src = att.sizes?.medium?.url || att.sizes?.thumbnail?.url || att.url;
+        preview.innerHTML = src ? `<img src="${src}" alt="" />` : '';
+      }
+      if (remove) {
+        remove.hidden = false;
+      }
+    });
+
+    on(document, 'click', '[data-esp-media] .esp-media__remove', (e, btn) => {
+      e.preventDefault();
+      const wrap = btn.closest('[data-esp-media]');
+      if (!wrap) {
+        return;
+      }
+      const input = wrap.querySelector('.esp-media__id');
+      const preview = wrap.querySelector('.esp-media__preview');
+      if (input) {
+        input.value = '';
+      }
+      if (preview) {
+        preview.innerHTML = `<span class="esp-media__placeholder">${i18n.selectImage || ''}</span>`;
+      }
+      btn.hidden = true;
+    });
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* File URL                                                           */
+  /* ------------------------------------------------------------------ */
+
+  const bindFileUrl = () => {
+    on(document, 'click', '[data-esp-fileurl] .esp-fileurl__select', async (e, btn) => {
+      e.preventDefault();
+      const wrap = btn.closest('[data-esp-fileurl]');
+      const att = await openMedia({
+        multiple: false,
+        type: '',
+        title: i18n.selectFile,
+        button: i18n.useFile,
+      });
+      if (!att || !wrap) {
+        return;
+      }
+      const input = wrap.querySelector('.esp-fileurl__input');
+      if (input) {
+        input.value = att.url || '';
+      }
+    });
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Gallery (comma-separated IDs)                                      */
+  /* ------------------------------------------------------------------ */
+
+  const syncGallery = (wrap) => {
+    const ids = [...wrap.querySelectorAll('.esp-gallery__item')]
+      .map((el) => el.getAttribute('data-id'))
+      .filter(Boolean);
+    const input = wrap.querySelector('.esp-gallery__ids');
+    if (input) {
+      input.value = ids.join(',');
+    }
+  };
+
+  const galleryItemHtml = (att) => {
+    const src = escapeHtml(att.sizes?.thumbnail?.url || att.url || '');
+    return `<div class="esp-gallery__item" draggable="true" data-id="${escapeHtml(att.id)}">
+      <img src="${src}" alt="" />
+      <button type="button" class="esp-gallery__remove" aria-label="${escapeHtml(i18n.remove || '')}">&times;</button>
+    </div>`;
+  };
+
+  const bindGallery = () => {
+    on(document, 'click', '[data-esp-gallery] .esp-gallery__add', async (e, btn) => {
+      e.preventDefault();
+      const wrap = btn.closest('[data-esp-gallery]');
+      const atts = await openMedia({
+        multiple: true,
+        type: 'image',
+        title: i18n.selectImages,
+        button: i18n.useImage,
+      });
+      if (!atts || !wrap) {
+        return;
+      }
+      const list = wrap.querySelector('.esp-gallery__list');
+      const items = Array.isArray(atts) ? atts : [atts];
+      items.forEach((att) => {
+        if (!att?.id) {
+          return;
+        }
+        if (wrap.querySelector(`.esp-gallery__item[data-id="${att.id}"]`)) {
+          return;
+        }
+        list.insertAdjacentHTML('beforeend', galleryItemHtml(att));
+      });
+      syncGallery(wrap);
+    });
+
+    on(document, 'click', '[data-esp-gallery] .esp-gallery__remove', (e, btn) => {
+      e.preventDefault();
+      const wrap = btn.closest('[data-esp-gallery]');
+      btn.closest('.esp-gallery__item')?.remove();
+      if (wrap) {
+        syncGallery(wrap);
+      }
+    });
+
+    bindSortable(document, '.esp-gallery__list', '.esp-gallery__item', (list) => {
+      const wrap = list.closest('[data-esp-gallery]');
+      if (wrap) {
+        syncGallery(wrap);
+      }
+    });
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* HTML5 sortable                                                     */
+  /* ------------------------------------------------------------------ */
+
+  const bindSortable = (root, listSel, itemSel, onDrop) => {
+    let dragEl = null;
+
+    on(root, 'dragstart', itemSel, (e, item) => {
+      dragEl = item;
+      item.classList.add('is-dragging');
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', item.getAttribute('data-id') || '1');
+      }
+    });
+
+    on(root, 'dragend', itemSel, (e, item) => {
+      item.classList.remove('is-dragging');
+      dragEl = null;
+    });
+
+    root.addEventListener('dragover', (e) => {
+      const list = e.target instanceof Element ? e.target.closest(listSel) : null;
+      if (!list || !dragEl) {
+        return;
+      }
+      e.preventDefault();
+      const after = [...list.querySelectorAll(itemSel)].find((el) => {
+        if (el === dragEl) {
+          return false;
+        }
+        const box = el.getBoundingClientRect();
+        return e.clientY < box.top + box.height / 2 || e.clientX < box.left + box.width / 2;
+      });
+      if (after) {
+        list.insertBefore(dragEl, after);
+      } else {
+        list.appendChild(dragEl);
+      }
+    });
+
+    root.addEventListener('drop', (e) => {
+      const list = e.target instanceof Element ? e.target.closest(listSel) : null;
+      if (!list) {
+        return;
+      }
+      e.preventDefault();
+      if (typeof onDrop === 'function') {
+        onDrop(list);
+      }
+    });
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Repeater                                                           */
+  /* ------------------------------------------------------------------ */
+
+  const reindexRepeater = (wrap) => {
+    const name = wrap.getAttribute('data-name') || '';
+    wrap.querySelectorAll('.esp-repeater__item').forEach((item, i) => {
+      item.setAttribute('data-index', String(i));
+      const num = item.querySelector('.esp-repeater__num');
+      if (num) {
+        num.textContent = String(i + 1);
+      }
+      item.querySelectorAll('[name]').forEach((el) => {
+        const current = el.getAttribute('name') || '';
+        el.setAttribute('name', current.replace(/\[item-(?:__INDEX__|\d+)\]/, `[item-${i}]`));
+        if (name && !current.includes(name)) {
+          /* keep as-is */
+        }
+      });
+    });
+  };
+
+  const bindRepeater = () => {
+    on(document, 'click', '[data-esp-repeater] .esp-repeater__add', (e, btn) => {
+      e.preventDefault();
+      const wrap = btn.closest('[data-esp-repeater]');
+      const tpl = wrap?.querySelector('.esp-repeater__tpl');
+      const list = wrap?.querySelector('.esp-repeater__items');
+      if (!wrap || !tpl || !list) {
+        return;
+      }
+      const node = tpl.content.firstElementChild.cloneNode(true);
+      list.appendChild(node);
+      reindexRepeater(wrap);
+      node.querySelector('input, textarea')?.focus();
+    });
+
+    on(document, 'click', '[data-esp-repeater] .esp-repeater__remove', (e, btn) => {
+      e.preventDefault();
+      const wrap = btn.closest('[data-esp-repeater]');
+      btn.closest('.esp-repeater__item')?.remove();
+      if (wrap) {
+        reindexRepeater(wrap);
+      }
+    });
+
+    document.querySelectorAll('[data-esp-repeater]').forEach(reindexRepeater);
+
+    on(document, 'mousedown', '.esp-repeater__handle', (e, handle) => {
+      handle.closest('.esp-repeater__item')?.setAttribute('draggable', 'true');
+    });
+
+    on(document, 'mouseup', '.esp-repeater__item', (e, item) => {
+      item.setAttribute('draggable', 'false');
+    });
+
+    bindSortable(document, '.esp-repeater__items', '.esp-repeater__item', (list) => {
+      const wrap = list.closest('[data-esp-repeater]');
+      list.querySelectorAll('.esp-repeater__item').forEach((item) => {
+        item.setAttribute('draggable', 'false');
+      });
+      if (wrap) {
+        reindexRepeater(wrap);
+      }
+    });
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Relation AJAX multi-select                                         */
+  /* ------------------------------------------------------------------ */
+
+  const chipHtml = (item, name) => {
+    const thumb = item.thumb
+      ? `<img src="${escapeHtml(item.thumb)}" alt="" />`
+      : '';
+    return `<div class="esp-chip" data-id="${escapeHtml(item.id)}">
+      ${thumb}
+      <span></span>
+      <button type="button" class="esp-chip__remove" aria-label="${escapeHtml(i18n.remove || '')}">&times;</button>
+      <input type="hidden" name="${escapeHtml(name)}[]" value="${escapeHtml(item.id)}" />
+    </div>`;
+  };
+
+  const selectedIds = (wrap) =>
+    [...wrap.querySelectorAll('.esp-chip')].map((el) => el.getAttribute('data-id'));
+
+  const renderResults = (box, items, selected) => {
+    if (!items.length) {
+      box.innerHTML = `<div class="esp-relation__empty">${i18n.noResults || ''}</div>`;
+      box.hidden = false;
+      return;
+    }
+
+    box.innerHTML = items
+      .filter((item) => !selected.includes(String(item.id)))
+      .map((item, idx) => {
+        const title = escapeHtml(item.title || '');
+        const meta = item.meta ? `<small>${escapeHtml(item.meta)}</small>` : '';
+        const thumb = item.thumb
+          ? `<img src="${escapeHtml(item.thumb)}" alt="" />`
+          : '';
+        return `<button type="button" class="esp-relation__option${idx === 0 ? ' is-active' : ''}" data-id="${escapeHtml(item.id)}" data-title="${encodeURIComponent(item.title || '')}" data-thumb="${encodeURIComponent(item.thumb || '')}">
+          ${thumb}
+          <span>${title}${meta}</span>
+        </button>`;
+      })
+      .join('');
+    box.hidden = false;
+  };
+
+  const searchRelation = async (wrap, query) => {
+    const type = wrap.getAttribute('data-type') === 'projects' ? 'projects' : 'products';
+    const action = type === 'projects' ? 'esp_search_projects' : 'esp_search_products';
+    const box = wrap.querySelector('.esp-relation__results');
+    if (!box) {
+      return;
+    }
+
+    box.hidden = false;
+    box.innerHTML = `<div class="esp-relation__empty">${i18n.searching || ''}</div>`;
+
+    const params = new URLSearchParams({
+      action,
+      nonce,
+      q: query,
+    });
+
+    try {
+      const res = await fetch(`${ajaxUrl}?${params.toString()}`, {
+        credentials: 'same-origin',
+      });
+      const json = await res.json();
+      const items = json?.data?.items || [];
+      renderResults(box, items, selectedIds(wrap));
+    } catch (err) {
+      box.innerHTML = `<div class="esp-relation__empty">${i18n.noResults || ''}</div>`;
+    }
+  };
+
+  const bindRelation = () => {
+    const run = debounce((wrap, value) => {
+      searchRelation(wrap, value);
+    });
+
+    on(document, 'input', '[data-esp-relation] .esp-relation__search', (e, input) => {
+      const wrap = input.closest('[data-esp-relation]');
+      if (wrap) {
+        run(wrap, input.value.trim());
+      }
+    });
+
+    on(document, 'focusin', '[data-esp-relation] .esp-relation__search', (e, input) => {
+      const wrap = input.closest('[data-esp-relation]');
+      if (wrap) {
+        searchRelation(wrap, input.value.trim());
+      }
+    });
+
+    on(document, 'click', '[data-esp-relation] .esp-relation__option', (e, btn) => {
+      e.preventDefault();
+      const wrap = btn.closest('[data-esp-relation]');
+      const name = wrap?.getAttribute('data-name');
+      const selected = wrap?.querySelector('.esp-relation__selected');
+      if (!wrap || !name || !selected) {
+        return;
+      }
+      const item = {
+        id: btn.getAttribute('data-id'),
+        title: safeDecode(btn.getAttribute('data-title') || ''),
+        thumb: safeDecode(btn.getAttribute('data-thumb') || ''),
+      };
+      if (wrap.querySelector(`.esp-chip[data-id="${item.id}"]`)) {
+        return;
+      }
+      selected.insertAdjacentHTML('beforeend', chipHtml(item, name));
+      const span = selected.querySelector(`.esp-chip[data-id="${item.id}"] span`);
+      if (span) {
+        span.textContent = item.title;
+      }
+      wrap.querySelector('.esp-relation__results').hidden = true;
+      wrap.querySelector('.esp-relation__search').value = '';
+    });
+
+    on(document, 'click', '[data-esp-relation] .esp-chip__remove', (e, btn) => {
+      e.preventDefault();
+      btn.closest('.esp-chip')?.remove();
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!(e.target instanceof Element)) {
+        return;
+      }
+      if (!e.target.closest('[data-esp-relation]')) {
+        document.querySelectorAll('.esp-relation__results').forEach((el) => {
+          el.hidden = true;
+        });
+      }
+    });
+
+    on(document, 'keydown', '[data-esp-relation] .esp-relation__search', (e) => {
+      const wrap = e.target.closest('[data-esp-relation]');
+      const box = wrap?.querySelector('.esp-relation__results');
+      if (!box || box.hidden) {
+        return;
+      }
+      const options = [...box.querySelectorAll('.esp-relation__option')];
+      const active = box.querySelector('.esp-relation__option.is-active');
+      const idx = options.indexOf(active);
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        const next = options[idx + 1] || options[0];
+        options.forEach((el) => el.classList.remove('is-active'));
+        next?.classList.add('is-active');
+        next?.scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        const prev = options[idx - 1] || options[options.length - 1];
+        options.forEach((el) => el.classList.remove('is-active'));
+        prev?.classList.add('is-active');
+        prev?.scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'Enter' && active) {
+        e.preventDefault();
+        active.click();
+      } else if (e.key === 'Escape') {
+        box.hidden = true;
+      }
+    });
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Term local filter                                                  */
+  /* ------------------------------------------------------------------ */
+
+  const bindTerms = () => {
+    on(document, 'input', '[data-esp-terms] .esp-terms__filter', (e, input) => {
+      const wrap = input.closest('[data-esp-terms]');
+      const q = input.value.trim().toLowerCase();
+      wrap?.querySelectorAll('.esp-check').forEach((el) => {
+        const label = el.getAttribute('data-label') || el.textContent || '';
+        el.classList.toggle('is-hidden', q !== '' && !label.includes(q));
+      });
+    });
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    bindMedia();
+    bindFileUrl();
+    bindGallery();
+    bindRepeater();
+    bindRelation();
+    bindTerms();
+  });
+})();
