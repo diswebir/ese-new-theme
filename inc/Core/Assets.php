@@ -49,8 +49,9 @@ final class Assets
 
         $isProjectsList = ($hook === 'edit.php' && ($screen->post_type ?? '') === 'projects');
         $isMeta         = $this->isMetaScreen($hook, $screen);
+        $isPanel        = $this->isPanelScreen();
 
-        if (!$isProjectsList && !$isMeta) {
+        if (!$isProjectsList && !$isMeta && !$isPanel) {
             return;
         }
 
@@ -62,7 +63,16 @@ final class Assets
             $this->version($css)
         );
 
-        if (!$isMeta) {
+        if ($isPanel) {
+            wp_enqueue_style(
+                'esp-panel',
+                ERFAN_SANAT_PRO_URI . 'assets/css/panel.css',
+                ['esp-admin', 'dashicons'],
+                $this->version(ERFAN_SANAT_PRO_DIR . 'assets/css/panel.css')
+            );
+        }
+
+        if (!$isMeta && !$isPanel) {
             return;
         }
 
@@ -106,6 +116,13 @@ final class Assets
 
         return in_array($screen->post_type ?? '', $postTypes, true)
             || in_array($screen->taxonomy ?? '', $taxonomies, true);
+    }
+
+    private function isPanelScreen(): bool
+    {
+        $page = isset($_GET['page']) ? sanitize_key((string) wp_unslash($_GET['page'])) : '';
+
+        return $page !== '' && str_starts_with($page, 'esp-panel');
     }
 
     private function version(string $path): string

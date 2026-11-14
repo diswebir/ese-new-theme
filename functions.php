@@ -19,3 +19,11 @@ require ERFAN_SANAT_PRO_DIR . 'inc/Autoloader.php';
 
 ErfanSanatPro\Autoloader::register();
 ErfanSanatPro\Bootstrap::init();
+
+/**
+ * Read a nested theme option (dot path).
+ */
+function esp_option(string $path, mixed $default = null): mixed
+{
+    return ErfanSanatPro\Support\Options::get($path, $default);
+}

@@ -500,6 +500,22 @@
     });
   };
 
+  const bindColor = () => {
+    on(document, 'input', '.esp-color__picker', (e, picker) => {
+      const text = picker.closest('.esp-color')?.querySelector('.esp-color__text');
+      if (text) {
+        text.value = picker.value;
+      }
+    });
+
+    on(document, 'input', '.esp-color__text', (e, text) => {
+      const picker = text.closest('.esp-color')?.querySelector('.esp-color__picker');
+      if (picker && /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(text.value)) {
+        picker.value = text.value;
+      }
+    });
+  };
+
   document.addEventListener('DOMContentLoaded', () => {
     bindMedia();
     bindFileUrl();
@@ -507,5 +523,6 @@
     bindRepeater();
     bindRelation();
     bindTerms();
+    bindColor();
   });
 })();

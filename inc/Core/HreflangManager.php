@@ -11,6 +11,7 @@ namespace ErfanSanatPro\Core;
 
 use ErfanSanatPro\Admin\Fields;
 use ErfanSanatPro\Support\Meta;
+use ErfanSanatPro\Support\Options;
 
 defined('ABSPATH') || exit;
 
@@ -54,6 +55,10 @@ final class HreflangManager
 
     public function printTags(): void
     {
+        if (!Options::bool('hreflang.enable', true)) {
+            return;
+        }
+
         $map = $this->collectUrls();
 
         if ($map === []) {
@@ -75,7 +80,12 @@ final class HreflangManager
             $printed[$lang] = true;
         }
 
-        $default = $map['fa'] ?? ($map['x-default'] ?? '');
+        if (!Options::bool('hreflang.output_x_default', true)) {
+            return;
+        }
+
+        $xDefault = Options::string('hreflang.x_default', 'fa');
+        $default  = $map[$xDefault] ?? ($map['fa'] ?? '');
         if ($default !== '' && !isset($printed['x-default'])) {
             printf(
                 '<link rel="alternate" hreflang="x-default" href="%s" />' . "\n",
@@ -137,7 +147,7 @@ final class HreflangManager
         $ar      = $this->normalizeUrl($ar);
         $fa      = $this->normalizeUrl($fa);
 
-        if ($fa === '') {
+        if ($fa === '' && Options::bool('hreflang.self_reference', true)) {
             $fa = $current;
         }
 

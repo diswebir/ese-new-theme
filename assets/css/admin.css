@@ -73,6 +73,58 @@
   margin: 0 0 16px;
 }
 
+.esp-field--full {
+  grid-column: 1 / -1;
+}
+
+.esp-select {
+  max-width: 100%;
+}
+
+.esp-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  min-height: 140px;
+  background: #16181d;
+  color: #f7f4ee;
+  border-color: #2a2e36;
+}
+
+.esp-code:focus {
+  border-color: var(--esp-gold);
+  box-shadow: 0 0 0 2px rgba(196, 163, 90, 0.28);
+}
+
+.esp-color {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.esp-color__picker {
+  width: 44px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--esp-border);
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.esp-color__text {
+  max-width: 140px;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+
+.esp-media--sm .esp-media__preview {
+  min-height: 72px;
+}
+
+.esp-media--sm .esp-media__preview img {
+  height: 88px;
+}
+
 .esp-label {
   display: block;
   margin: 0 0 6px;
@@ -473,4 +525,54 @@ body:not(.rtl) .esp-switch__input:checked + .esp-switch__ui::after {
 body.rtl .esp-metabox,
 body.rtl .esp-term-box {
   text-align: right;
+}
+
+#esp_project_gallery,
+#esp_project_details,
+#esp_project_hreflang,
+#esp_product_ids,
+#esp_product_info,
+#esp_product_gallery,
+#esp_product_relations,
+#esp_product_features,
+#esp_product_faq,
+#esp_product_hreflang,
+#esp_hreflang,
+#esp_view_counter {
+  border: 1px solid var(--esp-border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--esp-shadow);
+}
+
+#esp_project_gallery .postbox-header,
+#esp_project_details .postbox-header,
+#esp_project_hreflang .postbox-header,
+#esp_product_ids .postbox-header,
+#esp_product_info .postbox-header,
+#esp_product_gallery .postbox-header,
+#esp_product_relations .postbox-header,
+#esp_product_features .postbox-header,
+#esp_product_faq .postbox-header,
+#esp_product_hreflang .postbox-header,
+#esp_hreflang .postbox-header,
+#esp_view_counter .postbox-header {
+  background: #f7f4ee;
+  border-bottom: 1px solid var(--esp-border);
+}
+
+#esp_project_gallery .inside,
+#esp_project_details .inside,
+#esp_project_hreflang .inside,
+#esp_product_ids .inside,
+#esp_product_info .inside,
+#esp_product_gallery .inside,
+#esp_product_relations .inside,
+#esp_product_features .inside,
+#esp_product_faq .inside,
+#esp_product_hreflang .inside,
+#esp_hreflang .inside,
+#esp_view_counter .inside {
+  margin: 0;
+  padding: 12px;
 }

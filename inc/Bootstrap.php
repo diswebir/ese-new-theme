@@ -10,7 +10,10 @@ declare(strict_types=1);
 namespace ErfanSanatPro;
 
 use ErfanSanatPro\Admin\AjaxSearch;
+use ErfanSanatPro\Admin\Panel;
+use ErfanSanatPro\Core\Appearance;
 use ErfanSanatPro\Core\Assets;
+use ErfanSanatPro\Core\CustomCodes;
 use ErfanSanatPro\Core\HreflangManager;
 use ErfanSanatPro\Core\Optimizer;
 use ErfanSanatPro\Core\Setup;
@@ -19,6 +22,7 @@ use ErfanSanatPro\CPT\ProductMetaBoxes;
 use ErfanSanatPro\CPT\ProjectMetaBoxes;
 use ErfanSanatPro\CPT\ProjectsCPT;
 use ErfanSanatPro\CPT\TermMetaBoxes;
+use ErfanSanatPro\WooCommerce\ShopSettings;
 
 defined('ABSPATH') || exit;
 
@@ -28,13 +32,17 @@ final class Bootstrap
     {
         Setup::instance()->hooks();
         Assets::instance()->hooks();
+        Appearance::instance()->hooks();
         Optimizer::instance()->hooks();
         HreflangManager::instance()->hooks();
         ViewCounter::instance()->hooks();
+        CustomCodes::instance()->hooks();
         ProjectsCPT::instance()->hooks();
         ProjectMetaBoxes::instance()->hooks();
         ProductMetaBoxes::instance()->hooks();
         TermMetaBoxes::instance()->hooks();
         AjaxSearch::instance()->hooks();
+        Panel::instance()->hooks();
+        ShopSettings::instance()->hooks();
     }
 }

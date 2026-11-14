@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace ErfanSanatPro\Core;
 
+use ErfanSanatPro\Support\Options;
+
 defined('ABSPATH') || exit;
 
 final class Setup
@@ -28,6 +30,7 @@ final class Setup
     {
         add_action('after_setup_theme', [$this, 'setup']);
         add_action('after_setup_theme', [$this, 'contentWidth'], 0);
+        add_action('widgets_init', [$this, 'widgets']);
         add_action('after_switch_theme', [$this, 'onSwitch']);
         add_action('before_woocommerce_init', [$this, 'declareWooCompatibility']);
     }
@@ -63,9 +66,16 @@ final class Setup
         ]);
 
         add_theme_support('woocommerce');
-        add_theme_support('wc-product-gallery-zoom');
-        add_theme_support('wc-product-gallery-lightbox');
-        add_theme_support('wc-product-gallery-slider');
+
+        if (Options::bool('shop.gallery_zoom', true)) {
+            add_theme_support('wc-product-gallery-zoom');
+        }
+        if (Options::bool('shop.gallery_lightbox', true)) {
+            add_theme_support('wc-product-gallery-lightbox');
+        }
+        if (Options::bool('shop.gallery_slider', true)) {
+            add_theme_support('wc-product-gallery-slider');
+        }
 
         remove_theme_support('block-templates');
         remove_theme_support('block-template-parts');
@@ -86,6 +96,29 @@ final class Setup
     public function contentWidth(): void
     {
         $GLOBALS['content_width'] = 1280;
+    }
+
+    public function widgets(): void
+    {
+        $areas = [
+            'footer-1' => __('فوتر — ستون ۱', 'erfansanat-pro'),
+            'footer-2' => __('فوتر — ستون ۲', 'erfansanat-pro'),
+            'footer-3' => __('فوتر — ستون ۳', 'erfansanat-pro'),
+            'shop'     => __('سایدبار فروشگاه', 'erfansanat-pro'),
+            'blog'     => __('سایدبار بلاگ', 'erfansanat-pro'),
+        ];
+
+        foreach ($areas as $id => $name) {
+            register_sidebar([
+                'name'          => $name,
+                'id'            => $id,
+                'description'   => $name,
+                'before_widget' => '<section id="%1$s" class="widget %2$s">',
+                'after_widget'  => '</section>',
+                'before_title'  => '<h3 class="widget-title">',
+                'after_title'   => '</h3>',
+            ]);
+        }
     }
 
     public function onSwitch(): void

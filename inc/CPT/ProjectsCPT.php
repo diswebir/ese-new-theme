@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace ErfanSanatPro\CPT;
 
+use ErfanSanatPro\Support\Options;
+
 defined('ABSPATH') || exit;
 
 final class ProjectsCPT
@@ -36,6 +38,7 @@ final class ProjectsCPT
         add_action('init', [$this, 'maybeFlushRewrites'], 20);
         add_action('restrict_manage_posts', [$this, 'adminFilters'], 10, 2);
         add_action('load-edit.php', [$this, 'normalizeFilters']);
+        add_action('pre_get_posts', [$this, 'archiveQuery']);
     }
 
     public function register(): void
@@ -225,5 +228,16 @@ final class ProjectsCPT
             'show_option_all' => $allLabel,
             'class'           => 'esp-admin-filter postform',
         ]);
+    }
+
+    public function archiveQuery(\WP_Query $query): void
+    {
+        if (is_admin() || !$query->is_main_query()) {
+            return;
+        }
+
+        if ($query->is_post_type_archive(self::POST_TYPE) || $query->is_tax([self::TAX_TYPE, self::TAX_CITY])) {
+            $query->set('posts_per_page', max(1, Options::int('projects.per_page', 9)));
+        }
     }
 }

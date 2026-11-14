@@ -11,14 +11,13 @@ namespace ErfanSanatPro\Core;
 
 use ErfanSanatPro\Admin\Fields;
 use ErfanSanatPro\Support\Meta;
+use ErfanSanatPro\Support\Options;
 
 defined('ABSPATH') || exit;
 
 final class ViewCounter
 {
     private static ?self $instance = null;
-
-    private const COOKIE_TTL = 21600;
 
     public static function instance(): self
     {
@@ -38,11 +37,15 @@ final class ViewCounter
 
     public function maybeIncrement(): void
     {
+        if (!Options::bool('views.enable', true)) {
+            return;
+        }
+
         if (is_admin() || wp_doing_ajax() || wp_doing_cron() || is_preview()) {
             return;
         }
 
-        if (is_user_logged_in() && current_user_can('manage_options')) {
+        if (!Options::bool('views.count_admins', false) && is_user_logged_in() && current_user_can('manage_options')) {
             return;
         }
 
@@ -58,7 +61,7 @@ final class ViewCounter
             return;
         }
 
-        if (is_category() || is_tag() || is_tax(HreflangManager::TAXONOMIES)) {
+        if (Options::bool('views.count_terms', true) && (is_category() || is_tag() || is_tax(HreflangManager::TAXONOMIES))) {
             $term = get_queried_object();
             if ($term instanceof \WP_Term && in_array($term->taxonomy, HreflangManager::TAXONOMIES, true)) {
                 $this->bump('term', $term->term_id);
@@ -96,8 +99,10 @@ final class ViewCounter
             return;
         }
 
+        $hours = max(1, Options::int('views.cookie_hours', 6));
+
         setcookie($name, '1', [
-            'expires'  => time() + self::COOKIE_TTL,
+            'expires'  => time() + ($hours * HOUR_IN_SECONDS),
             'path'     => COOKIEPATH ?: '/',
             'domain'   => COOKIE_DOMAIN ?: '',
             'secure'   => is_ssl(),

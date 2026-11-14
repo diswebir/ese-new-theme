@@ -61,12 +61,79 @@ final class Fields
         $value = is_scalar($value) ? (string) $value : '';
         self::openField($name, $label, $args);
         printf(
-            '<input type="%s" class="esp-input" name="%s" id="%s" value="%s" placeholder="%s" autocomplete="off" />',
+            '<input type="%s" class="esp-input" name="%s" id="%s" value="%s" placeholder="%s" autocomplete="off"%s />',
             esc_attr((string) ($args['type'] ?? 'text')),
             esc_attr($name),
             esc_attr(self::id($name)),
             esc_attr($value),
-            esc_attr((string) ($args['placeholder'] ?? ''))
+            esc_attr((string) ($args['placeholder'] ?? '')),
+            self::extraAttrs($args)
+        );
+        self::closeField($args);
+    }
+
+    /**
+     * @param array<string, string> $choices
+     * @param array<string, mixed>  $args
+     */
+    public static function select(string $name, string $label, mixed $value, array $choices, array $args = []): void
+    {
+        $value = is_scalar($value) ? (string) $value : '';
+        self::openField($name, $label, $args);
+        printf('<select class="esp-input esp-select" name="%s" id="%s">', esc_attr($name), esc_attr(self::id($name)));
+        foreach ($choices as $optionValue => $optionLabel) {
+            printf(
+                '<option value="%s"%s>%s</option>',
+                esc_attr((string) $optionValue),
+                selected($value, (string) $optionValue, false),
+                esc_html($optionLabel)
+            );
+        }
+        echo '</select>';
+        self::closeField($args);
+    }
+
+    /**
+     * @param array<string, mixed> $args
+     */
+    public static function color(string $name, string $label, mixed $value, array $args = []): void
+    {
+        $value = is_scalar($value) ? (string) $value : '';
+        if ($value === '' || !is_string($value)) {
+            $value = (string) ($args['default'] ?? '#c4a35a');
+        }
+        self::openField($name, $label, $args);
+        echo '<div class="esp-color">';
+        printf(
+            '<input type="color" class="esp-color__picker" value="%s" aria-label="%s" />',
+            esc_attr($value),
+            esc_attr($label)
+        );
+        printf(
+            '<input type="text" class="esp-input esp-color__text" name="%s" id="%s" value="%s" maxlength="7" dir="ltr" />',
+            esc_attr($name),
+            esc_attr(self::id($name)),
+            esc_attr($value)
+        );
+        echo '</div>';
+        self::closeField($args);
+    }
+
+    /**
+     * @param array<string, mixed> $args
+     */
+    public static function code(string $name, string $label, mixed $value, array $args = []): void
+    {
+        $value = is_scalar($value) ? (string) $value : '';
+        $rows  = (int) ($args['rows'] ?? 8);
+        self::openField($name, $label, $args);
+        printf(
+            '<textarea class="esp-input esp-code" name="%s" id="%s" rows="%d" dir="ltr" spellcheck="false" placeholder="%s">%s</textarea>',
+            esc_attr($name),
+            esc_attr(self::id($name)),
+            $rows,
+            esc_attr((string) ($args['placeholder'] ?? '')),
+            esc_textarea($value)
         );
         self::closeField($args);
     }
@@ -392,6 +459,35 @@ final class Fields
                     esc_attr($fname),
                     esc_textarea($val)
                 );
+            } elseif ($type === 'url') {
+                printf(
+                    '<input type="url" class="esp-input" name="%s" value="%s" dir="ltr" placeholder="https://" />',
+                    esc_attr($fname),
+                    esc_attr($val)
+                );
+            } elseif ($type === 'media') {
+                $mediaId = absint($val);
+                $url     = $mediaId > 0 ? wp_get_attachment_image_url($mediaId, 'thumbnail') : '';
+                echo '<div class="esp-media esp-media--sm" data-esp-media>';
+                printf(
+                    '<input type="hidden" class="esp-media__id" name="%s" value="%s" />',
+                    esc_attr($fname),
+                    esc_attr((string) $mediaId)
+                );
+                echo '<div class="esp-media__preview">';
+                if ($url) {
+                    printf('<img src="%s" alt="" />', esc_url($url));
+                } else {
+                    echo '<span class="esp-media__placeholder">' . esc_html__('تصویر', 'erfansanat-pro') . '</span>';
+                }
+                echo '</div><div class="esp-media__actions">';
+                echo '<button type="button" class="button esp-media__select">' . esc_html__('انتخاب', 'erfansanat-pro') . '</button>';
+                printf(
+                    '<button type="button" class="button-link esp-media__remove"%s>%s</button>',
+                    $mediaId > 0 ? '' : ' hidden',
+                    esc_html__('حذف', 'erfansanat-pro')
+                );
+                echo '</div></div>';
             } else {
                 printf(
                     '<input type="text" class="esp-input" name="%s" value="%s" />',
@@ -451,6 +547,25 @@ final class Fields
 
     private static function id(string $name): string
     {
-        return 'esp-' . sanitize_html_class(str_replace(['[', ']', '_'], ['-', '', '-'], $name));
+        $slug = str_replace(['[', ']', '_'], ['-', '', '-'], $name);
+        $slug = trim(preg_replace('/-+/', '-', $slug) ?: $slug, '-');
+
+        return 'esp-' . sanitize_html_class($slug);
+    }
+
+    /**
+     * @param array<string, mixed> $args
+     */
+    private static function extraAttrs(array $args): string
+    {
+        $html = '';
+        foreach (['min', 'max', 'step'] as $attr) {
+            if (!isset($args[$attr]) || $args[$attr] === '') {
+                continue;
+            }
+            $html .= sprintf(' %s="%s"', $attr, esc_attr((string) $args[$attr]));
+        }
+
+        return $html;
     }
 }
