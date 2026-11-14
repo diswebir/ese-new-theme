@@ -1,0 +1,256 @@
+/*
+Theme Name: ErfanSanat Pro
+Theme URI: https://erfansanat.com/
+Author: ErfanSanat
+Description: قالب کلاسیک فارسی عرفان صنعت اصفهان با پشتیبانی فروشگاه ووکامرس و پروژه‌ها.
+Version: 1.0.0
+Requires at least: 7.1
+Requires PHP: 8.4
+Text Domain: erfansanat-pro
+Domain Path: /languages
+*/
+
+:root {
+  color-scheme: light;
+  --es-color-ink: #17212b;
+  --es-color-muted: #687582;
+  --es-color-paper: #ffffff;
+  --es-color-surface: #f4f6f7;
+  --es-color-border: #e1e6e9;
+  --es-color-accent: #b88336;
+  --es-content-width: 76rem;
+  --es-radius: 0.5rem;
+  --es-shadow: 0 0.75rem 2rem rgb(23 33 43 / 8%);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-width: 20rem;
+  margin: 0;
+  color: var(--es-color-ink);
+  background: var(--es-color-paper);
+  direction: rtl;
+  text-align: right;
+  font-family: Tahoma, Arial, sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+  max-width: 100%;
+}
+
+img,
+video {
+  height: auto;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+[type="button"],
+[type="submit"] {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.2em;
+}
+
+.es-site-header {
+  position: relative;
+  z-index: 10;
+  border-block-end: 1px solid var(--es-color-border);
+  background: var(--es-color-paper);
+}
+
+.es-site-header__inner,
+.es-site-footer__inner {
+  display: flex;
+  min-height: 4.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.es-site-branding__title {
+  color: var(--es-color-ink);
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.es-site-navigation .es-menu {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  list-style: none;
+}
+
+.es-site-navigation a {
+  display: inline-block;
+  padding-block: 0.55rem;
+  text-decoration: none;
+}
+
+.es-site-navigation a:hover,
+.es-site-navigation .current-menu-item > a {
+  color: var(--es-color-accent);
+}
+
+.es-site-navigation--mobile {
+  display: none;
+  border-block-start: 1px solid var(--es-color-border);
+}
+
+.site-main {
+  min-height: 55vh;
+  padding-block: clamp(2rem, 5vw, 4.5rem);
+}
+
+.es-post-list {
+  display: grid;
+  gap: 2rem;
+}
+
+.es-entry {
+  min-width: 0;
+  padding-block-end: 1.5rem;
+  border-block-end: 1px solid var(--es-color-border);
+}
+
+.es-entry__title {
+  margin-block: 0 0.75rem;
+  line-height: 1.35;
+}
+
+.es-entry__meta {
+  color: var(--es-color-muted);
+  font-size: 0.875rem;
+}
+
+.es-entry__thumbnail img {
+  display: block;
+  width: 100%;
+  max-height: 28rem;
+  object-fit: cover;
+  border-radius: var(--es-radius);
+}
+
+.es-entry__content > :first-child {
+  margin-block-start: 0;
+}
+
+.es-site-footer {
+  border-block-start: 1px solid var(--es-color-border);
+  background: var(--es-color-surface);
+}
+
+.es-site-footer__inner {
+  min-height: 5rem;
+  padding-block: 1rem;
+  flex-wrap: wrap;
+}
+
+.es-site-footer__copyright {
+  margin: 0;
+  color: var(--es-color-muted);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 720px) {
+  .es-site-header__inner {
+    min-height: 4rem;
+  }
+
+  .es-site-navigation--main {
+    display: none;
+  }
+
+  .es-site-navigation--mobile {
+    display: block;
+  }
+
+  .es-site-navigation--mobile .es-menu {
+    padding-block: 0.5rem;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .es-site-footer__inner {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+}
+
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--es-color-accent), white 20%);
+  outline-offset: 3px;
+}
+
+.es-container {
+  width: min(100% - 2rem, var(--es-content-width));
+  margin-inline: auto;
+}
+
+.screen-reader-text {
+  position: absolute !important;
+  overflow: hidden;
+  clip: rect(1px, 1px, 1px, 1px);
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+}
+
+.screen-reader-text:focus {
+  z-index: 100000;
+  top: 1rem;
+  right: 1rem;
+  left: auto;
+  clip: auto !important;
+  clip-path: none;
+  width: auto;
+  height: auto;
+  padding: 0.75rem 1rem;
+  color: #fff;
+  background: var(--es-color-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

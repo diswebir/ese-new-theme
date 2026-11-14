@@ -1,0 +1,354 @@
+/* Native ErfanSanat metadata editor: compact RTL controls, no third-party UI library. */
+.es-meta-box-content,
+.es-hreflang-fields {
+  color: #1d2327;
+}
+
+.es-meta-box-content > .description {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border-inline-start: 3px solid #b88336;
+  background: #fbf8f2;
+  color: #50575e;
+}
+
+.es-admin-section {
+  margin-block: 22px;
+  padding-block-start: 18px;
+  border-block-start: 1px solid #e2e4e7;
+}
+
+.es-admin-section > h3,
+.es-repeater-heading h4 {
+  margin: 0 0 14px;
+  color: #1d2327;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.es-admin-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+
+.es-admin-grid-fields {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.es-admin-grid-images {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.es-admin-field {
+  position: relative;
+  min-width: 0;
+  margin-block: 0 16px;
+}
+
+.es-admin-field > label,
+.es-admin-field > .es-field-label {
+  display: block;
+  margin-block-end: 6px;
+  color: #2c3338;
+  font-weight: 600;
+}
+
+.es-admin-field .description {
+  margin-block: 6px 0;
+  color: #646970;
+}
+
+.es-admin-field input[type="text"],
+.es-admin-field input[type="url"],
+.es-admin-field input[type="search"],
+.es-admin-field select,
+.es-admin-field textarea {
+  max-width: 100%;
+}
+
+.es-media-field {
+  padding: 13px;
+  border: 1px solid #e2e4e7;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.es-media-preview {
+  display: flex;
+  min-height: 54px;
+  margin-block: 8px;
+  align-items: center;
+  justify-content: flex-start;
+  overflow: hidden;
+}
+
+.es-media-preview img {
+  display: block;
+  width: min(100%, 180px);
+  max-height: 150px;
+  object-fit: contain;
+  object-position: right center;
+  border-radius: 4px;
+  background: #f0f0f1;
+}
+
+.es-media-preview a {
+  overflow-wrap: anywhere;
+}
+
+.es-media-value {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: #646970;
+  font-size: 12px;
+}
+
+.es-media-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+}
+
+.es-media-actions [hidden],
+.es-relationship-results[hidden] {
+  display: none !important;
+}
+
+.es-gallery-preview {
+  display: flex;
+  min-height: 56px;
+  margin-block: 9px 12px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.es-gallery-item {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  overflow: hidden;
+  border: 1px solid #dcdcde;
+  border-radius: 5px;
+  background: #f6f7f7;
+}
+
+.es-gallery-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.es-gallery-item [data-gallery-remove] {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-end: 2px;
+  display: grid;
+  width: 23px;
+  height: 23px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: rgb(29 35 39 / 82%);
+  font-size: 18px;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.es-relationship-field {
+  position: relative;
+}
+
+.es-relationship-selected {
+  display: flex;
+  margin-block: 0 9px;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.es-relationship-chip {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 9px;
+  border: 1px solid #d6dce0;
+  border-radius: 999px;
+  color: #25313a;
+  background: #f5f7f8;
+  line-height: 1.4;
+}
+
+.es-relationship-chip-label {
+  overflow: hidden;
+  max-width: 32rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.es-relationship-chip input[type="hidden"] {
+  display: none;
+}
+
+.es-relationship-remove {
+  display: inline-grid;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #50575e;
+  background: transparent;
+  font-size: 17px;
+  line-height: 1;
+}
+
+.es-relationship-remove:hover {
+  color: #b32d2e;
+  background: #f6e4e4;
+}
+
+.es-relationship-results {
+  position: absolute;
+  z-index: 20;
+  inset-inline: 0;
+  top: calc(100% - 30px);
+  max-height: 260px;
+  overflow: auto;
+  border: 1px solid #c3c4c7;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 12%);
+}
+
+.es-relationship-option {
+  display: block;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-block-end: 1px solid #f0f0f1;
+  color: #1d2327;
+  background: #fff;
+  text-align: right;
+}
+
+.es-relationship-option:last-child {
+  border-block-end: 0;
+}
+
+.es-relationship-option:hover,
+.es-relationship-option:focus-visible {
+  color: #135e96;
+  background: #f0f6fc;
+}
+
+.es-relationship-option[aria-selected="true"] {
+  color: #646970;
+  background: #f6f7f7;
+}
+
+.es-relationship-status {
+  min-height: 1.5em;
+}
+
+.es-repeater {
+  padding: 14px;
+  border: 1px solid #dcdcde;
+  border-radius: 6px;
+  background: #fbfbfc;
+}
+
+.es-repeater-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.es-repeater-row {
+  margin-block: 10px 14px;
+  padding: 13px;
+  border: 1px solid #e2e4e7;
+  border-radius: 5px;
+  background: #fff;
+}
+
+.es-repeater-row-heading {
+  display: flex;
+  margin-block-end: 10px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #50575e;
+}
+
+.es-repeater-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 14px;
+}
+
+.es-repeater-subfield {
+  margin-block-end: 9px;
+}
+
+.es-repeater-subfield:has(textarea) {
+  grid-column: 1 / -1;
+}
+
+.es-hreflang-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.es-hreflang-fields > .description {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.es-hreflang-fields code {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.es-term-meta-field .es-repeater {
+  margin-block: 10px;
+}
+
+.es-term-meta-field .es-media-field {
+  max-width: 520px;
+}
+
+.es-term-hreflang-field code {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+@media (max-width: 960px) {
+  .es-admin-grid-fields,
+  .es-admin-grid-images {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .es-hreflang-fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .es-admin-grid,
+  .es-admin-grid-fields,
+  .es-admin-grid-images,
+  .es-admin-grid-media,
+  .es-admin-grid-relations,
+  .es-repeater-fields {
+    grid-template-columns: 1fr;
+  }
+}
