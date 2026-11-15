@@ -229,3 +229,34 @@
 - **اسکریپت تست اجرا شده:** `temp/phase-04-header-footer-navigation/tests/test-task-02.php` و سوئیت آزمون پایان فاز ۴ `run-04-tests.php`.
 - **نتایج تست:** تمام ۴ شرط OK (کد خروج ۰).
 - **وضعیت نهایی:** PASSED (پایان رسمی فاز ۴)
+
+---
+
+### [TASK-5.1]: برش ۱۵ سکشن صفحه اصلی به template-parts/home/ و ساخت front-page.php
+- **تاریخ و زمان:** 2026-11-15 08:24
+- **ورودی‌ها و فایل‌های مرجع:** `static-mirror/index.html`، مستندات `SectionManager.php`
+- **زنجیره تفکر (Chain-of-Thought):**
+  - استخراج دقیق تمامی ۱۵ تگ `<section>` صفحه اصلی میرور استاتیک بدون کوچک‌ترین تغییر در کلاس‌ها، شناسه‌ها یا اتریبیوت‌های جاوااسکریپت و ذخیره در `template-parts/home/`:
+    `section-hero`, `section-projects-filter`, `section-projects-grid`, `section-about-intro`, `section-features`, `section-timeline`, `section-products-featured`, `section-products-catalog`, `section-services`, `section-standards`, `section-warranty-support`, `section-clients`, `section-blog-preview`, `section-contact-cta`, `section-branches-info`.
+  - ایجاد `front-page.php` مجهز به `get_header()`, رندر پویای `SectionManager::renderAllActive('home')` و `get_footer()`.
+  - تبدیل مسیر فایل‌های رسانه به `es_asset()` و لینک‌های صفحات HTML به توابع وردپرس.
+- **اسکریپت تست اجرا شده:** `temp/phase-05-homepage-and-sections/tests/test-task-01.php`
+- **نتایج تست:** تمام ۴ شرط OK (کد خروج ۰).
+- **وضعیت نهایی:** PASSED
+
+---
+
+### [TASK-5.2]: اتصال سکشن‌های داینامیک به کوئری‌های بهینه و ساخت کارت‌های مشترک
+- **تاریخ و زمان:** 2026-11-15 08:26
+- **ورودی‌ها و فایل‌های مرجع:** دیتابیس محصولات و پروژه‌ها، ساختارهای کارت در HTML استاتیک
+- **زنجیره تفکر (Chain-of-Thought):**
+  - ایجاد کارت‌های چندمنظوره ماژولار در `template-parts/cards/`:
+    - `card-product.php`: اتصال به ووکامرس، تصویر شاخص، زیرعنوان `zireonvan`، بج‌های استاندارد IP و بررسی فعال بودن دکمه خرید آنلاین با متای `true_sale`.
+    - `card-project.php`: اتصال به CPT `projects`، تصویر شاخص، تکسونومی شهر `city`، تکسونومی نوع سازه `project_type` و سال تحویل `finish-pro-time`.
+    - `card-post.php`: اتصال به پست‌های وبلاگ، دسته‌بندی، تاریخ شمسی، زمان تخمینی مطالعه و خلاصه متن.
+  - داینامیک‌سازی `section-products-featured.php` با کوئری `WP_Query` روی محصولات ووکامرس به همراه فال‌بک استاتیک و کارت اختصاصی ثبت سفارش.
+  - داینامیک‌سازی `section-projects-grid.php` با کوئری‌های تفکیک‌شده تب‌های پروژه‌ها.
+  - داینامیک‌سازی `section-blog-preview.php` با کوئری آخرین مقالات وبلاگ.
+- **اسکریپت تست اجرا شده:** `temp/phase-05-homepage-and-sections/tests/test-task-02.php` و تست جامع `temp/phase-05-homepage-and-sections/run-05-tests.php`.
+- **نتایج تست:** تمام ۴ شرط OK (کد خروج ۰).
+- **وضعیت نهایی:** PASSED (پایان رسمی فاز ۵)

@@ -43,10 +43,10 @@
 
 ---
 
-## Phase 5: تبدیل صفحه اصلی و کامپوننت‌های ماژولار (`[PENDING]`)
-- [ ] **Task 5.1:** برش ۱۵ سکشن صفحه اصلی به `template-parts/home/section-*.php` و ایجاد `front-page.php` مجهز به رندر پویای `SectionManager`. `[PENDING]`
-- [ ] **Task 5.2:** اتصال سکشن‌های داینامیک صفحه اصلی به کوئری‌های بهینه `WP_Query` و ساخت کارت‌های مشترک در `template-parts/cards/`. `[PENDING]`
-- [ ] **تست جامع پایان فاز ۵ (`run-phase-05-tests.sh`):** تست رندر صفحه اصلی، کوئری‌ها و کارکرد تعاملی المان‌ها. `[PENDING]`
+## Phase 5: تبدیل صفحه اصلی و کامپوننت‌های ماژولار (`[PASSED]`)
+- [x] **Task 5.1:** برش ۱۵ سکشن صفحه اصلی به `template-parts/home/section-*.php` و ایجاد `front-page.php` مجهز به رندر پویای `SectionManager`. `[PASSED]`
+- [x] **Task 5.2:** اتصال سکشن‌های داینامیک صفحه اصلی به کوئری‌های بهینه `WP_Query` و ساخت کارت‌های مشترک در `template-parts/cards/`. `[PASSED]`
+- [x] **تست جامع پایان فاز ۵ (`run-05-tests.php`):** تست رندر صفحه اصلی، کوئری‌ها و کارکرد تعاملی المان‌ها. `[PASSED]`
 
 ---
 
