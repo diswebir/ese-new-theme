@@ -19,7 +19,7 @@ if (!function_exists('es_option')) {
         static $options = null;
 
         if ($options === null) {
-            $options = get_option('erfansanat_theme_options', []);
+            $options = function_exists('get_option') ? get_option('erfansanat_theme_options', []) : [];
             if (!is_array($options)) {
                 $options = [];
             }
@@ -47,10 +47,82 @@ if (!function_exists('es_option')) {
 
         if (array_key_exists($key, $options)) {
             $val = $options[$key];
-            return ($val !== null && $val !== '') ? $val : $default;
+            if ($val !== null && $val !== '') {
+                return $val;
+            }
+        }
+
+        // Schema default fallback if default not explicitly given
+        if ($default === null && class_exists('\ErfanSanat\Theme\Admin\OptionsSchema')) {
+            $schemaDefaults = \ErfanSanat\Theme\Admin\OptionsSchema::getDefaults();
+            if (isset($schemaDefaults[$key])) {
+                return $schemaDefaults[$key];
+            }
         }
 
         return $default;
+    }
+}
+
+if (!function_exists('es_opt')) {
+    /**
+     * Alias for es_option.
+     *
+     * @param string $key
+     * @param mixed $default
+     * @return mixed
+     */
+    function es_opt(string $key = '', mixed $default = null): mixed {
+        return es_option($key, $default);
+    }
+}
+
+if (!function_exists('es_is_on')) {
+    /**
+     * Check if a toggle option is enabled (true/1).
+     *
+     * @param string $key
+     * @param bool $default
+     * @return bool
+     */
+    function es_is_on(string $key, bool $default = true): bool {
+        $val = es_opt($key, null);
+        if ($val === null) {
+            return $default;
+        }
+        return !empty($val) && (string) $val !== '0';
+    }
+}
+
+if (!function_exists('es_rows')) {
+    /**
+     * Get repeater option rows as array.
+     *
+     * @param string $key
+     * @param array $default
+     * @return array
+     */
+    function es_rows(string $key, array $default = []): array {
+        $val = es_opt($key, $default);
+        if (is_string($val)) {
+            $decoded = json_decode($val, true);
+            $val = is_array($decoded) ? $decoded : [];
+        }
+        return is_array($val) ? $val : $default;
+    }
+}
+
+if (!function_exists('es_row')) {
+    /**
+     * Get a field value from a repeater row.
+     *
+     * @param array $row
+     * @param string $key
+     * @param mixed $default
+     * @return mixed
+     */
+    function es_row(array $row, string $key, mixed $default = ''): mixed {
+        return isset($row[$key]) && $row[$key] !== '' ? $row[$key] : $default;
     }
 }
 
