@@ -56,6 +56,9 @@ class Theme {
         // Boot Forms Engine
         \ErfanSanat\Theme\Forms\FormHandler::init();
 
+        // Boot SEO & Schemas
+        \ErfanSanat\Theme\SEO\SchemaManager::init();
+
         // Boot admin modules if in WP Admin
         if (is_admin()) {
             \ErfanSanat\Theme\Admin\ThemeOptions::init();
