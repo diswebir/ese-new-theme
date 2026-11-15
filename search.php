@@ -11,9 +11,9 @@ defined('ABSPATH') || exit;
 
 get_header();
 ?>
-<main id="primary" class="esp-main">
+<main id="primary" class="relative bg-[#f6f8f7] pt-28 pb-16 lg:pt-36">
     <header class="esp-archive-head">
-        <div class="esp-container">
+        <div class="mx-auto max-w-[1300px] px-5 lg:px-8">
             <h1>
                 <?php
                 printf(
@@ -26,7 +26,7 @@ get_header();
             <?php echo ErfanSanatPro\Core\Front::instance()->searchFormHtml('page'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
         </div>
     </header>
-    <div class="esp-container esp-archive">
+    <div class="mx-auto max-w-[1300px] px-5 lg:px-8 esp-archive">
         <?php if (have_posts()) : ?>
             <div class="esp-cards esp-cards--3">
                 <?php

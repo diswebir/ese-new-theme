@@ -129,9 +129,10 @@ Apply to Posts, Pages, Products, Projects, **and** Taxonomies:
 ## 4. Frontend Stack
 
 - RTL Persian layout (`language_attributes()`, `dir` from locale)
-- Custom design tokens in `assets/css/front.css` (no `theme.json`)
-- Vanilla ES6+ JS — **zero jQuery** in custom scripts (`assets/js/front.js`, `assets/js/admin.js`)
-- Luxury industrial / corporate lighting B2B & B2C UI/UX
+- Pixel-faithful skin from `static-mirror/` on `main`: compiled Tailwind in `assets/css/front.css`, vanilla engine in `assets/js/ese.js`, local Vazirmatn in `assets/fonts/`
+- Brand tokens: background `#f6f8f7`, ink `#1e293b`, emerald `#00b140` / `#007d2d` (not gold)
+- HTML chrome lives in `template-parts/ese/` and must keep the same classes / `data-*` hooks as the mirror
+- Vanilla ES6+ JS — **zero jQuery** in custom scripts
 - Menu location slugs **exactly**: `main-mega-menu`, `فهرست موبایل`, `landing`
 
 ---

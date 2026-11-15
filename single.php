@@ -13,8 +13,8 @@ get_header();
 
 $sidebar = esp_bool('blog.sidebar', true);
 ?>
-<main id="primary" class="esp-main">
-    <div class="esp-container esp-article<?php echo $sidebar ? ' esp-archive--split' : ''; ?>">
+<main id="primary" class="relative bg-[#f6f8f7] pt-28 pb-16 lg:pt-36">
+    <div class="mx-auto max-w-[1300px] px-5 lg:px-8 esp-article<?php echo $sidebar ? ' esp-archive--split' : ''; ?>">
         <?php while (have_posts()) : the_post(); ?>
             <article id="post-<?php the_ID(); ?>" <?php post_class('esp-entry'); ?>>
                 <header class="esp-entry__header">

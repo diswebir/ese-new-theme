@@ -35,22 +35,10 @@ final class Assets
 
     public function enqueueFront(): void
     {
-        $font = Options::string('appearance.font', 'vazirmatn');
-        $deps = [];
-        if ($font === 'vazirmatn') {
-            wp_enqueue_style(
-                'esp-font',
-                'https://fonts.bunny.net/css?family=vazirmatn:400,600,700&display=swap',
-                [],
-                null
-            );
-            $deps[] = 'esp-font';
-        }
-
         wp_enqueue_style(
             'erfansanat-pro-style',
             get_stylesheet_uri(),
-            $deps,
+            [],
             $this->version(ERFAN_SANAT_PRO_DIR . 'style.css')
         );
 
@@ -61,14 +49,29 @@ final class Assets
             $this->version(ERFAN_SANAT_PRO_DIR . 'assets/css/front.css')
         );
 
+        wp_enqueue_style(
+            'esp-wp',
+            ERFAN_SANAT_PRO_URI . 'assets/css/wp.css',
+            ['esp-front'],
+            $this->version(ERFAN_SANAT_PRO_DIR . 'assets/css/wp.css')
+        );
+
         if (is_singular() && comments_open() && get_option('thread_comments')) {
             wp_enqueue_script('comment-reply');
         }
 
         wp_enqueue_script(
+            'esp-ese',
+            ERFAN_SANAT_PRO_URI . 'assets/js/ese.js',
+            [],
+            $this->version(ERFAN_SANAT_PRO_DIR . 'assets/js/ese.js'),
+            true
+        );
+
+        wp_enqueue_script(
             'esp-front',
             ERFAN_SANAT_PRO_URI . 'assets/js/front.js',
-            [],
+            ['esp-ese'],
             $this->version(ERFAN_SANAT_PRO_DIR . 'assets/js/front.js'),
             true
         );

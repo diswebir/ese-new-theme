@@ -37,11 +37,11 @@ final class Appearance
 
     public function printCssVars(): void
     {
-        $primary     = Options::string('appearance.primary', '#c4a35a');
-        $primaryDark = Options::string('appearance.primary_dark', '#9a7b32');
-        $ink         = Options::string('appearance.ink', '#16181d');
-        $muted       = Options::string('appearance.muted', '#6b7280');
-        $bg          = Options::string('appearance.bg', '#f7f4ee');
+        $primary     = Options::string('appearance.primary', '#00b140');
+        $primaryDark = Options::string('appearance.primary_dark', '#007d2d');
+        $ink         = Options::string('appearance.ink', '#1e293b');
+        $muted       = Options::string('appearance.muted', '#64748b');
+        $bg          = Options::string('appearance.bg', '#f6f8f7');
         $font        = Options::string('appearance.font', 'vazirmatn');
         $container   = max(960, min(1600, Options::int('appearance.container', 1280)));
         $radius      = max(0, min(28, Options::int('appearance.radius', 12)));

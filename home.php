@@ -1,6 +1,6 @@
 <?php
 /**
- * Blog index — layout/sidebar from blog.* options.
+ * Blog index — static-mirror skin.
  *
  * @package ErfanSanatPro
  */
@@ -10,36 +10,5 @@ declare(strict_types=1);
 defined('ABSPATH') || exit;
 
 get_header();
-
-$layout  = esp_string('blog.layout', 'grid');
-$sidebar = esp_bool('blog.sidebar', true);
-?>
-<main id="primary" class="esp-main">
-    <header class="esp-archive-head">
-        <div class="esp-container">
-            <h1><?php echo esc_html(get_the_title((int) get_option('page_for_posts')) ?: __('مقالات', 'erfansanat-pro')); ?></h1>
-        </div>
-    </header>
-    <div class="esp-container esp-archive<?php echo $sidebar ? ' esp-archive--split' : ''; ?>">
-        <div class="esp-cards <?php echo $layout === 'list' ? 'esp-cards--list' : 'esp-cards--3'; ?>">
-            <?php if (have_posts()) : ?>
-                <?php
-                while (have_posts()) :
-                    the_post();
-                    get_template_part('template-parts/card', 'post');
-                endwhile;
-                ?>
-            <?php else : ?>
-                <section class="esp-empty">
-                    <h2><?php esc_html_e('مقاله‌ای منتشر نشده', 'erfansanat-pro'); ?></h2>
-                </section>
-            <?php endif; ?>
-        </div>
-        <?php if ($sidebar) : ?>
-            <?php get_sidebar(); ?>
-        <?php endif; ?>
-    </div>
-    <div class="esp-container"><?php the_posts_pagination(); ?></div>
-</main>
-<?php
+ErfanSanatPro\Core\Storefront::printMain('blog');
 get_footer();

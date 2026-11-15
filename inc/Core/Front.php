@@ -75,6 +75,16 @@ final class Front
 
     public function renderHeader(): void
     {
+        echo '<div id="root">';
+        echo '<div id="home" class="relative min-h-screen overflow-x-clip selection:bg-emerald-600 selection:text-white">';
+        Storefront::printFragment('blobs');
+        echo '<div class="relative z-10">';
+        Storefront::printFragment('header');
+        Storefront::printFragment('chrome');
+    }
+
+    public function renderHeaderLegacy(): void
+    {
         $sticky = Options::bool('header.sticky', true);
         $trans  = Options::bool('header.transparent_home', true) && is_front_page();
         $class  = 'esp-header';
@@ -154,6 +164,12 @@ final class Front
 
     public function renderFooter(): void
     {
+        Storefront::printFragment('footer');
+        echo '</div></div></div>';
+    }
+
+    public function renderFooterLegacy(): void
+    {
         echo '<footer class="esp-footer">';
         echo '<div class="esp-container esp-footer__grid">';
 
@@ -218,34 +234,6 @@ final class Front
 
     public function chrome(): void
     {
-        if (Options::bool('ux.whatsapp_float', true)) {
-            $wa = $this->whatsappHref();
-            if ($wa !== '') {
-                echo '<a class="esp-float esp-float--wa" href="' . esc_url($wa) . '" target="_blank" rel="noopener">';
-                echo $this->icon('whatsapp');
-                echo '<span class="screen-reader-text">' . esc_html__('واتساپ', 'erfansanat-pro') . '</span></a>';
-            }
-        }
-
-        if (Options::bool('ux.back_to_top', true)) {
-            echo '<button type="button" class="esp-float esp-float--top" data-esp-top hidden>';
-            echo $this->icon('arrow-up');
-            echo '<span class="screen-reader-text">' . esc_html__('بازگشت به بالا', 'erfansanat-pro') . '</span></button>';
-        }
-
-        if (Options::bool('ux.bottom_nav', true)) {
-            $this->bottomNav();
-        }
-
-        if (Options::bool('legal.cookie_enable', false)) {
-            $text = Options::string('legal.cookie_text');
-            $btn  = Options::string('legal.cookie_btn', __('متوجه شدم', 'erfansanat-pro'));
-            echo '<div class="esp-cookie" data-esp-cookie hidden>';
-            echo '<p>' . esc_html($text) . '</p>';
-            echo '<button type="button" class="esp-btn esp-btn--gold" data-esp-cookie-ok>' . esc_html($btn) . '</button>';
-            echo '</div>';
-        }
-
         $nl = isset($_GET['nl']) ? sanitize_text_field((string) wp_unslash($_GET['nl'])) : '';
         if ($nl === '1') {
             echo '<div class="esp-front-toast" data-esp-front-toast>' . esc_html__('ایمیل شما در خبرنامه ثبت شد.', 'erfansanat-pro') . '</div>';

@@ -20,7 +20,5 @@ Tags: rtl-language-support, woocommerce, custom-menu, featured-images, full-widt
  */
 
 body.esp-theme {
-  font-family: var(--esp-font, Tahoma, sans-serif);
-  color: var(--esp-ink, #16181d);
-  background: var(--esp-bg, #f7f4ee);
+  font-family: "Vazirmatn", Tahoma, sans-serif;
 }

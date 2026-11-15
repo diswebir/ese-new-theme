@@ -18,7 +18,7 @@ defined('ABSPATH') || exit;
     <?php endif; ?>
     <?php wp_head(); ?>
 </head>
-<body <?php body_class(); ?>>
+<body <?php body_class('bg-[#f6f8f7] text-[#1e293b] antialiased'); ?>>
 <?php wp_body_open(); ?>
 <a class="skip-link screen-reader-text" href="#primary"><?php esc_html_e('پرش به محتوا', 'erfansanat-pro'); ?></a>
 <?php ErfanSanatPro\Core\Front::instance()->renderHeader(); ?>

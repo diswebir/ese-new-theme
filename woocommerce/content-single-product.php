@@ -23,7 +23,7 @@ if (post_password_required()) {
 }
 ?>
 <div id="product-<?php the_ID(); ?>" <?php wc_product_class('esp-product-single', $product); ?>>
-    <div class="esp-container">
+    <div class="relative z-10 mx-auto max-w-[1300px] px-5 pb-16 pt-28 lg:px-8 lg:pt-34">
         <?php
         if (function_exists('woocommerce_breadcrumb')) {
             woocommerce_breadcrumb([
