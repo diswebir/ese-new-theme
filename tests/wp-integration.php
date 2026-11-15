@@ -71,6 +71,7 @@ try {
 	verify($clean->invoke(null, array('nested'), $settings_schema['home_title_post']) === $settings_schema['home_title_post']['default'], 'Malformed imported content falls back safely');
 
 
+	require_once ABSPATH . 'wp-admin/includes/template.php';
 	$previous_user = get_current_user_id();
 	wp_set_current_user((int) get_user_by('login', 'audit')->ID);
 	$_GET['group'] = 'ref_hero';
