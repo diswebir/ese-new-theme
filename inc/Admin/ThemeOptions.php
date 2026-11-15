@@ -43,6 +43,33 @@ class ThemeOptions {
         add_action('admin_enqueue_scripts', [$this, 'enqueueAdminAssets']);
         add_action('wp_ajax_es_save_theme_options', [$this, 'handleAjaxSave']);
         add_action('wp_ajax_erfansanat_save_options', [$this, 'handleAjaxSave']);
+        add_action('wp_head', [$this, 'outputHeadScriptsAndCss'], 99);
+        add_action('wp_footer', [$this, 'outputFooterScripts'], 99);
+    }
+
+    /**
+     * Output custom CSS and header scripts in wp_head.
+     */
+    public function outputHeadScriptsAndCss(): void {
+        $customCss = function_exists('es_opt') ? es_opt('custom_css', '') : '';
+        if (!empty($customCss)) {
+            echo "\n<style id=\"ese-custom-css\">\n" . wp_strip_all_tags($customCss) . "\n</style>\n";
+        }
+
+        $headerScripts = function_exists('es_opt') ? es_opt('header_scripts', '') : '';
+        if (!empty($headerScripts)) {
+            echo "\n<!-- ESE Custom Header Scripts -->\n" . $headerScripts . "\n";
+        }
+    }
+
+    /**
+     * Output custom footer scripts in wp_footer.
+     */
+    public function outputFooterScripts(): void {
+        $footerScripts = function_exists('es_opt') ? es_opt('footer_scripts', '') : '';
+        if (!empty($footerScripts)) {
+            echo "\n<!-- ESE Custom Footer Scripts -->\n" . $footerScripts . "\n";
+        }
     }
 
     /**

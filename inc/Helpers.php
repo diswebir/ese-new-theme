@@ -19,10 +19,15 @@ if (!function_exists('es_option')) {
         static $options = null;
 
         if ($options === null) {
-            $options = function_exists('get_option') ? get_option('erfansanat_theme_options', []) : [];
-            if (!is_array($options)) {
-                $options = [];
+            $savedNew = function_exists('get_option') ? get_option('ese_theme_options', []) : [];
+            $savedOld = function_exists('get_option') ? get_option('erfansanat_theme_options', []) : [];
+            if (!is_array($savedNew)) {
+                $savedNew = [];
             }
+            if (!is_array($savedOld)) {
+                $savedOld = [];
+            }
+            $options = array_merge($savedOld, $savedNew);
         }
 
         if (empty($key)) {

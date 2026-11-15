@@ -38,10 +38,10 @@ $phoneClean   = preg_replace('/[^0-9+]/', '', $phoneSupport);
 
             <div class="mt-6">
                 <h1 class="text-2xl font-black text-slate-900 sm:text-3xl lg:text-4xl">
-                    شرایط گارانتی ۲۴ ماهه تعویض و خدمات پس از فروش
+                    <?php echo esc_html(es_opt('warranty_hero_title', 'شرایط گارانتی ۲۴ ماهه تعویض و خدمات پس از فروش')); ?>
                 </h1>
                 <p class="mt-3 max-w-3xl text-sm leading-7 text-slate-600 sm:text-base">
-                    آرامش خاطر مدیران شهری، پیمانکاران و خریداران با تعهد رسمی کارخانه عرفان صنعت اصفهان.
+                    <?php echo esc_html(es_opt('warranty_hero_desc', 'آرامش خاطر مدیران شهری، پیمانکاران و خریداران با تعهد رسمی کارخانه عرفان صنعت اصفهان.')); ?>
                 </p>
             </div>
         </div>

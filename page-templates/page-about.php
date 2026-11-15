@@ -41,10 +41,10 @@ $email      = function_exists('es_option') ? es_option('company_email', 'info@er
                     <span>شرکت دانش‌بنیان نورپردازی شهری</span>
                 </div>
                 <h1 class="text-2xl font-black text-slate-900 sm:text-3xl lg:text-4xl">
-                    درباره شرکت عرفان صنعت اصفهان
+                    <?php echo esc_html(es_opt('about_hero_title', 'درباره شرکت عرفان صنعت اصفهان')); ?>
                 </h1>
                 <p class="mt-3 max-w-3xl text-sm leading-7 text-slate-600 sm:text-base">
-                    بیش از دو دهه پیشگامی در طراحی، نوآوری و تولید صنعتی پیشرفته‌ترین سیستم‌های نورپردازی شهری و سازه‌های معماری در خاورمیانه.
+                    <?php echo esc_html(es_opt('about_hero_desc', 'بیش از دو دهه پیشگامی در طراحی، نوآوری و تولید صنعتی پیشرفته‌ترین سیستم‌های نورپردازی شهری و سازه‌های معماری در خاورمیانه.')); ?>
                 </p>
             </div>
         </div>

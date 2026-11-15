@@ -56,10 +56,10 @@ $openJobs = [
 
             <div class="mt-6">
                 <h1 class="text-2xl font-black text-slate-900 sm:text-3xl lg:text-4xl">
-                    فرصت‌های شغلی و استخدام در شرکت دانش‌بنیان عرفان صنعت
+                    <?php echo esc_html(es_opt('recruitment_hero_title', 'فرصت‌های شغلی و استخدام در شرکت دانش‌بنیان عرفان صنعت')); ?>
                 </h1>
                 <p class="mt-3 max-w-3xl text-sm leading-7 text-slate-600 sm:text-base">
-                    به خانواده متخصصان و مهندسان پیشگام نورپردازی کشور بپیوندید. محیطی پویا، پژوهش‌محور و رو به رشد.
+                    <?php echo esc_html(es_opt('recruitment_hero_desc', 'به خانواده متخصصان و مهندسان پیشگام نورپردازی کشور بپیوندید. محیطی پویا، پژوهش‌محور و رو به رشد.')); ?>
                 </p>
             </div>
         </div>

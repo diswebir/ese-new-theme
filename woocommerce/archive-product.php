@@ -29,10 +29,10 @@ if ($isTaxCategory && $currentTerm) {
 }
 
 if (empty($pageTitle)) {
-    $pageTitle = 'فروشگاه محصولات نورپردازی شهری و صنعتی';
+    $pageTitle = es_opt('shop_archive_title', 'فروشگاه محصولات نورپردازی شهری و صنعتی');
 }
 if (empty($pageDesc)) {
-    $pageDesc = 'تولیدکننده انواع پوینت لایت، ریسه‌های نوری، والواشر و المان‌های شهری با گارانتی تعویض و خدمات مهندسی.';
+    $pageDesc = es_opt('shop_archive_desc', 'تولیدکننده انواع پوینت لایت، ریسه‌های نوری، والواشر و المان‌های شهری با گارانتی تعویض و خدمات مهندسی.');
 }
 
 // Category Thumbnail

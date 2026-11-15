@@ -90,7 +90,7 @@ $phoneClean = preg_replace('/[^0-9+]/', '', $phoneSales);
         <a href="<?php echo esc_url($catalogUrl); ?>" target="_blank" download class="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-extrabold text-slate-700 transition-all hover:border-emerald-300 hover:bg-emerald-50/50 hover:text-emerald-800">
             <span class="flex items-center gap-2">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-emerald-600" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                <span>دانلود کاتالوگ و مشخصات فنی (PDF)</span>
+                <span><?php echo esc_html(es_opt('pdf_catalog_text', 'دانلود کاتالوگ و مشخصات فنی (PDF)')); ?></span>
             </span>
             <span class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-mono font-bold text-slate-600">PDF</span>
         </a>
@@ -125,7 +125,7 @@ $phoneClean = preg_replace('/[^0-9+]/', '', $phoneSales);
 
                     <button type="submit" name="add-to-cart" value="<?php echo esc_attr($product->get_id()); ?>" class="group relative inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-l from-emerald-700 via-emerald-600 to-emerald-700 px-5 py-4 text-sm font-black text-white shadow-md transition-all hover:from-emerald-800 hover:to-emerald-800 cursor-pointer">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 shrink-0" aria-hidden="true"><circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></svg>
-                        <span>افزودن به سبد خرید و پیش‌فاکتور</span>
+                        <span><?php echo esc_html(es_opt('btn_buy_text', 'افزودن به سبد خرید و پیش‌فاکتور')); ?></span>
                     </button>
 
                     <?php do_action('woocommerce_after_add_to_cart_button'); ?>
@@ -148,7 +148,7 @@ $phoneClean = preg_replace('/[^0-9+]/', '', $phoneSales);
 
                 <a href="tel:<?php echo esc_attr($phoneClean); ?>" class="group relative inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-l from-emerald-700 via-emerald-600 to-emerald-700 px-5 py-4 text-sm font-black text-white shadow-md transition-all hover:from-emerald-800 hover:to-emerald-800 cursor-pointer">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 shrink-0" aria-hidden="true"><path d="M13 2a9 9 0 0 1 9 9"></path><path d="M13 6a5 5 0 0 1 5 5"></path><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"></path></svg>
-                    <span>استعلام قیمت و مشاوره مهندسی</span>
+                    <span><?php echo esc_html(es_opt('btn_inquiry_text', 'استعلام قیمت و مشاوره مهندسی')); ?></span>
                 </a>
             </div>
         <?php endif; ?>

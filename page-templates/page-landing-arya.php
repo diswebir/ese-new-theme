@@ -27,15 +27,15 @@ $phoneClean = preg_replace('/[^0-9+]/', '', $phoneSales);
                 <div class="space-y-6 lg:col-span-7">
                     <div class="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-4 py-1.5 text-xs font-black text-emerald-800 shadow-2xs">
                         <span class="h-2 w-2 rounded-full bg-emerald-600"></span>
-                        <span>نسل جدید درب‌بازکن‌های کارتی و ریموتی ESE</span>
+                        <span><?php echo esc_html(es_opt('arya_kicker', 'نسل جدید درب‌بازکن‌های کارتی و ریموتی ESE')); ?></span>
                     </div>
 
                     <h1 class="text-3xl font-black leading-tight text-slate-950 sm:text-4xl lg:text-5xl">
-                        درب‌بازکن کارتی و ریموتی <span class="text-emerald-700">آریا</span>؛ نهایت امنیت و سهولت
+                        <?php echo wp_kses_post(es_opt('arya_title', 'درب‌بازکن کارتی و ریموتی <span class="text-emerald-700">آریا</span>؛ نهایت امنیت و سهولت')); ?>
                     </h1>
 
                     <p class="text-sm font-medium leading-8 text-slate-600 sm:text-base">
-                        بدون نیاز به تعویض قفل یا سیم‌کشی مجدد! درب ساختمان، مجتمع مسکونی یا دفتر کار خود را با کارت RFID، تگ جاسوئیچی یا ریموت کنترل باز کنید.
+                        <?php echo esc_html(es_opt('arya_desc', 'بدون نیاز به تعویض قفل یا سیم‌کشی مجدد! درب ساختمان، مجتمع مسکونی یا دفتر کار خود را با کارت RFID، تگ جاسوئیچی یا ریموت کنترل باز کنید.')); ?>
                     </p>
 
                     <div class="flex flex-wrap items-center gap-4 pt-2">

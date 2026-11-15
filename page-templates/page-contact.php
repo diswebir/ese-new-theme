@@ -42,10 +42,10 @@ $addrOffice    = function_exists('es_option') ? es_option('address_office', 'ا�
 
             <div class="mt-6">
                 <h1 class="text-2xl font-black text-slate-900 sm:text-3xl lg:text-4xl">
-                    تماس با کارخانه و دفاتر مهندسی عرفان صنعت
+                    <?php echo esc_html(es_opt('contact_hero_title', 'تماس با کارخانه و دفاتر مهندسی عرفان صنعت')); ?>
                 </h1>
                 <p class="mt-3 max-w-3xl text-sm leading-7 text-slate-600 sm:text-base">
-                    مشاوره رایگان پروژه‌های نورپردازی شهری، استعلام پیش‌فاکتور رسمی سامانه ستاد و هماهنگی بازدید از خط تولید.
+                    <?php echo esc_html(es_opt('contact_hero_desc', 'مشاوره رایگان پروژه‌های نورپردازی شهری، استعلام پیش‌فاکتور رسمی سامانه ستاد و هماهنگی بازدید از خط تولید.')); ?>
                 </p>
             </div>
         </div>
