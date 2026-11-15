@@ -42,6 +42,7 @@ class Theme {
         $this->defineConstants();
         $this->initHooks();
         DeBloat::init();
+        AssetManager::init();
     }
 
     /**

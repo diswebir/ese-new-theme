@@ -53,3 +53,25 @@
   - شرط ۳ (پاکسازی تگ‌های زائد هدر): OK
   - شرط ۴ (یکپارچگی در Theme.php و بررسی نحو بدون خطا): OK
 - **وضعیت نهایی:** PASSED
+
+---
+
+### [TASK-1.3]: انتقال دارایی‌های استاتیک و ساخت کلاس AssetManager با Enqueue شرطی و filemtime
+- **تاریخ و زمان:** 2026-11-15 07:53
+- **ورودی‌ها و فایل‌های مرجع:** پوشه `static-mirror/assets` و `static-mirror/images`
+- **زنجیره تفکر (Chain-of-Thought):**
+  - کلیه ۳۲ فایل دارایی استاتیک شامل استایل Tailwind کامپایل شده (۱۹۲ کیلوبایت)، اسکریپت تعاملی (۱۲۵ کیلوبایت)، ۳ فایل فونت WOFF2 وزیرمتن و ۲۱ تصویر به پوشه استاندارد پوسته (`assets/`) منتقل شدند.
+  - کلاس `AssetManager.php` برای Enqueue بهینه توسعه داده شد:
+    - لود `styles.css` با نسخه‌گذاری خودکار `filemtime` جهت رفرش کش مرورگرها در زمان تغییر.
+    - لود `main.js` با `strategy => defer` در انتهای بادی (`in_footer => true`).
+    - تزریق امن آبجکت محلی‌سازی `erfanSanatData` شامل `ajaxUrl`, `nonce`, `themeUri`, `assetsUri` و وضعیت `isRtl`.
+    - پشتیبانی از اسکریپت بازپاسخ دیدگاه‌ها (`comment-reply`).
+  - ماژول در `Theme::boot()` ثبت شد.
+- **اسکریپت تست اجرا شده:** `temp/phase-01-core-and-assets/tests/test-task-03.php` و `temp/phase-01-core-and-assets/run-01-tests.php`
+- **نتایج تست:**
+  - شرط ۱ (انتقال تمام فایل‌های assets): OK
+  - شرط ۲ (کلاس AssetManager): OK
+  - شرط ۳ (پیاده‌سازی Enqueue، filemtime و wp_localize_script): OK
+  - شرط ۴ (یکپارچگی و تست نحو): OK
+  - **سوئیت آزمون فاز ۱:** هر ۳ تسک ۱.۱، ۱.۲ و ۱.۳ با موفقیت ۱۰۰٪ پاس شدند.
+- **وضعیت نهایی:** PASSED (پایان رسمی فاز ۱)
