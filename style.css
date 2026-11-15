@@ -1,0 +1,18 @@
+/*
+Theme Name: Erfan Sanat
+Theme URI: https://erfansanat.com
+Author: Erfan Sanat Esfahan
+Author URI: https://erfansanat.com
+Description: قالب کاملاً اختصاصی، فوق‌سریع و بهینه‌سازی‌شده برای وب‌سایت و فروشگاه شرکت دانش‌بنیان عرفان صنعت اصفهان (Zero-Bloat Native Theme).
+Version: 1.0.0
+Tested up to: 7.1
+Requires at least: 6.5
+Requires PHP: 8.2
+Text Domain: erfansanat
+Domain Path: /languages
+*/
+
+/* 
+ * Main compiled styles are conditionally enqueued from assets/css/styles.css 
+ * to ensure asset versioning with filemtime and optimal cache control.
+ */

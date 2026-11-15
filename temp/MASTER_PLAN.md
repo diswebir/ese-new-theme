@@ -12,8 +12,8 @@
 
 ---
 
-## Phase 1: زیرساخت هسته قالب، Autoloader و انتقال بی‌نقص Assets استاتیک (`[PENDING]`)
-- [ ] **Task 1.1:** ساخت اسکلت پایه قالب (`style.css`, `functions.php`, `index.php`) و معماری OOP با نیم‌اسپیس `ErfanSanat\Theme` و ثبت Theme Supportها. `[PENDING]`
+## Phase 1: زیرساخت هسته قالب، Autoloader و انتقال بی‌نقص Assets استاتیک (`[IN_PROGRESS]`)
+- [x] **Task 1.1:** ساخت اسکلت پایه قالب (`style.css`, `functions.php`, `index.php`) و معماری OOP با نیم‌اسپیس `ErfanSanat\Theme` و ثبت Theme Supportها. `[PASSED]`
 - [ ] **Task 1.2:** ماژول `DeBloat.php` برای حذف کامل کدهای گوتنبرگ، ایموجی‌ها، تگ‌های اضافه `wp_head` و حداکثر پرفورمنس. `[PENDING]`
 - [ ] **Task 1.3:** انتقال کامل Assets استاتیک (CSS, JS, Fonts, Images) به پوشه `assets/` و ایجاد کلاس `AssetManager.php` با Enqueue شرطی و نسخه‌گذاری `filemtime`. `[PENDING]`
 - [ ] **تست جامع پایان فاز ۱ (`run-phase-01-tests.sh`):** اجرای مجدد تمام تست‌های ۱.۱ تا ۱.۳. `[PENDING]`

@@ -11,10 +11,10 @@
   - `inc/Core/Autoloader.php`
 
 ## شروط پاس شدن (Pass Conditions)
-- [ ] **شرط 1:** فایل style.css شامل هدر معتبر قالب با نام erfansanat است
-- [ ] **شرط 2:** لود خودکار کلاس‌های OOP با Autoloader استاندارد PSR-4 کار می‌کند
-- [ ] **شرط 3:** پاس شدن خطای نحو (php -l) برای تمام فایل‌های ایجادشده
-- [ ] **شرط 4:** ثبت صحیح theme supportها برای title-tag, post-thumbnails, woocommerce, html5
+- [x] **شرط 1:** فایل style.css شامل هدر معتبر قالب با نام erfansanat است
+- [x] **شرط 2:** لود خودکار کلاس‌های OOP با Autoloader استاندارد PSR-4 کار می‌کند
+- [x] **شرط 3:** پاس شدن خطای نحو (php -l) برای تمام فایل‌های ایجادشده
+- [x] **شرط 4:** ثبت صحیح theme supportها برای title-tag, post-thumbnails, woocommerce, html5
 
 ## راهنمای تست اتوماتیک
 اسکریپت تست این تسک در `tests/test-task-01.php` قرار دارد و با دستور زیر اجرا می‌شود:
