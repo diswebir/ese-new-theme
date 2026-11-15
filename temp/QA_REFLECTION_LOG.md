@@ -75,3 +75,22 @@
   - شرط ۴ (یکپارچگی و تست نحو): OK
   - **سوئیت آزمون فاز ۱:** هر ۳ تسک ۱.۱، ۱.۲ و ۱.۳ با موفقیت ۱۰۰٪ پاس شدند.
 - **وضعیت نهایی:** PASSED (پایان رسمی فاز ۱)
+
+---
+
+### [TASK-2.1]: ساخت پنل تنظیمات قالب در پیشخوان وردپرس با ذخیره AJAX و Nonce
+- **تاریخ و زمان:** 2026-11-15 07:58
+- **ورودی‌ها و فایل‌های مرجع:** استانداردهای امنیتی وردپرس، Nonce و Capabilities
+- **زنجیره تفکر (Chain-of-Thought):**
+  - ایجاد کلاس `ThemeOptions.php` با اسلاگ منوی `erfansanat-dashboard` و آیکون مدرن `dashicons-lightbulb`.
+  - اعتبارسنجی امنیتی با `check_ajax_referer('erfansanat_save_options', 'nonce')` و بررسی دسترسی `manage_options`.
+  - پیاده‌سازی ذخیره‌سازی ایجکس سریع در آپشن یکپارچه `erfansanat_theme_options` با ضدعفونی‌سازی بازگشتی ورودی‌ها (`sanitizeOptionsRecursively`).
+  - ایجاد ماژول توابع کمکی `inc/Helpers.php` شامل تابع پرکاربرد `es_option($key, $default)` مجهز به کش استاتیک داخل حافظه و پشتیبانی از کلیدهای تو در تو با دات-نوتیشن (Dot Notation) و تابع `es_asset()`.
+  - ایجاد ویوی راست‌چین، زیبا و ماژولار `options-page.php` همراه با آپلودر رسانه وردپرس (`wp.media`) و تب‌بندی جاوااسکریپتی.
+- **اسکریپت تست اجرا شده:** `temp/phase-02-custom-admin-dashboard/tests/test-task-01.php`
+- **نتایج تست:**
+  - شرط ۱ (کلاس ThemeOptions و ویوی options-page): OK
+  - شرط ۲ (بررسی امنیتی manage_options و Nonce و AJAX): OK
+  - شرط ۳ (نام آپشن erfansanat_theme_options): OK
+  - شرط ۴ (تابع کمکی es_option با کش استاتیک): OK
+- **وضعیت نهایی:** PASSED

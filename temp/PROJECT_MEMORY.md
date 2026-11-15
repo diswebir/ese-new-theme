@@ -6,32 +6,35 @@
 
 ## ۱. وضعیت جاری پروژه (Current Status)
 
-- **فاز تکمیل‌شده:** `Phase 1: زیرساخت هسته قالب، Autoloader و انتقال بی‌نقص Assets استاتیک` `[PASSED - 100%]`
-- **فاز جاری در دست اقدام:** `Phase 2: مهندسی فریم‌ورک داشبورد اختصاصی ادمین و Section Builder`
-- **تسک جاری بعدی:** `Task 2.1: ساخت پنل تنظیمات قالب در پیشخوان وردپرس با ذخیره AJAX و Nonce`
-- **پیشرفت کلی پروژه:** ۳ از ۲۴ تسک (۱۲.۵٪)
+- **مرحله کنونی:** `Phase 2: مهندسی فریم‌ورک داشبورد اختصاصی ادمین و Section Builder`
+- **آخرین تسک پاس‌شده:** `Task 2.1: ساخت پنل تنظیمات قالب در پیشخوان وردپرس با ذخیره AJAX و Nonce` `[PASSED]`
+- **تسک جاری بعدی:** `Task 2.2: پیاده‌سازی تب‌های مدیریتی سراسری در داشبورد اختصاصی (هدر، مگامنو، لوگو، نوار اعلان، فوتر، اطلاعات تماس، شبکه‌های اجتماعی، استایل‌های برند و کدهای سفارشی)`
+- **وضعیت فاز ۲:** ۱ از ۳ تسک تکمیل شده (۳۳٪)
+- **پیشرفت کل پروژه:** ۴ از ۲۴ تسک (۱۶.۶٪)
 
 ---
 
-## ۲. خلاصه دستاوردهای فاز ۱ (Core & Assets)
+## ۲. خلاصه دستاوردهای Task 2.1
 
-1. **Task 1.1 `[PASSED]`:**
-   - ساخت `style.css` با هدر معتبر و تکست دامین `erfansanat`.
-   - راه‌اندازی Autoloader استاندارد PSR-4 در `inc/Core/Autoloader.php`.
-   - معماری شیءگرای هسته `Theme.php` با ثوابت مسیرها، پشتیبانی کامل ووکامرس، تگ تایتل، تصاویر شاخص و ثبت ۴ موقعیت منو.
-   - فایل‌های ورودی `functions.php` و `index.php`.
-2. **Task 1.2 `[PASSED]`:**
-   - ساخت ماژول پرفورمنس `DeBloat.php`.
-   - حذف کامل استایل‌های مسدودکننده گوتنبرگ (`wp-block-library`، `global-styles`، `wc-blocks-style` و `classic-theme-styles`).
-   - پاکسازی ایموجی‌های وردپرس و متاتگ‌های زائد هدر (RSD, WLWManifest, Generator, Shortlink, oEmbed).
-3. **Task 1.3 `[PASSED]`:**
-   - انتقال کامل ۳۲ فایل دارایی استاتیک به `assets/` (فایل‌های CSS, JS, فونت‌های محلی وزیرمتن و تصاویر).
-   - ساخت ماژول `AssetManager.php` مجهز به نسخه `filemtime`، بهینه‌سازی بارگذاری `defer` و تزریق متغیر امنیتی و آدرس‌های ایجکس `erfanSanatData`.
-   - پاس شدن موفق سوئیت تست جامع پایان فاز ۱ ([`temp/phase-01-core-and-assets/run-01-tests.php`](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/temp/phase-01-core-and-assets/run-01-tests.php)).
+- کلاس `ThemeOptions.php` با منوی اختصاصی «عرفان صنعت» در سایدبار پیشخوان وردپرس ایجاد شد.
+- هندلر ایجکس امن با بررسی `check_ajax_referer` و `current_user_can('manage_options')` پیاده‌سازی گردید.
+- توابع کمکی `es_option($key, $default)` و `es_set_option()` و `es_asset()` در `inc/Helpers.php` با کش استاتیک و پشتیبانی از دات-نوتیشن به قالب افزوده شدند.
+- صفحه ویوی راست‌چین و مدرن `options-page.php` با سیستم تب‌بندی، انتخاب‌گر رسانه وردپرس و ذخیره ایجکس مستقر شد.
+- تمام ۴ شرط آزمون تسک ۲.۱ با موفقیت ۱۰۰٪ پاس شدند.
 
 ---
 
-## ۳. جزئیات تسک بعدی در فاز ۲
+## ۳. گام بعدی (Next Step)
 
-- **تسک:** `Task 2.1: ساخت پنل «داشبورد اختصاصی عرفان صنعت» در پیشخوان وردپرس (inc/Admin/ThemeOptions.php)`
-- **هدف:** ایجاد منوی اختصاصی مدرن و RTL در ادمین، ذخیره‌سازی ایجکس با Nonce، ذخیره در کلید آپشن واحد `erfansanat_theme_options` و پیاده‌سازی توابع کمکی `es_option($key, $default)` همراه با کش استاتیک.
+اجرای چرخه تسک ۲.۲:
+- تفکیک و پیاده‌سازی تب‌های سراسری در پوشه `inc/Admin/views/tabs/` شامل:
+  - `tab-general.php`
+  - `tab-header.php`
+  - `tab-megamenu.php`
+  - `tab-footer.php`
+  - `tab-contact.php`
+  - `tab-social.php`
+  - `tab-styling.php`
+  - `tab-scripts.php`
+- اطمینان از مقادیر پیش‌فرض (Fallback) مطابق با داده‌های میرور استاتیک.
+- نوشتن تست `test-task-02.php` و اجرای چرخه Red-Green-Refactor.
