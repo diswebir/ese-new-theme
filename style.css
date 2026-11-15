@@ -1,0 +1,24 @@
+/*
+Theme Name: عرفان صنعت پرو
+Theme URI: https://erfansanat.com
+Author: عرفان صنعت اصفهان
+Author URI: https://erfansanat.com
+Description: قالب کلاسیک اختصاصی عرفان صنعت اصفهان برای روشنایی صنعتی و معماری. جایگزین بومی Elementor Pro، JetEngine، JetSmartFilters، JetSearch، JetTabs، Variation Swatches، WPC Product Quantity و افزونه‌های hreflang. سازگار ۱۰۰٪ با کلیدهای متای موجود.
+Version: 1.0.0
+Requires at least: 6.4
+Tested up to: 7.1
+Requires PHP: 8.4
+License: GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: erfansanat-pro
+Tags: rtl-language-support, woocommerce, custom-menu, featured-images, full-width-template, theme-options, translation-ready
+*/
+
+/**
+ * Front-end visual styles are loaded by ErfanSanatPro\Core\Assets.
+ * This file registers the classic theme with WordPress.
+ */
+
+body.esp-theme {
+  font-family: "Vazirmatn", Tahoma, sans-serif;
+}

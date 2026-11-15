@@ -1,0 +1,133 @@
+<?php
+/**
+ * Applies appearance options (CSS variables, logo, favicon, fonts).
+ *
+ * @package ErfanSanatPro
+ */
+
+declare(strict_types=1);
+
+namespace ErfanSanatPro\Core;
+
+use ErfanSanatPro\Support\Options;
+
+defined('ABSPATH') || exit;
+
+final class Appearance
+{
+    private static ?self $instance = null;
+
+    public static function instance(): self
+    {
+        return self::$instance ??= new self();
+    }
+
+    private function __construct()
+    {
+    }
+
+    public function hooks(): void
+    {
+        add_action('wp_head', [$this, 'printCssVars'], 4);
+        add_action('admin_head', [$this, 'printCssVars']);
+        add_filter('theme_mod_custom_logo', [$this, 'filterLogo']);
+        add_filter('get_site_icon_url', [$this, 'filterFavicon'], 10, 2);
+        add_filter('body_class', [$this, 'bodyClass']);
+    }
+
+    public function printCssVars(): void
+    {
+        $primary     = Options::string('appearance.primary', '#00b140');
+        $primaryDark = Options::string('appearance.primary_dark', '#007d2d');
+        $ink         = Options::string('appearance.ink', '#1e293b');
+        $muted       = Options::string('appearance.muted', '#64748b');
+        $bg          = Options::string('appearance.bg', '#f6f8f7');
+        $font        = Options::string('appearance.font', 'vazirmatn');
+        $container   = max(960, min(1600, Options::int('appearance.container', 1280)));
+        $radius      = max(0, min(28, Options::int('appearance.radius', 12)));
+        $logoHeight  = max(28, min(96, Options::int('appearance.logo_height', 48)));
+
+        $stack = match ($font) {
+            'iransans' => '"IRANSansX", Tahoma, sans-serif',
+            'system'   => 'Tahoma, "Segoe UI", sans-serif',
+            default    => '"Vazirmatn", Tahoma, sans-serif',
+        };
+
+        echo '<style id="esp-theme-vars">:root{';
+        echo '--esp-gold:' . esc_html($primary) . ';';
+        echo '--esp-gold-dark:' . esc_html($primaryDark) . ';';
+        echo '--esp-ink:' . esc_html($ink) . ';';
+        echo '--esp-muted:' . esc_html($muted) . ';';
+        echo '--esp-bg:' . esc_html($bg) . ';';
+        echo '--esp-font:' . $stack . ';';
+        echo '--esp-container:' . esc_html((string) $container) . 'px;';
+        echo '--esp-radius:' . esc_html((string) $radius) . 'px;';
+        echo '--esp-logo-h:' . esc_html((string) $logoHeight) . 'px;';
+        echo '}</style>' . "\n";
+    }
+
+    public function filterLogo(mixed $value): mixed
+    {
+        $logo = Options::int('brand.logo', 0);
+        return $logo > 0 ? $logo : $value;
+    }
+
+    public function filterFavicon(string $url, int $size): string
+    {
+        $id = Options::int('brand.favicon', 0);
+        if ($id <= 0) {
+            return $url;
+        }
+
+        $src = wp_get_attachment_image_url($id, [$size, $size]);
+        return is_string($src) && $src !== '' ? $src : $url;
+    }
+
+    /**
+     * @param array<int, string> $classes
+     * @return array<int, string>
+     */
+    public function bodyClass(array $classes): array
+    {
+        $classes[] = 'esp-theme';
+        $classes[] = 'esp-font-' . sanitize_html_class(Options::string('appearance.font', 'vazirmatn'));
+        $classes[] = 'esp-thumbs-' . sanitize_html_class(Options::string('shop.thumbs_position', 'bottom'));
+        $classes[] = 'esp-shop-cols-' . max(2, min(5, Options::int('shop.columns', 4)));
+        $classes[] = 'esp-projects-' . sanitize_html_class(Options::string('projects.archive_layout', 'grid'));
+        $classes[] = 'esp-projects-cols-' . max(2, min(4, Options::int('projects.columns', 3)));
+        $classes[] = 'esp-blog-' . sanitize_html_class(Options::string('blog.layout', 'grid'));
+
+        if (Options::bool('header.sticky', true)) {
+            $classes[] = 'esp-header-sticky';
+        }
+        if (Options::bool('header.show_topbar', true)) {
+            $classes[] = 'esp-has-topbar';
+        }
+        if (Options::bool('header.transparent_home', true) && is_front_page()) {
+            $classes[] = 'esp-header-transparent';
+        }
+        if (Options::bool('ux.bottom_nav', true)) {
+            $classes[] = 'esp-has-bottom-nav';
+        }
+        if (Options::bool('shop.catalog_mode', false)) {
+            $classes[] = 'esp-catalog-mode';
+        }
+        if (Options::bool('shop.sidebar', false)) {
+            $classes[] = 'esp-shop-sidebar';
+        }
+        if (Options::bool('blog.sidebar', true)) {
+            $classes[] = 'esp-blog-sidebar';
+        }
+        if (Options::bool('shop.swatches_enable', true)) {
+            $classes[] = 'esp-swatches';
+        }
+        if (!Options::bool('shop.show_sku', true)) {
+            $classes[] = 'esp-hide-sku';
+        }
+        if (Options::bool('header.show_mobile_cta', true)) {
+            $classes[] = 'esp-mobile-cta';
+        }
+
+        return $classes;
+    }
+}

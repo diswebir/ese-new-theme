@@ -1,0 +1,621 @@
+<?php
+/**
+ * Front chrome: header, footer, floats, queries. Driven entirely by theme options.
+ *
+ * @package ErfanSanatPro
+ */
+
+declare(strict_types=1);
+
+namespace ErfanSanatPro\Core;
+
+use ErfanSanatPro\Support\Meta;
+use ErfanSanatPro\Support\Options;
+
+defined('ABSPATH') || exit;
+
+final class Front
+{
+    private static ?self $instance = null;
+
+    public static function instance(): self
+    {
+        return self::$instance ??= new self();
+    }
+
+    private function __construct()
+    {
+    }
+
+    public function hooks(): void
+    {
+        add_action('wp_body_open', [$this, 'preloader'], 4);
+        add_action('wp_footer', [$this, 'chrome'], 5);
+        add_action('pre_get_posts', [$this, 'queries']);
+        add_action('admin_post_esp_newsletter', [$this, 'handleNewsletter']);
+        add_action('admin_post_nopriv_esp_newsletter', [$this, 'handleNewsletter']);
+        add_filter('get_search_form', [$this, 'filterSearchForm']);
+        add_filter('navigation_markup_template', [$this, 'paginationTemplate']);
+        add_filter('woocommerce_add_to_cart_fragments', [$this, 'cartFragment']);
+    }
+
+    public function queries(\WP_Query $query): void
+    {
+        if (is_admin() || !$query->is_main_query()) {
+            return;
+        }
+
+        if ($query->is_home() || $query->is_category() || $query->is_tag() || $query->is_date()) {
+            $query->set('posts_per_page', max(1, Options::int('blog.per_page', 9)));
+        }
+    }
+
+    public function filterSearchForm(string $form): string
+    {
+        unset($form);
+
+        return $this->searchFormHtml('widget');
+    }
+
+    public function paginationTemplate(string $template): string
+    {
+        unset($template);
+
+        return '<nav class="esp-pagination navigation %1$s" aria-label="%4$s"><div class="nav-links">%3$s</div></nav>';
+    }
+
+    public function preloader(): void
+    {
+        if (!Options::bool('ux.preloader', false)) {
+            return;
+        }
+
+        echo '<div class="esp-preloader" data-esp-preloader><span class="esp-preloader__mark" aria-hidden="true"></span><span class="screen-reader-text">' . esc_html__('در حال بارگذاری', 'erfansanat-pro') . '</span></div>';
+    }
+
+    public function renderHeader(): void
+    {
+        echo '<div id="root">';
+        echo '<div id="home" class="relative min-h-screen overflow-x-clip selection:bg-emerald-600 selection:text-white">';
+        Storefront::printFragment('blobs');
+        echo '<div class="relative z-10">';
+        Storefront::printFragment('header');
+        Storefront::printFragment('chrome');
+    }
+
+    public function renderHeaderLegacy(): void
+    {
+        $sticky = Options::bool('header.sticky', true);
+        $trans  = Options::bool('header.transparent_home', true) && is_front_page();
+        $class  = 'esp-header';
+        if ($sticky) {
+            $class .= ' esp-header--sticky';
+        }
+        if ($trans) {
+            $class .= ' esp-header--transparent';
+        }
+
+        if (Options::bool('header.show_topbar', true)) {
+            $this->topbar();
+        }
+
+        echo '<header class="' . esc_attr($class) . '" data-esp-header>';
+        echo '<div class="esp-container esp-header__inner">';
+
+        echo '<button type="button" class="esp-header__menu" data-esp-drawer-open aria-expanded="false" aria-controls="esp-drawer">';
+        echo $this->icon('menu');
+        echo '<span class="screen-reader-text">' . esc_html__('منو', 'erfansanat-pro') . '</span></button>';
+
+        $this->logo($trans);
+
+        $navClass = 'esp-nav';
+        if (Options::bool('header.mega_menu', true)) {
+            $navClass .= ' esp-nav--mega';
+        }
+        echo '<nav class="' . esc_attr($navClass) . '" aria-label="' . esc_attr__('منوی اصلی', 'erfansanat-pro') . '">';
+        wp_nav_menu([
+            'theme_location' => 'main-mega-menu',
+            'container'      => false,
+            'menu_class'     => 'esp-nav__list',
+            'fallback_cb'    => '__return_empty_string',
+            'depth'          => 3,
+        ]);
+        echo '</nav>';
+
+        echo '<div class="esp-header__tools">';
+
+        if (Options::bool('header.show_search', true)) {
+            echo '<button type="button" class="esp-iconbtn" data-esp-search-open aria-expanded="false">';
+            echo $this->icon('search');
+            echo '<span class="screen-reader-text">' . esc_html__('جستجو', 'erfansanat-pro') . '</span></button>';
+        }
+
+        if (Options::bool('header.show_account', false) && function_exists('wc_get_page_permalink')) {
+            echo '<a class="esp-iconbtn" href="' . esc_url((string) wc_get_page_permalink('myaccount')) . '">';
+            echo $this->icon('user');
+            echo '<span class="screen-reader-text">' . esc_html__('حساب کاربری', 'erfansanat-pro') . '</span></a>';
+        }
+
+        $this->cartButton();
+
+        if (Options::bool('header.show_phone', true)) {
+            $phone = $this->primaryPhone();
+            if ($phone !== '') {
+                echo '<a class="esp-header__phone" href="' . esc_url('tel:' . $this->tel($phone)) . '">' . $this->icon('phone') . '<span>' . esc_html($phone) . '</span></a>';
+            }
+        }
+
+        if (Options::bool('header.language_switcher', true) && Options::bool('hreflang.show_switcher', true)) {
+            $this->languageSwitcher();
+        }
+
+        $ctaText = Options::string('header.cta_text', __('درخواست مشاوره', 'erfansanat-pro'));
+        $ctaUrl  = Options::string('header.cta_url');
+        if ($ctaText !== '') {
+            echo '<a class="esp-btn esp-btn--gold esp-header__cta" href="' . esc_url($ctaUrl !== '' ? $ctaUrl : home_url('/contact')) . '">' . esc_html($ctaText) . '</a>';
+        }
+
+        echo '</div></div>';
+        echo '</header>';
+
+        $this->searchOverlay();
+        $this->drawer();
+    }
+
+    public function renderFooter(): void
+    {
+        Storefront::printFragment('footer');
+        echo '</div></div></div>';
+    }
+
+    public function renderFooterLegacy(): void
+    {
+        echo '<footer class="esp-footer">';
+        echo '<div class="esp-container esp-footer__grid">';
+
+        echo '<div class="esp-footer__col">';
+        $this->logo(true);
+        $title = Options::string('footer.col1_title');
+        $text  = Options::string('footer.col1_text');
+        if ($text === '') {
+            $text = Options::string('brand.about_short');
+        }
+        if ($title !== '') {
+            echo '<h3>' . esc_html($title) . '</h3>';
+        }
+        if ($text !== '') {
+            echo '<p>' . esc_html($text) . '</p>';
+        }
+        if (Options::bool('footer.show_social', true)) {
+            $this->social();
+        }
+        if (is_active_sidebar('footer-1')) {
+            dynamic_sidebar('footer-1');
+        }
+        echo '</div>';
+
+        echo '<div class="esp-footer__col">';
+        $t2 = Options::string('footer.col2_title', __('دسترسی سریع', 'erfansanat-pro'));
+        if ($t2 !== '') {
+            echo '<h3>' . esc_html($t2) . '</h3>';
+        }
+        if (is_active_sidebar('footer-2')) {
+            dynamic_sidebar('footer-2');
+        }
+        echo '</div>';
+
+        echo '<div class="esp-footer__col">';
+        $t3 = Options::string('footer.col3_title', __('محصولات', 'erfansanat-pro'));
+        if ($t3 !== '') {
+            echo '<h3>' . esc_html($t3) . '</h3>';
+        }
+        if (is_active_sidebar('footer-3')) {
+            dynamic_sidebar('footer-3');
+        }
+        echo '</div>';
+
+        echo '<div class="esp-footer__col">';
+        if (Options::bool('footer.show_newsletter', true)) {
+            $this->newsletter();
+        }
+        $this->trustBadges();
+        echo '</div>';
+
+        echo '</div>';
+
+        echo '<div class="esp-footer__bottom">';
+        echo '<div class="esp-container esp-footer__bottom-inner">';
+        $copy = Options::string('footer.copyright');
+        $copy = str_replace('{year}', (string) wp_date('Y'), $copy);
+        echo '<p>' . esc_html($copy) . '</p>';
+        echo '</div></div>';
+        echo '</footer>';
+    }
+
+    public function chrome(): void
+    {
+        $nl = isset($_GET['nl']) ? sanitize_text_field((string) wp_unslash($_GET['nl'])) : '';
+        if ($nl === '1') {
+            echo '<div class="esp-front-toast" data-esp-front-toast>' . esc_html__('ایمیل شما در خبرنامه ثبت شد.', 'erfansanat-pro') . '</div>';
+        }
+    }
+
+    /**
+     * Share buttons for products and projects.
+     */
+    public static function share(string $url, string $title): void
+    {
+        $url   = $url !== '' ? $url : home_url('/');
+        $title = $title !== '' ? $title : get_bloginfo('name');
+        $enc   = rawurlencode($url);
+        $txt   = rawurlencode($title);
+
+        echo '<div class="esp-share">';
+        echo '<span>' . esc_html__('اشتراک‌گذاری', 'erfansanat-pro') . '</span>';
+        echo '<a href="' . esc_url('https://t.me/share/url?url=' . $enc . '&text=' . $txt) . '" target="_blank" rel="noopener">' . self::instance()->icon('telegram') . '</a>';
+        echo '<a href="' . esc_url('https://wa.me/?text=' . $txt . '%20' . $enc) . '" target="_blank" rel="noopener">' . self::instance()->icon('whatsapp') . '</a>';
+        echo '<a href="' . esc_url('https://www.linkedin.com/sharing/share-offsite/?url=' . $enc) . '" target="_blank" rel="noopener">' . self::instance()->icon('linkedin') . '</a>';
+        echo '<button type="button" data-esp-copy="' . esc_attr($url) . '" class="esp-iconbtn">' . self::instance()->icon('copy') . '<span class="screen-reader-text">' . esc_html__('کپی لینک', 'erfansanat-pro') . '</span></button>';
+        echo '</div>';
+    }
+
+    public function searchFormHtml(string $context = 'header'): string
+    {
+        $ph   = Options::string('search.placeholder', __('جستجوی محصول، پروژه یا مقاله…', 'erfansanat-pro'));
+        $ajax = Options::bool('search.ajax', true) ? 'ajax' : 'full';
+        $q    = get_search_query();
+
+        ob_start();
+        echo '<form class="esp-search" role="search" method="get" action="' . esc_url(home_url('/')) . '" data-esp-search="' . esc_attr($ajax) . '" data-context="' . esc_attr($context) . '">';
+        echo '<label class="screen-reader-text" for="esp-s-' . esc_attr($context) . '">' . esc_html__('جستجو', 'erfansanat-pro') . '</label>';
+        echo '<input id="esp-s-' . esc_attr($context) . '" type="search" name="s" value="' . esc_attr($q) . '" placeholder="' . esc_attr($ph) . '" autocomplete="off" />';
+        echo '<button type="submit">' . $this->icon('search') . '<span class="screen-reader-text">' . esc_html__('جستجو', 'erfansanat-pro') . '</span></button>';
+        if ($ajax === 'ajax') {
+            echo '<div class="esp-search__results" hidden></div>';
+        }
+        echo '</form>';
+
+        return (string) ob_get_clean();
+    }
+
+    public function handleNewsletter(): void
+    {
+        $nonce = isset($_POST['esp_nl_nonce']) ? sanitize_text_field((string) wp_unslash($_POST['esp_nl_nonce'])) : '';
+        if (!wp_verify_nonce($nonce, 'esp_newsletter')) {
+            wp_safe_redirect(home_url('/'));
+            exit;
+        }
+
+        $honeypot = sanitize_text_field((string) wp_unslash($_POST['website'] ?? ''));
+        if ($honeypot !== '') {
+            wp_safe_redirect(home_url('/'));
+            exit;
+        }
+
+        $email = sanitize_email((string) wp_unslash($_POST['email'] ?? ''));
+        if ($email === '' || !is_email($email)) {
+            wp_safe_redirect(wp_get_referer() ?: home_url('/'));
+            exit;
+        }
+
+        $to = Options::string('contact.email');
+        if ($to === '' || !is_email($to)) {
+            $to = (string) get_option('admin_email');
+        }
+
+        wp_mail(
+            $to,
+            __('عضویت خبرنامه', 'erfansanat-pro'),
+            sprintf(
+                /* translators: %s subscriber email */
+                __('ایمیل جدید برای خبرنامه: %s', 'erfansanat-pro'),
+                $email
+            )
+        );
+
+        wp_safe_redirect(add_query_arg('nl', '1', wp_get_referer() ?: home_url('/')));
+        exit;
+    }
+
+    public function cartButton(): void
+    {
+        if (!Options::bool('header.show_cart', true) || Options::bool('shop.catalog_mode', false) || !function_exists('wc_get_cart_url')) {
+            return;
+        }
+
+        $count = (function_exists('WC') && WC()->cart) ? (int) WC()->cart->get_cart_contents_count() : 0;
+        echo '<a class="esp-iconbtn esp-cartbtn" href="' . esc_url((string) wc_get_cart_url()) . '">';
+        echo $this->icon('cart');
+        echo '<span class="esp-cartbtn__n"' . ($count > 0 ? '' : ' hidden') . '>' . esc_html((string) $count) . '</span>';
+        echo '<span class="screen-reader-text">' . esc_html__('سبد خرید', 'erfansanat-pro') . '</span></a>';
+    }
+
+    public function cartButtonHtml(): string
+    {
+        ob_start();
+        $this->cartButton();
+
+        return (string) ob_get_clean();
+    }
+
+    /**
+     * @param array<string, string> $fragments
+     * @return array<string, string>
+     */
+    public function cartFragment(array $fragments): array
+    {
+        $html = $this->cartButtonHtml();
+        if ($html !== '') {
+            $fragments['a.esp-cartbtn'] = $html;
+        }
+
+        return $fragments;
+    }
+
+    public function brandName(): string
+    {
+        $name = Options::string('brand.site_name_fa');
+
+        return $name !== '' ? $name : get_bloginfo('name');
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public static function galleryIds(int $postId, array $keys): array
+    {
+        $out = [];
+        $featured = (int) get_post_thumbnail_id($postId);
+        if ($featured > 0) {
+            $out[] = $featured;
+        }
+        foreach ($keys as $key) {
+            $id = absint(Meta::get($postId, $key, 'post', 0));
+            if ($id > 0) {
+                $out[] = $id;
+            }
+        }
+
+        return array_values(array_unique($out));
+    }
+
+    private function topbar(): void
+    {
+        $text  = Options::string('header.topbar_text');
+        $hours = Options::string('contact.work_hours');
+        $phone = $this->primaryPhone();
+
+        if ($text === '' && $hours === '' && $phone === '') {
+            return;
+        }
+
+        echo '<div class="esp-topbar"><div class="esp-container esp-topbar__inner">';
+        if ($text !== '') {
+            echo '<span>' . esc_html($text) . '</span>';
+        }
+        echo '<div class="esp-topbar__meta">';
+        if ($hours !== '') {
+            echo '<span>' . esc_html($hours) . '</span>';
+        }
+        if ($phone !== '') {
+            echo '<a href="' . esc_url('tel:' . $this->tel($phone)) . '">' . esc_html($phone) . '</a>';
+        }
+        echo '</div></div></div>';
+    }
+
+    private function logo(bool $light): void
+    {
+        $id = $light ? Options::int('brand.logo_light', 0) : Options::int('brand.logo', 0);
+        if ($id <= 0) {
+            $id = Options::int('brand.logo', 0);
+        }
+        $name = $this->brandName();
+
+        echo '<a class="esp-logo" href="' . esc_url(home_url('/')) . '">';
+        if ($id > 0) {
+            echo wp_get_attachment_image($id, 'full', false, [
+                'class'    => 'esp-logo__img',
+                'alt'      => $name,
+                'loading'  => 'eager',
+                'decoding' => 'async',
+            ]);
+        } else {
+            echo '<span class="esp-logo__text">' . esc_html($name) . '</span>';
+        }
+        echo '</a>';
+    }
+
+    private function languageSwitcher(): void
+    {
+        $map = array_filter(HreflangManager::switcherLinks());
+        if (count($map) < 2) {
+            return;
+        }
+
+        $labels = [
+            'fa' => 'FA',
+            'en' => 'EN',
+            'ar' => 'AR',
+        ];
+
+        echo '<nav class="esp-lang" aria-label="' . esc_attr__('تغییر زبان', 'erfansanat-pro') . '">';
+        foreach ($labels as $code => $label) {
+            $href = $map[$code] ?? '';
+            if ($href === '') {
+                continue;
+            }
+            echo '<a href="' . esc_url($href) . '" hreflang="' . esc_attr($code) . '">' . esc_html($label) . '</a>';
+        }
+        echo '</nav>';
+    }
+
+    private function searchOverlay(): void
+    {
+        if (!Options::bool('header.show_search', true)) {
+            return;
+        }
+
+        echo '<div class="esp-search-overlay" data-esp-search-overlay hidden>';
+        echo '<div class="esp-search-overlay__card">';
+        echo '<button type="button" class="esp-iconbtn" data-esp-search-close>' . $this->icon('close') . '<span class="screen-reader-text">' . esc_html__('بستن', 'erfansanat-pro') . '</span></button>';
+        echo $this->searchFormHtml('overlay');
+        echo '</div></div>';
+    }
+
+    private function drawer(): void
+    {
+        echo '<div class="esp-drawer" id="esp-drawer" data-esp-drawer hidden>';
+        echo '<div class="esp-drawer__panel">';
+        echo '<div class="esp-drawer__head">';
+        $this->logo(false);
+        echo '<button type="button" class="esp-iconbtn" data-esp-drawer-close>' . $this->icon('close') . '</button>';
+        echo '</div>';
+        echo '<nav class="esp-drawer__nav">';
+        $loc = has_nav_menu('فهرست موبایل') ? 'فهرست موبایل' : 'main-mega-menu';
+        wp_nav_menu([
+            'theme_location' => $loc,
+            'container'      => false,
+            'menu_class'     => 'esp-drawer__list',
+            'fallback_cb'    => '__return_empty_string',
+            'depth'          => 2,
+        ]);
+        echo '</nav></div></div>';
+    }
+
+    private function social(): void
+    {
+        $map = [
+            'whatsapp'  => 'whatsapp',
+            'telegram'  => 'telegram',
+            'instagram' => 'instagram',
+            'linkedin'  => 'linkedin',
+            'aparat'    => 'aparat',
+            'youtube'   => 'youtube',
+            'x'         => 'x',
+        ];
+
+        echo '<ul class="esp-social">';
+        foreach ($map as $key => $icon) {
+            $url = Options::string('contact.' . $key);
+            if ($url === '') {
+                continue;
+            }
+            echo '<li><a href="' . esc_url($url) . '" target="_blank" rel="noopener">' . $this->icon($icon) . '<span class="screen-reader-text">' . esc_html($key) . '</span></a></li>';
+        }
+        echo '</ul>';
+    }
+
+    private function newsletter(): void
+    {
+        $title = Options::string('footer.newsletter_title', __('عضویت در خبرنامه', 'erfansanat-pro'));
+        $ph    = Options::string('footer.newsletter_placeholder', __('ایمیل شما', 'erfansanat-pro'));
+
+        echo '<h3>' . esc_html($title) . '</h3>';
+        echo '<form class="esp-nl" method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
+        echo '<input type="hidden" name="action" value="esp_newsletter" />';
+        wp_nonce_field('esp_newsletter', 'esp_nl_nonce');
+        echo '<input type="text" name="website" class="esp-hp" tabindex="-1" autocomplete="off" />';
+        echo '<input type="email" name="email" required placeholder="' . esc_attr($ph) . '" />';
+        echo '<button type="submit" class="esp-btn esp-btn--gold">' . esc_html__('ارسال', 'erfansanat-pro') . '</button>';
+        echo '</form>';
+    }
+
+    private function trustBadges(): void
+    {
+        $enamad    = Options::int('footer.enamad', 0);
+        $samandehi = Options::int('footer.samandehi', 0);
+        if ($enamad <= 0 && $samandehi <= 0) {
+            return;
+        }
+        echo '<div class="esp-trust">';
+        if ($enamad > 0) {
+            echo wp_get_attachment_image($enamad, 'medium', false, ['alt' => __('اینماد', 'erfansanat-pro')]);
+        }
+        if ($samandehi > 0) {
+            echo wp_get_attachment_image($samandehi, 'medium', false, ['alt' => __('ساماندهی', 'erfansanat-pro')]);
+        }
+        echo '</div>';
+    }
+
+    private function bottomNav(): void
+    {
+        $shop = function_exists('wc_get_page_permalink') ? (string) wc_get_page_permalink('shop') : home_url('/');
+        $cart = function_exists('wc_get_cart_url') ? (string) wc_get_cart_url() : home_url('/');
+        $cta  = Options::string('header.cta_url');
+        if ($cta === '') {
+            $cta = home_url('/contact');
+        }
+
+        echo '<nav class="esp-bottom-nav" aria-label="' . esc_attr__('منوی موبایل', 'erfansanat-pro') . '">';
+        echo '<a href="' . esc_url(home_url('/')) . '">' . $this->icon('home') . '<span>' . esc_html__('خانه', 'erfansanat-pro') . '</span></a>';
+        echo '<a href="' . esc_url($shop) . '">' . $this->icon('shop') . '<span>' . esc_html__('فروشگاه', 'erfansanat-pro') . '</span></a>';
+        if (Options::bool('header.show_search', true)) {
+            echo '<button type="button" data-esp-search-open>' . $this->icon('search') . '<span>' . esc_html__('جستجو', 'erfansanat-pro') . '</span></button>';
+        }
+        if (!Options::bool('shop.catalog_mode', false)) {
+            echo '<a href="' . esc_url($cart) . '">' . $this->icon('cart') . '<span>' . esc_html__('سبد', 'erfansanat-pro') . '</span></a>';
+        }
+        echo '<a href="' . esc_url($cta) . '">' . $this->icon('phone') . '<span>' . esc_html__('تماس', 'erfansanat-pro') . '</span></a>';
+        echo '</nav>';
+    }
+
+    private function primaryPhone(): string
+    {
+        $phone = Options::string('contact.phone');
+        if ($phone === '') {
+            $phone = Options::string('contact.mobile');
+        }
+
+        return $phone;
+    }
+
+    private function tel(string $phone): string
+    {
+        return preg_replace('/[^0-9+]/', '', $phone) ?: $phone;
+    }
+
+    private function whatsappHref(): string
+    {
+        $url = Options::string('contact.whatsapp');
+        if ($url !== '') {
+            return $url;
+        }
+
+        $mobile = Options::string('contact.mobile');
+        $digits = preg_replace('/\D+/', '', $mobile) ?: '';
+        if ($digits === '') {
+            return '';
+        }
+        if (str_starts_with($digits, '09')) {
+            $digits = '98' . substr($digits, 1);
+        }
+
+        return 'https://wa.me/' . $digits;
+    }
+
+    private function icon(string $name): string
+    {
+        $svg = match ($name) {
+            'search'    => '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+            'cart'      => '<path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6 5 3H2"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/>',
+            'user'      => '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4-6 8-6s6.5 2 8 6"/>',
+            'phone'     => '<path d="M6.5 3.5 9 6l-1.5 1.5a12 12 0 0 0 8 8L17 14l2.5 2.5-1 2c-6 2-13-5-11-11z"/>',
+            'menu'      => '<path d="M4 7h16M4 12h16M4 17h16"/>',
+            'close'     => '<path d="M6 6l12 12M18 6 6 18"/>',
+            'arrow-up'  => '<path d="M12 19V5M5 12l7-7 7 7"/>',
+            'home'      => '<path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-6h4v6"/>',
+            'shop'      => '<path d="M4 7h16l-1 13H5z"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/>',
+            'whatsapp'  => '<path d="M5 19l1.5-4A8 8 0 1 1 12 20a8 8 0 0 1-3-.6z"/><path d="M9 11c.3 2 2 3.5 4 4"/>',
+            'telegram'  => '<path d="M21 5 3 12l6 2 2 6 3-4 5 3z"/>',
+            'instagram' => '<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/>',
+            'linkedin'  => '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 11v6M8 8h.01M12 17v-4a2 2 0 0 1 4 0v4"/>',
+            'youtube'   => '<rect x="3" y="6" width="18" height="12" rx="3"/><path d="m10 9 6 3-6 3z" fill="currentColor" stroke="none"/>',
+            'aparat'    => '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+            'x'         => '<path d="M5 5l14 14M19 5 5 19"/>',
+            'copy'      => '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/>',
+            default     => '',
+        };
+
+        return '<svg class="esp-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $svg . '</svg>';
+    }
+}

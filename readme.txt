@@ -1,0 +1,55 @@
+=== عرفان صنعت پرو ===
+Contributors: erfansanat
+Requires at least: 6.4
+Tested up to: 7.1
+Requires PHP: 8.4
+Stable tag: 1.0.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Tags: rtl-language-support, woocommerce, custom-menu, featured-images, full-width-template, theme-options, translation-ready
+
+Classic PHP theme for عرفان صنعت اصفهان — industrial and architectural lighting. Replaces Elementor Pro, JetEngine, JetSearch, JetTabs, Variation Swatches, and custom hreflang plugins while keeping existing meta keys.
+
+== Description ==
+
+Erfan Sanat Pro is a classic (non-FSE) WordPress + WooCommerce theme.
+
+* RTL Persian storefront
+* Native projects CPT (`projects`) with `project_type` and `city`
+* JetEngine-compatible meta keys and repeaters (exact spellings)
+* Theme options panel for every front-end capability
+* Native product gallery, quantity, swatches, live search, hreflang
+
+This is a client theme. Do not install it on a site that still relies on Elementor / JetEngine for the same data — the theme reads the existing keys directly.
+
+== Installation ==
+
+1. Copy the theme folder to `wp-content/themes/erfansanat-pro`.
+2. Activate it under Appearance → Themes (the 1200×900 `screenshot.png` is the thumbnail).
+3. WooCommerce must be active for the shop templates.
+4. Configure عرفان صنعت → پنل قالب.
+5. Assign menus to `main-mega-menu`, `فهرست موبایل`, and `landing`.
+
+== Frequently Asked Questions ==
+
+= Is this a block theme? =
+
+No. Classic PHP hierarchy only. No `theme.json`, no `templates/*.html`.
+
+= Will existing product / project meta survive? =
+
+Yes. Keys such as `foure-image`, `english_titl`, `galerry_produ`, `vaule_of_variable`, `usage_countr`, and `mortabet_mahsole_2` are used as-is.
+
+== Changelog ==
+
+= 1.0.0 =
+* Initial production theme.
+
+== Copyright ==
+
+Erfan Sanat Pro WordPress Theme, Copyright 2026 عرفان صنعت اصفهان
+Erfan Sanat Pro is distributed under the terms of the GNU GPL v2 or later.
+
+This theme bundles no minified third-party libraries without source.
+Front-end scripts are vanilla ES6 in `assets/js/front.js`.
+Optional font: Vazirmatn via fonts.bunny.net when selected in the panel.
