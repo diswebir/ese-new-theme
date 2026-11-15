@@ -260,3 +260,19 @@
 - **اسکریپت تست اجرا شده:** `temp/phase-05-homepage-and-sections/tests/test-task-02.php` و تست جامع `temp/phase-05-homepage-and-sections/run-05-tests.php`.
 - **نتایج تست:** تمام ۴ شرط OK (کد خروج ۰).
 - **وضعیت نهایی:** PASSED (پایان رسمی فاز ۵)
+
+---
+
+### [TASK-6.1]: پیاده‌سازی صفحه تک‌محصول single-product.php با تمام متادیتاها و فرمت استعلامی
+- **تاریخ و زمان:** 2026-11-15 08:34
+- **ورودی‌ها و فایل‌های مرجع:** `static-mirror/product/*.html` (fandoghi-string.html), `inc/Admin/ProductMetaboxes.php`, دیتابیس محصولات ووکامرس.
+- **زنجیره تفکر (Chain-of-Thought):**
+  - ایجاد تمپلیت‌پارت‌های مجزا در `template-parts/product/`:
+    - `gallery.php`: نمایش تصویر شاخص اصلی با زوم، نوار بندانگشتی گالری (`get_gallery_image_ids` و کلید تاریخی `galerry_produ`) و بج‌های استاندارد ISO 9001 و GS1.
+    - `summary.php`: نمایش عنوان، عنوان انگلیسی `english_titl`، زیرعنوان `zireonvan`، لیست ویژگی‌های کلیدی `product-feature`، دکمه دانلود کاتالوگ PDF (`product-catalog-file`)، و سوئیچ حالت خرید بر اساس `true_sale` (افزودن به سبد خرید آنلاین با سلکتور تعداد یا دکمه استعلام قیمت و مشاوره مهندسی با تماس مستقیم).
+    - `specs-table.php`: استخراج و نمایش ۱۸ ویژگی فنی `pa_*` ووکامرس به همراه جدول مشخصات توسعه‌یافته `product-feature2_copy` (`add-new-feature` و `vaule_of_variable`) و باکس شناسه‌های رسمی کالا (`product_id`, `gs1_id`, `national_code`, `hs_id`, `isic_id`, `cpc_id`).
+    - `faq.php`: رندر آکاردئون تعاملی سوالات متداول با دیکود امن دیتای جیسون/سریالایز کلید `faq` (`name_question` و `answer_question`).
+  - ایجاد تمپلیت جامع `woocommerce/single-product.php` با حفظ کامل کلاس‌های Tailwind و شناسه بخش‌های میرور استاتیک، تب‌های معرفی و کاربردها (`usage_product` و `before-sale-c`)، پروژه‌های مرتبط با محصول (`mortabet_mahsole_2`) و محصولات مشابه.
+- **اسکریپت تست اجرا شده:** `temp/phase-06-woocommerce-and-products/tests/test-task-01.php`
+- **نتایج تست:** تمام ۴ شرط OK (کد خروج ۰).
+- **وضعیت نهایی:** PASSED
