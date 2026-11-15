@@ -1,6 +1,10 @@
 <?php
 /** Run against a disposable, already-installed local WordPress, never production. */
 declare(strict_types=1);
+set_exception_handler(static function (Throwable $error): void {
+	fwrite(STDERR, '::error::' . str_replace(array("\r", "\n"), ' ', $error->getMessage() . ' at ' . $error->getFile() . ':' . $error->getLine()) . "\n");
+	exit(1);
+});
 $root = getenv('ERFANSANAT_WP_TEST_ROOT');
 if (!$root || !is_file($root . '/wp-load.php')) { fwrite(STDERR, "Set ERFANSANAT_WP_TEST_ROOT to a disposable local WordPress installation.\n"); exit(1); }
 $_SERVER['HTTP_HOST'] = 'audit.test'; $_SERVER['SERVER_NAME'] = 'audit.test'; $_SERVER['REQUEST_METHOD'] = 'GET'; $_SERVER['REQUEST_URI'] = '/'; $_SERVER['SERVER_PROTOCOL'] = 'HTTP/1.1';
