@@ -23,13 +23,38 @@ if (ErfanSanatPro\Core\Storefront::printCurrent()) {
                 <header class="mb-6">
                     <?php
                     $title = get_the_title();
-                    if (is_page('contact')) {
-                        $override = esp_string('pages.contact_title');
+                    $map   = [
+                        'contact'     => 'pages.contact_title',
+                        'about'       => 'pages.about_title',
+                        'services'    => 'pages.services_title',
+                        'faq'         => 'pages.faq_title',
+                        'licenses'    => 'pages.licenses_title',
+                        'recruitment' => 'pages.recruitment_title',
+                    ];
+                    foreach ($map as $slug => $key) {
+                        if (!is_page($slug)) {
+                            continue;
+                        }
+                        $override = esp_string($key);
                         if ($override !== '') {
                             $title = $override;
                         }
                     }
                     echo '<h1 class="text-3xl font-black tracking-tight text-slate-900 lg:text-[2.6rem]">' . esc_html($title) . '</h1>';
+                    $intros = [
+                        'about'    => 'pages.about_intro',
+                        'services' => 'pages.services_intro',
+                        'faq'      => 'pages.faq_intro',
+                    ];
+                    foreach ($intros as $slug => $key) {
+                        if (!is_page($slug)) {
+                            continue;
+                        }
+                        $intro = esp_string($key);
+                        if ($intro !== '') {
+                            echo '<p class="mt-3 text-slate-600">' . esc_html($intro) . '</p>';
+                        }
+                    }
                     ?>
                 </header>
                 <div class="esp-entry__content space-y-4 leading-8 text-slate-600">

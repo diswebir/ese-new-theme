@@ -36,6 +36,7 @@ final class ProductDisplay
         add_action('woocommerce_single_product_summary', [$this, 'ids'], 25);
         add_action('woocommerce_single_product_summary', [$this, 'catalogButton'], 35);
         add_action('woocommerce_single_product_summary', [$this, 'share'], 45);
+        add_action('woocommerce_single_product_summary', [$this, 'notes'], 36);
         add_action('woocommerce_after_single_product_summary', [$this, 'tabs'], 8);
         add_action('woocommerce_after_single_product_summary', [$this, 'relatedProjects'], 22);
         add_action('wp_footer', [$this, 'stickyCart']);
@@ -370,13 +371,29 @@ final class ProductDisplay
             return;
         }
 
+        $want = Options::string('shop.tabs_default', 'description');
+        $map  = [
+            'description' => 'desc',
+            'specs'       => 'specs',
+            'faq'         => 'faq',
+            'usage'       => 'usage',
+        ];
+        $activeId = $map[$want] ?? 'desc';
+        $active   = 0;
+        foreach ($panels as $i => $panel) {
+            if ($panel['id'] === $activeId) {
+                $active = $i;
+                break;
+            }
+        }
+
         echo '<div class="esp-tabs" data-esp-tabs>';
         echo '<div class="esp-tabs__nav" role="tablist">';
         foreach ($panels as $i => $panel) {
             printf(
                 '<button type="button" class="esp-tabs__btn%s" role="tab" aria-selected="%s" data-tab="%s">%s</button>',
-                $i === 0 ? ' is-active' : '',
-                $i === 0 ? 'true' : 'false',
+                $i === $active ? ' is-active' : '',
+                $i === $active ? 'true' : 'false',
                 esc_attr($panel['id']),
                 esc_html($panel['label'])
             );
@@ -385,13 +402,40 @@ final class ProductDisplay
         foreach ($panels as $i => $panel) {
             printf(
                 '<div class="esp-tabs__panel%s" data-tab-panel="%s"%s>%s</div>',
-                $i === 0 ? ' is-active' : '',
+                $i === $active ? ' is-active' : '',
                 esc_attr($panel['id']),
-                $i === 0 ? '' : ' hidden',
+                $i === $active ? '' : ' hidden',
                 $panel['html'] // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built with esc_html/wp_kses_post above.
             );
         }
         echo '</div>';
+    }
+
+    public function notes(): void
+    {
+        if (!is_product()) {
+            return;
+        }
+
+        global $product;
+        if (Options::bool('shop.show_stock', false) && is_object($product) && method_exists($product, 'is_in_stock')) {
+            if ($product->is_in_stock()) {
+                echo '<p class="esp-stock esp-stock--in">' . esc_html__('موجود', 'erfansanat-pro') . '</p>';
+            } else {
+                $sold = Options::string('shop.sold_out_text', __('ناموجود', 'erfansanat-pro'));
+                echo '<p class="esp-stock esp-stock--out">' . esc_html($sold !== '' ? $sold : __('ناموجود', 'erfansanat-pro')) . '</p>';
+            }
+        }
+
+        $warranty = Options::string('shop.warranty_text');
+        if ($warranty !== '') {
+            echo '<p class="esp-product-note">' . esc_html($warranty) . '</p>';
+        }
+
+        $ship = Options::string('shop.shipping_note');
+        if ($ship !== '') {
+            echo '<p class="esp-product-note">' . esc_html($ship) . '</p>';
+        }
     }
 
     public function relatedProjects(): void
@@ -409,6 +453,7 @@ final class ProductDisplay
         if ($ids === []) {
             return;
         }
+        $ids = array_slice($ids, 0, max(1, Options::int('shop.related_projects_count', 4)));
 
         echo '<section class="esp-related-projects">';
         echo '<h2>' . esc_html__('پروژه‌های مرتبط', 'erfansanat-pro') . '</h2>';

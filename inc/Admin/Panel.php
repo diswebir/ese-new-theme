@@ -34,6 +34,8 @@ final class Panel
     {
         add_action('admin_menu', [$this, 'registerMenu']);
         add_action('admin_post_esp_save_panel', [$this, 'handleSave']);
+        add_action('admin_post_esp_export_panel', [$this, 'handleExport']);
+        add_action('admin_post_esp_import_panel', [$this, 'handleImport']);
         add_action('admin_bar_menu', [$this, 'adminBar'], 80);
         add_filter('admin_body_class', [$this, 'bodyClass']);
     }
@@ -183,6 +185,9 @@ final class Panel
             $this->renderDashboard();
         } else {
             $this->renderForm($tabKey, (string) $tab['slug']);
+            if ($tabKey === 'tools') {
+                $this->renderBackup();
+            }
         }
 
         echo '</div></div>';
@@ -327,7 +332,7 @@ final class Panel
         echo '</div>';
         echo '<div class="esp-theme-preview__page">';
         echo '<strong>' . esc_html__('روشنایی صنعتی، دقیق و ماندگار', 'erfansanat-pro') . '</strong>';
-        echo '<p>' . esc_html__('نمونه متن بدنه با رنگ ثانویه. دکمه‌ها از طلایی اصلی استفاده می‌کنند.', 'erfansanat-pro') . '</p>';
+        echo '<p>' . esc_html__('نمونه متن بدنه با رنگ ثانویه. دکمه‌ها از زمردی اصلی استفاده می‌کنند.', 'erfansanat-pro') . '</p>';
         echo '<span class="esp-theme-preview__btn">' . esc_html__('مشاهده محصولات', 'erfansanat-pro') . '</span>';
         echo '</div></div></div></section>';
     }
@@ -392,6 +397,10 @@ final class Panel
         $this->statusRow(__('واتساپ شناور', 'erfansanat-pro'), Options::bool('ux.whatsapp_float', true), 'esp-panel-chrome');
         $this->statusRow(__('نوار پایین موبایل', 'erfansanat-pro'), Options::bool('ux.bottom_nav', true), 'esp-panel-chrome');
         $this->statusRow(__('JSON-LD سازمان', 'erfansanat-pro'), Options::bool('seo.jsonld', true), 'esp-panel-seo');
+        $this->statusRow(__('حالت تعمیر', 'erfansanat-pro'), Options::bool('maintenance.enable', false), 'esp-panel-tools', true);
+        $this->statusRow(__('نوار اعلان', 'erfansanat-pro'), Options::bool('announcement.enable', false), 'esp-panel-chrome', true);
+        $this->statusRow(__('رضایت کوکی', 'erfansanat-pro'), Options::bool('legal.cookie_enable', false), 'esp-panel-pages');
+        $this->statusRow(__('دانش‌بنیان', 'erfansanat-pro'), Options::bool('company.knowledge_based', true), 'esp-panel-company');
         echo '</ul></div></section>';
 
         echo '<section class="esp-card"><header class="esp-card__head"><h2>' . esc_html__('کارهای روزمره', 'erfansanat-pro') . '</h2>';
@@ -403,6 +412,8 @@ final class Panel
         $this->shortcut(admin_url('edit-tags.php?taxonomy=product_cat&post_type=product'), __('دسته‌بندی محصولات', 'erfansanat-pro'), __('تصویر و سوالات دسته', 'erfansanat-pro'));
         $this->shortcut(admin_url('edit-tags.php?taxonomy=project_type&post_type=projects'), __('انواع پروژه', 'erfansanat-pro'), __('فیلتر آرشیو پروژه‌ها', 'erfansanat-pro'));
         $this->shortcut(admin_url('widgets.php'), __('ابزارک فوتر', 'erfansanat-pro'), __('ستون‌های فوتر و سایدبار', 'erfansanat-pro'));
+        $this->shortcut(admin_url('admin.php?page=esp-panel-company'), __('اطلاعات حقوقی شرکت', 'erfansanat-pro'), __('شناسه ملی، دانش‌بنیان، کارخانه', 'erfansanat-pro'));
+        $this->shortcut(admin_url('admin.php?page=esp-panel-tools'), __('خروجی تنظیمات', 'erfansanat-pro'), __('دانلود JSON یا حالت تعمیر', 'erfansanat-pro'));
         echo '</div></div></section>';
         echo '</div>';
 
@@ -481,7 +492,7 @@ final class Panel
             [
                 'ok'    => Options::string('header.cta_url') !== '',
                 'label' => __('لینک دکمه مشاوره', 'erfansanat-pro'),
-                'hint'  => __('دکمه طلایی هدر به کجا برود؟', 'erfansanat-pro'),
+                'hint'  => __('دکمه زمردی هدر به کجا برود؟', 'erfansanat-pro'),
                 'url'   => admin_url('admin.php?page=esp-panel-chrome'),
             ],
         ];
@@ -691,7 +702,84 @@ final class Panel
     private function sanitizeColor(string $value): string
     {
         $hex = sanitize_hex_color($value);
-        return is_string($hex) && $hex !== '' ? $hex : '#c4a35a';
+        return is_string($hex) && $hex !== '' ? $hex : '#00b140';
+    }
+
+    private function renderBackup(): void
+    {
+        echo '<section class="esp-card">';
+        echo '<header class="esp-card__head"><h2>' . esc_html__('خروجی و ورود تنظیمات', 'erfansanat-pro') . '</h2>';
+        echo '<p>' . esc_html__('کل کلیدهای پنل در یک فایل JSON. ورود، تنظیمات فعلی را با فایل ادغام می‌کند.', 'erfansanat-pro') . '</p></header>';
+        echo '<div class="esp-card__body">';
+        echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" class="esp-backup-export">';
+        echo '<input type="hidden" name="action" value="esp_export_panel" />';
+        wp_nonce_field('esp_export_panel', 'esp_export_nonce');
+        echo '<button type="submit" class="esp-btn esp-btn--ghost">' . esc_html__('دانلود JSON تنظیمات', 'erfansanat-pro') . '</button>';
+        echo '</form>';
+        echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" enctype="multipart/form-data" class="esp-backup-import" style="margin-top:16px">';
+        echo '<input type="hidden" name="action" value="esp_import_panel" />';
+        wp_nonce_field('esp_import_panel', 'esp_import_nonce');
+        echo '<input type="file" name="esp_import_file" accept="application/json,.json" required /> ';
+        echo '<button type="submit" class="esp-btn esp-btn--gold">' . esc_html__('ورود و ادغام', 'erfansanat-pro') . '</button>';
+        echo '</form>';
+        echo '</div></section>';
+    }
+
+    public function handleExport(): void
+    {
+        if (!current_user_can('edit_theme_options')) {
+            wp_die(esc_html__('دسترسی غیرمجاز.', 'erfansanat-pro'));
+        }
+        check_admin_referer('esp_export_panel', 'esp_export_nonce');
+
+        $payload = [
+            'theme'   => 'erfansanat-pro',
+            'version' => ERFAN_SANAT_PRO_VERSION,
+            'saved'   => time(),
+            'options' => Options::all(),
+        ];
+        $json = wp_json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+        if (!is_string($json) || $json === '') {
+            wp_die(esc_html__('خروجی ساخته نشد.', 'erfansanat-pro'));
+        }
+
+        nocache_headers();
+        header('Content-Type: application/json; charset=utf-8');
+        header('Content-Disposition: attachment; filename="erfansanat-pro-settings.json"');
+        echo $json; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+        exit;
+    }
+
+    public function handleImport(): void
+    {
+        if (!current_user_can('edit_theme_options')) {
+            wp_die(esc_html__('دسترسی غیرمجاز.', 'erfansanat-pro'));
+        }
+        check_admin_referer('esp_import_panel', 'esp_import_nonce');
+
+        $file = $_FILES['esp_import_file'] ?? null;
+        if (!is_array($file) || (int) ($file['error'] ?? 1) !== UPLOAD_ERR_OK) {
+            wp_safe_redirect(admin_url('admin.php?page=esp-panel-tools'));
+            exit;
+        }
+
+        $raw  = (string) file_get_contents((string) $file['tmp_name']);
+        $data = json_decode($raw, true);
+        if (!is_array($data)) {
+            wp_safe_redirect(admin_url('admin.php?page=esp-panel-tools'));
+            exit;
+        }
+
+        $incoming = $data['options'] ?? $data;
+        if (!is_array($incoming)) {
+            wp_safe_redirect(admin_url('admin.php?page=esp-panel-tools'));
+            exit;
+        }
+
+        Options::save(Options::merge(Options::all(), $incoming));
+        update_option(self::MODIFIED_KEY, time(), false);
+        wp_safe_redirect(admin_url('admin.php?page=esp-panel-tools&updated=1'));
+        exit;
     }
 
     /**

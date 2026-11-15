@@ -84,12 +84,18 @@ if (ErfanSanatPro\Core\Storefront::printCurrent()) {
                         echo '<section class="esp-related">';
                         echo '<h2>' . esc_html(esp_string('projects.related_title', __('محصولات این پروژه', 'erfansanat-pro'))) . '</h2>';
                         echo '<div class="esp-cards esp-cards--4">';
+                        $limit = max(1, esp_int('projects.related_count', 4));
+                        $shown = 0;
                         foreach ($pids as $pid) {
+                            if ($shown >= $limit) {
+                                break;
+                            }
                             $p = get_post($pid);
                             if (!$p instanceof WP_Post || $p->post_status !== 'publish') {
                                 continue;
                             }
                             get_template_part('template-parts/card', 'product', ['id' => $pid]);
+                            $shown++;
                         }
                         echo '</div></section>';
                     }

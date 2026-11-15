@@ -29,6 +29,7 @@ final class Appearance
     public function hooks(): void
     {
         add_action('admin_head', [$this, 'printCssVars']);
+        add_action('wp_head', [$this, 'printCssVars'], 20);
         add_filter('theme_mod_custom_logo', [$this, 'filterLogo']);
         add_filter('get_site_icon_url', [$this, 'filterFavicon'], 10, 2);
         add_filter('body_class', [$this, 'bodyClass']);
@@ -49,6 +50,11 @@ final class Appearance
         $container   = max(960, min(1600, Options::int('appearance.container', 1280)));
         $radius      = max(0, min(28, Options::int('appearance.radius', 12)));
         $logoHeight  = max(28, min(96, Options::int('appearance.logo_height', 48)));
+        $fontSize    = max(14, min(20, Options::int('appearance.font_size', 16)));
+        $headingW    = max(500, min(900, Options::int('appearance.heading_weight', 800)));
+        $btnRadius   = max(0, min(28, Options::int('appearance.button_radius', 16)));
+        $cardRadius  = max(0, min(40, Options::int('appearance.card_radius', 24)));
+        $selection   = Options::string('appearance.selection', '#00b140');
 
         $stack = match ($font) {
             'iransans' => '"IRANSansX", Tahoma, sans-serif',
@@ -66,7 +72,17 @@ final class Appearance
         echo '--esp-container:' . esc_html((string) $container) . 'px;';
         echo '--esp-radius:' . esc_html((string) $radius) . 'px;';
         echo '--esp-logo-h:' . esc_html((string) $logoHeight) . 'px;';
-        echo '}</style>' . "\n";
+        echo '--esp-font-size:' . esc_html((string) $fontSize) . 'px;';
+        echo '--esp-heading-weight:' . esc_html((string) $headingW) . ';';
+        echo '--esp-button-radius:' . esc_html((string) $btnRadius) . 'px;';
+        echo '--esp-card-radius:' . esc_html((string) $cardRadius) . 'px;';
+        echo '--esp-selection:' . esc_html($selection) . ';';
+        echo '}';
+        if (is_admin()) {
+            echo '.esp-theme-preview__btn,.esp-btn--gold{border-radius:var(--esp-button-radius);}';
+            echo '.esp-theme-preview__page strong{font-weight:var(--esp-heading-weight);}';
+        }
+        echo '</style>' . "\n";
     }
 
     public function filterLogo(mixed $value): mixed

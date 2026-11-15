@@ -21,7 +21,9 @@ $permalink = get_permalink($id);
 $title     = get_the_title($id);
 $product   = function_exists('wc_get_product') ? wc_get_product($id) : null;
 $sub       = esp_bool('shop.show_subtitle', true) ? (string) Meta::get($id, 'zireonvan') : '';
+$en        = esp_bool('shop.card_show_english', true) ? (string) Meta::get($id, 'english_titl') : '';
 $sku       = $product ? (string) $product->get_sku() : '';
+$inStock   = $product ? $product->is_in_stock() : true;
 $thumb     = get_the_post_thumbnail($id, 'esp-card', [
     'class' => 'h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110',
 ]);
@@ -37,14 +39,20 @@ $thumb     = get_the_post_thumbnail($id, 'esp-card', [
             <?php endif; ?>
         </div>
         <div class="flex flex-1 flex-col gap-2.5 p-5">
-            <?php if ($sku !== '' && esp_bool('shop.show_sku', true)) : ?>
+            <?php if ($sku !== '' && esp_bool('shop.card_show_sku', false)) : ?>
                 <div class="flex items-center justify-between text-[11px] font-bold text-slate-400">
                     <span dir="ltr" class="font-mono text-slate-500"><?php echo esc_html($sku); ?></span>
                 </div>
             <?php endif; ?>
             <h3 class="text-[15px] font-extrabold leading-6 text-slate-900"><?php echo esc_html($title); ?></h3>
+            <?php if ($en !== '') : ?>
+                <p dir="ltr" class="text-[11px] font-semibold text-slate-400"><?php echo esc_html($en); ?></p>
+            <?php endif; ?>
             <?php if ($sub !== '') : ?>
                 <p class="line-clamp-2 text-[12.5px] leading-6 text-slate-500"><?php echo esc_html($sub); ?></p>
+            <?php endif; ?>
+            <?php if (!$inStock) : ?>
+                <p class="text-[12px] font-bold text-rose-600"><?php echo esc_html(esp_string('shop.sold_out_text', __('ناموجود', 'erfansanat-pro'))); ?></p>
             <?php endif; ?>
             <?php
             if ($product && !esp_bool('shop.catalog_mode', false)) {

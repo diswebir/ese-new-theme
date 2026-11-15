@@ -550,3 +550,122 @@
 .esp-woo-page .esp-entry__content {
   background: transparent;
 }
+
+.esp-announce {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  padding: 0.65rem 1.25rem;
+  background: #007d2d;
+  color: #fff;
+  font-family: Vazirmatn, Tahoma, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 700;
+  position: relative;
+  z-index: 60;
+}
+
+.esp-announce a {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.esp-cookie {
+  position: fixed;
+  inset-inline: 1rem;
+  bottom: 1rem;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 42rem;
+  margin-inline: auto;
+  padding: 1rem 1.15rem;
+  background: #0b1910;
+  color: #fff;
+  border-radius: 1.15rem;
+  box-shadow: 0 18px 40px rgba(11, 25, 16, 0.28);
+  font-family: Vazirmatn, Tahoma, sans-serif;
+}
+
+.esp-cookie p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+
+.esp-cookie a {
+  color: #6ee7b7;
+}
+
+.esp-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  margin: 0 0 1rem;
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.esp-breadcrumb a {
+  color: #007d2d;
+}
+
+.esp-qty {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.esp-qty__btn {
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid #d5f5df;
+  border-radius: 0.65rem;
+  background: #fff;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.esp-product-note,
+.esp-stock {
+  margin: 0.35rem 0 0;
+  font-size: 0.82rem;
+  color: #64748b;
+}
+
+.esp-stock--out {
+  color: #b42318;
+  font-weight: 700;
+}
+
+.esp-cards--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.esp-cards--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.esp-legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.1rem;
+  font-size: 0.8rem;
+}
+
+.esp-legal-links a {
+  color: #64748b;
+}
+
+@media (max-width: 900px) {
+  .esp-cards--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

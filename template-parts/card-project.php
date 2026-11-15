@@ -22,7 +22,9 @@ $title     = get_the_title($id);
 $thumb     = get_the_post_thumbnail($id, 'esp-card', [
     'class' => 'h-full w-full object-cover transition-transform duration-[1.2s] group-hover:scale-110',
 ]);
-$city      = get_the_term_list($id, 'city', '', '، ');
+$city      = esp_bool('projects.show_city', true) ? get_the_term_list($id, 'city', '', '، ') : '';
+$type      = esp_bool('projects.show_type', true) ? get_the_term_list($id, 'project_type', '', '، ') : '';
+$excerptN  = max(8, min(80, esp_int('projects.excerpt_length', 22)));
 ?>
 <article>
     <a href="<?php echo esc_url((string) $permalink); ?>" class="card-light group flex h-full flex-col overflow-hidden rounded-[1.5rem]">
@@ -33,8 +35,14 @@ $city      = get_the_term_list($id, 'city', '', '، ');
             <h3 class="text-[15px] font-extrabold leading-6 text-slate-900"><?php echo esc_html($title); ?></h3>
             <p class="text-[12px] font-semibold text-slate-500">
                 <?php
+                if (is_string($type) && $type !== '') {
+                    echo '<span>' . wp_kses_post($type) . '</span>';
+                }
                 if (is_string($city) && $city !== '') {
-                    echo wp_kses_post($city);
+                    echo '<span class="mr-2">' . wp_kses_post($city) . '</span>';
+                }
+                if (esp_bool('projects.card_show_year', false)) {
+                    echo '<span class="mr-2">' . esc_html(get_the_date('Y', $id)) . '</span>';
                 }
                 if (esp_bool('projects.show_finish_time', true)) {
                     $finish = (string) Meta::get($id, 'finish-pro-time');
@@ -47,6 +55,12 @@ $city      = get_the_term_list($id, 'city', '', '، ');
                 }
                 ?>
             </p>
+            <?php
+            $excerpt = wp_trim_words(wp_strip_all_tags((string) get_post_field('post_excerpt', $id) ?: (string) get_post_field('post_content', $id)), $excerptN);
+            if ($excerpt !== '') {
+                echo '<p class="line-clamp-2 text-[12.5px] leading-6 text-slate-500">' . esc_html($excerpt) . '</p>';
+            }
+            ?>
         </div>
     </a>
 </article>

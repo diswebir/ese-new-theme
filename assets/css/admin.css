@@ -1,21 +1,103 @@
 /* Erfan Sanat Pro — classic admin metabox UI (RTL) */
 
+@font-face {
+  font-family: Vazirmatn;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/vazirmatn-arabic.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: Vazirmatn;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/vazirmatn-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: Vazirmatn;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/vazirmatn-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
-  --esp-gold: #c4a35a;
-  --esp-gold-dark: #9a7b32;
-  --esp-ink: #16181d;
-  --esp-muted: #6b7280;
-  --esp-border: #e6e1d6;
-  --esp-bg: #f7f4ee;
+  --esp-gold: #00b140;
+  --esp-gold-dark: #007d2d;
+  --esp-ink: #1e293b;
+  --esp-muted: #64748b;
+  --esp-border: #d5f5df;
+  --esp-bg: #f6f8f7;
   --esp-card: #ffffff;
   --esp-danger: #b42318;
   --esp-radius: 10px;
   --esp-shadow: 0 8px 24px rgba(22, 24, 29, 0.06);
+  --esp-font: "Vazirmatn", Tahoma, sans-serif;
+}
+
+body.esp-admin-vazir,
+body.esp-admin-vazir #wpwrap,
+body.esp-admin-vazir #wpcontent,
+body.esp-admin-vazir #wpbody,
+body.esp-admin-vazir #wpbody-content,
+body.esp-admin-vazir #adminmenu,
+body.esp-admin-vazir #adminmenu .wp-menu-name,
+body.esp-admin-vazir #adminmenu a,
+body.esp-admin-vazir #wpadminbar,
+body.esp-admin-vazir #wpadminbar * ,
+body.esp-admin-vazir .wrap,
+body.esp-admin-vazir h1,
+body.esp-admin-vazir h2,
+body.esp-admin-vazir h3,
+body.esp-admin-vazir p,
+body.esp-admin-vazir label,
+body.esp-admin-vazir input,
+body.esp-admin-vazir select,
+body.esp-admin-vazir textarea,
+body.esp-admin-vazir button,
+body.esp-admin-vazir .button,
+body.esp-admin-vazir .button-primary,
+body.esp-admin-vazir .button-secondary,
+body.esp-admin-vazir .postbox,
+body.esp-admin-vazir .postbox .hndle,
+body.esp-admin-vazir .form-table th,
+body.esp-admin-vazir .form-table td,
+body.esp-admin-vazir #post-body,
+body.esp-admin-vazir .wp-heading-inline,
+body.esp-admin-vazir .page-title-action,
+body.esp-admin-vazir .notice,
+body.esp-admin-vazir .description,
+body.esp-panel-screen,
+body.esp-panel-screen #wpwrap,
+body.esp-panel-screen #adminmenuwrap,
+body.esp-panel-screen #adminmenu,
+body.esp-panel-screen #wpadminbar,
+body.esp-panel-screen #wpadminbar * {
+  font-family: "Vazirmatn", Tahoma, sans-serif !important;
+}
+
+.esp-metabox,
+.esp-term-box,
+.esp-metabox *,
+.esp-term-box *,
+.esp-field,
+.esp-field label,
+.esp-field input,
+.esp-field select,
+.esp-field textarea,
+.esp-input,
+.esp-select,
+.esp-section__title,
+.esp-section__desc {
+  font-family: "Vazirmatn", Tahoma, sans-serif !important;
 }
 
 .esp-metabox,
 .esp-term-box {
-  font-family: Tahoma, "IRANSansX", "Vazirmatn", sans-serif;
   color: var(--esp-ink);
   background: linear-gradient(180deg, #fbfaf6 0%, #fff 48px);
   border: 1px solid var(--esp-border);
@@ -576,4 +658,29 @@ body.rtl .esp-term-box {
 #esp_view_counter .inside {
   margin: 0;
   padding: 12px;
+}
+
+body.esp-admin-vazir .wp-list-table,
+body.esp-admin-vazir .wp-list-table th,
+body.esp-admin-vazir .wp-list-table td,
+body.esp-admin-vazir .tablenav,
+body.esp-admin-vazir .subsubsub,
+body.esp-admin-vazir .woocommerce_options_panel,
+body.esp-admin-vazir .woocommerce_options_panel label,
+body.esp-admin-vazir .woocommerce_options_panel p,
+body.esp-admin-vazir .product_data_tabs,
+body.esp-admin-vazir .select2-container,
+body.esp-admin-vazir .select2-results,
+body.esp-admin-vazir .media-frame,
+body.esp-admin-vazir .media-frame-content,
+body.esp-admin-vazir .media-modal,
+body.esp-admin-vazir .components-button,
+body.esp-admin-vazir .editor-styles-wrapper,
+body.esp-admin-vazir .block-editor-inserter,
+body.esp-admin-vazir .notice p,
+body.esp-admin-vazir .update-nag,
+body.esp-admin-vazir .form-wrap,
+body.esp-admin-vazir .term-php,
+body.esp-admin-vazir .inline-edit-row {
+  font-family: "Vazirmatn", Tahoma, sans-serif !important;
 }

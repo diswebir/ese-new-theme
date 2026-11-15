@@ -14,6 +14,7 @@ get_header();
 <main id="primary" class="relative bg-[#f6f8f7] pt-28 pb-16 lg:pt-36">
     <header class="esp-archive-head">
         <div class="mx-auto max-w-[1300px] px-5 lg:px-8">
+            <?php ErfanSanatPro\Core\Front::breadcrumbs(__('جستجو', 'erfansanat-pro')); ?>
             <h1>
                 <?php
                 printf(
@@ -46,7 +47,7 @@ get_header();
             <?php the_posts_pagination(); ?>
         <?php else : ?>
             <section class="esp-empty">
-                <h2><?php esc_html_e('نتیجه‌ای پیدا نشد', 'erfansanat-pro'); ?></h2>
+                <h2><?php echo esc_html(esp_string('search.empty_text', __('نتیجه‌ای پیدا نشد', 'erfansanat-pro'))); ?></h2>
             </section>
         <?php endif; ?>
     </div>

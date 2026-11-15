@@ -31,6 +31,12 @@ final class Assets
     {
         add_action('wp_enqueue_scripts', [$this, 'enqueueFront']);
         add_action('admin_enqueue_scripts', [$this, 'enqueueAdmin']);
+        add_filter('admin_body_class', [$this, 'adminVazirClass']);
+    }
+
+    public function adminVazirClass(string $classes): string
+    {
+        return str_contains($classes, 'esp-admin-vazir') ? $classes : $classes . ' esp-admin-vazir';
     }
 
     public function enqueueFront(): void
@@ -86,7 +92,9 @@ final class Assets
             'search'  => [
                 'ajax'        => Options::bool('search.ajax', true),
                 'placeholder' => Options::string('search.placeholder'),
-                'empty'       => __('موردی یافت نشد', 'erfansanat-pro'),
+                'empty'       => Options::string('search.empty_text', __('موردی یافت نشد', 'erfansanat-pro')),
+                'min'         => max(1, Options::int('search.min_chars', 2)),
+                'delay'       => max(80, min(1200, Options::int('search.delay_ms', 280))),
             ],
             'hero'    => [
                 'autoplay' => Options::bool('home.hero_autoplay', true),
@@ -99,19 +107,6 @@ final class Assets
 
     public function enqueueAdmin(string $hook): void
     {
-        $screen = function_exists('get_current_screen') ? get_current_screen() : null;
-        if (!$screen) {
-            return;
-        }
-
-        $isProjectsList = ($hook === 'edit.php' && ($screen->post_type ?? '') === 'projects');
-        $isMeta         = $this->isMetaScreen($hook, $screen);
-        $isPanel        = $this->isPanelScreen();
-
-        if (!$isProjectsList && !$isMeta && !$isPanel) {
-            return;
-        }
-
         $css = ERFAN_SANAT_PRO_DIR . 'assets/css/admin.css';
         wp_enqueue_style(
             'esp-admin',
@@ -119,6 +114,10 @@ final class Assets
             [],
             $this->version($css)
         );
+
+        $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+        $isMeta  = $screen instanceof \WP_Screen && $this->isMetaScreen($hook, $screen);
+        $isPanel = $this->isPanelScreen();
 
         if ($isPanel) {
             wp_enqueue_style(

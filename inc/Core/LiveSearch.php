@@ -53,7 +53,8 @@ final class LiveSearch
         $q = trim($q);
 
         $len = function_exists('mb_strlen') ? mb_strlen($q) : strlen($q);
-        if ($len < 2) {
+        $min = max(1, Options::int('search.min_chars', 2));
+        if ($len < $min) {
             wp_send_json_success(['items' => []]);
         }
 
@@ -66,7 +67,7 @@ final class LiveSearch
             'post_type'              => $types,
             'post_status'            => 'publish',
             's'                      => $q,
-            'posts_per_page'         => 8,
+            'posts_per_page'         => max(3, min(20, Options::int('search.max_results', 8))),
             'no_found_rows'          => true,
             'ignore_sticky_posts'    => true,
             'update_post_meta_cache' => false,
@@ -107,6 +108,9 @@ final class LiveSearch
         if (Options::bool('search.in_posts', true)) {
             $types[] = 'post';
         }
+        if (Options::bool('search.in_pages', false)) {
+            $types[] = 'page';
+        }
 
         return $types;
     }
@@ -116,6 +120,7 @@ final class LiveSearch
         return match ($type) {
             'product'  => __('محصول', 'erfansanat-pro'),
             'projects' => __('پروژه', 'erfansanat-pro'),
+            'page'     => __('برگه', 'erfansanat-pro'),
             default    => __('مقاله', 'erfansanat-pro'),
         };
     }

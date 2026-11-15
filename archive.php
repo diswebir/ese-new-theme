@@ -32,7 +32,11 @@ $sidebar = esp_bool('blog.sidebar', true);
         </div>
     </header>
     <div class="mx-auto max-w-[1300px] px-5 lg:px-8 esp-archive<?php echo $sidebar ? ' esp-archive--split' : ''; ?>">
-        <div class="esp-cards <?php echo $layout === 'list' ? 'esp-cards--list' : 'esp-cards--3'; ?>">
+        <?php
+        $cols = max(2, min(4, esp_int('blog.columns', 3)));
+        $grid = $layout === 'list' ? 'esp-cards--list' : 'esp-cards--' . $cols;
+        ?>
+        <div class="esp-cards <?php echo esc_attr($grid); ?>">
             <?php if (have_posts()) : ?>
                 <?php
                 while (have_posts()) :
@@ -42,7 +46,7 @@ $sidebar = esp_bool('blog.sidebar', true);
                 ?>
             <?php else : ?>
                 <section class="esp-empty">
-                    <h2><?php esc_html_e('محتوایی یافت نشد', 'erfansanat-pro'); ?></h2>
+                    <h2><?php echo esc_html(esp_string('blog.empty_text', __('محتوایی یافت نشد', 'erfansanat-pro'))); ?></h2>
                 </section>
             <?php endif; ?>
         </div>

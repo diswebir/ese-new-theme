@@ -30,11 +30,56 @@ final class Seo
     {
         add_action('wp_head', [$this, 'printOpenGraph'], 5);
         add_action('wp_head', [$this, 'printJsonLd'], 6);
+        add_action('wp_head', [$this, 'printExtras'], 4);
+        add_filter('document_title_parts', [$this, 'titleParts']);
+    }
+
+    /**
+     * @param array<string, string> $parts
+     * @return array<string, string>
+     */
+    public function titleParts(array $parts): array
+    {
+        $suffix = Options::string('seo.title_suffix');
+        if ($suffix !== '' && isset($parts['title'])) {
+            $parts['title'] = $parts['title'] . ' ' . $suffix;
+            unset($parts['site'], $parts['tagline']);
+        }
+
+        return $parts;
+    }
+
+    public function printExtras(): void
+    {
+        if (is_search() && Options::bool('seo.noindex_search', true)) {
+            echo '<meta name="robots" content="noindex,follow" />' . "\n";
+        }
+
+        $region = Options::string('seo.geo_region');
+        if ($region !== '') {
+            echo '<meta name="geo.region" content="' . esc_attr($region) . '" />' . "\n";
+        }
+
+        $place = Options::string('seo.geo_placename');
+        if ($place !== '') {
+            echo '<meta name="geo.placename" content="' . esc_attr($place) . '" />' . "\n";
+        }
+
+        $tw = ltrim(Options::string('seo.twitter_site'), '@');
+        if ($tw !== '') {
+            echo '<meta name="twitter:site" content="@' . esc_attr($tw) . '" />' . "\n";
+        }
     }
 
     public function printOpenGraph(): void
     {
         $title = wp_get_document_title();
+        if (is_front_page()) {
+            $ogTitle = Options::string('seo.og_title');
+            if ($ogTitle !== '') {
+                $title = $ogTitle;
+            }
+        }
         $url   = $this->canonical();
         $desc  = $this->description();
         $image = $this->image();
@@ -73,6 +118,21 @@ final class Seo
             $data['alternateName'] = $en;
         }
 
+        $legal = Options::string('company.legal_name');
+        if ($legal !== '') {
+            $data['legalName'] = $legal;
+        }
+
+        $founded = Options::string('company.founded_year');
+        if ($founded !== '') {
+            $data['foundingDate'] = $founded;
+        }
+
+        if (Options::bool('company.knowledge_based', true)) {
+            $grade = Options::string('company.knowledge_based_grade');
+            $data['award'] = $grade !== '' ? $grade : __('دانش‌بنیان', 'erfansanat-pro');
+        }
+
         $logo = Options::int('brand.logo', 0);
         if ($logo > 0) {
             $src = wp_get_attachment_image_url($logo, 'full');
@@ -104,7 +164,7 @@ final class Seo
         }
 
         $sameAs = [];
-        foreach (['whatsapp', 'telegram', 'instagram', 'linkedin', 'aparat', 'youtube', 'x'] as $key) {
+        foreach (['whatsapp', 'telegram', 'instagram', 'linkedin', 'aparat', 'youtube', 'x', 'eitaa', 'bale', 'rubika'] as $key) {
             $url = Options::string('contact.' . $key);
             if ($url !== '') {
                 $sameAs[] = $url;

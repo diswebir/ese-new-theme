@@ -31,6 +31,20 @@ $sidebar = esp_bool('blog.sidebar', true);
                         <?php if (esp_bool('blog.show_author', false)) : ?>
                             <span><?php echo esc_html(get_the_author()); ?></span>
                         <?php endif; ?>
+                        <?php if (esp_bool('blog.show_comments', false)) : ?>
+                            <span><?php echo esc_html((string) get_comments_number()); ?></span>
+                        <?php endif; ?>
+                        <?php if (esp_bool('blog.reading_time', false)) : ?>
+                            <?php
+                            $words = preg_split('/\s+/u', wp_strip_all_tags((string) get_post_field('post_content', get_the_ID()))) ?: [];
+                            $mins  = max(1, (int) ceil(count($words) / 200));
+                            echo '<span>' . esc_html(sprintf(
+                                /* translators: %d minutes */
+                                _n('%d دقیقه مطالعه', '%d دقیقه مطالعه', $mins, 'erfansanat-pro'),
+                                $mins
+                            )) . '</span>';
+                            ?>
+                        <?php endif; ?>
                         <?php if (ErfanSanatPro\Core\ViewCounter::showOnFront()) : ?>
                             <span><?php echo esc_html((string) ErfanSanatPro\Core\ViewCounter::total(get_the_ID())); ?> <?php esc_html_e('بازدید', 'erfansanat-pro'); ?></span>
                         <?php endif; ?>

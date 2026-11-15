@@ -140,9 +140,12 @@
         show(box);
       };
 
+      const min = Math.max(1, parseInt(String(cfg.search.min || 2), 10) || 2);
+      const delay = Math.max(80, parseInt(String(cfg.search.delay || 280), 10) || 280);
+
       const run = () => {
         const q = input.value.trim();
-        if (q.length < 2) {
+        if (q.length < min) {
           hide(box);
           box.innerHTML = '';
           return;
@@ -163,10 +166,10 @@
 
       on(input, 'input', () => {
         window.clearTimeout(timer);
-        timer = window.setTimeout(run, 280);
+        timer = window.setTimeout(run, delay);
       });
       on(form, 'submit', (e) => {
-        if (input.value.trim().length < 2) e.preventDefault();
+        if (input.value.trim().length < min) e.preventDefault();
       });
       document.addEventListener('click', (e) => {
         if (!form.contains(e.target)) hide(box);

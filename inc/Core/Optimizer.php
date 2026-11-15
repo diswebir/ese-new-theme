@@ -39,6 +39,61 @@ final class Optimizer
         add_action('wp_enqueue_scripts', [$this, 'disableDashiconsForGuests'], 100);
         add_filter('woocommerce_enqueue_styles', [$this, 'dropWooStyles'], 100);
         add_filter('should_load_block_editor_scripts_and_styles', [$this, 'frontBlockAssets']);
+        add_action('wp_enqueue_scripts', [$this, 'heartbeat'], 1);
+        add_filter('the_content', [$this, 'lazyIframes'], 20);
+        add_filter('widget_text', [$this, 'lazyIframes'], 20);
+        add_action('wp_enqueue_scripts', [$this, 'dropFrontJquery'], 1000);
+    }
+
+    public function heartbeat(): void
+    {
+        if (is_admin() || !Options::bool('optimizer.heartbeat', true)) {
+            return;
+        }
+
+        wp_deregister_script('heartbeat');
+        wp_dequeue_script('heartbeat');
+    }
+
+    public function lazyIframes(string $html): string
+    {
+        if ($html === '' || !Options::bool('optimizer.lazy_iframes', true) || is_admin()) {
+            return $html;
+        }
+
+        $out = preg_replace_callback(
+            '/<iframe\b([^>]*)>/i',
+            static function (array $m): string {
+                $attrs = $m[1];
+                if (preg_match('/\bloading\s*=/i', $attrs)) {
+                    return $m[0];
+                }
+
+                return '<iframe' . $attrs . ' loading="lazy">';
+            },
+            $html
+        );
+
+        return is_string($out) ? $out : $html;
+    }
+
+    public function dropFrontJquery(): void
+    {
+        if (is_admin() || !Options::bool('optimizer.jquery_front', false)) {
+            return;
+        }
+
+        if (function_exists('is_woocommerce') && is_woocommerce()) {
+            return;
+        }
+        if (function_exists('is_cart') && (is_cart() || is_checkout() || is_account_page())) {
+            return;
+        }
+
+        wp_dequeue_script('jquery');
+        wp_deregister_script('jquery');
+        wp_dequeue_script('jquery-core');
+        wp_dequeue_script('jquery-migrate');
     }
 
     public function cleanHead(): void
@@ -144,6 +199,11 @@ final class Optimizer
 
         if (Options::bool('optimizer.embeds', true)) {
             wp_deregister_script('wp-embed');
+        }
+
+        if (Options::bool('optimizer.comments_css', true) && (!is_singular() || !comments_open())) {
+            wp_dequeue_style('wp-block-library-theme');
+            wp_dequeue_script('comment-reply');
         }
     }
 

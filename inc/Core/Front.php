@@ -30,7 +30,10 @@ final class Front
     public function hooks(): void
     {
         add_action('wp_body_open', [$this, 'preloader'], 4);
+        add_action('wp_body_open', [$this, 'announcement'], 6);
         add_action('wp_footer', [$this, 'chrome'], 5);
+        add_action('wp_footer', [$this, 'cookieBar'], 20);
+        add_action('template_redirect', [$this, 'maintenance'], 0);
         add_action('pre_get_posts', [$this, 'queries']);
         add_action('admin_post_esp_newsletter', [$this, 'handleNewsletter']);
         add_action('admin_post_nopriv_esp_newsletter', [$this, 'handleNewsletter']);
@@ -70,7 +73,73 @@ final class Front
             return;
         }
 
-        echo '<div class="esp-preloader" data-esp-preloader><span class="esp-preloader__mark" aria-hidden="true"></span><span class="screen-reader-text">' . esc_html__('در حال بارگذاری', 'erfansanat-pro') . '</span></div>';
+        $text = Options::string('ux.preloader_text', __('در حال بارگذاری', 'erfansanat-pro'));
+        if ($text === '') {
+            $text = __('در حال بارگذاری', 'erfansanat-pro');
+        }
+        echo '<div class="esp-preloader" data-esp-preloader><span class="esp-preloader__mark" aria-hidden="true"></span><span class="screen-reader-text">' . esc_html($text) . '</span></div>';
+    }
+
+    public function announcement(): void
+    {
+        if (!Options::bool('announcement.enable', false)) {
+            return;
+        }
+
+        $text = Options::string('announcement.text');
+        if ($text === '') {
+            return;
+        }
+
+        $url  = Options::string('announcement.url');
+        $btn  = Options::string('announcement.button', __('مشاهده', 'erfansanat-pro'));
+        echo '<div class="esp-announce" role="status">';
+        echo '<span>' . esc_html($text) . '</span>';
+        if ($url !== '') {
+            echo '<a href="' . esc_url($url) . '">' . esc_html($btn !== '' ? $btn : $url) . '</a>';
+        }
+        echo '</div>';
+    }
+
+    public function cookieBar(): void
+    {
+        if (!Options::bool('legal.cookie_enable', false)) {
+            return;
+        }
+
+        $text = Options::string('legal.cookie_text', __('این سایت برای بهبود تجربه کاربری از کوکی استفاده می‌کند.', 'erfansanat-pro'));
+        $btn  = Options::string('legal.cookie_btn', __('متوجه شدم', 'erfansanat-pro'));
+        $link = Options::string('legal.cookie_url');
+        echo '<div class="esp-cookie" data-esp-cookie hidden>';
+        echo '<p>' . esc_html($text);
+        if ($link !== '') {
+            echo ' <a href="' . esc_url($link) . '">' . esc_html__('سیاست کوکی', 'erfansanat-pro') . '</a>';
+        }
+        echo '</p>';
+        echo '<button type="button" class="esp-btn esp-btn--gold" data-esp-cookie-ok>' . esc_html($btn) . '</button>';
+        echo '</div>';
+    }
+
+    public function maintenance(): void
+    {
+        if (!Options::bool('maintenance.enable', false) || is_admin()) {
+            return;
+        }
+        if (current_user_can('edit_theme_options')) {
+            return;
+        }
+
+        $title = Options::string('maintenance.title', __('سایت به‌زودی برمی‌گردد', 'erfansanat-pro'));
+        $text  = Options::string('maintenance.text');
+        $btn   = Options::string('maintenance.button', __('تماس با ما', 'erfansanat-pro'));
+        $html  = '<div style="font-family:Vazirmatn,Tahoma,sans-serif;direction:rtl;text-align:center;padding:12vh 1.5rem;background:#f6f8f7;color:#1e293b;min-height:100vh">';
+        $html .= '<h1 style="font-size:1.8rem">' . esc_html($title) . '</h1>';
+        if ($text !== '') {
+            $html .= '<p style="color:#64748b;max-width:36rem;margin:1rem auto">' . esc_html($text) . '</p>';
+        }
+        $html .= '<p><a href="' . esc_url(home_url('/contact/')) . '" style="display:inline-block;margin-top:1.5rem;background:#007d2d;color:#fff;padding:.75rem 1.4rem;border-radius:1rem;text-decoration:none;font-weight:800">' . esc_html($btn) . '</a></p>';
+        $html .= '</div>';
+        wp_die($html, $title, ['response' => 503]); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
     }
 
     public function renderHeader(): void
@@ -243,6 +312,19 @@ final class Front
         $copy = Options::string('footer.copyright');
         $copy = str_replace('{year}', (string) wp_date('Y'), $copy);
         echo '<p>' . esc_html($copy) . '</p>';
+        echo '<nav class="esp-legal-links">';
+        foreach ([
+            'legal.privacy_url' => __('حریم خصوصی', 'erfansanat-pro'),
+            'legal.terms_url'   => __('شرایط استفاده', 'erfansanat-pro'),
+            'legal.refund_url'  => __('بازگشت کالا', 'erfansanat-pro'),
+        ] as $key => $label) {
+            $href = Options::string($key);
+            if ($href === '') {
+                continue;
+            }
+            echo '<a href="' . esc_url($href) . '">' . esc_html($label) . '</a>';
+        }
+        echo '</nav>';
         echo '</div></div>';
         echo '</footer>';
     }
@@ -251,8 +333,23 @@ final class Front
     {
         $nl = isset($_GET['nl']) ? sanitize_text_field((string) wp_unslash($_GET['nl'])) : '';
         if ($nl === '1') {
-            echo '<div class="esp-front-toast" data-esp-front-toast>' . esc_html__('ایمیل شما در خبرنامه ثبت شد.', 'erfansanat-pro') . '</div>';
+            $msg = Options::string('footer.newsletter_success', __('ایمیل شما در خبرنامه ثبت شد.', 'erfansanat-pro'));
+            echo '<div class="esp-front-toast" data-esp-front-toast>' . esc_html($msg !== '' ? $msg : __('ایمیل شما در خبرنامه ثبت شد.', 'erfansanat-pro')) . '</div>';
         }
+    }
+
+    public static function breadcrumbs(string $current = ''): void
+    {
+        if (!Options::bool('seo.breadcrumbs', true)) {
+            return;
+        }
+
+        echo '<nav class="esp-breadcrumb" aria-label="' . esc_attr__('مسیر صفحه', 'erfansanat-pro') . '">';
+        echo '<a href="' . esc_url(home_url('/')) . '">' . esc_html__('خانه', 'erfansanat-pro') . '</a>';
+        if ($current !== '') {
+            echo '<span class="esp-breadcrumb__sep">/</span><span>' . esc_html($current) . '</span>';
+        }
+        echo '</nav>';
     }
 
     /**
@@ -397,10 +494,13 @@ final class Front
     private function topbar(): void
     {
         $text  = Options::string('header.topbar_text');
-        $hours = Options::string('contact.work_hours');
+        $hours = Options::bool('header.show_hours', true) ? Options::string('contact.work_hours') : '';
         $phone = $this->primaryPhone();
+        $email = Options::bool('header.show_email', false) ? Options::string('contact.email') : '';
+        $link  = Options::string('header.topbar_link');
+        $ltxt  = Options::string('header.topbar_link_text');
 
-        if ($text === '' && $hours === '' && $phone === '') {
+        if ($text === '' && $hours === '' && $phone === '' && $email === '' && $link === '') {
             return;
         }
 
@@ -408,9 +508,15 @@ final class Front
         if ($text !== '') {
             echo '<span>' . esc_html($text) . '</span>';
         }
+        if ($link !== '' && $ltxt !== '') {
+            echo ' <a href="' . esc_url($link) . '">' . esc_html($ltxt) . '</a>';
+        }
         echo '<div class="esp-topbar__meta">';
         if ($hours !== '') {
             echo '<span>' . esc_html($hours) . '</span>';
+        }
+        if ($email !== '') {
+            echo '<a href="' . esc_url('mailto:' . $email) . '">' . esc_html($email) . '</a>';
         }
         if ($phone !== '') {
             echo '<a href="' . esc_url('tel:' . $this->tel($phone)) . '">' . esc_html($phone) . '</a>';
@@ -507,6 +613,9 @@ final class Front
             'aparat'    => 'aparat',
             'youtube'   => 'youtube',
             'x'         => 'x',
+            'eitaa'     => 'telegram',
+            'bale'      => 'telegram',
+            'rubika'    => 'telegram',
         ];
 
         echo '<ul class="esp-social">';
@@ -592,20 +701,26 @@ final class Front
     private function whatsappHref(): string
     {
         $url = Options::string('contact.whatsapp');
-        if ($url !== '') {
-            return $url;
+        $msg = Options::string('contact.whatsapp_message');
+
+        if ($url === '') {
+            $mobile = Options::string('contact.mobile');
+            $digits = preg_replace('/\D+/', '', $mobile) ?: '';
+            if ($digits === '') {
+                return '';
+            }
+            if (str_starts_with($digits, '09')) {
+                $digits = '98' . substr($digits, 1);
+            }
+            $url = 'https://wa.me/' . $digits;
         }
 
-        $mobile = Options::string('contact.mobile');
-        $digits = preg_replace('/\D+/', '', $mobile) ?: '';
-        if ($digits === '') {
-            return '';
-        }
-        if (str_starts_with($digits, '09')) {
-            $digits = '98' . substr($digits, 1);
+        if ($msg !== '') {
+            $sep = str_contains($url, '?') ? '&' : '?';
+            $url .= $sep . 'text=' . rawurlencode($msg);
         }
 
-        return 'https://wa.me/' . $digits;
+        return $url;
     }
 
     private function icon(string $name): string

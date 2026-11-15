@@ -38,6 +38,71 @@ final class ShopSettings
         add_filter('woocommerce_sale_flash', [$this, 'saleFlash'], 10, 3);
         add_action('wp', [$this, 'catalogMode']);
         add_action('wp_enqueue_scripts', [$this, 'dropDefaultGalleryAssets'], 99);
+        add_filter('woocommerce_default_catalog_orderby', [$this, 'defaultOrderby']);
+        add_filter('pre_option_woocommerce_hide_out_of_stock_items', [$this, 'hideOutOfStock']);
+        add_filter('woocommerce_get_price_html', [$this, 'priceSuffix'], 20, 2);
+        add_action('woocommerce_before_shop_loop', [$this, 'maybeStripLoopChrome'], 1);
+        add_action('woocommerce_before_quantity_input_field', [$this, 'qtyOpen']);
+        add_action('woocommerce_after_quantity_input_field', [$this, 'qtyClose']);
+    }
+
+    public function defaultOrderby(string $orderby): string
+    {
+        $chosen = Options::string('shop.sort_default', 'menu_order');
+
+        return $chosen !== '' ? $chosen : $orderby;
+    }
+
+    public function hideOutOfStock(mixed $value): mixed
+    {
+        if (!Options::bool('shop.hide_out_of_stock', false)) {
+            return $value;
+        }
+
+        return 'yes';
+    }
+
+    public function priceSuffix(string $html, mixed $product): string
+    {
+        unset($product);
+        if ($html === '') {
+            return $html;
+        }
+
+        $suffix = Options::string('shop.price_suffix');
+        if ($suffix === '') {
+            return $html;
+        }
+
+        return $html . ' <small class="esp-price-suffix">' . esc_html($suffix) . '</small>';
+    }
+
+    public function maybeStripLoopChrome(): void
+    {
+        if (!Options::bool('shop.show_result_count', true)) {
+            remove_action('woocommerce_before_shop_loop', 'woocommerce_result_count', 20);
+        }
+        if (!Options::bool('shop.show_toolbar', true)) {
+            remove_action('woocommerce_before_shop_loop', 'woocommerce_catalog_ordering', 30);
+        }
+    }
+
+    public function qtyOpen(): void
+    {
+        if (!Options::bool('shop.qty_buttons', true)) {
+            return;
+        }
+
+        echo '<span class="esp-qty" data-esp-qty><button type="button" class="esp-qty__btn" data-esp-qty-minus aria-label="' . esc_attr__('کاهش', 'erfansanat-pro') . '">−</button>';
+    }
+
+    public function qtyClose(): void
+    {
+        if (!Options::bool('shop.qty_buttons', true)) {
+            return;
+        }
+
+        echo '<button type="button" class="esp-qty__btn" data-esp-qty-plus aria-label="' . esc_attr__('افزایش', 'erfansanat-pro') . '">+</button></span>';
     }
 
     public function perPage(mixed $perPage): int
@@ -168,7 +233,10 @@ final class ShopSettings
 
     public function inquiryButton(): void
     {
-        $url  = Options::string('header.cta_url');
+        $url  = Options::string('shop.inquiry_url');
+        if ($url === '') {
+            $url = Options::string('header.cta_url');
+        }
         $text = Options::string('shop.inquiry_text', __('استعلام قیمت', 'erfansanat-pro'));
         if ($url === '') {
             $url = home_url('/contact');
