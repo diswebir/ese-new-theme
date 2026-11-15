@@ -57,6 +57,26 @@ class AssetManager {
             ]
         );
 
+        // Enqueue live-filters script
+        $filtersJsFile = ERFAN_SANAT_DIR . '/assets/js/live-filters.js';
+        $filtersJsVer  = file_exists($filtersJsFile) ? (string) filemtime($filtersJsFile) : ERFAN_SANAT_VERSION;
+
+        wp_enqueue_script(
+            'erfansanat-live-filters',
+            ERFAN_SANAT_ASSETS . '/js/live-filters.js',
+            ['erfansanat-main'],
+            $filtersJsVer,
+            [
+                'strategy'  => 'defer',
+                'in_footer' => true,
+            ]
+        );
+
+        wp_localize_script('erfansanat-live-filters', 'es_ajax_object', [
+            'ajax_url' => admin_url('admin-ajax.php'),
+            'nonce'    => wp_create_nonce('es_ajax_nonce'),
+        ]);
+
         // Localize script data for AJAX and theme configuration
         wp_localize_script('erfansanat-main', 'erfanSanatData', [
             'ajaxUrl'   => admin_url('admin-ajax.php'),

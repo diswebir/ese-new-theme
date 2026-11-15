@@ -49,6 +49,10 @@ class Theme {
         \ErfanSanat\Theme\PostTypes\Projects::init();
         \ErfanSanat\Theme\Taxonomies\ProjectTaxonomies::init();
 
+        // Boot AJAX Search & Filters
+        \ErfanSanat\Theme\Ajax\SearchHandler::init();
+        \ErfanSanat\Theme\Ajax\FilterHandler::init();
+
         // Boot admin modules if in WP Admin
         if (is_admin()) {
             \ErfanSanat\Theme\Admin\ThemeOptions::init();
