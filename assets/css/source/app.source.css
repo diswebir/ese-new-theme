@@ -1,0 +1,116 @@
+/*
+ * ---------------------------------------------------------------------------
+ * Erfan Sanat Pro — Tailwind CSS v4 entry point.
+ *
+ * Build:  npm run build:css   →  assets/css/app.css  (committed, minified)
+ *
+ * Content detection is explicit (`source(none)` + @source globs) so the
+ * compiled CSS is fully deterministic and never scans node_modules.
+ *
+ * NOTE FOR CONTRIBUTORS: every class that appears in markup must be a literal
+ * string. Never build class names dynamically in PHP/JS (e.g. `'bg-' . $color`),
+ * because the scanner cannot see them — map to static strings instead.
+ * ---------------------------------------------------------------------------
+ */
+
+/*
+ * Cascade order: vendor CSS sits below every Tailwind layer so the design
+ * system always overrides third-party rules without !important.
+ */
+@layer vendor, theme, base, components, utilities;
+
+@import "tailwindcss" source(none);
+
+/* Third-party structural CSS (Swiper subset, MIT). */
+@import "./vendor-swiper.css";
+
+/* Theme token layer (colours, fonts, radii, shadows, motion). */
+@import "./tokens.css";
+
+/* PHP templates & classes. */
+@source "../../../*.php";
+@source "../../../inc/**/*.php";
+@source "../../../templates/**/*.php";
+@source "../../../woocommerce/**/*.php";
+
+/* Client-side scripts & styles. */
+@source "../../../assets/js/src/**/*.js";
+
+/* Static design preview (dev-only; harmless in production). */
+@source "../../../preview/**/*.{html,js}";
+
+/* Base resets, typography, WordPress compatibility. */
+@import "./base.css";
+
+/* Design-system components. */
+@import "./components.css";
+
+/*
+ * Project-specific utilities.
+ * Declared with @utility so they work with @apply and variant prefixes.
+ */
+
+/* Frosted-glass panel for overlays on imagery. */
+@utility glass {
+	background-color: rgb(255 255 255 / 0.08);
+	backdrop-filter: blur(14px) saturate(140%);
+	-webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+
+/* Hide scrollbars on horizontal scrollers while keeping them scrollable. */
+@utility no-scrollbar {
+	scrollbar-width: none;
+
+	&::-webkit-scrollbar {
+		display: none;
+	}
+}
+
+/* Multiline clamps (also available in core, kept here for older engines). */
+@utility clamp-1 {
+	display: -webkit-box;
+	-webkit-line-clamp: 1;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+@utility clamp-2 {
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+@utility clamp-3 {
+	display: -webkit-box;
+	-webkit-line-clamp: 3;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+/* Blueprint grid backdrop for industrial sections. */
+@utility grid-blueprint {
+	background-image:
+		linear-gradient(to right, rgb(255 255 255 / 0.06) 1px, transparent 1px),
+		linear-gradient(to bottom, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+	background-size: 3.5rem 3.5rem;
+}
+
+/* Sticky header height as a utility. */
+@utility h-header {
+	block-size: var(--erfan-header-height);
+}
+
+/* Hairline amber accent used under section titles in dark blocks. */
+@utility rule-accent {
+	inline-size: 3.5rem;
+	block-size: 3px;
+	border-radius: 9999px;
+	background: linear-gradient(to left, var(--color-accent-400), transparent);
+}
+
+/* Promote to its own compositing layer (sliders, drawers, sticky UI). */
+@utility gpu {
+	transform: translateZ(0);
+	will-change: transform;
+}

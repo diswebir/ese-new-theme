@@ -1,0 +1,48 @@
+/*
+Theme Name: عرفان صنعت اصفهان — Erfan Sanat Pro
+Theme URI: https://erfansanat.com/
+Author: diswebir
+Author URI: https://github.com/diswebir
+Description: قالب اختصاصی و کلاسیک شرکت «عرفان صنعت اصفهان» (تولیدکننده و تأمین‌کننده تجهیزات روشنایی صنعتی). تمام قابلیت‌های موردنیاز (پروژه‌ها، فیلترهای ایجکس، جستجوی زنده، تب‌ها، سواچ‌های متغیر، شمارنده تعداد، hreflang و اسکیمای SEO) به‌صورت بومی در قالب پیاده‌سازی شده و نیازی به Elementor Pro / JetEngine / JetSmartFilters و سایر افزونه‌های مشابه ندارد.
+Version: 1.0.0
+Requires at least: 6.5
+Tested up to: 7.1
+Requires PHP: 8.1
+License: Proprietary
+License URI: https://erfansanat.com/
+Text Domain: erfansanat
+Tags: rtl-language-support, custom-logo, custom-menu, custom-colors, custom-background, featured-images, translation-ready, e-commerce, block-styles, wide-blocks, threaded-comments, sticky-post, portfolio, blog
+*/
+
+/*
+ * ---------------------------------------------------------------------------
+ * This file exists for the WordPress theme header and for the tiny set of
+ * rules that must be available before the compiled stylesheet paints.
+ *
+ * All design-system styles live in assets/css/app.css (compiled from
+ * assets/css/source/app.source.css by Tailwind CSS v4 — run `npm run build`).
+ * The compiled file is what Assets::style() enqueues in production.
+ * ---------------------------------------------------------------------------
+ */
+
+/* Prevent the unstyled-content flash while app.css streams in. */
+:root {
+	color-scheme: light;
+}
+
+body {
+	margin: 0;
+}
+
+/* Screen-reader utility used before Tailwind's utilities are parsed. */
+.sr-only:not(:focus):not(:active) {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border-width: 0;
+}

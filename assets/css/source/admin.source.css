@@ -1,0 +1,15 @@
+/*
+ * ---------------------------------------------------------------------------
+ * Admin entry point — compiles to `assets/css/admin.css`.
+ *
+ * Only Tailwind's *theme* layer is imported (tokens, no preflight, no utility
+ * flood) so wp-admin keeps its own look while our screens share the front-end
+ * design language. Layout inside the admin uses the semantic classes in
+ * `admin.css` — never Tailwind utilities, because this file is not scanned by
+ * the front-end build.
+ * ---------------------------------------------------------------------------
+ */
+
+@import "tailwindcss/theme.css";
+@import "./tokens.css";
+@import "./admin.css";

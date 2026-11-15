@@ -1,0 +1,21 @@
+# Dependencies & build tooling (never shipped with the theme)
+node_modules/
+package-lock.json
+
+# Generated / throwaway artefacts
+preview-dist/
+*.zip
+*.log
+.cache/
+
+# Editor & OS noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.sublime-*
+
+# Local overrides
+wp-config-local.php
+.env
+.env.*

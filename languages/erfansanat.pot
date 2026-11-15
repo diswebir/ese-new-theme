@@ -1,0 +1,2540 @@
+# عرفان صنعت اصفهان — Erfan Sanat Pro.
+# Copyright (C) 2026 Erfan Sanat Esfahan
+# This file is distributed under the same license as the theme itself.
+msgid ""
+msgstr ""
+"Project-Id-Version: Erfan Sanat Pro 1.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/diswebir/ese-new-theme/issues\n"
+"POT-Creation-Date: 2026-10-14 12:00+0330\n"
+"PO-Revision-Date: 2026-10-14 12:00+0330\n"
+"Last-Translator: Erfan Sanat\n"
+"Language-Team: Erfan Sanat\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: inc/Content/Forms.php:177
+msgid "[%1$s] %2$s"
+msgstr ""
+
+#: inc/Content/Forms.php:251
+msgid "[%s] درخواست جدید از وب‌سایت"
+msgstr ""
+
+#: inc/Commerce/Tabs.php:104
+msgid "%1$s (%2$s)"
+msgstr ""
+
+#: inc/Content/Single.php:281
+msgid "%1$s نتیجه برای «%2$s»"
+msgstr ""
+
+#: inc/Seo/Meta.php:150
+msgid "%s — عرفان صنعت اصفهان، طراح و سازندهٔ تجهیزات نورپردازی شهری."
+msgstr ""
+
+#: inc/Content/ArchiveFilters.php:434 templates/parts/archive-grid.php:32 templates/parts/filters-panel.php:50
+msgid "%s پروژه"
+msgstr ""
+
+#: inc/Content/Single.php:110 inc/template-tags.php:591
+msgid "%s دقیقه مطالعه"
+msgstr ""
+
+#: comments.php:20 templates/parts/post-meta.php:44
+msgid "%s دیدگاه"
+msgstr ""
+
+#: inc/Data/Tools/Integrity.php:414
+msgid "%s ردیف متا به پست‌های حذف‌شده اشاره می‌کند؛ پاک‌سازی اختیاری است و به‌صورت خودکار انجام نمی‌شود."
+msgstr ""
+
+#: inc/Commerce/Catalog.php:184
+msgid "%s محصول"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:601 inc/Content/LiveSearch.php:165 templates/parts/category-tiles.php:43
+msgid "%s مورد"
+msgstr ""
+
+#: inc/Content/LiveSearch.php:84
+msgid "%s نتیجه یافت شد."
+msgstr ""
+
+#: inc/Data/Taxonomies.php:55
+msgid "→ بازگشت به انواع پروژه"
+msgstr ""
+
+#: inc/Data/Taxonomies.php:97
+msgid "→ بازگشت به شهرها"
+msgstr ""
+
+#: templates/parts/hero.php:74
+msgid "۲۴ ماه گارانتی رسمی"
+msgstr ""
+
+#: inc/Data/Tools/Integrity.php:129
+msgid "آخرین اجرا: %s"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:89
+msgid "آخرین درخواست‌ها"
+msgstr ""
+
+#: inc/Data/Tools/Integrity.php:432
+msgid "آرایهٔ عددی"
+msgstr ""
+
+#: inc/Data/PostTypes.php:92
+msgid "آرشیو پروژه‌ها"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:243 inc/Admin/MetaBoxes/ProjectMetaBox.php:155
+msgid "آمار"
+msgstr ""
+
+#: front-page.php:81
+msgid "آمار شرکت"
+msgstr ""
+
+#: page-templates/template-about.php:35
+msgid "آمار و مزیت‌ها"
+msgstr ""
+
+#: inc/Core/Assets.php:128
+msgid "آیا مطمئن هستید؟"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:538
+msgid "اجرای اسکریپت‌ها با defer"
+msgstr ""
+
+#: templates/parts/city-marquee.php:22
+msgid "اجرای پروژه در شهرهای مختلف ایران"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:216
+msgid "ارتباط با پروژه‌ها"
+msgstr ""
+
+#: inc/Core/Assets.php:251
+msgid "ارتباط با سرور برقرار نشد."
+msgstr ""
+
+#: footer.php:48
+msgid "ارتباط با ما"
+msgstr ""
+
+#: inc/Commerce/Catalog.php:59 inc/Content/ArchiveFilters.php:91 inc/template-tags.php:557
+msgid "ارزان‌ترین"
+msgstr ""
+
+#: templates/parts/hero.php:77
+msgid "ارسال"
+msgstr ""
+
+#: inc/Content/Forms.php:114
+msgid "ارسال بسیار سریع بود؛ صفحه را دوباره بارگذاری کنید."
+msgstr ""
+
+#: inc/Core/Assets.php:265
+msgid "ارسال بسیار سریع بود؛ لطفاً دوباره تلاش کنید."
+msgstr ""
+
+#: inc/Commerce/Checkout.php:61
+msgid "ارسال به ۳۱ استان با بیمهٔ بار"
+msgstr ""
+
+#: templates/parts/hero.php:78
+msgid "ارسال به سراسر ایران"
+msgstr ""
+
+#: comments.php:97 inc/Setup/Cleanup.php:66
+msgid "ارسال دیدگاه"
+msgstr ""
+
+#: inc/Commerce/Checkout.php:61
+msgid "ارسال سراسری"
+msgstr ""
+
+#: templates/parts/filters-panel.php:147
+msgid "از"
+msgstr ""
+
+#: inc/Commerce/Quantity.php:159
+msgid "از %s عدد به بالا"
+msgstr ""
+
+#: templates/parts/mini-cart-body.php:25
+msgid "از فروشگاه، تجهیزات مورد نیاز پروژه‌تان را انتخاب کنید."
+msgstr ""
+
+#: inc/Admin/Dashboard.php:526
+msgid "از کلیدهای hrefmeta_en / hrefmeta_ar / hrefmeta_fa هر مطلب و ترم استفاده می‌کند."
+msgstr ""
+
+#: inc/template-tags.php:683
+msgid "استان"
+msgstr ""
+
+#: inc/Content/Forms.php:136
+msgid "استان انتخاب‌شده معتبر نیست."
+msgstr ""
+
+#: inc/Core/Assets.php:270
+msgid "استان را انتخاب کنید"
+msgstr ""
+
+#: templates/parts/form-lead.php:112
+msgid "استان محل پروژه"
+msgstr ""
+
+#: inc/Content/Forms.php:140
+msgid "استان محل پروژه را انتخاب کنید."
+msgstr ""
+
+#: inc/Content/Forms.php:231
+msgid "استان: %s"
+msgstr ""
+
+#: inc/Data/Taxonomies.php:90
+msgid "استان/شهر والد"
+msgstr ""
+
+#: inc/Data/Taxonomies.php:91
+msgid "استان/شهر والد:"
+msgstr ""
+
+#: archive.php:51 header.php:66 inc/Commerce/Products.php:107 inc/Content/LiveSearch.php:219 inc/Setup/Menus.php:111 inc/template-tags.php:219 inc/template-tags.php:717 templates/parts/card-product.php:100 templates/parts/card-product.php:113 templates/parts/mobile-nav.php:52 templates/parts/sticky-atc.php:31 templates/parts/sticky-atc.php:40
+msgid "استعلام قیمت"
+msgstr ""
+
+#: inc/Content/Forms.php:325
+msgid "استعلام قیمت / پیش‌فاکتور"
+msgstr ""
+
+#: templates/parts/form-lead.php:26
+msgid "استعلام قیمت و پیش‌فاکتور"
+msgstr ""
+
+#: inc/Commerce/Products.php:201 templates/parts/quote-modal.php:19
+msgid "استعلام قیمت و مشاوره"
+msgstr ""
+
+#: inc/UI/Shortcodes.php:83
+msgid "استعلام قیمت و مشاورهٔ تخصصی"
+msgstr ""
+
+#: inc/Content/Forms.php:326
+msgid "استعلام محصول"
+msgstr ""
+
+#: inc/Content/ArchiveFilters.php:339
+msgid "استعلام و مشاورهٔ تخصصی"
+msgstr ""
+
+#: templates/parts/card-product.php:62
+msgid "استعلامی"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/BaseMetaBox.php:378 inc/Admin/MetaBoxes/TermMetaBox.php:227
+msgid "استفاده از انتخاب"
+msgstr ""
+
+#: inc/Core/Assets.php:126
+msgid "استفاده از این تصویر"
+msgstr ""
+
+#: inc/Setup/ThemeSupports.php:70
+msgid "استیل روشن"
+msgstr ""
+
+#: templates/parts/share-row.php:17
+msgid "اشتراک‌گذاری:"
+msgstr ""
+
+#: inc/Data/Tools/Integrity.php:118
+msgid "اصلاح موارد بالا (بدون حذف داده)"
+msgstr ""
+
+#: single-projects.php:114
+msgid "اطلاعات این پروژه :"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProjectMetaBox.php:38
+msgid "اطلاعات پروژه (عرفان صنعت)"
+msgstr ""
+
+#: front-page.php:168
+msgid "اطلاعات پروژه را ثبت کنید؛ حداکثر تا یک روز کاری پاسخ می‌دهیم."
+msgstr ""
+
+#: templates/parts/form-lead.php:27
+msgid "اطلاعات پروژه را ثبت کنید؛ کارشناسان ما قیمت و زمان تحویل را اعلام می‌کنند."
+msgstr ""
+
+#: page.php:49
+msgid "اطلاعات تماس"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:282
+msgid "اطلاعات تماس و شرکت"
+msgstr ""
+
+#: templates/parts/quote-modal.php:37
+msgid "اطلاعات تماس و مشخصات پروژه را ثبت کنید؛ کارشناسان ما قیمت و زمان تحویل را اعلام می‌کنند."
+msgstr ""
+
+#: templates/parts/form-lead.php:157
+msgid "اطلاعات شما محرمانه می‌ماند و تنها برای پاسخ به همین درخواست استفاده می‌شود."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:35
+msgid "اطلاعات فنی محصول (عرفان صنعت)"
+msgstr ""
+
+#: templates/parts/filters-panel.php:232
+msgid "اعمال فیلترها"
+msgstr ""
+
+#: inc/Commerce/Quantity.php:87 templates/parts/mini-cart-body.php:77
+msgid "افزایش تعداد"
+msgstr ""
+
+#: templates/parts/card-product.php:122
+msgid "افزودن به سبد"
+msgstr ""
+
+#: templates/parts/sticky-atc.php:45
+msgid "افزودن به سبد خرید"
+msgstr ""
+
+#: inc/Content/Ajax.php:159
+msgid "افزودن به سبد خرید ممکن نشد."
+msgstr ""
+
+#: inc/Data/PostTypes.php:80
+msgid "افزودن پروژه"
+msgstr ""
+
+#: inc/Data/PostTypes.php:81
+msgid "افزودن پروژهٔ جدید"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/BaseMetaBox.php:516 inc/Admin/MetaBoxes/TermMetaBox.php:300 inc/Core/Assets.php:123
+msgid "افزودن ردیف"
+msgstr ""
+
+#: inc/Data/Taxonomies.php:94
+msgid "افزودن شهر"
+msgstr ""
+
+#: inc/Data/Taxonomies.php:52
+msgid "افزودن نوع پروژه"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:468
+msgid "اگر خالی باشد، پرفروش‌ترین محصولات نمایش داده می‌شوند."
+msgstr ""
+
+#: inc/Admin/Dashboard.php:495
+msgid "الگوی عنوان صفحه‌ها"
+msgstr ""
+
+#: inc/Commerce/Catalog.php:157
+msgid "المان‌های حجمی"
+msgstr ""
+
+#: inc/Data/Meta/ProjectMeta.php:304
+msgid "امتیاز پروژه"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProjectMetaBox.php:125
+msgid "امتیاز پروژه (۰ تا ۵ — اختیاری)"
+msgstr ""
+
+#: templates/parts/card-project-row.php:65
+msgid "امتیاز: %s"
+msgstr ""
+
+#: inc/Core/Assets.php:125
+msgid "انتخاب از کتابخانه"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/BaseMetaBox.php:377
+msgid "انتخاب برای %s"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/TermMetaBox.php:252 inc/Core/Assets.php:124
+msgid "انتخاب تصویر"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/BaseMetaBox.php:408
+msgid "انتخاب تصویر از کتابخانه"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/TermMetaBox.php:226
+msgid "انتخاب تصویر دسته"
+msgstr ""
+
+#: inc/Data/PostTypes.php:90
+msgid "انتخاب تصویر شاخص"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/BaseMetaBox.php:408
+msgid "انتخاب فایل"
+msgstr ""
+
+#: inc/template-tags.php:694
+msgid "انتخاب کنید"
+msgstr ""
+
+#: templates/parts/card-product.php:128
+msgid "انتخاب گزینه‌ها"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:522
+msgid "انتشار تگ‌های hreflang"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:516
+msgid "انتشار داده‌های ساختاریافته (Schema.org)"
+msgstr ""
+
+#: inc/Content/LiveSearch.php:114 inc/Data/Taxonomies.php:54
+msgid "انواع پروژه"
+msgstr ""
+
+#: comments.php:104 inc/Core/TemplateTags.php:102 templates/parts/contact-block.php:38
+msgid "ایمیل"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:413
+msgid "ایمیل دریافت درخواست‌ها"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:366
+msgid "ایمیل شرکت"
+msgstr ""
+
+#: inc/Content/Forms.php:229
+msgid "ایمیل: %s"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/BaseMetaBox.php:499 inc/Admin/MetaBoxes/TermMetaBox.php:286
+msgid "این ردیف حذف شود؟"
+msgstr ""
+
+#: inc/Core/Assets.php:256
+msgid "این فیلد الزامی است."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProjectMetaBox.php:148
+msgid "این فیلد در دیتابیس به‌صورت آرایه‌ای از شناسهٔ محصولات (JetEngine) ذخیره می‌شود و با نسخهٔ قبلی سایت کاملاً سازگار است."
+msgstr ""
+
+#: templates/parts/form-lead.php:77
+msgid "این فیلد را خالی بگذارید"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:65
+msgid "این قالب بدون افزونه‌های جانبی کار می‌کند؛ تنظیمات از «سفارشی‌سازی» و فیلدهای هر پروژه/محصول مدیریت می‌شود."
+msgstr ""
+
+#: inc/Data/Tools/Integrity.php:81
+msgid "این گزارش بررسی می‌کند که تمام کلیدهای متای نسخهٔ قبلی (JetEngine/JetSmartFilters) در دیتابیس موجود هستند و ساختارشان با تم جدید سازگار است. هیچ داده‌ای به‌صورت خودکار تغییر نمی‌کند."
+msgstr ""
+
+#: inc/Commerce/Products.php:194
+msgid "این محصول بر اساس متراژ و شرایط پروژه قیمت‌گذاری می‌شود."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:217
+msgid "این محصول در کدام پروژه‌ها استفاده شده و برای کدام کاربردها مناسب است."
+msgstr ""
+
+#: inc/Content/Ajax.php:132
+msgid "این محصول نیازمند استعلام قیمت است. فرم استعلام را تکمیل کنید."
+msgstr ""
+
+#: inc/Content/Single.php:67
+msgid "این مطلب محافظت‌شده است. برای مشاهده، رمز عبور را وارد کنید."
+msgstr ""
+
+#: inc/Admin/Dashboard.php:388 templates/parts/social-links.php:17
+msgid "اینستاگرام"
+msgstr ""
+
+#: templates/parts/form-lead.php:141
+msgid "با ثبت این فرم، با تماس کارشناسان عرفان صنعت موافقم."
+msgstr ""
+
+#: inc/Admin/Dashboard.php:439
+msgid "باز شدن سبد خرید کنار پس از افزودن محصول"
+msgstr ""
+
+#: inc/UI/NavWalker.php:112
+msgid "باز کردن زیرمنو"
+msgstr ""
+
+#: inc/Data/Meta/Views.php:196
+msgid "بازدید"
+msgstr ""
+
+#: inc/Content/Single.php:131 single-projects.php:165 single-projects.php:43 templates/parts/card-project-row.php:113
+msgid "بازدید : %s"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:249
+msgid "بازدید ثبت‌شده: %1$s · پروژه‌های مرتبط: %2$s · تصاویر گالری: %3$s"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProjectMetaBox.php:161
+msgid "بازدید ثبت‌شده: %1$s · تصاویر گالری: %2$s · محصولات مرتبط: %3$s"
+msgstr ""
+
+#: templates/parts/back-to-top.php:10
+msgid "بازگشت به بالای صفحه"
+msgstr ""
+
+#: templates/parts/empty-state.php:36
+msgid "بازگشت به فروشگاه"
+msgstr ""
+
+#: inc/template-tags.php:568
+msgid "بر اساس حروف الفبا"
+msgstr ""
+
+#: front-page.php:152
+msgid "برای پروژه‌های شهری و سفارش‌های حجمی، بر اساس متراژ و شرایط نصب قیمت‌گذاری ویژه انجام می‌شود. فرم را پر کنید تا کارشناس فروش با شما تماس بگیرد."
+msgstr ""
+
+#: single-projects.php:183
+msgid "برای پروژه‌های شهری، قیمت بر اساس متراژ و شرایط نصب تعیین می‌شود."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/BaseMetaBox.php:473 inc/Content/LiveSearch.php:42
+msgid "برای جست‌وجو حداقل دو حرف وارد کنید."
+msgstr ""
+
+#: inc/Commerce/Checkout.php:50
+msgid "برای خریدهای سازمانی و متراژی، می‌توانید به‌جای ثبت سفارش آنلاین، پیش‌فاکتور درخواست کنید."
+msgstr ""
+
+#: inc/Admin/Dashboard.php:95
+msgid "برای ساخت صفحات بدون صفحه‌ساز از این کدها استفاده کنید:"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProjectMetaBox.php:178
+msgid "برای سازگاری با قالب قبلی نگه داشته شده و همراه شمارندهٔ اصلی به‌روزرسانی می‌شود."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProjectMetaBox.php:126
+msgid "برای نمایش ستاره‌ها روی کارت پروژه. عدد اعشاری مانند ۴.۵ پذیرفته می‌شود."
+msgstr ""
+
+#: inc/Commerce/Tabs.php:50
+msgid "بررسی تخصصی"
+msgstr ""
+
+#: inc/Content/LiveSearch.php:122
+msgid "برگه‌ها"
+msgstr ""
+
+#: templates/parts/product-gallery.php:44
+msgid "بزرگ‌نمایی تصویر"
+msgstr ""
+
+#: templates/parts/mini-cart.php:21 templates/parts/quote-modal.php:23
+msgid "بستن"
+msgstr ""
+
+#: templates/parts/lightbox.php:13
+msgid "بستن تصویر"
+msgstr ""
+
+#: templates/parts/search-overlay.php:37
+msgid "بستن جست‌وجو"
+msgstr ""
+
+#: templates/parts/mobile-nav.php:22
+msgid "بستن منو"
+msgstr ""
+
+#: templates/parts/section-products-embed.php:59
+msgid "بعدی"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:121
+msgid "بله"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:152
+msgid "بله — فقط استعلام"
+msgstr ""
+
+#: inc/Data/Tools/Integrity.php:435
+msgid "بله/خیر"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/BaseMetaBox.php:498 inc/Admin/MetaBoxes/TermMetaBox.php:285
+msgid "به حداکثر تعداد ردیف رسیده‌اید."
+msgstr ""
+
+#: inc/Data/Taxonomies.php:93
+msgid "به‌روزرسانی شهر"
+msgstr ""
+
+#: inc/Data/Taxonomies.php:51
+msgid "به‌روزرسانی نوع پروژه"
+msgstr ""
+
+#: archive.php:49
+msgid "به‌زودی محتوای این بخش منتشر می‌شود. برای مشاوره با ما تماس بگیرید."
+msgstr ""
+
+#: index.php:59
+msgid "به‌زودی مقالات تخصصی نورپردازی در این بخش منتشر می‌شود."
+msgstr ""
+
+#: inc/UI/Shortcodes.php:328
+msgid "بیشتر بدانید"
+msgstr ""
+
+#: comments.php:63 inc/Admin/MetaBoxes/ProductMetaBox.php:207 inc/Admin/MetaBoxes/TermMetaBox.php:82
+msgid "پاسخ"
+msgstr ""
+
+#: inc/Setup/Cleanup.php:65
+msgid "پاسخ به %s"
+msgstr ""
+
+#: templates/parts/contact-block.php:109
+msgid "پاسخ حداکثر تا یک روز کاری ارسال می‌شود."
+msgstr ""
+
+#: inc/Commerce/Catalog.php:195
+msgid "پاسخ در کمتر از یک روز کاری"
+msgstr ""
+
+#: page-templates/template-faq.php:53
+msgid "پاسخ‌گویی"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/BaseMetaBox.php:413 inc/Admin/MetaBoxes/TermMetaBox.php:253
+msgid "پاک کردن"
+msgstr ""
+
+#: templates/parts/card-product.php:74
+msgid "پایان فروش ویژه"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:129
+msgid "پایان فروش ویژه (تاریخ و ساعت)"
+msgstr ""
+
+#: inc/Commerce/Products.php:157
+msgid "پایان فروش ویژه:"
+msgstr ""
+
+#: inc/Commerce/Catalog.php:56 inc/Content/ArchiveFilters.php:77 inc/Content/ArchiveFilters.php:96 inc/template-tags.php:561 inc/template-tags.php:567
+msgid "پربازدیدترین"
+msgstr ""
+
+#: inc/Commerce/Checkout.php:60
+msgid "پرداخت امن"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:206 inc/Admin/MetaBoxes/TermMetaBox.php:81
+msgid "پرسش"
+msgstr ""
+
+#: page-templates/template-faq.php:54
+msgid "پرسش دیگری دارید؟"
+msgstr ""
+
+#: inc/UI/Shortcodes.php:266 page-templates/template-faq.php:40 templates/parts/faq-list.php:23
+msgid "پرسش‌های متداول"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/TermMetaBox.php:79
+msgid "پرسش‌های متداول دسته"
+msgstr ""
+
+#: header.php:24
+msgid "پرش به محتوای اصلی"
+msgstr ""
+
+#: inc/Commerce/Catalog.php:57 inc/Content/ArchiveFilters.php:93 inc/template-tags.php:559
+msgid "پرفروش‌ترین"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:113 inc/Data/PostTypes.php:77 inc/Data/PostTypes.php:79
+msgid "پروژه"
+msgstr ""
+
+#: inc/Data/PostTypes.php:82
+msgid "پروژهٔ جدید"
+msgstr ""
+
+#: templates/parts/cta-band.php:16
+msgid "پروژهٔ روشنایی دارید؟ ما طراحی و اجرا را انجام می‌دهیم."
+msgstr ""
+
+#: inc/Data/PostTypes.php:88
+msgid "پروژه‌ای در زباله‌دان نیست."
+msgstr ""
+
+#: inc/Data/PostTypes.php:87
+msgid "پروژه‌ای یافت نشد."
+msgstr ""
+
+#: 404.php:30 inc/Content/ArchiveFilters.php:65 inc/Content/LiveSearch.php:106 inc/Content/Projects.php:252 inc/Content/Projects.php:82 inc/Data/PostTypes.php:76 inc/Data/PostTypes.php:78 inc/Setup/Menus.php:99
+msgid "پروژه‌ها"
+msgstr ""
+
+#: inc/Content/Projects.php:88
+msgid "پروژه‌های %s"
+msgstr ""
+
+#: inc/Content/Projects.php:96
+msgid "پروژه‌های اجراشده در %s"
+msgstr ""
+
+#: inc/Data/PostTypes.php:100
+msgid "پروژه‌های اجراشدهٔ عرفان صنعت اصفهان"
+msgstr ""
+
+#: inc/Seo/Meta.php:157
+msgid "پروژه‌های اجراشدهٔ نورپردازی شهری توسط عرفان صنعت اصفهان؛ تونل نوری، درخت نوری، گوی نورانی و المان‌های نوری در ۳۱ استان."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:224
+msgid "پروژه‌های مرتبط"
+msgstr ""
+
+#: single-projects.php:225
+msgid "پروژه‌های مشابه"
+msgstr ""
+
+#: single-projects.php:224
+msgid "پروژه‌های مشابه در %s"
+msgstr ""
+
+#: inc/Commerce/Checkout.php:62
+msgid "پشتیبانی فنی"
+msgstr ""
+
+#: inc/Commerce/Catalog.php:162
+msgid "پوینت لایت پیکسل"
+msgstr ""
+
+#: inc/Content/Forms.php:315
+msgid "پیام شما دریافت شد. در اولین فرصت پاسخ می‌دهیم."
+msgstr ""
+
+#: templates/parts/contact-block.php:108
+msgid "پیام مستقیم به کارشناسان"
+msgstr ""
+
+#: front-page.php:150
+msgid "پیش‌فاکتور"
+msgstr ""
+
+#: inc/Commerce/Catalog.php:54
+msgid "پیش‌فرض"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:410
+msgid "پیش‌فرض: کاتالوگ موجود در پیشخوان رسانه."
+msgstr ""
+
+#: single-projects.php:241
+msgid "پیمایش پروژه‌ها"
+msgstr ""
+
+#: templates/parts/filters-panel.php:152
+msgid "تا"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProjectMetaBox.php:102 inc/Data/Meta/ProjectMeta.php:264
+msgid "تاریخ تکمیل پروژه"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProjectMetaBox.php:103
+msgid "تاریخ را میلادی وارد کنید؛ معادل شمسی به‌صورت خودکار محاسبه و نمایش داده می‌شود."
+msgstr ""
+
+#: inc/Data/Tools/Integrity.php:436
+msgid "تاریخ/زمان"
+msgstr ""
+
+#: inc/Commerce/Related.php:61
+msgid "تجهیزات به‌کار‌رفته در این پروژه قابل سفارش هستند."
+msgstr ""
+
+#: inc/Setup/ImageSizes.php:65
+msgid "تصویر بزرگ (هدر)"
+msgstr ""
+
+#: templates/parts/lightbox.php:24 templates/parts/product-gallery.php:68
+msgid "تصویر بعدی"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProjectMetaBox.php:83
+msgid "تصویر پنجم"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:508
+msgid "تصویر پیش‌فرض اشتراک‌گذاری (شناسه یا نشانی)"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProjectMetaBox.php:76
+msgid "تصویر چهارم"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProjectMetaBox.php:64
+msgid "تصویر دوم"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProjectMetaBox.php:70
+msgid "تصویر سوم"
+msgstr ""
+
+#: inc/Data/PostTypes.php:89
+msgid "تصویر شاخص پروژه"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/TermMetaBox.php:74
+msgid "تصویر شاخص دسته"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProjectMetaBox.php:59
+msgid "تصویر شاخص، تصویر اصلی کارت است؛ پنج تصویر زیر گالری صفحهٔ پروژه را می‌سازند."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProjectMetaBox.php:89
+msgid "تصویر ششم"
+msgstr ""
+
+#: templates/parts/lightbox.php:20 templates/parts/product-gallery.php:67
+msgid "تصویر قبلی"
+msgstr ""
+
+#: templates/parts/mini-cart-body.php:75
+msgid "تعداد"
+msgstr ""
+
+#: templates/parts/form-lead.php:120
+msgid "تعداد / متراژ تقریبی"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:458
+msgid "تعداد پروژه در هر صفحه"
+msgstr ""
+
+#: inc/Content/Forms.php:52
+msgid "تعداد درخواست‌های شما زیاد بوده است. کمی بعد تلاش کنید."
+msgstr ""
+
+#: inc/Data/Tools/Integrity.php:87
+msgid "تعداد ردیف"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:421
+msgid "تعداد محصول در هر صفحه"
+msgstr ""
+
+#: templates/parts/mini-cart-footer.php:26
+msgid "تکمیل سفارش و پرداخت"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:350
+msgid "تلفن ثابت"
+msgstr ""
+
+#: templates/parts/contact-block.php:24
+msgid "تلفن دفتر"
+msgstr ""
+
+#: inc/Content/Forms.php:228
+msgid "تلفن: %s"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:394 inc/Core/TemplateTags.php:92 templates/parts/social-links.php:18
+msgid "تلگرام"
+msgstr ""
+
+#: inc/Content/Forms.php:327
+msgid "تماس با ما"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:276
+msgid "تماس، فروشگاه، صفحهٔ اصلی، سئو و عملکرد."
+msgstr ""
+
+#: inc/Setup/Menus.php:94
+msgid "تماس: "
+msgstr ""
+
+#: inc/Core/TemplateLoader.php:81
+msgid "تمام‌عرض (بدون نوار کناری)"
+msgstr ""
+
+#: footer.php:60
+msgid "تمامی حقوق محفوظ است."
+msgstr ""
+
+#: inc/Admin/Dashboard.php:275
+msgid "تنظیمات عرفان صنعت"
+msgstr ""
+
+#: inc/Content/ArchiveFilters.php:427 templates/parts/archive-grid.php:32 templates/parts/filters-panel.php:50
+msgid "تنوع محصول: %s عدد"
+msgstr ""
+
+#: single-projects.php:135 templates/parts/form-lead.php:132
+msgid "توضیحات پروژه"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:501
+msgid "توضیحات پیش‌فرض متا"
+msgstr ""
+
+#: inc/Commerce/Checkout.php:151
+msgid "توضیحات سفارش (متراژ، رنگ، آدرس پروژه)"
+msgstr ""
+
+#: inc/Commerce/WooCommerce.php:127 inc/helpers.php:432
+msgid "تومان"
+msgstr ""
+
+#: templates/parts/form-lead.php:39
+msgid "ثبت درخواست و دریافت مشاوره"
+msgstr ""
+
+#: comments.php:96
+msgid "ثبت دیدگاه"
+msgstr ""
+
+#: inc/Commerce/Products.php:121 templates/parts/card-product.php:58
+msgid "جدید"
+msgstr ""
+
+#: inc/Commerce/Catalog.php:58 inc/Content/ArchiveFilters.php:74 inc/Content/ArchiveFilters.php:95 inc/template-tags.php:556 inc/template-tags.php:565
+msgid "جدیدترین"
+msgstr ""
+
+#: header.php:53 inc/Admin/MetaBoxes/BaseMetaBox.php:468 inc/Content/ArchiveFilters.php:502 sidebar.php:16 templates/parts/filters-panel.php:117 templates/parts/search-form.php:33
+msgid "جست‌وجو"
+msgstr ""
+
+#: templates/parts/search-form.php:16
+msgid "جست‌وجو در سایت"
+msgstr ""
+
+#: templates/parts/search-form.php:15
+msgid "جست‌وجو…"
+msgstr ""
+
+#: inc/Core/Assets.php:254
+msgid "جست‌وجوهای اخیر شما"
+msgstr ""
+
+#: 404.php:43 inc/Admin/Dashboard.php:479 inc/Core/Assets.php:255 templates/parts/mobile-nav.php:33
+msgid "جست‌وجوهای پرطرفدار"
+msgstr ""
+
+#: inc/Data/PostTypes.php:86
+msgid "جست‌وجوی پروژه"
+msgstr ""
+
+#: inc/Data/PostTypes.php:51
+msgid "جست‌وجوی درخواست"
+msgstr ""
+
+#: inc/Data/Taxonomies.php:88
+msgid "جست‌وجوی شهر"
+msgstr ""
+
+#: templates/parts/search-overlay.php:10
+msgid "جست‌وجوی محصولات و پروژه‌ها"
+msgstr ""
+
+#: inc/Data/Taxonomies.php:46
+msgid "جست‌وجوی نوع پروژه"
+msgstr ""
+
+#: templates/parts/cart-subtotal.php:21
+msgid "جمع سبد خرید"
+msgstr ""
+
+#: front-page.php:27 page-templates/template-about.php:45
+msgid "چرا عرفان صنعت؟"
+msgstr ""
+
+#: inc/Core/Assets.php:262
+msgid "حجم فایل بیش از حد مجاز است."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/BaseMetaBox.php:399 inc/Admin/MetaBoxes/TermMetaBox.php:246 inc/Core/Assets.php:122
+msgid "حذف"
+msgstr ""
+
+#: templates/parts/mini-cart-body.php:82
+msgid "حذف از سبد"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/BaseMetaBox.php:456
+msgid "حذف از فهرست"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:531
+msgid "حذف اسکریپت‌های بی‌استفادهٔ وردپرس و ووکامرس در صفحات غیرمرتبط"
+msgstr ""
+
+#: inc/Data/PostTypes.php:91
+msgid "حذف تصویر شاخص"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/BaseMetaBox.php:595 inc/Admin/MetaBoxes/TermMetaBox.php:350
+msgid "حذف ردیف"
+msgstr ""
+
+#: templates/parts/filters-panel.php:94
+msgid "حذف فیلتر: %s"
+msgstr ""
+
+#: templates/parts/filters-panel.php:237
+msgid "حذف فیلترها"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:544
+msgid "حذف jquery-migrate از بخش کاربری"
+msgstr ""
+
+#: inc/Setup/Menus.php:85
+msgid "حریم خصوصی"
+msgstr ""
+
+#: inc/Data/Tools/Integrity.php:99
+msgid "خالی — کلید در سیستم فعال است ولی داده‌ای ندارد"
+msgstr ""
+
+#: front-page.php:69
+msgid "خانوادهٔ محصولات"
+msgstr ""
+
+#: inc/UI/Breadcrumbs.php:36
+msgid "خانه"
+msgstr ""
+
+#: footer.php:43
+msgid "خدمات"
+msgstr ""
+
+#: 404.php:17
+msgid "خطای ۴۰۴"
+msgstr ""
+
+#: inc/Core/Assets.php:250
+msgid "خطایی رخ داد. لطفاً دوباره تلاش کنید."
+msgstr ""
+
+#: inc/Commerce/Checkout.php:118
+msgid "خیابان، کوچه، پلاک"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:120
+msgid "خیر"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:151
+msgid "خیر — طبق قیمت محصول"
+msgstr ""
+
+#: templates/parts/hero.php:70
+msgid "دارای شناسهٔ ملی کالا"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:220 inc/Admin/Dashboard.php:47
+msgid "داشبورد تم"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:46 inc/Admin/Dashboard.php:64
+msgid "داشبورد عرفان صنعت"
+msgstr ""
+
+#: templates/parts/topbar.php:31
+msgid "دانلود کاتالوگ (PDF)"
+msgstr ""
+
+#: inc/Commerce/Products.php:177
+msgid "دانلود کاتالوگ محصول (PDF)"
+msgstr ""
+
+#: inc/Setup/Menus.php:90
+msgid "دانلود کاتالوگ محصولات"
+msgstr ""
+
+#: inc/Content/Single.php:178
+msgid "در این مطلب می‌خوانید"
+msgstr ""
+
+#: inc/Commerce/Checkout.php:89
+msgid "در ثبت سفارش مشکل دارید؟ کارشناسان فروش پاسخ می‌دهند:"
+msgstr ""
+
+#: inc/Core/Assets.php:269
+msgid "در حال بارگذاری…"
+msgstr ""
+
+#: inc/Core/Assets.php:120
+msgid "در حال جست‌وجو…"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/TermMetaBox.php:84
+msgid "در صفحهٔ دسته به‌صورت آکاردئون و در داده‌های ساختاریافته (FAQPage) استفاده می‌شود."
+msgstr ""
+
+#: inc/Admin/Dashboard.php:535
+msgid "در صفحه‌های سبد خرید و تسویه‌حساب هیچ چیز حذف نمی‌شود."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:130
+msgid "در صورت پر بودن، شمارش معکوس روی صفحهٔ محصول نمایش داده می‌شود."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProjectMetaBox.php:110
+msgid "در صورت خالی بودن، نام شرکت به‌صورت خودکار نمایش داده می‌شود."
+msgstr ""
+
+#: inc/Commerce/Checkout.php:143
+msgid "در صورت خرید سازمانی"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/TermMetaBox.php:75
+msgid "در کارت‌ها و کاشی‌های دسته‌بندی استفاده می‌شود. کلید ذخیره‌سازی: thumbnail"
+msgstr ""
+
+#: inc/Core/Assets.php:127
+msgid "در کلیپ‌بورد کپی شد."
+msgstr ""
+
+#: inc/Setup/Sidebars.php:34
+msgid "در کنار فهرست و مطلب وبلاگ نمایش داده می‌شود."
+msgstr ""
+
+#: inc/Admin/Dashboard.php:353
+msgid "در هدر، فوتر، دکمه‌ها و داده‌های ساختاریافته استفاده می‌شود."
+msgstr ""
+
+#: inc/Content/ArchiveFilters.php:455
+msgid "درجه حفاظت"
+msgstr ""
+
+#: templates/parts/filters-panel.php:164
+msgid "درجهٔ حفاظت (IP)"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:116 inc/Data/PostTypes.php:47
+msgid "درخواست"
+msgstr ""
+
+#: front-page.php:167 inc/Commerce/Checkout.php:198 sidebar.php:26 templates/parts/cta-band.php:23
+msgid "درخواست پیش‌فاکتور"
+msgstr ""
+
+#: inc/Content/Forms.php:312
+msgid "درخواست پیش‌فاکتور شما ثبت شد. کارشناسان فروش حداکثر تا یک روز کاری تماس می‌گیرند."
+msgstr ""
+
+#: inc/Core/Assets.php:264
+msgid "درخواست شما ثبت شد. کارشناسان ما به‌زودی تماس می‌گیرند."
+msgstr ""
+
+#: page-templates/template-contact.php:49
+msgid "درخواست مشاوره و استعلام قیمت"
+msgstr ""
+
+#: inc/Content/Ajax.php:220
+msgid "درخواست نامعتبر است."
+msgstr ""
+
+#: inc/Data/PostTypes.php:48
+msgid "درخواست‌ها"
+msgstr ""
+
+#: inc/Data/PostTypes.php:54
+msgid "درخواست‌های ثبت‌شده از فرم‌های تماس، استعلام قیمت و پیش‌فاکتور."
+msgstr ""
+
+#: inc/Admin/Dashboard.php:77 inc/Data/PostTypes.php:46
+msgid "درخواست‌های مشتریان"
+msgstr ""
+
+#: inc/Data/PostTypes.php:52
+msgid "درخواستی یافت نشد."
+msgstr ""
+
+#: inc/Commerce/Checkout.php:60
+msgid "درگاه بانکی معتبر با رمز پویا"
+msgstr ""
+
+#: inc/Content/Forms.php:264
+msgid "دریافت درخواست شما — %s"
+msgstr ""
+
+#: inc/UI/Shortcodes.php:393
+msgid "دریافت کاتالوگ محصولات (PDF)"
+msgstr ""
+
+#: inc/Content/Ajax.php:89
+msgid "دریافت محتوا ممکن نشد."
+msgstr ""
+
+#: inc/Content/Ajax.php:83
+msgid "دسترسی به این نشانی مجاز نیست."
+msgstr ""
+
+#: inc/Admin/Dashboard.php:70
+msgid "دسترسی سریع"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:573 inc/Admin/Dashboard.php:59 inc/Data/Tools/Integrity.php:141 inc/Data/Tools/Integrity.php:75
+msgid "دسترسی مجاز نیست."
+msgstr ""
+
+#: inc/Content/ArchiveFilters.php:453 inc/Content/LiveSearch.php:169
+msgid "دسته‌بندی"
+msgstr ""
+
+#: inc/Data/Taxonomies.php:57
+msgid "دسته‌بندی صنعتی پروژه‌ها (کاربری نهایی)"
+msgstr ""
+
+#: templates/parts/filters-panel.php:161
+msgid "دسته‌بندی محصولات"
+msgstr ""
+
+#: templates/parts/hero.php:56
+msgid "دسته‌بندی‌های پرطرفدار"
+msgstr ""
+
+#: inc/Content/LiveSearch.php:110
+msgid "دسته‌های فروشگاه"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:445
+msgid "دسته‌های فقط استعلامی (شناسه با کاما)"
+msgstr ""
+
+#: inc/Setup/Cleanup.php:64
+msgid "دیدگاه خود را بنویسید"
+msgstr ""
+
+#: comments.php:101 inc/Setup/Cleanup.php:70
+msgid "دیدگاه شما"
+msgstr ""
+
+#: comments.php:52
+msgid "دیدگاه شما در انتظار تأیید است."
+msgstr ""
+
+#: inc/Commerce/Tabs.php:105 inc/Commerce/Tabs.php:110 inc/Commerce/Tabs.php:72
+msgid "دیدگاه‌ها"
+msgstr ""
+
+#: comments.php:90
+msgid "دیدگاه‌ها برای این مطلب بسته است."
+msgstr ""
+
+#: comments.php:83
+msgid "دیدگاه‌های بعدی"
+msgstr ""
+
+#: comments.php:82
+msgid "دیدگاه‌های قبلی"
+msgstr ""
+
+#: inc/Core/Assets.php:129
+msgid "ذخیره شد."
+msgstr ""
+
+#: inc/UI/Shortcodes.php:367 page-templates/template-contact.php:36 templates/parts/contact-block.php:17
+msgid "راه‌های ارتباطی"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/BaseMetaBox.php:553
+msgid "ردیف"
+msgstr ""
+
+#: inc/Content/Single.php:69
+msgid "رمز عبور"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/TermMetaBox.php:103
+msgid "رنگ نمایش دسته (سواچ)"
+msgstr ""
+
+#: front-page.php:71
+msgid "ریسه بلوطی و فندقی، تونل و درخت نوری، گوی نورانی و خورشید نما — همه در گروه‌های زیر دسته‌بندی شده‌اند."
+msgstr ""
+
+#: inc/Commerce/Catalog.php:152
+msgid "ریسه‌های نورپردازی"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:112
+msgid "زیر عنوان اصلی در صفحهٔ محصول نمایش داده می‌شود."
+msgstr ""
+
+#: inc/Setup/Sidebars.php:46
+msgid "زیر فیلترهای فروشگاه نمایش داده می‌شود."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:111
+msgid "زیرعنوان محصول"
+msgstr ""
+
+#: templates/parts/form-lead.php:101
+msgid "سازمان / شرکت"
+msgstr ""
+
+#: inc/Content/Forms.php:230
+msgid "سازمان/شرکت: %s"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:383 templates/parts/contact-block.php:52
+msgid "ساعات کاری"
+msgstr ""
+
+#: page-templates/template-faq.php:55
+msgid "سؤال خود را ثبت کنید؛ تیم پشتیبانی عرفان صنعت پاسخ‌گوی شماست."
+msgstr ""
+
+#: inc/Commerce/Tabs.php:78
+msgid "سؤالات متداول"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:204
+msgid "سؤالات متداول محصول"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:285
+msgid "سئو و بهینه‌سازی"
+msgstr ""
+
+#: header.php:60
+msgid "سبد خرید"
+msgstr ""
+
+#: inc/Content/Ajax.php:228
+msgid "سبد خرید به‌روزرسانی شد."
+msgstr ""
+
+#: templates/parts/mini-cart.php:17
+msgid "سبد خرید شما"
+msgstr ""
+
+#: templates/parts/mini-cart-body.php:24
+msgid "سبد خرید شما خالی است."
+msgstr ""
+
+#: inc/Commerce/Checkout.php:182
+msgid "سبد خرید شما خالی است. اگر نمی‌دانید کدام تجهیزات مناسب پروژهٔ شماست، فهرست تجهیزات را ببینید یا از کارشناسان ما استعلام بگیرید."
+msgstr ""
+
+#: inc/Setup/Sidebars.php:58
+msgid "ستون چهارم فوتر؛ مناسب نشان‌ها و نمادها."
+msgstr ""
+
+#: inc/Setup/ThemeSupports.php:60
+msgid "سرمه‌ای صنعتی"
+msgstr ""
+
+#: single-projects.php:181
+msgid "سفارش پروژه‌ای مشابه"
+msgstr ""
+
+#: inc/Commerce/Checkout.php:167
+msgid "سفارش شما ثبت شد."
+msgstr ""
+
+#: inc/Admin/Dashboard.php:74
+msgid "سفارشی‌سازی قالب (رنگ، تماس، فروشگاه، سئو)"
+msgstr ""
+
+#: inc/Setup/ThemeSupports.php:80
+msgid "سفید"
+msgstr ""
+
+#: templates/parts/contact-block.php:33
+msgid "سلام، برای مشاورهٔ نورپردازی پروژه پیام می‌دهم."
+msgstr ""
+
+#: templates/parts/contact-card.php:37
+msgid "سلام، برای مشاورهٔ نورپردازی پروژه می‌خواستم راهنمایی بگیرم."
+msgstr ""
+
+#: single-projects.php:206
+msgid "سلام، دربارهٔ پروژهٔ «%s» سؤال داشتم."
+msgstr ""
+
+#: inc/Data/Tools/Integrity.php:62
+msgid "سلامت داده‌های عرفان صنعت"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:79 inc/Data/Tools/Integrity.php:80
+msgid "سلامت داده‌های قدیمی"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:258
+msgid "شمارندهٔ بازدید"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProjectMetaBox.php:170
+msgid "شمارندهٔ بازدید (نمایشی، قابل ویرایش دستی)"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProjectMetaBox.php:171
+msgid "شمارنده به‌صورت خودکار هم افزایش می‌یابد و تغییر آن فقط برای اصلاح مقادیر قدیمی است."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:264 inc/Admin/MetaBoxes/ProjectMetaBox.php:177
+msgid "شمارندهٔ ثانویهٔ بازدید"
+msgstr ""
+
+#: templates/parts/form-lead.php:95
+msgid "شمارهٔ تماس"
+msgstr ""
+
+#: inc/Content/Forms.php:126
+msgid "شماره تماس الزامی است."
+msgstr ""
+
+#: inc/Content/Forms.php:128 inc/Core/Assets.php:258
+msgid "شماره تماس معتبر نیست."
+msgstr ""
+
+#: inc/Admin/Dashboard.php:550
+msgid "شمردن بازدید مدیران هم"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:235
+msgid "شناسهٔ ترم‌های project_type ذخیره می‌شود و در فیلتر «فیلتر بر اساس کاربرد» استفاده می‌گردد."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:143
+msgid "شناسهٔ تصاویر با کاما ذخیره می‌شود و با گالری پیش‌فرض ووکامرس ادغام می‌گردد."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/TermMetaBox.php:228
+msgid "شناسهٔ تصویر را وارد کنید."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:61 inc/Data/Meta/ProductMeta.php:147
+msgid "شناسهٔ داخلی محصول"
+msgstr ""
+
+#: inc/Content/Ajax.php:191
+msgid "شناسهٔ سبد خرید نامعتبر است."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/BaseMetaBox.php:379
+msgid "شناسه یا نشانی را وارد کنید (چند مورد با کاما)."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:73 inc/Data/Meta/ProductMeta.php:149
+msgid "شناسهٔ GS1"
+msgstr ""
+
+#: templates/parts/product-specs.php:24
+msgid "شناسه‌های رسمی کالا"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:55 inc/Commerce/Tabs.php:128
+msgid "شناسه‌های کالا"
+msgstr ""
+
+#: inc/template-tags.php:35
+msgid "شنبه تا پنج‌شنبه، ۸:۰۰ تا ۱۷:۰۰"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:94
+msgid "شورت‌کدهای آماده"
+msgstr ""
+
+#: inc/Commerce/Checkout.php:122 inc/Content/ArchiveFilters.php:452 inc/Data/Taxonomies.php:87
+msgid "شهر"
+msgstr ""
+
+#: templates/parts/filters-panel.php:202
+msgid "شهر اجرا"
+msgstr ""
+
+#: inc/Data/Taxonomies.php:86 inc/Data/Taxonomies.php:96
+msgid "شهرها"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:471
+msgid "شهرهای نوار اعتماد"
+msgstr ""
+
+#: page.php:40
+msgid "صفحات"
+msgstr ""
+
+#: inc/Content/Forms.php:238
+msgid "صفحهٔ ارسال: %s"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:284
+msgid "صفحهٔ اصلی و پروژه‌ها"
+msgstr ""
+
+#: inc/Core/TemplateTags.php:141
+msgid "صفحهٔ بعدی"
+msgstr ""
+
+#: inc/UI/Breadcrumbs.php:140
+msgid "صفحه پیدا نشد"
+msgstr ""
+
+#: inc/Core/TemplateLoader.php:80
+msgid "صفحهٔ فرود (بدون هدر و فوتر سایت)"
+msgstr ""
+
+#: inc/Core/TemplateTags.php:140
+msgid "صفحهٔ قبلی"
+msgstr ""
+
+#: inc/Seo/Meta.php:108
+msgid "صفحه یافت نشد"
+msgstr ""
+
+#: 404.php:19
+msgid "صفحه‌ای که دنبالش بودید پیدا نشد."
+msgstr ""
+
+#: inc/Core/TemplateTags.php:151
+msgid "صفحه‌بندی"
+msgstr ""
+
+#: templates/parts/hero.php:33
+msgid "طراحی، تولید و اجرای نورپردازی شهری"
+msgstr ""
+
+#: templates/parts/filters-panel.php:120 templates/parts/search-overlay.php:15
+msgid "عبارت جست‌وجو"
+msgstr ""
+
+#: search.php:77
+msgid "عبارت دیگری را جست‌وجو کنید یا از دسته‌بندی‌های فروشگاه شروع کنید."
+msgstr ""
+
+#: inc/Data/Tools/Integrity.php:431
+msgid "عدد / شناسه پیوست"
+msgstr ""
+
+#: inc/Core/Assets.php:260
+msgid "عدد وارد شده معتبر نیست."
+msgstr ""
+
+#: inc/Data/Tools/Integrity.php:63
+msgid "عرفان صنعت — داده‌ها"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:210
+msgid "عرفان صنعت — نمای کلی"
+msgstr ""
+
+#: templates/parts/hero.php:38
+msgid "عرفان صنعت اصفهان از سال ۱۳۹۰ تجهیزات نورپردازی شهری را طراحی، تولید و در پروژه‌های شهرداری‌ها و پیمانکاران کشور اجرا می‌کند: ریسه‌های نورپردازی، تونل و درخت نوری، گوی نورانی و المان‌های حجمی دانش‌بنیان."
+msgstr ""
+
+#: templates/parts/form-lead.php:38
+msgid "عضویت در خبرنامه"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:286
+msgid "عملکرد"
+msgstr ""
+
+#: inc/UI/Shortcodes.php:532
+msgid "عنوان"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:104 inc/Data/Meta/ProductMeta.php:153
+msgid "عنوان انگلیسی"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:188
+msgid "عنوان مشخصه"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:136
+msgid "فایل کاتالوگ محصول (PDF)"
+msgstr ""
+
+#: page-templates/template-contact.php:48
+msgid "فرم درخواست"
+msgstr ""
+
+#: inc/UI/Shortcodes.php:84
+msgid "فرم زیر را پر کنید؛ کارشناسان ما در سریع‌ترین زمان با شما تماس می‌گیرند."
+msgstr ""
+
+#: page-templates/template-contact.php:50
+msgid "فرم زیر را تکمیل کنید؛ کارشناسان فروش عرفان صنعت در اولین فرصت با شما تماس می‌گیرند."
+msgstr ""
+
+#: inc/Seo/Meta.php:161
+msgid "فروش تجهیزات نورپردازی شهری: ریسه‌های نورپردازی، المان‌های حجمی، پوینت لایت و پیکسل؛ قیمت کارخانه و مشاورهٔ فنی."
+msgstr ""
+
+#: inc/Commerce/Products.php:100 templates/parts/card-product.php:54
+msgid "فروش ویژه"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:118
+msgid "فروش ویژه فعال است؟"
+msgstr ""
+
+#: 404.php:35 inc/Setup/Menus.php:103 inc/UI/Breadcrumbs.php:64
+msgid "فروشگاه"
+msgstr ""
+
+#: footer.php:31 templates/parts/hero.php:49
+msgid "فروشگاه تجهیزات"
+msgstr ""
+
+#: inc/Content/Ajax.php:118 inc/Content/Ajax.php:185 inc/Content/Ajax.php:213
+msgid "فروشگاه در دسترس نیست."
+msgstr ""
+
+#: inc/Admin/Dashboard.php:283
+msgid "فروشگاه و محصولات"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:149
+msgid "فقط استعلام قیمت (خرید آنلاین غیرفعال)"
+msgstr ""
+
+#: inc/Setup/Menus.php:36
+msgid "فوتر — خدمات"
+msgstr ""
+
+#: inc/Setup/Menus.php:37
+msgid "فوتر — دربارهٔ شرکت"
+msgstr ""
+
+#: inc/Setup/Sidebars.php:56
+msgid "فوتر — ستون ویدجت"
+msgstr ""
+
+#: inc/Setup/Menus.php:38
+msgid "فوتر — قوانین و راهنما"
+msgstr ""
+
+#: inc/Setup/Menus.php:35
+msgid "فوتر — محصولات"
+msgstr ""
+
+#: inc/Data/Tools/Integrity.php:433
+msgid "فهرست شناسه (کاما)"
+msgstr ""
+
+#: inc/Content/Single.php:177
+msgid "فهرست مطالب"
+msgstr ""
+
+#: archive-projects.php:56
+msgid "فیلتر پروژه‌ها"
+msgstr ""
+
+#: woocommerce/archive-product.php:62
+msgid "فیلتر محصولات"
+msgstr ""
+
+#: templates/parts/filters-panel.php:59
+msgid "فیلترها"
+msgstr ""
+
+#: inc/Content/ArchiveFilters.php:337
+msgid "فیلترها را ساده‌تر کنید یا با کارشناسان ما تماس بگیرید تا گزینهٔ مناسب پروژه‌ شما را پیشنهاد دهند."
+msgstr ""
+
+#: templates/parts/filters-panel.php:82
+msgid "فیلترهای فعال:"
+msgstr ""
+
+#: inc/Content/ArchiveFilters.php:120
+msgid "قابل خرید آنلاین"
+msgstr ""
+
+#: functions.php:57
+msgid "قالب عرفان صنعت به PHP نسخهٔ %1$s یا بالاتر نیاز دارد؛ نسخهٔ فعلی سرور %2$s است. تا زمان ارتقای PHP، قالب غیرفعال می‌ماند."
+msgstr ""
+
+#: inc/Core/Theme.php:266
+msgid "قالب عرفان صنعت: ماژول‌های بارگذاری‌نشده"
+msgstr ""
+
+#: templates/parts/section-products-embed.php:58
+msgid "قبلی"
+msgstr ""
+
+#: inc/Content/ArchiveFilters.php:75 inc/template-tags.php:566
+msgid "قدیمی‌ترین"
+msgstr ""
+
+#: inc/Setup/Menus.php:81
+msgid "قوانین و مقررات"
+msgstr ""
+
+#: inc/Seo/Schema.php:442
+msgid "قیمت بر اساس متراژ و شرایط پروژه؛ استعلام بگیرید."
+msgstr ""
+
+#: inc/Content/ArchiveFilters.php:491
+msgid "قیمت: %1$s تا %2$s تومان"
+msgstr ""
+
+#: front-page.php:151
+msgid "قیمت‌گذاری پروژه‌ای و پیش‌فاکتور رسمی"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:165 inc/Commerce/Quantity.php:121
+msgid "قیمت‌های پلکانی"
+msgstr ""
+
+#: inc/Seo/Schema.php:231
+msgid "کاتالوگ تجهیزات نورپردازی"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:198 inc/Content/ArchiveFilters.php:456 templates/parts/filters-panel.php:162
+msgid "کاربرد"
+msgstr ""
+
+#: inc/Commerce/Tabs.php:174
+msgid "کاربردها"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:233
+msgid "کاربردها (نوع پروژه)"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:197
+msgid "کاربردهای محصول"
+msgstr ""
+
+#: inc/Setup/ImageSizes.php:63
+msgid "کارت پروژه"
+msgstr ""
+
+#: inc/Setup/ImageSizes.php:64
+msgid "کارت محصول"
+msgstr ""
+
+#: templates/parts/cta-band.php:17
+msgid "کارشناسان عرفان صنعت از انتخاب تجهیزات تا نصب نهایی همراه شما هستند."
+msgstr ""
+
+#: inc/Commerce/Checkout.php:168
+msgid "کارشناسان ما برای هماهنگی ارسال تماس می‌گیرند. در صورت نیاز به تغییر سفارش با ما تماس بگیرید:"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProjectMetaBox.php:115 inc/Data/Meta/ProjectMeta.php:284
+msgid "کارفرما"
+msgstr ""
+
+#: inc/Commerce/Quantity.php:76 templates/parts/mini-cart-body.php:63
+msgid "کاهش تعداد"
+msgstr ""
+
+#: inc/Core/Assets.php:267
+msgid "کپی انجام نشد."
+msgstr ""
+
+#: inc/Core/Assets.php:266
+msgid "کپی شد."
+msgstr ""
+
+#: templates/parts/product-specs.php:46
+msgid "کپی کد"
+msgstr ""
+
+#: templates/parts/share-row.php:29
+msgid "کپی نشانی صفحه"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:379
+msgid "کد پستی"
+msgstr ""
+
+#: inc/Commerce/Checkout.php:127
+msgid "کد پستی (اختیاری)"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:512
+msgid "کد تأیید گوگل سرچ کنسول"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:79 inc/Data/Meta/ProductMeta.php:150 inc/Seo/Schema.php:390
+msgid "کد تعرفه گمرکی (HS)"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/TermMetaBox.php:104
+msgid "کد رنگ هگز مانند #1f2937؛ در فیلترهای رنگی استفاده می‌شود."
+msgstr ""
+
+#: inc/Data/Tools/Integrity.php:438
+msgid "کد شناسه"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:67 inc/Data/Meta/ProductMeta.php:148
+msgid "کد ملی کالا (ایران‌کد)"
+msgstr ""
+
+#: inc/Core/Assets.php:259
+msgid "کد ملی وارد شده معتبر نیست."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:91 inc/Data/Meta/ProductMeta.php:152 inc/Seo/Schema.php:392
+msgid "کد CPC"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:85 inc/Data/Meta/ProductMeta.php:151 inc/Seo/Schema.php:391
+msgid "کد ISIC"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:56
+msgid "کدهای رسمی کالا؛ این مقادیر در تب «مشخصات و کاربرد» و در داده‌های ساختاریافتهٔ گوگل استفاده می‌شوند."
+msgstr ""
+
+#: inc/Data/Tools/Integrity.php:85
+msgid "کلید"
+msgstr ""
+
+#: inc/Data/Tools/Integrity.php:210
+msgid "کلید %1$s در %2$s ردیف با ساختار عددی ذخیره شده است؛ هنگام نمایش نرمال می‌شود اما بهتر است یکسان‌سازی شود."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:154
+msgid "کلید افزودهٔ این قالب؛ در صورت خالی بودن، محصول بدون قیمت به‌صورت خودکار استعلامی می‌شود."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:105
+msgid "کلید در دیتابیس english_titl است (بدون e پایانی)."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/BaseMetaBox.php:292 inc/Admin/MetaBoxes/BaseMetaBox.php:520
+msgid "کلید ذخیره‌سازی:"
+msgstr ""
+
+#: inc/Data/Tools/Integrity.php:83
+msgid "کلیدهای موجود"
+msgstr ""
+
+#: inc/Setup/ThemeSupports.php:65
+msgid "کهربایی روشنایی"
+msgstr ""
+
+#: templates/parts/hero.php:73
+msgid "گارانتی"
+msgstr ""
+
+#: single-projects.php:52
+msgid "گالری پروژه"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProjectMetaBox.php:58 inc/Commerce/Tabs.php:64
+msgid "گالری تصاویر"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:142
+msgid "گالری تصاویر محصول"
+msgstr ""
+
+#: inc/Setup/ThemeSupports.php:75
+msgid "گرافیتی"
+msgstr ""
+
+#: inc/Commerce/Catalog.php:60 inc/Content/ArchiveFilters.php:92 inc/template-tags.php:558
+msgid "گران‌ترین"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:253
+msgid "گزارش سلامت داده‌های قدیمی %s مورد قابل بررسی پیدا کرده است. کلیدهای متا سالم هستند و اطلاعاتی از دست نرفته."
+msgstr ""
+
+#: inc/Content/Forms.php:43 inc/Core/Assets.php:263
+msgid "لطفاً خطاهای فرم را اصلاح کنید."
+msgstr ""
+
+#: inc/Admin/Dashboard.php:400 inc/Core/TemplateTags.php:97 templates/parts/social-links.php:19
+msgid "لینکدین"
+msgstr ""
+
+#: inc/Content/Forms.php:233
+msgid "متراژ/تعداد: %s"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:498
+msgid "متغیرها: %title% ، %sitename% ، %sep% ، %tagline%"
+msgstr ""
+
+#: inc/Data/Tools/Integrity.php:439
+msgid "متن"
+msgstr ""
+
+#: inc/Data/Tools/Integrity.php:437
+msgid "متن بلند"
+msgstr ""
+
+#: templates/parts/form-lead.php:132
+msgid "متن پیام"
+msgstr ""
+
+#: inc/Content/Forms.php:144
+msgid "متن پیام را کامل‌تر بنویسید."
+msgstr ""
+
+#: inc/Core/Assets.php:261
+msgid "متن وارد شده کوتاه است."
+msgstr ""
+
+#: templates/parts/form-lead.php:121
+msgid "مثال: ۱۲۰ متر ریسه بلوطی"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:160
+msgid "مثال: بر اساس متر طول، بر اساس عدد."
+msgstr ""
+
+#: inc/Commerce/Checkout.php:152
+msgid "مثلاً ۱۲۰ متر ریسه فندقی گرم سفید برای پروژهٔ…"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProjectMetaBox.php:109 inc/Data/Meta/ProjectMeta.php:274
+msgid "مجری پروژه"
+msgstr ""
+
+#: templates/parts/hero.php:69
+msgid "مجوزهای بین‌المللی"
+msgstr ""
+
+#: inc/Commerce/Catalog.php:55 inc/Content/ArchiveFilters.php:76 inc/Content/ArchiveFilters.php:94 inc/template-tags.php:560
+msgid "محبوب‌ترین"
+msgstr ""
+
+#: templates/parts/filters-panel.php:143
+msgid "محدودهٔ قیمت (تومان)"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:114
+msgid "محصول"
+msgstr ""
+
+#: inc/Content/Ajax.php:199 inc/Core/Assets.php:249
+msgid "محصول از سبد خرید حذف شد."
+msgstr ""
+
+#: inc/Content/Ajax.php:169 inc/Core/Assets.php:248
+msgid "محصول به سبد خرید افزوده شد."
+msgstr ""
+
+#: inc/Content/Forms.php:232
+msgid "محصول مرتبط: %s"
+msgstr ""
+
+#: inc/Content/ArchiveFilters.php:336
+msgid "محصول یا پروژه‌ای یافت نشد"
+msgstr ""
+
+#: inc/Content/Ajax.php:126
+msgid "محصول یافت نشد."
+msgstr ""
+
+#: footer.php:38 inc/Content/ArchiveFilters.php:81 inc/Content/LiveSearch.php:102
+msgid "محصولات"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:447
+msgid "محصولات این دسته‌ها به‌جای خرید آنلاین، فرم استعلام نشان می‌دهند. خالی بگذارید تا فقط محصولات بدون قیمت استعلامی شوند."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProjectMetaBox.php:135
+msgid "محصولات به‌کاررفته در این پروژه؛ همین فهرست در بخش «محصولات مورد استفاده در این پروژه» و در پیشنهادهای محصول نمایش داده می‌شود."
+msgstr ""
+
+#: front-page.php:70
+msgid "محصولات پرکاربرد پروژه‌های شهری"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProjectMetaBox.php:134 inc/Admin/MetaBoxes/ProjectMetaBox.php:142 templates/parts/section-related-products.php:26
+msgid "محصولات مرتبط"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:465
+msgid "محصولات منتخب صفحهٔ اصلی (نامک‌ها با کاما)"
+msgstr ""
+
+#: inc/Commerce/Related.php:60 single-projects.php:149
+msgid "محصولات مورد استفاده در این پروژه"
+msgstr ""
+
+#: inc/Data/Meta/ProjectMeta.php:253
+msgid "محل اجرای پروژه"
+msgstr ""
+
+#: inc/Data/Taxonomies.php:99
+msgid "محل اجرای پروژه — قابل استفاده به‌صورت سلسله‌مراتبی (استان ← شهر)"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:75
+msgid "مدیریت پروژه‌ها"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:76
+msgid "مدیریت محصولات"
+msgstr ""
+
+#: templates/parts/filters-panel.php:63
+msgid "مرتب‌سازی"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/TermMetaBox.php:301
+msgid "مرتب‌سازی با کشیدن و رها کردن"
+msgstr ""
+
+#: inc/UI/Breadcrumbs.php:188
+msgid "مسیر راهنما"
+msgstr ""
+
+#: templates/parts/cta-band.php:15
+msgid "مشاورهٔ تخصصی"
+msgstr ""
+
+#: inc/Commerce/Checkout.php:62
+msgid "مشاورهٔ تخصصی نصب و راه‌اندازی"
+msgstr ""
+
+#: templates/parts/contact-card.php:38
+msgid "مشاوره در واتس‌اپ"
+msgstr ""
+
+#: sidebar.php:21
+msgid "مشاورهٔ رایگان"
+msgstr ""
+
+#: inc/Commerce/Catalog.php:194
+msgid "مشاوره و پیش‌فاکتور"
+msgstr ""
+
+#: inc/Data/PostTypes.php:84
+msgid "مشاهدهٔ پروژه"
+msgstr ""
+
+#: templates/parts/hero.php:44
+msgid "مشاهدهٔ پروژه‌ها"
+msgstr ""
+
+#: front-page.php:56
+msgid "مشاهدهٔ پروژه‌های بیشتر"
+msgstr ""
+
+#: inc/Commerce/Checkout.php:191
+msgid "مشاهدهٔ تجهیزات"
+msgstr ""
+
+#: templates/parts/card-product.php:133
+msgid "مشاهدهٔ جزئیات"
+msgstr ""
+
+#: inc/Data/PostTypes.php:50
+msgid "مشاهدهٔ درخواست"
+msgstr ""
+
+#: templates/parts/mini-cart-footer.php:30
+msgid "مشاهدهٔ سبد خرید"
+msgstr ""
+
+#: inc/Commerce/Related.php:63 templates/parts/mini-cart-body.php:27
+msgid "مشاهدهٔ فروشگاه"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:258
+msgid "مشاهدهٔ گزارش"
+msgstr ""
+
+#: inc/template-tags.php:718
+msgid "مشاهده و خرید"
+msgstr ""
+
+#: templates/parts/section-header.php:25 templates/parts/section-related-products.php:39
+msgid "مشاهدهٔ همه"
+msgstr ""
+
+#: templates/parts/section-projects-embed.php:64
+msgid "مشاهدهٔ همهٔ پروژه‌ها"
+msgstr ""
+
+#: templates/parts/section-products-embed.php:79
+msgid "مشاهدهٔ همهٔ محصولات"
+msgstr ""
+
+#: templates/parts/search-overlay.php:47
+msgid "مشاهدهٔ همهٔ نتایج"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProjectMetaBox.php:97
+msgid "مشخصات پروژه"
+msgstr ""
+
+#: inc/Commerce/Tabs.php:158
+msgid "مشخصات فنی"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:186
+msgid "مشخصات فنی (عنوان / مقدار)"
+msgstr ""
+
+#: inc/Commerce/Tabs.php:55
+msgid "مشخصات و کاربرد"
+msgstr ""
+
+#: inc/Data/Tools/Integrity.php:121
+msgid "مشکلی یافت نشد؛ داده‌های قدیمی کامل و سازگار هستند."
+msgstr ""
+
+#: single.php:84
+msgid "مطالب مرتبط"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/BaseMetaBox.php:338
+msgid "معادل شمسی: %s"
+msgstr ""
+
+#: inc/Content/LiveSearch.php:118 inc/Setup/Menus.php:107 inc/UI/Breadcrumbs.php:49
+msgid "مقالات"
+msgstr ""
+
+#: index.php:24
+msgid "مقالات و راهنمای نورپردازی"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:115
+msgid "مقاله"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:189
+msgid "مقدار"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:123
+msgid "مقدار در دیتابیس به‌صورت متن «true» یا «false» ذخیره می‌شود."
+msgstr ""
+
+#: 404.php:22
+msgid "ممکن است نشانی تغییر کرده باشد. از جست‌وجو یا لینک‌های زیر استفاده کنید، یا مستقیماً با کارشناسان ما تماس بگیرید."
+msgstr ""
+
+#: header.php:71 templates/parts/mobile-nav.php:18
+msgid "منو"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:78
+msgid "منوها"
+msgstr ""
+
+#: header.php:46
+msgid "منوی اصلی"
+msgstr ""
+
+#: inc/Setup/Menus.php:33
+msgid "منوی اصلی (هدر)"
+msgstr ""
+
+#: inc/Setup/Menus.php:39 templates/parts/mobile-nav.php:13 templates/parts/mobile-nav.php:27
+msgid "منوی موبایل"
+msgstr ""
+
+#: inc/Data/Tools/Integrity.php:106
+msgid "مواردی که قابل اصلاح هستند"
+msgstr ""
+
+#: inc/Data/Tools/Integrity.php:98
+msgid "موجود"
+msgstr ""
+
+#: archive.php:48 templates/parts/empty-state.php:17
+msgid "موردی یافت نشد"
+msgstr ""
+
+#: inc/Core/Assets.php:121
+msgid "موردی یافت نشد."
+msgstr ""
+
+#: inc/Commerce/Products.php:158
+msgid "مهلت این پیشنهاد به پایان رسید."
+msgstr ""
+
+#: comments.php:103 inc/Commerce/Checkout.php:103 inc/Commerce/Checkout.php:104
+msgid "نام"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/TermMetaBox.php:109
+msgid "نام آیکن دسته"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProjectMetaBox.php:77
+msgid "نام این کلید در دیتابیس دقیقاً foure-image است (املای قدیمی) و تغییر نمی‌کند."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:225
+msgid "نام پروژه را جست‌وجو کنید…"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:345
+msgid "نام حقوقی"
+msgstr ""
+
+#: inc/Commerce/Checkout.php:108 inc/Commerce/Checkout.php:109
+msgid "نام خانوادگی"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/BaseMetaBox.php:443 inc/Admin/MetaBoxes/BaseMetaBox.php:466
+msgid "نام را جست‌وجو کنید…"
+msgstr ""
+
+#: inc/Commerce/Checkout.php:142
+msgid "نام سازمان / شرکت (اختیاری)"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:340
+msgid "نام شرکت"
+msgstr ""
+
+#: inc/Data/Taxonomies.php:95
+msgid "نام شهر جدید"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:191
+msgid "نام فیلد مقدار در دیتابیس vaule_of_variable است (املای قدیمی)."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:234
+msgid "نام کاربرد را جست‌وجو کنید…"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProjectMetaBox.php:143
+msgid "نام محصول را جست‌وجو کنید…"
+msgstr ""
+
+#: templates/parts/filters-panel.php:121
+msgid "نام محصول یا پروژه…"
+msgstr ""
+
+#: templates/parts/search-overlay.php:29
+msgid "نام محصول، پروژه یا دسته‌بندی را بنویسید…"
+msgstr ""
+
+#: inc/Data/Taxonomies.php:53
+msgid "نام نوع پروژهٔ جدید"
+msgstr ""
+
+#: templates/parts/form-lead.php:89
+msgid "نام و نام خانوادگی"
+msgstr ""
+
+#: inc/Content/Forms.php:122
+msgid "نام و نام خانوادگی الزامی است."
+msgstr ""
+
+#: inc/Content/Forms.php:118
+msgid "نام و نام خانوادگی را کامل وارد کنید."
+msgstr ""
+
+#: inc/Content/Forms.php:227
+msgid "نام: %s"
+msgstr ""
+
+#: inc/Commerce/Products.php:112
+msgid "ناموجود"
+msgstr ""
+
+#: inc/Core/Assets.php:253
+msgid "نتایج به‌روزرسانی شد."
+msgstr ""
+
+#: inc/UI/Breadcrumbs.php:133 search.php:21
+msgid "نتایج جست‌وجو برای «%s»"
+msgstr ""
+
+#: inc/Seo/Meta.php:102
+msgid "نتایج جست‌وجو برای %s"
+msgstr ""
+
+#: inc/Content/Single.php:274
+msgid "نتیجه‌ای برای «%s» یافت نشد."
+msgstr ""
+
+#: search.php:76
+msgid "نتیجه‌ای یافت نشد"
+msgstr ""
+
+#: inc/Content/LiveSearch.php:87 inc/Core/Assets.php:252
+msgid "نتیجه‌ای یافت نشد."
+msgstr ""
+
+#: inc/Admin/Dashboard.php:372 inc/Commerce/Checkout.php:117 inc/Data/Tools/Integrity.php:434 templates/parts/contact-block.php:45
+msgid "نشانی"
+msgstr ""
+
+#: templates/parts/form-lead.php:125 templates/parts/form-lead.php:83
+msgid "نشانی ایمیل"
+msgstr ""
+
+#: comments.php:98 inc/Setup/Cleanup.php:67
+msgid "نشانی ایمیل شما منتشر نخواهد شد."
+msgstr ""
+
+#: inc/Content/Forms.php:132 inc/Core/Assets.php:257
+msgid "نشانی ایمیل معتبر نیست."
+msgstr ""
+
+#: inc/Admin/Dashboard.php:450
+msgid "نشانی صفحهٔ پیش‌فاکتور"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:406
+msgid "نشانی فایل کاتالوگ (PDF)"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProjectMetaBox.php:120 inc/Data/Meta/ProjectMeta.php:294
+msgid "نشانی محل اجرا"
+msgstr ""
+
+#: inc/Content/Ajax.php:68
+msgid "نشانی نامعتبر است."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/TermMetaBox.php:88
+msgid "نشانی نسخهٔ انگلیسی (hreflang en)"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/TermMetaBox.php:92
+msgid "نشانی نسخهٔ عربی (hreflang ar)"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/TermMetaBox.php:96
+msgid "نشانی نسخهٔ فارسی (hreflang fa)"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:360
+msgid "نشانی واتس‌اپ"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:569
+msgid "نشست منقضی شده است."
+msgstr ""
+
+#: page-templates/template-contact.php:67
+msgid "نقشهٔ محل شرکت عرفان صنعت اصفهان"
+msgstr ""
+
+#: inc/Commerce/Catalog.php:133
+msgid "نمایش %1$s تا %2$s از %3$s محصول"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:433
+msgid "نمایش اعداد به فارسی"
+msgstr ""
+
+#: inc/Core/Assets.php:268 single-projects.php:142 single.php:56 templates/parts/archive-grid.php:51 templates/parts/archive-grid.php:54
+msgid "نمایش بیشتر"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:487
+msgid "نمایش بیشتر/کمتر برای متون بلند"
+msgstr ""
+
+#: templates/parts/lightbox.php:10
+msgid "نمایش تصویر"
+msgstr ""
+
+#: templates/parts/filters-panel.php:242
+msgid "نمایش شبکه‌ای"
+msgstr ""
+
+#: templates/parts/filters-panel.php:245
+msgid "نمایش فهرستی"
+msgstr ""
+
+#: inc/Content/Single.php:70
+msgid "نمایش مطلب"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:99
+msgid "نمایش و فروش"
+msgstr ""
+
+#: inc/Setup/Menus.php:34
+msgid "نوار بالای هدر"
+msgstr ""
+
+#: sidebar.php:14 sidebar.php:35
+msgid "نوار کناری"
+msgstr ""
+
+#: inc/Setup/Sidebars.php:44
+msgid "نوار کناری فروشگاه"
+msgstr ""
+
+#: inc/Setup/Sidebars.php:32
+msgid "نوار کناری مقالات"
+msgstr ""
+
+#: templates/parts/hero.php:35
+msgid "نورپردازی شهری و المان‌های نوری اختصاصی"
+msgstr ""
+
+#: inc/Content/ArchiveFilters.php:451 inc/Data/Meta/ProjectMeta.php:242 inc/Data/Taxonomies.php:44 inc/Data/Taxonomies.php:45 templates/parts/filters-panel.php:201
+msgid "نوع پروژه"
+msgstr ""
+
+#: inc/Data/Taxonomies.php:48
+msgid "نوع پروژهٔ والد"
+msgstr ""
+
+#: inc/Data/Taxonomies.php:49
+msgid "نوع پروژهٔ والد:"
+msgstr ""
+
+#: inc/Data/Tools/Integrity.php:86
+msgid "نوع داده"
+msgstr ""
+
+#: inc/Content/Forms.php:226
+msgid "نوع درخواست: %s"
+msgstr ""
+
+#: inc/Content/ArchiveFilters.php:121
+msgid "نیازمند استعلام"
+msgstr ""
+
+#: inc/Core/TemplateTags.php:87 single-projects.php:208 templates/parts/contact-block.php:31 templates/parts/social-links.php:20
+msgid "واتس‌اپ"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:428
+msgid "واحد پول نمایشی"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:159
+msgid "واحد فروش"
+msgstr ""
+
+#: comments.php:105
+msgid "وب‌سایت"
+msgstr ""
+
+#: search.php:79
+msgid "ورود به فروشگاه"
+msgstr ""
+
+#: inc/Data/Tools/Integrity.php:88
+msgid "وضعیت"
+msgstr ""
+
+#: inc/Content/ArchiveFilters.php:481 templates/parts/filters-panel.php:127
+msgid "وضعیت خرید"
+msgstr ""
+
+#: inc/Content/ArchiveFilters.php:454
+msgid "ولتاژ"
+msgstr ""
+
+#: templates/parts/filters-panel.php:163
+msgid "ولتاژ ورودی"
+msgstr ""
+
+#: inc/Data/PostTypes.php:83
+msgid "ویرایش پروژه"
+msgstr ""
+
+#: inc/Data/Taxonomies.php:92
+msgid "ویرایش شهر"
+msgstr ""
+
+#: inc/Data/Taxonomies.php:50
+msgid "ویرایش نوع پروژه"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:180
+msgid "ویژگی"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:174
+msgid "ویژگی‌ها و مشخصات"
+msgstr ""
+
+#: inc/Data/PostTypes.php:93
+msgid "ویژگی‌های پروژه"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:179 inc/Commerce/Tabs.php:146
+msgid "ویژگی‌های کلیدی"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:166
+msgid "هر پله در یک خط با الگوی «تعداد:قیمت». مثال: 10:850000 و در خط بعد 50:790000"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:475
+msgid "هر شهر را با کاما جدا کنید."
+msgstr ""
+
+#: templates/parts/mini-cart-footer.php:35
+msgid "هزینهٔ ارسال در مرحلهٔ پرداخت محاسبه می‌شود. برای سفارش‌های پروژه‌ای، پیش‌فاکتور بگیرید."
+msgstr ""
+
+#: inc/Admin/Dashboard.php:356
+msgid "همراه / واتس‌اپ"
+msgstr ""
+
+#: inc/Data/Taxonomies.php:47
+msgid "همهٔ انواع پروژه"
+msgstr ""
+
+#: inc/Data/PostTypes.php:85
+msgid "همهٔ پروژه‌ها"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:196 inc/Data/PostTypes.php:49
+msgid "همهٔ درخواست‌ها"
+msgstr ""
+
+#: inc/Data/Taxonomies.php:89
+msgid "همهٔ شهرها"
+msgstr ""
+
+#: inc/Content/ArchiveFilters.php:119
+msgid "همه محصولات"
+msgstr ""
+
+#: inc/Admin/Dashboard.php:171
+msgid "هنوز درخواستی ثبت نشده است."
+msgstr ""
+
+#: index.php:58
+msgid "هنوز مطلبی منتشر نشده است"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/TermMetaBox.php:110
+msgid "یکی از آیکن‌های قالب؛ مثال: cable، tree، globe، bulb."
+msgstr ""
+
