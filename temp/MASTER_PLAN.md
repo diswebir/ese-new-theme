@@ -58,8 +58,8 @@
 
 ---
 
-## Phase 7: تبدیل صفحات پروژه‌ها، وبلاگ، برگه‌های عمومی و لندینگ‌ها (`[PENDING]`)
-- [ ] **Task 7.1:** پیاده‌سازی صفحه تک‌پروژه (`single-projects.php`) و آرشیو پروژه‌ها (`archive-projects.php`, `taxonomy-project_type.php`, `taxonomy-city.php`). `[PENDING]`
+## Phase 7: تبدیل صفحات پروژه‌ها، وبلاگ، برگه‌های عمومی و لندینگ‌ها (`[IN_PROGRESS]`)
+- [x] **Task 7.1:** پیاده‌سازی صفحه تک‌پروژه (`single-projects.php`) و آرشیو پروژه‌ها (`archive-projects.php`, `taxonomy-project_type.php`, `taxonomy-city.php`). `[PASSED]`
 - [ ] **Task 7.2:** پیاده‌سازی وبلاگ (`home.php`), تک‌نوشته (`single.php` با TOC و شمارنده بازدید) و صفحات `category.php`, `search.php`, `404.php`. `[PENDING]`
 - [ ] **Task 7.3:** پیاده‌سازی تمپلیت‌های برگه اختصاصی برای «درباره ما»، «تماس با ما»، «مجوزها»، «سوالات متداول»، «استخدام»، «گارانتی»، لندینگ «آریا» و خدمات. `[PENDING]`
 - [ ] **تست جامع پایان فاز ۷ (`run-phase-07-tests.sh`):** تست رندر کامل تمام صفحات و قالب‌های برگه. `[PENDING]`

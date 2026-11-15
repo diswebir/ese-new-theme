@@ -308,3 +308,21 @@
 - **اسکریپت تست اجرا شده:** `temp/phase-06-woocommerce-and-products/tests/test-task-03.php` و سوئیت جامع `temp/phase-06-woocommerce-and-products/run-06-tests.php`.
 - **نتایج تست:** تمام تست‌های فاز ۶ با موفقیت و کد خروج ۰ پاس شدند (100% GREEN).
 - **وضعیت نهایی:** PASSED (پایان رسمی فاز ۶)
+
+---
+
+### [TASK-7.1]: پیاده‌سازی صفحه تک‌پروژه single-projects.php و آرشیوهای پروژه
+- **تاریخ و زمان:** 2026-11-15 08:46
+- **ورودی‌ها و فایل‌های مرجع:** `static-mirror/projects.html`، `static-mirror/projects/*.html`، متادیتا و تکسونومی‌های CPT `projects`.
+- **زنجیره تفکر (Chain-of-Thought):**
+  - ایجاد تمپلیت `single-projects.php`:
+    - هدر صفحه با مسیر نان‌ریزه، بج‌های شهر (`city`)، نوع پروژه (`project_type`) و سال تحویل پروژه (`finish-pro-time`).
+    - گالری ترکیبی ۵ تایی با زوم و سوییچ بندانگشتی با پشتیبانی کامل از کلیدهای تصویری تاریخی دیتابیس (`second-image`, `three-image`, `foure-image`, `five-image`, `six-image`).
+    - باکس شناسنامه اجرایی و شمارنده بازدید داینامیک با افزایش خودکار متای `number2-viewc`.
+    - رندر بخش محصولات ووکامرس استفاده‌شده در پروژه بر اساس متای `mortabet_mahsole_2` با فراخوانی کارت مشترک `card-product.php` و لینک خرید مستقیم.
+    - بخش سایر پروژه‌های شاخص با کوئری مرتبط و کارت `card-project.php`.
+  - ایجاد تمپلیت `archive-projects.php` و فایل‌های `taxonomy-project_type.php` و `taxonomy-city.php`:
+    - هدر داینامیک، تب‌های فیلتر دسته‌بندی پروژه‌ها با شمارنده، گرید کارت‌های پروژه، صفحه‌بندی استاندارد و دایرکتوری شهرهای اجرایی در انتهای صفحه.
+- **اسکریپت تست اجرا شده:** `temp/phase-07-projects-blog-and-pages/tests/test-task-01.php`
+- **نتایج تست:** تمام ۳ شرط OK (کد خروج ۰).
+- **وضعیت نهایی:** PASSED
