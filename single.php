@@ -11,6 +11,11 @@ defined('ABSPATH') || exit;
 
 get_header();
 
+if (ErfanSanatPro\Core\Storefront::printCurrent()) {
+    get_footer();
+    return;
+}
+
 $sidebar = esp_bool('blog.sidebar', true);
 ?>
 <main id="primary" class="relative bg-[#f6f8f7] pt-28 pb-16 lg:pt-36">

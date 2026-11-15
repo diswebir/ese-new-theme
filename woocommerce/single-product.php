@@ -1,6 +1,6 @@
 <?php
 /**
- * Single product (classic hierarchy).
+ * Single product — mirror datasheet when the slug exists.
  *
  * @package ErfanSanatPro
  */
@@ -11,9 +11,11 @@ defined('ABSPATH') || exit;
 
 get_header();
 
-while (have_posts()) {
-    the_post();
-    wc_get_template_part('content', 'single-product');
+if (!ErfanSanatPro\Core\Storefront::printCurrent()) {
+    while (have_posts()) {
+        the_post();
+        wc_get_template_part('content', 'single-product');
+    }
 }
 
 get_footer();

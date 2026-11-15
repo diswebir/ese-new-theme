@@ -11,8 +11,7 @@ defined('ABSPATH') || exit;
 
 get_header();
 
-$fragment = ErfanSanatPro\Core\Storefront::pageFragment();
-if ($fragment !== '' && ErfanSanatPro\Core\Storefront::printMain($fragment)) {
+if (ErfanSanatPro\Core\Storefront::printCurrent()) {
     get_footer();
     return;
 }

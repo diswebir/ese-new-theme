@@ -14,6 +14,11 @@ use ErfanSanatPro\Core\ViewCounter;
 use ErfanSanatPro\Support\Meta;
 
 get_header();
+
+if (ErfanSanatPro\Core\Storefront::printCurrent()) {
+    get_footer();
+    return;
+}
 ?>
 <main id="primary" class="relative bg-[#f6f8f7] pt-28 pb-16 lg:pt-36">
     <?php

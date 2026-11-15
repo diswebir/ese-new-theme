@@ -1,6 +1,6 @@
 <?php
 /**
- * Shop archive — static-mirror catalog skin.
+ * Shop + product taxonomy — mirror catalog / category skins.
  *
  * @package ErfanSanatPro
  */
@@ -10,5 +10,9 @@ declare(strict_types=1);
 defined('ABSPATH') || exit;
 
 get_header();
-ErfanSanatPro\Core\Storefront::printMain('shop');
+
+if (!ErfanSanatPro\Core\Storefront::printCurrent()) {
+    ErfanSanatPro\Core\Storefront::printMain('shop');
+}
+
 get_footer();

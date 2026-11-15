@@ -18,8 +18,8 @@ final class Storefront
      */
     public static function fragment(string $name): string
     {
-        $path = ERFAN_SANAT_PRO_DIR . 'template-parts/ese/' . $name . '.html';
-        if (!is_readable($path)) {
+        $path = self::file($name);
+        if ($path === '' || !is_readable($path)) {
             return '';
         }
 
@@ -30,7 +30,9 @@ final class Storefront
 
     public static function has(string $name): bool
     {
-        return is_readable(ERFAN_SANAT_PRO_DIR . 'template-parts/ese/' . $name . '.html');
+        $path = self::file($name);
+
+        return $path !== '' && is_readable($path);
     }
 
     public static function printFragment(string $name): void
@@ -51,6 +53,31 @@ final class Storefront
         self::printFragment($file);
 
         return true;
+    }
+
+    /**
+     * Print the mirror <main> for the current WP query.
+     */
+    public static function printCurrent(): bool
+    {
+        foreach (self::candidates() as $name) {
+            if ($name === '') {
+                continue;
+            }
+            if (str_starts_with($name, 'main:')) {
+                if (self::printMain(substr($name, 5))) {
+                    return true;
+                }
+                continue;
+            }
+            if (self::has($name)) {
+                self::printFragment($name);
+
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public static function rewrite(string $html): string
@@ -88,36 +115,68 @@ final class Storefront
     {
         $path = ltrim($path, '/');
 
-        $shop = function_exists('wc_get_page_permalink') ? (string) wc_get_page_permalink('shop') : home_url('/shop/');
-        $cart = function_exists('wc_get_cart_url') ? (string) wc_get_cart_url() : home_url('/cart/');
+        $shop     = function_exists('wc_get_page_permalink') ? (string) wc_get_page_permalink('shop') : home_url('/shop/');
+        $cart     = function_exists('wc_get_cart_url') ? (string) wc_get_cart_url() : home_url('/cart/');
         $checkout = function_exists('wc_get_checkout_url') ? (string) wc_get_checkout_url() : home_url('/checkout/');
-        $account = function_exists('wc_get_page_permalink') ? (string) wc_get_page_permalink('myaccount') : home_url('/my-account/');
+        $account  = function_exists('wc_get_page_permalink') ? (string) wc_get_page_permalink('myaccount') : home_url('/my-account/');
 
         $static = [
-            'index.html'                => home_url('/'),
-            'shop.html'                 => $shop,
-            'products.html'             => $shop,
-            'projects.html'             => get_post_type_archive_link('projects') ?: home_url('/projects/'),
-            'about.html'                => home_url('/about/'),
-            'contact.html'              => home_url('/contact/'),
-            'blog.html'                 => get_permalink((int) get_option('page_for_posts')) ?: home_url('/blog/'),
-            'services.html'             => home_url('/services/'),
-            'faq.html'                  => home_url('/faq/'),
-            'cart.html'                 => $cart,
-            'checkout.html'             => $checkout,
-            'my-account.html'           => $account,
-            'recruitment.html'          => home_url('/recruitment/'),
-            'licenses-and-honors.html'  => home_url('/licenses-and-honors/'),
-            'refund_returns.html'       => home_url('/refund_returns/'),
+            'index.html'               => home_url('/'),
+            'shop.html'                => $shop,
+            'products.html'            => $shop,
+            'projects.html'            => get_post_type_archive_link('projects') ?: home_url('/projects/'),
+            'about.html'               => home_url('/about/'),
+            'contact.html'             => home_url('/contact/'),
+            'blog.html'                => get_permalink((int) get_option('page_for_posts')) ?: home_url('/blog/'),
+            'services.html'            => home_url('/services/'),
+            'faq.html'                 => home_url('/faq/'),
+            'cart.html'                => $cart,
+            'checkout.html'            => $checkout,
+            'my-account.html'          => $account,
+            'recruitment.html'         => home_url('/recruitment/'),
+            'licenses-and-honors.html' => home_url('/licenses-and-honors/'),
+            'refund_returns.html'      => home_url('/refund_returns/'),
         ];
 
         if (isset($static[$path])) {
             return $static[$path];
         }
 
+        $catAlias = [
+            'category-led-string-lights'      => 'strings-and-lighting-decorations',
+            'category-led-wall-washer'        => 'wall-washer',
+            'category-point-light-pixel'      => 'point-light',
+            'category-smart-light-trees'      => 'light-tree',
+            'category-urban-chandeliers'      => 'light-chandelier',
+            'category-urban-light-elements'   => 'urban-lighting-elements',
+            'category-urban-sunbursts'        => 'sun-light-elements',
+        ];
+        $typeAlias = [
+            'type-bridge-lighting' => 'bridge-lighting',
+            'type-light-element'   => 'luminous-elements',
+            'type-light-tunnel'    => 'light-tunnel',
+            'type-square-lighting' => 'square-lighting',
+        ];
+
+        if (preg_match('#^products/(.+)\.html$#', $path, $m)) {
+            $slug = $m[1];
+            if (isset($catAlias[$slug])) {
+                return home_url('/product-category/' . rawurlencode($catAlias[$slug]) . '/');
+            }
+
+            return home_url('/product/' . rawurlencode($slug) . '/');
+        }
+
+        if (preg_match('#^projects/city-(.+)\.html$#', $path, $m)) {
+            return home_url('/city/' . rawurlencode($m[1]) . '/');
+        }
+
+        if (preg_match('#^projects/(type-.+)\.html$#', $path, $m) && isset($typeAlias[$m[1]])) {
+            return home_url('/project_type/' . rawurlencode($typeAlias[$m[1]]) . '/');
+        }
+
         $rules = [
             '#^product/(.+)\.html$#'      => '/product/%s/',
-            '#^products/(.+)\.html$#'     => '/product/%s/',
             '#^projects/(.+)\.html$#'     => '/projects/%s/',
             '#^product_cat/(.+)\.html$#'  => '/product-category/%s/',
             '#^project_type/(.+)\.html$#' => '/project_type/%s/',
@@ -154,7 +213,10 @@ final class Storefront
         if (is_front_page()) {
             return 'home';
         }
-        if (function_exists('is_shop') && (is_shop() || is_product_taxonomy())) {
+        if (function_exists('is_shop') && is_shop()) {
+            return 'shop';
+        }
+        if (function_exists('is_product_taxonomy') && is_product_taxonomy()) {
             return 'shop';
         }
         if (function_exists('is_cart') && is_cart()) {
@@ -176,18 +238,18 @@ final class Storefront
         if (is_page()) {
             $slug = get_post_field('post_name', get_queried_object_id());
             $map  = [
-                'about'                => 'about',
-                'about-us'             => 'about',
-                'درباره-ما'            => 'about',
-                'contact'              => 'contact',
-                'تماس-با-ما'           => 'contact',
-                'faq'                  => 'faq',
-                'services'             => 'services',
-                'خدمات'                => 'services',
-                'recruitment'          => 'recruitment',
-                'licenses-and-honors'  => 'licenses',
-                'refund_returns'       => 'refund',
-                'refund-returns'       => 'refund',
+                'about'               => 'about',
+                'about-us'            => 'about',
+                'درباره-ما'           => 'about',
+                'contact'             => 'contact',
+                'تماس-با-ما'          => 'contact',
+                'faq'                 => 'faq',
+                'services'            => 'services',
+                'خدمات'               => 'services',
+                'recruitment'         => 'recruitment',
+                'licenses-and-honors' => 'licenses',
+                'refund_returns'      => 'refund',
+                'refund-returns'      => 'refund',
             ];
             if (isset($map[$slug])) {
                 return $map[$slug];
@@ -195,6 +257,100 @@ final class Storefront
         }
 
         return '';
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function candidates(): array
+    {
+        $out  = [];
+        $slug = static function (): string {
+            $id = get_queried_object_id();
+
+            return $id > 0 ? (string) get_post_field('post_name', $id) : '';
+        };
+        $termSlug = static function (): string {
+            $obj = get_queried_object();
+
+            return $obj instanceof \WP_Term ? $obj->slug : '';
+        };
+
+        if (function_exists('is_product') && is_product()) {
+            $s = $slug();
+            if ($s !== '') {
+                $out[] = 'product/' . $s;
+            }
+        }
+
+        if (is_singular('projects')) {
+            $s = $slug();
+            if ($s !== '') {
+                $out[] = 'projects/' . $s;
+            }
+        }
+
+        if (is_singular('post')) {
+            $s = $slug();
+            if ($s !== '') {
+                $out[] = 'blog/' . $s;
+            }
+        }
+
+        if (function_exists('is_tax') && is_tax('product_cat')) {
+            $s = $termSlug();
+            if ($s !== '') {
+                $out[] = 'product_cat/' . $s;
+            }
+        }
+
+        if (is_tax('project_type')) {
+            $s = $termSlug();
+            if ($s !== '') {
+                $out[] = 'project_type/' . $s;
+            }
+        }
+
+        if (is_tax('city')) {
+            $s = $termSlug();
+            if ($s !== '') {
+                $out[] = 'city/' . $s;
+            }
+        }
+
+        if (is_category()) {
+            $s = $termSlug();
+            if ($s !== '') {
+                $out[] = 'category/' . $s;
+            }
+        }
+
+        if (is_page()) {
+            $s = $slug();
+            if ($s !== '') {
+                $out[] = 'services/' . $s;
+            }
+        }
+
+        $page = self::pageFragment();
+        if ($page !== '') {
+            $out[] = 'main:' . $page;
+        }
+
+        return $out;
+    }
+
+    private static function file(string $name): string
+    {
+        $name = str_replace('\\', '/', $name);
+        $name = preg_replace('#[^a-zA-Z0-9_./-]#', '', $name) ?? '';
+        $name = str_replace('..', '', $name);
+        $name = trim($name, '/');
+        if ($name === '') {
+            return '';
+        }
+
+        return ERFAN_SANAT_PRO_DIR . 'template-parts/ese/' . $name . '.html';
     }
 
     private static function markActive(string $html): string
@@ -208,8 +364,10 @@ final class Storefront
             $html
         );
 
-        $label = 'صفحه اصلی';
-        if (function_exists('is_shop') && (is_shop() || is_product() || is_product_taxonomy())) {
+        $label = '';
+        if (is_front_page()) {
+            $label = 'صفحه اصلی';
+        } elseif (function_exists('is_shop') && (is_shop() || is_product() || is_product_taxonomy())) {
             $label = '';
         } elseif (is_post_type_archive('projects') || is_singular('projects') || is_tax('project_type') || is_tax('city')) {
             $label = '';
@@ -221,10 +379,11 @@ final class Storefront
             $label = 'درباره ما';
         } elseif (is_page('services') || is_page('خدمات')) {
             $label = 'خدمات';
-        } elseif (is_front_page()) {
-            $label = 'صفحه اصلی';
-        } else {
-            $label = '';
+        } elseif (is_page()) {
+            $parent = (string) get_post_field('post_name', (int) get_post_field('post_parent', get_queried_object_id()));
+            if ($parent === 'services') {
+                $label = 'خدمات';
+            }
         }
 
         if ($label !== '') {

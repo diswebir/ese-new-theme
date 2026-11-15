@@ -16,6 +16,11 @@ if (is_post_type_archive('projects') || is_tax(['project_type', 'city'])) {
 
 get_header();
 
+if (ErfanSanatPro\Core\Storefront::printCurrent()) {
+    get_footer();
+    return;
+}
+
 $layout  = esp_string('blog.layout', 'grid');
 $sidebar = esp_bool('blog.sidebar', true);
 ?>

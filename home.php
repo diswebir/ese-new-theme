@@ -10,5 +10,9 @@ declare(strict_types=1);
 defined('ABSPATH') || exit;
 
 get_header();
-ErfanSanatPro\Core\Storefront::printMain('blog');
+
+if (!ErfanSanatPro\Core\Storefront::printCurrent()) {
+    ErfanSanatPro\Core\Storefront::printMain('blog');
+}
+
 get_footer();

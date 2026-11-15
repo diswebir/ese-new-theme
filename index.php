@@ -10,6 +10,11 @@ declare(strict_types=1);
 defined('ABSPATH') || exit;
 
 get_header();
+
+if (ErfanSanatPro\Core\Storefront::printCurrent()) {
+    get_footer();
+    return;
+}
 ?>
 <main id="primary" class="esp-main">
     <?php if (have_posts()) : ?>
