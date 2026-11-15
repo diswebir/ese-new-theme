@@ -54,11 +54,15 @@
   padding: 0 1.25rem;
 }
 
-.woocommerce #respond input#submit,
-.woocommerce a.button,
-.woocommerce button.button,
-.woocommerce input.button,
-.woocommerce #place_order {
+.esp-woo #respond input#submit,
+.esp-woo a.button,
+.esp-woo button.button,
+.esp-woo input.button,
+.esp-product-single #respond input#submit,
+.esp-product-single a.button,
+.esp-product-single button.button,
+.esp-product-single input.button,
+.esp-product-single #place_order {
   background: #007d2d !important;
   color: #fff !important;
   border: 0 !important;

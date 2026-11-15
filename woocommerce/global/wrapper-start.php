@@ -9,5 +9,5 @@ declare(strict_types=1);
 
 defined('ABSPATH') || exit;
 ?>
-<main id="primary" class="esp-main esp-woo">
-    <div class="esp-container">
+<main id="primary" class="relative bg-[#f6f8f7] pt-28 pb-16 lg:pt-36">
+    <div class="mx-auto max-w-[1300px] px-5 lg:px-8">

@@ -16,7 +16,7 @@ if (ErfanSanatPro\Core\Storefront::printCurrent()) {
     return;
 }
 ?>
-<main id="primary" class="esp-main">
+<main id="primary" class="relative bg-[#f6f8f7] pt-28 pb-16 lg:pt-36">
     <?php if (have_posts()) : ?>
         <?php while (have_posts()) : the_post(); ?>
             <article id="post-<?php the_ID(); ?>" <?php post_class('esp-entry'); ?>>

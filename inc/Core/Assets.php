@@ -68,6 +68,10 @@ final class Assets
             true
         );
 
+        wp_localize_script('esp-ese', 'eseWp', [
+            'img' => ERFAN_SANAT_PRO_URI . 'assets/images/',
+        ]);
+
         wp_enqueue_script(
             'esp-front',
             ERFAN_SANAT_PRO_URI . 'assets/js/front.js',

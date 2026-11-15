@@ -36,6 +36,7 @@ final class Optimizer
         add_filter('wp_headers', [$this, 'removePingbackHeader']);
         add_filter('emoji_svg_url', [$this, 'emojiSvg']);
         add_action('wp_enqueue_scripts', [$this, 'disableDashiconsForGuests'], 100);
+        add_filter('woocommerce_enqueue_styles', [$this, 'dropWooStyles'], 100);
     }
 
     public function cleanHead(): void
@@ -96,14 +97,36 @@ final class Optimizer
         }
 
         if (Options::bool('optimizer.block_styles', true)) {
+            wp_dequeue_style('wp-block-library');
             wp_dequeue_style('wp-block-library-theme');
             wp_dequeue_style('classic-theme-styles');
             wp_dequeue_style('global-styles');
+            wp_dequeue_style('core-block-supports');
         }
+
+        wp_dequeue_style('woocommerce-general');
+        wp_dequeue_style('woocommerce-layout');
+        wp_dequeue_style('woocommerce-smallscreen');
+        wp_dequeue_style('woocommerce-inline');
+        wp_dequeue_style('wc-blocks-style');
+        wp_dequeue_style('wc-blocks-vendors-style');
+        wp_dequeue_style('wc-blocks-checkout-style');
+        wp_dequeue_style('wc-blocks-cart-style');
 
         if (Options::bool('optimizer.embeds', true)) {
             wp_deregister_script('wp-embed');
         }
+    }
+
+    /**
+     * @param mixed $styles
+     * @return array<string, mixed>
+     */
+    public function dropWooStyles(mixed $styles): array
+    {
+        unset($styles);
+
+        return [];
     }
 
     public function dropJqueryMigrate(\WP_Scripts $scripts): void

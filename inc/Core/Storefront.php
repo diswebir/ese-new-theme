@@ -84,13 +84,33 @@ final class Storefront
     {
         $uri = untrailingslashit(ERFAN_SANAT_PRO_URI);
 
-        $html = preg_replace('#(?:(?:\.\./)+)?images/#', $uri . '/assets/images/', $html) ?? $html;
-        $html = preg_replace('#(?:(?:\.\./)+)?assets/#', $uri . '/assets/', $html) ?? $html;
+        // Anchor to the opening quote of an attribute so a second pass cannot
+        // rewrite the "assets/images" we just injected into an absolute URL.
+        $html = preg_replace_callback(
+            '#(\s(?:src|href|poster|srcset|action|data-[a-z0-9_-]+)=["\'])(?:(?:\.\./)+|/)?assets/#i',
+            static function (array $m) use ($uri): string {
+                return $m[1] . $uri . '/assets/';
+            },
+            $html
+        ) ?? $html;
 
         $html = preg_replace_callback(
-            '#(href|action)=([\'"])(?:(?:\.\./)+)?([^\'"]+?\.html)(\2)#',
+            '#(\s(?:src|href|poster|srcset|action|data-[a-z0-9_-]+)=["\'])(?:(?:\.\./)+|/)?images/#i',
+            static function (array $m) use ($uri): string {
+                return $m[1] . $uri . '/assets/images/';
+            },
+            $html
+        ) ?? $html;
+
+        $html = preg_replace_callback(
+            '#((?:data-scene-href|href|action))=([\'"])(?:(?:\.\./)+)?/?([^\'"?]+?\.html)(\?[^\'"]*)?(\2)#',
             static function (array $m): string {
-                return $m[1] . '=' . $m[2] . esc_url(self::mapHtml($m[3])) . $m[2];
+                $url = self::mapHtml($m[3]);
+                if (isset($m[4]) && $m[4] !== '') {
+                    $url .= $m[4];
+                }
+
+                return $m[1] . '=' . $m[2] . esc_url($url) . $m[5];
             },
             $html
         ) ?? $html;
@@ -364,34 +384,47 @@ final class Storefront
             $html
         );
 
-        $label = '';
+        $item = '';
         if (is_front_page()) {
-            $label = 'صفحه اصلی';
+            $item = 'home';
         } elseif (function_exists('is_shop') && (is_shop() || is_product() || is_product_taxonomy())) {
-            $label = '';
+            $item = 'products';
         } elseif (is_post_type_archive('projects') || is_singular('projects') || is_tax('project_type') || is_tax('city')) {
-            $label = '';
+            $item = 'projects';
         } elseif (is_home() || is_singular('post') || is_category() || is_tag()) {
-            $label = 'وبلاگ';
+            $item = 'blog';
         } elseif (is_page('contact') || is_page('تماس-با-ما')) {
-            $label = 'تماس با ما';
-        } elseif (is_page('about') || is_page('about-us') || is_page('درباره-ما')) {
-            $label = 'درباره ما';
-        } elseif (is_page('services') || is_page('خدمات')) {
-            $label = 'خدمات';
+            $item = 'contact';
+        } elseif (is_page(['about', 'about-us', 'درباره-ما', 'licenses-and-honors', 'recruitment', 'faq', 'refund_returns', 'refund-returns'])) {
+            $item = 'about';
+        } elseif (is_page(['services', 'خدمات'])) {
+            $item = 'services';
         } elseif (is_page()) {
             $parent = (string) get_post_field('post_name', (int) get_post_field('post_parent', get_queried_object_id()));
             if ($parent === 'services') {
-                $label = 'خدمات';
+                $item = 'services';
             }
         }
 
-        if ($label !== '') {
-            $html = str_replace(
-                $inactive . '">' . $label,
-                $active . '">' . $label,
-                $html
-            );
+        $map = [
+            'home'     => ['صفحه اصلی', false],
+            'products' => ['محصولات', true],
+            'projects' => ["پروژه\u{200C}ها", true],
+            'services' => ['خدمات', true],
+            'about'    => ['درباره شرکت', true],
+            'blog'     => ['وبلاگ', false],
+            'contact'  => ['تماس با ما', false],
+        ];
+
+        if ($item !== '' && isset($map[$item])) {
+            [$label, $wrapped] = $map[$item];
+            $from = $wrapped
+                ? $inactive . '"><span>' . $label . '</span>'
+                : $inactive . '">' . $label;
+            $to = $wrapped
+                ? $active . '"><span>' . $label . '</span>'
+                : $active . '">' . $label;
+            $html = str_replace($from, $to, $html);
         }
 
         return $html;

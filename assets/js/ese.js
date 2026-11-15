@@ -2282,7 +2282,7 @@
                   qty: 50,
                   unitPrice: 68000,
                   variant: "فول‌کالر هوشمند (RGB) · قاب PLT",
-                  img: "images/light-tunnel.jpg",
+                  img: (window.eseWp && window.eseWp.img ? window.eseWp.img : "images/") + "light-tunnel.jpg",
                 },
               ],
             };
@@ -2339,7 +2339,7 @@
                   title: "درخت نوری هوشمند دو طبقه آرتام",
                   qty: 4,
                   spec: "ارتفاع ۴ متر · فول‌کالر پیکسلی",
-                  img: "images/light-tree.jpg",
+                  img: (window.eseWp && window.eseWp.img ? window.eseWp.img : "images/") + "light-tree.jpg",
                 },
               ],
             };
@@ -2741,8 +2741,11 @@
           if (h1TitleEl && sTitle) h1TitleEl.textContent = sTitle;
           if (h1CtaEl && sCta) h1CtaEl.textContent = sCta;
           if (h1LinkEl && sHref) {
-            var cleanHref = sHref.replace(/^\/+/, "");
-            h1LinkEl.setAttribute("href", cleanHref.endsWith(".html") ? cleanHref : cleanHref + ".html");
+            var href = sHref;
+            if (!/^(https?:\/\/|\/)/i.test(href) && !href.endsWith(".html")) {
+              href = href.replace(/^\/+/, "") + ".html";
+            }
+            h1LinkEl.setAttribute("href", href);
           }
         }
       };

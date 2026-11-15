@@ -15,10 +15,7 @@ Tags: rtl-language-support, woocommerce, custom-menu, featured-images, full-widt
 */
 
 /**
- * Front-end visual styles are loaded by ErfanSanatPro\Core\Assets.
- * This file registers the classic theme with WordPress.
+ * Front-end visual styles are loaded by ErfanSanatPro\Core\Assets
+ * (static-mirror Tailwind in assets/css/front.css). This file only
+ * registers the classic theme with WordPress.
  */
-
-body.esp-theme {
-  font-family: "Vazirmatn", Tahoma, sans-serif;
-}

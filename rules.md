@@ -128,10 +128,12 @@ Apply to Posts, Pages, Products, Projects, **and** Taxonomies:
 
 ## 4. Frontend Stack
 
-- RTL Persian layout (`language_attributes()`, `dir` from locale)
+- RTL Persian layout: force `lang="fa" dir="rtl"` on the storefront (`Appearance::languageAttributes`)
 - Pixel-faithful skin from `static-mirror/` on `main`: compiled Tailwind in `assets/css/front.css`, vanilla engine in `assets/js/ese.js`, local Vazirmatn in `assets/fonts/`
 - Brand tokens: background `#f6f8f7`, ink `#1e293b`, emerald `#00b140` / `#007d2d` (not gold)
 - HTML chrome lives in `template-parts/ese/` and must keep the same classes / `data-*` hooks as the mirror
+- `Storefront::rewrite()` maps relative `images/` and `*.html` onto the theme URI / pretty permalinks. It must **not** run a second global `assets/` replace after injecting `…/assets/images/` (that double-prefixes every image URL)
+- Dequeue `wp-block-library` and WooCommerce storefront CSS so they cannot restyle the Tailwind skin
 - Vanilla ES6+ JS — **zero jQuery** in custom scripts
 - Menu location slugs **exactly**: `main-mega-menu`, `فهرست موبایل`, `landing`
 

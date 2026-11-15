@@ -33,6 +33,8 @@ final class Appearance
         add_filter('theme_mod_custom_logo', [$this, 'filterLogo']);
         add_filter('get_site_icon_url', [$this, 'filterFavicon'], 10, 2);
         add_filter('body_class', [$this, 'bodyClass']);
+        add_filter('body_class', [$this, 'stripWooClasses'], 99);
+        add_filter('language_attributes', [$this, 'languageAttributes']);
     }
 
     public function printCssVars(): void
@@ -128,6 +130,36 @@ final class Appearance
             $classes[] = 'esp-mobile-cta';
         }
 
+        if (!in_array('rtl', $classes, true)) {
+            $classes[] = 'rtl';
+        }
+
         return $classes;
+    }
+
+    /**
+     * Mirror html tag is exactly lang="fa" dir="rtl".
+     */
+    public function languageAttributes(string $output): string
+    {
+        if (is_admin()) {
+            return $output;
+        }
+
+        return 'lang="fa" dir="rtl"';
+    }
+
+    /**
+     * WooCommerce body classes enable leftover .woocommerce a.button rules.
+     *
+     * @param array<int, string> $classes
+     * @return array<int, string>
+     */
+    public function stripWooClasses(array $classes): array
+    {
+        return array_values(array_filter(
+            $classes,
+            static fn(string $class): bool => !str_starts_with($class, 'woocommerce')
+        ));
     }
 }
