@@ -45,6 +45,10 @@ class Theme {
         AssetManager::init();
         \ErfanSanat\Theme\Admin\SectionManager::init();
 
+        // Boot custom post types & taxonomies
+        \ErfanSanat\Theme\PostTypes\Projects::init();
+        \ErfanSanat\Theme\Taxonomies\ProjectTaxonomies::init();
+
         // Boot admin modules if in WP Admin
         if (is_admin()) {
             \ErfanSanat\Theme\Admin\ThemeOptions::init();

@@ -137,3 +137,25 @@
   - شرط ۴ (یکپارچگی با Theme.php و بررسی نحو): OK
   - **سوئیت آزمون فاز ۲:** هر ۳ تسک ۲.۱، ۲.۲ و ۲.۳ با موفقیت ۱۰۰٪ پاس شدند.
 - **وضعیت نهایی:** PASSED (پایان رسمی فاز ۲)
+
+---
+
+### [TASK-3.1]: ثبت Native پست‌تایپ projects و تکسونومی‌های project_type و city
+- **تاریخ و زمان:** 2026-11-15 08:08
+- **ورودی‌ها و فایل‌های مرجع:** مستند `temp/DATA_BLUEPRINT.md`، دیتابیس زنده عرفان صنعت
+- **زنجیره تفکر (Chain-of-Thought):**
+  - ایجاد کلاس `inc/PostTypes/Projects.php` برای ثبت بومی CPT پروژه‌ها (`projects`) با اسلاگ بدون پیشوند `/projects/`، پشتیبانی کامل از `title, editor, thumbnail, comments, custom-fields, revisions`.
+  - سفارشی‌سازی ستون‌های جدول مدیریت پروژه‌ها: تصویر شاخص بندانگشتی، عنوان، نوع پروژه، شهر محل اجرا، تاریخ تکمیل (`finish-pro-time`)، ستون کد متادیتا Hreflang (`same_key_hrefl`) و شمارنده بازدید (`number2-viewc`).
+  - اضافه کردن فیلترهای دراپ‌داون تکسونومی‌های `project_type` و `city` در بالای لیست ادمین پروژه‌ها (`restrict_manage_posts`).
+  - ایجاد کلاس `inc/Taxonomies/ProjectTaxonomies.php` برای ثبت سلسله‌مراتبی تکسونومی‌های `project_type` و `city` با اسلاگ‌های دقیق بدون پیشوند.
+  - فیلتر هوک `woocommerce_taxonomy_args_product_cat` جهت تضمین حفظ اسلاگ حیاتی `/product_cat/.../` در ووکامرس بدون تغییر ساختار سئو.
+  - ثبت ماژول‌ها در `Theme::boot()`.
+- **اسکریپت تست اجرا شده:** `temp/phase-03-cpt-and-legacy-meta/tests/test-task-01.php`
+- **نتایج تست:**
+  - شرط ۱ (کلاس‌های Projects و ProjectTaxonomies): OK
+  - شرط ۲ (پارامترهای ثبت CPT projects و rewrite بدون front): OK
+  - شرط ۳ (تکسونومی‌های project_type و city): OK
+  - شرط ۴ (ستون‌های ادمین و فیلترهای دراپ‌داون): OK
+  - شرط ۵ (یکپارچگی در Theme.php و بررسی نحو): OK
+- **باگ‌ها و خوداصلاحی:** در بررسی اولیه شرط ۲، فاصله اضافی در آرایه ری‌رایت با رگولار اکسپرشن تطبیق داده شد و هر ۵ شرط پاس شدند.
+- **وضعیت نهایی:** PASSED

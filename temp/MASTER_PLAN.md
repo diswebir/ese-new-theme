@@ -7,8 +7,8 @@
 ## وضعیت کلی پیشرفت پروژه (Progress Overview)
 
 - **فازهای تکمیل‌شده:** ۲ از ۸
-- **تسک‌های تکمیل‌شده:** ۶ از ۲۴
-- **پیشرفت کل:** ۲۵٪
+- **تسک‌های تکمیل‌شده:** ۷ از ۲۴
+- **پیشرفت کل:** ۲۹.۱٪
 
 ---
 
@@ -29,13 +29,7 @@
 ---
 
 ## Phase 3: معماری داده‌ها، CPTها، تکسونومی‌ها و متاباکس‌های سازگار با دیتابیس زنده (`[IN_PROGRESS]`)
-- [ ] **Task 2.3:** ساخت موتور مدیریت سکشن‌های صفحات (`inc/Admin/SectionManager.php`) با قابلیت فعال/غیرفعال‌سازی، جابجایی ترتیب (Drag & Drop) و ویرایش محتوای سکشن‌ها. `[PENDING]`
-- [ ] **تست جامع پایان فاز ۲ (`run-phase-02-tests.sh`):** تست امنیت، ذخیره و خواندن تنظیمات، و عملکرد Section Manager. `[PENDING]`
-
----
-
-## Phase 3: معماری داده‌ها، CPTها، تکسونومی‌ها و متاباکس‌های سازگار با دیتابیس زنده (`[PENDING]`)
-- [ ] **Task 3.1:** ثبت کدنویسی‌شده CPT `projects`، تکسونومی‌های `project_type` و `city`، تنظیمات Rewrite برای `product_cat` و فیلترهای ستون ادمین. `[PENDING]`
+- [x] **Task 3.1:** ثبت کدنویسی‌شده CPT `projects`، تکسونومی‌های `project_type` و `city`، تنظیمات Rewrite برای `product_cat` و فیلترهای ستون ادمین. `[PASSED]`
 - [ ] **Task 3.2:** ساخت متاباکس اختصاصی محصولات (`inc/Admin/ProductMetaboxes.php`) متصل به تمامی کلیدهای دیتابیس فعلی (`gs1_id`, `zireonvan`, `english_titl`, `galerry_produ`, `true_sale`, `product-feature` و...). `[PENDING]`
 - [ ] **Task 3.3:** ساخت متاباکس پروژه‌ها (`second-image` تا `six-image` با `foure-image`, `finish-pro-time`, `mortabet_mahsole_2`)، سوالات متداول دسته محصول، تگ‌های Hreflang و شمارنده بازدید. `[PENDING]`
 - [ ] **تست جامع پایان فاز ۳ (`run-phase-03-tests.sh`):** تست یکپارچگی دیتابیس و سازگاری ۱۰۰٪ با ساختار دیتای JetEngine. `[PENDING]`

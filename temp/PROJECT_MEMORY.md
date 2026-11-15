@@ -6,27 +6,31 @@
 
 ## ۱. وضعیت جاری پروژه (Current Status)
 
-- **فازهای تکمیل‌شده:** `Phase 1: زیرساخت هسته و دارایی‌ها` `[PASSED - 100%]` و `Phase 2: مهندسی داشبورد اختصاصی و Section Builder` `[PASSED - 100%]`
-- **فاز جاری در دست اقدام:** `Phase 3: معماری داده‌ها، CPTها، تکسونومی‌ها و متاباکس‌های سازگار با دیتابیس زنده`
-- **تسک جاری بعدی:** `Task 3.1: ثبت Native پست‌تایپ projects و تکسونومی‌های project_type و city`
-- **پیشرفت کلی پروژه:** ۶ از ۲۴ تسک (۲۵٪)
+- **مرحله کنونی:** `Phase 3: معماری داده‌ها، CPTها، تکسونومی‌ها و متاباکس‌های سازگار با دیتابیس زنده`
+- **آخرین تسک پاس‌شده:** `Task 3.1: ثبت Native پست‌تایپ projects و تکسونومی‌های project_type و city` `[PASSED]`
+- **تسک جاری بعدی:** `Task 3.2: ساخت متاباکس اختصاصی محصولات متصل به کلیدهای دیتابیس زنده JetEngine`
+- **وضعیت فاز ۳:** ۱ از ۳ تسک تکمیل شده (۳۳٪)
+- **پیشرفت کل پروژه:** ۷ از ۲۴ تسک (۲۹.۱٪)
 
 ---
 
-## ۲. خلاصه دستاوردهای فاز ۲ (Custom Admin Dashboard & Section Builder)
+## ۲. خلاصه دستاوردهای فاز ۳ تا این لحظه
 
-1. **Task 2.1 `[PASSED]`:**
-   - پنل داشبورد اختصاصی «عرفان صنعت» در پیشخوان وردپرس با ذخیره سریع ایجکس و اعتبارسنجی Nonce.
-   - توابع کمکی `es_option()` و `es_set_option()` و `es_asset()` در `inc/Helpers.php` مجهز به کش استاتیک در حافظه و پشتیبانی از دات-نوتیشن.
-2. **Task 2.2 `[PASSED]`:**
-   - استقرار ۷ تب مدیریتی سراسری در `inc/Admin/views/tabs/` شامل اطلاعات عمومی، هدر، مگامنو، فوتر، اطلاعات تماس، شبکه‌های اجتماعی و اسکریپت‌های سفارشی با مقادیر فال‌بک استاتیک.
-3. **Task 2.3 `[PASSED]`:**
-   - پیاده‌سازی موتور `SectionManager.php` برای رندر پویای ۱۵ سکشن مستقل صفحه اصلی بر اساس ترتیب و فعال/غیرفعال‌سازی در پیشخوان ادمین.
-   - پاس شدن موفق سوئیت تست جامع پایان فاز ۲ ([`temp/phase-02-custom-admin-dashboard/run-02-tests.php`](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/temp/phase-02-custom-admin-dashboard/run-02-tests.php)).
+- **Task 3.1 `[PASSED]`:**
+  - ثبت CPT اختصاصی `projects` با اسلاگ بدون پیشوند `/projects/`، آیکون `dashicons-screenoptions` و پشتیبانی کامل REST و فیلدهای سفارشی.
+  - ثبت دو تکسونومی سلسله‌مراتبی `project_type` و `city` با اسلاگ‌های بدون پیشوند.
+  - افزودن ستون‌های سفارشی جدول ادمین (تصویر بندانگشتی، تاریخ تکمیل، کلید مشترک ترجمه `same_key_hrefl` و بازدید `number2-viewc`) به همراه فیلترهای دراپ‌داون تکسونومی‌ها.
+  - فیلتر تضمینی پیوند یکتای دسته‌های محصول ووکامرس روی `/product_cat/.../`.
 
 ---
 
-## ۳. جزئیات تسک بعدی در فاز ۳
+## ۳. گام بعدی (Next Step)
 
-- **تسک:** `Task 3.1: ثبت Native پست‌تایپ projects و تکسونومی‌های project_type و city (inc/PostTypes/Projects.php, inc/Taxonomies/ProjectTaxonomies.php)`
-- **هدف:** ثبت کدهای Native برای CPT پروژه‌ها (`projects`) با اسلاگ `/projects/` بدون پیشوند، تکسونومی‌های `project_type` و `city`، ساختار Rewrite دسته‌های محصول (`product_cat`)، و فیلترهای تکسونومی و ستون کلید ترجمه `same_key_hrefl` در لیست ادمین.
+اجرای چرخه تسک ۳.۲:
+- ساخت ماژول `inc/Admin/ProductMetaboxes.php` برای مدیریت تمامی کلیدهای متای فعلی محصولات در دیتابیس زنده:
+  - شناسه‌های صنعتی و قانونی: `gs1_id`, `national_code`, `hs_id`, `isic_id`, `cpc_id`, `product_id`.
+  - عناوین و فروش: `zireonvan`, `english_titl`, `before-sale-c`, `true_sale`.
+  - فایل و گالری: `product-catalog-file`, `galerry_produ`.
+  - روابط: `project-ids`, `usage_countr`.
+  - فیلدهای تکرارشونده (Repeaters): `product-feature` (مشخصات)، `product-feature2_copy` (با کلید `vaule_of_variable`)، `usage_product` (کاربردها)، `faq` (سوالات متداول).
+- نوشتن اسکریپت تست `test-task-02.php` و اجرای چرخه Red-Green-Refactor.
