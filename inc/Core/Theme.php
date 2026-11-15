@@ -41,6 +41,7 @@ class Theme {
     public function boot(): void {
         $this->defineConstants();
         $this->initHooks();
+        DeBloat::init();
     }
 
     /**
