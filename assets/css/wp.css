@@ -45,7 +45,13 @@
   border-radius: 1rem;
 }
 
-.woocommerce-notices-wrapper,
+.woocommerce-notices-wrapper:empty {
+  display: none;
+  margin: 0;
+  padding: 0;
+}
+
+.woocommerce-notices-wrapper:not(:empty),
 .woocommerce-message,
 .woocommerce-info,
 .woocommerce-error {
@@ -515,7 +521,8 @@
   overflow: hidden;
 }
 
-.onsale {
+.esp-product-single .onsale,
+.esp-woo .onsale {
   position: absolute;
   top: 10px;
   right: 10px;

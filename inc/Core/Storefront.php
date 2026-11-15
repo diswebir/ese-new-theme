@@ -117,17 +117,6 @@ final class Storefront
 
         $html = preg_replace('/<main\b/', '<main id="primary"', $html, 1) ?? $html;
 
-        $count = 0;
-        if (function_exists('WC') && WC()->cart) {
-            $count = (int) WC()->cart->get_cart_contents_count();
-        }
-        $html = preg_replace(
-            '/(<span data-header-cart-badge="true"[^>]*>)(.*?)(<\/span>)/u',
-            '${1}' . self::fa((string) $count) . '${3}',
-            $html,
-            1
-        ) ?? $html;
-
         return self::markActive($html);
     }
 
@@ -383,6 +372,16 @@ final class Storefront
             $inactive . '">صفحه اصلی',
             $html
         );
+
+        $mobileOn  = 'border-emerald-200 bg-emerald-50 text-emerald-900';
+        $mobileOff = 'border-slate-200/80 bg-white text-slate-900 hover:bg-slate-50';
+        if (!is_front_page()) {
+            $html = str_replace(
+                $mobileOn . '"><span>صفحه اصلی</span>',
+                $mobileOff . '"><span>صفحه اصلی</span>',
+                $html
+            );
+        }
 
         $item = '';
         if (is_front_page()) {

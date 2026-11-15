@@ -364,9 +364,6 @@ final class Front
             $fragments['a.esp-cartbtn'] = $html;
         }
 
-        $count = (function_exists('WC') && WC()->cart) ? (int) WC()->cart->get_cart_contents_count() : 0;
-        $fragments['span[data-header-cart-badge="true"]'] = '<span data-header-cart-badge="true" class="absolute -top-1.5 -right-1.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-emerald-700 px-1 text-[10px] font-black text-white shadow-xs ring-2 ring-white tabular-nums xl:static xl:h-5 xl:min-w-5 xl:text-[10.5px] xl:shadow-none xl:ring-0">' . esc_html(Storefront::fa((string) $count)) . '</span>';
-
         return $fragments;
     }
 

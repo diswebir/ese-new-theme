@@ -133,7 +133,9 @@ Apply to Posts, Pages, Products, Projects, **and** Taxonomies:
 - Brand tokens: background `#f6f8f7`, ink `#1e293b`, emerald `#00b140` / `#007d2d` (not gold)
 - HTML chrome lives in `template-parts/ese/` and must keep the same classes / `data-*` hooks as the mirror
 - `Storefront::rewrite()` maps relative `images/` and `*.html` onto the theme URI / pretty permalinks. It must **not** run a second global `assets/` replace after injecting `…/assets/images/` (that double-prefixes every image URL)
-- Dequeue `wp-block-library` and WooCommerce storefront CSS so they cannot restyle the Tailwind skin
+- Do not PHP-overwrite the header cart badge; `ese.js` owns it (empty cart stays the mirror `۳`)
+- Hide the WP admin bar on the front; strip body classes to the three Tailwind utilities from the mirror
+- Dequeue `wp-block-library`, global/classic styles, and WooCommerce storefront CSS so they cannot restyle the Tailwind skin
 - Vanilla ES6+ JS — **zero jQuery** in custom scripts
 - Menu location slugs **exactly**: `main-mega-menu`, `فهرست موبایل`, `landing`
 

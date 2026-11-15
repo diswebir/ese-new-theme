@@ -29,7 +29,8 @@ final class Optimizer
     public function hooks(): void
     {
         add_action('init', [$this, 'cleanHead']);
-        add_action('wp_enqueue_scripts', [$this, 'dequeueNoise'], 100);
+        add_action('after_setup_theme', [$this, 'stripCoreStyles'], 20);
+        add_action('wp_enqueue_scripts', [$this, 'dequeueNoise'], 999);
         add_action('wp_default_scripts', [$this, 'dropJqueryMigrate']);
         add_filter('the_generator', [$this, 'generator']);
         add_filter('xmlrpc_methods', [$this, 'disablePingback']);
@@ -37,6 +38,7 @@ final class Optimizer
         add_filter('emoji_svg_url', [$this, 'emojiSvg']);
         add_action('wp_enqueue_scripts', [$this, 'disableDashiconsForGuests'], 100);
         add_filter('woocommerce_enqueue_styles', [$this, 'dropWooStyles'], 100);
+        add_filter('should_load_block_editor_scripts_and_styles', [$this, 'frontBlockAssets']);
     }
 
     public function cleanHead(): void
@@ -90,6 +92,29 @@ final class Optimizer
         return Options::bool('optimizer.emoji', true) ? '' : $url;
     }
 
+    public function stripCoreStyles(): void
+    {
+        if (!Options::bool('optimizer.block_styles', true)) {
+            return;
+        }
+
+        remove_action('wp_enqueue_scripts', 'wp_enqueue_global_styles');
+        remove_action('wp_enqueue_scripts', 'wp_enqueue_classic_theme_styles');
+        remove_action('wp_enqueue_scripts', 'wp_enqueue_global_styles_custom_css');
+        remove_action('wp_footer', 'wp_enqueue_global_styles', 1);
+        remove_action('wp_body_open', 'wp_global_styles_render_svg_filters');
+        remove_action('wp_head', 'wp_global_styles_render_svg_filters');
+    }
+
+    public function frontBlockAssets(bool $load): bool
+    {
+        if (is_admin()) {
+            return $load;
+        }
+
+        return Options::bool('optimizer.block_styles', true) ? false : $load;
+    }
+
     public function dequeueNoise(): void
     {
         if (is_admin()) {
@@ -102,6 +127,10 @@ final class Optimizer
             wp_dequeue_style('classic-theme-styles');
             wp_dequeue_style('global-styles');
             wp_dequeue_style('core-block-supports');
+            wp_dequeue_style('global-styles-inline');
+            wp_deregister_style('global-styles');
+            wp_deregister_style('classic-theme-styles');
+            wp_deregister_style('wp-block-library');
         }
 
         wp_dequeue_style('woocommerce-general');

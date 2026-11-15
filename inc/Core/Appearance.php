@@ -28,13 +28,14 @@ final class Appearance
 
     public function hooks(): void
     {
-        add_action('wp_head', [$this, 'printCssVars'], 4);
         add_action('admin_head', [$this, 'printCssVars']);
         add_filter('theme_mod_custom_logo', [$this, 'filterLogo']);
         add_filter('get_site_icon_url', [$this, 'filterFavicon'], 10, 2);
         add_filter('body_class', [$this, 'bodyClass']);
         add_filter('body_class', [$this, 'stripWooClasses'], 99);
+        add_filter('body_class', [$this, 'mirrorBodyClass'], 1000);
         add_filter('language_attributes', [$this, 'languageAttributes']);
+        add_filter('show_admin_bar', [$this, 'hideAdminBar']);
     }
 
     public function printCssVars(): void
@@ -161,5 +162,31 @@ final class Appearance
             $classes,
             static fn(string $class): bool => !str_starts_with($class, 'woocommerce')
         ));
+    }
+
+    /**
+     * Admin bar injects html { margin-top: 32px !important } and a 32px bar.
+     * That is a guaranteed pixel miss vs static-mirror for logged-in users.
+     */
+    public function hideAdminBar(bool $show): bool
+    {
+        if (is_admin()) {
+            return $show;
+        }
+
+        return false;
+    }
+
+    /**
+     * static-mirror body is exactly these three Tailwind utilities.
+     *
+     * @param array<int, string> $classes
+     * @return array<int, string>
+     */
+    public function mirrorBodyClass(array $classes): array
+    {
+        unset($classes);
+
+        return ['bg-[#f6f8f7]', 'text-[#1e293b]', 'antialiased'];
     }
 }
