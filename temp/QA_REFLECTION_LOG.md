@@ -159,3 +159,27 @@
   - شرط ۵ (یکپارچگی در Theme.php و بررسی نحو): OK
 - **باگ‌ها و خوداصلاحی:** در بررسی اولیه شرط ۲، فاصله اضافی در آرایه ری‌رایت با رگولار اکسپرشن تطبیق داده شد و هر ۵ شرط پاس شدند.
 - **وضعیت نهایی:** PASSED
+
+---
+
+### [TASK-3.2]: ساخت متاباکس‌های اختصاصی محصولات سازگار ۱۰۰٪ با کلیدهای دیتابیس JetEngine
+- **تاریخ و زمان:** 2026-11-15 08:10
+- **ورودی‌ها و فایل‌های مرجع:** مستند `temp/DATA_BLUEPRINT.md`، دیتابیس محصولات ووکامرس، ساختارهای JetEngine
+- **زنجیره تفکر (Chain-of-Thought):**
+  - ایجاد کلاس `inc/Admin/ProductMetaboxes.php` برای مدیریت جامع کلیدهای متای محصولات ووکامرس در ۶ تب تفکیک‌شده:
+    1. عناوین و بازرگانی: `zireonvan`, `english_titl`, `true_sale` (کنترل سوئیچ خرید آنلاین به استعلام قیمت), `before-sale-c`.
+    2. شناسه‌های صنعتی و بین‌المللی: `gs1_id`, `national_code`, `hs_id`, `isic_id`, `cpc_id`, `product_id`.
+    3. کاتالوگ و گالری: `product-catalog-file`, `galerry_produ`.
+    4. مشخصات فنی تکرارشونده: `product-feature`, `product-feature2_copy` (با زیرکلیدهای `add-new-feature` و `vaule_of_variable`), `usage_product`.
+    5. روابط: `project-ids`, `usage_countr`.
+    6. سوالات متداول: `faq` (`name_question`, `answer_question`).
+  - متد رمزگشایی چندگانه `decodeMeta()` جهت پشتیبانی همزمان از دیتای سریالایز شده PHP و JSON ذخیره‌شده توسط JetEngine.
+  - فرآیند ذخیره‌سازی امن با تایید Nonce، بررسی دسترسی `edit_post` و نادیده‌گرفتن Autosafe.
+- **اسکریپت تست اجرا شده:** `temp/phase-03-cpt-and-legacy-meta/tests/test-task-02.php`
+- **نتایج تست:**
+  - شرط ۱ (کلاس ProductMetaboxes): OK
+  - شرط ۲ (کلیدهای صنعتی و تجاری دقیق): OK
+  - شرط ۳ (فیلدهای تکرارشونده و روابط): OK
+  - شرط ۴ (امنیت Nonce و Capability): OK
+  - شرط ۵ (یکپارچگی در Theme.php و عدم خطای نحو): OK
+- **وضعیت نهایی:** PASSED

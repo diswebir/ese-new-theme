@@ -52,6 +52,7 @@ class Theme {
         // Boot admin modules if in WP Admin
         if (is_admin()) {
             \ErfanSanat\Theme\Admin\ThemeOptions::init();
+            \ErfanSanat\Theme\Admin\ProductMetaboxes::init();
         }
     }
 
