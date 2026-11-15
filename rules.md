@@ -233,3 +233,20 @@ languages/                     # .pot/.po/.mo for text domain `erfansanat-pro`
 | Date | Decision | Rationale |
 |---|---|---|
 | 2026-10-14 | Initial ruleset committed as `rules.md` | Bootstrap of `erfansanat-pro` theme architecture & frozen data contract |
+
+### Native quantity-rule extension (2026-10-14)
+
+The blueprint contains no WPC Product Quantity keys. To avoid guessing or overwriting
+unknown plugin data, the native replacement uses three **additional, optional**
+`product` post-meta keys (positive integers): `_erfansanat_qty_min`,
+`_erfansanat_qty_max`, `_erfansanat_qty_step`. Empty/zero maximum means no additional
+cap; minimum and step default to 1. Variation values inherit from the parent when
+absent. Step is measured from the minimum. WooCommerce stock and sold-individually
+constraints continue to apply. Rules are entered in the native product meta box and
+validated on add-to-cart, cart update and checkout. Existing WPC settings are not
+automatically migrated: their actual keys must be supplied before a migration can be
+written. No legacy key is changed or removed.
+
+| Date | Decision | Rationale |
+|---|---|---|
+| 2026-10-14 | Add the three optional `_erfansanat_qty_*` keys above | Provide editable native rules without inventing a legacy WPC schema or altering any frozen key. |

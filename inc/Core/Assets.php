@@ -184,13 +184,7 @@ final class Assets implements Bootable {
 	 * Determine whether the current view renders a Swiper slider.
 	 */
 	private function needs_slider(): bool {
-		$needs = is_front_page()
-			|| is_home()
-			|| is_archive()
-			|| is_singular()
-			|| is_search()
-			|| is_tax()
-			|| (function_exists('is_shop') && (is_shop() || (function_exists('is_product_taxonomy') && is_product_taxonomy())));
+		$needs = is_singular('projects');
 
 		/**
 		 * Filters whether Swiper should be enqueued for the current request.

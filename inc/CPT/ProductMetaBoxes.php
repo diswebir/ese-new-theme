@@ -39,6 +39,15 @@ final class ProductMetaBoxes extends MetaBox {
 	protected function boxes(): array {
 		return array(
 			array(
+				'id' => 'erfansanat-quantity',
+				'title' => __('قواعد تعداد سفارش', 'erfansanat-pro'),
+				'fields' => array(
+					array('key' => Keys::QUANTITY_MIN, 'type' => 'number', 'label' => __('حداقل تعداد (خالی: پیش‌فرض ووکامرس)', 'erfansanat-pro'), 'min' => 1),
+					array('key' => Keys::QUANTITY_MAX, 'type' => 'number', 'label' => __('حداکثر تعداد (خالی: بدون محدودیت اضافی)', 'erfansanat-pro'), 'min' => 0),
+					array('key' => Keys::QUANTITY_STEP, 'type' => 'number', 'label' => __('گام تعداد (خالی: یک)', 'erfansanat-pro'), 'min' => 1),
+				),
+			),
+			array(
 				'id'          => 'erfansanat-product-identifiers',
 				'title'       => __('شناسه‌های فنی و اطلاعات محصول', 'erfansanat-pro'),
 				'context'     => 'normal',

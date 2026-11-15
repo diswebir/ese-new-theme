@@ -1,3 +1,32 @@
+/* vazirmatn-arabic-wght-normal */
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(../fonts/vazirmatn-arabic-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1;
+}
+
+/* vazirmatn-latin-ext-wght-normal */
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(../fonts/vazirmatn-latin-ext-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+
+/* vazirmatn-latin-wght-normal */
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(../fonts/vazirmatn-latin-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -273,7 +302,7 @@
 	/* ── Content reveal ─────────────────────────────────────────────────── */
 
 	[data-es-reveal] {
-		@apply opacity-0;
+		@apply opacity-100;
 	}
 
 	[data-es-reveal].is-visible {
@@ -308,4 +337,62 @@
 
 .swiper-pagination-bullet-active {
 	@apply bg-brass-500 opacity-100;
+}
+
+@layer components {
+	.es-input {
+		@apply rounded-lg border border-graphite-200 bg-white px-4 py-3 text-graphite-900;
+	}
+	.es-filter-bar {
+		@apply flex flex-col gap-4 rounded-card bg-graphite-50 p-5 md:flex-row md:items-end;
+	}
+	.es-search-form { @apply relative; }
+	.es-live-results { @apply absolute top-full z-50 mt-2 w-full rounded-card border border-graphite-200 bg-white p-2 shadow-card; }
+	.es-live-results a { @apply block rounded-lg px-4 py-3 text-sm hover:bg-graphite-50; }
+	.es-prose { @apply leading-8 text-graphite-700; }
+	.es-prose > * + * { @apply mt-5; }
+	.es-prose h2 { @apply mt-10 text-2xl; }
+	.es-prose h3 { @apply mt-8 text-xl; }
+	.es-prose a { @apply text-brass-600 underline underline-offset-4; }
+	.es-prose ul { @apply list-disc ps-6; }
+	.es-prose ol { @apply list-decimal ps-6; }
+	.es-prose blockquote { @apply border-s-4 border-brass-400 bg-graphite-50 p-6; }
+	.es-prose iframe { @apply max-w-full; }
+	.es-prose input:not([type='checkbox']):not([type='radio']), .es-prose textarea { @apply es-input max-w-full; }
+	.es-prose input[type='submit'] { @apply es-btn es-btn-primary cursor-pointer; }
+	.es-pagination .nav-links, .es-pagination { @apply flex flex-wrap justify-center gap-3; }
+	.es-pagination a, .es-pagination span, .es-pagination button { @apply inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-graphite-200 px-3 py-2; }
+	.es-pagination .current { @apply border-graphite-950 bg-graphite-950 text-white; }
+	.es-spec-table { @apply w-full border-collapse text-start text-sm; }
+	.es-spec-table th, .es-spec-table td { @apply border-b border-graphite-100 px-5 py-4 text-start; }
+	.es-spec-table th { @apply w-1/3 bg-graphite-50 font-semibold; }
+	.es-swatches { @apply my-3 flex flex-wrap gap-2; }
+	.es-swatch { @apply rounded-lg border border-graphite-200 px-4 py-2 text-sm transition-colors hover:border-brass-500 disabled:cursor-not-allowed disabled:opacity-40; }
+	.es-swatch[aria-pressed='true'] { @apply border-brass-600 bg-brass-50 text-graphite-950 ring-1 ring-brass-600; }
+	.es-surface-dark h1, .es-surface-dark h2 { @apply text-white; }
+	.es-menu--primary > .menu-item-has-children { position: static; }
+	.es-menu--primary > .menu-item-has-children > .sub-menu { @apply grid grid-cols-3 gap-4 p-6; inset-inline: 2rem; top: 100%; }
+	.es-menu--primary .sub-menu .sub-menu { @apply mt-2 space-y-1 border-s border-graphite-100 ps-2; }
+	.es-menu--primary .sub-menu .sub-menu a { @apply font-normal; }
+	.woocommerce ul.products { @apply grid gap-6 sm:grid-cols-2 lg:grid-cols-3; }
+	.woocommerce ul.products::before, .woocommerce ul.products::after { display: none !important; }
+	.woocommerce ul.products li.product { float: none !important; width: auto !important; margin: 0 !important; }
+	.woocommerce ul.products li.product img { @apply rounded-lg; }
+	.woocommerce ul.products li.product .woocommerce-loop-product__title { @apply text-lg leading-7; }
+	.woocommerce ul.products li.product .price { @apply my-3 text-base text-brass-600; }
+	.woocommerce a.button, .woocommerce button.button, .woocommerce input.button { @apply rounded-lg bg-graphite-950 px-5 py-3 font-semibold text-white; }
+	.woocommerce input.input-text, .woocommerce select, .woocommerce textarea { @apply es-input; }
+	.woocommerce div.product .woocommerce-tabs { @apply pt-8; }
+	.woocommerce div.product .woocommerce-tabs .panel { @apply leading-8; }
+	.woocommerce div.product .woocommerce-tabs .panel h2 { @apply mb-6 text-2xl; }
+	.woocommerce .quantity input.qty { @apply min-w-20; }
+	.woocommerce .woocommerce-breadcrumb { @apply mb-8 text-sm; }
+}
+
+@layer components {
+	.es-swatch img { @apply inline-block h-10 w-10 rounded object-cover me-2; }
+}
+
+@layer components {
+	.es-color-chip { @apply me-2 inline-block h-5 w-5 rounded-full border border-graphite-200 align-middle; background-color: var(--es-chip-color); }
 }

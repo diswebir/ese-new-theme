@@ -1,0 +1,1043 @@
+# Erfan Sanat Pro translation template.
+# Copyright (C) Erfan Sanat
+# This file is distributed under GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: erfansanat-pro 1.0.0\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: erfansanat-pro\n"
+
+#: inc/Meta/AjaxSearch.php:190 inc/Meta/FieldRenderer.php:424
+#, php-format
+msgid "(بدون عنوان) #%d"
+msgstr ""
+
+#: inc/Meta/AjaxSearch.php:240
+#, php-format
+msgid "%1$s · شناسه %2$d"
+msgstr ""
+
+#: footer.php:106
+#, php-format
+msgid "© %1$s %2$s — تمامی حقوق محفوظ است."
+msgstr ""
+
+#: index.php:40
+msgid "آخرین مطالب"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:317
+msgid "آرایه شناسه‌های تاکسونومی project_type؛ نمونه: صنعتی، تجاری، ورزشی."
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:111
+msgid "آرشیو پروژه‌ها"
+msgstr ""
+
+#: inc/Core/Assets.php:257
+msgid "آیا از حذف این ردیف مطمئن هستید؟"
+msgstr ""
+
+#: inc/Core/Setup.php:180
+msgid "ابزارک‌های ستون کناری صفحات فروشگاه و دسته‌بندی محصولات."
+msgstr ""
+
+#: inc/Core/Setup.php:191
+msgid "ابزارک‌های ستون کناری نوشته‌ها و آرشیو وبلاگ."
+msgstr ""
+
+#: index.php:81
+msgid "ادامه مطلب"
+msgstr ""
+
+#: template-parts/product-filters.php:12
+msgid "ارزان‌ترین"
+msgstr ""
+
+#: 404.php:5
+msgid "از جستجو استفاده کنید یا به صفحهٔ اصلی برگردید."
+msgstr ""
+
+#: template-parts/product-filters.php:10
+msgid "از قیمت"
+msgstr ""
+
+#: header.php:120
+msgid "استعلام قیمت"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:110
+msgid "استفاده به‌عنوان تصویر شاخص پروژه"
+msgstr ""
+
+#: archive-projects.php:13 template-parts/product-filters.php:13
+msgid "اعمال فیلتر"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:98
+msgid "افزودن پروژه"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:99
+msgid "افزودن پروژه جدید"
+msgstr ""
+
+#: inc/Meta/FieldRenderer.php:356
+msgid "افزودن تصاویر"
+msgstr ""
+
+#: inc/Core/Assets.php:255 inc/Meta/RepeaterField.php:62
+msgid "افزودن ردیف"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:178
+msgid "افزودن شهر جدید"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:142
+msgid "افزودن نوع پروژه جدید"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:154
+msgid "افزودن یا حذف انواع پروژه"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:190
+msgid "افزودن یا حذف شهرها"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:155
+msgid "انتخاب از پرکاربردترین انواع پروژه"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:191
+msgid "انتخاب از پرکاربردترین شهرها"
+msgstr ""
+
+#: inc/Core/Assets.php:252
+msgid "انتخاب تصاویر"
+msgstr ""
+
+#: inc/Core/Assets.php:251 inc/Meta/FieldRenderer.php:318
+msgid "انتخاب تصویر"
+msgstr ""
+
+#: inc/Core/Assets.php:253 inc/Meta/FieldRenderer.php:387
+msgid "انتخاب فایل"
+msgstr ""
+
+#: inc/Meta/RepeaterField.php:115
+msgid "انتقال به بالا"
+msgstr ""
+
+#: inc/Meta/RepeaterField.php:116
+msgid "انتقال به پایین"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:135 inc/CPT/ProjectsCPT.php:137
+msgid "انواع پروژه"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:153
+msgid "انواع پروژه را با کاما جدا کنید."
+msgstr ""
+
+#: 404.php:5
+msgid "این صفحه پیدا نشد"
+msgstr ""
+
+#: inc/CPT/TermMetaBoxes.php:250
+msgid "این نشانی به‌عنوان x-default نیز چاپ می‌شود."
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:114
+msgid "بارگذاری‌شده در این پروژه"
+msgstr ""
+
+#: header.php:129 inc/Core/Assets.php:232
+msgid "باز کردن منو"
+msgstr ""
+
+#: inc/CPT/TermMetaBoxes.php:272 inc/Meta/SharedMetaBoxes.php:98
+msgid "بازدید دوم (number2-viewc)"
+msgstr ""
+
+#: inc/CPT/TermMetaBoxes.php:271 inc/Meta/SharedMetaBoxes.php:97
+msgid "بازدید کل (number-viewc)"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:151
+msgid "بازگشت به انواع پروژه"
+msgstr ""
+
+#: footer.php:114
+msgid "بازگشت به بالا"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:187
+msgid "بازگشت به شهرها"
+msgstr ""
+
+#: inc/Meta/FieldRenderer.php:494
+#, php-format
+msgid "بازنشانی «%s»"
+msgstr ""
+
+#: inc/Woo/Purchasing.php:58
+msgid "بدون محدودیت اضافی"
+msgstr ""
+
+#: inc/Meta/FieldRenderer.php:459
+msgid "برای جستجو تایپ کنید…"
+msgstr ""
+
+#: header.php:149 inc/Core/Assets.php:233
+msgid "بستن منو"
+msgstr ""
+
+#: index.php:97 template-parts/results.php:8
+msgid "بعدی"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:177
+msgid "به‌روزرسانی شهر"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:141
+msgid "به‌روزرسانی نوع پروژه"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:309
+msgid "به‌صورت آرایه شناسه‌های پروژه ذخیره می‌شود."
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:288 inc/CPT/TermMetaBoxes.php:208
+msgid "پاسخ"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:282 inc/CPT/TermMetaBoxes.php:202
+msgid "پرسش"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:275
+msgid "پرسش و پاسخ‌ها"
+msgstr ""
+
+#: template-parts/faq.php:11 template-parts/faq.php:12
+msgid "پرسش‌های متداول"
+msgstr ""
+
+#: inc/CPT/TermMetaBoxes.php:195
+msgid "پرسش‌های متداول دسته"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:74
+msgid "پرسش‌های متداول محصول"
+msgstr ""
+
+#: header.php:57
+msgid "پرش به محتوای اصلی"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:94 inc/CPT/ProjectsCPT.php:96
+msgid "پروژه"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:119
+msgid "پروژه به‌روزرسانی شد."
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:101
+msgid "پروژه جدید"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:118
+msgid "پروژه منتشر شد."
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:106
+msgid "پروژه‌ای در زباله‌دان یافت نشد."
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:105
+msgid "پروژه‌ای یافت نشد."
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:93 inc/CPT/ProjectsCPT.php:95 single-projects.php:10
+msgid "پروژه‌ها"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:81
+msgid "پروژه‌ها و کاربردهای مرتبط"
+msgstr ""
+
+#: front-page.php:6
+msgid "پروژه‌های اجراشده"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:60
+msgid "پروژه‌های اجراشده و نمونه‌کارهای عرفان صنعت اصفهان."
+msgstr ""
+
+#: front-page.php:12
+msgid "پروژه‌های اخیر"
+msgstr ""
+
+#: archive-projects.php:7
+msgid "پروژه‌های عرفان صنعت"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:308 inc/Woo/ProductContent.php:34
+msgid "پروژه‌های مرتبط"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:150
+msgid "پیمایش فهرست انواع پروژه"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:116
+msgid "پیمایش فهرست پروژه‌ها"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:186
+msgid "پیمایش فهرست شهرها"
+msgstr ""
+
+#: index.php:98
+msgid "پیمایش نوشته‌ها"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:120
+msgid "پیوند پروژه"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:121
+msgid "پیوندی به یک پروژه."
+msgstr ""
+
+#: template-parts/product-filters.php:11
+msgid "تا قیمت"
+msgstr ""
+
+#: front-page.php:12
+msgid "تازه‌های محصولات"
+msgstr ""
+
+#: inc/Meta/AjaxSearch.php:140
+msgid "تاکسونومی نامعتبر است."
+msgstr ""
+
+#: inc/CPT/ProjectMetaBoxes.php:46
+msgid "تصاویر گالری پروژه، دقیقاً روی همان کلیدهای متای پیشین ذخیره می‌شوند (second-image تا six-image)."
+msgstr ""
+
+#: single-projects.php:16
+msgid "تصویر بعدی"
+msgstr ""
+
+#: inc/CPT/ProjectMetaBoxes.php:96
+msgid "تصویر پنجم گالری"
+msgstr ""
+
+#: inc/CPT/ProjectMetaBoxes.php:89
+msgid "تصویر چهارم گالری"
+msgstr ""
+
+#: inc/CPT/ProjectMetaBoxes.php:77
+msgid "تصویر دوم گالری"
+msgstr ""
+
+#: inc/CPT/ProjectMetaBoxes.php:83
+msgid "تصویر سوم گالری"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:107
+msgid "تصویر شاخص پروژه"
+msgstr ""
+
+#: inc/CPT/TermMetaBoxes.php:183
+msgid "تصویر شاخص دسته"
+msgstr ""
+
+#: inc/CPT/ProjectMetaBoxes.php:102
+msgid "تصویر ششم گالری"
+msgstr ""
+
+#: single-projects.php:16
+msgid "تصویر قبلی"
+msgstr ""
+
+#: inc/Meta/FieldRenderer.php:317
+msgid "تصویری انتخاب نشده است."
+msgstr ""
+
+#: inc/Woo/Purchasing.php:58
+#, php-format
+msgid "تعداد «%1$s» باید حداقل %2$s و با گام %3$s باشد. حداکثر: %4$s"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:108
+msgid "تعیین تصویر شاخص پروژه"
+msgstr ""
+
+#: header.php:171
+msgid "تعیین فهرست موبایل"
+msgstr ""
+
+#: footer.php:63
+msgid "تعیین منو لندینگ"
+msgstr ""
+
+#: header.php:94
+msgid "تعیین منوی اصلی (مگا منو)"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:160
+msgid "تنظیم‌نشده"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:168
+msgid "توضیح پیش از فروش (before-sale-c)"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:150
+msgid "توضیح یک‌خطی که زیر عنوان محصول نمایش داده می‌شود."
+msgstr ""
+
+#: template-parts/product-filters.php:12
+msgid "جدیدترین"
+msgstr ""
+
+#: inc/CPT/ProjectMetaBoxes.php:51
+msgid "جزئیات پروژه"
+msgstr ""
+
+#: searchform.php:8
+msgid "جستجو"
+msgstr ""
+
+#: header.php:107 searchform.php:7
+msgid "جستجو در سایت"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:146
+msgid "جستجوی انواع پروژه"
+msgstr ""
+
+#: archive-projects.php:10
+msgid "جستجوی پروژه"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:104
+msgid "جستجوی پروژه‌ها"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:182
+msgid "جستجوی شهرها"
+msgstr ""
+
+#: template-parts/product-filters.php:8
+msgid "جستجوی محصول"
+msgstr ""
+
+#: inc/Meta/SharedMetaBoxes.php:46
+msgid "چندزبانه، سئو و آمار بازدید"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:45
+msgid "حداقل تعداد (خالی: پیش‌فرض ووکامرس)"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:46
+msgid "حداکثر تعداد (خالی: بدون محدودیت اضافی)"
+msgstr ""
+
+#: inc/Core/Assets.php:254
+msgid "حذف"
+msgstr ""
+
+#: inc/Meta/FieldRenderer.php:320 inc/Meta/FieldRenderer.php:342
+msgid "حذف تصویر"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:109
+msgid "حذف تصویر شاخص پروژه"
+msgstr ""
+
+#: inc/Core/Assets.php:256 inc/Meta/RepeaterField.php:117
+msgid "حذف ردیف"
+msgstr ""
+
+#: inc/Meta/FieldRenderer.php:436
+msgid "حذف مورد"
+msgstr ""
+
+#: front-page.php:12
+msgid "دانش و مقالات"
+msgstr ""
+
+#: inc/Core/Assets.php:258
+msgid "در حال جستجو…"
+msgstr ""
+
+#: inc/Search/Catalog.php:42
+msgid "در حال دریافت…"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:276
+msgid "در کلید faq با زیرفیلدهای name_question و answer_question ذخیره می‌شود."
+msgstr ""
+
+#: inc/CPT/TermMetaBoxes.php:196
+msgid "در کلید faq همین تاکسونومی با ساختار item-N ذخیره می‌شود."
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:113
+msgid "درج در پروژه"
+msgstr ""
+
+#: footer.php:41
+msgid "درخواست مشاوره و استعلام"
+msgstr ""
+
+#: inc/Search/Catalog.php:42
+msgid "دریافت اطلاعات ناموفق بود. دوباره تلاش کنید."
+msgstr ""
+
+#: template-parts/product-summary.php:15
+msgid "دریافت کاتالوگ محصول"
+msgstr ""
+
+#: footer.php:46
+msgid "دسترسی سریع"
+msgstr ""
+
+#: inc/Meta/AjaxSearch.php:75 inc/Meta/AjaxSearch.php:144
+msgid "دسترسی کافی ندارید."
+msgstr ""
+
+#: template-parts/product-filters.php:9
+msgid "دسته‌بندی"
+msgstr ""
+
+#: front-page.php:10
+msgid "دسته‌بندی محصولات"
+msgstr ""
+
+#: comments.php:7
+msgid "دیدگاه‌ها"
+msgstr ""
+
+#: footer.php:70
+msgid "راه‌های ارتباطی"
+msgstr ""
+
+#: inc/Core/Assets.php:260 inc/Meta/RepeaterField.php:114
+msgid "ردیف"
+msgstr ""
+
+#: inc/CPT/ProjectMetaBoxes.php:118
+msgid "زمان اتمام پروژه"
+msgstr ""
+
+#: single-projects.php:12
+msgid "زمان تکمیل پروژه:"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:149
+msgid "زیرعنوان"
+msgstr ""
+
+#: header.php:113
+msgid "سبد خرید"
+msgstr ""
+
+#: index.php:112 sidebar.php:5
+msgid "ستون کناری"
+msgstr ""
+
+#: inc/Core/Setup.php:178
+msgid "ستون کناری فروشگاه"
+msgstr ""
+
+#: inc/Core/Setup.php:189
+msgid "ستون کناری وبلاگ"
+msgstr ""
+
+#: inc/CPT/TermMetaBoxes.php:266 inc/Meta/SharedMetaBoxes.php:92
+msgid "شمارنده بازدید"
+msgstr ""
+
+#: inc/Meta/SharedMetaBoxes.php:93
+msgid "شمارنده‌ها در همان کلیدهای متای قبلی ذخیره می‌شوند تا ابزارک‌ها و گزارش‌های موجود دست‌نخورده بمانند."
+msgstr ""
+
+#: inc/CPT/TermMetaBoxes.php:267
+msgid "شمارنده‌های تاکسونومی در همان کلیدهای متای قبلی ذخیره می‌شوند."
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:194
+msgid "شناسه تصاویر به‌صورت رشته جدا‌شده با کاما در کلید galerry_produ ذخیره می‌شود."
+msgstr ""
+
+#: inc/CPT/TermMetaBoxes.php:184
+msgid "شناسه تصویر در کلید thumbnail ذخیره می‌شود."
+msgstr ""
+
+#: inc/Core/ViewCounter.php:209
+msgid "شناسه نامعتبر است."
+msgstr ""
+
+#: template-parts/product-specs.php:9
+msgid "شناسه CPC"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:99 template-parts/product-specs.php:9
+msgid "شناسه GS1"
+msgstr ""
+
+#: template-parts/product-specs.php:9
+msgid "شناسه ISIC"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:52
+msgid "شناسه‌های فنی و اطلاعات محصول"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:172
+msgid "شهر"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:171
+msgid "شهرها"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:173
+msgid "شهرها (محل پروژه)"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:189
+msgid "شهرها را با کاما جدا کنید."
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:184
+msgid "شهری وجود ندارد."
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:183
+msgid "شهری یافت نشد."
+msgstr ""
+
+#: 404.php:5
+msgid "صفحهٔ اصلی"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:142
+msgid "عنوان انگلیسی"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:256
+msgid "عنوان کاربرد"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:217 inc/CPT/ProductMetaBoxes.php:233
+msgid "عنوان ویژگی"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:162
+msgid "غیرفعال (false)"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:186
+msgid "فایل کاتالوگ محصول"
+msgstr ""
+
+#: footer.php:93
+msgid "فرم تماس و استعلام قیمت"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:161
+msgid "فعال (true)"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:149
+msgid "فهرست انواع پروژه"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:115
+msgid "فهرست پروژه‌ها"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:185
+msgid "فهرست شهرها"
+msgstr ""
+
+#: header.php:155 inc/Core/Setup.php:87
+msgid "فهرست موبایل"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:287
+#, php-format
+msgid "فیلتر بر اساس %s"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:188
+msgid "فیلتر بر اساس شهر"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:152
+msgid "فیلتر بر اساس نوع پروژه"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:117
+msgid "فیلتر فهرست پروژه‌ها"
+msgstr ""
+
+#: index.php:96 template-parts/results.php:8
+msgid "قبلی"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:43
+msgid "قواعد تعداد سفارش"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:316
+msgid "کاربردها (انواع پروژه)"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:249 template-parts/product-specs.php:19
+msgid "کاربردهای محصول"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:113
+msgid "کد تعرفه گمرکی (HS)"
+msgstr ""
+
+#: template-parts/product-specs.php:9
+msgid "کد تعرفه HS"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:134
+msgid "کد داخلی محصول (product_id)"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:135
+msgid "کد فنی سازنده؛ با شناسه وردپرس محصول تفاوت دارد."
+msgstr ""
+
+#: inc/Meta/AjaxSearch.php:211
+#, php-format
+msgid "کد کالا: %s"
+msgstr ""
+
+#: template-parts/product-specs.php:9
+msgid "کد محصول"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:106 template-parts/product-specs.php:9
+msgid "کد ملی کالا"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:127
+msgid "کد CPC"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:120
+msgid "کد ISIC"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:55
+msgid "کدهای استاندارد محصول در همان کلیدهای متای قبلی ذخیره می‌شوند تا جستجو، فیلتر و گزارش‌های موجود بدون تغییر باقی بمانند."
+msgstr ""
+
+#: inc/CPT/ProjectMetaBoxes.php:90
+msgid "کلید متا: foure-image (املای ثبت‌شده در پایگاه داده دست‌نخورده باقی می‌ماند)."
+msgstr ""
+
+#: inc/CPT/ProjectMetaBoxes.php:43
+msgid "گالری تصاویر پروژه"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:193
+msgid "گالری تصاویر محصول"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:60
+msgid "گالری و کاتالوگ محصول"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:47
+msgid "گام تعداد (خالی: یک)"
+msgstr ""
+
+#: template-parts/product-filters.php:12
+msgid "گران‌ترین"
+msgstr ""
+
+#: inc/Bootstrap.php:175
+#, php-format
+msgid "ماژول %s باید اینترفیس Bootable را پیاده‌سازی کند."
+msgstr ""
+
+#: inc/CPT/ProjectMetaBoxes.php:119
+msgid "متن آزاد؛ نمونه: «تیر ۱۴۰۳» یا «۶ ماه»."
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:169
+msgid "متن معرفی محصول که پیش از بخش خرید نمایش داده می‌شود. HTML مجاز است."
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:241
+msgid "مثال: ۲۰۰ وات"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:218
+msgid "مثال: بدنه آلومینیومی مقاوم"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:234
+msgid "مثال: توان مصرفی"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:257
+msgid "مثال: روشنایی سالن‌های صنعتی"
+msgstr ""
+
+#: searchform.php:8
+msgid "محصول، پروژه یا مقاله…"
+msgstr ""
+
+#: single-projects.php:19
+msgid "محصولات این پروژه"
+msgstr ""
+
+#: inc/CPT/ProjectMetaBoxes.php:136
+msgid "محصولات مرتبط"
+msgstr ""
+
+#: inc/CPT/ProjectMetaBoxes.php:58
+msgid "محصولات مرتبط پروژه"
+msgstr ""
+
+#: inc/CPT/ProjectMetaBoxes.php:61
+msgid "محصولاتی که در این پروژه استفاده شده‌اند؛ در قالب به‌صورت خودکار در صفحه پروژه نمایش داده می‌شوند."
+msgstr ""
+
+#: archive-projects.php:11
+msgid "محل پروژه"
+msgstr ""
+
+#: template-parts/product-filters.php:12
+msgid "مرتب‌سازی"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:102
+msgid "مشاهده پروژه"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:103
+msgid "مشاهده پروژه‌ها"
+msgstr ""
+
+#: template-parts/card.php:13
+msgid "مشاهده جزئیات"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:176
+msgid "مشاهده شهر"
+msgstr ""
+
+#: front-page.php:6
+msgid "مشاهده محصولات"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:140
+msgid "مشاهده نوع پروژه"
+msgstr ""
+
+#: template-parts/product-specs.php:17
+msgid "مشخصات فنی محصول"
+msgstr ""
+
+#: inc/Woo/ProductContent.php:24
+msgid "مشخصات و کاربردها"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:240
+msgid "مقدار"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:157
+msgid "مقدار به‌صورت رشته «true» یا «false» ذخیره می‌شود؛ دقیقاً مثل داده‌های فعلی."
+msgstr ""
+
+#: footer.php:45 inc/Core/Setup.php:88
+msgid "منو لندینگ"
+msgstr ""
+
+#: header.php:78
+msgid "منوی اصلی"
+msgstr ""
+
+#: inc/Core/Setup.php:86
+msgid "منوی اصلی (مگا منو)"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:180
+msgid "مورد مادر (استان)"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:181
+msgid "مورد مادر (استان):"
+msgstr ""
+
+#: index.php:105
+msgid "موردی مطابق جستجوی شما یافت نشد."
+msgstr ""
+
+#: inc/Core/Assets.php:259 inc/Search/Catalog.php:88 template-parts/results.php:9
+msgid "موردی یافت نشد."
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:179
+msgid "نام شهر جدید"
+msgstr ""
+
+#: inc/CPT/ProjectMetaBoxes.php:137
+msgid "نام محصول را جستجو و انتخاب کنید؛ مقادیر به‌صورت آرایه شناسه‌های محصول ذخیره می‌شوند."
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:143
+msgid "نام نوع پروژه جدید"
+msgstr ""
+
+#: index.php:25
+#, php-format
+msgid "نتایج جستجو برای «%s»"
+msgstr ""
+
+#: inc/Search/Catalog.php:42
+msgid "نتیجه‌ای پیدا نشد."
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:187
+msgid "نشانی فایل PDF کاتالوگ؛ از کتابخانه رسانه انتخاب یا مستقیماً وارد کنید."
+msgstr ""
+
+#: inc/Meta/SharedMetaBoxes.php:66
+msgid "نشانی کامل صفحه متناظر در سایت انگلیسی."
+msgstr ""
+
+#: inc/Meta/SharedMetaBoxes.php:75
+msgid "نشانی کامل صفحه متناظر در سایت عربی."
+msgstr ""
+
+#: inc/Meta/SharedMetaBoxes.php:84
+msgid "نشانی کامل نسخه فارسی؛ هم‌زمان به‌عنوان x-default نیز معرفی می‌شود."
+msgstr ""
+
+#: inc/CPT/TermMetaBoxes.php:235 inc/Meta/SharedMetaBoxes.php:65
+msgid "نشانی نسخه انگلیسی (hreflang: en)"
+msgstr ""
+
+#: inc/CPT/TermMetaBoxes.php:242 inc/Meta/SharedMetaBoxes.php:74
+msgid "نشانی نسخه عربی (hreflang: ar)"
+msgstr ""
+
+#: inc/CPT/TermMetaBoxes.php:249 inc/Meta/SharedMetaBoxes.php:83
+msgid "نشانی نسخه فارسی (hreflang: fa)"
+msgstr ""
+
+#: inc/Meta/SharedMetaBoxes.php:49
+msgid "نشانی‌های متناظر این صفحه در زبان‌های دیگر برای تگ‌های hreflang به‌صورت خودکار در سر صفحه چاپ می‌شوند."
+msgstr ""
+
+#: archive-projects.php:11 inc/CPT/ProjectsCPT.php:136
+msgid "نوع پروژه"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:144
+msgid "نوع پروژه مادر"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:145
+msgid "نوع پروژه مادر:"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:148
+msgid "نوع پروژه‌ای وجود ندارد."
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:147
+msgid "نوع پروژه‌ای یافت نشد."
+msgstr ""
+
+#: inc/Meta/AjaxSearch.php:71
+msgid "نوع محتوا نامعتبر است."
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:156
+msgid "وضعیت فروش (true_sale)"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:100
+msgid "ویرایش پروژه"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:175
+msgid "ویرایش شهر"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:139
+msgid "ویرایش نوع پروژه"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:67
+msgid "ویژگی‌ها، مقادیر و کاربردهای محصول"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:112
+msgid "ویژگی‌های پروژه"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:226
+msgid "ویژگی‌های دارای مقدار"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:210 template-parts/product-specs.php:19
+msgid "ویژگی‌های محصول"
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:227
+msgid "ویژگی‌هایی که یک مقدار متغیر دارند (مانند توان یا ابعاد) در کلید product-feature2_copy ذخیره می‌شوند."
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:250
+msgid "هر کاربرد یک ردیف است و در کلید usage_product ذخیره می‌شود."
+msgstr ""
+
+#: inc/CPT/ProductMetaBoxes.php:211
+msgid "هر ویژگی یک ردیف است و در کلید product-feature با ساختار item-N ذخیره می‌شود."
+msgstr ""
+
+#: archive-projects.php:12 template-parts/product-filters.php:9
+msgid "همه"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:138 inc/CPT/ProjectsCPT.php:243
+msgid "همه انواع پروژه"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:97
+msgid "همه پروژه‌ها"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:174 inc/CPT/ProjectsCPT.php:244
+msgid "همه شهرها"
+msgstr ""
+
+#: inc/Meta/RepeaterField.php:60
+msgid "هنوز ردیفی ثبت نشده است."
+msgstr ""

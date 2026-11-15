@@ -194,6 +194,9 @@ final class Bootstrap {
 	private function module_classes(): array {
 		return array(
 			Core\Setup::class,
+			Search\Catalog::class,
+			Woo\ProductContent::class,
+			Woo\Purchasing::class,
 			Core\Assets::class,
 			Core\Optimizer::class,
 			Core\HreflangManager::class,

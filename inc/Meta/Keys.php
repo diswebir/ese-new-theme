@@ -20,6 +20,10 @@ defined('ABSPATH') || exit;
  * Frozen meta / slug key registry.
  */
 final class Keys {
+	/** Optional native quantity rules; see rules.md change log. */
+	public const QUANTITY_MIN = '_erfansanat_qty_min';
+	public const QUANTITY_MAX = '_erfansanat_qty_max';
+	public const QUANTITY_STEP = '_erfansanat_qty_step';
 
 	/* ── Post types & taxonomies ─────────────────────────────────────────── */
 
