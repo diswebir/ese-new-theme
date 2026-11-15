@@ -9,26 +9,26 @@ defined('ABSPATH') || exit;
 <div class="inline-flex items-center gap-2 text-xs font-extrabold tracking-wide text-emerald-700 sm:text-[13px]">
 <span aria-hidden="true" class="h-3.5 w-1 rounded-full bg-emerald-600">
 </span>
-<span><?php echo esc_html__('خدمات مهندسی و اجرایی', 'erfansanat-pro'); ?></span>
+<span><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_services_1')); ?></span>
 </div>
 </div>
 <div>
-<h2 class="text-2xl font-black leading-[1.32] tracking-tight text-slate-900 [text-wrap:balance] sm:text-3xl lg:text-[2.25rem]"><?php echo esc_html__('خدمات تخصصی', 'erfansanat-pro'); ?> <span class="text-emerald-700"><?php echo esc_html__('نورپردازی شهری', 'erfansanat-pro'); ?></span>
+<h2 class="text-2xl font-black leading-[1.32] tracking-tight text-slate-900 [text-wrap:balance] sm:text-3xl lg:text-[2.25rem]"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_services_2')); ?> <span class="text-emerald-700"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_services_3')); ?></span>
 </h2>
 </div>
 <div>
-<p class="text-sm leading-7 font-medium text-slate-600 sm:text-[15px] sm:leading-8"><?php echo esc_html__('از طراحی سه‌بعدی تا تولید صنعتی و اجرای کامل در محل؛ راهکارهای جامع برای شهرداری‌ها و سازمان‌های عمرانی', 'erfansanat-pro'); ?></p>
+<p class="text-sm leading-7 font-medium text-slate-600 sm:text-[15px] sm:leading-8"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_services_4')); ?></p>
 </div>
 </div>
 <div class="mt-8 sm:mt-10 grid items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
 <div class="flex flex-col justify-between gap-2.5 lg:col-span-6">
-<button type="button" data-service-row="0" data-service-title="<?php echo esc_attr__('نورپردازی میادین شهری', 'erfansanat-pro'); ?>" data-service-desc-text="<?php echo esc_attr__('خلق نقطه کانونی بصری در قلب شهر با المان‌های حجمی و سازه‌های نوری شاخص', 'erfansanat-pro'); ?>" data-service-img="<?php echo esc_url(get_theme_file_uri('/assets/reference/' . 'light-sphere.jpg')); ?>" data-service-counter="۱ / ۵" class="group relative flex items-start gap-4 rounded-2xl border p-4 text-right transition-colors duration-200 sm:p-5 cursor-pointer border-emerald-500/40 bg-white shadow-sm">
+<button type="button" data-service-row="0" data-service-title="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_services_5')); ?>" data-service-desc-text="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_services_6')); ?>" data-service-img="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::asset('ref_services_39')); ?>" data-service-counter="۱ / ۵" class="group relative flex items-start gap-4 rounded-2xl border p-4 text-right transition-colors duration-200 sm:p-5 cursor-pointer border-emerald-500/40 bg-white shadow-sm">
 <span data-service-indicator="0" class="absolute right-0 top-1/2 w-1 -translate-y-1/2 rounded-l-full bg-emerald-600 transition-all duration-200 h-10">
 </span>
-<span data-service-num="0" class="mt-0.5 text-xs font-black tabular-nums transition-colors text-emerald-700"><?php echo esc_html__('۰۱', 'erfansanat-pro'); ?></span>
+<span data-service-num="0" class="mt-0.5 text-xs font-black tabular-nums transition-colors text-emerald-700"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_services_7')); ?></span>
 <div class="flex flex-1 flex-col gap-1">
 <span class="flex items-center justify-between gap-3">
-<span data-service-heading="0" class="text-sm sm:text-base font-extrabold transition-colors text-emerald-950"><?php echo esc_html__('نورپردازی میادین شهری', 'erfansanat-pro'); ?></span>
+<span data-service-heading="0" class="text-sm sm:text-base font-extrabold transition-colors text-emerald-950"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_services_8')); ?></span>
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-landmark h-5 w-5 shrink-0 transition-colors text-emerald-600" aria-hidden="true" data-service-row-icon="0">
 <path d="M10 18v-7">
 </path>
@@ -44,19 +44,19 @@ defined('ABSPATH') || exit;
 </path>
 </svg>
 </span>
-<p data-service-desc="0" class="text-xs sm:text-[13px] font-medium leading-6 text-slate-600"><?php echo esc_html__('خلق نقطه کانونی بصری در قلب شهر با المان‌های حجمی و سازه‌های نوری شاخص', 'erfansanat-pro'); ?></p>
+<p data-service-desc="0" class="text-xs sm:text-[13px] font-medium leading-6 text-slate-600"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_services_9')); ?></p>
 <div data-service-mobile-img="0" class="block overflow-hidden lg:hidden">
-<img src="<?php echo esc_url(get_theme_file_uri('/assets/reference/' . 'light-sphere.jpg')); ?>" alt="<?php echo esc_attr__('نورپردازی میادین شهری', 'erfansanat-pro'); ?>" loading="lazy" class="mt-3 h-40 w-full rounded-xl border border-slate-200 object-cover">
+<img src="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::asset('ref_services_40')); ?>" alt="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_services_10')); ?>" loading="lazy" class="mt-3 h-40 w-full rounded-xl border border-slate-200 object-cover">
 </div>
 </div>
 </button>
-<button type="button" data-service-row="1" data-service-title="<?php echo esc_attr__('نورپردازی خیابان و بلوار', 'erfansanat-pro'); ?>" data-service-desc-text="<?php echo esc_attr__('آذین‌بندی و روشنایی یکنواخت مسیرهای شهری با لوسترهای ستون و ریسه‌های IP68', 'erfansanat-pro'); ?>" data-service-img="<?php echo esc_url(get_theme_file_uri('/assets/reference/' . 'hero.jpg')); ?>" data-service-counter="۲ / ۵" class="group relative flex items-start gap-4 rounded-2xl border p-4 text-right transition-colors duration-200 sm:p-5 cursor-pointer border-slate-200/80 bg-white/60 hover:border-emerald-200 hover:bg-white">
+<button type="button" data-service-row="1" data-service-title="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_services_11')); ?>" data-service-desc-text="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_services_12')); ?>" data-service-img="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::asset('ref_services_41')); ?>" data-service-counter="۲ / ۵" class="group relative flex items-start gap-4 rounded-2xl border p-4 text-right transition-colors duration-200 sm:p-5 cursor-pointer border-slate-200/80 bg-white/60 hover:border-emerald-200 hover:bg-white">
 <span data-service-indicator="1" class="absolute right-0 top-1/2 w-1 -translate-y-1/2 rounded-l-full bg-emerald-600 transition-all duration-200 h-0">
 </span>
-<span data-service-num="1" class="mt-0.5 text-xs font-black tabular-nums transition-colors text-slate-400"><?php echo esc_html__('۰۲', 'erfansanat-pro'); ?></span>
+<span data-service-num="1" class="mt-0.5 text-xs font-black tabular-nums transition-colors text-slate-400"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_services_13')); ?></span>
 <div class="flex flex-1 flex-col gap-1">
 <span class="flex items-center justify-between gap-3">
-<span data-service-heading="1" class="text-sm sm:text-base font-extrabold transition-colors text-slate-800"><?php echo esc_html__('نورپردازی خیابان و بلوار', 'erfansanat-pro'); ?></span>
+<span data-service-heading="1" class="text-sm sm:text-base font-extrabold transition-colors text-slate-800"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_services_14')); ?></span>
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-milestone h-5 w-5 shrink-0 transition-colors text-slate-400 group-hover:text-emerald-600" aria-hidden="true" data-service-row-icon="1">
 <path d="M12 13v8">
 </path>
@@ -66,19 +66,19 @@ defined('ABSPATH') || exit;
 </path>
 </svg>
 </span>
-<p data-service-desc="1" class="text-xs sm:text-[13px] font-medium leading-6 text-slate-600"><?php echo esc_html__('آذین‌بندی و روشنایی یکنواخت مسیرهای شهری با لوسترهای ستون و ریسه‌های IP68', 'erfansanat-pro'); ?></p>
+<p data-service-desc="1" class="text-xs sm:text-[13px] font-medium leading-6 text-slate-600"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_services_15')); ?></p>
 <div data-service-mobile-img="1" class="hidden overflow-hidden lg:hidden">
-<img src="<?php echo esc_url(get_theme_file_uri('/assets/reference/' . 'hero.jpg')); ?>" alt="<?php echo esc_attr__('نورپردازی خیابان و بلوار', 'erfansanat-pro'); ?>" loading="lazy" class="mt-3 h-40 w-full rounded-xl border border-slate-200 object-cover">
+<img src="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::asset('ref_services_42')); ?>" alt="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_services_16')); ?>" loading="lazy" class="mt-3 h-40 w-full rounded-xl border border-slate-200 object-cover">
 </div>
 </div>
 </button>
-<button type="button" data-service-row="2" data-service-title="<?php echo esc_attr__('نورپردازی پل و تقاطع‌ها', 'erfansanat-pro'); ?>" data-service-desc-text="<?php echo esc_attr__('نمای نورانی پل‌های سواره و پیاده با پوینت‌لایت‌های پیکسلی و والواشرهای خطی', 'erfansanat-pro'); ?>" data-service-img="<?php echo esc_url(get_theme_file_uri('/assets/reference/' . 'string-lights.jpg')); ?>" data-service-counter="۳ / ۵" class="group relative flex items-start gap-4 rounded-2xl border p-4 text-right transition-colors duration-200 sm:p-5 cursor-pointer border-slate-200/80 bg-white/60 hover:border-emerald-200 hover:bg-white">
+<button type="button" data-service-row="2" data-service-title="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_services_17')); ?>" data-service-desc-text="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_services_18')); ?>" data-service-img="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::asset('ref_services_43')); ?>" data-service-counter="۳ / ۵" class="group relative flex items-start gap-4 rounded-2xl border p-4 text-right transition-colors duration-200 sm:p-5 cursor-pointer border-slate-200/80 bg-white/60 hover:border-emerald-200 hover:bg-white">
 <span data-service-indicator="2" class="absolute right-0 top-1/2 w-1 -translate-y-1/2 rounded-l-full bg-emerald-600 transition-all duration-200 h-0">
 </span>
-<span data-service-num="2" class="mt-0.5 text-xs font-black tabular-nums transition-colors text-slate-400"><?php echo esc_html__('۰۳', 'erfansanat-pro'); ?></span>
+<span data-service-num="2" class="mt-0.5 text-xs font-black tabular-nums transition-colors text-slate-400"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_services_19')); ?></span>
 <div class="flex flex-1 flex-col gap-1">
 <span class="flex items-center justify-between gap-3">
-<span data-service-heading="2" class="text-sm sm:text-base font-extrabold transition-colors text-slate-800"><?php echo esc_html__('نورپردازی پل و تقاطع‌ها', 'erfansanat-pro'); ?></span>
+<span data-service-heading="2" class="text-sm sm:text-base font-extrabold transition-colors text-slate-800"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_services_20')); ?></span>
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-waypoints h-5 w-5 shrink-0 transition-colors text-slate-400 group-hover:text-emerald-600" aria-hidden="true" data-service-row-icon="2">
 <circle cx="12" cy="4.5" r="2.5">
 </circle>
@@ -96,19 +96,19 @@ defined('ABSPATH') || exit;
 </circle>
 </svg>
 </span>
-<p data-service-desc="2" class="text-xs sm:text-[13px] font-medium leading-6 text-slate-600"><?php echo esc_html__('نمای نورانی پل‌های سواره و پیاده با پوینت‌لایت‌های پیکسلی و والواشرهای خطی', 'erfansanat-pro'); ?></p>
+<p data-service-desc="2" class="text-xs sm:text-[13px] font-medium leading-6 text-slate-600"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_services_21')); ?></p>
 <div data-service-mobile-img="2" class="hidden overflow-hidden lg:hidden">
-<img src="<?php echo esc_url(get_theme_file_uri('/assets/reference/' . 'string-lights.jpg')); ?>" alt="<?php echo esc_attr__('نورپردازی پل و تقاطع‌ها', 'erfansanat-pro'); ?>" loading="lazy" class="mt-3 h-40 w-full rounded-xl border border-slate-200 object-cover">
+<img src="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::asset('ref_services_44')); ?>" alt="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_services_22')); ?>" loading="lazy" class="mt-3 h-40 w-full rounded-xl border border-slate-200 object-cover">
 </div>
 </div>
 </button>
-<button type="button" data-service-row="3" data-service-title="<?php echo esc_attr__('طراحی و ساخت المان‌های شهری', 'erfansanat-pro'); ?>" data-service-desc-text="<?php echo esc_attr__('ساخت تونل‌های نوری و درختان هوشمند با هویت بصری اختصاصی برای هر شهر', 'erfansanat-pro'); ?>" data-service-img="<?php echo esc_url(get_theme_file_uri('/assets/reference/' . 'light-element.jpg')); ?>" data-service-counter="۴ / ۵" class="group relative flex items-start gap-4 rounded-2xl border p-4 text-right transition-colors duration-200 sm:p-5 cursor-pointer border-slate-200/80 bg-white/60 hover:border-emerald-200 hover:bg-white">
+<button type="button" data-service-row="3" data-service-title="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_services_23')); ?>" data-service-desc-text="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_services_24')); ?>" data-service-img="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::asset('ref_services_45')); ?>" data-service-counter="۴ / ۵" class="group relative flex items-start gap-4 rounded-2xl border p-4 text-right transition-colors duration-200 sm:p-5 cursor-pointer border-slate-200/80 bg-white/60 hover:border-emerald-200 hover:bg-white">
 <span data-service-indicator="3" class="absolute right-0 top-1/2 w-1 -translate-y-1/2 rounded-l-full bg-emerald-600 transition-all duration-200 h-0">
 </span>
-<span data-service-num="3" class="mt-0.5 text-xs font-black tabular-nums transition-colors text-slate-400"><?php echo esc_html__('۰۴', 'erfansanat-pro'); ?></span>
+<span data-service-num="3" class="mt-0.5 text-xs font-black tabular-nums transition-colors text-slate-400"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_services_25')); ?></span>
 <div class="flex flex-1 flex-col gap-1">
 <span class="flex items-center justify-between gap-3">
-<span data-service-heading="3" class="text-sm sm:text-base font-extrabold transition-colors text-slate-800"><?php echo esc_html__('طراحی و ساخت المان‌های شهری', 'erfansanat-pro'); ?></span>
+<span data-service-heading="3" class="text-sm sm:text-base font-extrabold transition-colors text-slate-800"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_services_26')); ?></span>
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles h-5 w-5 shrink-0 transition-colors text-slate-400 group-hover:text-emerald-600" aria-hidden="true" data-service-row-icon="3">
 <path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z">
 </path>
@@ -120,19 +120,19 @@ defined('ABSPATH') || exit;
 </circle>
 </svg>
 </span>
-<p data-service-desc="3" class="text-xs sm:text-[13px] font-medium leading-6 text-slate-600"><?php echo esc_html__('ساخت تونل‌های نوری و درختان هوشمند با هویت بصری اختصاصی برای هر شهر', 'erfansanat-pro'); ?></p>
+<p data-service-desc="3" class="text-xs sm:text-[13px] font-medium leading-6 text-slate-600"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_services_27')); ?></p>
 <div data-service-mobile-img="3" class="hidden overflow-hidden lg:hidden">
-<img src="<?php echo esc_url(get_theme_file_uri('/assets/reference/' . 'light-element.jpg')); ?>" alt="<?php echo esc_attr__('طراحی و ساخت المان‌های شهری', 'erfansanat-pro'); ?>" loading="lazy" class="mt-3 h-40 w-full rounded-xl border border-slate-200 object-cover">
+<img src="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::asset('ref_services_46')); ?>" alt="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_services_28')); ?>" loading="lazy" class="mt-3 h-40 w-full rounded-xl border border-slate-200 object-cover">
 </div>
 </div>
 </button>
-<button type="button" data-service-row="4" data-service-title="<?php echo esc_attr__('نورپردازی نمای ابنیه و ساختمان', 'erfansanat-pro'); ?>" data-service-desc-text="<?php echo esc_attr__('روشنایی معماری نمای ساختمان‌های اداری، تاریخی و مراکز عمومی شهر', 'erfansanat-pro'); ?>" data-service-img="<?php echo esc_url(get_theme_file_uri('/assets/reference/' . 'chandelier.jpg')); ?>" data-service-counter="۵ / ۵" class="group relative flex items-start gap-4 rounded-2xl border p-4 text-right transition-colors duration-200 sm:p-5 cursor-pointer border-slate-200/80 bg-white/60 hover:border-emerald-200 hover:bg-white">
+<button type="button" data-service-row="4" data-service-title="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_services_29')); ?>" data-service-desc-text="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_services_30')); ?>" data-service-img="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::asset('ref_services_47')); ?>" data-service-counter="۵ / ۵" class="group relative flex items-start gap-4 rounded-2xl border p-4 text-right transition-colors duration-200 sm:p-5 cursor-pointer border-slate-200/80 bg-white/60 hover:border-emerald-200 hover:bg-white">
 <span data-service-indicator="4" class="absolute right-0 top-1/2 w-1 -translate-y-1/2 rounded-l-full bg-emerald-600 transition-all duration-200 h-0">
 </span>
-<span data-service-num="4" class="mt-0.5 text-xs font-black tabular-nums transition-colors text-slate-400"><?php echo esc_html__('۰۵', 'erfansanat-pro'); ?></span>
+<span data-service-num="4" class="mt-0.5 text-xs font-black tabular-nums transition-colors text-slate-400"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_services_31')); ?></span>
 <div class="flex flex-1 flex-col gap-1">
 <span class="flex items-center justify-between gap-3">
-<span data-service-heading="4" class="text-sm sm:text-base font-extrabold transition-colors text-slate-800"><?php echo esc_html__('نورپردازی نمای ابنیه و ساختمان', 'erfansanat-pro'); ?></span>
+<span data-service-heading="4" class="text-sm sm:text-base font-extrabold transition-colors text-slate-800"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_services_32')); ?></span>
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-building2 lucide-building-2 h-5 w-5 shrink-0 transition-colors text-slate-400 group-hover:text-emerald-600" aria-hidden="true" data-service-row-icon="4">
 <path d="M10 12h4">
 </path>
@@ -146,19 +146,19 @@ defined('ABSPATH') || exit;
 </path>
 </svg>
 </span>
-<p data-service-desc="4" class="text-xs sm:text-[13px] font-medium leading-6 text-slate-600"><?php echo esc_html__('روشنایی معماری نمای ساختمان‌های اداری، تاریخی و مراکز عمومی شهر', 'erfansanat-pro'); ?></p>
+<p data-service-desc="4" class="text-xs sm:text-[13px] font-medium leading-6 text-slate-600"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_services_33')); ?></p>
 <div data-service-mobile-img="4" class="hidden overflow-hidden lg:hidden">
-<img src="<?php echo esc_url(get_theme_file_uri('/assets/reference/' . 'chandelier.jpg')); ?>" alt="<?php echo esc_attr__('نورپردازی نمای ابنیه و ساختمان', 'erfansanat-pro'); ?>" loading="lazy" class="mt-3 h-40 w-full rounded-xl border border-slate-200 object-cover">
+<img src="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::asset('ref_services_48')); ?>" alt="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_services_34')); ?>" loading="lazy" class="mt-3 h-40 w-full rounded-xl border border-slate-200 object-cover">
 </div>
 </div>
 </button>
 </div>
 <div class="hidden lg:col-span-6 lg:block">
 <div class="relative h-full min-h-[520px] overflow-hidden rounded-3xl border border-slate-200/80 bg-slate-950 shadow-sm">
-<img data-service-preview-img="true" src="<?php echo esc_url(get_theme_file_uri('/assets/reference/' . 'light-sphere.jpg')); ?>" alt="<?php echo esc_attr__('نورپردازی میادین شهری', 'erfansanat-pro'); ?>" class="absolute inset-0 h-full w-full object-cover transition-opacity duration-300" loading="lazy">
+<img data-service-preview-img="true" src="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::asset('ref_services_49')); ?>" alt="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_services_35')); ?>" class="absolute inset-0 h-full w-full object-cover transition-opacity duration-300" loading="lazy">
 <div class="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/25 to-transparent">
 </div>
-<span data-service-preview-counter="true" class="absolute left-6 top-6 rounded-xl border border-white/20 bg-slate-950/65 px-3.5 py-1.5 text-xs font-extrabold text-emerald-300 tabular-nums backdrop-blur-md"><?php echo esc_html__('۱ / ۵', 'erfansanat-pro'); ?></span>
+<span data-service-preview-counter="true" class="absolute left-6 top-6 rounded-xl border border-white/20 bg-slate-950/65 px-3.5 py-1.5 text-xs font-extrabold text-emerald-300 tabular-nums backdrop-blur-md"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_services_36')); ?></span>
 <div class="absolute inset-x-0 bottom-0 flex items-center gap-4 p-7">
 <span class="grid h-13 w-13 shrink-0 place-items-center rounded-2xl border border-emerald-400/40 bg-emerald-950/80 backdrop-blur-md">
 <span data-service-preview-icon="0" class="block">
@@ -233,8 +233,8 @@ defined('ABSPATH') || exit;
 </span>
 </span>
 <div class="flex flex-col gap-1">
-<span data-service-preview-title="true" class="text-xl font-black text-white"><?php echo esc_html__('نورپردازی میادین شهری', 'erfansanat-pro'); ?></span>
-<span data-service-preview-desc="true" class="text-xs sm:text-[13px] font-medium leading-6 text-slate-200"><?php echo esc_html__('خلق نقطه کانونی بصری در قلب شهر با المان‌های حجمی و سازه‌های نوری شاخص', 'erfansanat-pro'); ?></span>
+<span data-service-preview-title="true" class="text-xl font-black text-white"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_services_37')); ?></span>
+<span data-service-preview-desc="true" class="text-xs sm:text-[13px] font-medium leading-6 text-slate-200"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_services_38')); ?></span>
 </div>
 </div>
 </div>

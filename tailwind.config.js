@@ -10,6 +10,7 @@
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {
+	safelist: ['lg:grid-cols-2', 'lg:grid-cols-3', 'lg:grid-cols-4'],
 	content: [
 		'./*.php',
 		'./inc/**/*.php',

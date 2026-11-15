@@ -10,17 +10,17 @@ defined('ABSPATH') || exit;
 <div class="inline-flex items-center gap-2 text-xs font-extrabold tracking-wide text-emerald-700 sm:text-[13px]">
 <span aria-hidden="true" class="h-3.5 w-1 rounded-full bg-emerald-600">
 </span>
-<span><?php echo esc_html__('مشاوره مهندسی و استعلام قیمت مستقیم از کارخانه', 'erfansanat-pro'); ?></span>
+<span><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_contact_1')); ?></span>
 </div>
 </div>
 <div>
-<h2 class="text-2xl font-black leading-[1.35] tracking-tight text-slate-900 [text-wrap:balance] sm:text-3xl lg:text-[2.25rem]"><?php echo esc_html__('روشنایی و هویت بصری متمایز را به', 'erfansanat-pro'); ?> <span class="text-emerald-700"><?php echo esc_html__('شهر خود', 'erfansanat-pro'); ?></span> <?php echo esc_html__('دعوت کنید', 'erfansanat-pro'); ?></h2>
+<h2 class="text-2xl font-black leading-[1.35] tracking-tight text-slate-900 [text-wrap:balance] sm:text-3xl lg:text-[2.25rem]"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_contact_2')); ?> <span class="text-emerald-700"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_contact_3')); ?></span> <?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_contact_4')); ?></h2>
 </div>
 <div>
-<p class="max-w-xl text-sm leading-7 font-medium text-slate-600 sm:text-[15px] sm:leading-8"><?php echo esc_html__('واحد مهندسی فروش عرفان صنعت اصفهان آماده ارائه مشاوره تخصصی، طراحی سه‌بعدی المان‌های نوری، صدور پیش‌فاکتور رسمی سامانه تدارکات الکترونیکی دولت (ستاد) و ارسال مستقیم به سراسر کشور است.', 'erfansanat-pro'); ?></p>
+<p class="max-w-xl text-sm leading-7 font-medium text-slate-600 sm:text-[15px] sm:leading-8"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_contact_5')); ?></p>
 </div>
 <div class="flex w-full flex-col gap-3 pt-2 sm:w-auto sm:flex-row sm:items-center">
-<a href="tel:031-91091011" class="group inline-flex items-center justify-center gap-2.5 rounded-xl bg-emerald-700 px-6 py-3.5 text-xs sm:text-sm font-black text-white transition-colors hover:bg-emerald-800">
+<a href="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::link('ref_contact_address_1')); ?>" class="group inline-flex items-center justify-center gap-2.5 rounded-xl bg-emerald-700 px-6 py-3.5 text-xs sm:text-sm font-black text-white transition-colors hover:bg-emerald-800">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-phone-call h-4 w-4" aria-hidden="true">
 <path d="M13 2a9 9 0 0 1 9 9">
 </path>
@@ -29,7 +29,7 @@ defined('ABSPATH') || exit;
 <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384">
 </path>
 </svg>
-<span><?php echo esc_html__('تماس مستقیم با کارشناسان فروش', 'erfansanat-pro'); ?></span>
+<span><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_contact_6')); ?></span>
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-left h-4 w-4 transition-transform group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">
 <path d="M7 17V7h10">
 </path>
@@ -37,7 +37,7 @@ defined('ABSPATH') || exit;
 </path>
 </svg>
 </a>
-<a href="<?php echo esc_url(\ErfanSanat\Theme\Views\Reference::url('contact.html')); ?>" class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-[#f6f8f7] px-5 py-3.5 text-xs sm:text-sm font-extrabold text-slate-800 transition-colors hover:border-emerald-300 hover:bg-emerald-50/60">
+<a href="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::link('ref_contact_17')); ?>" class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-[#f6f8f7] px-5 py-3.5 text-xs sm:text-sm font-extrabold text-slate-800 transition-colors hover:border-emerald-300 hover:bg-emerald-50/60">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-check2 lucide-file-check-2 h-4 w-4 text-emerald-700" aria-hidden="true">
 <path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4">
 </path>
@@ -46,7 +46,7 @@ defined('ABSPATH') || exit;
 <path d="m3 15 2 2 4-4">
 </path>
 </svg>
-<span><?php echo esc_html__('درخواست پیش‌فاکتور رسمی ستاد', 'erfansanat-pro'); ?></span>
+<span><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_contact_7')); ?></span>
 </a>
 </div>
 </div>
@@ -64,9 +64,9 @@ defined('ABSPATH') || exit;
 </svg>
 </span>
 <div class="min-w-0 flex-1">
-<div class="text-[11.5px] font-semibold text-slate-500"><?php echo esc_html__('تماس مستقیم با واحد فروش و مهندسی', 'erfansanat-pro'); ?></div>
-<a href="tel:031-91091011" class="mt-0.5 block truncate text-sm sm:text-base font-black text-slate-900 tabular-nums transition-colors hover:text-emerald-700"><?php echo esc_html__('۰۳۱ - ۹۱۰۹۱۰۱۱', 'erfansanat-pro'); ?></a>
-<div class="mt-0.5 text-[11px] font-medium text-slate-500"><?php echo esc_html__('۱۰ خط ویژه', 'erfansanat-pro'); ?></div>
+<div class="text-[11.5px] font-semibold text-slate-500"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_contact_8')); ?></div>
+<a href="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::link('ref_contact_address_2')); ?>" class="mt-0.5 block truncate text-sm sm:text-base font-black text-slate-900 tabular-nums transition-colors hover:text-emerald-700"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_contact_9')); ?></a>
+<div class="mt-0.5 text-[11px] font-medium text-slate-500"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_contact_10')); ?></div>
 </div>
 </div>
 </div>
@@ -81,9 +81,9 @@ defined('ABSPATH') || exit;
 </svg>
 </span>
 <div class="min-w-0 flex-1">
-<div class="text-[11.5px] font-semibold text-slate-500"><?php echo esc_html__('پست الکترونیک سازمانی', 'erfansanat-pro'); ?></div>
-<a href="mailto:info@erfansanat.com" dir="ltr" class="mt-0.5 block truncate text-sm sm:text-base font-black text-slate-900 tabular-nums transition-colors hover:text-emerald-700"><?php echo esc_html__('info@erfansanat.com', 'erfansanat-pro'); ?></a>
-<div class="mt-0.5 text-[11px] font-medium text-slate-500"><?php echo esc_html__('دریافت استعلام فنی و پیش‌فاکتور رسمی', 'erfansanat-pro'); ?></div>
+<div class="text-[11.5px] font-semibold text-slate-500"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_contact_11')); ?></div>
+<a href="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::link('ref_contact_address_3')); ?>" dir="ltr" class="mt-0.5 block truncate text-sm sm:text-base font-black text-slate-900 tabular-nums transition-colors hover:text-emerald-700"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_contact_12')); ?></a>
+<div class="mt-0.5 text-[11px] font-medium text-slate-500"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_contact_13')); ?></div>
 </div>
 </div>
 </div>
@@ -98,9 +98,9 @@ defined('ABSPATH') || exit;
 </svg>
 </span>
 <div class="min-w-0 flex-1">
-<div class="text-[11.5px] font-semibold text-slate-500"><?php echo esc_html__('ساعات پاسخگویی کارخانه', 'erfansanat-pro'); ?></div>
-<div class="mt-0.5 text-sm sm:text-base font-black text-slate-900 tabular-nums"><?php echo esc_html__('شنبه تا پنجشنبه · ۷:۰۰ الی ۱۶:۳۰', 'erfansanat-pro'); ?></div>
-<div class="mt-0.5 text-[11px] font-medium text-slate-500"><?php echo esc_html__('پشتیبانی تلفنی پروژه‌ها در تمام ایام هفته', 'erfansanat-pro'); ?></div>
+<div class="text-[11.5px] font-semibold text-slate-500"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_contact_14')); ?></div>
+<div class="mt-0.5 text-sm sm:text-base font-black text-slate-900 tabular-nums"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_contact_15')); ?></div>
+<div class="mt-0.5 text-[11px] font-medium text-slate-500"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_contact_16')); ?></div>
 </div>
 </div>
 </div>

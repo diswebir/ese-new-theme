@@ -2,9 +2,9 @@
 /** catalogue: adapted from static-mirror/index.html at main 3eca7ea. @package ErfanSanatPro */
 defined('ABSPATH') || exit;
 ?>
-<section aria-label="<?php echo esc_attr__('دانلود کاتالوگ جامع محصولات عرفان صنعت', 'erfansanat-pro'); ?>" class="mx-auto max-w-[1300px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+<section aria-label="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_catalogue_1')); ?>" class="mx-auto max-w-[1300px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
 <div class="relative overflow-hidden rounded-3xl border-0 bg-gradient-to-l from-[#064e3b] via-[#065f46] to-[#047857] text-white shadow-[0_20px_50px_-22px_rgba(4,120,87,0.32)]">
-<img src="<?php echo esc_url(get_theme_file_uri('/assets/reference/' . 'light-tunnel.jpg')); ?>" alt="<?php echo esc_attr__('کاتالوگ جامع محصولات عرفان صنعت', 'erfansanat-pro'); ?>" class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-15" loading="lazy">
+<img src="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::asset('ref_catalogue_13')); ?>" alt="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_catalogue_2')); ?>" class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-15" loading="lazy">
 <div class="pointer-events-none absolute inset-0 bg-gradient-to-l from-[#064e3b]/95 via-[#065f46]/90 to-[#047857]/85">
 </div>
 <div class="relative z-10 grid items-center gap-6 px-6 py-8 sm:px-10 sm:py-10 lg:grid-cols-12 lg:px-12">
@@ -16,12 +16,12 @@ defined('ABSPATH') || exit;
 <path d="m9 12 2 2 4-4">
 </path>
 </svg>
-<span><?php echo esc_html__('مرجع مشخصات فنی · کدهای سامانه ستاد · کد ملی کالا GS1', 'erfansanat-pro'); ?></span>
+<span><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_catalogue_3')); ?></span>
 </div>
-<h3 class="mt-2.5 text-xl font-black text-white sm:text-2xl"><?php echo esc_html__('کاتالوگ جامع محصولات عرفان صنعت اصفهان (ویرایش ۱۴۰۴)', 'erfansanat-pro'); ?></h3>
-<p class="mt-2.5 max-w-2xl text-right text-xs leading-7 font-medium text-emerald-50/90 sm:text-[13.5px] sm:leading-7"><?php echo esc_html__('مشخصات فنی کامل، ابعاد سازه، توان مصرفی، درجه حفاظت IP68 و راهنمای نصب بیش از ۱۲۵ محصول تخصصی نورپردازی شهری در کاتالوگ رسمی کارخانه گردآوری شده است.', 'erfansanat-pro'); ?></p>
+<h3 class="mt-2.5 text-xl font-black text-white sm:text-2xl"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_catalogue_4')); ?></h3>
+<p class="mt-2.5 max-w-2xl text-right text-xs leading-7 font-medium text-emerald-50/90 sm:text-[13.5px] sm:leading-7"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_catalogue_5')); ?></p>
 <div class="mt-6 flex flex-wrap items-center gap-4">
-<a href="<?php echo esc_url(\ErfanSanat\Theme\Views\Reference::url('shop.html')); ?>" class="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-xs font-black text-emerald-900 transition-colors hover:bg-emerald-50 sm:text-sm">
+<a href="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::link('ref_catalogue_15')); ?>" class="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-xs font-black text-emerald-900 transition-colors hover:bg-emerald-50 sm:text-sm">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download h-4 w-4 text-emerald-700" aria-hidden="true">
 <path d="M12 15V3">
 </path>
@@ -30,25 +30,25 @@ defined('ABSPATH') || exit;
 <path d="m7 10 5 5 5-5">
 </path>
 </svg>
-<span><?php echo esc_html__('مشاهده و دریافت کاتالوگ محصولات', 'erfansanat-pro'); ?></span>
+<span><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_catalogue_6')); ?></span>
 </a>
-<span class="text-xs font-bold text-emerald-100 tabular-nums"><?php echo esc_html__('شامل +۱۲۵ محصول تخصصی · آماده ارائه به شهرداری‌ها', 'erfansanat-pro'); ?></span>
+<span class="text-xs font-bold text-emerald-100 tabular-nums"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_catalogue_7')); ?></span>
 </div>
 </div>
 <div class="flex justify-center lg:col-span-4 lg:justify-end">
-<a href="<?php echo esc_url(\ErfanSanat\Theme\Views\Reference::url('shop.html')); ?>" class="group relative block h-44 w-64 overflow-hidden rounded-2xl bg-slate-900 p-5 shadow-xl transition-transform duration-300 hover:-translate-y-1">
-<img src="<?php echo esc_url(get_theme_file_uri('/assets/reference/' . 'light-tree.jpg')); ?>" alt="<?php echo esc_attr__('جلد کاتالوگ محصولات ESE', 'erfansanat-pro'); ?>" class="absolute inset-0 h-full w-full object-cover opacity-55 transition-transform duration-500 group-hover:scale-105" loading="lazy">
+<a href="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::link('ref_catalogue_16')); ?>" class="group relative block h-44 w-64 overflow-hidden rounded-2xl bg-slate-900 p-5 shadow-xl transition-transform duration-300 hover:-translate-y-1">
+<img src="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::asset('ref_catalogue_14')); ?>" alt="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_catalogue_8')); ?>" class="absolute inset-0 h-full w-full object-cover opacity-55 transition-transform duration-500 group-hover:scale-105" loading="lazy">
 <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/55 to-transparent">
 </div>
 <div class="relative z-10 flex h-full flex-col justify-between text-right">
 <div class="flex items-center justify-between">
-<span class="rounded-lg bg-emerald-500 px-2.5 py-0.5 text-[10px] font-black text-slate-950 tabular-nums"><?php echo esc_html__('نسخه ۱۴۰۴', 'erfansanat-pro'); ?></span>
-<span class="font-mono text-xs font-black text-white/80"><?php echo esc_html__('ESE', 'erfansanat-pro'); ?></span>
+<span class="rounded-lg bg-emerald-500 px-2.5 py-0.5 text-[10px] font-black text-slate-950 tabular-nums"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_catalogue_9')); ?></span>
+<span class="font-mono text-xs font-black text-white/80"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_catalogue_10')); ?></span>
 </div>
 <div>
-<div class="text-[11px] font-bold text-emerald-300"><?php echo esc_html__('کاتالوگ فنی و اجرایی', 'erfansanat-pro'); ?></div>
+<div class="text-[11px] font-bold text-emerald-300"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_catalogue_11')); ?></div>
 <div class="mt-0.5 flex items-center justify-between text-sm font-black text-white">
-<span><?php echo esc_html__('محصولات نورپردازی شهری', 'erfansanat-pro'); ?></span>
+<span><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_catalogue_12')); ?></span>
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-left h-4 w-4 text-emerald-300" aria-hidden="true">
 <path d="M7 17V7h10">
 </path>

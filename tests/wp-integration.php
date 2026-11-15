@@ -54,6 +54,29 @@ try {
 		verify(count($controls[1]) === 2 && !array_diff($controls[1], $ids[1]), 'Every submenu disclosure controls an existing unique panel');
 	} finally { wp_delete_nav_menu($menu); }
 
+
+	$settings_schema = \ErfanSanat\Theme\Admin\Schema::fields();
+	verify(count($settings_schema) > 80, 'Admin schema exposes more than 80 real controls');
+	$clean = new ReflectionMethod(\ErfanSanat\Theme\Admin\Settings::class, 'clean');
+	verify(24 === $clean->invoke(null, 900, $settings_schema['home_count_post']), 'Admin numeric controls enforce upper bounds');
+	verify('3' === $clean->invoke(null, '999', $settings_schema['columns_post']), 'Admin choices reject arbitrary values');
+	verify('javascript:alert(1)' !== $clean->invoke(null, 'javascript:alert(1)', $settings_schema['ref_contact_address_1']), 'Unsafe route protocols are not preserved');
+	verify('contact.html' === $clean->invoke(null, 'contact.html', $settings_schema['ref_address_9']), 'Reference relative routes survive backup restoration');
+	$order = $clean->invoke(null, array('contact', 'contact', 'invalid'), $settings_schema['home_order']);
+	verify('contact' === $order[0] && count($order) === count(\ErfanSanat\Theme\Admin\Schema::home_sections()), 'Section order is deduplicated, allowlisted and complete');
+	verify($clean->invoke(null, array('nested'), $settings_schema['home_title_post']) === $settings_schema['home_title_post']['default'], 'Malformed imported content falls back safely');
+
+
+	$previous_user = get_current_user_id();
+	wp_set_current_user((int) get_user_by('login', 'audit')->ID);
+	$_GET['group'] = 'ref_hero';
+	ob_start(); (new \ErfanSanat\Theme\Admin\Settings())->render(); $center = ob_get_clean();
+	verify(str_contains($center, 'data-es-setting-media') && str_contains($center, '_wpnonce'), 'Admin center renders media controls and a signed settings form');
+	wp_set_current_user(0);
+	ob_start(); (new \ErfanSanat\Theme\Admin\Settings())->render(); $denied = ob_get_clean();
+	verify('' === $denied, 'Admin center does not render for unauthenticated users');
+	wp_set_current_user($previous_user); unset($_GET['group']);
+
 	global $wp_version; echo 'WordPress ' . $wp_version . ' / PHP ' . PHP_VERSION . ' / ' . $assertions . " assertions\n";
 } finally {
 	wp_delete_post($post_id, true);

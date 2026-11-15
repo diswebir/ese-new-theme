@@ -1,7 +1,7 @@
 {
   "name": "erfansanat-pro",
   "version": "1.0.0",
-  "description": "Build tooling for the erfansanat-pro classic WordPress theme (عرفان صنعت اصفهان).",
+  "description": "Build tooling for the erfansanat-pro classic WordPress theme (\u0639\u0631\u0641\u0627\u0646 \u0635\u0646\u0639\u062a \u0627\u0635\u0641\u0647\u0627\u0646).",
   "private": true,
   "license": "GPL-2.0-or-later",
   "author": "Erfan Sanat Isfahan",
@@ -12,7 +12,7 @@
     "build:all": "npm run build",
     "lint:php": "node ./tools/lint-php.mjs",
     "check": "npm run lint:php && npm run lint:js && npm test && npm run build",
-    "lint:js": "node --check assets/js/admin.js && node --check assets/js/theme.js && node --check assets/js/catalog.js && node --check assets/js/purchasing.js && node --check assets/js/reference.js",
+    "lint:js": "node --check assets/js/admin.js && node --check assets/js/theme.js && node --check assets/js/catalog.js && node --check assets/js/purchasing.js && node --check assets/js/reference.js && node --check assets/js/admin-center.js",
     "test": "node --test tests/*.test.mjs",
     "i18n:pot": "node tools/make-pot.mjs",
     "test:wp": "php tests/wp-integration.php",

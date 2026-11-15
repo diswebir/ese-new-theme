@@ -2,17 +2,17 @@
 /** hero: adapted from static-mirror/index.html at main 3eca7ea. @package ErfanSanatPro */
 defined('ABSPATH') || exit;
 ?>
-<section id="home" aria-label="<?php echo esc_attr__('بخش آغازین - طرح خانه ۱ (نوتچ معماری و دسته‌بندی‌ها)', 'erfansanat-pro'); ?>" class="relative bg-[#f6f8f7] pt-28 pb-10 sm:pt-32 sm:pb-12 lg:pt-36 lg:pb-14">
+<section id="home" aria-label="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_1')); ?>" class="relative bg-[#f6f8f7] pt-28 pb-10 sm:pt-32 sm:pb-12 lg:pt-36 lg:pb-14">
 <div class="mx-auto max-w-[1300px] px-4 sm:px-6 lg:px-8">
 <div data-home1-hero-frame="true" class="relative rounded-[2.25rem] bg-slate-950 sm:rounded-[2.75rem]">
 <div class="relative h-[470px] w-full rounded-[2.25rem] sm:h-[540px] sm:rounded-[2.75rem] lg:h-[590px]">
 <div class="pointer-events-none absolute inset-0 overflow-hidden rounded-[2.25rem] sm:rounded-[2.75rem]">
-<img src="<?php echo esc_url(get_theme_file_uri('/assets/reference/' . 'hero.jpg')); ?>" alt="<?php echo esc_attr__('تیزر رسمی خط تولید و پروژه‌های عرفان صنعت اصفهان', 'erfansanat-pro'); ?>" data-home1-scene-img="0" class="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center transition-all duration-700 ease-out z-10 scale-105 opacity-100" loading="eager">
-<img src="<?php echo esc_url(get_theme_file_uri('/assets/reference/' . 'light-tunnel.jpg')); ?>" alt="<?php echo esc_attr__('تونل نوری نیم‌آرک پارک جهان‌نما', 'erfansanat-pro'); ?>" data-home1-scene-img="1" class="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center transition-all duration-700 ease-out z-0 scale-100 opacity-0" loading="eager">
-<img src="<?php echo esc_url(get_theme_file_uri('/assets/reference/' . 'sun-light.jpg')); ?>" alt="<?php echo esc_attr__('آذین‌بندی نوری میدان و بلوار شهدا اصفهان', 'erfansanat-pro'); ?>" data-home1-scene-img="2" class="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center transition-all duration-700 ease-out z-0 scale-100 opacity-0" loading="eager">
-<img src="<?php echo esc_url(get_theme_file_uri('/assets/reference/' . 'light-tree.jpg')); ?>" alt="<?php echo esc_attr__('درختان نوری هوشمند آرتام مشهد', 'erfansanat-pro'); ?>" data-home1-scene-img="3" class="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center transition-all duration-700 ease-out z-0 scale-100 opacity-0" loading="eager">
-<img src="<?php echo esc_url(get_theme_file_uri('/assets/reference/' . 'light-sphere.jpg')); ?>" alt="<?php echo esc_attr__('المان حجمی و نیم‌هرم نوری اهواز', 'erfansanat-pro'); ?>" data-home1-scene-img="4" class="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center transition-all duration-700 ease-out z-0 scale-100 opacity-0" loading="eager">
-<video src="<?php echo esc_url(get_theme_file_uri('/assets/reference/' . 'hero-video.mp4')); ?>" poster="<?php echo esc_url(get_theme_file_uri('/assets/reference/' . 'hero.jpg')); ?>" muted="" loop="" playsinline="" preload="none" data-home1-inline-video="true" class="absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-500 ease-out z-10 opacity-100" data-es-hero-video="">
+<img src="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::asset('ref_hero_65')); ?>" alt="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_2')); ?>" data-home1-scene-img="0" class="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center transition-all duration-700 ease-out z-10 scale-105 opacity-100" loading="eager">
+<img src="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::asset('ref_hero_66')); ?>" alt="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_3')); ?>" data-home1-scene-img="1" class="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center transition-all duration-700 ease-out z-0 scale-100 opacity-0" loading="eager">
+<img src="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::asset('ref_hero_67')); ?>" alt="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_4')); ?>" data-home1-scene-img="2" class="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center transition-all duration-700 ease-out z-0 scale-100 opacity-0" loading="eager">
+<img src="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::asset('ref_hero_68')); ?>" alt="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_5')); ?>" data-home1-scene-img="3" class="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center transition-all duration-700 ease-out z-0 scale-100 opacity-0" loading="eager">
+<img src="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::asset('ref_hero_69')); ?>" alt="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_6')); ?>" data-home1-scene-img="4" class="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center transition-all duration-700 ease-out z-0 scale-100 opacity-0" loading="eager">
+<video src="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::asset('ref_hero_70')); ?>" poster="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::asset('ref_hero_71')); ?>" muted="" loop="" playsinline="" preload="none" data-home1-inline-video="true" class="absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-500 ease-out z-10 opacity-100" data-es-hero-video="">
 </video>
 </div>
 <div data-home1-atmosphere="true" class="pointer-events-none absolute inset-0 overflow-hidden rounded-[2.25rem] transition-opacity duration-500 sm:rounded-[2.75rem] opacity-100">
@@ -29,7 +29,7 @@ defined('ABSPATH') || exit;
 <rect x="5" y="3" width="5" height="18" rx="1">
 </rect>
 </svg>
-<span><?php echo esc_html__('توقف ویدیو و بازگشت به نمای طرح', 'erfansanat-pro'); ?></span>
+<span><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_7')); ?></span>
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x h-4 w-4 text-slate-300" aria-hidden="true">
 <path d="M18 6 6 18">
 </path>
@@ -37,7 +37,7 @@ defined('ABSPATH') || exit;
 </path>
 </svg>
 </button>
-<button type="button" data-home1-video-mute="true" aria-label="<?php echo esc_attr__('قطع یا وصل صدای ویدیو', 'erfansanat-pro'); ?>" class="grid h-10 w-10 place-items-center rounded-2xl border border-white/30 bg-slate-950/75 text-white shadow-xl backdrop-blur-xl transition-all hover:border-emerald-400 hover:bg-slate-900 cursor-pointer">
+<button type="button" data-home1-video-mute="true" aria-label="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_8')); ?>" class="grid h-10 w-10 place-items-center rounded-2xl border border-white/30 bg-slate-950/75 text-white shadow-xl backdrop-blur-xl transition-all hover:border-emerald-400 hover:bg-slate-900 cursor-pointer">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume2 lucide-volume-2 h-4 w-4 text-emerald-400" aria-hidden="true">
 <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z">
 </path>
@@ -53,15 +53,15 @@ defined('ABSPATH') || exit;
 <div class="mb-1 flex items-center gap-1.5 text-[10px] font-extrabold text-emerald-700 sm:text-[11px]">
 <span class="inline-block h-3 w-1 shrink-0 rounded-full bg-emerald-600">
 </span>
-<span class="truncate"><?php echo esc_html__('المان‌های نوری شهری · استاندارد IP68', 'erfansanat-pro'); ?></span>
+<span class="truncate"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_9')); ?></span>
 </div>
-<h1 class="text-right text-[13.5px] leading-snug font-black tracking-tight text-slate-900 sm:text-[17px] lg:text-[19.5px]"><?php echo esc_html__('وقتی کیفیت و ماندگاری مهمه', 'erfansanat-pro'); ?></h1>
+<h1 class="text-right text-[13.5px] leading-snug font-black tracking-tight text-slate-900 sm:text-[17px] lg:text-[19.5px]"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_10')); ?></h1>
 <div class="mt-1.5 flex items-center justify-start sm:mt-2">
 <div class="relative inline-flex w-full items-center justify-between gap-2 overflow-hidden rounded-xl border border-emerald-500/25 bg-white px-3 py-1.5 text-right shadow-sm sm:px-3.5 sm:py-2">
 <span aria-hidden="true" class="absolute inset-y-1.5 right-1.5 w-1 rounded-full bg-emerald-600">
 </span>
-<span class="pr-2 text-[12.5px] font-black tracking-tight text-emerald-950 sm:text-[15.5px] lg:text-[17.5px]"><?php echo esc_html__('عرفان صنعت انتخاب توئه...', 'erfansanat-pro'); ?></span>
-<span class="hidden rounded-lg bg-emerald-700 px-2 py-0.5 font-mono text-[9px] font-black tracking-wider text-white sm:inline-block"><?php echo esc_html__('ESE', 'erfansanat-pro'); ?></span>
+<span class="pr-2 text-[12.5px] font-black tracking-tight text-emerald-950 sm:text-[15.5px] lg:text-[17.5px]"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_11')); ?></span>
+<span class="hidden rounded-lg bg-emerald-700 px-2 py-0.5 font-mono text-[9px] font-black tracking-wider text-white sm:inline-block"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_12')); ?></span>
 </div>
 </div>
 <svg viewBox="0 0 36 36" aria-hidden="true" class="pointer-events-none absolute -left-[35px] top-0 h-9 w-9 text-[#f6f8f7]">
@@ -76,29 +76,29 @@ defined('ABSPATH') || exit;
 </div>
 <div data-home1-overlay-item="true" class="absolute left-4 top-28 z-20 hidden max-w-[540px] flex-col gap-2 transition-all duration-500 md:top-6 md:left-6 md:flex lg:left-7 lg:top-7 translate-x-0 translate-y-0 opacity-100">
 <div class="flex flex-wrap items-center justify-end gap-1.5">
-<a href="<?php echo esc_url(\ErfanSanat\Theme\Views\Reference::url('projects.html')); ?>" class="rounded-xl border border-white/30 bg-slate-950/35 px-3.5 py-1.5 text-[11.5px] font-bold text-white backdrop-blur-md transition-all duration-200 hover:border-white hover:bg-white hover:text-slate-950"><?php echo esc_html__('نورپردازی شهری', 'erfansanat-pro'); ?></a>
-<a href="<?php echo esc_url(\ErfanSanat\Theme\Views\Reference::url('project_type/light-tunnel.html')); ?>" class="rounded-xl border border-white/30 bg-slate-950/35 px-3.5 py-1.5 text-[11.5px] font-bold text-white backdrop-blur-md transition-all duration-200 hover:border-white hover:bg-white hover:text-slate-950"><?php echo esc_html__('تونل نوری', 'erfansanat-pro'); ?></a>
-<a href="<?php echo esc_url(\ErfanSanat\Theme\Views\Reference::url('product_cat/light-tree.html')); ?>" class="rounded-xl border border-white/30 bg-slate-950/35 px-3.5 py-1.5 text-[11.5px] font-bold text-white backdrop-blur-md transition-all duration-200 hover:border-white hover:bg-white hover:text-slate-950"><?php echo esc_html__('درخت نوری', 'erfansanat-pro'); ?></a>
-<a href="<?php echo esc_url(\ErfanSanat\Theme\Views\Reference::url('product_cat/urban-lighting-elements.html')); ?>" class="rounded-xl border border-white/30 bg-slate-950/35 px-3.5 py-1.5 text-[11.5px] font-bold text-white backdrop-blur-md transition-all duration-200 hover:border-white hover:bg-white hover:text-slate-950"><?php echo esc_html__('المان میادین', 'erfansanat-pro'); ?></a>
+<a href="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::link('ref_hero_72')); ?>" class="rounded-xl border border-white/30 bg-slate-950/35 px-3.5 py-1.5 text-[11.5px] font-bold text-white backdrop-blur-md transition-all duration-200 hover:border-white hover:bg-white hover:text-slate-950"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_13')); ?></a>
+<a href="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::link('ref_hero_73')); ?>" class="rounded-xl border border-white/30 bg-slate-950/35 px-3.5 py-1.5 text-[11.5px] font-bold text-white backdrop-blur-md transition-all duration-200 hover:border-white hover:bg-white hover:text-slate-950"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_14')); ?></a>
+<a href="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::link('ref_hero_74')); ?>" class="rounded-xl border border-white/30 bg-slate-950/35 px-3.5 py-1.5 text-[11.5px] font-bold text-white backdrop-blur-md transition-all duration-200 hover:border-white hover:bg-white hover:text-slate-950"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_15')); ?></a>
+<a href="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::link('ref_hero_75')); ?>" class="rounded-xl border border-white/30 bg-slate-950/35 px-3.5 py-1.5 text-[11.5px] font-bold text-white backdrop-blur-md transition-all duration-200 hover:border-white hover:bg-white hover:text-slate-950"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_16')); ?></a>
 </div>
 <div class="flex flex-wrap items-center justify-end gap-1.5">
-<a href="<?php echo esc_url(\ErfanSanat\Theme\Views\Reference::url('product_cat/needle-thread.html')); ?>" class="rounded-xl border border-white/30 bg-slate-950/35 px-3.5 py-1.5 text-[11.5px] font-bold text-white backdrop-blur-md transition-all duration-200 hover:border-white hover:bg-white hover:text-slate-950"><?php echo esc_html__('ریسه ضدآب IP68', 'erfansanat-pro'); ?></a>
-<a href="<?php echo esc_url(\ErfanSanat\Theme\Views\Reference::url('product_cat/point-light.html')); ?>" class="rounded-xl border border-white/30 bg-slate-950/35 px-3.5 py-1.5 text-[11.5px] font-bold text-white backdrop-blur-md transition-all duration-200 hover:border-white hover:bg-white hover:text-slate-950"><?php echo esc_html__('پوینت لایت پیکسل', 'erfansanat-pro'); ?></a>
-<a href="<?php echo esc_url(\ErfanSanat\Theme\Views\Reference::url('product_cat/wall-washer.html')); ?>" class="rounded-xl border border-white/30 bg-slate-950/35 px-3.5 py-1.5 text-[11.5px] font-bold text-white backdrop-blur-md transition-all duration-200 hover:border-white hover:bg-white hover:text-slate-950"><?php echo esc_html__('والواشر خطی', 'erfansanat-pro'); ?></a>
-<a href="<?php echo esc_url(\ErfanSanat\Theme\Views\Reference::url('product_cat/hazelnut-thread.html')); ?>" class="rounded-xl border border-white/30 bg-slate-950/35 px-3.5 py-1.5 text-[11.5px] font-bold text-white backdrop-blur-md transition-all duration-200 hover:border-white hover:bg-white hover:text-slate-950"><?php echo esc_html__('فول‌کالر هوشمند', 'erfansanat-pro'); ?></a>
+<a href="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::link('ref_hero_76')); ?>" class="rounded-xl border border-white/30 bg-slate-950/35 px-3.5 py-1.5 text-[11.5px] font-bold text-white backdrop-blur-md transition-all duration-200 hover:border-white hover:bg-white hover:text-slate-950"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_17')); ?></a>
+<a href="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::link('ref_hero_77')); ?>" class="rounded-xl border border-white/30 bg-slate-950/35 px-3.5 py-1.5 text-[11.5px] font-bold text-white backdrop-blur-md transition-all duration-200 hover:border-white hover:bg-white hover:text-slate-950"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_18')); ?></a>
+<a href="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::link('ref_hero_78')); ?>" class="rounded-xl border border-white/30 bg-slate-950/35 px-3.5 py-1.5 text-[11.5px] font-bold text-white backdrop-blur-md transition-all duration-200 hover:border-white hover:bg-white hover:text-slate-950"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_19')); ?></a>
+<a href="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::link('ref_hero_79')); ?>" class="rounded-xl border border-white/30 bg-slate-950/35 px-3.5 py-1.5 text-[11.5px] font-bold text-white backdrop-blur-md transition-all duration-200 hover:border-white hover:bg-white hover:text-slate-950"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_20')); ?></a>
 </div>
 </div>
 <div data-home1-overlay-item="true" class="absolute inset-0 z-10 flex items-center justify-center transition-all duration-500 scale-100 opacity-100">
 <div class="relative flex items-center justify-center">
-<div dir="ltr" class="pointer-events-none absolute bottom-[62%] left-1/2 -translate-x-1/2 select-none ps-[0.16em] font-mono text-[68px] xs:text-[84px] leading-none font-black tracking-[0.16em] text-white/95 drop-shadow-[0_18px_42px_rgba(0,0,0,0.7)] sm:text-[124px] lg:text-[148px]"><?php echo esc_html__('ESE', 'erfansanat-pro'); ?></div>
-<button type="button" data-home1-play-trigger="true" aria-label="<?php echo esc_attr__('پخش کامل تیزر ویدیویی شرکت در همین بخش', 'erfansanat-pro'); ?>" class="group relative z-10 flex h-24 w-24 items-center justify-center rounded-full border border-white/45 bg-slate-950/60 text-white shadow-[0_16px_45px_rgba(0,0,0,0.55),0_0_50px_rgba(16,185,129,0.45)] backdrop-blur-xl transition-transform duration-300 hover:scale-105 sm:h-28 sm:w-28 cursor-pointer">
+<div dir="ltr" class="pointer-events-none absolute bottom-[62%] left-1/2 -translate-x-1/2 select-none ps-[0.16em] font-mono text-[68px] xs:text-[84px] leading-none font-black tracking-[0.16em] text-white/95 drop-shadow-[0_18px_42px_rgba(0,0,0,0.7)] sm:text-[124px] lg:text-[148px]"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_21')); ?></div>
+<button type="button" data-home1-play-trigger="true" aria-label="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_22')); ?>" class="group relative z-10 flex h-24 w-24 items-center justify-center rounded-full border border-white/45 bg-slate-950/60 text-white shadow-[0_16px_45px_rgba(0,0,0,0.55),0_0_50px_rgba(16,185,129,0.45)] backdrop-blur-xl transition-transform duration-300 hover:scale-105 sm:h-28 sm:w-28 cursor-pointer">
 <svg viewBox="0 0 100 100" class="pointer-events-none absolute inset-0 m-auto h-[calc(100%-12px)] w-[calc(100%-12px)] animate-[spin_36s_linear_infinite]">
 <defs>
 <path id="eseCircleTextPath" d="M 50, 50 m -37, 0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0">
 </path>
 </defs>
 <text class="fill-white/95 font-mono text-[8.2px] font-bold tracking-[2.1px] uppercase">
-<textPath href="#eseCircleTextPath" startOffset="0%"><?php echo esc_html__('ERFAN SANAT ESFAHAN • PLAY VIDEO •', 'erfansanat-pro'); ?></textPath>
+<textPath href="#eseCircleTextPath" startOffset="0%"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_23')); ?></textPath>
 </text>
 </svg>
 <span class="grid h-11 w-11 place-items-center rounded-full border border-white/45 bg-emerald-500 text-slate-950 shadow-[0_0_25px_rgba(16,185,129,0.75)] transition-transform duration-300 group-hover:scale-110 sm:h-12 sm:w-12">
@@ -111,16 +111,16 @@ defined('ABSPATH') || exit;
 </div>
 </div>
 <div data-home1-overlay-item="true" class="absolute right-5 bottom-16 z-20 hidden items-center gap-2 transition-all duration-500 lg:flex translate-y-0 opacity-100">
-<a href="<?php echo esc_url(\ErfanSanat\Theme\Views\Reference::url('about.html')); ?>" data-home1-scene-link="true" class="inline-flex items-center gap-2 rounded-2xl border border-white/25 bg-slate-950/65 px-3.5 py-2 text-xs font-extrabold text-white backdrop-blur-xl transition-colors hover:border-emerald-400 hover:bg-slate-950/85">
+<a href="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::link('ref_hero_80')); ?>" data-home1-scene-link="true" class="inline-flex items-center gap-2 rounded-2xl border border-white/25 bg-slate-950/65 px-3.5 py-2 text-xs font-extrabold text-white backdrop-blur-xl transition-colors hover:border-emerald-400 hover:bg-slate-950/85">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-map-pin h-3.5 w-3.5 text-emerald-400" aria-hidden="true">
 <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0">
 </path>
 <circle cx="12" cy="10" r="3">
 </circle>
 </svg>
-<span data-home1-scene-title="true"><?php echo esc_html__('تیزر رسمی خط تولید و پروژه‌های عرفان صنعت اصفهان', 'erfansanat-pro'); ?></span>
-<span class="text-white/40"><?php echo esc_html__('·', 'erfansanat-pro'); ?></span>
-<span data-home1-scene-cta="true" class="text-emerald-300"><?php echo esc_html__('درباره کارخانه', 'erfansanat-pro'); ?></span>
+<span data-home1-scene-title="true"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_24')); ?></span>
+<span class="text-white/40"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_25')); ?></span>
+<span data-home1-scene-cta="true" class="text-emerald-300"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_26')); ?></span>
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-left h-3.5 w-3.5 text-emerald-300" aria-hidden="true">
 <path d="M7 17V7h10">
 </path>
@@ -129,25 +129,25 @@ defined('ABSPATH') || exit;
 </svg>
 </a>
 </div>
-<div data-home1-overlay-item="true" class="absolute inset-x-2 bottom-12 z-20 flex items-center justify-start sm:justify-center gap-1 overflow-x-auto no-scrollbar rounded-2xl border border-white/25 bg-slate-950/70 p-1.5 backdrop-blur-xl transition-all duration-500 lg:inset-x-auto lg:bottom-16 lg:left-5 lg:justify-start lg:gap-1.5 translate-y-0 opacity-100" role="tablist" aria-label="<?php echo esc_attr__('انتخاب تیزر معرفی شرکت یا پروژه‌های استانی', 'erfansanat-pro'); ?>">
-<button type="button" data-home1-scene-btn="0" data-scene-title="<?php echo esc_attr__('تیزر رسمی خط تولید و پروژه‌های عرفان صنعت اصفهان', 'erfansanat-pro'); ?>" data-scene-href="<?php echo esc_url(\ErfanSanat\Theme\Views\Reference::url('about.html')); ?>" data-scene-cta="<?php echo esc_attr__('درباره کارخانه', 'erfansanat-pro'); ?>" data-scene-is-video="true" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold transition-all cursor-pointer whitespace-nowrap bg-emerald-500 text-slate-950 shadow-sm">
+<div data-home1-overlay-item="true" class="absolute inset-x-2 bottom-12 z-20 flex items-center justify-start sm:justify-center gap-1 overflow-x-auto no-scrollbar rounded-2xl border border-white/25 bg-slate-950/70 p-1.5 backdrop-blur-xl transition-all duration-500 lg:inset-x-auto lg:bottom-16 lg:left-5 lg:justify-start lg:gap-1.5 translate-y-0 opacity-100" role="tablist" aria-label="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_27')); ?>">
+<button type="button" data-home1-scene-btn="0" data-scene-title="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_28')); ?>" data-scene-href="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::link('ref_hero_81')); ?>" data-scene-cta="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_29')); ?>" data-scene-is-video="true" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold transition-all cursor-pointer whitespace-nowrap bg-emerald-500 text-slate-950 shadow-sm">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-play h-3 w-3 fill-current" aria-hidden="true">
 <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z">
 </path>
 </svg>
-<span><?php echo esc_html__('معرفی شرکت', 'erfansanat-pro'); ?></span>
+<span><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_30')); ?></span>
 </button>
-<button type="button" data-home1-scene-btn="1" data-scene-title="<?php echo esc_attr__('تونل نوری نیم‌آرک پارک جهان‌نما', 'erfansanat-pro'); ?>" data-scene-href="<?php echo esc_url(\ErfanSanat\Theme\Views\Reference::url('projects/half-arch-tunnel-alborz.html')); ?>" data-scene-cta="<?php echo esc_attr__('مشاهده پروژه', 'erfansanat-pro'); ?>" data-scene-is-video="false" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold transition-all cursor-pointer whitespace-nowrap text-white/85 hover:bg-white/10 hover:text-white">
-<span><?php echo esc_html__('استان البرز', 'erfansanat-pro'); ?></span>
+<button type="button" data-home1-scene-btn="1" data-scene-title="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_31')); ?>" data-scene-href="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::link('ref_hero_82')); ?>" data-scene-cta="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_32')); ?>" data-scene-is-video="false" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold transition-all cursor-pointer whitespace-nowrap text-white/85 hover:bg-white/10 hover:text-white">
+<span><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_33')); ?></span>
 </button>
-<button type="button" data-home1-scene-btn="2" data-scene-title="<?php echo esc_attr__('آذین‌بندی نوری میدان و بلوار شهدا اصفهان', 'erfansanat-pro'); ?>" data-scene-href="<?php echo esc_url(\ErfanSanat\Theme\Views\Reference::url('projects/esfahan-shohada-square.html')); ?>" data-scene-cta="<?php echo esc_attr__('مشاهده پروژه', 'erfansanat-pro'); ?>" data-scene-is-video="false" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold transition-all cursor-pointer whitespace-nowrap text-white/85 hover:bg-white/10 hover:text-white">
-<span><?php echo esc_html__('استان اصفهان', 'erfansanat-pro'); ?></span>
+<button type="button" data-home1-scene-btn="2" data-scene-title="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_34')); ?>" data-scene-href="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::link('ref_hero_83')); ?>" data-scene-cta="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_35')); ?>" data-scene-is-video="false" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold transition-all cursor-pointer whitespace-nowrap text-white/85 hover:bg-white/10 hover:text-white">
+<span><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_36')); ?></span>
 </button>
-<button type="button" data-home1-scene-btn="3" data-scene-title="<?php echo esc_attr__('درختان نوری هوشمند آرتام مشهد', 'erfansanat-pro'); ?>" data-scene-href="<?php echo esc_url(\ErfanSanat\Theme\Views\Reference::url('projects/artam-tree-midan.html')); ?>" data-scene-cta="<?php echo esc_attr__('مشاهده پروژه', 'erfansanat-pro'); ?>" data-scene-is-video="false" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold transition-all cursor-pointer whitespace-nowrap text-white/85 hover:bg-white/10 hover:text-white">
-<span><?php echo esc_html__('استان خراسان رضوی', 'erfansanat-pro'); ?></span>
+<button type="button" data-home1-scene-btn="3" data-scene-title="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_37')); ?>" data-scene-href="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::link('ref_hero_84')); ?>" data-scene-cta="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_38')); ?>" data-scene-is-video="false" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold transition-all cursor-pointer whitespace-nowrap text-white/85 hover:bg-white/10 hover:text-white">
+<span><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_39')); ?></span>
 </button>
-<button type="button" data-home1-scene-btn="4" data-scene-title="<?php echo esc_attr__('المان حجمی و نیم‌هرم نوری اهواز', 'erfansanat-pro'); ?>" data-scene-href="<?php echo esc_url(\ErfanSanat\Theme\Views\Reference::url('projects/ahvaz-semi-pyramid-light.html')); ?>" data-scene-cta="<?php echo esc_attr__('مشاهده پروژه', 'erfansanat-pro'); ?>" data-scene-is-video="false" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold transition-all cursor-pointer whitespace-nowrap text-white/85 hover:bg-white/10 hover:text-white">
-<span><?php echo esc_html__('استان خوزستان', 'erfansanat-pro'); ?></span>
+<button type="button" data-home1-scene-btn="4" data-scene-title="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_40')); ?>" data-scene-href="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::link('ref_hero_85')); ?>" data-scene-cta="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_41')); ?>" data-scene-is-video="false" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold transition-all cursor-pointer whitespace-nowrap text-white/85 hover:bg-white/10 hover:text-white">
+<span><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_42')); ?></span>
 </button>
 </div>
 <div class="absolute inset-x-0 -bottom-px z-30 flex justify-center">
@@ -163,14 +163,14 @@ defined('ABSPATH') || exit;
 <div class="relative inline-block px-3">
 <span aria-hidden="true" class="absolute inset-x-1 bottom-1 h-3 rounded-md bg-emerald-200/75">
 </span>
-<h2 class="relative text-[15px] font-black text-slate-900 sm:text-lg lg:text-[20px]"><?php echo esc_html__('پربازدیدترین دسته‌بندی‌ها', 'erfansanat-pro'); ?></h2>
+<h2 class="relative text-[15px] font-black text-slate-900 sm:text-lg lg:text-[20px]"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_43')); ?></h2>
 </div>
 </div>
 </div>
 </div>
 </div>
 <div id="home1-categories" data-home1-categories-grid="true" class="relative z-20 -mt-px grid grid-cols-2 gap-3 bg-[#f6f8f7] pt-3 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] sm:grid-cols-4 lg:grid-cols-7 lg:gap-3.5 translate-y-0 pb-0">
-<a href="<?php echo esc_url(\ErfanSanat\Theme\Views\Reference::url('product_cat/point-light.html')); ?>" class="card-light group relative flex flex-col items-center justify-between rounded-2xl px-3 py-5 text-center col-span-1 last:col-span-2 sm:last:col-span-1">
+<a href="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::link('ref_hero_86')); ?>" class="card-light group relative flex flex-col items-center justify-between rounded-2xl px-3 py-5 text-center col-span-1 last:col-span-2 sm:last:col-span-1">
 <div class="grid h-13 w-13 place-items-center rounded-2xl border border-emerald-100 bg-emerald-50/60 text-emerald-700 transition-colors duration-300 group-hover:bg-emerald-600 group-hover:text-white">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-cpu h-6 w-6 stroke-[1.75]" aria-hidden="true">
 <path d="M12 20v2">
@@ -204,11 +204,11 @@ defined('ABSPATH') || exit;
 </svg>
 </div>
 <div class="mt-3.5">
-<div class="text-[12.5px] font-extrabold text-slate-900 transition-colors group-hover:text-emerald-700"><?php echo esc_html__('پوینت لایت پیکسل', 'erfansanat-pro'); ?></div>
-<div class="mt-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html__('۴ و ۶ سانتی پلی‌کربنات', 'erfansanat-pro'); ?></div>
+<div class="text-[12.5px] font-extrabold text-slate-900 transition-colors group-hover:text-emerald-700"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_44')); ?></div>
+<div class="mt-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_45')); ?></div>
 </div>
 <div class="mt-3 inline-flex items-center gap-1 border-t border-slate-100 pt-2 text-[10.5px] font-bold text-emerald-700 tabular-nums">
-<span><?php echo esc_html__('۱۲ مدل', 'erfansanat-pro'); ?></span>
+<span><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_46')); ?></span>
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-left h-3 w-3" aria-hidden="true">
 <path d="M7 17V7h10">
 </path>
@@ -217,7 +217,7 @@ defined('ABSPATH') || exit;
 </svg>
 </div>
 </a>
-<a href="<?php echo esc_url(\ErfanSanat\Theme\Views\Reference::url('product_cat/needle-thread.html')); ?>" class="card-light group relative flex flex-col items-center justify-between rounded-2xl px-3 py-5 text-center col-span-1 last:col-span-2 sm:last:col-span-1">
+<a href="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::link('ref_hero_87')); ?>" class="card-light group relative flex flex-col items-center justify-between rounded-2xl px-3 py-5 text-center col-span-1 last:col-span-2 sm:last:col-span-1">
 <div class="grid h-13 w-13 place-items-center rounded-2xl border border-emerald-100 bg-emerald-50/60 text-emerald-700 transition-colors duration-300 group-hover:bg-emerald-600 group-hover:text-white">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles h-6 w-6 stroke-[1.75]" aria-hidden="true">
 <path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z">
@@ -231,11 +231,11 @@ defined('ABSPATH') || exit;
 </svg>
 </div>
 <div class="mt-3.5">
-<div class="text-[12.5px] font-extrabold text-slate-900 transition-colors group-hover:text-emerald-700"><?php echo esc_html__('ریسه سوزنی IP68', 'erfansanat-pro'); ?></div>
-<div class="mt-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html__('تزریق مستقیم ضدآب', 'erfansanat-pro'); ?></div>
+<div class="text-[12.5px] font-extrabold text-slate-900 transition-colors group-hover:text-emerald-700"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_47')); ?></div>
+<div class="mt-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_48')); ?></div>
 </div>
 <div class="mt-3 inline-flex items-center gap-1 border-t border-slate-100 pt-2 text-[10.5px] font-bold text-emerald-700 tabular-nums">
-<span><?php echo esc_html__('۸ رنگ', 'erfansanat-pro'); ?></span>
+<span><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_49')); ?></span>
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-left h-3 w-3" aria-hidden="true">
 <path d="M7 17V7h10">
 </path>
@@ -244,7 +244,7 @@ defined('ABSPATH') || exit;
 </svg>
 </div>
 </a>
-<a href="<?php echo esc_url(\ErfanSanat\Theme\Views\Reference::url('product_cat/light-tree.html')); ?>" class="card-light group relative flex flex-col items-center justify-between rounded-2xl px-3 py-5 text-center col-span-1 last:col-span-2 sm:last:col-span-1">
+<a href="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::link('ref_hero_88')); ?>" class="card-light group relative flex flex-col items-center justify-between rounded-2xl px-3 py-5 text-center col-span-1 last:col-span-2 sm:last:col-span-1">
 <div class="grid h-13 w-13 place-items-center rounded-2xl border border-emerald-100 bg-emerald-50/60 text-emerald-700 transition-colors duration-300 group-hover:bg-emerald-600 group-hover:text-white">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trees h-6 w-6 stroke-[1.75]" aria-hidden="true">
 <path d="M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0Z">
@@ -258,11 +258,11 @@ defined('ABSPATH') || exit;
 </svg>
 </div>
 <div class="mt-3.5">
-<div class="text-[12.5px] font-extrabold text-slate-900 transition-colors group-hover:text-emerald-700"><?php echo esc_html__('درخت نوری هوشمند', 'erfansanat-pro'); ?></div>
-<div class="mt-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html__('مدل‌های دلسا و آرتام', 'erfansanat-pro'); ?></div>
+<div class="text-[12.5px] font-extrabold text-slate-900 transition-colors group-hover:text-emerald-700"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_50')); ?></div>
+<div class="mt-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_51')); ?></div>
 </div>
 <div class="mt-3 inline-flex items-center gap-1 border-t border-slate-100 pt-2 text-[10.5px] font-bold text-emerald-700 tabular-nums">
-<span><?php echo esc_html__('۱۰ مدل', 'erfansanat-pro'); ?></span>
+<span><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_52')); ?></span>
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-left h-3 w-3" aria-hidden="true">
 <path d="M7 17V7h10">
 </path>
@@ -271,7 +271,7 @@ defined('ABSPATH') || exit;
 </svg>
 </div>
 </a>
-<a href="<?php echo esc_url(\ErfanSanat\Theme\Views\Reference::url('product_cat/acorn-thread.html')); ?>" class="card-light group relative flex flex-col items-center justify-between rounded-2xl px-3 py-5 text-center col-span-1 last:col-span-2 sm:last:col-span-1">
+<a href="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::link('ref_hero_89')); ?>" class="card-light group relative flex flex-col items-center justify-between rounded-2xl px-3 py-5 text-center col-span-1 last:col-span-2 sm:last:col-span-1">
 <div class="grid h-13 w-13 place-items-center rounded-2xl border border-emerald-100 bg-emerald-50/60 text-emerald-700 transition-colors duration-300 group-hover:bg-emerald-600 group-hover:text-white">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-lightbulb h-6 w-6 stroke-[1.75]" aria-hidden="true">
 <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5">
@@ -283,11 +283,11 @@ defined('ABSPATH') || exit;
 </svg>
 </div>
 <div class="mt-3.5">
-<div class="text-[12.5px] font-extrabold text-slate-900 transition-colors group-hover:text-emerald-700"><?php echo esc_html__('ریسه بلوطی و فندقی', 'erfansanat-pro'); ?></div>
-<div class="mt-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html__('هفت‌رنگ و فول‌کالر', 'erfansanat-pro'); ?></div>
+<div class="text-[12.5px] font-extrabold text-slate-900 transition-colors group-hover:text-emerald-700"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_53')); ?></div>
+<div class="mt-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_54')); ?></div>
 </div>
 <div class="mt-3 inline-flex items-center gap-1 border-t border-slate-100 pt-2 text-[10.5px] font-bold text-emerald-700 tabular-nums">
-<span><?php echo esc_html__('۱۴ مدل', 'erfansanat-pro'); ?></span>
+<span><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_55')); ?></span>
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-left h-3 w-3" aria-hidden="true">
 <path d="M7 17V7h10">
 </path>
@@ -296,7 +296,7 @@ defined('ABSPATH') || exit;
 </svg>
 </div>
 </a>
-<a href="<?php echo esc_url(\ErfanSanat\Theme\Views\Reference::url('product_cat/wall-washer.html')); ?>" class="card-light group relative flex flex-col items-center justify-between rounded-2xl px-3 py-5 text-center col-span-1 last:col-span-2 sm:last:col-span-1">
+<a href="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::link('ref_hero_90')); ?>" class="card-light group relative flex flex-col items-center justify-between rounded-2xl px-3 py-5 text-center col-span-1 last:col-span-2 sm:last:col-span-1">
 <div class="grid h-13 w-13 place-items-center rounded-2xl border border-emerald-100 bg-emerald-50/60 text-emerald-700 transition-colors duration-300 group-hover:bg-emerald-600 group-hover:text-white">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-waves h-6 w-6 stroke-[1.75]" aria-hidden="true">
 <path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1">
@@ -308,11 +308,11 @@ defined('ABSPATH') || exit;
 </svg>
 </div>
 <div class="mt-3.5">
-<div class="text-[12.5px] font-extrabold text-slate-900 transition-colors group-hover:text-emerald-700"><?php echo esc_html__('والواشر و لینیرلایت', 'erfansanat-pro'); ?></div>
-<div class="mt-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html__('نورپردازی نمای ساختمان و پل', 'erfansanat-pro'); ?></div>
+<div class="text-[12.5px] font-extrabold text-slate-900 transition-colors group-hover:text-emerald-700"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_56')); ?></div>
+<div class="mt-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_57')); ?></div>
 </div>
 <div class="mt-3 inline-flex items-center gap-1 border-t border-slate-100 pt-2 text-[10.5px] font-bold text-emerald-700 tabular-nums">
-<span><?php echo esc_html__('۱۸ مدل', 'erfansanat-pro'); ?></span>
+<span><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_58')); ?></span>
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-left h-3 w-3" aria-hidden="true">
 <path d="M7 17V7h10">
 </path>
@@ -321,7 +321,7 @@ defined('ABSPATH') || exit;
 </svg>
 </div>
 </a>
-<a href="<?php echo esc_url(\ErfanSanat\Theme\Views\Reference::url('product_cat/sun-light-elements.html')); ?>" class="card-light group relative flex flex-col items-center justify-between rounded-2xl px-3 py-5 text-center col-span-1 last:col-span-2 sm:last:col-span-1">
+<a href="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::link('ref_hero_91')); ?>" class="card-light group relative flex flex-col items-center justify-between rounded-2xl px-3 py-5 text-center col-span-1 last:col-span-2 sm:last:col-span-1">
 <div class="grid h-13 w-13 place-items-center rounded-2xl border border-emerald-100 bg-emerald-50/60 text-emerald-700 transition-colors duration-300 group-hover:bg-emerald-600 group-hover:text-white">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun h-6 w-6 stroke-[1.75]" aria-hidden="true">
 <circle cx="12" cy="12" r="4">
@@ -345,11 +345,11 @@ defined('ABSPATH') || exit;
 </svg>
 </div>
 <div class="mt-3.5">
-<div class="text-[12.5px] font-extrabold text-slate-900 transition-colors group-hover:text-emerald-700"><?php echo esc_html__('المان خورشیدنما', 'erfansanat-pro'); ?></div>
-<div class="mt-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html__('۳۲ و ۴۸ پره فول‌کالر', 'erfansanat-pro'); ?></div>
+<div class="text-[12.5px] font-extrabold text-slate-900 transition-colors group-hover:text-emerald-700"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_59')); ?></div>
+<div class="mt-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_60')); ?></div>
 </div>
 <div class="mt-3 inline-flex items-center gap-1 border-t border-slate-100 pt-2 text-[10.5px] font-bold text-emerald-700 tabular-nums">
-<span><?php echo esc_html__('۶ مدل', 'erfansanat-pro'); ?></span>
+<span><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_61')); ?></span>
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-left h-3 w-3" aria-hidden="true">
 <path d="M7 17V7h10">
 </path>
@@ -358,7 +358,7 @@ defined('ABSPATH') || exit;
 </svg>
 </div>
 </a>
-<a href="<?php echo esc_url(\ErfanSanat\Theme\Views\Reference::url('product_cat/light-chandelier.html')); ?>" class="card-light group relative flex flex-col items-center justify-between rounded-2xl px-3 py-5 text-center col-span-1 last:col-span-2 sm:last:col-span-1">
+<a href="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::link('ref_hero_92')); ?>" class="card-light group relative flex flex-col items-center justify-between rounded-2xl px-3 py-5 text-center col-span-1 last:col-span-2 sm:last:col-span-1">
 <div class="grid h-13 w-13 place-items-center rounded-2xl border border-emerald-100 bg-emerald-50/60 text-emerald-700 transition-colors duration-300 group-hover:bg-emerald-600 group-hover:text-white">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-flame h-6 w-6 stroke-[1.75]" aria-hidden="true">
 <path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4">
@@ -366,11 +366,11 @@ defined('ABSPATH') || exit;
 </svg>
 </div>
 <div class="mt-3.5">
-<div class="text-[12.5px] font-extrabold text-slate-900 transition-colors group-hover:text-emerald-700"><?php echo esc_html__('لوستر و المان شهری', 'erfansanat-pro'); ?></div>
-<div class="mt-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html__('آذین‌بندی بلوار و میادین', 'erfansanat-pro'); ?></div>
+<div class="text-[12.5px] font-extrabold text-slate-900 transition-colors group-hover:text-emerald-700"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_62')); ?></div>
+<div class="mt-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_63')); ?></div>
 </div>
 <div class="mt-3 inline-flex items-center gap-1 border-t border-slate-100 pt-2 text-[10.5px] font-bold text-emerald-700 tabular-nums">
-<span><?php echo esc_html__('۱۵ مدل', 'erfansanat-pro'); ?></span>
+<span><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_hero_64')); ?></span>
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-left h-3 w-3" aria-hidden="true">
 <path d="M7 17V7h10">
 </path>

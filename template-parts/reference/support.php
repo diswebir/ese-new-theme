@@ -2,7 +2,7 @@
 /** support: adapted from static-mirror/index.html at main 3eca7ea. @package ErfanSanatPro */
 defined('ABSPATH') || exit;
 ?>
-<section aria-label="<?php echo esc_attr__('خدمات پس از فروش عرفان صنعت در سراسر ایران', 'erfansanat-pro'); ?>" class="mx-auto max-w-[1300px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+<section aria-label="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_support_1')); ?>" class="mx-auto max-w-[1300px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
 <div class="relative overflow-hidden rounded-[2.25rem] border-0 bg-gradient-to-l from-[#064e3b] via-[#065f46] to-[#047857] text-white shadow-[0_24px_60px_-22px_rgba(4,120,87,0.38)] sm:rounded-[2.5rem]">
 <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_25%_50%,rgba(52,211,153,0.22),transparent_62%)]">
 </div>
@@ -11,7 +11,7 @@ defined('ABSPATH') || exit;
 <div class="flex items-center gap-2 text-xs sm:text-sm font-black text-emerald-700">
 <span class="h-3.5 w-1 rounded-full bg-emerald-600">
 </span>
-<span><?php echo esc_html__('شبکه خدمات پس از فروش ESE', 'erfansanat-pro'); ?></span>
+<span><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_support_2')); ?></span>
 </div>
 <svg viewBox="0 0 32 32" aria-hidden="true" class="pointer-events-none absolute top-0.5 -left-[31px] h-8 w-8 text-[#f6f8f7]">
 <path d="M32 0H0C17.673 0 32 14.327 32 32V0Z" fill="currentColor">
@@ -32,28 +32,28 @@ defined('ABSPATH') || exit;
 <path d="m9 12 2 2 4-4">
 </path>
 </svg>
-<span><?php echo esc_html__('پوشش سراسری ۳۱ استان کشور با مرکزیت کارخانه اصفهان', 'erfansanat-pro'); ?></span>
+<span><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_support_3')); ?></span>
 </div>
-<h2 class="mt-3.5 text-xl font-black text-white sm:text-2xl lg:text-[1.75rem]"><?php echo esc_html__('پشتیبانی فنی و گارانتی تعویض در سراسر ایران', 'erfansanat-pro'); ?></h2>
-<p class="mt-3 max-w-xl text-right text-xs leading-7 font-medium text-emerald-50/90 sm:text-[13.5px] sm:leading-7"><?php echo esc_html__('همراهی عرفان صنعت با شهرداری‌ها و پیمانکاران پس از تحویل کالا آغاز می‌شود. ارائه نقشه‌های اجرایی، اعزام تیم نصب، تامین قطعات اصلی و ۲۴ ماه گارانتی تعویض سریع در تمامی ۳۱ استان کشور تضمین شده است.', 'erfansanat-pro'); ?></p>
+<h2 class="mt-3.5 text-xl font-black text-white sm:text-2xl lg:text-[1.75rem]"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_support_4')); ?></h2>
+<p class="mt-3 max-w-xl text-right text-xs leading-7 font-medium text-emerald-50/90 sm:text-[13.5px] sm:leading-7"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_support_5')); ?></p>
 <div class="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
 <div class="rounded-xl bg-white/10 px-3.5 py-3 backdrop-blur-xs">
-<div class="text-xs font-black text-white tabular-nums"><?php echo esc_html__('ارسال مستقیم', 'erfansanat-pro'); ?></div>
-<div class="mt-0.5 text-[11px] font-medium text-emerald-100/85"><?php echo esc_html__('از کارخانه مرکزی اصفهان', 'erfansanat-pro'); ?></div>
+<div class="text-xs font-black text-white tabular-nums"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_support_6')); ?></div>
+<div class="mt-0.5 text-[11px] font-medium text-emerald-100/85"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_support_7')); ?></div>
 </div>
 <div class="rounded-xl bg-white/10 px-3.5 py-3 backdrop-blur-xs">
-<div class="text-xs font-black text-white tabular-nums"><?php echo esc_html__('۲۴ ماه گارانتی', 'erfansanat-pro'); ?></div>
-<div class="mt-0.5 text-[11px] font-medium text-emerald-100/85"><?php echo esc_html__('ضمانت تعویض بی‌قیدوشرط', 'erfansanat-pro'); ?></div>
+<div class="text-xs font-black text-white tabular-nums"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_support_8')); ?></div>
+<div class="mt-0.5 text-[11px] font-medium text-emerald-100/85"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_support_9')); ?></div>
 </div>
 <div class="rounded-xl bg-white/10 px-3.5 py-3 backdrop-blur-xs">
-<div class="text-xs font-black text-white tabular-nums"><?php echo esc_html__('۵ سال پشتیبانی', 'erfansanat-pro'); ?></div>
-<div class="mt-0.5 text-[11px] font-medium text-emerald-100/85"><?php echo esc_html__('تامین قطعات در ۳۱ استان', 'erfansanat-pro'); ?></div>
+<div class="text-xs font-black text-white tabular-nums"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_support_10')); ?></div>
+<div class="mt-0.5 text-[11px] font-medium text-emerald-100/85"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_support_11')); ?></div>
 </div>
 </div>
 </div>
 <div class="flex justify-center lg:col-span-6">
 <div class="relative w-full max-w-[440px]">
-<svg viewBox="0 0 680 620" class="h-auto w-full drop-shadow-[0_22px_38px_rgba(2,44,34,0.55)]" aria-label="<?php echo esc_attr__('نقشه دقیق ۳۱ استان ایران و شبکه خدمات پس از فروش عرفان صنعت با مرکزیت استان اصفهان', 'erfansanat-pro'); ?>">
+<svg viewBox="0 0 680 620" class="h-auto w-full drop-shadow-[0_22px_38px_rgba(2,44,34,0.55)]" aria-label="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_support_12')); ?>">
 <defs>
 <linearGradient id="iranProvFill" x1="0%" y1="0%" x2="100%" y2="100%">
 <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96">
@@ -161,70 +161,70 @@ defined('ABSPATH') || exit;
 </circle>
 <circle cx="247.3" cy="198.9" r="3.8" fill="#047857" stroke="#ffffff" stroke-width="1.4">
 </circle>
-<text x="247.3" y="187.9" text-anchor="middle" class="fill-slate-800 text-[11px] font-extrabold"><?php echo esc_html__('تهران', 'erfansanat-pro'); ?></text>
+<text x="247.3" y="187.9" text-anchor="middle" class="fill-slate-800 text-[11px] font-extrabold"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_support_13')); ?></text>
 </g>
 <g>
 <circle cx="476.8" cy="193.1" r="6.5" fill="#10b981" fill-opacity="0.22">
 </circle>
 <circle cx="476.8" cy="193.1" r="3.8" fill="#047857" stroke="#ffffff" stroke-width="1.4">
 </circle>
-<text x="476.8" y="182.1" text-anchor="middle" class="fill-slate-800 text-[11px] font-extrabold"><?php echo esc_html__('مشهد', 'erfansanat-pro'); ?></text>
+<text x="476.8" y="182.1" text-anchor="middle" class="fill-slate-800 text-[11px] font-extrabold"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_support_14')); ?></text>
 </g>
 <g>
 <circle cx="94.9" cy="97.9" r="6.5" fill="#10b981" fill-opacity="0.22">
 </circle>
 <circle cx="94.9" cy="97.9" r="3.8" fill="#047857" stroke="#ffffff" stroke-width="1.4">
 </circle>
-<text x="94.9" y="86.9" text-anchor="middle" class="fill-slate-800 text-[11px] font-extrabold"><?php echo esc_html__('تبریز', 'erfansanat-pro'); ?></text>
+<text x="94.9" y="86.9" text-anchor="middle" class="fill-slate-800 text-[11px] font-extrabold"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_support_15')); ?></text>
 </g>
 <g>
 <circle cx="195.5" cy="140.3" r="6.5" fill="#10b981" fill-opacity="0.22">
 </circle>
 <circle cx="195.5" cy="140.3" r="3.8" fill="#047857" stroke="#ffffff" stroke-width="1.4">
 </circle>
-<text x="195.5" y="130.3" text-anchor="middle" class="fill-slate-800 text-[11px] font-extrabold"><?php echo esc_html__('رشت', 'erfansanat-pro'); ?></text>
+<text x="195.5" y="130.3" text-anchor="middle" class="fill-slate-800 text-[11px] font-extrabold"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_support_16')); ?></text>
 </g>
 <g>
 <circle cx="87.2" cy="235.3" r="6.5" fill="#10b981" fill-opacity="0.22">
 </circle>
 <circle cx="87.2" cy="235.3" r="3.8" fill="#047857" stroke="#ffffff" stroke-width="1.4">
 </circle>
-<text x="87.2" y="225.3" text-anchor="middle" class="fill-slate-800 text-[11px] font-extrabold"><?php echo esc_html__('کرمانشاه', 'erfansanat-pro'); ?></text>
+<text x="87.2" y="225.3" text-anchor="middle" class="fill-slate-800 text-[11px] font-extrabold"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_support_17')); ?></text>
 </g>
 <g>
 <circle cx="161" cy="353.6" r="6.5" fill="#10b981" fill-opacity="0.22">
 </circle>
 <circle cx="161" cy="353.6" r="3.8" fill="#047857" stroke="#ffffff" stroke-width="1.4">
 </circle>
-<text x="161" y="369.6" text-anchor="middle" class="fill-slate-800 text-[11px] font-extrabold"><?php echo esc_html__('اهواز', 'erfansanat-pro'); ?></text>
+<text x="161" y="369.6" text-anchor="middle" class="fill-slate-800 text-[11px] font-extrabold"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_support_18')); ?></text>
 </g>
 <g>
 <circle cx="309.9" cy="447.2" r="6.5" fill="#10b981" fill-opacity="0.22">
 </circle>
 <circle cx="309.9" cy="447.2" r="3.8" fill="#047857" stroke="#ffffff" stroke-width="1.4">
 </circle>
-<text x="309.9" y="463.2" text-anchor="middle" class="fill-slate-800 text-[11px] font-extrabold"><?php echo esc_html__('شیراز', 'erfansanat-pro'); ?></text>
+<text x="309.9" y="463.2" text-anchor="middle" class="fill-slate-800 text-[11px] font-extrabold"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_support_19')); ?></text>
 </g>
 <g>
 <circle cx="382.6" cy="315.4" r="6.5" fill="#10b981" fill-opacity="0.22">
 </circle>
 <circle cx="382.6" cy="315.4" r="3.8" fill="#047857" stroke="#ffffff" stroke-width="1.4">
 </circle>
-<text x="382.6" y="305.4" text-anchor="middle" class="fill-slate-800 text-[11px] font-extrabold"><?php echo esc_html__('یزد', 'erfansanat-pro'); ?></text>
+<text x="382.6" y="305.4" text-anchor="middle" class="fill-slate-800 text-[11px] font-extrabold"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_support_20')); ?></text>
 </g>
 <g>
 <circle cx="446.5" cy="427.3" r="6.5" fill="#10b981" fill-opacity="0.22">
 </circle>
 <circle cx="446.5" cy="427.3" r="3.8" fill="#047857" stroke="#ffffff" stroke-width="1.4">
 </circle>
-<text x="446.5" y="443.3" text-anchor="middle" class="fill-slate-800 text-[11px] font-extrabold"><?php echo esc_html__('کرمان', 'erfansanat-pro'); ?></text>
+<text x="446.5" y="443.3" text-anchor="middle" class="fill-slate-800 text-[11px] font-extrabold"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_support_21')); ?></text>
 </g>
 <g>
 <circle cx="410.5" cy="503.3" r="6.5" fill="#10b981" fill-opacity="0.22">
 </circle>
 <circle cx="410.5" cy="503.3" r="3.8" fill="#047857" stroke="#ffffff" stroke-width="1.4">
 </circle>
-<text x="410.5" y="519.3" text-anchor="middle" class="fill-slate-800 text-[11px] font-extrabold"><?php echo esc_html__('بندرعباس', 'erfansanat-pro'); ?></text>
+<text x="410.5" y="519.3" text-anchor="middle" class="fill-slate-800 text-[11px] font-extrabold"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_support_22')); ?></text>
 </g>
 <g>
 <circle cx="276.1" cy="287.7" r="18" fill="#ffffff" fill-opacity="0.22">
@@ -235,7 +235,7 @@ defined('ABSPATH') || exit;
 </circle>
 <rect x="238.10000000000002" y="297.7" width="76" height="24" rx="7" fill="#064e3b" stroke="#ffffff" stroke-width="1.2">
 </rect>
-<text x="276.1" y="313.7" text-anchor="middle" class="fill-white text-[12px] font-black"><?php echo esc_html__('اصفهان (ESE)', 'erfansanat-pro'); ?></text>
+<text x="276.1" y="313.7" text-anchor="middle" class="fill-white text-[12px] font-black"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_support_23')); ?></text>
 </g>
 </svg>
 </div>
@@ -243,8 +243,8 @@ defined('ABSPATH') || exit;
 </div>
 <div class="absolute -bottom-0.5 -left-0.5 z-20">
 <div class="relative rounded-tr-[1.75rem] bg-[#f6f8f7] px-6 py-2.5 sm:rounded-tr-[2rem] sm:px-8 sm:py-3">
-<a href="tel:tel:03191091011" class="inline-flex items-center gap-2 text-xs font-black text-emerald-700 tabular-nums transition-colors hover:text-emerald-900 sm:text-sm">
-<span dir="ltr"><?php echo esc_html__('۰۳۱-۹۱۰۹۱۰۱۱', 'erfansanat-pro'); ?></span>
+<a href="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::link('ref_support_address_1')); ?>" class="inline-flex items-center gap-2 text-xs font-black text-emerald-700 tabular-nums transition-colors hover:text-emerald-900 sm:text-sm">
+<span dir="ltr"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_support_24')); ?></span>
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-phone-call h-4 w-4 text-emerald-600" aria-hidden="true">
 <path d="M13 2a9 9 0 0 1 9 9">
 </path>

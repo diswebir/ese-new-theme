@@ -2,7 +2,7 @@
 /** address: adapted from static-mirror/index.html at main 3eca7ea. @package ErfanSanatPro */
 defined('ABSPATH') || exit;
 ?>
-<section aria-label="<?php echo esc_attr__('موقعیت کارخانه روی نقشه و پشتیبانی فنی عرفان صنعت', 'erfansanat-pro'); ?>" class="mx-auto max-w-[1300px] px-4 pt-2 pb-16 sm:px-6 sm:pb-20 lg:px-8">
+<section aria-label="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_address_1')); ?>" class="mx-auto max-w-[1300px] px-4 pt-2 pb-16 sm:px-6 sm:pb-20 lg:px-8">
 <div class="relative overflow-hidden rounded-3xl border border-slate-200/85 bg-[#eef2f0] p-5 sm:p-8">
 <svg viewBox="0 0 1000 400" aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full object-cover">
 <rect width="1000" height="400" fill="#eef2f0">
@@ -26,13 +26,13 @@ defined('ABSPATH') || exit;
 </svg>
 <div class="relative z-10 grid items-center gap-6 lg:grid-cols-12">
 <div class="rounded-2xl border border-emerald-900/20 bg-gradient-to-b from-[#06130d] to-[#0a1e14] p-6 text-white shadow-xl lg:col-span-5">
-<div class="text-xs font-extrabold text-emerald-300"><?php echo esc_html__('مراجعه حضوری و بازدید از خط تولید', 'erfansanat-pro'); ?></div>
-<h3 class="mt-1.5 text-lg font-black text-white"><?php echo esc_html__('نشانی کارخانه و دفتر مرکزی اصفهان', 'erfansanat-pro'); ?></h3>
-<p class="mt-2.5 text-xs leading-6 font-medium text-slate-300"><?php echo esc_html__('اصفهان، شهرستان خمینی‌شهر، شهرک صنعتی برق و الکترونیک، بلوار الکترونیک، فرعی دوم، پلاک ۱۱۹', 'erfansanat-pro'); ?></p>
+<div class="text-xs font-extrabold text-emerald-300"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_address_2')); ?></div>
+<h3 class="mt-1.5 text-lg font-black text-white"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_address_3')); ?></h3>
+<p class="mt-2.5 text-xs leading-6 font-medium text-slate-300"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_address_4')); ?></p>
 <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3.5 text-xs">
-<span class="font-bold text-slate-300 tabular-nums"><?php echo esc_html__('کدپستی: ۸۴۱۸۱۴۸۶۷۸', 'erfansanat-pro'); ?></span>
-<a href="<?php echo esc_url(\ErfanSanat\Theme\Views\Reference::url('contact.html')); ?>" class="inline-flex items-center gap-1.5 font-extrabold text-emerald-300 hover:text-white">
-<span><?php echo esc_html__('مسیریابی و ثبت درخواست بازدید', 'erfansanat-pro'); ?></span>
+<span class="font-bold text-slate-300 tabular-nums"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_address_5')); ?></span>
+<a href="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::link('ref_address_9')); ?>" class="inline-flex items-center gap-1.5 font-extrabold text-emerald-300 hover:text-white">
+<span><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_address_6')); ?></span>
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left h-3.5 w-3.5" aria-hidden="true">
 <path d="m12 19-7-7 7-7">
 </path>
@@ -43,7 +43,7 @@ defined('ABSPATH') || exit;
 </div>
 </div>
 <div class="flex min-h-[160px] items-center justify-center lg:col-span-7">
-<a href="<?php echo esc_url(\ErfanSanat\Theme\Views\Reference::url('contact.html')); ?>" class="group flex items-center gap-3 rounded-2xl border border-slate-200/90 bg-white px-4 py-3 shadow-md transition-transform hover:-translate-y-0.5">
+<a href="<?php echo esc_url(\ErfanSanat\Theme\Admin\Settings::link('ref_address_10')); ?>" class="group flex items-center gap-3 rounded-2xl border border-slate-200/90 bg-white px-4 py-3 shadow-md transition-transform hover:-translate-y-0.5">
 <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-600 text-white">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-map-pin h-5 w-5" aria-hidden="true">
 <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0">
@@ -53,8 +53,8 @@ defined('ABSPATH') || exit;
 </svg>
 </span>
 <div class="text-right">
-<div class="text-xs font-black text-slate-900"><?php echo esc_html__('کارخانه دانش‌بنیان عرفان صنعت اصفهان (ESE)', 'erfansanat-pro'); ?></div>
-<div class="mt-0.5 text-[11px] font-bold text-emerald-700"><?php echo esc_html__('اصفهان · شهرک صنعتی جی · مشاهده جزئیات تماس', 'erfansanat-pro'); ?></div>
+<div class="text-xs font-black text-slate-900"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_address_7')); ?></div>
+<div class="mt-0.5 text-[11px] font-bold text-emerald-700"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_address_8')); ?></div>
 </div>
 </a>
 </div>

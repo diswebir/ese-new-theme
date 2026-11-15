@@ -54,10 +54,10 @@ if ('' === $erfansanat_cta_url) {
 <body <?php body_class('es-body es-reference'); ?>>
 <?php wp_body_open(); ?>
 
-<a class="screen-reader-text" href="#es-content"><?php esc_html_e('پرش به محتوای اصلی', 'erfansanat-pro'); ?></a>
+<a class="screen-reader-text" href="#es-content"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_header_1')); ?></a>
 
 <header class="es-header fixed inset-x-0 top-0 z-50 border-b border-slate-200/70 bg-white/95 backdrop-blur-md" data-es-header>
-	<div class="hidden border-b border-emerald-100/70 bg-emerald-50/55 text-[11px] text-slate-600 lg:block"><div class="es-container flex justify-between items-center py-1.5"><span class="font-bold text-emerald-800"><?php esc_html_e('شرکت دانش‌بنیان عرفان صنعت اصفهان (ESE)', 'erfansanat-pro'); ?> <span class="font-normal text-slate-600"> · <?php esc_html_e('گواهینامه ISO 9001:2015 و کدهای رسمی سامانه ستاد و GS1', 'erfansanat-pro'); ?></span></span><div class="flex gap-4"><?php foreach (array('licenses-and-honors' => __('مجوزها و افتخارات', 'erfansanat-pro'), 'refund_returns' => __('گارانتی ۲۴ ماهه', 'erfansanat-pro'), 'recruitment' => __('استخدام', 'erfansanat-pro'), 'my-account' => __('پنل کاربری و سفارشات', 'erfansanat-pro')) as $path => $label) : ?><a href="<?php echo esc_url(\ErfanSanat\Theme\Views\Reference::url($path)); ?>"><?php echo esc_html($label); ?></a><?php endforeach; ?></div></div></div>
+	<div class="hidden border-b border-emerald-100/70 bg-emerald-50/55 text-[11px] text-slate-600 lg:block"><div class="es-container flex justify-between items-center py-1.5"><span class="font-bold text-emerald-800"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_header_2')); ?> <span class="font-normal text-slate-600"> · <?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_header_3')); ?></span></span><div class="flex gap-4"><?php foreach (array('licenses-and-honors' => esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_header_4')), 'refund_returns' => esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_header_5')), 'recruitment' => esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_header_6')), 'my-account' => esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_header_7'))) as $path => $label) : ?><a href="<?php echo esc_url(\ErfanSanat\Theme\Views\Reference::url($path)); ?>"><?php echo esc_html($label); ?></a><?php endforeach; ?></div></div></div>
 	<div class="es-container relative flex items-center justify-between gap-3 py-2.5">
 		<div class="flex items-center gap-3">
 			<?php if (has_custom_logo()) : ?>
@@ -77,7 +77,7 @@ if ('' === $erfansanat_cta_url) {
 			<?php endif; ?>
 		</div>
 
-		<nav class="es-nav hidden lg:block" data-es-nav-primary aria-label="<?php esc_attr_e('منوی اصلی', 'erfansanat-pro'); ?>">
+		<nav class="es-nav hidden lg:block" data-es-nav-primary aria-label="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_header_8')); ?>">
 			<?php
 			wp_nav_menu(
 				array(
@@ -94,7 +94,7 @@ if ('' === $erfansanat_cta_url) {
 				printf(
 					'<a class="es-hint text-xs" href="%1$s">%2$s</a>',
 					esc_url(admin_url('nav-menus.php?action=locations')),
-					esc_html__('تعیین منوی اصلی (مگا منو)', 'erfansanat-pro')
+					esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_header_9'))
 				);
 			}
 			?>
@@ -107,20 +107,20 @@ if ('' === $erfansanat_cta_url) {
 				data-es-search-toggle
 				aria-expanded="false"
 				aria-controls="es-search-panel"
-				aria-label="<?php esc_attr_e('جستجو در سایت', 'erfansanat-pro'); ?>"
+				aria-label="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_header_10')); ?>"
 			>
 				<span aria-hidden="true">⌕</span>
 			</button>
 
 			<?php if (function_exists('wc_get_cart_url')) : ?>
-				<a class="es-icon-link es-cart-link" href="<?php echo esc_url(wc_get_cart_url()); ?>" aria-label="<?php esc_attr_e('سبد خرید', 'erfansanat-pro'); ?>">
+				<a class="es-icon-link es-cart-link" href="<?php echo esc_url(wc_get_cart_url()); ?>" aria-label="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_header_11')); ?>">
 					<span aria-hidden="true">◲</span>
 					<span class="es-cart-count"><?php echo esc_html(\ErfanSanat\Theme\Core\Format::number($erfansanat_cart_count)); ?></span>
 				</a>
 			<?php endif; ?>
 
 			<a class="es-btn-dark hidden md:inline-flex" href="<?php echo esc_url($erfansanat_cta_url); ?>">
-				<?php esc_html_e('استعلام قیمت', 'erfansanat-pro'); ?>
+				<?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_header_12')); ?>
 			</a>
 
 			<button
@@ -129,7 +129,7 @@ if ('' === $erfansanat_cta_url) {
 				data-es-menu-toggle
 				aria-expanded="false"
 				aria-controls="es-mobile-drawer"
-				aria-label="<?php esc_attr_e('باز کردن منو', 'erfansanat-pro'); ?>"
+				aria-label="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_header_13')); ?>"
 			>
 				<span aria-hidden="true">☰</span>
 			</button>
@@ -146,16 +146,16 @@ if ('' === $erfansanat_cta_url) {
 <div id="es-mobile-drawer" class="es-drawer" data-es-drawer hidden>
 	<div class="es-drawer__backdrop" data-es-menu-close></div>
 
-	<div class="es-drawer__panel" role="dialog" aria-modal="true" aria-label="<?php esc_attr_e('فهرست موبایل', 'erfansanat-pro'); ?>">
+	<div class="es-drawer__panel" role="dialog" aria-modal="true" aria-label="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_header_14')); ?>">
 		<div class="es-drawer__head">
 			<span class="font-bold text-graphite-950"><?php bloginfo('name'); ?></span>
-			<button type="button" class="es-icon-link" data-es-menu-close aria-label="<?php esc_attr_e('بستن منو', 'erfansanat-pro'); ?>">
+			<button type="button" class="es-icon-link" data-es-menu-close aria-label="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_header_15')); ?>">
 				<span aria-hidden="true">×</span>
 			</button>
 		</div>
 
 		<div class="es-drawer__body">
-			<nav aria-label="<?php esc_attr_e('فهرست موبایل', 'erfansanat-pro'); ?>">
+			<nav aria-label="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_header_16')); ?>">
 				<?php
 				wp_nav_menu(
 					array(
@@ -172,7 +172,7 @@ if ('' === $erfansanat_cta_url) {
 					printf(
 						'<a class="es-hint text-xs" href="%1$s">%2$s</a>',
 						esc_url(admin_url('nav-menus.php?action=locations')),
-						esc_html__('تعیین فهرست موبایل', 'erfansanat-pro')
+						esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_header_17'))
 					);
 				}
 				?>

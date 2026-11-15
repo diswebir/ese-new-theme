@@ -9,15 +9,15 @@ defined('ABSPATH') || exit;
 <div class="inline-flex items-center gap-2 text-xs font-extrabold tracking-wide text-emerald-700 sm:text-[13px]">
 <span aria-hidden="true" class="h-3.5 w-1 rounded-full bg-emerald-600">
 </span>
-<span><?php echo esc_html__('مزیت‌های رقابتی کارخانه', 'erfansanat-pro'); ?></span>
+<span><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_standards_1')); ?></span>
 </div>
 </div>
 <div>
-<h2 class="text-2xl font-black leading-[1.32] tracking-tight text-slate-900 [text-wrap:balance] sm:text-3xl lg:text-[2.25rem]"><?php echo esc_html__('استانداردهای', 'erfansanat-pro'); ?> <span class="text-emerald-700"><?php echo esc_html__('کیفیت و ماندگاری', 'erfansanat-pro'); ?></span>
+<h2 class="text-2xl font-black leading-[1.32] tracking-tight text-slate-900 [text-wrap:balance] sm:text-3xl lg:text-[2.25rem]"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_standards_2')); ?> <span class="text-emerald-700"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_standards_3')); ?></span>
 </h2>
 </div>
 <div>
-<p class="text-sm leading-7 font-medium text-slate-600 sm:text-[15px] sm:leading-8"><?php echo esc_html__('تجهیزات نورپردازی شهری سرمایه‌گذاری بلندمدت هستند؛ هر محصول عرفان صنعت برای سال‌ها کارکرد مداوم در فضای باز مهندسی شده است.', 'erfansanat-pro'); ?></p>
+<p class="text-sm leading-7 font-medium text-slate-600 sm:text-[15px] sm:leading-8"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_standards_4')); ?></p>
 </div>
 </div>
 <div class="mt-8 sm:mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -33,10 +33,10 @@ defined('ABSPATH') || exit;
 </path>
 </svg>
 </span>
-<span class="font-mono text-xs font-extrabold text-emerald-700 tabular-nums"><?php echo esc_html__('ISO 9001:2015', 'erfansanat-pro'); ?></span>
+<span class="font-mono text-xs font-extrabold text-emerald-700 tabular-nums"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_standards_5')); ?></span>
 </div>
-<h3 class="mt-4 text-base font-black text-slate-900"><?php echo esc_html__('مدیریت کیفیت بین‌المللی', 'erfansanat-pro'); ?></h3>
-<p class="mt-2 text-xs sm:text-[13px] font-medium leading-6 text-slate-600"><?php echo esc_html__('کنترل کیفیت دقیق در تمامی مراحل قالب‌سازی، تزریق پلیمر و مونتاژ بردهای الکترونیکی', 'erfansanat-pro'); ?></p>
+<h3 class="mt-4 text-base font-black text-slate-900"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_standards_6')); ?></h3>
+<p class="mt-2 text-xs sm:text-[13px] font-medium leading-6 text-slate-600"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_standards_7')); ?></p>
 </div>
 </div>
 </div>
@@ -56,10 +56,10 @@ defined('ABSPATH') || exit;
 </path>
 </svg>
 </span>
-<span class="font-mono text-xs font-extrabold text-emerald-700 tabular-nums"><?php echo esc_html__('IP67 / IP68', 'erfansanat-pro'); ?></span>
+<span class="font-mono text-xs font-extrabold text-emerald-700 tabular-nums"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_standards_8')); ?></span>
 </div>
-<h3 class="mt-4 text-base font-black text-slate-900"><?php echo esc_html__('عایق‌بندی تزریق مستقیم', 'erfansanat-pro'); ?></h3>
-<p class="mt-2 text-xs sm:text-[13px] font-medium leading-6 text-slate-600"><?php echo esc_html__('مقاومت کامل در برابر نفوذ آب، رطوبت شدید، گرد و غبار و تابش مستقیم UV خورشید', 'erfansanat-pro'); ?></p>
+<h3 class="mt-4 text-base font-black text-slate-900"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_standards_9')); ?></h3>
+<p class="mt-2 text-xs sm:text-[13px] font-medium leading-6 text-slate-600"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_standards_10')); ?></p>
 </div>
 </div>
 </div>
@@ -85,10 +85,10 @@ defined('ABSPATH') || exit;
 </path>
 </svg>
 </span>
-<span class="font-mono text-xs font-extrabold text-emerald-700 tabular-nums"><?php echo esc_html__('NRF + WiFi', 'erfansanat-pro'); ?></span>
+<span class="font-mono text-xs font-extrabold text-emerald-700 tabular-nums"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_standards_11')); ?></span>
 </div>
-<h3 class="mt-4 text-base font-black text-slate-900"><?php echo esc_html__('کنترل و همگام‌سازی هوشمند', 'erfansanat-pro'); ?></h3>
-<p class="mt-2 text-xs sm:text-[13px] font-medium leading-6 text-slate-600"><?php echo esc_html__('مدیریت بی‌سیم افکت‌های نوری و طیف ۱۶ میلیون رنگ بدون نیاز به سیم‌کشی دیتا بین المان‌ها', 'erfansanat-pro'); ?></p>
+<h3 class="mt-4 text-base font-black text-slate-900"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_standards_12')); ?></h3>
+<p class="mt-2 text-xs sm:text-[13px] font-medium leading-6 text-slate-600"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_standards_13')); ?></p>
 </div>
 </div>
 </div>
@@ -104,10 +104,10 @@ defined('ABSPATH') || exit;
 </path>
 </svg>
 </span>
-<span class="font-mono text-xs font-extrabold text-emerald-700 tabular-nums"><?php echo esc_html__('۲۴ ماه گارانتی', 'erfansanat-pro'); ?></span>
+<span class="font-mono text-xs font-extrabold text-emerald-700 tabular-nums"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_standards_14')); ?></span>
 </div>
-<h3 class="mt-4 text-base font-black text-slate-900"><?php echo esc_html__('گارانتی تعویض + ۵ سال خدمات', 'erfansanat-pro'); ?></h3>
-<p class="mt-2 text-xs sm:text-[13px] font-medium leading-6 text-slate-600"><?php echo esc_html__('ضمانت رسمی تعویض کارخانه و تامین پایدار قطعات یدکی برای شهرداری‌ها و پیمانکاران', 'erfansanat-pro'); ?></p>
+<h3 class="mt-4 text-base font-black text-slate-900"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_standards_15')); ?></h3>
+<p class="mt-2 text-xs sm:text-[13px] font-medium leading-6 text-slate-600"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_standards_16')); ?></p>
 </div>
 </div>
 </div>
@@ -115,9 +115,9 @@ defined('ABSPATH') || exit;
 <div class="mt-8 sm:mt-10">
 <div class="rounded-3xl border border-slate-200/85 bg-white p-6 sm:p-8 lg:p-10">
 <div class="flex flex-col items-center justify-between gap-2 border-b border-slate-100 pb-6 sm:flex-row">
-<h3 class="text-base sm:text-lg font-black text-slate-900"><?php echo esc_html__('فرآیند اجرای پروژه در عرفان صنعت؛', 'erfansanat-pro'); ?> <span class="text-emerald-700"><?php echo esc_html__('از ایده تا درخشش در شهر', 'erfansanat-pro'); ?></span>
+<h3 class="text-base sm:text-lg font-black text-slate-900"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_standards_17')); ?> <span class="text-emerald-700"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_standards_18')); ?></span>
 </h3>
-<span class="text-xs font-bold text-slate-500"><?php echo esc_html__('۵ گام استاندارد مهندسی و اجرایی', 'erfansanat-pro'); ?></span>
+<span class="text-xs font-bold text-slate-500"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_standards_19')); ?></span>
 </div>
 <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
 <div class="flex items-center gap-3.5 rounded-2xl border border-slate-100 bg-[#f6f8f7]/80 p-3.5 lg:flex-col lg:items-start lg:p-4">
@@ -130,11 +130,11 @@ defined('ABSPATH') || exit;
 </circle>
 </svg>
 </span>
-<span class="text-xs font-black text-emerald-700/70 tabular-nums"><?php echo esc_html__('گام ۱', 'erfansanat-pro'); ?></span>
+<span class="text-xs font-black text-emerald-700/70 tabular-nums"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_standards_20')); ?></span>
 </div>
 <div>
-<div class="text-xs sm:text-[13px] font-extrabold text-slate-900"><?php echo esc_html__('مشاوره و نیازسنجی', 'erfansanat-pro'); ?></div>
-<div class="mt-0.5 text-[11px] font-medium text-slate-500"><?php echo esc_html__('بررسی ابعاد و اقلیم پروژه', 'erfansanat-pro'); ?></div>
+<div class="text-xs sm:text-[13px] font-extrabold text-slate-900"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_standards_21')); ?></div>
+<div class="mt-0.5 text-[11px] font-medium text-slate-500"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_standards_22')); ?></div>
 </div>
 </div>
 <div class="flex items-center gap-3.5 rounded-2xl border border-slate-100 bg-[#f6f8f7]/80 p-3.5 lg:flex-col lg:items-start lg:p-4">
@@ -155,11 +155,11 @@ defined('ABSPATH') || exit;
 </path>
 </svg>
 </span>
-<span class="text-xs font-black text-emerald-700/70 tabular-nums"><?php echo esc_html__('گام ۲', 'erfansanat-pro'); ?></span>
+<span class="text-xs font-black text-emerald-700/70 tabular-nums"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_standards_23')); ?></span>
 </div>
 <div>
-<div class="text-xs sm:text-[13px] font-extrabold text-slate-900"><?php echo esc_html__('طراحی سه‌بعدی اختصاصی', 'erfansanat-pro'); ?></div>
-<div class="mt-0.5 text-[11px] font-medium text-slate-500"><?php echo esc_html__('شبیه‌سازی قبل از ساخت', 'erfansanat-pro'); ?></div>
+<div class="text-xs sm:text-[13px] font-extrabold text-slate-900"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_standards_24')); ?></div>
+<div class="mt-0.5 text-[11px] font-medium text-slate-500"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_standards_25')); ?></div>
 </div>
 </div>
 <div class="flex items-center gap-3.5 rounded-2xl border border-slate-100 bg-[#f6f8f7]/80 p-3.5 lg:flex-col lg:items-start lg:p-4">
@@ -170,11 +170,11 @@ defined('ABSPATH') || exit;
 </path>
 </svg>
 </span>
-<span class="text-xs font-black text-emerald-700/70 tabular-nums"><?php echo esc_html__('گام ۳', 'erfansanat-pro'); ?></span>
+<span class="text-xs font-black text-emerald-700/70 tabular-nums"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_standards_26')); ?></span>
 </div>
 <div>
-<div class="text-xs sm:text-[13px] font-extrabold text-slate-900"><?php echo esc_html__('تولید صنعتی در کارخانه', 'erfansanat-pro'); ?></div>
-<div class="mt-0.5 text-[11px] font-medium text-slate-500"><?php echo esc_html__('متریال پلی‌کربنات و IP68', 'erfansanat-pro'); ?></div>
+<div class="text-xs sm:text-[13px] font-extrabold text-slate-900"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_standards_27')); ?></div>
+<div class="mt-0.5 text-[11px] font-medium text-slate-500"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_standards_28')); ?></div>
 </div>
 </div>
 <div class="flex items-center gap-3.5 rounded-2xl border border-slate-100 bg-[#f6f8f7]/80 p-3.5 lg:flex-col lg:items-start lg:p-4">
@@ -191,11 +191,11 @@ defined('ABSPATH') || exit;
 </rect>
 </svg>
 </span>
-<span class="text-xs font-black text-emerald-700/70 tabular-nums"><?php echo esc_html__('گام ۴', 'erfansanat-pro'); ?></span>
+<span class="text-xs font-black text-emerald-700/70 tabular-nums"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_standards_29')); ?></span>
 </div>
 <div>
-<div class="text-xs sm:text-[13px] font-extrabold text-slate-900"><?php echo esc_html__('نصب و اجرای ایمن', 'erfansanat-pro'); ?></div>
-<div class="mt-0.5 text-[11px] font-medium text-slate-500"><?php echo esc_html__('توسط تیم فنی مجرب', 'erfansanat-pro'); ?></div>
+<div class="text-xs sm:text-[13px] font-extrabold text-slate-900"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_standards_30')); ?></div>
+<div class="mt-0.5 text-[11px] font-medium text-slate-500"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_standards_31')); ?></div>
 </div>
 </div>
 <div class="flex items-center gap-3.5 rounded-2xl border border-slate-100 bg-[#f6f8f7]/80 p-3.5 lg:flex-col lg:items-start lg:p-4">
@@ -210,11 +210,11 @@ defined('ABSPATH') || exit;
 </path>
 </svg>
 </span>
-<span class="text-xs font-black text-emerald-700/70 tabular-nums"><?php echo esc_html__('گام ۵', 'erfansanat-pro'); ?></span>
+<span class="text-xs font-black text-emerald-700/70 tabular-nums"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_standards_32')); ?></span>
 </div>
 <div>
-<div class="text-xs sm:text-[13px] font-extrabold text-slate-900"><?php echo esc_html__('پشتیبانی و گارانتی', 'erfansanat-pro'); ?></div>
-<div class="mt-0.5 text-[11px] font-medium text-slate-500"><?php echo esc_html__('۲۴ ماه ضمانت تعویض', 'erfansanat-pro'); ?></div>
+<div class="text-xs sm:text-[13px] font-extrabold text-slate-900"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_standards_33')); ?></div>
+<div class="mt-0.5 text-[11px] font-medium text-slate-500"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_standards_34')); ?></div>
 </div>
 </div>
 </div>

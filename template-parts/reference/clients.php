@@ -2,21 +2,21 @@
 /** clients: adapted from static-mirror/index.html at main 3eca7ea. @package ErfanSanatPro */
 defined('ABSPATH') || exit;
 ?>
-<section aria-label="<?php echo esc_attr__('مشتریان و سازمان‌های همکار عرفان صنعت', 'erfansanat-pro'); ?>" class="mx-auto max-w-[1300px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+<section aria-label="<?php echo esc_attr(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_1')); ?>" class="mx-auto max-w-[1300px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
 <div class="flex max-w-2xl flex-col gap-3 items-center text-center mx-auto">
 <div>
 <div class="inline-flex items-center gap-2 text-xs font-extrabold tracking-wide text-emerald-700 sm:text-[13px]">
 <span aria-hidden="true" class="h-3.5 w-1 rounded-full bg-emerald-600">
 </span>
-<span><?php echo esc_html__('شبکه گسترده کارفرمایان', 'erfansanat-pro'); ?></span>
+<span><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_2')); ?></span>
 </div>
 </div>
 <div>
-<h2 class="text-2xl font-black leading-[1.32] tracking-tight text-slate-900 [text-wrap:balance] sm:text-3xl lg:text-[2.25rem]"><?php echo esc_html__('مشتریان و سازمان‌های', 'erfansanat-pro'); ?> <span class="text-emerald-700"><?php echo esc_html__('همکار عرفان صنعت', 'erfansanat-pro'); ?></span>
+<h2 class="text-2xl font-black leading-[1.32] tracking-tight text-slate-900 [text-wrap:balance] sm:text-3xl lg:text-[2.25rem]"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_3')); ?> <span class="text-emerald-700"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_4')); ?></span>
 </h2>
 </div>
 <div>
-<p class="text-sm leading-7 font-medium text-slate-600 sm:text-[15px] sm:leading-8"><?php echo esc_html__('افتخار همراهی با بیش از ۱۸۰ شهرداری، سازمان زیباسازی و پیمانکار عمرانی در سراسر کشور', 'erfansanat-pro'); ?></p>
+<p class="text-sm leading-7 font-medium text-slate-600 sm:text-[15px] sm:leading-8"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_5')); ?></p>
 </div>
 </div>
 <div class="mt-8 sm:mt-10 grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
@@ -38,11 +38,11 @@ defined('ABSPATH') || exit;
 </path>
 </svg>
 </span>
-<span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums"><?php echo esc_html__('۰۱', 'erfansanat-pro'); ?></span>
+<span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_6')); ?></span>
 </div>
 <div class="mt-3">
-<div class="text-xs sm:text-[13px] font-extrabold text-slate-900"><?php echo esc_html__('شهرداری اصفهان', 'erfansanat-pro'); ?></div>
-<div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html__('پروژه‌های تونل و المان نوری', 'erfansanat-pro'); ?></div>
+<div class="text-xs sm:text-[13px] font-extrabold text-slate-900"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_7')); ?></div>
+<div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_8')); ?></div>
 </div>
 </div>
 <div class="card-light flex flex-col items-start justify-between rounded-2xl p-4 text-right">
@@ -63,11 +63,11 @@ defined('ABSPATH') || exit;
 </path>
 </svg>
 </span>
-<span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums"><?php echo esc_html__('۰۲', 'erfansanat-pro'); ?></span>
+<span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_9')); ?></span>
 </div>
 <div class="mt-3">
-<div class="text-xs sm:text-[13px] font-extrabold text-slate-900"><?php echo esc_html__('شهرداری شیراز', 'erfansanat-pro'); ?></div>
-<div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html__('نورپردازی بلوار و میادین', 'erfansanat-pro'); ?></div>
+<div class="text-xs sm:text-[13px] font-extrabold text-slate-900"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_10')); ?></div>
+<div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_11')); ?></div>
 </div>
 </div>
 <div class="card-light flex flex-col items-start justify-between rounded-2xl p-4 text-right">
@@ -88,11 +88,11 @@ defined('ABSPATH') || exit;
 </path>
 </svg>
 </span>
-<span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums"><?php echo esc_html__('۰۳', 'erfansanat-pro'); ?></span>
+<span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_12')); ?></span>
 </div>
 <div class="mt-3">
-<div class="text-xs sm:text-[13px] font-extrabold text-slate-900"><?php echo esc_html__('شهرداری مشهد', 'erfansanat-pro'); ?></div>
-<div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html__('درختان نوری و ریسه IP68', 'erfansanat-pro'); ?></div>
+<div class="text-xs sm:text-[13px] font-extrabold text-slate-900"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_13')); ?></div>
+<div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_14')); ?></div>
 </div>
 </div>
 <div class="card-light flex flex-col items-start justify-between rounded-2xl p-4 text-right">
@@ -113,11 +113,11 @@ defined('ABSPATH') || exit;
 </path>
 </svg>
 </span>
-<span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums"><?php echo esc_html__('۰۴', 'erfansanat-pro'); ?></span>
+<span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_15')); ?></span>
 </div>
 <div class="mt-3">
-<div class="text-xs sm:text-[13px] font-extrabold text-slate-900"><?php echo esc_html__('شهرداری کرج', 'erfansanat-pro'); ?></div>
-<div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html__('تامین تجهیزات روشنایی', 'erfansanat-pro'); ?></div>
+<div class="text-xs sm:text-[13px] font-extrabold text-slate-900"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_16')); ?></div>
+<div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_17')); ?></div>
 </div>
 </div>
 <div class="card-light flex flex-col items-start justify-between rounded-2xl p-4 text-right">
@@ -138,11 +138,11 @@ defined('ABSPATH') || exit;
 </path>
 </svg>
 </span>
-<span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums"><?php echo esc_html__('۰۵', 'erfansanat-pro'); ?></span>
+<span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_18')); ?></span>
 </div>
 <div class="mt-3">
-<div class="text-xs sm:text-[13px] font-extrabold text-slate-900"><?php echo esc_html__('شهرداری اهواز', 'erfansanat-pro'); ?></div>
-<div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html__('پروژه‌های ساحلی و پل‌ها', 'erfansanat-pro'); ?></div>
+<div class="text-xs sm:text-[13px] font-extrabold text-slate-900"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_19')); ?></div>
+<div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_20')); ?></div>
 </div>
 </div>
 <div class="card-light flex flex-col items-start justify-between rounded-2xl p-4 text-right">
@@ -163,11 +163,11 @@ defined('ABSPATH') || exit;
 </path>
 </svg>
 </span>
-<span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums"><?php echo esc_html__('۰۶', 'erfansanat-pro'); ?></span>
+<span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_21')); ?></span>
 </div>
 <div class="mt-3">
-<div class="text-xs sm:text-[13px] font-extrabold text-slate-900"><?php echo esc_html__('شهرداری یزد', 'erfansanat-pro'); ?></div>
-<div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html__('المان‌های نوری بافت تاریخی', 'erfansanat-pro'); ?></div>
+<div class="text-xs sm:text-[13px] font-extrabold text-slate-900"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_22')); ?></div>
+<div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_23')); ?></div>
 </div>
 </div>
 <div class="card-light flex flex-col items-start justify-between rounded-2xl p-4 text-right">
@@ -188,11 +188,11 @@ defined('ABSPATH') || exit;
 </path>
 </svg>
 </span>
-<span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums"><?php echo esc_html__('۰۷', 'erfansanat-pro'); ?></span>
+<span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_24')); ?></span>
 </div>
 <div class="mt-3">
-<div class="text-xs sm:text-[13px] font-extrabold text-slate-900"><?php echo esc_html__('شهرداری تبریز', 'erfansanat-pro'); ?></div>
-<div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html__('سازه‌های نوری مقاوم به سرما', 'erfansanat-pro'); ?></div>
+<div class="text-xs sm:text-[13px] font-extrabold text-slate-900"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_25')); ?></div>
+<div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_26')); ?></div>
 </div>
 </div>
 <div class="card-light flex flex-col items-start justify-between rounded-2xl p-4 text-right">
@@ -213,11 +213,11 @@ defined('ABSPATH') || exit;
 </path>
 </svg>
 </span>
-<span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums"><?php echo esc_html__('۰۸', 'erfansanat-pro'); ?></span>
+<span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_27')); ?></span>
 </div>
 <div class="mt-3">
-<div class="text-xs sm:text-[13px] font-extrabold text-slate-900"><?php echo esc_html__('سامانه ستاد دولت', 'erfansanat-pro'); ?></div>
-<div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html__('تامین‌کننده رسمی ثبت‌شده', 'erfansanat-pro'); ?></div>
+<div class="text-xs sm:text-[13px] font-extrabold text-slate-900"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_28')); ?></div>
+<div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_29')); ?></div>
 </div>
 </div>
 <div class="card-light flex flex-col items-start justify-between rounded-2xl p-4 text-right">
@@ -238,11 +238,11 @@ defined('ABSPATH') || exit;
 </path>
 </svg>
 </span>
-<span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums"><?php echo esc_html__('۰۹', 'erfansanat-pro'); ?></span>
+<span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_30')); ?></span>
 </div>
 <div class="mt-3">
-<div class="text-xs sm:text-[13px] font-extrabold text-slate-900"><?php echo esc_html__('مرکز ملی ایران‌کد', 'erfansanat-pro'); ?></div>
-<div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html__('دارای کد ملی کالا GS1', 'erfansanat-pro'); ?></div>
+<div class="text-xs sm:text-[13px] font-extrabold text-slate-900"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_31')); ?></div>
+<div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_32')); ?></div>
 </div>
 </div>
 <div class="card-light flex flex-col items-start justify-between rounded-2xl p-4 text-right">
@@ -263,11 +263,11 @@ defined('ABSPATH') || exit;
 </path>
 </svg>
 </span>
-<span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums"><?php echo esc_html__('۱۰', 'erfansanat-pro'); ?></span>
+<span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_33')); ?></span>
 </div>
 <div class="mt-3">
-<div class="text-xs sm:text-[13px] font-extrabold text-slate-900"><?php echo esc_html__('شهرداری ورامین', 'erfansanat-pro'); ?></div>
-<div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html__('لوسترهای ستون و بلوار', 'erfansanat-pro'); ?></div>
+<div class="text-xs sm:text-[13px] font-extrabold text-slate-900"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_34')); ?></div>
+<div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_35')); ?></div>
 </div>
 </div>
 <div class="card-light flex flex-col items-start justify-between rounded-2xl p-4 text-right">
@@ -288,11 +288,11 @@ defined('ABSPATH') || exit;
 </path>
 </svg>
 </span>
-<span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums"><?php echo esc_html__('۱۱', 'erfansanat-pro'); ?></span>
+<span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_36')); ?></span>
 </div>
 <div class="mt-3">
-<div class="text-xs sm:text-[13px] font-extrabold text-slate-900"><?php echo esc_html__('شهرداری ارومیه', 'erfansanat-pro'); ?></div>
-<div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html__('نورپردازی پارک‌ها و معابر', 'erfansanat-pro'); ?></div>
+<div class="text-xs sm:text-[13px] font-extrabold text-slate-900"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_37')); ?></div>
+<div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_38')); ?></div>
 </div>
 </div>
 <div class="card-light flex flex-col items-start justify-between rounded-2xl p-4 text-right">
@@ -313,11 +313,11 @@ defined('ABSPATH') || exit;
 </path>
 </svg>
 </span>
-<span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums"><?php echo esc_html__('۱۲', 'erfansanat-pro'); ?></span>
+<span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_39')); ?></span>
 </div>
 <div class="mt-3">
-<div class="text-xs sm:text-[13px] font-extrabold text-slate-900"><?php echo esc_html__('سازمان زیباسازی', 'erfansanat-pro'); ?></div>
-<div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html__('طراحی و ساخت المان حجمی', 'erfansanat-pro'); ?></div>
+<div class="text-xs sm:text-[13px] font-extrabold text-slate-900"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_40')); ?></div>
+<div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html(\ErfanSanat\Theme\Admin\Settings::get('ref_clients_41')); ?></div>
 </div>
 </div>
 </div>
