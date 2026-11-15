@@ -3,6 +3,10 @@
 defined('ABSPATH') || exit;
 $card_product = 'product' === get_post_type() && function_exists('wc_get_product') ? wc_get_product(get_the_ID()) : false;
 if ($card_product && !$card_product->is_visible()) { return; }
+if ('projects' === get_post_type()) {
+	get_template_part('template-parts/project-card');
+	return;
+}
 ?>
 <article <?php post_class('es-card overflow-hidden flex flex-col'); ?>>
 	<?php if (has_post_thumbnail()) : ?><a href="<?php the_permalink(); ?>" class="block aspect-[4/3] overflow-hidden" tabindex="-1" aria-hidden="true"><?php the_post_thumbnail('erfansanat-project-card', array('class' => 'h-full w-full object-cover transition-transform duration-500 hover:scale-105')); ?></a><?php endif; ?>

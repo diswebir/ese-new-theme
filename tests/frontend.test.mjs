@@ -73,3 +73,62 @@ test('a failed filter request keeps existing content and reports a retryable err
 	assert.equal(page.window.document.querySelector('[data-es-status]').textContent, 'Please retry');
 	page.window.close();
 });
+
+test('Escape invalidates an in-flight live search even when transport ignores abort', async () => {
+	const page = dom('<form data-es-live-search><input type="search"><div data-es-live-results hidden></div></form>');
+	page.window.erfansanatCatalog = { url: '/ajax', nonce: 'test' };
+	let resolve;
+	page.window.fetch = () => new Promise(done => { resolve = done; });
+	page.window.eval(script('catalog'));
+	const input = page.window.document.querySelector('input'); input.value = 'نور'; input.dispatchEvent(new page.window.Event('input'));
+	await new Promise(done => setTimeout(done, 320));
+	input.dispatchEvent(new page.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+	resolve({ ok: true, json: async () => ({ success: true, data: [{ title: 'Late response', url: 'https://example.com/' }] }) });
+	await tick();
+	assert.equal(page.window.document.querySelector('[data-es-live-results]').hidden, true);
+	assert.equal(input.hasAttribute('aria-busy'), false);
+	page.window.close();
+});
+
+test('an old catalogue response cannot overwrite the newest results', async () => {
+	const page = dom('<section data-es-catalog="projects"><form action="/projects/" data-es-filters></form><p data-es-status></p><div data-es-catalog-results></div></section>');
+	page.window.erfansanatCatalog = { url: '/ajax', nonce: 'test' };
+	const pending = [];
+	page.window.fetch = () => new Promise(resolve => pending.push(resolve));
+	page.window.eval(script('catalog'));
+	const form = page.window.document.querySelector('form');
+	for (let i = 0; i < 2; i++) form.dispatchEvent(new page.window.Event('submit', { cancelable: true }));
+	const response = text => ({ ok: true, json: async () => ({ success: true, data: { html: `<article>${text}</article>`, pages: 1 } }) });
+	pending[1](response('Newest')); await tick(); pending[0](response('Old')); await tick();
+	assert.equal(page.window.document.querySelector('article').textContent, 'Newest');
+	assert.equal(page.window.location.pathname, '/projects/');
+	page.window.close();
+});
+
+test('mobile drawer releases scroll lock and inert background when resized to desktop', async () => {
+	const page = dom('<header><button data-es-menu-toggle>Menu</button></header><main id="main"></main><div data-es-drawer hidden><button data-es-menu-close>Close</button></div>');
+	let mediaChange;
+	page.window.matchMedia = () => ({ addEventListener: (event, callback) => { mediaChange = callback; } });
+	Object.defineProperty(page.window.HTMLElement.prototype, 'offsetParent', { get() { return page.window.document.body; } });
+	page.window.eval(script('theme')); await tick();
+	page.window.document.querySelector('[data-es-menu-toggle]').click();
+	assert.equal(page.window.document.documentElement.style.overflow, 'hidden');
+	assert.equal(page.window.document.querySelector('main').inert, true);
+	mediaChange({ matches: true });
+	assert.equal(page.window.document.querySelector('[data-es-drawer]').hidden, true);
+	assert.equal(page.window.document.documentElement.style.overflow, '');
+	assert.equal(page.window.document.querySelector('main').inert, false);
+	page.window.close();
+});
+
+test('reference history tabs work with RTL keyboard controls without wheel interception', () => {
+	const page = dom('<section data-history-stage><div role="tablist"><button data-home2-history-btn="0"><span>۱۳۸۰</span></button><button data-home2-history-btn="1"><span>۱۳۹۲</span></button></div><div data-home2-history-panel="0"></div><div data-home2-history-panel="1" class="hidden"></div><span data-history-step-label></span></section>');
+	page.window.eval(script('reference'));
+	const buttons = page.window.document.querySelectorAll('button');
+	buttons[0].dispatchEvent(new page.window.KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+	assert.equal(buttons[1].getAttribute('aria-selected'), 'true');
+	assert.equal(page.window.document.querySelector('[data-home2-history-panel="0"]').hidden, true);
+	assert.equal(page.window.document.querySelector('[data-home2-history-panel="1"]').hidden, false);
+	assert.match(page.window.document.querySelector('[data-history-step-label]').textContent, /۱۳۹۲/);
+	page.window.close();
+});

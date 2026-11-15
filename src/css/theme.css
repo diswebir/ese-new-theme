@@ -396,3 +396,80 @@
 @layer components {
 	.es-color-chip { @apply me-2 inline-block h-5 w-5 rounded-full border border-graphite-200 align-middle; background-color: var(--es-chip-color); }
 }
+
+/* Visual contract: static-mirror at main 3eca7ea (not a second CSS framework). */
+@layer base {
+	body.es-reference { @apply bg-[#f6f8f7] text-slate-800 leading-normal; }
+}
+@layer components {
+	.es-container { @apply mx-auto w-full max-w-[1300px] px-4 sm:px-6 lg:px-8; }
+	.es-section-title { @apply text-2xl font-black leading-[1.32] tracking-tight text-slate-900 sm:text-3xl lg:text-[2.25rem]; }
+	.es-eyebrow { @apply mb-3 text-xs font-extrabold text-emerald-700; }
+	.es-text-link { @apply text-sm font-extrabold text-emerald-700 hover:text-emerald-950; }
+	.es-card, .card-light { @apply rounded-2xl border border-slate-200/80 bg-white shadow-sm; }
+	.es-btn-primary, .es-btn-dark { @apply rounded-xl border-emerald-700 bg-emerald-700 text-white hover:border-emerald-800 hover:bg-emerald-800; }
+	.es-btn-outline { @apply rounded-xl border-emerald-200 bg-white text-emerald-800 hover:border-emerald-500 hover:bg-emerald-50; }
+	.es-icon-link { @apply h-9 w-9 rounded-xl border-slate-200 text-slate-700 hover:border-emerald-300 hover:text-emerald-700; }
+	.es-brand-mark { @apply grid h-9 w-9 sm:h-10 sm:w-10 place-items-center rounded-xl border border-emerald-200 bg-emerald-50 text-sm font-black text-emerald-800; }
+	.es-cart-count { @apply bg-emerald-700 text-white; }
+	.es-menu--primary a { @apply whitespace-nowrap rounded-xl px-2.5 py-2 text-[13px] font-extrabold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800; }
+	.es-menu .menu-item-has-children > a::after { content: none; }
+	.es-menu .menu-item-has-children > a { @apply pe-8; }
+	.es-submenu-toggle { @apply absolute end-0 top-1 flex h-8 w-8 items-center justify-center rounded-lg text-emerald-700 hover:bg-emerald-50; }
+	.es-menu--primary > .menu-item-has-children { position: relative; }
+	.es-menu--primary > .menu-item-has-children > .sub-menu { @apply min-w-72 grid-cols-1 rounded-2xl p-4; inset-inline-start: 0; inset-inline-end: auto; }
+	.es-menu--primary > .menu-item.is-open > .sub-menu { @apply visible translate-y-0 opacity-100; }
+	.es-menu--mobile .menu-item.is-open > .sub-menu { @apply block; }
+	.es-to-top { @apply rounded-xl border-emerald-200 bg-white text-emerald-800 shadow-lg; }
+	.light-dot-grid, .grid-Floor { background-image: radial-gradient(#10b98122 1px, transparent 1px); background-size: 24px 24px; }
+	[data-home1-scene-btn][aria-selected='true'] { @apply bg-emerald-500 text-slate-950; }
+	[data-home1-scene-btn][aria-selected='false'] { @apply bg-transparent text-white; }
+	[data-home2-history-btn][aria-selected='true'] { @apply border-emerald-700 bg-emerald-700 text-white; }
+	[data-home2-history-btn][aria-selected='false'] { @apply border-slate-200 bg-[#f6f8f7] text-slate-700; }
+	[data-home1-hero-frame].is-playing [data-home1-atmosphere] { @apply opacity-0; }
+	.es-filter-bar { @apply rounded-2xl border border-slate-200 bg-white; }
+	.es-input { @apply rounded-xl border-slate-200 text-slate-800 focus:border-emerald-500; }
+	.es-badge { @apply border-emerald-200 bg-emerald-50 text-emerald-800; }
+}
+@layer components {
+	.es-menu-dismissed .sub-menu { visibility: hidden !important; opacity: 0 !important; }
+	.card-light { @apply border-emerald-600/15 transition-all duration-300; }
+	.card-light:hover, .card-glow:hover { @apply -translate-y-1 border-emerald-500/50 shadow-lg shadow-emerald-900/10; }
+	.backdrop-blur-xs { @apply backdrop-blur-sm; }
+	.no-scrollbar { scrollbar-width: none; }
+	.no-scrollbar::-webkit-scrollbar { display: none; }
+}
+
+@layer components {
+	.es-header .es-btn-dark { @apply h-10 px-3 py-2 text-xs; }
+	.es-header .es-logo img { @apply h-10; }
+	.es-archive-hero { @apply mb-10 border-b border-emerald-100 pb-10 pt-4; }
+	.es-archive-title { @apply text-4xl font-black leading-tight text-slate-950 sm:text-5xl lg:text-[3.4rem]; }
+	.es-archive-layout { @apply grid items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)]; }
+	.es-filter-sidebar .es-filter-bar { @apply flex-col items-stretch; }
+	.es-filter-sidebar label { @apply text-xs font-extrabold leading-8 text-slate-700; }
+	.es-filter-sidebar .es-input { @apply mt-2 text-sm font-normal leading-normal; }
+	.es-filter-sidebar { @apply lg:sticky lg:top-28; }
+	.woocommerce .woocommerce-products-header { @apply mb-8; }
+	.woocommerce .woocommerce-products-header__title { @apply text-4xl font-black; }
+	.woocommerce ul.products li.product { @apply overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 transition-all hover:border-emerald-300 hover:shadow-lg; }
+	.woocommerce ul.products li.product a.button { @apply bg-emerald-50 text-emerald-800 hover:bg-emerald-700 hover:text-white; }
+	.woocommerce div.product div.images, .woocommerce div.product div.summary { @apply rounded-3xl border border-slate-200 bg-white p-6; }
+	.woocommerce div.product .product_title { @apply text-3xl font-black leading-snug; }
+	.woocommerce div.product .woocommerce-tabs { @apply clear-both rounded-3xl border border-slate-200 bg-white p-6; }
+	.woocommerce div.product .woocommerce-tabs ul.tabs li.active { @apply border-emerald-200 bg-emerald-50 text-emerald-800; }
+	.es-gallery-dialog { @apply max-h-[95vh] w-[min(96vw,1200px)] max-w-none rounded-2xl bg-slate-950 p-4 text-white; }
+	.es-gallery-dialog::backdrop { @apply bg-slate-950/90; }
+	.es-gallery-dialog img { @apply mx-auto max-h-[80vh] object-contain; }
+}
+@layer components {
+	[data-home2-history-btn][aria-selected='true'] > span { @apply text-emerald-100; }
+	[data-home2-history-btn][aria-selected='false'] > span { @apply text-slate-500; }
+	[data-home2-history-btn][aria-selected='true'] > div > span:last-child { @apply bg-white/20 text-white; }
+	[data-home2-history-btn][aria-selected='false'] > div > span:last-child { @apply bg-slate-200/80 text-slate-600; }
+}
+@layer components {
+	.es-menu .current-menu-item > a, .es-menu .current-menu-ancestor > a { @apply bg-emerald-50 text-emerald-800; }
+	.es-menu--reference-footer a { @apply px-0 py-1 text-[13px] font-normal text-slate-600 hover:bg-transparent hover:text-emerald-700; }
+	.es-menu--reference-footer .sub-menu { @apply ps-3; }
+}

@@ -5,10 +5,9 @@ if (!function_exists('woocommerce_product_loop')) { return; }
 get_header('shop'); ?>
 <div class="es-container py-10 woocommerce" data-es-catalog="product">
 <?php do_action('woocommerce_before_main_content'); do_action('woocommerce_shop_loop_header'); ?>
-<div class="grid gap-10 lg:grid-cols-[1fr_3fr]">
-<aside class="space-y-6"><?php if (is_active_sidebar('sidebar-shop')) { dynamic_sidebar('sidebar-shop'); } ?></aside>
+<div class="es-archive-layout">
+<aside class="es-filter-sidebar space-y-6"><?php get_template_part('template-parts/product-filters'); ?><?php if (is_active_sidebar('sidebar-shop')) { dynamic_sidebar('sidebar-shop'); } ?></aside>
 <div>
-<?php get_template_part('template-parts/product-filters'); ?>
 <p class="my-4" role="status" data-es-status></p><div data-es-catalog-results>
 <?php if (woocommerce_product_loop()) {
 	do_action('woocommerce_before_shop_loop');

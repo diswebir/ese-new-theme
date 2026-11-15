@@ -51,26 +51,28 @@ if ('' === $erfansanat_cta_url) {
 	<?php wp_head(); ?>
 </head>
 
-<body <?php body_class('es-body bg-white'); ?>>
+<body <?php body_class('es-body es-reference'); ?>>
 <?php wp_body_open(); ?>
 
 <a class="screen-reader-text" href="#es-content"><?php esc_html_e('پرش به محتوای اصلی', 'erfansanat-pro'); ?></a>
 
-<header class="es-header sticky top-0 z-50 border-b border-graphite-100 bg-white/95 backdrop-blur" data-es-header>
-	<div class="es-container flex items-center justify-between gap-4 py-4">
+<header class="es-header fixed inset-x-0 top-0 z-50 border-b border-slate-200/70 bg-white/95 backdrop-blur-md" data-es-header>
+	<div class="hidden border-b border-emerald-100/70 bg-emerald-50/55 text-[11px] text-slate-600 lg:block"><div class="es-container flex justify-between items-center py-1.5"><span class="font-bold text-emerald-800"><?php esc_html_e('شرکت دانش‌بنیان عرفان صنعت اصفهان (ESE)', 'erfansanat-pro'); ?> <span class="font-normal text-slate-600"> · <?php esc_html_e('گواهینامه ISO 9001:2015 و کدهای رسمی سامانه ستاد و GS1', 'erfansanat-pro'); ?></span></span><div class="flex gap-4"><?php foreach (array('licenses-and-honors' => __('مجوزها و افتخارات', 'erfansanat-pro'), 'refund_returns' => __('گارانتی ۲۴ ماهه', 'erfansanat-pro'), 'recruitment' => __('استخدام', 'erfansanat-pro'), 'my-account' => __('پنل کاربری و سفارشات', 'erfansanat-pro')) as $path => $label) : ?><a href="<?php echo esc_url(\ErfanSanat\Theme\Views\Reference::url($path)); ?>"><?php echo esc_html($label); ?></a><?php endforeach; ?></div></div></div>
+	<div class="es-container relative flex items-center justify-between gap-3 py-2.5">
 		<div class="flex items-center gap-3">
 			<?php if (has_custom_logo()) : ?>
 				<div class="es-logo"><?php the_custom_logo(); ?></div>
 			<?php else : ?>
-				<a class="flex flex-col leading-tight" href="<?php echo esc_url(home_url('/')); ?>" rel="home">
-					<span class="text-lg font-bold text-graphite-950"><?php bloginfo('name'); ?></span>
+				<a class="es-brand flex items-center gap-2.5 leading-tight" href="<?php echo esc_url(home_url('/')); ?>" rel="home">
+					<span class="es-brand-mark" aria-hidden="true">ESE</span><span class="flex flex-col"><span class="text-[14px] sm:text-[15px] font-black text-slate-900"><?php bloginfo('name'); ?></span>
 					<?php
 					$erfansanat_tagline = get_bloginfo('description', 'display');
 
 					if ('' !== $erfansanat_tagline) :
 						?>
-						<span class="text-2xs text-graphite-500"><?php echo esc_html($erfansanat_tagline); ?></span>
+						<span class="text-[10px] leading-tight text-slate-500"><?php echo esc_html($erfansanat_tagline); ?></span>
 					<?php endif; ?>
+					</span>
 				</a>
 			<?php endif; ?>
 		</div>
@@ -83,7 +85,8 @@ if ('' === $erfansanat_cta_url) {
 					'container'      => false,
 					'menu_class'     => 'es-menu es-menu--primary',
 					'depth'          => 3,
-					'fallback_cb'    => false,
+					'fallback_cb'    => array(\ErfanSanat\Theme\Views\Navigation::class, 'fallback'),
+					'walker' => new \ErfanSanat\Theme\Views\MenuWalker(),
 				)
 			);
 
@@ -143,7 +146,7 @@ if ('' === $erfansanat_cta_url) {
 <div id="es-mobile-drawer" class="es-drawer" data-es-drawer hidden>
 	<div class="es-drawer__backdrop" data-es-menu-close></div>
 
-	<div class="es-drawer__panel">
+	<div class="es-drawer__panel" role="dialog" aria-modal="true" aria-label="<?php esc_attr_e('فهرست موبایل', 'erfansanat-pro'); ?>">
 		<div class="es-drawer__head">
 			<span class="font-bold text-graphite-950"><?php bloginfo('name'); ?></span>
 			<button type="button" class="es-icon-link" data-es-menu-close aria-label="<?php esc_attr_e('بستن منو', 'erfansanat-pro'); ?>">
@@ -156,11 +159,12 @@ if ('' === $erfansanat_cta_url) {
 				<?php
 				wp_nav_menu(
 					array(
-						'theme_location' => $erfansanat_mobile_menu,
+						'theme_location' => has_nav_menu($erfansanat_mobile_menu) ? $erfansanat_mobile_menu : $erfansanat_primary_menu,
 						'container'      => false,
 						'menu_class'     => 'es-menu es-menu--mobile',
 						'depth'          => 3,
-						'fallback_cb'    => false,
+						'fallback_cb'    => array(\ErfanSanat\Theme\Views\Navigation::class, 'fallback'),
+						'walker' => new \ErfanSanat\Theme\Views\MenuWalker(),
 					)
 				);
 
@@ -181,4 +185,4 @@ if ('' === $erfansanat_cta_url) {
 	</div>
 </div>
 
-<main id="es-content" class="es-main">
+<main id="es-content" class="es-main <?php echo is_front_page() ? '' : 'pt-24 lg:pt-28'; ?>">

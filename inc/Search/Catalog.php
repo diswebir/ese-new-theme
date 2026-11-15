@@ -12,34 +12,47 @@ final class Catalog implements Bootable {
 		}
 		add_action('wp_enqueue_scripts', array($this, 'assets'));
 		add_action('pre_get_posts', array($this, 'filter_main'));
+		add_filter('posts_clauses', array($this, 'price_clauses'), 20, 2);
+		add_filter('loop_shop_per_page', static fn(): int => 12);
 	}
 	/** Non-JavaScript fallback. Public reads are nonce-guarded, not edit-gated. */
 	public function filter_main($query): void {
 		if (is_admin() || !$query->is_main_query()) { return; }
+		if ($query->is_post_type_archive('projects') || $query->is_tax(array('city', 'project_type'))) { $query->set('posts_per_page', 12); }
 		$nonce = isset($_GET['es_filter_nonce']) && is_string($_GET['es_filter_nonce']) ? sanitize_text_field(wp_unslash($_GET['es_filter_nonce'])) : '';
 		if (!$nonce || !wp_verify_nonce($nonce, 'erfansanat_filters')) { return; }
 		$type = $query->get('post_type');
 		if (!in_array($type, array('projects', 'product'), true)) { return; }
-		if (isset($_GET['search']) && is_string($_GET['search'])) { $query->set('s', wp_html_excerpt(sanitize_text_field(wp_unslash($_GET['search'])), 100, '')); }
+		$state = FilterState::current();
+		$query->set('s', $state['search']);
+		$query->set('posts_per_page', 12);
 		$tax = (array) $query->get('tax_query');
 		foreach ('product' === $type ? array('product_cat') : array('project_type', 'city') as $taxonomy) {
-			$key = 'filter_' . $taxonomy;
-			if (!empty($_GET[$key]) && is_scalar($_GET[$key])) { $tax[] = array('taxonomy' => $taxonomy, 'field' => 'term_id', 'terms' => absint($_GET[$key])); }
+			if ($state['filter_' . $taxonomy]) { $tax[] = array('taxonomy' => $taxonomy, 'field' => 'term_id', 'terms' => $state['filter_' . $taxonomy]); }
 		}
 		$query->set('tax_query', $tax);
-		if ('product' !== $type) { return; }
-		$meta = (array) $query->get('meta_query');
-		foreach (array('min_price' => '>=', 'max_price' => '<=') as $key => $comparison) {
-			if (isset($_GET[$key]) && is_scalar($_GET[$key]) && '' !== $_GET[$key] && is_numeric($_GET[$key])) { $meta[] = array('key' => '_price', 'value' => max(0, (float) $_GET[$key]), 'type' => 'DECIMAL(20,6)', 'compare' => $comparison); }
-		}
-		$query->set('meta_query', $meta);
-		$order = isset($_GET['order']) && is_string($_GET['order']) ? sanitize_key($_GET['order']) : '';
-		if (in_array($order, array('price', 'price-desc'), true)) { $query->set('meta_key', '_price'); $query->set('orderby', 'meta_value_num'); $query->set('order', 'price' === $order ? 'ASC' : 'DESC'); }
+		if ('product' === $type) { $query->set('erfansanat_prices', $state); }
+
+	}
+
+	public function price_clauses(array $clauses, $query): array {
+		$state = $query->get('erfansanat_prices');
+		if (!is_array($state) || !function_exists('wc_get_product')) { return $clauses; }
+		if ('' === $state['price_from'] && '' === $state['price_to'] && 'date' === $state['order']) { return $clauses; }
+		if ('' !== $state['price_from'] && '' !== $state['price_to'] && (float) $state['price_from'] > (float) $state['price_to']) { $clauses['where'] .= ' AND 1=0 '; return $clauses; }
+		global $wpdb;
+		$lookup = $wpdb->prefix . 'wc_product_meta_lookup';
+		$clauses['join'] .= " INNER JOIN {$lookup} AS es_price ON {$wpdb->posts}.ID = es_price.product_id ";
+		if ('' !== $state['price_from']) { $clauses['where'] .= $wpdb->prepare(' AND es_price.max_price >= %f', (float) $state['price_from']); }
+		if ('' !== $state['price_to']) { $clauses['where'] .= $wpdb->prepare(' AND es_price.min_price <= %f', (float) $state['price_to']); }
+		if ('price' === $state['order']) { $clauses['orderby'] = "es_price.min_price ASC, {$wpdb->posts}.ID ASC"; }
+		if ('price-desc' === $state['order']) { $clauses['orderby'] = "es_price.max_price DESC, {$wpdb->posts}.ID DESC"; }
+		return $clauses;
 	}
 
 	public function assets(): void {
 		wp_enqueue_script('erfansanat-catalog', get_theme_file_uri('/assets/js/catalog.js'), array(), (string) filemtime(get_theme_file_path('/assets/js/catalog.js')), array('in_footer' => true, 'strategy' => 'defer'));
-		wp_localize_script('erfansanat-catalog', 'erfansanatCatalog', array('url' => admin_url('admin-ajax.php'), 'nonce' => wp_create_nonce('erfansanat_catalog'), 'loading' => __('در حال دریافت…', 'erfansanat-pro'), 'error' => __('دریافت اطلاعات ناموفق بود. دوباره تلاش کنید.', 'erfansanat-pro'), 'empty' => __('نتیجه‌ای پیدا نشد.', 'erfansanat-pro')));
+		wp_localize_script('erfansanat-catalog', 'erfansanatCatalog', array('url' => admin_url('admin-ajax.php'), 'nonce' => wp_create_nonce('erfansanat_catalog'), 'loading' => __('در حال دریافت…', 'erfansanat-pro'), 'error' => __('دریافت اطلاعات ناموفق بود. دوباره تلاش کنید.', 'erfansanat-pro'), 'empty' => __('نتیجه‌ای پیدا نشد.', 'erfansanat-pro'), 'previous' => __('صفحهٔ قبلی', 'erfansanat-pro'), 'next' => __('صفحهٔ بعدی', 'erfansanat-pro'), 'found' => __('تعداد نتایج:', 'erfansanat-pro')));
 	}
 	/** Public reads need no edit capability; only published objects are queried. */
 	public function suggestions(): void {
@@ -60,9 +73,10 @@ final class Catalog implements Bootable {
 	public function results(): void {
 		check_ajax_referer('erfansanat_catalog', 'nonce');
 		$args = array('post_type' => 'projects', 'post_status' => 'publish', 'has_password' => false, 'posts_per_page' => 12, 'paged' => isset($_POST['page']) && is_scalar($_POST['page']) ? min(1000, max(1, absint($_POST['page']))) : 1);
-		if (isset($_POST['search']) && is_string($_POST['search'])) { $args['s'] = wp_html_excerpt(sanitize_text_field(wp_unslash($_POST['search'])), 100, ''); }
+		$state = FilterState::normalize($_POST);
+		$args['s'] = $state['search'];
 		foreach (array('project_type', 'city') as $taxonomy) {
-			if (!empty($_POST['filter_' . $taxonomy]) && is_scalar($_POST['filter_' . $taxonomy])) { $args['tax_query'][] = array('taxonomy' => $taxonomy, 'field' => 'term_id', 'terms' => absint($_POST['filter_' . $taxonomy])); }
+			if ($state['filter_' . $taxonomy]) { $args['tax_query'][] = array('taxonomy' => $taxonomy, 'field' => 'term_id', 'terms' => $state['filter_' . $taxonomy]); }
 		}
 		$type = isset($_POST['type']) && 'product' === $_POST['type'] && function_exists('wc_get_product') ? 'product' : 'projects';
 		$args['post_type'] = $type;
@@ -72,12 +86,8 @@ final class Catalog implements Bootable {
 			$excluded = array($visibility['exclude-from-catalog']);
 			if ('yes' === get_option('woocommerce_hide_out_of_stock_items')) { $excluded[] = $visibility['outofstock']; }
 			$args['tax_query'][] = array('taxonomy' => 'product_visibility', 'field' => 'term_taxonomy_id', 'terms' => $excluded, 'operator' => 'NOT IN');
-			if (!empty($_POST['filter_product_cat']) && is_scalar($_POST['filter_product_cat'])) { $args['tax_query'][] = array('taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => absint($_POST['filter_product_cat'])); }
-			foreach (array('min_price' => '>=', 'max_price' => '<=') as $key => $comparison) {
-				if (isset($_POST[$key]) && is_scalar($_POST[$key]) && '' !== $_POST[$key] && is_numeric($_POST[$key])) { $args['meta_query'][] = array('key' => '_price', 'value' => max(0, (float) $_POST[$key]), 'type' => 'DECIMAL(20,6)', 'compare' => $comparison); }
-			}
-			$order = isset($_POST['order']) && is_string($_POST['order']) ? sanitize_key($_POST['order']) : 'date';
-			if (in_array($order, array('price', 'price-desc'), true)) { $args['meta_key'] = '_price'; $args['orderby'] = 'meta_value_num'; $args['order'] = 'price' === $order ? 'ASC' : 'DESC'; }
+			if ($state['filter_product_cat']) { $args['tax_query'][] = array('taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => $state['filter_product_cat']); }
+			$args['erfansanat_prices'] = $state;
 		}
 		$query = new \WP_Query($args);
 		ob_start();
@@ -88,6 +98,6 @@ final class Catalog implements Bootable {
 		} else { echo '<p class="es-card p-8">' . esc_html__('موردی یافت نشد.', 'erfansanat-pro') . '</p>'; }
 		$html = (string) ob_get_clean();
 		wp_reset_postdata();
-		wp_send_json_success(array('html' => $html, 'pages' => $query->max_num_pages, 'page' => $args['paged']));
+		wp_send_json_success(array('html' => $html, 'pages' => $query->max_num_pages, 'page' => $args['paged'], 'total' => $query->found_posts));
 	}
 }

@@ -85,6 +85,9 @@
 		if (drawer && toggles.length > 0) {
 			const closeButtons = drawer.querySelectorAll('[data-es-menu-close]');
 			let lastFocused = null;
+			let previousOverflow = '';
+			const background = [...document.body.children].filter(element => !element.contains(drawer) && element.tagName !== 'SCRIPT');
+			const previousInert = new Map();
 
 			/**
 			 * Open the drawer.
@@ -93,6 +96,8 @@
 			 */
 			const open = (trigger) => {
 				lastFocused = trigger;
+				previousOverflow = document.documentElement.style.overflow;
+				background.forEach(element => { previousInert.set(element, element.inert); element.inert = true; });
 				drawer.hidden = false;
 				document.body.classList.add('es-menu-open');
 				document.documentElement.style.overflow = 'hidden';
@@ -115,7 +120,8 @@
 			const close = () => {
 				drawer.hidden = true;
 				document.body.classList.remove('es-menu-open');
-				document.documentElement.style.overflow = '';
+				document.documentElement.style.overflow = previousOverflow;
+				background.forEach(element => { element.inert = previousInert.get(element) || false; });
 
 				toggles.forEach((toggle) => {
 					toggle.setAttribute('aria-expanded', 'false');
@@ -136,6 +142,9 @@
 					}
 				});
 			});
+
+			const desktop = window.matchMedia('(min-width: 1024px)');
+			desktop.addEventListener('change', event => { if (event.matches && !drawer.hidden) close(); });
 
 			closeButtons.forEach((button) => button.addEventListener('click', close));
 
@@ -205,6 +214,8 @@
 
 		// Desktop mega menu: close any open panel on Escape.
 		document.querySelectorAll('[data-es-nav-primary]').forEach((nav) => {
+			nav.addEventListener('pointermove', () => nav.classList.remove('es-menu-dismissed'));
+			nav.addEventListener('click', () => nav.classList.remove('es-menu-dismissed'));
 			nav.addEventListener('keydown', (event) => {
 				if ('Escape' !== event.key) {
 					return;
@@ -212,8 +223,12 @@
 
 				const openItem = nav.querySelector('.menu-item.is-open, .menu-item:focus-within');
 
-				if (openItem && document.activeElement instanceof HTMLElement) {
-					document.activeElement.blur();
+				if (openItem) {
+					openItem.classList.remove('is-open');
+					const toggle = openItem.querySelector('[data-es-submenu-toggle]');
+					toggle?.setAttribute('aria-expanded', 'false');
+					toggle?.focus();
+					nav.classList.add('es-menu-dismissed');
 				}
 			});
 		});
@@ -412,8 +427,26 @@
 	 * Boot
 	 * ───────────────────────────────────────────────────────────────────── */
 
+	const initGalleryZoom = () => {
+		document.querySelectorAll('[data-es-gallery]').forEach(gallery => {
+			const dialog = gallery.querySelector('dialog');
+			if (!dialog || !dialog.showModal) return;
+			const image = dialog.querySelector('img');
+			let trigger;
+			gallery.querySelectorAll('[data-es-zoom]').forEach(link => link.addEventListener('click', event => {
+				event.preventDefault(); trigger = link;
+				image.src = link.href; image.alt = link.querySelector('img')?.alt || '';
+				dialog.showModal();
+			}));
+			dialog.querySelector('[data-es-zoom-close]').addEventListener('click', () => dialog.close());
+			dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+			dialog.addEventListener('close', () => trigger?.focus());
+		});
+	};
+
 	ready(() => {
 		initHeader();
+		initGalleryZoom();
 		initNavigation();
 		initSearchPanel();
 		initReveal();

@@ -20,3 +20,6 @@ Thumbs.db
 # assets/css/theme.css and assets/js/*.js ARE committed on purpose: the theme
 # must run on a server with no Node toolchain and no build step at deploy time.
 # Never add assets/ or dist/ to this file.
+
+# Local audit runtimes and extracted reference (never deployed).
+.cache/

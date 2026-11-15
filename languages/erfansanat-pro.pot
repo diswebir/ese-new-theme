@@ -9,6 +9,10 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Domain: erfansanat-pro\n"
 
+#: template-parts/reference/hero.php:122 template-parts/reference/history.php:29
+msgid "·"
+msgstr ""
+
 #: inc/Meta/AjaxSearch.php:190 inc/Meta/FieldRenderer.php:424
 #, php-format
 msgid "(بدون عنوان) #%d"
@@ -19,13 +23,228 @@ msgstr ""
 msgid "%1$s · شناسه %2$d"
 msgstr ""
 
-#: footer.php:106
-#, php-format
-msgid "© %1$s %2$s — تمامی حقوق محفوظ است."
+#: template-parts/reference/footer.php:134
+msgid "© تمامی حقوق این وب‌سایت متعلق به شرکت دانش‌بنیان عرفان صنعت اصفهان است."
+msgstr ""
+
+#: template-parts/reference/history.php:393
+msgid "+۱۲۵ محصول تخصصی"
+msgstr ""
+
+#: template-parts/reference/history.php:74 template-parts/reference/history.php:381 template-parts/reference/history.php:389
+msgid "+۸۵۰ پروژه شهری"
+msgstr ""
+
+#: template-parts/reference/clients.php:41 template-parts/reference/project-types.php:37 template-parts/reference/services.php:28
+msgid "۰۱"
+msgstr ""
+
+#: template-parts/reference/clients.php:66 template-parts/reference/project-types.php:61 template-parts/reference/services.php:56
+msgid "۰۲"
+msgstr ""
+
+#: template-parts/reference/clients.php:91 template-parts/reference/project-types.php:84 template-parts/reference/services.php:78
+msgid "۰۳"
+msgstr ""
+
+#: template-parts/reference/contact.php:68
+msgid "۰۳۱ - ۹۱۰۹۱۰۱۱"
+msgstr ""
+
+#: template-parts/reference/footer.php:104
+msgid "۰۳۱ - ۹۱۰۹۱۰۱۱ (۱۰ خط ویژه)"
+msgstr ""
+
+#: template-parts/reference/support.php:247
+msgid "۰۳۱-۹۱۰۹۱۰۱۱"
+msgstr ""
+
+#: template-parts/reference/clients.php:116 template-parts/reference/services.php:108
+msgid "۰۴"
+msgstr ""
+
+#: template-parts/reference/clients.php:141 template-parts/reference/services.php:132
+msgid "۰۵"
+msgstr ""
+
+#: template-parts/reference/clients.php:166
+msgid "۰۶"
+msgstr ""
+
+#: template-parts/reference/clients.php:191
+msgid "۰۷"
+msgstr ""
+
+#: template-parts/reference/clients.php:216
+msgid "۰۸"
+msgstr ""
+
+#: template-parts/reference/clients.php:241
+msgid "۰۹"
+msgstr ""
+
+#: template-parts/reference/history.php:44
+msgid "۱"
+msgstr ""
+
+#: template-parts/reference/services.php:161
+msgid "۱ / ۵"
+msgstr ""
+
+#: template-parts/reference/clients.php:266
+msgid "۱۰"
+msgstr ""
+
+#: template-parts/reference/contact.php:69
+msgid "۱۰ خط ویژه"
+msgstr ""
+
+#: template-parts/reference/hero.php:265
+msgid "۱۰ مدل"
+msgstr ""
+
+#: template-parts/reference/about.php:103
+msgid "۱۰۰+"
+msgstr ""
+
+#: template-parts/reference/clients.php:291
+msgid "۱۱"
+msgstr ""
+
+#: template-parts/reference/clients.php:316
+msgid "۱۲"
+msgstr ""
+
+#: template-parts/reference/hero.php:211
+msgid "۱۲ مدل"
+msgstr ""
+
+#: template-parts/reference/about.php:121
+msgid "۱۲۵+"
+msgstr ""
+
+#: template-parts/reference/history.php:43
+msgid "۱۳۸۰"
+msgstr ""
+
+#: template-parts/reference/history.php:50
+msgid "۱۳۹۲"
+msgstr ""
+
+#: template-parts/reference/history.php:57
+msgid "۱۳۹۷"
+msgstr ""
+
+#: template-parts/reference/hero.php:290
+msgid "۱۴ مدل"
+msgstr ""
+
+#: template-parts/reference/history.php:64
+msgid "۱۴۰۱"
+msgstr ""
+
+#: template-parts/reference/history.php:71
+msgid "۱۴۰۴"
+msgstr ""
+
+#: template-parts/reference/history.php:78
+msgid "۱۴۰۵"
+msgstr ""
+
+#: template-parts/reference/hero.php:373
+msgid "۱۵ مدل"
+msgstr ""
+
+#: template-parts/reference/hero.php:315
+msgid "۱۸ مدل"
+msgstr ""
+
+#: template-parts/reference/history.php:51
+msgid "۲"
+msgstr ""
+
+#: template-parts/reference/standards.php:217
+msgid "۲۴ ماه ضمانت تعویض"
+msgstr ""
+
+#: template-parts/reference/standards.php:107 template-parts/reference/support.php:45
+msgid "۲۴ ماه گارانتی"
+msgstr ""
+
+#: template-parts/reference/about.php:48
+msgid "۲۴ ماه گارانتی تعویض بی‌قیدوشرط کارخانه + ۵ سال خدمات پس از فروش"
+msgstr ""
+
+#: template-parts/reference/about.php:16
+msgid "۲۵ سال"
+msgstr ""
+
+#: template-parts/reference/about.php:112
+msgid "۲۸۹+"
+msgstr ""
+
+#: template-parts/reference/history.php:58
+msgid "۳"
+msgstr ""
+
+#: template-parts/reference/hero.php:349
+msgid "۳۲ و ۴۸ پره فول‌کالر"
+msgstr ""
+
+#: template-parts/reference/history.php:65
+msgid "۴"
+msgstr ""
+
+#: template-parts/reference/hero.php:208
+msgid "۴ و ۶ سانتی پلی‌کربنات"
+msgstr ""
+
+#: template-parts/reference/history.php:72
+msgid "۵"
+msgstr ""
+
+#: template-parts/reference/support.php:49
+msgid "۵ سال پشتیبانی"
+msgstr ""
+
+#: template-parts/reference/standards.php:120
+msgid "۵ گام استاندارد مهندسی و اجرایی"
+msgstr ""
+
+#: template-parts/reference/history.php:79
+msgid "۶"
+msgstr ""
+
+#: template-parts/reference/hero.php:352
+msgid "۶ مدل"
+msgstr ""
+
+#: template-parts/reference/hero.php:238
+msgid "۸ رنگ"
+msgstr ""
+
+#: template-parts/reference/about.php:94
+msgid "۸۵۰+"
+msgstr ""
+
+#: template-parts/reference/history.php:482
+msgid "آخرین دستاورد (۱۴۰۵ — برند سانیرما)"
 msgstr ""
 
 #: index.php:40
 msgid "آخرین مطالب"
+msgstr ""
+
+#: template-parts/reference/hero.php:370
+msgid "آذین‌بندی بلوار و میادین"
+msgstr ""
+
+#: template-parts/reference/hero.php:12 template-parts/reference/hero.php:143
+msgid "آذین‌بندی نوری میدان و بلوار شهدا اصفهان"
+msgstr ""
+
+#: template-parts/reference/services.php:53 template-parts/reference/services.php:69
+msgid "آذین‌بندی و روشنایی یکنواخت مسیرهای شهری با لوسترهای ستون و ریسه‌های IP68"
 msgstr ""
 
 #: inc/CPT/ProductMetaBoxes.php:317
@@ -36,7 +255,11 @@ msgstr ""
 msgid "آرشیو پروژه‌ها"
 msgstr ""
 
-#: inc/Core/Assets.php:257
+#: template-parts/reference/about.php:54
+msgid "آشنایی با خط تولید کارخانه"
+msgstr ""
+
+#: inc/Core/Assets.php:261
 msgid "آیا از حذف این ردیف مطمئن هستید؟"
 msgstr ""
 
@@ -48,23 +271,91 @@ msgstr ""
 msgid "ابزارک‌های ستون کناری نوشته‌ها و آرشیو وبلاگ."
 msgstr ""
 
+#: template-parts/reference/project-types.php:19
+msgid "اجرای تخصصی پروژه‌های نورپردازی برای شهرداری‌ها و سازمان‌های زیباسازی؛ تلفیق مهندسی سازه، استاندارد حفاظتی IP68 و زیبایی‌شناسی شهری."
+msgstr ""
+
+#: template-parts/reference/footer.php:55
+msgid "اخبار و مقالات"
+msgstr ""
+
+#: template-parts/reference/history.php:312 template-parts/reference/history.php:353 template-parts/reference/history.php:360 template-parts/reference/history.php:363
+msgid "اخذ گواهینامه ISO 9001:2015 و کدهای GS1"
+msgstr ""
+
 #: index.php:81
 msgid "ادامه مطلب"
 msgstr ""
 
-#: template-parts/product-filters.php:12
+#: template-parts/reference/factory.php:78
+msgid "ارتباط مستقیم با کارخانه"
+msgstr ""
+
+#: template-parts/product-filters.php:13
 msgid "ارزان‌ترین"
+msgstr ""
+
+#: template-parts/reference/support.php:41
+msgid "ارسال مستقیم"
+msgstr ""
+
+#: template-parts/reference/standards.php:118
+msgid "از ایده تا درخشش در شهر"
 msgstr ""
 
 #: 404.php:5
 msgid "از جستجو استفاده کنید یا به صفحهٔ اصلی برگردید."
 msgstr ""
 
-#: template-parts/product-filters.php:10
+#: template-parts/reference/services.php:20
+msgid "از طراحی سه‌بعدی تا تولید صنعتی و اجرای کامل در محل؛ راهکارهای جامع برای شهرداری‌ها و سازمان‌های عمرانی"
+msgstr ""
+
+#: template-parts/product-filters.php:11
 msgid "از قیمت"
 msgstr ""
 
-#: header.php:120
+#: template-parts/reference/support.php:42
+msgid "از کارخانه مرکزی اصفهان"
+msgstr ""
+
+#: template-parts/reference/hero.php:144
+msgid "استان اصفهان"
+msgstr ""
+
+#: template-parts/reference/hero.php:141
+msgid "استان البرز"
+msgstr ""
+
+#: template-parts/reference/hero.php:147
+msgid "استان خراسان رضوی"
+msgstr ""
+
+#: template-parts/reference/hero.php:150
+msgid "استان خوزستان"
+msgstr ""
+
+#: template-parts/reference/history.php:317
+msgid "استاندارد کیفیت"
+msgstr ""
+
+#: template-parts/reference/history.php:176
+msgid "استاندارد واقعی IP68"
+msgstr ""
+
+#: template-parts/reference/history.php:53 template-parts/reference/history.php:168
+msgid "استاندارد IP68"
+msgstr ""
+
+#: template-parts/reference/standards.php:16
+msgid "استانداردهای"
+msgstr ""
+
+#: header.php:60
+msgid "استخدام"
+msgstr ""
+
+#: header.php:123
 msgid "استعلام قیمت"
 msgstr ""
 
@@ -72,8 +363,32 @@ msgstr ""
 msgid "استفاده به‌عنوان تصویر شاخص پروژه"
 msgstr ""
 
-#: archive-projects.php:13 template-parts/product-filters.php:13
+#: template-parts/reference/factory.php:15
+msgid "اصالت و هویت صنعتی کارخانه"
+msgstr ""
+
+#: template-parts/reference/address.php:57
+msgid "اصفهان · شهرک صنعتی جی · مشاهده جزئیات تماس"
+msgstr ""
+
+#: template-parts/reference/support.php:238
+msgid "اصفهان (ESE)"
+msgstr ""
+
+#: template-parts/reference/address.php:31 template-parts/reference/footer.php:97
+msgid "اصفهان، شهرستان خمینی‌شهر، شهرک صنعتی برق و الکترونیک، بلوار الکترونیک، فرعی دوم، پلاک ۱۱۹"
+msgstr ""
+
+#: template-parts/reference/footer.php:89
+msgid "اطلاعات تماس کارخانه"
+msgstr ""
+
+#: archive-projects.php:14 template-parts/product-filters.php:14
 msgid "اعمال فیلتر"
+msgstr ""
+
+#: template-parts/reference/clients.php:19
+msgid "افتخار همراهی با بیش از ۱۸۰ شهرداری، سازمان زیباسازی و پیمانکار عمرانی در سراسر کشور"
 msgstr ""
 
 #: inc/CPT/ProjectsCPT.php:98
@@ -88,7 +403,7 @@ msgstr ""
 msgid "افزودن تصاویر"
 msgstr ""
 
-#: inc/Core/Assets.php:255 inc/Meta/RepeaterField.php:62
+#: inc/Core/Assets.php:259 inc/Meta/RepeaterField.php:62
 msgid "افزودن ردیف"
 msgstr ""
 
@@ -108,6 +423,38 @@ msgstr ""
 msgid "افزودن یا حذف شهرها"
 msgstr ""
 
+#: template-parts/reference/project-types.php:64
+msgid "المان حجمی سه‌بعدی · فول‌کالر"
+msgstr ""
+
+#: template-parts/reference/hero.php:14 template-parts/reference/hero.php:149
+msgid "المان حجمی و نیم‌هرم نوری اهواز"
+msgstr ""
+
+#: template-parts/reference/hero.php:348
+msgid "المان خورشیدنما"
+msgstr ""
+
+#: template-parts/reference/hero.php:82
+msgid "المان میادین"
+msgstr ""
+
+#: template-parts/reference/footer.php:78
+msgid "المان‌های نورپردازی و خورشیدنما"
+msgstr ""
+
+#: template-parts/reference/clients.php:170
+msgid "المان‌های نوری بافت تاریخی"
+msgstr ""
+
+#: template-parts/reference/history.php:109
+msgid "المان‌های نوری شهری"
+msgstr ""
+
+#: template-parts/reference/hero.php:56
+msgid "المان‌های نوری شهری · استاندارد IP68"
+msgstr ""
+
 #: inc/CPT/ProjectsCPT.php:155
 msgid "انتخاب از پرکاربردترین انواع پروژه"
 msgstr ""
@@ -116,15 +463,19 @@ msgstr ""
 msgid "انتخاب از پرکاربردترین شهرها"
 msgstr ""
 
-#: inc/Core/Assets.php:252
+#: inc/Core/Assets.php:256
 msgid "انتخاب تصاویر"
 msgstr ""
 
-#: inc/Core/Assets.php:251 inc/Meta/FieldRenderer.php:318
+#: inc/Core/Assets.php:255 inc/Meta/FieldRenderer.php:318
 msgid "انتخاب تصویر"
 msgstr ""
 
-#: inc/Core/Assets.php:253 inc/Meta/FieldRenderer.php:387
+#: template-parts/reference/hero.php:132
+msgid "انتخاب تیزر معرفی شرکت یا پروژه‌های استانی"
+msgstr ""
+
+#: inc/Core/Assets.php:257 inc/Meta/FieldRenderer.php:387
 msgid "انتخاب فایل"
 msgstr ""
 
@@ -144,6 +495,14 @@ msgstr ""
 msgid "انواع پروژه را با کاما جدا کنید."
 msgstr ""
 
+#: template-parts/reference/support.php:199
+msgid "اهواز"
+msgstr ""
+
+#: template-parts/reference/factory.php:48
+msgid "ایران‌کد GS1"
+msgstr ""
+
 #: 404.php:5
 msgid "این صفحه پیدا نشد"
 msgstr ""
@@ -152,11 +511,23 @@ msgstr ""
 msgid "این نشانی به‌عنوان x-default نیز چاپ می‌شود."
 msgstr ""
 
+#: template-parts/reference/history.php:113 template-parts/reference/history.php:184 template-parts/reference/history.php:255 template-parts/reference/history.php:326 template-parts/reference/history.php:397
+msgid "با اسکرول به پایین سال بعد را ببینید"
+msgstr ""
+
+#: template-parts/reference/history.php:172
+msgid "با تجهیز کارخانه به ماشین‌آلات تمام‌اتوماتیک تزریق PVC و پلی‌کربنات، تولید ریسه‌های ال‌ای‌دی با استاندارد واقعی IP68 آغاز گردید تا مشکل نفوذ آب و سوختن لامپ‌ها در فضای باز شهری برای همیشه برطرف شود."
+msgstr ""
+
+#: template-parts/reference/history.php:33
+msgid "با کلیک یا کلیدهای جهت‌نما بین سال‌ها حرکت کنید"
+msgstr ""
+
 #: inc/CPT/ProjectsCPT.php:114
 msgid "بارگذاری‌شده در این پروژه"
 msgstr ""
 
-#: header.php:129 inc/Core/Assets.php:232
+#: header.php:132 inc/Core/Assets.php:236
 msgid "باز کردن منو"
 msgstr ""
 
@@ -172,7 +543,7 @@ msgstr ""
 msgid "بازگشت به انواع پروژه"
 msgstr ""
 
-#: footer.php:114
+#: footer.php:7 template-parts/reference/footer.php:136
 msgid "بازگشت به بالا"
 msgstr ""
 
@@ -185,6 +556,14 @@ msgstr ""
 msgid "بازنشانی «%s»"
 msgstr ""
 
+#: template-parts/reference/footer.php:84
+msgid "باکس کنترل هوشمند نورپردازی"
+msgstr ""
+
+#: template-parts/reference/hero.php:5
+msgid "بخش آغازین - طرح خانه ۱ (نوتچ معماری و دسته‌بندی‌ها)"
+msgstr ""
+
 #: inc/Woo/Purchasing.php:58
 msgid "بدون محدودیت اضافی"
 msgstr ""
@@ -193,12 +572,32 @@ msgstr ""
 msgid "برای جستجو تایپ کنید…"
 msgstr ""
 
-#: header.php:149 inc/Core/Assets.php:233
+#: template-parts/reference/standards.php:137
+msgid "بررسی ابعاد و اقلیم پروژه"
+msgstr ""
+
+#: template-parts/reference/history.php:473
+msgid "برند تخصصی انرژی خورشیدی"
+msgstr ""
+
+#: template-parts/reference/history.php:81 template-parts/reference/history.php:466
+msgid "برند سانیرما (Sunirma)"
+msgstr ""
+
+#: template-parts/gallery.php:10
+msgid "بستن تصویر"
+msgstr ""
+
+#: header.php:152 inc/Core/Assets.php:237
 msgid "بستن منو"
 msgstr ""
 
-#: index.php:97 template-parts/results.php:8
+#: index.php:97 template-parts/reference/history.php:126 template-parts/reference/history.php:197 template-parts/reference/history.php:268 template-parts/reference/history.php:339 template-parts/reference/history.php:410 template-parts/reference/history.php:495 template-parts/results.php:8
 msgid "بعدی"
+msgstr ""
+
+#: template-parts/reference/support.php:227
+msgid "بندرعباس"
 msgstr ""
 
 #: inc/CPT/ProjectsCPT.php:177
@@ -213,8 +612,28 @@ msgstr ""
 msgid "به‌صورت آرایه شناسه‌های پروژه ذخیره می‌شود."
 msgstr ""
 
+#: template-parts/reference/about.php:16
+msgid "بیش از"
+msgstr ""
+
+#: template-parts/reference/history.php:251
+msgid "بیش از ۵۰,۰۰۰ ساعت"
+msgstr ""
+
+#: template-parts/reference/history.php:19
+msgid "بیش از دو دهه مهندسی و بومی‌سازی؛ از تاسیس کارخانه در سال ۱۳۸۰ تا عبور از ۸۵۰ پروژه شهری و ورود به صنعت نیروگاه‌های خورشیدی با برند «سانیرما» در سال ۱۴۰۵"
+msgstr ""
+
 #: inc/CPT/ProductMetaBoxes.php:288 inc/CPT/TermMetaBoxes.php:208
 msgid "پاسخ"
+msgstr ""
+
+#: template-parts/reference/hero.php:94
+msgid "پخش کامل تیزر ویدیویی شرکت در همین بخش"
+msgstr ""
+
+#: template-parts/reference/hero.php:166
+msgid "پربازدیدترین دسته‌بندی‌ها"
 msgstr ""
 
 #: inc/CPT/ProductMetaBoxes.php:282 inc/CPT/TermMetaBoxes.php:202
@@ -249,6 +668,10 @@ msgstr ""
 msgid "پروژه به‌روزرسانی شد."
 msgstr ""
 
+#: template-parts/reference/about.php:96
+msgid "پروژه تکمیل‌شده"
+msgstr ""
+
 #: inc/CPT/ProjectsCPT.php:101
 msgid "پروژه جدید"
 msgstr ""
@@ -265,7 +688,7 @@ msgstr ""
 msgid "پروژه‌ای یافت نشد."
 msgstr ""
 
-#: inc/CPT/ProjectsCPT.php:93 inc/CPT/ProjectsCPT.php:95 single-projects.php:10
+#: inc/CPT/ProjectsCPT.php:93 inc/CPT/ProjectsCPT.php:95 inc/Views/Navigation.php:9 single-projects.php:12
 msgid "پروژه‌ها"
 msgstr ""
 
@@ -273,7 +696,15 @@ msgstr ""
 msgid "پروژه‌ها و کاربردهای مرتبط"
 msgstr ""
 
-#: front-page.php:6
+#: template-parts/reference/project-types.php:15
+msgid "پروژه‌های"
+msgstr ""
+
+#: template-parts/reference/history.php:388
+msgid "پروژه‌های اجرا شده"
+msgstr ""
+
+#: template-parts/reference/footer.php:37
 msgid "پروژه‌های اجراشده"
 msgstr ""
 
@@ -281,16 +712,56 @@ msgstr ""
 msgid "پروژه‌های اجراشده و نمونه‌کارهای عرفان صنعت اصفهان."
 msgstr ""
 
-#: front-page.php:12
-msgid "پروژه‌های اخیر"
+#: template-parts/reference/factory.php:55
+msgid "پروژه‌های تونل نوری عرفان صنعت"
 msgstr ""
 
-#: archive-projects.php:7
+#: template-parts/reference/clients.php:45
+msgid "پروژه‌های تونل و المان نوری"
+msgstr ""
+
+#: template-parts/reference/clients.php:145
+msgid "پروژه‌های ساحلی و پل‌ها"
+msgstr ""
+
+#: archive-projects.php:8
 msgid "پروژه‌های عرفان صنعت"
 msgstr ""
 
 #: inc/CPT/ProductMetaBoxes.php:308 inc/Woo/ProductContent.php:34
 msgid "پروژه‌های مرتبط"
+msgstr ""
+
+#: template-parts/reference/contact.php:84
+msgid "پست الکترونیک سازمانی"
+msgstr ""
+
+#: template-parts/reference/contact.php:103
+msgid "پشتیبانی تلفنی پروژه‌ها در تمام ایام هفته"
+msgstr ""
+
+#: template-parts/reference/support.php:37
+msgid "پشتیبانی فنی و گارانتی تعویض در سراسر ایران"
+msgstr ""
+
+#: template-parts/reference/standards.php:216
+msgid "پشتیبانی و گارانتی"
+msgstr ""
+
+#: header.php:60
+msgid "پنل کاربری و سفارشات"
+msgstr ""
+
+#: template-parts/reference/support.php:35
+msgid "پوشش سراسری ۳۱ استان کشور با مرکزیت کارخانه اصفهان"
+msgstr ""
+
+#: template-parts/reference/hero.php:86 template-parts/reference/hero.php:207
+msgid "پوینت لایت پیکسل"
+msgstr ""
+
+#: template-parts/reference/footer.php:63
+msgid "پوینت لایت پیکسل LED (IP68)"
 msgstr ""
 
 #: inc/CPT/ProjectsCPT.php:150
@@ -317,23 +788,75 @@ msgstr ""
 msgid "پیوندی به یک پروژه."
 msgstr ""
 
-#: template-parts/product-filters.php:11
+#: template-parts/product-filters.php:12
 msgid "تا قیمت"
 msgstr ""
 
-#: front-page.php:12
-msgid "تازه‌های محصولات"
+#: template-parts/reference/history.php:5
+msgid "تاریخچه شرکت دانش‌بنیان عرفان صنعت اصفهان"
+msgstr ""
+
+#: template-parts/reference/history.php:15
+msgid "تاریخچه و دستاوردهای"
+msgstr ""
+
+#: template-parts/reference/factory.php:34
+msgid "تاسیس کارخانه از سال ۱۳۸۰ خورشیدی"
+msgstr ""
+
+#: template-parts/reference/history.php:99 template-parts/reference/history.php:140 template-parts/reference/history.php:147 template-parts/reference/history.php:150
+msgid "تاسیس مجموعه و آغاز تولید صنعتی"
 msgstr ""
 
 #: inc/Meta/AjaxSearch.php:140
 msgid "تاکسونومی نامعتبر است."
 msgstr ""
 
+#: template-parts/reference/clients.php:120
+msgid "تامین تجهیزات روشنایی"
+msgstr ""
+
+#: template-parts/reference/support.php:50
+msgid "تامین قطعات در ۳۱ استان"
+msgstr ""
+
+#: template-parts/reference/clients.php:220
+msgid "تامین‌کننده رسمی ثبت‌شده"
+msgstr ""
+
+#: template-parts/reference/support.php:178
+msgid "تبریز"
+msgstr ""
+
+#: template-parts/reference/history.php:313
+msgid "تثبیت جایگاه دانش‌بنیان و تامین‌کننده رسمی سامانه ستاد"
+msgstr ""
+
+#: template-parts/reference/about.php:16
+msgid "تجربه مهندسی در تولید سازه‌های نوری شهری"
+msgstr ""
+
+#: template-parts/reference/standards.php:20
+msgid "تجهیزات نورپردازی شهری سرمایه‌گذاری بلندمدت هستند؛ هر محصول عرفان صنعت برای سال‌ها کارکرد مداوم در فضای باز مهندسی شده است."
+msgstr ""
+
+#: template-parts/reference/history.php:180
+msgid "تزریق مستقیم پلیمری"
+msgstr ""
+
+#: template-parts/reference/factory.php:45
+msgid "تزریق مستقیم رزین"
+msgstr ""
+
+#: template-parts/reference/hero.php:235
+msgid "تزریق مستقیم ضدآب"
+msgstr ""
+
 #: inc/CPT/ProjectMetaBoxes.php:46
 msgid "تصاویر گالری پروژه، دقیقاً روی همان کلیدهای متای پیشین ذخیره می‌شوند (second-image تا six-image)."
 msgstr ""
 
-#: single-projects.php:16
+#: template-parts/gallery.php:9
 msgid "تصویر بعدی"
 msgstr ""
 
@@ -365,7 +888,7 @@ msgstr ""
 msgid "تصویر ششم گالری"
 msgstr ""
 
-#: single-projects.php:16
+#: template-parts/gallery.php:9
 msgid "تصویر قبلی"
 msgstr ""
 
@@ -373,29 +896,65 @@ msgstr ""
 msgid "تصویری انتخاب نشده است."
 msgstr ""
 
+#: template-parts/reference/about.php:71
+msgid "تضمین کیفیت بین‌المللی"
+msgstr ""
+
 #: inc/Woo/Purchasing.php:58
 #, php-format
 msgid "تعداد «%1$s» باید حداقل %2$s و با گام %3$s باشد. حداکثر: %4$s"
+msgstr ""
+
+#: inc/Search/Catalog.php:55
+msgid "تعداد نتایج:"
 msgstr ""
 
 #: inc/CPT/ProjectsCPT.php:108
 msgid "تعیین تصویر شاخص پروژه"
 msgstr ""
 
-#: header.php:171
+#: header.php:175
 msgid "تعیین فهرست موبایل"
 msgstr ""
 
-#: footer.php:63
-msgid "تعیین منو لندینگ"
+#: header.php:97
+msgid "تعیین منوی اصلی (مگا منو)"
 msgstr ""
 
-#: header.php:94
-msgid "تعیین منوی اصلی (مگا منو)"
+#: template-parts/reference/history.php:179
+msgid "تکنولوژی ساخت"
+msgstr ""
+
+#: inc/Views/Navigation.php:9
+msgid "تماس با ما"
+msgstr ""
+
+#: template-parts/reference/contact.php:32
+msgid "تماس مستقیم با کارشناسان فروش"
+msgstr ""
+
+#: template-parts/reference/contact.php:67
+msgid "تماس مستقیم با واحد فروش و مهندسی"
 msgstr ""
 
 #: inc/CPT/ProductMetaBoxes.php:160
 msgid "تنظیم‌نشده"
+msgstr ""
+
+#: template-parts/reference/history.php:392
+msgid "تنوع محصولات"
+msgstr ""
+
+#: template-parts/reference/standards.php:198
+msgid "توسط تیم فنی مجرب"
+msgstr ""
+
+#: template-parts/reference/history.php:469
+msgid "توسعه زیرساخت‌های انرژی پاک و سامانه‌های فتوولتائیک صنعتی"
+msgstr ""
+
+#: template-parts/reference/history.php:384
+msgid "توسعه سبد محصولات به بیش از ۱۲۵ تجهیز تخصصی نوری"
 msgstr ""
 
 #: inc/CPT/ProductMetaBoxes.php:168
@@ -406,8 +965,76 @@ msgstr ""
 msgid "توضیح یک‌خطی که زیر عنوان محصول نمایش داده می‌شود."
 msgstr ""
 
-#: template-parts/product-filters.php:12
+#: template-parts/reference/hero.php:32
+msgid "توقف ویدیو و بازگشت به نمای طرح"
+msgstr ""
+
+#: template-parts/reference/history.php:171
+msgid "تولید انبوه ریسه‌های سوزنی، بلوطی و فندقی ضدآب"
+msgstr ""
+
+#: template-parts/reference/factory.php:68
+msgid "تولید انحصاری"
+msgstr ""
+
+#: template-parts/reference/about.php:85
+msgid "تولید تخصصی المان‌های نوری و ریسه‌های تزریق مستقیم"
+msgstr ""
+
+#: template-parts/reference/factory.php:64
+msgid "تولید درختان نوری هوشمند"
+msgstr ""
+
+#: template-parts/reference/history.php:241 template-parts/reference/history.php:282 template-parts/reference/history.php:289 template-parts/reference/history.php:292
+msgid "تولید درختان نوری هوشمند و پوینت‌لایت پیکسلی"
+msgstr ""
+
+#: template-parts/reference/standards.php:176
+msgid "تولید صنعتی در کارخانه"
+msgstr ""
+
+#: template-parts/reference/history.php:478
+msgid "تولید و احداث نیروگاه خورشیدی"
+msgstr ""
+
+#: template-parts/reference/hero.php:80
+msgid "تونل نوری"
+msgstr ""
+
+#: template-parts/reference/project-types.php:25 template-parts/reference/project-types.php:41
+msgid "تونل نوری شهری"
+msgstr ""
+
+#: template-parts/reference/hero.php:11 template-parts/reference/hero.php:140
+msgid "تونل نوری نیم‌آرک پارک جهان‌نما"
+msgstr ""
+
+#: template-parts/reference/factory.php:60
+msgid "تونل‌های نوری پیکسلی و کمانی"
+msgstr ""
+
+#: template-parts/reference/support.php:164
+msgid "تهران"
+msgstr ""
+
+#: template-parts/reference/hero.php:10 template-parts/reference/hero.php:121 template-parts/reference/hero.php:133
+msgid "تیزر رسمی خط تولید و پروژه‌های عرفان صنعت اصفهان"
+msgstr ""
+
+#: template-parts/reference/history.php:322
+msgid "ثبت رسمی ایران‌کد GS1"
+msgstr ""
+
+#: template-parts/reference/factory.php:49
+msgid "ثبت رسمی سامانه ستاد"
+msgstr ""
+
+#: template-parts/product-filters.php:13
 msgid "جدیدترین"
+msgstr ""
+
+#: front-page.php:12
+msgid "جدیدترین مقالات و راهنماهای تخصصی نورپردازی"
 msgstr ""
 
 #: inc/CPT/ProjectMetaBoxes.php:51
@@ -418,7 +1045,7 @@ msgstr ""
 msgid "جستجو"
 msgstr ""
 
-#: header.php:107 searchform.php:7
+#: header.php:110 searchform.php:7
 msgid "جستجو در سایت"
 msgstr ""
 
@@ -426,7 +1053,7 @@ msgstr ""
 msgid "جستجوی انواع پروژه"
 msgstr ""
 
-#: archive-projects.php:10
+#: archive-projects.php:11
 msgid "جستجوی پروژه"
 msgstr ""
 
@@ -438,8 +1065,12 @@ msgstr ""
 msgid "جستجوی شهرها"
 msgstr ""
 
-#: template-parts/product-filters.php:8
+#: template-parts/product-filters.php:9
 msgid "جستجوی محصول"
+msgstr ""
+
+#: template-parts/reference/catalogue.php:40
+msgid "جلد کاتالوگ محصولات ESE"
 msgstr ""
 
 #: inc/Meta/SharedMetaBoxes.php:46
@@ -454,7 +1085,7 @@ msgstr ""
 msgid "حداکثر تعداد (خالی: بدون محدودیت اضافی)"
 msgstr ""
 
-#: inc/Core/Assets.php:254
+#: inc/Core/Assets.php:258
 msgid "حذف"
 msgstr ""
 
@@ -466,7 +1097,7 @@ msgstr ""
 msgid "حذف تصویر شاخص پروژه"
 msgstr ""
 
-#: inc/Core/Assets.php:256 inc/Meta/RepeaterField.php:117
+#: inc/Core/Assets.php:260 inc/Meta/RepeaterField.php:117
 msgid "حذف ردیف"
 msgstr ""
 
@@ -474,16 +1105,68 @@ msgstr ""
 msgid "حذف مورد"
 msgstr ""
 
-#: front-page.php:12
-msgid "دانش و مقالات"
+#: template-parts/reference/history.php:108
+msgid "حوزه تخصصی"
 msgstr ""
 
-#: inc/Core/Assets.php:258
+#: template-parts/reference/history.php:477
+msgid "حوزه فعالیت جدید"
+msgstr ""
+
+#: inc/Views/Navigation.php:9
+msgid "خدمات"
+msgstr ""
+
+#: template-parts/reference/support.php:5
+msgid "خدمات پس از فروش عرفان صنعت در سراسر ایران"
+msgstr ""
+
+#: template-parts/reference/services.php:16
+msgid "خدمات تخصصی"
+msgstr ""
+
+#: template-parts/reference/services.php:12
+msgid "خدمات مهندسی و اجرایی"
+msgstr ""
+
+#: template-parts/reference/footer.php:40
+msgid "خدمات نورپردازی"
+msgstr ""
+
+#: template-parts/reference/about.php:84
+msgid "خط تولید صنعتی · شهرک صنعتی جی اصفهان"
+msgstr ""
+
+#: template-parts/reference/services.php:25 template-parts/reference/services.php:47 template-parts/reference/services.php:237
+msgid "خلق نقطه کانونی بصری در قلب شهر با المان‌های حجمی و سازه‌های نوری شاخص"
+msgstr ""
+
+#: template-parts/reference/about.php:124 template-parts/reference/clients.php:245
+msgid "دارای کد ملی کالا GS1"
+msgstr ""
+
+#: template-parts/reference/about.php:39
+msgid "دارای گواهینامه بین‌المللی ISO 9001:2015 و ثبت رسمی در سامانه ستاد"
+msgstr ""
+
+#: template-parts/reference/catalogue.php:5
+msgid "دانلود کاتالوگ جامع محصولات عرفان صنعت"
+msgstr ""
+
+#: inc/Core/Assets.php:262
 msgid "در حال جستجو…"
 msgstr ""
 
-#: inc/Search/Catalog.php:42
+#: inc/Search/Catalog.php:55
 msgid "در حال دریافت…"
+msgstr ""
+
+#: template-parts/reference/history.php:470
+msgid "در سال ۱۴۰۵، شرکت دانش‌بنیان عرفان صنعت اصفهان با راه‌اندازی برند تخصصی «سانیرما» (Sunirma) وارد عرصه طراحی، تولید سازه‌ها و احداث نیروگاه‌های خورشیدی و سامانه‌های روشنایی سولار شد تا تجربه دو دهه مهندسی برق و سازه را در خدمت تولید انرژی تجدیدپذیر قرار دهد."
+msgstr ""
+
+#: template-parts/reference/about.php:97
+msgid "در کلان‌شهرهای ایران و عراق"
 msgstr ""
 
 #: inc/CPT/ProductMetaBoxes.php:276
@@ -494,15 +1177,71 @@ msgstr ""
 msgid "در کلید faq همین تاکسونومی با ساختار item-N ذخیره می‌شود."
 msgstr ""
 
+#: template-parts/reference/factory.php:5
+msgid "درباره تاسیس شرکت دانش‌بنیان عرفان صنعت اصفهان"
+msgstr ""
+
+#: template-parts/reference/about.php:12
+msgid "درباره شرکت دانش‌بنیان عرفان صنعت اصفهان"
+msgstr ""
+
+#: template-parts/reference/hero.php:123 template-parts/reference/hero.php:133
+msgid "درباره کارخانه"
+msgstr ""
+
+#: inc/Views/Navigation.php:9
+msgid "درباره ما"
+msgstr ""
+
 #: inc/CPT/ProjectsCPT.php:113
 msgid "درج در پروژه"
 msgstr ""
 
-#: footer.php:41
-msgid "درخواست مشاوره و استعلام"
+#: template-parts/reference/history.php:175
+msgid "درجه حفاظت"
 msgstr ""
 
-#: inc/Search/Catalog.php:42
+#: template-parts/reference/factory.php:44
+msgid "درجه حفاظت IP68"
+msgstr ""
+
+#: template-parts/reference/hero.php:81
+msgid "درخت نوری"
+msgstr ""
+
+#: template-parts/reference/hero.php:261
+msgid "درخت نوری هوشمند"
+msgstr ""
+
+#: template-parts/reference/footer.php:75
+msgid "درخت نوری هوشمند (دلسا و آرتام)"
+msgstr ""
+
+#: template-parts/reference/project-types.php:72 template-parts/reference/project-types.php:88
+msgid "درخت و المان نوری هوشمند"
+msgstr ""
+
+#: template-parts/reference/clients.php:95
+msgid "درختان نوری و ریسه IP68"
+msgstr ""
+
+#: template-parts/reference/hero.php:13 template-parts/reference/hero.php:146
+msgid "درختان نوری هوشمند آرتام مشهد"
+msgstr ""
+
+#: template-parts/reference/factory.php:69
+msgid "درختان نوری هوشمند NRF"
+msgstr ""
+
+#: template-parts/reference/contact.php:49
+msgid "درخواست پیش‌فاکتور رسمی ستاد"
+msgstr ""
+
+#: template-parts/reference/contact.php:86
+msgid "دریافت استعلام فنی و پیش‌فاکتور رسمی"
+msgstr ""
+
+#: inc/Search/Catalog.php:55
 msgid "دریافت اطلاعات ناموفق بود. دوباره تلاش کنید."
 msgstr ""
 
@@ -510,7 +1249,31 @@ msgstr ""
 msgid "دریافت کاتالوگ محصول"
 msgstr ""
 
-#: footer.php:46
+#: template-parts/reference/history.php:314
+msgid "دریافت گواهینامه‌های بین‌المللی مدیریت کیفیت، ثبت ملی کالاها در سامانه ایران‌کد (GS1) و حضور فعال در سامانه تدارکات الکترونیکی دولت (ستاد) جهت تسهیل خریدهای سازمانی شهرداری‌ها."
+msgstr ""
+
+#: template-parts/reference/history.php:143
+msgid "دستاوردهای اجرایی سال ۱۳۸۰"
+msgstr ""
+
+#: template-parts/reference/history.php:214
+msgid "دستاوردهای اجرایی سال ۱۳۹۲"
+msgstr ""
+
+#: template-parts/reference/history.php:285
+msgid "دستاوردهای اجرایی سال ۱۳۹۷"
+msgstr ""
+
+#: template-parts/reference/history.php:356
+msgid "دستاوردهای اجرایی سال ۱۴۰۱"
+msgstr ""
+
+#: template-parts/reference/history.php:427
+msgid "دستاوردهای اجرایی سال ۱۴۰۴"
+msgstr ""
+
+#: template-parts/reference/footer.php:31
 msgid "دسترسی سریع"
 msgstr ""
 
@@ -518,39 +1281,152 @@ msgstr ""
 msgid "دسترسی کافی ندارید."
 msgstr ""
 
-#: template-parts/product-filters.php:9
+#: template-parts/product-filters.php:10
 msgid "دسته‌بندی"
 msgstr ""
 
-#: front-page.php:10
+#: template-parts/reference/footer.php:60
 msgid "دسته‌بندی محصولات"
+msgstr ""
+
+#: template-parts/reference/contact.php:17
+msgid "دعوت کنید"
 msgstr ""
 
 #: comments.php:7
 msgid "دیدگاه‌ها"
 msgstr ""
 
-#: footer.php:70
-msgid "راه‌های ارتباطی"
+#: template-parts/reference/history.php:170 template-parts/reference/history.php:211 template-parts/reference/history.php:218 template-parts/reference/history.php:221
+msgid "راه‌اندازی خط تزریق مستقیم ریسه‌های IP68"
 msgstr ""
 
-#: inc/Core/Assets.php:260 inc/Meta/RepeaterField.php:114
+#: inc/Core/Assets.php:264 inc/Meta/RepeaterField.php:114
 msgid "ردیف"
+msgstr ""
+
+#: template-parts/reference/support.php:185
+msgid "رشت"
+msgstr ""
+
+#: template-parts/reference/services.php:129 template-parts/reference/services.php:149
+msgid "روشنایی معماری نمای ساختمان‌های اداری، تاریخی و مراکز عمومی شهر"
+msgstr ""
+
+#: template-parts/reference/contact.php:17
+msgid "روشنایی و هویت بصری متمایز را به"
+msgstr ""
+
+#: template-parts/reference/hero.php:286
+msgid "ریسه بلوطی و فندقی"
+msgstr ""
+
+#: template-parts/reference/footer.php:69
+msgid "ریسه بلوطی LED هفت‌رنگ"
+msgstr ""
+
+#: template-parts/reference/footer.php:72
+msgid "ریسه سوزنی شهری ضدآب (IP68)"
+msgstr ""
+
+#: template-parts/reference/hero.php:234
+msgid "ریسه سوزنی IP68"
+msgstr ""
+
+#: template-parts/reference/hero.php:85
+msgid "ریسه ضدآب IP68"
+msgstr ""
+
+#: template-parts/reference/footer.php:66
+msgid "ریسه و تزئینات نورپردازی شهری"
 msgstr ""
 
 #: inc/CPT/ProjectMetaBoxes.php:118
 msgid "زمان اتمام پروژه"
 msgstr ""
 
-#: single-projects.php:12
-msgid "زمان تکمیل پروژه:"
+#: single-projects.php:17
+msgid "زمان تکمیل پروژه"
 msgstr ""
 
 #: inc/CPT/ProductMetaBoxes.php:149
 msgid "زیرعنوان"
 msgstr ""
 
-#: header.php:113
+#: inc/Views/MenuWalker.php:21
+#, php-format
+msgid "زیرمنوی %s"
+msgstr ""
+
+#: template-parts/reference/services.php:105 template-parts/reference/services.php:123
+msgid "ساخت تونل‌های نوری و درختان هوشمند با هویت بصری اختصاصی برای هر شهر"
+msgstr ""
+
+#: template-parts/reference/clients.php:319
+msgid "سازمان زیباسازی"
+msgstr ""
+
+#: template-parts/reference/factory.php:59
+msgid "سازه و المان شهری"
+msgstr ""
+
+#: template-parts/reference/project-types.php:87
+msgid "سازه‌های نوری اختصاصی · استاندارد IP68"
+msgstr ""
+
+#: template-parts/reference/clients.php:195
+msgid "سازه‌های نوری مقاوم به سرما"
+msgstr ""
+
+#: template-parts/reference/contact.php:101
+msgid "ساعات پاسخگویی کارخانه"
+msgstr ""
+
+#: template-parts/reference/history.php:95
+msgid "سال ۱۳۸۰ خورشیدی"
+msgstr ""
+
+#: template-parts/reference/history.php:166
+msgid "سال ۱۳۹۲ خورشیدی"
+msgstr ""
+
+#: template-parts/reference/history.php:237
+msgid "سال ۱۳۹۷ خورشیدی"
+msgstr ""
+
+#: template-parts/reference/history.php:308
+msgid "سال ۱۴۰۱ خورشیدی"
+msgstr ""
+
+#: template-parts/reference/history.php:379
+msgid "سال ۱۴۰۴ خورشیدی"
+msgstr ""
+
+#: template-parts/reference/history.php:464
+msgid "سال ۱۴۰۵ خورشیدی"
+msgstr ""
+
+#: template-parts/reference/history.php:125 template-parts/reference/history.php:196 template-parts/reference/history.php:267 template-parts/reference/history.php:338 template-parts/reference/history.php:409 template-parts/reference/history.php:494
+msgid "سال بعد"
+msgstr ""
+
+#: template-parts/reference/history.php:116 template-parts/reference/history.php:187 template-parts/reference/history.php:258 template-parts/reference/history.php:329 template-parts/reference/history.php:400 template-parts/reference/history.php:485
+msgid "سال قبل"
+msgstr ""
+
+#: template-parts/reference/history.php:40
+msgid "سال‌های شاخص تاریخچه شرکت"
+msgstr ""
+
+#: template-parts/reference/clients.php:219
+msgid "سامانه ستاد دولت"
+msgstr ""
+
+#: template-parts/reference/history.php:474
+msgid "سانیرما (Sunirma)"
+msgstr ""
+
+#: header.php:116
 msgid "سبد خرید"
 msgstr ""
 
@@ -566,6 +1442,62 @@ msgstr ""
 msgid "ستون کناری وبلاگ"
 msgstr ""
 
+#: template-parts/reference/footer.php:46
+msgid "سوالات متداول"
+msgstr ""
+
+#: template-parts/reference/catalogue.php:35
+msgid "شامل +۱۲۵ محصول تخصصی · آماده ارائه به شهرداری‌ها"
+msgstr ""
+
+#: template-parts/reference/support.php:14
+msgid "شبکه خدمات پس از فروش ESE"
+msgstr ""
+
+#: template-parts/reference/clients.php:11
+msgid "شبکه گسترده کارفرمایان"
+msgstr ""
+
+#: template-parts/reference/standards.php:162
+msgid "شبیه‌سازی قبل از ساخت"
+msgstr ""
+
+#: template-parts/reference/footer.php:49
+msgid "شرایط گارانتی محصولات"
+msgstr ""
+
+#: single-projects.php:19
+msgid "شرح و جزئیات اجرای پروژه"
+msgstr ""
+
+#: template-parts/home-listing.php:12
+msgid "شرکت دانش‌بنیان عرفان صنعت اصفهان"
+msgstr ""
+
+#: header.php:60
+msgid "شرکت دانش‌بنیان عرفان صنعت اصفهان (ESE)"
+msgstr ""
+
+#: template-parts/reference/about.php:19
+msgid "شرکت دانش‌بنیان عرفان صنعت اصفهان (ESE) با تمرکز بر طراحی و تولید صنعتی تجهیزات روشنایی و المان‌های نوری شهری، طیف کاملی از محصولات استاندارد را به شهرداری‌ها، سازمان‌های زیباسازی و پیمانکاران عمرانی ارائه می‌دهد. تمامی تولیدات کارخانه با عایق‌بندی تزریق مستقیم IP68 و سازگاری کامل با اقلیم‌های مختلف کشور تولید می‌شوند."
+msgstr ""
+
+#: template-parts/reference/factory.php:37
+msgid "شرکت دانش‌بنیان عرفان صنعت اصفهان با بهره‌گیری از خطوط تمام‌اتوماتیک تزریق پلیمر، واحد قالب‌سازی دقیق و آزمایشگاه کنترل کیفیت، محصولات خود را با استاندارد حفاظتی واقعی IP68 و کدهای رسمی سامانه ستاد و ایران‌کد (GS1) تولید و به سراسر کشور عرضه می‌نماید."
+msgstr ""
+
+#: template-parts/reference/footer.php:19
+msgid "شرکت دانش‌بنیان نورپردازی شهری و صنعتی"
+msgstr ""
+
+#: template-parts/reference/history.php:101
+msgid "شرکت عرفان صنعت اصفهان فعالیت تخصصی خود را با هدف بومی‌سازی تجهیزات روشنایی و سازه‌های نوری شهری آغاز کرد. تمرکز بر کیفیت عایق‌بندی و طول عمر بالا از همان روز نخست، پایه‌گذار اعتماد شهرداری‌های سراسر کشور به محصولات ESE شد."
+msgstr ""
+
+#: template-parts/reference/history.php:100
+msgid "شروع یک حرکت مهندسی هدفمند در صنعت روشنایی اصفهان"
+msgstr ""
+
 #: inc/CPT/TermMetaBoxes.php:266 inc/Meta/SharedMetaBoxes.php:92
 msgid "شمارنده بازدید"
 msgstr ""
@@ -578,12 +1510,20 @@ msgstr ""
 msgid "شمارنده‌های تاکسونومی در همان کلیدهای متای قبلی ذخیره می‌شوند."
 msgstr ""
 
+#: single-projects.php:15
+msgid "شناسنامه پروژه"
+msgstr ""
+
 #: inc/CPT/ProductMetaBoxes.php:194
 msgid "شناسه تصاویر به‌صورت رشته جدا‌شده با کاما در کلید galerry_produ ذخیره می‌شود."
 msgstr ""
 
 #: inc/CPT/TermMetaBoxes.php:184
 msgid "شناسه تصویر در کلید thumbnail ذخیره می‌شود."
+msgstr ""
+
+#: template-parts/reference/history.php:321
+msgid "شناسه کالا"
 msgstr ""
 
 #: inc/Core/ViewCounter.php:209
@@ -606,8 +1546,60 @@ msgstr ""
 msgid "شناسه‌های فنی و اطلاعات محصول"
 msgstr ""
 
+#: template-parts/reference/footer.php:129
+msgid "شنبه تا پنجشنبه — ۷ صبح تا ۴:۳۰ بعدازظهر"
+msgstr ""
+
+#: template-parts/reference/contact.php:102
+msgid "شنبه تا پنجشنبه · ۷:۰۰ الی ۱۶:۳۰"
+msgstr ""
+
 #: inc/CPT/ProjectsCPT.php:172
 msgid "شهر"
+msgstr ""
+
+#: template-parts/reference/contact.php:17
+msgid "شهر خود"
+msgstr ""
+
+#: template-parts/reference/clients.php:294
+msgid "شهرداری ارومیه"
+msgstr ""
+
+#: template-parts/reference/clients.php:44
+msgid "شهرداری اصفهان"
+msgstr ""
+
+#: template-parts/reference/clients.php:144
+msgid "شهرداری اهواز"
+msgstr ""
+
+#: template-parts/reference/clients.php:194
+msgid "شهرداری تبریز"
+msgstr ""
+
+#: template-parts/reference/clients.php:69
+msgid "شهرداری شیراز"
+msgstr ""
+
+#: template-parts/reference/clients.php:119
+msgid "شهرداری کرج"
+msgstr ""
+
+#: template-parts/reference/clients.php:94
+msgid "شهرداری مشهد"
+msgstr ""
+
+#: template-parts/reference/clients.php:269
+msgid "شهرداری ورامین"
+msgstr ""
+
+#: template-parts/reference/clients.php:169
+msgid "شهرداری یزد"
+msgstr ""
+
+#: template-parts/reference/about.php:115
+msgid "شهرداری‌ها و سازمان‌های عمرانی"
 msgstr ""
 
 #: inc/CPT/ProjectsCPT.php:171
@@ -630,8 +1622,96 @@ msgstr ""
 msgid "شهری یافت نشد."
 msgstr ""
 
+#: template-parts/reference/support.php:206
+msgid "شیراز"
+msgstr ""
+
+#: inc/Views/Navigation.php:9 single-projects.php:12
+msgid "صفحه اصلی"
+msgstr ""
+
 #: 404.php:5
 msgid "صفحهٔ اصلی"
+msgstr ""
+
+#: inc/Search/Catalog.php:55
+msgid "صفحهٔ بعدی"
+msgstr ""
+
+#: inc/Search/Catalog.php:55
+msgid "صفحهٔ قبلی"
+msgstr ""
+
+#: template-parts/reference/support.php:46
+msgid "ضمانت تعویض بی‌قیدوشرط"
+msgstr ""
+
+#: template-parts/reference/standards.php:110
+msgid "ضمانت رسمی تعویض کارخانه و تامین پایدار قطعات یدکی برای شهرداری‌ها و پیمانکاران"
+msgstr ""
+
+#: template-parts/reference/footer.php:22
+msgid "طراح و تولیدکننده تجهیزات نورپردازی پیشرفته، المان‌های نوری تزئینی، درختان نوری هوشمند، خورشیدنماها، ریسه‌های LED (بلوطی، فندقی، سوزنی IP68) و پوینت لایت پیکسل با ۲۴ ماه گارانتی تعویض و ۵ سال خدمات پس از فروش."
+msgstr ""
+
+#: template-parts/reference/standards.php:161
+msgid "طراحی سه‌بعدی اختصاصی"
+msgstr ""
+
+#: template-parts/reference/clients.php:320
+msgid "طراحی و ساخت المان حجمی"
+msgstr ""
+
+#: template-parts/reference/services.php:105 template-parts/reference/services.php:111 template-parts/reference/services.php:125
+msgid "طراحی و ساخت المان‌های شهری"
+msgstr ""
+
+#: template-parts/reference/project-types.php:89
+msgid "طراحی و ساخت المان‌های نوری منحصربه‌فرد با هویت بصری ماندگار برای شهرداری‌ها"
+msgstr ""
+
+#: template-parts/reference/history.php:243
+msgid "طراحی و ساخت درختان نوری هوشمند مدل دلسا و آرتام با تنه کامپوزیت نشکن و بردهای کنترل مرکزی بی‌سیم (NRF)، تحولی بزرگ در زیباسازی میادین و پارک‌های شهری ایجاد نمود."
+msgstr ""
+
+#: template-parts/reference/about.php:30
+msgid "طراحی، تولید و اجرای صفر تا صد پروژه‌های روشنایی شهری و میادین"
+msgstr ""
+
+#: template-parts/reference/history.php:250
+msgid "طول عمر مفید"
+msgstr ""
+
+#: template-parts/reference/history.php:104
+msgid "ظرفیت خط تولید"
+msgstr ""
+
+#: template-parts/reference/standards.php:61
+msgid "عایق‌بندی تزریق مستقیم"
+msgstr ""
+
+#: template-parts/reference/history.php:383 template-parts/reference/history.php:424 template-parts/reference/history.php:431 template-parts/reference/history.php:434
+msgid "عبور از مرز ۸۵۰ پروژه موفق در ایران و عراق"
+msgstr ""
+
+#: template-parts/reference/footer.php:27
+msgid "عرضه در سامانه ستاد"
+msgstr ""
+
+#: template-parts/reference/footer.php:18
+msgid "عرفان صنعت اصفهان"
+msgstr ""
+
+#: template-parts/reference/history.php:15
+msgid "عرفان صنعت اصفهان (۱۳۸۰ تا ۱۴۰۵)"
+msgstr ""
+
+#: template-parts/reference/history.php:385
+msgid "عرفان صنعت اصفهان به عنوان مرجع نخست طراحی و تولید المان‌های نوری شهری، علاوه بر پوشش کامل کلان‌شهرهای ایران، اجرای پروژه‌های شاخص نورپردازی در شهرهای مذهبی و تجاری عراق را نیز در کارنامه خود ثبت کرد."
+msgstr ""
+
+#: template-parts/reference/hero.php:63
+msgid "عرفان صنعت انتخاب توئه..."
 msgstr ""
 
 #: inc/CPT/ProductMetaBoxes.php:142
@@ -650,16 +1730,36 @@ msgstr ""
 msgid "غیرفعال (false)"
 msgstr ""
 
+#: template-parts/reference/history.php:46 template-parts/reference/history.php:97
+msgid "فاز تاسیس صنعتی"
+msgstr ""
+
+#: template-parts/reference/history.php:105
+msgid "فاز نخست صنعتی"
+msgstr ""
+
 #: inc/CPT/ProductMetaBoxes.php:186
 msgid "فایل کاتالوگ محصول"
 msgstr ""
 
-#: footer.php:93
-msgid "فرم تماس و استعلام قیمت"
+#: template-parts/reference/standards.php:118
+msgid "فرآیند اجرای پروژه در عرفان صنعت؛"
+msgstr ""
+
+#: template-parts/reference/footer.php:52
+msgid "فرصت‌های شغلی و استخدام"
+msgstr ""
+
+#: template-parts/reference/footer.php:34
+msgid "فروشگاه محصولات"
 msgstr ""
 
 #: inc/CPT/ProductMetaBoxes.php:161
 msgid "فعال (true)"
+msgstr ""
+
+#: template-parts/reference/hero.php:88
+msgid "فول‌کالر هوشمند"
 msgstr ""
 
 #: inc/CPT/ProjectsCPT.php:149
@@ -674,7 +1774,7 @@ msgstr ""
 msgid "فهرست شهرها"
 msgstr ""
 
-#: header.php:155 inc/Core/Setup.php:87
+#: header.php:149 header.php:158 inc/Core/Setup.php:87
 msgid "فهرست موبایل"
 msgstr ""
 
@@ -695,12 +1795,28 @@ msgstr ""
 msgid "فیلتر فهرست پروژه‌ها"
 msgstr ""
 
-#: index.php:96 template-parts/results.php:8
+#: index.php:96 template-parts/reference/history.php:123 template-parts/reference/history.php:194 template-parts/reference/history.php:265 template-parts/reference/history.php:336 template-parts/reference/history.php:407 template-parts/reference/history.php:492 template-parts/results.php:8
 msgid "قبلی"
+msgstr ""
+
+#: template-parts/reference/hero.php:40
+msgid "قطع یا وصل صدای ویدیو"
 msgstr ""
 
 #: inc/CPT/ProductMetaBoxes.php:43
 msgid "قواعد تعداد سفارش"
+msgstr ""
+
+#: template-parts/reference/catalogue.php:7
+msgid "کاتالوگ جامع محصولات عرفان صنعت"
+msgstr ""
+
+#: template-parts/reference/catalogue.php:21
+msgid "کاتالوگ جامع محصولات عرفان صنعت اصفهان (ویرایش ۱۴۰۴)"
+msgstr ""
+
+#: template-parts/reference/catalogue.php:49
+msgid "کاتالوگ فنی و اجرایی"
 msgstr ""
 
 #: inc/CPT/ProductMetaBoxes.php:316
@@ -709,6 +1825,26 @@ msgstr ""
 
 #: inc/CPT/ProductMetaBoxes.php:249 template-parts/product-specs.php:19
 msgid "کاربردهای محصول"
+msgstr ""
+
+#: template-parts/reference/factory.php:7
+msgid "کارخانه دانش‌بنیان عرفان صنعت اصفهان"
+msgstr ""
+
+#: template-parts/reference/address.php:56
+msgid "کارخانه دانش‌بنیان عرفان صنعت اصفهان (ESE)"
+msgstr ""
+
+#: template-parts/reference/about.php:79
+msgid "کارخانه و خط تولید عرفان صنعت اصفهان"
+msgstr ""
+
+#: template-parts/reference/about.php:114
+msgid "کارفرمای سازمانی"
+msgstr ""
+
+#: template-parts/reference/footer.php:26
+msgid "کد بین‌المللی GS1"
 msgstr ""
 
 #: inc/CPT/ProductMetaBoxes.php:113
@@ -748,12 +1884,56 @@ msgstr ""
 msgid "کد ISIC"
 msgstr ""
 
+#: template-parts/reference/address.php:33
+msgid "کدپستی: ۸۴۱۸۱۴۸۶۷۸"
+msgstr ""
+
 #: inc/CPT/ProductMetaBoxes.php:55
 msgid "کدهای استاندارد محصول در همان کلیدهای متای قبلی ذخیره می‌شوند تا جستجو، فیلتر و گزارش‌های موجود بدون تغییر باقی بمانند."
 msgstr ""
 
+#: template-parts/reference/support.php:220
+msgid "کرمان"
+msgstr ""
+
+#: template-parts/reference/support.php:192
+msgid "کرمانشاه"
+msgstr ""
+
+#: template-parts/reference/project-types.php:66
+msgid "کره‌ها و حجم‌های نوری درخشان در نقطه کانونی میادین و فضاهای باز شهری"
+msgstr ""
+
 #: inc/CPT/ProjectMetaBoxes.php:90
 msgid "کلید متا: foure-image (املای ثبت‌شده در پایگاه داده دست‌نخورده باقی می‌ماند)."
+msgstr ""
+
+#: template-parts/reference/project-types.php:40
+msgid "کمانی · نیم‌آرک · ۹۰ درجه · مربعی"
+msgstr ""
+
+#: template-parts/reference/standards.php:39
+msgid "کنترل کیفیت دقیق در تمامی مراحل قالب‌سازی، تزریق پلیمر و مونتاژ بردهای الکترونیکی"
+msgstr ""
+
+#: template-parts/reference/standards.php:90
+msgid "کنترل و همگام‌سازی هوشمند"
+msgstr ""
+
+#: template-parts/reference/history.php:246
+msgid "کنترلر مرکزی"
+msgstr ""
+
+#: template-parts/reference/standards.php:16
+msgid "کیفیت و ماندگاری"
+msgstr ""
+
+#: header.php:60
+msgid "گارانتی ۲۴ ماهه"
+msgstr ""
+
+#: template-parts/reference/standards.php:109
+msgid "گارانتی تعویض + ۵ سال خدمات"
 msgstr ""
 
 #: inc/CPT/ProjectMetaBoxes.php:43
@@ -768,17 +1948,74 @@ msgstr ""
 msgid "گالری و کاتالوگ محصول"
 msgstr ""
 
+#: inc/Core/Assets.php:235
+#, php-format
+msgid "گام %1$s از %2$s (سال %3$s)"
+msgstr ""
+
+#: template-parts/reference/standards.php:133
+msgid "گام ۱"
+msgstr ""
+
+#: template-parts/reference/history.php:30
+msgid "گام ۱ از ۶ (سال ۱۳۸۰)"
+msgstr ""
+
+#: template-parts/reference/standards.php:158
+msgid "گام ۲"
+msgstr ""
+
+#: template-parts/reference/standards.php:173
+msgid "گام ۳"
+msgstr ""
+
+#: template-parts/reference/standards.php:194
+msgid "گام ۴"
+msgstr ""
+
+#: template-parts/reference/standards.php:213
+msgid "گام ۵"
+msgstr ""
+
 #: inc/CPT/ProductMetaBoxes.php:47
 msgid "گام تعداد (خالی: یک)"
 msgstr ""
 
-#: template-parts/product-filters.php:12
+#: template-parts/product-filters.php:13
 msgid "گران‌ترین"
+msgstr ""
+
+#: header.php:60
+msgid "گواهینامه ISO 9001:2015 و کدهای رسمی سامانه ستاد و GS1"
+msgstr ""
+
+#: template-parts/reference/history.php:67 template-parts/reference/history.php:310
+msgid "گواهینامه‌های رسمی"
+msgstr ""
+
+#: template-parts/reference/project-types.php:49 template-parts/reference/project-types.php:65
+msgid "گوی و المان حجمی نورانی"
+msgstr ""
+
+#: template-parts/reference/hero.php:369
+msgid "لوستر و المان شهری"
+msgstr ""
+
+#: template-parts/reference/clients.php:270
+msgid "لوسترهای ستون و بلوار"
+msgstr ""
+
+#: template-parts/reference/footer.php:81
+msgid "لینیرلایت و والواشر نما"
 msgstr ""
 
 #: inc/Bootstrap.php:175
 #, php-format
 msgid "ماژول %s باید اینترفیس Bootable را پیاده‌سازی کند."
+msgstr ""
+
+#: template-parts/reference/standards.php:177
+msgid "متریال پلی‌کربنات و IP68"
 msgstr ""
 
 #: inc/CPT/ProjectMetaBoxes.php:119
@@ -805,12 +2042,24 @@ msgstr ""
 msgid "مثال: روشنایی سالن‌های صنعتی"
 msgstr ""
 
+#: header.php:60 template-parts/reference/footer.php:43
+msgid "مجوزها و افتخارات"
+msgstr ""
+
+#: template-parts/reference/about.php:123
+msgid "محصول تخصصی"
+msgstr ""
+
 #: searchform.php:8
 msgid "محصول، پروژه یا مقاله…"
 msgstr ""
 
-#: single-projects.php:19
-msgid "محصولات این پروژه"
+#: inc/Views/Navigation.php:9
+msgid "محصولات"
+msgstr ""
+
+#: single-projects.php:21
+msgid "محصولات استفاده‌شده در این پروژه"
 msgstr ""
 
 #: inc/CPT/ProjectMetaBoxes.php:136
@@ -821,19 +2070,123 @@ msgstr ""
 msgid "محصولات مرتبط پروژه"
 msgstr ""
 
+#: template-parts/reference/catalogue.php:51
+msgid "محصولات نورپردازی شهری"
+msgstr ""
+
 #: inc/CPT/ProjectMetaBoxes.php:61
 msgid "محصولاتی که در این پروژه استفاده شده‌اند؛ در قالب به‌صورت خودکار در صفحه پروژه نمایش داده می‌شوند."
 msgstr ""
 
-#: archive-projects.php:11
+#: archive-projects.php:12
 msgid "محل پروژه"
 msgstr ""
 
-#: template-parts/product-filters.php:12
+#: template-parts/reference/hero.php:262
+msgid "مدل‌های دلسا و آرتام"
+msgstr ""
+
+#: template-parts/reference/footer.php:111
+msgid "مدیر فروش (آقای محمدعلی قربانی): ۰۹۱۳۷۹۷۶۹۱۵"
+msgstr ""
+
+#: template-parts/reference/standards.php:91
+msgid "مدیریت بی‌سیم افکت‌های نوری و طیف ۱۶ میلیون رنگ بدون نیاز به سیم‌کشی دیتا بین المان‌ها"
+msgstr ""
+
+#: template-parts/reference/factory.php:41
+msgid "مدیریت کیفیت"
+msgstr ""
+
+#: template-parts/reference/standards.php:38
+msgid "مدیریت کیفیت بین‌المللی"
+msgstr ""
+
+#: template-parts/reference/address.php:29
+msgid "مراجعه حضوری و بازدید از خط تولید"
+msgstr ""
+
+#: template-parts/product-filters.php:13
 msgid "مرتب‌سازی"
 msgstr ""
 
-#: inc/CPT/ProjectsCPT.php:102
+#: template-parts/reference/factory.php:36
+msgid "مرجع بومی‌سازی سازه‌های نوری و تجهیزات روشنایی شهری در ایران"
+msgstr ""
+
+#: template-parts/reference/catalogue.php:19
+msgid "مرجع مشخصات فنی · کدهای سامانه ستاد · کد ملی کالا GS1"
+msgstr ""
+
+#: template-parts/reference/history.php:113
+msgid "مرحله ۱ از ۶ ·"
+msgstr ""
+
+#: template-parts/reference/history.php:184
+msgid "مرحله ۲ از ۶ ·"
+msgstr ""
+
+#: template-parts/reference/history.php:255
+msgid "مرحله ۳ از ۶ ·"
+msgstr ""
+
+#: template-parts/reference/history.php:326
+msgid "مرحله ۴ از ۶ ·"
+msgstr ""
+
+#: template-parts/reference/history.php:397
+msgid "مرحله ۵ از ۶ ·"
+msgstr ""
+
+#: template-parts/reference/history.php:482
+msgid "مرحله ۶ از ۶ ·"
+msgstr ""
+
+#: template-parts/reference/clients.php:244
+msgid "مرکز ملی ایران‌کد"
+msgstr ""
+
+#: template-parts/reference/standards.php:12
+msgid "مزیت‌های رقابتی کارخانه"
+msgstr ""
+
+#: template-parts/reference/history.php:28
+msgid "مسیر تکامل صنعتی شرکت"
+msgstr ""
+
+#: template-parts/reference/history.php:11
+msgid "مسیر رشد و تکامل صنعتی"
+msgstr ""
+
+#: single-projects.php:12
+msgid "مسیر صفحه"
+msgstr ""
+
+#: template-parts/reference/project-types.php:42
+msgid "مسیرهای عبوری با جلوه‌ای چشم‌نواز؛ از ورودی بوستان‌ها تا جشنواره‌های شهری با سازه‌های فولادی و پلی‌کربنات ضدضربه"
+msgstr ""
+
+#: template-parts/reference/address.php:35
+msgid "مسیریابی و ثبت درخواست بازدید"
+msgstr ""
+
+#: single-projects.php:17
+msgid "مشاوره برای پروژه مشابه"
+msgstr ""
+
+#: template-parts/reference/contact.php:13
+msgid "مشاوره مهندسی و استعلام قیمت مستقیم از کارخانه"
+msgstr ""
+
+#: template-parts/reference/standards.php:136
+msgid "مشاوره و نیازسنجی"
+msgstr ""
+
+#: template-parts/home-listing.php:12
+msgid "مشاهده آرشیو"
+msgstr ""
+
+#: inc/CPT/ProjectsCPT.php:102 template-parts/reference/hero.php:140 template-parts/reference/hero.php:143 template-parts/reference/hero.php:146 template-parts/reference/hero.php:149
 msgid "مشاهده پروژه"
 msgstr ""
 
@@ -841,20 +2194,36 @@ msgstr ""
 msgid "مشاهده پروژه‌ها"
 msgstr ""
 
-#: template-parts/card.php:13
+#: template-parts/card.php:17
 msgid "مشاهده جزئیات"
+msgstr ""
+
+#: template-parts/project-card.php:10
+msgid "مشاهده جزئیات پروژه"
 msgstr ""
 
 #: inc/CPT/ProjectsCPT.php:176
 msgid "مشاهده شهر"
 msgstr ""
 
-#: front-page.php:6
-msgid "مشاهده محصولات"
-msgstr ""
-
 #: inc/CPT/ProjectsCPT.php:140
 msgid "مشاهده نوع پروژه"
+msgstr ""
+
+#: template-parts/reference/catalogue.php:33
+msgid "مشاهده و دریافت کاتالوگ محصولات"
+msgstr ""
+
+#: template-parts/reference/clients.php:15
+msgid "مشتریان و سازمان‌های"
+msgstr ""
+
+#: template-parts/reference/clients.php:5
+msgid "مشتریان و سازمان‌های همکار عرفان صنعت"
+msgstr ""
+
+#: template-parts/reference/catalogue.php:22
+msgid "مشخصات فنی کامل، ابعاد سازه، توان مصرفی، درجه حفاظت IP68 و راهنمای نصب بیش از ۱۲۵ محصول تخصصی نورپردازی شهری در کاتالوگ رسمی کارخانه گردآوری شده است."
 msgstr ""
 
 #: template-parts/product-specs.php:17
@@ -865,6 +2234,18 @@ msgstr ""
 msgid "مشخصات و کاربردها"
 msgstr ""
 
+#: template-parts/reference/support.php:171
+msgid "مشهد"
+msgstr ""
+
+#: template-parts/reference/hero.php:138
+msgid "معرفی شرکت"
+msgstr ""
+
+#: template-parts/reference/standards.php:62
+msgid "مقاومت کامل در برابر نفوذ آب، رطوبت شدید، گرد و غبار و تابش مستقیم UV خورشید"
+msgstr ""
+
 #: inc/CPT/ProductMetaBoxes.php:240
 msgid "مقدار"
 msgstr ""
@@ -873,11 +2254,15 @@ msgstr ""
 msgid "مقدار به‌صورت رشته «true» یا «false» ذخیره می‌شود؛ دقیقاً مثل داده‌های فعلی."
 msgstr ""
 
-#: footer.php:45 inc/Core/Setup.php:88
+#: front-page.php:10
+msgid "منتخب محصولات عرفان صنعت اصفهان"
+msgstr ""
+
+#: inc/Core/Setup.php:88
 msgid "منو لندینگ"
 msgstr ""
 
-#: header.php:78
+#: header.php:80
 msgid "منوی اصلی"
 msgstr ""
 
@@ -897,8 +2282,16 @@ msgstr ""
 msgid "موردی مطابق جستجوی شما یافت نشد."
 msgstr ""
 
-#: inc/Core/Assets.php:259 inc/Search/Catalog.php:88 template-parts/results.php:9
+#: inc/Core/Assets.php:263 inc/Search/Catalog.php:98 template-parts/results.php:9
 msgid "موردی یافت نشد."
+msgstr ""
+
+#: single-projects.php:16
+msgid "موقعیت اجرا"
+msgstr ""
+
+#: template-parts/reference/address.php:5
+msgid "موقعیت کارخانه روی نقشه و پشتیبانی فنی عرفان صنعت"
 msgstr ""
 
 #: inc/CPT/ProjectsCPT.php:179
@@ -918,12 +2311,20 @@ msgstr ""
 msgid "نتایج جستجو برای «%s»"
 msgstr ""
 
-#: inc/Search/Catalog.php:42
+#: inc/Search/Catalog.php:55
 msgid "نتیجه‌ای پیدا نشد."
+msgstr ""
+
+#: template-parts/reference/catalogue.php:45
+msgid "نسخه ۱۴۰۴"
 msgstr ""
 
 #: inc/CPT/ProductMetaBoxes.php:187
 msgid "نشانی فایل PDF کاتالوگ؛ از کتابخانه رسانه انتخاب یا مستقیماً وارد کنید."
+msgstr ""
+
+#: template-parts/reference/address.php:30
+msgid "نشانی کارخانه و دفتر مرکزی اصفهان"
 msgstr ""
 
 #: inc/Meta/SharedMetaBoxes.php:66
@@ -954,7 +2355,67 @@ msgstr ""
 msgid "نشانی‌های متناظر این صفحه در زبان‌های دیگر برای تگ‌های hreflang به‌صورت خودکار در سر صفحه چاپ می‌شوند."
 msgstr ""
 
-#: archive-projects.php:11 inc/CPT/ProjectsCPT.php:136
+#: template-parts/reference/standards.php:197
+msgid "نصب و اجرای ایمن"
+msgstr ""
+
+#: template-parts/reference/support.php:56
+msgid "نقشه دقیق ۳۱ استان ایران و شبکه خدمات پس از فروش عرفان صنعت با مرکزیت استان اصفهان"
+msgstr ""
+
+#: template-parts/gallery.php:10
+msgid "نمای کامل تصویر"
+msgstr ""
+
+#: template-parts/reference/services.php:75 template-parts/reference/services.php:99
+msgid "نمای نورانی پل‌های سواره و پیاده با پوینت‌لایت‌های پیکسلی و والواشرهای خطی"
+msgstr ""
+
+#: archive-projects.php:8
+msgid "نمونه‌کارهای اجراشده"
+msgstr ""
+
+#: front-page.php:8
+msgid "نمونه‌کارهای اجراشده در کلان‌شهرهای کشور"
+msgstr ""
+
+#: template-parts/reference/project-types.php:11
+msgid "نمونه‌کارهای شاخص"
+msgstr ""
+
+#: template-parts/reference/clients.php:70
+msgid "نورپردازی بلوار و میادین"
+msgstr ""
+
+#: template-parts/reference/clients.php:295
+msgid "نورپردازی پارک‌ها و معابر"
+msgstr ""
+
+#: template-parts/reference/services.php:75 template-parts/reference/services.php:81 template-parts/reference/services.php:101
+msgid "نورپردازی پل و تقاطع‌ها"
+msgstr ""
+
+#: template-parts/reference/services.php:53 template-parts/reference/services.php:59 template-parts/reference/services.php:71
+msgid "نورپردازی خیابان و بلوار"
+msgstr ""
+
+#: template-parts/reference/hero.php:79 template-parts/reference/project-types.php:15 template-parts/reference/services.php:16
+msgid "نورپردازی شهری"
+msgstr ""
+
+#: template-parts/reference/services.php:25 template-parts/reference/services.php:31 template-parts/reference/services.php:49 template-parts/reference/services.php:158 template-parts/reference/services.php:236
+msgid "نورپردازی میادین شهری"
+msgstr ""
+
+#: template-parts/reference/services.php:129 template-parts/reference/services.php:135 template-parts/reference/services.php:151
+msgid "نورپردازی نمای ابنیه و ساختمان"
+msgstr ""
+
+#: template-parts/reference/hero.php:312
+msgid "نورپردازی نمای ساختمان و پل"
+msgstr ""
+
+#: archive-projects.php:12 inc/CPT/ProjectsCPT.php:136 single-projects.php:16
 msgid "نوع پروژه"
 msgstr ""
 
@@ -978,8 +2439,48 @@ msgstr ""
 msgid "نوع محتوا نامعتبر است."
 msgstr ""
 
+#: template-parts/reference/history.php:512
+msgid "نیروگاه‌های خورشیدی برند سانیرما — ۱۴۰۵"
+msgstr ""
+
+#: template-parts/reference/about.php:105
+msgid "نیروی متخصص"
+msgstr ""
+
+#: template-parts/reference/about.php:106
+msgid "واحد طراحی، قالب‌سازی و مونتاژ"
+msgstr ""
+
+#: template-parts/reference/contact.php:20
+msgid "واحد مهندسی فروش عرفان صنعت اصفهان آماده ارائه مشاوره تخصصی، طراحی سه‌بعدی المان‌های نوری، صدور پیش‌فاکتور رسمی سامانه تدارکات الکترونیکی دولت (ستاد) و ارسال مستقیم به سراسر کشور است."
+msgstr ""
+
+#: template-parts/reference/hero.php:87
+msgid "والواشر خطی"
+msgstr ""
+
+#: template-parts/reference/hero.php:311
+msgid "والواشر و لینیرلایت"
+msgstr ""
+
+#: inc/Views/Navigation.php:9
+msgid "وبلاگ"
+msgstr ""
+
+#: template-parts/reference/history.php:468 template-parts/reference/history.php:509 template-parts/reference/history.php:516 template-parts/reference/history.php:519
+msgid "ورود به حوزه تولید نیروگاه‌های خورشیدی با برند سانیرما"
+msgstr ""
+
+#: template-parts/reference/history.php:242
+msgid "ورود به عرصه نورپردازی هوشمند فول‌کالر (RGB / DMX)"
+msgstr ""
+
 #: inc/CPT/ProductMetaBoxes.php:156
 msgid "وضعیت فروش (true_sale)"
+msgstr ""
+
+#: template-parts/reference/hero.php:58
+msgid "وقتی کیفیت و ماندگاری مهمه"
 msgstr ""
 
 #: inc/CPT/ProjectsCPT.php:100
@@ -1022,7 +2523,23 @@ msgstr ""
 msgid "هر ویژگی یک ردیف است و در کلید product-feature با ساختار item-N ذخیره می‌شود."
 msgstr ""
 
-#: archive-projects.php:12 template-parts/product-filters.php:9
+#: template-parts/reference/hero.php:287
+msgid "هفت‌رنگ و فول‌کالر"
+msgstr ""
+
+#: template-parts/reference/support.php:38
+msgid "همراهی عرفان صنعت با شهرداری‌ها و پیمانکاران پس از تحویل کالا آغاز می‌شود. ارائه نقشه‌های اجرایی، اعزام تیم نصب، تامین قطعات اصلی و ۲۴ ماه گارانتی تعویض سریع در تمامی ۳۱ استان کشور تضمین شده است."
+msgstr ""
+
+#: template-parts/reference/clients.php:15
+msgid "همکار عرفان صنعت"
+msgstr ""
+
+#: template-parts/reference/history.php:247
+msgid "همگام‌سازی بی‌سیم NRF"
+msgstr ""
+
+#: archive-projects.php:13 template-parts/product-filters.php:10
 msgid "همه"
 msgstr ""
 
@@ -1040,4 +2557,40 @@ msgstr ""
 
 #: inc/Meta/RepeaterField.php:60
 msgid "هنوز ردیفی ثبت نشده است."
+msgstr ""
+
+#: template-parts/reference/history.php:60 template-parts/reference/history.php:239
+msgid "هوشمندسازی NRF"
+msgstr ""
+
+#: template-parts/reference/support.php:213
+msgid "یزد"
+msgstr ""
+
+#: template-parts/reference/hero.php:101
+msgid "ERFAN SANAT ESFAHAN • PLAY VIDEO •"
+msgstr ""
+
+#: template-parts/reference/catalogue.php:46 template-parts/reference/factory.php:31 template-parts/reference/footer.php:15 template-parts/reference/hero.php:64 template-parts/reference/hero.php:93
+msgid "ESE"
+msgstr ""
+
+#: template-parts/reference/about.php:87
+msgid "ESE FACTORY"
+msgstr ""
+
+#: template-parts/reference/contact.php:85 template-parts/reference/footer.php:120
+msgid "info@erfansanat.com"
+msgstr ""
+
+#: template-parts/reference/footer.php:25 template-parts/reference/standards.php:59
+msgid "IP67 / IP68"
+msgstr ""
+
+#: template-parts/reference/about.php:70 template-parts/reference/factory.php:40 template-parts/reference/footer.php:24 template-parts/reference/history.php:318 template-parts/reference/standards.php:36
+msgid "ISO 9001:2015"
+msgstr ""
+
+#: template-parts/reference/standards.php:88
+msgid "NRF + WiFi"
 msgstr ""

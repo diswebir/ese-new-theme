@@ -29,6 +29,8 @@ module.exports = {
 			},
 		},
 		extend: {
+			screens: { xs: '420px' },
+			opacity: { '14': '.14', '15': '.15', '35': '.35', '45': '.45', '55': '.55', '65': '.65', '75': '.75', '85': '.85', '95': '.95' },
 			colors: {
 				// Core industrial neutrals.
 				graphite: {
@@ -44,20 +46,10 @@ module.exports = {
 					900: '#1f262e',
 					950: '#12171c',
 				},
-				// Signature lighting accent (warm amber / brass).
-				brass: {
-					50: '#fdf8ed',
-					100: '#f9edcc',
-					200: '#f2d894',
-					300: '#eabe5c',
-					400: '#e3a634',
-					500: '#d78a1c',
-					600: '#bd6a15',
-					700: '#9d4d15',
-					800: '#803d18',
-					900: '#6a3317',
-					950: '#3d1a08',
-				},
+				// Reference green palette; brass is a compatibility alias for old components.
+				emerald: { 50: '#eefbf2', 100: '#d5f5df', 200: '#acebc0', 300: '#68dc8f', 400: '#24c65c', 500: '#00b140', 600: '#009a38', 700: '#007d2d', 800: '#055e24', 900: '#0b1910', 950: '#050a07' },
+				brass: { 50: '#eefbf2', 100: '#d5f5df', 200: '#acebc0', 300: '#68dc8f', 400: '#24c65c', 500: '#00b140', 600: '#009a38', 700: '#007d2d', 800: '#055e24', 900: '#0b1910', 950: '#050a07' },
+				teal: { 50: '#f2f7f5', 100: '#dfece6', 200: '#c2dbd0', 300: '#8ec4ad', 400: '#46b878', 500: '#00a83e', 600: '#008c34', 700: '#006f29' },
 				// Corporate trust blue, used for B2B technical UI.
 				steel: {
 					50: '#eff6fb',
@@ -100,9 +92,7 @@ module.exports = {
 				'2xs': ['0.6875rem', { lineHeight: '1.1rem' }],
 			},
 			spacing: {
-				18: '4.5rem',
-				22: '5.5rem',
-				30: '7.5rem',
+				'4.5': '1.125rem', '5.5': '1.375rem', '13': '3.25rem', '15': '3.75rem', '17': '4.25rem', '18': '4.5rem', '22': '5.5rem', '26': '6.5rem', '30': '7.5rem', '34': '8.5rem',
 			},
 			borderRadius: {
 				card: '1rem',

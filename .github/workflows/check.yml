@@ -17,9 +17,24 @@ jobs:
         with:
           php-version: '8.4'
           coverage: none
+          extensions: sqlite3,pdo_sqlite,mbstring
       - run: npm ci
       - run: npm run check
       - name: PHP 8.4 syntax check
-        run: find . -path './node_modules' -prune -o -path './.git' -prune -o -name '*.php' -print0 | xargs -0 -n1 php -l
+        run: find . -path './node_modules' -prune -o -path './.git' -prune -o -path './.cache' -prune -o -name '*.php' -print0 | xargs -0 -n1 php -l
       - name: Compiled CSS is current
         run: git diff --exit-code -- assets/css/theme.css
+
+      - name: Install disposable WordPress 7.1.2 with SQLite
+        run: bash tools/setup-wp-audit.sh
+      - name: WordPress data and menu integration tests
+        env:
+          ERFANSANAT_WP_TEST_ROOT: ${{ github.workspace }}/.cache/wp-audit
+        run: npm run test:wp
+      - name: Render real classic templates
+        env:
+          ERFANSANAT_WP_TEST_ROOT: ${{ github.workspace }}/.cache/wp-audit
+        run: |
+          for page in home project archive page search 404; do
+            php tests/wp-render.php "$page" || exit 1
+          done

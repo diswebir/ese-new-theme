@@ -203,6 +203,7 @@ final class Sanitizer {
 			return array();
 		}
 
+		$value = array_filter($value, static fn($id): bool => is_int($id) || (is_string($id) && ctype_digit($id)));
 		$ids = array_map('absint', $value);
 		$ids = array_filter($ids, static fn( int $id ): bool => $id > 0);
 

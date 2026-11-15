@@ -5,7 +5,7 @@ import { join } from 'node:path';
 const root = new URL('../', import.meta.url).pathname;
 const read = path => readFileSync(join(root, path), 'utf8');
 const walk = path => readdirSync(path, { withFileTypes: true }).flatMap(item => {
-	if (['node_modules', '.git'].includes(item.name)) return [];
+	if (['.cache', 'node_modules', '.git'].includes(item.name)) return [];
 	const file = join(path, item.name);
 	return item.isDirectory() ? walk(file) : [file];
 });

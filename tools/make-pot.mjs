@@ -27,7 +27,7 @@ function visit(node, file) {
 }
 function scan(dir) {
 	for (const entry of readdirSync(dir, { withFileTypes: true })) {
-		if (['node_modules', '.git', 'assets'].includes(entry.name)) continue;
+		if (['.cache', 'node_modules', '.git', 'assets'].includes(entry.name)) continue;
 		const path = join(dir, entry.name);
 		if (entry.isDirectory()) scan(path);
 		else if (path.endsWith('.php')) visit(parser.parseCode(readFileSync(path, 'utf8')), relative(root, path));

@@ -18,7 +18,7 @@ import { dirname } from 'node:path';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-const SKIP_DIRS = new Set(['node_modules', '.git', 'vendor', 'dist', 'build', '.idea', '.vscode']);
+const SKIP_DIRS = new Set(['.cache', 'node_modules', '.git', 'vendor', 'dist', 'build', '.idea', '.vscode']);
 
 /** Collect .php files recursively. */
 function collectPhpFiles(target) {

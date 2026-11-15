@@ -138,7 +138,7 @@ final class TermMetaBoxes implements Bootable {
 			return;
 		}
 
-		if (! isset($_POST[ self::NONCE_NAME ])) {
+		if (! isset($_POST[ self::NONCE_NAME ]) || !is_string($_POST[ self::NONCE_NAME ])) {
 			return;
 		}
 

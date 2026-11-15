@@ -83,7 +83,7 @@ final class Optimizer implements Bootable {
 		 *
 		 * @param bool $strip Whether to strip asset version query strings.
 		 */
-		if ((bool) apply_filters('erfansanat_pro/optimizer/strip_asset_versions', true)) {
+		if ((bool) apply_filters('erfansanat_pro/optimizer/strip_asset_versions', false)) {
 			add_filter('style_loader_src', array( $this, 'strip_asset_version' ), 15);
 			add_filter('script_loader_src', array( $this, 'strip_asset_version' ), 15);
 		}

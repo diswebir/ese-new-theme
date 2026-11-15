@@ -150,12 +150,12 @@ final class MetaStore {
 	 */
 	public static function update( int $object_id, string $key, $value, string $object_type = 'post' ): void {
 		if ('term' === $object_type) {
-			update_term_meta($object_id, $key, $value);
+			update_term_meta($object_id, $key, wp_slash($value));
 
 			return;
 		}
 
-		update_post_meta($object_id, $key, $value);
+		update_post_meta($object_id, $key, wp_slash($value));
 	}
 
 	/**

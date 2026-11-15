@@ -250,3 +250,14 @@ written. No legacy key is changed or removed.
 | Date | Decision | Rationale |
 |---|---|---|
 | 2026-10-14 | Add the three optional `_erfansanat_qty_*` keys above | Provide editable native rules without inventing a legacy WPC schema or altering any frozen key. |
+
+### Reference fidelity decision (2026-10-14)
+
+The user has designated `static-mirror/` on `main` (audited revision
+`3eca7ea458ca79e59eb9eb5641c0a2e67a7f14eb`) as the visual reference. Its light
+`#f6f8f7` canvas, custom green/emerald palette, two-tier fixed header, notched hero
+and light footer supersede the earlier implementation's graphite/gold styling.
+Reference editorial copy and local media are reused in classic PHP partials;
+project/product/post listings remain database-driven. Static demo carts, reviews,
+prices and success-only form handlers are **not** production data or business logic.
+No frozen CPT/taxonomy/meta key changes as part of this visual alignment.

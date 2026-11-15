@@ -1,0 +1,42 @@
+{
+  "referenceCommit": "3eca7ea458ca79e59eb9eb5641c0a2e67a7f14eb",
+  "wordPress": "7.1.2",
+  "php": "8.4.27",
+  "runtime": "PHP.wasm + SQLite; no WooCommerce",
+  "viewportHeight": 1000,
+  "video": "Paused on poster in both pages for deterministic comparison",
+  "metrics": [
+    {
+      "name": "reference",
+      "width": 1440,
+      "overflow": false,
+      "header": 90.5,
+      "hero": 984.25,
+      "h1": "19.5px"
+    },
+    {
+      "name": "theme",
+      "width": 1440,
+      "overflow": false,
+      "header": 90.5,
+      "hero": 984.25,
+      "h1": "19.5px"
+    },
+    {
+      "name": "reference",
+      "width": 390,
+      "overflow": false,
+      "header": 57,
+      "hero": 1402,
+      "h1": "13.5px"
+    },
+    {
+      "name": "theme",
+      "width": 390,
+      "overflow": false,
+      "header": 57,
+      "hero": 1402,
+      "h1": "13.5px"
+    }
+  ]
+}

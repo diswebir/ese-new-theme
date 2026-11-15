@@ -103,6 +103,9 @@ final class Assets implements Bootable {
 		);
 
 		wp_localize_script(self::HANDLE_THEME_JS, 'erfansanatPublic', $this->public_config());
+		if (is_front_page()) {
+			wp_enqueue_script('erfansanat-reference', $this->asset_uri('assets/js/reference.js'), array(self::HANDLE_THEME_JS), $this->asset_version('assets/js/reference.js'), array('in_footer' => true, 'strategy' => 'defer'));
+		}
 	}
 
 	/**
@@ -229,6 +232,7 @@ final class Assets implements Bootable {
 			'isRtl'    => is_rtl(),
 			'viewPing' => $view_ping,
 			'strings'  => array(
+				'historyStep' => __('گام %1$s از %2$s (سال %3$s)', 'erfansanat-pro'),
 				'menuOpen'  => __('باز کردن منو', 'erfansanat-pro'),
 				'menuClose' => __('بستن منو', 'erfansanat-pro'),
 			),
