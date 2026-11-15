@@ -117,3 +117,23 @@
   - شرط ۳ (سازوکار مقادیر فال‌بک): OK
   - شرط ۴ (تست نحو PHP برای کلیه تب‌ها): OK
 - **وضعیت نهایی:** PASSED
+
+---
+
+### [TASK-2.3]: ساخت موتور مدیریت سکشن‌های صفحات (SectionManager) با قابلیت تغییر ترتیب
+- **تاریخ و زمان:** 2026-11-15 08:03
+- **ورودی‌ها و فایل‌های مرجع:** جدول نگاشت سکشن‌های صفحه اصلی `index.html` (۱۵ سکشن) در `temp/STATIC_TEMPLATE_MAP.md`
+- **زنجیره تفکر (Chain-of-Thought):**
+  - ایجاد کلاس `inc/Admin/SectionManager.php` برای مدیریت داینامیک، ماژولار و مستقل سکشن‌های صفحات.
+  - تعریف ۱۵ سکشن پیش‌فرض صفحه اصلی با نام، شناسه، فایل تمپلیت پارت و ترتیب اولیه:
+    1. hero, 2. projects-filter, 3. projects-grid, 4. about-intro, 5. features, 6. timeline, 7. products-featured, 8. products-catalog, 9. services, 10. standards, 11. warranty-support, 12. clients, 13. blog-preview, 14. contact-cta, 15. branches-info.
+  - پیاده‌سازی متدهای `getActiveSections($page)` و `renderSection($sectionId)` و `renderAllActive($page)`.
+  - یکپارچه‌سازی در متد `Theme::boot()`.
+- **اسکریپت تست اجرا شده:** `temp/phase-02-custom-admin-dashboard/tests/test-task-03.php` و `temp/phase-02-custom-admin-dashboard/run-02-tests.php`
+- **نتایج تست:**
+  - شرط ۱ (کلاس SectionManager): OK
+  - شرط ۲ (تطابق کامل ۱۵ سکشن پیش‌فرض): OK
+  - شرط ۳ (متدهای رندر و دریافت سکشن‌های فعال): OK
+  - شرط ۴ (یکپارچگی با Theme.php و بررسی نحو): OK
+  - **سوئیت آزمون فاز ۲:** هر ۳ تسک ۲.۱، ۲.۲ و ۲.۳ با موفقیت ۱۰۰٪ پاس شدند.
+- **وضعیت نهایی:** PASSED (پایان رسمی فاز ۲)

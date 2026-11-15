@@ -43,6 +43,7 @@ class Theme {
         $this->initHooks();
         DeBloat::init();
         AssetManager::init();
+        \ErfanSanat\Theme\Admin\SectionManager::init();
 
         // Boot admin modules if in WP Admin
         if (is_admin()) {
