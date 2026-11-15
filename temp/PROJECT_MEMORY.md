@@ -6,34 +6,31 @@
 
 ## ۱. وضعیت جاری پروژه (Current Status)
 
-- **مرحله کنونی:** `Phase 4: تبدیل هدر، مگامنو، منوی موبایل و فوتر استاتیک`
-- **آخرین تسک پاس‌شده:** `Task 3.3: ساخت متاباکس اختصاصی پروژه‌ها، ترم متای product_cat و متای چندزبانه Hreflang و شمارنده بازدید` `[PASSED]`
-- **وضعیت فاز ۳:** ۳ از ۳ تسک تکمیل شد (۱۰۰٪) `[PASSED]`
-- **پیشرفت کل پروژه:** ۹ از ۲۴ تسک (۳۷.۵٪)
+- **مرحله کنونی:** `Phase 5: تبدیل صفحه اصلی و کامپوننت‌های ماژولار`
+- **آخرین تسک پاس‌شده:** `Task 4.2: پیاده‌سازی Nav Walkers اختصاصی برای مگامنو دسکتاپ و منوی موبایل` `[PASSED]`
+- **وضعیت فاز ۴:** ۲ از ۲ تسک تکمیل شد (۱۰۰٪) `[PASSED]`
+- **پیشرفت کل پروژه:** ۱۱ از ۲۴ تسک (۴۵.۸٪)
 
 ---
 
-## ۲. خلاصه دستاوردهای فاز ۳ (معماری داده‌ها، CPTها و متاباکس‌های زنده)
+## ۲. خلاصه دستاوردهای فاز ۴ (هدر، مگامنو، منوی موبایل و فوتر)
 
-- **Task 3.1 `[PASSED]`:**
-  - ثبت Native CPT پروژه‌ها (`projects`) با اسلاگ `/projects/`.
-  - ثبت تکسونومی‌های `project_type` و `city` با فیلترهای ادمین.
-  - فیلتر ری‌رایت دسته‌بندی محصولات روی `/product_cat/.../`.
-  - ستون‌های کلید ترجمه `same_key_hrefl` و بازدید `number2-viewc`.
-- **Task 3.2 `[PASSED]`:**
-  - ساخت ماژول `ProductMetaboxes.php` برای مدیریت ۱۲ کلید متای صنعتی و تجاری و ۴ تکرارشونده اختصاصی.
-  - سازگاری کامل با فرمت‌های ذخیره‌سازی JetEngine (سریالایز PHP و آرایه‌های JSON).
-- **Task 3.3 `[PASSED]`:**
-  - ساخت ماژول `ProjectMetaboxes.php` با گالری ۵ تایی (`second-image` تا `six-image` با کلید تاریخی `foure-image`)، تاریخ تحویل `finish-pro-time` و محصولات مرتبط `mortabet_mahsole_2`.
-  - ثبت متای چندزبانه Hreflang (`hrefmeta_fa`, `hrefmeta_en`, `hrefmeta_ar`, `same_key_hrefl`) و شمارنده بازدید `number2-viewc`.
-  - ساخت ماژول `TaxonomyMetaboxes.php` برای فیلدهای سفارشی `thumbnail` و تکرارشونده `faq` (با زیرفیلدهای `name_question` و `answer_question`) روی دسته‌بندی محصولات `product_cat`.
-  - پاس شدن ۱۰۰٪ تست‌های آزمون جامع پایان فاز ۳ (`run-03-tests.php`).
+- **Task 4.1 `[PASSED]`:**
+  - ساخت `header.php` و `footer.php` با رعایت کامل استانداردهای هسته وردپرس (`wp_head()`, `body_class()`, `wp_body_open()`, `wp_footer()`).
+  - تزریق خودکار متاتگ‌های چندزبانه Hreflang برای `fa`, `en`, `ar` و لایه‌های بلور و گرید پس‌زمینه.
+  - برش دقیق هدر دسکتاپ، مودال جستجو و منوی کشویی موبایل به `template-parts/header/site-header.php` همراه با اتصال لینک‌ها به ساختار پویای وردپرس و ووکامرس.
+  - ساخت `template-parts/footer/site-footer.php` با اتصال متون معرفی، گواهینامه‌ها، دسترسی سریع، آدرس و شماره‌های تماس به توابع `es_option()`.
+- **Task 4.2 `[PASSED]`:**
+  - پیاده‌سازی `MegaMenuWalker.php` برای رندر ناوبری مگامنو در دسکتاپ با کلاس‌ها و اتریبیوت‌های تیل‌ویند.
+  - پیاده‌سازی `MobileMenuWalker.php` برای مدیریت منوی کشویی موبایل به همراه زیرمنوهای آکاردئونی.
+  - ثبت ۴ موقعیت استاندارد منو در `Theme.php`.
+  - پاس شدن ۱۰۰٪ سوئیت آزمون جامع فاز ۴ (`run-04-tests.php`).
 
 ---
 
-## ۳. ورود به Phase 4: تبدیل هدر، مگامنو، منوی موبایل و فوتر استاتیک
+## ۳. ورود به Phase 5: تبدیل صفحه اصلی و کامپوننت‌های ماژولار
 
-### تسک‌های فاز ۴:
-1. **Task 4.1:** برش هدر دسکتاپ، هدر موبایل و فوتر استاتیک از `index.html` و تبدیل به `header.php`, `footer.php`, `template-parts/header/site-header.php`, `template-parts/footer/site-footer.php`. اتصال به `es_option()`, تزریق خودکار متای سئو و تگ‌های Hreflang.
-2. **Task 4.2:** پیاده‌سازی Custom Nav Walkers در `inc/Navigation/` (`MegaMenuWalker.php`, `MobileMenuWalker.php`) با حفظ ۱۰۰٪ ساختار DOM، اتریبیوت‌های تیل‌ویند و منوی کشویی موبایل.
-3. **تست جامع فاز ۴:** اجرای `temp/phase-04-header-footer-navigation/run-04-tests.php`.
+### تسک‌های فاز ۵:
+1. **Task 5.1:** برش ۱۵ سکشن صفحه اصلی به `template-parts/home/section-*.php` و ایجاد `front-page.php` مجهز به رندر پویای `SectionManager`.
+2. **Task 5.2:** اتصال سکشن‌های داینامیک صفحه اصلی به کوئری‌های بهینه `WP_Query` و ساخت کارت‌های مشترک در `template-parts/cards/` (`card-product.php`, `card-project.php`, `card-post.php`, `card-service.php`).
+3. **تست جامع فاز ۵:** اجرای `temp/phase-05-homepage-and-sections/run-05-tests.php`.

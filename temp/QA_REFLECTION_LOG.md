@@ -202,3 +202,30 @@
   - تسک ۳.۳: تمام ۵ شرط OK
   - تمامی تست‌های فاز ۳ با کد خروج ۰ و ۱۰۰٪ موفق پاس شدند.
 - **وضعیت نهایی:** PASSED (پایان موفقیت‌آمیز فاز ۳)
+
+---
+
+### [TASK-4.1]: پیاده‌سازی header.php و footer.php با حفظ ۱۰۰٪ ساختار DOM استاتیک
+- **تاریخ و زمان:** 2026-11-15 08:20
+- **ورودی‌ها و فایل‌های مرجع:** `static-mirror/index.html`، توابع استاندارد وردپرس و تم آپشن‌های `es_option()`
+- **زنجیره تفکر (Chain-of-Thought):**
+  - ایجاد `header.php` مجهز به `wp_head()`، کلاس‌های داینامیک بدنه `body_class('bg-[#f6f8f7] text-[#1e293b] antialiased')`، هوک `wp_body_open()`، لایه‌های تزئینی بلور پشت‌زمینه و تزریق تگ‌های داینامیک Hreflang برای زبان‌های فارسی، انگلیسی و عربی.
+  - ایجاد `footer.php` مجهز به لایه‌بندی بسته شدن DOM، متد `wp_footer()` و تگ‌های پایانی.
+  - استخراج و تبدیل بخش هدر، مودال جستجوی سریع، مگامنوها و منوی کشویی موبایل به `template-parts/header/site-header.php` با تبدیل تمامی لینک‌های استاتیک HTML به توابع استاندارد وردپرس و ووکامرس.
+  - ایجاد `template-parts/footer/site-footer.php` با اتصال متون معرفی، آدرس، شماره تماس‌های کارخانه و فروش، ایمیل و کپی‌رایت به تنظیمات داشبورد از طریق تابع `es_option()`.
+- **اسکریپت تست اجرا شده:** `temp/phase-04-header-footer-navigation/tests/test-task-01.php`
+- **نتایج تست:** تمام ۴ شرط OK (کد خروج ۰).
+- **وضعیت نهایی:** PASSED
+
+---
+
+### [TASK-4.2]: پیاده‌سازی Nav Walkers اختصاصی برای مگامنو دسکتاپ و منوی موبایل
+- **تاریخ و زمان:** 2026-11-15 08:22
+- **ورودی‌ها و فایل‌های مرجع:** استانداردهای `Walker_Nav_Menu` وردپرس، کلاس‌های تیل‌ویند هدر استاتیک
+- **زنجیره تفکر (Chain-of-Thought):**
+  - ایجاد کلاس `inc/Navigation/MegaMenuWalker.php` برای رندر منوی ناوبری دسکتاپ با کلاس‌های `group`, `data-desktop-mega-trigger`, `data-desktop-mega-panel`, آیکون‌های SVG لوسید چورون و وضعیت فعال آیتم‌ها.
+  - ایجاد کلاس `inc/Navigation/MobileMenuWalker.php` برای رندر فهرست ریسپانسیو موبایل با کنترل آکاردئون‌ها (`data-mobile-acc-btn`, `data-mobile-acc-panel`, `data-mobile-acc-icon`).
+  - ثبت ۴ موقعیت فهرست در `Theme.php`: `main-mega-menu`, `mobile-menu`, `footer-products-menu`, `landing-menu`.
+- **اسکریپت تست اجرا شده:** `temp/phase-04-header-footer-navigation/tests/test-task-02.php` و سوئیت آزمون پایان فاز ۴ `run-04-tests.php`.
+- **نتایج تست:** تمام ۴ شرط OK (کد خروج ۰).
+- **وضعیت نهایی:** PASSED (پایان رسمی فاز ۴)

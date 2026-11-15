@@ -118,10 +118,12 @@ class Theme {
 
         // Register core navigation menu locations
         register_nav_menus([
-            'main-mega-menu'  => esc_html__('مگامنوی اصلی دسکتاپ', 'erfansanat'),
-            'mobile-menu'     => esc_html__('فهرست موبایل چندسطحی', 'erfansanat'),
-            'tolidat-sherkat' => esc_html__('منوی تولیدات شرکت (فوتر)', 'erfansanat'),
-            'landing'         => esc_html__('منوی اسکرول لندینگ‌ها', 'erfansanat'),
+            'main-mega-menu'       => esc_html__('مگامنوی اصلی دسکتاپ', 'erfansanat'),
+            'mobile-menu'          => esc_html__('فهرست موبایل چندسطحی', 'erfansanat'),
+            'footer-products-menu' => esc_html__('منوی تولیدات شرکت (فوتر)', 'erfansanat'),
+            'landing-menu'         => esc_html__('منوی اسکرول لندینگ‌ها', 'erfansanat'),
+            'tolidat-sherkat'      => esc_html__('منوی تولیدات شرکت (کلید سنتی)', 'erfansanat'),
+            'landing'              => esc_html__('منوی اسکرول لندینگ‌ها (کلید سنتی)', 'erfansanat'),
         ]);
     }
 }
