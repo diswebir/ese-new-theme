@@ -369,6 +369,15 @@ if ( ! function_exists( 'erfan_number' ) ) {
 	 * @param array<string, mixed> $args     Optional `thousands_sep` / `decimal_sep`.
 	 */
 	function erfan_number( $value, int $decimals = 0, array $args = array() ): string {
+		/* Accept values that were already formatted with Persian digits/separators. */
+		if ( is_string( $value ) ) {
+			$value = str_replace(
+				array( '٫', '٬' ),
+				array( '.', ',' ),
+				erfan_fa_digits_to_latin( $value )
+			);
+		}
+
 		$thousands_sep = isset( $args['thousands_sep'] )
 			? (string) $args['thousands_sep']
 			: (string) apply_filters( 'erfan_sanat/number/thousands_separator', '٬' );

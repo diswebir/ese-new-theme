@@ -710,7 +710,9 @@ abstract class BaseMetaBox {
 				break;
 
 			case 'number':
-				$value = absint( $raw );
+				/* Preserve decimals (e.g. `erfan_rating` accepts 4.5); integers stay integers. */
+				$raw_number = trim( str_replace( '٫', '.', erfan_fa_digits_to_latin( (string) $raw ) ) );
+				$value       = '' === $raw_number ? '' : (string) floatval( $raw_number );
 				break;
 
 			case 'textarea':
