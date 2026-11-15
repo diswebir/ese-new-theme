@@ -8,10 +8,10 @@
   - `inc/Admin/TaxonomyMetaboxes.php`
 
 ## شروط پاس شدن (Pass Conditions)
-- [ ] **شرط 1:** پشتیبانی از گالری پروژه‌ها با کلیدهای second-image تا six-image (املای foure-image)
-- [ ] **شرط 2:** ذخیره تاریخ تحویل finish-pro-time و محصولات مرتبط mortabet_mahsole_2
-- [ ] **شرط 3:** مدیریت تکرارشونده سوالات متداول faq و تصویر thumbnail روی دسته‌های محصول product_cat
-- [ ] **شرط 4:** مدیریت متادیتای Hreflang (hrefmeta_fa, hrefmeta_en, hrefmeta_ar) و شمارنده بازدید number2-viewc
+- [x] **شرط 1:** پشتیبانی از گالری پروژه‌ها با کلیدهای second-image تا six-image (املای foure-image)
+- [x] **شرط 2:** ذخیره تاریخ تحویل finish-pro-time و محصولات مرتبط mortabet_mahsole_2
+- [x] **شرط 3:** مدیریت تکرارشونده سوالات متداول faq و تصویر thumbnail روی دسته‌های محصول product_cat
+- [x] **شرط 4:** مدیریت متادیتای Hreflang (hrefmeta_fa, hrefmeta_en, hrefmeta_ar) و شمارنده بازدید number2-viewc
 
 ## راهنمای تست اتوماتیک
 اسکریپت تست این تسک در `tests/test-task-03.php` قرار دارد و با دستور زیر اجرا می‌شود:

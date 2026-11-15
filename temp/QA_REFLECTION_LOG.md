@@ -183,3 +183,22 @@
   - شرط ۴ (امنیت Nonce و Capability): OK
   - شرط ۵ (یکپارچگی در Theme.php و عدم خطای نحو): OK
 - **وضعیت نهایی:** PASSED
+
+---
+
+### [TASK-3.3]: ساخت متاباکس پروژه‌ها، فیلدهای ترم متای product_cat و متای چندزبانه Hreflang
+- **تاریخ و زمان:** 2026-11-15 08:15
+- **ورودی‌ها و فایل‌های مرجع:** مستند `temp/DATA_BLUEPRINT.md`، دیتابیس پروژه‌ها و تکسونومی `product_cat`
+- **زنجیره تفکر (Chain-of-Thought):**
+  - ایجاد کلاس `inc/Admin/ProjectMetaboxes.php` برای مدیریت تصاویر گالری اختصاصی پروژه با کلیدهای تاریخی دیتابیس: `second-image`، `three-image`، `foure-image` (حفظ املای تاریخی foure)، `five-image` و `six-image`.
+  - مدیریت تاریخ تحویل پروژه (`finish-pro-time`) و محصولات مرتبط استفاده‌شده (`mortabet_mahsole_2`).
+  - مدیریت تنظیمات متای چندزبانه Hreflang شامل `hrefmeta_fa`، `hrefmeta_en`، `hrefmeta_ar` و `same_key_hrefl` و شمارنده بازدیدها (`number2-viewc` و همگام‌سازی با `number-viewc`).
+  - ایجاد کلاس `inc/Admin/TaxonomyMetaboxes.php` جهت افزودن و ذخیره فیلدهای سفارشی `thumbnail` (آیدی تصویر کاور یا بنر دسته) و تکرارشونده سوالات متداول `faq` (با زیرفیلدهای `name_question` و `answer_question`) روی دسته‌بندی محصولات ووکامرس (`product_cat`).
+  - راه‌اندازی و بوت هر دو کلاس در `inc/Core/Theme.php` درون بلوک `if (is_admin())`.
+- **اسکریپت تست اجرا شده:** `temp/phase-03-cpt-and-legacy-meta/tests/test-task-03.php` و تست جامع `temp/phase-03-cpt-and-legacy-meta/run-03-tests.php`
+- **نتایج تست:**
+  - تسک ۳.۱: تمام ۵ شرط OK
+  - تسک ۳.۲: تمام ۵ شرط OK
+  - تسک ۳.۳: تمام ۵ شرط OK
+  - تمامی تست‌های فاز ۳ با کد خروج ۰ و ۱۰۰٪ موفق پاس شدند.
+- **وضعیت نهایی:** PASSED (پایان موفقیت‌آمیز فاز ۳)

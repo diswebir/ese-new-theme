@@ -53,6 +53,8 @@ class Theme {
         if (is_admin()) {
             \ErfanSanat\Theme\Admin\ThemeOptions::init();
             \ErfanSanat\Theme\Admin\ProductMetaboxes::init();
+            \ErfanSanat\Theme\Admin\ProjectMetaboxes::init();
+            \ErfanSanat\Theme\Admin\TaxonomyMetaboxes::init();
         }
     }
 
