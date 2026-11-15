@@ -276,3 +276,18 @@
 - **اسکریپت تست اجرا شده:** `temp/phase-06-woocommerce-and-products/tests/test-task-01.php`
 - **نتایج تست:** تمام ۴ شرط OK (کد خروج ۰).
 - **وضعیت نهایی:** PASSED
+
+---
+
+### [TASK-6.2]: پیاده‌سازی آرشیو فروشگاه و صفحات دسته‌بندی محصولات (product_cat)
+- **تاریخ و زمان:** 2026-11-15 08:39
+- **ورودی‌ها و فایل‌های مرجع:** `static-mirror/shop.html`، `static-mirror/product_cat/*.html`، متای دسته‌بندی‌ها در `TaxonomyMetaboxes.php`.
+- **زنجیره تفکر (Chain-of-Thought):**
+  - ایجاد تمپلیت کامل و سازگار `woocommerce/archive-product.php` برای فروشگاه و آرشیو دسته‌بندی‌ها:
+    - سکشن ۱: هدر صفحه با مسیر نان‌ریزه (`breadcrumb`)، عنوان دسته‌بندی با `single_term_title` یا عنوان فروشگاه با `woocommerce_page_title`، توضیحات سئو با `term_description` و بنر تصویری با متای `thumbnail`.
+    - سکشن ۲: ساختار ۲ ستونه استاندارد شامل سایدبار فیلترهای هوشمند با فرم جستجو، فیلتر دسته‌بندی‌ها با شمارنده و استایل فعال؛ شبکه گرید محصولات با فراخوانی کارت مشترک `card-product.php` و صفحه‌بندی اختصاصی `the_posts_pagination`.
+    - آکاردئون سوالات متداول انتهای دسته‌بندی: استخراج و رندر اختصاصی متای `faq` دسته‌بندی با دیکود امن دیتای `name_question` و `answer_question` با تعامل کامل جاوااسکریپت و فال‌بک سازمانی.
+  - ایجاد فایل `taxonomy-product_cat.php` جهت ارجاع بهینه به ساختار اصلی.
+- **اسکریپت تست اجرا شده:** `temp/phase-06-woocommerce-and-products/tests/test-task-02.php`
+- **نتایج تست:** تمام ۴ شرط OK (کد خروج ۰).
+- **وضعیت نهایی:** PASSED
