@@ -115,6 +115,10 @@ $addrOffice    = function_exists('es_option') ? es_option('address_office', 'ا�
                     </div>
 
                     <form id="contact-form" action="#" method="post" class="space-y-4">
+                        <?php wp_nonce_field(\ErfanSanat\Theme\Forms\FormHandler::NONCE_ACTION, \ErfanSanat\Theme\Forms\FormHandler::NONCE_FIELD); ?>
+                        <input type="text" name="<?php echo esc_attr(\ErfanSanat\Theme\Forms\FormHandler::HONEYPOT_FIELD); ?>" style="display:none !important;" tabindex="-1" autocomplete="off" />
+                        <div id="contact-form-feedback" class="hidden text-xs font-bold p-3 rounded-xl"></div>
+
                         <div class="grid gap-4 sm:grid-cols-2">
                             <div>
                                 <label for="contact-name" class="block text-xs font-bold text-slate-700 mb-1.5">نام و نام خانوادگی / سازمان *</label>

@@ -102,9 +102,82 @@
         }
     }
 
+    /**
+     * Handle AJAX Form Submissions (Contact & Recruitment)
+     */
+    function initAjaxForms() {
+        const contactForm = document.getElementById('contact-form');
+        const recruitForm = document.getElementById('recruitment-form');
+
+        function handleFormSubmit(form, action, feedbackId) {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const feedbackEl = document.getElementById(feedbackId);
+                const submitBtn = form.querySelector('button[type="submit"]');
+                const origBtnText = submitBtn ? submitBtn.innerHTML : '';
+
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.style.opacity = '0.7';
+                }
+
+                if (feedbackEl) {
+                    feedbackEl.className = 'text-xs font-bold p-3 rounded-xl bg-blue-50 text-blue-700';
+                    feedbackEl.textContent = 'در حال ارسال اطلاعات، لطفاً شکیبا باشید...';
+                    feedbackEl.classList.remove('hidden');
+                }
+
+                const formData = new FormData(form);
+                formData.append('action', action);
+
+                fetch(ajaxUrl, {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data && data.success) {
+                        if (feedbackEl) {
+                            feedbackEl.className = 'text-xs font-bold p-3 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200';
+                            feedbackEl.textContent = data.data.message || 'درخواست شما با موفقیت ثبت شد.';
+                        }
+                        form.reset();
+                    } else {
+                        if (feedbackEl) {
+                            feedbackEl.className = 'text-xs font-bold p-3 rounded-xl bg-red-50 text-red-800 border border-red-200';
+                            feedbackEl.textContent = (data && data.data && data.data.message) ? data.data.message : 'خطا در ارسال فرم. لطفاً مجدداً تلاش کنید.';
+                        }
+                    }
+                })
+                .catch(err => {
+                    if (feedbackEl) {
+                        feedbackEl.className = 'text-xs font-bold p-3 rounded-xl bg-red-50 text-red-800 border border-red-200';
+                        feedbackEl.textContent = 'خطای ارتباط با سرور. لطفاً اتصال اینترنت خود را بررسی نمایید.';
+                    }
+                })
+                .finally(() => {
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                        submitBtn.style.opacity = '1';
+                        submitBtn.innerHTML = origBtnText;
+                    }
+                });
+            });
+        }
+
+        if (contactForm) {
+            handleFormSubmit(contactForm, 'es_submit_contact', 'contact-form-feedback');
+        }
+
+        if (recruitForm) {
+            handleFormSubmit(recruitForm, 'es_submit_recruitment', 'recruitment-form-feedback');
+        }
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
         initLiveSearch();
         initProductFilters();
+        initAjaxForms();
     });
 
 })();

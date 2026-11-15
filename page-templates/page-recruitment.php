@@ -90,6 +90,10 @@ $openJobs = [
                     <h2 class="text-lg font-black text-slate-900 border-b border-slate-100 pb-3">ارسال رزومه و درخواست همکاری</h2>
 
                     <form id="recruitment-form" action="#" method="post" enctype="multipart/form-data" class="space-y-4">
+                        <?php wp_nonce_field(\ErfanSanat\Theme\Forms\FormHandler::NONCE_ACTION, \ErfanSanat\Theme\Forms\FormHandler::NONCE_FIELD); ?>
+                        <input type="text" name="<?php echo esc_attr(\ErfanSanat\Theme\Forms\FormHandler::HONEYPOT_FIELD); ?>" style="display:none !important;" tabindex="-1" autocomplete="off" />
+                        <div id="recruitment-form-feedback" class="hidden text-xs font-bold p-3 rounded-xl"></div>
+
                         <div>
                             <label for="recruit-name" class="block text-xs font-bold text-slate-700 mb-1.5">نام و نام خانوادگی *</label>
                             <input type="text" id="recruit-name" name="name" required class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-2.5 text-xs font-bold text-slate-800 focus:border-emerald-500 focus:bg-white focus:outline-none" />

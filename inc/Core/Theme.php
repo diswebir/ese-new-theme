@@ -53,9 +53,13 @@ class Theme {
         \ErfanSanat\Theme\Ajax\SearchHandler::init();
         \ErfanSanat\Theme\Ajax\FilterHandler::init();
 
+        // Boot Forms Engine
+        \ErfanSanat\Theme\Forms\FormHandler::init();
+
         // Boot admin modules if in WP Admin
         if (is_admin()) {
             \ErfanSanat\Theme\Admin\ThemeOptions::init();
+            \ErfanSanat\Theme\Admin\SubmissionsManager::init();
             \ErfanSanat\Theme\Admin\ProductMetaboxes::init();
             \ErfanSanat\Theme\Admin\ProjectMetaboxes::init();
             \ErfanSanat\Theme\Admin\TaxonomyMetaboxes::init();
