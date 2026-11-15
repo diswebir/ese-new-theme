@@ -1,0 +1,102 @@
+<?php
+/**
+ * Template Name: لندینگ درب‌بازکن آریا (Arya Landing)
+ *
+ * @package ErfanSanat\Theme
+ */
+
+defined('ABSPATH') || exit;
+
+get_header();
+
+$phoneSales = function_exists('es_option') ? es_option('phone_sales', '031-91091011') : '031-91091011';
+$phoneClean = preg_replace('/[^0-9+]/', '', $phoneSales);
+?>
+
+<main id="main-content" class="min-h-screen bg-slate-50/50">
+
+    <!-- Hero Banner -->
+    <section class="relative overflow-hidden bg-[#f6f8f7] pt-28 pb-16 lg:pt-36 lg:pb-20 border-b border-emerald-100">
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0">
+            <div class="absolute inset-0" style="background-image:radial-gradient(1000px 500px at 78% -6%, rgba(0,177,64,0.12), transparent 60%)"></div>
+            <div class="light-dot-grid absolute inset-0 opacity-50"></div>
+        </div>
+
+        <div class="relative z-10 mx-auto max-w-7xl px-5 lg:px-8">
+            <div class="grid items-center gap-10 lg:grid-cols-12">
+                <div class="space-y-6 lg:col-span-7">
+                    <div class="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-4 py-1.5 text-xs font-black text-emerald-800 shadow-2xs">
+                        <span class="h-2 w-2 rounded-full bg-emerald-600"></span>
+                        <span>نسل جدید درب‌بازکن‌های کارتی و ریموتی ESE</span>
+                    </div>
+
+                    <h1 class="text-3xl font-black leading-tight text-slate-950 sm:text-4xl lg:text-5xl">
+                        درب‌بازکن کارتی و ریموتی <span class="text-emerald-700">آریا</span>؛ نهایت امنیت و سهولت
+                    </h1>
+
+                    <p class="text-sm font-medium leading-8 text-slate-600 sm:text-base">
+                        بدون نیاز به تعویض قفل یا سیم‌کشی مجدد! درب ساختمان، مجتمع مسکونی یا دفتر کار خود را با کارت RFID، تگ جاسوئیچی یا ریموت کنترل باز کنید.
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-4 pt-2">
+                        <a href="tel:<?php echo esc_attr($phoneClean); ?>" class="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-l from-emerald-700 via-emerald-600 to-emerald-700 px-7 py-4 text-xs font-black text-white shadow-lg shadow-emerald-700/25 transition-all hover:from-emerald-800 hover:to-emerald-800">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                            <span>سفارش تلفنی مستقیم: <?php echo esc_html($phoneSales); ?></span>
+                        </a>
+
+                        <a href="<?php echo esc_url(home_url('/shop/')); ?>" class="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-6 py-4 text-xs font-black text-slate-700 hover:border-emerald-300 hover:bg-slate-50 transition-colors">
+                            <span>مشاهده در فروشگاه آنلاین</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5">
+                    <div class="relative mx-auto aspect-square max-w-md overflow-hidden rounded-3xl border border-emerald-100 bg-white p-6 shadow-xl flex items-center justify-center">
+                        <img src="<?php echo esc_url(es_asset('images/light-sphere.jpg')); ?>" alt="درب بازکن کارتی آریا" class="h-full w-full object-contain" />
+                        <span class="absolute top-4 right-4 rounded-xl bg-emerald-800 px-3 py-1 font-mono text-[11px] font-bold text-white shadow-xs">
+                            مدل Arya-1000
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Key Features -->
+    <section class="mx-auto max-w-7xl px-5 py-16 lg:px-8 space-y-12">
+        <div class="text-center max-w-2xl mx-auto space-y-2">
+            <h2 class="text-2xl font-black text-slate-900 sm:text-3xl">ویژگی‌های برجسته درب‌بازکن آریا</h2>
+            <p class="text-xs text-slate-500">طراحی مهندسی شده با سخت‌افزار ضد نویز و مصرف برق بهینه</p>
+        </div>
+
+        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs space-y-3">
+                <span class="grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 text-emerald-700 font-bold">۱</span>
+                <h3 class="text-base font-black text-slate-900">ظرفیت تا ۱۰۰۰ کاربر</h3>
+                <p class="text-xs leading-6 text-slate-600">امکان تعریف ۱۰۰۰ عدد کارت یا تگ اختصاصی برای ساکنین و پرسنل بدون افت سرعت تشخیص.</p>
+            </div>
+
+            <div class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs space-y-3">
+                <span class="grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 text-emerald-700 font-bold">۲</span>
+                <h3 class="text-base font-black text-slate-900">نصب بدون تعویض قفل</h3>
+                <p class="text-xs leading-6 text-slate-600">به سادگی بر روی انواع آیفون‌های صوتی و تصویری (کوماکس، تابا، سیماران، الکتروپیک) متصل می‌شود.</p>
+            </div>
+
+            <div class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs space-y-3">
+                <span class="grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 text-emerald-700 font-bold">۳</span>
+                <h3 class="text-base font-black text-slate-900">حذف تک‌کارت مفقودی</h3>
+                <p class="text-xs leading-6 text-slate-600">قابلیت حذف کارت مفقود شده بدون نیاز به ریست کردن کل سیستم و کارت‌های سایر واحدها.</p>
+            </div>
+
+            <div class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs space-y-3">
+                <span class="grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 text-emerald-700 font-bold">۴</span>
+                <h3 class="text-base font-black text-slate-900">۲۴ ماه گارانتی ESE</h3>
+                <p class="text-xs leading-6 text-slate-600">تولید شرکت دانش‌بنیان عرفان صنعت اصفهان با ۲۴ ماه گارانتی تعویض و پشتیبانی قطعات.</p>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<?php
+get_footer();
