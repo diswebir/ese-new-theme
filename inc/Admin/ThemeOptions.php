@@ -15,7 +15,7 @@ class ThemeOptions {
     /**
      * Option database key.
      */
-    public const OPTION_NAME = 'erfansanat_theme_options';
+    public const OPTION_NAME = 'ese_theme_options';
 
     /**
      * Nonce action name.
@@ -40,6 +40,7 @@ class ThemeOptions {
      */
     public function registerHooks(): void {
         add_action('admin_menu', [$this, 'registerAdminMenu']);
+        add_action('admin_init', [$this, 'handleLegacyDashboardRedirect']);
         add_action('admin_enqueue_scripts', [$this, 'enqueueAdminAssets']);
         add_action('wp_ajax_es_save_theme_options', [$this, 'handleAjaxSave']);
         add_action('wp_ajax_erfansanat_save_options', [$this, 'handleAjaxSave']);
@@ -48,12 +49,33 @@ class ThemeOptions {
     }
 
     /**
+     * Seamless 301 canonical redirect from legacy 'erfansanat-dashboard' slug to 'es-options'.
+     * Preserves active tab and other query parameters.
+     *
+     * @param bool $doExit Whether to terminate script execution after redirect (default true).
+     */
+    public function handleLegacyDashboardRedirect(bool $doExit = true): void {
+        global $pagenow;
+        if ($pagenow === 'admin.php' && isset($_GET['page']) && $_GET['page'] === 'erfansanat-dashboard') {
+            $params = $_GET;
+            $params['page'] = self::MENU_SLUG;
+            $redirectUrl = add_query_arg($params, admin_url('admin.php'));
+            wp_safe_redirect($redirectUrl, 301);
+            if ($doExit) {
+                exit;
+            }
+        }
+    }
+
+    /**
      * Output custom CSS and header scripts in wp_head.
      */
     public function outputHeadScriptsAndCss(): void {
         $customCss = function_exists('es_opt') ? es_opt('custom_css', '') : '';
         if (!empty($customCss)) {
-            echo "\n<style id=\"ese-custom-css\">\n" . wp_strip_all_tags($customCss) . "\n</style>\n";
+            // Remove closing/opening style tags to prevent style tag breakouts and XSS
+            $sanitizedCss = preg_replace('#</?\s*style[^>]*>#i', '', $customCss);
+            echo "\n<style id=\"ese-custom-css\">\n" . $sanitizedCss . "\n</style>\n";
         }
 
         $headerScripts = function_exists('es_opt') ? es_opt('header_scripts', '') : '';
@@ -103,10 +125,10 @@ class ThemeOptions {
             [$this, 'renderDashboardView']
         );
 
-        // Alias for backwards compatibility
+        // Alias for backwards compatibility - registered with parent null so it is hidden from the sidebar menu
         add_submenu_page(
-            self::MENU_SLUG,
-            __('تنظیمات قدیمی', 'erfansanat'),
+            null,
+            __('تنظیمات قالب عرفان صنعت', 'erfansanat'),
             '',
             'manage_options',
             'erfansanat-dashboard',
@@ -120,22 +142,24 @@ class ThemeOptions {
      * @param string $hook
      */
     public function enqueueAdminAssets(string $hook): void {
+        // Enqueue Dashicons and Vazirmatn Admin CSS across entire WP Admin for pure Persian typography (Fix BUG-FONT-21 & BUG-UI-30)
+        wp_enqueue_style('dashicons');
+
+        $cssFile = ERFAN_SANAT_DIR . '/assets/css/admin-options.css';
+        $cssVer  = file_exists($cssFile) ? (string) filemtime($cssFile) : ERFAN_SANAT_VERSION;
+        wp_enqueue_style(
+            'es-admin-options',
+            ERFAN_SANAT_ASSETS . '/css/admin-options.css',
+            ['dashicons'],
+            $cssVer
+        );
+
         if (!str_contains($hook, self::MENU_SLUG) && !str_contains($hook, 'erfansanat-dashboard')) {
             return;
         }
 
         wp_enqueue_media();
         wp_enqueue_script('jquery-ui-sortable');
-
-        // Enqueue Vazirmatn Admin CSS
-        $cssFile = ERFAN_SANAT_DIR . '/assets/css/admin-options.css';
-        $cssVer  = file_exists($cssFile) ? (string) filemtime($cssFile) : ERFAN_SANAT_VERSION;
-        wp_enqueue_style(
-            'es-admin-options',
-            ERFAN_SANAT_ASSETS . '/css/admin-options.css',
-            [],
-            $cssVer
-        );
 
         // Enqueue Admin Options JS
         $jsFile = ERFAN_SANAT_DIR . '/assets/js/admin-options.js';
@@ -164,8 +188,25 @@ class ThemeOptions {
             return;
         }
 
-        $rawOptions = isset($_POST['es_options']) ? (array) $_POST['es_options'] : (isset($_POST['options']) ? (array) $_POST['options'] : []);
+        // Fix BUG-SEC-01: Use wp_unslash to prevent escaping slashes accumulation
+        $rawOptions = isset($_POST['es_options']) ? (array) wp_unslash($_POST['es_options']) : (isset($_POST['options']) ? (array) wp_unslash($_POST['options']) : []);
         $cleanOptions = $this->sanitizeOptionsRecursively($rawOptions);
+
+        // Fix BUG-DATA-03: Ensure repeaters with 0 rows are saved as empty arrays []
+        $schema = OptionsSchema::getSchema();
+        foreach ($schema as $tab) {
+            foreach ($tab['panels'] ?? [] as $panel) {
+                foreach ($panel['fields'] ?? [] as $fKey => $fDef) {
+                    if (($fDef['type'] ?? '') === 'repeater') {
+                        if (array_key_exists($fKey, $cleanOptions)) {
+                            if (!is_array($cleanOptions[$fKey])) {
+                                $cleanOptions[$fKey] = [];
+                            }
+                        }
+                    }
+                }
+            }
+        }
 
         $existing = get_option(self::OPTION_NAME, []);
         if (!is_array($existing)) {
@@ -174,6 +215,11 @@ class ThemeOptions {
 
         $merged = array_merge($existing, $cleanOptions);
         update_option(self::OPTION_NAME, $merged);
+
+        // Fix BUG-CACHE-22: Invalidate in-memory cache immediately
+        if (function_exists('es_clear_options_cache')) {
+            es_clear_options_cache();
+        }
 
         wp_send_json_success([
             'message' => __('تنظیمات پوسته عرفان صنعت اصفهان با موفقیت ذخیره شد.', 'erfansanat'),
@@ -190,15 +236,36 @@ class ThemeOptions {
         $clean = [];
 
         foreach ($options as $key => $val) {
+            // Fix BUG-UI-04: Strip template ghost row __INDEX__
+            if ($key === '__INDEX__') {
+                continue;
+            }
+
             $key = sanitize_key($key);
 
             if (is_array($val)) {
                 $clean[$key] = $this->sanitizeOptionsRecursively($val);
+            } elseif ($key === '__INDEX__') {
+                continue;
+            } elseif (is_numeric($val) && (str_ends_with($key, '_width') || str_ends_with($key, '_height') || str_ends_with($key, '_count') || str_ends_with($key, '_cols') || str_ends_with($key, '_size') || in_array($key, ['logo_width', 'base_font_size', 'blog_count', 'sms_otp_digits', 'sms_otp_expiry', 'sms_otp_max_tries', 'sms_cooldown', 'sms_daily_limit', 'sms_lockout_duration', 'sms_style1_show_guarantee'], true))) {
+                // Fix BUG-OPT-42: Prevent numeric and range options (like logo_width) from being corrupted by esc_url_raw
+                $clean[$key] = absint($val);
+            } elseif (in_array($key, ['sms_api_key', 'sms_line_number', 'sms_pattern_code', 'sms_test_mobile', 'sms_emergency_key', 'sms_login_style', 'sms_redirect_destination'], true)) {
+                $clean[$key] = sanitize_text_field((string) $val);
+            } elseif (str_ends_with($key, '_text') || str_ends_with($key, '_title') || str_ends_with($key, '_alt') || str_ends_with($key, '_label') || str_ends_with($key, '_name') || str_ends_with($key, '_eyebrow') || str_ends_with($key, '_heading') || in_array($key, ['title', 'text', 'label', 'eyebrow', 'badge', 'cta_text'], true)) {
+                // Fix BUG-DATA-02: Sanitize text and labels as text even if substring has 'link' or 'image'
+                $clean[$key] = sanitize_text_field((string) $val);
             } elseif (in_array($key, ['custom_css', 'header_scripts', 'footer_scripts'], true)) {
-                $clean[$key] = is_string($val) ? trim($val) : '';
-            } elseif (str_contains($key, 'desc') || str_contains($key, 'message') || str_contains($key, 'terms') || str_contains($key, 'about')) {
+                if ($key === 'custom_css') {
+                    $clean[$key] = is_string($val) ? preg_replace('#</?\s*style[^>]*>#i', '', trim($val)) : '';
+                } else {
+                    $clean[$key] = is_string($val) ? trim($val) : '';
+                }
+            } elseif (str_contains($key, 'desc') || str_contains($key, 'message') || str_contains($key, 'terms') || str_contains($key, 'about') || str_contains($key, 'content') || str_contains($key, 'bio')) {
                 $clean[$key] = sanitize_textarea_field((string) $val);
-            } elseif (str_contains($key, 'url') || str_contains($key, 'link') || str_contains($key, 'image')) {
+            } elseif (str_ends_with($key, '_url') || str_ends_with($key, '_link') || in_array($key, ['link', 'url', 'target_url', 'action_url', 'catalog_file'], true)) {
+                $clean[$key] = esc_url_raw(trim((string) $val));
+            } elseif (str_contains($key, 'image') || str_contains($key, 'logo') || str_contains($key, 'icon') || str_contains($key, 'banner')) {
                 $clean[$key] = esc_url_raw(trim((string) $val));
             } else {
                 $clean[$key] = sanitize_text_field((string) $val);
@@ -296,6 +363,95 @@ class ThemeOptions {
                                         </div>
                                     </div>
                                 <?php endforeach; ?>
+
+                                <?php if ($tabKey === 'sms_auth'): ?>
+                                    <div class="es-panel" style="border: 1px solid #10b981; background: #f8fafc;">
+                                        <div class="es-panel__header" style="border-bottom: 1px solid #e2e8f0; background: #f0fdf4;">
+                                            <h3 class="es-panel__title" style="color: #065f46; display: flex; align-items: center; justify-content: space-between;">
+                                                <span><?php esc_html_e('مرکز مانیتورینگ زنده، استعلام اعتبار و لاگ‌های پیامک', 'erfansanat'); ?></span>
+                                                <span id="ese-sms-gateway-status" style="font-size: 11px; padding: 3px 8px; border-radius: 6px; background: #dcfce7; color: #166534; font-weight: bold;">
+                                                    ● وب‌سرویس فعال
+                                                </span>
+                                            </h3>
+                                            <p class="es-panel__desc" style="color: #047857;"><?php esc_html_e('بررسی بلادرنگ موجودی حساب، ارسال پیامک آزمایشی و مدیریت وقایع احراز هویت.', 'erfansanat'); ?></p>
+                                        </div>
+                                        <div class="es-panel__body">
+                                            <!-- Action Buttons & Credit Widget -->
+                                            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid #e2e8f0;">
+                                                <div style="display: flex; align-items: center; gap: 8px;">
+                                                    <button type="button" id="ese-btn-check-credit" class="button button-primary" style="height: 38px; padding: 0 16px; font-weight: bold; background: #047857; border-color: #047857;">
+                                                        <span class="dashicons dashicons-money-alt" style="vertical-align: middle; margin-left: 4px;"></span>
+                                                        <?php esc_html_e('استعلام موجودی شارژ حساب', 'erfansanat'); ?>
+                                                    </button>
+                                                    <button type="button" id="ese-btn-test-sms" class="button button-secondary" style="height: 38px; padding: 0 16px; font-weight: bold; border-color: #047857; color: #047857; background: #fff;">
+                                                        <span class="dashicons dashicons-email-alt" style="vertical-align: middle; margin-left: 4px;"></span>
+                                                        <?php esc_html_e('ارسال پیامک تستی به شماره تست', 'erfansanat'); ?>
+                                                    </button>
+                                                    <button type="button" id="ese-btn-clear-sms-logs" class="button button-link-delete" style="height: 38px; padding: 0 12px; font-weight: bold; color: #dc2626;">
+                                                        <span class="dashicons dashicons-trash" style="vertical-align: middle;"></span>
+                                                        <?php esc_html_e('پاکسازی تاریخچه لاگ‌ها', 'erfansanat'); ?>
+                                                    </button>
+                                                </div>
+                                                <div id="ese-credit-badge-container" style="font-size: 13px; font-weight: 800; color: #065f46; background: #ecfdf5; padding: 8px 14px; border-radius: 8px; border: 1px solid #a7f3d0;">
+                                                    موجودی: <span id="ese-live-credit-val">--</span>
+                                                </div>
+                                            </div>
+
+                                            <div id="ese-test-sms-result" style="display: none; padding: 12px 16px; border-radius: 8px; font-size: 13px; font-weight: bold; line-height: 1.6; margin-bottom: 16px;"></div>
+
+                                            <!-- Audit Logs Table -->
+                                            <div>
+                                                <h4 style="font-size: 13px; font-weight: 800; color: #1e293b; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;">
+                                                    <span><?php esc_html_e('گزارش رویدادهای اخیر پیامکی (Audit Logs):', 'erfansanat'); ?></span>
+                                                    <span style="font-size: 11px; font-weight: normal; color: #64748b;"><?php esc_html_e('حداکثر ۲۰۰ رویداد اخیر با رعایت حریم خصوصی', 'erfansanat'); ?></span>
+                                                </h4>
+                                                <?php
+                                                $recentLogs = class_exists('\ErfanSanat\Theme\SMS\SMSLogger') ? \ErfanSanat\Theme\SMS\SMSLogger::getRecent(15) : [];
+                                                if (!empty($recentLogs)):
+                                                ?>
+                                                    <table class="widefat striped" id="ese-sms-logs-table" style="font-size: 12px; border-radius: 8px; overflow: hidden; background: #fff;">
+                                                        <thead>
+                                                            <tr>
+                                                                <th><?php esc_html_e('زمان', 'erfansanat'); ?></th>
+                                                                <th><?php esc_html_e('شماره همراه', 'erfansanat'); ?></th>
+                                                                <th><?php esc_html_e('نوع رویداد', 'erfansanat'); ?></th>
+                                                                <th><?php esc_html_e('توضیحات و پاسخ وب‌سرویس', 'erfansanat'); ?></th>
+                                                                <th><?php esc_html_e('آدرس IP', 'erfansanat'); ?></th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <?php foreach ($recentLogs as $log): ?>
+                                                                <tr>
+                                                                    <td><?php echo esc_html($log['time']); ?></td>
+                                                                    <td dir="ltr" style="text-align: right;"><?php echo esc_html($log['mobile']); ?></td>
+                                                                    <td>
+                                                                        <?php if ($log['event'] === 'send'): ?>
+                                                                            <span style="color: #047857; font-weight: bold;">ارسال OTP</span>
+                                                                        <?php elseif ($log['event'] === 'verify_ok'): ?>
+                                                                            <span style="color: #0284c7; font-weight: bold;">ورود موفق</span>
+                                                                        <?php elseif ($log['event'] === 'verify_fail'): ?>
+                                                                            <span style="color: #e11d48; font-weight: bold;">کد اشتباه</span>
+                                                                        <?php elseif ($log['event'] === 'rate_limited'): ?>
+                                                                            <span style="color: #d97706; font-weight: bold;">محدودیت نرخ / سقف روزانه</span>
+                                                                        <?php elseif ($log['event'] === 'locked_out'): ?>
+                                                                            <span style="color: #b91c1c; font-weight: bold;">مسدود موقت</span>
+                                                                        <?php else: ?>
+                                                                            <span style="color: #64748b;"><?php echo esc_html($log['event']); ?></span>
+                                                                        <?php endif; ?>
+                                                                    </td>
+                                                                    <td><?php echo esc_html($log['detail']); ?></td>
+                                                                    <td><code><?php echo esc_html($log['ip']); ?></code></td>
+                                                                </tr>
+                                                            <?php endforeach; ?>
+                                                        </tbody>
+                                                    </table>
+                                                <?php else: ?>
+                                                    <p id="ese-no-sms-logs" style="font-size: 12px; color: #64748b;"><?php esc_html_e('هنوز هیچ رویداد پیامکی ثبت نشده است.', 'erfansanat'); ?></p>
+                                                <?php endif; ?>
+                                            </div>
+                                        </div>
+                                    </div>
+                                <?php endif; ?>
                             </div>
                         <?php endforeach; ?>
                     </div>

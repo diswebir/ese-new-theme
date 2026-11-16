@@ -3,25 +3,191 @@
  * Styled with pure Persian Vazirmatn typography and Emerald design tokens.
  */
 
+/* Vazirmatn Arabic Subset (Persian / Arabic glyphs and digits) */
 @font-face {
     font-family: 'Vazirmatn';
     src: url('../fonts/vazirmatn-arabic.woff2') format('woff2');
     font-weight: 100 900;
     font-style: normal;
     font-display: swap;
+    unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
 }
 
-/* Force Vazirmatn font on entire Theme Options screen */
+/* Vazirmatn Latin Subset (Fix BUG-FONT-32: Latin characters like "(Single Product)") */
+@font-face {
+    font-family: 'Vazirmatn';
+    src: url('../fonts/vazirmatn-latin.woff2') format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Vazirmatn Latin Extended Subset */
+@font-face {
+    font-family: 'Vazirmatn';
+    src: url('../fonts/vazirmatn-latin-ext.woff2') format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Discrete Weights mapping for browsers without variable font support */
+@font-face {
+    font-family: 'Vazirmatn';
+    src: url('../fonts/vazirmatn-arabic.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+    font-family: 'Vazirmatn';
+    src: url('../fonts/vazirmatn-latin.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Vazirmatn';
+    src: url('../fonts/vazirmatn-arabic.woff2') format('woff2');
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+    font-family: 'Vazirmatn';
+    src: url('../fonts/vazirmatn-latin.woff2') format('woff2');
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Vazirmatn';
+    src: url('../fonts/vazirmatn-arabic.woff2') format('woff2');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+    font-family: 'Vazirmatn';
+    src: url('../fonts/vazirmatn-latin.woff2') format('woff2');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Vazirmatn';
+    src: url('../fonts/vazirmatn-arabic.woff2') format('woff2');
+    font-weight: 800;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+    font-family: 'Vazirmatn';
+    src: url('../fonts/vazirmatn-latin.woff2') format('woff2');
+    font-weight: 800;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Vazirmatn';
+    src: url('../fonts/vazirmatn-arabic.woff2') format('woff2');
+    font-weight: 900;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+    font-family: 'Vazirmatn';
+    src: url('../fonts/vazirmatn-latin.woff2') format('woff2');
+    font-weight: 900;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Force Vazirmatn font on entire Theme Options screen, Admin Menu and Admin Bar while preserving icon fonts */
+body.wp-admin,
+body.wp-admin #wpwrap,
+body.wp-admin #adminmenu,
+body.wp-admin #adminmenu a,
+body.wp-admin #adminmenu .wp-submenu a,
+body.wp-admin #wpadminbar,
 .toplevel_page_es-options,
+.toplevel_page_erfansanat-dashboard,
 #es-theme-options-wrap,
-#es-theme-options-wrap *,
-.es-options-search,
+.es-options-wrap,
 .es-options-header,
+.es-options-header__title,
+.es-options-header__title h1,
+.es-options-header__tagline,
+.es-options-search,
 .es-options-sidebar,
 .es-options-main,
-.es-save-bar {
+.es-options-tabs,
+.es-tab-btn,
+.es-panel,
+.es-panel__header,
+.es-panel__title,
+.es-panel__desc,
+.es-panel__body,
+.es-field,
+.es-field__label,
+.es-field__desc,
+.es-save-bar,
+.es-save-btn,
+#es-theme-options-wrap h1,
+#es-theme-options-wrap h2,
+#es-theme-options-wrap h3,
+#es-theme-options-wrap h4,
+#es-theme-options-wrap h5,
+#es-theme-options-wrap h6,
+#es-theme-options-wrap p,
+#es-theme-options-wrap a:not(.dashicons),
+#es-theme-options-wrap label,
+#es-theme-options-wrap span:not(.dashicons):not([class*="dashicons-"]),
+#es-theme-options-wrap input,
+#es-theme-options-wrap textarea,
+#es-theme-options-wrap select,
+#es-theme-options-wrap button:not(.dashicons),
+#es-theme-options-wrap strong,
+#es-theme-options-wrap b {
     font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
     box-sizing: border-box;
+}
+
+/* Strict Dashicons and Icon Font Protection (Fix BUG-UI-30) */
+.dashicons,
+.dashicons:before,
+.dashicons-before:before,
+#es-theme-options-wrap .dashicons,
+#es-theme-options-wrap .dashicons:before,
+#es-theme-options-wrap [class*="dashicons-"],
+#adminmenu .dashicons,
+#adminmenu .wp-menu-image:before,
+#wpadminbar .ab-icon,
+#wpadminbar .ab-icon:before,
+#wpadminbar .ab-item:before,
+[class*="dashicons-"] {
+    font-family: dashicons !important;
+    display: inline-block;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1;
+    text-decoration: inherit;
+    vertical-align: top;
+    text-align: center;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 }
 
 #es-theme-options-wrap {
@@ -31,7 +197,7 @@
     border-radius: 16px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
     border: 1px solid #e2e8f0;
-    overflow: hidden;
+    overflow: visible;
     direction: rtl;
     text-align: right;
     color: #1e293b;
@@ -43,6 +209,8 @@
     background: linear-gradient(135deg, #065f46 0%, #047857 50%, #059669 100%);
     color: #ffffff;
     padding: 20px 30px;
+    border-top-left-radius: 16px;
+    border-top-right-radius: 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -58,6 +226,7 @@
 }
 
 .es-options-header__title h1 {
+    font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
     color: #ffffff !important;
     font-size: 20px !important;
     font-weight: 900 !important;
@@ -166,10 +335,26 @@
 }
 
 .es-options-tab-link .dashicons {
-    font-size: 18px;
-    width: 18px;
-    height: 18px;
-    line-height: 18px;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    line-height: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #64748b;
+    transition: color 0.15s ease, transform 0.15s ease;
+    flex-shrink: 0;
+}
+
+.es-options-tab-link:hover .dashicons {
+    color: #059669;
+    transform: scale(1.1);
+}
+
+.es-options-tab-link.is-active .dashicons {
+    color: #047857;
+    transform: scale(1.1);
 }
 
 /* Main Content Area */
@@ -211,6 +396,7 @@
 }
 
 .es-panel__title {
+    font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
     margin: 0;
     font-size: 14px;
     font-weight: 800;
@@ -218,6 +404,7 @@
 }
 
 .es-panel__desc {
+    font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
     margin: 4px 0 0;
     font-size: 12px;
     color: #64748b;
@@ -293,6 +480,12 @@
 .es-textarea {
     resize: vertical;
     line-height: 1.7;
+}
+
+.es-input--ltr {
+    direction: ltr !important;
+    text-align: left !important;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif !important;
 }
 
 .es-code {
@@ -421,28 +614,73 @@
     min-width: 45px;
 }
 
-/* Image Picker Component */
+/* Image Picker Component (Fix BUG-UI-35) */
 .es-image {
     display: flex;
     align-items: center;
     gap: 16px;
-    padding: 12px;
+    padding: 14px;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
     background: #f8fafc;
+    transition: border-color 0.2s ease;
+}
+
+.es-image:hover {
+    border-color: #cbd5e1;
 }
 
 .es-image__preview {
-    width: 80px;
-    height: 80px;
-    border-radius: 10px;
+    width: 84px;
+    height: 84px;
+    border-radius: 12px;
     background: #ffffff;
-    border: 1px solid #cbd5e1;
+    border: 2px dashed #cbd5e1;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
     flex-shrink: 0;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.es-image__preview.has-image {
+    border-style: solid;
+    border-color: #e2e8f0;
+}
+
+.es-image__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    text-align: center;
+    padding: 6px;
+    width: 100%;
+    height: 100%;
+}
+
+.es-image__empty .dashicons {
+    font-size: 26px !important;
+    width: 26px !important;
+    height: 26px !important;
+    line-height: 26px !important;
+    color: #94a3b8 !important;
+    margin: 0 auto !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+.es-image__empty .dashicons:before {
+    font-size: 26px !important;
+    width: 26px !important;
+    height: 26px !important;
+    line-height: 26px !important;
+    display: block !important;
+    text-align: center !important;
 }
 
 .es-image__img {
@@ -452,7 +690,8 @@
 }
 
 .es-image__placeholder {
-    font-size: 10px;
+    font-size: 11px;
+    font-weight: 700;
     color: #94a3b8;
 }
 
@@ -460,12 +699,82 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
 }
 
 .es-image__btns {
     display: flex;
-    gap: 8px;
+    align-items: center;
+    gap: 10px;
+}
+
+.es-image__pick {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    height: 38px !important;
+    line-height: 1 !important;
+    padding: 0 16px !important;
+    font-size: 12.5px !important;
+    font-weight: 800 !important;
+    font-family: inherit !important;
+    color: #1e293b !important;
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 8px !important;
+    cursor: pointer !important;
+    transition: all 0.15s ease !important;
+}
+
+.es-image__pick:hover {
+    border-color: #047857 !important;
+    color: #047857 !important;
+    background: #f0fdf4 !important;
+}
+
+.es-image__pick .dashicons {
+    font-size: 18px !important;
+    width: 18px !important;
+    height: 18px !important;
+    line-height: 18px !important;
+    margin: 0 !important;
+    color: #047857 !important;
+    vertical-align: middle !important;
+    display: inline-block !important;
+}
+
+.es-image__remove {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    padding: 0 !important;
+    border-radius: 8px !important;
+    border: 1px solid #fecaca !important;
+    background: #fef2f2 !important;
+    color: #ef4444 !important;
+    cursor: pointer !important;
+    transition: all 0.15s ease !important;
+}
+
+.es-image__remove:hover {
+    background: #fee2e2 !important;
+    border-color: #f87171 !important;
+    color: #dc2626 !important;
+}
+
+.es-image__remove .dashicons {
+    font-size: 18px !important;
+    width: 18px !important;
+    height: 18px !important;
+    line-height: 18px !important;
+    margin: 0 !important;
+    color: #ef4444 !important;
+    vertical-align: middle !important;
+    display: inline-block !important;
 }
 
 /* Sortable List */
@@ -588,6 +897,8 @@
     bottom: 0;
     background: #ffffff;
     border-top: 1px solid #cbd5e1;
+    border-bottom-left-radius: 16px;
+    border-bottom-right-radius: 16px;
     padding: 14px 30px;
     display: flex;
     align-items: center;

@@ -35,10 +35,13 @@ if (empty($pageDesc)) {
     $pageDesc = es_opt('shop_archive_desc', 'تولیدکننده انواع پوینت لایت، ریسه‌های نوری، والواشر و المان‌های شهری با گارانتی تعویض و خدمات مهندسی.');
 }
 
-// Category Thumbnail
+// Category Thumbnail (supports native WooCommerce thumbnail_id and custom thumbnail meta)
 $bannerImgUrl = '';
 if ($isTaxCategory && $currentTermId) {
-    $thumbId = get_term_meta($currentTermId, 'thumbnail', true);
+    $thumbId = get_term_meta($currentTermId, 'thumbnail_id', true);
+    if (empty($thumbId)) {
+        $thumbId = get_term_meta($currentTermId, 'thumbnail', true);
+    }
     if (!empty($thumbId)) {
         if (is_numeric($thumbId)) {
             $bannerImgUrl = wp_get_attachment_image_url((int) $thumbId, 'full');
@@ -87,19 +90,24 @@ $allCategories = get_terms([
                 <?php endif; ?>
             </nav>
 
-            <div class="mt-6 flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
-                <div>
-                    <h1 class="text-2xl font-black text-slate-900 sm:text-3xl lg:text-4xl">
+            <div class="mt-8 flex flex-col-reverse justify-between gap-6 md:flex-row md:items-center">
+                <div class="max-w-2xl">
+                    <h1 class="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl lg:text-4xl">
                         <?php echo esc_html($pageTitle); ?>
                     </h1>
-                    <div class="mt-3 max-w-3xl text-sm leading-7 text-slate-600 sm:text-base">
-                        <?php echo wp_kses_post($pageDesc); ?>
-                    </div>
+                    <p class="mt-2 text-xs font-bold text-slate-500 sm:text-sm lg:text-base">
+                        <?php echo $isTaxCategory ? 'مجموعه تخصصی و دانش‌بنیان تجهیزات نورپردازی و المان‌های شهری' : 'فروشگاه تخصصی محصولات و ادوات نورپردازی شهری و صنعتی'; ?>
+                    </p>
                 </div>
 
                 <?php if (!empty($bannerImgUrl)) : ?>
-                    <div class="hidden shrink-0 lg:block">
-                        <img src="<?php echo esc_url($bannerImgUrl); ?>" alt="<?php echo esc_attr($pageTitle); ?>" class="h-28 w-28 rounded-2xl border border-emerald-200/80 object-cover shadow-sm" />
+                    <div class="shrink-0 self-center md:self-auto">
+                        <div class="ese-cat-hero-card group">
+                            <img src="<?php echo esc_url($bannerImgUrl); ?>" 
+                                 alt="<?php echo esc_attr($pageTitle); ?>" 
+                                 loading="eager" />
+                            <div class="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-black/5"></div>
+                        </div>
                     </div>
                 <?php endif; ?>
             </div>
@@ -182,9 +190,10 @@ $allCategories = get_terms([
                     <div class="mt-12 flex justify-center">
                         <?php
                         the_posts_pagination([
-                            'mid_size'  => 2,
-                            'prev_text' => '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 inline"><polyline points="9 18 15 12 9 6"></polyline></svg> قبلی',
-                            'next_text' => 'بعدی <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 inline"><polyline points="15 18 9 12 15 6"></polyline></svg>',
+                            'mid_size'           => 2,
+                            'prev_text'          => '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 inline"><polyline points="9 18 15 12 9 6"></polyline></svg> <span>قبلی</span>',
+                            'next_text'          => '<span>بعدی</span> <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 inline"><polyline points="15 18 9 12 15 6"></polyline></svg>',
+                            'screen_reader_text' => __('صفحه‌بندی محصولات', 'erfansanat'),
                         ]);
                         ?>
                     </div>
@@ -197,6 +206,49 @@ $allCategories = get_terms([
                         <a href="<?php echo esc_url(function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/')); ?>" class="mt-5 inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-xs font-extrabold text-white transition-colors hover:bg-emerald-800">
                             بازگشت به همه محصولات
                         </a>
+                    </div>
+                <?php endif; ?>
+
+                <!-- Category SEO Description / Technical Guide (Collapsible & SEO-Friendly) -->
+                <?php if (!empty($pageDesc)) : ?>
+                    <div class="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs sm:p-8 es-cat-description-card" data-category-desc="true">
+                        <div class="mb-6 flex flex-col gap-4 border-b border-slate-100 pb-5 sm:flex-row sm:items-center sm:justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-emerald-700 shadow-xs border border-emerald-100/60">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"></path><path d="M6 6h10"></path><path d="M6 10h10"></path></svg>
+                                </span>
+                                <div>
+                                    <h2 class="text-base font-black text-slate-900 sm:text-lg">
+                                        راهنمای جامع و مشخصات فنی <?php echo esc_html($pageTitle); ?>
+                                    </h2>
+                                    <p class="mt-0.5 text-xs font-semibold text-slate-500">نکات کلیدی خرید، استانداردها و تکنولوژی تولید مستقیم</p>
+                                </div>
+                            </div>
+                            <?php if (!empty($bannerImgUrl)) : ?>
+                                <div class="shrink-0 self-end sm:self-auto">
+                                    <img src="<?php echo esc_url($bannerImgUrl); ?>" alt="<?php echo esc_attr($pageTitle); ?>" class="h-12 w-12 rounded-2xl border border-emerald-100 object-cover shadow-xs sm:h-14 sm:w-14" />
+                                </div>
+                            <?php endif; ?>
+                        </div>
+
+                        <!-- Full SEO Content Container with Smooth Expand/Collapse -->
+                        <div class="relative">
+                            <div class="es-cat-desc-wrapper relative overflow-hidden transition-[max-height] duration-500 ease-in-out" style="max-height: 240px;">
+                                <div class="es-cat-desc-content space-y-4 text-sm leading-8 text-slate-700 sm:text-[15px] sm:leading-8">
+                                    <?php echo wp_kses_post($pageDesc); ?>
+                                </div>
+                                <!-- Bottom fade out overlay for collapsed preview -->
+                                <div class="es-cat-desc-fade pointer-events-none absolute bottom-0 inset-x-0 h-28 bg-gradient-to-t from-white via-white/85 to-transparent transition-opacity duration-300"></div>
+                            </div>
+
+                            <!-- Read More / Read Less Toggle Button -->
+                            <div class="es-cat-desc-btn-wrap mt-5 pt-3 text-center border-t border-slate-100">
+                                <button type="button" class="es-cat-desc-toggle inline-flex items-center gap-2 rounded-xl bg-emerald-50 px-6 py-2.5 text-xs font-extrabold text-emerald-800 transition-all hover:bg-emerald-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 active:scale-95" aria-expanded="false">
+                                    <span class="es-cat-desc-toggle-text">مشاهده بیشتر و مطالعه راهنما</span>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="es-cat-desc-icon h-4 w-4 transition-transform duration-300"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 <?php endif; ?>
 
@@ -276,8 +328,54 @@ $allCategories = get_terms([
 
 </main>
 
+<style>
+.es-cat-desc-content img {
+    max-width: 100% !important;
+    height: auto !important;
+    border-radius: 1rem;
+    margin: 1.25rem auto;
+    display: block;
+    box-shadow: 0 4px 20px -4px rgba(0,0,0,0.06);
+}
+.es-cat-desc-content h2,
+.es-cat-desc-content h3 {
+    font-weight: 900;
+    color: #0f172a;
+    margin-top: 1.5rem;
+    margin-bottom: 0.75rem;
+}
+.es-cat-desc-content h2 { font-size: 1.15rem; }
+.es-cat-desc-content h3 { font-size: 1.05rem; }
+.es-cat-desc-content p {
+    margin-bottom: 0.85rem;
+    color: #334155;
+    line-height: 2;
+}
+.es-cat-desc-content ul,
+.es-cat-desc-content ol {
+    margin: 0.85rem 1.25rem 0.85rem 0;
+    list-style-type: disc;
+    color: #334155;
+}
+.es-cat-desc-content ol { list-style-type: decimal; }
+.es-cat-desc-content li {
+    margin-bottom: 0.4rem;
+    line-height: 1.85;
+}
+.es-cat-desc-content a {
+    color: #047857;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+.es-cat-desc-content a:hover {
+    color: #065f46;
+}
+</style>
+
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    // FAQ Accordion Handler
     const faqBtns = document.querySelectorAll('.es-cat-faq-btn');
     faqBtns.forEach(btn => {
         btn.addEventListener('click', function() {
@@ -299,6 +397,48 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     });
+
+    // Category Description Read More / Read Less Toggle
+    const descCard = document.querySelector('.es-cat-description-card');
+    if (descCard) {
+        const wrapper = descCard.querySelector('.es-cat-desc-wrapper');
+        const content = descCard.querySelector('.es-cat-desc-content');
+        const fade = descCard.querySelector('.es-cat-desc-fade');
+        const toggleBtn = descCard.querySelector('.es-cat-desc-toggle');
+        const toggleText = descCard.querySelector('.es-cat-desc-toggle-text');
+        const toggleIcon = descCard.querySelector('.es-cat-desc-icon');
+        const btnWrap = descCard.querySelector('.es-cat-desc-btn-wrap');
+
+        const COLLAPSED_HEIGHT = 240;
+
+        if (content && wrapper && toggleBtn) {
+            // Check if scrollHeight is actually bigger than collapsed height
+            if (content.scrollHeight <= COLLAPSED_HEIGHT + 40) {
+                wrapper.style.maxHeight = 'none';
+                if (fade) fade.style.display = 'none';
+                if (btnWrap) btnWrap.style.display = 'none';
+            } else {
+                let isExpanded = false;
+                toggleBtn.addEventListener('click', function() {
+                    isExpanded = !isExpanded;
+                    if (isExpanded) {
+                        wrapper.style.maxHeight = (content.scrollHeight + 80) + 'px';
+                        if (fade) fade.style.opacity = '0';
+                        if (toggleText) toggleText.textContent = 'بستن و نمایش کمتر';
+                        if (toggleIcon) toggleIcon.classList.add('rotate-180');
+                        toggleBtn.setAttribute('aria-expanded', 'true');
+                    } else {
+                        wrapper.style.maxHeight = COLLAPSED_HEIGHT + 'px';
+                        if (fade) fade.style.opacity = '1';
+                        if (toggleText) toggleText.textContent = 'مشاهده بیشتر و مطالعه راهنما';
+                        if (toggleIcon) toggleIcon.classList.remove('rotate-180');
+                        toggleBtn.setAttribute('aria-expanded', 'false');
+                        descCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                });
+            }
+        }
+    }
 });
 </script>
 

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" font-family="Vazirmatn, Tahoma, sans-serif" role="img" aria-label="امنیت و معماری مقیاس‌پذیر سامانه">
+  <rect x="40" y="28" width="720" height="544" rx="26" fill="#f4efe4" fill-opacity="0.04" stroke="#f4efe4" stroke-opacity="0.12"/>
+  <!-- header -->
+  <circle cx="708" cy="78" r="24" fill="#f2a31b" fill-opacity="0.16"/>
+  <g stroke="#f2a31b" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M708 64l13 5v8c0 8.5-5.5 15-13 17.5-7.5-2.5-13-9-13-17.5v-8z"/>
+    <path d="m703 78 3.5 3.5 6.5-7"/>
+  </g>
+  <text x="670" y="74" text-anchor="end" font-size="20" font-weight="800" fill="#f4efe4">معماری امن و مقیاس‌پذیر</text>
+  <text x="670" y="98" text-anchor="end" font-size="13" fill="#9fb1a4">ساختار سلسله‌مراتبی شرکت ← نیروگاه ← اینورتر</text>
+  <line x1="64" y1="122" x2="736" y2="122" stroke="#f4efe4" stroke-opacity="0.1"/>
+  <!-- shield -->
+  <g>
+    <circle cx="400" cy="188" r="62" fill="#f2a31b" fill-opacity="0.08"/>
+    <path d="M400 132l44 16v24c0 26-18 46-44 56-26-10-44-30-44-56v-24z" fill="#0b110e" stroke="#f2a31b" stroke-width="3"/>
+    <rect x="388" y="184" width="24" height="20" rx="4" fill="#f2a31b"/>
+    <path d="M392 184v-6a8 8 0 0 1 16 0v6" stroke="#f2a31b" stroke-width="3" fill="none"/>
+    <circle cx="400" cy="193" r="3.5" fill="#0b110e"/>
+    <path d="M400 196v6" stroke="#0b110e" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+  <!-- connectors -->
+  <g stroke="#f4efe4" stroke-opacity="0.2" stroke-width="2" fill="none">
+    <path d="M400 250v26"/>
+    <path d="M400 298v20m0 0H180v18m220-38h220v18"/>
+  </g>
+  <!-- site nodes -->
+  <g>
+    <rect x="100" y="316" width="160" height="64" rx="14" fill="#f4efe4" fill-opacity="0.05" stroke="#f2a31b" stroke-opacity="0.35"/>
+    <circle cx="132" cy="348" r="14" fill="#f2a31b" fill-opacity="0.16"/>
+    <path d="M132 340l9 6v5c0 5.5-3.6 9.5-9 11.5-5.4-2-9-6-9-11.5v-5z" stroke="#f2a31b" stroke-width="1.8" fill="none"/>
+    <text x="244" y="344" text-anchor="end" font-size="13" font-weight="800" fill="#f4efe4">نیروگاه ۱۲ مگاواتی</text>
+    <text x="244" y="364" text-anchor="end" font-size="10" fill="#9fb1a4">Site — ۸ اینورتر</text>
+  </g>
+  <g>
+    <rect x="540" y="316" width="160" height="64" rx="14" fill="#f4efe4" fill-opacity="0.05" stroke="#f2a31b" stroke-opacity="0.35"/>
+    <circle cx="572" cy="348" r="14" fill="#f2a31b" fill-opacity="0.16"/>
+    <path d="M572 340l9 6v5c0 5.5-3.6 9.5-9 11.5-5.4-2-9-6-9-11.5v-5z" stroke="#f2a31b" stroke-width="1.8" fill="none"/>
+    <text x="684" y="344" text-anchor="end" font-size="13" font-weight="800" fill="#f4efe4">نیروگاه ۵ مگاواتی</text>
+    <text x="684" y="364" text-anchor="end" font-size="10" fill="#9fb1a4">Site — ۳ اینورتر</text>
+  </g>
+  <!-- inverter chips -->
+  <g font-size="11" font-weight="700" fill="#f4efe4" text-anchor="middle">
+    <rect x="96" y="412" width="70" height="34" rx="10" fill="#f4efe4" fill-opacity="0.05" stroke="#f4efe4" stroke-opacity="0.14"/>
+    <text x="131" y="433">INV-01</text>
+    <rect x="174" y="412" width="70" height="34" rx="10" fill="#f4efe4" fill-opacity="0.05" stroke="#f4efe4" stroke-opacity="0.14"/>
+    <text x="209" y="433">INV-02</text>
+    <rect x="252" y="412" width="70" height="34" rx="10" fill="#f4efe4" fill-opacity="0.05" stroke="#f4efe4" stroke-opacity="0.14"/>
+    <text x="287" y="433">+…</text>
+    <rect x="536" y="412" width="70" height="34" rx="10" fill="#f4efe4" fill-opacity="0.05" stroke="#f4efe4" stroke-opacity="0.14"/>
+    <text x="571" y="433">INV-01</text>
+    <rect x="614" y="412" width="70" height="34" rx="10" fill="#f4efe4" fill-opacity="0.05" stroke="#f4efe4" stroke-opacity="0.14"/>
+    <text x="649" y="433">+…</text>
+  </g>
+  <!-- policy pills -->
+  <g text-anchor="middle">
+    <rect x="64" y="488" width="196" height="54" rx="14" fill="#f2a31b" fill-opacity="0.1" stroke="#f2a31b" stroke-opacity="0.4"/>
+    <text x="162" y="510" font-size="12" font-weight="800" fill="#ffc65c">دسترسی مبتنی بر نقش</text>
+    <text x="162" y="530" font-size="10" fill="#9fb1a4">مدیر / اپراتور / بازدیدکننده</text>
+    <rect x="302" y="488" width="196" height="54" rx="14" fill="#3b82f6" fill-opacity="0.1" stroke="#3b82f6" stroke-opacity="0.4"/>
+    <text x="400" y="510" font-size="12" font-weight="800" fill="#60a5fa">Audit Log</text>
+    <text x="400" y="530" font-size="10" fill="#9fb1a4">ثبت رخدادهای مهم و دسترسی‌ها</text>
+    <rect x="540" y="488" width="196" height="54" rx="14" fill="#4ade80" fill-opacity="0.09" stroke="#4ade80" stroke-opacity="0.4"/>
+    <text x="638" y="510" font-size="12" font-weight="800" fill="#4ade80">پشتیبان‌گیری منظم</text>
+    <text x="638" y="530" font-size="10" fill="#9fb1a4">بازیابی متناسب با اهمیت داده</text>
+  </g>
+  <!-- status badge -->
+  <rect x="64" y="146" width="150" height="34" rx="12" fill="#4ade80" fill-opacity="0.09" stroke="#4ade80" stroke-opacity="0.35"/>
+  <circle cx="86" cy="163" r="5" fill="#4ade80"/>
+  <text x="204" y="168" text-anchor="end" font-size="12" font-weight="700" fill="#4ade80">اتصال امن فعال</text>
+</svg>

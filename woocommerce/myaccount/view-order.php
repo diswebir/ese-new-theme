@@ -1,0 +1,184 @@
+<?php
+/**
+ * View Order Template
+ *
+ * Shows full order breakdown, status pills, and interactive industrial production timeline.
+ *
+ * @package ErfanSanat\Theme
+ */
+
+defined('ABSPATH') || exit;
+
+$order = wc_get_order($order_id);
+
+if (!$order) {
+    return;
+}
+
+$statusSlug = $order->get_status();
+$statusName = wc_get_order_status_name($statusSlug);
+$persianStatusMap = [
+    'completed'  => 'تکمیل و تحویل شده',
+    'processing' => 'در حال ساخت در کارخانه',
+    'on-hold'    => 'در انتظار تایید مالی',
+    'pending'    => 'در انتظار پرداخت',
+    'cancelled'  => 'لغو شده',
+    'refunded'   => 'مسترد شده',
+    'failed'     => 'ناموفق',
+];
+$displayStatus = $persianStatusMap[$statusSlug] ?? $statusName;
+$notes      = $order->get_customer_order_notes();
+
+// Determine timeline stage
+$stage = 1; // Default: Order registered
+if (in_array($statusSlug, ['on-hold', 'pending'], true)) {
+    $stage = 1;
+} elseif ('processing' === $statusSlug) {
+    $stage = 3; // Processing & Quality Control IP68
+} elseif ('completed' === $statusSlug) {
+    $stage = 5; // Delivered / Completed
+} elseif (in_array($statusSlug, ['cancelled', 'failed', 'refunded'], true)) {
+    $stage = -1;
+}
+?>
+
+<div class="es-view-order space-y-8">
+
+    <!-- Top Navigation Bar -->
+    <div class="flex flex-col justify-between gap-4 border-b border-slate-100 pb-5 sm:flex-row sm:items-center">
+        <div>
+            <div class="flex items-center gap-3">
+                <a href="<?php echo esc_url(wc_get_account_endpoint_url('orders')); ?>" class="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 text-slate-500 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 transition-colors" title="بازگشت به لیست سفارشات">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 rotate-180"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </a>
+                <div>
+                    <h2 class="text-base font-black text-slate-900 sm:text-xl flex items-center gap-2">
+                        <span>سفارش شماره</span>
+                        <span class="font-mono text-emerald-800">#<?php echo esc_html($order->get_order_number()); ?></span>
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        ثبت شده در تاریخ <?php echo esc_html(wc_format_datetime($order->get_date_created())); ?>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <span class="inline-flex items-center rounded-full px-3 py-1.5 text-xs font-black <?php
+                if ('completed' === $statusSlug) {
+                    echo 'bg-emerald-50 text-emerald-800 border border-emerald-200';
+                } elseif (in_array($statusSlug, ['processing', 'on-hold'], true)) {
+                    echo 'bg-amber-50 text-amber-800 border border-amber-200';
+                } elseif (in_array($statusSlug, ['cancelled', 'failed'], true)) {
+                    echo 'bg-rose-50 text-rose-800 border border-rose-200';
+                } else {
+                    echo 'bg-slate-100 text-slate-700';
+                }
+            ?>">
+                وضعیت: <?php echo esc_html($displayStatus); ?>
+            </span>
+            <button type="button" onclick="window.print()" class="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect width="12" height="8" x="6" y="14"></rect></svg>
+                <span>چاپ فاکتور</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Production & Delivery Timeline (BUG-ACC-03) -->
+    <?php if ($stage > 0) : ?>
+        <div class="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-xs es-order-timeline">
+            <h3 class="mb-5 text-xs font-black text-slate-400 tracking-wider">مراحل آماده‌سازی و ارسال سفارش</h3>
+            <div class="grid grid-cols-2 gap-4 sm:grid-cols-5 relative">
+                <!-- Step 1 -->
+                <div class="flex flex-col items-center text-center space-y-2">
+                    <span class="grid h-10 w-10 place-items-center rounded-2xl <?php echo ($stage >= 1) ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-400'; ?> font-bold text-xs">
+                        <?php if ($stage > 1) : ?>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        <?php else : ?>
+                            ۱
+                        <?php endif; ?>
+                    </span>
+                    <span class="text-xs font-extrabold <?php echo ($stage >= 1) ? 'text-emerald-900' : 'text-slate-400'; ?>">ثبت اولیه سفارش</span>
+                    <span class="text-[10.5px] text-slate-400">دریافت و صدور فاکتور</span>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="flex flex-col items-center text-center space-y-2">
+                    <span class="grid h-10 w-10 place-items-center rounded-2xl <?php echo ($stage >= 2) ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-400'; ?> font-bold text-xs">
+                        <?php if ($stage > 2) : ?>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        <?php else : ?>
+                            ۲
+                        <?php endif; ?>
+                    </span>
+                    <span class="text-xs font-extrabold <?php echo ($stage >= 2) ? 'text-emerald-900' : 'text-slate-400'; ?>">تایید مالی و حسابداری</span>
+                    <span class="text-[10.5px] text-slate-400">تایید پرداخت رسمی</span>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="flex flex-col items-center text-center space-y-2">
+                    <span class="grid h-10 w-10 place-items-center rounded-2xl <?php echo ($stage >= 3) ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-400'; ?> font-bold text-xs">
+                        <?php if ($stage > 3) : ?>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        <?php else : ?>
+                            ۳
+                        <?php endif; ?>
+                    </span>
+                    <span class="text-xs font-extrabold <?php echo ($stage >= 3) ? 'text-emerald-900' : 'text-slate-400'; ?>">کنترل کیفیت و عایق IP68</span>
+                    <span class="text-[10.5px] text-slate-400">خط مونتاژ و آزمایشگاه</span>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="flex flex-col items-center text-center space-y-2">
+                    <span class="grid h-10 w-10 place-items-center rounded-2xl <?php echo ($stage >= 4) ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-400'; ?> font-bold text-xs">
+                        <?php if ($stage > 4) : ?>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        <?php else : ?>
+                            ۴
+                        <?php endif; ?>
+                    </span>
+                    <span class="text-xs font-extrabold <?php echo ($stage >= 4) ? 'text-emerald-900' : 'text-slate-400'; ?>">بسته‌بندی و ارسال باربری</span>
+                    <span class="text-[10.5px] text-slate-400">صدور بارنامه رسمی</span>
+                </div>
+
+                <!-- Step 5 -->
+                <div class="flex flex-col items-center text-center space-y-2">
+                    <span class="grid h-10 w-10 place-items-center rounded-2xl <?php echo ($stage >= 5) ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-400'; ?> font-bold text-xs">
+                        <?php if ($stage >= 5) : ?>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        <?php else : ?>
+                            ۵
+                        <?php endif; ?>
+                    </span>
+                    <span class="text-xs font-extrabold <?php echo ($stage >= 5) ? 'text-emerald-900' : 'text-slate-400'; ?>">تحویل به مشتری</span>
+                    <span class="text-[10.5px] text-slate-400">تحویل در محل پروژه</span>
+                </div>
+            </div>
+        </div>
+    <?php endif; ?>
+
+    <!-- Standard WooCommerce View Order Content Hook -->
+    <div class="es-order-details-wrapper">
+        <?php do_action('woocommerce_view_order', $order_id); ?>
+    </div>
+
+    <!-- Customer Order Notes (if any) -->
+    <?php if (!empty($notes)) : ?>
+        <div class="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-xs">
+            <h3 class="mb-4 text-xs font-black text-slate-400 tracking-wider">یادداشت‌ها و تاریخچه پیگیری سفارش</h3>
+            <ol class="woocommerce-OrderUpdate commentlist notes divide-y divide-slate-100">
+                <?php foreach ($notes as $note) : ?>
+                    <li class="woocommerce-OrderUpdate comment note py-3 first:pt-0 last:pb-0">
+                        <div class="woocommerce-OrderUpdate-description description text-xs leading-6 text-slate-700">
+                            <?php echo wp_kses_post(wpautop(wptexturize($note->content))); ?>
+                        </div>
+                        <time class="woocommerce-OrderUpdate-date date text-[11px] text-slate-400 mt-1 block">
+                            <?php echo esc_html(wc_format_datetime($note->date_created)); ?>
+                        </time>
+                    </li>
+                <?php endforeach; ?>
+            </ol>
+        </div>
+    <?php endif; ?>
+
+</div>

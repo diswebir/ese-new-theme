@@ -18,10 +18,10 @@ $projQuery = new \WP_Query([
         <div>
             <div class="inline-flex items-center gap-2 text-xs font-extrabold text-emerald-700">
                 <span aria-hidden="true" class="h-3 w-1 rounded-full bg-emerald-600"></span>
-                <span><?php esc_html_e('آرشیو تفکیکی پروژه‌های اجرایی', 'erfansanat'); ?></span>
+                <span><?php echo esc_html(function_exists('es_opt') ? es_opt('urban_kicker', 'آرشیو تفکیکی پروژه‌های اجرایی') : 'آرشیو تفکیکی پروژه‌های اجرایی'); ?></span>
             </div>
             <h3 class="mt-1 text-lg font-black text-slate-900 sm:text-xl">
-                <?php esc_html_e('نمونه‌کارهای اجراشده در', 'erfansanat'); ?> <span class="text-emerald-700"><?php esc_html_e('کلان‌شهرهای کشور', 'erfansanat'); ?></span>
+                <?php echo wp_kses_post(function_exists('es_opt') ? es_opt('urban_title', 'نمونه‌کارهای اجراشده در <span class="text-emerald-700">کلان‌شهرهای کشور</span>') : 'نمونه‌کارهای اجراشده در <span class="text-emerald-700">کلان‌شهرهای کشور</span>'); ?>
             </h3>
         </div>
         <div role="tablist" aria-label="دسته‌بندی نمونه‌کارها" class="inline-flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200/85 bg-[#f6f8f7] p-1.5">

@@ -13,8 +13,9 @@ $isTypeTax = is_tax('project_type');
 $isCityTax = is_tax('city');
 $currentTerm = ($isTypeTax || $isCityTax) ? get_queried_object() : null;
 
-$pageTitle = 'پروژه‌های نورپردازی شهری و آذین‌بندی میادین';
-$pageDesc  = 'کارنامه طراحی، ساخت و اجرای بیش از ۸۵۰ پروژه نورپردازی شهری، المان‌های نوری، تونل‌های کمانی و نماهای هوشمند در سراسر ایران و خاورمیانه';
+$pageEyebrow = function_exists('es_opt') ? es_opt('arc_prj_eyebrow', '') : '';
+$pageTitle   = function_exists('es_opt') ? (es_opt('arc_prj_title', '') ?: es_opt('projects_archive_title', 'پروژه‌های نورپردازی شهری و آذین‌بندی میادین')) : 'پروژه‌های نورپردازی شهری و آذین‌بندی میادین';
+$pageDesc    = function_exists('es_opt') ? (es_opt('arc_prj_desc', '') ?: es_opt('projects_archive_desc', 'کارنامه طراحی، ساخت و اجرای بیش از ۸۵۰ پروژه نورپردازی شهری، المان‌های نوری، تونل‌های کمانی و نماهای هوشمند در سراسر ایران و خاورمیانه')) : 'کارنامه طراحی، ساخت و اجرای بیش از ۸۵۰ پروژه نورپردازی شهری، المان‌های نوری، تونل‌های کمانی و نماهای هوشمند در سراسر ایران و خاورمیانه';
 
 if ($currentTerm) {
     $pageTitle = single_term_title('', false);
@@ -32,17 +33,30 @@ $cities = get_terms([
     'taxonomy'   => 'city',
     'hide_empty' => true,
 ]);
+
+// Archive Projects Options (BUG-INT-23)
+$bgImage = function_exists('es_opt') ? es_opt('arc_prj_image', '') : '';
+$colsOpt = function_exists('es_opt') ? es_opt('arc_prj_cols', '3') : '3';
+$gridColsClass = match ((string) $colsOpt) {
+    '2'     => 'lg:grid-cols-2',
+    '4'     => 'lg:grid-cols-4',
+    default => 'lg:grid-cols-3',
+};
 ?>
 
 <main id="main-content" class="min-h-screen bg-slate-50/50">
 
     <!-- Section 1: Hero Banner & Breadcrumbs -->
-    <section class="relative overflow-hidden bg-[#f6f8f7] pb-12 pt-28 lg:pb-16 lg:pt-36">
+    <section class="relative overflow-hidden bg-[#f6f8f7] pb-12 pt-28 lg:pb-16 lg:pt-36 <?php echo !empty($bgImage) ? 'bg-cover bg-center text-white' : ''; ?>" <?php echo !empty($bgImage) ? 'style="background-image: linear-gradient(to bottom, rgba(15, 23, 42, 0.75), rgba(15, 23, 42, 0.9)), url(' . esc_url($bgImage) . ');"' : ''; ?>>
         <div aria-hidden="true" class="pointer-events-none absolute inset-0">
-            <div class="absolute inset-0" style="background-image:radial-gradient(1000px 500px at 78% -6%, rgba(0,177,64,0.1), transparent 60%)"></div>
-            <div class="light-dot-grid absolute inset-0 opacity-50"></div>
-            <div class="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-emerald-200/50 blur-[110px]"></div>
-            <div class="absolute -left-28 bottom-10 h-72 w-72 rounded-full bg-teal-100/60 blur-[110px]"></div>
+            <?php if (empty($bgImage)) : ?>
+                <div class="absolute inset-0" style="background-image:radial-gradient(1000px 500px at 78% -6%, rgba(0,177,64,0.1), transparent 60%)"></div>
+                <div class="light-dot-grid absolute inset-0 opacity-50"></div>
+                <div class="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-emerald-200/50 blur-[110px]"></div>
+                <div class="absolute -left-28 bottom-10 h-72 w-72 rounded-full bg-teal-100/60 blur-[110px]"></div>
+            <?php else : ?>
+                <div class="absolute inset-0 bg-slate-950/40"></div>
+            <?php endif; ?>
         </div>
 
         <div class="relative z-10 mx-auto max-w-7xl px-5 lg:px-8">
@@ -67,10 +81,13 @@ $cities = get_terms([
             </nav>
 
             <div class="mt-6">
-                <h1 class="text-2xl font-black text-slate-900 sm:text-3xl lg:text-4xl">
+                <?php if (!empty($pageEyebrow) && !$currentTerm) : ?>
+                    <span class="mb-2 inline-block rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-black text-emerald-700"><?php echo esc_html($pageEyebrow); ?></span>
+                <?php endif; ?>
+                <h1 class="text-2xl font-black <?php echo !empty($bgImage) ? 'text-white' : 'text-slate-900'; ?> sm:text-3xl lg:text-4xl">
                     <?php echo esc_html($pageTitle); ?>
                 </h1>
-                <p class="mt-3 max-w-3xl text-sm leading-7 text-slate-600 sm:text-base">
+                <p class="mt-3 max-w-3xl text-sm leading-7 <?php echo !empty($bgImage) ? 'text-slate-200' : 'text-slate-600'; ?> sm:text-base">
                     <?php echo esc_html($pageDesc); ?>
                 </p>
             </div>
@@ -100,7 +117,7 @@ $cities = get_terms([
 
         <!-- Projects Grid -->
         <?php if (have_posts()) : ?>
-            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="grid gap-6 sm:grid-cols-2 <?php echo esc_attr($gridColsClass); ?>">
                 <?php
                 while (have_posts()) :
                     the_post();
@@ -113,9 +130,10 @@ $cities = get_terms([
             <div class="mt-12 flex justify-center">
                 <?php
                 the_posts_pagination([
-                    'mid_size'  => 2,
-                    'prev_text' => '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 inline"><polyline points="9 18 15 12 9 6"></polyline></svg> قبلی',
-                    'next_text' => 'بعدی <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 inline"><polyline points="15 18 9 12 15 6"></polyline></svg>',
+                    'mid_size'           => 2,
+                    'prev_text'          => '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 inline"><polyline points="9 18 15 12 9 6"></polyline></svg> <span>قبلی</span>',
+                    'next_text'          => '<span>بعدی</span> <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 inline"><polyline points="15 18 9 12 15 6"></polyline></svg>',
+                    'screen_reader_text' => __('صفحه‌بندی پروژه‌ها', 'erfansanat'),
                 ]);
                 ?>
             </div>
@@ -148,6 +166,11 @@ $cities = get_terms([
         <?php endif; ?>
 
     </section>
+
+    <!-- Bottom CTA Section (BUG-INT-24) -->
+    <?php if (function_exists('es_is_on') ? es_is_on('arc_prj_cta', true) : true) : ?>
+        <?php get_template_part('template-parts/home/section-contact-cta'); ?>
+    <?php endif; ?>
 
 </main>
 

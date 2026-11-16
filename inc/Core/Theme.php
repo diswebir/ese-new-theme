@@ -59,6 +59,9 @@ class Theme {
         // Boot SEO & Schemas
         \ErfanSanat\Theme\SEO\SchemaManager::init();
 
+        // Boot SMS Authentication Engine
+        \ErfanSanat\Theme\SMS\AuthController::init();
+
         // Boot admin modules if in WP Admin
         if (is_admin()) {
             \ErfanSanat\Theme\Admin\ThemeOptions::init();
@@ -92,6 +95,141 @@ class Theme {
      */
     protected function initHooks(): void {
         add_action('after_setup_theme', [$this, 'setupTheme']);
+        add_filter('navigation_markup_template', [$this, 'filterPaginationMarkup'], 10, 2);
+
+        // WooCommerce account localization & Persian fallback filters
+        add_filter('woocommerce_account_orders_columns', [$this, 'filterAccountOrdersColumns'], 20);
+        add_filter('woocommerce_my_account_my_orders_actions', [$this, 'filterAccountOrdersActions'], 20, 2);
+        add_filter('gettext', [$this, 'translateWooCommerceStrings'], 20, 3);
+        add_filter('gettext_with_context', [$this, 'translateWooCommerceContextStrings'], 20, 4);
+    }
+
+    /**
+     * Translate WooCommerce account orders columns to Persian.
+     *
+     * @param array $columns Default columns.
+     * @return array
+     */
+    public function filterAccountOrdersColumns(array $columns = []): array {
+        return [
+            'order-number'  => 'شماره سفارش',
+            'order-date'    => 'تاریخ ثبت',
+            'order-status'  => 'وضعیت',
+            'order-total'   => 'مبلغ کل',
+            'order-actions' => 'عملیات',
+        ];
+    }
+
+    /**
+     * Translate WooCommerce account orders actions to Persian.
+     *
+     * @param array      $actions Default actions.
+     * @param mixed|null $order   Order object.
+     * @return array
+     */
+    public function filterAccountOrdersActions(array $actions, $order = null): array {
+        $labels = [
+            'view'   => 'مشاهده فاکتور',
+            'pay'    => 'پرداخت سفارش',
+            'cancel' => 'لغو سفارش',
+        ];
+        foreach ($actions as $key => &$action) {
+            if (isset($labels[$key])) {
+                $action['name'] = $labels[$key];
+            }
+        }
+        return $actions;
+    }
+
+    /**
+     * Fallback translation map for WooCommerce core strings when woocommerce-fa_IR.mo is missing.
+     *
+     * @param string $translation Translated text.
+     * @param string $text        Original text.
+     * @param string $domain      Text domain.
+     * @return string
+     */
+    public function translateWooCommerceStrings(string $translation, string $text, string $domain): string {
+        if ('woocommerce' !== $domain) {
+            return $translation;
+        }
+
+        static $wcTranslations = [
+            'Order' => 'شماره سفارش',
+            'Date' => 'تاریخ ثبت',
+            'Status' => 'وضعیت',
+            'Total' => 'مبلغ کل',
+            'Actions' => 'عملیات',
+            'View' => 'مشاهده فاکتور',
+            'Pay' => 'پرداخت سفارش',
+            'Cancel' => 'لغو سفارش',
+            'Previous' => 'صفحه قبلی',
+            'Next' => 'صفحه بعدی',
+            'Order details' => 'جزئیات فاکتور و اقلام سفارش',
+            'Product' => 'محصول / تجهیزات نوری',
+            'Subtotal:' => 'جمع جزء:',
+            'Shipping:' => 'روش ارسال باربری:',
+            'Payment method:' => 'نحوه تسویه حساب:',
+            'Username or email address' => 'نام کاربری یا نشانی ایمیل',
+            'Password' => 'کلمه عبور',
+            'Lost your password?' => 'رمز عبور خود را فراموش کرده‌اید؟',
+            'Remember me' => 'مرا به خاطر بسپار',
+            'Log in' => 'ورود به حساب کاربری',
+            'Register' => 'ثبت‌نام در سامانه',
+            'Username' => 'نام کاربری',
+            'Email address' => 'نشانی ایمیل',
+            'Save address' => 'ذخیره آدرس',
+            'Save changes' => 'ذخیره تغییرات حساب',
+            'Billing address' => 'نشانی صورت‌حساب',
+            'Shipping address' => 'نشانی تحویل کالا / کارگاه',
+            'Edit' => 'ویرایش',
+            'Add' => 'افزودن',
+            'Downloads' => 'اسناد و کاتالوگ‌ها',
+            'Addresses' => 'نشانی‌ها',
+            'Account details' => 'مشخصات حساب',
+            'Logout' => 'خروج از حساب',
+            'Dashboard' => 'پیشخوان کاربری',
+            'Orders' => 'سفارش‌های من',
+            'Note:' => 'یادداشت:',
+            'Order again' => 'سفارش مجدد',
+            'Reset password' => 'بازنشانی کلمه عبور',
+            'A password reset email has been sent.' => 'لینک بازنشانی کلمه عبور به ایمیل شما ارسال گردید.',
+            'A link to set a new password will be sent to your email address.' => 'لینک تنظیم کلمه عبور جدید به آدرس ایمیل شما ارسال خواهد شد.',
+        ];
+
+        return $wcTranslations[$text] ?? $translation;
+    }
+
+    /**
+     * Fallback translation map for WooCommerce context-based strings.
+     *
+     * @param string $translation Translated text.
+     * @param string $text        Original text.
+     * @param string $context     Context string.
+     * @param string $domain      Text domain.
+     * @return string
+     */
+    public function translateWooCommerceContextStrings(string $translation, string $text, string $context, string $domain): string {
+        if ('woocommerce' === $domain) {
+            if ('hash before order number' === $context && '#' === $text) {
+                return ''; // Prevent duplicate ## when template already prepends #
+            }
+        }
+        return $translation;
+    }
+
+    /**
+     * Filter the pagination markup template to ensure screen reader text is visually hidden with sr-only.
+     *
+     * @param string $template Default navigation markup.
+     * @param string $class    Navigation class.
+     * @return string
+     */
+    public function filterPaginationMarkup(string $template, string $class = ''): string {
+        return '<nav class="navigation %1$s" aria-label="%4$s">' .
+               '<h2 class="screen-reader-text sr-only">%2$s</h2>' .
+               '<div class="nav-links">%3$s</div>' .
+               '</nav>';
     }
 
     /**

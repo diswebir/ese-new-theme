@@ -1,0 +1,14 @@
+{
+  "name": "sanirma-theme",
+  "version": "1.0.0",
+  "description": "Build script for the Sanirma WordPress theme stylesheet (Tailwind CSS v4).",
+  "private": true,
+  "scripts": {
+    "build:css": "tailwindcss -i ./assets/css/src/tailwind-input.css -o ./assets/css/tailwind.css --minify",
+    "watch:css": "tailwindcss -i ./assets/css/src/tailwind-input.css -o ./assets/css/tailwind.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.0.0",
+    "tailwindcss": "^4.0.0"
+  }
+}

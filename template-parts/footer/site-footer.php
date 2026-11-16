@@ -84,11 +84,11 @@ $workingHours = es_option('working_hours', 'شنبه تا پنجشنبه — ۷ 
                 </div>
                 <div class="flex items-center gap-2.5">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-phone h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"></path></svg>
-                    <a href="tel:<?php echo esc_attr(preg_replace('/[^0-9]/', '', $phoneFactory)); ?>" class="font-bold text-slate-800 hover:text-emerald-700"><?php echo esc_html($phoneFactory); ?></a>
+                    <a href="tel:<?php echo esc_attr(function_exists('es_clean_phone') ? es_clean_phone($phoneFactory) : preg_replace('/[^0-9+]/', '', $phoneFactory)); ?>" class="font-bold text-slate-800 hover:text-emerald-700"><?php echo esc_html($phoneFactory); ?></a>
                 </div>
                 <div class="flex items-center gap-2.5">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-phone h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"></path></svg>
-                    <a href="tel:<?php echo esc_attr(preg_replace('/[^0-9]/', '', $phoneSales)); ?>" class="hover:text-emerald-700"><?php printf(esc_html__('مدیر فروش (آقای محمدعلی قربانی): %s', 'erfansanat'), esc_html($phoneSales)); ?></a>
+                    <a href="tel:<?php echo esc_attr(function_exists('es_clean_phone') ? es_clean_phone($phoneSales) : preg_replace('/[^0-9+]/', '', $phoneSales)); ?>" class="hover:text-emerald-700"><?php printf(esc_html__('مدیر فروش (آقای محمدعلی قربانی): %s', 'erfansanat'), esc_html($phoneSales)); ?></a>
                 </div>
                 <div class="flex items-center gap-2.5">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-mail h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"></path><rect x="2" y="4" width="20" height="16" rx="2"></rect></svg>

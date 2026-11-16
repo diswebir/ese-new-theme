@@ -23,6 +23,45 @@ class TaxonomyMetaboxes {
     }
 
     /**
+     * Helper to decode meta value whether stored as JSON, serialized array, or plain string.
+     *
+     * @param mixed $raw
+     * @return mixed
+     */
+    public static function decodeMeta(mixed $raw): mixed {
+        if (is_array($raw)) {
+            return $raw;
+        }
+
+        if (is_string($raw)) {
+            $trimmed = trim($raw);
+            if (empty($trimmed)) {
+                return [];
+            }
+
+            // Check if serialized PHP
+            $isSerialized = function_exists('is_serialized') 
+                ? is_serialized($raw) 
+                : (strpos($raw, 'a:') === 0 || strpos($raw, 's:') === 0 || strpos($raw, 'O:') === 0);
+
+            if ($isSerialized) {
+                $unserialized = @unserialize($raw);
+                if ($unserialized !== false) {
+                    return $unserialized;
+                }
+            }
+
+            // Check if JSON
+            $decoded = json_decode($raw, true);
+            if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+                return $decoded;
+            }
+        }
+
+        return $raw;
+    }
+
+    /**
      * Register taxonomy hooks.
      */
     public function registerHooks(): void {
@@ -69,23 +108,16 @@ class TaxonomyMetaboxes {
     public function renderEditFields(\WP_Term $term): void {
         wp_nonce_field(self::NONCE_ACTION, self::NONCE_NAME);
 
-        $thumbnailId = get_term_meta($term->term_id, 'thumbnail', true);
+        $thumbnailId = get_term_meta($term->term_id, 'thumbnail_id', true);
+        if (empty($thumbnailId)) {
+            $thumbnailId = get_term_meta($term->term_id, 'thumbnail', true);
+        }
         $thumbnailUrl = $thumbnailId ? wp_get_attachment_image_url((int) $thumbnailId, 'thumbnail') : '';
 
         $faqRaw = get_term_meta($term->term_id, 'faq', true);
-        $faqList = [];
-        if (is_array($faqRaw)) {
-            $faqList = $faqRaw;
-        } elseif (is_string($faqRaw) && !empty($faqRaw)) {
-            $maybe = maybe_unserialize($faqRaw);
-            if (is_array($maybe)) {
-                $faqList = $maybe;
-            } else {
-                $decoded = json_decode($faqRaw, true);
-                if (is_array($decoded)) {
-                    $faqList = $decoded;
-                }
-            }
+        $faqList = self::decodeMeta($faqRaw);
+        if (!is_array($faqList)) {
+            $faqList = [];
         }
         ?>
         <tr class="form-field term-thumbnail-wrap">
@@ -113,20 +145,23 @@ class TaxonomyMetaboxes {
             <td>
                 <div id="es-cat-faq-container" style="max-width: 700px; margin-bottom: 12px;">
                     <?php if (!empty($faqList)) : ?>
-                        <?php foreach ($faqList as $idx => $item) : 
+                        <?php 
+                        $qCounter = 0;
+                        foreach ($faqList as $idx => $item) : 
+                            $qCounter++;
                             $q = $item['name_question'] ?? '';
                             $a = $item['answer_question'] ?? '';
                         ?>
                             <div class="es-faq-item" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px; margin-bottom: 10px;">
                                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                                    <strong><?php echo esc_html(sprintf(__('پرسش %d', 'erfansanat'), $idx + 1)); ?></strong>
+                                    <strong><?php echo esc_html(sprintf(__('پرسش %d', 'erfansanat'), $qCounter)); ?></strong>
                                     <button type="button" class="button button-link-delete es-remove-faq-btn" style="color: #ef4444;"><?php esc_html_e('حذف', 'erfansanat'); ?></button>
                                 </div>
                                 <div style="margin-bottom: 8px;">
                                     <label style="display: block; font-size: 12px; margin-bottom: 4px;"><?php esc_html_e('عنوان پرسش (name_question):', 'erfansanat'); ?></label>
                                     <input type="text" name="es_tax_faq[<?php echo esc_attr($idx); ?>][name_question]" value="<?php echo esc_attr($q); ?>" style="width: 100%;">
                                 </div>
-                                <div>
+                                <div style="margin-bottom: 8px;">
                                     <label style="display: block; font-size: 12px; margin-bottom: 4px;"><?php esc_html_e('پاسخ کامل (answer_question):', 'erfansanat'); ?></label>
                                     <textarea name="es_tax_faq[<?php echo esc_attr($idx); ?>][answer_question]" rows="3" style="width: 100%;"><?php echo esc_textarea($a); ?></textarea>
                                 </div>
@@ -152,6 +187,11 @@ class TaxonomyMetaboxes {
         document.addEventListener('DOMContentLoaded', function() {
             // Upload button handler
             const uploadBtn = document.querySelector('.es-tax-upload-btn');
+            const previewEl = document.getElementById('es-tax-thumb-preview');
+            if (previewEl && uploadBtn) {
+                previewEl.style.cursor = 'pointer';
+                previewEl.addEventListener('click', function() { uploadBtn.click(); });
+            }
             if (uploadBtn) {
                 uploadBtn.addEventListener('click', function(e) {
                     e.preventDefault();
@@ -229,10 +269,11 @@ class TaxonomyMetaboxes {
             return;
         }
 
-        // Save thumbnail
+        // Save thumbnail and sync with WooCommerce thumbnail_id (BUG-OPT-51)
         if (isset($_POST['es_tax_meta']['thumbnail'])) {
             $thumbnailId = (int) $_POST['es_tax_meta']['thumbnail'];
             update_term_meta($termId, 'thumbnail', $thumbnailId);
+            update_term_meta($termId, 'thumbnail_id', $thumbnailId);
         }
 
         // Save FAQ repeater

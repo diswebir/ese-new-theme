@@ -17,6 +17,16 @@ while (have_posts()) :
     $englishTitle = get_post_meta($productId, 'english_titl', true);
     $subtitle     = get_post_meta($productId, 'zireonvan', true);
     $beforeSale   = get_post_meta($productId, 'before-sale-c', true);
+    $catalogFile  = get_post_meta($productId, 'product-catalog-file', true);
+    $catalogUrl   = '';
+
+    if (!empty($catalogFile)) {
+        if (is_numeric($catalogFile)) {
+            $catalogUrl = wp_get_attachment_url((int) $catalogFile);
+        } elseif (is_string($catalogFile)) {
+            $catalogUrl = $catalogFile;
+        }
+    }
 
     // Categories for breadcrumb
     $terms = get_the_terms($productId, 'product_cat');
@@ -41,6 +51,9 @@ while (have_posts()) :
     if (empty($usages)) {
         $usages = ['آذین‌بندی درختان و بلوارها', 'نورپردازی پل‌ها و تقاطع‌ها', 'تونل‌های نوری و سازه‌های شهری'];
     }
+
+    do_action('woocommerce_before_main_content');
+    do_action('woocommerce_before_single_product');
 ?>
 
 <main id="main-content" class="min-h-screen bg-slate-50/50">
@@ -100,10 +113,12 @@ while (have_posts()) :
     <!-- Section 2: Product Presentation (Gallery & Summary) -->
     <section class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
         <div class="grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
-            <div class="space-y-4 lg:col-span-7">
+            <div class="space-y-6 lg:col-span-7">
+                <?php do_action('woocommerce_before_single_product_summary'); ?>
                 <?php get_template_part('template-parts/product/gallery'); ?>
             </div>
             <?php get_template_part('template-parts/product/summary'); ?>
+            <?php do_action('woocommerce_after_single_product_summary'); ?>
         </div>
     </section>
 
@@ -112,14 +127,33 @@ while (have_posts()) :
         <div class="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-xs">
             <!-- Tabs Navigation -->
             <div class="flex gap-2 overflow-x-auto no-scrollbar border-b border-slate-100 bg-slate-50/70 p-3 sm:flex-wrap sm:px-6">
+                <!-- Tab 1: معرفی و کاربردها -->
+                <?php if (function_exists('es_is_on') ? es_is_on('spd_content', true) : true) : ?>
                 <button type="button" data-prod-tab-btn="desc" class="es-pdp-tab-btn flex shrink-0 items-center gap-2 rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-[13px] font-extrabold transition-all cursor-pointer whitespace-nowrap bg-emerald-800 text-white shadow-sm" data-tab-target="desc">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path><path d="M20 2v4"></path><path d="M22 4h-4"></path><circle cx="4" cy="20" r="2"></circle></svg>
-                    <span>معرفی و کاربردها</span>
+                    <span><?php echo esc_html(function_exists('es_opt') ? es_opt('spd_content_title', 'معرفی و کاربردها') : 'معرفی و کاربردها'); ?></span>
                 </button>
+                <?php endif; ?>
+
+                <!-- Tab 2: مشخصات فنی و شناسه‌ها -->
                 <button type="button" data-prod-tab-btn="specs" class="es-pdp-tab-btn flex shrink-0 items-center gap-2 rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-[13px] font-extrabold transition-all cursor-pointer whitespace-nowrap text-slate-600 hover:bg-emerald-100/60 hover:text-emerald-900" data-tab-target="specs">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-emerald-700" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="M12 11h4"></path><path d="M12 16h4"></path><path d="M8 11h.01"></path><path d="M8 16h.01"></path></svg>
-                    <span><?php echo esc_html(es_opt('specs_tab_title', 'مشخصات فنی و شناسه‌ها')); ?></span>
+                    <span><?php echo esc_html(function_exists('es_opt') ? (es_opt('spd_specs', '') ?: es_opt('specs_tab_title', 'مشخصات فنی و شناسه‌ها')) : 'مشخصات فنی و شناسه‌ها'); ?></span>
                 </button>
+
+                <!-- Tab 3: نصب و نگهداری -->
+                <button type="button" data-prod-tab-btn="install" class="es-pdp-tab-btn flex shrink-0 items-center gap-2 rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-[13px] font-extrabold transition-all cursor-pointer whitespace-nowrap text-slate-600 hover:bg-emerald-100/60 hover:text-emerald-900" data-tab-target="install">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-emerald-700" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"></path></svg>
+                    <span>نصب و نگهداری</span>
+                </button>
+
+                <!-- Tab 4: کاتالوگ و فایل‌ها -->
+                <button type="button" data-prod-tab-btn="docs" class="es-pdp-tab-btn flex shrink-0 items-center gap-2 rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-[13px] font-extrabold transition-all cursor-pointer whitespace-nowrap text-slate-600 hover:bg-emerald-100/60 hover:text-emerald-900" data-tab-target="docs">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-emerald-700" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>
+                    <span>کاتالوگ و فایل‌ها</span>
+                </button>
+
+                <!-- Tab 5: نظرات کاربران -->
                 <button type="button" data-prod-tab-btn="reviews" class="es-pdp-tab-btn flex shrink-0 items-center gap-2 rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-[13px] font-extrabold transition-all cursor-pointer whitespace-nowrap text-slate-600 hover:bg-emerald-100/60 hover:text-emerald-900" data-tab-target="reviews">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-emerald-700" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path></svg>
                     <span>نظرات کاربران</span>
@@ -188,7 +222,143 @@ while (have_posts()) :
                     <?php get_template_part('template-parts/product/specs-table'); ?>
                 </div>
 
-                <!-- Panel 3: Reviews -->
+                <!-- Panel 3: Installation & Maintenance -->
+                <div id="tab-panel-install" data-prod-tab-panel="install" class="es-tab-panel hidden">
+                    <div class="space-y-8">
+                        <div>
+                            <h3 class="mb-4 flex items-center gap-2 text-lg font-extrabold text-slate-900">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-emerald-700" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"></path></svg>
+                                <span>مراحل نصب و راه‌اندازی</span>
+                            </h3>
+                            <div class="grid gap-3 sm:grid-cols-2">
+                                <div class="flex items-start gap-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4">
+                                    <span class="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-emerald-700 text-xs font-extrabold text-white">۱</span>
+                                    <p class="text-[13.5px] leading-7 text-slate-700">مسیر عبور و موقعیت قرارگیری محصول را روی سازه، پل، تیر یا بدنه المان مشخص و ایمن‌سازی کنید.</p>
+                                </div>
+                                <div class="flex items-start gap-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4">
+                                    <span class="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-emerald-700 text-xs font-extrabold text-white">۲</span>
+                                    <p class="text-[13.5px] leading-7 text-slate-700">محصول را با بست‌ها و پایه‌های مخصوص ضد UV صنعتی بدون کشش یا فشار بیش از حد به کابل‌ها و بدنه مهار نمایید.</p>
+                                </div>
+                                <div class="flex items-start gap-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4">
+                                    <span class="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-emerald-700 text-xs font-extrabold text-white">۳</span>
+                                    <p class="text-[13.5px] leading-7 text-slate-700">سوکت‌های تغذیه و دیتا را در جعبه تقسیم ضدآب (IP68) به منبع تغذیه ۲۲۰ ولت استاندارد دارای ارت متصل فرمایید.</p>
+                                </div>
+                                <div class="flex items-start gap-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4">
+                                    <span class="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-emerald-700 text-xs font-extrabold text-white">۴</span>
+                                    <p class="text-[13.5px] leading-7 text-slate-700">پیش از راه‌اندازی و برق‌دار کردن نهایی سیستم، مدار کنترل مرکزی و کلید حفاظت جان (RCD) را تست بفرمایید.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid gap-6 md:grid-cols-2">
+                            <div class="rounded-2xl border border-emerald-100 bg-emerald-50/40 p-6">
+                                <h4 class="mb-3 flex items-center gap-2 text-sm font-extrabold text-slate-900">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4.5 w-4.5 text-emerald-700" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>
+                                    <span>نگهداری و سرویس دوره‌ای</span>
+                                </h4>
+                                <ul class="space-y-2.5 text-[13px] leading-7 text-slate-700">
+                                    <li class="flex items-start gap-2">
+                                        <span class="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600"></span>
+                                        <span>هر ۶ ماه یکبار اتصالات و کانکتورها را از نظر رطوبت و سلامت درزبندی بررسی کنید.</span>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <span class="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600"></span>
+                                        <span>سطح حباب‌ها و قاب نوری را با پارچه نرم و بدون مواد شوینده اسیدی یا ساینده تمیز کنید.</span>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <span class="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600"></span>
+                                        <span>ولتاژ ورودی و راندمان سیستم را به صورت دوره‌ای توسط تکنسین فنی کنترل نمایید.</span>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <div class="rounded-2xl border border-amber-200/80 bg-amber-50/50 p-6">
+                                <h4 class="mb-3 flex items-center gap-2 text-sm font-extrabold text-amber-950">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4.5 w-4.5 text-amber-600" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>
+                                    <span>نکات ایمنی ضروری</span>
+                                </h4>
+                                <ul class="space-y-2.5 text-[13px] leading-7 text-slate-700">
+                                    <li class="flex items-start gap-2">
+                                        <span class="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500"></span>
+                                        <span>قبل از هرگونه اقدام روی سیستم یا کابل‌کشی، برق مدار را کاملاً قطع کنید.</span>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <span class="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500"></span>
+                                        <span>در سازه‌های فلزی، حتماً سیستم ارت استاندارد و محافظ جان (RCD) را اجرا نمایید.</span>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <span class="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500"></span>
+                                        <span>از اضافه بار بر روی خروجی ترانس‌ها و اتصال سری بیش از حد مجاز خودداری فرمایید.</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panel 4: Catalog & Technical Downloads -->
+                <div id="tab-panel-docs" data-prod-tab-panel="docs" class="es-tab-panel hidden">
+                    <div>
+                        <h3 class="mb-5 text-lg font-extrabold text-slate-900">فایل‌های فنی، کاتالوگ و نقشه‌های اجرایی</h3>
+                        <div class="grid gap-4 md:grid-cols-3">
+                            <!-- Catalog Card -->
+                            <a href="<?php echo esc_url($catalogUrl ?: home_url('/contact/')); ?>" <?php echo !empty($catalogUrl) ? 'target="_blank" download' : ''; ?> class="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50/60 p-5 transition-all hover:border-emerald-400 hover:bg-white hover:shadow-md">
+                                <div>
+                                    <div class="mb-4 flex items-center justify-between">
+                                        <span class="grid h-11 w-11 place-items-center rounded-xl bg-emerald-100 text-emerald-800 transition-colors group-hover:bg-emerald-700 group-hover:text-white">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>
+                                        </span>
+                                        <span class="rounded-md bg-slate-200/80 px-2.5 py-1 text-[10px] font-black text-slate-700">PDF</span>
+                                    </div>
+                                    <div class="text-sm font-extrabold text-slate-900 group-hover:text-emerald-800">کاتالوگ فنی <?php the_title(); ?></div>
+                                    <div class="mt-1 text-xs text-slate-500">مشخصات کامل، استانداردها و رنگ‌بندی — PDF</div>
+                                </div>
+                                <div class="mt-5 flex items-center gap-1.5 text-xs font-extrabold text-emerald-700">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>
+                                    <span>دریافت فایل کاتالوگ</span>
+                                </div>
+                            </a>
+
+                            <!-- DWG Execution Drawings Card -->
+                            <a href="<?php echo esc_url(home_url('/contact/')); ?>" class="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50/60 p-5 transition-all hover:border-emerald-400 hover:bg-white hover:shadow-md">
+                                <div>
+                                    <div class="mb-4 flex items-center justify-between">
+                                        <span class="grid h-11 w-11 place-items-center rounded-xl bg-emerald-100 text-emerald-800 transition-colors group-hover:bg-emerald-700 group-hover:text-white">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="m5 12-3 3 3 3"></path><path d="m9 18 3-3-3-3"></path></svg>
+                                        </span>
+                                        <span class="rounded-md bg-slate-200/80 px-2.5 py-1 text-[10px] font-black text-slate-700">DWG</span>
+                                    </div>
+                                    <div class="text-sm font-extrabold text-slate-900 group-hover:text-emerald-800">نقشه ابعاد و جزئیات اجرایی CAD</div>
+                                    <div class="mt-1 text-xs text-slate-500">ویژه دفاتر فنی مهندسی و مشاوران — DWG</div>
+                                </div>
+                                <div class="mt-5 flex items-center gap-1.5 text-xs font-extrabold text-emerald-700">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>
+                                    <span>درخواست فایل DWG</span>
+                                </div>
+                            </a>
+
+                            <!-- Installation Guide PDF Card -->
+                            <a href="<?php echo esc_url($catalogUrl ?: home_url('/contact/')); ?>" <?php echo !empty($catalogUrl) ? 'target="_blank" download' : ''; ?> class="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50/60 p-5 transition-all hover:border-emerald-400 hover:bg-white hover:shadow-md">
+                                <div>
+                                    <div class="mb-4 flex items-center justify-between">
+                                        <span class="grid h-11 w-11 place-items-center rounded-xl bg-emerald-100 text-emerald-800 transition-colors group-hover:bg-emerald-700 group-hover:text-white">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>
+                                        </span>
+                                        <span class="rounded-md bg-slate-200/80 px-2.5 py-1 text-[10px] font-black text-slate-700">PDF</span>
+                                    </div>
+                                    <div class="text-sm font-extrabold text-slate-900 group-hover:text-emerald-800">دستورالعمل جامع نصب و راه‌اندازی</div>
+                                    <div class="mt-1 text-xs text-slate-500">فایل PDF راهنمای گام‌به‌گام و نکات ایمنی</div>
+                                </div>
+                                <div class="mt-5 flex items-center gap-1.5 text-xs font-extrabold text-emerald-700">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>
+                                    <span>دریافت راهنمای نصب</span>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panel 5: Reviews -->
                 <div id="tab-panel-reviews" data-prod-tab-panel="reviews" class="es-tab-panel hidden">
                     <div class="space-y-6">
                         <h3 class="text-lg font-black text-slate-900">دیدگاه‌ها و نظرات کاربران</h3>
@@ -204,37 +374,6 @@ while (have_posts()) :
             </div>
         </div>
     </section>
-
-    <!-- Tab Switching Script -->
-    <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const tabBtns = document.querySelectorAll('.es-pdp-tab-btn');
-        const panels  = document.querySelectorAll('.es-tab-panel');
-
-        tabBtns.forEach(btn => {
-            btn.addEventListener('click', function() {
-                const target = this.dataset.tabTarget;
-
-                tabBtns.forEach(b => {
-                    b.classList.remove('bg-emerald-800', 'text-white', 'shadow-sm');
-                    b.classList.add('text-slate-600', 'hover:bg-emerald-100/60', 'hover:text-emerald-900');
-                });
-                this.classList.add('bg-emerald-800', 'text-white', 'shadow-sm');
-                this.classList.remove('text-slate-600', 'hover:bg-emerald-100/60', 'hover:text-emerald-900');
-
-                panels.forEach(p => {
-                    p.classList.add('hidden');
-                    p.classList.remove('block');
-                });
-                const activePanel = document.getElementById('tab-panel-' + target);
-                if (activePanel) {
-                    activePanel.classList.remove('hidden');
-                    activePanel.classList.add('block');
-                }
-            });
-        });
-    });
-    </script>
 
     <!-- Section 4: Related Projects -->
     <?php
@@ -310,7 +449,7 @@ while (have_posts()) :
             <div class="mx-auto max-w-6xl px-5 lg:px-8">
                 <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
                     <div>
-                        <h2 class="text-xl font-extrabold text-slate-900 sm:text-2xl">محصولات مشابه و مکمل</h2>
+                        <h2 class="text-xl font-extrabold text-slate-900 sm:text-2xl"><?php echo esc_html(function_exists('es_opt') ? es_opt('sp_related_title', 'محصولات مشابه و مکمل') : 'محصولات مشابه و مکمل'); ?></h2>
                         <p class="mt-1 text-xs text-slate-500">پیشنهادات فنی مهندسی متناسب با پروژه شما</p>
                     </div>
                 </div>
@@ -328,9 +467,12 @@ while (have_posts()) :
         </section>
     <?php endif; ?>
 
+    <?php do_action('woocommerce_after_single_product'); ?>
+
 </main>
 
 <?php
+do_action('woocommerce_after_main_content');
 endwhile;
 
 get_footer();

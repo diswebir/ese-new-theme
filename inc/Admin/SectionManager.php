@@ -163,56 +163,52 @@ class SectionManager {
             return $defaults;
         }
 
-        // 1. Check if theme options has configured home_sections_order
+        // 1. Determine ordered list of sections
+        $ordered = [];
         $orderOpt = function_exists('es_opt') ? es_opt('home_sections_order', '') : '';
         if (!empty($orderOpt) && is_string($orderOpt)) {
             $slugs = array_filter(array_map('trim', explode(',', $orderOpt)));
-            $active = [];
             foreach ($slugs as $slug) {
                 if (isset($defaults[$slug])) {
-                    $toggleKey = 'section_' . str_replace('-', '_', $slug) . '_enabled';
-                    $isEnabled = function_exists('es_is_on') ? es_is_on($toggleKey, true) : true;
-                    if ($isEnabled) {
-                        $active[$slug] = $defaults[$slug];
-                    }
+                    $ordered[$slug] = $defaults[$slug];
                 }
             }
-            // Check for any defaults not in the order string
             foreach ($defaults as $slug => $sec) {
-                if (!in_array($slug, $slugs, true)) {
-                    $toggleKey = 'section_' . str_replace('-', '_', $slug) . '_enabled';
-                    $isEnabled = function_exists('es_is_on') ? es_is_on($toggleKey, true) : true;
-                    if ($isEnabled && !isset($active[$slug])) {
-                        $active[$slug] = $sec;
+                if (!isset($ordered[$slug])) {
+                    $ordered[$slug] = $sec;
+                }
+            }
+        } else {
+            $saved = function_exists('get_option') ? get_option(self::OPTION_KEY_PREFIX . $page, null) : null;
+            if (is_array($saved) && !empty($saved)) {
+                foreach ($saved as $item) {
+                    $id = $item['id'] ?? '';
+                    if (isset($defaults[$id])) {
+                        $ordered[$id] = $defaults[$id];
                     }
                 }
-            }
-            return $active;
-        }
-
-        // 2. Check legacy / alternative option key
-        $saved = function_exists('get_option') ? get_option(self::OPTION_KEY_PREFIX . $page, null) : null;
-        if (is_array($saved) && !empty($saved)) {
-            $active = [];
-            foreach ($saved as $item) {
-                $id = $item['id'] ?? '';
-                if (isset($defaults[$id])) {
-                    $section = $defaults[$id];
-                    $section['enabled'] = !empty($item['enabled']);
-                    if ($section['enabled']) {
-                        $active[$id] = $section;
+                foreach ($defaults as $id => $section) {
+                    if (!isset($ordered[$id])) {
+                        $ordered[$id] = $section;
                     }
                 }
+            } else {
+                $ordered = $defaults;
             }
-            foreach ($defaults as $id => $section) {
-                if (!isset($saved[$id]) && $section['enabled'] && !isset($active[$id])) {
-                    $active[$id] = $section;
-                }
-            }
-            return $active;
         }
 
-        return $defaults;
+        // 2. Filter every section by its individual toggle switch (Fix BUG-CORE-09)
+        $active = [];
+        foreach ($ordered as $slug => $sec) {
+            $toggleKey = 'section_' . str_replace('-', '_', $slug) . '_enabled';
+            $defaultState = $sec['enabled'] ?? true;
+            $isEnabled = function_exists('es_is_on') ? es_is_on($toggleKey, $defaultState) : $defaultState;
+            if ($isEnabled) {
+                $active[$slug] = $sec;
+            }
+        }
+
+        return $active;
     }
 
     /**

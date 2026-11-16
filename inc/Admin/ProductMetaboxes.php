@@ -100,6 +100,7 @@ class ProductMetaboxes {
 
         $zireonvan     = get_post_meta($post->ID, 'zireonvan', true);
         $englishTitl   = get_post_meta($post->ID, 'english_titl', true);
+        $factoryFeature= get_post_meta($post->ID, 'factory_feature', true);
         $beforeSaleC   = get_post_meta($post->ID, 'before-sale-c', true);
         $trueSale      = get_post_meta($post->ID, 'true_sale', true);
         if ($trueSale === '') {
@@ -143,6 +144,11 @@ class ProductMetaboxes {
                 <p>
                     <label style="display:block; font-weight:bold; margin-bottom:4px;">زیرعنوان فارسی محصول (zireonvan):</label>
                     <input type="text" name="es_meta[zireonvan]" value="<?php echo esc_attr($zireonvan); ?>" style="width: 100%; max-width: 600px;">
+                </p>
+                <p>
+                    <label style="display:block; font-weight:bold; margin-bottom:4px;">ویژگی فوتر کارت محصول / متن کارخانه (factory_feature):</label>
+                    <input type="text" name="es_meta[factory_feature]" value="<?php echo esc_attr($factoryFeature); ?>" placeholder="مثال: تولید کارخانه با عایق‌بندی تزریق مستقیم پلیمری" style="width: 100%; max-width: 600px;">
+                    <span style="display:block; color:#64748b; font-size:12px; margin-top:2px;">در صورت پر بودن، این متن در پایین کارت‌های محصول به عنوان ویژگی برجسته نمایش می‌یابد.</span>
                 </p>
                 <p>
                     <label style="display:block; font-weight:bold; margin-bottom:4px;">عنوان انگلیسی محصول (english_titl):</label>

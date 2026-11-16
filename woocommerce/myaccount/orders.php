@@ -1,0 +1,250 @@
+<?php
+/**
+ * Orders Template
+ *
+ * Shows user orders with modern Persian cards, tables, and status pills.
+ *
+ * @package ErfanSanat\Theme
+ */
+
+defined('ABSPATH') || exit;
+
+do_action('woocommerce_before_account_orders', $has_orders);
+?>
+
+<div class="es-orders-page space-y-6">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+        <div class="flex items-center gap-2.5">
+            <span class="grid h-9 w-9 place-items-center rounded-xl bg-emerald-50 text-emerald-700">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4.5 w-4.5"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+            </span>
+            <div>
+                <h2 class="text-base font-black text-slate-900 sm:text-lg">تاریخچه و وضعیت سفارشات</h2>
+                <p class="text-xs text-slate-500">لیست کلیه تجهیزات نوری و پروژه‌های ثبت‌شده توسط شما</p>
+            </div>
+        </div>
+    </div>
+
+    <?php if ($has_orders) : ?>
+
+        <!-- Desktop & Tablet Table (Hidden on small mobile) -->
+        <div class="hidden sm:block overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs">
+            <table class="woocommerce-orders-table woocommerce-MyAccount-orders shop_table shop_table_responsive my_account_orders account-orders-table w-full text-right text-xs">
+                <thead>
+                    <tr class="border-b border-slate-100 bg-slate-50/70 text-slate-500 font-extrabold">
+                        <?php
+                        $persianHeaders = [
+                            'order-number'  => 'شماره سفارش',
+                            'order-date'    => 'تاریخ ثبت',
+                            'order-status'  => 'وضعیت',
+                            'order-total'   => 'مبلغ کل',
+                            'order-actions' => 'عملیات',
+                        ];
+                        foreach (wc_get_account_orders_columns() as $column_id => $column_name) :
+                            $headerText = $persianHeaders[$column_id] ?? $column_name;
+                        ?>
+                            <th class="woocommerce-orders-table__header woocommerce-orders-table__header-<?php echo esc_attr($column_id); ?> py-3.5 px-4"><span class="nobr"><?php echo esc_html($headerText); ?></span></th>
+                        <?php endforeach; ?>
+                    </tr>
+                </thead>
+
+                <tbody class="divide-y divide-slate-100">
+                    <?php
+                    foreach ($customer_orders->orders as $customer_order) {
+                        $order      = wc_get_order($customer_order);
+                        $item_count = $order->get_item_count();
+                        $statusSlug = $order->get_status();
+                        $statusName = wc_get_order_status_name($statusSlug);
+
+                        $persianStatusMap = [
+                            'completed'  => 'تکمیل و تحویل شده',
+                            'processing' => 'در حال ساخت / آماده‌سازی',
+                            'on-hold'    => 'در انتظار تایید مالی',
+                            'pending'    => 'در انتظار پرداخت',
+                            'cancelled'  => 'لغو شده',
+                            'refunded'   => 'مسترد شده',
+                            'failed'     => 'ناموفق',
+                        ];
+                        $displayStatus = $persianStatusMap[$statusSlug] ?? $statusName;
+                        ?>
+                        <tr class="woocommerce-orders-table__row woocommerce-orders-table__row--status-<?php echo esc_attr($statusSlug); ?> order hover:bg-slate-50/70 transition-colors">
+                            <?php foreach (wc_get_account_orders_columns() as $column_id => $column_name) : ?>
+                                <td class="woocommerce-orders-table__cell woocommerce-orders-table__cell-<?php echo esc_attr($column_id); ?> py-3.5 px-4" data-title="<?php echo esc_attr($column_name); ?>">
+                                    <?php if (has_action('woocommerce_my_account_my_orders_column_' . $column_id)) : ?>
+                                        <?php do_action('woocommerce_my_account_my_orders_column_' . $column_id, $order); ?>
+
+                                    <?php elseif ('order-number' === $column_id) : ?>
+                                        <a href="<?php echo esc_url($order->get_view_order_url()); ?>" class="font-extrabold font-mono text-emerald-800 hover:text-emerald-950">
+                                            #<?php echo esc_html($order->get_order_number()); ?>
+                                        </a>
+
+                                    <?php elseif ('order-date' === $column_id) : ?>
+                                        <time datetime="<?php echo esc_attr($order->get_date_created()->date('c')); ?>" class="text-slate-600 font-medium">
+                                            <?php echo esc_html(wc_format_datetime($order->get_date_created())); ?>
+                                        </time>
+
+                                    <?php elseif ('order-status' === $column_id) : ?>
+                                        <span class="inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-extrabold es-order-status <?php
+                                            if (in_array($statusSlug, ['completed'], true)) {
+                                                echo 'bg-emerald-50 text-emerald-800 border border-emerald-200';
+                                            } elseif (in_array($statusSlug, ['processing'], true)) {
+                                                echo 'bg-sky-50 text-sky-800 border border-sky-200';
+                                            } elseif (in_array($statusSlug, ['on-hold', 'pending'], true)) {
+                                                echo 'bg-amber-50 text-amber-800 border border-amber-200';
+                                            } elseif (in_array($statusSlug, ['cancelled', 'failed'], true)) {
+                                                echo 'bg-rose-50 text-rose-800 border border-rose-200';
+                                            } elseif ('refunded' === $statusSlug) {
+                                                echo 'bg-slate-100 text-slate-700 border border-slate-200';
+                                            } else {
+                                                echo 'bg-slate-100 text-slate-700';
+                                            }
+                                        ?>">
+                                            <?php echo esc_html($displayStatus); ?>
+                                        </span>
+
+                                    <?php elseif ('order-total' === $column_id) : ?>
+                                        <div class="font-black text-slate-900">
+                                            <?php
+                                            /* translators: 1: formatted order total 2: total order items */
+                                            echo wp_kses_post($order->get_formatted_order_total());
+                                            ?>
+                                            <span class="block text-[10px] text-slate-400 font-normal">
+                                                (<?php echo esc_html((string) $item_count); ?> قلم کالا)
+                                            </span>
+                                        </div>
+
+                                    <?php elseif ('order-actions' === $column_id) : ?>
+                                        <div class="flex items-center gap-1.5 justify-end">
+                                            <?php
+                                            $actions = wc_get_account_orders_actions($order);
+                                            if (!empty($actions)) {
+                                                $actionLabels = [
+                                                    'view'   => 'مشاهده فاکتور',
+                                                    'pay'    => 'پرداخت سفارش',
+                                                    'cancel' => 'لغو سفارش',
+                                                ];
+                                                foreach ($actions as $key => $action) {
+                                                    $isView = ('view' === $key);
+                                                    $actionLabel = $actionLabels[$key] ?? ($action['name'] === 'View' ? 'مشاهده فاکتور' : $action['name']);
+                                                    echo '<a href="' . esc_url($action['url']) . '" class="inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-bold transition-colors ' . ($isView ? 'bg-emerald-50 text-emerald-800 hover:bg-emerald-600 hover:text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200') . ' woocommerce-button button ' . sanitize_html_class($key) . '">';
+                                                    if ($isView) {
+                                                        echo '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3"><path d="m15 18-6-6 6-6"></path></svg>';
+                                                    }
+                                                    echo esc_html($actionLabel);
+                                                    echo '</a>';
+                                                }
+                                            }
+                                            ?>
+                                        </div>
+                                    <?php endif; ?>
+                                </td>
+                            <?php endforeach; ?>
+                        </tr>
+                        <?php
+                    }
+                    ?>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Mobile Cards List (Visible only on small mobile) -->
+        <div class="space-y-3 sm:hidden">
+            <?php
+            foreach ($customer_orders->orders as $customer_order) {
+                $order      = wc_get_order($customer_order);
+                $statusSlug = $order->get_status();
+                $statusName = wc_get_order_status_name($statusSlug);
+                $persianStatusMap = [
+                    'completed'  => 'تکمیل و تحویل شده',
+                    'processing' => 'در حال ساخت / آماده‌سازی',
+                    'on-hold'    => 'در انتظار تایید مالی',
+                    'pending'    => 'در انتظار پرداخت',
+                    'cancelled'  => 'لغو شده',
+                    'refunded'   => 'مسترد شده',
+                    'failed'     => 'ناموفق',
+                ];
+                $displayStatus = $persianStatusMap[$statusSlug] ?? $statusName;
+                $viewUrl    = $order->get_view_order_url();
+                ?>
+                <div class="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                        <a href="<?php echo esc_url($viewUrl); ?>" class="font-extrabold font-mono text-emerald-800 text-sm">
+                            #<?php echo esc_html($order->get_order_number()); ?>
+                        </a>
+                        <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[10.5px] font-extrabold <?php
+                            if (in_array($statusSlug, ['completed'], true)) {
+                                echo 'bg-emerald-50 text-emerald-800 border border-emerald-200';
+                            } elseif (in_array($statusSlug, ['processing'], true)) {
+                                echo 'bg-sky-50 text-sky-800 border border-sky-200';
+                            } elseif (in_array($statusSlug, ['on-hold', 'pending'], true)) {
+                                echo 'bg-amber-50 text-amber-800 border border-amber-200';
+                            } elseif (in_array($statusSlug, ['cancelled', 'failed'], true)) {
+                                echo 'bg-rose-50 text-rose-800 border border-rose-200';
+                            } elseif ('refunded' === $statusSlug) {
+                                echo 'bg-slate-100 text-slate-700 border border-slate-200';
+                            } else {
+                                echo 'bg-slate-100 text-slate-700';
+                            }
+                        ?>">
+                            <?php echo esc_html($displayStatus); ?>
+                        </span>
+                    </div>
+
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="text-slate-400">تاریخ:</span>
+                        <span class="font-medium text-slate-700"><?php echo esc_html(wc_format_datetime($order->get_date_created())); ?></span>
+                    </div>
+
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="text-slate-400">مبلغ نهایی:</span>
+                        <span class="font-black text-slate-900"><?php echo wp_kses_post($order->get_formatted_order_total()); ?></span>
+                    </div>
+
+                    <div class="pt-1">
+                        <a href="<?php echo esc_url($viewUrl); ?>" class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-50 py-2.5 text-xs font-black text-emerald-800 transition-colors hover:bg-emerald-600 hover:text-white">
+                            <span>مشاهده فاکتور و پیگیری سفارش</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5"><path d="m15 18-6-6 6-6"></path></svg>
+                        </a>
+                    </div>
+                </div>
+            <?php } ?>
+        </div>
+
+        <?php do_action('woocommerce_before_account_orders_pagination'); ?>
+
+        <?php if (1 < $customer_orders->max_num_pages) : ?>
+            <div class="woocommerce-pagination woocommerce-pagination--without-numbers woocommerce-Pagination flex justify-center gap-2 pt-4">
+                <?php if (1 !== $current_page) : ?>
+                    <a class="woocommerce-button woocommerce-button--previous woocommerce-Button woocommerce-Button--previous button rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50" href="<?php echo esc_url(wc_get_endpoint_url('orders', $current_page - 1)); ?>">
+                        صفحه قبلی
+                    </a>
+                <?php endif; ?>
+
+                <?php if (intval($customer_orders->max_num_pages) !== $current_page) : ?>
+                    <a class="woocommerce-button woocommerce-button--next woocommerce-Button woocommerce-Button--next button rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50" href="<?php echo esc_url(wc_get_endpoint_url('orders', $current_page + 1)); ?>">
+                        صفحه بعدی
+                    </a>
+                <?php endif; ?>
+            </div>
+        <?php endif; ?>
+
+    <?php else : ?>
+        <div class="rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 p-12 text-center">
+            <span class="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-white text-slate-400 border border-slate-200">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+            </span>
+            <p class="text-xs font-bold text-slate-700">هنوز سفارشی توسط شما ثبت نگردیده است.</p>
+            <p class="text-[11px] text-slate-400 mt-1">می‌توانید از بخش فروشگاه محصولات نوری مورد نظر خود را انتخاب فرمایید.</p>
+            <div class="mt-5">
+                <a href="<?php echo esc_url(function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/')); ?>" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-5 py-2.5 text-xs font-black text-white transition-colors hover:bg-emerald-800 shadow-sm">
+                    <span>مشاهده محصولات و ثبت سفارش</span>
+                </a>
+            </div>
+        </div>
+    <?php endif; ?>
+
+</div>
+
+<?php do_action('woocommerce_after_account_orders', $has_orders); ?>

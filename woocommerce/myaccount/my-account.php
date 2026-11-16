@@ -8,9 +8,12 @@
 defined('ABSPATH') || exit;
 
 $currentUser = wp_get_current_user();
+$accountTitle = function_exists('es_opt') ? es_opt('myaccount_title', 'خوش آمدید، ' . ($currentUser->display_name ?: 'کاربر گرامی')) : 'خوش آمدید، ' . ($currentUser->display_name ?: 'کاربر گرامی');
+$accountDesc  = function_exists('es_opt') ? es_opt('myaccount_desc', 'میز کار اختصاصی، سفارش‌ها، استعلام‌های قیمت و اسناد فنی') : 'میز کار اختصاصی، سفارش‌ها، استعلام‌های قیمت و اسناد فنی';
+$supportDesc  = function_exists('es_opt') ? es_opt('myaccount_support_desc', 'در صورت نیاز به پیگیری فوری یا تغییر آدرس باربری با واحد فروش تماس حاصل فرمایید.') : 'در صورت نیاز به پیگیری فوری یا تغییر آدرس باربری با واحد فروش تماس حاصل فرمایید.';
 ?>
 
-<div class="woocommerce mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+<div class="woocommerce es-myaccount-container w-full">
 
     <!-- Account Header Banner -->
     <div class="mb-8 rounded-3xl border border-emerald-100 bg-gradient-to-l from-emerald-50 via-white to-white p-6 shadow-xs flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -23,7 +26,7 @@ $currentUser = wp_get_current_user();
                     خوش آمدید، <?php echo esc_html($currentUser->display_name ?: 'کاربر گرامی'); ?>
                 </h1>
                 <p class="text-xs text-slate-500 mt-0.5">
-                    میز کار اختصاصی، سفارش‌ها، استعلام‌های قیمت و اسناد فنی
+                    <?php echo esc_html($accountDesc); ?>
                 </p>
             </div>
         </div>
@@ -37,11 +40,11 @@ $currentUser = wp_get_current_user();
     </div>
 
     <!-- Two-Column Layout -->
-    <div class="grid items-start gap-8 lg:grid-cols-12">
+    <div class="grid items-start gap-6 lg:grid-cols-12 lg:gap-8">
 
-        <!-- Navigation Sidebar (Col 3) -->
-        <aside class="space-y-4 lg:col-span-3">
-            <div class="rounded-3xl border border-slate-200/90 bg-white p-4 shadow-xs">
+        <!-- Navigation Sidebar (Col 4 on lg, Col 3 on xl) -->
+        <aside class="space-y-4 lg:col-span-4 xl:col-span-3">
+            <div class="rounded-3xl border border-slate-200/90 bg-white p-3.5 sm:p-4 shadow-xs overflow-hidden">
                 <?php
                 /**
                  * My Account navigation.
@@ -53,19 +56,23 @@ $currentUser = wp_get_current_user();
             </div>
 
             <!-- Support Box -->
+            <?php
+            $supportPhone      = function_exists('es_opt') ? (es_opt('myaccount_support_phone', '') ?: es_opt('phone_factory', '۰۳۱-۹۱۰۹۱۰۱۱')) : '۰۳۱-۹۱۰۹۱۰۱۱';
+            $supportPhoneClean = function_exists('es_clean_phone') ? es_clean_phone($supportPhone) : preg_replace('/[^0-9+]/', '', $supportPhone);
+            ?>
             <div class="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4 text-xs space-y-2">
                 <div class="font-extrabold text-emerald-950 flex items-center gap-1.5">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-emerald-700"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
                     <span>پشتیبانی سفارشات:</span>
                 </div>
-                <p class="text-slate-600 leading-5">در صورت نیاز به پیگیری فوری یا تغییر آدرس باربری با واحد فروش تماس حاصل فرمایید.</p>
-                <a href="tel:03191091011" class="font-black text-emerald-800 block hover:underline">۰۳۱-۹۱۰۹۱۰۱۱</a>
+                <p class="text-slate-600 leading-5"><?php echo esc_html($supportDesc); ?></p>
+                <a href="tel:<?php echo esc_attr($supportPhoneClean); ?>" class="font-black text-emerald-800 block hover:underline"><?php echo esc_html($supportPhone); ?></a>
             </div>
         </aside>
 
-        <!-- Account Content (Col 9) -->
-        <main class="lg:col-span-9">
-            <div class="woocommerce-MyAccount-content rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-xs">
+        <!-- Account Content (Col 8 on lg, Col 9 on xl) -->
+        <main class="lg:col-span-8 xl:col-span-9 min-w-0">
+            <div class="woocommerce-MyAccount-content rounded-3xl border border-slate-200/90 bg-white shadow-xs">
                 <?php
                 /**
                  * My Account content.

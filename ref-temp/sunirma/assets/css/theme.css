@@ -1,0 +1,436 @@
+/**
+ * Sanirma theme additions on top of the compiled utility stylesheet.
+ */
+
+/* Smart surfaces keep their own contrast tokens, including translucent accents. */
+.snr-smart-card, .snr-smart-faq { background: color-mix(in srgb, var(--snr-section-bg, var(--color-cream)) 96%, var(--color-ink)); }
+.snr-smart-overlay { background: var(--color-night-900); --snr-brand-text: var(--snr-accent-bg); --snr-muted-fg: var(--snr-muted); color: var(--color-cream); }
+.sanirma-smart .grid > *, .sanirma-smart-page .grid > * { min-width: 0; }
+.sanirma-smart, .sanirma-smart-page { overflow-wrap: anywhere; }
+.sanirma-smart svg, .sanirma-smart-page svg { flex-shrink: 0; }
+.snr-smart-point, .snr-smart-feature-icon { color: var(--snr-ink, var(--color-ink)); background: color-mix(in srgb, var(--color-solar) 12%, var(--snr-section-bg, var(--color-cream))); }
+.snr-smart-feature { padding-bottom: 2rem; border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent); }
+.snr-smart-feature:last-child { border-bottom: 0; padding-bottom: 0; }
+.snr-smart-feature:not(:has(img)) { grid-template-columns: minmax(0, 1fr); }
+.snr-smart-stats { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+.sanirma-smart-page .snr-smart-faq .sanirma-acc__btn { color: var(--snr-ink, var(--color-ink)); background: transparent; transition: background-color .2s; }
+.sanirma-smart-page .snr-smart-faq .sanirma-acc__btn:is(:hover, :focus-visible, [aria-expanded="true"]) { background: var(--snr-section-bg, var(--color-cream)); color: var(--snr-ink, var(--color-ink)); }
+.sanirma-smart-page .snr-smart-faq .sanirma-acc__icon { background: var(--color-solar); color: var(--snr-on-solar, var(--color-ink)); }
+.snr-smart-button { background: var(--color-ink); color: var(--snr-on-ink, var(--color-cream)); text-align: center; justify-content: center; max-width: 100%; }
+.snr-smart-button:is(:hover, :focus-visible) { background: var(--color-ink); color: var(--snr-on-ink, var(--color-cream)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-ink) 20%, transparent); }
+.snr-smart-button--solar { background: var(--color-solar); color: var(--snr-on-solar, var(--color-ink)); }
+.snr-smart-button--solar:is(:hover, :focus-visible) { background: var(--color-gold); color: var(--snr-on-gold, var(--color-ink)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-gold) 25%, transparent); }
+.sanirma-smart-page .sanirma-acc__btn:focus-visible, .snr-smart-button:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.snr-smart-decoration { color: var(--color-solar); opacity: .12; }
+@media (max-width: 639px) {
+  .sanirma-smart .aspect-\[4\/3\] { aspect-ratio: auto; min-height: 22rem; }
+  .sanirma-smart .aspect-\[4\/3\] > img { position: absolute; inset: 0; }
+}
+
+/* Monitoring page (template-smart) — tables, data pipeline, formula, alert levels. */
+.snr-mnt-chip { display: inline-block; background: color-mix(in srgb, var(--color-solar) 14%, transparent); color: var(--color-solar); border: 1px solid color-mix(in srgb, var(--color-solar) 30%, transparent); border-radius: 999px; padding: .35rem 1rem; font-size: 11px; font-weight: 900; }
+.snr-mnt-table { width: 100%; border-collapse: separate; border-spacing: 0; background: color-mix(in srgb, var(--snr-section-bg, var(--color-cream)) 96%, var(--color-ink)); border: 1px solid color-mix(in srgb, var(--color-ink) 10%, transparent); border-radius: 1rem; overflow: hidden; }
+.snr-mnt-table th { background: var(--color-night-900); color: var(--color-cream); font-weight: 800; font-size: .8rem; padding: .9rem 1.1rem; text-align: right; }
+.snr-mnt-table td { padding: .85rem 1.1rem; font-size: .8rem; line-height: 2; color: var(--snr-ink, var(--color-ink)); border-top: 1px solid color-mix(in srgb, var(--color-ink) 8%, transparent); vertical-align: top; }
+.snr-mnt-table tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--color-ink) 4%, transparent); }
+.snr-mnt-table td:first-child { font-weight: 800; white-space: nowrap; }
+.snr-mnt-table th:first-child { width: 9rem; }
+.snr-mnt-flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 1rem; counter-reset: snrmnt; }
+.snr-mnt-step { position: relative; counter-increment: snrmnt; background: color-mix(in srgb, var(--color-cream) 4%, var(--color-night-900)); border: 1px solid color-mix(in srgb, var(--color-cream) 10%, transparent); border-radius: 1.25rem; padding: 1.4rem 1rem 1.1rem; text-align: center; }
+.snr-mnt-step::before { content: counter(snrmnt); position: absolute; top: -.75rem; inset-inline-start: 50%; transform: translateX(50%); background: var(--color-solar); color: var(--snr-on-solar, var(--color-ink)); font-size: 11px; font-weight: 900; width: 1.5rem; height: 1.5rem; display: grid; place-items: center; border-radius: 999px; }
+.snr-mnt-step-icon { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 1rem; background: color-mix(in srgb, var(--color-solar) 14%, transparent); color: var(--color-solar); }
+.snr-mnt-shot { display: block; background: var(--color-night-900); border: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent); border-radius: 1.25rem; padding: .9rem; box-shadow: 0 18px 40px -20px color-mix(in srgb, var(--color-ink) 45%, transparent); margin-inline: 0; }
+.snr-mnt-formula { direction: ltr; text-align: center; background: color-mix(in srgb, var(--color-solar) 10%, var(--snr-section-bg, var(--color-cream))); border: 1px dashed color-mix(in srgb, var(--color-solar) 45%, transparent); border-radius: 1rem; padding: 1rem 1.25rem; font-weight: 800; font-size: .85rem; color: var(--snr-ink, var(--color-ink)); }
+.snr-mnt-level { background: color-mix(in srgb, var(--snr-section-bg, var(--color-cream)) 96%, var(--color-ink)); border: 1px solid color-mix(in srgb, var(--color-ink) 10%, transparent); border-radius: 1.25rem; padding: 1.25rem; }
+.snr-mnt-level-badge { display: inline-flex; align-items: center; gap: .5rem; border-radius: 999px; padding: .4rem 1rem; font-size: 11px; font-weight: 900; }
+.snr-mnt-level--info .snr-mnt-level-badge { background: color-mix(in srgb, #3b82f6 16%, transparent); color: #2563eb; }
+.snr-mnt-level--review .snr-mnt-level-badge { background: color-mix(in srgb, var(--color-gold) 18%, transparent); color: var(--color-gold); }
+.snr-mnt-level--critical .snr-mnt-level-badge { background: color-mix(in srgb, #ef4444 15%, transparent); color: #dc2626; }
+.snr-mnt-note { background: color-mix(in srgb, #ef4444 8%, var(--color-night-900)); border: 1px solid color-mix(in srgb, #ef4444 35%, transparent); border-radius: 1.25rem; padding: 1.25rem 1.5rem; text-align: center; font-weight: 800; font-size: .85rem; line-height: 2.2; color: var(--color-cream); }
+
+/* ---------------------------------------------------------------- a11y */
+/* Off-canvas via transform keeps the link focusable without widening the
+   page: the old inset-inline-start:-9999px trick makes Firefox (desktop and
+   mobile) grow the document sideways even under html overflow-x:clip. */
+.skip-link {
+	position: fixed;
+	inset-inline-start: 1rem;
+	top: 0;
+	z-index: 100;
+	transform: translateY(-300%);
+	transition: transform .2s;
+}
+.skip-link:focus {
+	transform: none;
+	top: 1rem;
+	background: var(--color-solar);
+	color: var(--color-night-950);
+	padding: 0.75rem 1.25rem;
+	border-radius: 9999px;
+	font-weight: 700;
+}
+.sr-only, .screen-reader-text {
+	position: absolute !important;
+	width: 1px; height: 1px;
+	padding: 0; margin: -1px;
+	overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+:focus-visible {
+	outline: 2px solid var(--color-solar);
+	outline-offset: 3px;
+	border-radius: 6px;
+}
+
+/* ---------------------------------------------------------------- layout */
+/* Horizontal-overflow containment — root fix 2026-09-06 (mobile/responsive side-scroll,
+ * worst with the fixed sticky bottom bar composited by backdrop-filter): clip on html
+ * NEVER creates a scroll container (sticky header + .sanirma-summary keep working),
+ * cannot be panned by touch or programmatically; hidden first = fallback for engines
+ * without clip. overscroll-behavior-x kills the iOS horizontal rubber-band. */
+html { overflow-x: hidden; overflow-x: clip; overscroll-behavior-x: none; }
+body { overflow-x: hidden; overflow-x: clip; }
+main { min-height: 40vh; }
+/* Firefox treats transformed/absolute decorative layers (600px footer glow,
+   -end-32 CTA sunburst) as scrollable overflow even inside
+   overflow-hidden ancestors, while Chromium clips them. Contain the usual
+   suspects directly so no engine can grow the page sideways. */
+footer, .sanirma-smart, .sanirma-smart-page { overflow-x: clip; }
+@supports not (overflow: clip) {
+	footer, .sanirma-smart, .sanirma-smart-page { overflow-x: hidden; }
+}
+
+/* keep the mobile action bar from covering content / floating buttons */
+body:has(.sanirma-mobile-bar) { padding-bottom: 0; }
+@media (max-width: 767px) {
+	body:has(.sanirma-mobile-bar) footer { padding-bottom: 64px; }
+	.sanirma-top { bottom: 76px !important; }
+}
+
+/* ---------------------------------------------------------------- mobile dock (v6.2.0 redesign, 21st.dev style) */
+/* Full-width dock for ANY item count. Columns come from --snr-bar-cols, the
+   real printed button count, so 2 buttons split the row in half and 4 buttons
+   in quarters — never dead space, never a "columns vs items" mismatch (the old
+   auto-fit trick also over-counted a cart button skipped while WC is off).
+   Glass background, notch light, press feedback, gradient primary pill,
+   optional "primary-only caption" mode, iOS safe-area. */
+.sanirma-mobile-bar {
+	grid-template-columns: repeat(var(--snr-bar-cols, 3), minmax(0, 1fr)) !important;
+	align-items: stretch;
+	padding: 9px 10px calc(11px + env(safe-area-inset-bottom, 0px));
+	gap: 6px;
+	transition: transform .32s cubic-bezier(.19,1,.22,1), opacity .32s;
+}
+.sanirma-mobile-bar.is-blur {
+	background: color-mix(in srgb, var(--color-night-950) 78%, transparent);
+	backdrop-filter: blur(22px) saturate(1.5);
+	-webkit-backdrop-filter: blur(22px) saturate(1.5);
+}
+.sanirma-mobile-bar.is-blur::before,
+.sanirma-mobile-bar.is-solid::before {
+	content: ""; position: absolute; inset-inline: 0; top: 0; height: 1px;
+	background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--color-solar) 55%, transparent), transparent);
+}
+.sanirma-mobile-bar.is-solid { background: var(--color-night-950); }
+.sanirma-mobile-bar.is-floating {
+	inset-inline: 12px; bottom: 10px; border-radius: 28px; padding: 9px;
+	background: color-mix(in srgb, var(--color-night-950) 82%, transparent);
+	backdrop-filter: blur(22px) saturate(1.5);
+	-webkit-backdrop-filter: blur(22px) saturate(1.5);
+	box-shadow: 0 26px 52px -22px color-mix(in oklab, var(--color-night-950) 96%, transparent);
+}
+.sanirma-mobile-bar.is-hidden { transform: translateY(140%); opacity: 0; }
+.sanirma-mobile-bar__item {
+	position: relative; width: 100%;
+	padding: 9px 6px; border-radius: 16px; min-height: 58px; gap: 5px; line-height: 1;
+	font-size: 11px; font-weight: 700; letter-spacing: -.01em; text-align: center;
+	color: color-mix(in oklab, var(--color-cream) 72%, transparent);
+	transition: color .22s, background-color .22s, transform .22s, box-shadow .22s;
+}
+.sanirma-mobile-bar__item svg { transition: transform .28s cubic-bezier(.19,1,.22,1); }
+.sanirma-mobile-bar.no-labels .sanirma-mobile-bar__item { min-height: 50px; }
+.sanirma-mobile-bar__item:active { transform: scale(.95); }
+.sanirma-mobile-bar__item:hover,
+.sanirma-mobile-bar__item:focus-visible {
+	color: var(--snr-brand-text, var(--color-gold));
+	background: color-mix(in oklab, var(--color-solar) 12%, transparent);
+}
+.sanirma-mobile-bar__item:hover svg { transform: translateY(-2px); }
+.sanirma-mobile-bar__item.is-primary {
+	background: linear-gradient(158deg, var(--color-gold), var(--color-solar) 52%, var(--color-solar-deep));
+	color: var(--snr-on-solar, var(--color-night-950));
+	border-radius: 18px;
+	box-shadow: 0 12px 26px -12px color-mix(in oklab, var(--color-solar) 75%, transparent),
+		inset 0 1px 0 color-mix(in oklab, #fff 35%, transparent);
+}
+.sanirma-mobile-bar__item.is-primary:hover,
+.sanirma-mobile-bar__item.is-primary:focus-visible {
+	background: linear-gradient(158deg, var(--color-cream-2, var(--color-gold)), var(--color-gold) 55%, var(--color-solar));
+	color: var(--snr-on-gold, var(--color-night-950)) !important;
+	box-shadow: 0 16px 30px -12px color-mix(in oklab, var(--color-gold) 85%, transparent),
+		inset 0 1px 0 color-mix(in oklab, #fff 45%, transparent);
+}
+.sanirma-mobile-bar__item.is-primary svg { filter: drop-shadow(0 2px 6px color-mix(in oklab, var(--color-night-950) 35%, transparent)); }
+.sanirma-mobile-bar__item.is-primary:hover svg { transform: translateY(-2px) scale(1.06); }
+/* the button matching the current page (added by theme.js) */
+.sanirma-mobile-bar__item.is-active:not(.is-primary) {
+	color: var(--snr-brand-text, var(--color-gold));
+	background: color-mix(in oklab, var(--color-solar) 14%, transparent);
+}
+.sanirma-mobile-bar__item.is-active:not(.is-primary)::after {
+	content: ""; position: absolute; bottom: 5px; inset-inline: 32%; height: 2px;
+	border-radius: 2px; background: currentColor; opacity: .85;
+}
+
+/* Caption modes: "all" = caption under every icon, "active" = captions hidden
+   on plain tabs, the emphasised tab becomes a labelled pill. */
+.sanirma-mobile-bar.is-label-active .sanirma-mobile-bar__item:not(.is-primary) { gap: 0; }
+.sanirma-mobile-bar.is-label-active .sanirma-mobile-bar__item:not(.is-primary) span {
+	position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+	overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.sanirma-mobile-bar.is-label-active .sanirma-mobile-bar__item.is-primary {
+	flex-direction: row; gap: 8px; padding-inline: 16px; border-radius: 999px;
+}
+.sanirma-mobile-bar.is-label-active .sanirma-mobile-bar__item.is-primary span {
+	font-size: 12.5px; font-weight: 900; white-space: nowrap;
+}
+.sanirma-mobile-bar[data-cols="2"] .sanirma-mobile-bar__item,
+.sanirma-mobile-bar[data-cols="2"] .sanirma-mobile-bar__item.is-primary { border-radius: 999px; }
+
+.sanirma-mobile-bar__badge {
+	position: absolute; top: 6px; inset-inline-end: 50%;
+	transform: translateX(50%) translateX(14px);
+	min-width: 18px; height: 18px; padding: 0 5px;
+	display: grid; place-items: center; border-radius: 999px;
+	background: var(--color-solar); color: var(--color-night-950);
+	font-size: 10px; font-weight: 900; box-shadow: 0 0 0 2px var(--color-night-950);
+}
+html[dir="rtl"] .sanirma-mobile-bar__badge { transform: translateX(50%) translateX(-14px); }
+.sanirma-mobile-bar__item.is-primary .sanirma-mobile-bar__badge { background: var(--color-night-950); color: var(--color-solar); box-shadow: 0 0 0 2px var(--color-solar); }
+@media (min-width: 768px) { .sanirma-mobile-bar { display: none !important; } }
+
+/* logo swap between modes */
+.sanirma-logo--light { display: none; }
+html.light .sanirma-logo--dark { display: none; }
+html.light .sanirma-logo--light { display: block; }
+
+/* ---------------------------------------------------------------- prose */
+.sanirma-prose { color: var(--color-sage); }
+.sanirma-prose h1, .sanirma-prose h2, .sanirma-prose h3, .sanirma-prose h4 {
+	font-family: var(--font-display);
+	color: var(--color-cream);
+	margin: 2rem 0 0.75rem;
+	line-height: 1.6;
+}
+.sanirma-prose h2 { font-size: 1.55rem; }
+.sanirma-prose h3 { font-size: 1.25rem; }
+.sanirma-prose h4 { font-size: 1.1rem; }
+.sanirma-prose p { margin-bottom: 1.1rem; }
+.sanirma-prose a { color: var(--color-gold); text-decoration: underline; text-underline-offset: 4px; }
+.sanirma-prose a:hover { color: var(--color-solar); }
+.sanirma-prose ul, .sanirma-prose ol { margin: 0 0 1.4rem; padding-inline-start: 1.4rem; list-style: disc; }
+.sanirma-prose ol { list-style: decimal; }
+.sanirma-prose li { margin-bottom: 0.5rem; }
+.sanirma-prose li::marker { color: var(--color-solar); }
+.sanirma-prose img, .sanirma-prose iframe {
+	border-radius: var(--snr-radius-img, 16px);
+	margin: 1.5rem 0;
+	max-width: 100%;
+	height: auto;
+}
+.sanirma-prose blockquote {
+	border-inline-start: 3px solid var(--color-solar);
+	background: color-mix(in oklab, var(--color-solar) 8%, transparent);
+	padding: 1rem 1.25rem;
+	border-radius: var(--radius-2xl);
+	margin: 1.5rem 0;
+	color: var(--color-cream);
+}
+.sanirma-prose table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; font-size: .95em; }
+.sanirma-prose th, .sanirma-prose td {
+	border: 1px solid color-mix(in oklab, var(--color-cream) 10%, transparent);
+	padding: 0.75rem 1rem;
+	text-align: start;
+}
+.sanirma-prose th { background: color-mix(in oklab, var(--color-cream) 5%, transparent); color: var(--color-cream); }
+.sanirma-prose code {
+	background: color-mix(in oklab, var(--color-cream) 8%, transparent);
+	padding: 2px 6px; border-radius: 6px; font-size: .9em; direction: ltr; display: inline-block;
+}
+.sanirma-prose pre {
+	background: var(--color-night-950); padding: 1rem 1.25rem; border-radius: var(--radius-2xl);
+	overflow: auto; direction: ltr; margin: 1.5rem 0;
+}
+.sanirma-prose hr { border: 0; border-top: 1px solid color-mix(in oklab, var(--color-cream) 12%, transparent); margin: 2rem 0; }
+
+/* ---------------------------------------------------------------- filters */
+.sanirma-filter.is-active {
+	background: var(--color-solar);
+	border-color: var(--color-solar);
+	color: var(--color-night-950);
+}
+
+/* menus are styled in the compiled stylesheet (palette driven) */
+
+/* ---------------------------------------------------------------- maps */
+.sanirma-map {
+	position: relative;
+	width: 100%;
+	border-radius: var(--radius-2xl, 1rem);
+	overflow: hidden;
+	border: 1px solid color-mix(in oklab, var(--color-cream) 10%, transparent);
+	background: linear-gradient(180deg, color-mix(in oklab, var(--color-night-800) 70%, transparent), color-mix(in oklab, var(--color-night-900) 70%, transparent));
+	box-shadow: 0 1px 0 color-mix(in oklab, var(--color-cream) 4%, transparent) inset, 0 20px 40px -20px color-mix(in oklab, var(--color-night-950) 60%, transparent);
+	isolation: isolate;
+}
+.sanirma-map::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background: radial-gradient(circle at 30% 20%, color-mix(in oklab, var(--color-solar) 12%, transparent), transparent 55%), radial-gradient(circle at 80% 90%, color-mix(in oklab, var(--color-moss) 10%, transparent), transparent 60%);
+	z-index: 0;
+}
+.sanirma-map iframe {
+	position: relative;
+	z-index: 1;
+	width: 100%;
+	height: var(--snr-map-h, 420px);
+	min-height: 200px;
+	max-height: 700px;
+	display: block;
+	border: 0;
+	filter: saturate(0.9) contrast(1.02);
+}
+.sanirma-map--full {
+	/* The parent <section> is already full-bleed (main/section have no padding) —
+	 * vw-based widths here only ADDED overflow: vw includes the vertical scrollbar, so the
+	 * rule overshot the layout width in responsive mode — the reported side-scroll. */
+	width: 100%;
+	max-width: none;
+	margin-inline: 0;
+	border-radius: 0;
+	border-inline: 0;
+	border-top: 1px solid color-mix(in oklab, var(--color-cream) 8%, transparent);
+	border-bottom: 1px solid color-mix(in oklab, var(--color-cream) 8%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+	.sanirma-map iframe { transition: filter .4s ease; }
+	.sanirma-map:hover iframe { filter: saturate(1) contrast(1.05); }
+}
+
+/* ---------------------------------------------------------------- widgets */
+.sanirma-widgets .widget {
+	border: 1px solid color-mix(in oklab, var(--color-cream) 10%, transparent);
+	background: color-mix(in oklab, var(--color-night-800) 60%, transparent);
+	border-radius: var(--radius-2xl);
+	padding: 1.25rem;
+}
+.sanirma-widgets .widget ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.sanirma-widgets .widget li a { color: var(--color-sage); font-size: 13px; transition: color .2s; }
+.sanirma-widgets .widget li a:hover { color: var(--color-gold); }
+.sanirma-widgets .widget h2, .sanirma-widgets .widget h3 {
+	font-family: var(--font-display); color: var(--color-cream); font-size: 1.05rem; margin-bottom: .9rem;
+}
+.sanirma-widgets input[type="search"], .sanirma-widgets input[type="text"] {
+	width: 100%; background: var(--color-night-950); color: var(--color-cream);
+	border: 1px solid color-mix(in oklab, var(--color-cream) 12%, transparent);
+	border-radius: 999px; padding: .6rem 1rem; font-size: 13px;
+}
+
+/* ---------------------------------------------------------------- comments */
+.sanirma-comments { color: var(--color-sage); }
+.sanirma-comments label { display: block; font-size: 12px; font-weight: 700; color: var(--color-sage); margin-bottom: 4px; }
+.sanirma-comments input[type="text"],
+.sanirma-comments input[type="email"],
+.sanirma-comments input[type="url"],
+.sanirma-comments textarea {
+	width: 100%;
+	background: color-mix(in oklab, var(--color-night-950) 70%, transparent);
+	border: 1px solid color-mix(in oklab, var(--color-cream) 10%, transparent);
+	border-radius: var(--radius-xl);
+	padding: 0.8rem 1rem;
+	color: var(--color-cream);
+	margin-bottom: 1rem;
+}
+.sanirma-comments .submit {
+	background: var(--color-solar); color: var(--color-night-950); border: 0; border-radius: 9999px;
+	padding: 0.7rem 1.8rem; font-weight: 800; cursor: pointer;
+}
+.sanirma-comments .submit:hover { background: var(--color-gold); }
+.sanirma-comments .comment-list { list-style: none; margin: 1.5rem 0; padding: 0; display: grid; gap: 1rem; }
+.sanirma-comments .comment-list .children { list-style: none; margin: 1rem 0 0; padding-inline-start: 1.5rem; display: grid; gap: 1rem; }
+.sanirma-comments .comment-body {
+	border: 1px solid color-mix(in oklab, var(--color-cream) 10%, transparent);
+	border-radius: var(--radius-2xl);
+	padding: 1.25rem;
+	background: color-mix(in oklab, var(--color-night-800) 60%, transparent);
+}
+.sanirma-comments .comment-author img { border-radius: 999px; margin-inline-end: .6rem; vertical-align: middle; }
+.sanirma-comments .comment-meta { font-size: 11.5px; margin-bottom: .6rem; }
+.sanirma-comments .comment-reply-link { color: var(--color-gold); font-size: 12px; font-weight: 700; }
+
+/* ---------------------------------------------------------------- forms */
+.sanirma-form input::placeholder, .sanirma-form textarea::placeholder { color: color-mix(in oklab, var(--color-sage) 70%, transparent); }
+.sanirma-form select,
+.sanirma-cart-form select {
+	appearance: none;
+	/* the arrow itself is emitted by inc/dynamic-css.php so it follows the palette */
+	background-position: left 1rem center; /* physical ok — matches the arrow drawn for LTR selects */
+	background-repeat: no-repeat;
+	padding-inline-start: 1rem;
+	padding-inline-end: 2.4rem;
+}
+.sanirma-cart-add.is-added { background: var(--color-moss) !important; color: var(--color-night-950) !important; }
+.sanirma-subnav__item.is-active { background: var(--color-solar); border-color: var(--color-solar); color: var(--color-night-950); }
+.sanirma-form__field-error:empty { display: none; }
+
+/* ---------------------------------------------------------------- project gallery + video */
+.sanirma-gallery-item:focus-visible { outline: 2px solid var(--color-solar); outline-offset: 2px; }
+.sanirma-video-wrapper iframe { width: 100%; height: 100%; border: 0; display: block; }
+#sanirma-lightbox { transition: opacity .3s ease, visibility .3s ease; opacity: 0; visibility: hidden; pointer-events: none; }
+#sanirma-lightbox.is-open { opacity: 1; visibility: visible; pointer-events: auto; display: flex !important; }
+#sanirma-lightbox img { animation: sanirma-lb-in .35s cubic-bezier(.19,1,.22,1) both; }
+@keyframes sanirma-lb-in { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
+.sanirma-lightbox-overlay { cursor: zoom-out; }
+html[dir="rtl"] .sanirma-lightbox-prev svg,
+html[dir="rtl"] .sanirma-lightbox-next svg { transform: scaleX(-1); }
+
+/* ---------------------------------------------------------------- light mode extras */
+/* colours for light mode come from the admin palette (see inc/dynamic-css.php) */
+html.light .noise-overlay { opacity: 0; }
+
+/* ---------------------------------------------------------------- media radius */
+.snr-media { overflow: hidden; }
+
+/* ---------------------------------------------------------------- WP core classes */
+.alignleft { float: left; margin: 0 1.5rem 1rem 0; }
+.alignright { float: right; margin: 0 0 1rem 1.5rem; }
+.aligncenter { display: block; margin: 1.5rem auto; }
+.alignwide { max-width: 1100px; margin-inline: auto; }
+.alignfull { width: 100vw; max-width: 100vw; margin-inline: calc(50% - 50vw); }
+.wp-caption-text, figcaption { font-size: 0.8rem; color: var(--color-sage); text-align: center; margin-top: .5rem; }
+.sticky, .gallery-caption, .bypostauthor { display: block; }
+
+/* ---------------------------------------------------------------- print */
+@media print {
+	.sanirma-header, footer, .sanirma-mobile-bar, .sanirma-float, .sanirma-top, .noise-overlay, .sanirma-map { display: none !important; }
+	body { background: #fff !important; color: #000 !important; }
+}
+
+/* ------------------------------------------------- mobile drawer dock sides (v6.1.6) */
+/* The compiled drawer shipped mirrored closed transforms: the panel started mid-viewport
+   and slid across instead of off its own edge. These unlayered rules override the built
+   @layer utilities and fix the open state for every variant. */
+.sanirma-mobile-menu.is-drawer-end .sanirma-mobile-menu__panel { transform: translateX(100%); }
+html[dir="rtl"] .sanirma-mobile-menu.is-drawer-end .sanirma-mobile-menu__panel { transform: translateX(-100%); }
+.sanirma-mobile-menu.is-drawer-start .sanirma-mobile-menu__panel { transform: translateX(-100%); }
+html[dir="rtl"] .sanirma-mobile-menu.is-drawer-start .sanirma-mobile-menu__panel { transform: translateX(100%); }
+.sanirma-mobile-menu.is-open .sanirma-mobile-menu__panel { transform: none !important; }
+/* While opening (hidden removed, is-open not yet applied) the menu must not
+   intercept taps or paint over the toggle — this was the "menu won't open"
+   report on backgrounded tabs where rAF callbacks are dropped. */
+.sanirma-mobile-menu:not(.is-open) { visibility: hidden; pointer-events: none; }
+.sanirma-mobile-menu:not(.is-open) .sanirma-mobile-menu__panel { visibility: hidden; }
+.sanirma-mobile-menu.is-open { visibility: visible; pointer-events: auto; }
+.sanirma-mobile-menu.is-open .sanirma-mobile-menu__panel { visibility: visible; }

@@ -1,0 +1,13 @@
+/* Block editor styles matching the front-end. */
+.editor-styles-wrapper {
+	background: #0b110e;
+	color: #f4efe4;
+	font-family: "Vazirmatn", Tahoma, sans-serif;
+	direction: rtl;
+}
+.editor-styles-wrapper h1,
+.editor-styles-wrapper h2,
+.editor-styles-wrapper h3,
+.editor-styles-wrapper h4 { color: #f4efe4; font-family: "Lalezar", "Vazirmatn", serif; }
+.editor-styles-wrapper a { color: #ffc65c; }
+.editor-styles-wrapper blockquote { border-inline-start: 3px solid #f2a31b; padding-inline-start: 1rem; }

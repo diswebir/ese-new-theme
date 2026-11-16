@@ -86,6 +86,43 @@ class AssetManager {
             'isRtl'     => is_rtl(),
         ]);
 
+        // Enqueue single product script conditionally
+        if (function_exists('is_product') && is_product()) {
+            $singleProdJsFile = ERFAN_SANAT_DIR . '/assets/js/single-product.js';
+            $singleProdJsVer  = file_exists($singleProdJsFile) ? (string) filemtime($singleProdJsFile) : ERFAN_SANAT_VERSION;
+
+            wp_enqueue_script(
+                'erfansanat-single-product',
+                ERFAN_SANAT_ASSETS . '/js/single-product.js',
+                ['erfansanat-main'],
+                $singleProdJsVer,
+                [
+                    'strategy'  => 'defer',
+                    'in_footer' => true,
+                ]
+            );
+        }
+
+        // Enqueue custom WooCommerce styles when WooCommerce is active
+        if (function_exists('is_woocommerce') || function_exists('is_account_page')) {
+            $isWc = (function_exists('is_woocommerce') && is_woocommerce())
+                 || (function_exists('is_cart') && is_cart())
+                 || (function_exists('is_checkout') && is_checkout())
+                 || (function_exists('is_account_page') && is_account_page());
+
+            if ($isWc) {
+                $wcCssFile = ERFAN_SANAT_DIR . '/assets/css/woocommerce-custom.css';
+                $wcCssVer  = file_exists($wcCssFile) ? (string) filemtime($wcCssFile) : ERFAN_SANAT_VERSION;
+
+                wp_enqueue_style(
+                    'erfansanat-woocommerce-custom',
+                    ERFAN_SANAT_ASSETS . '/css/woocommerce-custom.css',
+                    ['erfansanat-styles'],
+                    $wcCssVer
+                );
+            }
+        }
+
         // Enqueue comment reply script when needed
         if (is_singular() && comments_open() && get_option('thread_comments')) {
             wp_enqueue_script('comment-reply');

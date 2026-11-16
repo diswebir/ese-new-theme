@@ -1,0 +1,5 @@
+/* Sanirma is RTL-first; this file keeps WordPress happy when the site language is RTL. */
+body {
+	direction: rtl;
+	text-align: right;
+}

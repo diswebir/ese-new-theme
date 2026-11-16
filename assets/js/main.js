@@ -1717,12 +1717,16 @@
       });
     }
 
-    // 14e. Global AJAX Search Modal (jet-ajax-search)
+    // 14e. Global AJAX Search Modal (Floating Mega-Menu Style with Backdrop)
     var searchModal = document.querySelector('[data-search-modal="true"]');
+    var searchBackdrop = document.querySelector('[data-search-backdrop="true"]');
+    var searchContainer = searchModal ? searchModal.querySelector('[data-search-container="true"]') : null;
     var searchOpenBtns = document.querySelectorAll('[data-search-modal-open="true"]');
-    var searchCloseBtns = document.querySelectorAll('[data-search-modal-close="true"]');
+    var searchCloseBtns = document.querySelectorAll('[data-search-modal-close="true"], [data-search-backdrop="true"]');
     var searchInput = document.querySelector('[data-global-search-input="true"]');
-    var searchItems = document.querySelectorAll("[data-search-item]");
+    var searchSuggestions = searchModal ? searchModal.querySelector('[data-search-suggestions="true"]') : null;
+    var searchTags = searchModal ? searchModal.querySelectorAll('[data-search-tag]') : [];
+    var resultsWrapper = searchModal ? searchModal.querySelector('[data-search-results-wrapper="true"]') : null;
 
     function syncSearchButtonsState(isOpen) {
       for (var s = 0; s < searchOpenBtns.length; s++) {
@@ -1732,12 +1736,12 @@
           if (isOpen) {
             btn.classList.add("border-emerald-500", "bg-emerald-100", "text-emerald-900", "shadow-inner");
             btn.classList.remove("border-slate-200", "bg-slate-50/80", "text-slate-700");
-            btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+            btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pointer-events-none h-4 w-4"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
             btn.setAttribute("aria-label", "بستن کادر جستجو");
           } else {
             btn.classList.remove("border-emerald-500", "bg-emerald-100", "text-emerald-900", "shadow-inner");
             btn.classList.add("border-slate-200", "bg-slate-50/80", "text-slate-700");
-            btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>';
+            btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pointer-events-none h-4 w-4"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>';
             btn.setAttribute("aria-label", "جستجو در محصولات و پروژه‌ها");
           }
         }
@@ -1748,19 +1752,40 @@
       if (!searchModal) return;
       searchModal.classList.remove("hidden");
       searchModal.classList.add("block");
+      if (searchBackdrop) {
+        searchBackdrop.classList.remove("hidden");
+        searchBackdrop.classList.add("block");
+      }
       syncSearchButtonsState(true);
+
+      var q = (searchInput ? searchInput.value : "").trim();
+      if (q.length < 3) {
+        if (resultsWrapper) resultsWrapper.classList.add("hidden");
+        if (searchSuggestions) searchSuggestions.classList.remove("hidden");
+        if (searchHint) searchHint.classList.add("hidden");
+      } else {
+        if (resultsWrapper) resultsWrapper.classList.remove("hidden");
+        if (searchSuggestions) searchSuggestions.classList.add("hidden");
+      }
+
       if (searchInput) {
         setTimeout(function () {
           searchInput.focus();
         }, 50);
       }
     }
+
     function closeSearchModal() {
       if (!searchModal) return;
       searchModal.classList.add("hidden");
       searchModal.classList.remove("block");
+      if (searchBackdrop) {
+        searchBackdrop.classList.add("hidden");
+        searchBackdrop.classList.remove("block");
+      }
       syncSearchButtonsState(false);
     }
+
     function toggleSearchModal() {
       if (!searchModal) return;
       var isOpen = !searchModal.classList.contains("hidden");
@@ -1774,6 +1799,7 @@
     for (var s = 0; s < searchOpenBtns.length; s++) {
       searchOpenBtns[s].addEventListener("click", function (e) {
         e.preventDefault();
+        e.stopPropagation();
         if (this.closest && this.closest('[data-mobile-sidebar="true"]')) {
           var mobileMenu = document.querySelector('[data-mobile-menu="true"]');
           if (mobileMenu) {
@@ -1787,25 +1813,273 @@
         }
       });
     }
+
     for (var c = 0; c < searchCloseBtns.length; c++) {
       searchCloseBtns[c].addEventListener("click", closeSearchModal);
     }
+
+    if (searchBackdrop) {
+      searchBackdrop.addEventListener("click", function (e) {
+        e.preventDefault();
+        closeSearchModal();
+      });
+    }
+
+    // Auto-close on click outside search container
+    document.addEventListener("click", function (e) {
+      if (!searchModal || searchModal.classList.contains("hidden")) return;
+      if (!e.target || !document.contains(e.target)) return;
+      if (e.target.closest && e.target.closest('[data-search-modal-open="true"]')) return;
+      if (searchContainer && searchContainer.contains(e.target)) return;
+      for (var b = 0; b < searchOpenBtns.length; b++) {
+        if (searchOpenBtns[b].contains(e.target)) return;
+      }
+      closeSearchModal();
+    });
+
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") closeSearchModal();
     });
 
+    // Quick suggestion tags click handler
+    for (var t = 0; t < searchTags.length; t++) {
+      searchTags[t].addEventListener("click", function (e) {
+        e.preventDefault();
+        var tag = this.getAttribute("data-search-tag") || this.textContent.trim();
+        if (searchInput && tag) {
+          searchInput.value = tag;
+          searchInput.dispatchEvent(new Event("input", { bubbles: true }));
+          searchInput.focus();
+        }
+      });
+    }
+
+    // 14f. Debounced 500ms AJAX Live Search with Skeleton Loading & Slim Progress Bar
+    var searchTimer = null;
+    var searchAbortCtrl = null;
+    var searchProgressBar = searchModal ? searchModal.querySelector('[data-search-progress-bar="true"]') : null;
+    var searchHint = searchModal ? searchModal.querySelector('[data-search-hint="true"]') : null;
+    var productsContainer = searchModal ? searchModal.querySelector('[data-global-search-products="true"]') : null;
+    var projectsContainer = searchModal ? searchModal.querySelector('[data-global-search-projects="true"]') : null;
+    var noResultsEl = searchModal ? searchModal.querySelector('[data-search-no-results="true"]') : null;
+
+    function renderSearchSkeletons() {
+      var skeletonItem =
+        '<div class="flex w-full min-w-0 items-center justify-between gap-2.5 rounded-xl border border-slate-100 bg-slate-50/70 p-2 sm:p-2.5 animate-pulse">' +
+          '<div class="flex min-w-0 flex-1 items-center gap-2.5">' +
+            '<div class="h-9 w-9 sm:h-10 sm:w-10 shrink-0 rounded-lg bg-slate-200/80"></div>' +
+            '<div class="min-w-0 flex-1 space-y-1.5">' +
+              '<div class="h-3 w-3/4 rounded bg-slate-200/80"></div>' +
+              '<div class="h-2.5 w-1/3 rounded bg-slate-200/60"></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="h-5 w-14 shrink-0 rounded bg-slate-200/70"></div>' +
+        '</div>';
+
+      var skeletonHtml = skeletonItem + skeletonItem + skeletonItem;
+
+      if (productsContainer) productsContainer.innerHTML = skeletonHtml;
+      if (projectsContainer) projectsContainer.innerHTML = skeletonHtml;
+    }
+
+    function renderLiveSearchResults(data, term) {
+      if (searchProgressBar) {
+        searchProgressBar.classList.add("hidden");
+        searchProgressBar.classList.remove("block");
+      }
+
+      var products = (data && Array.isArray(data.products)) ? data.products : [];
+      var projects = (data && Array.isArray(data.projects)) ? data.projects : [];
+      var total = (data && typeof data.count === "number") ? data.count : (products.length + projects.length);
+
+      if (total === 0) {
+        if (noResultsEl) noResultsEl.classList.remove("hidden");
+        if (productsContainer) productsContainer.innerHTML = '<div class="text-[11px] text-slate-400 py-3 text-center rounded-xl bg-slate-50/70">محصول مرتبطی یافت نشد</div>';
+        if (projectsContainer) projectsContainer.innerHTML = '<div class="text-[11px] text-slate-400 py-3 text-center rounded-xl bg-slate-50/70">پروژه مرتبطی یافت نشد</div>';
+        if (searchHint) searchHint.textContent = 'نتیجه‌ای برای «' + term + '» پیدا نشد.';
+        return;
+      }
+
+      if (noResultsEl) noResultsEl.classList.add("hidden");
+      if (searchHint) {
+        searchHint.textContent = 'یافت شد: ' + toFa(total) + ' مورد برای «' + term + '»';
+      }
+
+      // Render Products
+      if (productsContainer) {
+        if (products.length === 0) {
+          productsContainer.innerHTML = '<div class="text-[11px] text-slate-400 py-3 text-center rounded-xl bg-slate-50/70">محصول مرتبطی یافت نشد</div>';
+        } else {
+          var prodHtml = '';
+          for (var p = 0; p < products.length; p++) {
+            var item = products[p];
+            var thumb = item.thumbnail || '';
+            var price = item.price || 'استعلامی';
+            var cat = item.category || 'تجهیزات روشنایی';
+            prodHtml += '<a href="' + item.url + '" class="group flex w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50/70 p-2 sm:gap-2.5 sm:p-2.5 transition-colors hover:border-emerald-300 hover:bg-emerald-50/50">' +
+              '<div class="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">' +
+                (thumb ? '<img src="' + thumb + '" alt="' + item.title + '" class="h-9 w-9 sm:h-10 sm:w-10 shrink-0 rounded-lg object-cover" />' : '<div class="h-9 w-9 sm:h-10 sm:w-10 shrink-0 rounded-lg bg-emerald-100 grid place-items-center text-emerald-700 font-black text-xs">ESE</div>') +
+                '<div class="flex-1 min-w-0">' +
+                  '<div class="truncate text-xs font-extrabold text-slate-900">' + item.title + '</div>' +
+                  '<div class="truncate text-[10.5px] font-semibold text-slate-500">' + cat + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<span class="shrink-0 rounded-lg bg-emerald-50 px-2 py-0.5 text-[10.5px] font-black text-emerald-800 border border-emerald-200/60 max-w-[90px] sm:max-w-[120px] truncate text-center">' + price + '</span>' +
+            '</a>';
+          }
+          productsContainer.innerHTML = prodHtml;
+        }
+      }
+
+      // Render Projects
+      if (projectsContainer) {
+        if (projects.length === 0) {
+          projectsContainer.innerHTML = '<div class="text-[11px] text-slate-400 py-3 text-center rounded-xl bg-slate-50/70">پروژه مرتبطی یافت نشد</div>';
+        } else {
+          var projHtml = '';
+          for (var j = 0; j < projects.length; j++) {
+            var prj = projects[j];
+            var prjThumb = prj.thumbnail || '';
+            var prjExtra = prj.extra || (prj.city ? prj.city + ' · پروژه نورپردازی' : 'پروژه نورپردازی');
+            projHtml += '<a href="' + prj.url + '" class="group flex w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50/70 p-2 sm:gap-2.5 sm:p-2.5 transition-colors hover:border-emerald-300 hover:bg-emerald-50/50">' +
+              '<div class="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">' +
+                (prjThumb ? '<img src="' + prjThumb + '" alt="' + prj.title + '" class="h-9 w-9 sm:h-10 sm:w-10 shrink-0 rounded-lg object-cover" />' : '<div class="h-9 w-9 sm:h-10 sm:w-10 shrink-0 rounded-lg bg-emerald-100 grid place-items-center text-emerald-700 font-black text-xs">ESE</div>') +
+                '<div class="flex-1 min-w-0">' +
+                  '<div class="truncate text-xs font-extrabold text-slate-900">' + prj.title + '</div>' +
+                  '<div class="truncate text-[10.5px] font-semibold text-slate-500">' + prjExtra + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="grid h-6 w-6 sm:h-7 sm:w-7 shrink-0 place-items-center rounded-lg bg-white border border-slate-200 text-slate-400 group-hover:text-emerald-700 group-hover:border-emerald-300 transition-colors">' +
+                '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-left h-3.5 w-3.5" aria-hidden="true"><path d="M7 17V7h10"></path><path d="M17 17 7 7"></path></svg>' +
+              '</div>' +
+            '</a>';
+          }
+          projectsContainer.innerHTML = projHtml;
+        }
+      }
+    }
+
+    function executeAjaxLiveSearch(queryTerm) {
+      if (resultsWrapper) resultsWrapper.classList.remove("hidden");
+      if (searchSuggestions) searchSuggestions.classList.add("hidden");
+
+      if (searchProgressBar) {
+        searchProgressBar.classList.remove("hidden");
+        searchProgressBar.classList.add("block");
+      }
+      if (noResultsEl) noResultsEl.classList.add("hidden");
+      if (searchHint) {
+        searchHint.classList.remove("hidden");
+        searchHint.textContent = 'در حال جستجوی زنده برای «' + queryTerm + '»...';
+      }
+
+      // Show instant shimmer skeleton placeholders
+      renderSearchSkeletons();
+
+      if (searchAbortCtrl && searchAbortCtrl.abort) {
+        searchAbortCtrl.abort();
+      }
+      if (window.AbortController) {
+        searchAbortCtrl = new AbortController();
+      }
+
+      var ajaxUrl = (window.erfanSanatData && window.erfanSanatData.ajaxUrl) ||
+                    (window.es_ajax_object && window.es_ajax_object.ajax_url) ||
+                    '/wp-admin/admin-ajax.php';
+      var nonce = (window.es_ajax_object && window.es_ajax_object.nonce) ||
+                  (window.erfanSanatData && window.erfanSanatData.nonce) || '';
+
+      var params = new URLSearchParams();
+      params.append('action', 'es_live_search');
+      params.append('term', queryTerm);
+      if (nonce) params.append('nonce', nonce);
+
+      fetch(ajaxUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+        },
+        body: params.toString(),
+        signal: searchAbortCtrl ? searchAbortCtrl.signal : undefined
+      })
+      .then(function (res) {
+        return res.json();
+      })
+      .then(function (data) {
+        if (data && data.success && data.data) {
+          renderLiveSearchResults(data.data, queryTerm);
+        } else {
+          renderLiveSearchResults({ products: [], projects: [], count: 0 }, queryTerm);
+        }
+      })
+      .catch(function (err) {
+        if (err && err.name === 'AbortError') return;
+        if (searchProgressBar) {
+          searchProgressBar.classList.add("hidden");
+          searchProgressBar.classList.remove("block");
+        }
+        if (searchHint) searchHint.textContent = 'خطا در برقراری ارتباط با سرور.';
+      });
+    }
+
     if (searchInput) {
       searchInput.addEventListener("input", function () {
-        var q = (this.value || "").trim().toLowerCase();
-        for (var idx = 0; idx < searchItems.length; idx++) {
-          var item = searchItems[idx];
-          var text = (item.getAttribute("data-search-item") || "").toLowerCase();
-          if (!q || text.indexOf(q) !== -1) {
-            item.classList.remove("hidden");
-          } else {
-            item.classList.add("hidden");
-          }
+        var rawQuery = (this.value || "").trim();
+
+        if (searchTimer) {
+          clearTimeout(searchTimer);
+          searchTimer = null;
         }
+
+        // Must have at least 3 characters
+        if (rawQuery.length < 3) {
+          if (searchProgressBar) {
+            searchProgressBar.classList.add("hidden");
+            searchProgressBar.classList.remove("block");
+          }
+          if (searchAbortCtrl && searchAbortCtrl.abort) {
+            searchAbortCtrl.abort();
+          }
+          if (resultsWrapper) {
+            resultsWrapper.classList.add("hidden");
+          }
+          if (searchSuggestions) {
+            searchSuggestions.classList.remove("hidden");
+          }
+          if (searchHint) {
+            if (rawQuery.length === 0) {
+              searchHint.classList.add("hidden");
+            } else {
+              searchHint.classList.remove("hidden");
+              searchHint.textContent = 'حداقل ۳ حرف بنویسید (در حال حاضر ' + toFa(rawQuery.length) + ' حرف)...';
+            }
+          }
+          if (noResultsEl) noResultsEl.classList.add("hidden");
+          if (productsContainer) {
+            productsContainer.innerHTML = '';
+          }
+          if (projectsContainer) {
+            projectsContainer.innerHTML = '';
+          }
+          return;
+        }
+
+        if (resultsWrapper) {
+          resultsWrapper.classList.remove("hidden");
+        }
+        if (searchSuggestions) {
+          searchSuggestions.classList.add("hidden");
+        }
+
+        if (searchHint) {
+          searchHint.classList.remove("hidden");
+          searchHint.textContent = 'در حال تایپ... (جستجو پس از ۵۰۰ میلی‌ثانیه توقف)';
+        }
+
+        // Debounce: Wait 500ms of user inactivity before triggering AJAX search
+        searchTimer = setTimeout(function () {
+          executeAjaxLiveSearch(rawQuery);
+        }, 500);
       });
     }
   }
@@ -1899,6 +2173,7 @@
       function syncCartModalUI() {
         var total = 0;
         var activeCount = 0;
+        var hasUnitPrice = false;
         for (var i = 0; i < modalRows.length; i++) {
           var row = modalRows[i];
           var slug = row.getAttribute("data-cart-modal-row") || "";
@@ -1907,13 +2182,15 @@
           var qtyEl = row.querySelector('[data-cart-modal-qty="' + slug + '"]');
           var rowTotalEl = row.querySelector('[data-cart-modal-row-total="' + slug + '"]');
 
+          if (unitPrice > 0) hasUnitPrice = true;
+
           if (qty > 0) {
             activeCount++;
             total += unitPrice * qty;
             row.classList.remove("hidden");
             row.classList.add("flex", "flex-col", "sm:flex-row");
             if (qtyEl) qtyEl.textContent = toPersianDigits(qty);
-            if (rowTotalEl) rowTotalEl.textContent = formatToman(unitPrice * qty);
+            if (rowTotalEl && unitPrice > 0) rowTotalEl.textContent = formatToman(unitPrice * qty);
           } else {
             row.classList.add("hidden");
             row.classList.remove("flex", "flex-col", "sm:flex-row");
@@ -1921,7 +2198,7 @@
         }
 
         if (modalCountEl) modalCountEl.textContent = toPersianDigits(activeCount) + " کالا";
-        if (modalTotalEl) modalTotalEl.textContent = formatToman(total);
+        if (modalTotalEl && hasUnitPrice && total > 0) modalTotalEl.textContent = formatToman(total);
         if (modalEmptyEl) {
           if (activeCount === 0) {
             modalEmptyEl.classList.remove("hidden");

@@ -25,17 +25,65 @@ class FieldRenderer {
         $label     = $field['label'] ?? $key;
         $desc      = $field['desc'] ?? '';
         $width     = isset($field['width']) && $field['width'] === 'half' ? ' es-field--half' : '';
-        $name      = $prefix . '[' . $key . ']';
-        $id        = 'es-' . $key;
-        $searchKey = mb_strtolower($label . ' ' . $desc . ' ' . $key);
+        $name        = $prefix . '[' . $key . ']';
+        // Unique DOM ID based on prefix to fix BUG-HTML-16 for repeaters
+        $cleanPrefix = preg_replace('/[^a-zA-Z0-9_\-]/', '-', (string) $prefix);
+        $cleanPrefix = preg_replace('/-+/', '-', (string) $cleanPrefix);
+        $cleanPrefix = trim((string) $cleanPrefix, '-');
+        $id          = 'es-' . preg_replace('/^es[_-]/', '', $cleanPrefix) . '-' . $key;
+        $searchKey   = mb_strtolower($label . ' ' . $desc . ' ' . $key);
 
         if ($type === 'sortable') {
+            $choices = $field['choices'] ?? [];
+            $searchKeywords = implode(' ', array_values($choices));
+            $searchKey = mb_strtolower($label . ' ' . $desc . ' ' . $key . ' ' . $searchKeywords);
+
+            printf(
+                '<div class="es-field es-field--sortable%s" data-field="%s" data-search="%s">',
+                esc_attr($width),
+                esc_attr($key),
+                esc_attr($searchKey)
+            );
+
+            if (!empty($label)) {
+                echo '<div class="es-field__label">';
+                echo '<span class="es-field__title">' . esc_html($label) . '</span>';
+                if (!empty($desc)) {
+                    echo '<span class="es-field__desc">' . esc_html($desc) . '</span>';
+                }
+                echo '</div>';
+            }
+
+            echo '<div class="es-field__control">';
             self::renderSortable($key, $field, $value, $prefix);
+            echo '</div>';
+            echo '</div>';
             return;
         }
 
         if ($type === 'repeater') {
+            $searchKey = mb_strtolower($label . ' ' . $desc . ' ' . $key);
+
+            printf(
+                '<div class="es-field es-field--repeater%s" data-field="%s" data-search="%s">',
+                esc_attr($width),
+                esc_attr($key),
+                esc_attr($searchKey)
+            );
+
+            if (!empty($label)) {
+                echo '<div class="es-field__label">';
+                echo '<span class="es-field__title">' . esc_html($label) . '</span>';
+                if (!empty($desc)) {
+                    echo '<span class="es-field__desc">' . esc_html($desc) . '</span>';
+                }
+                echo '</div>';
+            }
+
+            echo '<div class="es-field__control">';
             self::renderRepeater($key, $field, $value, $prefix);
+            echo '</div>';
+            echo '</div>';
             return;
         }
 
@@ -157,6 +205,27 @@ class FieldRenderer {
                     esc_attr($name),
                     esc_attr((string) $value)
                 );
+
+                if ($key === 'sms_emergency_key') {
+                    $keyVal = !empty($value) ? (string) $value : 'ese-admin-emergency-bypass';
+                    $emergencyUrl = function_exists('site_url') ? site_url('wp-login.php?emergency_key=' . rawurlencode($keyVal)) : '/wp-login.php?emergency_key=' . rawurlencode($keyVal);
+                    echo '<div class="ese-emergency-link-box" style="margin-top:12px;padding:14px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;">';
+                    echo '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">';
+                    echo '<span style="font-size:12px;font-weight:800;color:#0f172a;">🔗 آدرس مستقیم ورود اضطراری به سایت:</span>';
+                    echo '<span style="font-size:10.5px;color:#047857;font-weight:700;background:#dcfce7;padding:3px 9px;border-radius:6px;">آماده استفاده و کپی</span>';
+                    echo '</div>';
+                    echo '<div style="display:flex;align-items:center;gap:8px;" dir="ltr">';
+                    echo '<input type="text" readonly id="ese-emergency-link-input" value="' . esc_url($emergencyUrl) . '" style="flex:1;background:#ffffff;border:1px solid #94a3b8;border-radius:8px;padding:8px 12px;font-family:monospace;font-size:12px;color:#0f172a;direction:ltr;" />';
+                    echo '<button type="button" id="ese-btn-copy-emergency" class="button button-secondary" style="white-space:nowrap;font-size:12px;font-weight:700;padding:5px 14px;height:auto;line-height:26px;">';
+                    echo '<span class="dashicons dashicons-admin-page" style="vertical-align:middle;font-size:15px;width:15px;height:15px;"></span> ';
+                    echo '<span class="ese-copy-text">کپی لینک</span>';
+                    echo '</button>';
+                    echo '</div>';
+                    echo '<p style="margin:8px 0 0 0;font-size:11px;color:#64748b;line-height:1.6;">';
+                    echo 'این پیوند را کپی و در جایی امن یادداشت فرمایید. در صورت بروز هرگونه اختلال یا اتمام شارژ پنل پیامک، با باز کردن این آدرس فرم ورود سنتی رمز عبور فعال خواهد شد.';
+                    echo '</p>';
+                    echo '</div>';
+                }
                 break;
         }
 
@@ -168,16 +237,19 @@ class FieldRenderer {
      * Render Image Picker with WordPress Media Library modal.
      */
     public static function renderImagePicker(string $key, array $field, mixed $value, string $prefix = 'es_options'): void {
-        $name = $prefix . '[' . $key . ']';
-        $id   = 'es-' . $key;
-        $url  = (string) $value;
+        $name        = $prefix . '[' . $key . ']';
+        $cleanPrefix = preg_replace('/[^a-zA-Z0-9_\-]/', '-', (string) $prefix);
+        $cleanPrefix = preg_replace('/-+/', '-', (string) $cleanPrefix);
+        $cleanPrefix = trim((string) $cleanPrefix, '-');
+        $id          = 'es-' . preg_replace('/^es[_-]/', '', $cleanPrefix) . '-' . $key;
+        $url         = (string) $value;
 
         echo '<div class="es-image" data-target="' . esc_attr($id) . '">';
-        echo '<div class="es-image__preview">';
+        echo '<div class="es-image__preview' . (!empty($url) ? ' has-image' : '') . '">';
         if (!empty($url)) {
             echo '<img src="' . esc_url($url) . '" alt="" class="es-image__img" />';
         } else {
-            echo '<span class="es-image__placeholder">بدون تصویر</span>';
+            echo '<div class="es-image__empty"><span class="dashicons dashicons-cloud-upload"></span><span class="es-image__placeholder">انتخاب تصویر</span></div>';
         }
         echo '</div>';
 
@@ -273,6 +345,8 @@ class FieldRenderer {
         $repeaterId = 'es-repeater-' . $key;
 
         printf('<div class="es-repeater" id="%s" data-key="%s">', esc_attr($repeaterId), esc_attr($key));
+        // Fallback input so empty repeaters submit empty value instead of missing field (Fix BUG-DATA-03)
+        printf('<input type="hidden" name="%s[%s]" value="" />', esc_attr($prefix), esc_attr($key));
         echo '<div class="es-repeater__rows">';
 
         foreach ($rows as $index => $row) {
@@ -299,8 +373,8 @@ class FieldRenderer {
         echo '<button type="button" class="button button-secondary es-repeater__add" data-key="' . esc_attr($key) . '"><span class="dashicons dashicons-plus-alt2"></span> افزودن ردیف جدید</button>';
         echo '</div>';
 
-        // Hidden empty template for JS cloning
-        echo '<div class="es-repeater__template" style="display:none;" data-key="' . esc_attr($key) . '">';
+        // Hidden empty template for JS cloning using standard HTML5 template (Fix BUG-UI-04)
+        echo '<template class="es-repeater__template" data-key="' . esc_attr($key) . '">';
         echo '<div class="es-repeater__row" data-index="__INDEX__">';
         echo '<div class="es-repeater__header"><span class="dashicons dashicons-menu es-repeater__handle"></span><span class="es-repeater__row-title">ردیف جدید</span><button type="button" class="es-repeater__delete"><span class="dashicons dashicons-trash"></span></button></div>';
         echo '<div class="es-repeater__content">';
@@ -309,7 +383,7 @@ class FieldRenderer {
             $subNamePrefix = $prefix . '[' . $key . '][__INDEX__]';
             self::renderField($subKey, $subDef, $subVal, $subNamePrefix);
         }
-        echo '</div></div></div>';
+        echo '</div></div></template>';
 
         echo '</div>'; // .es-repeater
     }

@@ -1,0 +1,951 @@
+/**
+ * Erfan Sanat (ESE) Custom WooCommerce Styles
+ * Handles My Account tables, notices, form styling, and status pills.
+ *
+ * @package ErfanSanat\Theme
+ */
+
+/* ==========================================================================
+   1. WooCommerce Alerts & Notices
+   ========================================================================== */
+.woocommerce-message,
+.woocommerce-info,
+.woocommerce-error {
+    font-family: var(--font-sans, "Vazirmatn", sans-serif);
+    border-radius: 1rem !important;
+    padding: 1rem 1.25rem !important;
+    margin-bottom: 1.5rem !important;
+    font-size: 0.8125rem !important;
+    font-weight: 600 !important;
+    line-height: 1.6 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.75rem !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+}
+
+.woocommerce-message {
+    background-color: #f0fdf4 !important;
+    border: 1px solid #bbf7d0 !important;
+    border-right: 4px solid #059669 !important;
+    color: #065f46 !important;
+}
+
+.woocommerce-info {
+    background-color: #f0fdfa !important;
+    border: 1px solid #99f6e4 !important;
+    border-right: 4px solid #0d9488 !important;
+    color: #115e59 !important;
+}
+
+.woocommerce-error {
+    background-color: #fff1f2 !important;
+    border: 1px solid #fecdd3 !important;
+    border-right: 4px solid #e11d48 !important;
+    color: #9f1239 !important;
+    list-style: none !important;
+}
+
+.woocommerce-message a.button,
+.woocommerce-info a.button,
+.woocommerce-error a.button {
+    margin-right: auto !important;
+    border-radius: 0.75rem !important;
+    background: #047857 !important;
+    color: #ffffff !important;
+    font-size: 0.75rem !important;
+    font-weight: 800 !important;
+    padding: 0.5rem 1rem !important;
+}
+
+/* ==========================================================================
+   2. Orders & Downloads Tables
+   ========================================================================== */
+.woocommerce-orders-table,
+.woocommerce-table--order-downloads,
+.woocommerce-MyAccount-orders {
+    width: 100% !important;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    border-radius: 1rem !important;
+    overflow: hidden !important;
+    border: 1px solid #e2e8f0 !important;
+    margin-bottom: 1.5rem !important;
+    font-size: 0.8125rem !important;
+}
+
+.woocommerce-orders-table thead th,
+.woocommerce-table--order-downloads thead th {
+    background-color: #0f172a !important;
+    color: #ffffff !important;
+    font-weight: 800 !important;
+    padding: 0.875rem 1rem !important;
+    text-align: right !important;
+    border: none !important;
+    font-size: 0.75rem !important;
+    letter-spacing: -0.01em !important;
+}
+
+.woocommerce-orders-table tbody td,
+.woocommerce-table--order-downloads tbody td {
+    padding: 1rem !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+    color: #334155 !important;
+    font-weight: 600 !important;
+    vertical-align: middle !important;
+}
+
+.woocommerce-orders-table tbody tr:last-child td,
+.woocommerce-table--order-downloads tbody tr:last-child td {
+    border-bottom: none !important;
+}
+
+.woocommerce-orders-table tbody tr:hover td {
+    background-color: #f8fafc !important;
+}
+
+/* Status Badges */
+.woocommerce-orders-table__cell-order-status {
+    white-space: nowrap !important;
+}
+
+.order-status {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.375rem !important;
+    padding: 0.25rem 0.625rem !important;
+    border-radius: 9999px !important;
+    font-size: 0.6875rem !important;
+    font-weight: 800 !important;
+    border-width: 1px !important;
+    border-style: solid !important;
+}
+
+/* Completed - Emerald */
+.order-status--completed,
+.status-completed {
+    background-color: #ecfdf5 !important;
+    border-color: #a7f3d0 !important;
+    color: #065f46 !important;
+}
+
+/* Processing - Amber */
+.order-status--processing,
+.status-processing {
+    background-color: #fffbeb !important;
+    border-color: #fde68a !important;
+    color: #92400e !important;
+}
+
+/* On-Hold - Blue/Teal */
+.order-status--on-hold,
+.status-on-hold {
+    background-color: #f0fdfa !important;
+    border-color: #99f6e4 !important;
+    color: #115e59 !important;
+}
+
+/* Failed / Cancelled - Rose */
+.order-status--failed,
+.order-status--cancelled,
+.status-failed,
+.status-cancelled {
+    background-color: #fff1f2 !important;
+    border-color: #fecdd3 !important;
+    color: #9f1239 !important;
+}
+
+/* Pending - Slate */
+.order-status--pending,
+.status-pending {
+    background-color: #f8fafc !important;
+    border-color: #e2e8f0 !important;
+    color: #475569 !important;
+}
+
+/* Action button */
+.woocommerce-orders-table__cell-order-actions a.button {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0.375rem 0.875rem !important;
+    border-radius: 0.625rem !important;
+    background-color: #047857 !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    font-size: 0.6875rem !important;
+    transition: all 0.2s ease !important;
+}
+
+.woocommerce-orders-table__cell-order-actions a.button:hover {
+    background-color: #065f46 !important;
+}
+
+/* ==========================================================================
+   3. Account Forms & Details
+   ========================================================================== */
+.woocommerce-EditAccountForm fieldset,
+.woocommerce-address-fields fieldset {
+    border: none !important;
+    padding: 0 !important;
+    margin: 1.5rem 0 !important;
+}
+
+.woocommerce-EditAccountForm legend {
+    font-size: 0.9375rem !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    margin-bottom: 1rem !important;
+    display: block !important;
+}
+
+.woocommerce form .form-row input.input-text,
+.woocommerce form .form-row textarea {
+    width: 100% !important;
+    border-radius: 0.75rem !important;
+    border: 1px solid #cbd5e1 !important;
+    background-color: #f8fafc !important;
+    padding: 0.625rem 0.875rem !important;
+    font-size: 0.8125rem !important;
+    font-weight: 500 !important;
+    transition: all 0.2s ease !important;
+}
+
+.woocommerce form .form-row input.input-text:focus,
+.woocommerce form .form-row textarea:focus {
+    border-color: #059669 !important;
+    background-color: #ffffff !important;
+    outline: none !important;
+    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15) !important;
+}
+
+.woocommerce form .form-row button.button {
+    border-radius: 0.875rem !important;
+    background: linear-gradient(to left, #047857, #059669) !important;
+    color: #ffffff !important;
+    font-weight: 800 !important;
+    font-size: 0.8125rem !important;
+    padding: 0.75rem 1.75rem !important;
+    cursor: pointer !important;
+    border: none !important;
+    transition: all 0.2s ease !important;
+}
+
+.woocommerce form .form-row button.button:hover {
+    background: #065f46 !important;
+}
+
+/* ==========================================================================
+   5. Category Hero Banner Card (Fix BUG-UI-42)
+   ========================================================================== */
+.ese-cat-hero-card {
+    width: 280px;
+    height: 160px;
+    max-width: 100%;
+    border-radius: 1.25rem;
+    overflow: hidden;
+    position: relative;
+    border: 2px solid #d1fae5;
+    background: #ffffff;
+    padding: 6px;
+    box-shadow: 0 12px 32px -12px rgba(5, 150, 105, 0.25);
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    flex-shrink: 0;
+}
+
+.ese-cat-hero-card:hover {
+    border-color: #6ee7b7;
+    box-shadow: 0 16px 36px -12px rgba(5, 150, 105, 0.35);
+}
+
+.ese-cat-hero-card img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    border-radius: 0.875rem !important;
+    display: block !important;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.ese-cat-hero-card:hover img {
+    transform: scale(1.05);
+}
+
+@media (min-width: 640px) {
+    .ese-cat-hero-card {
+        width: 320px;
+        height: 180px;
+        border-radius: 1.5rem;
+    }
+    .ese-cat-hero-card img {
+        border-radius: 1.125rem !important;
+    }
+}
+
+@media (min-width: 1024px) {
+    .ese-cat-hero-card {
+        width: 360px;
+        height: 200px;
+        border-radius: 1.75rem;
+    }
+    .ese-cat-hero-card img {
+        border-radius: 1.25rem !important;
+    }
+}
+
+@media (max-width: 639px) {
+    .ese-cat-hero-card {
+        width: 100%;
+        max-width: 300px;
+        height: 160px;
+        margin: 0 auto;
+    }
+}
+
+/* ==========================================================================
+   10. Accessibility: Screen Reader Text (Visually Hidden)
+   ========================================================================== */
+.screen-reader-text,
+.sr-only {
+    border: 0 !important;
+    clip: rect(1px, 1px, 1px, 1px) !important;
+    -webkit-clip-path: inset(50%) !important;
+    clip-path: inset(50%) !important;
+    height: 1px !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+    position: absolute !important;
+    width: 1px !important;
+    white-space: nowrap !important;
+    word-wrap: normal !important;
+}
+
+.screen-reader-text:focus,
+.sr-only:focus {
+    background-color: #ffffff;
+    border-radius: 0.5rem;
+    box-shadow: 0 0 2px 2px rgba(0, 0, 0, 0.6);
+    clip: auto !important;
+    -webkit-clip-path: none !important;
+    clip-path: none !important;
+    color: #047857;
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 700;
+    height: auto !important;
+    right: 1rem;
+    line-height: normal;
+    padding: 0.75rem 1.25rem;
+    text-decoration: none;
+    top: 1rem;
+    width: auto !important;
+    z-index: 100000;
+}
+
+/* ==========================================================================
+   11. Modern Pagination UI (Erfan Sanat Design System)
+   ========================================================================== */
+.navigation.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    margin-top: 2.5rem;
+    margin-bottom: 2.5rem;
+    direction: rtl;
+    font-family: var(--font-sans, "Vazirmatn", sans-serif);
+}
+
+.navigation.pagination .nav-links,
+ul.page-numbers {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    padding: 0.375rem;
+    background: #ffffff;
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    border-radius: 1rem;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.03);
+    list-style: none;
+    margin: 0;
+}
+
+ul.page-numbers li {
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+}
+
+.page-numbers {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.5rem;
+    height: 2.5rem;
+    padding: 0 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1;
+    color: #475569;
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: 0.75rem;
+    text-decoration: none;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    user-select: none;
+}
+
+a.page-numbers:hover {
+    color: #047857;
+    background-color: #ecfdf5;
+    border-color: #a7f3d0;
+    transform: translateY(-1px);
+}
+
+.page-numbers.current,
+ul.page-numbers li span.current {
+    color: #ffffff !important;
+    background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+    border-color: transparent !important;
+    font-weight: 800 !important;
+    box-shadow: 0 4px 10px -2px rgba(5, 150, 105, 0.35) !important;
+    cursor: default;
+}
+
+.page-numbers.dots {
+    color: #94a3b8;
+    background: transparent;
+    border: none;
+    cursor: default;
+    padding: 0 0.25rem;
+    min-width: 1.5rem;
+    font-size: 1rem;
+    letter-spacing: 0.1em;
+}
+
+.prev.page-numbers,
+.next.page-numbers,
+a.page-numbers.prev,
+a.page-numbers.next {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 1rem;
+    min-width: auto;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: #334155;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+}
+
+.prev.page-numbers:hover,
+.next.page-numbers:hover,
+a.page-numbers.prev:hover,
+a.page-numbers.next:hover {
+    color: #047857;
+    background-color: #f0fdf4;
+    border-color: #bbf7d0;
+}
+
+.prev.page-numbers svg,
+.next.page-numbers svg {
+    display: inline-block;
+    vertical-align: middle;
+    transition: transform 0.2s ease;
+}
+
+.prev.page-numbers:hover svg {
+    transform: translateX(2px);
+}
+
+.next.page-numbers:hover svg {
+    transform: translateX(-2px);
+}
+
+@media (max-width: 640px) {
+    .navigation.pagination .nav-links,
+    ul.page-numbers {
+        gap: 0.25rem;
+        padding: 0.25rem;
+        border-radius: 0.875rem;
+    }
+    .page-numbers {
+        min-width: 2.25rem;
+        height: 2.25rem;
+        padding: 0 0.5rem;
+        font-size: 0.8125rem;
+        border-radius: 0.625rem;
+    }
+    .prev.page-numbers,
+    .next.page-numbers {
+        padding: 0 0.75rem;
+    }
+}
+
+/* ==========================================================================
+   12. Product Card Variations (Style 1 & Style 2)
+   ========================================================================== */
+.card-product--style-2 h3 {
+    display: block !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 100% !important;
+}
+
+.card-product--style-2 .es-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+/* ==========================================================================
+   6. Customer Account Panel & Industrial Order Timeline (Fix BUG-ACC-01..07)
+   ========================================================================== */
+
+/* Account Metric Cards */
+.es-account-metrics > a,
+.es-account-metrics .grid > div,
+.es-account-metric-card {
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
+}
+
+.es-account-metrics > a:hover,
+.es-account-metrics .grid > div:hover,
+.es-account-metric-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -8px rgba(5, 150, 105, 0.12);
+    border-color: #10b981;
+}
+
+/* Quick Action Cards - Unified Industrial Design System */
+.es-account-actions a.es-quick-action-card,
+.es-quick-action-card {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 1rem;
+    border-radius: 1rem;
+    border: 1px solid #e2e8f0;
+    background-color: #ffffff;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.es-quick-action-card .es-quick-icon {
+    display: grid;
+    height: 2.5rem;
+    width: 2.5rem;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 0.75rem;
+    background-color: #ecfdf5;
+    color: #047857;
+    border: 1px solid #d1fae5;
+    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.es-quick-action-card .es-quick-title {
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: #0f172a;
+    transition: color 0.2s ease;
+}
+
+.es-quick-action-card .es-quick-desc {
+    font-size: 0.6875rem;
+    color: #64748b;
+    margin-top: 0.125rem;
+    transition: color 0.2s ease;
+}
+
+/* Featured Action Card Variant */
+.es-account-actions a.es-quick-action-card--featured,
+.es-quick-action-card--featured {
+    border-color: #a7f3d0;
+    background-color: #f0fdf4;
+}
+
+.es-quick-action-card--featured .es-quick-icon {
+    background-color: #059669;
+    color: #ffffff;
+    border-color: #059669;
+}
+
+/* Hover States for ALL Quick Action Cards */
+.es-account-actions a.es-quick-action-card:hover,
+.es-quick-action-card:hover {
+    transform: translateY(-2px);
+    border-color: #10b981;
+    background-color: #f0fdf4;
+    box-shadow: 0 10px 25px -5px rgba(5, 150, 105, 0.12), 0 8px 10px -6px rgba(5, 150, 105, 0.06);
+}
+
+.es-account-actions a.es-quick-action-card:hover .es-quick-icon,
+.es-quick-action-card:hover .es-quick-icon {
+    transform: scale(1.08);
+    background-color: #059669;
+    color: #ffffff;
+    border-color: #059669;
+}
+
+.es-account-actions a.es-quick-action-card:hover .es-quick-title,
+.es-quick-action-card:hover .es-quick-title {
+    color: #064e3b;
+}
+
+.es-account-actions a.es-quick-action-card:hover .es-quick-desc,
+.es-quick-action-card:hover .es-quick-desc {
+    color: #047857;
+}
+
+/* Industrial Order Timeline */
+.es-order-timeline {
+    position: relative;
+}
+
+.es-order-timeline-step {
+    transition: all 0.25s ease;
+}
+
+@keyframes es-timeline-pulse {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.35);
+        opacity: 0.7;
+    }
+}
+
+.es-order-timeline-step.active .relative > span.relative {
+    animation: es-timeline-pulse 2s infinite ease-in-out;
+}
+
+/* Status Badges */
+.es-order-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+    white-space: nowrap;
+}
+
+.es-order-status-badge--completed {
+    background-color: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+}
+
+.es-order-status-badge--processing {
+    background-color: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+}
+
+.es-order-status-badge--on-hold {
+    background-color: #fffbeb;
+    color: #b45309;
+    border: 1px solid #fde68a;
+}
+
+.es-order-status-badge--pending {
+    background-color: #f8fafc;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+}
+
+.es-order-status-badge--cancelled,
+.es-order-status-badge--failed {
+    background-color: #fff1f2;
+    color: #be123c;
+    border: 1px solid #fecdd3;
+}
+
+/* My Account Navigation & Content Integration */
+.woocommerce-account .woocommerce-MyAccount-navigation,
+.woocommerce .woocommerce-MyAccount-navigation {
+    float: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: block !important;
+    clear: both !important;
+    box-sizing: border-box !important;
+}
+
+.woocommerce-account .woocommerce-MyAccount-navigation ul,
+.woocommerce .woocommerce-MyAccount-navigation ul {
+    list-style: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0.375rem !important;
+    width: 100% !important;
+}
+
+.woocommerce-account .woocommerce-MyAccount-navigation li,
+.woocommerce .woocommerce-MyAccount-navigation li {
+    list-style: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    display: block !important;
+}
+
+.woocommerce-account .woocommerce-MyAccount-navigation li a,
+.woocommerce .woocommerce-MyAccount-navigation li a {
+    display: flex !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    text-decoration: none !important;
+}
+
+.woocommerce-account .woocommerce-MyAccount-content,
+.woocommerce .woocommerce-MyAccount-content {
+    float: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 1.5rem !important;
+    clear: both !important;
+    box-sizing: border-box !important;
+}
+
+@media (min-width: 640px) {
+    .woocommerce-account .woocommerce-MyAccount-content,
+    .woocommerce .woocommerce-MyAccount-content {
+        padding: 2rem !important;
+    }
+}
+
+.woocommerce-account .woocommerce-MyAccount-content h2,
+.woocommerce-account .woocommerce-MyAccount-content h3 {
+    font-family: var(--font-sans, "Vazirmatn", sans-serif);
+}
+
+/* Price del and ins formatting */
+.woocommerce-account table del,
+.woocommerce-table del {
+    color: #94a3b8 !important;
+    font-size: 0.75rem !important;
+    text-decoration: line-through !important;
+    margin-left: 0.375rem !important;
+    display: inline-block !important;
+    font-weight: 500 !important;
+}
+
+.woocommerce-account table ins,
+.woocommerce-table ins {
+    color: #047857 !important;
+    text-decoration: none !important;
+    font-weight: 800 !important;
+    display: inline-block !important;
+}
+
+/* Print Invoice Styling */
+@media print {
+    body * {
+        visibility: hidden;
+    }
+    .es-view-order-card,
+    .es-view-order-card * {
+        visibility: visible;
+    }
+    .es-view-order-card {
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 100%;
+        border: none !important;
+        box-shadow: none !important;
+    }
+    .no-print {
+        display: none !important;
+    }
+}
+
+/* ==========================================================================
+   14. Erfan Sanat (ESE) SMS OTP Login & Segmented Phone Group
+   ========================================================================== */
+.ese-phone-group {
+    display: flex !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    background-color: #ffffff !important;
+    border: 2px solid #e2e8f0 !important;
+    border-radius: 1rem !important;
+    overflow: hidden !important;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    direction: ltr !important; /* LTR container for clean country code + phone input alignment */
+}
+
+.ese-phone-group:hover {
+    border-color: #cbd5e1 !important;
+}
+
+.ese-phone-group:focus-within {
+    border-color: #059669 !important;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15) !important;
+    background-color: #ffffff !important;
+}
+
+.ese-phone-prefix {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.375rem !important;
+    padding: 0.625rem 0.875rem !important;
+    background-color: #f8fafc !important;
+    border-right: 1px solid #e2e8f0 !important;
+    user-select: none !important;
+    flex-shrink: 0 !important;
+    direction: ltr !important;
+}
+
+.ese-phone-flag {
+    font-size: 1.125rem !important;
+    line-height: 1 !important;
+    display: inline-block !important;
+}
+
+.ese-phone-dialcode {
+    font-family: var(--font-sans, "Vazirmatn", monospace) !important;
+    font-weight: 800 !important;
+    font-size: 0.8125rem !important;
+    color: #475569 !important;
+    letter-spacing: 0.05em !important;
+}
+
+.ese-phone-input {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    padding: 0.75rem 1rem !important;
+    font-family: var(--font-sans, "Vazirmatn", monospace) !important;
+    font-size: 1.0625rem !important;
+    font-weight: 700 !important;
+    color: #0f172a !important;
+    letter-spacing: 0.1em !important;
+    outline: none !important;
+    box-shadow: none !important;
+    direction: ltr !important;
+    text-align: left !important;
+}
+
+.ese-phone-input::placeholder {
+    color: #94a3b8 !important;
+    font-weight: 500 !important;
+    letter-spacing: normal !important;
+}
+
+.ese-phone-input:focus {
+    outline: none !important;
+    box-shadow: none !important;
+    border: none !important;
+}
+
+/* OTP Digits Container */
+.ese-otp-digit {
+    font-family: var(--font-sans, "Vazirmatn", monospace) !important;
+    font-weight: 800 !important;
+    text-align: center !important;
+    border-radius: 1rem !important;
+    border: 2px solid #e2e8f0 !important;
+    background-color: #f8fafc !important;
+    color: #0f172a !important;
+    transition: all 0.2s ease !important;
+    outline: none !important;
+}
+
+.ese-otp-digit:focus {
+    border-color: #059669 !important;
+    background-color: #ffffff !important;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15) !important;
+}
+
+/* Style 3 - Executive Architectural Canvas */
+.ese-style3-wrapper {
+    background-color: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 1.75rem !important;
+    box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(226, 232, 240, 0.8) !important;
+    overflow: hidden !important;
+}
+
+.ese-style3-sidebar {
+    background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%) !important;
+    border-right: 1px solid #e2e8f0 !important;
+    padding: 2.5rem 2rem !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+}
+
+.ese-style3-feature-card {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.875rem !important;
+    padding: 1rem 1.125rem !important;
+    background-color: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 1rem !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02) !important;
+    transition: all 0.2s ease !important;
+}
+
+.ese-style3-feature-card:hover {
+    border-color: #cbd5e1 !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05) !important;
+}
+
+.ese-style3-icon-badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 2.25rem !important;
+    height: 2.25rem !important;
+    border-radius: 0.75rem !important;
+    background-color: #ecfdf5 !important;
+    color: #047857 !important;
+    border: 1px solid #a7f3d0 !important;
+    flex-shrink: 0 !important;
+}
+
+.ese-style3-badge-item {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.875rem 1.25rem;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 1rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #334155;
+    transition: all 0.2s ease;
+}
+.ese-style3-badge-item:hover {
+    background-color: #f1f5f9;
+    border-color: #cbd5e1;
+    transform: translateY(-1px);
+}
+
+

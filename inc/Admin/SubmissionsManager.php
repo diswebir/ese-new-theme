@@ -318,7 +318,7 @@ class SubmissionsManager {
                                     <?php endif; ?>
                                 </td>
                                 <td>
-                                    <a href="tel:<?php echo esc_attr(preg_replace('/[^0-9]/', '', $phone)); ?>" style="font-family: monospace; font-weight: bold; color: #047857; direction: ltr; display: inline-block;">
+                                    <a href="tel:<?php echo esc_attr(function_exists('es_clean_phone') ? es_clean_phone($phone) : preg_replace('/[^0-9+]/', '', $phone)); ?>" style="font-family: monospace; font-weight: bold; color: #047857; direction: ltr; display: inline-block;">
                                         <?php echo esc_html($phone); ?>
                                     </a>
                                 </td>
