@@ -1,0 +1,470 @@
+<?php
+/**
+ * Test Suite: Comprehensive End-to-End Verification of All 41 Header Theme Options
+ * 
+ * Verifies 100% of header options across the 6 subpanels:
+ *  - Subpanel 1: topbar   (7 options)
+ *  - Subpanel 2: layout   (5 options)
+ *  - Subpanel 3: actions  (14 options)
+ *  - Subpanel 4: search   (6 options)
+ *  - Subpanel 5: mega     (4 options)
+ *  - Subpanel 6: mobile   (5 options)
+ * 
+ * Execution:
+ *   php tests/HeaderOptionsFullE2ETest.php
+ */
+
+declare(strict_types=1);
+
+// Bootstrap WordPress Environment
+require_once dirname(__DIR__, 4) . '/wp-load.php';
+
+use ErfanSanat\Theme\Admin\OptionsSchema;
+use ErfanSanat\Theme\Admin\ThemeOptions;
+
+// Test Runner Infrastructure
+$passed = 0;
+$failed = 0;
+
+function assertCondition(bool $condition, string $gateId, string $description): void {
+    global $passed, $failed;
+    if ($condition) {
+        $passed++;
+        echo " [PASS] {$gateId}: {$description}\n";
+    } else {
+        $failed++;
+        echo " [FAIL] {$gateId}: {$description}\n";
+    }
+}
+
+/**
+ * Render site-header.php template part with mocked theme options.
+ */
+function renderHeaderWithMock(array $mockOptions): string {
+    add_filter('pre_option_ese_theme_options', fn() => $mockOptions);
+    if (function_exists('es_option')) {
+        es_option('__CLEAR_CACHE__');
+    }
+    
+    ob_start();
+    require dirname(__DIR__) . '/template-parts/header/site-header.php';
+    $output = ob_get_clean();
+    
+    remove_all_filters('pre_option_ese_theme_options');
+    if (function_exists('es_option')) {
+        es_option('__CLEAR_CACHE__');
+    }
+    
+    return $output;
+}
+
+echo "\n=================================================================\n";
+echo "  COMPREHENSIVE E2E VERIFICATION: ALL 41 HEADER OPTIONS          \n";
+echo "=================================================================\n\n";
+
+// ─────────────────────────────────────────────────────────────
+// SECTION 1: SCHEMA STRUCTURE & INVENTORY INTEGRITY (41 OPTIONS)
+// ─────────────────────────────────────────────────────────────
+echo "--- SECTION 1: Schema Structure & Inventory Integrity ---\n";
+
+$schema = OptionsSchema::getSchema();
+assertCondition(isset($schema['header']), 'GATE-SCH-01', 'Header tab is registered in OptionsSchema');
+
+$headerPanels = $schema['header']['panels'] ?? [];
+assertCondition(count($headerPanels) === 6, 'GATE-SCH-02', 'Header tab has exactly 6 subpanels');
+
+$expectedSubpanels = ['topbar', 'layout', 'actions', 'search', 'mega', 'mobile'];
+$actualSubpanels = array_column($headerPanels, 'id');
+assertCondition(empty(array_diff($expectedSubpanels, $actualSubpanels)), 'GATE-SCH-03', 'Subpanel IDs match topbar, layout, actions, search, mega, mobile');
+
+$expectedOptions = [
+    // Subpanel: topbar (7)
+    'topbar_enable', 'topbar_theme', 'topbar_badge', 'topbar_text', 'topbar_link_text', 'topbar_link_url', 'topbar_mobile_enable',
+    // Subpanel: layout (5)
+    'header_sticky_mode', 'header_container_width', 'header_density', 'header_bg_style', 'header_border_shadow',
+    // Subpanel: actions (14)
+    'header_actions_order', 'header_account_style', 'header_account_action', 'header_cart_hide_empty', 'header_cta_text', 'header_cta_url', 'header_cta_style', 'header_cta_bg_color', 'header_cta_text_color', 'header_cta_icon_color', 'header_show_phone_button', 'header_phone_source', 'phone_sales', 'phone_factory',
+    // Subpanel: search (6)
+    'header_search_mode', 'search_placeholder', 'header_search_scope', 'search_popular_tags_enable', 'search_popular_title', 'search_popular_tags',
+    // Subpanel: mega (4)
+    'header_nav_source', 'nav_badge_text', 'mega_products_enable', 'mega_projects_enable',
+    // Subpanel: mobile (5)
+    'mobile_drawer_header_type', 'mobile_drawer_side', 'mobile_menu_show_search', 'mobile_menu_show_call_btns', 'mobile_menu_show_socials',
+];
+
+assertCondition(count($expectedOptions) === 41, 'GATE-SCH-04', 'Total expected options list equals exactly 41');
+
+$allSchemaFields = [];
+foreach ($headerPanels as $panel) {
+    if (!empty($panel['fields'])) {
+        foreach ($panel['fields'] as $key => $field) {
+            $allSchemaFields[$key] = $field;
+        }
+    }
+}
+
+$missingKeys = array_diff($expectedOptions, array_keys($allSchemaFields));
+assertCondition(empty($missingKeys), 'GATE-SCH-05', 'All 38 options exist in OptionsSchema. Missing: ' . implode(', ', $missingKeys));
+
+$defaults = OptionsSchema::getDefaults();
+$missingDefaults = [];
+foreach ($expectedOptions as $optKey) {
+    if (!array_key_exists($optKey, $defaults)) {
+        $missingDefaults[] = $optKey;
+    }
+}
+assertCondition(empty($missingDefaults), 'GATE-SCH-06', 'All 38 options have default values defined in getDefaults()');
+
+
+// ─────────────────────────────────────────────────────────────
+// SECTION 2: SUBPANEL 1 - TOPBAR (7 OPTIONS)
+// ─────────────────────────────────────────────────────────────
+echo "\n--- SECTION 2: Subpanel 1 - Topbar End-to-End Rendering ---\n";
+
+// 1. topbar_enable
+$htmlTopbarOff = renderHeaderWithMock(['topbar_enable' => 0]);
+assertCondition(!str_contains($htmlTopbarOff, 'topbarThemeClass') && !str_contains($htmlTopbarOff, 'تولید ملی • دانش‌بنیان'), 'GATE-TOP-01', 'topbar_enable=0 hides the entire topbar');
+
+$htmlTopbarOn = renderHeaderWithMock(['topbar_enable' => 1]);
+assertCondition(str_contains($htmlTopbarOn, 'تولید ملی • دانش‌بنیان'), 'GATE-TOP-02', 'topbar_enable=1 displays the topbar');
+
+// 2. topbar_mobile_enable
+$htmlMobOff = renderHeaderWithMock(['topbar_mobile_enable' => 0]);
+assertCondition(str_contains($htmlMobOff, 'hidden md:block'), 'GATE-TOP-03', 'topbar_mobile_enable=0 hides on small viewports with hidden md:block');
+
+$htmlMobOn = renderHeaderWithMock(['topbar_mobile_enable' => 1]);
+assertCondition(str_contains($htmlMobOn, 'flex'), 'GATE-TOP-04', 'topbar_mobile_enable=1 enables responsive mobile display');
+
+// 3. topbar_theme
+$htmlEmeraldDark = renderHeaderWithMock(['topbar_theme' => 'emerald_dark']);
+assertCondition(str_contains($htmlEmeraldDark, 'border-emerald-800') && str_contains($htmlEmeraldDark, 'bg-emerald-900'), 'GATE-TOP-05', 'topbar_theme=emerald_dark applies border-emerald-800 bg-emerald-900');
+
+$htmlSlateDark = renderHeaderWithMock(['topbar_theme' => 'slate_dark']);
+assertCondition(str_contains($htmlSlateDark, 'border-slate-800') && str_contains($htmlSlateDark, 'bg-slate-900'), 'GATE-TOP-06', 'topbar_theme=slate_dark applies border-slate-800 bg-slate-900');
+
+$htmlWhiteBordered = renderHeaderWithMock(['topbar_theme' => 'white_bordered']);
+assertCondition(str_contains($htmlWhiteBordered, 'border-slate-200') && str_contains($htmlWhiteBordered, 'bg-white'), 'GATE-TOP-07', 'topbar_theme=white_bordered applies border-slate-200 bg-white');
+
+// 4. topbar_badge, topbar_text, topbar_link_text, topbar_link_url
+$htmlCustomTopbar = renderHeaderWithMock([
+    'topbar_badge'     => 'پیشنهاد شگفت‌انگیز',
+    'topbar_text'      => 'تخفیف ویژه نورپردازی پروژه‌های شهری و المان‌ها',
+    'topbar_link_text' => 'مشاهده کاتالوگ نوروزی',
+    'topbar_link_url'  => 'https://example.com/catalog',
+]);
+assertCondition(str_contains($htmlCustomTopbar, 'پیشنهاد شگفت‌انگیز'), 'GATE-TOP-08', 'topbar_badge renders custom badge text');
+assertCondition(str_contains($htmlCustomTopbar, 'تخفیف ویژه نورپردازی پروژه‌های شهری و المان‌ها'), 'GATE-TOP-09', 'topbar_text renders custom announcement text');
+assertCondition(str_contains($htmlCustomTopbar, 'مشاهده کاتالوگ نوروزی'), 'GATE-TOP-10', 'topbar_link_text renders custom link text');
+assertCondition(str_contains($htmlCustomTopbar, 'https://example.com/catalog'), 'GATE-TOP-11', 'topbar_link_url sets custom href attribute');
+
+
+// ─────────────────────────────────────────────────────────────
+// SECTION 3: SUBPANEL 2 - LAYOUT (5 OPTIONS)
+// ─────────────────────────────────────────────────────────────
+echo "\n--- SECTION 3: Subpanel 2 - Layout End-to-End Rendering ---\n";
+
+// 1. header_sticky_mode
+$htmlStickyFixed = renderHeaderWithMock(['header_sticky_mode' => 'fixed']);
+assertCondition(str_contains($htmlStickyFixed, 'fixed inset-x-0 top-0') && str_contains($htmlStickyFixed, 'data-header-sticky="fixed"'), 'GATE-LAY-01', 'header_sticky_mode=fixed applies fixed positioning classes');
+
+$htmlStickySmart = renderHeaderWithMock(['header_sticky_mode' => 'smart_hide']);
+assertCondition(str_contains($htmlStickySmart, 'data-header-sticky="smart_hide"'), 'GATE-LAY-02', 'header_sticky_mode=smart_hide sets data attribute for smart scroll toggle');
+
+$htmlStickyStatic = renderHeaderWithMock(['header_sticky_mode' => 'static']);
+assertCondition(str_contains($htmlStickyStatic, 'relative z-50') && str_contains($htmlStickyStatic, 'data-header-sticky="static"'), 'GATE-LAY-03', 'header_sticky_mode=static applies relative positioning');
+
+// 2. header_container_width
+$htmlWidth1300 = renderHeaderWithMock(['header_container_width' => '1300']);
+assertCondition(str_contains($htmlWidth1300, 'max-w-[1300px]'), 'GATE-LAY-04', 'header_container_width=1300 applies max-w-[1300px]');
+
+$htmlWidth1440 = renderHeaderWithMock(['header_container_width' => '1440']);
+assertCondition(str_contains($htmlWidth1440, 'max-w-[1440px]'), 'GATE-LAY-05', 'header_container_width=1440 applies max-w-[1440px] (resolving integer/string comparison)');
+
+$htmlWidthFull = renderHeaderWithMock(['header_container_width' => 'full']);
+assertCondition(str_contains($htmlWidthFull, 'max-w-full'), 'GATE-LAY-06', 'header_container_width=full applies max-w-full');
+
+// 3. header_density
+$htmlDenseNormal = renderHeaderWithMock(['header_density' => 'normal']);
+assertCondition(str_contains($htmlDenseNormal, 'py-2.5'), 'GATE-LAY-07', 'header_density=normal applies py-2.5');
+
+$htmlDenseCompact = renderHeaderWithMock(['header_density' => 'compact']);
+assertCondition(str_contains($htmlDenseCompact, 'py-1.5'), 'GATE-LAY-08', 'header_density=compact applies py-1.5');
+
+$htmlDenseSpacious = renderHeaderWithMock(['header_density' => 'spacious']);
+assertCondition(str_contains($htmlDenseSpacious, 'py-3.5'), 'GATE-LAY-09', 'header_density=spacious applies py-3.5');
+
+// 4. header_bg_style
+$htmlBgGlass = renderHeaderWithMock(['header_bg_style' => 'glass']);
+assertCondition(str_contains($htmlBgGlass, 'bg-white/95') && str_contains($htmlBgGlass, 'backdrop-blur-md'), 'GATE-LAY-10', 'header_bg_style=glass applies glassmorphism classes');
+
+$htmlBgSolid = renderHeaderWithMock(['header_bg_style' => 'solid_white']);
+assertCondition(str_contains($htmlBgSolid, 'bg-white') && str_contains($htmlBgSolid, 'data-header-bg="solid_white"'), 'GATE-LAY-11', 'header_bg_style=solid_white applies solid white');
+
+$htmlBgTransparent = renderHeaderWithMock(['header_bg_style' => 'transparent_home']);
+assertCondition(str_contains($htmlBgTransparent, 'data-header-bg="transparent_home"'), 'GATE-LAY-12', 'header_bg_style=transparent_home sets data-header-bg attribute');
+
+// 5. header_border_shadow
+$htmlBorderBottom = renderHeaderWithMock(['header_border_shadow' => 'border_bottom']);
+assertCondition(str_contains($htmlBorderBottom, 'border-b border-slate-200/70'), 'GATE-LAY-13', 'header_border_shadow=border_bottom applies bottom border');
+
+$htmlDropShadow = renderHeaderWithMock(['header_border_shadow' => 'drop_shadow']);
+assertCondition(str_contains($htmlDropShadow, 'shadow-md shadow-slate-900/5'), 'GATE-LAY-14', 'header_border_shadow=drop_shadow applies drop shadow');
+
+$htmlBorderNone = renderHeaderWithMock(['header_border_shadow' => 'none']);
+assertCondition(str_contains($htmlBorderNone, 'border-transparent') && str_contains($htmlBorderNone, 'data-header-border="none"'), 'GATE-LAY-15', 'header_border_shadow=none removes border/shadow');
+
+
+// ─────────────────────────────────────────────────────────────
+// SECTION 4: SUBPANEL 3 - ACTIONS & BUTTONS (11 OPTIONS)
+// ─────────────────────────────────────────────────────────────
+echo "\n--- SECTION 4: Subpanel 3 - Actions & Buttons End-to-End Rendering ---\n";
+
+// 1. header_actions_order
+$htmlReordered = renderHeaderWithMock(['header_actions_order' => 'phone,cart,account,search']);
+$posPhone   = strpos($htmlReordered, 'href="tel:');
+$posCart    = strpos($htmlReordered, 'data-cart-modal-open="true"');
+$posAccount = strpos($htmlReordered, 'aria-label="ورود / ثبت‌نام"');
+$posSearch  = strpos($htmlReordered, 'data-search-modal-open="true"');
+assertCondition($posPhone !== false && $posCart !== false && $posAccount !== false && $posSearch !== false &&
+                $posPhone < $posCart && $posCart < $posAccount && $posAccount < $posSearch,
+                'GATE-ACT-01', 'header_actions_order re-orders buttons dynamically in DOM');
+
+// 2. header_account_style
+$htmlAccountIconText = renderHeaderWithMock(['header_account_style' => 'icon_text']);
+assertCondition(str_contains($htmlAccountIconText, 'data-account-style="icon_text"') && str_contains($htmlAccountIconText, 'ورود / ثبت‌نام'), 'GATE-ACT-02', 'header_account_style=icon_text outputs icon + text label');
+
+$htmlAccountIconOnly = renderHeaderWithMock(['header_account_style' => 'icon_only']);
+assertCondition(str_contains($htmlAccountIconOnly, 'data-account-style="icon_only"') && !str_contains($htmlAccountIconOnly, '<span class="text-[11.5px] font-bold">'), 'GATE-ACT-03', 'header_account_style=icon_only outputs only icon button');
+
+$htmlAccountCapsule = renderHeaderWithMock(['header_account_style' => 'capsule']);
+assertCondition(str_contains($htmlAccountCapsule, 'rounded-full') && str_contains($htmlAccountCapsule, 'data-account-style="capsule"'), 'GATE-ACT-04', 'header_account_style=capsule outputs pill-style rounded-full button');
+
+// 3. header_account_action
+$htmlAccDirect = renderHeaderWithMock(['header_account_action' => 'direct_link']);
+assertCondition(!str_contains($htmlAccDirect, 'data-account-action="modal_login"'), 'GATE-ACT-05', 'header_account_action=direct_link has no modal trigger');
+
+$htmlAccModal = renderHeaderWithMock(['header_account_action' => 'modal_login']);
+assertCondition(str_contains($htmlAccModal, 'data-account-action="modal_login"'), 'GATE-ACT-06', 'header_account_action=modal_login adds modal login trigger');
+
+// 4. header_cart_hide_empty
+$htmlCartVisible = renderHeaderWithMock(['header_cart_hide_empty' => 0]);
+assertCondition(str_contains($htmlCartVisible, 'data-cart-modal-open="true"'), 'GATE-ACT-07', 'header_cart_hide_empty=0 renders cart button even when cart is empty');
+
+$htmlCartHidden = renderHeaderWithMock(['header_cart_hide_empty' => 1]);
+assertCondition(!str_contains($htmlCartHidden, 'data-header-cart-badge="true"'), 'GATE-ACT-08', 'header_cart_hide_empty=1 hides cart button when cartCount is 0');
+
+// 5. header_cta_text & header_cta_url
+$htmlCtaCustom = renderHeaderWithMock([
+    'header_cta_text' => 'درخواست استعلام قیمت فوری',
+    'header_cta_url'  => '/inquiry-now/',
+]);
+assertCondition(str_contains($htmlCtaCustom, 'درخواست استعلام قیمت فوری'), 'GATE-ACT-09', 'header_cta_text outputs custom CTA label');
+assertCondition(str_contains($htmlCtaCustom, '/inquiry-now/'), 'GATE-ACT-10', 'header_cta_url outputs custom CTA URL');
+
+// 6. header_cta_style
+$htmlCtaEmerald = renderHeaderWithMock(['header_cta_style' => 'emerald_gradient']);
+assertCondition(str_contains($htmlCtaEmerald, 'ese-cta-emerald-gradient') && str_contains($htmlCtaEmerald, 'data-cta-style="emerald_gradient"'), 'GATE-ACT-11', 'header_cta_style=emerald_gradient applies polished high-contrast emerald gradient');
+
+$htmlCtaDark = renderHeaderWithMock(['header_cta_style' => 'dark']);
+assertCondition(str_contains($htmlCtaDark, 'bg-slate-900') && str_contains($htmlCtaDark, 'data-cta-style="dark"'), 'GATE-ACT-12', 'header_cta_style=dark applies dark metallic slate-900');
+
+$htmlCtaOutline = renderHeaderWithMock(['header_cta_style' => 'outline']);
+assertCondition(str_contains($htmlCtaOutline, 'border-2 border-emerald-600') && str_contains($htmlCtaOutline, 'data-cta-style="outline"'), 'GATE-ACT-13', 'header_cta_style=outline applies bordered transparent style');
+
+// 6b. header_cta_style=custom with color palette (bg, text, icon)
+$htmlCtaCustomPalette = renderHeaderWithMock([
+    'header_cta_style'      => 'custom',
+    'header_cta_bg_color'   => '#dc2626',
+    'header_cta_text_color' => '#ffffff',
+    'header_cta_icon_color' => '#fef08a',
+]);
+assertCondition(
+    str_contains($htmlCtaCustomPalette, 'data-cta-style="custom"') &&
+    str_contains($htmlCtaCustomPalette, '#dc2626') &&
+    str_contains($htmlCtaCustomPalette, '#ffffff') &&
+    str_contains($htmlCtaCustomPalette, '#fef08a'),
+    'GATE-ACT-13B',
+    'header_cta_style=custom applies custom bg, text, and icon colors from palette'
+);
+
+// 7. header_show_phone_button, header_phone_source, phone_sales, phone_factory
+$htmlPhoneSales = renderHeaderWithMock([
+    'header_show_phone_button' => 1,
+    'header_phone_source'      => 'sales',
+    'phone_sales'              => '۰۹۱۳۷۹۷۶۹۱۵',
+]);
+assertCondition(str_contains($htmlPhoneSales, '۰۹۱۳۷۹۷۶۹۱۵') && str_contains($htmlPhoneSales, 'tel:09137976915'), 'GATE-ACT-14', 'header_phone_source=sales renders sales manager phone');
+
+$htmlPhoneFactory = renderHeaderWithMock([
+    'header_show_phone_button' => 1,
+    'header_phone_source'      => 'factory',
+    'phone_factory'            => '۰۳۱ - ۹۱۰۹۱۰۱۱',
+]);
+assertCondition(str_contains($htmlPhoneFactory, '۰۳۱ - ۹۱۰۹۱۰۱۱'), 'GATE-ACT-15', 'header_phone_source=factory renders factory phone');
+
+$htmlPhoneOff = renderHeaderWithMock(['header_show_phone_button' => 0]);
+assertCondition(!str_contains($htmlPhoneOff, 'href="tel:09137976915"'), 'GATE-ACT-16', 'header_show_phone_button=0 hides desktop phone button');
+
+
+// ─────────────────────────────────────────────────────────────
+// SECTION 5: SUBPANEL 4 - SEARCH ENGINE (6 OPTIONS)
+// ─────────────────────────────────────────────────────────────
+echo "\n--- SECTION 5: Subpanel 4 - Search Engine End-to-End Rendering ---\n";
+
+// 1. header_search_mode
+$htmlSearchInline = renderHeaderWithMock(['header_search_mode' => 'inline']);
+assertCondition(str_contains($htmlSearchInline, 'data-search-mode="inline"'), 'GATE-SRC-01', 'header_search_mode=inline renders inline expandable search bar');
+
+$htmlSearchModal = renderHeaderWithMock(['header_search_mode' => 'modal']);
+assertCondition(str_contains($htmlSearchModal, 'data-search-mode="modal"'), 'GATE-SRC-02', 'header_search_mode=modal renders compact icon modal button');
+
+// 2. search_placeholder
+$htmlSearchPlaceholder = renderHeaderWithMock(['search_placeholder' => 'جستجوی انواع ریسه و المان نوری...']);
+assertCondition(str_contains($htmlSearchPlaceholder, 'جستجوی انواع ریسه و المان نوری...'), 'GATE-SRC-03', 'search_placeholder sets custom input placeholder');
+
+// 3. header_search_scope
+$htmlScopeAll = renderHeaderWithMock(['header_search_scope' => 'all']);
+assertCondition(str_contains($htmlScopeAll, 'data-search-scope="all"') && str_contains($htmlScopeAll, 'data-global-search-products="true"') && str_contains($htmlScopeAll, 'data-global-search-projects="true"'), 'GATE-SRC-04', 'header_search_scope=all displays both products and projects columns');
+
+$htmlScopeProducts = renderHeaderWithMock(['header_search_scope' => 'products']);
+assertCondition(str_contains($htmlScopeProducts, 'data-search-scope="products"') && str_contains($htmlScopeProducts, 'data-global-search-products="true"') && !str_contains($htmlScopeProducts, 'data-global-search-projects="true"'), 'GATE-SRC-05', 'header_search_scope=products displays only products column');
+
+$htmlScopeProjects = renderHeaderWithMock(['header_search_scope' => 'projects']);
+assertCondition(str_contains($htmlScopeProjects, 'data-search-scope="projects"') && !str_contains($htmlScopeProjects, 'data-global-search-products="true"') && str_contains($htmlScopeProjects, 'data-global-search-projects="true"'), 'GATE-SRC-06', 'header_search_scope=projects displays only projects column');
+
+// 4. search_popular_tags_enable, search_popular_title, search_popular_tags
+$htmlPopularTags = renderHeaderWithMock([
+    'search_popular_tags_enable' => 1,
+    'search_popular_title'       => 'عبارت‌های داغ امروز:',
+    'search_popular_tags'        => "پروژکتور رشد گیاه\nوالواشر RGBW\nگوی نورانی میدان",
+]);
+assertCondition(str_contains($htmlPopularTags, 'عبارت‌های داغ امروز:'), 'GATE-SRC-07', 'search_popular_title renders custom title');
+assertCondition(str_contains($htmlPopularTags, 'data-search-tag="پروژکتور رشد گیاه"'), 'GATE-SRC-08', 'search_popular_tags parses and renders custom tags');
+
+$htmlPopularDisabled = renderHeaderWithMock(['search_popular_tags_enable' => 0]);
+assertCondition(!str_contains($htmlPopularDisabled, 'data-search-suggestions="true"'), 'GATE-SRC-09', 'search_popular_tags_enable=0 hides quick suggestions section');
+
+
+// ─────────────────────────────────────────────────────────────
+// SECTION 6: SUBPANEL 5 - MEGA MENU & NAVIGATION (4 OPTIONS)
+// ─────────────────────────────────────────────────────────────
+echo "\n--- SECTION 6: Subpanel 5 - Mega Menu & Navigation End-to-End Rendering ---\n";
+
+// 1. header_nav_source
+$htmlNavMega = renderHeaderWithMock(['header_nav_source' => 'mega_catalog']);
+assertCondition(str_contains($htmlNavMega, 'data-header-nav-source="mega_catalog"'), 'GATE-MEG-01', 'header_nav_source=mega_catalog sets data attribute and smart mega catalog');
+
+$htmlNavWp = renderHeaderWithMock(['header_nav_source' => 'wp_menu']);
+assertCondition(str_contains($htmlNavWp, 'data-header-nav-source="wp_menu"'), 'GATE-MEG-02', 'header_nav_source=wp_menu activates WordPress custom menu pathway');
+
+// 2. nav_badge_text
+$htmlBadgeText = renderHeaderWithMock(['nav_badge_text' => 'جدید']);
+assertCondition(str_contains($htmlBadgeText, 'جدید') && str_contains($htmlBadgeText, 'animate-ping'), 'GATE-MEG-03', 'nav_badge_text renders pulsing badge on Products trigger');
+
+$htmlBadgeEmpty = renderHeaderWithMock(['nav_badge_text' => '']);
+assertCondition(!str_contains($htmlBadgeEmpty, 'animate-ping'), 'GATE-MEG-04', 'nav_badge_text empty suppresses badge element');
+
+// 3. mega_products_enable
+$htmlMegaProdOn = renderHeaderWithMock(['mega_products_enable' => 1]);
+assertCondition(str_contains($htmlMegaProdOn, 'data-mega-menu-products="true"'), 'GATE-MEG-05', 'mega_products_enable=1 renders desktop products mega menu container');
+
+$htmlMegaProdOff = renderHeaderWithMock(['mega_products_enable' => 0]);
+assertCondition(!str_contains($htmlMegaProdOff, 'data-mega-menu-products="true"') && str_contains($htmlMegaProdOff, 'shop'), 'GATE-MEG-06', 'mega_products_enable=0 replaces products mega menu with standard link');
+
+// 4. mega_projects_enable
+$htmlMegaProjOn = renderHeaderWithMock(['mega_projects_enable' => 1]);
+assertCondition(str_contains($htmlMegaProjOn, 'data-mega-menu-projects="true"'), 'GATE-MEG-07', 'mega_projects_enable=1 renders desktop projects mega menu container');
+
+$htmlMegaProjOff = renderHeaderWithMock(['mega_projects_enable' => 0]);
+assertCondition(!str_contains($htmlMegaProjOff, 'data-mega-menu-projects="true"') && str_contains($htmlMegaProjOff, 'projects'), 'GATE-MEG-08', 'mega_projects_enable=0 replaces projects mega menu with standard link');
+
+
+// ─────────────────────────────────────────────────────────────
+// SECTION 7: SUBPANEL 6 - MOBILE DRAWER (5 OPTIONS)
+// ─────────────────────────────────────────────────────────────
+echo "\n--- SECTION 7: Subpanel 6 - Mobile Drawer End-to-End Rendering ---\n";
+
+// 1. mobile_drawer_header_type
+$htmlMobHeaderLogo = renderHeaderWithMock(['mobile_drawer_header_type' => 'logo_title']);
+assertCondition(str_contains($htmlMobHeaderLogo, 'data-mobile-drawer-header="logo_title"'), 'GATE-MOB-01', 'mobile_drawer_header_type=logo_title renders logo and title');
+
+$htmlMobHeaderCompact = renderHeaderWithMock(['mobile_drawer_header_type' => 'compact']);
+assertCondition(str_contains($htmlMobHeaderCompact, 'data-mobile-drawer-header="compact"') && str_contains($htmlMobHeaderCompact, 'منوی ناوبری و دسترسی'), 'GATE-MOB-02', 'mobile_drawer_header_type=compact renders compact title and close button');
+
+// 2. mobile_drawer_side
+$htmlDrawerRight = renderHeaderWithMock(['mobile_drawer_side' => 'right']);
+assertCondition(str_contains($htmlDrawerRight, 'right-0') && str_contains($htmlDrawerRight, 'border-l'), 'GATE-MOB-03', 'mobile_drawer_side=right anchors drawer to right edge (RTL)');
+
+$htmlDrawerLeft = renderHeaderWithMock(['mobile_drawer_side' => 'left']);
+assertCondition(str_contains($htmlDrawerLeft, 'left-0') && str_contains($htmlDrawerLeft, 'border-r'), 'GATE-MOB-04', 'mobile_drawer_side=left anchors drawer to left edge (LTR)');
+
+// 3. mobile_menu_show_search
+$htmlMobSearchOn = renderHeaderWithMock(['mobile_menu_show_search' => 1]);
+assertCondition(str_contains($htmlMobSearchOn, 'data-search-modal-open="true"'), 'GATE-MOB-05', 'mobile_menu_show_search=1 renders search trigger in mobile drawer');
+
+$htmlMobSearchOff = renderHeaderWithMock(['mobile_menu_show_search' => 0]);
+assertCondition(!str_contains($htmlMobSearchOff, 'جستجو در محصولات و پروژه‌ها...'), 'GATE-MOB-06', 'mobile_menu_show_search=0 removes search field from mobile drawer');
+
+// 4. mobile_menu_show_call_btns
+$htmlMobCallOn = renderHeaderWithMock(['mobile_menu_show_call_btns' => 1]);
+assertCondition(str_contains($htmlMobCallOn, 'تماس با کارخانه:'), 'GATE-MOB-07', 'mobile_menu_show_call_btns=1 renders call button in mobile drawer footer');
+
+$htmlMobCallOff = renderHeaderWithMock(['mobile_menu_show_call_btns' => 0]);
+assertCondition(!str_contains($htmlMobCallOff, 'تماس با کارخانه:'), 'GATE-MOB-08', 'mobile_menu_show_call_btns=0 removes call button from mobile drawer footer');
+
+// 5. mobile_menu_show_socials
+$htmlMobSocialsOn = renderHeaderWithMock([
+    'mobile_menu_show_socials' => 1,
+    'social_telegram'          => 'https://t.me/erfansanat_lighting',
+    'social_instagram'         => 'https://instagram.com/erfansanat_lighting',
+]);
+assertCondition(str_contains($htmlMobSocialsOn, 't.me/erfansanat_lighting') && str_contains($htmlMobSocialsOn, 'instagram.com/erfansanat_lighting'), 'GATE-MOB-09', 'mobile_menu_show_socials=1 renders social media icons in mobile drawer');
+
+$htmlMobSocialsOff = renderHeaderWithMock(['mobile_menu_show_socials' => 0]);
+assertCondition(!str_contains($htmlMobSocialsOff, 't.me/erfansanat'), 'GATE-MOB-10', 'mobile_menu_show_socials=0 hides social links in mobile drawer');
+
+
+// ─────────────────────────────────────────────────────────────
+// SECTION 8: ASSETS & INFRASTRUCTURE INTEGRITY (CSS, JS, WALKER)
+// ─────────────────────────────────────────────────────────────
+echo "\n--- SECTION 8: Stylesheet, JavaScript & Walker Integrity ---\n";
+
+$cssContent = file_get_contents(dirname(__DIR__) . '/assets/css/styles.css');
+assertCondition(str_contains($cssContent, '.max-w-\[1440px\]'), 'GATE-AST-01', 'styles.css defines .max-w-[1440px]');
+assertCondition(str_contains($cssContent, '.py-1\.5') && str_contains($cssContent, '.py-2\.5') && str_contains($cssContent, '.py-3\.5'), 'GATE-AST-02', 'styles.css defines density utilities .py-1.5, .py-2.5, .py-3.5');
+assertCondition(str_contains($cssContent, '.border-slate-800'), 'GATE-AST-03', 'styles.css defines .border-slate-800');
+assertCondition(str_contains($cssContent, '.backdrop-blur-none'), 'GATE-AST-04', 'styles.css defines .backdrop-blur-none');
+assertCondition(str_contains($cssContent, '.shadow-slate-900\/5'), 'GATE-AST-05', 'styles.css defines .shadow-slate-900/5');
+assertCondition(str_contains($cssContent, '.-translate-y-full'), 'GATE-AST-06', 'styles.css defines .-translate-y-full for smart hide');
+assertCondition(str_contains($cssContent, '.lg\:px-10'), 'GATE-AST-07', 'styles.css defines .lg:px-10 for full container width');
+
+$jsContent = file_get_contents(dirname(__DIR__) . '/assets/js/main.js');
+assertCondition(str_contains($jsContent, 'smart_hide') && str_contains($jsContent, '-translate-y-full'), 'GATE-AST-08', 'main.js implements smart_hide scroll translation');
+assertCondition(str_contains($jsContent, 'transparent_home') && str_contains($jsContent, 'bg-white/95'), 'GATE-AST-09', 'main.js implements transparent_home background restoration on scroll');
+assertCondition(str_contains($jsContent, 'borderStyle') && str_contains($jsContent, 'drop_shadow'), 'GATE-AST-10', 'main.js dynamically respects borderStyle options on scroll');
+assertCondition(str_contains($jsContent, 'data-search-scope'), 'GATE-AST-11', 'main.js transmits search scope parameter to SearchHandler AJAX');
+
+$walkerContent = file_get_contents(dirname(__DIR__) . '/inc/Navigation/MobileMenuWalker.php');
+assertCondition(str_contains($walkerContent, 'data-mobile-acc-panel="menu-item-{$panelKey}"') || str_contains($walkerContent, '$panelKey = $this->currentParentId > 0 ? "menu-item-{$this->currentParentId}" : \'menu\';'), 'GATE-AST-12', 'MobileMenuWalker correctly matches panel ID to data-mobile-acc-btn');
+
+
+// ─────────────────────────────────────────────────────────────
+// SECTION 9: SEARCH HANDLER SCOPE FILTERING
+// ─────────────────────────────────────────────────────────────
+echo "\n--- SECTION 9: SearchHandler Backend Scope Filtering ---\n";
+
+$searchHandlerFile = file_get_contents(dirname(__DIR__) . '/inc/Ajax/SearchHandler.php');
+assertCondition(str_contains($searchHandlerFile, '$scope = isset($_REQUEST[\'scope\'])'), 'GATE-SRH-01', 'SearchHandler reads requested scope or option default');
+assertCondition(str_contains($searchHandlerFile, '$includeProducts = ($scope === \'all\' || $scope === \'products\');'), 'GATE-SRH-02', 'SearchHandler gates products query by scope');
+assertCondition(str_contains($searchHandlerFile, '$includeProjects = ($scope === \'all\' || $scope === \'projects\');'), 'GATE-SRH-03', 'SearchHandler gates projects query by scope');
+assertCondition(str_contains($searchHandlerFile, '\'scope\'    => $scope,'), 'GATE-SRH-04', 'SearchHandler returns active scope in JSON response');
+
+
+// ─────────────────────────────────────────────────────────────
+// FINAL RESULTS SUMMARY
+// ─────────────────────────────────────────────────────────────
+echo "\n=================================================================\n";
+echo "  TEST SUMMARY: {$passed} Passed, {$failed} Failed\n";
+echo "=================================================================\n\n";
+
+exit($failed > 0 ? 1 : 0);

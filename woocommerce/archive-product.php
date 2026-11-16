@@ -35,7 +35,7 @@ if (empty($pageDesc)) {
     $pageDesc = es_opt('shop_archive_desc', 'تولیدکننده انواع پوینت لایت، ریسه‌های نوری، والواشر و المان‌های شهری با گارانتی تعویض و خدمات مهندسی.');
 }
 
-// Category Thumbnail (supports native WooCommerce thumbnail_id and custom thumbnail meta)
+// Category Thumbnail (supports native WooCommerce thumbnail_id, custom thumbnail meta, parent thumb, and product fallback)
 $bannerImgUrl = '';
 if ($isTaxCategory && $currentTermId) {
     $thumbId = get_term_meta($currentTermId, 'thumbnail_id', true);
@@ -49,6 +49,65 @@ if ($isTaxCategory && $currentTermId) {
             $bannerImgUrl = $thumbId;
         }
     }
+
+    // Fallback 1: Parent category thumbnail if this is a child term
+    if (empty($bannerImgUrl) && $currentTerm && $currentTerm->parent > 0) {
+        $parentThumbId = get_term_meta($currentTerm->parent, 'thumbnail_id', true) ?: get_term_meta($currentTerm->parent, 'thumbnail', true);
+        if (!empty($parentThumbId)) {
+            $bannerImgUrl = is_numeric($parentThumbId) ? wp_get_attachment_image_url((int) $parentThumbId, 'full') : $parentThumbId;
+        }
+    }
+
+    // Fallback 2: Thumbnail from the first product in this category
+    if (empty($bannerImgUrl) && $currentTerm && function_exists('wc_get_products')) {
+        $catProducts = wc_get_products([
+            'category' => [$currentTerm->slug],
+            'limit'    => 1,
+            'status'   => 'publish',
+        ]);
+        if (!empty($catProducts) && $catProducts[0]->get_image_id()) {
+            $bannerImgUrl = wp_get_attachment_image_url($catProducts[0]->get_image_id(), 'full');
+        }
+    }
+}
+
+// Child categories for subcategory ribbon
+$childCategories = [];
+if ($isTaxCategory && $currentTermId) {
+    $childCategories = get_terms([
+        'taxonomy'   => 'product_cat',
+        'parent'     => $currentTermId,
+        'hide_empty' => false,
+    ]);
+}
+
+// Product count
+$productCount = 0;
+if ($isTaxCategory && $currentTerm) {
+    $productCount = (int) $currentTerm->count;
+} else {
+    $productCount = (int) $GLOBALS['wp_query']->found_posts;
+}
+
+$contactPhone   = function_exists('es_opt') ? (es_opt('general_contact_phone') ?: es_opt('footer_contact_phone', '03133333333')) : '03133333333';
+$showSubcats    = function_exists('es_opt') ? (es_opt('shop_show_subcategories', '1') !== '0') : true;
+$showInquiry    = function_exists('es_opt') ? (es_opt('shop_show_inquiry_btn', '1') !== '0') : true;
+$inquiryBtnText = function_exists('es_opt') ? es_opt('shop_inquiry_btn_text', 'استعلام قیمت پروژه') : 'استعلام قیمت پروژه';
+
+// Short excerpt for hero header (keeps header compact, clean and elegant; full description is at bottom of page)
+$headerExcerpt = '';
+if (!empty($pageDesc)) {
+    $cleanDesc = trim(preg_replace('/\s+/', ' ', wp_strip_all_tags($pageDesc)));
+    if (preg_match('/^([^.!?\r\n]{30,220}[.!?])/u', $cleanDesc, $descMatches)) {
+        $headerExcerpt = $descMatches[1];
+    } else {
+        $headerExcerpt = mb_strlen($cleanDesc, 'UTF-8') > 200 ? mb_substr($cleanDesc, 0, 195, 'UTF-8') . '...' : $cleanDesc;
+    }
+}
+if (empty($headerExcerpt)) {
+    $headerExcerpt = $isTaxCategory 
+        ? 'مجموعه تخصصی و دانش‌بنیان تجهیزات نورپردازی و المان‌های شهری با گارانتی تعویض و خدمات مهندسی.' 
+        : 'فروشگاه تخصصی محصولات و ادوات نورپردازی شهری و صنعتی با ارسال سریع به سراسر کشور.';
 }
 
 // Get all product categories for sidebar filter
@@ -61,56 +120,95 @@ $allCategories = get_terms([
 <main id="main-content" class="min-h-screen bg-slate-50/50">
 
     <!-- Section 1: Hero Banner & Breadcrumbs -->
-    <section class="relative overflow-hidden bg-[#f6f8f7] pb-12 pt-28 lg:pb-16 lg:pt-36">
+    <section class="relative overflow-hidden bg-[#f8fafc] pb-8 pt-28 lg:pb-12 lg:pt-36">
         <div aria-hidden="true" class="pointer-events-none absolute inset-0">
-            <div class="absolute inset-0" style="background-image:radial-gradient(1000px 500px at 78% -6%, rgba(0,177,64,0.1), transparent 60%)"></div>
-            <div class="light-dot-grid absolute inset-0 opacity-50"></div>
-            <div class="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-emerald-200/50 blur-[110px]"></div>
-            <div class="absolute -left-28 bottom-10 h-72 w-72 rounded-full bg-teal-100/60 blur-[110px]"></div>
+            <div class="absolute inset-0" style="background-image:radial-gradient(1000px 500px at 78% -6%, rgba(16,185,129,0.06), transparent 60%)"></div>
+            <div class="light-dot-grid absolute inset-0 opacity-40"></div>
         </div>
 
-        <div class="relative z-10 mx-auto max-w-7xl px-5 lg:px-8">
-            <!-- Breadcrumbs -->
-            <nav aria-label="مسیر صفحه" class="inline-flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-1.5 rounded-2xl px-4 py-2.5 text-[12.5px] font-semibold backdrop-blur border border-emerald-100 bg-white text-slate-500 shadow-[0_8px_24px_-16px_rgba(5,150,105,0.35)]">
-                <a href="<?php echo esc_url(home_url('/')); ?>" class="flex shrink-0 items-center gap-1.5 rounded-lg px-1.5 py-0.5 transition-colors hover:bg-emerald-50 hover:text-emerald-700">
-                    <span class="grid h-6 w-6 place-items-center rounded-lg bg-emerald-50 text-emerald-700">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
-                    </span>
-                    صفحه اصلی
-                </a>
-                <span class="flex min-w-0 items-center gap-1.5">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 shrink-0 text-slate-300" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
-                    <a href="<?php echo esc_url(function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/')); ?>" class="truncate rounded-lg px-1.5 py-0.5 transition-colors hover:bg-emerald-50 hover:text-emerald-700">فروشگاه محصولات</a>
-                </span>
-                <?php if ($isTaxCategory && $currentTerm) : ?>
-                    <span class="flex min-w-0 items-center gap-1.5">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 shrink-0 text-slate-300" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
-                        <span class="max-w-[16rem] truncate rounded-lg px-2 py-0.5 font-extrabold bg-emerald-50 text-emerald-800"><?php echo esc_html($pageTitle); ?></span>
-                    </span>
-                <?php endif; ?>
-            </nav>
+        <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <!-- Top Row: Breadcrumbs & Product Count -->
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200/70 pb-5">
+                <nav aria-label="مسیر صفحه" class="inline-flex max-w-full flex-wrap items-center gap-1.5 text-xs font-semibold text-slate-500">
+                    <a href="<?php echo esc_url(home_url('/')); ?>" class="flex shrink-0 items-center gap-1.5 transition-colors hover:text-emerald-700">
+                        <svg class="h-3.5 w-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                        <span>صفحه اصلی</span>
+                    </a>
+                    <span class="text-slate-300">/</span>
+                    <a href="<?php echo esc_url(function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/')); ?>" class="transition-colors hover:text-emerald-700">فروشگاه محصولات</a>
+                    <?php if ($isTaxCategory && $currentTerm) : ?>
+                        <span class="text-slate-300">/</span>
+                        <span class="font-extrabold text-emerald-800"><?php echo esc_html($pageTitle); ?></span>
+                    <?php endif; ?>
+                </nav>
 
-            <div class="mt-8 flex flex-col-reverse justify-between gap-6 md:flex-row md:items-center">
-                <div class="max-w-2xl">
-                    <h1 class="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl lg:text-4xl">
+                <div class="inline-flex items-center gap-1.5 rounded-xl bg-white/80 border border-slate-200/80 px-3 py-1 text-xs font-bold text-slate-700 shadow-2xs backdrop-blur-xs">
+                    <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+                    <span><strong><?php echo (int) $productCount; ?></strong> محصول فعال</span>
+                </div>
+            </div>
+
+            <!-- Middle Content: Title, Description & Hero Image (Responsive Flex Layout) -->
+            <div class="ese-cat-hero-flex">
+                <div class="ese-cat-hero-content space-y-4">
+                    <h1 class="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl lg:text-4xl leading-snug">
                         <?php echo esc_html($pageTitle); ?>
                     </h1>
-                    <p class="mt-2 text-xs font-bold text-slate-500 sm:text-sm lg:text-base">
-                        <?php echo $isTaxCategory ? 'مجموعه تخصصی و دانش‌بنیان تجهیزات نورپردازی و المان‌های شهری' : 'فروشگاه تخصصی محصولات و ادوات نورپردازی شهری و صنعتی'; ?>
+                    <p class="text-sm sm:text-base font-normal leading-relaxed text-slate-600 max-w-2xl">
+                        <?php echo esc_html($headerExcerpt); ?>
                     </p>
+
+                    <!-- Quick Actions -->
+                    <div class="flex flex-wrap items-center gap-3 pt-2">
+                        <a href="#archive" class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-md shadow-emerald-600/20 transition-all hover:bg-emerald-700">
+                            <span>مشاهده لیست کالاها</span>
+                            <svg class="h-4 w-4 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                        </a>
+                        <?php if ($showInquiry && !empty($contactPhone)) : ?>
+                            <a href="tel:<?php echo esc_attr(preg_replace('/[^0-9+]/', '', $contactPhone)); ?>" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50">
+                                <svg class="h-4 w-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                                <span><?php echo esc_html($inquiryBtnText); ?></span>
+                            </a>
+                        <?php endif; ?>
+                    </div>
                 </div>
 
                 <?php if (!empty($bannerImgUrl)) : ?>
-                    <div class="shrink-0 self-center md:self-auto">
-                        <div class="ese-cat-hero-card group">
-                            <img src="<?php echo esc_url($bannerImgUrl); ?>" 
-                                 alt="<?php echo esc_attr($pageTitle); ?>" 
-                                 loading="eager" />
-                            <div class="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-black/5"></div>
+                    <div class="ese-cat-hero-visual">
+                        <div class="ese-cat-thumb-box group">
+                            <div class="ese-cat-thumb-inner">
+                                <img src="<?php echo esc_url($bannerImgUrl); ?>" 
+                                     alt="<?php echo esc_attr($pageTitle); ?>" 
+                                     class="ese-cat-thumb-img" 
+                                     loading="eager" />
+                                <div class="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-inset ring-black/5"></div>
+                            </div>
                         </div>
                     </div>
                 <?php endif; ?>
             </div>
+
+            <!-- Bottom Row: Subcategories Ribbon (if any exist) -->
+            <?php if ($showSubcats && !empty($childCategories) && !is_wp_error($childCategories)) : ?>
+                <div class="mt-8 border-t border-slate-200/70 pt-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                        <div class="flex items-center gap-2 text-xs font-black text-slate-700 shrink-0">
+                            <svg class="h-4 w-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"/></svg>
+                            <span>زیردسته‌های این شاخه:</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <?php foreach ($childCategories as $childCat) : ?>
+                                <a href="<?php echo esc_url(get_term_link($childCat)); ?>" class="ese-cat-subcat-chip">
+                                    <span><?php echo esc_html($childCat->name); ?></span>
+                                    <?php if ($childCat->count > 0) : ?>
+                                        <span class="ese-cat-subcat-badge"><?php echo (int) $childCat->count; ?></span>
+                                    <?php endif; ?>
+                                </a>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                </div>
+            <?php endif; ?>
         </div>
     </section>
 
@@ -174,7 +272,18 @@ $allCategories = get_terms([
             </aside>
 
             <!-- Main Product Grid & Content -->
-            <div class="lg:col-span-8 xl:col-span-9 space-y-10">
+            <div class="lg:col-span-8 xl:col-span-9 space-y-8">
+
+                <!-- Mobile Filter Trigger Bar (Visible only on mobile/tablet) -->
+                <div class="flex items-center justify-between gap-3 lg:hidden rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-2xs">
+                    <button type="button" id="ese-open-mobile-filter" class="inline-flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200/90 px-4 py-2.5 text-xs font-extrabold text-emerald-800 transition-all hover:bg-emerald-100 active:scale-95 shadow-2xs">
+                        <svg class="h-4 w-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+                        <span>فیلتر و دسته‌بندی‌ها</span>
+                    </button>
+                    <span class="text-xs font-semibold text-slate-500">
+                        نمایش <strong class="font-black text-slate-900"><?php echo (int) $GLOBALS['wp_query']->found_posts; ?></strong> محصول
+                    </span>
+                </div>
 
                 <?php if (have_posts()) : ?>
                     <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
@@ -224,11 +333,6 @@ $allCategories = get_terms([
                                     <p class="mt-0.5 text-xs font-semibold text-slate-500">نکات کلیدی خرید، استانداردها و تکنولوژی تولید مستقیم</p>
                                 </div>
                             </div>
-                            <?php if (!empty($bannerImgUrl)) : ?>
-                                <div class="shrink-0 self-end sm:self-auto">
-                                    <img src="<?php echo esc_url($bannerImgUrl); ?>" alt="<?php echo esc_attr($pageTitle); ?>" class="h-12 w-12 rounded-2xl border border-emerald-100 object-cover shadow-xs sm:h-14 sm:w-14" />
-                                </div>
-                            <?php endif; ?>
                         </div>
 
                         <!-- Full SEO Content Container with Smooth Expand/Collapse -->
@@ -325,6 +429,73 @@ $allCategories = get_terms([
             </div>
         </div>
     </section>
+
+    <!-- Mobile Filter Drawer / Modal -->
+    <div id="ese-mobile-filter-modal" class="ese-mobile-filter-drawer" aria-hidden="true" role="dialog">
+        <div id="ese-mobile-filter-backdrop" class="ese-mobile-filter-backdrop"></div>
+        <div class="ese-mobile-filter-panel">
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+                <div class="flex items-center gap-2.5">
+                    <span class="grid h-9 w-9 place-items-center rounded-xl bg-emerald-50 text-emerald-700">
+                        <svg class="h-4.5 w-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+                    </span>
+                    <div>
+                        <h2 class="text-sm font-black text-slate-900">فیلترهای هوشمند</h2>
+                        <p class="text-[11px] font-semibold text-slate-500"><?php echo (int) $GLOBALS['wp_query']->found_posts; ?> محصول موجود</p>
+                    </div>
+                </div>
+                <button type="button" id="ese-close-mobile-filter" class="grid h-8 w-8 place-items-center rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-800 transition-colors" aria-label="بستن فیلترها">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="flex-1 overflow-y-auto p-5 space-y-6">
+                <!-- Search Box -->
+                <div>
+                    <label for="mobile-filter-search" class="mb-2 block text-xs font-extrabold text-slate-700">جستجو در نام یا کد محصول</label>
+                    <form role="search" method="get" action="<?php echo esc_url(home_url('/')); ?>" class="relative">
+                        <input type="hidden" name="post_type" value="product" />
+                        <input type="text" id="mobile-filter-search" name="s" value="<?php echo get_search_query(); ?>" placeholder="مثلاً: ریسه، پوینت لایت..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pr-10 pl-3.5 text-xs font-bold text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none" />
+                        <svg class="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    </form>
+                </div>
+
+                <!-- Categories List -->
+                <?php if (!empty($allCategories) && !is_wp_error($allCategories)) : ?>
+                    <div class="space-y-2 border-t border-slate-100 pt-4">
+                        <span class="block text-xs font-extrabold text-slate-700 mb-2">دسته‌بندی‌های محصولات</span>
+                        <div class="space-y-1 max-h-96 overflow-y-auto pr-1">
+                            <a href="<?php echo esc_url(function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/')); ?>" class="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-bold transition-colors <?php echo (!$isTaxCategory) ? 'border border-emerald-600 bg-emerald-50 text-emerald-800 font-extrabold' : 'text-slate-600 hover:bg-slate-50'; ?>">
+                                <span>همه محصولات</span>
+                                <span class="text-[11px] text-slate-400"><?php echo wp_count_posts('product')->publish; ?></span>
+                            </a>
+                            <?php foreach ($allCategories as $cat) :
+                                $isActive = ($isTaxCategory && $currentTermId === $cat->term_id);
+                                $catLink  = get_term_link($cat);
+                            ?>
+                                <a href="<?php echo esc_url($catLink); ?>" class="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-bold transition-colors <?php echo $isActive ? 'border border-emerald-600 bg-emerald-50 text-emerald-800 font-extrabold' : 'text-slate-600 hover:bg-slate-50'; ?>">
+                                    <span><?php echo esc_html($cat->name); ?></span>
+                                    <span class="text-[11px] text-slate-400"><?php echo esc_html($cat->count); ?></span>
+                                </a>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                <?php endif; ?>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="border-t border-slate-100 p-4 bg-slate-50/70 flex items-center gap-3">
+                <button type="button" id="ese-mobile-filter-apply" class="flex-1 rounded-xl bg-emerald-600 py-3 text-center text-xs font-extrabold text-white shadow-md shadow-emerald-600/20 hover:bg-emerald-700 transition-colors">
+                    مشاهده نتایج (<?php echo (int) $GLOBALS['wp_query']->found_posts; ?>)
+                </button>
+                <a href="<?php echo esc_url(function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/')); ?>" class="rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-xs font-bold text-slate-600 hover:bg-rose-50 hover:text-rose-700 transition-colors">
+                    بازنشانی
+                </a>
+            </div>
+        </div>
+    </div>
 
 </main>
 
@@ -438,6 +609,35 @@ document.addEventListener('DOMContentLoaded', function() {
                 });
             }
         }
+    }
+
+    // Mobile Filter Drawer / Modal Toggle
+    const filterModal = document.getElementById('ese-mobile-filter-modal');
+    const openFilterBtn = document.getElementById('ese-open-mobile-filter');
+    const closeFilterBtn = document.getElementById('ese-close-mobile-filter');
+    const backdropFilter = document.getElementById('ese-mobile-filter-backdrop');
+    const applyFilterBtn = document.getElementById('ese-mobile-filter-apply');
+
+    if (filterModal && openFilterBtn) {
+        function openFilterDrawer() {
+            filterModal.classList.add('is-active');
+            document.body.classList.add('ese-filter-modal-open');
+        }
+        function closeFilterDrawer() {
+            filterModal.classList.remove('is-active');
+            document.body.classList.remove('ese-filter-modal-open');
+        }
+
+        openFilterBtn.addEventListener('click', openFilterDrawer);
+        if (closeFilterBtn) closeFilterBtn.addEventListener('click', closeFilterDrawer);
+        if (backdropFilter) backdropFilter.addEventListener('click', closeFilterDrawer);
+        if (applyFilterBtn) applyFilterBtn.addEventListener('click', closeFilterDrawer);
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && filterModal.classList.contains('is-active')) {
+                closeFilterDrawer();
+            }
+        });
     }
 });
 </script>

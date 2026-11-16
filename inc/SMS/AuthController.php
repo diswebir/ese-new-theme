@@ -40,8 +40,52 @@ class AuthController {
 
         // Security enforcement: wp-login.php redirection, password disable, and XML-RPC disable
         add_action('login_init',                        [__CLASS__, 'handleWpLoginInterception'], 1);
+        add_action('login_form',                        [__CLASS__, 'renderEmergencyKeyHiddenField']);
+        add_filter('site_url',                          [__CLASS__, 'filterLoginPostUrl'], 10, 3);
+        add_filter('login_url',                         [__CLASS__, 'filterLoginUrl'], 10, 2);
         add_filter('authenticate',                      [__CLASS__, 'filterPasswordAuthentication'], 30, 3);
         add_filter('xmlrpc_enabled',                    [__CLASS__, 'filterXmlrpcEnabled'], 20);
+    }
+
+    /**
+     * Render hidden emergency_key field inside wp-login.php form so POST submissions preserve bypass access.
+     *
+     * @return void
+     */
+    public static function renderEmergencyKeyHiddenField(): void {
+        $providedKey = (string) ($_REQUEST['emergency_key'] ?? '');
+        if (!empty($providedKey)) {
+            printf(
+                '<input type="hidden" name="emergency_key" value="%s" />',
+                esc_attr($providedKey)
+            );
+        }
+    }
+
+    /**
+     * Ensure form action on wp-login.php keeps emergency_key in its query string.
+     */
+    public static function filterLoginPostUrl(string $url, string $path, ?string $scheme = null): string {
+        if ($scheme === 'login_post' && !empty($_REQUEST['emergency_key'])) {
+            $emergencyKey = function_exists('es_opt') ? (string) es_opt('sms_emergency_key', '') : '';
+            if (!empty($emergencyKey) && hash_equals($emergencyKey, (string) $_REQUEST['emergency_key'])) {
+                return add_query_arg('emergency_key', $emergencyKey, $url);
+            }
+        }
+        return $url;
+    }
+
+    /**
+     * Ensure login_url retains emergency_key parameter during emergency bypass session.
+     */
+    public static function filterLoginUrl(string $loginUrl, string $redirect = ''): string {
+        if (!empty($_REQUEST['emergency_key'])) {
+            $emergencyKey = function_exists('es_opt') ? (string) es_opt('sms_emergency_key', '') : '';
+            if (!empty($emergencyKey) && hash_equals($emergencyKey, (string) $_REQUEST['emergency_key'])) {
+                return add_query_arg('emergency_key', $emergencyKey, $loginUrl);
+            }
+        }
+        return $loginUrl;
     }
 
     /**
@@ -51,15 +95,18 @@ class AuthController {
      * @return void
      */
     public static function enqueueFrontendAssets(): void {
-        if (!function_exists('is_account_page') || !is_account_page()) {
-            return;
-        }
-
         if (is_user_logged_in()) {
             return;
         }
 
         if (!es_is_on('sms_enabled', true)) {
+            return;
+        }
+
+        $isAccountPage = function_exists('is_account_page') && is_account_page();
+        $isModalLogin  = function_exists('es_opt') && es_opt('header_account_action', 'link_account') === 'modal_login';
+
+        if (!$isAccountPage && !$isModalLogin) {
             return;
         }
 
@@ -113,9 +160,10 @@ class AuthController {
             return;
         }
 
-        // Check Emergency Bypass Key
+        // Check Emergency Bypass Key (supports both GET and POST submissions)
         $emergencyKey = function_exists('es_opt') ? (string) es_opt('sms_emergency_key', '') : '';
-        if (!empty($emergencyKey) && isset($_GET['emergency_key']) && hash_equals($emergencyKey, (string) $_GET['emergency_key'])) {
+        $providedKey  = (string) ($_REQUEST['emergency_key'] ?? '');
+        if (!empty($emergencyKey) && !empty($providedKey) && hash_equals($emergencyKey, $providedKey)) {
             return; // Authorized administrator emergency access granted
         }
 

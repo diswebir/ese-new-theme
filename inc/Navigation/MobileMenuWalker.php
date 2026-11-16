@@ -12,6 +12,13 @@ defined('ABSPATH') || exit;
 class MobileMenuWalker extends \Walker_Nav_Menu {
 
     /**
+     * ID of the current parent menu item with children.
+     *
+     * @var int
+     */
+    protected int $currentParentId = 0;
+
+    /**
      * Starts the list before the elements are added.
      *
      * @param string   $output Used to append additional content (passed by reference).
@@ -21,7 +28,8 @@ class MobileMenuWalker extends \Walker_Nav_Menu {
     public function start_lvl(&$output, $depth = 0, $args = null): void {
         $indent = str_repeat("\t", $depth);
         if ($depth === 0) {
-            $output .= "\n{$indent}<div data-mobile-acc-panel=\"menu\" class=\"hidden flex-col gap-2 border-t border-slate-100 bg-slate-50/50 p-2.5 space-y-1\">\n";
+            $panelKey = $this->currentParentId > 0 ? "menu-item-{$this->currentParentId}" : 'menu';
+            $output .= "\n{$indent}<div data-mobile-acc-panel=\"{$panelKey}\" class=\"hidden flex-col gap-2 border-t border-slate-100 bg-slate-50/50 p-2.5 space-y-1\">\n";
         } else {
             $output .= "\n{$indent}<div class=\"space-y-1 pr-3\">\n";
         }
@@ -57,6 +65,7 @@ class MobileMenuWalker extends \Walker_Nav_Menu {
 
         if ($depth === 0) {
             if ($hasChildren) {
+                $this->currentParentId = (int) $item->ID;
                 $output .= "\n{$indent}<div class=\"overflow-hidden rounded-xl border border-slate-200/80 bg-white mb-2\">\n";
                 $output .= "{$indent}\t<button type=\"button\" data-mobile-acc-btn=\"menu-item-{$item->ID}\" aria-expanded=\"false\" class=\"flex w-full items-center justify-between px-3.5 py-3 text-right cursor-pointer hover:bg-slate-50\">\n";
                 $output .= "{$indent}\t\t<span class=\"text-xs font-black text-slate-900\">" . esc_html($item->title) . "</span>\n";

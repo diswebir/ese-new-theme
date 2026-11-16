@@ -13,9 +13,11 @@ $product   = function_exists('wc_get_product') ? wc_get_product($productId) : nu
 $englishTitle = get_post_meta($productId, 'english_titl', true);
 $subtitle     = get_post_meta($productId, 'zireonvan', true);
 $trueSale     = get_post_meta($productId, 'true_sale', true);
+// Admin saves 'true'/'false'; legacy data may store '1'/'0'; treat both as truthy.
 if ($trueSale === '') {
-    $trueSale = '1';
+    $trueSale = 'true';
 }
+$isTrueSale = ($trueSale === 'true' || $trueSale === '1');
 $beforeSale   = get_post_meta($productId, 'before-sale-c', true);
 $featuresTitle = function_exists('es_opt') ? es_opt('spd_features', 'ویژگی‌های کلیدی و مزیت‌های رقابتی') : 'ویژگی‌های کلیدی و مزیت‌های رقابتی';
 
@@ -24,6 +26,14 @@ $officialId = get_post_meta($productId, 'product_id', true) ?: ($sku ?: 'ESE-' .
 
 $phoneSales = function_exists('es_option') ? es_option('phone_sales', '031-91091011') : '031-91091011';
 $phoneClean = function_exists('es_clean_phone') ? es_clean_phone($phoneSales) : preg_replace('/[^0-9+]/', '', $phoneSales);
+
+// Real WooCommerce rating data
+$ratingCount  = $product ? $product->get_rating_count() : 0;
+$averageRating = $product ? $product->get_average_rating() : 0;
+$hasRatings   = $ratingCount > 0 && $averageRating > 0;
+// Convert numeric rating to Persian-formatted string
+$ratingDisplay = $hasRatings ? number_format((float) $averageRating, 1) : '۴.۹';
+$reviewsCount  = $hasRatings ? $ratingCount : 0;
 ?>
 
 <div class="space-y-6 lg:col-span-5 lg:sticky lg:top-28">
@@ -34,18 +44,25 @@ $phoneClean = function_exists('es_clean_phone') ? es_clean_phone($phoneSales) : 
             <div class="flex items-center gap-2">
                 <span class="h-2.5 w-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-500/20"></span>
                 <span class="text-xs font-extrabold text-emerald-950">
-                    <?php echo ($trueSale === '1' && $product && $product->is_purchasable()) ? 'آماده ثبت سفارش آنلاین' : 'سفارش پروژه‌ای و استعلام قیمت'; ?>
+                    <?php echo ($isTrueSale && $product && $product->is_purchasable()) ? 'آماده ثبت سفارش آنلاین' : 'سفارش پروژه‌ای و استعلام قیمت'; ?>
                 </span>
             </div>
             <div class="flex items-center gap-2.5 text-[11.5px] font-bold text-slate-600">
                 <span class="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-amber-600 ring-1 ring-amber-200">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    <span>۴.۹</span>
+                    <span><?php echo esc_html($ratingDisplay); ?></span>
                 </span>
+                <?php if ($reviewsCount > 0) : ?>
+                <span class="inline-flex items-center gap-1 text-slate-400">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></svg>
+                    <span><?php echo esc_html($reviewsCount . ' نظر'); ?></span>
+                </span>
+                <?php else : ?>
                 <span class="inline-flex items-center gap-1 text-slate-400">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
                     <span>تست کنترل کیفی ESE</span>
                 </span>
+                <?php endif; ?>
             </div>
         </div>
 
@@ -86,7 +103,7 @@ $phoneClean = function_exists('es_clean_phone') ? es_clean_phone($phoneSales) : 
             <?php do_action('woocommerce_single_product_summary'); ?>
 
             <!-- Purchase / Add to Cart Form -->
-            <?php if ($trueSale === '1' && $product && $product->is_purchasable()) : ?>
+            <?php if ($isTrueSale && $product && $product->is_purchasable()) : ?>
                 <?php if ($product->is_type('variable')) : ?>
                     <div class="ese-variable-product-wrap space-y-4">
                         <?php woocommerce_variable_add_to_cart(); ?>

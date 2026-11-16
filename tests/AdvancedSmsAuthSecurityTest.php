@@ -111,6 +111,15 @@ $check(
     'SEC-EMERGENCY-1',
     'Emergency bypass key successfully overrides password lockout for disaster recovery'
 );
+
+// Verify Form Action and URL Filters preserve emergency_key on POST
+$filteredLoginPost = \ErfanSanat\Theme\SMS\AuthController::filterLoginPostUrl('http://ese-new-theme.test/wp-login.php', '', 'login_post');
+$check(
+    str_contains($filteredLoginPost, 'emergency_key=' . $emergencyKey),
+    'SEC-EMERGENCY-POST-1',
+    'Login form action preserves emergency_key parameter for POST submission'
+);
+
 unset($_REQUEST['emergency_key']);
 
 // 6. XML-RPC Disabling

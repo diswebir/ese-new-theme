@@ -77,7 +77,7 @@
         input.inputMode = "numeric";
         input.pattern = "[0-9]*";
         input.maxLength = 1;
-        input.className = "ese-otp-digit h-12 w-11 sm:h-14 sm:w-13 text-center text-xl sm:text-2xl font-black rounded-2xl border-2 border-slate-200 bg-slate-50/70 text-slate-800 transition-all focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/15";
+        input.className = "ese-otp-digit text-center font-black rounded-xl border border-slate-200 bg-slate-50/80 text-slate-900 transition-all focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/15";
         input.dataset.index = String(i);
         input.autocomplete = i === 0 ? "one-time-code" : "off";
         otpContainer.appendChild(input);
@@ -337,6 +337,8 @@
         var redirectParam = urlParams.get("redirect_to");
         if (redirectParam) {
           formData.append("redirect_to", redirectParam);
+        } else if (window.location.pathname && !window.location.pathname.includes("my-account")) {
+          formData.append("redirect_to", window.location.href);
         }
       } catch (err) {}
 

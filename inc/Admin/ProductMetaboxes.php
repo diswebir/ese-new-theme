@@ -108,6 +108,7 @@ class ProductMetaboxes {
         }
 
         $catalogFile   = get_post_meta($post->ID, 'product-catalog-file', true);
+        $installGuide  = get_post_meta($post->ID, 'product-install-guide', true);
         $galleryProdu  = get_post_meta($post->ID, 'galerry_produ', true);
         if (empty($galleryProdu)) {
             $galleryProdu = get_post_meta($post->ID, '_product_image_gallery', true);
@@ -203,6 +204,12 @@ class ProductMetaboxes {
                     <label style="display:block; font-weight:bold; margin-bottom:4px;">آدرس فایل کاتالوگ PDF (product-catalog-file):</label>
                     <input type="text" name="es_meta[product-catalog-file]" id="es_catalog_file" value="<?php echo esc_attr($catalogFile); ?>" style="width:70%; max-width:500px; direction:ltr;">
                     <button type="button" class="button es-upload-media" data-target="#es_catalog_file">انتخاب فایل PDF</button>
+                </p>
+                <p>
+                    <label style="display:block; font-weight:bold; margin-bottom:4px;">آدرس فایل دستورالعمل نصب PDF (product-install-guide):</label>
+                    <input type="text" name="es_meta[product-install-guide]" id="es_install_guide" value="<?php echo esc_attr($installGuide); ?>" style="width:70%; max-width:500px; direction:ltr;">
+                    <button type="button" class="button es-upload-media" data-target="#es_install_guide">انتخاب فایل PDF</button>
+                    <span class="description" style="display:block; margin-top:4px;">اگر خالی باشد، کارت «دستورالعمل نصب» از کاتالوگ اصلی استفاده می‌کند.</span>
                 </p>
                 <p>
                     <label style="display:block; font-weight:bold; margin-bottom:4px;">آیدی‌های تصاویر گالری محصول (galerry_produ):</label>

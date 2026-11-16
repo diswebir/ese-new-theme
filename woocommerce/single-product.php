@@ -18,7 +18,9 @@ while (have_posts()) :
     $subtitle     = get_post_meta($productId, 'zireonvan', true);
     $beforeSale   = get_post_meta($productId, 'before-sale-c', true);
     $catalogFile  = get_post_meta($productId, 'product-catalog-file', true);
+    $installFile  = get_post_meta($productId, 'product-install-guide', true);
     $catalogUrl   = '';
+    $installUrl   = '';
 
     if (!empty($catalogFile)) {
         if (is_numeric($catalogFile)) {
@@ -26,6 +28,18 @@ while (have_posts()) :
         } elseif (is_string($catalogFile)) {
             $catalogUrl = $catalogFile;
         }
+    }
+
+    if (!empty($installFile)) {
+        if (is_numeric($installFile)) {
+            $installUrl = wp_get_attachment_url((int) $installFile);
+        } elseif (is_string($installFile)) {
+            $installUrl = $installFile;
+        }
+    }
+    // Fallback: installation guide shares catalog file if no separate file uploaded
+    if (empty($installUrl)) {
+        $installUrl = $catalogUrl;
     }
 
     // Categories for breadcrumb
@@ -59,7 +73,7 @@ while (have_posts()) :
 <main id="main-content" class="min-h-screen bg-slate-50/50">
 
     <!-- Section 1: Hero Banner & Breadcrumbs -->
-    <section class="relative overflow-hidden border-b border-emerald-100 bg-[#f6f8f7] pb-10 pt-28 lg:pb-12 lg:pt-34">
+    <section class="relative overflow-hidden border-b border-emerald-100 bg-[#f6f8f7] pb-10 pt-28 lg:pb-12 lg:pt-36">
         <div aria-hidden="true" class="pointer-events-none absolute inset-0">
             <div class="absolute inset-0" style="background-image:radial-gradient(900px 420px at 80% 0%, rgba(0,177,64,0.09), transparent 62%)"></div>
             <div class="light-dot-grid absolute inset-0 opacity-45"></div>
@@ -112,14 +126,14 @@ while (have_posts()) :
 
     <!-- Section 2: Product Presentation (Gallery & Summary) -->
     <section class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
+        <?php do_action('woocommerce_before_single_product_summary'); ?>
         <div class="grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
-            <div class="space-y-6 lg:col-span-7">
-                <?php do_action('woocommerce_before_single_product_summary'); ?>
+            <div class="lg:col-span-7">
                 <?php get_template_part('template-parts/product/gallery'); ?>
             </div>
             <?php get_template_part('template-parts/product/summary'); ?>
-            <?php do_action('woocommerce_after_single_product_summary'); ?>
         </div>
+        <?php do_action('woocommerce_after_single_product_summary'); ?>
     </section>
 
     <!-- Section 3: Product Details & Specifications Tabs -->
@@ -338,7 +352,7 @@ while (have_posts()) :
                             </a>
 
                             <!-- Installation Guide PDF Card -->
-                            <a href="<?php echo esc_url($catalogUrl ?: home_url('/contact/')); ?>" <?php echo !empty($catalogUrl) ? 'target="_blank" download' : ''; ?> class="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50/60 p-5 transition-all hover:border-emerald-400 hover:bg-white hover:shadow-md">
+                            <a href="<?php echo esc_url($installUrl ?: home_url('/contact/')); ?>" <?php echo !empty($installUrl) ? 'target="_blank" download' : ''; ?> class="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50/60 p-5 transition-all hover:border-emerald-400 hover:bg-white hover:shadow-md">
                                 <div>
                                     <div class="mb-4 flex items-center justify-between">
                                         <span class="grid h-11 w-11 place-items-center rounded-xl bg-emerald-100 text-emerald-800 transition-colors group-hover:bg-emerald-700 group-hover:text-white">

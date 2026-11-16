@@ -25,10 +25,12 @@ $themeDir = dirname(__DIR__);
 $siteHeaderFile = $themeDir . '/template-parts/header/site-header.php';
 $searchHandlerFile = $themeDir . '/inc/Ajax/SearchHandler.php';
 $mainJsFile = $themeDir . '/assets/js/main.js';
+$optionsSchemaFile = $themeDir . '/inc/Admin/OptionsSchema.php';
 
 $siteHeaderContent = file_get_contents($siteHeaderFile);
 $searchHandlerContent = file_get_contents($searchHandlerFile);
 $mainJsContent = file_get_contents($mainJsFile);
+$optionsSchemaContent = file_get_contents($optionsSchemaFile);
 
 // 1. Backdrop for click-outside placed OUTSIDE </header>
 $headerClosePos = strpos($siteHeaderContent, '</header>');
@@ -170,6 +172,23 @@ assertCondition(
     strpos($mainJsContent, 'pointer-events-none') !== false &&
     strpos($mainJsContent, '!document.contains(e.target)') !== false,
     'Step 17: main.js stops propagation on search trigger and guards against detached DOM nodes in outside click'
+);
+
+// 18. OptionsSchema defines search_popular_tags_enable, search_popular_title, and search_popular_tags in header tab
+assertCondition(
+    strpos($optionsSchemaContent, "'search_popular_tags_enable'") !== false &&
+    strpos($optionsSchemaContent, "'search_popular_title'") !== false &&
+    strpos($optionsSchemaContent, "'search_popular_tags'") !== false,
+    'Step 18: OptionsSchema.php defines search_popular_tags_enable, search_popular_title, and search_popular_tags in header tab'
+);
+
+// 19. site-header.php dynamically renders popular search tags from Theme Options
+assertCondition(
+    strpos($siteHeaderContent, 'search_popular_tags') !== false &&
+    strpos($siteHeaderContent, 'search_popular_title') !== false &&
+    strpos($siteHeaderContent, 'search_popular_tags_enable') !== false &&
+    strpos($siteHeaderContent, 'preg_split') !== false,
+    'Step 19: site-header.php dynamically binds popular search tags with line/comma parser'
 );
 
 echo "\n=================================================================\n";

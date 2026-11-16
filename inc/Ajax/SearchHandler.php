@@ -157,116 +157,128 @@ class SearchHandler {
         $projects = [];
         $posts    = [];
 
+        // Determine Search Scope
+        $scope = isset($_REQUEST['scope']) ? sanitize_key($_REQUEST['scope']) : (function_exists('es_opt') ? es_opt('header_search_scope', 'all') : 'all');
+        $includeProducts = ($scope === 'all' || $scope === 'products');
+        $includeProjects = ($scope === 'all' || $scope === 'projects');
+        $includePosts    = ($scope === 'all');
+
         // 1. Query Products
-        $prodQuery = new \WP_Query([
-            'post_type'          => 'product',
-            'post_status'        => 'publish',
-            'posts_per_page'     => 6,
-            'no_found_rows'      => true,
-            'es_search_variants' => $variants,
-            'suppress_filters'   => false,
-        ]);
+        if ($includeProducts) {
+            $prodQuery = new \WP_Query([
+                'post_type'          => 'product',
+                'post_status'        => 'publish',
+                'posts_per_page'     => 6,
+                'no_found_rows'      => true,
+                'es_search_variants' => $variants,
+                'suppress_filters'   => false,
+            ]);
 
-        if ($prodQuery->have_posts()) {
-            while ($prodQuery->have_posts()) {
-                $prodQuery->the_post();
-                $pId     = get_the_ID();
-                $product = function_exists('wc_get_product') ? wc_get_product($pId) : null;
+            if ($prodQuery->have_posts()) {
+                while ($prodQuery->have_posts()) {
+                    $prodQuery->the_post();
+                    $pId     = get_the_ID();
+                    $product = function_exists('wc_get_product') ? wc_get_product($pId) : null;
 
-                $priceHtml = 'استعلامی';
-                if ($product) {
-                    $rawPrice = $product->get_price();
-                    if ($rawPrice !== '' && is_numeric($rawPrice)) {
-                        $formattedPrice = number_format_i18n((float) $rawPrice);
-                        $priceHtml = (function_exists('es_to_persian_digits') ? es_to_persian_digits($formattedPrice) : $formattedPrice) . ' تومان';
-                    } else {
-                        $priceHtml = $product->get_price_html() ?: 'استعلامی';
+                    $priceHtml = 'استعلامی';
+                    if ($product) {
+                        $rawPrice = $product->get_price();
+                        if ($rawPrice !== '' && is_numeric($rawPrice)) {
+                            $formattedPrice = number_format_i18n((float) $rawPrice);
+                            $priceHtml = (function_exists('es_to_persian_digits') ? es_to_persian_digits($formattedPrice) : $formattedPrice) . ' تومان';
+                        } else {
+                            $priceHtml = $product->get_price_html() ?: 'استعلامی';
+                        }
                     }
+
+                    $cats = get_the_terms($pId, 'product_cat');
+                    $catName = (!empty($cats) && !is_wp_error($cats)) ? $cats[0]->name : 'تجهیزات روشنایی';
+
+                    $thumb = get_the_post_thumbnail_url($pId, 'medium') ?: (function_exists('es_asset') ? es_asset('images/placeholder.jpg') : '');
+
+                    $products[] = [
+                        'id'        => $pId,
+                        'title'     => get_the_title(),
+                        'url'       => get_permalink(),
+                        'type'      => 'product',
+                        'category'  => $catName,
+                        'price'     => $priceHtml,
+                        'thumbnail' => $thumb,
+                    ];
                 }
-
-                $cats = get_the_terms($pId, 'product_cat');
-                $catName = (!empty($cats) && !is_wp_error($cats)) ? $cats[0]->name : 'تجهیزات روشنایی';
-
-                $thumb = get_the_post_thumbnail_url($pId, 'medium') ?: (function_exists('es_asset') ? es_asset('images/placeholder.jpg') : '');
-
-                $products[] = [
-                    'id'        => $pId,
-                    'title'     => get_the_title(),
-                    'url'       => get_permalink(),
-                    'type'      => 'product',
-                    'category'  => $catName,
-                    'price'     => $priceHtml,
-                    'thumbnail' => $thumb,
-                ];
+                wp_reset_postdata();
             }
-            wp_reset_postdata();
         }
 
         // 2. Query Projects
-        $projQuery = new \WP_Query([
-            'post_type'          => 'projects',
-            'post_status'        => 'publish',
-            'posts_per_page'     => 6,
-            'no_found_rows'      => true,
-            'es_search_variants' => $variants,
-            'suppress_filters'   => false,
-        ]);
+        if ($includeProjects) {
+            $projQuery = new \WP_Query([
+                'post_type'          => 'projects',
+                'post_status'        => 'publish',
+                'posts_per_page'     => 6,
+                'no_found_rows'      => true,
+                'es_search_variants' => $variants,
+                'suppress_filters'   => false,
+            ]);
 
-        if ($projQuery->have_posts()) {
-            while ($projQuery->have_posts()) {
-                $projQuery->the_post();
-                $pId = get_the_ID();
+            if ($projQuery->have_posts()) {
+                while ($projQuery->have_posts()) {
+                    $projQuery->the_post();
+                    $pId = get_the_ID();
 
-                $cities = get_the_terms($pId, 'city');
-                $cityName = (!empty($cities) && !is_wp_error($cities)) ? $cities[0]->name : '';
+                    $cities = get_the_terms($pId, 'city');
+                    $cityName = (!empty($cities) && !is_wp_error($cities)) ? $cities[0]->name : '';
 
-                $types = get_the_terms($pId, 'project_type');
-                $typeName = (!empty($types) && !is_wp_error($types)) ? $types[0]->name : 'پروژه نورپردازی';
+                    $types = get_the_terms($pId, 'project_type');
+                    $typeName = (!empty($types) && !is_wp_error($types)) ? $types[0]->name : 'پروژه نورپردازی';
 
-                $extra = $cityName ? ($cityName . ' · ' . $typeName) : $typeName;
-                $thumb = get_the_post_thumbnail_url($pId, 'medium') ?: (function_exists('es_asset') ? es_asset('images/placeholder.jpg') : '');
+                    $extra = $cityName ? ($cityName . ' · ' . $typeName) : $typeName;
+                    $thumb = get_the_post_thumbnail_url($pId, 'medium') ?: (function_exists('es_asset') ? es_asset('images/placeholder.jpg') : '');
 
-                $projects[] = [
-                    'id'        => $pId,
-                    'title'     => get_the_title(),
-                    'url'       => get_permalink(),
-                    'type'      => 'projects',
-                    'extra'     => $extra,
-                    'city'      => $cityName,
-                    'thumbnail' => $thumb,
-                ];
+                    $projects[] = [
+                        'id'        => $pId,
+                        'title'     => get_the_title(),
+                        'url'       => get_permalink(),
+                        'type'      => 'projects',
+                        'extra'     => $extra,
+                        'city'      => $cityName,
+                        'thumbnail' => $thumb,
+                    ];
+                }
+                wp_reset_postdata();
             }
-            wp_reset_postdata();
         }
 
         // 3. Query Blog Posts (fallback)
-        $postQuery = new \WP_Query([
-            'post_type'          => 'post',
-            'post_status'        => 'publish',
-            'posts_per_page'     => 4,
-            'no_found_rows'      => true,
-            'es_search_variants' => $variants,
-            'suppress_filters'   => false,
-        ]);
+        if ($includePosts) {
+            $postQuery = new \WP_Query([
+                'post_type'          => 'post',
+                'post_status'        => 'publish',
+                'posts_per_page'     => 4,
+                'no_found_rows'      => true,
+                'es_search_variants' => $variants,
+                'suppress_filters'   => false,
+            ]);
 
-        if ($postQuery->have_posts()) {
-            while ($postQuery->have_posts()) {
-                $postQuery->the_post();
-                $pId = get_the_ID();
-                $cats = get_the_category($pId);
-                $catName = !empty($cats) ? $cats[0]->name : 'وبلاگ';
-                $thumb = get_the_post_thumbnail_url($pId, 'medium') ?: (function_exists('es_asset') ? es_asset('images/placeholder.jpg') : '');
+            if ($postQuery->have_posts()) {
+                while ($postQuery->have_posts()) {
+                    $postQuery->the_post();
+                    $pId = get_the_ID();
+                    $cats = get_the_category($pId);
+                    $catName = !empty($cats) ? $cats[0]->name : 'وبلاگ';
+                    $thumb = get_the_post_thumbnail_url($pId, 'medium') ?: (function_exists('es_asset') ? es_asset('images/placeholder.jpg') : '');
 
-                $posts[] = [
-                    'id'        => $pId,
-                    'title'     => get_the_title(),
-                    'url'       => get_permalink(),
-                    'type'      => 'post',
-                    'category'  => $catName,
-                    'thumbnail' => $thumb,
-                ];
+                    $posts[] = [
+                        'id'        => $pId,
+                        'title'     => get_the_title(),
+                        'url'       => get_permalink(),
+                        'type'      => 'post',
+                        'category'  => $catName,
+                        'thumbnail' => $thumb,
+                    ];
+                }
+                wp_reset_postdata();
             }
-            wp_reset_postdata();
         }
 
         // Clean up filter
@@ -305,6 +317,7 @@ class SearchHandler {
             'posts'    => $posts,
             'count'    => count($allResults),
             'term'     => $term,
+            'scope'    => $scope,
         ]);
     }
 }

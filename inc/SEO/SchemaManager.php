@@ -153,6 +153,19 @@ class SchemaManager {
                 'availability'  => $product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
             ],
         ];
+
+        // Append aggregateRating only when real reviews exist
+        if ($product->get_rating_count() > 0) {
+            $schema['aggregateRating'] = [
+                '@type'       => 'AggregateRating',
+                'ratingValue' => number_format((float) $product->get_average_rating(), 1),
+                'reviewCount' => $product->get_rating_count(),
+                'bestRating'  => '5',
+                'worstRating' => '1',
+            ];
+        }
+
+        return $schema;
     }
 
     /**

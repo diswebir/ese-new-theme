@@ -50,10 +50,52 @@
             $('.es-field').show();
             $('.es-panel').show();
             $('.es-no-search-results').remove();
+            $('.es-segmented-bar').show();
+
+            // Restore subpanel state for this tab
+            var $targetPane = $('#es-tab-' + targetTab);
+            var activeSubId = $targetPane.find('.es-pill-btn.is-active').data('subpanel');
+            if (activeSubId) {
+                $targetPane.find('.es-subpanel').removeClass('is-active').addClass('is-hidden');
+                $targetPane.find('.es-subpanel[data-subpanel-id="' + activeSubId + '"]').removeClass('is-hidden').addClass('is-active');
+            }
 
             // Store active tab in localStorage
             if (window.localStorage) {
                 localStorage.setItem('es_active_admin_tab', targetTab);
+            }
+        });
+
+        // 1.1 Sticky Segmented Pill Sub-Tabs Switching (Option 1)
+        $(document).on('click', '.es-pill-btn', function(e) {
+            e.preventDefault();
+            var $btn = $(this);
+            var targetSubId = $btn.data('subpanel');
+            var $bar = $btn.closest('.es-segmented-bar');
+            var $tabPane = $btn.closest('.es-tab-pane');
+
+            $bar.find('.es-pill-btn').removeClass('is-active').attr('aria-selected', 'false');
+            $btn.addClass('is-active').attr('aria-selected', 'true');
+
+            $tabPane.find('.es-subpanel').removeClass('is-active').addClass('is-hidden');
+            $tabPane.find('.es-subpanel[data-subpanel-id="' + targetSubId + '"]').removeClass('is-hidden').addClass('is-active');
+
+            // Save active subpanel in localStorage
+            var currentTab = $tabPane.attr('id').replace('es-tab-', '');
+            if (window.localStorage) {
+                localStorage.setItem('es_active_subpanel_' + currentTab, targetSubId);
+            }
+        });
+
+        // Restore active subpanels per tab on load
+        $('.es-tab-pane').each(function() {
+            var $pane = $(this);
+            var tabName = $pane.attr('id').replace('es-tab-', '');
+            if (window.localStorage) {
+                var savedSub = localStorage.getItem('es_active_subpanel_' + tabName);
+                if (savedSub && $pane.find('.es-pill-btn[data-subpanel="' + savedSub + '"]').length) {
+                    $pane.find('.es-pill-btn[data-subpanel="' + savedSub + '"]').trigger('click');
+                }
             }
         });
 
@@ -93,15 +135,25 @@
             if (!query) {
                 $('.es-field').show();
                 $('.es-panel').show();
+                $('.es-segmented-bar').show();
                 // Restore active tab
                 var activeTab = $('.es-options-tab-link.is-active').data('tab');
                 $('.es-tab-pane').removeClass('is-active');
-                $('#es-tab-' + activeTab).addClass('is-active');
+                var $activePane = $('#es-tab-' + activeTab).addClass('is-active');
+
+                // Restore active subpanel
+                var activeSubId = $activePane.find('.es-pill-btn.is-active').data('subpanel');
+                if (activeSubId) {
+                    $activePane.find('.es-subpanel').removeClass('is-active').addClass('is-hidden');
+                    $activePane.find('.es-subpanel[data-subpanel-id="' + activeSubId + '"]').removeClass('is-hidden').addClass('is-active');
+                }
                 return;
             }
 
             // In search mode, show all panes and filter fields
             $('.es-tab-pane').addClass('is-active');
+            $('.es-segmented-bar').hide();
+            $('.es-subpanel').removeClass('is-hidden is-active');
 
             var totalMatched = 0;
             $('.es-field').each(function() {

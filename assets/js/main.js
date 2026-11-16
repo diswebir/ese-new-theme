@@ -30,26 +30,74 @@
     var iconClose = document.querySelector('[data-icon-close="true"]');
 
     if (header) {
+      var stickyMode = header.getAttribute("data-header-sticky") || "fixed";
+      var bgStyle = header.getAttribute("data-header-bg") || "glass";
+      var borderStyle = header.getAttribute("data-header-border") || "border_bottom";
+      var lastScrollY = window.scrollY;
+
       var updateScroll = function () {
-        if (window.scrollY > 28) {
-          header.classList.add(
-            "border-emerald-100",
-            "shadow-[0_8px_30px_-20px_rgba(0,168,62,.35)]"
-          );
-          header.classList.remove(
-            "border-transparent",
-            "shadow-[0_1px_0_0_rgba(5,150,105,0.04)]"
-          );
+        var currentScrollY = window.scrollY;
+
+        // 1. Smart Hide behavior (hide on scroll down past threshold, show on scroll up)
+        if (stickyMode === "smart_hide") {
+          if (currentScrollY > 90 && currentScrollY > lastScrollY) {
+            header.classList.add("-translate-y-full");
+          } else {
+            header.classList.remove("-translate-y-full");
+          }
+        }
+
+        // 2. Transparent Home scroll background restoration
+        if (bgStyle === "transparent_home") {
+          if (currentScrollY > 28) {
+            header.classList.add("bg-white/95", "backdrop-blur-md");
+            header.classList.remove("bg-transparent", "backdrop-blur-none");
+          } else {
+            header.classList.remove("bg-white/95", "backdrop-blur-md");
+            header.classList.add("bg-transparent", "backdrop-blur-none");
+          }
+        }
+
+        // 3. Border and Shadow respect user choice
+        if (borderStyle !== "none") {
+          if (currentScrollY > 28) {
+            if (borderStyle === "border_bottom") {
+              header.classList.add(
+                "border-emerald-100",
+                "shadow-[0_8px_30px_-20px_rgba(0,168,62,.35)]"
+              );
+              header.classList.remove(
+                "border-transparent",
+                "shadow-[0_1px_0_0_rgba(5,150,105,0.04)]"
+              );
+            } else if (borderStyle === "drop_shadow") {
+              header.classList.add("shadow-[0_8px_30px_-20px_rgba(0,168,62,.35)]");
+              header.classList.remove("shadow-[0_1px_0_0_rgba(5,150,105,0.04)]");
+            }
+          } else {
+            if (borderStyle === "border_bottom") {
+              header.classList.remove(
+                "border-emerald-100",
+                "shadow-[0_8px_30px_-20px_rgba(0,168,62,.35)]"
+              );
+              header.classList.add(
+                "border-transparent",
+                "shadow-[0_1px_0_0_rgba(5,150,105,0.04)]"
+              );
+            } else if (borderStyle === "drop_shadow") {
+              header.classList.remove("shadow-[0_8px_30px_-20px_rgba(0,168,62,.35)]");
+              header.classList.add("shadow-[0_1px_0_0_rgba(5,150,105,0.04)]");
+            }
+          }
         } else {
+          // borderStyle === 'none' - ensure no border or heavy shadow injected on scroll
           header.classList.remove(
             "border-emerald-100",
             "shadow-[0_8px_30px_-20px_rgba(0,168,62,.35)]"
-          );
-          header.classList.add(
-            "border-transparent",
-            "shadow-[0_1px_0_0_rgba(5,150,105,0.04)]"
           );
         }
+
+        lastScrollY = currentScrollY;
       };
       updateScroll();
       window.addEventListener("scroll", updateScroll, { passive: true });
@@ -1994,6 +2042,11 @@
       params.append('term', queryTerm);
       if (nonce) params.append('nonce', nonce);
 
+      var searchContainer = document.querySelector('[data-search-container="true"]');
+      if (searchContainer && searchContainer.getAttribute('data-search-scope')) {
+        params.append('scope', searchContainer.getAttribute('data-search-scope'));
+      }
+
       fetch(ajaxUrl, {
         method: 'POST',
         headers: {
@@ -2160,6 +2213,56 @@
     }
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") closeCartModal();
+    });
+
+    // 15.0b Fast SMS Auth Modal (Open/Close, Guest Login Interception)
+    var authModal = document.querySelector('[data-auth-modal="true"]');
+    var authOpenBtns = document.querySelectorAll(
+      '[data-auth-modal-open="true"], [data-account-action="modal_login"]'
+    );
+    var authCloseBtns = document.querySelectorAll(
+      '[data-auth-modal-close="true"], [data-auth-modal-backdrop="true"]'
+    );
+
+    function openAuthModal() {
+      if (!authModal) return;
+      authModal.classList.remove("hidden");
+      authModal.classList.add("flex");
+      authModal.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+
+      var mobInput = authModal.querySelector("#ese-sms-mobile");
+      if (mobInput) {
+        setTimeout(function () {
+          mobInput.focus();
+        }, 100);
+      }
+    }
+
+    function closeAuthModal() {
+      if (!authModal) return;
+      authModal.classList.add("hidden");
+      authModal.classList.remove("flex");
+      authModal.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+
+    for (var ao = 0; ao < authOpenBtns.length; ao++) {
+      authOpenBtns[ao].addEventListener("click", function (e) {
+        e.preventDefault();
+        if (typeof closeMobileDrawer === "function") {
+          closeMobileDrawer();
+        }
+        openAuthModal();
+      });
+    }
+    for (var ac = 0; ac < authCloseBtns.length; ac++) {
+      authCloseBtns[ac].addEventListener("click", closeAuthModal);
+    }
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && authModal && !authModal.classList.contains("hidden")) {
+        closeAuthModal();
+      }
     });
 
     if (cartModal) {

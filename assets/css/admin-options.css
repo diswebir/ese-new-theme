@@ -935,3 +935,90 @@ body.wp-admin #wpadminbar,
 .es-save-btn:hover {
     background: #065f46 !important;
 }
+
+/* ==========================================================================
+   Sticky Segmented Sub-Tabs Bar (Option 1 Architecture)
+   ========================================================================== */
+.es-segmented-bar {
+    position: sticky;
+    top: 32px;
+    z-index: 20;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 8px 12px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+.es-pill-btn {
+    font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 9999px;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #475569;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.es-pill-btn .dashicons {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    line-height: 16px;
+    color: #64748b;
+    transition: color 0.2s;
+}
+
+.es-pill-btn:hover {
+    background: #ffffff;
+    color: #047857;
+    border-color: #cbd5e1;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+}
+
+.es-pill-btn.is-active {
+    background: #047857 !important;
+    color: #ffffff !important;
+    border-color: #047857 !important;
+    font-weight: 800;
+    box-shadow: 0 3px 10px rgba(4, 120, 87, 0.28);
+}
+
+.es-pill-btn.is-active .dashicons {
+    color: #ffffff !important;
+}
+
+/* Sub-panel transitions */
+.es-subpanel.is-hidden {
+    display: none !important;
+}
+
+.es-subpanel.is-active {
+    display: block;
+    animation: esSubPanelFadeIn 0.2s ease-out;
+}
+
+@keyframes esSubPanelFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

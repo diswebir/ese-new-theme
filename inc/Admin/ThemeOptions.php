@@ -342,10 +342,31 @@ class ThemeOptions {
                         <?php foreach ($schema as $tabKey => $tab):
                             $isActive = ($tabKey === $activeTab);
                             $panels   = $tab['panels'] ?? [];
+                            $panelCount = count($panels);
                         ?>
                             <div class="es-tab-pane <?php echo $isActive ? 'is-active' : ''; ?>" id="es-tab-<?php echo esc_attr($tabKey); ?>">
-                                <?php foreach ($panels as $panel): ?>
-                                    <div class="es-panel">
+                                <?php if ($panelCount > 1): ?>
+                                    <!-- Sticky Segmented Sub-Tabs Bar (Option 1) -->
+                                    <div class="es-segmented-bar" role="tablist">
+                                        <?php foreach ($panels as $pIndex => $panel):
+                                            $pId = $panel['id'] ?? ('panel-' . $pIndex);
+                                            $pTitle = $panel['title'] ?? ('بخش ' . ($pIndex + 1));
+                                            $pIcon = $panel['icon'] ?? 'dashicons-admin-generic';
+                                            $isPillActive = ($pIndex === 0);
+                                        ?>
+                                            <button type="button" class="es-pill-btn <?php echo $isPillActive ? 'is-active' : ''; ?>" data-subpanel="<?php echo esc_attr($pId); ?>" role="tab" aria-selected="<?php echo $isPillActive ? 'true' : 'false'; ?>">
+                                                <span class="dashicons <?php echo esc_attr($pIcon); ?>"></span>
+                                                <span><?php echo esc_html($pTitle); ?></span>
+                                            </button>
+                                        <?php endforeach; ?>
+                                    </div>
+                                <?php endif; ?>
+
+                                <?php foreach ($panels as $pIndex => $panel):
+                                    $pId = $panel['id'] ?? ('panel-' . $pIndex);
+                                    $isSubActive = ($panelCount <= 1 || $pIndex === 0);
+                                ?>
+                                    <div class="es-panel es-subpanel <?php echo $isSubActive ? 'is-active' : 'is-hidden'; ?>" data-subpanel-id="<?php echo esc_attr($pId); ?>">
                                         <div class="es-panel__header">
                                             <h3 class="es-panel__title"><?php echo esc_html($panel['title']); ?></h3>
                                             <?php if (!empty($panel['desc'])): ?>

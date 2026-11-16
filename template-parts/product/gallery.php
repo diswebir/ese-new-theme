@@ -111,7 +111,7 @@ if (empty($projectTypes)) {
 }
 ?>
 
-<div class="space-y-6">
+<div class="space-y-5">
     <!-- Card 1: Main Gallery & Lightbox -->
     <div class="space-y-4">
         <!-- Main Image Display -->

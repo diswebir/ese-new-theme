@@ -102,6 +102,29 @@ class Theme {
         add_filter('woocommerce_my_account_my_orders_actions', [$this, 'filterAccountOrdersActions'], 20, 2);
         add_filter('gettext', [$this, 'translateWooCommerceStrings'], 20, 3);
         add_filter('gettext_with_context', [$this, 'translateWooCommerceContextStrings'], 20, 4);
+
+        // Single Product Page: remove default WooCommerce summary hooks that our
+        // custom template (template-parts/product/summary.php) renders manually.
+        // We keep only add-to-cart (30), meta (40) and sharing (50).
+        add_action('wp', [$this, 'unhookSingleProductSummary']);
+    }
+
+    /**
+     * Remove duplicate WooCommerce single-product summary hooks.
+     * Must run on 'wp' so is_product() is available.
+     */
+    public function unhookSingleProductSummary(): void {
+        if (!function_exists('is_product') || !is_product()) {
+            return;
+        }
+        // Title (priority 5) — rendered in hero section of single-product.php
+        remove_action('woocommerce_single_product_summary', 'woocommerce_template_single_title', 5);
+        // Rating (priority 10) — not shown separately in our layout
+        remove_action('woocommerce_single_product_summary', 'woocommerce_template_single_rating', 10);
+        // Price (priority 10) — rendered in summary.php purchase box
+        remove_action('woocommerce_single_product_summary', 'woocommerce_template_single_price', 10);
+        // Excerpt / short description (priority 20) — rendered in summary.php
+        remove_action('woocommerce_single_product_summary', 'woocommerce_template_single_excerpt', 20);
     }
 
     /**
