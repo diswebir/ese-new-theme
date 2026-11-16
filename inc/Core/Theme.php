@@ -107,8 +107,33 @@ class Theme {
         // custom template (template-parts/product/summary.php) renders manually.
         add_action('wp', [$this, 'unhookSingleProductSummary']);
 
+        // Single Product Variable & Simple Add to Cart Button Persian Text
+        add_filter('woocommerce_product_single_add_to_cart_text', [$this, 'filterSingleAddToCartText']);
+        add_filter('woocommerce_reset_variations_link', [$this, 'filterResetVariationsLink']);
+
         // Save custom product review meta (organization/city & rating)
         add_action('comment_post', [$this, 'saveCommentCustomMeta']);
+    }
+
+    /**
+     * Filter single product Add to Cart button label.
+     *
+     * @return string
+     */
+    public function filterSingleAddToCartText(): string {
+        return function_exists('es_opt')
+            ? (es_opt('spd_btn', '') ?: es_opt('btn_buy_text', 'افزودن به سبد خرید و پیش‌فاکتور'))
+            : 'افزودن به سبد خرید و پیش‌فاکتور';
+    }
+
+    /**
+     * Filter reset variations link text to Persian.
+     *
+     * @param string $link
+     * @return string
+     */
+    public function filterResetVariationsLink(string $link): string {
+        return str_replace(['>Clear<', '>پاک کردن<'], '>پاک کردن گزینه‌ها<', $link);
     }
 
     /**
@@ -253,6 +278,9 @@ class Theme {
             'Note:' => 'یادداشت:',
             'Order again' => 'سفارش مجدد',
             'Reset password' => 'بازنشانی کلمه عبور',
+            'Add to cart' => 'افزودن به سبد خرید و پیش‌فاکتور',
+            'Clear' => 'پاک کردن گزینه‌ها',
+            'Choose an option' => 'انتخاب گزینه...',
             'A password reset email has been sent.' => 'لینک بازنشانی کلمه عبور به ایمیل شما ارسال گردید.',
             'A link to set a new password will be sent to your email address.' => 'لینک تنظیم کلمه عبور جدید به آدرس ایمیل شما ارسال خواهد شد.',
         ];

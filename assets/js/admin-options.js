@@ -15,7 +15,7 @@
         function markDirty() {
             if (!isDirty) {
                 isDirty = true;
-                $status.addClass('is-unsaved').html('<span class="dashicons dashicons-warning"></span> تغییرات ذخیره‌نشده دارید.');
+                $status.addClass('is-unsaved').html('<span class="es-save-bar__dot"></span><span class="dashicons dashicons-warning"></span><span class="es-save-bar__status-text">تغییرات ذخیره‌نشده دارید.</span>');
             }
         }
 
@@ -366,15 +366,15 @@
                 .done(function(res) {
                     if (res && res.success) {
                         isDirty = false;
-                        $status.removeClass('is-unsaved').html('<span class="dashicons dashicons-yes" style="color:#047857;"></span> تمام تغییرات ذخیره شد ✓');
+                        $status.removeClass('is-unsaved').html('<span class="es-save-bar__dot"></span><span class="dashicons dashicons-yes" style="color:#047857;"></span><span class="es-save-bar__status-text">تمام تغییرات ذخیره شد ✓</span>');
                         setTimeout(function() {
                             $status.fadeOut(300, function() {
-                                $(this).html('<span class="dashicons dashicons-yes" style="color:#047857;"></span> تمامی تغییرات با دیتابیس همگام است.').fadeIn(200);
+                                $(this).html('<span class="es-save-bar__dot"></span><span class="dashicons dashicons-yes" style="color:#047857;"></span><span class="es-save-bar__status-text">تمامی تغییرات با دیتابیس همگام است.</span>').fadeIn(200);
                             });
                         }, 4000);
                     } else {
                         var msg = (res && res.data && res.data.message) ? res.data.message : 'خطا در ذخیره‌سازی اطلاعات';
-                        $status.addClass('is-unsaved').html('<span class="dashicons dashicons-warning" style="color:#dc2626;"></span> ' + msg);
+                        $status.addClass('is-unsaved').html('<span class="es-save-bar__dot"></span><span class="dashicons dashicons-warning" style="color:#dc2626;"></span><span class="es-save-bar__status-text">' + msg + '</span>');
                     }
                 })
                 .fail(function() {

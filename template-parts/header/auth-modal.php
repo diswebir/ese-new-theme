@@ -68,28 +68,28 @@ if (empty($btnVerifyText)) {
             <div id="ese-sms-error" class="hidden rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-bold text-rose-800 leading-relaxed text-right"></div>
             <div id="ese-sms-success" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-bold text-emerald-800 leading-relaxed text-right"></div>
 
-            <!-- Step 1: Mobile Phone Input (100% Right-Aligned Persian) -->
+            <!-- Step 1: Mobile Phone Input (Unified Right-Aligned Persian Flow) -->
             <div id="ese-sms-step-mobile" class="space-y-4">
                 <div class="space-y-1.5 text-right">
                     <label for="ese-sms-mobile" class="block text-xs font-bold text-slate-700">
                         <?php esc_html_e('شماره تلفن همراه', 'erfansanat'); ?>
                     </label>
                     <div class="relative flex items-center">
-                        <input
-                            type="tel"
-                            id="ese-sms-mobile"
-                            dir="rtl"
-                            inputmode="numeric"
-                            maxlength="14"
-                            placeholder="۰۹۱۲ ۳۴۵ ۶۷۸۹"
-                            autocomplete="tel"
-                        />
-                        <div class="pointer-events-none absolute left-3.5 flex items-center text-slate-400">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-smartphone text-emerald-600">
+                        <div class="pointer-events-none absolute right-3.5 flex items-center text-emerald-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-smartphone">
                                 <rect width="14" height="20" x="5" y="2" rx="2" ry="2"></rect>
                                 <path d="M12 18h.01"></path>
                             </svg>
                         </div>
+                        <input
+                            type="tel"
+                            id="ese-sms-mobile"
+                            dir="ltr"
+                            inputmode="numeric"
+                            maxlength="14"
+                            placeholder="۰۹۱۲۳۴۵۶۷۸۹"
+                            autocomplete="tel"
+                        />
                     </div>
                     <p class="text-[11px] font-medium text-slate-400 text-right">
                         <?php esc_html_e('کد تایید یکبار مصرف به این شماره پیامک خواهد شد.', 'erfansanat'); ?>

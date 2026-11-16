@@ -85,5 +85,29 @@ assertGate(
     'admin-options.css styles .es-save-bar__status as a modern status pill/chip'
 );
 
+assertGate(
+    (bool) preg_match('/\.es-options-header__search\s+input\s*\{[^}]*height:\s*42px\s*!important/s', $css),
+    'GATE-CSS-05',
+    'admin-options.css defines explicit height: 42px !important on header search input'
+);
+
+assertGate(
+    (bool) preg_match('/\.es-save-btn--header\s*\{[^}]*height:\s*42px\s*!important/s', $css),
+    'GATE-CSS-06',
+    'admin-options.css defines explicit height: 42px !important on header save button to match search input'
+);
+
+assertGate(
+    (bool) preg_match('/\.es-save-btn--header\s*\{[^}]*border:\s*2px/s', $css),
+    'GATE-CSS-07',
+    'admin-options.css defines strong 2px border on header save button for distinct button affordance'
+);
+
+assertGate(
+    (bool) preg_match('/\.es-save-btn\s*\{[^}]*height:\s*46px\s*!important/s', $css),
+    'GATE-CSS-08',
+    'admin-options.css defines explicit height: 46px !important on main save button'
+);
+
 echo "\nSummary: {$pass} Passed, {$fail} Failed.\n";
 exit($fail > 0 ? 1 : 0);

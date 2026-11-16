@@ -522,21 +522,22 @@ a.page-numbers.next:hover {
     color: #0f172a !important;
 }
 
-/* Persian Mobile Input (Clean RTL, No Overlapping Blocks) */
+/* Persian Mobile Input (Clean Right-Aligned, LTR Digits Flow) */
 #ese-sms-mobile {
     width: 100% !important;
     height: 3.125rem !important; /* 50px */
-    font-size: 1rem !important;
+    font-size: 1.05rem !important;
     font-weight: 700 !important;
     border: 1.5px solid #cbd5e1 !important;
     background-color: #f8fafc !important;
     color: #0f172a !important;
     border-radius: 0.875rem !important;
-    padding-right: 1.125rem !important;
-    padding-left: 2.75rem !important;
+    padding-right: 2.75rem !important; /* Space for phone icon on the right */
+    padding-left: 1rem !important;
     text-align: right !important;
-    direction: rtl !important;
+    direction: ltr !important;
     transition: all 0.2s ease-in-out !important;
+    font-family: inherit !important;
 }
 
 #ese-sms-mobile:focus {
@@ -549,7 +550,7 @@ a.page-numbers.next:hover {
 #ese-sms-mobile::placeholder {
     color: #94a3b8 !important;
     font-weight: 500 !important;
-    direction: rtl !important;
+    direction: ltr !important;
     text-align: right !important;
 }
 
