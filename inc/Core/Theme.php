@@ -105,26 +105,63 @@ class Theme {
 
         // Single Product Page: remove default WooCommerce summary hooks that our
         // custom template (template-parts/product/summary.php) renders manually.
-        // We keep only add-to-cart (30), meta (40) and sharing (50).
         add_action('wp', [$this, 'unhookSingleProductSummary']);
+
+        // Save custom product review meta (organization/city & rating)
+        add_action('comment_post', [$this, 'saveCommentCustomMeta']);
     }
 
     /**
-     * Remove duplicate WooCommerce single-product summary hooks.
+     * Save custom product review meta fields.
+     *
+     * @param int $commentId
+     */
+    public function saveCommentCustomMeta(int $commentId): void {
+        if (isset($_POST['comment_org']) && is_string($_POST['comment_org'])) {
+            $org = sanitize_text_field(wp_unslash($_POST['comment_org']));
+            if (!empty($org)) {
+                update_comment_meta($commentId, 'comment_org', $org);
+            }
+        }
+        if (isset($_POST['rating']) && is_numeric($_POST['rating'])) {
+            $rating = (int) $_POST['rating'];
+            if ($rating >= 1 && $rating <= 5) {
+                update_comment_meta($commentId, 'rating', $rating);
+            }
+        }
+    }
+
+    /**
+     * Remove duplicate WooCommerce single-product default hooks.
      * Must run on 'wp' so is_product() is available.
+     * We keep hook entry points intact so third-party plugins (analytics, schema, marketing)
+     * continue to function, while eliminating duplicate core visual outputs.
      */
     public function unhookSingleProductSummary(): void {
         if (!function_exists('is_product') || !is_product()) {
             return;
         }
-        // Title (priority 5) — rendered in hero section of single-product.php
+
+        // 1. Before Single Product Summary: remove default sale flash and core gallery
+        // (Template uses bespoke template-parts/product/gallery.php)
+        remove_action('woocommerce_before_single_product_summary', 'woocommerce_show_product_sale_flash', 10);
+        remove_action('woocommerce_before_single_product_summary', 'woocommerce_show_product_images', 20);
+
+        // 2. Single Product Summary: remove duplicate title, rating, price, excerpt, add-to-cart, meta & sharing
+        // (Rendered custom in hero banner & template-parts/product/summary.php)
         remove_action('woocommerce_single_product_summary', 'woocommerce_template_single_title', 5);
-        // Rating (priority 10) — not shown separately in our layout
         remove_action('woocommerce_single_product_summary', 'woocommerce_template_single_rating', 10);
-        // Price (priority 10) — rendered in summary.php purchase box
         remove_action('woocommerce_single_product_summary', 'woocommerce_template_single_price', 10);
-        // Excerpt / short description (priority 20) — rendered in summary.php
         remove_action('woocommerce_single_product_summary', 'woocommerce_template_single_excerpt', 20);
+        remove_action('woocommerce_single_product_summary', 'woocommerce_template_single_add_to_cart', 30);
+        remove_action('woocommerce_single_product_summary', 'woocommerce_template_single_meta', 40);
+        remove_action('woocommerce_single_product_summary', 'woocommerce_template_single_sharing', 50);
+
+        // 3. After Single Product Summary: remove default WC tabs, upsells & related products
+        // (Rendered in custom Section 3 tabs, Section 4 projects, Section 5 FAQ, and Section 6 related)
+        remove_action('woocommerce_after_single_product_summary', 'woocommerce_output_product_data_tabs', 10);
+        remove_action('woocommerce_after_single_product_summary', 'woocommerce_upsell_display', 15);
+        remove_action('woocommerce_after_single_product_summary', 'woocommerce_output_related_products', 20);
     }
 
     /**

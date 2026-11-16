@@ -299,9 +299,14 @@ class ThemeOptions {
                 <!-- Header -->
                 <div class="es-options-header">
                     <div class="es-options-header__title">
-                        <span class="dashicons dashicons-lightbulb" style="font-size: 28px; width: 28px; height: 28px;"></span>
+                        <div class="es-options-header__icon">
+                            <span class="dashicons dashicons-lightbulb"></span>
+                        </div>
                         <div>
-                            <h1><?php esc_html_e('پیشخوان مدیریت و تنظیمات قالب عرفان صنعت', 'erfansanat'); ?></h1>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <h1><?php esc_html_e('پیشخوان مدیریت و تنظیمات قالب عرفان صنعت', 'erfansanat'); ?></h1>
+                                <span class="es-options-header__badge"><?php esc_html_e('نسخه ۲.۵ | ESE Core', 'erfansanat'); ?></span>
+                            </div>
                             <div class="es-options-header__tagline"><?php esc_html_e('سیستم جامع کنترل و ویرایش داینامیک تمامی تیتراژها، سکشن‌ها و عناصر وب‌سایت', 'erfansanat'); ?></div>
                         </div>
                     </div>
@@ -311,7 +316,7 @@ class ThemeOptions {
                             <span class="dashicons dashicons-search"></span>
                             <input type="search" id="es-options-search-input" placeholder="<?php esc_attr_e('جستجوی سریع بین گزینه‌ها و تیتراژها...', 'erfansanat'); ?>" autocomplete="off" />
                         </div>
-                        <button type="submit" class="button es-save-btn">
+                        <button type="submit" class="button es-save-btn es-save-btn--header">
                             <span class="dashicons dashicons-saved" style="vertical-align: middle; margin-left: 4px;"></span>
                             <?php esc_html_e('ذخیره تغییرات', 'erfansanat'); ?>
                         </button>
@@ -481,13 +486,19 @@ class ThemeOptions {
                 <!-- Sticky Save Bar -->
                 <div class="es-save-bar">
                     <div class="es-save-bar__status">
+                        <span class="es-save-bar__dot"></span>
                         <span class="dashicons dashicons-yes" style="color: #047857;"></span>
-                        <?php esc_html_e('تمامی تغییرات با دیتابیس همگام است.', 'erfansanat'); ?>
+                        <span class="es-save-bar__status-text"><?php esc_html_e('تمامی تغییرات با دیتابیس همگام است.', 'erfansanat'); ?></span>
                     </div>
-                    <button type="submit" class="button es-save-btn">
-                        <span class="dashicons dashicons-saved" style="vertical-align: middle; margin-left: 4px;"></span>
-                        <?php esc_html_e('ذخیره تغییرات', 'erfansanat'); ?>
-                    </button>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span class="es-save-bar__shortcut" title="<?php esc_attr_e('کلید میانبر ذخیره', 'erfansanat'); ?>">
+                            <kbd>Ctrl</kbd> + <kbd>S</kbd>
+                        </span>
+                        <button type="submit" class="button es-save-btn es-save-btn--footer">
+                            <span class="dashicons dashicons-saved" style="vertical-align: middle; margin-left: 4px;"></span>
+                            <?php esc_html_e('ذخیره تغییرات', 'erfansanat'); ?>
+                        </button>
+                    </div>
                 </div>
             </form>
         </div>

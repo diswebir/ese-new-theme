@@ -187,7 +187,7 @@ while (have_posts()) :
                                         <span dir="ltr" class="rounded-lg bg-slate-100 px-2.5 py-1 font-mono text-[11px] font-bold text-slate-500"><?php echo esc_html($englishTitle); ?></span>
                                     <?php endif; ?>
                                 </div>
-                                <div class="mt-4 space-y-4 text-[14.5px] leading-9 text-slate-600">
+                                <div class="mt-4 ese-product-prose text-[14.5px] leading-9 text-slate-600">
                                     <?php
                                     $content = get_the_content();
                                     if (!empty(trim($content))) {
@@ -374,16 +374,7 @@ while (have_posts()) :
 
                 <!-- Panel 5: Reviews -->
                 <div id="tab-panel-reviews" data-prod-tab-panel="reviews" class="es-tab-panel hidden">
-                    <div class="space-y-6">
-                        <h3 class="text-lg font-black text-slate-900">دیدگاه‌ها و نظرات کاربران</h3>
-                        <?php
-                        if (comments_open() || get_comments_number()) {
-                            comments_template();
-                        } else {
-                            echo '<p class="text-xs text-slate-500">ارسال دیدگاه برای این محصول غیرفعال است یا تا کنون نظری ثبت نشده است.</p>';
-                        }
-                        ?>
-                    </div>
+                    <?php get_template_part('template-parts/product/reviews'); ?>
                 </div>
             </div>
         </div>

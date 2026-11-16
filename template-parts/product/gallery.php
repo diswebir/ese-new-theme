@@ -209,7 +209,7 @@ if (empty($projectTypes)) {
     </div>
 
     <!-- Product Lightbox Modal -->
-    <div id="ese-prod-lightbox" class="fixed inset-0 z-[100] hidden items-center justify-center" role="dialog" aria-modal="true" aria-label="نمایش تصویر محصول">
+    <div id="ese-prod-lightbox" class="fixed inset-0 z-[100] hidden items-center justify-center" role="dialog" aria-modal="true" aria-label="نمایش تصویر محصول" data-gallery-images="<?php echo esc_attr(wp_json_encode(array_values($allProductImgs))); ?>">
         <div class="absolute inset-0 bg-slate-950/95 backdrop-blur-md ese-prod-lightbox-overlay cursor-pointer"></div>
         <button type="button" class="absolute top-5 end-5 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-emerald-600 cursor-pointer ese-prod-lightbox-close" aria-label="بستن">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-6 w-6"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -227,85 +227,4 @@ if (empty($projectTypes)) {
         </div>
         <div class="absolute bottom-5 inset-x-0 z-20 text-center font-mono text-sm font-bold text-white/80 ese-prod-lightbox-counter"></div>
     </div>
-
-    <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const productImgs = <?php echo json_encode(array_values($allProductImgs)); ?>;
-        let currentIndex = 0;
-
-        const mainImg = document.getElementById('es-product-main-img');
-        const expandBtn = document.getElementById('ese-prod-open-lightbox-btn');
-        const thumbBtns = document.querySelectorAll('.es-thumb-btn');
-
-        const lightbox = document.getElementById('ese-prod-lightbox');
-        const lightboxImg = document.getElementById('ese-prod-lightbox-img');
-        const lightboxCounter = document.querySelector('.ese-prod-lightbox-counter');
-        const closeBtn = document.querySelector('.ese-prod-lightbox-close');
-        const overlay = document.querySelector('.ese-prod-lightbox-overlay');
-        const prevBtn = document.querySelector('.ese-prod-lightbox-prev');
-        const nextBtn = document.querySelector('.ese-prod-lightbox-next');
-
-        function updateLightbox(index) {
-            if (!productImgs.length) return;
-            currentIndex = (index + productImgs.length) % productImgs.length;
-            if (lightboxImg) lightboxImg.src = productImgs[currentIndex];
-            if (lightboxCounter) lightboxCounter.textContent = (currentIndex + 1) + ' از ' + productImgs.length;
-        }
-
-        function openLightbox(index) {
-            if (!lightbox) return;
-            updateLightbox(index);
-            lightbox.classList.remove('hidden');
-            lightbox.classList.add('flex');
-            document.body.style.overflow = 'hidden';
-        }
-
-        function closeLightbox() {
-            if (!lightbox) return;
-            lightbox.classList.remove('flex');
-            lightbox.classList.add('hidden');
-            document.body.style.overflow = '';
-        }
-
-        if (mainImg) {
-            mainImg.addEventListener('click', function() {
-                openLightbox(currentIndex);
-            });
-        }
-
-        if (expandBtn) {
-            expandBtn.addEventListener('click', function() {
-                openLightbox(currentIndex);
-            });
-        }
-
-        thumbBtns.forEach(btn => {
-            btn.addEventListener('click', function() {
-                thumbBtns.forEach(b => {
-                    b.classList.remove('border-emerald-500', 'border-2');
-                    b.classList.add('border-slate-200', 'border');
-                });
-                this.classList.remove('border-slate-200', 'border');
-                this.classList.add('border-emerald-500', 'border-2');
-                const idx = parseInt(this.dataset.index, 10);
-                if (!isNaN(idx)) currentIndex = idx;
-                if (mainImg && this.dataset.imgUrl) {
-                    mainImg.src = this.dataset.imgUrl;
-                }
-            });
-        });
-
-        if (closeBtn) closeBtn.addEventListener('click', closeLightbox);
-        if (overlay) overlay.addEventListener('click', closeLightbox);
-        if (prevBtn) prevBtn.addEventListener('click', () => updateLightbox(currentIndex - 1));
-        if (nextBtn) nextBtn.addEventListener('click', () => updateLightbox(currentIndex + 1));
-
-        document.addEventListener('keydown', function(e) {
-            if (!lightbox || lightbox.classList.contains('hidden')) return;
-            if (e.key === 'Escape') closeLightbox();
-            if (e.key === 'ArrowRight' || e.key === 'ArrowUp') updateLightbox(currentIndex + 1);
-            if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') updateLightbox(currentIndex - 1);
-        });
-    });
-    </script>
 </div>

@@ -204,6 +204,23 @@ if (!function_exists('es_set_option')) {
     }
 }
 
+if (!function_exists('es_fa_num')) {
+    /**
+     * Convert Latin or Arabic digits in string/number to Persian digits.
+     *
+     * @param string|int|float $input
+     * @return string
+     */
+    function es_fa_num(string|int|float $input): string {
+        $latin   = ['0','1','2','3','4','5','6','7','8','9'];
+        $arabic  = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+        $persian = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+        $str = (string) $input;
+        $str = str_replace($latin, $persian, $str);
+        return str_replace($arabic, $persian, $str);
+    }
+}
+
 if (!function_exists('es_asset')) {
     /**
      * Return asset URL with version query string based on file modification time.
