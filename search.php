@@ -46,9 +46,13 @@ get_header();
             </div>
             <?php the_posts_pagination(); ?>
         <?php else : ?>
-            <section class="esp-empty">
-                <h2><?php echo esc_html(esp_string('search.empty_text', __('نتیجه‌ای پیدا نشد', 'erfansanat-pro'))); ?></h2>
-            </section>
+            <?php
+            ErfanSanatPro\Core\Ux::emptyCta(
+                esp_string('search.empty_text', __('نتیجه‌ای پیدا نشد', 'erfansanat-pro')),
+                function_exists('wc_get_page_permalink') ? (string) wc_get_page_permalink('shop') : home_url('/'),
+                __('مشاهده فروشگاه', 'erfansanat-pro')
+            );
+            ?>
         <?php endif; ?>
     </div>
 </main>

@@ -37,7 +37,7 @@ get_header();
                     echo '<h1 class="esp-entry__title">' . esc_html($landingTitle !== '' ? $landingTitle : get_the_title()) . '</h1>';
                     $cta = esp_string('pages.landing_cta');
                     if ($cta !== '') {
-                        echo '<p><a class="esp-btn esp-btn--gold" href="' . esc_url(esp_string('header.cta_url', home_url('/contact'))) . '">' . esc_html($cta) . '</a></p>';
+                        echo '<p><a class="esp-btn esp-btn--primary" href="' . esc_url(esp_string('header.cta_url', home_url('/contact'))) . '">' . esc_html($cta) . '</a></p>';
                     }
                     ?>
                 </header>

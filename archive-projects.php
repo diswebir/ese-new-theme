@@ -11,8 +11,14 @@ defined('ABSPATH') || exit;
 
 get_header();
 
-if (!ErfanSanatPro\Core\Storefront::printCurrent()) {
+if (ErfanSanatPro\Core\Ux::useLiveProjects()) {
+    ErfanSanatPro\Core\Ux::printProjectsArchive();
+} elseif (!ErfanSanatPro\Core\Storefront::printCurrent()) {
     ErfanSanatPro\Core\Storefront::printMain('projects');
+}
+
+if (esp_bool('projects.map', false)) {
+    ErfanSanatPro\Core\Ux::instance()->printProjectMap();
 }
 
 get_footer();

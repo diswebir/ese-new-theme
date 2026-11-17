@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 defined('ABSPATH') || exit;
 
+use ErfanSanatPro\Core\Ux;
 use ErfanSanatPro\Support\Meta;
 use ErfanSanatPro\WooCommerce\ProductDisplay;
 
@@ -24,11 +25,17 @@ $sub       = esp_bool('shop.show_subtitle', true) ? (string) Meta::get($id, 'zir
 $en        = esp_bool('shop.card_show_english', true) ? (string) Meta::get($id, 'english_titl') : '';
 $sku       = $product ? (string) $product->get_sku() : '';
 $inStock   = $product ? $product->is_in_stock() : true;
-$thumb     = get_the_post_thumbnail($id, 'esp-card', [
-    'class' => 'h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110',
-]);
+$thumb     = Ux::thumbnail(
+    $id,
+    'esp-card',
+    'h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110',
+    $title
+);
+$quick     = esp_bool('shop.quick_view', false);
+$compare   = esp_bool('shop.compare', false);
+$quote     = esp_bool('shop.catalog_mode', false) && esp_bool('shop.quote_catalog', false);
 ?>
-<article>
+<article data-esp-product="<?php echo esc_attr((string) $id); ?>">
     <a href="<?php echo esc_url((string) $permalink); ?>" class="card-light group flex h-full flex-col overflow-hidden rounded-[1.5rem]">
         <div class="relative h-52 overflow-hidden">
             <?php echo $thumb !== '' ? $thumb : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
@@ -69,7 +76,21 @@ $thumb     = get_the_post_thumbnail($id, 'esp-card', [
                 echo wp_kses_post($product->get_price_html());
                 echo '</div>';
             }
+            if ($quote) {
+                $qtxt = esp_string('shop.inquiry_text', __('استعلام قیمت', 'erfansanat-pro'));
+                echo '<div class="mt-auto pt-2"><span class="esp-btn esp-btn--primary">' . esc_html($qtxt !== '' ? $qtxt : __('استعلام قیمت', 'erfansanat-pro')) . '</span></div>';
+            }
             ?>
         </div>
     </a>
+    <?php if ($quick || $compare) : ?>
+        <div class="esp-card-tools">
+            <?php if ($quick) : ?>
+                <button type="button" class="esp-card-tool" data-esp-qv-open="<?php echo esc_attr((string) $id); ?>"><?php esc_html_e('پیش‌نمایش', 'erfansanat-pro'); ?></button>
+            <?php endif; ?>
+            <?php if ($compare) : ?>
+                <button type="button" class="esp-card-tool" data-esp-compare-add="<?php echo esc_attr((string) $id); ?>"><?php esc_html_e('مقایسه', 'erfansanat-pro'); ?></button>
+            <?php endif; ?>
+        </div>
+    <?php endif; ?>
 </article>

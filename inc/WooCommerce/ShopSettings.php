@@ -247,7 +247,7 @@ final class ShopSettings
         remove_action('woocommerce_after_shop_loop_item', 'woocommerce_template_loop_add_to_cart', 10);
         remove_action('woocommerce_single_product_summary', 'woocommerce_template_single_add_to_cart', 30);
 
-        if (Options::bool('shop.inquiry_enable', false)) {
+        if (Options::bool('shop.inquiry_enable', false) || Options::bool('shop.quote_catalog', false)) {
             add_action('woocommerce_after_shop_loop_item', [$this, 'inquiryButton'], 10);
             add_action('woocommerce_single_product_summary', [$this, 'inquiryButton'], 30);
         }
@@ -268,7 +268,7 @@ final class ShopSettings
         }
 
         printf(
-            '<a class="esp-btn esp-btn--gold esp-inquiry-btn" href="%s">%s</a>',
+            '<a class="esp-btn esp-btn--primary esp-inquiry-btn" href="%s">%s</a>',
             esc_url($url),
             esc_html($text)
         );

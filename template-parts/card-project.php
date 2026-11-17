@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 defined('ABSPATH') || exit;
 
+use ErfanSanatPro\Core\Ux;
 use ErfanSanatPro\Core\ViewCounter;
 use ErfanSanatPro\Support\Meta;
 
@@ -19,9 +20,12 @@ if ($id <= 0) {
 
 $permalink = get_permalink($id);
 $title     = get_the_title($id);
-$thumb     = get_the_post_thumbnail($id, 'esp-card', [
-    'class' => 'h-full w-full object-cover transition-transform duration-[1.2s] group-hover:scale-110',
-]);
+$thumb     = Ux::thumbnail(
+    $id,
+    'esp-card',
+    'h-full w-full object-cover transition-transform duration-[1.2s] group-hover:scale-110',
+    $title
+);
 $city      = esp_bool('projects.show_city', true) ? get_the_term_list($id, 'city', '', '، ') : '';
 $type      = esp_bool('projects.show_type', true) ? get_the_term_list($id, 'project_type', '', '، ') : '';
 $excerptN  = max(8, min(80, esp_int('projects.excerpt_length', 22)));

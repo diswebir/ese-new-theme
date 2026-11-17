@@ -46,10 +46,12 @@
   }
 
   function stickyHeader() {
-    const header = qs('[data-esp-header]');
-    if (!header || !document.body.classList.contains('esp-header-sticky')) return;
+    const header = qs('[data-esp-header], [data-navbar-header]');
+    if (!header) return;
     const onScroll = () => {
-      header.classList.toggle('is-stuck', window.scrollY > 12);
+      const stuck = window.scrollY > 12;
+      header.classList.toggle('is-stuck', stuck);
+      header.classList.toggle('esp-is-stuck', stuck);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -113,7 +115,28 @@
       let timer = 0;
       let last = '';
 
-      const render = (items) => {
+      const mark = (text, q) => {
+        const raw = String(text || '');
+        const needle = String(q || '').trim();
+        if (!needle) {
+          return esc(raw);
+        }
+        const lower = raw.toLowerCase();
+        const find = needle.toLowerCase();
+        const i = lower.indexOf(find);
+        if (i < 0) {
+          return esc(raw);
+        }
+        return (
+          esc(raw.slice(0, i)) +
+          '<mark>' +
+          esc(raw.slice(i, i + needle.length)) +
+          '</mark>' +
+          esc(raw.slice(i + needle.length))
+        );
+      };
+
+      const render = (items, q) => {
         if (!items.length) {
           box.innerHTML = '<p class="esp-search__empty">' + esc(cfg.search.empty || '') + '</p>';
           show(box);
@@ -122,7 +145,7 @@
         box.innerHTML = items
           .map((item) => {
             const thumb = item.thumb
-              ? '<img src="' + esc(item.thumb) + '" alt="" />'
+              ? '<img src="' + esc(item.thumb) + '" alt="" width="40" height="40" />'
               : '';
             return (
               '<a class="esp-search__hit" href="' +
@@ -130,7 +153,7 @@
               '">' +
               thumb +
               '<span><strong>' +
-              esc(item.title) +
+              mark(item.title, q || item.query || input.value) +
               '</strong><em>' +
               esc(item.type) +
               '</em></span></a>'
@@ -159,7 +182,7 @@
         fetch(cfg.ajaxUrl, { method: 'POST', body, credentials: 'same-origin' })
           .then((r) => r.json())
           .then((json) => {
-            if (json && json.success) render((json.data && json.data.items) || []);
+            if (json && json.success) render((json.data && json.data.items) || [], q);
           })
           .catch(() => {});
       };
@@ -445,6 +468,258 @@
     });
   }
 
+  function announceDismiss() {
+    const bar = qs('[data-esp-announce]');
+    if (!bar || !cfg.announceDismiss) return;
+    const key = 'esp_announce_' + (bar.getAttribute('data-esp-announce') || '1');
+    try {
+      if (window.localStorage.getItem(key) === '1') {
+        hide(bar);
+        return;
+      }
+    } catch (e) {
+      /* ignore */
+    }
+    show(bar);
+    on(qs('[data-esp-announce-dismiss]', bar), 'click', () => {
+      try {
+        window.localStorage.setItem(key, '1');
+      } catch (err) {
+        /* ignore */
+      }
+      hide(bar);
+    });
+  }
+
+  function persianForms() {
+    const i18n = cfg.i18n || {};
+    const setError = (input, message) => {
+      input.classList.add('esp-input-invalid');
+      let err = input.parentElement && input.parentElement.querySelector('.esp-field-error');
+      if (!err) {
+        err = document.createElement('p');
+        err.className = 'esp-field-error';
+        input.insertAdjacentElement('afterend', err);
+      }
+      err.textContent = message;
+    };
+    const clearError = (input) => {
+      input.classList.remove('esp-input-invalid');
+      const err = input.parentElement && input.parentElement.querySelector('.esp-field-error');
+      if (err) err.remove();
+    };
+
+    qsa('form[data-contact-form]').forEach((form) => {
+      const inputs = qsa('input, textarea', form).filter((el) => el.type !== 'hidden');
+      const name = inputs.find((el) => el.type === 'text') || inputs[0];
+      const phone = inputs.find((el) => el.type === 'tel') || inputs[1];
+      const org = inputs.filter((el) => el.type === 'text')[1];
+      const message = inputs.find((el) => el.tagName === 'TEXTAREA');
+
+      on(form, 'submit', (e) => {
+        e.preventDefault();
+        let ok = true;
+        [name, phone, message].forEach((el) => {
+          if (!el) return;
+          clearError(el);
+          if (!el.value.trim()) {
+            setError(el, i18n.required || '');
+            ok = false;
+          }
+        });
+        if (phone && phone.value.trim() && !/^[0-9+\-\s]{8,18}$/.test(phone.value.trim())) {
+          setError(phone, i18n.phone || '');
+          ok = false;
+        }
+        if (!ok) return;
+        const body = new FormData();
+        body.append('action', 'esp_contact');
+        body.append('nonce', cfg.nonce || '');
+        body.append('name', name ? name.value : '');
+        body.append('phone', phone ? phone.value : '');
+        body.append('org', org ? org.value : '');
+        body.append('message', message ? message.value : '');
+        fetch(cfg.ajaxUrl, { method: 'POST', body, credentials: 'same-origin' })
+          .then((r) => r.json())
+          .then((json) => {
+            if (json && json.success) {
+              form.reset();
+              const note = document.createElement('p');
+              note.className = 'esp-front-toast';
+              note.textContent = (json.data && json.data.message) || i18n.formOk || '';
+              form.prepend(note);
+              return;
+            }
+            const errors = (json && json.data && json.data.errors) || {};
+            if (errors.name && name) setError(name, errors.name);
+            if (errors.phone && phone) setError(phone, errors.phone);
+            if (errors.message && message) setError(message, errors.message);
+          })
+          .catch(() => {});
+      });
+    });
+
+    qsa('form.esp-nl, form[data-esp-search]').forEach((form) => {
+      on(form, 'submit', (e) => {
+        const email = qs('input[type="email"]', form);
+        if (!email) return;
+        clearError(email);
+        if (email.hasAttribute('required') && !email.value.trim()) {
+          e.preventDefault();
+          setError(email, i18n.required || '');
+        } else if (email.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) {
+          e.preventDefault();
+          setError(email, i18n.email || '');
+        }
+      });
+    });
+  }
+
+  function chipFilters() {
+    if (!cfg.chipFilters) return;
+    qsa('[data-esp-live-archive]').forEach((root) => {
+      const kind = root.getAttribute('data-esp-live-archive') || '';
+      const grid = qs('[data-esp-live-grid]', root);
+      if (!grid) return;
+      qsa('[data-esp-chips]', root).forEach((nav) => {
+        const tax = nav.getAttribute('data-esp-chips') || '';
+        qsa('[data-esp-chip]', nav).forEach((btn) => {
+          on(btn, 'click', () => {
+            qsa('[data-esp-chip]', nav).forEach((b) => b.classList.toggle('is-on', b === btn));
+            const term = btn.getAttribute('data-esp-chip') || '0';
+            const body = new FormData();
+            body.append('action', 'esp_filter_archive');
+            body.append('nonce', cfg.nonce || '');
+            body.append('kind', kind);
+            body.append('taxonomy', tax);
+            body.append('term', term);
+            fetch(cfg.ajaxUrl, { method: 'POST', body, credentials: 'same-origin' })
+              .then((r) => r.json())
+              .then((json) => {
+                if (json && json.success && json.data && json.data.html) {
+                  grid.innerHTML = json.data.html;
+                  quickView();
+                  compare();
+                }
+              })
+              .catch(() => {});
+            const url = btn.getAttribute('data-url');
+            if (url && window.history.replaceState) {
+              window.history.replaceState({}, '', url);
+            }
+          });
+        });
+      });
+    });
+  }
+
+  function quickView() {
+    if (!cfg.quickView) return;
+    const shell = qs('[data-esp-qv]');
+    const body = qs('[data-esp-qv-body]');
+    if (!shell || !body) return;
+    const close = () => hide(shell);
+    qsa('[data-esp-qv-close]').forEach((btn) => on(btn, 'click', close));
+    on(shell, 'click', (e) => {
+      if (e.target === shell) close();
+    });
+    qsa('[data-esp-qv-open]').forEach((btn) => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = '1';
+      on(btn, 'click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const id = btn.getAttribute('data-esp-qv-open') || '';
+        const fd = new FormData();
+        fd.append('action', 'esp_quick_view');
+        fd.append('nonce', cfg.nonce || '');
+        fd.append('id', id);
+        fetch(cfg.ajaxUrl, { method: 'POST', body: fd, credentials: 'same-origin' })
+          .then((r) => r.json())
+          .then((json) => {
+            if (!json || !json.success) return;
+            body.innerHTML = (json.data && json.data.html) || '';
+            show(shell);
+          })
+          .catch(() => {});
+      });
+    });
+  }
+
+  function compare() {
+    if (!cfg.compare) return;
+    const tray = qs('[data-esp-compare]');
+    const list = qs('[data-esp-compare-list]');
+    const modal = qs('[data-esp-compare-modal]');
+    const modalBody = qs('[data-esp-compare-body]');
+    if (!tray || !list) return;
+    const i18n = cfg.i18n || {};
+    const key = 'esp_compare_ids';
+    const read = () => {
+      try {
+        return JSON.parse(window.localStorage.getItem(key) || '[]').map((n) => parseInt(n, 10)).filter(Boolean);
+      } catch (e) {
+        return [];
+      }
+    };
+    const write = (ids) => {
+      window.localStorage.setItem(key, JSON.stringify(ids.slice(0, 3)));
+    };
+    const paint = () => {
+      const ids = read();
+      list.textContent = ids.length ? ids.length + ' / 3' : '';
+      tray.hidden = ids.length === 0;
+    };
+    qsa('[data-esp-compare-add]').forEach((btn) => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = '1';
+      on(btn, 'click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const id = parseInt(btn.getAttribute('data-esp-compare-add') || '0', 10);
+        if (!id) return;
+        const ids = read();
+        if (ids.includes(id)) return;
+        if (ids.length >= 3) {
+          window.alert(i18n.compareMax || '');
+          return;
+        }
+        ids.push(id);
+        write(ids);
+        paint();
+      });
+    });
+    on(qs('[data-esp-compare-clear]'), 'click', () => {
+      write([]);
+      paint();
+    });
+    on(qs('[data-esp-compare-open]'), 'click', () => {
+      const ids = read();
+      if (!ids.length || !modal || !modalBody) return;
+      const fd = new FormData();
+      fd.append('action', 'esp_compare_cards');
+      fd.append('nonce', cfg.nonce || '');
+      fd.append('ids', ids.join(','));
+      fetch(cfg.ajaxUrl, { method: 'POST', body: fd, credentials: 'same-origin' })
+        .then((r) => r.json())
+        .then((json) => {
+          if (!json || !json.success) return;
+          modalBody.innerHTML = (json.data && json.data.html) || '';
+          show(modal);
+        })
+        .catch(() => {});
+    });
+    on(qs('[data-esp-compare-close]'), 'click', () => hide(modal));
+    paint();
+  }
+
+  function quoteCatalog() {
+    if (!cfg.quoteCatalog) return;
+    qsa('[data-cart-modal-open], a.esp-cartbtn').forEach((el) => {
+      el.hidden = true;
+    });
+  }
+
   preloader();
   stickyHeader();
   drawer();
@@ -462,4 +737,10 @@
   cookieBar();
   copyLink();
   externalBlank();
+  announceDismiss();
+  persianForms();
+  chipFilters();
+  quickView();
+  compare();
+  quoteCatalog();
 })();

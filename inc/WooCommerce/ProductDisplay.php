@@ -490,7 +490,7 @@ final class ProductDisplay
         if (method_exists($product, 'get_price_html')) {
             echo '<span class="esp-sticky-cart__price">' . wp_kses_post($product->get_price_html()) . '</span>';
         }
-        echo '<a class="esp-btn esp-btn--gold" href="#esp-product-cart">' . esc_html__('افزودن به سبد', 'erfansanat-pro') . '</a>';
+        echo '<a class="esp-btn esp-btn--primary" href="#esp-product-cart">' . esc_html__('افزودن به سبد', 'erfansanat-pro') . '</a>';
         echo '</div></div>';
     }
 

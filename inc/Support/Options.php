@@ -102,12 +102,14 @@ final class Options
                 'topbar_link_text'   => '',
                 'mega_featured'      => true,
                 'cta_newtab'         => false,
+                'logo_compress'      => false,
             ],
             'announcement' => [
-                'enable' => false,
-                'text'   => '',
-                'url'    => '',
-                'button' => 'مشاهده',
+                'enable'  => false,
+                'text'    => '',
+                'url'     => '',
+                'button'  => 'مشاهده',
+                'dismiss' => false,
             ],
             'footer' => [
                 'col1_title'              => '',
@@ -141,6 +143,7 @@ final class Options
                 'external_blank'       => false,
                 'reduced_motion'       => false,
                 'redirect_404'         => false,
+                'float_hours'          => false,
             ],
             'home' => [
                 'hero_enable'     => true,
@@ -235,6 +238,10 @@ final class Options
                 'tabs_default'            => 'description',
                 'new_days'                => 0,
                 'tax_note'                => '',
+                'quick_view'              => false,
+                'chip_filters'            => false,
+                'compare'                 => false,
+                'quote_catalog'           => false,
             ],
             'projects' => [
                 'per_page'              => 9,
@@ -257,6 +264,8 @@ final class Options
                 'card_show_year'        => false,
                 'excerpt_length'        => 22,
                 'filter_search'         => true,
+                'chip_filters'          => false,
+                'map'                   => false,
             ],
             'blog' => [
                 'per_page'        => 9,

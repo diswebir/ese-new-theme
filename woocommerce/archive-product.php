@@ -11,7 +11,9 @@ defined('ABSPATH') || exit;
 
 get_header();
 
-if (!ErfanSanatPro\Core\Storefront::printCurrent()) {
+if (ErfanSanatPro\Core\Ux::useLiveShop()) {
+    ErfanSanatPro\Core\Ux::printShopArchive();
+} elseif (!ErfanSanatPro\Core\Storefront::printCurrent()) {
     ErfanSanatPro\Core\Storefront::printMain('shop');
 }
 

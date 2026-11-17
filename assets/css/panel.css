@@ -1,6 +1,16 @@
 /* Erfan Sanat Pro — theme settings panel */
 
-body.esp-panel-screen #wpcontent { padding: 0; }
+body.esp-panel-screen #adminmenuback,
+body.esp-panel-screen #adminmenuwrap {
+  display: none !important;
+}
+body.esp-panel-screen #wpcontent,
+body.esp-panel-screen.folded #wpcontent,
+body.esp-panel-screen #wpfooter {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding: 0;
+}
 body.esp-panel-screen #wpfooter,
 body.esp-panel-screen #screen-meta,
 body.esp-panel-screen #screen-meta-links { display: none; }
@@ -11,7 +21,7 @@ body.esp-panel-screen #wpbody-content { padding-bottom: 0; float: none; }
 .esp-panel [hidden] { display: none !important; }
 
 .esp-panel,
-.esp-panel *:not(.dashicons):not(.dashicons-before),
+.esp-panel *,
 .esp-wrap,
 .esp-wrap input,
 .esp-wrap select,
@@ -33,22 +43,6 @@ body.esp-panel-screen #wpbody-content { padding-bottom: 0; float: none; }
 .esp-shortcut,
 .esp-modal__card {
   font-family: "Vazirmatn", Tahoma, sans-serif !important;
-}
-
-.esp-panel .dashicons,
-.esp-panel .dashicons-before:before,
-.esp-wrap .dashicons,
-.esp-wrap .dashicons-before:before {
-  font-family: dashicons !important;
-  font-weight: 400 !important;
-  font-style: normal !important;
-  speak: never;
-  display: inline-block;
-  line-height: 1;
-  text-decoration: inherit;
-  vertical-align: middle;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
 .esp-panel {
@@ -100,16 +94,29 @@ body.esp-panel-screen #wpbody-content { padding-bottom: 0; float: none; }
   justify-self: center;
 }
 
-.esp-panel__search-wrap .dashicons {
+.esp-panel__search-wrap .esp-nav-ico {
   position: absolute;
   inset-inline-start: 12px;
   top: 50%;
   transform: translateY(-50%);
   color: #64748b;
-  font-size: 16px;
   width: 16px;
   height: 16px;
   pointer-events: none;
+}
+
+.esp-kbd {
+  position: absolute;
+  inset-inline-end: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+  border: 1px solid #d5f5df;
+  border-radius: 6px;
+  padding: 1px 6px;
+  background: #fff;
 }
 
 .esp-panel__search {
@@ -118,12 +125,12 @@ body.esp-panel-screen #wpbody-content { padding-bottom: 0; float: none; }
   background: #f6f8f7;
   color: #1e293b;
   border-radius: 999px;
-  padding: 9px 16px 9px 38px;
+  padding: 9px 38px;
   font-size: 13px;
   outline: none;
 }
 
-body.rtl .esp-panel__search { padding: 9px 38px 9px 16px; }
+body.rtl .esp-panel__search { padding: 9px 38px; }
 
 .esp-panel__search::placeholder { color: #94a3b8; }
 .esp-panel__search:focus {
@@ -178,11 +185,13 @@ body.rtl .esp-panel__search { padding: 9px 38px 9px 16px; }
   white-space: nowrap;
 }
 
+.esp-btn--primary,
 .esp-btn--gold {
   background: linear-gradient(180deg, #00b140, var(--esp-gold-dark, #007d2d));
   color: #fff !important;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset;
 }
+.esp-btn--primary:hover,
 .esp-btn--gold:hover { filter: brightness(1.06); color: #fff !important; }
 
 .esp-btn--ghost {
@@ -241,10 +250,11 @@ body.rtl .esp-panel__search { padding: 9px 38px 9px 16px; }
   font-size: 13px;
 }
 
-.esp-panel__nav-item .dashicons {
+.esp-panel__nav-item .esp-nav-ico,
+.esp-nav-acc__sum .esp-nav-ico {
   width: 18px;
   height: 18px;
-  font-size: 18px;
+  flex-shrink: 0;
   color: var(--esp-gold-dark, #007d2d);
 }
 
@@ -253,7 +263,7 @@ body.rtl .esp-panel__search { padding: 9px 38px 9px 16px; }
   background: #ecfdf3;
   color: #007d2d;
 }
-.esp-panel__nav-item.is-active .dashicons { color: var(--esp-gold, #00b140); }
+.esp-panel__nav-item.is-active .esp-nav-ico { color: var(--esp-gold, #00b140); }
 .esp-panel__nav-text strong { font-weight: 650; }
 
 .esp-nav-acc { margin: 0 0 4px; }
@@ -273,7 +283,6 @@ body.rtl .esp-panel__search { padding: 9px 38px 9px 16px; }
 .esp-nav-acc__sum .esp-panel__nav-text { flex: 1; }
 .esp-nav-acc__chev {
   margin-inline-start: auto;
-  font-size: 14px;
   width: 14px;
   height: 14px;
   color: #94a3b8;
@@ -662,3 +671,90 @@ body.esp-is-dirty .esp-panel__dock-status { color: #007d2d; }
 .esp-backup-import input[type="file"] {
   font-family: inherit;
 }
+
+.esp-where {
+  margin: 8px 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #007d2d;
+  background: #ecfdf3;
+  border: 1px solid #d5f5df;
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+
+.esp-advanced {
+  margin: 8px 0 16px;
+  border: 1px dashed #d5f5df;
+  border-radius: 12px;
+  background: #f8fbf9;
+}
+.esp-advanced > summary {
+  cursor: pointer;
+  padding: 12px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+  list-style: none;
+}
+.esp-advanced > summary::-webkit-details-marker { display: none; }
+.esp-advanced[open] > summary { border-bottom: 1px solid #d5f5df; }
+.esp-advanced .esp-grid { padding: 8px 16px 12px; }
+
+.esp-field.is-highlight {
+  outline: 2px solid #00b140;
+  outline-offset: 4px;
+  border-radius: 10px;
+  background: #ecfdf3;
+}
+
+.esp-next {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 12px;
+}
+.esp-next li {
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid #ecfdf3;
+}
+.esp-next em {
+  font-style: normal;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: #007d2d;
+  color: #fff;
+  font-weight: 800;
+  font-size: 13px;
+}
+.esp-next strong { display: block; font-size: 14px; }
+.esp-next span { display: block; font-size: 12px; color: #64748b; }
+.esp-next a {
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+  color: #007d2d;
+}
+
+.esp-import-diff {
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  border: 1px solid #d5f5df;
+  border-radius: 12px;
+  background: #f8fbf9;
+}
+.esp-import-diff h3 { margin: 0 0 6px; font-size: 15px; }
+.esp-import-diff ul { margin: 8px 0 12px; padding: 0; list-style: none; max-height: 240px; overflow: auto; }
+.esp-import-diff li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid #ecfdf3; font-size: 12px; }
+.esp-import-diff code { font-size: 11px; direction: ltr; }
+
+.esp-btn:disabled { opacity: 0.65; cursor: wait; }

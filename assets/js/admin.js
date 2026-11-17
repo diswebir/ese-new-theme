@@ -539,7 +539,10 @@
     const search = document.querySelector('.esp-panel__search');
     const results = document.querySelector('.esp-panel__search-results');
     const modal = document.querySelector('[data-esp-reset-modal]');
+    const codeModal = document.querySelector('[data-esp-code-modal]');
     let dirty = false;
+    let saving = false;
+    let codeArmed = false;
 
     const setDirty = (value) => {
       dirty = value;
@@ -583,6 +586,35 @@
       window.setTimeout(() => toast.classList.remove('is-show'), 3400);
     };
 
+    const highlightField = (field) => {
+      if (!field) {
+        return;
+      }
+      const adv = field.closest('details.esp-advanced');
+      if (adv) {
+        adv.open = true;
+      }
+      field.classList.add('is-highlight');
+      field.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      window.setTimeout(() => field.classList.remove('is-highlight'), 2400);
+      const input = field.querySelector('input, textarea, select');
+      if (input && typeof input.focus === 'function') {
+        input.focus({ preventScroll: true });
+      }
+    };
+
+    const jumpFromLocation = () => {
+      const url = new URL(window.location.href);
+      const jump = url.searchParams.get('jump') || (window.location.hash || '').replace(/^#esp-?/, '');
+      if (!jump) {
+        return;
+      }
+      const field = document.querySelector(`[data-esp-key="${CSS.escape(jump)}"]`);
+      if (field) {
+        highlightField(field);
+      }
+    };
+
     const flash = document.querySelector('[data-esp-flash]');
     if (flash) {
       showToast(flash.getAttribute('data-esp-flash') === 'reset' ? i18n.resetToast : i18n.savedToast);
@@ -596,6 +628,7 @@
 
     applyDepends();
     syncPreview();
+    jumpFromLocation();
 
     document.addEventListener('change', (e) => {
       if (e.target instanceof Element && e.target.classList.contains('esp-switch__input')) {
@@ -612,21 +645,123 @@
     if (form) {
       form.addEventListener('input', () => setDirty(true));
       form.addEventListener('change', () => setDirty(true));
-      form.addEventListener('submit', () => setDirty(false));
     }
 
     window.addEventListener('beforeunload', (e) => {
-      if (!dirty) {
+      if (!dirty || saving) {
         return;
       }
       e.preventDefault();
       e.returnValue = '';
     });
 
+    const confirmLeave = (href) => {
+      if (!dirty) {
+        window.location.href = href;
+        return;
+      }
+      const ok = window.confirm(i18n.leave || '');
+      if (ok) {
+        dirty = false;
+        window.location.href = href;
+      }
+    };
+
+    document.querySelectorAll('.esp-panel__nav a[href], .esp-nav-sub[href]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        if (!dirty) {
+          return;
+        }
+        const href = link.getAttribute('href');
+        if (!href || href === window.location.href) {
+          return;
+        }
+        e.preventDefault();
+        confirmLeave(href);
+      });
+    });
+
+    const saveForm = (asReset = false) => {
+      if (!form || saving) {
+        return;
+      }
+      if (form.hasAttribute('data-esp-confirm-code') && !asReset && !codeArmed) {
+        if (codeModal) {
+          codeModal.hidden = false;
+        } else if (!window.confirm(i18n.codeConfirm || '')) {
+          return;
+        } else {
+          codeArmed = true;
+        }
+        if (!codeArmed) {
+          return;
+        }
+      }
+      saving = true;
+      const fd = new FormData(form);
+      fd.set('action', 'esp_save_panel');
+      if (asReset) {
+        fd.set('esp_reset', '1');
+      }
+      document.querySelectorAll('[data-esp-save]').forEach((btn) => {
+        btn.disabled = true;
+        btn.dataset.label = btn.textContent || '';
+        btn.textContent = i18n.saving || btn.textContent;
+      });
+      fetch(ajaxUrl, { method: 'POST', body: fd, credentials: 'same-origin' })
+        .then((r) => r.json())
+        .then((json) => {
+          if (!json || !json.success) {
+            throw new Error('fail');
+          }
+          setDirty(false);
+          codeArmed = false;
+          showToast((json.data && json.data.message) || i18n.savedToast);
+          const meta = document.querySelector('[data-esp-saved-meta]');
+          if (meta && json.data && json.data.saved) {
+            meta.textContent = json.data.saved;
+          }
+        })
+        .catch(() => {
+          showToast(i18n.saveFailed || '');
+        })
+        .finally(() => {
+          saving = false;
+          document.querySelectorAll('[data-esp-save]').forEach((btn) => {
+            btn.disabled = false;
+            if (btn.dataset.label) {
+              btn.textContent = btn.dataset.label;
+            }
+          });
+        });
+    };
+
+    if (form) {
+      form.addEventListener('submit', (e) => {
+        const submitter = e.submitter;
+        if (submitter && submitter.getAttribute('name') === 'esp_reset') {
+          return;
+        }
+        e.preventDefault();
+        saveForm(false);
+      });
+    }
+
     document.addEventListener('keydown', (e) => {
       if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) {
         e.preventDefault();
-        form?.requestSubmit();
+        saveForm(false);
+      }
+      if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const t = e.target;
+        if (
+          t instanceof HTMLElement &&
+          (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)
+        ) {
+          return;
+        }
+        e.preventDefault();
+        search?.focus();
       }
     });
 
@@ -646,6 +781,25 @@
       }
     });
 
+    document.querySelector('[data-esp-code-cancel]')?.addEventListener('click', () => {
+      if (codeModal) {
+        codeModal.hidden = true;
+      }
+      codeArmed = false;
+    });
+    document.querySelector('[data-esp-code-ok]')?.addEventListener('click', () => {
+      codeArmed = true;
+      if (codeModal) {
+        codeModal.hidden = true;
+      }
+      saveForm(false);
+    });
+    codeModal?.addEventListener('click', (e) => {
+      if (e.target === codeModal) {
+        codeModal.hidden = true;
+      }
+    });
+
     const lower = (value) => String(value || '').toLowerCase();
 
     const runSearch = (query) => {
@@ -662,6 +816,10 @@
         const visible = fields.some((field) => !field.classList.contains('is-search-hidden') && !field.hidden);
         card.classList.toggle('is-search-hidden', q !== '' && !visible);
       });
+      const adv = document.querySelector('details.esp-advanced');
+      if (adv && q !== '') {
+        adv.open = true;
+      }
 
       document.querySelectorAll('[data-esp-nav]').forEach((item) => {
         const text = lower(item.textContent);
@@ -678,7 +836,7 @@
       }
 
       const hits = (espAdmin.panelIndex || [])
-        .filter((item) => lower(`${item.label} ${item.hint} ${item.title} ${item.section}`).includes(q))
+        .filter((item) => lower(`${item.label} ${item.hint} ${item.title} ${item.section} ${item.key || ''}`).includes(q))
         .slice(0, 8);
 
       if (!hits.length) {
@@ -689,10 +847,13 @@
 
       results.innerHTML = hits
         .map((item) => {
-          const href =
+          let href =
             item.href ||
             `${espAdmin.panelBase}${encodeURIComponent(item.slug)}${item.sec ? '&sec=' + encodeURIComponent(item.sec) : ''}`;
-          return `<a href="${href}"><strong>${escapeHtml(item.label)}</strong><small>${escapeHtml(item.title)}${item.section ? ' · ' + escapeHtml(item.section) : ''}</small></a>`;
+          if (item.key) {
+            href += (href.includes('?') ? '&' : '?') + 'jump=' + encodeURIComponent(item.key);
+          }
+          return `<a href="${href}" data-esp-jump="${escapeHtml(item.key || '')}"><strong>${escapeHtml(item.label)}</strong><small>${escapeHtml(item.title)}${item.section ? ' · ' + escapeHtml(item.section) : ''}</small></a>`;
         })
         .join('');
       results.hidden = false;
@@ -700,6 +861,20 @@
 
     search?.addEventListener('input', (e) => {
       runSearch(e.target.value || '');
+    });
+
+    results?.addEventListener('click', (e) => {
+      const a = e.target instanceof Element ? e.target.closest('a[data-esp-jump]') : null;
+      if (!a) {
+        return;
+      }
+      const key = a.getAttribute('data-esp-jump') || '';
+      const field = key ? document.querySelector(`[data-esp-key="${CSS.escape(key)}"]`) : null;
+      if (field) {
+        e.preventDefault();
+        results.hidden = true;
+        highlightField(field);
+      }
     });
 
     document.addEventListener('click', (e) => {

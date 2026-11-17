@@ -34,8 +34,10 @@ final class Panel
     {
         add_action('admin_menu', [$this, 'registerMenu']);
         add_action('admin_post_esp_save_panel', [$this, 'handleSave']);
+        add_action('wp_ajax_esp_save_panel', [$this, 'handleAjaxSave']);
         add_action('admin_post_esp_export_panel', [$this, 'handleExport']);
         add_action('admin_post_esp_import_panel', [$this, 'handleImport']);
+        add_action('admin_post_esp_import_confirm', [$this, 'handleImportConfirm']);
         add_action('admin_bar_menu', [$this, 'adminBar'], 80);
         add_filter('admin_body_class', [$this, 'bodyClass']);
     }
@@ -67,7 +69,7 @@ final class Panel
     public function bodyClass(string $classes): string
     {
         if ($this->currentTab() !== '') {
-            $classes .= ' esp-panel-screen';
+            $classes .= ' esp-panel-screen folded auto-fold';
         }
 
         return $classes;
@@ -130,8 +132,9 @@ final class Panel
         echo '</div></div></div>';
 
         echo '<div class="esp-panel__search-wrap">';
-        echo '<span class="dashicons dashicons-search" aria-hidden="true"></span>';
-        echo '<input type="search" class="esp-panel__search" placeholder="' . esc_attr__('جستجو در تنظیمات؛ مثلاً لوگو، واتساپ، اسلایدر…', 'erfansanat-pro') . '" autocomplete="off" />';
+        echo $this->navIcon('search');
+        echo '<input type="search" class="esp-panel__search" placeholder="' . esc_attr__('جستجو در تنظیمات… میان‌بر /', 'erfansanat-pro') . '" autocomplete="off" />';
+        echo '<kbd class="esp-kbd" aria-hidden="true">/</kbd>';
         echo '<div class="esp-panel__search-results" hidden></div>';
         echo '</div>';
 
@@ -141,7 +144,7 @@ final class Panel
         echo '<a class="esp-btn esp-btn--ghost" href="' . esc_url(home_url('/')) . '" target="_blank" rel="noopener">' . esc_html__('مشاهده سایت', 'erfansanat-pro') . '</a>';
         if (!$isDash && $secId !== 'backup') {
             echo '<button type="button" class="esp-btn esp-btn--ghost" data-esp-reset-open>' . esc_html__('بازنشانی بخش', 'erfansanat-pro') . '</button>';
-            echo '<button type="submit" form="esp-panel-form" class="esp-btn esp-btn--gold" data-esp-save>' . esc_html__('ذخیره تغییرات', 'erfansanat-pro') . '</button>';
+            echo '<button type="submit" form="esp-panel-form" class="esp-btn esp-btn--primary" data-esp-save>' . esc_html__('ذخیره تغییرات', 'erfansanat-pro') . '</button>';
         }
         echo '</div></header>';
 
@@ -160,12 +163,12 @@ final class Panel
                     $url    = admin_url('admin.php?page=' . $item['slug']);
                     $active = $key === $tabKey;
                     printf(
-                        '<a class="esp-panel__nav-item%s" href="%s"%s data-esp-nav="%s"><span class="dashicons %s" aria-hidden="true"></span><span class="esp-panel__nav-text"><strong>%s</strong></span></a>',
+                        '<a class="esp-panel__nav-item%s" href="%s"%s data-esp-nav="%s">%s<span class="esp-panel__nav-text"><strong>%s</strong></span></a>',
                         $active ? ' is-active' : '',
                         esc_url($url),
                         $active ? ' aria-current="page"' : '',
                         esc_attr($key),
-                        esc_attr((string) $item['icon']),
+                        $this->navIcon((string) $item['icon']),
                         esc_html((string) $item['menu'])
                     );
                     continue;
@@ -175,9 +178,9 @@ final class Panel
                 $open     = $key === $tabKey;
                 echo '<details class="esp-nav-acc"' . ($open ? ' open' : '') . '>';
                 echo '<summary class="esp-nav-acc__sum' . ($open ? ' is-current' : '') . '">';
-                echo '<span class="dashicons ' . esc_attr((string) $item['icon']) . '" aria-hidden="true"></span>';
+                echo $this->navIcon((string) $item['icon']);
                 echo '<span class="esp-panel__nav-text"><strong>' . esc_html((string) $item['menu']) . '</strong></span>';
-                echo '<span class="dashicons dashicons-arrow-down-alt2 esp-nav-acc__chev" aria-hidden="true"></span>';
+                echo $this->navIcon('chevron', 'esp-nav-acc__chev');
                 echo '</summary>';
                 echo '<div class="esp-nav-acc__subs">';
                 foreach ($sections as $section) {
@@ -212,6 +215,16 @@ final class Panel
         if ($lede !== '') {
             echo '<p class="esp-lede">' . esc_html($lede) . '</p>';
         }
+        if (!$isDash && $secId !== '') {
+            $where = PanelSchema::where($tabKey, $secId);
+            if ($where !== '') {
+                echo '<p class="esp-where">' . esc_html(sprintf(
+                    /* translators: %s location on the storefront */
+                    __('نمایش در: %s', 'erfansanat-pro'),
+                    $where
+                )) . '</p>';
+            }
+        }
         echo '</header>';
 
         if ($isDash) {
@@ -226,9 +239,18 @@ final class Panel
             echo '<footer class="esp-panel__dock">';
             echo '<span class="esp-panel__dock-status" data-esp-dirty-label>' . esc_html__('همه تغییرات ذخیره شده‌اند', 'erfansanat-pro') . '</span>';
             echo '<span class="esp-panel__dock-hint">' . esc_html__('Ctrl / ⌘ + S برای ذخیره سریع', 'erfansanat-pro') . '</span>';
-            echo '<button type="submit" form="esp-panel-form" class="esp-btn esp-btn--gold" data-esp-save>' . esc_html__('ذخیره تغییرات', 'erfansanat-pro') . '</button>';
+            echo '<button type="submit" form="esp-panel-form" class="esp-btn esp-btn--primary" data-esp-save>' . esc_html__('ذخیره تغییرات', 'erfansanat-pro') . '</button>';
             echo '</footer>';
         }
+
+        echo '<div class="esp-modal" data-esp-code-modal hidden>';
+        echo '<div class="esp-modal__card" role="dialog" aria-modal="true" aria-labelledby="esp-code-title">';
+        echo '<h3 id="esp-code-title">' . esc_html__('ذخیره کد سفارشی؟', 'erfansanat-pro') . '</h3>';
+        echo '<p>' . esc_html__('اسکریپت‌های Head و Footer بدون فیلتر HTML ذخیره می‌شوند و روی کل سایت اجرا می‌گردند. ادامه می‌دهید؟', 'erfansanat-pro') . '</p>';
+        echo '<div class="esp-modal__actions">';
+        echo '<button type="button" class="esp-btn esp-btn--light" data-esp-code-cancel>' . esc_html__('انصراف', 'erfansanat-pro') . '</button>';
+        echo '<button type="button" class="esp-btn esp-btn--primary" data-esp-code-ok>' . esc_html__('ذخیره کد', 'erfansanat-pro') . '</button>';
+        echo '</div></div></div>';
 
         echo '<div class="esp-modal" data-esp-reset-modal hidden>';
         echo '<div class="esp-modal__card" role="dialog" aria-modal="true" aria-labelledby="esp-reset-title">';
@@ -263,7 +285,8 @@ final class Panel
             return;
         }
 
-        echo '<form id="esp-panel-form" class="esp-panel__form" method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
+        $confirm = ($tabKey === 'scripts' && $secId === 'custom') ? ' data-esp-confirm-code="1"' : '';
+        echo '<form id="esp-panel-form" class="esp-panel__form" method="post" action="' . esc_url(admin_url('admin-post.php')) . '"' . $confirm . '>';
         echo '<input type="hidden" name="action" value="esp_save_panel" />';
         echo '<input type="hidden" name="esp_tab" value="' . esc_attr($tabKey) . '" />';
         echo '<input type="hidden" name="esp_page" value="' . esc_attr($slug) . '" />';
@@ -282,13 +305,42 @@ final class Panel
         if (!empty($section['description'])) {
             echo '<p>' . esc_html((string) $section['description']) . '</p>';
         }
-        echo '</header><div class="esp-card__body"><div class="esp-grid esp-grid--2">';
+        $where = PanelSchema::where($tabKey, $secId);
+        if ($where !== '') {
+            echo '<p class="esp-where">' . esc_html($where) . '</p>';
+        }
+        echo '</header><div class="esp-card__body">';
 
-        foreach ($section['fields'] as $field) {
-            $this->renderField($field);
+        $fields    = is_array($section['fields'] ?? null) ? $section['fields'] : [];
+        $primary   = [];
+        $advanced  = [];
+        $index     = 0;
+        foreach ($fields as $field) {
+            $index++;
+            if (!empty($field['advanced']) || $index > 5) {
+                $advanced[] = $field;
+            } else {
+                $primary[] = $field;
+            }
         }
 
-        echo '</div></div></section>';
+        echo '<div class="esp-grid esp-grid--2">';
+        foreach ($primary as $field) {
+            $this->renderField($field);
+        }
+        echo '</div>';
+
+        if ($advanced !== []) {
+            echo '<details class="esp-advanced">';
+            echo '<summary>' . esc_html__('تنظیمات بیشتر', 'erfansanat-pro') . '</summary>';
+            echo '<div class="esp-grid esp-grid--2">';
+            foreach ($advanced as $field) {
+                $this->renderField($field);
+            }
+            echo '</div></details>';
+        }
+
+        echo '</div></section>';
         echo '</form>';
     }
 
@@ -305,7 +357,8 @@ final class Panel
         $args  = $field;
         unset($args['key'], $args['type'], $args['label'], $args['subfields'], $args['choices'], $args['depends']);
 
-        $args['search'] = trim($label . ' ' . (string) ($field['help'] ?? '') . ' ' . $key);
+        $args['search']     = trim($label . ' ' . (string) ($field['help'] ?? '') . ' ' . $key);
+        $args['option_key'] = $key;
 
         if (!empty($field['depends'])) {
             $args['depends'] = $this->fieldName((string) $field['depends']);
@@ -384,33 +437,28 @@ final class Panel
         );
         echo '</div>';
 
-        $checks = $this->setupChecks();
-        $total  = count($checks);
-        $done   = count(array_filter($checks, static fn(array $c): bool => $c['ok']));
-        $pct    = $total > 0 ? (int) round(($done / $total) * 100) : 100;
-
+        $next = $this->nextTasks();
         echo '<section class="esp-card">';
         echo '<header class="esp-card__head">';
-        echo '<h2>' . esc_html__('راه‌اندازی سایت', 'erfansanat-pro') . '</h2>';
-        echo '<p>' . esc_html(sprintf(
-            /* translators: 1 done, 2 total */
-            __('%1$d از %2$d مورد ضروری انجام شده. موارد باقی‌مانده را به ترتیب ببندید.', 'erfansanat-pro'),
-            $done,
-            $total
-        )) . '</p></header>';
-        echo '<div class="esp-card__body">';
-        echo '<div class="esp-progress" aria-hidden="true"><span style="width:' . esc_attr((string) $pct) . '%"></span></div>';
-        echo '<p class="esp-progress__label">' . esc_html($pct . '%') . '</p>';
-        echo '<ul class="esp-checks">';
-        foreach ($checks as $check) {
-            echo '<li class="' . ($check['ok'] ? 'is-done' : '') . '">';
-            echo '<span class="esp-checks__mark" aria-hidden="true"></span>';
-            echo '<div><strong>' . esc_html($check['label']) . '</strong>';
-            echo '<span>' . esc_html($check['hint']) . '</span></div>';
-            echo '<a href="' . esc_url($check['url']) . '">' . esc_html($check['ok'] ? __('ویرایش', 'erfansanat-pro') : __('انجام', 'erfansanat-pro')) . '</a>';
-            echo '</li>';
+        echo '<h2>' . esc_html__('سه کار بعدی', 'erfansanat-pro') . '</h2>';
+        echo '<p>' . esc_html__('فقط همین سه مورد را ببندید؛ بقیه را بعداً.', 'erfansanat-pro') . '</p></header>';
+        echo '<div class="esp-card__body"><ol class="esp-next">';
+        if ($next === []) {
+            echo '<li class="is-done"><strong>' . esc_html__('راه‌اندازی اولیه تمام است', 'erfansanat-pro') . '</strong>';
+            echo '<span>' . esc_html__('از میان‌برهای پایین برای محتوای روزمره استفاده کنید.', 'erfansanat-pro') . '</span></li>';
+        } else {
+            $step = 1;
+            foreach ($next as $task) {
+                echo '<li>';
+                echo '<em>' . esc_html((string) $step) . '</em>';
+                echo '<div><strong>' . esc_html($task['label']) . '</strong>';
+                echo '<span>' . esc_html($task['hint']) . '</span></div>';
+                echo '<a href="' . esc_url($task['url']) . '">' . esc_html__('انجام', 'erfansanat-pro') . '</a>';
+                echo '</li>';
+                $step++;
+            }
         }
-        echo '</ul></div></section>';
+        echo '</ol></div></section>';
 
         echo '<div class="esp-grid esp-grid--2">';
         echo '<section class="esp-card"><header class="esp-card__head"><h2>' . esc_html__('وضعیت ماژول‌ها', 'erfansanat-pro') . '</h2>';
@@ -444,38 +492,55 @@ final class Panel
         $this->shortcut(admin_url('admin.php?page=esp-panel-tools'), __('خروجی تنظیمات', 'erfansanat-pro'), __('دانلود JSON یا حالت تعمیر', 'erfansanat-pro'));
         echo '</div></div></section>';
         echo '</div>';
-
-        $this->renderCoverage();
     }
 
-    private function renderCoverage(): void
+    /**
+     * @return array<int, array{ok:bool,label:string,hint:string,url:string}>
+     */
+    private function nextTasks(): array
     {
-        echo '<section class="esp-card">';
-        echo '<header class="esp-card__head"><h2>' . esc_html__('پوشش تنظیمات قالب', 'erfansanat-pro') . '</h2>';
-        echo '<p>' . esc_html__('هر قابلیت فرانت یک کنترل در همین پنل دارد. برای ویرایش روی ردیف کلیک کنید.', 'erfansanat-pro') . '</p></header>';
-        echo '<div class="esp-card__body"><ul class="esp-status">';
-
-        foreach (PanelSchema::tabs() as $key => $tab) {
-            if ($key === 'dashboard') {
-                continue;
+        $pending = [];
+        foreach ($this->setupChecks() as $check) {
+            if (empty($check['ok'])) {
+                $pending[] = $check;
             }
-
-            $count = 0;
-            foreach (PanelSchema::sections($key) as $section) {
-                $count += count($section['fields'] ?? []);
-            }
-
-            echo '<li>';
-            echo '<a href="' . esc_url(admin_url('admin.php?page=' . $tab['slug'])) . '">' . esc_html((string) $tab['menu']) . '</a>';
-            echo '<span class="esp-pill is-on">' . esc_html(sprintf(
-                /* translators: %d field count */
-                _n('%d فیلد', '%d فیلد', $count, 'erfansanat-pro'),
-                $count
-            )) . '</span>';
-            echo '</li>';
         }
 
-        echo '</ul></div></section>';
+        if (count($pending) < 3) {
+            $products = wp_count_posts('product');
+            $projects = wp_count_posts(ProjectsCPT::POST_TYPE);
+            $extras   = [
+                [
+                    'ok'    => ((int) ($products->publish ?? 0)) > 0,
+                    'label' => __('اولین محصول را منتشر کنید', 'erfansanat-pro'),
+                    'hint'  => __('شناسه، گالری و FAQ را از ویرایش محصول پر کنید.', 'erfansanat-pro'),
+                    'url'   => admin_url('post-new.php?post_type=product'),
+                ],
+                [
+                    'ok'    => ((int) ($projects->publish ?? 0)) > 0,
+                    'label' => __('اولین پروژه را ثبت کنید', 'erfansanat-pro'),
+                    'hint'  => __('شهر، نوع پروژه و محصول مرتبط.', 'erfansanat-pro'),
+                    'url'   => admin_url('post-new.php?post_type=projects'),
+                ],
+                [
+                    'ok'    => Options::string('scripts.gtm_id') !== '' || Options::string('scripts.ga4_id') !== '',
+                    'label' => __('رهگیری را وصل کنید', 'erfansanat-pro'),
+                    'hint'  => __('GTM یا GA4؛ خالی بماند اگر نمی‌خواهید.', 'erfansanat-pro'),
+                    'url'   => admin_url('admin.php?page=esp-panel-scripts'),
+                ],
+            ];
+            foreach ($extras as $extra) {
+                if (!empty($extra['ok'])) {
+                    continue;
+                }
+                $pending[] = $extra;
+                if (count($pending) >= 3) {
+                    break;
+                }
+            }
+        }
+
+        return array_slice($pending, 0, 3);
     }
 
     /**
@@ -564,11 +629,50 @@ final class Panel
 
     public function handleSave(): void
     {
-        if (!current_user_can('edit_theme_options')) {
-            wp_die(esc_html__('دسترسی غیرمجاز.', 'erfansanat-pro'));
+        $result = $this->persistPostedSection();
+        if (($result['ok'] ?? false) !== true) {
+            wp_die(esc_html((string) ($result['message'] ?? __('دسترسی غیرمجاز.', 'erfansanat-pro'))));
         }
 
-        check_admin_referer('esp_save_panel', 'esp_panel_nonce');
+        wp_safe_redirect((string) $result['redirect']);
+        exit;
+    }
+
+    public function handleAjaxSave(): void
+    {
+        $result = $this->persistPostedSection(true);
+        if (($result['ok'] ?? false) !== true) {
+            wp_send_json_error(['message' => (string) ($result['message'] ?? __('ذخیره نشد.', 'erfansanat-pro'))], 403);
+        }
+
+        $modified = (int) get_option(self::MODIFIED_KEY, time());
+        wp_send_json_success([
+            'reset'   => !empty($result['reset']),
+            'message' => !empty($result['reset'])
+                ? __('این بخش به پیش‌فرض برگشت', 'erfansanat-pro')
+                : __('تنظیمات با موفقیت ذخیره شد', 'erfansanat-pro'),
+            'saved'   => sprintf(
+                /* translators: %s human time diff */
+                __('آخرین ذخیره %s پیش', 'erfansanat-pro'),
+                human_time_diff($modified)
+            ),
+        ]);
+    }
+
+    /**
+     * @return array{ok:bool,reset?:bool,redirect?:string,message?:string}
+     */
+    private function persistPostedSection(bool $ajax = false): array
+    {
+        if (!current_user_can('edit_theme_options')) {
+            return ['ok' => false, 'message' => __('دسترسی غیرمجاز.', 'erfansanat-pro')];
+        }
+
+        if ($ajax) {
+            check_ajax_referer('esp_save_panel', 'esp_panel_nonce');
+        } else {
+            check_admin_referer('esp_save_panel', 'esp_panel_nonce');
+        }
 
         $tabKey = sanitize_key((string) ($_POST['esp_tab'] ?? ''));
         $page   = sanitize_key((string) ($_POST['esp_page'] ?? 'esp-panel'));
@@ -576,20 +680,18 @@ final class Panel
         $tabs   = PanelSchema::tabs();
 
         if (!isset($tabs[$tabKey]) || $tabKey === 'dashboard') {
-            wp_safe_redirect(admin_url('admin.php?page=esp-panel'));
-            exit;
+            return ['ok' => false, 'message' => __('بخش نامعتبر است.', 'erfansanat-pro'), 'redirect' => admin_url('admin.php?page=esp-panel')];
         }
 
         $section = PanelSchema::section($tabKey, $sec);
         if ($section === null) {
-            wp_safe_redirect(admin_url('admin.php?page=' . $page));
-            exit;
+            return ['ok' => false, 'message' => __('زیربخش پیدا نشد.', 'erfansanat-pro'), 'redirect' => admin_url('admin.php?page=' . $page)];
         }
 
-        $sec     = (string) ($section['id'] ?? $sec);
-        $all     = Options::all();
-        $posted  = isset($_POST['esp']) && is_array($_POST['esp']) ? wp_unslash($_POST['esp']) : [];
-        $fields  = is_array($section['fields'] ?? null) ? $section['fields'] : [];
+        $sec      = (string) ($section['id'] ?? $sec);
+        $all      = Options::all();
+        $posted   = isset($_POST['esp']) && is_array($_POST['esp']) ? wp_unslash($_POST['esp']) : [];
+        $fields   = is_array($section['fields'] ?? null) ? $section['fields'] : [];
         $redirect = admin_url('admin.php?page=' . $page);
         if ($sec !== '') {
             $redirect = add_query_arg('sec', $sec, $redirect);
@@ -602,8 +704,8 @@ final class Panel
             }
             Options::save($all);
             update_option(self::MODIFIED_KEY, time(), false);
-            wp_safe_redirect(add_query_arg('reset', '1', $redirect));
-            exit;
+
+            return ['ok' => true, 'reset' => true, 'redirect' => add_query_arg('reset', '1', $redirect)];
         }
 
         foreach ($fields as $field) {
@@ -617,8 +719,7 @@ final class Panel
         Options::save($all);
         update_option(self::MODIFIED_KEY, time(), false);
 
-        wp_safe_redirect(add_query_arg('updated', '1', $redirect));
-        exit;
+        return ['ok' => true, 'reset' => false, 'redirect' => add_query_arg('updated', '1', $redirect)];
     }
 
     /**
@@ -759,11 +860,16 @@ final class Panel
         wp_nonce_field('esp_export_panel', 'esp_export_nonce');
         echo '<button type="submit" class="esp-btn esp-btn--ghost">' . esc_html__('دانلود JSON تنظیمات', 'erfansanat-pro') . '</button>';
         echo '</form>';
-        echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" enctype="multipart/form-data" class="esp-backup-import" style="margin-top:16px">';
+        $preview = $this->pendingImport();
+        if ($preview !== null) {
+            $this->renderImportDiff($preview);
+        }
+
+        echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" enctype="multipart/form-data" class="esp-backup-import" style="margin-top:16px" data-esp-import>';
         echo '<input type="hidden" name="action" value="esp_import_panel" />';
         wp_nonce_field('esp_import_panel', 'esp_import_nonce');
         echo '<input type="file" name="esp_import_file" accept="application/json,.json" required /> ';
-        echo '<button type="submit" class="esp-btn esp-btn--gold">' . esc_html__('ورود و ادغام', 'erfansanat-pro') . '</button>';
+        echo '<button type="submit" class="esp-btn esp-btn--primary">' . esc_html__('بررسی تفاوت‌ها', 'erfansanat-pro') . '</button>';
         echo '</form>';
         echo '</div></section>';
     }
@@ -819,9 +925,34 @@ final class Panel
             exit;
         }
 
+        set_transient($this->importTransientKey(), [
+            'incoming' => $incoming,
+            'diff'     => $this->optionDiff(Options::all(), $incoming),
+        ], HOUR_IN_SECONDS);
+
+        wp_safe_redirect(admin_url('admin.php?page=esp-panel-tools&sec=backup&import_preview=1'));
+        exit;
+    }
+
+    public function handleImportConfirm(): void
+    {
+        if (!current_user_can('edit_theme_options')) {
+            wp_die(esc_html__('دسترسی غیرمجاز.', 'erfansanat-pro'));
+        }
+        check_admin_referer('esp_import_confirm', 'esp_import_confirm_nonce');
+
+        $pending = $this->pendingImport();
+        if ($pending === null) {
+            wp_safe_redirect(admin_url('admin.php?page=esp-panel-tools&sec=backup'));
+            exit;
+        }
+
+        $incoming = is_array($pending['incoming'] ?? null) ? $pending['incoming'] : [];
         Options::save(Options::merge(Options::all(), $incoming));
         update_option(self::MODIFIED_KEY, time(), false);
-        wp_safe_redirect(admin_url('admin.php?page=esp-panel-tools&updated=1'));
+        delete_transient($this->importTransientKey());
+
+        wp_safe_redirect(admin_url('admin.php?page=esp-panel-tools&sec=backup&updated=1'));
         exit;
     }
 
@@ -906,5 +1037,142 @@ final class Panel
         }
 
         return $ids[0];
+    }
+
+    private function importTransientKey(): string
+    {
+        return 'esp_import_pending_' . get_current_user_id();
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function pendingImport(): ?array
+    {
+        $raw = get_transient($this->importTransientKey());
+
+        return is_array($raw) ? $raw : null;
+    }
+
+    /**
+     * @param array<string, mixed> $preview
+     */
+    private function renderImportDiff(array $preview): void
+    {
+        $diff    = is_array($preview['diff'] ?? null) ? $preview['diff'] : [];
+        $changed = is_array($diff['changed'] ?? null) ? $diff['changed'] : [];
+        $added   = is_array($diff['added'] ?? null) ? $diff['added'] : [];
+
+        echo '<div class="esp-import-diff">';
+        echo '<h3>' . esc_html__('پیش‌نمایش ورود JSON', 'erfansanat-pro') . '</h3>';
+        echo '<p>' . esc_html(sprintf(
+            /* translators: 1 changed 2 added */
+            __('%1$d کلید تغییر می‌کند و %2$d کلید تازه اضافه می‌شود. بقیه دست نمی‌خورند.', 'erfansanat-pro'),
+            count($changed),
+            count($added)
+        )) . '</p>';
+
+        if ($changed === [] && $added === []) {
+            echo '<p>' . esc_html__('فایل با تنظیمات فعلی فرقی ندارد.', 'erfansanat-pro') . '</p>';
+        } else {
+            echo '<ul>';
+            $shown = 0;
+            foreach ($changed as $key => $pair) {
+                if ($shown >= 40) {
+                    echo '<li>…</li>';
+                    break;
+                }
+                echo '<li><code>' . esc_html((string) $key) . '</code> <span>' . esc_html__('تغییر', 'erfansanat-pro') . '</span></li>';
+                $shown++;
+            }
+            foreach ($added as $key => $value) {
+                unset($value);
+                if ($shown >= 40) {
+                    echo '<li>…</li>';
+                    break;
+                }
+                echo '<li><code>' . esc_html((string) $key) . '</code> <span>' . esc_html__('جدید', 'erfansanat-pro') . '</span></li>';
+                $shown++;
+            }
+            echo '</ul>';
+        }
+
+        echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" class="esp-backup-export">';
+        echo '<input type="hidden" name="action" value="esp_import_confirm" />';
+        wp_nonce_field('esp_import_confirm', 'esp_import_confirm_nonce');
+        echo '<button type="submit" class="esp-btn esp-btn--primary">' . esc_html__('تأیید و ادغام', 'erfansanat-pro') . '</button>';
+        echo '</form></div>';
+    }
+
+    /**
+     * @param array<string, mixed> $current
+     * @param array<string, mixed> $incoming
+     * @return array{changed:array<string, mixed>,added:array<string, mixed>}
+     */
+    private function optionDiff(array $current, array $incoming): array
+    {
+        $flatC   = $this->flattenOptions($current);
+        $flatI   = $this->flattenOptions($incoming);
+        $changed = [];
+        $added   = [];
+
+        foreach ($flatI as $key => $value) {
+            if (!array_key_exists($key, $flatC)) {
+                $added[$key] = $value;
+                continue;
+            }
+            if (wp_json_encode($flatC[$key]) !== wp_json_encode($value)) {
+                $changed[$key] = ['from' => $flatC[$key], 'to' => $value];
+            }
+        }
+
+        return ['changed' => $changed, 'added' => $added];
+    }
+
+    /**
+     * @param array<string, mixed> $source
+     * @return array<string, mixed>
+     */
+    private function flattenOptions(array $source, string $prefix = ''): array
+    {
+        $out = [];
+        foreach ($source as $key => $value) {
+            $path = $prefix === '' ? (string) $key : $prefix . '.' . $key;
+            if (is_array($value) && $value !== [] && !array_is_list($value)) {
+                foreach ($this->flattenOptions($value, $path) as $child => $childVal) {
+                    $out[$child] = $childVal;
+                }
+                continue;
+            }
+            $out[$path] = $value;
+        }
+
+        return $out;
+    }
+
+    private function navIcon(string $name, string $class = ''): string
+    {
+        $svg = match ($name) {
+            'dashboard'  => '<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/>',
+            'brand'      => '<circle cx="12" cy="8" r="3.5"/><path d="M5 19c1.2-3.2 3.5-5 7-5s5.8 1.8 7 5"/>',
+            'company'    => '<path d="M4 20V8l8-4 8 4v12"/><path d="M9 20v-6h6v6"/>',
+            'chrome'     => '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/>',
+            'appearance' => '<circle cx="12" cy="12" r="8"/><path d="M12 4v8l6 6"/>',
+            'home'       => '<path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-6h4v6"/>',
+            'shop'       => '<path d="M6 7h12l-1 13H7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/>',
+            'projects'   => '<path d="M12 3 4 7l8 4 8-4z"/><path d="M4 12l8 4 8-4"/><path d="M4 17l8 4 8-4"/>',
+            'pages'      => '<path d="M7 3h8l5 5v13H7z"/><path d="M15 3v5h5"/>',
+            'seo'        => '<circle cx="12" cy="12" r="8"/><path d="M3 12h18M12 4a14 14 0 0 1 0 16M12 4a14 14 0 0 0 0 16"/>',
+            'optimizer'  => '<path d="M13 2 4 14h7l-1 8 10-14h-7z"/>',
+            'scripts'    => '<path d="m8 8-4 4 4 4M16 8l4 4-4 4"/>',
+            'tools'      => '<path d="M14 4a5 5 0 0 0-7 7L4 14l6 6 3-3a5 5 0 0 0 7-7l-4 2z"/>',
+            'search'     => '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-3.6-3.6"/>',
+            'chevron'    => '<path d="m6 9 6 6 6-6"/>',
+            default      => '<circle cx="12" cy="12" r="4"/>',
+        };
+
+        $cls = 'esp-nav-ico' . ($class !== '' ? ' ' . $class : '');
+
+        return '<svg class="' . esc_attr($cls) . '" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $svg . '</svg>';
     }
 }

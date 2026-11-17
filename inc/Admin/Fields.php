@@ -538,6 +538,9 @@ final class Fields
         if (!empty($args['css_var'])) {
             $data .= ' data-esp-css-var="' . esc_attr((string) $args['css_var']) . '"';
         }
+        if (!empty($args['option_key'])) {
+            $data .= ' data-esp-key="' . esc_attr((string) $args['option_key']) . '"';
+        }
 
         if (self::$context === 'term-edit') {
             echo '<tr class="form-field ' . esc_attr($class) . '">';

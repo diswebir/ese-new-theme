@@ -103,6 +103,23 @@ final class Assets
             ],
             'copied'  => __('لینک کپی شد', 'erfansanat-pro'),
             'externalBlank' => Options::bool('ux.external_blank', false),
+            'announceDismiss' => Options::bool('announcement.dismiss', false),
+            'logoCompress'    => Options::bool('header.logo_compress', false),
+            'quickView'       => Options::bool('shop.quick_view', false),
+            'chipFilters'     => Options::bool('shop.chip_filters', false) || Options::bool('projects.chip_filters', false),
+            'compare'         => Options::bool('shop.compare', false),
+            'quoteCatalog'    => Options::bool('shop.catalog_mode', false) && Options::bool('shop.quote_catalog', false),
+            'quoteText'       => Options::string('shop.inquiry_text', __('استعلام قیمت', 'erfansanat-pro')),
+            'quoteUrl'        => Options::string('shop.inquiry_url') !== '' ? Options::string('shop.inquiry_url') : (Options::string('header.cta_url') !== '' ? Options::string('header.cta_url') : home_url('/contact')),
+            'i18n'            => [
+                'required'     => __('این فیلد الزامی است.', 'erfansanat-pro'),
+                'phone'        => __('شماره تماس معتبر نیست.', 'erfansanat-pro'),
+                'email'        => __('ایمیل معتبر نیست.', 'erfansanat-pro'),
+                'compareMax'   => __('حداکثر سه محصول برای مقایسه.', 'erfansanat-pro'),
+                'compareAdd'   => __('افزودن به مقایسه', 'erfansanat-pro'),
+                'quickView'    => __('پیش‌نمایش', 'erfansanat-pro'),
+                'formOk'       => Options::string('contact.form_success', __('پیام شما ارسال شد.', 'erfansanat-pro')),
+            ],
         ]);
     }
 
@@ -121,11 +138,10 @@ final class Assets
         $isPanel = $this->isPanelScreen();
 
         if ($isPanel) {
-            wp_enqueue_style('dashicons');
             wp_enqueue_style(
                 'esp-panel',
                 ERFAN_SANAT_PRO_URI . 'assets/css/panel.css',
-                ['dashicons', 'esp-admin'],
+                ['esp-admin'],
                 $this->version(ERFAN_SANAT_PRO_DIR . 'assets/css/panel.css')
             );
         }
@@ -167,6 +183,10 @@ final class Assets
                 'savedToast'   => __('تنظیمات با موفقیت ذخیره شد', 'erfansanat-pro'),
                 'resetToast'   => __('این بخش به پیش‌فرض برگشت', 'erfansanat-pro'),
                 'otherPages'   => __('در بخش‌های دیگر', 'erfansanat-pro'),
+                'leave'        => __('تغییرات ذخیره نشده‌اند. این صفحه را ترک می‌کنید؟', 'erfansanat-pro'),
+                'codeConfirm'  => __('اسکریپت Head/Footer روی کل سایت اجرا می‌شود. ذخیره شود؟', 'erfansanat-pro'),
+                'saving'       => __('در حال ذخیره…', 'erfansanat-pro'),
+                'saveFailed'   => __('ذخیره نشد. دوباره تلاش کنید.', 'erfansanat-pro'),
             ],
         ]);
     }

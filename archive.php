@@ -45,9 +45,13 @@ $sidebar = esp_bool('blog.sidebar', true);
                 endwhile;
                 ?>
             <?php else : ?>
-                <section class="esp-empty">
-                    <h2><?php echo esc_html(esp_string('blog.empty_text', __('محتوایی یافت نشد', 'erfansanat-pro'))); ?></h2>
-                </section>
+                <?php
+                ErfanSanatPro\Core\Ux::emptyCta(
+                    esp_string('blog.empty_text', __('محتوایی یافت نشد', 'erfansanat-pro')),
+                    home_url('/'),
+                    __('بازگشت به خانه', 'erfansanat-pro')
+                );
+                ?>
             <?php endif; ?>
         </div>
         <?php if ($sidebar) : ?>

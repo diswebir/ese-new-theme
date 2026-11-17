@@ -93,10 +93,14 @@ final class Front
 
         $url  = Options::string('announcement.url');
         $btn  = Options::string('announcement.button', __('مشاهده', 'erfansanat-pro'));
-        echo '<div class="esp-announce" role="status">';
+        $hash = substr(md5($text . '|' . $url), 0, 12);
+        echo '<div class="esp-announce" role="status" data-esp-announce="' . esc_attr($hash) . '"' . (Options::bool('announcement.dismiss', false) ? ' hidden' : '') . '>';
         echo '<span>' . esc_html($text) . '</span>';
         if ($url !== '') {
             echo '<a href="' . esc_url($url) . '">' . esc_html($btn !== '' ? $btn : $url) . '</a>';
+        }
+        if (Options::bool('announcement.dismiss', false)) {
+            echo '<button type="button" class="esp-announce__close" data-esp-announce-dismiss aria-label="' . esc_attr__('بستن', 'erfansanat-pro') . '">×</button>';
         }
         echo '</div>';
     }
@@ -116,7 +120,7 @@ final class Front
             echo ' <a href="' . esc_url($link) . '">' . esc_html__('سیاست کوکی', 'erfansanat-pro') . '</a>';
         }
         echo '</p>';
-        echo '<button type="button" class="esp-btn esp-btn--gold" data-esp-cookie-ok>' . esc_html($btn) . '</button>';
+        echo '<button type="button" class="esp-btn esp-btn--primary" data-esp-cookie-ok>' . esc_html($btn) . '</button>';
         echo '</div>';
     }
 
@@ -237,7 +241,7 @@ final class Front
         $ctaUrl  = Options::string('header.cta_url');
         if ($ctaText !== '') {
             $ctaTarget = Options::bool('header.cta_newtab', false) ? ' target="_blank" rel="noopener"' : '';
-            echo '<a class="esp-btn esp-btn--gold esp-header__cta" href="' . esc_url($ctaUrl !== '' ? $ctaUrl : home_url('/contact')) . '"' . $ctaTarget . '>' . esc_html($ctaText) . '</a>';
+            echo '<a class="esp-btn esp-btn--primary esp-header__cta" href="' . esc_url($ctaUrl !== '' ? $ctaUrl : home_url('/contact')) . '"' . $ctaTarget . '>' . esc_html($ctaText) . '</a>';
         }
 
         echo '</div></div>';
@@ -644,7 +648,7 @@ final class Front
         wp_nonce_field('esp_newsletter', 'esp_nl_nonce');
         echo '<input type="text" name="website" class="esp-hp" tabindex="-1" autocomplete="off" />';
         echo '<input type="email" name="email" required placeholder="' . esc_attr($ph) . '" />';
-        echo '<button type="submit" class="esp-btn esp-btn--gold">' . esc_html__('ارسال', 'erfansanat-pro') . '</button>';
+        echo '<button type="submit" class="esp-btn esp-btn--primary">' . esc_html__('ارسال', 'erfansanat-pro') . '</button>';
         echo '</form>';
     }
 

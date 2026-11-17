@@ -22,6 +22,7 @@ use ErfanSanatPro\Core\Optimizer;
 use ErfanSanatPro\Core\Security;
 use ErfanSanatPro\Core\Seo;
 use ErfanSanatPro\Core\Setup;
+use ErfanSanatPro\Core\Ux;
 use ErfanSanatPro\Core\ViewCounter;
 use ErfanSanatPro\CPT\ProductMetaBoxes;
 use ErfanSanatPro\CPT\ProjectMetaBoxes;
@@ -41,6 +42,7 @@ final class Bootstrap
         Assets::instance()->hooks();
         Appearance::instance()->hooks();
         Front::instance()->hooks();
+        Ux::instance()->hooks();
         Seo::instance()->hooks();
         LiveSearch::instance()->hooks();
         Optimizer::instance()->hooks();

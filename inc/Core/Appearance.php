@@ -78,8 +78,9 @@ final class Appearance
         echo '--esp-card-radius:' . esc_html((string) $cardRadius) . 'px;';
         echo '--esp-selection:' . esc_html($selection) . ';';
         echo '}';
+        echo '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important;}}';
         if (is_admin()) {
-            echo '.esp-theme-preview__btn,.esp-btn--gold{border-radius:var(--esp-button-radius);}';
+            echo '.esp-theme-preview__btn,.esp-btn--gold,.esp-btn--primary{border-radius:var(--esp-button-radius);}';
             echo '.esp-theme-preview__page strong{font-weight:var(--esp-heading-weight);}';
         } elseif (Options::bool('ux.reduced_motion', false)) {
             echo '*{animation:none!important;transition:none!important;scroll-behavior:auto!important;}';
@@ -148,6 +149,12 @@ final class Appearance
         if (Options::bool('header.show_mobile_cta', true)) {
             $classes[] = 'esp-mobile-cta';
         }
+        if (Options::bool('header.logo_compress', false)) {
+            $classes[] = 'esp-logo-compress';
+        }
+        if (Options::bool('shop.quote_catalog', false) && Options::bool('shop.catalog_mode', false)) {
+            $classes[] = 'esp-quote-catalog';
+        }
 
         if (!in_array('rtl', $classes, true)) {
             $classes[] = 'rtl';
@@ -205,6 +212,14 @@ final class Appearance
     {
         unset($classes);
 
-        return ['bg-[#f6f8f7]', 'text-[#1e293b]', 'antialiased'];
+        $classes = ['bg-[#f6f8f7]', 'text-[#1e293b]', 'antialiased'];
+        if (Options::bool('header.logo_compress', false)) {
+            $classes[] = 'esp-logo-compress';
+        }
+        if (Options::bool('shop.catalog_mode', false) && Options::bool('shop.quote_catalog', false)) {
+            $classes[] = 'esp-quote-catalog';
+        }
+
+        return $classes;
     }
 }

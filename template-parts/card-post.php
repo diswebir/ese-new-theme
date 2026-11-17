@@ -16,7 +16,7 @@ if ($id <= 0) {
 
 $permalink = get_permalink($id);
 $title     = get_the_title($id);
-$thumb     = get_the_post_thumbnail($id, 'esp-card');
+$thumb     = \ErfanSanatPro\Core\Ux::thumbnail($id, 'esp-card', '', $title);
 ?>
 <article class="esp-card-item">
     <a class="esp-card-item__media" href="<?php echo esc_url((string) $permalink); ?>">

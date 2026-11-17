@@ -86,6 +86,7 @@ final class LiveSearch
                 'url'   => get_permalink($post),
                 'type'  => $this->typeLabel($post->post_type),
                 'thumb' => $thumb ?: '',
+                'query' => $q,
             ];
         }
         wp_reset_postdata();
