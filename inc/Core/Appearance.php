@@ -81,6 +81,8 @@ final class Appearance
         if (is_admin()) {
             echo '.esp-theme-preview__btn,.esp-btn--gold{border-radius:var(--esp-button-radius);}';
             echo '.esp-theme-preview__page strong{font-weight:var(--esp-heading-weight);}';
+        } elseif (Options::bool('ux.reduced_motion', false)) {
+            echo '*{animation:none!important;transition:none!important;scroll-behavior:auto!important;}';
         }
         echo '</style>' . "\n";
     }

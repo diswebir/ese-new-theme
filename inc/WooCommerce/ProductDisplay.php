@@ -436,6 +436,11 @@ final class ProductDisplay
         if ($ship !== '') {
             echo '<p class="esp-product-note">' . esc_html($ship) . '</p>';
         }
+
+        $tax = Options::string('shop.tax_note');
+        if ($tax !== '') {
+            echo '<p class="esp-product-note">' . esc_html($tax) . '</p>';
+        }
     }
 
     public function relatedProjects(): void

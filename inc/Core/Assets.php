@@ -102,6 +102,7 @@ final class Assets
                 'loop'     => Options::bool('home.hero_loop', true),
             ],
             'copied'  => __('لینک کپی شد', 'erfansanat-pro'),
+            'externalBlank' => Options::bool('ux.external_blank', false),
         ]);
     }
 
@@ -120,10 +121,11 @@ final class Assets
         $isPanel = $this->isPanelScreen();
 
         if ($isPanel) {
+            wp_enqueue_style('dashicons');
             wp_enqueue_style(
                 'esp-panel',
                 ERFAN_SANAT_PRO_URI . 'assets/css/panel.css',
-                ['esp-admin', 'dashicons'],
+                ['dashicons', 'esp-admin'],
                 $this->version(ERFAN_SANAT_PRO_DIR . 'assets/css/panel.css')
             );
         }

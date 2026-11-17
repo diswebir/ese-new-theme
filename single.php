@@ -59,7 +59,13 @@ $sidebar = esp_bool('blog.sidebar', true);
                     esp_link_pages();
                     ?>
                 </div>
+                <?php if (esp_bool('blog.show_tags', false)) : ?>
+                    <p class="esp-entry__tags"><?php the_tags('', '، '); ?></p>
+                <?php endif; ?>
                 <?php
+                if (esp_bool('blog.share', false)) {
+                    ErfanSanatPro\Core\Front::share((string) get_permalink(), get_the_title());
+                }
                 if (comments_open() || get_comments_number()) {
                     comments_template();
                 }

@@ -236,7 +236,8 @@ final class Front
         $ctaText = Options::string('header.cta_text', __('درخواست مشاوره', 'erfansanat-pro'));
         $ctaUrl  = Options::string('header.cta_url');
         if ($ctaText !== '') {
-            echo '<a class="esp-btn esp-btn--gold esp-header__cta" href="' . esc_url($ctaUrl !== '' ? $ctaUrl : home_url('/contact')) . '">' . esc_html($ctaText) . '</a>';
+            $ctaTarget = Options::bool('header.cta_newtab', false) ? ' target="_blank" rel="noopener"' : '';
+            echo '<a class="esp-btn esp-btn--gold esp-header__cta" href="' . esc_url($ctaUrl !== '' ? $ctaUrl : home_url('/contact')) . '"' . $ctaTarget . '>' . esc_html($ctaText) . '</a>';
         }
 
         echo '</div></div>';
@@ -410,7 +411,10 @@ final class Front
             exit;
         }
 
-        $to = Options::string('contact.email');
+        $to = Options::string('contact.form_to');
+        if ($to === '' || !is_email($to)) {
+            $to = Options::string('contact.email');
+        }
         if ($to === '' || !is_email($to)) {
             $to = (string) get_option('admin_email');
         }

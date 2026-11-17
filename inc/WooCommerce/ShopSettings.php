@@ -44,6 +44,28 @@ final class ShopSettings
         add_action('woocommerce_before_shop_loop', [$this, 'maybeStripLoopChrome'], 1);
         add_action('woocommerce_before_quantity_input_field', [$this, 'qtyOpen']);
         add_action('woocommerce_after_quantity_input_field', [$this, 'qtyClose']);
+        add_action('woocommerce_before_cart', [$this, 'cartNote']);
+        add_action('woocommerce_before_checkout_form', [$this, 'checkoutNote']);
+    }
+
+    public function cartNote(): void
+    {
+        $note = Options::string('pages.cart_note');
+        if ($note === '') {
+            return;
+        }
+
+        echo '<p class="esp-woo-note">' . esc_html($note) . '</p>';
+    }
+
+    public function checkoutNote(): void
+    {
+        $note = Options::string('pages.checkout_note');
+        if ($note === '') {
+            return;
+        }
+
+        echo '<p class="esp-woo-note">' . esc_html($note) . '</p>';
     }
 
     public function defaultOrderby(string $orderby): string

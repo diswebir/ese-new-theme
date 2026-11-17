@@ -430,6 +430,21 @@
     }, 4200);
   }
 
+  function externalBlank() {
+    if (!cfg.externalBlank) return;
+    qsa('a[href^="http"]').forEach((a) => {
+      try {
+        const url = new URL(a.href);
+        if (url.origin !== window.location.origin) {
+          a.setAttribute('target', '_blank');
+          a.setAttribute('rel', 'noopener');
+        }
+      } catch (e) {
+        /* ignore */
+      }
+    });
+  }
+
   preloader();
   stickyHeader();
   drawer();
@@ -446,4 +461,5 @@
   backToTop();
   cookieBar();
   copyLink();
+  externalBlank();
 })();

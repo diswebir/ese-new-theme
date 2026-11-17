@@ -79,6 +79,8 @@ final class Options
                 'bale'             => '',
                 'rubika'           => '',
                 'map_link'         => '',
+                'form_to'          => '',
+                'form_success'     => '',
             ],
             'header' => [
                 'show_topbar'        => true,
@@ -99,6 +101,7 @@ final class Options
                 'topbar_link'        => '',
                 'topbar_link_text'   => '',
                 'mega_featured'      => true,
+                'cta_newtab'         => false,
             ],
             'announcement' => [
                 'enable' => false,
@@ -135,6 +138,9 @@ final class Options
                 'whatsapp_position'    => 'left',
                 'whatsapp_label'       => 'واتساپ',
                 'scroll_top_position'  => 'left',
+                'external_blank'       => false,
+                'reduced_motion'       => false,
+                'redirect_404'         => false,
             ],
             'home' => [
                 'hero_enable'     => true,
@@ -227,6 +233,8 @@ final class Options
                 'show_stock'              => false,
                 'qty_buttons'             => true,
                 'tabs_default'            => 'description',
+                'new_days'                => 0,
+                'tax_note'                => '',
             ],
             'projects' => [
                 'per_page'              => 9,
@@ -266,6 +274,8 @@ final class Options
                 'show_comments'   => false,
                 'empty_text'      => 'مقاله‌ای منتشر نشده است.',
                 'reading_time'    => false,
+                'show_tags'       => false,
+                'share'           => false,
             ],
             'search' => [
                 'placeholder'  => 'جستجوی محصول، پروژه یا مقاله…',
@@ -298,6 +308,14 @@ final class Options
                 'contact_show_map'    => true,
                 '404_image'           => 0,
                 '404_show_search'     => true,
+                'account_title'       => 'حساب کاربری',
+                'account_intro'       => '',
+                'cart_note'           => '',
+                'checkout_note'       => '',
+                'refund_title'        => 'بازگشت کالا',
+                'refund_intro'        => '',
+                'landing_title'       => '',
+                'landing_cta'         => 'درخواست مشاوره',
             ],
             'legal' => [
                 'cookie_enable' => false,
@@ -338,6 +356,7 @@ final class Options
                 'breadcrumbs'    => true,
                 'geo_region'     => 'IR-ES',
                 'geo_placename'  => 'اصفهان',
+                'schema_type'    => 'organization',
             ],
             'appearance' => [
                 'primary'        => '#00b140',
@@ -370,6 +389,19 @@ final class Options
                 'comments_css'     => true,
                 'lazy_iframes'     => true,
                 'jquery_front'     => false,
+            ],
+            'login' => [
+                'logo' => 0,
+                'bg'   => 0,
+            ],
+            'mail' => [
+                'from_name'  => '',
+                'from_email' => '',
+            ],
+            'security' => [
+                'generic_login'       => false,
+                'block_author_enum'   => false,
+                'disable_rest_users'  => false,
             ],
             'scripts' => [
                 'gtm_id'      => '',

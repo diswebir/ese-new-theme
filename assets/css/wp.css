@@ -664,6 +664,16 @@
   color: #64748b;
 }
 
+.esp-woo-note {
+  margin: 0 0 1rem;
+  padding: 0.85rem 1rem;
+  background: #ecfdf3;
+  border: 1px solid #d5f5df;
+  border-radius: 1rem;
+  color: #1e293b;
+  font-size: 0.875rem;
+}
+
 @media (max-width: 900px) {
   .esp-cards--4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));

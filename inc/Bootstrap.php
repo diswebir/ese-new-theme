@@ -17,7 +17,9 @@ use ErfanSanatPro\Core\CustomCodes;
 use ErfanSanatPro\Core\Front;
 use ErfanSanatPro\Core\HreflangManager;
 use ErfanSanatPro\Core\LiveSearch;
+use ErfanSanatPro\Core\LoginBranding;
 use ErfanSanatPro\Core\Optimizer;
+use ErfanSanatPro\Core\Security;
 use ErfanSanatPro\Core\Seo;
 use ErfanSanatPro\Core\Setup;
 use ErfanSanatPro\Core\ViewCounter;
@@ -45,6 +47,8 @@ final class Bootstrap
         HreflangManager::instance()->hooks();
         ViewCounter::instance()->hooks();
         CustomCodes::instance()->hooks();
+        Security::instance()->hooks();
+        LoginBranding::instance()->hooks();
         ProjectsCPT::instance()->hooks();
         ProjectMetaBoxes::instance()->hooks();
         ProductMetaBoxes::instance()->hooks();

@@ -135,9 +135,11 @@ final class Panel
         echo '<div class="esp-panel__search-results" hidden></div>';
         echo '</div>';
 
+        $secId = $isDash ? '' : $this->currentSectionId($tabKey);
+
         echo '<div class="esp-panel__actions">';
         echo '<a class="esp-btn esp-btn--ghost" href="' . esc_url(home_url('/')) . '" target="_blank" rel="noopener">' . esc_html__('مشاهده سایت', 'erfansanat-pro') . '</a>';
-        if (!$isDash) {
+        if (!$isDash && $secId !== 'backup') {
             echo '<button type="button" class="esp-btn esp-btn--ghost" data-esp-reset-open>' . esc_html__('بازنشانی بخش', 'erfansanat-pro') . '</button>';
             echo '<button type="submit" form="esp-panel-form" class="esp-btn esp-btn--gold" data-esp-save>' . esc_html__('ذخیره تغییرات', 'erfansanat-pro') . '</button>';
         }
@@ -154,17 +156,45 @@ final class Panel
             }
             echo '<p class="esp-panel__nav-label">' . esc_html($clusterLabel) . '</p>';
             foreach ($items as $key => $item) {
-                $url    = admin_url('admin.php?page=' . $item['slug']);
-                $active = $key === $tabKey;
-                printf(
-                    '<a class="esp-panel__nav-item%s" href="%s"%s data-esp-nav="%s"><span class="dashicons %s"></span><span class="esp-panel__nav-text"><strong>%s</strong></span></a>',
-                    $active ? ' is-active' : '',
-                    esc_url($url),
-                    $active ? ' aria-current="page"' : '',
-                    esc_attr($key),
-                    esc_attr((string) $item['icon']),
-                    esc_html((string) $item['menu'])
-                );
+                if ($key === 'dashboard') {
+                    $url    = admin_url('admin.php?page=' . $item['slug']);
+                    $active = $key === $tabKey;
+                    printf(
+                        '<a class="esp-panel__nav-item%s" href="%s"%s data-esp-nav="%s"><span class="dashicons %s" aria-hidden="true"></span><span class="esp-panel__nav-text"><strong>%s</strong></span></a>',
+                        $active ? ' is-active' : '',
+                        esc_url($url),
+                        $active ? ' aria-current="page"' : '',
+                        esc_attr($key),
+                        esc_attr((string) $item['icon']),
+                        esc_html((string) $item['menu'])
+                    );
+                    continue;
+                }
+
+                $sections = PanelSchema::sections($key);
+                $open     = $key === $tabKey;
+                echo '<details class="esp-nav-acc"' . ($open ? ' open' : '') . '>';
+                echo '<summary class="esp-nav-acc__sum' . ($open ? ' is-current' : '') . '">';
+                echo '<span class="dashicons ' . esc_attr((string) $item['icon']) . '" aria-hidden="true"></span>';
+                echo '<span class="esp-panel__nav-text"><strong>' . esc_html((string) $item['menu']) . '</strong></span>';
+                echo '<span class="dashicons dashicons-arrow-down-alt2 esp-nav-acc__chev" aria-hidden="true"></span>';
+                echo '</summary>';
+                echo '<div class="esp-nav-acc__subs">';
+                foreach ($sections as $section) {
+                    $sid  = (string) ($section['id'] ?? '');
+                    $url  = admin_url('admin.php?page=' . $item['slug'] . ($sid !== '' ? '&sec=' . rawurlencode($sid) : ''));
+                    $on   = $open && $sid === $secId;
+                    printf(
+                        '<a class="esp-nav-sub%s" href="%s"%s data-esp-nav="%s" data-esp-sec="%s">%s</a>',
+                        $on ? ' is-active' : '',
+                        esc_url($url),
+                        $on ? ' aria-current="page"' : '',
+                        esc_attr($key),
+                        esc_attr($sid),
+                        esc_html((string) $section['title'])
+                    );
+                }
+                echo '</div></details>';
             }
         }
         echo '</nav>';
@@ -174,25 +204,25 @@ final class Panel
         echo '<div class="esp-toast" data-esp-toast hidden></div>';
 
         echo '<header class="esp-panel__pagehead">';
-        echo '<p class="esp-kicker">' . esc_html((string) ($clusters[$tab['cluster'] ?? ''] ?? __('تنظیمات قالب', 'erfansanat-pro'))) . '</p>';
-        echo '<h1>' . esc_html((string) $tab['title']) . '</h1>';
-        if (!empty($tab['subtitle'])) {
-            echo '<p class="esp-lede">' . esc_html((string) $tab['subtitle']) . '</p>';
+        $section  = $isDash ? null : PanelSchema::section($tabKey, $secId);
+        $secTitle = is_array($section) ? (string) ($section['title'] ?? '') : '';
+        $lede     = is_array($section) ? (string) ($section['description'] ?? '') : (string) ($tab['subtitle'] ?? '');
+        echo '<p class="esp-kicker">' . esc_html((string) ($tab['menu'] ?? __('تنظیمات قالب', 'erfansanat-pro'))) . '</p>';
+        echo '<h1>' . esc_html($secTitle !== '' ? $secTitle : (string) $tab['title']) . '</h1>';
+        if ($lede !== '') {
+            echo '<p class="esp-lede">' . esc_html($lede) . '</p>';
         }
         echo '</header>';
 
         if ($isDash) {
             $this->renderDashboard();
         } else {
-            $this->renderForm($tabKey, (string) $tab['slug']);
-            if ($tabKey === 'tools') {
-                $this->renderBackup();
-            }
+            $this->renderForm($tabKey, (string) $tab['slug'], $secId);
         }
 
         echo '</div></div>';
 
-        if (!$isDash) {
+        if (!$isDash && $secId !== 'backup') {
             echo '<footer class="esp-panel__dock">';
             echo '<span class="esp-panel__dock-status" data-esp-dirty-label>' . esc_html__('همه تغییرات ذخیره شده‌اند', 'erfansanat-pro') . '</span>';
             echo '<span class="esp-panel__dock-hint">' . esc_html__('Ctrl / ⌘ + S برای ذخیره سریع', 'erfansanat-pro') . '</span>';
@@ -219,48 +249,46 @@ final class Panel
         echo '</div></div>';
     }
 
-    private function renderForm(string $tabKey, string $slug): void
+    private function renderForm(string $tabKey, string $slug, string $secId = ''): void
     {
-        $sections = PanelSchema::sections($tabKey);
+        $section = PanelSchema::section($tabKey, $secId);
+        if ($section === null) {
+            return;
+        }
 
-        if (count($sections) > 2) {
-            echo '<nav class="esp-toc" aria-label="' . esc_attr__('بخش‌های این صفحه', 'erfansanat-pro') . '">';
-            foreach ($sections as $i => $section) {
-                $id = 'esp-sec-' . $i;
-                echo '<a href="#' . esc_attr($id) . '">' . esc_html((string) $section['title']) . '</a>';
-            }
-            echo '</nav>';
+        $secId = (string) ($section['id'] ?? $secId);
+
+        if ($secId === 'backup') {
+            $this->renderBackup();
+            return;
         }
 
         echo '<form id="esp-panel-form" class="esp-panel__form" method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
         echo '<input type="hidden" name="action" value="esp_save_panel" />';
         echo '<input type="hidden" name="esp_tab" value="' . esc_attr($tabKey) . '" />';
         echo '<input type="hidden" name="esp_page" value="' . esc_attr($slug) . '" />';
+        echo '<input type="hidden" name="esp_sec" value="' . esc_attr($secId) . '" />';
         wp_nonce_field('esp_save_panel', 'esp_panel_nonce');
 
         Fields::setContext('post');
 
-        if ($tabKey === 'appearance') {
+        if ($tabKey === 'appearance' && $secId === 'colors') {
             $this->renderAppearancePreview();
         }
 
-        foreach ($sections as $i => $section) {
-            $id = 'esp-sec-' . $i;
-            echo '<section class="esp-card" id="' . esc_attr($id) . '">';
-            echo '<header class="esp-card__head">';
-            echo '<h2>' . esc_html((string) $section['title']) . '</h2>';
-            if (!empty($section['description'])) {
-                echo '<p>' . esc_html((string) $section['description']) . '</p>';
-            }
-            echo '</header><div class="esp-card__body"><div class="esp-grid esp-grid--2">';
+        echo '<section class="esp-card" id="esp-sec-' . esc_attr($secId) . '">';
+        echo '<header class="esp-card__head">';
+        echo '<h2>' . esc_html((string) $section['title']) . '</h2>';
+        if (!empty($section['description'])) {
+            echo '<p>' . esc_html((string) $section['description']) . '</p>';
+        }
+        echo '</header><div class="esp-card__body"><div class="esp-grid esp-grid--2">';
 
-            foreach ($section['fields'] as $field) {
-                $this->renderField($field);
-            }
-
-            echo '</div></div></section>';
+        foreach ($section['fields'] as $field) {
+            $this->renderField($field);
         }
 
+        echo '</div></div></section>';
         echo '</form>';
     }
 
@@ -544,6 +572,7 @@ final class Panel
 
         $tabKey = sanitize_key((string) ($_POST['esp_tab'] ?? ''));
         $page   = sanitize_key((string) ($_POST['esp_page'] ?? 'esp-panel'));
+        $sec    = sanitize_key((string) ($_POST['esp_sec'] ?? ''));
         $tabs   = PanelSchema::tabs();
 
         if (!isset($tabs[$tabKey]) || $tabKey === 'dashboard') {
@@ -551,36 +580,44 @@ final class Panel
             exit;
         }
 
-        $all    = Options::all();
-        $posted = isset($_POST['esp']) && is_array($_POST['esp']) ? wp_unslash($_POST['esp']) : [];
-
-        if (!empty($_POST['esp_reset'])) {
-            $defaults = Options::defaults();
-            foreach (PanelSchema::sections($tabKey) as $section) {
-                foreach ($section['fields'] as $field) {
-                    $this->setPath($all, (string) $field['key'], $this->pathValue($defaults, (string) $field['key']));
-                }
-            }
-            Options::save($all);
-            update_option(self::MODIFIED_KEY, time(), false);
-            wp_safe_redirect(admin_url('admin.php?page=' . $page . '&reset=1'));
+        $section = PanelSchema::section($tabKey, $sec);
+        if ($section === null) {
+            wp_safe_redirect(admin_url('admin.php?page=' . $page));
             exit;
         }
 
-        foreach (PanelSchema::sections($tabKey) as $section) {
-            foreach ($section['fields'] as $field) {
-                $key   = (string) $field['key'];
-                $type  = (string) $field['type'];
-                $raw   = $this->pathValue($posted, $key);
-                $clean = $this->sanitizeField($type, $raw, $field, $key);
-                $this->setPath($all, $key, $clean);
+        $sec     = (string) ($section['id'] ?? $sec);
+        $all     = Options::all();
+        $posted  = isset($_POST['esp']) && is_array($_POST['esp']) ? wp_unslash($_POST['esp']) : [];
+        $fields  = is_array($section['fields'] ?? null) ? $section['fields'] : [];
+        $redirect = admin_url('admin.php?page=' . $page);
+        if ($sec !== '') {
+            $redirect = add_query_arg('sec', $sec, $redirect);
+        }
+
+        if (!empty($_POST['esp_reset'])) {
+            $defaults = Options::defaults();
+            foreach ($fields as $field) {
+                $this->setPath($all, (string) $field['key'], $this->pathValue($defaults, (string) $field['key']));
             }
+            Options::save($all);
+            update_option(self::MODIFIED_KEY, time(), false);
+            wp_safe_redirect(add_query_arg('reset', '1', $redirect));
+            exit;
+        }
+
+        foreach ($fields as $field) {
+            $key   = (string) $field['key'];
+            $type  = (string) $field['type'];
+            $raw   = $this->pathValue($posted, $key);
+            $clean = $this->sanitizeField($type, $raw, $field, $key);
+            $this->setPath($all, $key, $clean);
         }
 
         Options::save($all);
         update_option(self::MODIFIED_KEY, time(), false);
 
-        wp_safe_redirect(admin_url('admin.php?page=' . $page . '&updated=1'));
+        wp_safe_redirect(add_query_arg('updated', '1', $redirect));
         exit;
     }
 
@@ -589,6 +626,12 @@ final class Panel
      */
     private function sanitizeField(string $type, mixed $raw, array $field, string $key = ''): mixed
     {
+        if (in_array($key, ['mail.from_email', 'contact.form_to', 'pages.recruitment_email'], true)) {
+            $email = sanitize_email(is_scalar($raw) ? (string) $raw : '');
+
+            return $email;
+        }
+
         if ($key === 'contact.map_embed') {
             $html = is_scalar($raw) ? (string) $raw : '';
 
@@ -842,5 +885,26 @@ final class Panel
         }
 
         return '';
+    }
+
+    private function currentSectionId(string $tabKey): string
+    {
+        $ids = [];
+        foreach (PanelSchema::sections($tabKey) as $section) {
+            $id = (string) ($section['id'] ?? '');
+            if ($id !== '') {
+                $ids[] = $id;
+            }
+        }
+        if ($ids === []) {
+            return '';
+        }
+
+        $sec = isset($_GET['sec']) ? sanitize_key((string) wp_unslash($_GET['sec'])) : '';
+        if ($sec !== '' && in_array($sec, $ids, true)) {
+            return $sec;
+        }
+
+        return $ids[0];
     }
 }

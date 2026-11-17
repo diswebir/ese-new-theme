@@ -688,10 +688,12 @@
       }
 
       results.innerHTML = hits
-        .map(
-          (item) =>
-            `<a href="${espAdmin.panelBase}${encodeURIComponent(item.slug)}"><strong>${escapeHtml(item.label)}</strong><small>${escapeHtml(item.title)}${item.section ? ' · ' + escapeHtml(item.section) : ''}</small></a>`
-        )
+        .map((item) => {
+          const href =
+            item.href ||
+            `${espAdmin.panelBase}${encodeURIComponent(item.slug)}${item.sec ? '&sec=' + encodeURIComponent(item.sec) : ''}`;
+          return `<a href="${href}"><strong>${escapeHtml(item.label)}</strong><small>${escapeHtml(item.title)}${item.section ? ' · ' + escapeHtml(item.section) : ''}</small></a>`;
+        })
         .join('');
       results.hidden = false;
     };

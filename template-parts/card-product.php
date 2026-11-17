@@ -32,6 +32,15 @@ $thumb     = get_the_post_thumbnail($id, 'esp-card', [
     <a href="<?php echo esc_url((string) $permalink); ?>" class="card-light group flex h-full flex-col overflow-hidden rounded-[1.5rem]">
         <div class="relative h-52 overflow-hidden">
             <?php echo $thumb !== '' ? $thumb : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+            <?php
+            $newDays = esp_int('shop.new_days', 0);
+            $isNew   = $newDays > 0 && (time() - (int) get_post_time('U', true, $id)) <= $newDays * DAY_IN_SECONDS;
+            if ($isNew) :
+                ?>
+                <span class="absolute right-3.5 top-3.5 rounded-full bg-slate-900 px-3 py-1 text-[10.5px] font-bold text-white">
+                    <?php esc_html_e('جدید', 'erfansanat-pro'); ?>
+                </span>
+            <?php endif; ?>
             <?php if (esp_bool('shop.sale_badge', true) && ProductDisplay::isSale($product, $id)) : ?>
                 <span class="absolute left-3.5 top-3.5 rounded-full bg-emerald-600 px-3 py-1 text-[10.5px] font-bold text-white shadow-lg shadow-emerald-600/25 backdrop-blur-md">
                     <?php echo esc_html(esp_string('shop.sale_badge_text', __('فروش ویژه', 'erfansanat-pro'))); ?>

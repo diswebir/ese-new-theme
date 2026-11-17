@@ -108,7 +108,7 @@ final class Seo
 
         $data = [
             '@context' => 'https://schema.org',
-            '@type'    => 'Organization',
+            '@type'    => Options::string('seo.schema_type', 'organization') === 'localbusiness' ? 'LocalBusiness' : 'Organization',
             'name'     => $this->siteName(),
             'url'      => home_url('/'),
         ];

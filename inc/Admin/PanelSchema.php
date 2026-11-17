@@ -161,9 +161,13 @@ final class PanelSchema
             }
 
             foreach (self::sections($tabKey) as $section) {
+                $sec  = (string) ($section['id'] ?? '');
+                $href = admin_url('admin.php?page=' . $tab['slug'] . ($sec !== '' ? '&sec=' . rawurlencode($sec) : ''));
                 $index[] = [
                     'tab'     => $tabKey,
                     'slug'    => (string) $tab['slug'],
+                    'sec'     => $sec,
+                    'href'    => $href,
                     'title'   => (string) $tab['menu'],
                     'section' => (string) $section['title'],
                     'label'   => (string) $section['title'],
@@ -174,6 +178,8 @@ final class PanelSchema
                     $index[] = [
                         'tab'     => $tabKey,
                         'slug'    => (string) $tab['slug'],
+                        'sec'     => $sec,
+                        'href'    => $href,
                         'title'   => (string) $tab['menu'],
                         'section' => (string) $section['title'],
                         'label'   => (string) $field['label'],
@@ -191,7 +197,7 @@ final class PanelSchema
      */
     public static function sections(string $tab): array
     {
-        return match ($tab) {
+        $sections = match ($tab) {
             'brand'      => self::brand(),
             'company'    => self::company(),
             'chrome'     => self::chrome(),
@@ -206,6 +212,54 @@ final class PanelSchema
             'tools'      => self::tools(),
             default      => [],
         };
+
+        $ids = self::idsFor($tab);
+        foreach ($sections as $i => $section) {
+            if (!is_array($section)) {
+                continue;
+            }
+            $sections[$i]['id'] = $ids[$i] ?? ('s' . $i);
+        }
+
+        return $sections;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public static function idsFor(string $tab): array
+    {
+        return match ($tab) {
+            'brand'      => ['logo', 'contact', 'social', 'sales'],
+            'company'    => ['legal', 'factory'],
+            'chrome'     => ['header', 'announcement', 'mobile', 'footer'],
+            'home'       => ['hero', 'about', 'listings', 'stats', 'media', 'skin'],
+            'shop'       => ['loop', 'single', 'qty', 'card'],
+            'projects'   => ['archive'],
+            'pages'      => ['blog', 'search', 'contact404', 'corporate', 'legal', 'account', 'commerce', 'landing'],
+            'seo'        => ['hreflang', 'social', 'views', 'meta'],
+            'appearance' => ['colors', 'layout'],
+            'optimizer'  => ['cleanup'],
+            'scripts'    => ['tracking', 'custom', 'pixels'],
+            'tools'      => ['maintenance', 'backup', 'security', 'login', 'mail'],
+            default      => [],
+        };
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public static function section(string $tab, string $id): ?array
+    {
+        foreach (self::sections($tab) as $section) {
+            if (($section['id'] ?? '') === $id) {
+                return $section;
+            }
+        }
+
+        $all = self::sections($tab);
+
+        return $all[0] ?? null;
     }
 
     /**
@@ -337,6 +391,7 @@ final class PanelSchema
                     ['key' => 'header.topbar_link', 'type' => 'url', 'label' => __('لینک نوار بالا', 'erfansanat-pro'), 'depends' => 'header.show_topbar'],
                     ['key' => 'header.topbar_link_text', 'type' => 'text', 'label' => __('متن لینک نوار بالا', 'erfansanat-pro'), 'depends' => 'header.show_topbar'],
                     ['key' => 'header.mega_featured', 'type' => 'toggle', 'label' => __('محصول ویژه در مگامنو', 'erfansanat-pro')],
+                    ['key' => 'header.cta_newtab', 'type' => 'toggle', 'label' => __('باز شدن دکمه مشاوره در تب جدید', 'erfansanat-pro')],
                 ],
             ],
             [
@@ -379,6 +434,8 @@ final class PanelSchema
                             'right' => __('راست', 'erfansanat-pro'),
                         ],
                     ],
+                    ['key' => 'ux.external_blank', 'type' => 'toggle', 'label' => __('لینک‌های خارجی در تب جدید', 'erfansanat-pro')],
+                    ['key' => 'ux.reduced_motion', 'type' => 'toggle', 'label' => __('کاهش انیمیشن برای دسترسی‌پذیری', 'erfansanat-pro')],
                 ],
             ],
             [
@@ -621,6 +678,8 @@ final class PanelSchema
                     ['key' => 'shop.shipping_note', 'type' => 'text', 'label' => __('یادداشت ارسال', 'erfansanat-pro'), 'class' => 'esp-field--full'],
                     ['key' => 'shop.related_projects_count', 'type' => 'number', 'label' => __('تعداد پروژه‌های مرتبط محصول', 'erfansanat-pro'), 'min' => 1, 'max' => 12],
                     ['key' => 'shop.show_stock', 'type' => 'toggle', 'label' => __('نمایش وضعیت موجودی', 'erfansanat-pro')],
+                    ['key' => 'shop.new_days', 'type' => 'number', 'label' => __('نشان «جدید» تا چند روز پس از انتشار', 'erfansanat-pro'), 'min' => 0, 'max' => 90, 'help' => __('۰ یعنی نشان جدید خاموش است.', 'erfansanat-pro')],
+                    ['key' => 'shop.tax_note', 'type' => 'text', 'label' => __('یادداشت مالیات زیر قیمت', 'erfansanat-pro'), 'class' => 'esp-field--full'],
                     [
                         'key'     => 'shop.tabs_default',
                         'type'    => 'select',
@@ -713,6 +772,8 @@ final class PanelSchema
                     ['key' => 'blog.show_comments', 'type' => 'toggle', 'label' => __('نمایش تعداد دیدگاه', 'erfansanat-pro')],
                     ['key' => 'blog.empty_text', 'type' => 'text', 'label' => __('متن آرشیو خالی', 'erfansanat-pro'), 'class' => 'esp-field--full'],
                     ['key' => 'blog.reading_time', 'type' => 'toggle', 'label' => __('زمان مطالعه تقریبی', 'erfansanat-pro')],
+                    ['key' => 'blog.show_tags', 'type' => 'toggle', 'label' => __('نمایش برچسب‌ها در مطلب', 'erfansanat-pro')],
+                    ['key' => 'blog.share', 'type' => 'toggle', 'label' => __('دکمه‌های اشتراک مطلب', 'erfansanat-pro')],
                 ],
             ],
             [
@@ -772,6 +833,32 @@ final class PanelSchema
                     ['key' => 'legal.refund_url', 'type' => 'url', 'label' => __('لینک بازگشت کالا', 'erfansanat-pro')],
                 ],
             ],
+            [
+                'title'       => __('حساب کاربری', 'erfansanat-pro'),
+                'description' => __('عنوان و مقدمهٔ صفحه حساب ووکامرس وقتی اسکین رفرنس موجود نباشد.', 'erfansanat-pro'),
+                'fields'      => [
+                    ['key' => 'pages.account_title', 'type' => 'text', 'label' => __('عنوان حساب کاربری', 'erfansanat-pro')],
+                    ['key' => 'pages.account_intro', 'type' => 'textarea', 'label' => __('مقدمه حساب کاربری', 'erfansanat-pro'), 'class' => 'esp-field--full'],
+                ],
+            ],
+            [
+                'title'       => __('سبد و تسویه', 'erfansanat-pro'),
+                'description' => __('یادداشت بالای سبد و تسویه. روی اسکین رفرنس اثر نمی‌گذارد مگر فیلد پر شود.', 'erfansanat-pro'),
+                'fields'      => [
+                    ['key' => 'pages.cart_note', 'type' => 'textarea', 'label' => __('یادداشت سبد خرید', 'erfansanat-pro'), 'class' => 'esp-field--full'],
+                    ['key' => 'pages.checkout_note', 'type' => 'textarea', 'label' => __('یادداشت تسویه حساب', 'erfansanat-pro'), 'class' => 'esp-field--full'],
+                    ['key' => 'pages.refund_title', 'type' => 'text', 'label' => __('عنوان بازگشت کالا', 'erfansanat-pro')],
+                    ['key' => 'pages.refund_intro', 'type' => 'textarea', 'label' => __('مقدمه بازگشت کالا', 'erfansanat-pro'), 'class' => 'esp-field--full'],
+                ],
+            ],
+            [
+                'title'       => __('لندینگ', 'erfansanat-pro'),
+                'description' => __('قالب برگه لندینگ (template-landing.php).', 'erfansanat-pro'),
+                'fields'      => [
+                    ['key' => 'pages.landing_title', 'type' => 'text', 'label' => __('عنوان لندینگ', 'erfansanat-pro')],
+                    ['key' => 'pages.landing_cta', 'type' => 'text', 'label' => __('متن دکمه لندینگ', 'erfansanat-pro')],
+                ],
+            ],
         ];
     }
 
@@ -829,6 +916,15 @@ final class PanelSchema
                     ['key' => 'seo.breadcrumbs', 'type' => 'toggle', 'label' => __('نشان‌دادن مسیر صفحه (breadcrumb)', 'erfansanat-pro')],
                     ['key' => 'seo.geo_region', 'type' => 'text', 'label' => __('کد منطقه geo.region', 'erfansanat-pro'), 'placeholder' => 'IR-ES', 'dir' => 'ltr'],
                     ['key' => 'seo.geo_placename', 'type' => 'text', 'label' => __('نام مکان geo.placename', 'erfansanat-pro')],
+                    [
+                        'key'     => 'seo.schema_type',
+                        'type'    => 'select',
+                        'label'   => __('نوع JSON-LD سازمان', 'erfansanat-pro'),
+                        'choices' => [
+                            'organization'  => __('Organization', 'erfansanat-pro'),
+                            'localbusiness' => __('LocalBusiness', 'erfansanat-pro'),
+                        ],
+                    ],
                 ],
             ],
         ];
@@ -957,6 +1053,39 @@ final class PanelSchema
                     ['key' => 'maintenance.title', 'type' => 'text', 'label' => __('عنوان', 'erfansanat-pro'), 'depends' => 'maintenance.enable'],
                     ['key' => 'maintenance.text', 'type' => 'textarea', 'label' => __('متن', 'erfansanat-pro'), 'class' => 'esp-field--full', 'depends' => 'maintenance.enable'],
                     ['key' => 'maintenance.button', 'type' => 'text', 'label' => __('متن دکمه تماس', 'erfansanat-pro'), 'depends' => 'maintenance.enable'],
+                ],
+            ],
+            [
+                'title'       => __('خروجی و ورود تنظیمات', 'erfansanat-pro'),
+                'description' => __('فایل JSON برای پشتیبان یا انتقال بین محیط‌ها.', 'erfansanat-pro'),
+                'fields'      => [],
+            ],
+            [
+                'title'       => __('امنیت فرانت', 'erfansanat-pro'),
+                'description' => __('کاهش افشای اطلاعات ورود و فهرست کاربران. پیش‌فرض خاموش.', 'erfansanat-pro'),
+                'fields'      => [
+                    ['key' => 'security.generic_login', 'type' => 'toggle', 'label' => __('پیام خطای ورود عمومی', 'erfansanat-pro'), 'help' => __('به‌جای «نام کاربری اشتباه» یک متن خنثی نشان می‌دهد.', 'erfansanat-pro')],
+                    ['key' => 'security.block_author_enum', 'type' => 'toggle', 'label' => __('مسدود کردن ?author= برای فهرست نویسنده‌ها', 'erfansanat-pro')],
+                    ['key' => 'security.disable_rest_users', 'type' => 'toggle', 'label' => __('بستن REST کاربران برای مهمان', 'erfansanat-pro')],
+                    ['key' => 'ux.redirect_404', 'type' => 'toggle', 'label' => __('ریدایرکت ۴۰۴ به خانه', 'erfansanat-pro'), 'help' => __('اگر صفحه ۴۰۴ سفارشی می‌خواهید خاموش بماند.', 'erfansanat-pro')],
+                ],
+            ],
+            [
+                'title'       => __('صفحه ورود وردپرس', 'erfansanat-pro'),
+                'description' => __('برندینگ wp-login.php بدون افزونه.', 'erfansanat-pro'),
+                'fields'      => [
+                    ['key' => 'login.logo', 'type' => 'media', 'label' => __('لوگوی صفحه ورود', 'erfansanat-pro')],
+                    ['key' => 'login.bg', 'type' => 'media', 'label' => __('پس‌زمینه صفحه ورود', 'erfansanat-pro')],
+                ],
+            ],
+            [
+                'title'       => __('فرستنده ایمیل', 'erfansanat-pro'),
+                'description' => __('نام و آدرس From برای wp_mail. خالی = پیش‌فرض وردپرس.', 'erfansanat-pro'),
+                'fields'      => [
+                    ['key' => 'mail.from_name', 'type' => 'text', 'label' => __('نام فرستنده', 'erfansanat-pro')],
+                    ['key' => 'mail.from_email', 'type' => 'text', 'label' => __('ایمیل فرستنده', 'erfansanat-pro'), 'dir' => 'ltr', 'inputmode' => 'email'],
+                    ['key' => 'contact.form_to', 'type' => 'text', 'label' => __('گیرنده فرم‌ها / خبرنامه', 'erfansanat-pro'), 'dir' => 'ltr', 'inputmode' => 'email', 'help' => __('اگر خالی باشد از ایمیل تماس یا مدیر استفاده می‌شود.', 'erfansanat-pro')],
+                    ['key' => 'contact.form_success', 'type' => 'text', 'label' => __('پیام موفقیت فرم تماس', 'erfansanat-pro')],
                 ],
             ],
         ];

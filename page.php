@@ -30,6 +30,8 @@ if (ErfanSanatPro\Core\Storefront::printCurrent()) {
                         'faq'         => 'pages.faq_title',
                         'licenses'    => 'pages.licenses_title',
                         'recruitment' => 'pages.recruitment_title',
+                        'account'     => 'pages.account_title',
+                        'refund'      => 'pages.refund_title',
                     ];
                     foreach ($map as $slug => $key) {
                         if (!is_page($slug)) {
@@ -45,6 +47,8 @@ if (ErfanSanatPro\Core\Storefront::printCurrent()) {
                         'about'    => 'pages.about_intro',
                         'services' => 'pages.services_intro',
                         'faq'      => 'pages.faq_intro',
+                        'account'  => 'pages.account_intro',
+                        'refund'   => 'pages.refund_intro',
                     ];
                     foreach ($intros as $slug => $key) {
                         if (!is_page($slug)) {
