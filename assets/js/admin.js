@@ -648,18 +648,6 @@
     });
   };
 
-  document.addEventListener('DOMContentLoaded', () => {
-    bindMedia();
-    bindFileUrl();
-    bindGallery();
-    bindRepeater();
-    bindRelation();
-    bindTerms();
-    bindColor();
-    bindCopy();
-    bindPanel();
-  });
-
   const bindCopy = () => {
     on(document, 'click', '[data-esp-copy]', async (e, btn) => {
       e.preventDefault();
@@ -838,18 +826,18 @@
 
     const saveForm = (asReset = false) => {
       if (!form || saving) {
-        return;
+        return Promise.resolve();
       }
       if (form.hasAttribute('data-esp-confirm-code') && !asReset && !codeArmed) {
         if (codeModal) {
           codeModal.hidden = false;
         } else if (!window.confirm(i18n.codeConfirm || '')) {
-          return;
+          return Promise.resolve();
         } else {
           codeArmed = true;
         }
         if (!codeArmed) {
-          return;
+          return Promise.resolve();
         }
       }
       saving = true;
@@ -857,17 +845,20 @@
       fd.set('action', 'esp_save_panel');
       if (asReset) {
         fd.set('esp_reset', '1');
+      } else {
+        fd.delete('esp_reset');
       }
       document.querySelectorAll('[data-esp-save]').forEach((btn) => {
         btn.disabled = true;
         btn.dataset.label = btn.textContent || '';
         btn.textContent = i18n.saving || btn.textContent;
       });
-      fetch(ajaxUrl, { method: 'POST', body: fd, credentials: 'same-origin' })
+      const endpoint = ajaxUrl || (window.espAdmin && window.espAdmin.ajaxUrl) || '';
+      return fetch(endpoint, { method: 'POST', body: fd, credentials: 'same-origin' })
         .then((r) => r.json())
         .then((json) => {
           if (!json || !json.success) {
-            throw new Error('fail');
+            throw new Error((json && json.data && json.data.message) || 'fail');
           }
           setDirty(false);
           codeArmed = false;
@@ -875,6 +866,9 @@
           const meta = document.querySelector('[data-esp-saved-meta]');
           if (meta && json.data && json.data.saved) {
             meta.textContent = json.data.saved;
+          }
+          if (asReset && json.data && json.data.reset) {
+            window.setTimeout(() => window.location.reload(), 400);
           }
         })
         .catch(() => {
@@ -893,14 +887,22 @@
 
     if (form) {
       form.addEventListener('submit', (e) => {
-        const submitter = e.submitter;
-        if (submitter && submitter.getAttribute('name') === 'esp_reset') {
-          return;
-        }
         e.preventDefault();
-        saveForm(false);
+        e.stopPropagation();
+        const submitter = e.submitter;
+        const asReset = !!(submitter && submitter.getAttribute('name') === 'esp_reset');
+        saveForm(asReset);
       });
     }
+
+    document.querySelectorAll('[data-esp-save]').forEach((btn) => {
+      btn.setAttribute('type', 'button');
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        saveForm(false);
+      });
+    });
 
     const closeNav = () => {
       document.body.classList.remove('esp-nav-open');
@@ -1121,4 +1123,31 @@
       }
     });
   };
+
+  const onReady = (fn) => {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', fn);
+    } else {
+      fn();
+    }
+  };
+
+  onReady(() => {
+    const run = (fn) => {
+      try {
+        fn();
+      } catch (err) {
+        /* keep other binders alive */
+      }
+    };
+    run(bindPanel);
+    run(bindMedia);
+    run(bindFileUrl);
+    run(bindGallery);
+    run(bindRepeater);
+    run(bindRelation);
+    run(bindTerms);
+    run(bindColor);
+    run(bindCopy);
+  });
 })();

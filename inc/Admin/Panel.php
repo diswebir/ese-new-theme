@@ -720,7 +720,7 @@ final class Panel
     {
         $result = $this->persistPostedSection(true);
         if (($result['ok'] ?? false) !== true) {
-            wp_send_json_error(['message' => (string) ($result['message'] ?? __('ذخیره نشد.', 'erfansanat-pro'))], 403);
+            wp_send_json_error(['message' => (string) ($result['message'] ?? __('ذخیره نشد.', 'erfansanat-pro'))]);
         }
 
         $modified = (int) get_option(self::MODIFIED_KEY, time());
@@ -747,7 +747,9 @@ final class Panel
         }
 
         if ($ajax) {
-            check_ajax_referer('esp_save_panel', 'esp_panel_nonce');
+            if (!check_ajax_referer('esp_save_panel', 'esp_panel_nonce', false)) {
+                return ['ok' => false, 'message' => __('نشست منقضی شد. دوباره ذخیره کنید.', 'erfansanat-pro')];
+            }
         } else {
             check_admin_referer('esp_save_panel', 'esp_panel_nonce');
         }
