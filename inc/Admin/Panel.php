@@ -69,7 +69,7 @@ final class Panel
     public function bodyClass(string $classes): string
     {
         if ($this->currentTab() !== '') {
-            $classes .= ' esp-panel-screen folded auto-fold';
+            $classes .= ' esp-panel-screen';
         }
 
         return $classes;
@@ -147,6 +147,8 @@ final class Panel
         echo $this->navIcon('menu');
         echo '<span>' . esc_html__('بخش‌ها', 'erfansanat-pro') . '</span>';
         echo '</button>';
+        echo '<a class="esp-btn esp-btn--ghost" href="' . esc_url(admin_url('index.php')) . '">' . esc_html__('پیشخوان وردپرس', 'erfansanat-pro') . '</a>';
+        echo '<a class="esp-btn esp-btn--ghost" href="' . esc_url(admin_url('options-general.php')) . '">' . esc_html__('تنظیمات وردپرس', 'erfansanat-pro') . '</a>';
         echo '<a class="esp-btn esp-btn--ghost" href="' . esc_url(home_url('/')) . '" target="_blank" rel="noopener">' . esc_html__('مشاهده سایت', 'erfansanat-pro') . '</a>';
         if (!$isDash && $secId !== 'backup') {
             echo '<button type="button" class="esp-btn esp-btn--ghost" data-esp-reset-open>' . esc_html__('بازنشانی بخش', 'erfansanat-pro') . '</button>';
@@ -157,6 +159,9 @@ final class Panel
         echo '<div class="esp-nav-scrim" data-esp-nav-scrim hidden></div>';
         echo '<div class="esp-panel__layout">';
         echo '<nav class="esp-panel__nav" id="esp-panel-nav" aria-label="' . esc_attr__('بخش‌های قالب', 'erfansanat-pro') . '">';
+        echo '<a class="esp-panel__nav-item esp-panel__nav-back" href="' . esc_url(admin_url('index.php')) . '">';
+        echo $this->navIcon('dashboard');
+        echo '<span class="esp-panel__nav-text"><strong>' . esc_html__('بازگشت به پیشخوان', 'erfansanat-pro') . '</strong></span></a>';
         echo '<div class="esp-nav-filter">';
         echo $this->navIcon('search');
         echo '<input type="search" class="esp-nav-filter__input" data-esp-nav-filter placeholder="' . esc_attr__('فیلتر بخش‌ها…', 'erfansanat-pro') . '" autocomplete="off" />';
