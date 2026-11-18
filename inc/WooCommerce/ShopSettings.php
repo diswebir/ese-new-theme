@@ -175,8 +175,8 @@ final class ShopSettings
 
         if (is_object($product) && method_exists($product, 'get_min_purchase_quantity')) {
             $pmin = (int) $product->get_min_purchase_quantity();
-            if ($pmin > 1) {
-                $min = $pmin;
+            if ($pmin > 0) {
+                $min = max($min, $pmin);
             }
             if (method_exists($product, 'get_max_purchase_quantity')) {
                 $pmax = (int) $product->get_max_purchase_quantity();

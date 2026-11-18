@@ -148,6 +148,12 @@ final class TermMetaBoxes
         }
 
         Meta::saveInt($term_id, 'thumbnail', 'term');
+        $thumb = (int) get_term_meta($term_id, 'thumbnail', true);
+        if ($thumb > 0) {
+            update_term_meta($term_id, 'thumbnail_id', $thumb);
+        } else {
+            delete_term_meta($term_id, 'thumbnail_id');
+        }
         Meta::saveRepeaterFromPost(
             $term_id,
             'faq',

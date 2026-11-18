@@ -77,10 +77,14 @@ final class Security
             return $endpoints;
         }
 
-        unset(
-            $endpoints['/wp/v2/users'],
-            $endpoints['/wp/v2/users/(?P<id>[\\d]+)']
-        );
+        foreach (array_keys($endpoints) as $route) {
+            if (!is_string($route)) {
+                continue;
+            }
+            if ($route === '/wp/v2/users' || str_starts_with($route, '/wp/v2/users/')) {
+                unset($endpoints[$route]);
+            }
+        }
 
         return $endpoints;
     }

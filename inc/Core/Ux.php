@@ -96,9 +96,26 @@ final class Ux
             }
         }
 
-        echo '<main id="primary" class="relative bg-[#f6f8f7] pt-28 pb-16 lg:pt-36" data-esp-live-archive="shop">';
-        echo '<div class="mx-auto max-w-[1300px] px-5 lg:px-8">';
-        echo '<header class="esp-archive-head"><h1>' . esc_html(woocommerce_page_title(false) ?: __('فروشگاه', 'erfansanat-pro')) . '</h1></header>';
+        $title = woocommerce_page_title(false) ?: __('فروشگاه', 'erfansanat-pro');
+        $lede  = '';
+        $badge = __('فروشگاه', 'erfansanat-pro');
+        $crumbs = [];
+        $shopUrl = function_exists('wc_get_page_permalink') ? (string) wc_get_page_permalink('shop') : home_url('/shop/');
+        if (is_tax('product_cat')) {
+            $obj = get_queried_object();
+            $crumbs[] = ['href' => $shopUrl, 'label' => __('فروشگاه محصولات', 'erfansanat-pro')];
+            if ($obj instanceof \WP_Term) {
+                $lede = wp_strip_all_tags((string) term_description($obj));
+                $badge = $obj->name;
+                $crumbs[] = ['href' => '', 'label' => $obj->name];
+            }
+        } else {
+            $crumbs[] = ['href' => '', 'label' => $title];
+        }
+
+        echo '<main id="primary" class="relative bg-[#f6f8f7] pb-16" data-esp-live-archive="shop">';
+        Singular::hero($title, $lede, $badge, $crumbs);
+        echo '<div class="mx-auto max-w-[1300px] px-5 py-8 lg:px-8 lg:py-10">';
         self::printChips('product_cat', $terms, $current, __('همه محصولات', 'erfansanat-pro'));
         echo '<div class="esp-cards esp-cards--' . esc_attr((string) max(2, min(5, Options::int('shop.columns', 4)))) . '" data-esp-live-grid>';
         if (have_posts()) {
@@ -152,9 +169,25 @@ final class Ux
             $title = single_term_title('', false) ?: $title;
         }
 
-        echo '<main id="primary" class="relative bg-[#f6f8f7] pt-28 pb-16 lg:pt-36" data-esp-live-archive="projects">';
-        echo '<div class="mx-auto max-w-[1300px] px-5 lg:px-8">';
-        echo '<header class="esp-archive-head"><h1>' . esc_html($title) . '</h1></header>';
+        $lede  = '';
+        $badge = __('پروژه‌ها', 'erfansanat-pro');
+        $crumbs = [
+            ['href' => (string) (get_post_type_archive_link('projects') ?: home_url('/projects/')), 'label' => __('پروژه‌ها', 'erfansanat-pro')],
+        ];
+        if (is_tax()) {
+            $obj = get_queried_object();
+            if ($obj instanceof \WP_Term) {
+                $lede  = wp_strip_all_tags((string) term_description($obj));
+                $badge = $obj->name;
+                $crumbs[] = ['href' => '', 'label' => $obj->name];
+            }
+        } else {
+            $crumbs[0]['href'] = '';
+        }
+
+        echo '<main id="primary" class="relative bg-[#f6f8f7] pb-16" data-esp-live-archive="projects">';
+        Singular::hero($title, $lede, $badge, $crumbs);
+        echo '<div class="mx-auto max-w-[1300px] px-5 py-8 lg:px-8 lg:py-10">';
         if (Options::bool('projects.filter_type', true) && $types !== []) {
             self::printChips('project_type', $types, $currentType, __('همه انواع', 'erfansanat-pro'));
         }
@@ -196,9 +229,25 @@ final class Ux
             $title = get_the_archive_title();
         }
 
-        echo '<main id="primary" class="relative bg-[#f6f8f7] pt-28 pb-16 lg:pt-36" data-esp-live-archive="blog">';
-        echo '<div class="mx-auto max-w-[1300px] px-5 lg:px-8' . ($sidebar ? ' esp-archive--split' : '') . '">';
-        echo '<header class="esp-archive-head"><h1>' . esc_html(wp_strip_all_tags($title)) . '</h1></header>';
+        $lede  = '';
+        $badge = __('وبلاگ', 'erfansanat-pro');
+        $crumbs = [];
+        $blogUrl = $pageId > 0 ? (string) get_permalink($pageId) : home_url('/blog/');
+        if (is_category() || is_tag() || is_date()) {
+            $crumbs[] = ['href' => $blogUrl, 'label' => __('وبلاگ', 'erfansanat-pro')];
+            $crumbs[] = ['href' => '', 'label' => wp_strip_all_tags($title)];
+            $obj = get_queried_object();
+            if ($obj instanceof \WP_Term) {
+                $lede  = wp_strip_all_tags((string) term_description($obj));
+                $badge = $obj->name;
+            }
+        } else {
+            $crumbs[] = ['href' => '', 'label' => wp_strip_all_tags($title)];
+        }
+
+        echo '<main id="primary" class="relative bg-[#f6f8f7] pb-16" data-esp-live-archive="blog">';
+        Singular::hero(wp_strip_all_tags($title), $lede, $badge, $crumbs);
+        echo '<div class="mx-auto max-w-[1300px] px-5 py-8 lg:px-8 lg:py-10' . ($sidebar ? ' esp-archive--split' : '') . '">';
         $grid = $layout === 'list' ? 'esp-cards--list' : 'esp-cards--' . $cols;
         echo '<div class="esp-cards ' . esc_attr($grid) . '" data-esp-live-grid>';
         if (have_posts()) {
@@ -721,7 +770,26 @@ final class Ux
         }
         $body .= "\n" . $message;
 
-        wp_mail($to, __('درخواست همکاری از سایت', 'erfansanat-pro'), $body);
+        $attachments = [];
+        if (!empty($_FILES['resume']['tmp_name']) && is_uploaded_file($_FILES['resume']['tmp_name'])) {
+            require_once ABSPATH . 'wp-admin/includes/file.php';
+            $upload = wp_handle_upload($_FILES['resume'], [
+                'test_form' => false,
+                'mimes'     => [
+                    'pdf'  => 'application/pdf',
+                    'doc'  => 'application/msword',
+                    'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                ],
+            ]);
+            if (is_array($upload) && empty($upload['error']) && !empty($upload['file'])) {
+                $attachments[] = $upload['file'];
+                if (!empty($upload['url'])) {
+                    $body .= "\n" . __('رزومه', 'erfansanat-pro') . ': ' . $upload['url'];
+                }
+            }
+        }
+
+        wp_mail($to, __('درخواست همکاری از سایت', 'erfansanat-pro'), $body, [], $attachments);
         wp_send_json_success(['message' => __('درخواست همکاری شما ارسال شد.', 'erfansanat-pro')]);
     }
 
@@ -772,7 +840,8 @@ final class Ux
         if ($author === '' || $comment === '') {
             wp_send_json_error(['message' => __('نام و متن دیدگاه را بنویسید.', 'erfansanat-pro')], 422);
         }
-        if (!comments_open($postId)) {
+        $isProduct = get_post_type($postId) === 'product';
+        if (!$isProduct && !comments_open($postId)) {
             wp_send_json_error(['message' => __('ارسال دیدگاه بسته است.', 'erfansanat-pro')], 403);
         }
 

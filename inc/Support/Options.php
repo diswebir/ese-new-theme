@@ -92,6 +92,7 @@ final class Options
                 'cta_text'           => 'استعلام قیمت',
                 'cta_url'            => '',
                 'mega_menu'          => true,
+                'wp_nav'             => false,
                 'language_switcher'  => false,
                 'show_account'       => true,
                 'transparent_home'   => true,

@@ -608,7 +608,7 @@ final class Fields
         }
 
         if (self::$context === 'term-edit') {
-            echo '<tr class="form-field ' . esc_attr($class) . '">';
+            echo '<tr class="form-field ' . esc_attr($class) . '"' . $data . '>';
             echo '<th scope="row">';
             echo '<label for="' . esc_attr(self::id($name)) . '">' . esc_html($label) . '</label>';
             self::keyChip($args);
@@ -617,7 +617,7 @@ final class Fields
         }
 
         if (self::$context === 'term-add') {
-            echo '<div class="form-field ' . esc_attr($class) . '">';
+            echo '<div class="form-field ' . esc_attr($class) . '"' . $data . '>';
             echo '<label for="' . esc_attr(self::id($name)) . '">' . esc_html($label) . '</label>';
             self::keyChip($args);
             return;

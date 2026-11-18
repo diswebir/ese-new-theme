@@ -45,6 +45,7 @@ final class Skin
         $html = str_replace('grid-Floor', 'light-dot-grid', $html);
         $html = preg_replace('/\s+custom="[^"]*"/', '', $html) ?? $html;
         $html = preg_replace('/\srequired=""/', ' required', $html) ?? $html;
+        $html = preg_replace('#<link\s+rel=["\']preload["\'][^>]*>#i', '', $html) ?? $html;
 
         return $html;
     }
@@ -213,6 +214,15 @@ final class Skin
             && !str_contains($html, 'data-cart-modal')
         ) {
             return $html;
+        }
+
+        if (!Options::bool('header.sticky', true)) {
+            $html = preg_replace(
+                '#(<header data-navbar-header="true" class=")fixed inset-x-0 top-0 z-50#',
+                '$1relative z-50',
+                $html,
+                1
+            ) ?? $html;
         }
 
         $top = Options::string('header.topbar_text');
@@ -519,6 +529,9 @@ final class Skin
                 if (!str_contains($attrs, 'method=')) {
                     $attrs .= ' method="post"';
                 }
+                if ($isRecruit && !str_contains($attrs, 'enctype=')) {
+                    $attrs .= ' enctype="multipart/form-data"';
+                }
 
                 return '<form' . $attrs . '>' . $hidden . $inner . '</form>';
             },
@@ -763,6 +776,10 @@ final class Skin
 
     private static function bindNav(string $html): string
     {
+        if (!Options::bool('header.wp_nav', false)) {
+            return $html;
+        }
+
         if (str_contains($html, 'aria-label="منوی اصلی"') && has_nav_menu('main-mega-menu')) {
             $menu = wp_nav_menu([
                 'theme_location' => 'main-mega-menu',

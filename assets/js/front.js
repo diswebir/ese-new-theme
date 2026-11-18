@@ -213,6 +213,7 @@
     });
 
     qsa('[data-global-search-input]').forEach((input) => {
+      goSearch(input);
       const box = qs('[data-global-search-products]');
       if (!box) return;
       let timer = 0;
@@ -632,18 +633,14 @@
           ok = false;
         }
         if (!ok) return;
-        const body = new FormData();
-        const isRecruit = !!form.querySelector('select[name="department"]');
-        body.append('action', isRecruit ? 'esp_recruit' : 'esp_contact');
-        body.append('nonce', cfg.nonce || '');
-        body.append('name', name ? name.value : '');
-        body.append('phone', phone ? phone.value : '');
-        body.append('org', org ? org.value : '');
-        body.append('message', message ? message.value : '');
-        const department = form.querySelector('select[name="department"]');
-        const experience = form.querySelector('select[name="experience"]');
-        if (department) body.append('department', department.value);
-        if (experience) body.append('experience', experience.value);
+        const isRecruit = !!form.querySelector('select[name="department"]') || !!form.querySelector('input[type="file"]');
+        const body = new FormData(form);
+        body.set('action', isRecruit ? 'esp_recruit' : 'esp_contact');
+        body.set('nonce', cfg.nonce || '');
+        if (name) body.set('name', name.value);
+        if (phone) body.set('phone', phone.value);
+        if (org) body.set('org', org.value);
+        if (message) body.set('message', message.value);
         fetch(cfg.ajaxUrl, { method: 'POST', body, credentials: 'same-origin' })
           .then((r) => r.json())
           .then((json) => {

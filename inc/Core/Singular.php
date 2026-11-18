@@ -57,7 +57,9 @@ final class Singular
         }
         $cats = get_the_terms($id, 'product_cat');
         $cat  = ($cats && !is_wp_error($cats) && isset($cats[0]) && $cats[0] instanceof \WP_Term) ? $cats[0] : null;
-        $urls = self::productImages($id, $product);
+        $images = self::productImages($id, $product);
+        $urls   = $images['urls'];
+        $imgIds = $images['ids'];
         $phone = Options::string('contact.phone');
         $inquiry = self::inquiryUrl($id);
         $catalog = Options::bool('shop.show_catalog_btn', true) ? (string) Meta::get($id, 'product-catalog-file') : '';
@@ -83,7 +85,7 @@ final class Singular
 
         echo '<section class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12"><div class="grid items-start gap-8 lg:grid-cols-12 lg:gap-10">';
         echo '<div class="space-y-4 lg:col-span-7">';
-        self::gallery($urls, $title, $cat instanceof \WP_Term ? $cat->name : '');
+        self::gallery($urls, $title, $cat instanceof \WP_Term ? $cat->name : '', $imgIds);
         echo '</div>';
 
         echo '<div class="lg:col-span-5 lg:sticky lg:top-28">';
@@ -98,8 +100,15 @@ final class Singular
         }
         echo '</div><div class="space-y-5 p-5 sm:p-6">';
         echo '<div><div class="text-2xl font-black text-emerald-800">' . esc_html(Options::string('shop.inquiry_text', __('استعلام قیمت روز', 'erfansanat-pro'))) . '</div>';
+        $before = (string) Meta::get($id, 'before-sale-c');
+        if ($before !== '') {
+            echo '<p class="mt-1 text-xs font-bold text-slate-400 line-through">' . esc_html($before) . '</p>';
+        }
         if ($en !== '') {
             echo '<p dir="ltr" class="mt-1 text-[11.5px] font-bold text-slate-500">' . esc_html($en) . '</p>';
+        }
+        if (ViewCounter::showOnFront()) {
+            echo '<p class="mt-1 text-[11px] font-bold text-slate-400">' . esc_html(Storefront::fa((string) ViewCounter::total($id))) . ' ' . esc_html__('بازدید', 'erfansanat-pro') . '</p>';
         }
         echo '</div>';
 
@@ -110,8 +119,16 @@ final class Singular
             self::idGrid($id, $sku);
         }
 
-        echo '<div class="space-y-2.5 pt-1">';
-        echo '<a href="' . esc_url($inquiry) . '" class="group relative inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-l from-emerald-700 via-emerald-600 to-emerald-700 px-5 py-4 text-sm font-black text-white shadow-[0_12px_28px_-8px_rgba(0,154,56,0.48)] ring-1 ring-emerald-500/40">' . esc_html__('درخواست پیش‌فاکتور رسمی و استعلام قیمت', 'erfansanat-pro') . '</a>';
+        $showInquiry = !Options::bool('shop.catalog_mode', false) || Options::bool('shop.inquiry_enable', false);
+        $ctaLabel    = Options::string('shop.inquiry_text', __('استعلام قیمت روز', 'erfansanat-pro'));
+        if ($ctaLabel === '' || $ctaLabel === 'استعلام قیمت') {
+            $ctaLabel = __('درخواست پیش‌فاکتور رسمی و استعلام قیمت', 'erfansanat-pro');
+        }
+
+        echo '<div id="esp-product-cart" class="space-y-2.5 pt-1">';
+        if ($showInquiry) {
+            echo '<a href="' . esc_url($inquiry) . '" class="group relative inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-l from-emerald-700 via-emerald-600 to-emerald-700 px-5 py-4 text-sm font-black text-white shadow-[0_12px_28px_-8px_rgba(0,154,56,0.48)] ring-1 ring-emerald-500/40">' . esc_html($ctaLabel) . '</a>';
+        }
         echo '<div class="grid grid-cols-2 gap-2.5">';
         if ($phone !== '') {
             echo '<a href="' . esc_url(self::telHref($phone)) . '" class="flex items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3 py-2.5 text-xs font-extrabold text-emerald-900">' . esc_html($phone) . '</a>';
@@ -299,7 +316,7 @@ final class Singular
     /**
      * @param array<int, array{href:string,label:string}|null> $crumbs
      */
-    private static function hero(string $title, string $lede, string $badge, array $crumbs): void
+    public static function hero(string $title, string $lede, string $badge, array $crumbs): void
     {
         echo '<section class="relative overflow-hidden border-b border-emerald-100 bg-[#f6f8f7] pb-10 pt-28 lg:pb-12 lg:pt-34">';
         echo '<div class="relative z-10 mx-auto max-w-[1300px] px-5 lg:px-8">';
@@ -332,8 +349,9 @@ final class Singular
 
     /**
      * @param array<int, string> $urls
+     * @param array<int, int>    $ids
      */
-    private static function gallery(array $urls, string $alt, string $badge): void
+    private static function gallery(array $urls, string $alt, string $badge, array $ids = []): void
     {
         if ($urls === []) {
             echo '<div class="overflow-hidden rounded-3xl border border-slate-200/80 bg-slate-100 grid h-[16rem] sm:h-[24rem] place-items-center text-sm text-slate-500">' . esc_html__('بدون تصویر', 'erfansanat-pro') . '</div>';
@@ -363,7 +381,8 @@ final class Singular
             $on = $i === 0
                 ? ' border-emerald-500 shadow-[0_4px_16px_-4px_rgba(5,150,105,.45)]'
                 : ' border-transparent opacity-65 hover:opacity-100';
-            echo '<button type="button" data-gallery-thumb="' . esc_attr((string) $i) . '" data-gallery-src="' . esc_url($url) . '" class="relative h-16 sm:h-20 overflow-hidden rounded-xl border-2' . $on . '">';
+            $aid = isset($ids[$i]) ? (int) $ids[$i] : 0;
+            echo '<button type="button" data-gallery-thumb="' . esc_attr((string) $i) . '" data-gallery-src="' . esc_url($url) . '"' . ($aid > 0 ? ' data-attachment-id="' . esc_attr((string) $aid) . '"' : '') . ' class="relative h-16 sm:h-20 overflow-hidden rounded-xl border-2' . $on . '">';
             echo '<img src="' . esc_url($url) . '" alt="" loading="lazy" class="h-full w-full object-cover" />';
             echo '<span data-gallery-thumb-ring="true" class="pointer-events-none absolute inset-0 rounded-lg ring-2 ring-inset ring-emerald-500' . ($i === 0 ? ' block' : ' hidden') . '"></span>';
             echo '</button>';
@@ -517,6 +536,7 @@ final class Singular
         echo '</div></div>';
 
         echo '<div data-prod-tab-panel="reviews" class="hidden">';
+        self::reviewList($id);
         self::reviewForm($id);
         echo '</div>';
 
@@ -531,6 +551,44 @@ final class Singular
         echo '<div class="text-sm font-extrabold text-slate-900 sm:col-span-2">' . esc_html($value) . '</div></div>';
     }
 
+    private static function reviewList(int $id): void
+    {
+        $comments = get_comments([
+            'post_id' => $id,
+            'status'  => 'approve',
+            'type'    => 'review',
+            'number'  => 20,
+        ]);
+        if (!is_array($comments) || $comments === []) {
+            $comments = get_comments([
+                'post_id' => $id,
+                'status'  => 'approve',
+                'number'  => 20,
+            ]);
+        }
+        if (!is_array($comments) || $comments === []) {
+            return;
+        }
+
+        echo '<div data-reviews-list="true" class="mb-6 space-y-3">';
+        foreach ($comments as $comment) {
+            if (!$comment instanceof \WP_Comment) {
+                continue;
+            }
+            $rating = (int) get_comment_meta((int) $comment->comment_ID, 'rating', true);
+            echo '<div class="rounded-2xl border border-slate-200/80 bg-white p-4">';
+            echo '<div class="flex items-center justify-between gap-3">';
+            echo '<div class="text-sm font-black text-slate-900">' . esc_html($comment->comment_author) . '</div>';
+            if ($rating > 0) {
+                echo '<div class="text-[11px] font-extrabold text-amber-600">' . esc_html(Storefront::fa((string) $rating) . ' / ۵') . '</div>';
+            }
+            echo '</div>';
+            echo '<p class="mt-2 text-[13px] leading-7 text-slate-600">' . esc_html(wp_strip_all_tags((string) $comment->comment_content)) . '</p>';
+            echo '</div>';
+        }
+        echo '</div>';
+    }
+
     private static function reviewForm(int $id): void
     {
         $nonce = wp_create_nonce('esp_front');
@@ -539,6 +597,7 @@ final class Singular
         echo '<input type="hidden" name="nonce" value="' . esc_attr($nonce) . '" />';
         echo '<input type="hidden" name="post_id" value="' . esc_attr((string) $id) . '" />';
         echo '<input type="text" name="website" class="esp-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />';
+        echo '<p data-review-success="true" class="mb-3 hidden rounded-xl bg-emerald-100 px-3 py-2 text-xs font-extrabold text-emerald-900">' . esc_html__('دیدگاه شما ثبت شد و پس از بررسی نمایش داده می‌شود.', 'erfansanat-pro') . '</p>';
         echo '<h3 class="text-base font-black text-slate-900">' . esc_html__('ثبت نظر و امتیاز شما', 'erfansanat-pro') . '</h3>';
         echo '<input type="hidden" data-review-rating-input="true" name="rating" value="5" />';
         echo '<div class="mt-4 space-y-3">';
@@ -693,7 +752,17 @@ final class Singular
 
     private static function mobileBar(string $inquiry): void
     {
-        echo '<div class="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-emerald-100 bg-white/95 px-4 py-3 lg:hidden">';
+        $showInquiry = !Options::bool('shop.catalog_mode', false) || Options::bool('shop.inquiry_enable', false);
+        if (!$showInquiry) {
+            return;
+        }
+
+        $sticky = Options::bool('shop.sticky_cart', false);
+        $class  = 'fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-emerald-100 bg-white/95 px-4 py-3';
+        if (!$sticky) {
+            $class .= ' lg:hidden';
+        }
+        echo '<div class="' . esc_attr($class) . '">';
         echo '<div class="text-sm font-black text-emerald-800">' . esc_html(Options::string('shop.inquiry_text', __('استعلام قیمت روز', 'erfansanat-pro'))) . '</div>';
         echo '<a href="' . esc_url($inquiry) . '" class="inline-flex items-center rounded-xl bg-gradient-to-l from-emerald-700 via-emerald-600 to-emerald-700 px-5 py-2.5 text-xs font-black text-white">' . esc_html__('درخواست پیش‌فاکتور', 'erfansanat-pro') . '</a>';
         echo '</div>';
@@ -707,7 +776,7 @@ final class Singular
     }
 
     /**
-     * @return array<int, string>
+     * @return array{urls: array<int, string>, ids: array<int, int>}
      */
     private static function productImages(int $id, mixed $product): array
     {
@@ -726,14 +795,16 @@ final class Singular
         }
         $ids  = array_values(array_unique(array_filter($ids)));
         $urls = [];
+        $kept = [];
         foreach ($ids as $imgId) {
             $src = self::imageUrl($imgId, 'esp-product-gallery');
             if ($src !== '') {
                 $urls[] = $src;
+                $kept[] = $imgId;
             }
         }
 
-        return $urls;
+        return ['urls' => $urls, 'ids' => $kept];
     }
 
     private static function imageUrl(int $id, string $size): string
