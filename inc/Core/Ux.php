@@ -40,6 +40,12 @@ final class Ux
         add_action('wp_ajax_nopriv_esp_contact', [$this, 'contact']);
         add_action('wp_ajax_esp_quote', [$this, 'quote']);
         add_action('wp_ajax_nopriv_esp_quote', [$this, 'quote']);
+        add_action('wp_ajax_esp_recruit', [$this, 'recruit']);
+        add_action('wp_ajax_nopriv_esp_recruit', [$this, 'recruit']);
+        add_action('wp_ajax_esp_add_to_cart', [$this, 'addToCart']);
+        add_action('wp_ajax_nopriv_esp_add_to_cart', [$this, 'addToCart']);
+        add_action('wp_ajax_esp_review', [$this, 'review']);
+        add_action('wp_ajax_nopriv_esp_review', [$this, 'review']);
     }
 
     public function overlays(): void
@@ -64,6 +70,12 @@ final class Ux
     {
         return Options::bool('projects.chip_filters', false)
             && (is_post_type_archive('projects') || is_tax(['project_type', 'city']));
+    }
+
+    public static function useLiveBlog(): bool
+    {
+        return Options::bool('blog.live_archive', false)
+            && (is_home() || is_category() || is_tag() || is_date());
     }
 
     public static function printShopArchive(): void
@@ -102,6 +114,9 @@ final class Ux
             );
         }
         echo '</div>';
+        if (Options::bool('shop.sidebar', false)) {
+            get_sidebar();
+        }
         the_posts_pagination();
         echo '</div></main>';
     }
@@ -160,6 +175,48 @@ final class Ux
             );
         }
         echo '</div>';
+        the_posts_pagination();
+        echo '</div></main>';
+    }
+
+    public static function printBlogArchive(): void
+    {
+        $layout  = Options::string('blog.layout', 'grid');
+        $sidebar = Options::bool('blog.sidebar', true);
+        $cols    = max(2, min(4, Options::int('blog.columns', 3)));
+        $title   = __('وبلاگ', 'erfansanat-pro');
+        $pageId  = (int) get_option('page_for_posts');
+        if ($pageId > 0) {
+            $pageTitle = get_the_title($pageId);
+            if (is_string($pageTitle) && $pageTitle !== '') {
+                $title = $pageTitle;
+            }
+        }
+        if (is_category() || is_tag() || is_date()) {
+            $title = get_the_archive_title();
+        }
+
+        echo '<main id="primary" class="relative bg-[#f6f8f7] pt-28 pb-16 lg:pt-36" data-esp-live-archive="blog">';
+        echo '<div class="mx-auto max-w-[1300px] px-5 lg:px-8' . ($sidebar ? ' esp-archive--split' : '') . '">';
+        echo '<header class="esp-archive-head"><h1>' . esc_html(wp_strip_all_tags($title)) . '</h1></header>';
+        $grid = $layout === 'list' ? 'esp-cards--list' : 'esp-cards--' . $cols;
+        echo '<div class="esp-cards ' . esc_attr($grid) . '" data-esp-live-grid>';
+        if (have_posts()) {
+            while (have_posts()) {
+                the_post();
+                get_template_part('template-parts/card', 'post');
+            }
+        } else {
+            self::emptyCta(
+                Options::string('blog.empty_text', __('مقاله‌ای منتشر نشده است.', 'erfansanat-pro')),
+                home_url('/'),
+                __('بازگشت به خانه', 'erfansanat-pro')
+            );
+        }
+        echo '</div>';
+        if ($sidebar) {
+            get_sidebar();
+        }
         the_posts_pagination();
         echo '</div></main>';
     }
@@ -604,7 +661,11 @@ final class Ux
         }
         $body .= "\n" . $message;
 
-        wp_mail($to, __('درخواست مشاوره از سایت', 'erfansanat-pro'), $body);
+        $subject = sanitize_text_field((string) wp_unslash($_POST['esp_mail_subject'] ?? ''));
+        if ($subject === '') {
+            $subject = __('درخواست مشاوره از سایت', 'erfansanat-pro');
+        }
+        wp_mail($to, $subject, $body);
 
         $ok = Options::string('contact.form_success', __('پیام شما ارسال شد. به‌زودی تماس می‌گیریم.', 'erfansanat-pro'));
         wp_send_json_success(['message' => $ok !== '' ? $ok : __('پیام شما ارسال شد.', 'erfansanat-pro')]);
@@ -612,6 +673,136 @@ final class Ux
 
     public function quote(): void
     {
+        $_POST['esp_mail_subject'] = __('استعلام قیمت از سایت', 'erfansanat-pro');
         $this->contact();
+    }
+
+    public function recruit(): void
+    {
+        check_ajax_referer('esp_front', 'nonce');
+
+        $honeypot = sanitize_text_field((string) wp_unslash($_POST['website'] ?? ''));
+        if ($honeypot !== '') {
+            wp_send_json_success(['message' => __('درخواست شما ثبت شد.', 'erfansanat-pro')]);
+        }
+
+        $name       = sanitize_text_field((string) wp_unslash($_POST['name'] ?? ''));
+        $phone      = sanitize_text_field((string) wp_unslash($_POST['phone'] ?? ''));
+        $department = sanitize_text_field((string) wp_unslash($_POST['department'] ?? ''));
+        $experience = sanitize_text_field((string) wp_unslash($_POST['experience'] ?? ''));
+        $message    = sanitize_textarea_field((string) wp_unslash($_POST['message'] ?? ''));
+
+        $errors = [];
+        if ($name === '') {
+            $errors['name'] = __('نام را وارد کنید.', 'erfansanat-pro');
+        }
+        if ($phone === '') {
+            $errors['phone'] = __('شماره تماس را وارد کنید.', 'erfansanat-pro');
+        }
+        if ($errors !== []) {
+            wp_send_json_error(['errors' => $errors], 422);
+        }
+
+        $to = Options::string('pages.recruitment_email');
+        if ($to === '' || !is_email($to)) {
+            $to = Options::string('contact.email');
+        }
+        if ($to === '' || !is_email($to)) {
+            $to = (string) get_option('admin_email');
+        }
+
+        $body  = __('نام', 'erfansanat-pro') . ': ' . $name . "\n";
+        $body .= __('تلفن', 'erfansanat-pro') . ': ' . $phone . "\n";
+        if ($department !== '') {
+            $body .= __('واحد', 'erfansanat-pro') . ': ' . $department . "\n";
+        }
+        if ($experience !== '') {
+            $body .= __('سابقه', 'erfansanat-pro') . ': ' . $experience . "\n";
+        }
+        $body .= "\n" . $message;
+
+        wp_mail($to, __('درخواست همکاری از سایت', 'erfansanat-pro'), $body);
+        wp_send_json_success(['message' => __('درخواست همکاری شما ارسال شد.', 'erfansanat-pro')]);
+    }
+
+    public function addToCart(): void
+    {
+        check_ajax_referer('esp_front', 'nonce');
+
+        if (!function_exists('WC') || !WC()->cart) {
+            wp_send_json_error(['message' => __('سبد خرید در دسترس نیست.', 'erfansanat-pro')], 400);
+        }
+
+        $id  = absint($_POST['product_id'] ?? 0);
+        $qty = max(1, absint($_POST['quantity'] ?? 1));
+        if ($id <= 0) {
+            wp_send_json_error(['message' => __('محصول نامعتبر است.', 'erfansanat-pro')], 422);
+        }
+
+        $key = WC()->cart->add_to_cart($id, $qty);
+        if (!$key) {
+            wp_send_json_error(['message' => __('افزودن به سبد انجام نشد.', 'erfansanat-pro')], 400);
+        }
+
+        wp_send_json_success([
+            'count' => (int) WC()->cart->get_cart_contents_count(),
+            'total' => wp_strip_all_tags((string) WC()->cart->get_cart_subtotal()),
+            'key'   => $key,
+        ]);
+    }
+
+    public function review(): void
+    {
+        check_ajax_referer('esp_front', 'nonce');
+
+        $honeypot = sanitize_text_field((string) wp_unslash($_POST['website'] ?? ''));
+        if ($honeypot !== '') {
+            wp_send_json_success(['message' => __('دیدگاه شما ثبت شد.', 'erfansanat-pro')]);
+        }
+
+        $postId  = absint($_POST['post_id'] ?? 0);
+        $author  = sanitize_text_field((string) wp_unslash($_POST['author'] ?? ''));
+        $org     = sanitize_text_field((string) wp_unslash($_POST['org'] ?? ''));
+        $comment = sanitize_textarea_field((string) wp_unslash($_POST['comment'] ?? ''));
+        $rating  = max(1, min(5, absint($_POST['rating'] ?? 5)));
+
+        if ($postId <= 0 || get_post($postId) === null) {
+            wp_send_json_error(['message' => __('محصول نامعتبر است.', 'erfansanat-pro')], 422);
+        }
+        if ($author === '' || $comment === '') {
+            wp_send_json_error(['message' => __('نام و متن دیدگاه را بنویسید.', 'erfansanat-pro')], 422);
+        }
+        if (!comments_open($postId)) {
+            wp_send_json_error(['message' => __('ارسال دیدگاه بسته است.', 'erfansanat-pro')], 403);
+        }
+
+        $content = $comment;
+        if ($org !== '') {
+            $content = $comment . "\n\n" . sprintf(
+                /* translators: %s organization */
+                __('مجموعه: %s', 'erfansanat-pro'),
+                $org
+            );
+        }
+
+        $commentId = wp_insert_comment([
+            'comment_post_ID'      => $postId,
+            'comment_author'       => $author,
+            'comment_author_email' => is_user_logged_in() ? (string) wp_get_current_user()->user_email : '',
+            'comment_author_IP'    => sanitize_text_field((string) ($_SERVER['REMOTE_ADDR'] ?? '')),
+            'comment_agent'        => sanitize_text_field((string) ($_SERVER['HTTP_USER_AGENT'] ?? '')),
+            'comment_content'      => $content,
+            'comment_type'         => 'review',
+            'comment_approved'     => 0,
+            'user_id'              => get_current_user_id(),
+        ]);
+
+        if (!$commentId) {
+            wp_send_json_error(['message' => __('ثبت دیدگاه انجام نشد.', 'erfansanat-pro')], 400);
+        }
+
+        add_comment_meta((int) $commentId, 'rating', $rating, true);
+
+        wp_send_json_success(['message' => __('دیدگاه شما ثبت شد و پس از بررسی نمایش داده می‌شود.', 'erfansanat-pro')]);
     }
 }

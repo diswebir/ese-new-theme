@@ -130,7 +130,7 @@ final class Setup
         \Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility(
             'cart_checkout_blocks',
             ERFAN_SANAT_PRO_FILE,
-            true
+            false
         );
     }
 }

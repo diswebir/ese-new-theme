@@ -1,6 +1,6 @@
 <?php
 /**
- * Blog index — static-mirror skin.
+ * Blog index — static-mirror skin, or live loop when opted in.
  *
  * @package ErfanSanatPro
  */
@@ -11,7 +11,9 @@ defined('ABSPATH') || exit;
 
 get_header();
 
-if (!ErfanSanatPro\Core\Storefront::printCurrent()) {
+if (ErfanSanatPro\Core\Ux::useLiveBlog()) {
+    ErfanSanatPro\Core\Ux::printBlogArchive();
+} elseif (!ErfanSanatPro\Core\Storefront::printCurrent()) {
     ErfanSanatPro\Core\Storefront::printMain('blog');
 }
 

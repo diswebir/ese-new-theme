@@ -926,3 +926,195 @@ body.esp-logo-compress [data-navbar-header].esp-is-stuck a.group {
     grid-template-columns: 1fr;
   }
 }
+
+.esp-announce {
+  position: relative;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.55rem 1rem;
+  background: #ecfdf5;
+  color: #065f46;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border-bottom: 1px solid #a4f4cf;
+}
+.esp-announce a {
+  color: #007d2d;
+  font-weight: 800;
+}
+.esp-announce__close {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+.esp-cookie {
+  position: fixed;
+  bottom: 1rem;
+  right: 1rem;
+  z-index: 80;
+  max-width: 22rem;
+  padding: 1rem 1.1rem;
+  background: #fff;
+  border: 1px solid #d0fae5;
+  border-radius: 1rem;
+  box-shadow: 0 18px 40px -24px rgba(6, 78, 59, 0.35);
+  font-size: 0.82rem;
+}
+.esp-cookie p {
+  margin: 0 0 0.75rem;
+}
+.esp-wa-float {
+  position: fixed;
+  bottom: 1.25rem;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  width: 3.1rem;
+  height: 3.1rem;
+  border-radius: 999px;
+  background: #007d2d;
+  color: #fff;
+  box-shadow: 0 10px 24px -8px rgba(0, 125, 45, 0.55);
+}
+.esp-wa-float--left {
+  left: 1.25rem;
+}
+.esp-wa-float--right {
+  right: 1.25rem;
+}
+.esp-bottom-nav {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 65;
+  display: flex;
+  justify-content: space-around;
+  padding: 0.45rem 0.4rem calc(0.45rem + env(safe-area-inset-bottom));
+  background: #fff;
+  border-top: 1px solid #d0fae5;
+}
+.esp-bottom-nav a,
+.esp-bottom-nav button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: #334155;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+@media (min-width: 1024px) {
+  .esp-bottom-nav {
+    display: none;
+  }
+}
+.esp-catalog-mode [data-cart-modal-open],
+.esp-catalog-mode [data-pdp-add-to-cart],
+.esp-catalog-mode [data-pdp-total-value],
+.esp-catalog-mode [data-cart-modal-total],
+.esp-catalog-mode [data-cart-modal-row-total],
+.esp-catalog-mode [data-pdp-qty-root] {
+  display: none !important;
+}
+.esp-woo .woocommerce,
+.esp-woo .woocommerce-cart-form,
+.esp-woo .woocommerce-checkout,
+.esp-woo .woocommerce-MyAccount-content {
+  font-family: Vazirmatn, Tahoma, sans-serif;
+}
+.esp-woo .shop_table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #fff;
+  border: 1px solid #d5f5df;
+  border-radius: 1.25rem;
+  overflow: hidden;
+}
+.esp-woo .shop_table th,
+.esp-woo .shop_table td {
+  padding: 0.85rem 1rem;
+  text-align: right;
+  border-bottom: 1px solid #ecfdf3;
+  vertical-align: middle;
+}
+.esp-woo .shop_table .product-thumbnail img {
+  width: 4.5rem;
+  height: 4.5rem;
+  object-fit: cover;
+  border-radius: 0.85rem;
+}
+.esp-woo .cart-collaterals {
+  margin-top: 1.5rem;
+  padding: 1.25rem 1.4rem;
+  background: #fff;
+  border: 1px solid #d5f5df;
+  border-radius: 1.25rem;
+}
+.esp-woo-checkout .col2-set {
+  display: grid;
+  gap: 1.25rem;
+}
+@media (min-width: 900px) {
+  .esp-woo-checkout .col2-set {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.esp-account {
+  display: grid;
+  gap: 1.25rem;
+}
+@media (min-width: 900px) {
+  .esp-account {
+    grid-template-columns: 16rem minmax(0, 1fr);
+    align-items: start;
+  }
+}
+.esp-account-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0.75rem;
+  background: #fff;
+  border: 1px solid #d5f5df;
+  border-radius: 1.25rem;
+}
+.esp-account-nav a {
+  display: block;
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.85rem;
+  font-weight: 800;
+  font-size: 0.82rem;
+  color: #1e293b;
+}
+.esp-account-nav .is-active a,
+.esp-account-nav a:hover {
+  background: #ecfdf3;
+  color: #007d2d;
+}
+.esp-footer-social a,
+.esp-nl button {
+  font-family: Vazirmatn, Tahoma, sans-serif;
+}
+.esp-footer-widgets .widget-title {
+  margin: 0 0 0.65rem;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+.esp-drop a + a {
+  margin-top: 0.15rem;
+}
+.esp-hp {
+  position: absolute !important;
+  left: -9999px !important;
+  height: 0 !important;
+  width: 0 !important;
+  opacity: 0 !important;
+}

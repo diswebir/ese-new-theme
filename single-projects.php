@@ -1,6 +1,6 @@
 <?php
 /**
- * Single project — gallery, finish time, related products from options + native meta.
+ * Single project — live CPT via Singular; PHP loop is fallback.
  *
  * @package ErfanSanatPro
  */

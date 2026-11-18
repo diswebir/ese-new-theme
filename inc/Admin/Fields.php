@@ -87,6 +87,7 @@ final class Fields
     {
         $value = is_scalar($value) ? (string) $value : '';
         self::openField($name, $label, $args);
+        echo '<div class="esp-select-wrap">';
         printf('<select class="esp-input esp-select" name="%s" id="%s">', esc_attr($name), esc_attr(self::id($name)));
         foreach ($choices as $optionValue => $optionLabel) {
             printf(
@@ -96,7 +97,7 @@ final class Fields
                 esc_html($optionLabel)
             );
         }
-        echo '</select>';
+        echo '</select></div>';
         self::closeField($args);
     }
 
@@ -107,7 +108,7 @@ final class Fields
     {
         $value = is_scalar($value) ? (string) $value : '';
         if ($value === '' || !is_string($value)) {
-            $value = (string) ($args['default'] ?? '#c4a35a');
+            $value = (string) ($args['default'] ?? '#00b140');
         }
         self::openField($name, $label, $args);
         echo '<div class="esp-color">';
@@ -152,6 +153,8 @@ final class Fields
     {
         $args['type']        = 'url';
         $args['placeholder'] = $args['placeholder'] ?? 'https://';
+        $args['dir']         = $args['dir'] ?? 'ltr';
+        $args['inputmode']   = $args['inputmode'] ?? 'url';
         self::text($name, $label, $value, $args);
     }
 
@@ -214,31 +217,47 @@ final class Fields
      */
     public static function media(string $name, string $label, mixed $value, array $args = []): void
     {
-        $id    = absint($value);
-        $url   = $id > 0 ? wp_get_attachment_image_url($id, 'medium') : '';
-        $mime  = $id > 0 ? (string) get_post_mime_type($id) : '';
-        $isImg = $url !== '' && str_starts_with($mime, 'image/');
+        $id       = absint($value);
+        $url      = $id > 0 ? wp_get_attachment_image_url($id, 'medium') : '';
+        $mime     = $id > 0 ? (string) get_post_mime_type($id) : '';
+        $isImg    = $url !== '' && str_starts_with($mime, 'image/');
+        $filename = $id > 0 ? basename((string) get_attached_file($id)) : '';
+        $filled   = $id > 0;
+        $emptyLbl = (string) ($args['select_label'] ?? __('انتخاب از رسانه', 'erfansanat-pro'));
+        $fillLbl  = (string) ($args['replace_label'] ?? __('جایگزینی', 'erfansanat-pro'));
 
         self::openField($name, $label, $args);
-        echo '<div class="esp-media" data-esp-media>';
+        echo '<div class="esp-media' . ($filled ? ' is-filled' : '') . '" data-esp-media>';
         printf('<input type="hidden" class="esp-media__id" name="%s" value="%s" />', esc_attr($name), esc_attr((string) $id));
-        echo '<div class="esp-media__preview">';
+        echo '<button type="button" class="esp-media__preview" aria-label="' . esc_attr($emptyLbl) . '">';
         if ($isImg && $url) {
             printf('<img src="%s" alt="" />', esc_url($url));
-        } elseif ($id > 0) {
-            echo '<span class="esp-media__file">' . esc_html(basename((string) get_attached_file($id))) . '</span>';
+        } elseif ($filled) {
+            echo self::svg('file');
+            echo '<span class="esp-media__file">' . esc_html($filename !== '' ? $filename : ('#' . $id)) . '</span>';
         } else {
-            echo '<span class="esp-media__placeholder">' . esc_html__('تصویری انتخاب نشده', 'erfansanat-pro') . '</span>';
+            echo '<span class="esp-media__placeholder">';
+            echo self::svg('upload');
+            echo '<strong>' . esc_html__('برای آپلود کلیک کنید', 'erfansanat-pro') . '</strong>';
+            echo '<em>' . esc_html__('یا از کتابخانه رسانه انتخاب کنید', 'erfansanat-pro') . '</em>';
+            echo '</span>';
         }
-        echo '</div>';
+        echo '</button>';
+        echo '<div class="esp-media__bar">';
+        echo '<span class="esp-media__name">' . esc_html($filename) . '</span>';
         echo '<div class="esp-media__actions">';
-        echo '<button type="button" class="button esp-media__select">' . esc_html__('انتخاب از رسانه', 'erfansanat-pro') . '</button>';
         printf(
-            '<button type="button" class="button-link esp-media__remove"%s>%s</button>',
-            $id > 0 ? '' : ' hidden',
+            '<button type="button" class="esp-btn esp-btn--primary esp-btn--sm esp-media__select" data-empty-label="%s" data-filled-label="%s">%s</button>',
+            esc_attr($emptyLbl),
+            esc_attr($fillLbl),
+            esc_html($filled ? $fillLbl : $emptyLbl)
+        );
+        printf(
+            '<button type="button" class="esp-btn esp-btn--danger-ghost esp-btn--sm esp-media__remove"%s>%s</button>',
+            $filled ? '' : ' hidden',
             esc_html__('حذف', 'erfansanat-pro')
         );
-        echo '</div></div>';
+        echo '</div></div></div>';
         self::closeField($args);
     }
 
@@ -250,21 +269,34 @@ final class Fields
     public static function gallery(string $name, string $label, mixed $value, array $args = []): void
     {
         $ids = \ErfanSanatPro\Support\Meta::toIdArray($value);
+        $n   = count($ids);
 
         self::openField($name, $label, $args);
-        echo '<div class="esp-gallery" data-esp-gallery>';
+        echo '<div class="esp-gallery' . ($n === 0 ? ' is-empty' : '') . '" data-esp-gallery>';
         printf(
             '<input type="hidden" class="esp-gallery__ids" name="%s" value="%s" />',
             esc_attr($name),
             esc_attr(implode(',', $ids))
         );
-        echo '<div class="esp-gallery__list">';
+        echo '<div class="esp-gallery__list" data-empty="' . esc_attr__('هنوز تصویری نیست — برای افزودن کلیک کنید', 'erfansanat-pro') . '">';
         foreach ($ids as $id) {
             self::galleryItem($id);
         }
         echo '</div>';
-        echo '<button type="button" class="button esp-gallery__add">' . esc_html__('افزودن تصاویر', 'erfansanat-pro') . '</button>';
-        echo '</div>';
+        echo '<div class="esp-gallery__toolbar">';
+        echo '<button type="button" class="esp-btn esp-btn--primary esp-btn--sm esp-gallery__add">';
+        echo self::svg('plus');
+        echo esc_html__('افزودن تصاویر', 'erfansanat-pro');
+        echo '</button>';
+        echo '<span class="esp-gallery__count" data-esp-gallery-count>' . ($n > 0
+            ? esc_html(sprintf(
+                /* translators: %d image count */
+                _n('%d تصویر', '%d تصویر', $n, 'erfansanat-pro'),
+                $n
+            ))
+            : '') . '</span>';
+        echo '<span class="esp-gallery__hint">' . esc_html__('برای مرتب‌سازی بکشید', 'erfansanat-pro') . '</span>';
+        echo '</div></div>';
         self::closeField($args);
     }
 
@@ -275,7 +307,9 @@ final class Fields
         if ($url) {
             printf('<img src="%s" alt="" />', esc_url($url));
         }
-        echo '<button type="button" class="esp-gallery__remove" aria-label="' . esc_attr__('حذف', 'erfansanat-pro') . '">&times;</button>';
+        echo '<button type="button" class="esp-gallery__remove" aria-label="' . esc_attr__('حذف', 'erfansanat-pro') . '">';
+        echo '<span aria-hidden="true">&times;</span>';
+        echo '</button>';
         echo '</div>';
     }
 
@@ -287,16 +321,32 @@ final class Fields
     public static function fileUrl(string $name, string $label, mixed $value, array $args = []): void
     {
         $value = is_scalar($value) ? (string) $value : '';
+        $has   = $value !== '';
         self::openField($name, $label, $args);
-        echo '<div class="esp-fileurl" data-esp-fileurl>';
+        echo '<div class="esp-fileurl' . ($has ? ' is-filled' : '') . '" data-esp-fileurl>';
+        echo '<div class="esp-fileurl__row">';
         printf(
-            '<input type="url" class="esp-input esp-fileurl__input" name="%s" id="%s" value="%s" placeholder="https://" />',
+            '<input type="url" class="esp-input esp-fileurl__input" name="%s" id="%s" value="%s" placeholder="https://" dir="ltr" inputmode="url" />',
             esc_attr($name),
             esc_attr(self::id($name)),
             esc_attr($value)
         );
-        echo '<button type="button" class="button esp-fileurl__select">' . esc_html__('انتخاب فایل', 'erfansanat-pro') . '</button>';
-        echo '</div>';
+        echo '<button type="button" class="esp-btn esp-btn--primary esp-btn--sm esp-fileurl__select">';
+        echo self::svg('file');
+        echo esc_html__('انتخاب فایل', 'erfansanat-pro');
+        echo '</button>';
+        printf(
+            '<a class="esp-btn esp-btn--ghost esp-btn--sm esp-fileurl__open" href="%s" target="_blank" rel="noopener"%s>%s</a>',
+            $has ? esc_url($value) : '#',
+            $has ? '' : ' hidden',
+            esc_html__('مشاهده', 'erfansanat-pro')
+        );
+        printf(
+            '<button type="button" class="esp-btn esp-btn--danger-ghost esp-btn--sm esp-fileurl__clear"%s>%s</button>',
+            $has ? '' : ' hidden',
+            esc_html__('حذف', 'erfansanat-pro')
+        );
+        echo '</div></div>';
         self::closeField($args);
     }
 
@@ -327,7 +377,7 @@ final class Fields
                 printf('<img src="%s" alt="" />', esc_url($thumb));
             }
             echo '<span>' . esc_html($title !== '' ? $title : ('#' . $id)) . '</span>';
-            echo '<button type="button" class="esp-chip__remove" aria-label="' . esc_attr__('حذف', 'erfansanat-pro') . '">&times;</button>';
+            echo '<button type="button" class="esp-chip__remove" aria-label="' . esc_attr__('حذف', 'erfansanat-pro') . '"><span aria-hidden="true">&times;</span></button>';
             printf('<input type="hidden" name="%s[]" value="%s" />', esc_attr($name), esc_attr((string) $id));
             echo '</div>';
         }
@@ -431,7 +481,10 @@ final class Fields
         }
 
         echo '</div>';
-        echo '<button type="button" class="button esp-repeater__add">' . esc_html((string) ($args['add_label'] ?? __('افزودن مورد', 'erfansanat-pro'))) . '</button>';
+        echo '<button type="button" class="esp-btn esp-btn--ghost esp-repeater__add">';
+        echo self::svg('plus');
+        echo esc_html((string) ($args['add_label'] ?? __('افزودن مورد', 'erfansanat-pro')));
+        echo '</button>';
 
         echo '<template class="esp-repeater__tpl">';
         self::repeaterItem($name, '__INDEX__', $subfields, []);
@@ -450,10 +503,12 @@ final class Fields
         $indexAttr = (string) $index;
         echo '<div class="esp-repeater__item" data-index="' . esc_attr($indexAttr) . '" draggable="false">';
         echo '<div class="esp-repeater__item-head">';
-        echo '<span class="esp-repeater__handle" aria-hidden="true">⋮⋮</span>';
+        echo '<span class="esp-repeater__handle" aria-hidden="true" title="' . esc_attr__('جابه‌جایی', 'erfansanat-pro') . '">⋮⋮</span>';
         echo '<span class="esp-repeater__item-title">' . esc_html__('مورد', 'erfansanat-pro') . ' <span class="esp-repeater__num"></span></span>';
-        echo '<button type="button" class="button-link esp-repeater__remove">' . esc_html__('حذف', 'erfansanat-pro') . '</button>';
-        echo '</div><div class="esp-repeater__item-body">';
+        echo '<div class="esp-repeater__item-actions">';
+        echo '<button type="button" class="esp-btn esp-btn--ghost esp-btn--sm esp-repeater__dup">' . esc_html__('تکرار', 'erfansanat-pro') . '</button>';
+        echo '<button type="button" class="esp-btn esp-btn--danger-ghost esp-btn--sm esp-repeater__remove">' . esc_html__('حذف', 'erfansanat-pro') . '</button>';
+        echo '</div></div><div class="esp-repeater__item-body">';
 
         foreach ($subfields as $field) {
             $key   = $field['key'];
@@ -480,26 +535,32 @@ final class Fields
             } elseif ($type === 'media') {
                 $mediaId = absint($val);
                 $url     = $mediaId > 0 ? wp_get_attachment_image_url($mediaId, 'thumbnail') : '';
-                echo '<div class="esp-media esp-media--sm" data-esp-media>';
+                echo '<div class="esp-media esp-media--sm' . ($mediaId > 0 ? ' is-filled' : '') . '" data-esp-media>';
                 printf(
                     '<input type="hidden" class="esp-media__id" name="%s" value="%s" />',
                     esc_attr($fname),
                     esc_attr((string) $mediaId)
                 );
-                echo '<div class="esp-media__preview">';
+                echo '<button type="button" class="esp-media__preview" aria-label="' . esc_attr__('انتخاب تصویر', 'erfansanat-pro') . '">';
                 if ($url) {
                     printf('<img src="%s" alt="" />', esc_url($url));
                 } else {
-                    echo '<span class="esp-media__placeholder">' . esc_html__('تصویر', 'erfansanat-pro') . '</span>';
+                    echo '<span class="esp-media__placeholder">' . self::svg('image') . esc_html__('تصویر', 'erfansanat-pro') . '</span>';
                 }
-                echo '</div><div class="esp-media__actions">';
-                echo '<button type="button" class="button esp-media__select">' . esc_html__('انتخاب', 'erfansanat-pro') . '</button>';
+                echo '</button>';
+                echo '<div class="esp-media__bar"><div class="esp-media__actions">';
                 printf(
-                    '<button type="button" class="button-link esp-media__remove"%s>%s</button>',
+                    '<button type="button" class="esp-btn esp-btn--primary esp-btn--sm esp-media__select" data-empty-label="%s" data-filled-label="%s">%s</button>',
+                    esc_attr__('انتخاب', 'erfansanat-pro'),
+                    esc_attr__('جایگزینی', 'erfansanat-pro'),
+                    esc_html($mediaId > 0 ? __('جایگزینی', 'erfansanat-pro') : __('انتخاب', 'erfansanat-pro'))
+                );
+                printf(
+                    '<button type="button" class="esp-btn esp-btn--danger-ghost esp-btn--sm esp-media__remove"%s>%s</button>',
                     $mediaId > 0 ? '' : ' hidden',
                     esc_html__('حذف', 'erfansanat-pro')
                 );
-                echo '</div></div>';
+                echo '</div></div></div>';
             } else {
                 printf(
                     '<input type="text" class="esp-input" name="%s" value="%s" />',
@@ -525,6 +586,10 @@ final class Fields
             $class .= ' esp-field--row';
         }
 
+        if (empty($args['option_key']) && preg_match('/^[A-Za-z0-9_-]+$/', $name) === 1) {
+            $args['option_key'] = $name;
+        }
+
         $data = '';
         if (!empty($args['depends'])) {
             $data .= ' data-esp-depends="' . esc_attr((string) $args['depends']) . '"';
@@ -546,6 +611,7 @@ final class Fields
             echo '<tr class="form-field ' . esc_attr($class) . '">';
             echo '<th scope="row">';
             echo '<label for="' . esc_attr(self::id($name)) . '">' . esc_html($label) . '</label>';
+            self::keyChip($args);
             echo '</th><td>';
             return;
         }
@@ -553,6 +619,7 @@ final class Fields
         if (self::$context === 'term-add') {
             echo '<div class="form-field ' . esc_attr($class) . '">';
             echo '<label for="' . esc_attr(self::id($name)) . '">' . esc_html($label) . '</label>';
+            self::keyChip($args);
             return;
         }
 
@@ -565,11 +632,15 @@ final class Fields
             if ($help !== '') {
                 echo '<p class="esp-help">' . esc_html($help) . '</p>';
             }
+            self::keyChip($args);
             echo '</div><div class="esp-field__control">';
             return;
         }
 
+        echo '<div class="esp-field__head">';
         echo '<label class="esp-label" for="' . esc_attr(self::id($name)) . '">' . esc_html($label) . '</label>';
+        self::keyChip($args);
+        echo '</div>';
     }
 
     /**
@@ -609,7 +680,7 @@ final class Fields
     private static function extraAttrs(array $args): string
     {
         $html = '';
-        foreach (['min', 'max', 'step', 'dir', 'inputmode'] as $attr) {
+        foreach (['min', 'max', 'step', 'dir', 'inputmode', 'maxlength'] as $attr) {
             if (!isset($args[$attr]) || $args[$attr] === '') {
                 continue;
             }
@@ -617,5 +688,31 @@ final class Fields
         }
 
         return $html;
+    }
+
+    /**
+     * @param array<string, mixed> $args
+     */
+    private static function keyChip(array $args): void
+    {
+        $key = (string) ($args['option_key'] ?? '');
+        if ($key === '') {
+            return;
+        }
+
+        echo '<button type="button" class="esp-field__key" data-esp-copy="' . esc_attr($key) . '" title="' . esc_attr__('کپی کلید تنظیم', 'erfansanat-pro') . '">' . esc_html($key) . '</button>';
+    }
+
+    private static function svg(string $name): string
+    {
+        $path = match ($name) {
+            'upload' => '<path d="M12 16V6"/><path d="m8 10 4-4 4 4"/><path d="M4 20h16"/>',
+            'image'  => '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10.5" r="1.5"/><path d="m21 15-5-4-11 8"/>',
+            'file'   => '<path d="M7 3h8l5 5v13H7z"/><path d="M15 3v5h5"/>',
+            'plus'   => '<path d="M12 5v14M5 12h14"/>',
+            default  => '<circle cx="12" cy="12" r="4"/>',
+        };
+
+        return '<svg class="esp-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $path . '</svg>';
     }
 }

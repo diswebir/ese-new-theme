@@ -3,7 +3,7 @@ Contributors: erfansanat
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: rtl-language-support, woocommerce, custom-menu, featured-images, full-width-template, theme-options, translation-ready
@@ -41,6 +41,10 @@ No. Classic PHP hierarchy only. No `theme.json`, no `templates/*.html`.
 Yes. Keys such as `foure-image`, `english_titl`, `galerry_produ`, `vaule_of_variable`, `usage_countr`, and `mortabet_mahsole_2` are used as-is.
 
 == Changelog ==
+
+= 1.1.0 =
+* Professional admin panel UI for form inputs, media upload, gallery, file picker, and repeater add/remove/duplicate.
+* Section jump chips, sidebar filter, dashboard map, and mobile section drawer so every panel section is one click away.
 
 = 1.0.0 =
 * Initial production theme.

@@ -16,6 +16,12 @@ if (is_post_type_archive('projects') || is_tax(['project_type', 'city'])) {
 
 get_header();
 
+if (ErfanSanatPro\Core\Ux::useLiveBlog()) {
+    ErfanSanatPro\Core\Ux::printBlogArchive();
+    get_footer();
+    return;
+}
+
 if (ErfanSanatPro\Core\Storefront::printCurrent()) {
     get_footer();
     return;

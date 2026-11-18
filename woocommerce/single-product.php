@@ -1,6 +1,6 @@
 <?php
 /**
- * Single product — mirror datasheet when the slug exists.
+ * Single product — live CPT via Singular; Woo loop is fallback.
  *
  * @package ErfanSanatPro
  */

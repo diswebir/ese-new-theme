@@ -188,14 +188,17 @@ final class Optimizer
             wp_deregister_style('wp-block-library');
         }
 
-        wp_dequeue_style('woocommerce-general');
-        wp_dequeue_style('woocommerce-layout');
-        wp_dequeue_style('woocommerce-smallscreen');
-        wp_dequeue_style('woocommerce-inline');
-        wp_dequeue_style('wc-blocks-style');
-        wp_dequeue_style('wc-blocks-vendors-style');
-        wp_dequeue_style('wc-blocks-checkout-style');
-        wp_dequeue_style('wc-blocks-cart-style');
+        $keepWoo = function_exists('is_cart') && (is_cart() || is_checkout() || is_account_page());
+        if (!$keepWoo) {
+            wp_dequeue_style('woocommerce-general');
+            wp_dequeue_style('woocommerce-layout');
+            wp_dequeue_style('woocommerce-smallscreen');
+            wp_dequeue_style('woocommerce-inline');
+            wp_dequeue_style('wc-blocks-style');
+            wp_dequeue_style('wc-blocks-vendors-style');
+            wp_dequeue_style('wc-blocks-checkout-style');
+            wp_dequeue_style('wc-blocks-cart-style');
+        }
 
         if (Options::bool('optimizer.embeds', true)) {
             wp_deregister_script('wp-embed');
@@ -213,6 +216,10 @@ final class Optimizer
      */
     public function dropWooStyles(mixed $styles): array
     {
+        if (function_exists('is_cart') && (is_cart() || is_checkout() || is_account_page())) {
+            return is_array($styles) ? $styles : [];
+        }
+
         unset($styles);
 
         return [];

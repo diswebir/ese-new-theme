@@ -29,6 +29,7 @@ final class Front
 
     public function hooks(): void
     {
+        add_action('wp_head', [$this, 'preloadHero'], 2);
         add_action('wp_body_open', [$this, 'preloader'], 4);
         add_action('wp_body_open', [$this, 'announcement'], 6);
         add_action('wp_footer', [$this, 'chrome'], 5);
@@ -50,6 +51,10 @@ final class Front
 
         if ($query->is_home() || $query->is_category() || $query->is_tag() || $query->is_date()) {
             $query->set('posts_per_page', max(1, Options::int('blog.per_page', 9)));
+        }
+
+        if ($query->is_post_type_archive('projects') || $query->is_tax(['project_type', 'city'])) {
+            $query->set('posts_per_page', max(1, Options::int('projects.per_page', 9)));
         }
     }
 
@@ -94,7 +99,7 @@ final class Front
         $url  = Options::string('announcement.url');
         $btn  = Options::string('announcement.button', __('مشاهده', 'erfansanat-pro'));
         $hash = substr(md5($text . '|' . $url), 0, 12);
-        echo '<div class="esp-announce" role="status" data-esp-announce="' . esc_attr($hash) . '"' . (Options::bool('announcement.dismiss', false) ? ' hidden' : '') . '>';
+        echo '<div class="esp-announce" role="status" data-esp-announce="' . esc_attr($hash) . '">';
         echo '<span>' . esc_html($text) . '</span>';
         if ($url !== '') {
             echo '<a href="' . esc_url($url) . '">' . esc_html($btn !== '' ? $btn : $url) . '</a>';
@@ -141,30 +146,41 @@ final class Front
         if ($text !== '') {
             $html .= '<p style="color:#64748b;max-width:36rem;margin:1rem auto">' . esc_html($text) . '</p>';
         }
-        $html .= '<p><a href="' . esc_url(home_url('/contact/')) . '" style="display:inline-block;margin-top:1.5rem;background:#007d2d;color:#fff;padding:.75rem 1.4rem;border-radius:1rem;text-decoration:none;font-weight:800">' . esc_html($btn) . '</a></p>';
+        $cta = Options::string('header.cta_url');
+        if ($cta === '') {
+            $cta = home_url('/contact/');
+        }
+        $html .= '<p><a href="' . esc_url($cta) . '" style="display:inline-block;margin-top:1.5rem;background:#007d2d;color:#fff;padding:.75rem 1.4rem;border-radius:1rem;text-decoration:none;font-weight:800">' . esc_html($btn) . '</a></p>';
         $html .= '</div>';
         wp_die($html, $title, ['response' => 503]); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+    }
+
+    public function preloadHero(): void
+    {
+        if (!is_front_page()) {
+            return;
+        }
+
+        $base = untrailingslashit(ERFAN_SANAT_PRO_URI) . '/assets/images/';
+        foreach ([
+            'light-tunnel.jpg',
+            'light-sphere.jpg',
+            'string-lights.jpg',
+            'light-element.jpg',
+            'hero.jpg',
+            'sun-light.jpg',
+            'light-tree.jpg',
+            'factory.jpg',
+        ] as $file) {
+            echo '<link rel="preload" as="image" href="' . esc_url($base . $file) . '"/>' . "\n";
+        }
     }
 
     public function renderHeader(): void
     {
         echo '<div id="root">';
-        if (is_front_page()) {
-            $base = untrailingslashit(ERFAN_SANAT_PRO_URI) . '/assets/images/';
-            foreach ([
-                'light-tunnel.jpg',
-                'light-sphere.jpg',
-                'string-lights.jpg',
-                'light-element.jpg',
-                'hero.jpg',
-                'sun-light.jpg',
-                'light-tree.jpg',
-                'factory.jpg',
-            ] as $file) {
-                echo '<link rel="preload" as="image" href="' . esc_url($base . $file) . '"/>';
-            }
-        }
-        echo '<div id="home" class="relative min-h-screen overflow-x-clip selection:bg-emerald-600 selection:text-white">';
+        $wrapId = is_front_page() ? 'home' : 'site';
+        echo '<div id="' . esc_attr($wrapId) . '" class="relative min-h-screen overflow-x-clip selection:bg-emerald-600 selection:text-white">';
         Storefront::printFragment('blobs');
         echo '<div class="relative z-10">';
         Storefront::printFragment('header');
@@ -341,6 +357,21 @@ final class Front
             $msg = Options::string('footer.newsletter_success', __('ایمیل شما در خبرنامه ثبت شد.', 'erfansanat-pro'));
             echo '<div class="esp-front-toast" data-esp-front-toast>' . esc_html($msg !== '' ? $msg : __('ایمیل شما در خبرنامه ثبت شد.', 'erfansanat-pro')) . '</div>';
         }
+
+        if (Options::bool('ux.bottom_nav', false)) {
+            $this->bottomNav();
+        }
+
+        if (Options::bool('ux.whatsapp_float', false)) {
+            $href = $this->whatsappHref();
+            if ($href !== '') {
+                $label = Options::string('ux.whatsapp_label', __('واتساپ', 'erfansanat-pro'));
+                $side  = Options::string('ux.whatsapp_position', 'left') === 'right' ? 'esp-wa-float--right' : 'esp-wa-float--left';
+                echo '<a class="esp-wa-float ' . esc_attr($side) . '" href="' . esc_url($href) . '" target="_blank" rel="noopener" aria-label="' . esc_attr($label !== '' ? $label : __('واتساپ', 'erfansanat-pro')) . '">';
+                echo $this->icon('whatsapp');
+                echo '</a>';
+            }
+        }
     }
 
     public static function breadcrumbs(string $current = ''): void
@@ -369,6 +400,7 @@ final class Front
 
         echo '<div class="esp-share">';
         echo '<span>' . esc_html__('اشتراک‌گذاری', 'erfansanat-pro') . '</span>';
+        echo '<button type="button" class="esp-iconbtn" data-esp-web-share data-url="' . esc_attr($url) . '" data-title="' . esc_attr($title) . '">' . self::instance()->icon('share') . '<span class="screen-reader-text">' . esc_html__('اشتراک', 'erfansanat-pro') . '</span></button>';
         echo '<a href="' . esc_url('https://t.me/share/url?url=' . $enc . '&text=' . $txt) . '" target="_blank" rel="noopener">' . self::instance()->icon('telegram') . '</a>';
         echo '<a href="' . esc_url('https://wa.me/?text=' . $txt . '%20' . $enc) . '" target="_blank" rel="noopener">' . self::instance()->icon('whatsapp') . '</a>';
         echo '<a href="' . esc_url('https://www.linkedin.com/sharing/share-offsite/?url=' . $enc) . '" target="_blank" rel="noopener">' . self::instance()->icon('linkedin') . '</a>';
@@ -468,6 +500,12 @@ final class Front
         if ($html !== '') {
             $fragments['a.esp-cartbtn'] = $html;
         }
+
+        $count = (function_exists('WC') && WC()->cart) ? (int) WC()->cart->get_cart_contents_count() : 0;
+        $fa    = Storefront::fa((string) $count);
+        $hide  = $count > 0 ? '' : ' hidden';
+        $fragments['[data-header-cart-badge]'] = '<span data-header-cart-badge="true" class="absolute -top-1.5 -right-1.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-emerald-700 px-1 text-[10px] font-black text-white shadow-xs ring-2 ring-white tabular-nums xl:static xl:h-5 xl:min-w-5 xl:text-[10.5px] xl:shadow-none xl:ring-0"' . $hide . '>' . esc_html($fa) . '</span>';
+        $fragments['[data-cart-modal-count]'] = '<span data-cart-modal-count="true" class="rounded-lg bg-emerald-100 px-2 py-0.5 text-[11px] font-black text-emerald-900 tabular-nums">' . esc_html($fa) . ' کالا</span>';
 
         return $fragments;
     }
@@ -751,6 +789,7 @@ final class Front
             'aparat'    => '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
             'x'         => '<path d="M5 5l14 14M19 5 5 19"/>',
             'copy'      => '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/>',
+            'share'     => '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5 15.4 17.5M15.4 6.5 8.6 10.5"/>',
             default     => '',
         };
 

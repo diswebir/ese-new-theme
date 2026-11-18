@@ -1,6 +1,6 @@
 <?php
 /**
- * Projects archive + city / type — mirror skins.
+ * Projects archive + city / type — mirror skins, live loop when no fragment.
  *
  * @package ErfanSanatPro
  */
@@ -13,6 +13,10 @@ get_header();
 
 if (ErfanSanatPro\Core\Ux::useLiveProjects()) {
     ErfanSanatPro\Core\Ux::printProjectsArchive();
+} elseif (is_tax(['project_type', 'city'])) {
+    if (!ErfanSanatPro\Core\Storefront::printCurrent()) {
+        ErfanSanatPro\Core\Ux::printProjectsArchive();
+    }
 } elseif (!ErfanSanatPro\Core\Storefront::printCurrent()) {
     ErfanSanatPro\Core\Storefront::printMain('projects');
 }

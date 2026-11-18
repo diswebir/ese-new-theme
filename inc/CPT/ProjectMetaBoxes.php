@@ -31,6 +31,8 @@ final class ProjectMetaBoxes
     {
         add_action('add_meta_boxes_' . ProjectsCPT::POST_TYPE, [$this, 'register']);
         add_action('save_post_' . ProjectsCPT::POST_TYPE, [$this, 'save'], 20);
+        add_filter('manage_' . ProjectsCPT::POST_TYPE . '_posts_columns', [$this, 'columns']);
+        add_action('manage_' . ProjectsCPT::POST_TYPE . '_posts_custom_column', [$this, 'columnValue'], 10, 2);
     }
 
     public function register(): void
@@ -71,12 +73,14 @@ final class ProjectMetaBoxes
         echo '<div class="esp-metabox" dir="rtl">';
         Fields::section(
             __('گالری تکمیلی', 'erfansanat-pro'),
-            __('تصویر شاخص از باکس سمت چپ تنظیم می‌شود. کلیدها دقیقاً با متای قبلی JetEngine یکسان‌اند.', 'erfansanat-pro')
+            __('تصویر شاخص از باکس سمت چپ، تصویر اول گالری است. کلیدها دقیقاً با متای قبلی JetEngine یکسان‌اند — از جمله foure-image.', 'erfansanat-pro')
         );
         Fields::openGrid(3);
         Fields::media('second-image', __('تصویر دوم', 'erfansanat-pro'), Meta::get($post->ID, 'second-image'));
         Fields::media('three-image', __('تصویر سوم', 'erfansanat-pro'), Meta::get($post->ID, 'three-image'));
-        Fields::media('foure-image', __('تصویر چهارم', 'erfansanat-pro'), Meta::get($post->ID, 'foure-image'));
+        Fields::media('foure-image', __('تصویر چهارم', 'erfansanat-pro'), Meta::get($post->ID, 'foure-image'), [
+            'help' => __('املای کلید: foure-image', 'erfansanat-pro'),
+        ]);
         Fields::media('five-image', __('تصویر پنجم', 'erfansanat-pro'), Meta::get($post->ID, 'five-image'));
         Fields::media('six-image', __('تصویر ششم', 'erfansanat-pro'), Meta::get($post->ID, 'six-image'));
         Fields::closeGrid();
@@ -91,6 +95,10 @@ final class ProjectMetaBoxes
         $related = Meta::toIdArray(Meta::get($post->ID, 'mortabet_mahsole_2', 'post', []));
 
         echo '<div class="esp-metabox" dir="rtl">';
+        Fields::section(
+            __('زمان و محصولات استفاده‌شده', 'erfansanat-pro'),
+            __('نوع پروژه و شهر از طبقه‌بندی‌های سمت چپ انتخاب می‌شوند. محصولات مرتبط در mortabet_mahsole_2 ذخیره می‌گردد.', 'erfansanat-pro')
+        );
         Fields::text(
             'finish-pro-time',
             __('زمان اتمام پروژه', 'erfansanat-pro'),
@@ -104,7 +112,7 @@ final class ProjectMetaBoxes
             'mortabet_mahsole_2',
             __('محصولات مرتبط', 'erfansanat-pro'),
             $related,
-            'products',
+            'product',
             [
                 'placeholder' => __('جستجوی محصول برای اتصال به پروژه…', 'erfansanat-pro'),
                 'help'        => __('آرایه‌ای از شناسه محصولات ووکامرس در mortabet_mahsole_2.', 'erfansanat-pro'),
@@ -125,6 +133,43 @@ final class ProjectMetaBoxes
         Fields::url('hrefmeta_ar', __('آدرس عربی (ar)', 'erfansanat-pro'), Meta::get($post->ID, 'hrefmeta_ar'));
         Fields::closeGrid();
         echo '</div>';
+    }
+
+    /**
+     * @param array<string, string> $columns
+     * @return array<string, string>
+     */
+    public function columns(array $columns): array
+    {
+        $out = [];
+        foreach ($columns as $key => $label) {
+            $out[$key] = $label;
+            if ($key === 'title') {
+                $out['esp_finish']  = __('اتمام', 'erfansanat-pro');
+                $out['esp_related'] = __('محصولات', 'erfansanat-pro');
+            }
+        }
+        if (!isset($out['esp_finish'])) {
+            $out['esp_finish']  = __('اتمام', 'erfansanat-pro');
+            $out['esp_related'] = __('محصولات', 'erfansanat-pro');
+        }
+
+        return $out;
+    }
+
+    public function columnValue(string $column, int $post_id): void
+    {
+        if ($column === 'esp_finish') {
+            $finish = (string) Meta::get($post_id, 'finish-pro-time');
+            echo $finish !== '' ? esc_html($finish) : '—';
+
+            return;
+        }
+
+        if ($column === 'esp_related') {
+            $n = count(Meta::toIdArray(Meta::get($post_id, 'mortabet_mahsole_2', 'post', [])));
+            echo $n > 0 ? esc_html((string) $n) : '—';
+        }
     }
 
     public function save(int $post_id): void

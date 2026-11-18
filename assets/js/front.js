@@ -46,7 +46,8 @@
   }
 
   function stickyHeader() {
-    const header = qs('[data-esp-header], [data-navbar-header]');
+    if (qs('[data-navbar-header]')) return;
+    const header = qs('[data-esp-header]');
     if (!header) return;
     const onScroll = () => {
       const stuck = window.scrollY > 12;
@@ -105,7 +106,19 @@
   }
 
   function liveSearch() {
-    if (!cfg.search || !cfg.search.ajax) return;
+    const goSearch = (input) => {
+      on(input, 'keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        const q = input.value.trim();
+        if (!q) return;
+        e.preventDefault();
+        window.location.href = (cfg.homeUrl || '/') + '?s=' + encodeURIComponent(q);
+      });
+    };
+    if (!cfg.search || !cfg.search.ajax) {
+      qsa('[data-global-search-input]').forEach(goSearch);
+      return;
+    }
 
     qsa('[data-esp-search="ajax"]').forEach((form) => {
       const input = qs('input[type="search"]', form);
@@ -196,6 +209,66 @@
       });
       document.addEventListener('click', (e) => {
         if (!form.contains(e.target)) hide(box);
+      });
+    });
+
+    qsa('[data-global-search-input]').forEach((input) => {
+      const box = qs('[data-global-search-products]');
+      if (!box) return;
+      let timer = 0;
+      let last = '';
+      const min = Math.max(1, parseInt(String(cfg.search.min || 2), 10) || 2);
+      const delay = Math.max(80, parseInt(String(cfg.search.delay || 280), 10) || 280);
+      const run = () => {
+        const q = input.value.trim();
+        if (q.length < min) return;
+        if (q === last) return;
+        last = q;
+        const body = new FormData();
+        body.append('action', 'esp_live_search');
+        body.append('nonce', cfg.nonce || '');
+        body.append('q', q);
+        fetch(cfg.ajaxUrl, { method: 'POST', body, credentials: 'same-origin' })
+          .then((r) => r.json())
+          .then((json) => {
+            if (!json || !json.success) return;
+            const items = (json.data && json.data.items) || [];
+            if (!items.length) {
+              box.innerHTML = '<p class="esp-search__empty px-2 py-3 text-xs font-bold text-slate-500">' + esc(cfg.search.empty || '') + '</p>';
+              return;
+            }
+            box.innerHTML = items
+              .map((item) => {
+                const thumb = item.thumb
+                  ? '<img src="' + esc(item.thumb) + '" alt="" class="h-10 w-10 rounded-lg object-cover" />'
+                  : '';
+                return (
+                  '<a href="' +
+                  esc(item.url) +
+                  '" class="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-2.5 transition-colors hover:border-emerald-300 hover:bg-emerald-50/50">' +
+                  '<span class="flex min-w-0 items-center gap-3">' +
+                  thumb +
+                  '<strong class="truncate text-xs font-black text-slate-900">' +
+                  esc(item.title) +
+                  '</strong></span><em class="text-[10px] font-bold text-slate-400">' +
+                  esc(item.type || '') +
+                  '</em></a>'
+                );
+              })
+              .join('');
+          })
+          .catch(() => {});
+      };
+      on(input, 'input', () => {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(run, delay);
+      });
+      on(input, 'keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        const q = input.value.trim();
+        if (!q) return;
+        e.preventDefault();
+        window.location.href = (cfg.homeUrl || '/') + '?s=' + encodeURIComponent(q);
       });
     });
   }
@@ -298,14 +371,17 @@
   }
 
   function backToTop() {
-    const btn = qs('[data-esp-top]');
-    if (!btn) return;
-    const onScroll = () => {
-      btn.hidden = window.scrollY < 400;
-    };
-    on(btn, 'click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
+    qsa('[data-esp-top]').forEach((btn) => {
+      const onScroll = () => {
+        btn.hidden = window.scrollY < 400;
+      };
+      on(btn, 'click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    });
+    qsa('[data-scroll-top]').forEach((btn) => {
+      on(btn, 'click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    });
   }
 
   function cookieBar() {
@@ -331,12 +407,36 @@
     qsa('[data-esp-copy]').forEach((btn) => {
       on(btn, 'click', async () => {
         const url = btn.getAttribute('data-esp-copy') || '';
+        if (navigator.share && window.matchMedia('(max-width: 900px)').matches) {
+          try {
+            await navigator.share({ url, title: document.title });
+            return;
+          } catch (e) {
+            /* fall through to clipboard */
+          }
+        }
         try {
           await navigator.clipboard.writeText(url);
           btn.classList.add('is-copied');
           setTimeout(() => btn.classList.remove('is-copied'), 1600);
         } catch (e) {
           /* ignore */
+        }
+      });
+    });
+  }
+
+  function webShare() {
+    qsa('[data-esp-web-share]').forEach((btn) => {
+      on(btn, 'click', () => {
+        const url = btn.getAttribute('data-url') || window.location.href;
+        const title = btn.getAttribute('data-title') || document.title;
+        if (navigator.share) {
+          navigator.share({ url, title }).catch(() => {});
+          return;
+        }
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(url).catch(() => {});
         }
       });
     });
@@ -533,12 +633,17 @@
         }
         if (!ok) return;
         const body = new FormData();
-        body.append('action', 'esp_contact');
+        const isRecruit = !!form.querySelector('select[name="department"]');
+        body.append('action', isRecruit ? 'esp_recruit' : 'esp_contact');
         body.append('nonce', cfg.nonce || '');
         body.append('name', name ? name.value : '');
         body.append('phone', phone ? phone.value : '');
         body.append('org', org ? org.value : '');
         body.append('message', message ? message.value : '');
+        const department = form.querySelector('select[name="department"]');
+        const experience = form.querySelector('select[name="experience"]');
+        if (department) body.append('department', department.value);
+        if (experience) body.append('experience', experience.value);
         fetch(cfg.ajaxUrl, { method: 'POST', body, credentials: 'same-origin' })
           .then((r) => r.json())
           .then((json) => {
@@ -736,6 +841,7 @@
   backToTop();
   cookieBar();
   copyLink();
+  webShare();
   externalBlank();
   announceDismiss();
   persianForms();

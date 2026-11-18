@@ -1210,6 +1210,26 @@
         var userComment = commentInput && commentInput.value ? commentInput.value.trim() : "";
         if (!userName || !userComment) return;
 
+        if (window.espFront && window.espFront.ajaxUrl) {
+          var fd = new FormData(reviewForm);
+          if (!fd.get("action")) fd.append("action", "esp_review");
+          if (!fd.get("nonce") && window.espFront.nonce) fd.append("nonce", window.espFront.nonce);
+          fetch(window.espFront.ajaxUrl, { method: "POST", body: fd, credentials: "same-origin" })
+            .then(function (r) { return r.json(); })
+            .then(function (json) {
+              if (!json || !json.success) return;
+              if (nameInput) nameInput.value = "";
+              if (orgInput) orgInput.value = "";
+              if (commentInput) commentInput.value = "";
+              if (successBox) {
+                successBox.classList.remove("hidden");
+                setTimeout(function () { successBox.classList.add("hidden"); }, 4500);
+              }
+            })
+            .catch(function () {});
+          return;
+        }
+
         if (reviewsList) {
           var card = document.createElement("div");
           card.className = "rounded-2xl border border-emerald-200 bg-emerald-50/20 p-5 shadow-xs transition-all";
@@ -1499,6 +1519,9 @@
 
     if (form && successBox) {
       form.addEventListener("submit", function (e) {
+        if (window.espFront && window.espFront.ajaxUrl) {
+          return;
+        }
         e.preventDefault();
         form.classList.add("hidden");
         form.classList.remove("flex");
@@ -1807,6 +1830,14 @@
           }
         }
       });
+      searchInput.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter") return;
+        var q = (this.value || "").trim();
+        if (!q) return;
+        e.preventDefault();
+        var home = (window.espFront && window.espFront.homeUrl) || "/";
+        window.location.href = home.replace(/\/?$/, "/") + "?s=" + encodeURIComponent(q);
+      });
     }
   }
 
@@ -1845,11 +1876,21 @@
           if (q > 0) activeRows++;
         }
         badge.textContent = toPersianDigits(activeRows);
+        badge.hidden = activeRows <= 0;
+        if (activeRows <= 0) badge.classList.add("hidden");
+        else badge.classList.remove("hidden");
         return;
       }
       var items = loadCart();
-      var count = items ? items.length : 3;
+      var wooOn = !!(window.espFront && window.espFront.woo);
+      var count = items ? items.length : wooOn ? 0 : 3;
       badge.textContent = toPersianDigits(count);
+      if (wooOn) {
+        badge.hidden = count <= 0;
+        if (count <= 0) badge.classList.add("hidden");
+        else badge.classList.remove("hidden");
+        return;
+      }
     }
 
     // 15.0 Interactive Cart Modal (Open/Close, Qty +/-, Remove, Quick-Add, Restore)
@@ -2028,6 +2069,30 @@
       var toastBox = document.querySelector('[data-pdp-cart-toast="true"]');
       if (addToCartBtn) {
         addToCartBtn.addEventListener("click", function () {
+          var productId = this.getAttribute("data-product-id") || "";
+          if (productId && window.espFront && window.espFront.woo && window.espFront.ajaxUrl) {
+            var fd = new FormData();
+            fd.append("action", "esp_add_to_cart");
+            fd.append("nonce", window.espFront.nonce || "");
+            fd.append("product_id", productId);
+            fd.append("quantity", String(currentQty || 1));
+            fetch(window.espFront.ajaxUrl, { method: "POST", body: fd, credentials: "same-origin" })
+              .then(function (r) { return r.json(); })
+              .then(function (json) {
+                if (!json || !json.success) return;
+                var badge = document.querySelector('[data-header-cart-badge="true"]');
+                if (badge && json.data && json.data.count != null) {
+                  badge.textContent = toFa(json.data.count);
+                  badge.hidden = Number(json.data.count) <= 0;
+                }
+                if (toastBox) {
+                  toastBox.classList.remove("hidden");
+                  toastBox.classList.add("flex");
+                }
+              })
+              .catch(function () {});
+            return;
+          }
           var slug = this.getAttribute("data-product-slug") || "";
           var title = this.getAttribute("data-product-title") || "";
           var sku = this.getAttribute("data-product-sku") || "";

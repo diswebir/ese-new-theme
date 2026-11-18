@@ -24,6 +24,7 @@ use ErfanSanatPro\Core\Seo;
 use ErfanSanatPro\Core\Setup;
 use ErfanSanatPro\Core\Ux;
 use ErfanSanatPro\Core\ViewCounter;
+use ErfanSanatPro\CPT\MetaRegistry;
 use ErfanSanatPro\CPT\ProductMetaBoxes;
 use ErfanSanatPro\CPT\ProjectMetaBoxes;
 use ErfanSanatPro\CPT\ProjectsCPT;
@@ -52,6 +53,7 @@ final class Bootstrap
         Security::instance()->hooks();
         LoginBranding::instance()->hooks();
         ProjectsCPT::instance()->hooks();
+        MetaRegistry::instance()->hooks();
         ProjectMetaBoxes::instance()->hooks();
         ProductMetaBoxes::instance()->hooks();
         TermMetaBoxes::instance()->hooks();

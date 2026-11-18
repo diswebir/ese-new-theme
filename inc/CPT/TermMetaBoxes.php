@@ -75,27 +75,32 @@ final class TermMetaBoxes
         Fields::url(
             'hrefmeta_fa',
             __('آدرس فارسی (fa)', 'erfansanat-pro'),
-            $termId ? (string) get_term_meta($termId, 'hrefmeta_fa', true) : ''
+            $termId ? (string) get_term_meta($termId, 'hrefmeta_fa', true) : '',
+            ['help' => __('کلید hrefmeta_fa', 'erfansanat-pro')]
         );
         Fields::url(
             'hrefmeta_en',
             __('آدرس انگلیسی (en)', 'erfansanat-pro'),
-            $termId ? (string) get_term_meta($termId, 'hrefmeta_en', true) : ''
+            $termId ? (string) get_term_meta($termId, 'hrefmeta_en', true) : '',
+            ['help' => __('کلید hrefmeta_en', 'erfansanat-pro')]
         );
         Fields::url(
             'hrefmeta_ar',
             __('آدرس عربی (ar)', 'erfansanat-pro'),
-            $termId ? (string) get_term_meta($termId, 'hrefmeta_ar', true) : ''
+            $termId ? (string) get_term_meta($termId, 'hrefmeta_ar', true) : '',
+            ['help' => __('کلید hrefmeta_ar', 'erfansanat-pro')]
         );
         Fields::number(
             'number-viewc',
-            __('بازدید کل (number-viewc)', 'erfansanat-pro'),
-            $termId ? (int) get_term_meta($termId, 'number-viewc', true) : 0
+            __('بازدید کل', 'erfansanat-pro'),
+            $termId ? (int) get_term_meta($termId, 'number-viewc', true) : 0,
+            ['help' => __('کلید number-viewc', 'erfansanat-pro')]
         );
         Fields::number(
             'number2-viewc',
-            __('بازدید یکتا (number2-viewc)', 'erfansanat-pro'),
-            $termId ? (int) get_term_meta($termId, 'number2-viewc', true) : 0
+            __('بازدید یکتا', 'erfansanat-pro'),
+            $termId ? (int) get_term_meta($termId, 'number2-viewc', true) : 0,
+            ['help' => __('کلید number2-viewc', 'erfansanat-pro')]
         );
     }
 

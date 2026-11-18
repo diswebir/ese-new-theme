@@ -77,7 +77,10 @@ final class Security
             return $endpoints;
         }
 
-        unset($endpoints['/wp/v2/users'], $endpoints['/wp/v2/users/(?P<id>[\\d]+)']);
+        unset(
+            $endpoints['/wp/v2/users'],
+            $endpoints['/wp/v2/users/(?P<id>[\\d]+)']
+        );
 
         return $endpoints;
     }

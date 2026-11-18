@@ -827,6 +827,7 @@ final class PanelSchema
                         ],
                     ],
                     ['key' => 'blog.sidebar', 'type' => 'toggle', 'label' => __('سایدبار بلاگ', 'erfansanat-pro')],
+                    ['key' => 'blog.live_archive', 'type' => 'toggle', 'label' => __('آرشیو زنده نوشته‌ها', 'erfansanat-pro'), 'help' => __('پیش‌فرض خاموش. به‌جای فرگمنت HTML ثابت، حلقه وردپرس چاپ می‌شود.', 'erfansanat-pro')],
                     ['key' => 'blog.show_date', 'type' => 'toggle', 'label' => __('نمایش تاریخ', 'erfansanat-pro')],
                     ['key' => 'blog.show_author', 'type' => 'toggle', 'label' => __('نمایش نویسنده', 'erfansanat-pro')],
                     ['key' => 'blog.show_views', 'type' => 'toggle', 'label' => __('نمایش بازدید', 'erfansanat-pro')],

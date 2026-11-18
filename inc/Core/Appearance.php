@@ -78,6 +78,13 @@ final class Appearance
         echo '--esp-card-radius:' . esc_html((string) $cardRadius) . 'px;';
         echo '--esp-selection:' . esc_html($selection) . ';';
         echo '}';
+        if (!is_admin()) {
+            echo 'body.bg-\\[\\#f6f8f7\\],body{background-color:var(--esp-bg);color:var(--esp-ink);font-family:var(--esp-font);}';
+            echo '::selection{background-color:color-mix(in oklab, var(--esp-selection) 25%, transparent);color:inherit;}';
+            if ($primary !== '' && $primary !== '#00b140') {
+                echo ':root{--color-emerald-600:' . esc_html($primary) . ';--color-emerald-700:' . esc_html($primaryDark !== '' ? $primaryDark : $primary) . ';}';
+            }
+        }
         echo '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important;}}';
         if (is_admin()) {
             echo '.esp-theme-preview__btn,.esp-btn--gold,.esp-btn--primary{border-radius:var(--esp-button-radius);}';
@@ -128,7 +135,7 @@ final class Appearance
         if (Options::bool('header.transparent_home', true) && is_front_page()) {
             $classes[] = 'esp-header-transparent';
         }
-        if (Options::bool('ux.bottom_nav', true)) {
+        if (Options::bool('ux.bottom_nav', false)) {
             $classes[] = 'esp-has-bottom-nav';
         }
         if (Options::bool('shop.catalog_mode', false)) {
@@ -172,7 +179,11 @@ final class Appearance
             return $output;
         }
 
-        return 'lang="fa" dir="rtl"';
+        $locale = strtolower(str_replace('_', '-', (string) determine_locale()));
+        $lang   = preg_replace('/^([a-z]{2,3}).*$/', '$1', $locale) ?: 'fa';
+        $dir    = (function_exists('is_rtl') && is_rtl()) ? 'rtl' : 'ltr';
+
+        return 'lang="' . esc_attr($lang) . '" dir="' . esc_attr($dir) . '"';
     }
 
     /**
@@ -183,6 +194,13 @@ final class Appearance
      */
     public function stripWooClasses(array $classes): array
     {
+        if (function_exists('is_woocommerce') && is_woocommerce()) {
+            return $classes;
+        }
+        if (function_exists('is_cart') && (is_cart() || is_checkout() || is_account_page())) {
+            return $classes;
+        }
+
         return array_values(array_filter(
             $classes,
             static fn(string $class): bool => !str_starts_with($class, 'woocommerce')
@@ -199,6 +217,10 @@ final class Appearance
             return $show;
         }
 
+        if (is_user_logged_in() && current_user_can('edit_posts')) {
+            return $show;
+        }
+
         return false;
     }
 
@@ -210,16 +232,46 @@ final class Appearance
      */
     public function mirrorBodyClass(array $classes): array
     {
-        unset($classes);
+        $keep = [];
+        foreach ($classes as $class) {
+            if (
+                $class === 'rtl'
+                || $class === 'home'
+                || $class === 'blog'
+                || $class === 'archive'
+                || $class === 'search'
+                || $class === 'error404'
+                || $class === 'logged-in'
+                || $class === 'admin-bar'
+                || $class === 'woocommerce'
+                || $class === 'woocommerce-page'
+                || $class === 'woocommerce-cart'
+                || $class === 'woocommerce-checkout'
+                || $class === 'woocommerce-account'
+                || str_starts_with($class, 'esp-')
+                || str_starts_with($class, 'single')
+                || str_starts_with($class, 'page')
+                || str_starts_with($class, 'postid-')
+                || str_starts_with($class, 'term-')
+                || str_starts_with($class, 'tax-')
+                || str_starts_with($class, 'product')
+                || str_starts_with($class, 'theme-')
+            ) {
+                $keep[] = $class;
+            }
+        }
 
-        $classes = ['bg-[#f6f8f7]', 'text-[#1e293b]', 'antialiased'];
+        $base = ['bg-[#f6f8f7]', 'text-[#1e293b]', 'antialiased'];
         if (Options::bool('header.logo_compress', false)) {
-            $classes[] = 'esp-logo-compress';
+            $base[] = 'esp-logo-compress';
         }
         if (Options::bool('shop.catalog_mode', false) && Options::bool('shop.quote_catalog', false)) {
-            $classes[] = 'esp-quote-catalog';
+            $base[] = 'esp-quote-catalog';
+        }
+        if (Options::bool('shop.catalog_mode', false)) {
+            $base[] = 'esp-catalog-mode';
         }
 
-        return $classes;
+        return array_values(array_unique(array_merge($base, $keep)));
     }
 }

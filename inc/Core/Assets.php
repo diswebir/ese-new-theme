@@ -88,6 +88,9 @@ final class Assets
 
         wp_localize_script('esp-front', 'espFront', [
             'ajaxUrl' => admin_url('admin-ajax.php'),
+            'homeUrl' => home_url('/'),
+            'cartUrl' => function_exists('wc_get_cart_url') ? (string) wc_get_cart_url() : home_url('/cart/'),
+            'woo'     => function_exists('WC'),
             'nonce'   => wp_create_nonce('esp_front'),
             'search'  => [
                 'ajax'        => Options::bool('search.ajax', true),
@@ -174,6 +177,11 @@ final class Assets
                 'useFile'      => __('استفاده از فایل', 'erfansanat-pro'),
                 'selectImages' => __('انتخاب تصاویر گالری', 'erfansanat-pro'),
                 'remove'       => __('حذف', 'erfansanat-pro'),
+                'dropImage'    => __('برای آپلود کلیک کنید', 'erfansanat-pro'),
+                'fromLibrary'  => __('یا از کتابخانه رسانه انتخاب کنید', 'erfansanat-pro'),
+                'copied'       => __('کپی شد', 'erfansanat-pro'),
+                'images'       => __('تصویر', 'erfansanat-pro'),
+                'dropJson'     => __('یا فایل را بکشید و رها کنید', 'erfansanat-pro'),
                 'addItem'      => __('افزودن مورد', 'erfansanat-pro'),
                 'noResults'    => __('موردی یافت نشد', 'erfansanat-pro'),
                 'searching'    => __('در حال جستجو…', 'erfansanat-pro'),

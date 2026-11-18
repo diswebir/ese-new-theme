@@ -169,11 +169,26 @@ final class ShopSettings
      */
     public function quantityArgs(array $args, mixed $product): array
     {
-        unset($product);
+        $min = max(1, Options::int('shop.qty_min', 1));
+        $max = max($min, Options::int('shop.qty_max', 999));
+        $step = max(1, Options::int('shop.qty_step', 1));
 
-        $args['min_value'] = max(1, Options::int('shop.qty_min', 1));
-        $args['max_value'] = max($args['min_value'], Options::int('shop.qty_max', 999));
-        $args['step']      = max(1, Options::int('shop.qty_step', 1));
+        if (is_object($product) && method_exists($product, 'get_min_purchase_quantity')) {
+            $pmin = (int) $product->get_min_purchase_quantity();
+            if ($pmin > 1) {
+                $min = $pmin;
+            }
+            if (method_exists($product, 'get_max_purchase_quantity')) {
+                $pmax = (int) $product->get_max_purchase_quantity();
+                if ($pmax > 0) {
+                    $max = min($max, $pmax);
+                }
+            }
+        }
+
+        $args['min_value'] = $min;
+        $args['max_value'] = max($min, $max);
+        $args['step']      = $step;
 
         return $args;
     }

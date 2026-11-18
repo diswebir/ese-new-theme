@@ -60,6 +60,14 @@ final class Storefront
      */
     public static function printCurrent(): bool
     {
+        if (function_exists('is_product') && is_product()) {
+            return Singular::printProduct();
+        }
+
+        if (is_singular('projects')) {
+            return Singular::printProject();
+        }
+
         foreach (self::candidates() as $name) {
             if ($name === '') {
                 continue;
@@ -116,6 +124,7 @@ final class Storefront
         ) ?? $html;
 
         $html = preg_replace('/<main\b/', '<main id="primary"', $html, 1) ?? $html;
+        $html = Skin::bind($html);
 
         return self::markActive($html);
     }
@@ -195,6 +204,77 @@ final class Storefront
             '#^category/(.+)\.html$#'     => '/category/%s/',
         ];
 
+        if (preg_match('#^blog/(.+)\.html$#', $path, $m)) {
+            $post = get_page_by_path($m[1], OBJECT, 'post');
+            if ($post instanceof \WP_Post) {
+                $link = get_permalink($post);
+                if (is_string($link) && $link !== '') {
+                    return $link;
+                }
+            }
+
+            return home_url('/' . rawurlencode($m[1]) . '/');
+        }
+
+        if (preg_match('#^services/(.+)\\.html$#', $path, $m)) {
+            foreach ([$m[1], 'services/' . $m[1]] as $pagePath) {
+                $page = get_page_by_path($pagePath, OBJECT, 'page');
+                if ($page instanceof \WP_Post) {
+                    $link = get_permalink($page);
+                    if (is_string($link) && $link !== '') {
+                        return $link;
+                    }
+                }
+            }
+        }
+
+        if (preg_match('#^product/(.+)\\.html$#', $path, $m)) {
+            $product = get_page_by_path($m[1], OBJECT, 'product');
+            if ($product instanceof \WP_Post) {
+                $link = get_permalink($product);
+                if (is_string($link) && $link !== '') {
+                    return $link;
+                }
+            }
+        }
+
+        if (preg_match('#^projects/(.+)\\.html$#', $path, $m)) {
+            $project = get_page_by_path($m[1], OBJECT, 'projects');
+            if ($project instanceof \WP_Post) {
+                $link = get_permalink($project);
+                if (is_string($link) && $link !== '') {
+                    return $link;
+                }
+            }
+        }
+
+        if (preg_match('#^product_cat/(.+)\\.html$#', $path, $m)) {
+            $slug = $m[1];
+            if ($slug === 'rise-point-lite-pixel') {
+                $slug = 'rise-point-light-pixel';
+            }
+            $term = get_term_by('slug', $slug, 'product_cat');
+            if (!$term instanceof \WP_Term) {
+                $term = get_term_by('slug', $m[1], 'product_cat');
+            }
+            if ($term instanceof \WP_Term) {
+                $link = get_term_link($term);
+                if (is_string($link) && $link !== '') {
+                    return $link;
+                }
+            }
+        }
+
+        if (preg_match('#^(project_type|city|category)/(.+)\\.html$#', $path, $m)) {
+            $term = get_term_by('slug', $m[2], $m[1] === 'category' ? 'category' : $m[1]);
+            if ($term instanceof \WP_Term) {
+                $link = get_term_link($term);
+                if (is_string($link) && $link !== '') {
+                    return $link;
+                }
+            }
+        }
+
         foreach ($rules as $re => $fmt) {
             if (preg_match($re, $path, $m)) {
                 return home_url(sprintf($fmt, rawurlencode($m[1])));
@@ -225,19 +305,16 @@ final class Storefront
         if (function_exists('is_shop') && is_shop()) {
             return 'shop';
         }
-        if (function_exists('is_product_taxonomy') && is_product_taxonomy()) {
-            return 'shop';
-        }
         if (function_exists('is_cart') && is_cart()) {
-            return 'cart';
+            return '';
         }
         if (function_exists('is_checkout') && is_checkout()) {
-            return 'checkout';
+            return '';
         }
         if (function_exists('is_account_page') && is_account_page()) {
-            return 'account';
+            return '';
         }
-        if (is_post_type_archive('projects') || is_tax('project_type') || is_tax('city')) {
+        if (is_post_type_archive('projects')) {
             return 'projects';
         }
         if (is_home()) {
@@ -284,20 +361,6 @@ final class Storefront
 
             return $obj instanceof \WP_Term ? $obj->slug : '';
         };
-
-        if (function_exists('is_product') && is_product()) {
-            $s = $slug();
-            if ($s !== '') {
-                $out[] = 'product/' . $s;
-            }
-        }
-
-        if (is_singular('projects')) {
-            $s = $slug();
-            if ($s !== '') {
-                $out[] = 'projects/' . $s;
-            }
-        }
 
         if (is_singular('post')) {
             $s = $slug();

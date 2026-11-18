@@ -32,6 +32,8 @@ final class ProductMetaBoxes
         add_action('add_meta_boxes_product', [$this, 'register']);
         add_action('save_post_product', [$this, 'save'], 20);
         add_action('woocommerce_process_product_meta', [$this, 'save'], 20);
+        add_filter('manage_product_posts_columns', [$this, 'columns']);
+        add_action('manage_product_posts_custom_column', [$this, 'columnValue'], 10, 2);
     }
 
     public function register(): void
@@ -106,13 +108,37 @@ final class ProductMetaBoxes
         Fields::nonce();
 
         echo '<div class="esp-metabox" dir="rtl">';
+        Fields::section(
+            __('کدهای رسمی کالا', 'erfansanat-pro'),
+            __('کلیدها دقیقاً با متای JetEngine یکی هستند و در صفحه محصول تکی چاپ می‌شوند.', 'erfansanat-pro')
+        );
         Fields::openGrid(3);
-        Fields::text('gs1_id', __('شناسه GS1', 'erfansanat-pro'), Meta::get($post->ID, 'gs1_id'));
-        Fields::text('national_code', __('شناسه ملی', 'erfansanat-pro'), Meta::get($post->ID, 'national_code'));
-        Fields::text('hs_id', __('کد HS', 'erfansanat-pro'), Meta::get($post->ID, 'hs_id'));
-        Fields::text('isic_id', __('کد ISIC', 'erfansanat-pro'), Meta::get($post->ID, 'isic_id'));
-        Fields::text('cpc_id', __('کد CPC', 'erfansanat-pro'), Meta::get($post->ID, 'cpc_id'));
-        Fields::text('product_id', __('شناسه محصول', 'erfansanat-pro'), Meta::get($post->ID, 'product_id'));
+        Fields::text('gs1_id', __('شناسه GS1 / GTIN', 'erfansanat-pro'), Meta::get($post->ID, 'gs1_id'), [
+            'dir'         => 'ltr',
+            'placeholder' => '626xxxxxxxxx',
+            'help'        => __('بارکد بین‌المللی کالا.', 'erfansanat-pro'),
+        ]);
+        Fields::text('national_code', __('شناسه ملی کالا', 'erfansanat-pro'), Meta::get($post->ID, 'national_code'), [
+            'dir'  => 'ltr',
+            'help' => __('شناسه ملی سامانه جامع تجارت.', 'erfansanat-pro'),
+        ]);
+        Fields::text('hs_id', __('کد HS', 'erfansanat-pro'), Meta::get($post->ID, 'hs_id'), [
+            'dir'         => 'ltr',
+            'placeholder' => '9405',
+            'help'        => __('طبقه‌بندی گمرکی Harmonized System.', 'erfansanat-pro'),
+        ]);
+        Fields::text('isic_id', __('کد ISIC', 'erfansanat-pro'), Meta::get($post->ID, 'isic_id'), [
+            'dir'  => 'ltr',
+            'help' => __('طبقه‌بندی استاندارد بین‌المللی صنایع.', 'erfansanat-pro'),
+        ]);
+        Fields::text('cpc_id', __('کد CPC', 'erfansanat-pro'), Meta::get($post->ID, 'cpc_id'), [
+            'dir'  => 'ltr',
+            'help' => __('طبقه‌بندی مرکزی محصولات.', 'erfansanat-pro'),
+        ]);
+        Fields::text('product_id', __('شناسه فنی کارخانه', 'erfansanat-pro'), Meta::get($post->ID, 'product_id'), [
+            'dir'  => 'ltr',
+            'help' => __('کد داخلی تولید. اگر خالی باشد SKU ووکامرس نمایش داده می‌شود.', 'erfansanat-pro'),
+        ]);
         Fields::closeGrid();
         echo '</div>';
     }
@@ -123,22 +149,35 @@ final class ProductMetaBoxes
         Fields::nonce();
 
         echo '<div class="esp-metabox" dir="rtl">';
+        Fields::section(
+            __('عنوان‌های تکمیلی و فروش', 'erfansanat-pro'),
+            __('زیرعنوان و عنوان انگلیسی در هیرو صفحه محصول می‌آیند. فروش ویژه مقدار true یا false ذخیره می‌کند.', 'erfansanat-pro')
+        );
         Fields::openGrid(2);
         Fields::text(
             'zireonvan',
             __('زیرعنوان', 'erfansanat-pro'),
-            Meta::get($post->ID, 'zireonvan')
+            Meta::get($post->ID, 'zireonvan'),
+            ['help' => __('یک خط توضیح زیر H1.', 'erfansanat-pro')]
         );
         Fields::text(
             'english_titl',
             __('عنوان انگلیسی', 'erfansanat-pro'),
             Meta::get($post->ID, 'english_titl'),
-            ['help' => __('کلید ذخیره‌سازی: english_titl', 'erfansanat-pro')]
+            [
+                'dir'         => 'ltr',
+                'placeholder' => 'Artam Light Tree',
+                'help'        => __('املای کلید: english_titl', 'erfansanat-pro'),
+            ]
         );
         Fields::text(
             'before-sale-c',
             __('قیمت قبل از فروش', 'erfansanat-pro'),
-            Meta::get($post->ID, 'before-sale-c')
+            Meta::get($post->ID, 'before-sale-c'),
+            [
+                'dir'  => 'ltr',
+                'help' => __('متن آزاد قیمت قبلی؛ کلید before-sale-c.', 'erfansanat-pro'),
+            ]
         );
         Fields::trueFalse(
             'true_sale',
@@ -154,7 +193,7 @@ final class ProductMetaBoxes
             'product-catalog-file',
             __('فایل کاتالوگ', 'erfansanat-pro'),
             Meta::get($post->ID, 'product-catalog-file'),
-            ['help' => __('URL کامل فایل کاتالوگ.', 'erfansanat-pro')]
+            ['help' => __('URL کامل فایل PDF یا کاتالوگ.', 'erfansanat-pro')]
         );
         echo '</div>';
     }
@@ -165,6 +204,10 @@ final class ProductMetaBoxes
         Fields::nonce();
 
         echo '<div class="esp-metabox" dir="rtl">';
+        Fields::section(
+            __('گالری اضافه بر ووکامرس', 'erfansanat-pro'),
+            __('تصویر شاخص و گالری ووکامرس جدا هستند. این فیلد به همان گالری صفحه محصول الحاق می‌شود.', 'erfansanat-pro')
+        );
         Fields::gallery(
             'galerry_produ',
             __('گالری محصول', 'erfansanat-pro'),
@@ -183,6 +226,10 @@ final class ProductMetaBoxes
         $usage    = Meta::toIdArray(Meta::get($post->ID, 'usage_countr', 'post', []));
 
         echo '<div class="esp-metabox" dir="rtl">';
+        Fields::section(
+            __('اتصال به پروژه‌ها', 'erfansanat-pro'),
+            __('پروژه‌های مرتبط در صفحه محصول و کاربردها از ترم‌های نوع پروژه خوانده می‌شوند.', 'erfansanat-pro')
+        );
         Fields::relation(
             'project-ids',
             __('پروژه‌های مرتبط', 'erfansanat-pro'),
@@ -209,6 +256,10 @@ final class ProductMetaBoxes
         Fields::nonce();
 
         echo '<div class="esp-metabox" dir="rtl">';
+        Fields::section(
+            __('تکرارکننده‌های JetEngine', 'erfansanat-pro'),
+            __('ردیف‌ها با کلیدهای item-0، item-1 ذخیره می‌شوند. املای ساب‌فیلدها عوض نشود.', 'erfansanat-pro')
+        );
         Fields::repeater(
             'product-feature',
             __('ویژگی‌های محصول', 'erfansanat-pro'),
@@ -220,7 +271,10 @@ final class ProductMetaBoxes
                     'type'  => 'text',
                 ],
             ],
-            ['add_label' => __('افزودن ویژگی', 'erfansanat-pro')]
+            [
+                'add_label' => __('افزودن ویژگی', 'erfansanat-pro'),
+                'help'      => __('ساب‌فیلد: add-new-feature', 'erfansanat-pro'),
+            ]
         );
 
         Fields::repeater(
@@ -256,7 +310,10 @@ final class ProductMetaBoxes
                     'type'  => 'text',
                 ],
             ],
-            ['add_label' => __('افزودن مورد مصرف', 'erfansanat-pro')]
+            [
+                'add_label' => __('افزودن مورد مصرف', 'erfansanat-pro'),
+                'help'      => __('ساب‌فیلد: add-new-usage', 'erfansanat-pro'),
+            ]
         );
         echo '</div>';
     }
@@ -283,7 +340,10 @@ final class ProductMetaBoxes
                     'type'  => 'textarea',
                 ],
             ],
-            ['add_label' => __('افزودن سؤال', 'erfansanat-pro')]
+            [
+                'add_label' => __('افزودن سؤال', 'erfansanat-pro'),
+                'help'      => __('ساب‌فیلدها: name_question و answer_question', 'erfansanat-pro'),
+            ]
         );
         echo '</div>';
     }
@@ -294,12 +354,55 @@ final class ProductMetaBoxes
         Fields::nonce();
 
         echo '<div class="esp-metabox" dir="rtl">';
+        Fields::section(
+            __('آدرس نسخه‌های زبانی', 'erfansanat-pro'),
+            __('در wp_head به‌صورت link rel="alternate" چاپ می‌شود.', 'erfansanat-pro')
+        );
         Fields::openGrid(3);
         Fields::url('hrefmeta_fa', __('آدرس فارسی (fa)', 'erfansanat-pro'), Meta::get($post->ID, 'hrefmeta_fa'));
         Fields::url('hrefmeta_en', __('آدرس انگلیسی (en)', 'erfansanat-pro'), Meta::get($post->ID, 'hrefmeta_en'));
         Fields::url('hrefmeta_ar', __('آدرس عربی (ar)', 'erfansanat-pro'), Meta::get($post->ID, 'hrefmeta_ar'));
         Fields::closeGrid();
         echo '</div>';
+    }
+
+    /**
+     * @param array<string, string> $columns
+     * @return array<string, string>
+     */
+    public function columns(array $columns): array
+    {
+        $out = [];
+        foreach ($columns as $key => $label) {
+            $out[$key] = $label;
+            if ($key === 'sku') {
+                $out['esp_product_id'] = __('شناسه فنی', 'erfansanat-pro');
+                $out['esp_true_sale']  = __('ویژه', 'erfansanat-pro');
+            }
+        }
+        if (!isset($out['esp_product_id'])) {
+            $out['esp_product_id'] = __('شناسه فنی', 'erfansanat-pro');
+            $out['esp_true_sale']  = __('ویژه', 'erfansanat-pro');
+        }
+
+        return $out;
+    }
+
+    public function columnValue(string $column, int $post_id): void
+    {
+        if ($column === 'esp_product_id') {
+            $code = (string) Meta::get($post_id, 'product_id');
+            echo $code !== '' ? '<code dir="ltr">' . esc_html($code) . '</code>' : '—';
+
+            return;
+        }
+
+        if ($column === 'esp_true_sale') {
+            $on = (string) Meta::get($post_id, 'true_sale') === 'true';
+            echo $on
+                ? '<span class="esp-pill esp-pill--on">' . esc_html__('فعال', 'erfansanat-pro') . '</span>'
+                : '—';
+        }
     }
 
     public function save(int $post_id): void

@@ -332,7 +332,11 @@ final class Meta
 
     public static function saveTrueFalse(int $id, string $key, string $type = 'post'): void
     {
-        $raw = isset($_POST[$key]) ? (string) wp_unslash($_POST[$key]) : 'false';
+        if (!isset($_POST[$key])) {
+            return;
+        }
+
+        $raw = (string) wp_unslash($_POST[$key]);
         $val = in_array($raw, ['true', '1', 'yes', 'on'], true) ? 'true' : 'false';
         self::write($id, $key, $val, $type);
     }
