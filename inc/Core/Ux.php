@@ -11,6 +11,7 @@ namespace ErfanSanatPro\Core;
 
 use ErfanSanatPro\Support\Meta;
 use ErfanSanatPro\Support\Options;
+use ErfanSanatPro\WooCommerce\Commerce;
 
 defined('ABSPATH') || exit;
 
@@ -78,6 +79,14 @@ final class Ux
             && (is_home() || is_category() || is_tag() || is_date());
     }
 
+    public static function cardStyle(string $group = 'shop'): string
+    {
+        $path  = $group === 'projects' ? 'projects.card_style' : 'shop.card_style';
+        $style = Options::string($path, 'light');
+
+        return in_array($style, ['light', 'compact', 'editorial'], true) ? $style : 'light';
+    }
+
     public static function printShopArchive(): void
     {
         $terms = get_terms([
@@ -113,7 +122,7 @@ final class Ux
             $crumbs[] = ['href' => '', 'label' => $title];
         }
 
-        echo '<main id="primary" class="relative bg-[#f6f8f7] pb-16" data-esp-live-archive="shop">';
+        echo '<main id="primary" class="relative bg-[#f6f8f7] pb-16" data-esp-live-archive="shop" data-esp-archive-url="' . esc_url($shopUrl) . '">';
         Singular::hero($title, $lede, $badge, $crumbs);
         echo '<div class="mx-auto max-w-[1300px] px-5 py-8 lg:px-8 lg:py-10">';
         self::printChips('product_cat', $terms, $current, __('همه محصولات', 'erfansanat-pro'));
@@ -149,8 +158,9 @@ final class Ux
             $cities = [];
         }
 
-        $currentType = 0;
-        $currentCity = 0;
+        $currentType = absint($_GET['project_type'] ?? 0);
+        $currentCity = absint($_GET['city'] ?? 0);
+        $searchQ     = sanitize_text_field((string) wp_unslash($_GET['q'] ?? ''));
         if (is_tax('project_type')) {
             $obj = get_queried_object();
             if ($obj instanceof \WP_Term) {
@@ -185,16 +195,40 @@ final class Ux
             $crumbs[0]['href'] = '';
         }
 
-        echo '<main id="primary" class="relative bg-[#f6f8f7] pb-16" data-esp-live-archive="projects">';
+        $archiveUrl = (string) (get_post_type_archive_link('projects') ?: home_url('/projects/'));
+        echo '<main id="primary" class="relative bg-[#f6f8f7] pb-16" data-esp-live-archive="projects" data-esp-archive-url="' . esc_url($archiveUrl) . '">';
         Singular::hero($title, $lede, $badge, $crumbs);
         echo '<div class="mx-auto max-w-[1300px] px-5 py-8 lg:px-8 lg:py-10">';
-        if (Options::bool('projects.filter_type', true) && $types !== []) {
-            self::printChips('project_type', $types, $currentType, __('همه انواع', 'erfansanat-pro'));
+        $showFilters = Options::bool('projects.show_filters', true);
+        if ($showFilters && Options::bool('projects.filter_search', true)) {
+            echo '<form class="esp-archive-search" method="get" action="' . esc_url($archiveUrl) . '" data-esp-archive-search>';
+            echo '<label class="screen-reader-text" for="esp-projects-q">' . esc_html__('جستجوی پروژه', 'erfansanat-pro') . '</label>';
+            echo '<input id="esp-projects-q" type="search" name="q" value="' . esc_attr($searchQ) . '" placeholder="' . esc_attr__('جستجوی نام پروژه…', 'erfansanat-pro') . '" />';
+            echo '<button type="submit">' . esc_html__('جستجو', 'erfansanat-pro') . '</button></form>';
         }
-        if (Options::bool('projects.filter_city', true) && $cities !== []) {
-            self::printChips('city', $cities, $currentCity, __('همه شهرها', 'erfansanat-pro'));
+        if ($showFilters && Options::bool('projects.filter_type', true) && $types !== []) {
+            $keep = [];
+            if ($currentCity > 0) {
+                $keep['city'] = $currentCity;
+            }
+            if ($searchQ !== '') {
+                $keep['q'] = $searchQ;
+            }
+            self::printChips('project_type', $types, $currentType, __('همه انواع', 'erfansanat-pro'), $keep);
         }
-        echo '<div class="esp-cards esp-cards--' . esc_attr((string) max(2, min(4, Options::int('projects.columns', 3)))) . '" data-esp-live-grid>';
+        if ($showFilters && Options::bool('projects.filter_city', true) && $cities !== []) {
+            $keep = [];
+            if ($currentType > 0) {
+                $keep['project_type'] = $currentType;
+            }
+            if ($searchQ !== '') {
+                $keep['q'] = $searchQ;
+            }
+            self::printChips('city', $cities, $currentCity, __('همه شهرها', 'erfansanat-pro'), $keep);
+        }
+        $layout = Options::string('projects.archive_layout', 'grid');
+        $cols   = $layout === 'list' ? 'list' : (string) max(2, min(4, Options::int('projects.columns', 3)));
+        echo '<div class="esp-cards esp-cards--' . esc_attr($cols) . '" data-esp-live-grid>';
         if (have_posts()) {
             while (have_posts()) {
                 the_post();
@@ -272,16 +306,27 @@ final class Ux
 
     /**
      * @param array<int, \WP_Term|mixed> $terms
+     * @param array<string, int|string>  $extraQuery
      */
-    private static function printChips(string $taxonomy, array $terms, int $current, string $allLabel): void
+    private static function printChips(string $taxonomy, array $terms, int $current, string $allLabel, array $extraQuery = []): void
     {
         $allUrl = match ($taxonomy) {
             'product_cat'  => function_exists('wc_get_page_permalink') ? (string) wc_get_page_permalink('shop') : home_url('/'),
             default        => get_post_type_archive_link('projects') ?: home_url('/'),
         };
+        $clean = [];
+        foreach ($extraQuery as $key => $value) {
+            if ($value === '' || $value === 0 || $value === '0') {
+                continue;
+            }
+            $clean[$key] = $value;
+        }
+        if ($clean !== []) {
+            $allUrl = add_query_arg($clean, $allUrl);
+        }
 
         echo '<nav class="esp-chips" data-esp-chips="' . esc_attr($taxonomy) . '" aria-label="' . esc_attr__('فیلتر', 'erfansanat-pro') . '">';
-        echo '<button type="button" class="esp-chip' . ($current === 0 ? ' is-on' : '') . '" data-esp-chip="0" data-url="' . esc_url($allUrl) . '">' . esc_html($allLabel) . '</button>';
+        echo '<a href="' . esc_url($allUrl) . '" class="esp-chip' . ($current === 0 ? ' is-on' : '') . '" data-esp-chip="0">' . esc_html($allLabel) . '</a>';
         foreach ($terms as $term) {
             if (!$term instanceof \WP_Term) {
                 continue;
@@ -290,12 +335,52 @@ final class Ux
             if (is_wp_error($link)) {
                 continue;
             }
+            if ($clean !== []) {
+                $link = add_query_arg($clean, $link);
+            }
             $on = $current === (int) $term->term_id ? ' is-on' : '';
-            echo '<button type="button" class="esp-chip' . $on . '" data-esp-chip="' . esc_attr((string) $term->term_id) . '" data-url="' . esc_url($link) . '">';
+            echo '<a href="' . esc_url($link) . '" class="esp-chip' . $on . '" data-esp-chip="' . esc_attr((string) $term->term_id) . '">';
             echo esc_html($term->name);
-            echo '</button>';
+            echo '</a>';
         }
         echo '</nav>';
+    }
+
+    /**
+     * @param array<int, string> $allowed
+     * @return array<int, array<string, mixed>>
+     */
+    private static function requestTaxQuery(array $allowed, string $fallbackTax, int $fallbackTerm): array
+    {
+        $rows    = [];
+        $filters = $_REQUEST['filters'] ?? null;
+        if (is_array($filters)) {
+            foreach ($filters as $tax => $term) {
+                $tax  = sanitize_key((string) $tax);
+                $term = absint($term);
+                if ($term <= 0 || !in_array($tax, $allowed, true)) {
+                    continue;
+                }
+                $rows[] = [
+                    'taxonomy' => $tax,
+                    'field'    => 'term_id',
+                    'terms'    => [$term],
+                ];
+            }
+        } elseif ($fallbackTerm > 0) {
+            $tax = in_array($fallbackTax, $allowed, true) ? $fallbackTax : $allowed[0];
+            $rows[] = [
+                'taxonomy' => $tax,
+                'field'    => 'term_id',
+                'terms'    => [$fallbackTerm],
+            ];
+        }
+
+        if (count($rows) > 1) {
+            return array_merge(['relation' => 'AND'], $rows);
+        }
+
+        return $rows;
     }
 
     public static function emptyCta(string $title, string $url, string $button): void
@@ -542,12 +627,9 @@ final class Ux
                 'post_status'    => 'publish',
                 'posts_per_page' => max(1, Options::int('shop.products_per_page', 12)),
             ];
-            if ($term > 0) {
-                $args['tax_query'] = [[
-                    'taxonomy' => $tax !== '' ? $tax : 'product_cat',
-                    'field'    => 'term_id',
-                    'terms'    => [$term],
-                ]];
+            $taxQuery = self::requestTaxQuery(['product_cat'], $tax !== '' ? $tax : 'product_cat', $term);
+            if ($taxQuery !== []) {
+                $args['tax_query'] = $taxQuery;
             }
             $query = new \WP_Query($args);
             ob_start();
@@ -576,12 +658,13 @@ final class Ux
                 'post_status'    => 'publish',
                 'posts_per_page' => max(1, Options::int('projects.per_page', 9)),
             ];
-            if ($term > 0) {
-                $args['tax_query'] = [[
-                    'taxonomy' => in_array($tax, ['project_type', 'city'], true) ? $tax : 'project_type',
-                    'field'    => 'term_id',
-                    'terms'    => [$term],
-                ]];
+            $taxQuery = self::requestTaxQuery(['project_type', 'city'], in_array($tax, ['project_type', 'city'], true) ? $tax : 'project_type', $term);
+            if ($taxQuery !== []) {
+                $args['tax_query'] = $taxQuery;
+            }
+            $q = sanitize_text_field((string) wp_unslash($_REQUEST['q'] ?? ''));
+            if ($q !== '') {
+                $args['s'] = $q;
             }
             $query = new \WP_Query($args);
             ob_start();
@@ -805,6 +888,9 @@ final class Ux
         $qty = max(1, absint($_POST['quantity'] ?? 1));
         if ($id <= 0) {
             wp_send_json_error(['message' => __('محصول نامعتبر است.', 'erfansanat-pro')], 422);
+        }
+        if (!Commerce::isPurchase($id)) {
+            wp_send_json_error(['message' => __('این محصول فقط با استعلام قابل سفارش است.', 'erfansanat-pro')], 403);
         }
 
         $key = WC()->cart->add_to_cart($id, $qty);

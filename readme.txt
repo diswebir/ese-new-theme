@@ -3,7 +3,7 @@ Contributors: erfansanat
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: rtl-language-support, woocommerce, custom-menu, featured-images, full-width-template, theme-options, translation-ready
@@ -41,6 +41,12 @@ No. Classic PHP hierarchy only. No `theme.json`, no `templates/*.html`.
 Yes. Keys such as `foure-image`, `english_titl`, `galerry_produ`, `vaule_of_variable`, `usage_countr`, and `mortabet_mahsole_2` are used as-is.
 
 == Changelog ==
+
+= 1.3.0 =
+* Cart, checkout, login/register, and a My Account dashboard with optional inquiries endpoint.
+* Per-product inquiry vs online purchase (`shop.commerce_mode` + `_esp_commerce`), configurable in the panel and product editor.
+* Projects archive filters (type, city, search) work like the shop chips; combined filters via AJAX when live chips are on.
+* Three opt-in card styles (light / compact / editorial) for products and projects. Default remains the locked light card.
 
 = 1.2.0 =
 * Production release: WordPress admin chrome stays visible on the theme panel, section save is AJAX, and panel options bind into the live skin.

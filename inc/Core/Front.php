@@ -11,6 +11,7 @@ namespace ErfanSanatPro\Core;
 
 use ErfanSanatPro\Support\Meta;
 use ErfanSanatPro\Support\Options;
+use ErfanSanatPro\WooCommerce\Commerce;
 
 defined('ABSPATH') || exit;
 
@@ -55,6 +56,48 @@ final class Front
 
         if ($query->is_post_type_archive('projects') || $query->is_tax(['project_type', 'city'])) {
             $query->set('posts_per_page', max(1, Options::int('projects.per_page', 9)));
+            $this->applyProjectFilters($query);
+        }
+    }
+
+    private function applyProjectFilters(\WP_Query $query): void
+    {
+        $type = absint($_GET['project_type'] ?? 0);
+        $city = absint($_GET['city'] ?? 0);
+        if ($query->is_tax('project_type')) {
+            $type = 0;
+        }
+        if ($query->is_tax('city')) {
+            $city = 0;
+        }
+
+        $extra = [];
+        if ($type > 0) {
+            $extra[] = [
+                'taxonomy' => 'project_type',
+                'field'    => 'term_id',
+                'terms'    => [$type],
+            ];
+        }
+        if ($city > 0) {
+            $extra[] = [
+                'taxonomy' => 'city',
+                'field'    => 'term_id',
+                'terms'    => [$city],
+            ];
+        }
+        if ($extra !== []) {
+            $existing = $query->get('tax_query');
+            if (!is_array($existing) || $existing === []) {
+                $query->set('tax_query', $extra);
+            } else {
+                $query->set('tax_query', array_merge(['relation' => 'AND'], $existing, $extra));
+            }
+        }
+
+        $q = sanitize_text_field((string) wp_unslash($_GET['q'] ?? ''));
+        if ($q !== '') {
+            $query->set('s', $q);
         }
     }
 
@@ -722,7 +765,7 @@ final class Front
         if (Options::bool('header.show_search', true)) {
             echo '<button type="button" data-esp-search-open>' . $this->icon('search') . '<span>' . esc_html__('جستجو', 'erfansanat-pro') . '</span></button>';
         }
-        if (!Options::bool('shop.catalog_mode', false)) {
+        if (Commerce::usesCart()) {
             echo '<a href="' . esc_url($cart) . '">' . $this->icon('cart') . '<span>' . esc_html__('سبد', 'erfansanat-pro') . '</span></a>';
         }
         echo '<a href="' . esc_url($cta) . '">' . $this->icon('phone') . '<span>' . esc_html__('تماس', 'erfansanat-pro') . '</span></a>';

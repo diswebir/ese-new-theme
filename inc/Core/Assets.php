@@ -114,6 +114,7 @@ final class Assets
             'quoteCatalog'    => Options::bool('shop.catalog_mode', false) && Options::bool('shop.quote_catalog', false),
             'quoteText'       => Options::string('shop.inquiry_text', __('استعلام قیمت', 'erfansanat-pro')),
             'quoteUrl'        => Options::string('shop.inquiry_url') !== '' ? Options::string('shop.inquiry_url') : (Options::string('header.cta_url') !== '' ? Options::string('header.cta_url') : home_url('/contact')),
+            'usesCart'        => \ErfanSanatPro\WooCommerce\Commerce::usesCart(),
             'i18n'            => [
                 'required'     => __('این فیلد الزامی است.', 'erfansanat-pro'),
                 'phone'        => __('شماره تماس معتبر نیست.', 'erfansanat-pro'),
@@ -122,6 +123,8 @@ final class Assets
                 'compareAdd'   => __('افزودن به مقایسه', 'erfansanat-pro'),
                 'quickView'    => __('پیش‌نمایش', 'erfansanat-pro'),
                 'formOk'       => Options::string('contact.form_success', __('پیام شما ارسال شد.', 'erfansanat-pro')),
+                'addedToCart'  => __('به سبد اضافه شد.', 'erfansanat-pro'),
+                'addFailed'    => __('افزودن به سبد انجام نشد.', 'erfansanat-pro'),
             ],
         ]);
     }

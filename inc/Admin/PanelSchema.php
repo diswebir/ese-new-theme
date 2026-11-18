@@ -71,7 +71,7 @@ final class PanelSchema
                 'slug'     => 'esp-panel-shop',
                 'title'    => __('فروشگاه و محصول', 'erfansanat-pro'),
                 'menu'     => __('فروشگاه', 'erfansanat-pro'),
-                'subtitle' => __('حالت کاتالوگ، تعداد سفارش، تب‌های محصول و گالری.', 'erfansanat-pro'),
+                'subtitle' => __('حالت فروش، استعلام یا خرید آنلاین، کارت‌ها، تعداد سفارش و گالری.', 'erfansanat-pro'),
                 'icon'     => 'shop',
                 'cluster'  => 'content',
             ],
@@ -658,9 +658,20 @@ final class PanelSchema
                 'title'       => __('کاتالوگ و حلقه محصولات', 'erfansanat-pro'),
                 'description' => __('جایگزین تنظیمات فروش Elementor / ووکامرس برای حلقه فروشگاه.', 'erfansanat-pro'),
                 'fields'      => [
-                    ['key' => 'shop.catalog_mode', 'type' => 'toggle', 'label' => __('حالت کاتالوگ (فقط نمایش، بدون خرید)', 'erfansanat-pro'), 'help' => __('قیمت و دکمه افزودن به سبد در سایت مخفی می‌شود. مناسب فروش B2B با استعلام.', 'erfansanat-pro')],
-                    ['key' => 'shop.inquiry_enable', 'type' => 'toggle', 'label' => __('دکمه استعلام به‌جای خرید', 'erfansanat-pro'), 'depends' => 'shop.catalog_mode'],
-                    ['key' => 'shop.inquiry_text', 'type' => 'text', 'label' => __('متن دکمه استعلام', 'erfansanat-pro'), 'depends' => 'shop.inquiry_enable'],
+                    ['key' => 'shop.catalog_mode', 'type' => 'toggle', 'label' => __('حالت کاتالوگ (فقط نمایش، بدون خرید)', 'erfansanat-pro'), 'help' => __('همه محصولات را استعلام‌فقط می‌کند و سبد را مخفی می‌کند. روی حالت فروش زیر اولویت دارد.', 'erfansanat-pro')],
+                    [
+                        'key'     => 'shop.commerce_mode',
+                        'type'    => 'select',
+                        'label'   => __('حالت فروش محصولات', 'erfansanat-pro'),
+                        'help'    => __('پیش‌فرض استعلام (پوسته قفل‌شده). خرید آنلاین یا ترکیبی را از اینجا روشن کنید. در حالت ترکیبی، هر محصول در ویرایش محصول جدا تنظیم می‌شود.', 'erfansanat-pro'),
+                        'choices' => [
+                            'inquiry'  => __('فقط استعلام قیمت', 'erfansanat-pro'),
+                            'purchase' => __('خرید آنلاین برای همه', 'erfansanat-pro'),
+                            'mixed'    => __('ترکیبی — هر محصول جدا', 'erfansanat-pro'),
+                        ],
+                    ],
+                    ['key' => 'shop.inquiry_enable', 'type' => 'toggle', 'label' => __('دکمه استعلام در حلقه ووکامرس', 'erfansanat-pro'), 'help' => __('روی قالب تک‌محصول زنده همیشه برای محصولات استعلام‌فقط نمایش داده می‌شود.', 'erfansanat-pro')],
+                    ['key' => 'shop.inquiry_text', 'type' => 'text', 'label' => __('متن دکمه استعلام', 'erfansanat-pro')],
                     ['key' => 'shop.products_per_page', 'type' => 'number', 'label' => __('تعداد در هر صفحه', 'erfansanat-pro'), 'min' => 4, 'max' => 48],
                     ['key' => 'shop.columns', 'type' => 'number', 'label' => __('تعداد ستون شبکه', 'erfansanat-pro'), 'min' => 2, 'max' => 5],
                     ['key' => 'shop.sidebar', 'type' => 'toggle', 'label' => __('سایدبار فیلتر در فروشگاه', 'erfansanat-pro')],
@@ -717,6 +728,17 @@ final class PanelSchema
                 'title'       => __('کارت محصول، موجودی و متن‌ها', 'erfansanat-pro'),
                 'description' => __('نمایش کارت آرشیو، موجودی، استعلام و یادداشت ارسال.', 'erfansanat-pro'),
                 'fields'      => [
+                    [
+                        'key'     => 'shop.card_style',
+                        'type'    => 'select',
+                        'label'   => __('سبک کارت محصول', 'erfansanat-pro'),
+                        'help'    => __('پیش‌فرض «روشن» همان کارت پوستهٔ رفرنس است. فشرده و تحریریه فقط وقتی این گزینه عوض شود اعمال می‌شوند.', 'erfansanat-pro'),
+                        'choices' => [
+                            'light'      => __('روشن (پوسته فعلی)', 'erfansanat-pro'),
+                            'compact'    => __('فشرده افقی', 'erfansanat-pro'),
+                            'editorial'  => __('تحریریه', 'erfansanat-pro'),
+                        ],
+                    ],
                     ['key' => 'shop.empty_text', 'type' => 'text', 'label' => __('متن خالی بودن آرشیو', 'erfansanat-pro'), 'class' => 'esp-field--full'],
                     [
                         'key'     => 'shop.sort_default',
@@ -794,6 +816,17 @@ final class PanelSchema
                     ['key' => 'projects.show_views', 'type' => 'toggle', 'label' => __('نمایش تعداد بازدید روی کارت', 'erfansanat-pro')],
                     ['key' => 'projects.hero_title', 'type' => 'text', 'label' => __('عنوان بالای آرشیو', 'erfansanat-pro')],
                     ['key' => 'projects.empty_text', 'type' => 'text', 'label' => __('متن خالی بودن آرشیو', 'erfansanat-pro'), 'class' => 'esp-field--full'],
+                    [
+                        'key'     => 'projects.card_style',
+                        'type'    => 'select',
+                        'label'   => __('سبک کارت پروژه', 'erfansanat-pro'),
+                        'help'    => __('پیش‌فرض «روشن» همان کارت پوستهٔ رفرنس است.', 'erfansanat-pro'),
+                        'choices' => [
+                            'light'      => __('روشن (پوسته فعلی)', 'erfansanat-pro'),
+                            'compact'    => __('فشرده افقی', 'erfansanat-pro'),
+                            'editorial'  => __('تحریریه', 'erfansanat-pro'),
+                        ],
+                    ],
                     ['key' => 'projects.show_city', 'type' => 'toggle', 'label' => __('نمایش شهر روی کارت', 'erfansanat-pro')],
                     ['key' => 'projects.show_type', 'type' => 'toggle', 'label' => __('نمایش نوع پروژه روی کارت', 'erfansanat-pro')],
                     ['key' => 'projects.related_count', 'type' => 'number', 'label' => __('تعداد محصولات مرتبط پروژه', 'erfansanat-pro'), 'min' => 1, 'max' => 12],
@@ -904,10 +937,17 @@ final class PanelSchema
             ],
             [
                 'title'       => __('حساب کاربری', 'erfansanat-pro'),
-                'description' => __('عنوان و مقدمهٔ صفحه حساب ووکامرس وقتی اسکین رفرنس موجود نباشد.', 'erfansanat-pro'),
+                'description' => __('ورود، ثبت‌نام و داشبورد حساب ووکامرس. روی اسکین رفرنس اثر نمی‌گذارد.', 'erfansanat-pro'),
                 'fields'      => [
                     ['key' => 'pages.account_title', 'type' => 'text', 'label' => __('عنوان حساب کاربری', 'erfansanat-pro')],
                     ['key' => 'pages.account_intro', 'type' => 'textarea', 'label' => __('مقدمه حساب کاربری', 'erfansanat-pro'), 'class' => 'esp-field--full'],
+                    ['key' => 'account.enable_register', 'type' => 'toggle', 'label' => __('ثبت‌نام در صفحه حساب', 'erfansanat-pro'), 'help' => __('فرم ثبت‌نام کنار ورود در برگه حساب ووکامرس.', 'erfansanat-pro')],
+                    ['key' => 'account.login_title', 'type' => 'text', 'label' => __('عنوان فرم ورود', 'erfansanat-pro')],
+                    ['key' => 'account.register_title', 'type' => 'text', 'label' => __('عنوان فرم ثبت‌نام', 'erfansanat-pro'), 'depends' => 'account.enable_register'],
+                    ['key' => 'account.register_note', 'type' => 'textarea', 'label' => __('یادداشت زیر ثبت‌نام', 'erfansanat-pro'), 'class' => 'esp-field--full', 'depends' => 'account.enable_register'],
+                    ['key' => 'account.dashboard_stats', 'type' => 'toggle', 'label' => __('آمار سفارش در داشبورد حساب', 'erfansanat-pro')],
+                    ['key' => 'account.show_inquiries', 'type' => 'toggle', 'label' => __('منوی استعلام‌ها در حساب', 'erfansanat-pro')],
+                    ['key' => 'account.inquiries_intro', 'type' => 'textarea', 'label' => __('مقدمه صفحه استعلام‌ها', 'erfansanat-pro'), 'class' => 'esp-field--full', 'depends' => 'account.show_inquiries'],
                 ],
             ],
             [

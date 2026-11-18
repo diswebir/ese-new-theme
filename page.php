@@ -20,6 +20,15 @@ $espWoo = function_exists('is_cart') && (is_cart() || is_checkout() || is_accoun
 $espMainClass = 'relative bg-[#f6f8f7] pt-28 pb-16 lg:pt-36';
 if ($espWoo) {
     $espMainClass .= ' esp-woo';
+    if (function_exists('is_cart') && is_cart()) {
+        $espMainClass .= ' esp-woo-cart-page';
+    }
+    if (function_exists('is_checkout') && is_checkout()) {
+        $espMainClass .= ' esp-woo-checkout-page';
+    }
+    if (function_exists('is_account_page') && is_account_page()) {
+        $espMainClass .= ' esp-woo-account-page';
+    }
 }
 ?>
 <main id="primary" class="<?php echo esc_attr($espMainClass); ?>">

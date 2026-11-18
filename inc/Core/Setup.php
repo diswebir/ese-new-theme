@@ -81,6 +81,14 @@ final class Setup
         add_image_size('esp-project-hero', 1600, 900, true);
         add_image_size('esp-product-gallery', 900, 900, true);
         add_image_size('esp-admin-thumb', 160, 160, true);
+
+        $stored = (string) get_option('esp_theme_version', '');
+        if ($stored !== ERFAN_SANAT_PRO_VERSION) {
+            update_option('esp_theme_version', ERFAN_SANAT_PRO_VERSION, false);
+            add_action('init', static function (): void {
+                flush_rewrite_rules(false);
+            }, 99);
+        }
     }
 
     public function contentWidth(): void

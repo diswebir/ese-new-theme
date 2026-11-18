@@ -677,40 +677,125 @@
     });
   }
 
+  function toast(message) {
+    if (!message) return;
+    const el = document.createElement('div');
+    el.className = 'esp-front-toast';
+    el.textContent = message;
+    document.body.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0';
+      setTimeout(() => el.remove(), 400);
+    }, 3200);
+  }
+
   function chipFilters() {
     if (!cfg.chipFilters) return;
     qsa('[data-esp-live-archive]').forEach((root) => {
       const kind = root.getAttribute('data-esp-live-archive') || '';
       const grid = qs('[data-esp-live-grid]', root);
       if (!grid) return;
-      qsa('[data-esp-chips]', root).forEach((nav) => {
-        const tax = nav.getAttribute('data-esp-chips') || '';
-        qsa('[data-esp-chip]', nav).forEach((btn) => {
-          on(btn, 'click', () => {
-            qsa('[data-esp-chip]', nav).forEach((b) => b.classList.toggle('is-on', b === btn));
-            const term = btn.getAttribute('data-esp-chip') || '0';
-            const body = new FormData();
-            body.append('action', 'esp_filter_archive');
-            body.append('nonce', cfg.nonce || '');
-            body.append('kind', kind);
-            body.append('taxonomy', tax);
-            body.append('term', term);
-            fetch(cfg.ajaxUrl, { method: 'POST', body, credentials: 'same-origin' })
-              .then((r) => r.json())
-              .then((json) => {
-                if (json && json.success && json.data && json.data.html) {
-                  grid.innerHTML = json.data.html;
-                  quickView();
-                  compare();
-                }
-              })
-              .catch(() => {});
-            const url = btn.getAttribute('data-url');
-            if (url && window.history.replaceState) {
-              window.history.replaceState({}, '', url);
+
+      const collect = () => {
+        const filters = {};
+        qsa('[data-esp-chips]', root).forEach((nav) => {
+          const tax = nav.getAttribute('data-esp-chips') || '';
+          const onBtn = qs('[data-esp-chip].is-on', nav);
+          if (tax) filters[tax] = onBtn ? onBtn.getAttribute('data-esp-chip') || '0' : '0';
+        });
+        return filters;
+      };
+
+      const run = () => {
+        const body = new FormData();
+        body.append('action', 'esp_filter_archive');
+        body.append('nonce', cfg.nonce || '');
+        body.append('kind', kind);
+        const filters = collect();
+        Object.keys(filters).forEach((tax) => {
+          body.append(`filters[${tax}]`, filters[tax]);
+        });
+        const search = qs('[data-esp-archive-search] input', root);
+        if (search && search.value.trim()) body.append('q', search.value.trim());
+        fetch(cfg.ajaxUrl, { method: 'POST', body, credentials: 'same-origin' })
+          .then((r) => r.json())
+          .then((json) => {
+            if (json && json.success && json.data && json.data.html) {
+              grid.innerHTML = json.data.html;
+              quickView();
+              compare();
             }
+          })
+          .catch(() => {});
+        const base = root.getAttribute('data-esp-archive-url') || window.location.pathname;
+        const params = new URLSearchParams();
+        Object.keys(filters).forEach((tax) => {
+          if (filters[tax] && filters[tax] !== '0') params.set(tax, filters[tax]);
+        });
+        if (search && search.value.trim()) params.set('q', search.value.trim());
+        const qsStr = params.toString();
+        if (window.history.replaceState) {
+          window.history.replaceState({}, '', qsStr ? `${base}?${qsStr}` : base);
+        }
+      };
+
+      qsa('[data-esp-chips]', root).forEach((nav) => {
+        qsa('[data-esp-chip]', nav).forEach((btn) => {
+          on(btn, 'click', (e) => {
+            e.preventDefault();
+            qsa('[data-esp-chip]', nav).forEach((b) => b.classList.toggle('is-on', b === btn));
+            run();
           });
         });
+      });
+      const searchForm = qs('[data-esp-archive-search]', root);
+      if (searchForm) {
+        let timer = 0;
+        on(searchForm, 'submit', (e) => {
+          e.preventDefault();
+          run();
+        });
+        const input = qs('input', searchForm);
+        on(input, 'input', () => {
+          window.clearTimeout(timer);
+          timer = window.setTimeout(run, 280);
+        });
+      }
+    });
+  }
+
+  function addToCart() {
+    if (!cfg.usesCart) return;
+    const i18n = cfg.i18n || {};
+    const paintCount = (count) => {
+      qsa('[data-header-cart-badge]').forEach((el) => {
+        el.textContent = String(count);
+        el.hidden = count <= 0;
+      });
+    };
+    qsa('form.esp-atc').forEach((form) => {
+      on(form, 'submit', (e) => {
+        const btn = qs('[data-esp-add-to-cart]', form);
+        const id = parseInt((btn && btn.getAttribute('data-esp-add-to-cart')) || '0', 10);
+        if (!id || !cfg.ajaxUrl) return;
+        e.preventDefault();
+        const qty = qs('input[name="quantity"]', form);
+        const body = new FormData();
+        body.append('action', 'esp_add_to_cart');
+        body.append('nonce', cfg.nonce || '');
+        body.append('product_id', String(id));
+        body.append('quantity', qty ? qty.value || '1' : '1');
+        fetch(cfg.ajaxUrl, { method: 'POST', body, credentials: 'same-origin' })
+          .then((r) => r.json())
+          .then((json) => {
+            if (json && json.success) {
+              paintCount((json.data && json.data.count) || 0);
+              toast(i18n.addedToCart || '');
+              return;
+            }
+            toast((json && json.data && json.data.message) || i18n.addFailed || '');
+          })
+          .catch(() => toast(i18n.addFailed || ''));
       });
     });
   }
@@ -843,6 +928,7 @@
   announceDismiss();
   persianForms();
   chipFilters();
+  addToCart();
   quickView();
   compare();
   quoteCatalog();

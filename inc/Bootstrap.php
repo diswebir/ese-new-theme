@@ -29,6 +29,8 @@ use ErfanSanatPro\CPT\ProductMetaBoxes;
 use ErfanSanatPro\CPT\ProjectMetaBoxes;
 use ErfanSanatPro\CPT\ProjectsCPT;
 use ErfanSanatPro\CPT\TermMetaBoxes;
+use ErfanSanatPro\WooCommerce\AccountUi;
+use ErfanSanatPro\WooCommerce\Commerce;
 use ErfanSanatPro\WooCommerce\ProductDisplay;
 use ErfanSanatPro\WooCommerce\ShopSettings;
 use ErfanSanatPro\WooCommerce\Swatches;
@@ -60,6 +62,8 @@ final class Bootstrap
         AjaxSearch::instance()->hooks();
         Panel::instance()->hooks();
         ShopSettings::instance()->hooks();
+        Commerce::instance()->hooks();
+        AccountUi::instance()->hooks();
         ProductDisplay::instance()->hooks();
         Swatches::instance()->hooks();
     }

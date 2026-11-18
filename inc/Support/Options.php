@@ -192,6 +192,8 @@ final class Options
             ],
             'shop' => [
                 'catalog_mode'          => false,
+                'commerce_mode'         => 'inquiry',
+                'card_style'            => 'light',
                 'products_per_page'     => 12,
                 'related_count'         => 4,
                 'show_sku'              => true,
@@ -267,6 +269,7 @@ final class Options
                 'filter_search'         => true,
                 'chip_filters'          => false,
                 'map'                   => false,
+                'card_style'            => 'light',
             ],
             'blog' => [
                 'per_page'        => 9,
@@ -400,6 +403,15 @@ final class Options
                 'comments_css'     => true,
                 'lazy_iframes'     => true,
                 'jquery_front'     => false,
+            ],
+            'account' => [
+                'enable_register'  => true,
+                'show_inquiries'   => true,
+                'dashboard_stats'  => true,
+                'inquiries_intro'  => 'درخواست‌های استعلام ثبت‌شده با حساب شما.',
+                'login_title'      => 'ورود به حساب',
+                'register_title'   => 'ثبت‌نام',
+                'register_note'    => '',
             ],
             'login' => [
                 'logo' => 0,

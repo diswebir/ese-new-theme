@@ -197,7 +197,7 @@ final class ShopSettings
     {
         unset($product);
 
-        if (Options::bool('shop.catalog_mode', false)) {
+        if (Commerce::globalMode() === 'inquiry') {
             return false;
         }
 
@@ -255,7 +255,7 @@ final class ShopSettings
 
     public function catalogMode(): void
     {
-        if (!Options::bool('shop.catalog_mode', false) || is_admin()) {
+        if (is_admin() || Commerce::globalMode() !== 'inquiry') {
             return;
         }
 
@@ -270,14 +270,9 @@ final class ShopSettings
 
     public function inquiryButton(): void
     {
-        $url  = Options::string('shop.inquiry_url');
-        if ($url === '') {
-            $url = Options::string('header.cta_url');
-        }
+        $id   = (int) get_the_ID();
+        $url  = Commerce::inquiryUrl($id);
         $text = Options::string('shop.inquiry_text', __('استعلام قیمت', 'erfansanat-pro'));
-        if ($url === '') {
-            $url = home_url('/contact');
-        }
         if ($text === '') {
             $text = __('استعلام قیمت', 'erfansanat-pro');
         }

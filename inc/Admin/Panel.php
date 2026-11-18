@@ -488,7 +488,9 @@ final class Panel
         $this->statusRow(__('شمارنده بازدید', 'erfansanat-pro'), Options::bool('views.enable', true), 'esp-panel-seo');
         $this->statusRow(__('جستجوی زنده', 'erfansanat-pro'), Options::bool('search.ajax', true), 'esp-panel-pages');
         $this->statusRow(__('حالت کاتالوگ', 'erfansanat-pro'), Options::bool('shop.catalog_mode', false), 'esp-panel-shop', true);
-        $this->statusRow(__('فیلتر پروژه‌ها', 'erfansanat-pro'), Options::bool('projects.show_filters', true), 'esp-panel-projects');
+        $this->statusRow(__('خرید آنلاین', 'erfansanat-pro'), \ErfanSanatPro\WooCommerce\Commerce::usesCart(), 'esp-panel-shop');
+        $this->statusRow(__('ثبت‌نام حساب', 'erfansanat-pro'), Options::bool('account.enable_register', true), 'esp-panel-pages');
+        $this->statusRow(__('فیلتر زنده پروژه‌ها', 'erfansanat-pro'), Options::bool('projects.chip_filters', false), 'esp-panel-projects');
         $this->statusRow(__('اسلایدر صفحه اصلی', 'erfansanat-pro'), Options::bool('home.hero_enable', true), 'esp-panel-home');
         $this->statusRow(__('واتساپ شناور', 'erfansanat-pro'), Options::bool('ux.whatsapp_float', false), 'esp-panel-chrome');
         $this->statusRow(__('نوار پایین موبایل', 'erfansanat-pro'), Options::bool('ux.bottom_nav', false), 'esp-panel-chrome');

@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace ErfanSanatPro\Core;
 
 use ErfanSanatPro\Support\Options;
+use ErfanSanatPro\WooCommerce\Commerce;
 
 defined('ABSPATH') || exit;
 
@@ -125,6 +126,11 @@ final class Appearance
         $classes[] = 'esp-projects-' . sanitize_html_class(Options::string('projects.archive_layout', 'grid'));
         $classes[] = 'esp-projects-cols-' . max(2, min(4, Options::int('projects.columns', 3)));
         $classes[] = 'esp-blog-' . sanitize_html_class(Options::string('blog.layout', 'grid'));
+        $card = Options::string('shop.card_style', 'light');
+        if (!in_array($card, ['light', 'compact', 'editorial'], true)) {
+            $card = 'light';
+        }
+        $classes[] = 'esp-card-' . sanitize_html_class($card);
 
         if (Options::bool('header.sticky', true)) {
             $classes[] = 'esp-header-sticky';
@@ -138,7 +144,7 @@ final class Appearance
         if (Options::bool('ux.bottom_nav', false)) {
             $classes[] = 'esp-has-bottom-nav';
         }
-        if (Options::bool('shop.catalog_mode', false)) {
+        if (Commerce::globalMode() === 'inquiry') {
             $classes[] = 'esp-catalog-mode';
         }
         if (Options::bool('shop.sidebar', false)) {

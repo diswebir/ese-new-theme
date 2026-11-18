@@ -18,7 +18,9 @@ if (ErfanSanatPro\Core\Ux::useLiveProjects()) {
         ErfanSanatPro\Core\Ux::printProjectsArchive();
     }
 } elseif (!ErfanSanatPro\Core\Storefront::printCurrent()) {
-    ErfanSanatPro\Core\Storefront::printMain('projects');
+    if (!ErfanSanatPro\Core\Storefront::printMain('projects')) {
+        ErfanSanatPro\Core\Ux::printProjectsArchive();
+    }
 }
 
 if (esp_bool('projects.map', false)) {

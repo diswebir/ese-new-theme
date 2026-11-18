@@ -13,6 +13,7 @@ namespace ErfanSanatPro\Core;
 
 use ErfanSanatPro\Support\Meta;
 use ErfanSanatPro\Support\Options;
+use ErfanSanatPro\WooCommerce\Commerce;
 use ErfanSanatPro\WooCommerce\ProductDisplay;
 
 defined('ABSPATH') || exit;
@@ -119,14 +120,20 @@ final class Singular
             self::idGrid($id, $sku);
         }
 
-        $showInquiry = !Options::bool('shop.catalog_mode', false) || Options::bool('shop.inquiry_enable', false);
-        $ctaLabel    = Options::string('shop.inquiry_text', __('استعلام قیمت روز', 'erfansanat-pro'));
+        $purchase = $product instanceof \WC_Product && Commerce::isPurchase($id);
+        $ctaLabel = Options::string('shop.inquiry_text', __('استعلام قیمت روز', 'erfansanat-pro'));
         if ($ctaLabel === '' || $ctaLabel === 'استعلام قیمت') {
             $ctaLabel = __('درخواست پیش‌فاکتور رسمی و استعلام قیمت', 'erfansanat-pro');
         }
 
         echo '<div id="esp-product-cart" class="space-y-2.5 pt-1">';
-        if ($showInquiry) {
+        if ($purchase && $product instanceof \WC_Product) {
+            if (method_exists($product, 'is_type') && ($product->is_type('variable') || $product->is_type('grouped'))) {
+                woocommerce_template_single_add_to_cart();
+            } else {
+                Commerce::printAddToCart($product);
+            }
+        } else {
             echo '<a href="' . esc_url($inquiry) . '" class="group relative inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-l from-emerald-700 via-emerald-600 to-emerald-700 px-5 py-4 text-sm font-black text-white shadow-[0_12px_28px_-8px_rgba(0,154,56,0.48)] ring-1 ring-emerald-500/40">' . esc_html($ctaLabel) . '</a>';
         }
         echo '<div class="grid grid-cols-2 gap-2.5">';
@@ -135,7 +142,7 @@ final class Singular
         }
         if ($catalog !== '') {
             echo '<a href="' . esc_url($catalog) . '" target="_blank" rel="noopener" class="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-extrabold text-slate-700">' . esc_html__('دانلود کاتالوگ', 'erfansanat-pro') . '</a>';
-        } else {
+        } elseif (Commerce::usesCart()) {
             $cart = function_exists('wc_get_cart_url') ? (string) wc_get_cart_url() : home_url('/cart/');
             echo '<a href="' . esc_url($cart) . '" class="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-extrabold text-slate-700">' . esc_html__('مشاهده سبد خرید', 'erfansanat-pro') . '</a>';
         }
@@ -752,19 +759,21 @@ final class Singular
 
     private static function mobileBar(string $inquiry): void
     {
-        $showInquiry = !Options::bool('shop.catalog_mode', false) || Options::bool('shop.inquiry_enable', false);
-        if (!$showInquiry) {
-            return;
-        }
-
+        $id = (int) get_the_ID();
+        $purchase = $id > 0 && Commerce::isPurchase($id);
         $sticky = Options::bool('shop.sticky_cart', false);
         $class  = 'fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-emerald-100 bg-white/95 px-4 py-3';
         if (!$sticky) {
             $class .= ' lg:hidden';
         }
         echo '<div class="' . esc_attr($class) . '">';
-        echo '<div class="text-sm font-black text-emerald-800">' . esc_html(Options::string('shop.inquiry_text', __('استعلام قیمت روز', 'erfansanat-pro'))) . '</div>';
-        echo '<a href="' . esc_url($inquiry) . '" class="inline-flex items-center rounded-xl bg-gradient-to-l from-emerald-700 via-emerald-600 to-emerald-700 px-5 py-2.5 text-xs font-black text-white">' . esc_html__('درخواست پیش‌فاکتور', 'erfansanat-pro') . '</a>';
+        if ($purchase) {
+            echo '<div class="text-sm font-black text-emerald-800">' . esc_html__('خرید آنلاین', 'erfansanat-pro') . '</div>';
+            echo '<a href="#esp-product-cart" class="inline-flex items-center rounded-xl bg-gradient-to-l from-emerald-700 via-emerald-600 to-emerald-700 px-5 py-2.5 text-xs font-black text-white">' . esc_html__('افزودن به سبد', 'erfansanat-pro') . '</a>';
+        } else {
+            echo '<div class="text-sm font-black text-emerald-800">' . esc_html(Options::string('shop.inquiry_text', __('استعلام قیمت روز', 'erfansanat-pro'))) . '</div>';
+            echo '<a href="' . esc_url($inquiry) . '" class="inline-flex items-center rounded-xl bg-gradient-to-l from-emerald-700 via-emerald-600 to-emerald-700 px-5 py-2.5 text-xs font-black text-white">' . esc_html__('درخواست پیش‌فاکتور', 'erfansanat-pro') . '</a>';
+        }
         echo '</div>';
     }
 
@@ -821,21 +830,7 @@ final class Singular
 
     private static function inquiryUrl(int $id): string
     {
-        $url = Options::string('shop.inquiry_url');
-        if ($url === '') {
-            $url = Options::string('header.cta_url');
-        }
-        if ($url === '' && function_exists('wc_get_checkout_url')) {
-            $url = (string) wc_get_checkout_url();
-            if ($url !== '') {
-                $url = add_query_arg('mode', 'inquiry', $url);
-            }
-        }
-        if ($url === '') {
-            $url = home_url('/contact/');
-        }
-
-        return add_query_arg(['product' => $id], $url);
+        return Commerce::inquiryUrl($id);
     }
 
     private static function telHref(string $phone): string

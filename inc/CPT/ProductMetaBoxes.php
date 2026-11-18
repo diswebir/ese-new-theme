@@ -188,6 +188,21 @@ final class ProductMetaBoxes
                 'help'     => __('مقدار ذخیره‌شده دقیقاً true یا false است.', 'erfansanat-pro'),
             ]
         );
+        $commerce = (string) get_post_meta($post->ID, \ErfanSanatPro\WooCommerce\Commerce::META, true);
+        if (!in_array($commerce, ['inquiry', 'purchase'], true)) {
+            $commerce = 'inherit';
+        }
+        Fields::select(
+            '_esp_commerce',
+            __('نحوه فروش این محصول', 'erfansanat-pro'),
+            $commerce,
+            [
+                'inherit'  => __('پیش‌فرض فروشگاه', 'erfansanat-pro'),
+                'inquiry'  => __('فقط استعلام قیمت', 'erfansanat-pro'),
+                'purchase' => __('خرید آنلاین', 'erfansanat-pro'),
+            ],
+            ['help' => __('در حالت ترکیبی فروشگاه اعمال می‌شود. کلید: _esp_commerce', 'erfansanat-pro')]
+        );
         Fields::closeGrid();
         Fields::fileUrl(
             'product-catalog-file',
@@ -378,11 +393,13 @@ final class ProductMetaBoxes
             if ($key === 'sku') {
                 $out['esp_product_id'] = __('شناسه فنی', 'erfansanat-pro');
                 $out['esp_true_sale']  = __('ویژه', 'erfansanat-pro');
+                $out['esp_commerce']   = __('فروش', 'erfansanat-pro');
             }
         }
         if (!isset($out['esp_product_id'])) {
             $out['esp_product_id'] = __('شناسه فنی', 'erfansanat-pro');
             $out['esp_true_sale']  = __('ویژه', 'erfansanat-pro');
+            $out['esp_commerce']   = __('فروش', 'erfansanat-pro');
         }
 
         return $out;
@@ -402,6 +419,15 @@ final class ProductMetaBoxes
             echo $on
                 ? '<span class="esp-pill esp-pill--on">' . esc_html__('فعال', 'erfansanat-pro') . '</span>'
                 : '—';
+
+            return;
+        }
+
+        if ($column === 'esp_commerce') {
+            $mode = \ErfanSanatPro\WooCommerce\Commerce::mode($post_id);
+            echo $mode === 'purchase'
+                ? '<span class="esp-pill esp-pill--on">' . esc_html__('خرید', 'erfansanat-pro') . '</span>'
+                : esc_html__('استعلام', 'erfansanat-pro');
         }
     }
 
@@ -454,5 +480,14 @@ final class ProductMetaBoxes
         );
 
         Meta::saveHreflang($post_id);
+
+        if (isset($_POST['_esp_commerce'])) {
+            $mode = sanitize_key((string) wp_unslash($_POST['_esp_commerce']));
+            if ($mode === 'inquiry' || $mode === 'purchase') {
+                update_post_meta($post_id, \ErfanSanatPro\WooCommerce\Commerce::META, $mode);
+            } else {
+                delete_post_meta($post_id, \ErfanSanatPro\WooCommerce\Commerce::META);
+            }
+        }
     }
 }

@@ -18,7 +18,9 @@ if (ErfanSanatPro\Core\Ux::useLiveShop()) {
         ErfanSanatPro\Core\Ux::printShopArchive();
     }
 } elseif (!ErfanSanatPro\Core\Storefront::printCurrent()) {
-    ErfanSanatPro\Core\Storefront::printMain('shop');
+    if (!ErfanSanatPro\Core\Storefront::printMain('shop')) {
+        ErfanSanatPro\Core\Ux::printShopArchive();
+    }
 }
 
 get_footer();
