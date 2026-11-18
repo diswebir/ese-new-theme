@@ -203,6 +203,21 @@ final class Skin
             $html = str_replace('href="mailto:sales@erfansanat.com"', 'href="mailto:' . esc_attr($salesMail) . '"', $html);
         }
 
+        $factory = Options::string('contact.factory_phone');
+        if ($factory !== '') {
+            $html = str_replace('تلفن کارخانه', esc_html__('تلفن کارخانه', 'erfansanat-pro') . ' ' . esc_html($factory), $html);
+        }
+
+        $supportH = Options::string('contact.support_hours');
+        if ($supportH !== '') {
+            $html = str_replace('ساعات پشتیبانی', esc_html($supportH), $html);
+        }
+
+        $en = Options::string('company.brand_en_full');
+        if ($en !== '') {
+            $html = str_replace('Erfan Sanat Esfahan', esc_html($en), $html);
+        }
+
         return $html;
     }
 
@@ -308,6 +323,33 @@ final class Skin
                 'placeholder="' . esc_attr($ph) . '"',
                 $html
             );
+        }
+
+        if (!Options::bool('header.show_phone', true)) {
+            $html = preg_replace('#<a[^>]*href="tel:[^"]*"[^>]*>.*?</a>#su', '', $html, 1) ?? $html;
+        }
+
+        if (!Options::bool('header.show_mobile_cta', true)) {
+            $html = preg_replace(
+                '#(<a href="[^"]*" class="[^"]*lg:hidden[^"]*bg-emerald-700[^"]*")#',
+                '$1 hidden',
+                $html,
+                1
+            ) ?? $html;
+        }
+
+        $topLink = Options::string('header.topbar_link');
+        $topTxt  = Options::string('header.topbar_link_text');
+        if ($topLink !== '') {
+            $html = preg_replace(
+                '#href="licenses-and-honors\\.html"#',
+                'href="' . esc_url($topLink) . '"',
+                $html,
+                1
+            ) ?? $html;
+        }
+        if ($topTxt !== '') {
+            $html = str_replace('>مجوزها و افتخارات<', '>' . esc_html($topTxt) . '<', $html);
         }
 
         return $html;
@@ -416,6 +458,34 @@ final class Skin
             $html = str_replace('>اعتماد<', '>' . esc_html($c4) . '<', $html);
         }
 
+        if (!Options::bool('footer.show_knowledge_badge', true)) {
+            $html = str_replace('شرکت دانش‌بنیان نورپردازی شهری و صنعتی', '', $html);
+        }
+
+        if (Options::bool('footer.show_vat', false)) {
+            $bits = [];
+            foreach (
+                [
+                    'company.national_id'    => __('شناسه ملی', 'erfansanat-pro'),
+                    'company.economic_code'  => __('کد اقتصادی', 'erfansanat-pro'),
+                    'company.registration_no'=> __('شماره ثبت', 'erfansanat-pro'),
+                    'company.vat_id'         => __('شناسه مالیات', 'erfansanat-pro'),
+                ] as $key => $label
+            ) {
+                $val = Options::string($key);
+                if ($val !== '') {
+                    $bits[] = esc_html($label) . ' ' . esc_html($val);
+                }
+            }
+            if ($bits !== []) {
+                $html = str_replace(
+                    '</footer>',
+                    '<p class="px-5 pb-4 text-center text-[11px] text-slate-500">' . implode(' · ', $bits) . '</p></footer>',
+                    $html
+                );
+            }
+        }
+
         return $html;
     }
 
@@ -464,6 +534,15 @@ final class Skin
                 $html,
                 1
             ) ?? $html;
+        }
+
+        if (!Options::bool('pages.contact_show_form', true) && str_contains($html, 'data-contact-form')) {
+            $html = preg_replace('#<form[^>]*data-contact-form="true"[^>]*>.*?</form>#s', '', $html, 1) ?? $html;
+        }
+
+        $faqCta = Options::string('pages.faq_cta');
+        if ($faqCta !== '') {
+            $html = str_replace('هنوز پاسخ نگرفتید؟ با ما تماس بگیرید', esc_html($faqCta), $html);
         }
 
         return $html;
@@ -715,7 +794,17 @@ final class Skin
 
         $embed = Options::string('contact.map_embed');
         if ($embed === '' || !str_contains($embed, '<iframe')) {
-            return $html;
+            $lat = Options::string('contact.lat');
+            $lng = Options::string('contact.lng');
+            $link = Options::string('contact.map_link');
+            if ($lat !== '' && $lng !== '') {
+                $src = 'https://maps.google.com/maps?q=' . rawurlencode($lat . ',' . $lng) . '&z=15&output=embed';
+                $embed = '<iframe src="' . esc_url($src) . '" width="100%" height="360" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>';
+            } elseif ($link !== '') {
+                $embed = '<iframe src="' . esc_url($link) . '" width="100%" height="360" loading="lazy"></iframe>';
+            } else {
+                return $html;
+            }
         }
 
         $safe = wp_kses($embed, [
@@ -837,6 +926,9 @@ final class Skin
         }
 
         $stats = Options::get('home.stats', []);
+        if (is_array($stats)) {
+            $stats = array_values($stats);
+        }
         if (Options::bool('home.stats_enable', true) && is_array($stats) && $stats !== []) {
             $i = 0;
             $html = preg_replace_callback(
@@ -901,6 +993,90 @@ final class Skin
                 esc_html($ctaText),
                 $html
             );
+        }
+
+        $aboutText = Options::string('home.about_text');
+        if ($aboutText !== '') {
+            $html = preg_replace(
+                '#(<p class="text-\[13px\] leading-7 text-slate-600">)(.*?)(</p>)#s',
+                '$1' . esc_html($aboutText) . '$3',
+                $html,
+                1
+            ) ?? $html;
+        }
+
+        $ctaBtn = Options::string('home.cta_btn');
+        if ($ctaBtn !== '' && $ctaBtn !== 'تماس با ما') {
+            $html = preg_replace(
+                '#(id="contact"[^>]*>[\s\S]{0,2500}?>)تماس با ما<#u',
+                '$1' . esc_html($ctaBtn) . '<',
+                $html,
+                1
+            ) ?? $html;
+        }
+
+        $ctaUrl = Options::string('home.cta_url');
+        if ($ctaUrl !== '') {
+            $html = preg_replace(
+                '#href="/contact/"#',
+                'href="' . esc_url($ctaUrl) . '"',
+                $html,
+                1
+            ) ?? $html;
+        }
+
+        $blogTitle = Options::string('home.blog_title');
+        if ($blogTitle !== '' && $blogTitle !== 'آخرین مقالات') {
+            $html = str_replace('ویترین مقالات کاربردی عرفان صنعت', esc_html($blogTitle), $html);
+        }
+
+        $svcTitle = Options::string('home.services_title');
+        if ($svcTitle !== '') {
+            $html = str_replace('خدمات مهندسی و اجرایی', esc_html($svcTitle), $html);
+        }
+
+        $contactTitle = Options::string('home.contact_title');
+        if ($contactTitle !== '') {
+            $html = preg_replace(
+                '#(<section id="contact"[^>]*>[\s\S]{0,800}?<h2[^>]*>)(.*?)(</h2>)#u',
+                '$1' . esc_html($contactTitle) . '$3',
+                $html,
+                1
+            ) ?? $html;
+        }
+
+        if (!Options::bool('home.hero_enable', true)) {
+            $html = self::hideSectionId($html, 'home');
+        }
+        if (!Options::bool('home.projects_enable', true)) {
+            $html = self::hideSectionId($html, 'projects');
+        }
+        if (!Options::bool('home.about_enable', true)) {
+            $html = self::hideSectionId($html, 'about');
+        }
+        if (!Options::bool('home.products_enable', true)) {
+            $html = self::hideSectionId($html, 'products');
+        }
+        if (!Options::bool('home.services_enable', true)) {
+            $html = self::hideSectionId($html, 'services');
+        }
+        if (!Options::bool('home.blog_enable', true)) {
+            $html = self::hideSectionId($html, 'blog-preview');
+        }
+        if (!Options::bool('home.contact_enable', true)) {
+            $html = self::hideSectionId($html, 'contact');
+        }
+        if (!Options::bool('home.stats_enable', true)) {
+            $html = preg_replace('#(<[^>]*data-counter-target="[^"]*"[^>]*)>#', '$1 hidden>', $html) ?? $html;
+        }
+        if (!Options::bool('home.certificates_enable', true)) {
+            $html = self::hideSectionAria($html, 'گواهینامه‌ها، استانداردها و تاییدیه‌های رسمی');
+        }
+        if (!Options::bool('home.brands_enable', true)) {
+            $html = self::hideSectionAria($html, 'مشتریان و سازمان‌های همکار عرفان صنعت');
+        }
+        if (!Options::bool('home.map_enable', true)) {
+            $html = self::hideSectionAria($html, 'موقعیت کارخانه روی نقشه و پشتیبانی فنی عرفان صنعت');
         }
 
         return $html;
@@ -1104,6 +1280,30 @@ final class Skin
         }
 
         return '<nav class="esp-legal-links flex flex-wrap items-center justify-center gap-3 pb-4">' . $out . '</nav>';
+    }
+
+    private static function hideSectionId(string $html, string $id): string
+    {
+        $id = preg_quote($id, '#');
+
+        return preg_replace(
+            '#(<section\b[^>]*\bid="' . $id . '"[^>]*)(>)#i',
+            '$1 hidden$2',
+            $html,
+            1
+        ) ?? $html;
+    }
+
+    private static function hideSectionAria(string $html, string $label): string
+    {
+        $label = preg_quote($label, '#');
+
+        return preg_replace(
+            '#(<section\b[^>]*aria-label="' . $label . '"[^>]*)(>)#u',
+            '$1 hidden$2',
+            $html,
+            1
+        ) ?? $html;
     }
 
 }

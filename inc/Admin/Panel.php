@@ -490,8 +490,8 @@ final class Panel
         $this->statusRow(__('حالت کاتالوگ', 'erfansanat-pro'), Options::bool('shop.catalog_mode', false), 'esp-panel-shop', true);
         $this->statusRow(__('فیلتر پروژه‌ها', 'erfansanat-pro'), Options::bool('projects.show_filters', true), 'esp-panel-projects');
         $this->statusRow(__('اسلایدر صفحه اصلی', 'erfansanat-pro'), Options::bool('home.hero_enable', true), 'esp-panel-home');
-        $this->statusRow(__('واتساپ شناور', 'erfansanat-pro'), Options::bool('ux.whatsapp_float', true), 'esp-panel-chrome');
-        $this->statusRow(__('نوار پایین موبایل', 'erfansanat-pro'), Options::bool('ux.bottom_nav', true), 'esp-panel-chrome');
+        $this->statusRow(__('واتساپ شناور', 'erfansanat-pro'), Options::bool('ux.whatsapp_float', false), 'esp-panel-chrome');
+        $this->statusRow(__('نوار پایین موبایل', 'erfansanat-pro'), Options::bool('ux.bottom_nav', false), 'esp-panel-chrome');
         $this->statusRow(__('JSON-LD سازمان', 'erfansanat-pro'), Options::bool('seo.jsonld', true), 'esp-panel-seo');
         $this->statusRow(__('حالت تعمیر', 'erfansanat-pro'), Options::bool('maintenance.enable', false), 'esp-panel-tools', true);
         $this->statusRow(__('نوار اعلان', 'erfansanat-pro'), Options::bool('announcement.enable', false), 'esp-panel-chrome', true);
