@@ -119,7 +119,7 @@ final class PanelSchema
                 'slug'     => 'esp-panel-tools',
                 'title'    => __('ابزارها و نگهداری', 'erfansanat-pro'),
                 'menu'     => __('ابزارها', 'erfansanat-pro'),
-                'subtitle' => __('خروجی/ورود تنظیمات، حالت تعمیر و نوار اعلان سراسری.', 'erfansanat-pro'),
+                'subtitle' => __('درون‌ریزی برگه‌ها، خروجی تنظیمات، حالت تعمیر و امنیت.', 'erfansanat-pro'),
                 'icon'     => 'tools',
                 'cluster'  => 'system',
             ],
@@ -243,7 +243,7 @@ final class PanelSchema
             'appearance' => ['colors', 'layout'],
             'optimizer'  => ['cleanup'],
             'scripts'    => ['tracking', 'custom', 'pixels'],
-            'tools'      => ['maintenance', 'backup', 'security', 'login', 'mail'],
+            'tools'      => ['maintenance', 'backup', 'seed', 'security', 'login', 'mail'],
             default      => [],
         };
     }
@@ -297,6 +297,7 @@ final class PanelSchema
             'scripts.pixels'        => __('اسکریپت‌های آنالیتیکس در head', 'erfansanat-pro'),
             'tools.maintenance'     => __('کل سایت برای مهمان', 'erfansanat-pro'),
             'tools.backup'          => __('فقط همین پنل، نه محتوای نوشته‌ها', 'erfansanat-pro'),
+            'tools.seed'            => __('برگه‌ها، رسانه، فروشگاه و صفحه نخست', 'erfansanat-pro'),
             'tools.security'        => __('صفحه ورود و REST', 'erfansanat-pro'),
             'tools.login'           => __('wp-login.php', 'erfansanat-pro'),
             'tools.mail'            => __('فرستنده‌ی wp_mail و فرم‌ها', 'erfansanat-pro'),
@@ -1167,6 +1168,11 @@ final class PanelSchema
             [
                 'title'       => __('خروجی و ورود تنظیمات', 'erfansanat-pro'),
                 'description' => __('فایل JSON برای پشتیبان یا انتقال بین محیط‌ها.', 'erfansanat-pro'),
+                'fields'      => [],
+            ],
+            [
+                'title'       => __('درون‌ریزی محتوای خام', 'erfansanat-pro'),
+                'description' => __('برگه‌های اصلی، عکس‌ها، برگه‌های ووکامرس و صفحه نخست را از پوسته می‌سازد.', 'erfansanat-pro'),
                 'fields'      => [],
             ],
             [

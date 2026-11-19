@@ -3,7 +3,7 @@ Contributors: erfansanat
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: rtl-language-support, woocommerce, custom-menu, featured-images, full-width-template, theme-options, translation-ready
@@ -41,6 +41,10 @@ No. Classic PHP hierarchy only. No `theme.json`, no `templates/*.html`.
 Yes. Keys such as `foure-image`, `english_titl`, `galerry_produ`, `vaule_of_variable`, `usage_countr`, and `mortabet_mahsole_2` are used as-is.
 
 == Changelog ==
+
+= 1.4.0 =
+* Known storefront URLs (about, contact, services, …) render from the theme skin even when the WordPress page is missing.
+* Admin tool “درون‌ریزی محتوای خام” creates those pages with extracted text and photos, WooCommerce pages, reading settings, and an optional menu.
 
 = 1.3.0 =
 * Cart, checkout, login/register, and a My Account dashboard with optional inquiries endpoint.

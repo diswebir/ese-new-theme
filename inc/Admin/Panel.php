@@ -304,6 +304,10 @@ final class Panel
             $this->renderBackup();
             return;
         }
+        if ($secId === 'seed') {
+            $this->renderSeed();
+            return;
+        }
 
         $confirm = ($tabKey === 'scripts' && $secId === 'custom') ? ' data-esp-confirm-code="1"' : '';
         echo '<form id="esp-panel-form" class="esp-panel__form" method="post" action="' . esc_url(admin_url('admin-post.php')) . '"' . $confirm . '>';
@@ -511,6 +515,7 @@ final class Panel
         $this->shortcut(admin_url('edit-tags.php?taxonomy=project_type&post_type=projects'), __('انواع پروژه', 'erfansanat-pro'), __('فیلتر آرشیو پروژه‌ها', 'erfansanat-pro'));
         $this->shortcut(admin_url('widgets.php'), __('ابزارک فوتر', 'erfansanat-pro'), __('ستون‌های فوتر و سایدبار', 'erfansanat-pro'));
         $this->shortcut(admin_url('admin.php?page=esp-panel-company'), __('اطلاعات حقوقی شرکت', 'erfansanat-pro'), __('شناسه ملی، دانش‌بنیان، کارخانه', 'erfansanat-pro'));
+        $this->shortcut(admin_url('admin.php?page=esp-panel-tools&sec=seed'), __('درون‌ریزی محتوای خام', 'erfansanat-pro'), __('برگه‌ها، عکس‌ها، فروشگاه', 'erfansanat-pro'));
         $this->shortcut(admin_url('admin.php?page=esp-panel-tools'), __('خروجی تنظیمات', 'erfansanat-pro'), __('دانلود JSON یا حالت تعمیر', 'erfansanat-pro'));
         echo '</div></div></section>';
         echo '</div>';
@@ -576,6 +581,12 @@ final class Panel
         $menu = has_nav_menu('main-mega-menu');
 
         return [
+            [
+                'ok'    => ContentImport::missingSlugs() === [],
+                'label' => __('برگه‌های اصلی سایت', 'erfansanat-pro'),
+                'hint'  => __('خانه، درباره، تماس و بقیه را از درون‌ریزی محتوای خام بسازید.', 'erfansanat-pro'),
+                'url'   => admin_url('admin.php?page=esp-panel-tools&sec=seed'),
+            ],
             [
                 'ok'    => Options::int('brand.logo') > 0,
                 'label' => __('لوگوی سایت', 'erfansanat-pro'),
@@ -959,6 +970,101 @@ final class Panel
         echo '</span></label>';
         echo '<button type="submit" class="esp-btn esp-btn--primary">' . esc_html__('بررسی تفاوت‌ها', 'erfansanat-pro') . '</button>';
         echo '</form>';
+        echo '</div></section>';
+    }
+
+    private function renderSeed(): void
+    {
+        $missing = ContentImport::missingSlugs();
+        $at      = (int) get_option(ContentImport::OPTION_AT, 0);
+        $log     = get_transient(ContentImport::LOG_KEY . get_current_user_id());
+        $seeded  = isset($_GET['seeded']) && $_GET['seeded'] === '1';
+
+        echo '<section class="esp-card">';
+        echo '<header class="esp-card__head"><h2>' . esc_html__('درون‌ریزی محتوای خام', 'erfansanat-pro') . '</h2>';
+        echo '<p>' . esc_html__('برگه‌های خانه، درباره، تماس، خدمات، FAQ، استخدام، مجوز و بازگشت کالا را می‌سازد، عکس‌های قالب را به رسانه می‌برد و صفحه نخست را تنظیم می‌کند. برگه‌های موجود بازنویسی نمی‌شوند مگر گزینه بازنویسی را بزنید.', 'erfansanat-pro') . '</p>';
+        echo '<p class="esp-where">' . esc_html__('برگه‌ها، رسانه، فروشگاه و صفحه نخست', 'erfansanat-pro') . '</p></header>';
+        echo '<div class="esp-card__body">';
+
+        if ($seeded) {
+            echo '<p class="esp-seed-ok">' . esc_html__('درون‌ریزی انجام شد. پیوندهای یکتا تازه شدند.', 'erfansanat-pro') . '</p>';
+        }
+        if ($at > 0) {
+            echo '<p class="esp-lede">' . esc_html(sprintf(
+                /* translators: %s human time */
+                __('آخرین درون‌ریزی: %s پیش', 'erfansanat-pro'),
+                human_time_diff($at)
+            )) . '</p>';
+        }
+
+        echo '<ul class="esp-seed-pages">';
+        foreach (ContentImport::pageCatalog() as $row) {
+            $ok = ContentImport::pageExists($row['slug']);
+            echo '<li class="' . ($ok ? 'is-on' : 'is-off') . '">';
+            echo '<strong>' . esc_html($row['title']) . '</strong>';
+            echo '<span dir="ltr">/' . esc_html($row['slug']) . '/</span>';
+            echo '<em>' . esc_html($ok ? __('موجود', 'erfansanat-pro') : __('نیست', 'erfansanat-pro')) . '</em>';
+            echo '</li>';
+        }
+        echo '</ul>';
+
+        if ($missing !== []) {
+            echo '<p class="esp-lede">' . esc_html(sprintf(
+                /* translators: %d count */
+                __('%d برگه هنوز ساخته نشده. تا قبل از درون‌ریزی، همان آدرس‌ها از پوستهٔ قالب نمایش داده می‌شوند.', 'erfansanat-pro'),
+                count($missing)
+            )) . '</p>';
+        }
+
+        echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" class="esp-seed-form">';
+        echo '<input type="hidden" name="action" value="esp_seed_content" />';
+        wp_nonce_field('esp_seed_content', 'esp_seed_nonce');
+        echo '<label class="esp-check"><input type="checkbox" name="esp_seed_pages" value="1" checked /> ' . esc_html__('ساخت برگه‌ها و متن خام با عکس', 'erfansanat-pro') . '</label>';
+        echo '<label class="esp-check"><input type="checkbox" name="esp_seed_images" value="1" checked /> ' . esc_html__('ورود تصاویر قالب به کتابخانه رسانه', 'erfansanat-pro') . '</label>';
+        echo '<label class="esp-check"><input type="checkbox" name="esp_seed_woo" value="1" checked /> ' . esc_html__('برگه‌های فروشگاه، سبد، تسویه و حساب', 'erfansanat-pro') . '</label>';
+        echo '<label class="esp-check"><input type="checkbox" name="esp_seed_reading" value="1" checked /> ' . esc_html__('تنظیم صفحه نخست و برگه وبلاگ', 'erfansanat-pro') . '</label>';
+        echo '<label class="esp-check"><input type="checkbox" name="esp_seed_menus" value="1" checked /> ' . esc_html__('ساخت فهرست اصلی اگر خالی باشد', 'erfansanat-pro') . '</label>';
+        echo '<label class="esp-check"><input type="checkbox" name="esp_seed_overwrite" value="1" /> ' . esc_html__('بازنویسی برگه‌های موجود', 'erfansanat-pro') . '</label>';
+        echo '<p><button type="submit" class="esp-btn esp-btn--primary">' . esc_html__('شروع درون‌ریزی', 'erfansanat-pro') . '</button></p>';
+        echo '</form>';
+
+        if (is_array($log) && $seeded) {
+            echo '<div class="esp-seed-log">';
+            echo '<h3>' . esc_html__('گزارش', 'erfansanat-pro') . '</h3>';
+            if (!empty($log['pages']) && is_array($log['pages'])) {
+                echo '<ul>';
+                foreach ($log['pages'] as $row) {
+                    if (!is_array($row)) {
+                        continue;
+                    }
+                    $act = (string) ($row['action'] ?? '');
+                    $label = match ($act) {
+                        'create' => __('ساخته شد', 'erfansanat-pro'),
+                        'update' => __('به‌روز شد', 'erfansanat-pro'),
+                        'skip'   => __('از قبل بود', 'erfansanat-pro'),
+                        default  => $act,
+                    };
+                    echo '<li><code dir="ltr">' . esc_html((string) ($row['slug'] ?? '')) . '</code> — ' . esc_html($label) . '</li>';
+                }
+                echo '</ul>';
+            }
+            if (!empty($log['media']) && is_array($log['media'])) {
+                echo '<p>' . esc_html(sprintf(
+                    /* translators: %d count */
+                    __('%d تصویر در رسانه.', 'erfansanat-pro'),
+                    count($log['media'])
+                )) . '</p>';
+            }
+            if (!empty($log['notes']) && is_array($log['notes'])) {
+                echo '<ul>';
+                foreach ($log['notes'] as $note) {
+                    echo '<li>' . esc_html((string) $note) . '</li>';
+                }
+                echo '</ul>';
+            }
+            echo '</div>';
+        }
+
         echo '</div></section>';
     }
 

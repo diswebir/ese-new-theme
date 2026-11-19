@@ -35,6 +35,7 @@ final class Front
         add_action('wp_body_open', [$this, 'announcement'], 6);
         add_action('wp_footer', [$this, 'chrome'], 5);
         add_action('wp_footer', [$this, 'cookieBar'], 20);
+        add_action('template_redirect', [$this, 'skinMissingPages'], 0);
         add_action('template_redirect', [$this, 'maintenance'], 0);
         add_action('pre_get_posts', [$this, 'queries']);
         add_action('admin_post_esp_newsletter', [$this, 'handleNewsletter']);
@@ -42,6 +43,30 @@ final class Front
         add_filter('get_search_form', [$this, 'filterSearchForm']);
         add_filter('navigation_markup_template', [$this, 'paginationTemplate']);
         add_filter('woocommerce_add_to_cart_fragments', [$this, 'cartFragment']);
+    }
+
+    public function skinMissingPages(): void
+    {
+        if (is_admin() || wp_doing_ajax() || is_feed() || !is_404()) {
+            return;
+        }
+
+        $frag = Storefront::fragmentForRequest();
+        if ($frag === '') {
+            return;
+        }
+
+        status_header(200);
+        nocache_headers();
+        global $wp_query;
+        if ($wp_query instanceof \WP_Query) {
+            $wp_query->is_404 = false;
+        }
+
+        get_header();
+        Storefront::printFragment($frag);
+        get_footer();
+        exit;
     }
 
     public function queries(\WP_Query $query): void

@@ -295,6 +295,62 @@ final class Storefront
     }
 
     /**
+     * Skin fragment for the current request path (404 fallback for missing WP pages).
+     */
+    public static function fragmentForRequest(): string
+    {
+        $path = self::requestPath();
+        if ($path === '') {
+            return '';
+        }
+
+        $map = [
+            'about'               => 'main-about',
+            'about-us'            => 'main-about',
+            'contact'             => 'main-contact',
+            'faq'                 => 'main-faq',
+            'services'            => 'main-services',
+            'recruitment'         => 'main-recruitment',
+            'licenses-and-honors' => 'main-licenses',
+            'licenses'            => 'main-licenses',
+            'refund_returns'      => 'main-refund',
+            'refund-returns'      => 'main-refund',
+            'shop'                => 'main-shop',
+            'products'            => 'main-shop',
+            'projects'            => 'main-projects',
+            'blog'                => 'main-blog',
+        ];
+        if (isset($map[$path]) && self::has($map[$path])) {
+            return $map[$path];
+        }
+        if (preg_match('#^services/([a-z0-9-]+)$#', $path, $m) === 1) {
+            $frag = 'services/' . $m[1];
+            if (self::has($frag)) {
+                return $frag;
+            }
+        }
+
+        return '';
+    }
+
+    public static function requestPath(): string
+    {
+        $uri  = (string) ($_SERVER['REQUEST_URI'] ?? '');
+        $path = (string) (wp_parse_url($uri, PHP_URL_PATH) ?: '');
+        $home = (string) (wp_parse_url(home_url('/'), PHP_URL_PATH) ?: '/');
+        $home = rtrim($home, '/');
+        if ($home !== '' && $home !== '/' && str_starts_with($path, $home)) {
+            $path = substr($path, strlen($home));
+        }
+        $path = trim($path, '/');
+        if (str_starts_with($path, 'index.php/')) {
+            $path = substr($path, strlen('index.php/'));
+        }
+
+        return $path;
+    }
+
+    /**
      * Map a WP page/archive to a main-* fragment name.
      */
     public static function pageFragment(): string

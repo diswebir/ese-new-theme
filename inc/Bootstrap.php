@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace ErfanSanatPro;
 
 use ErfanSanatPro\Admin\AjaxSearch;
+use ErfanSanatPro\Admin\ContentImport;
 use ErfanSanatPro\Admin\Panel;
 use ErfanSanatPro\Core\Appearance;
 use ErfanSanatPro\Core\Assets;
@@ -61,6 +62,7 @@ final class Bootstrap
         TermMetaBoxes::instance()->hooks();
         AjaxSearch::instance()->hooks();
         Panel::instance()->hooks();
+        ContentImport::instance()->hooks();
         ShopSettings::instance()->hooks();
         Commerce::instance()->hooks();
         AccountUi::instance()->hooks();
