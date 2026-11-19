@@ -1,5 +1,12 @@
 /* WordPress-only helpers on top of the static-mirror skin. */
 
+main#primary {
+  display: block;
+  position: relative;
+  z-index: 1;
+  min-height: 50vh;
+}
+
 .esp-main {
   padding-top: 7rem;
   padding-bottom: 4rem;

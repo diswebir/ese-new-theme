@@ -48,18 +48,107 @@ final class Storefront
     }
 
     /**
-     * Print a page <main> fragment. Returns false if missing.
+     * Print a page <main> fragment. Returns false if missing or empty.
      */
     public static function printMain(string $name): bool
     {
-        $file = 'main-' . $name;
-        if (!self::has($file)) {
+        $html = self::fragment('main-' . $name);
+        if (trim($html) === '') {
             return false;
         }
 
-        self::printFragment($file);
+        echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 
         return true;
+    }
+
+    /**
+     * Always print a <main> for the current request. Never leave the chrome empty.
+     */
+    public static function printBody(): bool
+    {
+        if (function_exists('is_cart') && (is_cart() || is_checkout() || is_account_page())) {
+            return false;
+        }
+
+        if (self::printCurrent()) {
+            return true;
+        }
+
+        if (is_front_page() && self::printMain('home')) {
+            return true;
+        }
+        if ((is_home() || is_category() || is_tag()) && self::printMain('blog')) {
+            return true;
+        }
+
+        $map  = self::pageSlugMap();
+        $slug = '';
+        if (is_page() || is_singular()) {
+            $slug = (string) get_post_field('post_name', get_queried_object_id());
+        }
+        $path = self::requestPath();
+        $last = $path !== '' ? (string) basename($path) : '';
+        foreach ([$slug, $path, $last] as $key) {
+            if ($key === '' || !isset($map[$key])) {
+                continue;
+            }
+            if (self::printMain($map[$key])) {
+                return true;
+            }
+        }
+
+        $fromUrl = self::fragmentForRequest();
+        if ($fromUrl !== '' && self::has($fromUrl)) {
+            $html = self::fragment($fromUrl);
+            if (trim($html) !== '') {
+                echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+
+                return true;
+            }
+        }
+
+        self::printFallback();
+
+        return true;
+    }
+
+    /**
+     * Designed shell so a page is never a blank document.
+     */
+    public static function printFallback(): void
+    {
+        $title = wp_get_document_title();
+        if (is_singular() || is_page()) {
+            $maybe = get_the_title();
+            if (is_string($maybe) && $maybe !== '') {
+                $title = $maybe;
+            }
+        }
+
+        echo '<main id="primary" class="relative bg-[#f6f8f7] pt-28 pb-16 lg:pt-36">';
+        echo '<div class="relative z-10 mx-auto max-w-[1300px] px-5 lg:px-8">';
+        echo '<article class="rounded-[2rem] border border-emerald-100 bg-white p-6 shadow-[0_20px_50px_-24px_rgba(5,150,105,0.16)] sm:p-10">';
+        echo '<h1 class="text-3xl font-black tracking-tight text-slate-900 lg:text-[2.6rem]">' . esc_html($title) . '</h1>';
+        echo '<div class="esp-entry__content mt-6 space-y-4 leading-8 text-slate-600">';
+
+        $printed = false;
+        if (have_posts()) {
+            while (have_posts()) {
+                the_post();
+                $html = apply_filters('the_content', get_the_content());
+                if (is_string($html) && trim(wp_strip_all_tags($html)) !== '') {
+                    echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                    $printed = true;
+                }
+            }
+        }
+        if (!$printed) {
+            echo '<p>' . esc_html__('این برگه هنوز متن جداگانه‌ای ندارد. محتوای طراحی‌شده قالب باید از فایل‌های پوسته خوانده شود.', 'erfansanat-pro') . '</p>';
+            echo '<p><a class="inline-flex mt-4 rounded-2xl bg-emerald-700 px-5 py-3 text-sm font-extrabold text-white" href="' . esc_url(home_url('/')) . '">' . esc_html__('بازگشت به خانه', 'erfansanat-pro') . '</a></p>';
+        }
+
+        echo '</div></article></div></main>';
     }
 
     /**
@@ -85,16 +174,11 @@ final class Storefront
                 }
                 continue;
             }
-            if (self::has($name)) {
-                self::printFragment($name);
-
-                return true;
+            $html = self::fragment($name);
+            if (trim($html) === '') {
+                continue;
             }
-        }
-
-        $fromUrl = self::fragmentForRequest();
-        if ($fromUrl !== '' && self::has($fromUrl)) {
-            self::printFragment($fromUrl);
+            echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 
             return true;
         }
@@ -368,10 +452,12 @@ final class Storefront
         }
 
         $map = self::pageSlugMap();
-        if (isset($map[$path])) {
-            $file = 'main-' . $map[$path];
-            if (self::has($file)) {
-                return $file;
+        foreach ([$path, basename($path)] as $key) {
+            if ($key !== '' && isset($map[$key])) {
+                $file = 'main-' . $map[$key];
+                if (self::has($file)) {
+                    return $file;
+                }
             }
         }
         if (preg_match('#^services/([^/]+)$#u', $path, $m) === 1) {
@@ -399,6 +485,8 @@ final class Storefront
             $path = substr($path, strlen('index.php/'));
         }
         $path = preg_replace('#(?:^|/)page/\d+$#', '', $path) ?? $path;
+        $path = preg_replace('#^(fa|en|ar)/#', '', $path) ?? $path;
+        $path = preg_replace('/\\.html$/', '', $path) ?? $path;
 
         return trim($path, '/');
     }

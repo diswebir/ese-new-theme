@@ -88,6 +88,12 @@ final class Setup
             update_option('esp_theme_version', ERFAN_SANAT_PRO_VERSION, false);
             add_action('init', static function (): void {
                 flush_rewrite_rules(false);
+            }, 99);
+            add_action('admin_init', static function (): void {
+                $flag = 'esp_seeded_' . ERFAN_SANAT_PRO_VERSION;
+                if (get_option($flag)) {
+                    return;
+                }
                 ContentImport::instance()->run([
                     'images'    => false,
                     'pages'     => true,
@@ -96,7 +102,8 @@ final class Setup
                     'menus'     => true,
                     'overwrite' => false,
                 ]);
-            }, 99);
+                update_option($flag, time(), false);
+            });
         }
     }
 

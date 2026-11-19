@@ -13,8 +13,8 @@ get_header();
 
 if (ErfanSanatPro\Core\Ux::useLiveBlog()) {
     ErfanSanatPro\Core\Ux::printBlogArchive();
-} elseif (!ErfanSanatPro\Core\Storefront::printCurrent()) {
-    ErfanSanatPro\Core\Storefront::printMain('blog');
+} else {
+    ErfanSanatPro\Core\Storefront::printBody();
 }
 
 get_footer();

@@ -11,8 +11,8 @@ defined('ABSPATH') || exit;
 
 get_header();
 
-if (!ErfanSanatPro\Core\Storefront::printCurrent()) {
-    ErfanSanatPro\Core\Storefront::printMain('contact');
+if (!ErfanSanatPro\Core\Storefront::printMain('contact')) {
+    ErfanSanatPro\Core\Storefront::printBody();
 }
 
 get_footer();

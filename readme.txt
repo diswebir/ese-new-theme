@@ -3,7 +3,7 @@ Contributors: erfansanat
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.5.1
+Stable tag: 1.5.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: rtl-language-support, woocommerce, custom-menu, featured-images, full-width-template, theme-options, translation-ready
@@ -41,6 +41,10 @@ No. Classic PHP hierarchy only. No `theme.json`, no `templates/*.html`.
 Yes. Keys such as `foure-image`, `english_titl`, `galerry_produ`, `vaule_of_variable`, `usage_countr`, and `mortabet_mahsole_2` are used as-is.
 
 == Changelog ==
+
+= 1.5.2 =
+* Inner pages always print a `<main>` (locked fragment, then a designed fallback). Seeding no longer runs on the front-end request.
+* Admin notice if `template-parts/ese/*.html` is missing after upload.
 
 = 1.5.1 =
 * After activate, storefront URLs (about, contact, services, blog, licenses, …) print the locked skin even when the WordPress page is empty, uses an Elementor/Jet template, or lives at a Persian/alias slug.

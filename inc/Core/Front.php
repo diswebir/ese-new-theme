@@ -38,12 +38,32 @@ final class Front
         add_action('template_redirect', [$this, 'skinMissingPages'], 0);
         add_action('template_redirect', [$this, 'maintenance'], 0);
         add_filter('template_include', [$this, 'forceClassicTemplate'], 10000001);
+        add_action('admin_notices', [$this, 'missingSkinNotice']);
         add_action('pre_get_posts', [$this, 'queries']);
         add_action('admin_post_esp_newsletter', [$this, 'handleNewsletter']);
         add_action('admin_post_nopriv_esp_newsletter', [$this, 'handleNewsletter']);
         add_filter('get_search_form', [$this, 'filterSearchForm']);
         add_filter('navigation_markup_template', [$this, 'paginationTemplate']);
         add_filter('woocommerce_add_to_cart_fragments', [$this, 'cartFragment']);
+    }
+
+    public function missingSkinNotice(): void
+    {
+        if (!current_user_can('edit_theme_options')) {
+            return;
+        }
+        $missing = [];
+        foreach (['header', 'footer', 'chrome', 'main-home', 'main-blog', 'main-about', 'main-contact'] as $frag) {
+            if (!Storefront::has($frag)) {
+                $missing[] = $frag . '.html';
+            }
+        }
+        if ($missing === []) {
+            return;
+        }
+        echo '<div class="notice notice-error"><p><strong>' . esc_html__('عرفان صنعت پرو:', 'erfansanat-pro') . '</strong> ';
+        echo esc_html__('فایل‌های اسکین پوسته ناقص‌اند؛ برگه‌ها خالی دیده می‌شوند. این فایل‌ها را از بسته قالب در template-parts/ese/ کپی کنید:', 'erfansanat-pro');
+        echo ' <code>' . esc_html(implode(', ', $missing)) . '</code></p></div>';
     }
 
     /**
