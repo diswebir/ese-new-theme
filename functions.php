@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 defined('ABSPATH') || exit;
 
-define('ERFAN_SANAT_PRO_VERSION', '1.5.2');
+define('ERFAN_SANAT_PRO_VERSION', '1.5.3');
 define('ERFAN_SANAT_PRO_FILE', __FILE__);
 define('ERFAN_SANAT_PRO_DIR', trailingslashit(get_template_directory()));
 define('ERFAN_SANAT_PRO_URI', trailingslashit(get_template_directory_uri()));

@@ -37,7 +37,8 @@ final class Front
         add_action('wp_footer', [$this, 'cookieBar'], 20);
         add_action('template_redirect', [$this, 'skinMissingPages'], 0);
         add_action('template_redirect', [$this, 'maintenance'], 0);
-        add_filter('template_include', [$this, 'forceClassicTemplate'], 10000001);
+        add_filter('template_include', [$this, 'forceClassicTemplate'], PHP_INT_MAX);
+        add_filter('elementor/theme/need_override_location', '__return_false', PHP_INT_MAX);
         add_action('admin_notices', [$this, 'missingSkinNotice']);
         add_action('pre_get_posts', [$this, 'queries']);
         add_action('admin_post_esp_newsletter', [$this, 'handleNewsletter']);
@@ -104,11 +105,6 @@ final class Front
             return $locate('single');
         }
         if (is_page()) {
-            $frag = Storefront::pageFragment();
-            $url  = Storefront::fragmentForRequest();
-            if ($frag === '' && $url === '') {
-                return $template;
-            }
             $page = get_queried_object();
             if ($page instanceof \WP_Post) {
                 $slug = (string) get_page_template_slug($page);
@@ -121,6 +117,18 @@ final class Front
             }
 
             return $locate('page');
+        }
+        if (is_404()) {
+            $url = Storefront::fragmentForRequest();
+            if ($url !== '') {
+                return $locate('page');
+            }
+        }
+
+        $themeDir = function_exists('wp_normalize_path') ? wp_normalize_path(ERFAN_SANAT_PRO_DIR) : ERFAN_SANAT_PRO_DIR;
+        $norm     = function_exists('wp_normalize_path') ? wp_normalize_path((string) $template) : (string) $template;
+        if ($themeDir !== '' && $norm !== '' && !str_starts_with($norm, $themeDir)) {
+            return $locate('index');
         }
 
         return $template;
@@ -150,7 +158,7 @@ final class Front
         }
 
         get_header();
-        Storefront::printFragment($frag);
+        Storefront::printBody();
         get_footer();
         exit;
     }
@@ -343,7 +351,7 @@ final class Front
     {
         echo '<div id="root">';
         $wrapId = is_front_page() ? 'home' : 'site';
-        echo '<div id="' . esc_attr($wrapId) . '" class="relative min-h-screen overflow-x-clip selection:bg-emerald-600 selection:text-white">';
+        echo '<div id="' . esc_attr($wrapId) . '" class="relative min-h-screen overflow-x-hidden selection:bg-emerald-600 selection:text-white">';
         Storefront::printFragment('blobs');
         echo '<div class="relative z-10">';
         Storefront::printFragment('header');

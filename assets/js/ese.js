@@ -2904,39 +2904,30 @@
           function (e) {
             if (window.innerWidth < 768) return;
             var rect = targetStageEl.getBoundingClientRect();
-            var vh = window.innerHeight || 800;
-            var inActiveZone = rect.top <= vh * 0.34 && rect.bottom >= vh * 0.52;
-            if (!inActiveZone) return;
+            var over =
+              e.clientY >= rect.top &&
+              e.clientY <= rect.bottom &&
+              e.clientX >= rect.left &&
+              e.clientX <= rect.right;
+            if (!over) return;
 
             var deltaY = e.deltaY || 0;
             if (Math.abs(deltaY) < 6) return;
 
             var now = Date.now();
-            if (deltaY > 0) {
-              if (h2CurrentIdx < totalHistSteps - 1) {
-                e.preventDefault();
-                if (now - h2LastStepTime >= 380) {
-                  h2LastStepTime = now;
-                  activateH2History(h2CurrentIdx + 1);
-                }
-                return;
+            if (deltaY > 0 && h2CurrentIdx < totalHistSteps - 1) {
+              e.preventDefault();
+              if (now - h2LastStepTime >= 380) {
+                h2LastStepTime = now;
+                activateH2History(h2CurrentIdx + 1);
               }
-              if (now - h2LastStepTime < 380) {
-                e.preventDefault();
-                return;
-              }
-            } else if (deltaY < 0) {
-              if (h2CurrentIdx > 0) {
-                e.preventDefault();
-                if (now - h2LastStepTime >= 380) {
-                  h2LastStepTime = now;
-                  activateH2History(h2CurrentIdx - 1);
-                }
-                return;
-              }
-              if (now - h2LastStepTime < 380) {
-                e.preventDefault();
-                return;
+              return;
+            }
+            if (deltaY < 0 && h2CurrentIdx > 0) {
+              e.preventDefault();
+              if (now - h2LastStepTime >= 380) {
+                h2LastStepTime = now;
+                activateH2History(h2CurrentIdx - 1);
               }
             }
           },

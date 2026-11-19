@@ -3,7 +3,7 @@ Contributors: erfansanat
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.5.2
+Stable tag: 1.5.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: rtl-language-support, woocommerce, custom-menu, featured-images, full-width-template, theme-options, translation-ready
@@ -41,6 +41,10 @@ No. Classic PHP hierarchy only. No `theme.json`, no `templates/*.html`.
 Yes. Keys such as `foure-image`, `english_titl`, `galerry_produ`, `vaule_of_variable`, `usage_countr`, and `mortabet_mahsole_2` are used as-is.
 
 == Changelog ==
+
+= 1.5.3 =
+* Inner storefront URLs (`/blog/`, `/about/`, `/contact/`, …) print the locked fragment from the request path first, before the WP query.
+* Theme version is in `<meta name="erfansanat-pro">` so uploads can be verified from view-source.
 
 = 1.5.2 =
 * Inner pages always print a `<main>` (locked fragment, then a designed fallback). Seeding no longer runs on the front-end request.

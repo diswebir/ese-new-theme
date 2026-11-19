@@ -1,5 +1,16 @@
 /* WordPress-only helpers on top of the static-mirror skin. */
 
+html {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+#root,
+#home,
+#site {
+  overflow-x: hidden;
+}
+
 main#primary {
   display: block;
   position: relative;

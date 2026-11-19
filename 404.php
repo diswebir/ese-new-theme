@@ -11,6 +11,12 @@ defined('ABSPATH') || exit;
 
 get_header();
 
+if (ErfanSanatPro\Core\Storefront::fragmentForRequest() !== '') {
+    ErfanSanatPro\Core\Storefront::printBody();
+    get_footer();
+    return;
+}
+
 $title = esp_string('pages.404_title', __('صفحه پیدا نشد', 'erfansanat-pro'));
 $text  = esp_string('pages.404_text');
 $btn   = esp_string('pages.404_btn', __('بازگشت به خانه', 'erfansanat-pro'));

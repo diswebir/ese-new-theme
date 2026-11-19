@@ -57,6 +57,7 @@ final class Storefront
             return false;
         }
 
+        echo '<!-- esp-skin:main-' . esc_html($name) . ' v' . esc_html(ERFAN_SANAT_PRO_VERSION) . ' -->';
         echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 
         return true;
@@ -64,21 +65,39 @@ final class Storefront
 
     /**
      * Always print a <main> for the current request. Never leave the chrome empty.
+     * URL path wins so /blog/ and /about/ work even when the WP query is a generic page.
      */
     public static function printBody(): bool
     {
         if (function_exists('is_cart') && (is_cart() || is_checkout() || is_account_page())) {
             return false;
         }
+        if (function_exists('is_product') && is_product()) {
+            return Singular::printProduct();
+        }
+        if (is_singular('projects')) {
+            return Singular::printProject();
+        }
 
-        if (self::printCurrent()) {
-            return true;
+        $fromUrl = self::fragmentForRequest();
+        if ($fromUrl !== '') {
+            $html = self::fragment($fromUrl);
+            if (trim($html) !== '') {
+                echo '<!-- esp-skin:' . esc_html($fromUrl) . ' v' . esc_html(ERFAN_SANAT_PRO_VERSION) . ' url -->';
+                echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+
+                return true;
+            }
         }
 
         if (is_front_page() && self::printMain('home')) {
             return true;
         }
         if ((is_home() || is_category() || is_tag()) && self::printMain('blog')) {
+            return true;
+        }
+
+        if (self::printCurrent()) {
             return true;
         }
 
@@ -94,16 +113,6 @@ final class Storefront
                 continue;
             }
             if (self::printMain($map[$key])) {
-                return true;
-            }
-        }
-
-        $fromUrl = self::fragmentForRequest();
-        if ($fromUrl !== '' && self::has($fromUrl)) {
-            $html = self::fragment($fromUrl);
-            if (trim($html) !== '') {
-                echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-
                 return true;
             }
         }
@@ -411,10 +420,14 @@ final class Storefront
             'home'                => 'home',
             'about'               => 'about',
             'about-us'            => 'about',
+            'about_us'            => 'about',
+            'درباره'              => 'about',
             'درباره-ما'           => 'about',
             'درباره-شرکت'         => 'about',
             'contact'             => 'contact',
             'contact-us'          => 'contact',
+            'contact_us'          => 'contact',
+            'تماس'                => 'contact',
             'تماس-با-ما'          => 'contact',
             'faq'                 => 'faq',
             'سوالات-متداول'       => 'faq',
@@ -432,6 +445,8 @@ final class Storefront
             'blog'                => 'blog',
             'news'                => 'blog',
             'وبلاگ'               => 'blog',
+            'مقالات'              => 'blog',
+            'اخبار'               => 'blog',
             'shop'                => 'shop',
             'products'            => 'shop',
             'فروشگاه'             => 'shop',
@@ -452,12 +467,31 @@ final class Storefront
         }
 
         $map = self::pageSlugMap();
-        foreach ([$path, basename($path)] as $key) {
-            if ($key !== '' && isset($map[$key])) {
+        $postsPage = (int) get_option('page_for_posts');
+        if ($postsPage > 0) {
+            $postsSlug = (string) get_post_field('post_name', $postsPage);
+            if ($postsSlug !== '') {
+                $map[$postsSlug] = 'blog';
+            }
+        }
+        $nested = preg_match('#^(product|products|projects|product-category|product_cat|project_type|city|blog|category|services)/#', $path) === 1;
+        $keys   = [$path];
+        if (!$nested) {
+            $keys[] = basename($path);
+        }
+        foreach ($keys as $key) {
+            if ($key === '') {
+                continue;
+            }
+            if (isset($map[$key])) {
                 $file = 'main-' . $map[$key];
                 if (self::has($file)) {
                     return $file;
                 }
+            }
+            $direct = 'main-' . $key;
+            if (self::has($direct)) {
+                return $direct;
             }
         }
         if (preg_match('#^services/([^/]+)$#u', $path, $m) === 1) {
