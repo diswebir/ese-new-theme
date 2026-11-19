@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace ErfanSanatPro\Core;
 
+use ErfanSanatPro\Admin\ContentImport;
 use ErfanSanatPro\Support\Options;
 
 defined('ABSPATH') || exit;
@@ -121,7 +122,14 @@ final class Setup
 
     public function onSwitch(): void
     {
-        flush_rewrite_rules();
+        ContentImport::instance()->run([
+            'images'    => false,
+            'pages'     => true,
+            'woo'       => true,
+            'reading'   => true,
+            'menus'     => true,
+            'overwrite' => false,
+        ]);
     }
 
     public function declareWooCompatibility(): void

@@ -628,9 +628,12 @@
             ok = false;
           }
         });
-        if (phone && phone.value.trim() && !/^[0-9+\-\s]{8,18}$/.test(phone.value.trim())) {
-          setError(phone, i18n.phone || '');
-          ok = false;
+        if (phone && phone.value.trim()) {
+          const enPhone = phone.value.trim().replace(/[۰-۹]/g, (d) => '0123456789'['۰۱۲۳۴۵۶۷۸۹'.indexOf(d)]).replace(/[٠-٩]/g, (d) => '0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)]);
+          if (!/^[0-9+\-\s]{8,18}$/.test(enPhone)) {
+            setError(phone, i18n.phone || '');
+            ok = false;
+          }
         }
         if (!ok) return;
         const isRecruit = !!form.querySelector('select[name="department"]') || !!form.querySelector('input[type="file"]');

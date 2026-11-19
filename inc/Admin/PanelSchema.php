@@ -733,7 +733,7 @@ final class PanelSchema
                         'key'     => 'shop.card_style',
                         'type'    => 'select',
                         'label'   => __('سبک کارت محصول', 'erfansanat-pro'),
-                        'help'    => __('پیش‌فرض «روشن» همان کارت پوستهٔ رفرنس است. فشرده و تحریریه فقط وقتی این گزینه عوض شود اعمال می‌شوند.', 'erfansanat-pro'),
+                        'help'    => __('پیش‌فرض «روشن» کارت پوستهٔ رفرنس است. فشرده یا تحریریه آرشیو را با حلقهٔ زنده محصولات نشان می‌دهد.', 'erfansanat-pro'),
                         'choices' => [
                             'light'      => __('روشن (پوسته فعلی)', 'erfansanat-pro'),
                             'compact'    => __('فشرده افقی', 'erfansanat-pro'),
@@ -821,7 +821,7 @@ final class PanelSchema
                         'key'     => 'projects.card_style',
                         'type'    => 'select',
                         'label'   => __('سبک کارت پروژه', 'erfansanat-pro'),
-                        'help'    => __('پیش‌فرض «روشن» همان کارت پوستهٔ رفرنس است.', 'erfansanat-pro'),
+                        'help'    => __('پیش‌فرض «روشن» کارت پوستهٔ رفرنس است. فشرده یا تحریریه آرشیو را با حلقهٔ زنده پروژه‌ها نشان می‌دهد.', 'erfansanat-pro'),
                         'choices' => [
                             'light'      => __('روشن (پوسته فعلی)', 'erfansanat-pro'),
                             'compact'    => __('فشرده افقی', 'erfansanat-pro'),

@@ -32,6 +32,7 @@ final class Commerce
     {
         add_filter('woocommerce_is_purchasable', [$this, 'purchasable'], 30, 2);
         add_filter('body_class', [$this, 'bodyClass']);
+        add_action('woocommerce_checkout_create_order', [$this, 'markInquiryOrder'], 20, 2);
     }
 
     /**
@@ -136,7 +137,11 @@ final class Commerce
             }
         }
 
-        echo '<form class="esp-atc" method="post" action="' . esc_url(home_url('/?add-to-cart=' . $id)) . '">';
+        $action = method_exists($product, 'add_to_cart_url') ? (string) $product->add_to_cart_url() : '';
+        if ($action === '') {
+            $action = home_url('/');
+        }
+        echo '<form class="esp-atc" method="post" action="' . esc_url($action) . '">';
         echo '<input type="hidden" name="add-to-cart" value="' . esc_attr((string) $id) . '" />';
         echo '<div class="esp-atc__row">';
         echo '<label class="screen-reader-text" for="esp-qty-' . esc_attr((string) $id) . '">' . esc_html__('تعداد', 'erfansanat-pro') . '</label>';
@@ -148,5 +153,18 @@ final class Commerce
         echo '<button type="submit" class="group relative inline-flex flex-1 items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-l from-emerald-700 via-emerald-600 to-emerald-700 px-5 py-4 text-sm font-black text-white shadow-[0_12px_28px_-8px_rgba(0,154,56,0.48)]" data-esp-add-to-cart="' . esc_attr((string) $id) . '">';
         echo esc_html__('افزودن به سبد خرید', 'erfansanat-pro');
         echo '</button></div></form>';
+    }
+
+    public function markInquiryOrder(mixed $order, mixed $data): void
+    {
+        unset($data);
+        if (!is_object($order) || !method_exists($order, 'update_meta_data')) {
+            return;
+        }
+        $mode = sanitize_key((string) ($_REQUEST['mode'] ?? ''));
+        if ($mode !== 'inquiry') {
+            return;
+        }
+        $order->update_meta_data('_esp_inquiry', '1');
     }
 }

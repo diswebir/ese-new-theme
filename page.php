@@ -67,14 +67,19 @@ if ($espWoo) {
                         <?php
                         $title = get_the_title();
                         $map   = [
-                            'contact'     => 'pages.contact_title',
-                            'about'       => 'pages.about_title',
-                            'services'    => 'pages.services_title',
-                            'faq'         => 'pages.faq_title',
-                            'licenses'    => 'pages.licenses_title',
-                            'recruitment' => 'pages.recruitment_title',
-                            'account'     => 'pages.account_title',
-                            'refund'      => 'pages.refund_title',
+                            'contact'             => 'pages.contact_title',
+                            'about'               => 'pages.about_title',
+                            'about-us'            => 'pages.about_title',
+                            'services'            => 'pages.services_title',
+                            'faq'                 => 'pages.faq_title',
+                            'licenses'            => 'pages.licenses_title',
+                            'licenses-and-honors' => 'pages.licenses_title',
+                            'recruitment'         => 'pages.recruitment_title',
+                            'account'             => 'pages.account_title',
+                            'my-account'          => 'pages.account_title',
+                            'refund'              => 'pages.refund_title',
+                            'refund_returns'      => 'pages.refund_title',
+                            'refund-returns'      => 'pages.refund_title',
                         ];
                         foreach ($map as $slug => $key) {
                             if (!is_page($slug)) {
@@ -87,11 +92,15 @@ if ($espWoo) {
                         }
                         echo '<h1 class="text-3xl font-black tracking-tight text-slate-900 lg:text-[2.6rem]">' . esc_html($title) . '</h1>';
                         $intros = [
-                            'about'    => 'pages.about_intro',
-                            'services' => 'pages.services_intro',
-                            'faq'      => 'pages.faq_intro',
-                            'account'  => 'pages.account_intro',
-                            'refund'   => 'pages.refund_intro',
+                            'about'          => 'pages.about_intro',
+                            'about-us'       => 'pages.about_intro',
+                            'services'       => 'pages.services_intro',
+                            'faq'            => 'pages.faq_intro',
+                            'account'        => 'pages.account_intro',
+                            'my-account'     => 'pages.account_intro',
+                            'refund'         => 'pages.refund_intro',
+                            'refund_returns' => 'pages.refund_intro',
+                            'refund-returns' => 'pages.refund_intro',
                         ];
                         foreach ($intros as $slug => $key) {
                             if (!is_page($slug)) {

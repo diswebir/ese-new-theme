@@ -11,6 +11,7 @@ namespace ErfanSanatPro\Core;
 
 use ErfanSanatPro\Support\Meta;
 use ErfanSanatPro\Support\Options;
+use ErfanSanatPro\WooCommerce\AccountUi;
 use ErfanSanatPro\WooCommerce\Commerce;
 
 defined('ABSPATH') || exit;
@@ -62,15 +63,22 @@ final class Ux
 
     public static function useLiveShop(): bool
     {
+        if (!function_exists('is_woocommerce') || !(is_shop() || is_product_taxonomy())) {
+            return false;
+        }
+
         return Options::bool('shop.chip_filters', false)
-            && function_exists('is_woocommerce')
-            && (is_shop() || is_product_taxonomy());
+            || in_array(self::cardStyle('shop'), ['compact', 'editorial'], true);
     }
 
     public static function useLiveProjects(): bool
     {
+        if (!(is_post_type_archive('projects') || is_tax(['project_type', 'city']))) {
+            return false;
+        }
+
         return Options::bool('projects.chip_filters', false)
-            && (is_post_type_archive('projects') || is_tax(['project_type', 'city']));
+            || in_array(self::cardStyle('projects'), ['compact', 'editorial'], true);
     }
 
     public static function useLiveBlog(): bool
@@ -757,10 +765,12 @@ final class Ux
             wp_send_json_success(['message' => Options::string('contact.form_success', __('پیام شما ارسال شد.', 'erfansanat-pro'))]);
         }
 
-        $name    = sanitize_text_field((string) wp_unslash($_POST['name'] ?? ''));
-        $phone   = sanitize_text_field((string) wp_unslash($_POST['phone'] ?? ''));
-        $org     = sanitize_text_field((string) wp_unslash($_POST['org'] ?? ''));
-        $message = sanitize_textarea_field((string) wp_unslash($_POST['message'] ?? ''));
+        $name      = sanitize_text_field((string) wp_unslash($_POST['name'] ?? ''));
+        $phone     = Storefront::fromFa(sanitize_text_field((string) wp_unslash($_POST['phone'] ?? '')));
+        $email     = sanitize_email((string) wp_unslash($_POST['email'] ?? ''));
+        $org       = sanitize_text_field((string) wp_unslash($_POST['org'] ?? ''));
+        $message   = sanitize_textarea_field((string) wp_unslash($_POST['message'] ?? ''));
+        $productId = absint($_POST['product'] ?? 0);
 
         $errors = [];
         if ($name === '') {
@@ -788,8 +798,18 @@ final class Ux
 
         $body  = __('نام', 'erfansanat-pro') . ': ' . $name . "\n";
         $body .= __('تلفن', 'erfansanat-pro') . ': ' . $phone . "\n";
+        if ($email !== '') {
+            $body .= __('ایمیل', 'erfansanat-pro') . ': ' . $email . "\n";
+        }
         if ($org !== '') {
             $body .= __('سازمان', 'erfansanat-pro') . ': ' . $org . "\n";
+        }
+        if ($productId > 0) {
+            $body .= __('محصول', 'erfansanat-pro') . ': #' . $productId . ' ' . get_the_title($productId) . "\n";
+            $link = get_permalink($productId);
+            if (is_string($link) && $link !== '') {
+                $body .= __('پیوند', 'erfansanat-pro') . ': ' . $link . "\n";
+            }
         }
         $body .= "\n" . $message;
 
@@ -798,6 +818,15 @@ final class Ux
             $subject = __('درخواست مشاوره از سایت', 'erfansanat-pro');
         }
         wp_mail($to, $subject, $body);
+
+        AccountUi::recordInquiry([
+            'product_id' => $productId,
+            'name'       => $name,
+            'phone'      => $phone,
+            'email'      => $email,
+            'message'    => $message,
+            'time'       => time(),
+        ]);
 
         $ok = Options::string('contact.form_success', __('پیام شما ارسال شد. به‌زودی تماس می‌گیریم.', 'erfansanat-pro'));
         wp_send_json_success(['message' => $ok !== '' ? $ok : __('پیام شما ارسال شد.', 'erfansanat-pro')]);
@@ -819,7 +848,7 @@ final class Ux
         }
 
         $name       = sanitize_text_field((string) wp_unslash($_POST['name'] ?? ''));
-        $phone      = sanitize_text_field((string) wp_unslash($_POST['phone'] ?? ''));
+        $phone      = Storefront::fromFa(sanitize_text_field((string) wp_unslash($_POST['phone'] ?? '')));
         $department = sanitize_text_field((string) wp_unslash($_POST['department'] ?? ''));
         $experience = sanitize_text_field((string) wp_unslash($_POST['experience'] ?? ''));
         $message    = sanitize_textarea_field((string) wp_unslash($_POST['message'] ?? ''));

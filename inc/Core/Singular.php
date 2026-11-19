@@ -100,7 +100,13 @@ final class Singular
             echo '<span dir="ltr" class="rounded-md bg-white px-2 py-0.5 font-mono text-[11px] font-bold text-slate-600 ring-1 ring-slate-200/80">' . esc_html($code) . '</span>';
         }
         echo '</div><div class="space-y-5 p-5 sm:p-6">';
-        echo '<div><div class="text-2xl font-black text-emerald-800">' . esc_html(Options::string('shop.inquiry_text', __('استعلام قیمت روز', 'erfansanat-pro'))) . '</div>';
+        $purchase = $product instanceof \WC_Product && Commerce::isPurchase($id);
+        echo '<div>';
+        if ($purchase && $product instanceof \WC_Product && !Options::bool('shop.catalog_mode', false)) {
+            echo '<div class="text-2xl font-black text-emerald-800">' . wp_kses_post($product->get_price_html()) . '</div>';
+        } else {
+            echo '<div class="text-2xl font-black text-emerald-800">' . esc_html(Options::string('shop.inquiry_text', __('استعلام قیمت روز', 'erfansanat-pro'))) . '</div>';
+        }
         $before = (string) Meta::get($id, 'before-sale-c');
         if ($before !== '') {
             echo '<p class="mt-1 text-xs font-bold text-slate-400 line-through">' . esc_html($before) . '</p>';
@@ -120,7 +126,6 @@ final class Singular
             self::idGrid($id, $sku);
         }
 
-        $purchase = $product instanceof \WC_Product && Commerce::isPurchase($id);
         $ctaLabel = Options::string('shop.inquiry_text', __('استعلام قیمت روز', 'erfansanat-pro'));
         if ($ctaLabel === '' || $ctaLabel === 'استعلام قیمت') {
             $ctaLabel = __('درخواست پیش‌فاکتور رسمی و استعلام قیمت', 'erfansanat-pro');

@@ -39,7 +39,7 @@ final class ContentImport
 
     public function handle(): void
     {
-        if (!current_user_can('edit_theme_options') || !current_user_can('publish_pages')) {
+        if (!current_user_can('edit_theme_options')) {
             wp_die(esc_html__('دسترسی غیرمجاز.', 'erfansanat-pro'));
         }
         check_admin_referer('esp_seed_content', 'esp_seed_nonce');
@@ -334,6 +334,11 @@ final class ContentImport
             $done[] = ['slug' => $row['slug'], 'action' => 'create', 'id' => (int) $id];
         }
 
+        $refund = $this->pageBySlug('refund_returns');
+        if ($refund instanceof \WP_Post) {
+            update_option('woocommerce_refund_returns_page_id', (int) $refund->ID);
+        }
+
         return $done;
     }
 
@@ -426,15 +431,12 @@ final class ContentImport
                 'menu-item-position'  => $order++,
             ]);
         }
-        foreach (['shop', 'about', 'services', 'contact', 'faq'] as $slug) {
-            $page = $this->pageBySlug($slug);
-            if (!$page instanceof \WP_Post) {
-                continue;
-            }
+        $shop = $this->pageBySlug('shop');
+        if ($shop instanceof \WP_Post) {
             wp_update_nav_menu_item($menuId, 0, [
-                'menu-item-title'     => $page->post_title,
+                'menu-item-title'     => __('محصولات', 'erfansanat-pro'),
                 'menu-item-object'    => 'page',
-                'menu-item-object-id' => (int) $page->ID,
+                'menu-item-object-id' => (int) $shop->ID,
                 'menu-item-type'      => 'post_type',
                 'menu-item-status'    => 'publish',
                 'menu-item-position'  => $order++,
@@ -447,7 +449,21 @@ final class ContentImport
                 'menu-item-url'      => $projects,
                 'menu-item-type'     => 'custom',
                 'menu-item-status'   => 'publish',
-                'menu-item-position' => $order,
+                'menu-item-position' => $order++,
+            ]);
+        }
+        foreach (['services', 'about', 'blog', 'contact', 'faq'] as $slug) {
+            $page = $this->pageBySlug($slug);
+            if (!$page instanceof \WP_Post) {
+                continue;
+            }
+            wp_update_nav_menu_item($menuId, 0, [
+                'menu-item-title'     => $page->post_title,
+                'menu-item-object'    => 'page',
+                'menu-item-object-id' => (int) $page->ID,
+                'menu-item-type'      => 'post_type',
+                'menu-item-status'    => 'publish',
+                'menu-item-position'  => $order++,
             ]);
         }
     }
@@ -595,6 +611,18 @@ final class ContentImport
 
     private function pageBySlug(string $slug, int $parent = 0): ?\WP_Post
     {
+        $path = $slug;
+        if ($parent > 0) {
+            $parentPost = get_post($parent);
+            if ($parentPost instanceof \WP_Post) {
+                $path = trim($parentPost->post_name . '/' . $slug, '/');
+            }
+        }
+        $page = get_page_by_path($path, OBJECT, 'page');
+        if ($page instanceof \WP_Post) {
+            return $page;
+        }
+
         $args = [
             'name'           => $slug,
             'post_type'      => 'page',

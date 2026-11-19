@@ -58,9 +58,14 @@ final class Front
 
         status_header(200);
         nocache_headers();
+        Storefront::setVirtualPath(Storefront::requestPath());
         global $wp_query;
         if ($wp_query instanceof \WP_Query) {
-            $wp_query->is_404 = false;
+            $wp_query->is_404       = false;
+            $wp_query->is_page      = true;
+            $wp_query->is_singular  = true;
+            $wp_query->is_home      = false;
+            $wp_query->is_front_page = false;
         }
 
         get_header();
@@ -113,11 +118,20 @@ final class Front
         }
         if ($extra !== []) {
             $existing = $query->get('tax_query');
-            if (!is_array($existing) || $existing === []) {
-                $query->set('tax_query', $extra);
-            } else {
-                $query->set('tax_query', array_merge(['relation' => 'AND'], $existing, $extra));
+            $clauses  = [];
+            if (is_array($existing) && $existing !== []) {
+                if (isset($existing['taxonomy'])) {
+                    $clauses[] = $existing;
+                } else {
+                    foreach ($existing as $key => $row) {
+                        if ($key === 'relation' || !is_array($row)) {
+                            continue;
+                        }
+                        $clauses[] = $row;
+                    }
+                }
             }
+            $query->set('tax_query', array_merge(['relation' => 'AND'], $clauses, $extra));
         }
 
         $q = sanitize_text_field((string) wp_unslash($_GET['q'] ?? ''));

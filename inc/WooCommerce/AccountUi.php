@@ -105,6 +105,23 @@ final class AccountUi
         return $title;
     }
 
+    /**
+     * @param array<string, mixed> $row
+     */
+    public static function recordInquiry(array $row): void
+    {
+        if (!is_user_logged_in()) {
+            return;
+        }
+        $uid  = get_current_user_id();
+        $rows = get_user_meta($uid, 'esp_inquiries', true);
+        if (!is_array($rows)) {
+            $rows = [];
+        }
+        $rows[] = $row;
+        update_user_meta($uid, 'esp_inquiries', array_slice($rows, -50));
+    }
+
     public function renderInquiries(): void
     {
         if (!is_user_logged_in()) {
@@ -122,28 +139,53 @@ final class AccountUi
                 'order'       => 'DESC',
             ]);
         }
+        $saved = get_user_meta($userId, 'esp_inquiries', true);
+        if (!is_array($saved)) {
+            $saved = [];
+        }
 
         echo '<div class="esp-account-inquiries">';
         echo '<p class="esp-account-lede">' . esc_html(Options::string('account.inquiries_intro', __('درخواست‌های استعلام ثبت‌شده با حساب شما.', 'erfansanat-pro'))) . '</p>';
-        if ($orders === [] || !is_array($orders)) {
+        $hasOrders = is_array($orders) && $orders !== [];
+        if (!$hasOrders && $saved === []) {
             echo '<p>' . esc_html__('هنوز استعلامی ثبت نشده است.', 'erfansanat-pro') . '</p>';
             echo '</div>';
 
             return;
         }
         echo '<ul class="esp-account-list">';
-        foreach ($orders as $order) {
-            if (!is_object($order) || !method_exists($order, 'get_id')) {
+        if ($hasOrders) {
+            foreach ($orders as $order) {
+                if (!is_object($order) || !method_exists($order, 'get_id')) {
+                    continue;
+                }
+                $id   = (int) $order->get_id();
+                $date = method_exists($order, 'get_date_created') && $order->get_date_created()
+                    ? $order->get_date_created()->date_i18n('Y/m/d')
+                    : '';
+                $url  = method_exists($order, 'get_view_order_url') ? (string) $order->get_view_order_url() : '';
+                echo '<li><a href="' . esc_url($url) . '">#' . esc_html((string) $id) . '</a>';
+                if ($date !== '') {
+                    echo ' <span>' . esc_html($date) . '</span>';
+                }
+                echo '</li>';
+            }
+        }
+        foreach (array_reverse($saved) as $row) {
+            if (!is_array($row)) {
                 continue;
             }
-            $id   = (int) $order->get_id();
-            $date = method_exists($order, 'get_date_created') && $order->get_date_created()
-                ? $order->get_date_created()->date_i18n('Y/m/d')
-                : '';
-            $url  = method_exists($order, 'get_view_order_url') ? (string) $order->get_view_order_url() : '';
-            echo '<li><a href="' . esc_url($url) . '">#' . esc_html((string) $id) . '</a>';
-            if ($date !== '') {
-                echo ' <span>' . esc_html($date) . '</span>';
+            $pid   = absint($row['product_id'] ?? 0);
+            $title = $pid > 0 ? get_the_title($pid) : '';
+            $when  = absint($row['time'] ?? 0);
+            echo '<li>';
+            if ($pid > 0) {
+                echo '<a href="' . esc_url((string) get_permalink($pid)) . '">' . esc_html($title !== '' ? $title : ('#' . $pid)) . '</a>';
+            } else {
+                echo esc_html($title !== '' ? $title : __('استعلام', 'erfansanat-pro'));
+            }
+            if ($when > 0) {
+                echo ' <span>' . esc_html((string) wp_date('Y/m/d', $when)) . '</span>';
             }
             echo '</li>';
         }

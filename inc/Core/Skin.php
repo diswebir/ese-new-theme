@@ -604,6 +604,10 @@ final class Skin
                 $hidden    = '<input type="hidden" name="action" value="' . esc_attr($action) . '" />'
                     . '<input type="hidden" name="nonce" value="' . esc_attr($nonce) . '" />'
                     . '<input type="text" name="website" class="esp-hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;height:0;width:0;opacity:0" />';
+                $productId = absint($_GET['product'] ?? 0);
+                if ($productId > 0) {
+                    $hidden .= '<input type="hidden" name="product" value="' . esc_attr((string) $productId) . '" />';
+                }
 
                 if (!str_contains($attrs, 'method=')) {
                     $attrs .= ' method="post"';
@@ -626,9 +630,16 @@ final class Skin
             return $html;
         }
 
+        $action = esc_url(home_url('/'));
+        $html   = preg_replace(
+            '#(<input type="search" data-global-search-input="true")#',
+            '<form method="get" action="' . $action . '" role="search" style="display:contents"><input type="search" name="s" data-global-search-input="true" autocomplete="off"',
+            $html,
+            1
+        ) ?? $html;
         $html = preg_replace(
-            '#<input type="search" data-global-search-input="true"#',
-            '<input type="search" name="s" data-global-search-input="true" autocomplete="off"',
+            '#(<input type="search" name="s" data-global-search-input="true"[^>]*>)#',
+            '$1</form>',
             $html,
             1
         ) ?? $html;

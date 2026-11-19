@@ -13,6 +13,13 @@ defined('ABSPATH') || exit;
 
 final class Storefront
 {
+    private static string $virtualPath = '';
+
+    public static function setVirtualPath(string $path): void
+    {
+        self::$virtualPath = trim($path, '/');
+    }
+
     /**
      * Trusted theme HTML fragment (already rewritten).
      */
@@ -294,6 +301,16 @@ final class Storefront
         ]);
     }
 
+    public static function fromFa(string $value): string
+    {
+        return strtr($value, [
+            '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4',
+            '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
+            '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4',
+            '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
+        ]);
+    }
+
     /**
      * Skin fragment for the current request path (404 fallback for missing WP pages).
      */
@@ -307,12 +324,19 @@ final class Storefront
         $map = [
             'about'               => 'main-about',
             'about-us'            => 'main-about',
+            'درباره-ما'           => 'main-about',
+            'درباره-شرکت'         => 'main-about',
             'contact'             => 'main-contact',
+            'تماس-با-ما'          => 'main-contact',
             'faq'                 => 'main-faq',
+            'سوالات-متداول'       => 'main-faq',
             'services'            => 'main-services',
+            'خدمات'               => 'main-services',
             'recruitment'         => 'main-recruitment',
+            'همکاری-با-ما'        => 'main-recruitment',
             'licenses-and-honors' => 'main-licenses',
             'licenses'            => 'main-licenses',
+            'مجوزها-و-افتخارات'   => 'main-licenses',
             'refund_returns'      => 'main-refund',
             'refund-returns'      => 'main-refund',
             'shop'                => 'main-shop',
@@ -521,6 +545,31 @@ final class Storefront
             $parent = (string) get_post_field('post_name', (int) get_post_field('post_parent', get_queried_object_id()));
             if ($parent === 'services') {
                 $item = 'services';
+            }
+        }
+
+        if ($item === '' && self::$virtualPath !== '') {
+            $base = self::$virtualPath;
+            if (str_contains($base, '/')) {
+                $base = explode('/', $base, 2)[0];
+            }
+            $virt = [
+                'about'               => 'about',
+                'about-us'            => 'about',
+                'contact'             => 'contact',
+                'faq'                 => 'faq',
+                'services'            => 'services',
+                'recruitment'         => 'about',
+                'licenses-and-honors' => 'about',
+                'licenses'            => 'about',
+                'shop'                => 'products',
+                'products'            => 'products',
+                'projects'            => 'projects',
+                'blog'                => 'blog',
+                'home'                => 'home',
+            ];
+            if (isset($virt[$base])) {
+                $item = $virt[$base];
             }
         }
 

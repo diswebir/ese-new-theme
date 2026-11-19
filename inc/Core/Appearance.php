@@ -185,11 +185,9 @@ final class Appearance
             return $output;
         }
 
-        $locale = strtolower(str_replace('_', '-', (string) determine_locale()));
-        $lang   = preg_replace('/^([a-z]{2,3}).*$/', '$1', $locale) ?: 'fa';
-        $dir    = (function_exists('is_rtl') && is_rtl()) ? 'rtl' : 'ltr';
+        unset($output);
 
-        return 'lang="' . esc_attr($lang) . '" dir="' . esc_attr($dir) . '"';
+        return 'lang="fa" dir="rtl"';
     }
 
     /**
