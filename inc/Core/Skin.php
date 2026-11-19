@@ -631,20 +631,29 @@ final class Skin
         }
 
         $action = esc_url(home_url('/'));
-        $html   = preg_replace(
-            '#(<input type="search" data-global-search-input="true")#',
-            '<form method="get" action="' . $action . '" role="search" style="display:contents"><input type="search" name="s" data-global-search-input="true" autocomplete="off"',
-            $html,
-            1
-        ) ?? $html;
-        $html = preg_replace(
-            '#(<input type="search" name="s" data-global-search-input="true"[^>]*>)#',
-            '$1</form>',
-            $html,
-            1
-        ) ?? $html;
 
-        return $html;
+        return preg_replace_callback(
+            '#<input\b[^>]*data-global-search-input="true"[^>]*>#i',
+            static function (array $m) use ($action, $html): string {
+                $tag = $m[0];
+                $pos = strpos($html, $tag);
+                if ($pos !== false) {
+                    $before = substr($html, max(0, $pos - 180), 180);
+                    if (preg_match('#<form\b[^>]*>\s*$#i', $before) === 1) {
+                        return $tag;
+                    }
+                }
+                if (!preg_match('/\bname=/i', $tag)) {
+                    $tag = preg_replace('/<input\b/i', '<input name="s"', $tag, 1) ?? $tag;
+                }
+                if (!preg_match('/\bautocomplete=/i', $tag)) {
+                    $tag = preg_replace('/<input\b/i', '<input autocomplete="off"', $tag, 1) ?? $tag;
+                }
+
+                return '<form method="get" action="' . $action . '" role="search" style="display:contents">' . $tag . '</form>';
+            },
+            $html
+        ) ?? $html;
     }
 
     private static function bindCart(string $html): string

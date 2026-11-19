@@ -141,6 +141,19 @@
 
 .esp-cards--list { grid-template-columns: 1fr; }
 
+.esp-cards .card-light {
+  height: 100%;
+}
+
+@media (max-width: 720px) {
+  .esp-cards--2,
+  .esp-cards--3,
+  .esp-cards--4,
+  .esp-cards--5 {
+    grid-template-columns: 1fr;
+  }
+}
+
 .esp-card-item__meta,
 .esp-entry__meta {
   display: flex;

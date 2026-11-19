@@ -92,6 +92,13 @@ final class Storefront
             }
         }
 
+        $fromUrl = self::fragmentForRequest();
+        if ($fromUrl !== '' && self::has($fromUrl)) {
+            self::printFragment($fromUrl);
+
+            return true;
+        }
+
         return false;
     }
 
@@ -312,6 +319,45 @@ final class Storefront
     }
 
     /**
+     * @return array<string, string> request/page slug => main-* short name
+     */
+    public static function pageSlugMap(): array
+    {
+        return [
+            'home'                => 'home',
+            'about'               => 'about',
+            'about-us'            => 'about',
+            'درباره-ما'           => 'about',
+            'درباره-شرکت'         => 'about',
+            'contact'             => 'contact',
+            'contact-us'          => 'contact',
+            'تماس-با-ما'          => 'contact',
+            'faq'                 => 'faq',
+            'سوالات-متداول'       => 'faq',
+            'پرسش-های-متداول'     => 'faq',
+            'services'            => 'services',
+            'خدمات'               => 'services',
+            'recruitment'         => 'recruitment',
+            'همکاری-با-ما'        => 'recruitment',
+            'استخدام'             => 'recruitment',
+            'licenses-and-honors' => 'licenses',
+            'licenses'            => 'licenses',
+            'مجوزها-و-افتخارات'   => 'licenses',
+            'refund_returns'      => 'refund',
+            'refund-returns'      => 'refund',
+            'blog'                => 'blog',
+            'news'                => 'blog',
+            'وبلاگ'               => 'blog',
+            'shop'                => 'shop',
+            'products'            => 'shop',
+            'فروشگاه'             => 'shop',
+            'projects'            => 'projects',
+            'پروژه-ها'            => 'projects',
+            'پروژه‌ها'            => 'projects',
+        ];
+    }
+
+    /**
      * Skin fragment for the current request path (404 fallback for missing WP pages).
      */
     public static function fragmentForRequest(): string
@@ -321,33 +367,14 @@ final class Storefront
             return '';
         }
 
-        $map = [
-            'about'               => 'main-about',
-            'about-us'            => 'main-about',
-            'درباره-ما'           => 'main-about',
-            'درباره-شرکت'         => 'main-about',
-            'contact'             => 'main-contact',
-            'تماس-با-ما'          => 'main-contact',
-            'faq'                 => 'main-faq',
-            'سوالات-متداول'       => 'main-faq',
-            'services'            => 'main-services',
-            'خدمات'               => 'main-services',
-            'recruitment'         => 'main-recruitment',
-            'همکاری-با-ما'        => 'main-recruitment',
-            'licenses-and-honors' => 'main-licenses',
-            'licenses'            => 'main-licenses',
-            'مجوزها-و-افتخارات'   => 'main-licenses',
-            'refund_returns'      => 'main-refund',
-            'refund-returns'      => 'main-refund',
-            'shop'                => 'main-shop',
-            'products'            => 'main-shop',
-            'projects'            => 'main-projects',
-            'blog'                => 'main-blog',
-        ];
-        if (isset($map[$path]) && self::has($map[$path])) {
-            return $map[$path];
+        $map = self::pageSlugMap();
+        if (isset($map[$path])) {
+            $file = 'main-' . $map[$path];
+            if (self::has($file)) {
+                return $file;
+            }
         }
-        if (preg_match('#^services/([a-z0-9-]+)$#', $path, $m) === 1) {
+        if (preg_match('#^services/([^/]+)$#u', $path, $m) === 1) {
             $frag = 'services/' . $m[1];
             if (self::has($frag)) {
                 return $frag;
@@ -361,8 +388,9 @@ final class Storefront
     {
         $uri  = (string) ($_SERVER['REQUEST_URI'] ?? '');
         $path = (string) (wp_parse_url($uri, PHP_URL_PATH) ?: '');
+        $path = rawurldecode($path);
         $home = (string) (wp_parse_url(home_url('/'), PHP_URL_PATH) ?: '/');
-        $home = rtrim($home, '/');
+        $home = rawurldecode(rtrim($home, '/'));
         if ($home !== '' && $home !== '/' && str_starts_with($path, $home)) {
             $path = substr($path, strlen($home));
         }
@@ -370,8 +398,9 @@ final class Storefront
         if (str_starts_with($path, 'index.php/')) {
             $path = substr($path, strlen('index.php/'));
         }
+        $path = preg_replace('#(?:^|/)page/\d+$#', '', $path) ?? $path;
 
-        return $path;
+        return trim($path, '/');
     }
 
     /**
@@ -402,23 +431,14 @@ final class Storefront
         }
 
         if (is_page()) {
-            $slug = get_post_field('post_name', get_queried_object_id());
-            $map  = [
-                'about'               => 'about',
-                'about-us'            => 'about',
-                'درباره-ما'           => 'about',
-                'contact'             => 'contact',
-                'تماس-با-ما'          => 'contact',
-                'faq'                 => 'faq',
-                'services'            => 'services',
-                'خدمات'               => 'services',
-                'recruitment'         => 'recruitment',
-                'licenses-and-honors' => 'licenses',
-                'refund_returns'      => 'refund',
-                'refund-returns'      => 'refund',
-            ];
+            $map  = self::pageSlugMap();
+            $slug = (string) get_post_field('post_name', get_queried_object_id());
             if (isset($map[$slug])) {
                 return $map[$slug];
+            }
+            $path = self::requestPath();
+            if (isset($map[$path])) {
+                return $map[$path];
             }
         }
 
@@ -489,6 +509,11 @@ final class Storefront
             $out[] = 'main:' . $page;
         }
 
+        $fromUrl = self::fragmentForRequest();
+        if ($fromUrl !== '') {
+            $out[] = $fromUrl;
+        }
+
         return $out;
     }
 
@@ -533,11 +558,11 @@ final class Storefront
             $item = 'products';
         } elseif (is_post_type_archive('projects') || is_singular('projects') || is_tax('project_type') || is_tax('city')) {
             $item = 'projects';
-        } elseif (is_home() || is_singular('post') || is_category() || is_tag()) {
+        } elseif (is_home() || is_singular('post') || is_category() || is_tag() || is_page(['blog', 'news', 'وبلاگ'])) {
             $item = 'blog';
-        } elseif (is_page('contact') || is_page('تماس-با-ما')) {
+        } elseif (is_page(['contact', 'contact-us', 'تماس-با-ما'])) {
             $item = 'contact';
-        } elseif (is_page(['about', 'about-us', 'درباره-ما', 'licenses-and-honors', 'recruitment', 'faq', 'refund_returns', 'refund-returns'])) {
+        } elseif (is_page(['about', 'about-us', 'درباره-ما', 'درباره-شرکت', 'licenses-and-honors', 'licenses', 'recruitment', 'faq', 'refund_returns', 'refund-returns', 'مجوزها-و-افتخارات'])) {
             $item = 'about';
         } elseif (is_page(['services', 'خدمات'])) {
             $item = 'services';

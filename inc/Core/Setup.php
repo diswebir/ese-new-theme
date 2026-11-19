@@ -88,6 +88,14 @@ final class Setup
             update_option('esp_theme_version', ERFAN_SANAT_PRO_VERSION, false);
             add_action('init', static function (): void {
                 flush_rewrite_rules(false);
+                ContentImport::instance()->run([
+                    'images'    => false,
+                    'pages'     => true,
+                    'woo'       => true,
+                    'reading'   => true,
+                    'menus'     => true,
+                    'overwrite' => false,
+                ]);
             }, 99);
         }
     }

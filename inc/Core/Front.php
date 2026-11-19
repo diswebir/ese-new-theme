@@ -37,12 +37,73 @@ final class Front
         add_action('wp_footer', [$this, 'cookieBar'], 20);
         add_action('template_redirect', [$this, 'skinMissingPages'], 0);
         add_action('template_redirect', [$this, 'maintenance'], 0);
+        add_filter('template_include', [$this, 'forceClassicTemplate'], 10000001);
         add_action('pre_get_posts', [$this, 'queries']);
         add_action('admin_post_esp_newsletter', [$this, 'handleNewsletter']);
         add_action('admin_post_nopriv_esp_newsletter', [$this, 'handleNewsletter']);
         add_filter('get_search_form', [$this, 'filterSearchForm']);
         add_filter('navigation_markup_template', [$this, 'paginationTemplate']);
         add_filter('woocommerce_add_to_cart_fragments', [$this, 'cartFragment']);
+    }
+
+    /**
+     * Beat Elementor / Jet Theme Builder page templates so storefront URLs
+     * always render the classic hierarchy (and therefore the locked skin).
+     */
+    public function forceClassicTemplate(string $template): string
+    {
+        if (is_admin() || wp_doing_ajax() || is_feed() || is_embed()) {
+            return $template;
+        }
+        if (function_exists('is_cart') && (is_cart() || is_checkout() || is_account_page())) {
+            return $template;
+        }
+        if (function_exists('is_woocommerce') && is_woocommerce()) {
+            return $template;
+        }
+
+        $locate = static function (string $slug) use ($template): string {
+            $found = locate_template([$slug . '.php'], false, false);
+
+            return is_string($found) && $found !== '' ? $found : $template;
+        };
+
+        if (is_front_page() && !is_home()) {
+            return $locate('front-page');
+        }
+        if (is_home()) {
+            return $locate('home');
+        }
+        if (is_post_type_archive('projects') || is_tax(['project_type', 'city'])) {
+            return $locate('archive-projects');
+        }
+        if (is_singular('projects')) {
+            return $locate('single-projects');
+        }
+        if (is_singular('post')) {
+            return $locate('single');
+        }
+        if (is_page()) {
+            $frag = Storefront::pageFragment();
+            $url  = Storefront::fragmentForRequest();
+            if ($frag === '' && $url === '') {
+                return $template;
+            }
+            $page = get_queried_object();
+            if ($page instanceof \WP_Post) {
+                $slug = (string) get_page_template_slug($page);
+                if ($slug === 'template-contact.php') {
+                    return $locate('template-contact');
+                }
+                if ($slug === 'template-landing.php') {
+                    return $locate('template-landing');
+                }
+            }
+
+            return $locate('page');
+        }
+
+        return $template;
     }
 
     public function skinMissingPages(): void

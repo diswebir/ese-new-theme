@@ -27,6 +27,11 @@ if (ErfanSanatPro\Core\Storefront::printCurrent()) {
     return;
 }
 
+if (ErfanSanatPro\Core\Storefront::printMain('blog')) {
+    get_footer();
+    return;
+}
+
 $layout  = esp_string('blog.layout', 'grid');
 $sidebar = esp_bool('blog.sidebar', true);
 ?>

@@ -16,6 +16,12 @@ if (ErfanSanatPro\Core\Storefront::printCurrent()) {
     return;
 }
 
+$pageFrag = ErfanSanatPro\Core\Storefront::pageFragment();
+if ($pageFrag !== '' && ErfanSanatPro\Core\Storefront::printMain($pageFrag)) {
+    get_footer();
+    return;
+}
+
 $espWoo = function_exists('is_cart') && (is_cart() || is_checkout() || is_account_page());
 $espMainClass = 'relative bg-[#f6f8f7] pt-28 pb-16 lg:pt-36';
 if ($espWoo) {

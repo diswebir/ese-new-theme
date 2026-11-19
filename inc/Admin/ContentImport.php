@@ -246,15 +246,22 @@ final class ContentImport
         }
 
         if ($existing instanceof \WP_Post) {
-            if (!$overwrite) {
+            $this->detachBuilderTemplate($existing, $row);
+            $empty = $this->isEmptyContent((string) $existing->post_content);
+            if (!$overwrite && !$empty) {
+                return ['slug' => $slug, 'action' => 'skip', 'id' => (int) $existing->ID];
+            }
+            if (!$overwrite && $empty && $content === '') {
                 return ['slug' => $slug, 'action' => 'skip', 'id' => (int) $existing->ID];
             }
             $update = [
-                'ID'           => (int) $existing->ID,
-                'post_title'   => $title,
-                'post_content' => $content,
-                'post_status'  => 'publish',
+                'ID'          => (int) $existing->ID,
+                'post_status' => 'publish',
             ];
+            if ($overwrite || $empty) {
+                $update['post_title']   = $title;
+                $update['post_content'] = $content;
+            }
             if ($parent > 0) {
                 $update['post_parent'] = $parent;
             }
@@ -262,11 +269,11 @@ final class ContentImport
             if (!empty($row['template'])) {
                 update_post_meta((int) $existing->ID, '_wp_page_template', (string) $row['template']);
             }
-            if ($thumb > 0) {
+            if ($thumb > 0 && !has_post_thumbnail((int) $existing->ID)) {
                 set_post_thumbnail((int) $existing->ID, $thumb);
             }
 
-            return ['slug' => $slug, 'action' => 'update', 'id' => (int) $existing->ID];
+            return ['slug' => $slug, 'action' => $empty && !$overwrite ? 'fill' : 'update', 'id' => (int) $existing->ID];
         }
 
         $id = wp_insert_post([
@@ -361,7 +368,13 @@ final class ContentImport
             update_option('show_on_front', 'page');
             update_option('page_on_front', (int) $home->ID);
         }
-        if ($blog instanceof \WP_Post && (int) get_option('page_for_posts') <= 0) {
+        $postsId = (int) get_option('page_for_posts');
+        $postsOk = false;
+        if ($postsId > 0) {
+            $postsPage = get_post($postsId);
+            $postsOk   = $postsPage instanceof \WP_Post && $postsPage->post_status === 'publish';
+        }
+        if ($blog instanceof \WP_Post && !$postsOk) {
             update_option('page_for_posts', (int) $blog->ID);
         }
 
@@ -638,6 +651,37 @@ final class ContentImport
         wp_reset_postdata();
 
         return $post instanceof \WP_Post ? $post : null;
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     */
+    private function detachBuilderTemplate(\WP_Post $page, array $row): void
+    {
+        $want = (string) ($row['template'] ?? '');
+        if ($want !== '') {
+            update_post_meta((int) $page->ID, '_wp_page_template', $want);
+
+            return;
+        }
+        $current = (string) get_page_template_slug($page);
+        if ($current === '') {
+            return;
+        }
+        if (str_contains($current, 'elementor') || str_contains($current, 'jet-')) {
+            delete_post_meta((int) $page->ID, '_wp_page_template');
+        }
+    }
+
+    private function isEmptyContent(string $html): bool
+    {
+        $html = trim($html);
+        if ($html === '' || $html === '&nbsp;' || $html === '<p>&nbsp;</p>') {
+            return true;
+        }
+        $text = trim(wp_strip_all_tags($html));
+
+        return $text === '';
     }
 
     private function includes(): void

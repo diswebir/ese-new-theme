@@ -287,7 +287,7 @@ final class Ux
             $crumbs[] = ['href' => '', 'label' => wp_strip_all_tags($title)];
         }
 
-        echo '<main id="primary" class="relative bg-[#f6f8f7] pb-16" data-esp-live-archive="blog">';
+        echo '<main id="primary" class="relative min-h-screen bg-[#f8faf9]" data-esp-live-archive="blog">';
         Singular::hero(wp_strip_all_tags($title), $lede, $badge, $crumbs);
         echo '<div class="mx-auto max-w-[1300px] px-5 py-8 lg:px-8 lg:py-10' . ($sidebar ? ' esp-archive--split' : '') . '">';
         $grid = $layout === 'list' ? 'esp-cards--list' : 'esp-cards--' . $cols;

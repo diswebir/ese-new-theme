@@ -3,7 +3,7 @@ Contributors: erfansanat
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: rtl-language-support, woocommerce, custom-menu, featured-images, full-width-template, theme-options, translation-ready
@@ -41,6 +41,11 @@ No. Classic PHP hierarchy only. No `theme.json`, no `templates/*.html`.
 Yes. Keys such as `foure-image`, `english_titl`, `galerry_produ`, `vaule_of_variable`, `usage_countr`, and `mortabet_mahsole_2` are used as-is.
 
 == Changelog ==
+
+= 1.5.1 =
+* After activate, storefront URLs (about, contact, services, blog, licenses, …) print the locked skin even when the WordPress page is empty, uses an Elementor/Jet template, or lives at a Persian/alias slug.
+* `/blog/` as a normal page (not the posts index) no longer renders a blank article; live archive cards use the card-light skin.
+* Header search wraps in a GET form even if `name="s"` is already on the input. Empty catalog pages are filled on seed and builder page templates are detached.
 
 = 1.5.0 =
 * Theme activation now seeds missing pages, WooCommerce endpoints, reading settings and an empty menu.
