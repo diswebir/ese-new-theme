@@ -23,6 +23,14 @@ class OptionsSchema {
     protected static ?array $defaultsCache = null;
 
     /**
+     * Clear cached schema and defaults.
+     */
+    public static function clearCache(): void {
+        self::$schemaCache = null;
+        self::$defaultsCache = null;
+    }
+
+    /**
      * Get the full options schema.
      *
      * @return array<string, array>
@@ -39,7 +47,9 @@ class OptionsSchema {
                 'icon'  => 'dashicons-admin-home',
                 'panels' => [
                     [
+                        'id'    => 'brand',
                         'title' => 'هویت برند و لوگو',
+                        'icon'  => 'dashicons-admin-site',
                         'desc'  => 'تنظیمات نام، نشان، لوگوی تصویری و فاوآیکون وب‌سایت عرفان صنعت اصفهان.',
                         'fields' => [
                             'site_title'        => ['type' => 'text', 'label' => 'نام رسمی شرکت', 'default' => 'عرفان صنعت اصفهان', 'width' => 'half'],
@@ -52,7 +62,10 @@ class OptionsSchema {
                         ],
                     ],
                     [
+                        'id'    => 'behavior',
                         'title' => 'رفتار عمومی صفحات',
+                        'icon'  => 'dashicons-admin-settings',
+                        'desc'  => 'تنظیمات اسکرول، بافت‌های شبکه‌ای، هاله‌های نوری و تصاویر پیش‌فرض.',
                         'fields' => [
                             'back_to_top'    => ['type' => 'toggle', 'label' => 'دکمه بازگشت به بالا', 'default' => 1],
                             'smooth_scroll'  => ['type' => 'toggle', 'label' => 'اسکرول نرم در کل سایت', 'default' => 1],
@@ -61,17 +74,11 @@ class OptionsSchema {
                             'img_fallback'   => ['type' => 'image', 'label' => 'تصویر پیش‌فرض مطالب و پروژه‌ها بدون عکس', 'default' => ''],
                         ],
                     ],
-                ],
-            ],
-
-            /* ------------------------------------------------------------- 2. رنگ‌ها و پالت سازمانی */
-            'colors' => [
-                'label' => 'رنگ‌ها و ظاهر',
-                'icon'  => 'dashicons-art',
-                'panels' => [
                     [
-                        'title' => 'پالت رنگ‌های سازمانی برند',
-                        'desc'  => 'تغییر رنگ‌های اصلی، هاورها و گرادینت‌های سراسر وب‌سایت.',
+                        'id'    => 'colors',
+                        'title' => 'رنگ‌ها و ظاهر',
+                        'icon'  => 'dashicons-art',
+                        'desc'  => 'تغییر رنگ‌های اصلی سازمانی، هاورها و گرادینت‌های سراسر وب‌سایت.',
                         'fields' => [
                             'color_primary'      => ['type' => 'color', 'label' => 'رنگ سبز اصلی برند (Emerald Main)', 'default' => '#047857', 'width' => 'half'],
                             'color_primary_dark' => ['type' => 'color', 'label' => 'رنگ سبز تیره (Emerald Dark)', 'default' => '#065f46', 'width' => 'half'],
@@ -81,16 +88,11 @@ class OptionsSchema {
                             'color_card_bg'      => ['type' => 'color', 'label' => 'پس‌زمینه کارت‌ها و باکس‌ها', 'default' => '#ffffff', 'width' => 'half'],
                         ],
                     ],
-                ],
-            ],
-
-            /* ------------------------------------------------------------- 3. تایپوگرافی */
-            'typography' => [
-                'label' => 'تایپوگرافی',
-                'icon'  => 'dashicons-editor-textcolor',
-                'panels' => [
                     [
-                        'title' => 'تنظیمات قلم و اندازه‌ها',
+                        'id'    => 'typography',
+                        'title' => 'تایپوگرافی',
+                        'icon'  => 'dashicons-editor-textcolor',
+                        'desc'  => 'انتخاب قلم سازمانی، فونت پیش‌فرض و مقیاس اندازه پایه متون وب‌سایت.',
                         'fields' => [
                             'font_family' => [
                                 'type'    => 'select',
@@ -484,20 +486,164 @@ class OptionsSchema {
                     [
                         'title' => '۱. محتوای سکشن هیرو (Hero)',
                         'fields' => [
-                            'hero_kicker'     => ['type' => 'text', 'label' => 'برچسب بالای تیتر', 'default' => 'شرکت دانش‌بنیان عرفان صنعت اصفهان'],
-                            'hero_title_l1'   => ['type' => 'text', 'label' => 'تیتر بزرگ - سطر اول', 'default' => 'تولیدکننده پیشرفته‌ترین تجهیزات'],
-                            'hero_title_l2'   => ['type' => 'text', 'label' => 'تیتر بزرگ - سطر دوم (سبز)', 'default' => 'نورپردازی شهری و صنعتی در ایران'],
-                            'hero_desc'       => ['type' => 'textarea', 'label' => 'متن توضیحی هیرو', 'default' => 'طراحی و ساخت انواع ریسه ال‌ای‌دی، پوینت لایت پیکسل، درختان نوری هوشمند و المان‌های شهری منطبق با استاندارد بین‌المللی IP68، دارای ۲۴ ماه گارانتی تعویض و ۵ سال خدمات پس از فروش.'],
-                            'hero_btn1_text'  => ['type' => 'text', 'label' => 'متن دکمه اول (خرید آنلاین)', 'default' => 'مشاهده فروشگاه و خرید', 'width' => 'half'],
-                            'hero_btn1_url'   => ['type' => 'text', 'label' => 'لینک دکمه اول', 'default' => '/shop/', 'width' => 'half'],
-                            'hero_btn2_text'  => ['type' => 'text', 'label' => 'متن دکمه دوم (پروژه‌ها)', 'default' => 'مشاهده پروژه‌های شهری', 'width' => 'half'],
-                            'hero_btn2_url'   => ['type' => 'text', 'label' => 'لینک دکمه دوم', 'default' => '/projects/', 'width' => 'half'],
-                            'hero_stat1_num'  => ['type' => 'text', 'label' => 'عدد آمار اول', 'default' => '۵۰۰+', 'width' => 'half'],
-                            'hero_stat1_txt'  => ['type' => 'text', 'label' => 'عنوان آمار اول', 'default' => 'پروژه موفق شهری و نمادین', 'width' => 'half'],
-                            'hero_stat2_num'  => ['type' => 'text', 'label' => 'عدد آمار دوم', 'default' => '۲۴', 'width' => 'half'],
-                            'hero_stat2_txt'  => ['type' => 'text', 'label' => 'عنوان آمار دوم', 'default' => 'ماه گارانتی تعویض طلایی', 'width' => 'half'],
-                            'hero_stat3_num'  => ['type' => 'text', 'label' => 'عدد آمار سوم', 'default' => '۱۰۰٪', 'width' => 'half'],
-                            'hero_stat3_txt'  => ['type' => 'text', 'label' => 'عنوان آمار سوم', 'default' => 'استاندارد IP68 ضدآب صنعتی', 'width' => 'half'],
+                            'hero_kicker'     => ['type' => 'text', 'label' => 'برچسب بالای تیتر (نوتچ گوشه هیرو)', 'default' => 'شرکت دانش‌بنیان', 'width' => 'half'],
+                            'hero_title_l1'   => ['type' => 'text', 'label' => 'تیتر اول نوتچ (نام برند)', 'default' => 'عرفان صنعت اصفهان', 'width' => 'half'],
+                            'hero_title_l2'   => ['type' => 'text', 'label' => 'تیتر دوم نوتچ (زمینه فعالیت)', 'default' => 'تولیدکننده تجهیزات نورپردازی شهری'],
+
+                            'hero_quick_tags' => [
+                                'type'         => 'repeater',
+                                'label'        => 'برچسب‌های سریع و لینک‌های بالای هیرو (سمت چپ)',
+                                'desc'         => 'برچسب‌های میانبر دسته‌بندی‌ها و پروژه‌ها در گوشه بالا سمت چپ فریم هیرو.',
+                                'button_label' => 'افزودن برچسب جدید',
+                                'fields'       => [
+                                    'label' => ['type' => 'text', 'label' => 'عنوان برچسب', 'default' => 'نورپردازی شهری', 'width' => 'half'],
+                                    'url'   => ['type' => 'text', 'label' => 'آدرس لینک برچسب', 'default' => '/projects/', 'width' => 'half'],
+                                ],
+                                'default'      => [
+                                    ['label' => 'نورپردازی شهری', 'url' => '/projects/'],
+                                    ['label' => 'تونل نوری', 'url' => '/project_type/light-tunnel/'],
+                                    ['label' => 'درخت نوری', 'url' => '/product_cat/light-tree/'],
+                                    ['label' => 'المان میادین', 'url' => '/product_cat/urban-lighting-elements/'],
+                                    ['label' => 'ریسه ضدآب IP68', 'url' => '/product_cat/needle-thread/'],
+                                    ['label' => 'پوینت لایت پیکسل', 'url' => '/product_cat/point-light/'],
+                                    ['label' => 'والواشر خطی', 'url' => '/product_cat/wall-washer/'],
+                                    ['label' => 'فول‌کالر هوشمند', 'url' => '/product_cat/hazelnut-thread/'],
+                                ],
+                            ],
+
+                            'hero_video_url'      => ['type' => 'text', 'label' => 'آدرس ویدیو تیزر رسمی (فایل mp4)', 'desc' => 'آدرس ویدیو تیزر در پس‌زمینه هیرو (می‌توانید از کتابخانه رسانه کپی کنید).', 'default' => 'images/hero-video.mp4', 'width' => 'half'],
+                            'hero_video_poster'   => ['type' => 'image', 'label' => 'تصویر پوستر ویدیو (Poster)', 'desc' => 'تصویر اولیه پیش از بارگذاری کامل ویدیو.', 'default' => 'images/hero.jpg', 'width' => 'half'],
+                            'hero_teaser_title'   => ['type' => 'text', 'label' => 'عنوان نوار تیزر کارخانه', 'default' => 'تیزر رسمی خط تولید و پروژه‌های عرفان صنعت اصفهان'],
+                            'hero_teaser_btn_text'=> ['type' => 'text', 'label' => 'متن لینک تیزر کارخانه', 'default' => 'درباره کارخانه', 'width' => 'half'],
+                            'hero_teaser_btn_url' => ['type' => 'text', 'label' => 'آدرس لینک تیزر کارخانه', 'default' => '/about/', 'width' => 'half'],
+
+                            'hero_scenes' => [
+                                'type'         => 'repeater',
+                                'label'        => 'اسلایدها و تب‌های پروژه‌های استانی هیرو (سوئیچ صحنه)',
+                                'desc'         => 'دکمه‌های انتخاب پروژه‌ها و استان‌ها در پایین سمت چپ هیرو همراه با تصویر و اطلاعات هر پروژه.',
+                                'button_label' => 'افزودن اسلاید / استان جدید',
+                                'fields'       => [
+                                    'tab_label' => ['type' => 'text', 'label' => 'عنوان تب دکمه (مثلاً البرز)', 'default' => 'البرز', 'width' => 'half'],
+                                    'title'     => ['type' => 'text', 'label' => 'عنوان کامل پروژه', 'default' => 'تونل نوری نیم‌آرک پارک جهان‌نما', 'width' => 'half'],
+                                    'cta_text'  => ['type' => 'text', 'label' => 'متن دکمه مشاهده', 'default' => 'مشاهده پروژه', 'width' => 'half'],
+                                    'url'       => ['type' => 'text', 'label' => 'آدرس لینک پروژه', 'default' => '/projects/half-arch-tunnel-alborz/', 'width' => 'half'],
+                                    'image'     => ['type' => 'image', 'label' => 'تصویر پس‌زمینه اسلاید', 'default' => 'images/light-tunnel.jpg'],
+                                ],
+                                'default'      => [
+                                    [
+                                        'tab_label' => 'البرز',
+                                        'title'     => 'تونل نوری نیم‌آرک پارک جهان‌نما',
+                                        'cta_text'  => 'مشاهده پروژه',
+                                        'url'       => '/projects/half-arch-tunnel-alborz/',
+                                        'image'     => 'images/light-tunnel.jpg',
+                                    ],
+                                    [
+                                        'tab_label' => 'اصفهان',
+                                        'title'     => 'آذین‌بندی نوری میدان و بلوار شهدا اصفهان',
+                                        'cta_text'  => 'مشاهده پروژه',
+                                        'url'       => '/projects/esfahan-shohada-square/',
+                                        'image'     => 'images/sun-light.jpg',
+                                    ],
+                                    [
+                                        'tab_label' => 'خراسان رضوی',
+                                        'title'     => 'درختان نوری هوشمند آرتام مشهد',
+                                        'cta_text'  => 'مشاهده پروژه',
+                                        'url'       => '/projects/artam-tree-midan/',
+                                        'image'     => 'images/light-tree.jpg',
+                                    ],
+                                    [
+                                        'tab_label' => 'خوزستان',
+                                        'title'     => 'المان حجمی و نیم‌هرم نوری اهواز',
+                                        'cta_text'  => 'مشاهده پروژه',
+                                        'url'       => '/projects/ahvaz-semi-pyramid-light/',
+                                        'image'     => 'images/light-sphere.jpg',
+                                    ],
+                                ],
+                            ],
+
+                            'showcase_title' => ['type' => 'text', 'label' => 'عنوان تب پیوند دسته‌بندی‌ها در پایین هیرو', 'default' => 'محصولات نورپردازی شهری'],
+
+                            'hero_category_cards' => [
+                                'type'         => 'repeater',
+                                'label'        => 'کارت‌های دسته‌بندی محصولات زیر هیرو (ویترین ۷‌گانه)',
+                                'desc'         => 'کارت‌های میانبر دسته‌بندی‌های شاخص محصولات در زیر اسلایدر هیرو.',
+                                'button_label' => 'افزودن کارت دسته‌بندی جدید',
+                                'fields'       => [
+                                    'icon'     => [
+                                        'type'    => 'select',
+                                        'label'   => 'آیکون نمادین کارت',
+                                        'default' => 'cpu',
+                                        'width'   => 'half',
+                                        'choices' => [
+                                            'cpu'       => 'پوینت لایت و پردازنده (CPU)',
+                                            'sparkles'  => 'ستاره و جرقه / ریسه سوزنی (Sparkles)',
+                                            'trees'     => 'درختان نوری هوشمند (Trees)',
+                                            'lightbulb' => 'لامپ / ریسه بلوطی و فندقی (Lightbulb)',
+                                            'waves'     => 'موج / والواشر و لاینرلایت (Waves)',
+                                            'sun'       => 'خورشید / المان خورشیدنما (Sun)',
+                                            'flame'     => 'لوستر و مشعل نوری شهری (Flame)',
+                                            'landmark'  => 'بنا و المان معماری (Landmark)',
+                                            'zap'       => 'صاعقه و تجهیزات برقی (Zap)',
+                                            'shield'    => 'ضدآب و حفاظتی IP68 (Shield)',
+                                        ],
+                                    ],
+                                    'title'    => ['type' => 'text', 'label' => 'عنوان دسته‌بندی', 'default' => 'پوینت لایت پیکسل', 'width' => 'half'],
+                                    'subtitle' => ['type' => 'text', 'label' => 'زیرعنوان / مشخصه فنی', 'default' => '۴ و ۶ سانتی پلی‌کربنات', 'width' => 'half'],
+                                    'badge'    => ['type' => 'text', 'label' => 'شمارنده / تنوع مدل‌ها', 'default' => '۱۲ مدل', 'width' => 'half'],
+                                    'url'      => ['type' => 'text', 'label' => 'آدرس لینک دسته‌بندی', 'default' => '/product_cat/point-light/'],
+                                ],
+                                'default'      => [
+                                    [
+                                        'icon'     => 'cpu',
+                                        'title'    => 'پوینت لایت پیکسل',
+                                        'subtitle' => '۴ و ۶ سانتی پلی‌کربنات',
+                                        'badge'    => '۱۲ مدل',
+                                        'url'      => '/product_cat/point-light/',
+                                    ],
+                                    [
+                                        'icon'     => 'sparkles',
+                                        'title'    => 'ریسه سوزنی IP68',
+                                        'subtitle' => 'تزریق مستقیم ضدآب',
+                                        'badge'    => '۸ رنگ',
+                                        'url'      => '/product_cat/needle-thread/',
+                                    ],
+                                    [
+                                        'icon'     => 'trees',
+                                        'title'    => 'درخت نوری هوشمند',
+                                        'subtitle' => 'مدل‌های دلسا و آرتام',
+                                        'badge'    => '۱۰ مدل',
+                                        'url'      => '/product_cat/light-tree/',
+                                    ],
+                                    [
+                                        'icon'     => 'lightbulb',
+                                        'title'    => 'ریسه بلوطی و فندقی',
+                                        'subtitle' => 'هفت‌رنگ و فول‌کالر',
+                                        'badge'    => '۱۴ مدل',
+                                        'url'      => '/product_cat/acorn-thread/',
+                                    ],
+                                    [
+                                        'icon'     => 'waves',
+                                        'title'    => 'والواشر و لینیرلایت',
+                                        'subtitle' => 'نورپردازی نمای ساختمان و پل',
+                                        'badge'    => '۱۸ مدل',
+                                        'url'      => '/product_cat/wall-washer/',
+                                    ],
+                                    [
+                                        'icon'     => 'sun',
+                                        'title'    => 'المان خورشیدنما',
+                                        'subtitle' => '۳۲ و ۴۸ پره فول‌کالر',
+                                        'badge'    => '۶ مدل',
+                                        'url'      => '/product_cat/sun-light-elements/',
+                                    ],
+                                    [
+                                        'icon'     => 'flame',
+                                        'title'    => 'لوستر و المان شهری',
+                                        'subtitle' => 'آذین‌بندی بلوار و میادین',
+                                        'badge'    => '۱۵ مدل',
+                                        'url'      => '/product_cat/light-chandelier/',
+                                    ],
+                                ],
+                            ],
                         ],
                     ],
                     [

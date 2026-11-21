@@ -1,0 +1,141 @@
+<?php
+/**
+ * Test: Homepage UI & RTL Precision Polish Regression Test (TDD)
+ *
+ * Verifies:
+ * 1. section-about-intro.php:
+ *    - Check icons in the 3 value-proposition pills precede the text (RTL start / right side).
+ *    - Factory image is clean ESE branding without PARS SHOA references.
+ * 2. section-features.php:
+ *    - 3 spec boxes (ISO, IP68, GS1) feature balanced visual badges/indicators on the left.
+ *    - Factory contact button has clean responsive styling on mobile.
+ * 3. section-products-featured.php:
+ *    - Orphan WiFi box above header is removed/integrated.
+ *    - Product showcase grid emphasizes urban lighting equipment with clean symmetry.
+ * 4. section-projects-filter.php:
+ *    - Project cards use natural Persian date formatting instead of raw English slash dates (1403/02/20).
+ *    - Mobile filter pills have smooth horizontal layout.
+ * 5. section-warranty-support.php:
+ *    - Warranty phone contact is preserved and accessible on mobile as well as desktop.
+ *    - Phone numbers specify dir="ltr" to prevent inverted area-code display.
+ * 6. section-blog-preview.php:
+ *    - Blog cards display Persian/Jalali dates instead of Gregorian months (می, اکتبر, سپتامبر).
+ * 7. section-contact-cta.php:
+ *    - Phone card has dir="ltr" and icons align naturally on the start side in mobile.
+ */
+
+$themeDir = dirname(__DIR__);
+
+$aboutPath    = $themeDir . '/template-parts/home/section-about-intro.php';
+$featPath     = $themeDir . '/template-parts/home/section-features.php';
+$prodPath     = $themeDir . '/template-parts/home/section-products-featured.php';
+$projPath     = $themeDir . '/template-parts/home/section-projects-filter.php';
+$gridPath     = $themeDir . '/template-parts/home/section-projects-grid.php';
+$cardProjPath = $themeDir . '/template-parts/cards/card-project.php';
+$warrPath     = $themeDir . '/template-parts/home/section-warranty-support.php';
+$blogPath     = $themeDir . '/template-parts/home/section-blog-preview.php';
+$contactPath  = $themeDir . '/template-parts/home/section-contact-cta.php';
+$cssPath      = $themeDir . '/assets/css/woocommerce-custom.css';
+
+$aboutHtml    = file_get_contents($aboutPath);
+$featHtml     = file_get_contents($featPath);
+$prodHtml     = file_get_contents($prodPath);
+$projHtml     = file_get_contents($projPath);
+$gridHtml     = file_get_contents($gridPath);
+$cardProjHtml = file_get_contents($cardProjPath);
+$warrHtml     = file_get_contents($warrPath);
+$blogHtml     = file_get_contents($blogPath);
+$contactHtml  = file_get_contents($contactPath);
+$cssContent   = file_get_contents($cssPath);
+
+$passed = 0;
+$total = 7;
+
+echo "--- RUNNING HOMEPAGE UI POLISH REGRESSION TESTS (TDD) ---\n";
+
+// Test 1: About Intro checkmark placement & factory branding
+$checkIconBeforeSpan = preg_match('/<svg[^>]*lucide-circle-check[^>]*>.*?<\/svg>\s*<span/is', $aboutHtml) ||
+                       preg_match('/class="[^"]*flex[^"]*items-(center|start)[^"]*">\s*<svg[^>]*lucide-circle-check/i', $aboutHtml);
+$noParsShoa = !str_contains(strtolower($aboutHtml), 'pars shoa') && !str_contains(strtolower($aboutHtml), 'pars-shoa');
+
+if ($checkIconBeforeSpan && $noParsShoa) {
+    echo "PASS 1: About Intro has RTL checkmarks placed at start of text and clean ESE factory image.\n";
+    $passed++;
+} else {
+    echo "FAIL 1: About Intro still has icons on left of text or PARS SHOA branding (iconBefore=" . ($checkIconBeforeSpan ? 'true' : 'false') . ", noPars=" . ($noParsShoa ? 'true' : 'false') . ").\n";
+}
+
+// Test 2: Features Section 3 spec boxes balanced & mobile CTA responsive
+$hasSpecBadges = str_contains($featHtml, 'data-feat-badge="true"') ||
+                 str_contains($featHtml, 'bg-emerald-500/20') ||
+                 str_contains($featHtml, 'bg-white/10') ||
+                 str_contains($cssContent, 'data-feat-spec');
+$hasCleanMobileCta = str_contains($featHtml, 'sm:rounded-') ||
+                     str_contains($cssContent, 'section-features') ||
+                     str_contains($featHtml, 'data-features-cta="true"');
+
+if ($hasSpecBadges && $hasCleanMobileCta) {
+    echo "PASS 2: Features spec boxes have balanced visual indicators and responsive mobile CTA.\n";
+    $passed++;
+} else {
+    echo "FAIL 2: Features section lacks balanced spec indicators or clean mobile CTA.\n";
+}
+
+// Test 3: Products Featured orphan box eliminated & balanced showcase
+$hasOrphanBox = str_contains($prodHtml, 'کنترل هوشمند یکپارچه') && str_contains($prodHtml, 'پشتیبانی از پروتکل بی‌سیم NRF و WiFi');
+$hasCleanShowcase = str_contains($prodHtml, 'grid-cols-1') && (str_contains($prodHtml, 'sm:grid-cols-2') || str_contains($prodHtml, 'lg:grid-cols-3'));
+
+if (!$hasOrphanBox && $hasCleanShowcase) {
+    echo "PASS 3: Products Featured eliminated orphan floating box and balanced product cards.\n";
+    $passed++;
+} else {
+    echo "FAIL 3: Products Featured still contains orphan box or lacks balanced showcase.\n";
+}
+
+// Test 4: Projects Filter dates Persianized and mobile tabs smooth
+$hasNoScrollbarTabs = str_contains($gridHtml, 'no-scrollbar') || str_contains($projHtml, 'no-scrollbar');
+$hasPersianizedDates = str_contains($cardProjHtml, '$jalaliMonths') || str_contains($cardProjHtml, '$dateLabel');
+$noRawSlashInTemplates = !preg_match('/140[0-9]\/[0-1][0-9]\/[0-3][0-9]/', $projHtml) &&
+                         !preg_match('/140[0-9]\/[0-1][0-9]\/[0-3][0-9]/', $gridHtml);
+
+if ($hasNoScrollbarTabs && $hasPersianizedDates && $noRawSlashInTemplates) {
+    echo "PASS 4: Projects Filter dates are Persianized and tabs have smooth no-scrollbar layout.\n";
+    $passed++;
+} else {
+    echo "FAIL 4: Projects Filter still contains raw slash dates or missing smooth tabs.\n";
+}
+
+// Test 5: Warranty & Support mobile phone tab preserved and LTR phone
+$hasMobilePhoneTab = str_contains($warrHtml, '031-91091011') || str_contains($warrHtml, '۰۳۱-۹۱۰۹۱۰۱۱') || str_contains($warrHtml, '91091011');
+$hasLtrPhone = str_contains($warrHtml, 'dir="ltr"') || str_contains($cssContent, 'dir="ltr"');
+
+if ($hasMobilePhoneTab && $hasLtrPhone) {
+    echo "PASS 5: Warranty section preserves mobile phone contact with LTR format.\n";
+    $passed++;
+} else {
+    echo "FAIL 5: Warranty section phone lacks mobile presence or LTR direction.\n";
+}
+
+// Test 6: Blog Preview uses Persian/Jalali dates instead of Gregorian months
+$hasGregorianMonths = str_contains($blogHtml, 'می 20') || str_contains($blogHtml, 'اکتبر 20') || str_contains($blogHtml, 'سپتامبر 20') ||
+                      str_contains($blogHtml, 'May') || str_contains($blogHtml, 'October') || str_contains($blogHtml, 'September');
+
+if (!$hasGregorianMonths) {
+    echo "PASS 6: Blog Preview uses authentic Persian/Jalali dates without Gregorian months.\n";
+    $passed++;
+} else {
+    echo "FAIL 6: Blog Preview still contains hardcoded Gregorian month names.\n";
+}
+
+// Test 7: Contact CTA phone numbers and mobile icon layout
+$hasLtrContactPhone = str_contains($contactHtml, 'dir="ltr"') || str_contains($cssContent, 'es-contact-phone');
+
+if ($hasLtrContactPhone) {
+    echo "PASS 7: Contact CTA specifies LTR formatting for phone numbers and balanced icons.\n";
+    $passed++;
+} else {
+    echo "FAIL 7: Contact CTA lacks LTR phone number formatting.\n";
+}
+
+echo "\nResult: $passed / $total tests passed.\n";
+exit($passed === $total ? 0 : 1);

@@ -35,6 +35,12 @@ $cities = get_terms([
 ]);
 
 $bgImage = function_exists('es_opt') ? es_opt('arc_prj_image', '') : '';
+$colsOpt = function_exists('es_opt') ? es_opt('arc_prj_cols', '3') : '3';
+$gridColsClass = match ((string) $colsOpt) {
+    '2'     => 'lg:grid-cols-2',
+    '4'     => 'lg:grid-cols-4',
+    default => 'lg:grid-cols-3',
+};
 $totalProjectsCount = (int) $GLOBALS['wp_query']->found_posts;
 ?>
 
@@ -186,7 +192,7 @@ $totalProjectsCount = (int) $GLOBALS['wp_query']->found_posts;
 
                 <!-- Projects Grid -->
                 <?php if (have_posts()) : ?>
-                    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3">
+                    <div class="grid gap-6 sm:grid-cols-2 <?php echo esc_attr($gridColsClass); ?>">
                         <?php
                         while (have_posts()) :
                             the_post();

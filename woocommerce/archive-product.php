@@ -175,7 +175,7 @@ $allCategories = get_terms([
 
                 <?php if (!empty($bannerImgUrl)) : ?>
                     <div class="ese-cat-hero-visual">
-                        <div class="ese-cat-thumb-box group">
+                        <div class="ese-cat-thumb-box ese-cat-hero-card group">
                             <div class="ese-cat-thumb-inner">
                                 <img src="<?php echo esc_url($bannerImgUrl); ?>" 
                                      alt="<?php echo esc_attr($pageTitle); ?>" 
@@ -342,12 +342,12 @@ $allCategories = get_terms([
                                     <?php echo wp_kses_post($pageDesc); ?>
                                 </div>
                                 <!-- Bottom fade out overlay for collapsed preview -->
-                                <div class="es-cat-desc-fade pointer-events-none absolute bottom-0 inset-x-0 h-28 bg-gradient-to-t from-white via-white/85 to-transparent transition-opacity duration-300"></div>
+                                <div class="es-cat-desc-fade pointer-events-none absolute bottom-0 inset-x-0 transition-opacity duration-300"></div>
                             </div>
 
                             <!-- Read More / Read Less Toggle Button -->
-                            <div class="es-cat-desc-btn-wrap mt-5 pt-3 text-center border-t border-slate-100">
-                                <button type="button" class="es-cat-desc-toggle inline-flex items-center gap-2 rounded-xl bg-emerald-50 px-6 py-2.5 text-xs font-extrabold text-emerald-800 transition-all hover:bg-emerald-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 active:scale-95" aria-expanded="false">
+                            <div class="es-cat-desc-btn-wrap text-center">
+                                <button type="button" class="es-cat-desc-toggle" aria-expanded="false">
                                     <span class="es-cat-desc-toggle-text">مشاهده بیشتر و مطالعه راهنما</span>
                                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="es-cat-desc-icon h-4 w-4 transition-transform duration-300"><polyline points="6 9 12 15 18 9"></polyline></svg>
                                 </button>
@@ -595,12 +595,14 @@ document.addEventListener('DOMContentLoaded', function() {
                     if (isExpanded) {
                         wrapper.style.maxHeight = (content.scrollHeight + 80) + 'px';
                         if (fade) fade.style.opacity = '0';
+                        if (btnWrap) btnWrap.classList.add('is-expanded');
                         if (toggleText) toggleText.textContent = 'بستن و نمایش کمتر';
                         if (toggleIcon) toggleIcon.classList.add('rotate-180');
                         toggleBtn.setAttribute('aria-expanded', 'true');
                     } else {
                         wrapper.style.maxHeight = COLLAPSED_HEIGHT + 'px';
                         if (fade) fade.style.opacity = '1';
+                        if (btnWrap) btnWrap.classList.remove('is-expanded');
                         if (toggleText) toggleText.textContent = 'مشاهده بیشتر و مطالعه راهنما';
                         if (toggleIcon) toggleIcon.classList.remove('rotate-180');
                         toggleBtn.setAttribute('aria-expanded', 'false');

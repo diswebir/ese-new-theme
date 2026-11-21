@@ -14,7 +14,17 @@ class IPPanelClient {
 
     private string $apiKey;
     private string $lineNumber;
+    private ?string $lastError = null;
     private const BASE_URL = 'https://edge.ippanel.com/v1';
+
+    /**
+     * Get the last error message from the client.
+     *
+     * @return string|null
+     */
+    public function getLastError(): ?string {
+        return $this->lastError;
+    }
 
     /**
      * Constructor.
@@ -70,11 +80,26 @@ class IPPanelClient {
             $sender = '+' . ltrim($sender, '0');
         }
 
+        // Ensure common variable names are mapped if only 'code' was supplied
+        if (isset($values['code'])) {
+            if (!isset($values['otp'])) {
+                $values['otp'] = (string) $values['code'];
+            }
+            if (!isset($values['token'])) {
+                $values['token'] = (string) $values['code'];
+            }
+        }
+
+        // Dual-compatible Edge v1 and legacy IPPanel payload
         $payload = [
             'sending_type' => 'pattern',
-            'sender'       => $sender,
-            'recipient'    => $normalizedMobile,
+            'code'         => trim($patternCode),
             'pattern_code' => trim($patternCode),
+            'from_number'  => $sender,
+            'sender'       => $sender,
+            'recipients'   => [$normalizedMobile],
+            'recipient'    => $normalizedMobile,
+            'params'       => (object) $values,
             'values'       => (object) $values,
         ];
 
@@ -100,8 +125,30 @@ class IPPanelClient {
         $rawBody  = wp_remote_retrieve_body($response);
         $body     = json_decode($rawBody, true);
 
+        // Detect Geo-IP or WAF Block (e.g. active VPN)
+        if ($httpCode === 403) {
+            $isWafBlock = str_contains($rawBody, 'blocked from your IP') || str_contains($rawBody, 'محدود شده است');
+            $wafNote = $isWafBlock
+                ? 'ارتباط توسط فایروال IPPanel مسدود شد (خطای 403). به دلیل روشن بودن فیلترشکن (VPN) درخواست با IP خارج از کشور ارسال شده است؛ لطفاً فیلترشکن را موقتاً قطع کنید یا دامنه ippanel.com را در حالت Direct قرار دهید.'
+                : 'دسترسی غیرمجاز (کلید API یا مجوزهای حساب کاربری را در IPPanel بررسی فرمایید - کد 403)';
+
+            return [
+                'success'    => false,
+                'message_id' => null,
+                'error'      => $wafNote,
+            ];
+        }
+
         if ($httpCode === 200 && !empty($body['meta']['status'])) {
-            $msgId = $body['data']['message_id'] ?? ($body['data'] ?? null);
+            $msgId = null;
+            if (!empty($body['data']['message_outbox_ids'][0])) {
+                $msgId = $body['data']['message_outbox_ids'][0];
+            } elseif (isset($body['data']['message_id'])) {
+                $msgId = $body['data']['message_id'];
+            } elseif (is_scalar($body['data'] ?? null)) {
+                $msgId = $body['data'];
+            }
+
             return [
                 'success'    => true,
                 'message_id' => $msgId,
@@ -143,6 +190,7 @@ class IPPanelClient {
         ]);
 
         if (is_wp_error($response)) {
+            $this->lastError = $response->get_error_message();
             return false;
         }
 
@@ -150,13 +198,23 @@ class IPPanelClient {
         $rawBody  = wp_remote_retrieve_body($response);
         $body     = json_decode($rawBody, true);
 
+        if ($httpCode === 403) {
+            $isWafBlock = str_contains($rawBody, 'blocked from your IP') || str_contains($rawBody, 'محدود شده است');
+            $this->lastError = $isWafBlock
+                ? 'ارتباط توسط فایروال IPPanel مسدود شد (خطای 403). به دلیل روشن بودن فیلترشکن (VPN) درخواست با IP خارج از کشور ارسال شده است؛ لطفاً فیلترشکن سیستم را موقتاً خاموش کنید یا دامنه ippanel.com را در تنظیمات پروکسی/کلش Direct قرار دهید.'
+                : 'دسترسی غیرمجاز (کد 403) - کلید دسترسی API یا دسترسی پنل را بررسی فرمایید.';
+            return false;
+        }
+
         if ($httpCode === 200 && isset($body['data']['credit'])) {
+            $this->lastError = null;
             return [
                 'credit'   => (float) $body['data']['credit'],
                 'currency' => (string) ($body['data']['currency'] ?? 'IRR'),
             ];
         }
 
+        $this->lastError = !empty($body['meta']['message']) ? (string) $body['meta']['message'] : sprintf('خطای وب‌سرویس پیامک (کد %d)', $httpCode);
         return false;
     }
 

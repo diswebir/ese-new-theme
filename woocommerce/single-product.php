@@ -66,6 +66,32 @@ while (have_posts()) :
         $usages = ['آذین‌بندی درختان و بلوارها', 'نورپردازی پل‌ها و تقاطع‌ها', 'تونل‌های نوری و سازه‌های شهری'];
     }
 
+    // Fetch project categories / types for applications section
+    $projectTypes = [];
+    if (taxonomy_exists('project_type')) {
+        $terms = get_terms([
+            'taxonomy'   => 'project_type',
+            'hide_empty' => false,
+            'number'     => 6,
+        ]);
+        if (!empty($terms) && !is_wp_error($terms)) {
+            foreach ($terms as $t) {
+                $projectTypes[] = [
+                    'name' => 'پروژه‌های ' . $t->name,
+                    'link' => get_term_link($t),
+                ];
+            }
+        }
+    }
+    if (empty($projectTypes)) {
+        $projectTypes = [
+            ['name' => 'پروژه‌های نورپردازی پل', 'link' => home_url('/project_type/bridge-lighting/')],
+            ['name' => 'پروژه‌های نورپردازی شهری', 'link' => home_url('/project_type/urban-lighting/')],
+            ['name' => 'پروژه‌های تونل نوری', 'link' => home_url('/project_type/light-tunnel/')],
+            ['name' => 'پروژه‌های آذین‌بندی میادین', 'link' => home_url('/project_type/square-lighting/')],
+        ];
+    }
+
     do_action('woocommerce_before_main_content');
     do_action('woocommerce_before_single_product');
 ?>
@@ -125,7 +151,7 @@ while (have_posts()) :
     </section>
 
     <!-- Section 2: Product Presentation (Gallery & Summary) -->
-    <section class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
+    <section class="mx-auto max-w-[1300px] px-5 py-8 sm:py-10 lg:px-8 lg:py-12">
         <?php do_action('woocommerce_before_single_product_summary'); ?>
         <div class="grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
             <div class="lg:col-span-7">
@@ -137,7 +163,7 @@ while (have_posts()) :
     </section>
 
     <!-- Section 3: Product Details & Specifications Tabs -->
-    <section id="product-details" data-prod-tabs-container="true" class="mx-auto max-w-6xl scroll-mt-28 px-5 pb-14 lg:px-8">
+    <section id="product-details" data-prod-tabs-container="true" class="mx-auto max-w-[1300px] scroll-mt-28 px-5 pb-14 lg:px-8">
         <div class="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-xs">
             <!-- Tabs Navigation -->
             <div class="flex gap-2 overflow-x-auto no-scrollbar border-b border-slate-100 bg-slate-50/70 p-3 sm:flex-wrap sm:px-6">
@@ -178,25 +204,24 @@ while (have_posts()) :
             <div class="p-6 sm:p-8 lg:p-10">
                 <!-- Panel 1: Description & Usages -->
                 <div id="tab-panel-desc" data-prod-tab-panel="desc" class="es-tab-panel block">
-                    <div class="grid gap-10 lg:grid-cols-12">
-                        <div class="space-y-6 lg:col-span-7">
-                            <div>
-                                <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <h2 class="text-xl font-extrabold text-slate-900">معرفی تخصصی <?php the_title(); ?></h2>
-                                    <?php if (!empty($englishTitle)) : ?>
-                                        <span dir="ltr" class="rounded-lg bg-slate-100 px-2.5 py-1 font-mono text-[11px] font-bold text-slate-500"><?php echo esc_html($englishTitle); ?></span>
-                                    <?php endif; ?>
-                                </div>
-                                <div class="mt-4 ese-product-prose text-[14.5px] leading-9 text-slate-600">
-                                    <?php
-                                    $content = get_the_content();
-                                    if (!empty(trim($content))) {
-                                        the_content();
-                                    } else {
-                                        echo '<p>تولید شده با بالاترین استانداردهای صنعتی و متریال ضد ضربه و ضد آب، مناسب برای پروژه‌های نورپردازی شهری و آذین‌بندی میادین و بلوارها.</p>';
-                                    }
-                                    ?>
-                                </div>
+                    <div class="space-y-8">
+                        <!-- 1. Full-Width Product Description -->
+                        <div class="space-y-6">
+                            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                                <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">معرفی تخصصی <?php the_title(); ?></h2>
+                                <?php if (!empty($englishTitle)) : ?>
+                                    <span dir="ltr" class="rounded-lg bg-slate-100 px-3 py-1 font-mono text-xs font-bold text-slate-500"><?php echo esc_html($englishTitle); ?></span>
+                                <?php endif; ?>
+                            </div>
+                            <div class="ese-product-prose text-[15px] sm:text-[15.5px] leading-9 sm:leading-[2.3] text-slate-600">
+                                <?php
+                                $content = get_the_content();
+                                if (!empty(trim($content))) {
+                                    the_content();
+                                } else {
+                                    echo '<p>تولید شده با بالاترین استانداردهای صنعتی و متریال ضد ضربه و ضد آب، مناسب برای پروژه‌های نورپردازی شهری و آذین‌بندی میادین و بلوارها.</p>';
+                                }
+                                ?>
                             </div>
 
                             <?php if (!empty($beforeSale)) : ?>
@@ -212,20 +237,27 @@ while (have_posts()) :
                             <?php endif; ?>
                         </div>
 
-                        <div class="space-y-6 lg:col-span-5">
-                            <!-- Usages -->
-                            <div class="rounded-2xl border border-emerald-100 bg-emerald-50/40 p-6">
-                                <h3 class="mb-4 flex items-center gap-2 text-base font-extrabold text-slate-900">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-emerald-700" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></svg>
-                                    <span>کاربردهای اصلی در پروژه‌ها</span>
-                                </h3>
-                                <div class="flex flex-wrap gap-2">
-                                    <?php foreach ($usages as $usage) : ?>
-                                        <span class="rounded-xl border border-emerald-200/80 bg-white px-3.5 py-2 text-xs font-bold text-emerald-950 shadow-2xs">
-                                            <?php echo esc_html($usage); ?>
-                                        </span>
-                                    <?php endforeach; ?>
-                                </div>
+                        <!-- 2. Full-Width Project Applications Section Underneath Description -->
+                        <div class="rounded-2xl border border-emerald-100 bg-emerald-50/40 p-6 sm:p-7">
+                            <h3 class="mb-4 flex items-center gap-2 text-base font-extrabold text-slate-900">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-emerald-700" aria-hidden="true">
+                                    <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"></path>
+                                    <path d="M8 10v4"></path>
+                                    <path d="M12 10v2"></path>
+                                    <path d="M16 10v6"></path>
+                                </svg>
+                                <span>کاربرد این محصول در انواع پروژه‌های نورپردازی شهری:</span>
+                            </h3>
+                            <div class="flex flex-wrap gap-2.5">
+                                <?php foreach ($projectTypes as $pt) : ?>
+                                    <a href="<?php echo esc_url($pt['link']); ?>" class="inline-flex items-center gap-2 rounded-xl border border-emerald-200/90 bg-white px-4 py-2.5 text-xs sm:text-[13px] font-extrabold text-emerald-950 shadow-2xs transition-all hover:border-emerald-500 hover:bg-emerald-700 hover:text-white">
+                                        <span><?php echo esc_html($pt['name']); ?></span>
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true">
+                                            <path d="M7 17V7h10"></path>
+                                            <path d="M17 17 7 7"></path>
+                                        </svg>
+                                    </a>
+                                <?php endforeach; ?>
                             </div>
                         </div>
                     </div>
@@ -399,7 +431,7 @@ while (have_posts()) :
 
     if ($projectsQuery->have_posts()) :
     ?>
-        <section class="mx-auto max-w-6xl px-5 pb-14 lg:px-8">
+        <section class="mx-auto max-w-[1300px] px-5 pb-14 lg:px-8">
             <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
                 <div>
                     <h2 class="text-xl font-extrabold text-slate-900 sm:text-2xl">
@@ -451,7 +483,7 @@ while (have_posts()) :
     if ($relatedProductsQuery->have_posts()) :
     ?>
         <section class="border-t border-slate-200/80 bg-white py-14">
-            <div class="mx-auto max-w-6xl px-5 lg:px-8">
+            <div class="mx-auto max-w-[1300px] px-5 lg:px-8">
                 <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
                     <div>
                         <h2 class="text-xl font-extrabold text-slate-900 sm:text-2xl"><?php echo esc_html(function_exists('es_opt') ? es_opt('sp_related_title', 'محصولات مشابه و مکمل') : 'محصولات مشابه و مکمل'); ?></h2>

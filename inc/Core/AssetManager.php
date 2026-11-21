@@ -103,14 +103,16 @@ class AssetManager {
             );
         }
 
-        // Enqueue custom WooCommerce / Projects styles
+        // Enqueue custom WooCommerce / Projects styles & homepage theme customizations
         $isProjects = is_post_type_archive('projects') || is_tax('project_type') || is_tax('city');
         $isWc = (function_exists('is_woocommerce') && is_woocommerce())
              || (function_exists('is_product') && is_product())
              || (function_exists('is_cart') && is_cart())
              || (function_exists('is_checkout') && is_checkout())
              || (function_exists('is_account_page') && is_account_page())
-             || $isProjects;
+             || $isProjects
+             || is_front_page()
+             || is_home();
 
         if ($isWc) {
             $wcCssFile = ERFAN_SANAT_DIR . '/assets/css/woocommerce-custom.css';

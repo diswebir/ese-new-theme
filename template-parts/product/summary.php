@@ -119,7 +119,7 @@ $reviewsCount  = $hasRatings ? $ratingCount : 0;
                                 'min_value'   => apply_filters('woocommerce_quantity_input_min', $product->get_min_purchase_quantity(), $product),
                                 'max_value'   => apply_filters('woocommerce_quantity_input_max', $product->get_max_purchase_quantity(), $product),
                                 'input_value' => isset($_POST['quantity']) ? wc_stock_amount(wp_unslash($_POST['quantity'])) : $product->get_min_purchase_quantity(),
-                                'classes'     => ['h-11 w-20 rounded-xl border border-slate-200 text-center font-bold text-slate-900 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500'],
+                                'classes'     => ['ese-qty-input'],
                             ]);
                             ?>
                         </div>

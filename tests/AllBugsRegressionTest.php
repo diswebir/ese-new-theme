@@ -194,6 +194,7 @@ testGate('BUG-CORE-09', !isset($active['timeline']), "Section toggles work indep
 
 // 10. BUG-WOO-10
 $wooArchiveCode = file_get_contents($rootDir . '/woocommerce/archive-product.php');
+$archiveCode    = $wooArchiveCode;
 testGate('BUG-WOO-10', str_contains($wooArchiveCode, "es_opt('shop_archive_title'") && str_contains($wooArchiveCode, "es_opt('shop_archive_desc'"), "Shop archive template prioritizes shop_archive_title and shop_archive_desc");
 
 // 11. BUG-INT-11

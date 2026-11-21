@@ -34,9 +34,34 @@ if (empty($projectType)) {
     }
 }
 
-$finishTime = $args['finish_time'] ?? get_post_meta($projectId, 'finish-pro-time', true);
-if (empty($finishTime)) {
-    $finishTime = get_the_date('Y', $projectId);
+$finishTimeRaw = $args['finish_time'] ?? get_post_meta($projectId, 'finish-pro-time', true);
+if (empty($finishTimeRaw)) {
+    $finishTimeRaw = get_the_date('Y', $projectId);
+}
+
+// Convert English digits to Persian digits
+$toFa = function($str) {
+    return str_replace(['0','1','2','3','4','5','6','7','8','9'], ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'], (string)$str);
+};
+
+$jalaliMonths = [
+    1 => 'فروردین', 2 => 'اردیبهشت', 3 => 'خرداد', 4 => 'تیر',
+    5 => 'مرداد', 6 => 'شهریور', 7 => 'مهر', 8 => 'آبان',
+    9 => 'آذر', 10 => 'دی', 11 => 'بهمن', 12 => 'اسفند'
+];
+
+$dateLabel = '';
+if (preg_match('/^(\d{4})\/(\d{1,2})(?:\/(\d{1,2}))?/', trim((string)$finishTimeRaw), $dm)) {
+    $y = $dm[1];
+    $m = (int)$dm[2];
+    $monthName = $jalaliMonths[$m] ?? '';
+    $dateLabel = $monthName ? ($monthName . ' ' . $toFa($y)) : sprintf(__('سال %s', 'erfansanat'), $toFa($y));
+} elseif (preg_match('/^(\d{4})$/', trim((string)$finishTimeRaw), $dm)) {
+    $dateLabel = sprintf(__('سال %s', 'erfansanat'), $toFa($dm[1]));
+} elseif (!empty($finishTimeRaw)) {
+    $dateLabel = $toFa($finishTimeRaw);
+} else {
+    $dateLabel = __('تکمیل‌شده', 'erfansanat');
 }
 ?>
 
@@ -51,7 +76,7 @@ if (empty($finishTime)) {
         </div>
         <div class="mt-3 px-1">
             <div class="text-[11px] font-bold text-emerald-700 tabular-nums">
-                <?php echo esc_html($projectType); ?> · <?php printf(esc_html__('سال %s', 'erfansanat'), esc_html($finishTime)); ?>
+                <?php echo esc_html($projectType); ?> · <?php echo esc_html($dateLabel); ?>
             </div>
             <h4 class="mt-1 line-clamp-2 min-h-[2.5rem] text-right text-xs sm:text-[13px] leading-5 font-extrabold text-slate-900 transition-colors group-hover:text-emerald-700">
                 <?php echo esc_html($title); ?>

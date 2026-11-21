@@ -279,8 +279,9 @@
     }
 }
 
-/* Larger, Responsive Category Thumbnail Card */
-.ese-cat-thumb-box {
+/* Larger, Responsive Category Thumbnail Card (Fix BUG-UI-42) */
+.ese-cat-thumb-box,
+.ese-cat-hero-card {
     width: 100%;
     max-width: 360px;
     border-radius: 1.5rem;
@@ -294,14 +295,16 @@
 }
 
 @media (min-width: 640px) {
-    .ese-cat-thumb-box {
+    .ese-cat-thumb-box,
+    .ese-cat-hero-card {
         max-width: 420px;
         padding: 0.75rem;
     }
 }
 
 @media (min-width: 1024px) {
-    .ese-cat-thumb-box {
+    .ese-cat-thumb-box,
+    .ese-cat-hero-card {
         max-width: 440px;
         width: 440px;
         border-radius: 1.75rem;
@@ -310,13 +313,15 @@
 }
 
 @media (min-width: 1280px) {
-    .ese-cat-thumb-box {
+    .ese-cat-thumb-box,
+    .ese-cat-hero-card {
         max-width: 480px;
         width: 480px;
     }
 }
 
-.ese-cat-thumb-box:hover {
+.ese-cat-thumb-box:hover,
+.ese-cat-hero-card:hover {
     box-shadow: 0 16px 36px -6px rgba(15, 23, 42, 0.14);
     border-color: #cbd5e1;
     transform: translateY(-2px);
@@ -985,34 +990,46 @@ a.page-numbers.next:hover {
     letter-spacing: 0.05em !important;
 }
 
-.ese-phone-input {
+.ese-phone-group #ese-sms-mobile,
+.ese-phone-group .ese-phone-input {
     flex: 1 1 auto !important;
     width: 100% !important;
     min-width: 0 !important;
     border: none !important;
+    border-radius: 0 !important;
     background: transparent !important;
+    background-color: transparent !important;
     padding: 0.75rem 1rem !important;
+    margin: 0 !important;
+    height: auto !important;
+    min-height: 48px !important;
     font-family: var(--font-sans, "Vazirmatn", monospace) !important;
     font-size: 1.0625rem !important;
     font-weight: 700 !important;
     color: #0f172a !important;
-    letter-spacing: 0.1em !important;
+    letter-spacing: 0.05em !important;
     outline: none !important;
     box-shadow: none !important;
     direction: ltr !important;
     text-align: left !important;
 }
 
-.ese-phone-input::placeholder {
+.ese-phone-group #ese-sms-mobile::placeholder,
+.ese-phone-group .ese-phone-input::placeholder {
     color: #94a3b8 !important;
     font-weight: 500 !important;
     letter-spacing: normal !important;
+    direction: ltr !important;
+    text-align: left !important;
 }
 
-.ese-phone-input:focus {
+.ese-phone-group #ese-sms-mobile:focus,
+.ese-phone-group .ese-phone-input:focus {
     outline: none !important;
     box-shadow: none !important;
     border: none !important;
+    background: transparent !important;
+    background-color: transparent !important;
 }
 
 /* OTP Digits Container */
@@ -1202,7 +1219,7 @@ a.page-numbers.next:hover {
     display: block !important;
     text-align: right !important;
     padding: 0 0 0.5rem 0 !important;
-    font-size: 0.78125rem !important;
+    font-size: 0.8125rem !important;
     font-weight: 800 !important;
     color: #1e293b !important;
     border: none !important;
@@ -1210,8 +1227,20 @@ a.page-numbers.next:hover {
 }
 
 .ese-variable-product-wrap table.variations th.label label {
-    font-weight: 800 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    font-weight: 900 !important;
     color: #1e293b !important;
+}
+
+.ese-variable-product-wrap table.variations th.label label::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: #059669;
 }
 
 .ese-variable-product-wrap table.variations td.value {
@@ -1225,25 +1254,39 @@ a.page-numbers.next:hover {
 }
 
 .ese-variable-product-wrap table.variations td.value select {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
     width: 100% !important;
-    height: 3rem !important;
+    height: 3.125rem !important;
     border-radius: 0.875rem !important;
-    border: 1px solid #cbd5e1 !important;
-    background-color: #ffffff !important;
-    padding: 0.5rem 1rem !important;
+    border: 1.5px solid #e2e8f0 !important;
+    background-color: #f8fafc !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23047857' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: left 1rem center !important;
+    background-size: 1.1rem !important;
+    padding: 0 1rem 0 2.75rem !important;
     font-size: 0.8125rem !important;
-    font-weight: 700 !important;
+    font-weight: 800 !important;
     color: #0f172a !important;
-    outline: none !important;
-    transition: all 0.2s ease !important;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
     cursor: pointer !important;
-    appearance: auto !important;
+    outline: none !important;
+}
+
+.ese-variable-product-wrap table.variations td.value select:hover {
+    border-color: #10b981 !important;
+    background-color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(4, 120, 87, 0.08) !important;
 }
 
 .ese-variable-product-wrap table.variations td.value select:focus {
-    border-color: #059669 !important;
-    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15) !important;
+    border-color: #047857 !important;
+    background-color: #ffffff !important;
+    box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.15) !important;
+    outline: none !important;
 }
 
 .ese-variable-product-wrap table.variations a.reset_variations {
@@ -1264,6 +1307,82 @@ a.page-numbers.next:hover {
 .ese-variable-product-wrap table.variations a.reset_variations:hover {
     background-color: #d1fae5 !important;
     color: #065f46 !important;
+}
+
+/* ==========================================================================
+   Quantity Stepper UI (Hide native spin arrows & style tactile +/- controls)
+   ========================================================================== */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none !important;
+    margin: 0 !important;
+}
+
+input[type="number"] {
+    -moz-appearance: textfield !important;
+}
+
+.ese-quantity-stepper {
+    display: inline-flex !important;
+    align-items: center !important;
+    background-color: #f8fafc !important;
+    border: 1.5px solid #e2e8f0 !important;
+    border-radius: 0.875rem !important;
+    padding: 0.25rem !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+    transition: all 0.2s ease !important;
+}
+
+.ese-quantity-stepper:hover {
+    border-color: #cbd5e1 !important;
+    background-color: #f1f5f9 !important;
+}
+
+.ese-quantity-stepper .ese-qty-btn {
+    width: 2.25rem !important;
+    height: 2.25rem !important;
+    display: grid !important;
+    place-items: center !important;
+    border-radius: 0.625rem !important;
+    background-color: #ffffff !important;
+    color: #334155 !important;
+    border: 1px solid rgba(226, 232, 240, 0.8) !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05) !important;
+    cursor: pointer !important;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    padding: 0 !important;
+}
+
+.ese-quantity-stepper .ese-qty-btn:hover {
+    background-color: #ecfdf5 !important;
+    color: #047857 !important;
+    border-color: #a7f3d0 !important;
+    transform: scale(1.05) !important;
+}
+
+.ese-quantity-stepper .ese-qty-btn:active {
+    transform: scale(0.95) !important;
+    background-color: #d1fae5 !important;
+}
+
+.ese-quantity-stepper .ese-qty-input {
+    width: 3rem !important;
+    height: 2.25rem !important;
+    text-align: center !important;
+    font-size: 0.9375rem !important;
+    font-weight: 900 !important;
+    color: #0f172a !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.ese-quantity-stepper .ese-qty-input:focus {
+    outline: none !important;
+    box-shadow: none !important;
 }
 
 /* Single Variation Summary Box */
@@ -1365,6 +1484,316 @@ a.page-numbers.next:hover {
     cursor: not-allowed !important;
     transform: none !important;
 }
+
+/* ==========================================================================
+   16. Category SEO Description Expandable Card & Fade Overlay
+   ========================================================================== */
+.es-cat-description-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.es-cat-desc-wrapper {
+    position: relative;
+    overflow: hidden;
+    transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.es-cat-desc-fade {
+    position: absolute !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    height: 140px !important;
+    background: linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.45) 25%,
+        rgba(255, 255, 255, 0.85) 60%,
+        rgba(255, 255, 255, 0.98) 85%,
+        #ffffff 100%
+    ) !important;
+    pointer-events: none !important;
+    z-index: 10 !important;
+    transition: opacity 0.35s ease-in-out !important;
+}
+
+.es-cat-desc-btn-wrap {
+    position: relative !important;
+    z-index: 20 !important;
+    text-align: center !important;
+    margin-top: -36px !important; /* Pulls button upward directly into the bottom of the gradient fade */
+    padding-top: 0 !important;
+    padding-bottom: 4px !important;
+    transition: all 0.35s ease-in-out !important;
+}
+
+.es-cat-desc-btn-wrap.is-expanded {
+    margin-top: 1.5rem !important;
+    padding-top: 1.25rem !important;
+    border-top: 1px dashed #e2e8f0 !important;
+}
+
+.es-cat-desc-toggle {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    padding: 0.625rem 1.5rem !important;
+    font-size: 0.8125rem !important;
+    font-weight: 800 !important;
+    color: #065f46 !important;
+    background: #ffffff !important;
+    border: 1.5px solid #a7f3d0 !important;
+    border-radius: 9999px !important;
+    box-shadow: 0 4px 16px -2px rgba(5, 150, 105, 0.18), 0 2px 4px -1px rgba(0, 0, 0, 0.05) !important;
+    cursor: pointer !important;
+    backdrop-filter: blur(8px) !important;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.es-cat-desc-toggle:hover {
+    background: #ecfdf5 !important;
+    border-color: #34d399 !important;
+    color: #047857 !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 24px -4px rgba(5, 150, 105, 0.28) !important;
+}
+
+.es-cat-desc-toggle:active {
+    transform: translateY(0) scale(0.98) !important;
+}
+
+.es-cat-desc-btn-wrap.is-expanded .es-cat-desc-toggle {
+    background: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+    color: #475569 !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04) !important;
+}
+
+.es-cat-desc-btn-wrap.is-expanded .es-cat-desc-toggle:hover {
+    background: #f1f5f9 !important;
+    border-color: #94a3b8 !important;
+    color: #1e293b !important;
+}
+
+/* ==========================================================================
+   Single Product Gallery Slider & Single-Row Thumbnail Track
+   ========================================================================== */
+.ese-prod-thumbs-track {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.625rem !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    white-space: nowrap !important;
+    scroll-behavior: smooth !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    padding: 0.25rem 0.125rem !important;
+}
+
+.ese-prod-thumbs-track::-webkit-scrollbar {
+    display: none !important;
+}
+
+.ese-prod-thumbs-track .es-thumb-btn {
+    flex-shrink: 0 !important;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    outline: none !important;
+}
+
+.ese-prod-thumbs-track .es-thumb-btn:hover {
+    transform: translateY(-2px) !important;
+}
+
+.ese-prod-thumbs-track .es-thumb-btn.border-emerald-500 {
+    transform: translateY(-1px) scale(1.03) !important;
+}
+
+/* ==========================================================================
+   Section 18: Product FAQ Answer Box (Border Removal & Distinct Background)
+   ========================================================================== */
+.es-faq-ans-box {
+    border: none !important;
+    background-color: #f1f6f3 !important;
+    border-radius: 1rem !important;
+    box-shadow: none !important;
+}
+
+/* ==========================================================================
+   Section 19: Homepage Hero Mobile Header Clearance & Adaptive Frame
+   ========================================================================== */
+section#home {
+    padding-top: 7rem !important; /* 112px clearance for fixed mobile header */
+}
+
+@media (min-width: 640px) {
+    section#home {
+        padding-top: 8rem !important; /* 128px */
+    }
+}
+
+@media (min-width: 1024px) {
+    section#home {
+        padding-top: 9rem !important; /* 144px */
+    }
+}
+
+/* Explicit Hero Frame Container Height (Guarantees zero collapse on all viewports) */
+[data-home1-hero-frame="true"] > div {
+    height: 470px;
+}
+
+@media (min-width: 640px) {
+    [data-home1-hero-frame="true"] > div {
+        height: 540px;
+    }
+}
+
+@media (min-width: 1024px) {
+    [data-home1-hero-frame="true"] > div {
+        height: 590px;
+    }
+}
+
+/* Universal Cross-Browser No-Scrollbar */
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+/* Bottom showcase tab: soft & rounded top corners with seamless fillet transition (no spikes) */
+[data-home1-bottom-tab="true"] {
+    border-top-left-radius: 1.15rem !important;
+    border-top-right-radius: 1.15rem !important;
+}
+
+[data-home1-bottom-fillet="true"] {
+    width: 14px !important;
+    height: 14px !important;
+    bottom: 0 !important;
+}
+
+[data-home1-bottom-fillet="true"].ese-bottom-fillet--left,
+[data-home1-bottom-fillet="true"]:first-of-type {
+    left: -13px !important;
+    right: auto !important;
+}
+
+[data-home1-bottom-fillet="true"].ese-bottom-fillet--right,
+[data-home1-bottom-fillet="true"]:last-of-type {
+    right: -13px !important;
+    left: auto !important;
+}
+
+@media (min-width: 640px) {
+    [data-home1-bottom-tab="true"] {
+        border-top-left-radius: 1.35rem !important;
+        border-top-right-radius: 1.35rem !important;
+    }
+
+    [data-home1-bottom-fillet="true"] {
+        width: 18px !important;
+        height: 18px !important;
+    }
+
+    [data-home1-bottom-fillet="true"].ese-bottom-fillet--left,
+    [data-home1-bottom-fillet="true"]:first-of-type {
+        left: -17px !important;
+        right: auto !important;
+    }
+
+    [data-home1-bottom-fillet="true"].ese-bottom-fillet--right,
+    [data-home1-bottom-fillet="true"]:last-of-type {
+        right: -17px !important;
+        left: auto !important;
+    }
+}
+
+@media (max-width: 639.98px) {
+    [data-home1-hero-frame="true"] {
+        min-height: 470px;
+    }
+
+    /* Province buttons: comfortable breathing room above bottom tab */
+    [data-home1-hero-frame="true"] [role="tablist"] {
+        bottom: 3.75rem !important; /* 60px above bottom edge */
+        padding: 0.25rem 0.5rem !important;
+        max-width: calc(100% - 1rem) !important;
+        margin-inline: auto !important;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* Bottom tab on mobile: compact, centered & seamless connection */
+    [data-home1-bottom-tab="true"] {
+        padding-left: 1.25rem !important;
+        padding-right: 1.25rem !important;
+        border-top-left-radius: 1.15rem !important;
+        border-top-right-radius: 1.15rem !important;
+    }
+
+    /* Refined top notch on mobile: soft shadow & clean fit */
+    [data-home1-overlay-item="true"] .rounded-bl-[1.75rem] {
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+}
+
+/* ==========================================================================
+   Homepage UI Polish & RTL Alignment Refinements
+   ========================================================================== */
+
+/* Universal no-scrollbar utility */
+.no-scrollbar::-webkit-scrollbar {
+    display: none !important;
+}
+.no-scrollbar {
+    -ms-overflow-style: none !important;
+    scrollbar-width: none !important;
+}
+
+/* RTL list icons start alignment */
+.es-rtl-check-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    text-align: right;
+}
+
+.es-rtl-check-list li svg {
+    flex-shrink: 0;
+    margin-top: 0.2rem;
+}
+
+/* Contact CTA phone number LTR isolation */
+.es-contact-phone {
+    direction: ltr !important;
+    unicode-bidi: isolate !important;
+    display: inline-block;
+}
+
+/* Balanced Card Spacing on Mobile (< 640px) */
+@media (max-width: 639.98px) {
+    /* Prevent any accidental horizontal overflow */
+    #site-wrapper {
+        overflow-x: hidden !important;
+    }
+
+    /* Tablists touch scroll with momentum */
+    [role="tablist"] {
+        -webkit-overflow-scrolling: touch;
+    }
+}
+
+
+
+
+
 
 
 

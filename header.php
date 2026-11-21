@@ -39,7 +39,7 @@ defined('ABSPATH') || exit;
 <?php wp_body_open(); ?>
 
 <div id="root">
-    <div id="home" class="relative min-h-screen overflow-x-clip selection:bg-emerald-600 selection:text-white">
+    <div id="site-wrapper" class="relative min-h-screen overflow-x-clip selection:bg-emerald-600 selection:text-white">
         <!-- Background light grids & ambient gradient blur blobs -->
         <div class="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
             <div class="absolute -top-36 right-[5%] h-[36rem] w-[36rem] rounded-full bg-emerald-200/40 blur-[130px]"></div>

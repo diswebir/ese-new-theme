@@ -522,8 +522,8 @@ a.page-numbers.next:hover {
     color: #0f172a !important;
 }
 
-/* Persian Mobile Input (Clean Right-Aligned, LTR Digits Flow) */
-#ese-sms-mobile {
+/* Persian Mobile Input (Modal Specific - Clean Right-Aligned, LTR Digits Flow) */
+#ese-auth-modal #ese-sms-mobile {
     width: 100% !important;
     height: 3.125rem !important; /* 50px */
     font-size: 1.05rem !important;
@@ -540,14 +540,14 @@ a.page-numbers.next:hover {
     font-family: inherit !important;
 }
 
-#ese-sms-mobile:focus {
+#ese-auth-modal #ese-sms-mobile:focus {
     border-color: #059669 !important;
     background-color: #ffffff !important;
     box-shadow: 0 0 0 3.5px rgba(16, 185, 129, 0.15) !important;
     outline: none !important;
 }
 
-#ese-sms-mobile::placeholder {
+#ese-auth-modal #ese-sms-mobile::placeholder {
     color: #94a3b8 !important;
     font-weight: 500 !important;
     direction: ltr !important;

@@ -1111,25 +1111,40 @@
       (function (faqList) {
         var toggles = faqList.querySelectorAll("[data-faq-toggle]");
         for (var f = 0; f < toggles.length; f++) {
-          toggles[f].addEventListener("click", function () {
+          toggles[f].addEventListener("click", function (e) {
+            e.preventDefault();
             var idx = this.getAttribute("data-faq-toggle");
             var body = faqList.querySelector('[data-faq-body="' + idx + '"]');
             var icon = faqList.querySelector('[data-faq-icon="' + idx + '"]');
             if (!body) return;
             var isCurrentlyOpen = !body.classList.contains("hidden");
-            if (isCurrentlyOpen) {
-              body.classList.add("hidden");
-              body.classList.remove("block");
-              if (icon) {
-                icon.classList.remove("bg-emerald-800", "text-white", "rotate-45");
-                icon.classList.add("bg-emerald-100", "text-emerald-800");
-              }
-            } else {
+
+            // Close other items in the same accordion group
+            var allBodies = faqList.querySelectorAll("[data-faq-body]");
+            var allIcons = faqList.querySelectorAll("[data-faq-icon]");
+            var allToggles = faqList.querySelectorAll("[data-faq-toggle]");
+
+            for (var b = 0; b < allBodies.length; b++) {
+              allBodies[b].classList.add("hidden");
+              allBodies[b].classList.remove("block");
+            }
+            for (var ic = 0; ic < allIcons.length; ic++) {
+              allIcons[ic].classList.remove("bg-emerald-800", "text-white", "rotate-45", "shadow-sm");
+              allIcons[ic].classList.add("bg-emerald-50", "text-emerald-700");
+              allIcons[ic].classList.remove("bg-emerald-100", "text-emerald-800");
+            }
+            for (var tg = 0; tg < allToggles.length; tg++) {
+              allToggles[tg].setAttribute("aria-expanded", "false");
+            }
+
+            // If it was not open, open it
+            if (!isCurrentlyOpen) {
               body.classList.remove("hidden");
               body.classList.add("block");
+              this.setAttribute("aria-expanded", "true");
               if (icon) {
-                icon.classList.add("bg-emerald-800", "text-white", "rotate-45");
-                icon.classList.remove("bg-emerald-100", "text-emerald-800");
+                icon.classList.add("bg-emerald-800", "text-white", "rotate-45", "shadow-sm");
+                icon.classList.remove("bg-emerald-50", "text-emerald-700", "bg-emerald-100", "text-emerald-800");
               }
             }
           });
@@ -3121,8 +3136,7 @@
           if (h1TitleEl && sTitle) h1TitleEl.textContent = sTitle;
           if (h1CtaEl && sCta) h1CtaEl.textContent = sCta;
           if (h1LinkEl && sHref) {
-            var cleanHref = sHref.replace(/^\/+/, "");
-            h1LinkEl.setAttribute("href", cleanHref.endsWith(".html") ? cleanHref : cleanHref + ".html");
+            h1LinkEl.setAttribute("href", sHref);
           }
         }
       };

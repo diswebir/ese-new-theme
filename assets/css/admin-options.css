@@ -300,6 +300,15 @@ body.wp-admin #wpadminbar,
     transition: all 0.2s ease;
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.es-options-header__search input::-webkit-search-decoration,
+.es-options-header__search input::-webkit-search-cancel-button,
+.es-options-header__search input::-webkit-search-results-button,
+.es-options-header__search input::-webkit-search-results-decoration {
+    display: none;
 }
 
 .es-options-header__search input::placeholder {
@@ -327,6 +336,7 @@ body.wp-admin #wpadminbar,
     font-size: 19px;
     width: 19px;
     height: 19px;
+    z-index: 2;
     pointer-events: none;
     transition: color 0.2s ease;
 }
@@ -337,7 +347,8 @@ body.wp-admin #wpadminbar,
 }
 
 /* Header Save Button (High Contrast White Luxury Button with unmistakable button affordance) */
-.es-save-btn--header {
+#es-theme-options-wrap .es-save-btn--header,
+.es-options-header .es-save-btn--header {
     height: 42px !important;
     line-height: 42px !important;
     box-sizing: border-box !important;
@@ -358,7 +369,8 @@ body.wp-admin #wpadminbar,
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 
-.es-save-btn--header .dashicons {
+#es-theme-options-wrap .es-save-btn--header .dashicons,
+.es-options-header .es-save-btn--header .dashicons {
     color: #047857 !important;
     font-size: 18px !important;
     width: 18px !important;
@@ -366,7 +378,8 @@ body.wp-admin #wpadminbar,
     line-height: 18px !important;
 }
 
-.es-save-btn--header:hover {
+#es-theme-options-wrap .es-save-btn--header:hover,
+.es-options-header .es-save-btn--header:hover {
     background: #f0fdf4 !important;
     color: #065f46 !important;
     border-color: #ffffff !important;
@@ -374,7 +387,8 @@ body.wp-admin #wpadminbar,
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25) !important;
 }
 
-.es-save-btn--header:active {
+#es-theme-options-wrap .es-save-btn--header:active,
+.es-options-header .es-save-btn--header:active {
     transform: translateY(1px) !important;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15) !important;
 }

@@ -307,14 +307,14 @@ class ThemeOptions {
                                 <h1><?php esc_html_e('پیشخوان مدیریت و تنظیمات قالب عرفان صنعت', 'erfansanat'); ?></h1>
                                 <span class="es-options-header__badge"><?php esc_html_e('نسخه ۲.۵ | ESE Core', 'erfansanat'); ?></span>
                             </div>
-                            <div class="es-options-header__tagline"><?php esc_html_e('سیستم جامع کنترل و ویرایش داینامیک تمامی تیتراژها، سکشن‌ها و عناصر وب‌سایت', 'erfansanat'); ?></div>
+                            <div class="es-options-header__tagline"><?php esc_html_e('سیستم جامع کنترل و ویرایش داینامیک تمامی تنظیمات، سکشن‌ها و عناصر وب‌سایت', 'erfansanat'); ?></div>
                         </div>
                     </div>
 
                     <div style="display: flex; align-items: center; gap: 14px;">
                         <div class="es-options-header__search">
+                            <input type="search" id="es-options-search-input" placeholder="<?php esc_attr_e('جستجوی سریع بین گزینه‌ها و تنظیمات...', 'erfansanat'); ?>" autocomplete="off" />
                             <span class="dashicons dashicons-search"></span>
-                            <input type="search" id="es-options-search-input" placeholder="<?php esc_attr_e('جستجوی سریع بین گزینه‌ها و تیتراژها...', 'erfansanat'); ?>" autocomplete="off" />
                         </div>
                         <button type="submit" class="button es-save-btn es-save-btn--header">
                             <span class="dashicons dashicons-saved" style="vertical-align: middle; margin-left: 4px;"></span>

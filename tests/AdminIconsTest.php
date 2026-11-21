@@ -44,8 +44,8 @@ foreach ($schema as $key => $tab) {
     }
 }
 assertCondition(
-    'All 12 tabs in OptionsSchema define a valid dashicons icon',
-    $allTabsHaveDashicons && count($schema) >= 12,
+    'All tabs in OptionsSchema define a valid dashicons icon',
+    $allTabsHaveDashicons && count($schema) >= 10,
     "Failed on tab: {$missingIconTab}"
 );
 

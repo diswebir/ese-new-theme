@@ -11,6 +11,14 @@ $prodQuery = new \WP_Query([
     'post_type'      => 'product',
     'posts_per_page' => 6,
     'post_status'    => 'publish',
+    'tax_query'      => [
+        [
+            'taxonomy' => 'product_cat',
+            'field'    => 'slug',
+            'terms'    => ['control-box'],
+            'operator' => 'NOT IN',
+        ],
+    ],
 ]);
 ?>
 <section id="products" class="relative z-10 py-12 sm:py-16 lg:py-20" style="scroll-margin-top:5rem">
@@ -35,24 +43,19 @@ $prodQuery = new \WP_Query([
                 </div>
             </div>
             <div class="shrink-0" custom="0.12">
-                <div class="inline-flex items-center gap-3 rounded-2xl border border-slate-200/90 bg-white px-4 py-3 shadow-2xs">
-                    <span class="grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 text-emerald-700">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-wifi h-5 w-5" aria-hidden="true"><path d="M12 20h.01"></path><path d="M2 8.82a15 15 0 0 1 20 0"></path><path d="M5 12.859a10 10 0 0 1 14 0"></path><path d="M8.5 16.429a5 5 0 0 1 7 0"></path></svg>
-                    </span>
-                    <div class="leading-tight">
-                        <div class="text-xs font-extrabold text-slate-900"><?php esc_html_e('کنترل هوشمند یکپارچه', 'erfansanat'); ?></div>
-                        <div class="mt-0.5 text-[11px] font-medium text-slate-500"><?php esc_html_e('پشتیبانی از پروتکل بی‌سیم NRF و WiFi', 'erfansanat'); ?></div>
-                    </div>
-                </div>
+                <a href="<?php echo esc_url(function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/products/')); ?>" class="group inline-flex items-center gap-2 rounded-2xl border border-slate-200/90 bg-white px-5 py-3 text-xs font-black text-slate-800 shadow-2xs transition-all hover:border-emerald-600 hover:text-emerald-700 hover:shadow-xs">
+                    <span><?php esc_html_e('مشاهده کاتالوگ و تمام محصولات', 'erfansanat'); ?></span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left h-4 w-4 text-emerald-600 transition-transform group-hover:-translate-x-1" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
+                </a>
             </div>
         </div>
 
-        <div class="mt-8 sm:mt-10 grid gap-4 sm:gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="mt-8 sm:mt-10 grid grid-cols-1 gap-4 sm:gap-5 sm:grid-cols-2 lg:grid-cols-4">
             <?php
             if ($prodQuery->have_posts()) :
                 $idx = 0;
                 while ($prodQuery->have_posts()) : $prodQuery->the_post();
-                    $colSpan = ($idx === 0) ? 'sm:col-span-2' : '';
+                    $colSpan = '';
                     $delay = number_format(0.04 + ($idx * 0.04), 2);
                     get_template_part('template-parts/cards/card-product', null, [
                         'id'       => get_the_ID(),

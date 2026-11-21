@@ -114,13 +114,13 @@ if (empty($projectTypes)) {
 <div class="space-y-5">
     <!-- Card 1: Main Gallery & Lightbox -->
     <div class="space-y-4">
-        <!-- Main Image Display -->
+        <!-- Main Image Display (Slider & Zoom) -->
         <div class="group relative aspect-square w-full overflow-hidden rounded-3xl border border-slate-200/90 bg-slate-900 shadow-md">
-            <img id="es-product-main-img" src="<?php echo esc_url($mainImgUrl); ?>" alt="<?php the_title_attribute(); ?>" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 cursor-zoom-in" />
+            <img id="es-product-main-img" src="<?php echo esc_url($mainImgUrl); ?>" alt="<?php the_title_attribute(); ?>" class="h-full w-full object-cover transition-all duration-300 group-hover:scale-105 cursor-zoom-in" />
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent pointer-events-none"></div>
 
             <!-- Badges -->
-            <div class="absolute top-4 right-4 flex flex-wrap gap-2">
+            <div class="absolute top-4 right-4 flex flex-wrap gap-2 pointer-events-none z-10">
                 <span class="rounded-xl border border-white/20 bg-slate-950/70 px-3 py-1 font-mono text-xs font-bold text-emerald-300 backdrop-blur-md">
                     ISO 9001:2015
                 </span>
@@ -129,28 +129,43 @@ if (empty($projectTypes)) {
                 </span>
             </div>
 
+            <!-- Slider Prev / Next Navigation Buttons (similar to Single Project) -->
+            <?php if (count($allProductImgs) > 1) : ?>
+                <button type="button" id="ese-prod-slider-prev" class="absolute right-4 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-white/25 bg-emerald-950/60 text-white opacity-0 backdrop-blur-md transition-all hover:bg-emerald-600 group-hover:opacity-100 cursor-pointer z-10" aria-label="<?php esc_attr_e('تصویر قبلی', 'erfansanat'); ?>">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="m9 18 6-6-6-6"></path></svg>
+                </button>
+                <button type="button" id="ese-prod-slider-next" class="absolute left-4 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-white/25 bg-emerald-950/60 text-white opacity-0 backdrop-blur-md transition-all hover:bg-emerald-600 group-hover:opacity-100 cursor-pointer z-10" aria-label="<?php esc_attr_e('تصویر بعدی', 'erfansanat'); ?>">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="m15 18-6-6 6-6"></path></svg>
+                </button>
+                <span id="ese-prod-slider-counter" class="pointer-events-none absolute bottom-4 end-4 z-10 rounded-full bg-emerald-950/75 px-3 py-1.5 text-[11.5px] font-bold text-white backdrop-blur-md tabular-nums border border-white/10">
+                    ۱ / <?php echo count($allProductImgs); ?>
+                </span>
+            <?php endif; ?>
+
             <!-- Zoom / Lightbox Trigger Button -->
-            <button type="button" id="ese-prod-open-lightbox-btn" class="absolute bottom-4 start-4 z-10 flex items-center gap-1.5 rounded-xl bg-slate-950/70 px-3 py-1.5 text-xs font-bold text-white backdrop-blur-md transition-colors hover:bg-emerald-600 cursor-pointer" aria-label="بزرگنمایی تصویر کالا">
+            <button type="button" id="ese-prod-open-lightbox-btn" class="absolute bottom-4 start-4 z-10 flex items-center gap-1.5 rounded-xl bg-slate-950/70 px-3 py-1.5 text-xs font-bold text-white backdrop-blur-md transition-colors hover:bg-emerald-600 cursor-pointer border border-white/10" aria-label="بزرگنمایی تصویر کالا">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-4 w-4"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
                 <span>مشاهده تصویر بزرگ</span>
             </button>
         </div>
 
-        <!-- Thumbnail Strip -->
-        <?php if (!empty($galleryIds)) : ?>
-            <div class="grid grid-cols-4 sm:grid-cols-5 gap-2.5">
-                <button type="button" class="relative aspect-square overflow-hidden rounded-xl border-2 border-emerald-500 bg-slate-900 cursor-pointer es-thumb-btn" data-img-url="<?php echo esc_url($mainImgUrl); ?>" data-index="0">
-                    <img src="<?php echo esc_url($mainImgUrl); ?>" alt="<?php the_title_attribute(); ?>" class="h-full w-full object-cover">
-                </button>
-                <?php foreach ($galleryIds as $i => $gId) :
-                    $thumbUrl = wp_get_attachment_image_url($gId, 'thumbnail');
-                    $fullUrl  = wp_get_attachment_image_url($gId, 'full');
-                    if (!$thumbUrl) continue;
-                ?>
-                    <button type="button" class="relative aspect-square overflow-hidden rounded-xl border border-slate-200 bg-slate-900 hover:border-emerald-400 transition-colors cursor-pointer es-thumb-btn" data-img-url="<?php echo esc_url($fullUrl); ?>" data-index="<?php echo (int) ($i + 1); ?>">
-                        <img src="<?php echo esc_url($thumbUrl); ?>" alt="<?php the_title_attribute(); ?>" class="h-full w-full object-cover">
+        <!-- Single-Row Horizontal Thumbnail Slider Strip (No Multi-Line Wrapping) -->
+        <?php if (count($allProductImgs) > 1) : ?>
+            <div class="relative group/thumbs">
+                <div id="ese-prod-thumbs-track" class="ese-prod-thumbs-track flex items-center gap-2.5 overflow-x-auto no-scrollbar scroll-smooth py-1 px-1">
+                    <button type="button" class="relative aspect-square w-16 sm:w-20 shrink-0 overflow-hidden rounded-2xl border-2 border-emerald-500 shadow-md shadow-emerald-500/20 bg-slate-900 cursor-pointer transition-all duration-300 es-thumb-btn" data-img-url="<?php echo esc_url($mainImgUrl); ?>" data-index="0" aria-label="تصویر ۱">
+                        <img src="<?php echo esc_url($mainImgUrl); ?>" alt="<?php the_title_attribute(); ?>" class="h-full w-full object-cover">
                     </button>
-                <?php endforeach; ?>
+                    <?php foreach ($galleryIds as $i => $gId) :
+                        $thumbUrl = wp_get_attachment_image_url($gId, 'thumbnail');
+                        $fullUrl  = wp_get_attachment_image_url($gId, 'full');
+                        if (!$thumbUrl) continue;
+                    ?>
+                        <button type="button" class="relative aspect-square w-16 sm:w-20 shrink-0 overflow-hidden rounded-2xl border-2 border-transparent opacity-70 hover:opacity-100 hover:border-emerald-300 bg-slate-900 transition-all duration-300 cursor-pointer es-thumb-btn" data-img-url="<?php echo esc_url($fullUrl); ?>" data-index="<?php echo (int) ($i + 1); ?>" aria-label="تصویر <?php echo ($i + 2); ?>">
+                            <img src="<?php echo esc_url($thumbUrl); ?>" alt="<?php the_title_attribute(); ?>" class="h-full w-full object-cover" loading="lazy">
+                        </button>
+                    <?php endforeach; ?>
+                </div>
             </div>
         <?php endif; ?>
     </div>
@@ -180,30 +195,6 @@ if (empty($projectTypes)) {
                     </svg>
                     <span><?php echo esc_html($f); ?></span>
                 </div>
-            <?php endforeach; ?>
-        </div>
-    </div>
-
-    <!-- Card 3: Project Types Application -->
-    <div class="rounded-3xl border border-emerald-100 bg-emerald-50/40 p-6">
-        <div class="mb-3 flex items-center gap-2 text-[13.5px] font-black text-emerald-950">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4.5 w-4.5 text-emerald-700" aria-hidden="true">
-                <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"></path>
-                <path d="M8 10v4"></path>
-                <path d="M12 10v2"></path>
-                <path d="M16 10v6"></path>
-            </svg>
-            <span>کاربرد این محصول در انواع پروژه‌های نورپردازی شهری:</span>
-        </div>
-        <div class="flex flex-wrap gap-2">
-            <?php foreach ($projectTypes as $pt) : ?>
-                <a href="<?php echo esc_url($pt['link']); ?>" class="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-white px-3.5 py-2 text-[12.5px] font-extrabold text-emerald-900 shadow-2xs transition-all hover:border-emerald-500 hover:bg-emerald-700 hover:text-white">
-                    <span><?php echo esc_html($pt['name']); ?></span>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true">
-                        <path d="M7 17V7h10"></path>
-                        <path d="M17 17 7 7"></path>
-                    </svg>
-                </a>
             <?php endforeach; ?>
         </div>
     </div>

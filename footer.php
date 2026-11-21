@@ -10,7 +10,7 @@ defined('ABSPATH') || exit;
             get_template_part('template-parts/footer/site-footer');
             ?>
         </div><!-- /.relative.z-10 -->
-    </div><!-- /#home -->
+    </div><!-- /#site-wrapper -->
 </div><!-- /#root -->
 
 <?php wp_footer(); ?>

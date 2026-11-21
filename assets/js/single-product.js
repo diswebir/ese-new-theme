@@ -41,11 +41,15 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // =========================================================================
-    // 2. Gallery Thumbnails & Lightbox Modal
+    // 2. Gallery Slider, Single-Row Thumbnails & Lightbox Modal
     // =========================================================================
-    const mainImg    = document.getElementById('es-product-main-img');
-    const expandBtn  = document.getElementById('ese-prod-open-lightbox-btn');
-    const thumbBtns  = document.querySelectorAll('.es-thumb-btn');
+    const mainImg       = document.getElementById('es-product-main-img');
+    const expandBtn     = document.getElementById('ese-prod-open-lightbox-btn');
+    const sliderPrev    = document.getElementById('ese-prod-slider-prev');
+    const sliderNext    = document.getElementById('ese-prod-slider-next');
+    const sliderCounter = document.getElementById('ese-prod-slider-counter');
+    const thumbsTrack   = document.getElementById('ese-prod-thumbs-track');
+    const thumbBtns     = document.querySelectorAll('.es-thumb-btn');
 
     const lightbox        = document.getElementById('ese-prod-lightbox');
     const lightboxImg     = document.getElementById('ese-prod-lightbox-img');
@@ -69,6 +73,51 @@ document.addEventListener('DOMContentLoaded', function() {
 
     let currentIndex = 0;
 
+    function toPersianDigits(n) {
+        return String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+    }
+
+    function goToSlide(index, animate = true) {
+        if (!productImgs.length) return;
+        currentIndex = (index + productImgs.length) % productImgs.length;
+
+        // 1. Update Main Slider Image with Subtle Fade
+        if (mainImg) {
+            if (animate) {
+                mainImg.style.opacity = '0.35';
+                mainImg.style.transform = 'scale(0.98)';
+                setTimeout(() => {
+                    mainImg.src = productImgs[currentIndex];
+                    mainImg.style.opacity = '1';
+                    mainImg.style.transform = 'scale(1)';
+                }, 140);
+            } else {
+                mainImg.src = productImgs[currentIndex];
+            }
+        }
+
+        // 2. Update Slider Counter Badge
+        if (sliderCounter) {
+            sliderCounter.textContent = toPersianDigits(currentIndex + 1) + ' / ' + toPersianDigits(productImgs.length);
+        }
+
+        // 3. Update Thumbnail Highlight and Auto-scroll into View
+        if (thumbBtns.length) {
+            thumbBtns.forEach((btn, idx) => {
+                const btnIdx = parseInt(btn.dataset.index, 10);
+                if (btnIdx === currentIndex) {
+                    btn.classList.remove('border-transparent', 'opacity-70', 'border');
+                    btn.classList.add('border-emerald-500', 'border-2', 'shadow-md', 'shadow-emerald-500/20', 'opacity-100');
+                    // Smoothly center the active thumbnail in the single-row track
+                    btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                } else {
+                    btn.classList.remove('border-emerald-500', 'border-2', 'shadow-md', 'shadow-emerald-500/20', 'opacity-100');
+                    btn.classList.add('border-transparent', 'opacity-70');
+                }
+            });
+        }
+    }
+
     function updateLightbox(index) {
         if (!productImgs.length) return;
         currentIndex = (index + productImgs.length) % productImgs.length;
@@ -76,7 +125,7 @@ document.addEventListener('DOMContentLoaded', function() {
             lightboxImg.src = productImgs[currentIndex];
         }
         if (lightboxCounter) {
-            lightboxCounter.textContent = (currentIndex + 1) + ' از ' + productImgs.length;
+            lightboxCounter.textContent = toPersianDigits(currentIndex + 1) + ' از ' + toPersianDigits(productImgs.length);
         }
     }
 
@@ -93,41 +142,75 @@ document.addEventListener('DOMContentLoaded', function() {
         lightbox.classList.remove('flex');
         lightbox.classList.add('hidden');
         document.body.style.overflow = '';
+        goToSlide(currentIndex, false);
     }
 
+    // Main Image click opens Lightbox
     if (mainImg) {
         mainImg.addEventListener('click', function() {
             openLightbox(currentIndex);
         });
     }
 
+    // Expand button opens Lightbox
     if (expandBtn) {
-        expandBtn.addEventListener('click', function() {
+        expandBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
             openLightbox(currentIndex);
         });
     }
 
+    // Slider Next & Prev buttons on main image
+    if (sliderPrev) {
+        sliderPrev.addEventListener('click', function(e) {
+            e.stopPropagation();
+            goToSlide(currentIndex - 1);
+        });
+    }
+
+    if (sliderNext) {
+        sliderNext.addEventListener('click', function(e) {
+            e.stopPropagation();
+            goToSlide(currentIndex + 1);
+        });
+    }
+
+    // Thumbnail Buttons click
     if (thumbBtns.length) {
         thumbBtns.forEach(btn => {
-            btn.addEventListener('click', function() {
-                thumbBtns.forEach(b => {
-                    b.classList.remove('border-emerald-500', 'border-2');
-                    b.classList.add('border-slate-200', 'border');
-                });
-                this.classList.remove('border-slate-200', 'border');
-                this.classList.add('border-emerald-500', 'border-2');
-
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
                 const idx = parseInt(this.dataset.index, 10);
                 if (!isNaN(idx)) {
-                    currentIndex = idx;
-                }
-                if (mainImg && this.dataset.imgUrl) {
-                    mainImg.src = this.dataset.imgUrl;
+                    goToSlide(idx);
                 }
             });
         });
     }
 
+    // Touch Swipe support on main image for mobile
+    if (mainImg) {
+        let touchStartX = 0;
+        let touchEndX = 0;
+        mainImg.addEventListener('touchstart', function(e) {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        mainImg.addEventListener('touchend', function(e) {
+            touchEndX = e.changedTouches[0].screenX;
+            const diff = touchEndX - touchStartX;
+            if (Math.abs(diff) > 40) {
+                // RTL: swipe left goes to next, swipe right goes to prev
+                if (diff < 0) {
+                    goToSlide(currentIndex + 1);
+                } else {
+                    goToSlide(currentIndex - 1);
+                }
+            }
+        }, { passive: true });
+    }
+
+    // Lightbox Controls
     if (closeBtn) closeBtn.addEventListener('click', closeLightbox);
     if (overlay)  overlay.addEventListener('click', closeLightbox);
     if (prevBtn)  prevBtn.addEventListener('click', () => updateLightbox(currentIndex - 1));
@@ -183,4 +266,51 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         });
     }
+
+    // =========================================================================
+    // 4. Quantity Stepper Controls (+ / -)
+    // =========================================================================
+    document.addEventListener('click', function(e) {
+        const plusBtn = e.target.closest('.ese-qty-plus');
+        const minusBtn = e.target.closest('.ese-qty-minus');
+
+        if (!plusBtn && !minusBtn) return;
+
+        e.preventDefault();
+        const stepper = (plusBtn || minusBtn).closest('.ese-quantity-stepper') || (plusBtn || minusBtn).closest('.quantity');
+        if (!stepper) return;
+
+        const input = stepper.querySelector('input.qty, input[type="number"], .ese-qty-input');
+        if (!input || input.disabled) return;
+
+        const currentVal = parseFloat(input.value) || 1;
+        const step = parseFloat(input.getAttribute('step')) || 1;
+        let min = parseFloat(input.getAttribute('min'));
+        const max = parseFloat(input.getAttribute('max'));
+
+        if (isNaN(min)) min = 1;
+
+        let newVal = currentVal;
+        if (plusBtn) {
+            newVal = currentVal + step;
+            if (!isNaN(max) && newVal > max) {
+                newVal = max;
+            }
+        } else if (minusBtn) {
+            newVal = currentVal - step;
+            if (newVal < min) {
+                newVal = min;
+            }
+        }
+
+        input.value = newVal;
+
+        // Dispatch input and change events for WooCommerce reactivity
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+
+        if (window.jQuery) {
+            window.jQuery(input).trigger('change');
+        }
+    });
 });

@@ -17,7 +17,7 @@ $categories = get_the_category($postId);
 $catName = (!empty($categories) && !is_wp_error($categories)) ? $categories[0]->name : __('مجله علمی', 'erfansanat');
 
 // Date & reading time
-$date = get_the_date('j F Y', $postId);
+$date = function_exists('es_persian_date') ? es_persian_date(get_post_time('U', true, $postId)) : get_the_date('j F Y', $postId);
 $content = get_post_field('post_content', $postId);
 $wordCount = str_word_count(strip_tags($content));
 $readMinutes = max(1, ceil($wordCount / 200));

@@ -595,7 +595,8 @@ class AuthController {
         $creditInfo = $client->getCredit();
 
         if ($creditInfo === false) {
-            wp_send_json_error(['message' => __('امکان دریافت اعتبار وجود ندارد. کلید API یا اتصال اینترنت را بررسی فرمایید.', 'erfansanat')]);
+            $err = $client->getLastError() ?: __('امکان دریافت اعتبار وجود ندارد. کلید API یا اتصال اینترنت را بررسی فرمایید.', 'erfansanat');
+            wp_send_json_error(['message' => $err]);
             return;
         }
 

@@ -24,7 +24,7 @@ $projQuery = new \WP_Query([
                 <?php echo wp_kses_post(function_exists('es_opt') ? es_opt('urban_title', 'نمونه‌کارهای اجراشده در <span class="text-emerald-700">کلان‌شهرهای کشور</span>') : 'نمونه‌کارهای اجراشده در <span class="text-emerald-700">کلان‌شهرهای کشور</span>'); ?>
             </h3>
         </div>
-        <div role="tablist" aria-label="دسته‌بندی نمونه‌کارها" class="inline-flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200/85 bg-[#f6f8f7] p-1.5">
+        <div role="tablist" aria-label="دسته‌بندی نمونه‌کارها" class="inline-flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar rounded-2xl border border-slate-200/85 bg-[#f6f8f7] p-1.5 max-w-full">
             <button type="button" role="tab" aria-selected="true" data-home2-port-tab="all" class="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold transition-all cursor-pointer whitespace-nowrap bg-emerald-700 text-white shadow-xs">
                 <span><?php esc_html_e('همه سازه‌های نوری', 'erfansanat'); ?></span>
                 <span class="rounded-md px-1.5 py-0.5 text-[10px] font-black tabular-nums bg-white/20 text-white">۵</span>

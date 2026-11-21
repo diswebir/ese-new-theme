@@ -221,6 +221,92 @@ if (!function_exists('es_fa_num')) {
     }
 }
 
+if (!function_exists('es_gregorian_to_jalali')) {
+    /**
+     * Convert Gregorian date to Jalali (Solar Hijri) date array [year, month, day].
+     *
+     * @param int $gy
+     * @param int $gm
+     * @param int $gd
+     * @return array [year, month, day]
+     */
+    function es_gregorian_to_jalali(int $gy, int $gm, int $gd): array {
+        $g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+        if ($gy > 1600) {
+            $jy = 979;
+            $gy -= 1600;
+        } else {
+            $jy = 0;
+            $gy -= 621;
+        }
+        $gy2 = ($gm > 2) ? ($gy + 1) : $gy;
+        $days = (365 * $gy) + (int)(($gy2 + 3) / 4) - (int)(($gy2 + 99) / 100) + (int)(($gy2 + 399) / 400) - 80 + $gd + $g_d_m[$gm - 1];
+        $jy += 33 * (int)($days / 12053);
+        $days %= 12053;
+        $jy += 4 * (int)($days / 1461);
+        $days %= 1461;
+        if ($days > 365) {
+            $jy += (int)(($days - 1) / 365);
+            $days = ($days - 1) % 365;
+        }
+        if ($days < 186) {
+            $jm = 1 + (int)($days / 31);
+            $jd = 1 + ($days % 31);
+        } else {
+            $jm = 7 + (int)(($days - 186) / 30);
+            $jd = 1 + (($days - 186) % 30);
+        }
+        return [$jy, $jm, $jd];
+    }
+}
+
+if (!function_exists('es_persian_date')) {
+    /**
+     * Format a timestamp or date string into standard Persian (Jalali) date.
+     *
+     * @param int|string $timestamp
+     * @param string $format 'j F Y' | 'F Y' | 'Y'
+     * @return string
+     */
+    function es_persian_date(int|string $timestamp = 'now', string $format = 'j F Y'): string {
+        if (is_string($timestamp) && !is_numeric($timestamp)) {
+            $ts = strtotime($timestamp);
+        } else {
+            $ts = (int) $timestamp;
+        }
+        if (!$ts) {
+            $ts = time();
+        }
+
+        $gy = (int) date('Y', $ts);
+        $gm = (int) date('n', $ts);
+        $gd = (int) date('j', $ts);
+
+        [$jy, $jm, $jd] = es_gregorian_to_jalali($gy, $gm, $gd);
+
+        $months = [
+            1 => 'فروردین', 2 => 'اردیبهشت', 3 => 'خرداد', 4 => 'تیر',
+            5 => 'مرداد', 6 => 'شهریور', 7 => 'مهر', 8 => 'آبان',
+            9 => 'آذر', 10 => 'دی', 11 => 'بهمن', 12 => 'اسفند'
+        ];
+
+        $faDay = es_fa_num($jd);
+        $faYear = es_fa_num($jy);
+        $monthName = $months[$jm] ?? '';
+
+        if ($format === 'j F Y') {
+            return "{$faDay} {$monthName} {$faYear}";
+        }
+        if ($format === 'F Y') {
+            return "{$monthName} {$faYear}";
+        }
+        if ($format === 'Y') {
+            return $faYear;
+        }
+        return "{$faDay} {$monthName} {$faYear}";
+    }
+}
+
 if (!function_exists('es_asset')) {
     /**
      * Return asset URL with version query string based on file modification time.
