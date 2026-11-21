@@ -1,13 +1,19 @@
 <?php
 /**
- * Single Product Template.
+ * The Template for displaying all single products
  *
- * @package ErfanSanat\Theme
+ * This template can be overridden by copying it to yourtheme/woocommerce/single-product.php.
+ *
+ * @see         https://woocommerce.com/document/template-structure/
+ * @package     WooCommerce\Templates
+ * @version     1.6.4
  */
 
-defined('ABSPATH') || exit;
+if (!defined('ABSPATH')) {
+    exit; // Exit if accessed directly
+}
 
-get_header();
+get_header('shop');
 
 while (have_posts()) :
     the_post();

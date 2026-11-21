@@ -2,14 +2,28 @@
 /**
  * My Account navigation
  *
- * @package ErfanSanat\Theme
+ * This template can be overridden by copying it to yourtheme/woocommerce/myaccount/navigation.php.
+ *
+ * HOWEVER, on occasion WooCommerce will need to update template files and you
+ * (the theme developer) will need to copy the new files to your theme to
+ * maintain compatibility. We try to do this as little as possible, but it does
+ * happen. When this occurs the version of the template file will be bumped and
+ * the readme will list any important changes.
+ *
+ * @see     https://woocommerce.com/document/template-structure/
+ * @package WooCommerce\Templates
+ * @version 9.3.0
  */
 
 defined('ABSPATH') || exit;
 
 do_action('woocommerce_before_account_navigation');
 
-$menuItems = wc_get_account_menu_items();
+$menuItems = function_exists('wc_get_account_menu_items') ? wc_get_account_menu_items() : [];
+
+if (empty($menuItems)) {
+    return;
+}
 
 $persianLabels = [
     'dashboard'       => 'پیشخوان کاربری',
@@ -21,16 +35,18 @@ $persianLabels = [
 ];
 ?>
 
-<nav class="woocommerce-MyAccount-navigation" aria-label="<?php esc_attr_e('منوی ناوبری حساب کاربری', 'woocommerce'); ?>">
+<nav class="woocommerce-MyAccount-navigation" aria-label="<?php esc_attr_e('Account pages', 'woocommerce'); ?>">
     <ul class="space-y-1.5">
         <?php foreach ($menuItems as $endpoint => $label) :
-            $url = wc_get_account_endpoint_url($endpoint);
+            $url = function_exists('wc_get_account_endpoint_url') ? wc_get_account_endpoint_url($endpoint) : es_wc_account_url();
             $isActive = false;
 
             if ($endpoint === 'dashboard') {
-                $isActive = (is_account_page() && !is_wc_endpoint_url());
+                $isAccountPage = function_exists('is_account_page') ? is_account_page() : false;
+                $hasEndpoint   = function_exists('is_wc_endpoint_url') ? is_wc_endpoint_url() : false;
+                $isActive      = ($isAccountPage && !$hasEndpoint);
             } else {
-                $isActive = is_wc_endpoint_url($endpoint);
+                $isActive = function_exists('is_wc_endpoint_url') ? is_wc_endpoint_url($endpoint) : false;
             }
 
             $isLogout = ($endpoint === 'customer-logout');

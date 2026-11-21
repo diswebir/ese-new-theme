@@ -29,73 +29,51 @@ class SearchHandler {
             'ى' => 'ی',
             'ك' => 'ک',
             'ة' => 'ه',
-            'آ' => 'ا',
             'أ' => 'ا',
             'إ' => 'ا',
             'ؤ' => 'و',
             'ئ' => 'ی',
-            "\xE2\x80\x8C" => ' ', // Zero-width non-joiner (نیم‌فاصله)
+            "\xE2\x80\x8C" => ' ', // Zero-width non-joiner
             "\xC2\xA0"     => ' ', // Non-breaking space
         ];
         return trim(strtr($text, $map));
     }
 
     /**
-     * Generate search variants for Persian fuzzy matching (آ ↔ ا, ی ↔ ي, ک ↔ ك, etc.).
+     * Generate bounded search variants for Persian fuzzy matching (آ ↔ ا, ی ↔ ي, ک ↔ ك).
      *
      * @param string $term
-     * @return array
+     * @return array<int, string>
      */
     public static function getSearchVariants(string $term): array {
-        $term = trim($term);
+        $term     = mb_substr(trim($term), 0, 80);
         $variants = [$term];
 
         $norm = self::normalizePersian($term);
-        if (!in_array($norm, $variants, true)) {
+        if ($norm !== '' && !in_array($norm, $variants, true)) {
             $variants[] = $norm;
         }
 
-        // Swap initial Alef (آ vs ا) - e.g. ارتام ↔ آرتام
-        $firstChar = mb_substr($term, 0, 1);
-        $rest = mb_substr($term, 1);
+        // Handle initial Alef Kolah (آ vs ا) - e.g. ارتام ↔ آرتام
+        $firstChar = mb_substr($norm, 0, 1);
+        $rest      = mb_substr($norm, 1);
         if ($firstChar === 'ا') {
-            $withKolah = 'آ' . $rest;
-            if (!in_array($withKolah, $variants, true)) {
-                $variants[] = $withKolah;
-            }
+            $variants[] = 'آ' . $rest;
         } elseif ($firstChar === 'آ') {
-            $withoutKolah = 'ا' . $rest;
-            if (!in_array($withoutKolah, $variants, true)) {
-                $variants[] = $withoutKolah;
-            }
+            $variants[] = 'ا' . $rest;
         }
 
-        // Swaps for common character divergences
-        $swaps = [
-            'ی' => 'ي',
-            'ي' => 'ی',
-            'ک' => 'ك',
-            'ك' => 'ک',
-            'آ' => 'ا',
-            'ا' => 'آ',
-            'ه' => 'ة',
-            'ة' => 'ه',
-        ];
-
-        foreach ($swaps as $from => $to) {
-            if (mb_strpos($term, $from) !== false) {
-                $swapped = str_replace($from, $to, $term);
-                if (!in_array($swapped, $variants, true)) {
-                    $variants[] = $swapped;
-                }
-            }
+        // Limited Arabic/Persian character variant for DB LIKE
+        $arabicAlt = strtr($norm, ['ی' => 'ي', 'ک' => 'ك', 'آ' => 'ا']);
+        if ($arabicAlt !== '' && !in_array($arabicAlt, $variants, true)) {
+            $variants[] = $arabicAlt;
         }
 
-        return array_values(array_unique(array_filter($variants)));
+        return array_slice(array_values(array_unique(array_filter($variants))), 0, 5);
     }
 
     /**
-     * Filter WP_Query WHERE clause to match across all Persian search variants.
+     * Filter WP_Query WHERE clause to match across bounded Persian search variants.
      */
     public function filterPostsSearchByVariants(string $search, \WP_Query $wp_query): string {
         $variants = $wp_query->get('es_search_variants');
@@ -107,7 +85,7 @@ class SearchHandler {
         $conditions = [];
 
         foreach ($variants as $v) {
-            if (mb_strlen($v) < 2) {
+            if (!is_string($v) || mb_strlen($v) < 2) {
                 continue;
             }
             $like = '%' . $wpdb->esc_like($v) . '%';
@@ -126,15 +104,25 @@ class SearchHandler {
      * Handle incoming AJAX live search request.
      */
     public function handleLiveSearch(): void {
-        // Optional nonce check if provided
-        if (isset($_REQUEST['nonce'])) {
-            $nonce = sanitize_text_field(wp_unslash($_REQUEST['nonce']));
-            if (!wp_verify_nonce($nonce, 'es_ajax_nonce') && !wp_verify_nonce($nonce, 'erfansanat_nonce')) {
-                wp_send_json_error(['message' => 'Security check failed'], 403);
-            }
+        $nonce = isset($_POST['nonce'])
+            ? sanitize_text_field(wp_unslash($_POST['nonce']))
+            : (isset($_GET['nonce']) ? sanitize_text_field(wp_unslash($_GET['nonce'])) : '');
+
+        if ($nonce === '' || (!wp_verify_nonce($nonce, 'es_ajax_nonce') && !wp_verify_nonce($nonce, 'erfansanat_nonce'))) {
+            wp_send_json_error(['message' => __('نشست امنیتی نامعتبر است.', 'erfansanat')], 403);
         }
 
-        $term = isset($_REQUEST['term']) ? sanitize_text_field(wp_unslash($_REQUEST['term'])) : '';
+        $ip = sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? ''));
+        $rateKey = 'es_src_rl_' . md5($ip);
+        $hits = (int) get_transient($rateKey);
+        if ($hits >= 60) {
+            wp_send_json_error(['message' => __('تعداد درخواست‌ها بیش از حد مجاز است. لطفاً کمی صبر کنید.', 'erfansanat')], 429);
+        }
+        set_transient($rateKey, $hits + 1, MINUTE_IN_SECONDS);
+
+        $term = isset($_POST['term'])
+            ? sanitize_text_field(wp_unslash($_POST['term']))
+            : (isset($_GET['term']) ? sanitize_text_field(wp_unslash($_GET['term'])) : '');
 
         // Strict 3-character threshold
         if (mb_strlen($term) < 3) {
@@ -149,30 +137,54 @@ class SearchHandler {
         }
 
         $variants = self::getSearchVariants($term);
-
-        // Attach variant SQL filter
         add_filter('posts_search', [$this, 'filterPostsSearchByVariants'], 10, 2);
 
         $products = [];
         $projects = [];
         $posts    = [];
 
-        // Determine Search Scope
-        $scope = isset($_REQUEST['scope']) ? sanitize_key($_REQUEST['scope']) : (function_exists('es_opt') ? es_opt('header_search_scope', 'all') : 'all');
+        $scopeRaw = isset($_POST['scope'])
+            ? sanitize_key(wp_unslash($_POST['scope']))
+            : (isset($_GET['scope']) ? sanitize_key(wp_unslash($_GET['scope'])) : (function_exists('es_opt') ? (string) es_opt('header_search_scope', 'all') : 'all'));
+        $scope = in_array($scopeRaw, ['all', 'products', 'projects'], true) ? $scopeRaw : 'all';
+
         $includeProducts = ($scope === 'all' || $scope === 'products');
         $includeProjects = ($scope === 'all' || $scope === 'projects');
         $includePosts    = ($scope === 'all');
 
+        $fallbackImg = function_exists('es_fallback_image')
+            ? es_fallback_image()
+            : (function_exists('es_asset') ? es_asset('images/hero.jpg') : '');
+
         // 1. Query Products
-        if ($includeProducts) {
-            $prodQuery = new \WP_Query([
+        if ($includeProducts && post_type_exists('product')) {
+            $prodArgs = [
                 'post_type'          => 'product',
                 'post_status'        => 'publish',
+                'has_password'       => false,
                 'posts_per_page'     => 6,
                 'no_found_rows'      => true,
                 'es_search_variants' => $variants,
                 'suppress_filters'   => false,
-            ]);
+            ];
+
+            if (function_exists('wc_get_product_visibility_term_ids')) {
+                $visIds = wc_get_product_visibility_term_ids();
+                $hiddenTerms = array_values(array_filter([
+                    $visIds['exclude-from-search'] ?? 0,
+                    $visIds['exclude-from-catalog'] ?? 0,
+                ]));
+                if (!empty($hiddenTerms)) {
+                    $prodArgs['tax_query'] = [[
+                        'taxonomy' => 'product_visibility',
+                        'field'    => 'term_taxonomy_id',
+                        'terms'    => array_map('intval', $hiddenTerms),
+                        'operator' => 'NOT IN',
+                    ]];
+                }
+            }
+
+            $prodQuery = new \WP_Query($prodArgs);
 
             if ($prodQuery->have_posts()) {
                 while ($prodQuery->have_posts()) {
@@ -180,21 +192,20 @@ class SearchHandler {
                     $pId     = get_the_ID();
                     $product = function_exists('wc_get_product') ? wc_get_product($pId) : null;
 
-                    $priceHtml = 'استعلامی';
+                    $priceHtml = __('استعلامی', 'erfansanat');
                     if ($product) {
                         $rawPrice = $product->get_price();
                         if ($rawPrice !== '' && is_numeric($rawPrice)) {
                             $formattedPrice = number_format_i18n((float) $rawPrice);
-                            $priceHtml = (function_exists('es_to_persian_digits') ? es_to_persian_digits($formattedPrice) : $formattedPrice) . ' تومان';
+                            $priceHtml = (function_exists('es_fa_num') ? es_fa_num($formattedPrice) : $formattedPrice) . ' ' . __('تومان', 'erfansanat');
                         } else {
-                            $priceHtml = $product->get_price_html() ?: 'استعلامی';
+                            $priceHtml = wp_strip_all_tags($product->get_price_html()) ?: __('استعلامی', 'erfansanat');
                         }
                     }
 
-                    $cats = get_the_terms($pId, 'product_cat');
-                    $catName = (!empty($cats) && !is_wp_error($cats)) ? $cats[0]->name : 'تجهیزات روشنایی';
-
-                    $thumb = get_the_post_thumbnail_url($pId, 'medium') ?: (function_exists('es_asset') ? es_asset('images/placeholder.jpg') : '');
+                    $cats    = get_the_terms($pId, 'product_cat');
+                    $catName = (!empty($cats) && !is_wp_error($cats)) ? $cats[0]->name : __('تجهیزات روشنایی', 'erfansanat');
+                    $thumb   = get_the_post_thumbnail_url($pId, 'medium') ?: $fallbackImg;
 
                     $products[] = [
                         'id'        => $pId,
@@ -211,10 +222,11 @@ class SearchHandler {
         }
 
         // 2. Query Projects
-        if ($includeProjects) {
+        if ($includeProjects && post_type_exists('projects')) {
             $projQuery = new \WP_Query([
                 'post_type'          => 'projects',
                 'post_status'        => 'publish',
+                'has_password'       => false,
                 'posts_per_page'     => 6,
                 'no_found_rows'      => true,
                 'es_search_variants' => $variants,
@@ -224,16 +236,14 @@ class SearchHandler {
             if ($projQuery->have_posts()) {
                 while ($projQuery->have_posts()) {
                     $projQuery->the_post();
-                    $pId = get_the_ID();
-
-                    $cities = get_the_terms($pId, 'city');
+                    $pId      = get_the_ID();
+                    $cities   = get_the_terms($pId, 'city');
                     $cityName = (!empty($cities) && !is_wp_error($cities)) ? $cities[0]->name : '';
-
-                    $types = get_the_terms($pId, 'project_type');
-                    $typeName = (!empty($types) && !is_wp_error($types)) ? $types[0]->name : 'پروژه نورپردازی';
+                    $types    = get_the_terms($pId, 'project_type');
+                    $typeName = (!empty($types) && !is_wp_error($types)) ? $types[0]->name : __('پروژه نورپردازی', 'erfansanat');
 
                     $extra = $cityName ? ($cityName . ' · ' . $typeName) : $typeName;
-                    $thumb = get_the_post_thumbnail_url($pId, 'medium') ?: (function_exists('es_asset') ? es_asset('images/placeholder.jpg') : '');
+                    $thumb = get_the_post_thumbnail_url($pId, 'medium') ?: $fallbackImg;
 
                     $projects[] = [
                         'id'        => $pId,
@@ -249,11 +259,12 @@ class SearchHandler {
             }
         }
 
-        // 3. Query Blog Posts (fallback)
+        // 3. Query Blog Posts
         if ($includePosts) {
             $postQuery = new \WP_Query([
                 'post_type'          => 'post',
                 'post_status'        => 'publish',
+                'has_password'       => false,
                 'posts_per_page'     => 4,
                 'no_found_rows'      => true,
                 'es_search_variants' => $variants,
@@ -263,10 +274,10 @@ class SearchHandler {
             if ($postQuery->have_posts()) {
                 while ($postQuery->have_posts()) {
                     $postQuery->the_post();
-                    $pId = get_the_ID();
-                    $cats = get_the_category($pId);
-                    $catName = !empty($cats) ? $cats[0]->name : 'وبلاگ';
-                    $thumb = get_the_post_thumbnail_url($pId, 'medium') ?: (function_exists('es_asset') ? es_asset('images/placeholder.jpg') : '');
+                    $pId     = get_the_ID();
+                    $cats    = get_the_category($pId);
+                    $catName = !empty($cats) ? $cats[0]->name : __('وبلاگ', 'erfansanat');
+                    $thumb   = get_the_post_thumbnail_url($pId, 'medium') ?: $fallbackImg;
 
                     $posts[] = [
                         'id'        => $pId,
@@ -281,10 +292,8 @@ class SearchHandler {
             }
         }
 
-        // Clean up filter
         remove_filter('posts_search', [$this, 'filterPostsSearchByVariants'], 10);
 
-        // Sort items so exact title matches rank above content-only matches
         $sortByTitle = function ($a, $b) use ($variants) {
             $aMatch = false;
             $bMatch = false;

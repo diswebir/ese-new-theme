@@ -7,32 +7,64 @@
 
 defined('ABSPATH') || exit;
 ?><!doctype html>
-<html <?php language_attributes(); ?> dir="rtl">
+<html <?php language_attributes(); ?>>
 <head>
     <meta charset="<?php bloginfo('charset'); ?>" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <?php
-    $postId = is_singular() ? get_the_ID() : 0;
-    $hrefFa = $postId ? get_post_meta($postId, 'hrefmeta_fa', true) : '';
-    $hrefEn = $postId ? get_post_meta($postId, 'hrefmeta_en', true) : '';
-    $hrefAr = $postId ? get_post_meta($postId, 'hrefmeta_ar', true) : '';
+    $hreflangEnabled = function_exists('es_is_on') ? es_is_on('hreflang_enable', true) : true;
+    if ($hreflangEnabled && !is_404() && !is_search() && apply_filters('erfansanat_enable_hreflang', true)) {
+        $hrefFa = '';
+        $hrefEn = '';
+        $hrefAr = '';
 
-    if (empty($hrefFa)) {
-        $hrefFa = is_singular() ? get_permalink($postId) : home_url('/');
-    }
-    if (empty($hrefEn)) {
-        $hrefEn = home_url('/en/');
-    }
-    if (empty($hrefAr)) {
-        $hrefAr = home_url('/ar/');
+        if (is_singular()) {
+            $postId = get_the_ID();
+            $hrefFa = (string) get_post_meta($postId, 'hrefmeta_fa', true);
+            $hrefEn = (string) get_post_meta($postId, 'hrefmeta_en', true);
+            $hrefAr = (string) get_post_meta($postId, 'hrefmeta_ar', true);
+            if (empty($hrefFa)) {
+                $hrefFa = get_permalink($postId) ?: '';
+            }
+        } elseif (is_tax() || is_category() || is_tag()) {
+            $termId = get_queried_object_id();
+            if ($termId) {
+                $hrefFa = (string) get_term_meta($termId, 'hrefmeta_fa', true);
+                $hrefEn = (string) get_term_meta($termId, 'hrefmeta_en', true);
+                $hrefAr = (string) get_term_meta($termId, 'hrefmeta_ar', true);
+                if (empty($hrefFa)) {
+                    $termLink = get_term_link($termId);
+                    if (!is_wp_error($termLink)) {
+                        $hrefFa = $termLink;
+                    }
+                }
+            }
+        } elseif (is_front_page()) {
+            $hrefFa = home_url('/');
+        } elseif (function_exists('is_shop') && is_shop()) {
+            $shopId = function_exists('wc_get_page_id') ? wc_get_page_id('shop') : 0;
+            $hrefFa = $shopId > 0 ? get_permalink($shopId) : home_url('/shop/');
+        } elseif (is_post_type_archive('projects')) {
+            $hrefFa = get_post_type_archive_link('projects') ?: home_url('/projects/');
+        } elseif (is_home()) {
+            $hrefFa = function_exists('es_get_blog_url') ? es_get_blog_url() : home_url('/');
+        } else {
+            global $wp;
+            $req = isset($wp->request) ? trim((string) $wp->request, '/') : '';
+            $hrefFa = home_url($req ? '/' . $req . '/' : '/');
+        }
+
+        if (!empty($hrefFa)) {
+            echo '<link rel="alternate" hreflang="fa" href="' . esc_url($hrefFa) . "\" />\n";
+        }
+        if (!empty($hrefEn)) {
+            echo '<link rel="alternate" hreflang="en" href="' . esc_url($hrefEn) . "\" />\n";
+        }
+        if (!empty($hrefAr)) {
+            echo '<link rel="alternate" hreflang="ar" href="' . esc_url($hrefAr) . "\" />\n";
+        }
     }
     ?>
-    <link rel="alternate" hreflang="fa" href="<?php echo esc_url($hrefFa); ?>" />
-    <link rel="alternate" hreflang="en" href="<?php echo esc_url($hrefEn); ?>" />
-    <link rel="alternate" hreflang="ar" href="<?php echo esc_url($hrefAr); ?>" />
-    <meta name="hreflang:fa" content="<?php echo esc_url($hrefFa); ?>" />
-    <meta name="hreflang:en" content="<?php echo esc_url($hrefEn); ?>" />
-    <meta name="hreflang:ar" content="<?php echo esc_url($hrefAr); ?>" />
     <?php wp_head(); ?>
 </head>
 <body <?php body_class('bg-[#f6f8f7] text-[#1e293b] antialiased'); ?>>

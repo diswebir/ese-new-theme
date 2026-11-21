@@ -4,10 +4,16 @@
  *
  * Shows account overview, metric cards, quick actions, and recent orders.
  *
- * @package ErfanSanat\Theme
+ * This template can be overridden by copying it to yourtheme/woocommerce/myaccount/dashboard.php.
+ *
+ * @see     https://woocommerce.com/document/template-structure/
+ * @package WooCommerce\Templates
+ * @version 4.4.0
  */
 
-defined('ABSPATH') || exit;
+if (!defined('ABSPATH')) {
+    exit;
+}
 
 $currentUserId = get_current_user_id();
 $currentUser   = $current_user ?? wp_get_current_user();
@@ -61,7 +67,7 @@ $recentOrders = function_exists('wc_get_orders') ? wc_get_orders([
     <!-- Metric Cards Grid (BUG-ACC-01) -->
     <div class="grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4 es-account-metrics">
         <!-- Metric 1: Total Orders -->
-        <a href="<?php echo esc_url(wc_get_account_endpoint_url('orders')); ?>" class="group block rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md cursor-pointer">
+        <a href="<?php echo esc_url(es_wc_account_url('orders')); ?>" class="group block rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md cursor-pointer">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-slate-500 transition-colors group-hover:text-emerald-700">کل سفارش‌ها</span>
                 <span class="grid h-8 w-8 place-items-center rounded-xl bg-emerald-50 text-emerald-700 transition-transform duration-200 group-hover:scale-110">
@@ -75,7 +81,7 @@ $recentOrders = function_exists('wc_get_orders') ? wc_get_orders([
         </a>
 
         <!-- Metric 2: Active Orders -->
-        <a href="<?php echo esc_url(wc_get_account_endpoint_url('orders')); ?>" class="group block rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-300 hover:shadow-md cursor-pointer">
+        <a href="<?php echo esc_url(es_wc_account_url('orders')); ?>" class="group block rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-300 hover:shadow-md cursor-pointer">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-slate-500 transition-colors group-hover:text-amber-700">سفارش‌های در جریان</span>
                 <span class="grid h-8 w-8 place-items-center rounded-xl bg-amber-50 text-amber-700 transition-transform duration-200 group-hover:scale-110">
@@ -89,7 +95,7 @@ $recentOrders = function_exists('wc_get_orders') ? wc_get_orders([
         </a>
 
         <!-- Metric 3: Downloads -->
-        <a href="<?php echo esc_url(wc_get_account_endpoint_url('downloads')); ?>" class="group block rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-md cursor-pointer">
+        <a href="<?php echo esc_url(es_wc_account_url('downloads')); ?>" class="group block rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-md cursor-pointer">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-slate-500 transition-colors group-hover:text-teal-700">اسناد فنی و کاتالوگ</span>
                 <span class="grid h-8 w-8 place-items-center rounded-xl bg-teal-50 text-teal-700 transition-transform duration-200 group-hover:scale-110">
@@ -103,7 +109,7 @@ $recentOrders = function_exists('wc_get_orders') ? wc_get_orders([
         </a>
 
         <!-- Metric 4: Shipping Destination -->
-        <a href="<?php echo esc_url(wc_get_account_endpoint_url('edit-address')); ?>" class="group block rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md cursor-pointer">
+        <a href="<?php echo esc_url(es_wc_account_url('edit-address')); ?>" class="group block rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md cursor-pointer">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-slate-500 transition-colors group-hover:text-emerald-700">مقصد تحویل بار</span>
                 <span class="grid h-8 w-8 place-items-center rounded-xl bg-emerald-50 text-emerald-700 transition-transform duration-200 group-hover:scale-110">
@@ -132,7 +138,7 @@ $recentOrders = function_exists('wc_get_orders') ? wc_get_orders([
             </a>
 
             <!-- Action 2: Downloads -->
-            <a href="<?php echo esc_url(wc_get_account_endpoint_url('downloads')); ?>" class="es-quick-action-card">
+            <a href="<?php echo esc_url(es_wc_account_url('downloads')); ?>" class="es-quick-action-card">
                 <span class="es-quick-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                 </span>
@@ -143,7 +149,7 @@ $recentOrders = function_exists('wc_get_orders') ? wc_get_orders([
             </a>
 
             <!-- Action 3: Edit Address -->
-            <a href="<?php echo esc_url(wc_get_account_endpoint_url('edit-address')); ?>" class="es-quick-action-card">
+            <a href="<?php echo esc_url(es_wc_account_url('edit-address')); ?>" class="es-quick-action-card">
                 <span class="es-quick-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                 </span>
@@ -154,7 +160,7 @@ $recentOrders = function_exists('wc_get_orders') ? wc_get_orders([
             </a>
 
             <!-- Action 4: Edit Account -->
-            <a href="<?php echo esc_url(wc_get_account_endpoint_url('edit-account')); ?>" class="es-quick-action-card">
+            <a href="<?php echo esc_url(es_wc_account_url('edit-account')); ?>" class="es-quick-action-card">
                 <span class="es-quick-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                 </span>
@@ -176,7 +182,7 @@ $recentOrders = function_exists('wc_get_orders') ? wc_get_orders([
                 <h3 class="text-sm font-black text-slate-900">سفارش‌های اخیر شما</h3>
             </div>
             <?php if (!empty($recentOrders)) : ?>
-                <a href="<?php echo esc_url(wc_get_account_endpoint_url('orders')); ?>" class="inline-flex items-center gap-1 text-xs font-extrabold text-emerald-700 hover:underline">
+                <a href="<?php echo esc_url(es_wc_account_url('orders')); ?>" class="inline-flex items-center gap-1 text-xs font-extrabold text-emerald-700 hover:underline">
                     <span>مشاهده همه</span>
                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5"><path d="m15 18-6-6 6-6"></path></svg>
                 </a>
@@ -200,7 +206,7 @@ $recentOrders = function_exists('wc_get_orders') ? wc_get_orders([
                             $orderId     = $order->get_id();
                             $orderNumber = $order->get_order_number();
                             $statusSlug  = $order->get_status();
-                            $statusName  = wc_get_order_status_name($statusSlug);
+                            $statusName  = es_wc_order_status_name($statusSlug);
                             $persianStatusMap = [
                                 'completed'  => 'تکمیل و تحویل شده',
                                 'processing' => 'در حال ساخت در کارخانه',

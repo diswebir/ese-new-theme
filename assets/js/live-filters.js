@@ -19,6 +19,24 @@
         };
     }
 
+    function sanitizeAndParseNodes(htmlString) {
+        if (!htmlString) return [];
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(String(htmlString), 'text/html');
+        doc.querySelectorAll('script, iframe, object, embed').forEach(el => el.remove());
+        doc.querySelectorAll('*').forEach(el => {
+            Array.from(el.attributes).forEach(attr => {
+                const name = attr.name.toLowerCase();
+                if (name.startsWith('on')) {
+                    el.removeAttribute(attr.name);
+                } else if ((name === 'href' || name === 'src') && /^\s*(javascript|data|vbscript):/i.test(attr.value)) {
+                    el.removeAttribute(attr.name);
+                }
+            });
+        });
+        return Array.from(doc.body.childNodes).map(node => document.importNode(node, true));
+    }
+
     // 1. Live Search Modal / Header Handling
     function initLiveSearch() {
         const searchInputs = document.querySelectorAll('input[type="text"][name="s"], #product-sidebar-search');
@@ -26,7 +44,7 @@
         searchInputs.forEach(input => {
             input.addEventListener('input', debounce(function() {
                 const term = this.value.trim();
-                if (term.length < 2) return;
+                if (term.length < 3) return;
 
                 const formData = new FormData();
                 formData.append('action', 'es_live_search');
@@ -55,9 +73,12 @@
         const archiveContainer = document.querySelector('[data-products-archive="true"]');
         if (!archiveContainer) return;
 
-        const gridContainer = archiveContainer.querySelector('.grid.grid-cols-1');
-        const countSpan     = document.querySelector('[data-product-count="true"]');
-        const searchInput   = document.querySelector('#product-sidebar-search');
+        const gridContainer       = archiveContainer.querySelector('.grid.grid-cols-1');
+        const paginationContainer = archiveContainer.querySelector('.navigation.pagination')
+            ? archiveContainer.querySelector('.navigation.pagination').parentElement
+            : archiveContainer.querySelector('[data-products-pagination="true"]');
+        const countSpan           = document.querySelector('[data-product-count="true"]');
+        const searchInput         = document.querySelector('#product-sidebar-search');
 
         function fetchFilteredProducts(params) {
             const formData = new FormData();
@@ -77,7 +98,14 @@
             .then(data => {
                 if (gridContainer) gridContainer.style.opacity = '1';
                 if (data.success && data.data) {
-                    if (gridContainer) gridContainer.innerHTML = data.data.html;
+                    if (gridContainer) {
+                        const nodes = sanitizeAndParseNodes(data.data.html || '');
+                        gridContainer.replaceChildren(...nodes);
+                    }
+                    if (paginationContainer) {
+                        const pagNodes = sanitizeAndParseNodes(data.data.pagination || '');
+                        paginationContainer.replaceChildren(...pagNodes);
+                    }
                     if (countSpan) countSpan.textContent = data.data.count;
 
                     // Update URL without refresh
@@ -99,6 +127,23 @@
             searchInput.addEventListener('input', debounce(function() {
                 fetchFilteredProducts({ s: this.value.trim() });
             }, 400));
+        }
+
+        if (paginationContainer) {
+            paginationContainer.addEventListener('click', function(e) {
+                const link = e.target.closest('a.page-numbers');
+                if (!link) return;
+                const href = link.getAttribute('href') || '';
+                const match = href.match(/#page-(\d+)/);
+                if (match) {
+                    e.preventDefault();
+                    fetchFilteredProducts({
+                        s: searchInput ? searchInput.value.trim() : '',
+                        paged: parseInt(match[1], 10),
+                        updateUrl: false,
+                    });
+                }
+            });
         }
     }
 

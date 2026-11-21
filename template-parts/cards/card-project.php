@@ -39,9 +39,9 @@ if (empty($finishTimeRaw)) {
     $finishTimeRaw = get_the_date('Y', $projectId);
 }
 
-// Convert English digits to Persian digits
-$toFa = function($str) {
-    return str_replace(['0','1','2','3','4','5','6','7','8','9'], ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'], (string)$str);
+// Convert English digits to Persian digits via shared helper
+$toFa = static function ($str): string {
+    return function_exists('es_fa_num') ? es_fa_num((string) $str) : (string) $str;
 };
 
 $jalaliMonths = [

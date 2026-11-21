@@ -74,7 +74,7 @@ $check(
 // 5. Check Header user button has icon only (no text label)
 $headerPhp = file_get_contents(dirname(__DIR__) . '/template-parts/header/site-header.php');
 $hasNoTextInHeaderUserBtn = !str_contains($headerPhp, '<span class="hidden xl:inline">پنل کاربری</span>');
-$hasIconUserBtn = str_contains($headerPhp, 'lucide-user') && str_contains($headerPhp, 'title="پنل کاربری و سفارشات"');
+$hasIconUserBtn = str_contains($headerPhp, 'lucide-user') && (str_contains($headerPhp, '$accountLabel') || str_contains($headerPhp, 'data-account-style'));
 
 $check(
     $hasNoTextInHeaderUserBtn && $hasIconUserBtn,

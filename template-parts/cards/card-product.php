@@ -26,7 +26,7 @@ if (empty($subtitle)) {
 }
 
 // IP rating (Only in Style 1)
-$ipRating = $args['ip'] ?? 'IP68';
+$ipRating = $args['ip'] ?? '';
 if ($product) {
     $ipTerm = $product->get_attribute('pa_ip-rating');
     if ($ipTerm) {

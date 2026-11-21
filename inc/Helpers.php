@@ -7,6 +7,10 @@
 
 defined('ABSPATH') || exit;
 
+if (!defined('ES_OPTIONS_SCHEMA_VERSION')) {
+    define('ES_OPTIONS_SCHEMA_VERSION', '2.0.0');
+}
+
 if (!function_exists('es_clear_options_cache')) {
     /**
      * Clear in-memory static cache for theme options.
@@ -16,12 +20,101 @@ if (!function_exists('es_clear_options_cache')) {
     }
 }
 
+if (!function_exists('es_maybe_migrate_options')) {
+    /**
+     * Run one-time, idempotent theme options migration & cleanup (schema v2.0.0).
+     * Never writes on 2nd run once version option matches.
+     *
+     * @param bool $force Re-run migration regardless of stored schema version.
+     * @return bool True if DB mutation occurred, false otherwise.
+     */
+    function es_maybe_migrate_options(bool $force = false): bool {
+        if (!function_exists('get_option') || !function_exists('update_option')) {
+            return false;
+        }
+
+        if (!$force && get_option('ese_theme_options_schema_version', '') === ES_OPTIONS_SCHEMA_VERSION) {
+            return false;
+        }
+
+        $mutated  = false;
+        $savedNew = get_option('ese_theme_options', null);
+
+        if (is_array($savedNew)) {
+            $options = $savedNew;
+        } else {
+            $savedOld = get_option('erfansanat_theme_options', []);
+            $options  = is_array($savedOld) ? $savedOld : [];
+            if (!empty($options)) {
+                $mutated = true;
+            }
+        }
+
+        // Remove obsolete SMS options per DEC-003 (moved to plugin layer)
+        foreach (array_keys($options) as $k) {
+            if (is_string($k) && str_starts_with($k, 'sms_')) {
+                unset($options[$k]);
+                $mutated = true;
+            }
+        }
+
+        // Repair legacy corrupted prefixes
+        if (isset($options['logo_width']) && is_string($options['logo_width']) && str_starts_with($options['logo_width'], 'http://')) {
+            $options['logo_width'] = absint(str_replace('http://', '', $options['logo_width'])) ?: 140;
+            $mutated = true;
+        }
+        if (isset($options['topbar_link_text']) && is_string($options['topbar_link_text']) && str_starts_with($options['topbar_link_text'], 'http://')) {
+            $options['topbar_link_text'] = str_replace('http://', '', $options['topbar_link_text']);
+            $mutated = true;
+        }
+        if (!empty($options['hero_category_cards']) && is_array($options['hero_category_cards'])) {
+            foreach ($options['hero_category_cards'] as $idx => $card) {
+                if (is_array($card) && isset($card['icon']) && is_string($card['icon']) && preg_match('#^https?://([a-z0-9_-]+)$#i', $card['icon'], $m)) {
+                    $options['hero_category_cards'][$idx]['icon'] = $m[1];
+                    $mutated = true;
+                }
+            }
+        }
+        if (isset($options['hero_video_url']) && $options['hero_video_url'] === 'images/hero-video.mp4') {
+            $staticPath = function_exists('get_theme_file_path') ? get_theme_file_path('assets/images/hero-video.mp4') : '';
+            if ($staticPath === '' || !file_exists($staticPath)) {
+                $options['hero_video_url'] = '';
+                $mutated = true;
+            }
+        }
+
+        // Consolidate shadowed legacy keys into canonical schema keys when canonical key is empty/unset
+        $shadowMap = [
+            'specs_tab_title'        => 'spd_specs',
+            'projects_archive_title' => 'arc_prj_title',
+            'projects_archive_desc'  => 'arc_prj_desc',
+            'project_inquiry_cta'    => 'spr_btn',
+        ];
+        foreach ($shadowMap as $legacyKey => $canonicalKey) {
+            if (!empty($options[$legacyKey]) && empty($options[$canonicalKey])) {
+                $options[$canonicalKey] = $options[$legacyKey];
+                $mutated = true;
+            }
+        }
+
+        if ($mutated || !is_array($savedNew)) {
+            update_option('ese_theme_options', $options);
+        }
+
+        update_option('ese_theme_options_schema_version', ES_OPTIONS_SCHEMA_VERSION, false);
+        es_clear_options_cache();
+
+        return $mutated;
+    }
+}
+
 if (!function_exists('es_option')) {
     /**
      * Get theme option with static in-memory caching and dot notation support.
+     * Pure read path (never triggers update_option).
      *
-     * @param string $key Option key (supports dot notation, e.g., 'header.logo').
-     * @param mixed $default Default fallback value if option is not set.
+     * @param string $key     Option key (supports dot notation, e.g., 'header.logo').
+     * @param mixed  $default Default fallback value if option is not set.
      * @return mixed
      */
     function es_option(string $key = '', mixed $default = null): mixed {
@@ -34,40 +127,21 @@ if (!function_exists('es_option')) {
 
         if ($options === null) {
             $savedNew = function_exists('get_option') ? get_option('ese_theme_options', null) : null;
-            if ($savedNew !== null && is_array($savedNew)) {
+            if (is_array($savedNew)) {
                 $options = $savedNew;
             } else {
-                // Fallback and migrate from legacy key if available
                 $savedOld = function_exists('get_option') ? get_option('erfansanat_theme_options', []) : [];
-                $options = is_array($savedOld) ? $savedOld : [];
-                if (!empty($options) && function_exists('update_option')) {
-                    update_option('ese_theme_options', $options);
-                }
-            }
-
-            // Auto-repair legacy corrupted values (BUG-OPT-47)
-            $needsRepair = false;
-            if (isset($options['logo_width']) && is_string($options['logo_width']) && str_starts_with($options['logo_width'], 'http://')) {
-                $options['logo_width'] = absint(str_replace('http://', '', $options['logo_width'])) ?: 140;
-                $needsRepair = true;
-            }
-            if (isset($options['topbar_link_text']) && is_string($options['topbar_link_text']) && str_starts_with($options['topbar_link_text'], 'http://')) {
-                $options['topbar_link_text'] = str_replace('http://', '', $options['topbar_link_text']);
-                $needsRepair = true;
-            }
-            if ($needsRepair && function_exists('update_option')) {
-                update_option('ese_theme_options', $options);
+                $options  = is_array($savedOld) ? $savedOld : [];
             }
         }
 
-        if (empty($key)) {
+        if ($key === '') {
             return $options;
         }
 
-        // Support dot notation for nested options
         if (str_contains($key, '.')) {
             $segments = explode('.', $key);
-            $current = $options;
+            $current  = $options;
 
             foreach ($segments as $segment) {
                 if (is_array($current) && array_key_exists($segment, $current)) {
@@ -77,21 +151,16 @@ if (!function_exists('es_option')) {
                 }
             }
 
-            return ($current !== null && $current !== '') ? $current : $default;
+            return $current !== null ? $current : $default;
         }
 
-        if (array_key_exists($key, $options)) {
-            $val = $options[$key];
-            // If option exists in saved theme options, respect the stored value even if cleared/empty string.
-            if ($val !== null) {
-                return $val;
-            }
+        if (array_key_exists($key, $options) && $options[$key] !== null) {
+            return $options[$key];
         }
 
-        // Schema default fallback if default not explicitly given
         if ($default === null && class_exists('\ErfanSanat\Theme\Admin\OptionsSchema')) {
             $schemaDefaults = \ErfanSanat\Theme\Admin\OptionsSchema::getDefaults();
-            if (isset($schemaDefaults[$key])) {
+            if (array_key_exists($key, $schemaDefaults)) {
                 return $schemaDefaults[$key];
             }
         }
@@ -103,10 +172,6 @@ if (!function_exists('es_option')) {
 if (!function_exists('es_opt')) {
     /**
      * Alias for es_option.
-     *
-     * @param string $key
-     * @param mixed $default
-     * @return mixed
      */
     function es_opt(string $key = '', mixed $default = null): mixed {
         return es_option($key, $default);
@@ -116,46 +181,42 @@ if (!function_exists('es_opt')) {
 if (!function_exists('es_is_on')) {
     /**
      * Check if a toggle option is enabled (true/1).
-     *
-     * @param string $key
-     * @param bool $default
-     * @return bool
+     * Properly distinguishes explicit '0'/false/'off'/'no' from unset keys.
      */
-    function es_is_on(string $key, bool $default = true): bool {
+    function es_is_on(string $key, bool $default = false): bool {
         $val = es_opt($key, null);
-        if ($val === null) {
+        if ($val === null || $val === '') {
             return $default;
         }
-        return !empty($val) && (string) $val !== '0';
+        if (is_bool($val)) {
+            return $val;
+        }
+        $normalized = strtolower(trim((string) $val));
+        return !in_array($normalized, ['0', 'false', 'off', 'no'], true);
     }
 }
 
 if (!function_exists('es_rows')) {
     /**
      * Get repeater option rows as array.
-     *
-     * @param string $key
-     * @param array $default
-     * @return array
+     * Respects deliberately emptied repeaters (returns [] rather than reverting to defaults).
      */
     function es_rows(string $key, array $default = []): array {
         $val = es_opt($key, $default);
         if (is_string($val)) {
+            if (trim($val) === '') {
+                return [];
+            }
             $decoded = json_decode($val, true);
             $val = is_array($decoded) ? $decoded : [];
         }
-        return is_array($val) ? $val : $default;
+        return is_array($val) ? array_values($val) : $default;
     }
 }
 
 if (!function_exists('es_row')) {
     /**
      * Get a field value from a repeater row.
-     *
-     * @param array $row
-     * @param string $key
-     * @param mixed $default
-     * @return mixed
      */
     function es_row(array $row, string $key, mixed $default = ''): mixed {
         return isset($row[$key]) && $row[$key] !== '' ? $row[$key] : $default;
@@ -165,10 +226,6 @@ if (!function_exists('es_row')) {
 if (!function_exists('es_clean_phone')) {
     /**
      * Clean and standardize telephone number for tel: links.
-     * Converts Persian and Arabic digits to ASCII digits and preserves + for international dialing.
-     *
-     * @param string $phone
-     * @return string
      */
     function es_clean_phone(string $phone): string {
         if (empty($phone)) {
@@ -179,17 +236,13 @@ if (!function_exists('es_clean_phone')) {
         $latin   = ['0','1','2','3','4','5','6','7','8','9'];
         $phone   = str_replace($persian, $latin, $phone);
         $phone   = str_replace($arabic, $latin, $phone);
-        return preg_replace('/[^0-9+]/', '', $phone);
+        return (string) preg_replace('/[^0-9+]/', '', $phone);
     }
 }
 
 if (!function_exists('es_set_option')) {
     /**
-     * Programmatically update a theme option.
-     *
-     * @param string $key
-     * @param mixed $value
-     * @return bool
+     * Programmatically update a single theme option and invalidate static cache.
      */
     function es_set_option(string $key, mixed $value): bool {
         $options = function_exists('get_option') ? get_option('ese_theme_options', []) : [];
@@ -200,16 +253,13 @@ if (!function_exists('es_set_option')) {
         $options[$key] = $value;
         $result = update_option('ese_theme_options', $options);
         es_clear_options_cache();
-        return $result;
+        return (bool) $result;
     }
 }
 
 if (!function_exists('es_fa_num')) {
     /**
      * Convert Latin or Arabic digits in string/number to Persian digits.
-     *
-     * @param string|int|float $input
-     * @return string
      */
     function es_fa_num(string|int|float $input): string {
         $latin   = ['0','1','2','3','4','5','6','7','8','9'];
@@ -221,14 +271,163 @@ if (!function_exists('es_fa_num')) {
     }
 }
 
+if (!function_exists('es_to_persian_digits')) {
+    /**
+     * Convert Latin or Arabic digits to Persian digits (direct wrapper around es_fa_num).
+     */
+    function es_to_persian_digits(string|int|float $input): string {
+        return es_fa_num($input);
+    }
+}
+
+if (!function_exists('es_is_wc_active')) {
+    /**
+     * Check if WooCommerce is active and loaded.
+     */
+    function es_is_wc_active(): bool {
+        return class_exists('WooCommerce');
+    }
+}
+
+if (!function_exists('es_wc_cart_count')) {
+    /**
+     * Safely get current WooCommerce cart items count.
+     */
+    function es_wc_cart_count(): int {
+        return (function_exists('WC') && WC()->cart) ? (int) WC()->cart->get_cart_contents_count() : 0;
+    }
+}
+
+if (!function_exists('es_wc_cart_subtotal')) {
+    /**
+     * Safely get formatted WooCommerce cart subtotal.
+     */
+    function es_wc_cart_subtotal(): string {
+        if (function_exists('WC') && WC()->cart) {
+            return (string) WC()->cart->get_cart_subtotal();
+        }
+        return '۰ تومان';
+    }
+}
+
+if (!function_exists('es_wc_cart_url')) {
+    /**
+     * Safely get WooCommerce cart URL.
+     */
+    function es_wc_cart_url(): string {
+        return function_exists('wc_get_cart_url') ? wc_get_cart_url() : (function_exists('home_url') ? home_url('/cart/') : '/cart/');
+    }
+}
+
+if (!function_exists('es_wc_checkout_url')) {
+    /**
+     * Safely get WooCommerce checkout URL.
+     */
+    function es_wc_checkout_url(): string {
+        return function_exists('wc_get_checkout_url') ? wc_get_checkout_url() : (function_exists('home_url') ? home_url('/checkout/') : '/checkout/');
+    }
+}
+
+if (!function_exists('es_wc_account_url')) {
+    /**
+     * Safely get WooCommerce My Account URL or specific endpoint URL.
+     */
+    function es_wc_account_url(string $endpoint = ''): string {
+        if (function_exists('wc_get_account_endpoint_url') && $endpoint !== '') {
+            return wc_get_account_endpoint_url($endpoint);
+        }
+        if (function_exists('wc_get_page_permalink')) {
+            $base = wc_get_page_permalink('myaccount');
+            return $endpoint !== '' ? rtrim($base, '/') . '/' . ltrim($endpoint, '/') : $base;
+        }
+        $fallback = function_exists('home_url') ? home_url('/my-account/') : '/my-account/';
+        return $endpoint !== '' ? rtrim($fallback, '/') . '/' . ltrim($endpoint, '/') : $fallback;
+    }
+}
+
+if (!function_exists('es_wc_page_url')) {
+    /**
+     * Safely get WooCommerce page permalink.
+     */
+    function es_wc_page_url(string $page, string $fallback = ''): string {
+        if (function_exists('wc_get_page_permalink')) {
+            $url = wc_get_page_permalink($page);
+            if (!empty($url)) {
+                return $url;
+            }
+        }
+        if ($fallback !== '') {
+            return $fallback;
+        }
+        return function_exists('home_url') ? home_url('/' . ltrim($page, '/') . '/') : '/' . ltrim($page, '/');
+    }
+}
+
+if (!function_exists('es_wc_product')) {
+    /**
+     * Safely get a WooCommerce product instance.
+     */
+    function es_wc_product(int|WP_Post|null $product = null): mixed {
+        if (function_exists('wc_get_product')) {
+            return wc_get_product($product);
+        }
+        return null;
+    }
+}
+
+if (!function_exists('es_wc_endpoint_url')) {
+    /**
+     * Safely get endpoint URL for WooCommerce endpoints.
+     */
+    function es_wc_endpoint_url(string $endpoint, string $value = '', string $permalink = ''): string {
+        if (function_exists('wc_get_endpoint_url')) {
+            return wc_get_endpoint_url($endpoint, $value, $permalink);
+        }
+        if ($permalink === '') {
+            $permalink = function_exists('home_url') ? home_url('/my-account/') : '/my-account/';
+        }
+        return rtrim($permalink, '/') . '/' . trim($endpoint, '/') . ($value !== '' ? '/' . trim($value, '/') : '');
+    }
+}
+
+if (!function_exists('es_wc_format_price')) {
+    /**
+     * Safely format price using WooCommerce or fallback.
+     */
+    function es_wc_format_price(float|int|string $price, array $args = []): string {
+        if (function_exists('wc_price') && is_numeric($price)) {
+            return wc_price((float) $price, $args);
+        }
+        $val = is_numeric($price) ? number_format((float) $price) : (string) $price;
+        return (function_exists('es_to_persian_digits') ? es_to_persian_digits($val) : $val) . ' تومان';
+    }
+}
+
+if (!function_exists('es_wc_order_status_name')) {
+    /**
+     * Safely get localized order status name.
+     */
+    function es_wc_order_status_name(string $status): string {
+        if (function_exists('wc_get_order_status_name')) {
+            return wc_get_order_status_name($status);
+        }
+        $map = [
+            'completed'  => 'تکمیل شده',
+            'processing' => 'در حال انجام',
+            'on-hold'    => 'در انتظار بررسی',
+            'pending'    => 'در انتظار پرداخت',
+            'cancelled'  => 'لغو شده',
+            'refunded'   => 'مسترد شده',
+            'failed'     => 'ناموفق',
+        ];
+        $clean = str_replace('wc-', '', $status);
+        return $map[$clean] ?? $status;
+    }
+}
+
 if (!function_exists('es_gregorian_to_jalali')) {
     /**
      * Convert Gregorian date to Jalali (Solar Hijri) date array [year, month, day].
-     *
-     * @param int $gy
-     * @param int $gm
-     * @param int $gd
-     * @return array [year, month, day]
      */
     function es_gregorian_to_jalali(int $gy, int $gm, int $gd): array {
         $g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
@@ -240,20 +439,20 @@ if (!function_exists('es_gregorian_to_jalali')) {
             $gy -= 621;
         }
         $gy2 = ($gm > 2) ? ($gy + 1) : $gy;
-        $days = (365 * $gy) + (int)(($gy2 + 3) / 4) - (int)(($gy2 + 99) / 100) + (int)(($gy2 + 399) / 400) - 80 + $gd + $g_d_m[$gm - 1];
-        $jy += 33 * (int)($days / 12053);
+        $days = (365 * $gy) + (int) (($gy2 + 3) / 4) - (int) (($gy2 + 99) / 100) + (int) (($gy2 + 399) / 400) - 80 + $gd + $g_d_m[$gm - 1];
+        $jy += 33 * (int) ($days / 12053);
         $days %= 12053;
-        $jy += 4 * (int)($days / 1461);
+        $jy += 4 * (int) ($days / 1461);
         $days %= 1461;
         if ($days > 365) {
-            $jy += (int)(($days - 1) / 365);
+            $jy += (int) (($days - 1) / 365);
             $days = ($days - 1) % 365;
         }
         if ($days < 186) {
-            $jm = 1 + (int)($days / 31);
+            $jm = 1 + (int) ($days / 31);
             $jd = 1 + ($days % 31);
         } else {
-            $jm = 7 + (int)(($days - 186) / 30);
+            $jm = 7 + (int) (($days - 186) / 30);
             $jd = 1 + (($days - 186) % 30);
         }
         return [$jy, $jm, $jd];
@@ -262,41 +461,39 @@ if (!function_exists('es_gregorian_to_jalali')) {
 
 if (!function_exists('es_persian_date')) {
     /**
-     * Format a timestamp or date string into standard Persian (Jalali) date.
-     *
-     * @param int|string $timestamp
-     * @param string $format 'j F Y' | 'F Y' | 'Y'
-     * @return string
+     * Format a timestamp or date string into standard Persian (Jalali) date respecting WP timezone.
      */
     function es_persian_date(int|string $timestamp = 'now', string $format = 'j F Y'): string {
-        if (is_string($timestamp) && !is_numeric($timestamp)) {
-            $ts = strtotime($timestamp);
+        if ($timestamp === 'now' || $timestamp === '') {
+            $ts = function_exists('current_time') ? (int) current_time('timestamp') : time();
+        } elseif (is_string($timestamp) && !is_numeric($timestamp)) {
+            $ts = strtotime($timestamp) ?: time();
         } else {
-            $ts = (int) $timestamp;
-        }
-        if (!$ts) {
-            $ts = time();
+            $ts = (int) $timestamp ?: time();
         }
 
-        $gy = (int) date('Y', $ts);
-        $gm = (int) date('n', $ts);
-        $gd = (int) date('j', $ts);
+        if (function_exists('wp_date')) {
+            $gy = (int) wp_date('Y', $ts);
+            $gm = (int) wp_date('n', $ts);
+            $gd = (int) wp_date('j', $ts);
+        } else {
+            $gy = (int) gmdate('Y', $ts);
+            $gm = (int) gmdate('n', $ts);
+            $gd = (int) gmdate('j', $ts);
+        }
 
         [$jy, $jm, $jd] = es_gregorian_to_jalali($gy, $gm, $gd);
 
         $months = [
             1 => 'فروردین', 2 => 'اردیبهشت', 3 => 'خرداد', 4 => 'تیر',
             5 => 'مرداد', 6 => 'شهریور', 7 => 'مهر', 8 => 'آبان',
-            9 => 'آذر', 10 => 'دی', 11 => 'بهمن', 12 => 'اسفند'
+            9 => 'آذر', 10 => 'دی', 11 => 'بهمن', 12 => 'اسفند',
         ];
 
-        $faDay = es_fa_num($jd);
-        $faYear = es_fa_num($jy);
+        $faDay     = es_fa_num($jd);
+        $faYear    = es_fa_num($jy);
         $monthName = $months[$jm] ?? '';
 
-        if ($format === 'j F Y') {
-            return "{$faDay} {$monthName} {$faYear}";
-        }
         if ($format === 'F Y') {
             return "{$monthName} {$faYear}";
         }
@@ -309,15 +506,16 @@ if (!function_exists('es_persian_date')) {
 
 if (!function_exists('es_asset')) {
     /**
-     * Return asset URL with version query string based on file modification time.
-     *
-     * @param string $path Relative path within assets directory (e.g., 'images/hero.jpg').
-     * @return string
+     * Return asset URL with mtime cache-busting, supporting child theme overrides.
      */
     function es_asset(string $path): string {
         $cleanPath = ltrim($path, '/');
-        $fullPath = ERFAN_SANAT_DIR . '/assets/' . $cleanPath;
-        $url = ERFAN_SANAT_ASSETS . '/' . $cleanPath;
+        if (str_starts_with($cleanPath, 'assets/')) {
+            $cleanPath = substr($cleanPath, 7);
+        }
+        $relPath  = 'assets/' . $cleanPath;
+        $fullPath = function_exists('get_theme_file_path') ? get_theme_file_path($relPath) : (ERFAN_SANAT_DIR . '/' . $relPath);
+        $url      = function_exists('get_theme_file_uri') ? get_theme_file_uri($relPath) : (ERFAN_SANAT_ASSETS . '/' . $cleanPath);
 
         if (file_exists($fullPath)) {
             $version = (string) filemtime($fullPath);
@@ -325,5 +523,461 @@ if (!function_exists('es_asset')) {
         }
 
         return $url;
+    }
+}
+
+if (!function_exists('es_resolve_url')) {
+    /**
+     * Safely resolve URLs, anchors, tel/mailto, root-relative routes, and relative theme assets.
+     */
+    function es_resolve_url(string $url, string $default = ''): string {
+        $trimmed = trim($url);
+        if ($trimmed === '') {
+            $trimmed = trim($default);
+        }
+        if ($trimmed === '') {
+            return '';
+        }
+
+        $decodedSchemeCheck = html_entity_decode($trimmed, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $decodedNoCtrl      = preg_replace('/[\x00-\x20]+/', '', $decodedSchemeCheck) ?? $decodedSchemeCheck;
+        if (
+            preg_match('/^\s*(javascript|data|vbscript):/i', $decodedSchemeCheck) ||
+            preg_match('/^(javascript|data|vbscript):/i', $decodedNoCtrl)
+        ) {
+            return '';
+        }
+
+        if (str_starts_with($trimmed, '#') || str_starts_with($trimmed, 'tel:') || str_starts_with($trimmed, 'mailto:')) {
+            return $trimmed;
+        }
+
+        if (preg_match('#^(https?:)?//#i', $trimmed)) {
+            return $trimmed;
+        }
+
+        if (str_starts_with($trimmed, '/')) {
+            return function_exists('home_url') ? home_url($trimmed) : $trimmed;
+        }
+
+        // Asset files inside assets/ or images/
+        if (
+            str_starts_with($trimmed, 'images/') ||
+            str_starts_with($trimmed, 'assets/') ||
+            preg_match('/\.(jpg|jpeg|png|webp|gif|svg|ico|mp4|webm|pdf|woff2?)$/i', $trimmed)
+        ) {
+            $assetRel = str_starts_with($trimmed, 'assets/') ? substr($trimmed, 7) : $trimmed;
+            if (!str_starts_with($assetRel, 'images/') && !str_contains($assetRel, '/')) {
+                $assetRel = 'images/' . $assetRel;
+            }
+            return es_asset($assetRel);
+        }
+
+        if (str_ends_with(strtolower($trimmed), '.html')) {
+            $trimmed = substr($trimmed, 0, -5) . '/';
+        }
+
+        return function_exists('home_url') ? home_url('/' . ltrim($trimmed, '/')) : '/' . ltrim($trimmed, '/');
+    }
+}
+
+if (!function_exists('es_fallback_image')) {
+    /**
+     * Return safe configured fallback image URL or built-in theme image asset.
+     */
+    function es_fallback_image(): string {
+        $configured = function_exists('es_opt') ? (string) es_opt('img_fallback', '') : '';
+        if ($configured !== '') {
+            $resolved = es_resolve_url($configured, '');
+            if ($resolved !== '') {
+                return $resolved;
+            }
+        }
+        return es_asset('images/hero.jpg');
+    }
+}
+
+if (!function_exists('es_get_allowed_video_iframe_tags')) {
+    /**
+     * Allowed HTML tags and attributes for project video iframes.
+     *
+     * @return array<string, array<string, bool>>
+     */
+    function es_get_allowed_video_iframe_tags(): array {
+        return [
+            'iframe' => [
+                'src'             => true,
+                'width'           => true,
+                'height'          => true,
+                'frameborder'     => true,
+                'allowfullscreen' => true,
+                'allow'           => true,
+                'title'           => true,
+                'loading'         => true,
+                'class'           => true,
+            ],
+        ];
+    }
+}
+
+if (!function_exists('es_sanitize_video_iframe')) {
+    /**
+     * Sanitize an HTML iframe embed string and verify it retains a valid, allowlisted http(s) or protocol-relative src.
+     */
+    function es_sanitize_video_iframe(string $rawIframe): string {
+        $trimmed = trim($rawIframe);
+        if ($trimmed === '' || stripos($trimmed, '<iframe') === false) {
+            return '';
+        }
+
+        $clean = function_exists('wp_kses')
+            ? wp_kses($trimmed, es_get_allowed_video_iframe_tags())
+            : '';
+
+        if ($clean === '' || !preg_match('/(<iframe\b[^>]*>)(.*?)<\/iframe>/is', $clean, $iframeMatch)) {
+            return '';
+        }
+
+        if (stripos($iframeMatch[2], '<iframe') !== false) {
+            return '';
+        }
+
+        $openTag = $iframeMatch[1];
+        if (!preg_match('/\bsrc\s*=\s*["\']([^"\']+)["\']/i', $openTag, $srcMatch)) {
+            return '';
+        }
+
+        $src = trim($srcMatch[1]);
+        if (!preg_match('#^(https?:)?//#i', $src)) {
+            return '';
+        }
+
+        $decodedSrc = html_entity_decode($src, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        if (str_contains($src, '\\') || str_contains($decodedSrc, '\\')) {
+            return '';
+        }
+
+        $withoutScheme = preg_replace('#^(?:https?:)?//#i', '', $decodedSrc);
+        $authority     = preg_split('#[/?\#]#', (string) $withoutScheme, 2)[0] ?? '';
+        if ($authority === '' || str_contains($authority, '@')) {
+            return '';
+        }
+
+        if (function_exists('esc_url_raw') && esc_url_raw($src, ['http', 'https']) === '') {
+            return '';
+        }
+
+        $parts = function_exists('wp_parse_url') ? wp_parse_url($src) : parse_url($src);
+        if (!is_array($parts) || isset($parts['user']) || isset($parts['pass'])) {
+            return '';
+        }
+
+        $parsedHost = $parts['host'] ?? '';
+        $host       = strtolower(trim((string) $parsedHost, '.'));
+        if ($host === '') {
+            return '';
+        }
+
+        $allowedDomains = ['aparat.com', 'youtube.com', 'youtube-nocookie.com', 'vimeo.com'];
+        $siteHostRaw    = function_exists('home_url')
+            ? (function_exists('wp_parse_url') ? wp_parse_url((string) home_url(), PHP_URL_HOST) : parse_url((string) home_url(), PHP_URL_HOST))
+            : '';
+        $siteHost = strtolower(trim((string) $siteHostRaw, '.'));
+
+        $hostAllowed = ($siteHost !== '' && $host === $siteHost);
+        if (!$hostAllowed) {
+            foreach ($allowedDomains as $domain) {
+                if ($host === $domain || str_ends_with($host, '.' . $domain)) {
+                    $hostAllowed = true;
+                    break;
+                }
+            }
+        }
+
+        if (!$hostAllowed) {
+            return '';
+        }
+
+        return $openTag . '</iframe>';
+    }
+}
+
+if (!function_exists('es_detect_video_mime_type')) {
+    /**
+     * Detect HTML5 video MIME type from a media URL path.
+     */
+    function es_detect_video_mime_type(string $url): string {
+        $path = function_exists('wp_parse_url') ? wp_parse_url($url, PHP_URL_PATH) : parse_url($url, PHP_URL_PATH);
+        $ext  = strtolower(pathinfo((string) $path, PATHINFO_EXTENSION));
+
+        return match ($ext) {
+            'mp4', 'm4v' => 'video/mp4',
+            'webm'       => 'video/webm',
+            'ogg', 'ogv' => 'video/ogg',
+            'mov'        => 'video/quicktime',
+            default      => '',
+        };
+    }
+}
+
+if (!function_exists('es_render_project_video')) {
+    /**
+     * Render a project video safely across raw <iframe>, Aparat, YouTube/Vimeo oEmbed, and direct HTML5 <video>.
+     *
+     * Branch priority:
+     * 1. Raw <iframe> embed HTML (must execute BEFORE Aparat and YouTube/Vimeo URL regexes)
+     * 2. Aparat watch/embed URL
+     * 3. YouTube / Vimeo URL via wp_oembed_get() + wp_kses()
+     * 4. Direct media URL (.mp4, .m4v, .webm, .ogg, .ogv, .mov) with dynamic MIME detection
+     */
+    function es_render_project_video(string $rawVideo, string $posterUrl = '', string $title = ''): string {
+        $rawVideo = trim($rawVideo);
+        if ($rawVideo === '') {
+            return '';
+        }
+
+        // 1. Raw <iframe> HTML embed (evaluated FIRST so YouTube/Vimeo/Aparat iframes are never passed to oEmbed)
+        if (stripos($rawVideo, '<iframe') !== false) {
+            $cleanIframe = es_sanitize_video_iframe($rawVideo);
+            if ($cleanIframe === '') {
+                return '';
+            }
+            return '<div class="aspect-video w-full h-full [&>iframe]:w-full [&>iframe]:h-full [&>iframe]:rounded-2xl">' . $cleanIframe . '</div>';
+        }
+
+        // Reject any other HTML tags or disallowed URI schemes
+        if (str_contains($rawVideo, '<') || str_contains($rawVideo, '>') || preg_match('/^\s*(javascript|data|vbscript):/i', $rawVideo)) {
+            return '';
+        }
+
+        // 2. Aparat watch or direct embed URL (host-anchored)
+        if (preg_match('#^(?:(?:https?:)?//)?(?:[a-z0-9-]+\.)*aparat\.com/(?:v/|video/video/embed/videohash/)([a-zA-Z0-9_-]+)#i', $rawVideo, $aparatMatches)) {
+            $videoHash   = $aparatMatches[1];
+            $aparatEmbed = "https://www.aparat.com/video/video/embed/videohash/{$videoHash}/vt/frame";
+            $iframeTitle = $title !== '' ? $title : __('ویدیو پروژه', 'erfansanat');
+
+            return sprintf(
+                '<iframe src="%s" loading="lazy" allowFullScreen="true" class="h-full w-full border-0 rounded-2xl" title="%s"></iframe>',
+                esc_url($aparatEmbed),
+                esc_attr($iframeTitle)
+            );
+        }
+
+        // 3. YouTube or Vimeo URL via oEmbed
+        if (preg_match('#^https?://(?:[a-z0-9-]+\.)*(?:youtube\.com|youtu\.be|vimeo\.com)/#i', $rawVideo)) {
+            $safeUrl = esc_url_raw($rawVideo, ['http', 'https']);
+            if ($safeUrl === '' || !preg_match('#^https?://#i', $safeUrl)) {
+                return '';
+            }
+
+            $oembedHtml = function_exists('wp_oembed_get') ? wp_oembed_get($safeUrl) : '';
+            if (is_string($oembedHtml) && $oembedHtml !== '') {
+                $cleanOembed = es_sanitize_video_iframe($oembedHtml);
+                if ($cleanOembed !== '') {
+                    return '<div class="aspect-video w-full h-full [&>iframe]:w-full [&>iframe]:h-full [&>iframe]:rounded-2xl">' . $cleanOembed . '</div>';
+                }
+            }
+
+            return sprintf(
+                '<div class="flex h-full w-full items-center justify-center p-4 text-center text-xs text-slate-400"><a href="%s" target="_blank" rel="noopener noreferrer" class="text-emerald-400 underline">%s</a></div>',
+                esc_url($safeUrl),
+                esc_html__('مشاهده ویدیو در سرویس اشتراک ویدیو', 'erfansanat')
+            );
+        }
+
+        // 4. Direct video file (.mp4, .m4v, .webm, .ogg, .ogv, .mov) with validated URL & MIME type
+        $isRemoteUrl   = (bool) preg_match('#^(https?:)?//#i', $rawVideo);
+        $isRootRelPath = str_starts_with($rawVideo, '/');
+        $isMediaRel    = (bool) preg_match('/^[a-zA-Z0-9_\-\/.]+\.(mp4|webm|ogg|ogv|mov|m4v)(\?.*)?$/i', $rawVideo);
+
+        if (!$isRemoteUrl && !$isRootRelPath && !$isMediaRel) {
+            return '';
+        }
+
+        $resolvedUrl = function_exists('es_resolve_url') ? es_resolve_url($rawVideo, '') : $rawVideo;
+        $safeSrc     = esc_url($resolvedUrl);
+        if ($safeSrc === '') {
+            return '';
+        }
+
+        $mimeType = es_detect_video_mime_type($resolvedUrl);
+        if ($mimeType === '') {
+            return '';
+        }
+
+        $safePoster = $posterUrl !== '' ? esc_url($posterUrl) : '';
+        $posterAttr = $safePoster !== '' ? ' poster="' . $safePoster . '"' : '';
+        $typeAttr   = ' type="' . esc_attr($mimeType) . '"';
+
+        return sprintf(
+            '<video controls class="h-full w-full rounded-2xl object-cover"%s><source src="%s"%s>%s</video>',
+            $posterAttr,
+            $safeSrc,
+            $typeAttr,
+            esc_html__('مرورگر شما از پخش مستقیم ویدیو پشتیبانی نمی‌کند.', 'erfansanat')
+        );
+    }
+}
+
+if (!function_exists('es_get_blog_url')) {
+    /**
+     * Safely get the blog posts page URL without passing 0 to get_permalink().
+     */
+    function es_get_blog_url(): string {
+        $postsPageId = function_exists('get_option') ? (int) get_option('page_for_posts', 0) : 0;
+        if ($postsPageId > 0 && function_exists('get_permalink')) {
+            $url = get_permalink($postsPageId);
+            if (!empty($url)) {
+                return (string) $url;
+            }
+        }
+        return function_exists('home_url') ? home_url('/') : '/';
+    }
+}
+
+if (!function_exists('es_get_page_url_by_template')) {
+    /**
+     * Resolve a page permalink by its assigned _wp_page_template meta first,
+     * then by ordered fallback slugs, and finally by home_url($defaultSlug).
+     *
+     * @param string   $template      Relative template path (e.g. 'page-templates/page-contact.php').
+     * @param string[] $fallbackSlugs Ordered list of page slugs to try via get_page_by_path().
+     * @param string   $defaultSlug   Fallback relative slug for home_url() if no matching page exists.
+     */
+    function es_get_page_url_by_template(string $template, array $fallbackSlugs = [], string $defaultSlug = ''): string {
+        if ($template !== '' && function_exists('get_pages') && function_exists('get_permalink')) {
+            $pages = get_pages([
+                'meta_key'     => '_wp_page_template',
+                'meta_value'   => $template,
+                'number'       => 1,
+                'post_status'  => 'publish',
+                'hierarchical' => 0,
+            ]);
+            if (!empty($pages) && isset($pages[0]->ID)) {
+                $url = get_permalink((int) $pages[0]->ID);
+                if (!empty($url)) {
+                    return (string) $url;
+                }
+            }
+        }
+
+        if (function_exists('get_page_by_path') && function_exists('get_permalink')) {
+            foreach ($fallbackSlugs as $slug) {
+                $cleanSlug = trim((string) $slug, '/');
+                if ($cleanSlug === '') {
+                    continue;
+                }
+                $page = get_page_by_path($cleanSlug);
+                if ($page && isset($page->ID) && ($page->post_status ?? 'publish') === 'publish') {
+                    $url = get_permalink((int) $page->ID);
+                    if (!empty($url)) {
+                        return (string) $url;
+                    }
+                }
+            }
+        }
+
+        $cleanDefault = trim($defaultSlug, '/');
+        if (function_exists('home_url')) {
+            return $cleanDefault !== '' ? home_url('/' . $cleanDefault . '/') : home_url('/');
+        }
+        return $cleanDefault !== '' ? '/' . $cleanDefault . '/' : '/';
+    }
+}
+
+if (!function_exists('es_process_article_toc')) {
+    /**
+     * Extract h2/h3 Table of Contents items and safely inject/merge id & scroll-mt-28 attributes
+     * without duplicating existing id or class attributes or colliding on identical heading titles.
+     *
+     * @param string $html Rendered HTML content.
+     * @return array{content: string, toc: array<int, array{level: int, title: string, slug: string}>}
+     */
+    function es_process_article_toc(string $html): array {
+        $tocItems  = [];
+        $usedSlugs = [];
+        $counter   = 0;
+
+        $processed = preg_replace_callback(
+            '/<h([2-3])(\b[^>]*)>(.*?)<\/h\1>/is',
+            static function (array $match) use (&$tocItems, &$usedSlugs, &$counter): string {
+                $level     = (int) $match[1];
+                $attrs     = $match[2];
+                $innerHtml = $match[3];
+                $title     = trim(wp_strip_all_tags($innerHtml));
+                $counter++;
+
+                if ($title === '') {
+                    return $match[0];
+                }
+
+                // Resolve or generate unique ID attribute
+                $hasId = (bool) preg_match('/\bid\s*=\s*(["\'])(.*?)\1/i', $attrs, $idMatch);
+                if ($hasId && trim($idMatch[2]) !== '') {
+                    $candidate = trim($idMatch[2]);
+                } else {
+                    $sanitized = function_exists('sanitize_title') ? sanitize_title($title) : '';
+                    if ($sanitized === '') {
+                        $sanitized = 'section-' . $counter;
+                    }
+                    $candidate = str_starts_with($sanitized, 'toc-') ? $sanitized : 'toc-' . $sanitized;
+                }
+
+                $slug   = $candidate;
+                $suffix = 2;
+                while (isset($usedSlugs[$slug])) {
+                    $slug = $candidate . '-' . $suffix;
+                    $suffix++;
+                }
+                $usedSlugs[$slug] = true;
+
+                if ($hasId) {
+                    if ($slug !== trim($idMatch[2])) {
+                        $attrs = preg_replace(
+                            '/\bid\s*=\s*(["\'])(.*?)\1/i',
+                            'id="' . esc_attr($slug) . '"',
+                            $attrs,
+                            1
+                        ) ?? $attrs;
+                    }
+                } else {
+                    $attrs .= ' id="' . esc_attr($slug) . '"';
+                }
+
+                // Merge scroll-mt-28 into existing class attribute if present, else add class
+                if (preg_match('/\bclass\s*=\s*(["\'])(.*?)\1/i', $attrs, $classMatch)) {
+                    $existingClasses = trim($classMatch[2]);
+                    if (!preg_match('/(?:^|\s)scroll-mt-28(?:\s|$)/', $existingClasses)) {
+                        $mergedClasses = trim($existingClasses . ' scroll-mt-28');
+                        $attrs = preg_replace(
+                            '/\bclass\s*=\s*(["\'])(.*?)\1/i',
+                            'class="' . esc_attr($mergedClasses) . '"',
+                            $attrs,
+                            1
+                        ) ?? $attrs;
+                    }
+                } else {
+                    $attrs .= ' class="scroll-mt-28"';
+                }
+
+                if ($attrs !== '' && !preg_match('/^\s/', $attrs)) {
+                    $attrs = ' ' . $attrs;
+                }
+
+                $tocItems[] = [
+                    'level' => $level,
+                    'title' => $title,
+                    'slug'  => $slug,
+                ];
+
+                return "<h{$level}{$attrs}>{$innerHtml}</h{$level}>";
+            },
+            $html
+        );
+
+        return [
+            'content' => is_string($processed) ? $processed : $html,
+            'toc'     => $tocItems,
+        ];
     }
 }

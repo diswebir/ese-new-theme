@@ -62,25 +62,25 @@ $faqCategories = [
         </div>
 
         <div class="relative z-10 mx-auto max-w-7xl px-5 lg:px-8">
-            <nav aria-label="مسیر صفحه" class="inline-flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-1.5 rounded-2xl px-4 py-2.5 text-[12.5px] font-semibold backdrop-blur border border-emerald-100 bg-white text-slate-500 shadow-[0_8px_24px_-16px_rgba(5,150,105,0.35)]">
+            <nav aria-label="<?php esc_attr_e('مسیر صفحه', 'erfansanat'); ?>" class="inline-flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-1.5 rounded-2xl px-4 py-2.5 text-[12.5px] font-semibold backdrop-blur border border-emerald-100 bg-white text-slate-500 shadow-[0_8px_24px_-16px_rgba(5,150,105,0.35)]">
                 <a href="<?php echo esc_url(home_url('/')); ?>" class="flex shrink-0 items-center gap-1.5 rounded-lg px-1.5 py-0.5 transition-colors hover:bg-emerald-50 hover:text-emerald-700">
                     <span class="grid h-6 w-6 place-items-center rounded-lg bg-emerald-50 text-emerald-700">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
                     </span>
-                    صفحه اصلی
+                    <?php esc_html_e('صفحه اصلی', 'erfansanat'); ?>
                 </a>
                 <span class="flex min-w-0 items-center gap-1.5">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 shrink-0 text-slate-300" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
-                    <span class="max-w-[16rem] truncate rounded-lg px-2 py-0.5 font-extrabold bg-emerald-50 text-emerald-800">سوالات متداول</span>
+                    <span class="max-w-[16rem] truncate rounded-lg px-2 py-0.5 font-extrabold bg-emerald-50 text-emerald-800"><?php esc_html_e('سوالات متداول', 'erfansanat'); ?></span>
                 </span>
             </nav>
 
             <div class="mt-6">
                 <h1 class="text-2xl font-black text-slate-900 sm:text-3xl lg:text-4xl">
-                    پرسش‌های متداول مشتریان و کارفرمایان
+                    <?php esc_html_e('پرسش‌های متداول مشتریان و کارفرمایان', 'erfansanat'); ?>
                 </h1>
                 <p class="mt-3 max-w-3xl text-sm leading-7 text-slate-600 sm:text-base">
-                    پاسخ به سوالات متداول در زمینه استعلام قیمت سامانه ستاد، گارانتی ۲۴ ماهه تعویض، مشخصات فنی و نحوه ارسال بار.
+                    <?php esc_html_e('پاسخ به سوالات متداول در زمینه استعلام قیمت سامانه ستاد، گارانتی ۲۴ ماهه تعویض، مشخصات فنی و نحوه ارسال بار.', 'erfansanat'); ?>
                 </p>
             </div>
         </div>
@@ -91,22 +91,24 @@ $faqCategories = [
         <?php foreach ($faqCategories as $catKey => $catData) : ?>
             <div class="space-y-4">
                 <h2 class="text-lg font-black text-slate-900 flex items-center gap-2 border-b border-slate-200 pb-3">
-                    <span class="h-2.5 w-2.5 rounded-full bg-emerald-600"></span>
+                    <span class="h-2.5 w-2.5 rounded-full bg-emerald-600" aria-hidden="true"></span>
                     <span><?php echo esc_html($catData['title']); ?></span>
                 </h2>
 
                 <div class="divide-y divide-slate-100 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs">
                     <?php foreach ($catData['items'] as $idx => $item) :
-                        $uniqueId = "{$catKey}-{$idx}";
+                        $uniqueId = sanitize_key("{$catKey}-{$idx}");
+                        $btnId    = "faq-btn-{$uniqueId}";
+                        $panelId  = "faq-panel-{$uniqueId}";
                     ?>
                         <div class="py-4 first:pt-0 last:pb-0 es-gen-faq-item">
-                            <button type="button" class="flex w-full items-center justify-between gap-4 py-1 text-right cursor-pointer es-gen-faq-btn">
+                            <button type="button" id="<?php echo esc_attr($btnId); ?>" aria-expanded="false" aria-controls="<?php echo esc_attr($panelId); ?>" class="flex w-full items-center justify-between gap-4 py-1 text-right cursor-pointer es-gen-faq-btn">
                                 <span class="text-sm font-extrabold text-slate-800"><?php echo esc_html($item['q']); ?></span>
-                                <span class="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-700 transition-all">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+                                <span class="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-700 transition-all" aria-hidden="true">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
                                 </span>
                             </button>
-                            <div class="hidden pt-3 text-[13.5px] leading-7 text-slate-600 es-gen-faq-body">
+                            <div id="<?php echo esc_attr($panelId); ?>" role="region" aria-labelledby="<?php echo esc_attr($btnId); ?>" class="hidden pt-3 text-[13.5px] leading-7 text-slate-600 es-gen-faq-body">
                                 <p><?php echo esc_html($item['a']); ?></p>
                             </div>
                         </div>
@@ -124,18 +126,25 @@ document.addEventListener('DOMContentLoaded', function() {
     btns.forEach(btn => {
         btn.addEventListener('click', function() {
             const item = this.closest('.es-gen-faq-item');
-            const body = item.querySelector('.es-gen-faq-body');
+            const body = item ? item.querySelector('.es-gen-faq-body') : null;
             const icon = this.querySelector('span:last-child');
-            
+            if (!body) return;
+
             const isHidden = body.classList.contains('hidden');
             if (isHidden) {
                 body.classList.remove('hidden');
-                icon.classList.remove('bg-emerald-50', 'text-emerald-700');
-                icon.classList.add('bg-emerald-800', 'text-white', 'rotate-45');
+                this.setAttribute('aria-expanded', 'true');
+                if (icon) {
+                    icon.classList.remove('bg-emerald-50', 'text-emerald-700');
+                    icon.classList.add('bg-emerald-800', 'text-white', 'rotate-45');
+                }
             } else {
                 body.classList.add('hidden');
-                icon.classList.add('bg-emerald-50', 'text-emerald-700');
-                icon.classList.remove('bg-emerald-800', 'text-white', 'rotate-45');
+                this.setAttribute('aria-expanded', 'false');
+                if (icon) {
+                    icon.classList.add('bg-emerald-50', 'text-emerald-700');
+                    icon.classList.remove('bg-emerald-800', 'text-white', 'rotate-45');
+                }
             }
         });
     });

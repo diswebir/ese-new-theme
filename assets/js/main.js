@@ -20,6 +20,96 @@
   }
 
   /* ───────────────────────────────────────────────
+     Focus Trap & Accessibility Management Utility
+     ─────────────────────────────────────────────── */
+  var activeFocusTraps = typeof Map === "function" ? new Map() : {
+    _data: {},
+    get: function (k) { return this._data[k]; },
+    set: function (k, v) { this._data[k] = v; },
+    delete: function (k) { delete this._data[k]; }
+  };
+
+  function enableModalFocusTrap(modalEl, options) {
+    if (!modalEl) return;
+    options = options || {};
+    var previousActiveEl = document.activeElement;
+
+    var focusableSelector = 'a[href], area[href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+    function getFocusableElements() {
+      var all = modalEl.querySelectorAll(focusableSelector);
+      var visible = [];
+      for (var i = 0; i < all.length; i++) {
+        var el = all[i];
+        if (el.offsetParent !== null || el.getClientRects().length > 0) {
+          visible.push(el);
+        }
+      }
+      return visible;
+    }
+
+    var initialTarget = options.initialFocus
+      ? modalEl.querySelector(options.initialFocus)
+      : null;
+    if (!initialTarget) {
+      var focusables = getFocusableElements();
+      initialTarget = focusables.length > 0 ? focusables[0] : modalEl;
+    }
+    if (initialTarget && typeof initialTarget.focus === "function") {
+      setTimeout(function () {
+        initialTarget.focus();
+      }, 50);
+    }
+
+    function keyHandler(e) {
+      if (e.key !== "Tab" && e.keyCode !== 9) return;
+      var currentFocusables = getFocusableElements();
+      if (currentFocusables.length === 0) {
+        e.preventDefault();
+        return;
+      }
+      var first = currentFocusables[0];
+      var last = currentFocusables[currentFocusables.length - 1];
+
+      if (e.shiftKey) {
+        if (document.activeElement === first || !modalEl.contains(document.activeElement)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else {
+        if (document.activeElement === last || !modalEl.contains(document.activeElement)) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    }
+
+    modalEl.addEventListener("keydown", keyHandler);
+    if (typeof activeFocusTraps.set === "function") {
+      activeFocusTraps.set(modalEl, {
+        previousActiveEl: previousActiveEl,
+        keyHandler: keyHandler,
+      });
+    }
+  }
+
+  function disableModalFocusTrap(modalEl) {
+    if (!modalEl) return;
+    var trap = typeof activeFocusTraps.get === "function" ? activeFocusTraps.get(modalEl) : null;
+    if (trap) {
+      modalEl.removeEventListener("keydown", trap.keyHandler);
+      if (trap.previousActiveEl && typeof trap.previousActiveEl.focus === "function") {
+        try {
+          trap.previousActiveEl.focus();
+        } catch (e) {}
+      }
+      if (typeof activeFocusTraps.delete === "function") {
+        activeFocusTraps.delete(modalEl);
+      }
+    }
+  }
+
+  /* ───────────────────────────────────────────────
      1. Navbar Scroll Effect & Mobile Menu Drawer
      ─────────────────────────────────────────────── */
   function initNavbar() {
@@ -116,12 +206,14 @@
           document.body.style.overflow = "hidden";
           if (iconOpen) iconOpen.classList.add("hidden");
           if (iconClose) iconClose.classList.remove("hidden");
+          enableModalFocusTrap(mobileMenu, { initialFocus: '[data-mobile-close="true"]' });
         } else {
           mobileMenu.classList.add("hidden");
           mobileMenu.classList.remove("block");
           document.body.style.overflow = "";
           if (iconOpen) iconOpen.classList.remove("hidden");
           if (iconClose) iconClose.classList.add("hidden");
+          disableModalFocusTrap(mobileMenu);
         }
       };
 
@@ -1553,34 +1645,6 @@
   }
 
   /* ───────────────────────────────────────────────
-     13. Contact & Recruitment Form Submission & Reset
-     ─────────────────────────────────────────────── */
-  function initContactForm() {
-    var form = document.querySelector('[data-contact-form="true"]');
-    var successBox = document.querySelector('[data-contact-success="true"]');
-    var resetBtn = document.querySelector('[data-contact-reset="true"]');
-
-    if (form && successBox) {
-      form.addEventListener("submit", function (e) {
-        e.preventDefault();
-        form.classList.add("hidden");
-        form.classList.remove("flex");
-        successBox.classList.remove("hidden");
-        successBox.classList.add("flex");
-      });
-    }
-    if (resetBtn && form && successBox) {
-      resetBtn.addEventListener("click", function () {
-        form.reset();
-        successBox.classList.add("hidden");
-        successBox.classList.remove("flex");
-        form.classList.remove("hidden");
-        form.classList.add("flex");
-      });
-    }
-  }
-
-  /* ───────────────────────────────────────────────
      14. Mega-Menu Tabs, Mobile Accordions & Live AJAX Search
      ─────────────────────────────────────────────── */
   function initMegaMenuAndSearch() {
@@ -1836,6 +1900,7 @@
           searchInput.focus();
         }, 50);
       }
+      enableModalFocusTrap(searchModal, { initialFocus: '[data-search-input="true"]' });
     }
 
     function closeSearchModal() {
@@ -1847,6 +1912,7 @@
         searchBackdrop.classList.remove("block");
       }
       syncSearchButtonsState(false);
+      disableModalFocusTrap(searchModal);
     }
 
     function toggleSearchModal() {
@@ -1945,6 +2011,123 @@
       if (projectsContainer) projectsContainer.innerHTML = skeletonHtml;
     }
 
+    function createEmptyNotice(message) {
+      var div = document.createElement("div");
+      div.className = "text-[11px] text-slate-400 py-3 text-center rounded-xl bg-slate-50/70";
+      div.textContent = message;
+      return div;
+    }
+
+    function createProductResultItem(item) {
+      var a = document.createElement("a");
+      a.href = item.url || "#";
+      a.className = "group flex w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50/70 p-2 sm:gap-2.5 sm:p-2.5 transition-colors hover:border-emerald-300 hover:bg-emerald-50/50";
+
+      var leftWrap = document.createElement("div");
+      leftWrap.className = "flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5";
+
+      if (item.thumbnail) {
+        var img = document.createElement("img");
+        img.src = item.thumbnail;
+        img.alt = item.title || "";
+        img.className = "h-9 w-9 sm:h-10 sm:w-10 shrink-0 rounded-lg object-cover";
+        leftWrap.appendChild(img);
+      } else {
+        var fallback = document.createElement("div");
+        fallback.className = "h-9 w-9 sm:h-10 sm:w-10 shrink-0 rounded-lg bg-emerald-100 grid place-items-center text-emerald-700 font-black text-xs";
+        fallback.textContent = "ESE";
+        leftWrap.appendChild(fallback);
+      }
+
+      var textWrap = document.createElement("div");
+      textWrap.className = "flex-1 min-w-0";
+
+      var titleDiv = document.createElement("div");
+      titleDiv.className = "truncate text-xs font-extrabold text-slate-900";
+      titleDiv.textContent = item.title || "";
+      textWrap.appendChild(titleDiv);
+
+      var catDiv = document.createElement("div");
+      catDiv.className = "truncate text-[10.5px] font-semibold text-slate-500";
+      catDiv.textContent = item.category || "تجهیزات روشنایی";
+      textWrap.appendChild(catDiv);
+
+      leftWrap.appendChild(textWrap);
+      a.appendChild(leftWrap);
+
+      var priceSpan = document.createElement("span");
+      priceSpan.className = "shrink-0 rounded-lg bg-emerald-50 px-2 py-0.5 text-[10.5px] font-black text-emerald-800 border border-emerald-200/60 max-w-[90px] sm:max-w-[120px] truncate text-center";
+      priceSpan.textContent = item.price || "استعلامی";
+      a.appendChild(priceSpan);
+
+      return a;
+    }
+
+    function createProjectResultItem(prj) {
+      var a = document.createElement("a");
+      a.href = prj.url || "#";
+      a.className = "group flex w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50/70 p-2 sm:gap-2.5 sm:p-2.5 transition-colors hover:border-emerald-300 hover:bg-emerald-50/50";
+
+      var leftWrap = document.createElement("div");
+      leftWrap.className = "flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5";
+
+      if (prj.thumbnail) {
+        var img = document.createElement("img");
+        img.src = prj.thumbnail;
+        img.alt = prj.title || "";
+        img.className = "h-9 w-9 sm:h-10 sm:w-10 shrink-0 rounded-lg object-cover";
+        leftWrap.appendChild(img);
+      } else {
+        var fallback = document.createElement("div");
+        fallback.className = "h-9 w-9 sm:h-10 sm:w-10 shrink-0 rounded-lg bg-emerald-100 grid place-items-center text-emerald-700 font-black text-xs";
+        fallback.textContent = "ESE";
+        leftWrap.appendChild(fallback);
+      }
+
+      var textWrap = document.createElement("div");
+      textWrap.className = "flex-1 min-w-0";
+
+      var titleDiv = document.createElement("div");
+      titleDiv.className = "truncate text-xs font-extrabold text-slate-900";
+      titleDiv.textContent = prj.title || "";
+      textWrap.appendChild(titleDiv);
+
+      var extraDiv = document.createElement("div");
+      extraDiv.className = "truncate text-[10.5px] font-semibold text-slate-500";
+      extraDiv.textContent = prj.extra || (prj.city ? prj.city + " · پروژه نورپردازی" : "پروژه نورپردازی");
+      textWrap.appendChild(extraDiv);
+
+      leftWrap.appendChild(textWrap);
+      a.appendChild(leftWrap);
+
+      var iconWrap = document.createElement("div");
+      iconWrap.className = "grid h-6 w-6 sm:h-7 sm:w-7 shrink-0 place-items-center rounded-lg bg-white border border-slate-200 text-slate-400 group-hover:text-emerald-700 group-hover:border-emerald-300 transition-colors";
+
+      var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("width", "24");
+      svg.setAttribute("height", "24");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("fill", "none");
+      svg.setAttribute("stroke", "currentColor");
+      svg.setAttribute("stroke-width", "2");
+      svg.setAttribute("stroke-linecap", "round");
+      svg.setAttribute("stroke-linejoin", "round");
+      svg.setAttribute("class", "lucide lucide-arrow-up-left h-3.5 w-3.5");
+      svg.setAttribute("aria-hidden", "true");
+
+      var path1 = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path1.setAttribute("d", "M7 17V7h10");
+      var path2 = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path2.setAttribute("d", "M17 17 7 7");
+      svg.appendChild(path1);
+      svg.appendChild(path2);
+
+      iconWrap.appendChild(svg);
+      a.appendChild(iconWrap);
+
+      return a;
+    }
+
     function renderLiveSearchResults(data, term) {
       if (searchProgressBar) {
         searchProgressBar.classList.add("hidden");
@@ -1957,8 +2140,14 @@
 
       if (total === 0) {
         if (noResultsEl) noResultsEl.classList.remove("hidden");
-        if (productsContainer) productsContainer.innerHTML = '<div class="text-[11px] text-slate-400 py-3 text-center rounded-xl bg-slate-50/70">محصول مرتبطی یافت نشد</div>';
-        if (projectsContainer) projectsContainer.innerHTML = '<div class="text-[11px] text-slate-400 py-3 text-center rounded-xl bg-slate-50/70">پروژه مرتبطی یافت نشد</div>';
+        if (productsContainer) {
+          productsContainer.textContent = "";
+          productsContainer.appendChild(createEmptyNotice("محصول مرتبطی یافت نشد"));
+        }
+        if (projectsContainer) {
+          projectsContainer.textContent = "";
+          projectsContainer.appendChild(createEmptyNotice("پروژه مرتبطی یافت نشد"));
+        }
         if (searchHint) searchHint.textContent = 'نتیجه‌ای برای «' + term + '» پیدا نشد.';
         return;
       }
@@ -1968,56 +2157,31 @@
         searchHint.textContent = 'یافت شد: ' + toFa(total) + ' مورد برای «' + term + '»';
       }
 
-      // Render Products
+      // Render Products safely via DOM APIs
       if (productsContainer) {
+        productsContainer.textContent = "";
         if (products.length === 0) {
-          productsContainer.innerHTML = '<div class="text-[11px] text-slate-400 py-3 text-center rounded-xl bg-slate-50/70">محصول مرتبطی یافت نشد</div>';
+          productsContainer.appendChild(createEmptyNotice("محصول مرتبطی یافت نشد"));
         } else {
-          var prodHtml = '';
+          var prodFrag = document.createDocumentFragment();
           for (var p = 0; p < products.length; p++) {
-            var item = products[p];
-            var thumb = item.thumbnail || '';
-            var price = item.price || 'استعلامی';
-            var cat = item.category || 'تجهیزات روشنایی';
-            prodHtml += '<a href="' + item.url + '" class="group flex w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50/70 p-2 sm:gap-2.5 sm:p-2.5 transition-colors hover:border-emerald-300 hover:bg-emerald-50/50">' +
-              '<div class="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">' +
-                (thumb ? '<img src="' + thumb + '" alt="' + item.title + '" class="h-9 w-9 sm:h-10 sm:w-10 shrink-0 rounded-lg object-cover" />' : '<div class="h-9 w-9 sm:h-10 sm:w-10 shrink-0 rounded-lg bg-emerald-100 grid place-items-center text-emerald-700 font-black text-xs">ESE</div>') +
-                '<div class="flex-1 min-w-0">' +
-                  '<div class="truncate text-xs font-extrabold text-slate-900">' + item.title + '</div>' +
-                  '<div class="truncate text-[10.5px] font-semibold text-slate-500">' + cat + '</div>' +
-                '</div>' +
-              '</div>' +
-              '<span class="shrink-0 rounded-lg bg-emerald-50 px-2 py-0.5 text-[10.5px] font-black text-emerald-800 border border-emerald-200/60 max-w-[90px] sm:max-w-[120px] truncate text-center">' + price + '</span>' +
-            '</a>';
+            prodFrag.appendChild(createProductResultItem(products[p]));
           }
-          productsContainer.innerHTML = prodHtml;
+          productsContainer.appendChild(prodFrag);
         }
       }
 
-      // Render Projects
+      // Render Projects safely via DOM APIs
       if (projectsContainer) {
+        projectsContainer.textContent = "";
         if (projects.length === 0) {
-          projectsContainer.innerHTML = '<div class="text-[11px] text-slate-400 py-3 text-center rounded-xl bg-slate-50/70">پروژه مرتبطی یافت نشد</div>';
+          projectsContainer.appendChild(createEmptyNotice("پروژه مرتبطی یافت نشد"));
         } else {
-          var projHtml = '';
+          var projFrag = document.createDocumentFragment();
           for (var j = 0; j < projects.length; j++) {
-            var prj = projects[j];
-            var prjThumb = prj.thumbnail || '';
-            var prjExtra = prj.extra || (prj.city ? prj.city + ' · پروژه نورپردازی' : 'پروژه نورپردازی');
-            projHtml += '<a href="' + prj.url + '" class="group flex w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50/70 p-2 sm:gap-2.5 sm:p-2.5 transition-colors hover:border-emerald-300 hover:bg-emerald-50/50">' +
-              '<div class="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">' +
-                (prjThumb ? '<img src="' + prjThumb + '" alt="' + prj.title + '" class="h-9 w-9 sm:h-10 sm:w-10 shrink-0 rounded-lg object-cover" />' : '<div class="h-9 w-9 sm:h-10 sm:w-10 shrink-0 rounded-lg bg-emerald-100 grid place-items-center text-emerald-700 font-black text-xs">ESE</div>') +
-                '<div class="flex-1 min-w-0">' +
-                  '<div class="truncate text-xs font-extrabold text-slate-900">' + prj.title + '</div>' +
-                  '<div class="truncate text-[10.5px] font-semibold text-slate-500">' + prjExtra + '</div>' +
-                '</div>' +
-              '</div>' +
-              '<div class="grid h-6 w-6 sm:h-7 sm:w-7 shrink-0 place-items-center rounded-lg bg-white border border-slate-200 text-slate-400 group-hover:text-emerald-700 group-hover:border-emerald-300 transition-colors">' +
-                '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-left h-3.5 w-3.5" aria-hidden="true"><path d="M7 17V7h10"></path><path d="M17 17 7 7"></path></svg>' +
-              '</div>' +
-            '</a>';
+            projFrag.appendChild(createProjectResultItem(projects[j]));
           }
-          projectsContainer.innerHTML = projHtml;
+          projectsContainer.appendChild(projFrag);
         }
       }
     }
@@ -2156,45 +2320,113 @@
      15. Complete Purchase Journey (PDP, Cart & Checkout)
      ─────────────────────────────────────────────── */
   function initPurchaseJourney() {
-    var CART_KEY = "esfahan_emrooz_cart_v1";
+    var ajaxUrl = (window.erfanSanatData && window.erfanSanatData.ajaxUrl) ||
+                  (window.es_ajax_object && window.es_ajax_object.ajax_url) ||
+                  "/wp-admin/admin-ajax.php";
+    var ajaxNonce = (window.erfanSanatData && window.erfanSanatData.nonce) ||
+                    (window.es_ajax_object && window.es_ajax_object.nonce) || "";
 
-    function loadCart() {
-      try {
-        var raw = localStorage.getItem(CART_KEY);
-        if (raw) {
-          var parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    function applyCartFragments(fragments) {
+      if (!fragments || typeof fragments !== "object") return;
+      for (var selector in fragments) {
+        if (!Object.prototype.hasOwnProperty.call(fragments, selector)) continue;
+        var html = fragments[selector];
+        var targets = document.querySelectorAll(selector);
+        for (var t = 0; t < targets.length; t++) {
+          var el = targets[t];
+          var temp = document.createElement("div");
+          temp.innerHTML = html;
+          if (temp.firstElementChild) {
+            el.replaceWith(temp.firstElementChild);
+          }
         }
-      } catch (e) {}
-      return null;
-    }
-
-    function saveCart(items) {
-      try {
-        localStorage.setItem(CART_KEY, JSON.stringify(items));
-      } catch (e) {}
-      updateHeaderCartBadge();
-    }
-
-    function updateHeaderCartBadge() {
-      var badge = document.querySelector('[data-header-cart-badge="true"]');
-      if (!badge) return;
-      var modalRows = document.querySelectorAll("[data-cart-modal-row]");
-      if (modalRows.length > 0) {
-        var activeRows = 0;
-        for (var i = 0; i < modalRows.length; i++) {
-          var q = parseInt(modalRows[i].getAttribute("data-current-qty") || "0", 10);
-          if (q > 0) activeRows++;
-        }
-        badge.textContent = toPersianDigits(activeRows);
-        return;
       }
-      var items = loadCart();
-      var count = items ? items.length : 3;
-      badge.textContent = toPersianDigits(count);
+      bindCartModalRowEvents();
     }
 
-    // 15.0 Interactive Cart Modal (Open/Close, Qty +/-, Remove, Quick-Add, Restore)
+    function updateCartItemQuantity(cartItemKey, newQty, row) {
+      if (!cartItemKey) return;
+      if (row) row.classList.add("opacity-50", "pointer-events-none");
+
+      var formData = new FormData();
+      formData.append("action", "es_update_cart_quantity");
+      formData.append("cart_item_key", cartItemKey);
+      formData.append("quantity", String(newQty));
+      if (ajaxNonce) formData.append("nonce", ajaxNonce);
+
+      fetch(ajaxUrl, {
+        method: "POST",
+        body: formData,
+        credentials: "same-origin",
+      })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (data && data.success && data.data && data.data.fragments) {
+            applyCartFragments(data.data.fragments);
+            if (window.jQuery) {
+              window.jQuery(document.body).trigger("wc_fragment_refresh");
+            }
+          }
+        })
+        .catch(function (err) {
+          console.error("Cart quantity update error:", err);
+        })
+        .finally(function () {
+          if (row) row.classList.remove("opacity-50", "pointer-events-none");
+        });
+    }
+
+    function removeCartItem(cartItemKey, row) {
+      if (!cartItemKey) return;
+      if (row) row.classList.add("opacity-50", "pointer-events-none");
+
+      var formData = new FormData();
+      formData.append("action", "es_remove_cart_item");
+      formData.append("cart_item_key", cartItemKey);
+      if (ajaxNonce) formData.append("nonce", ajaxNonce);
+
+      fetch(ajaxUrl, {
+        method: "POST",
+        body: formData,
+        credentials: "same-origin",
+      })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (data && data.success && data.data && data.data.fragments) {
+            applyCartFragments(data.data.fragments);
+            if (window.jQuery) {
+              window.jQuery(document.body).trigger("wc_fragment_refresh");
+            }
+          }
+        })
+        .catch(function (err) {
+          console.error("Cart item remove error:", err);
+        })
+        .finally(function () {
+          if (row) row.classList.remove("opacity-50", "pointer-events-none");
+        });
+    }
+
+    function fetchRefreshedFragments() {
+      var formData = new FormData();
+      formData.append("action", "es_get_cart_fragments");
+      if (ajaxNonce) formData.append("nonce", ajaxNonce);
+
+      fetch(ajaxUrl, {
+        method: "POST",
+        body: formData,
+        credentials: "same-origin",
+      })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (data && data.success && data.data && data.data.fragments) {
+            applyCartFragments(data.data.fragments);
+          }
+        })
+        .catch(function () {});
+    }
+
+    // 15.0 Interactive Cart Modal (Open/Close, Focus Trap)
     var cartModal = document.querySelector('[data-cart-modal="true"]');
     var cartOpenBtns = document.querySelectorAll('[data-cart-modal-open="true"]');
     var cartCloseBtns = document.querySelectorAll(
@@ -2207,6 +2439,7 @@
       cartModal.classList.add("flex");
       cartModal.setAttribute("aria-hidden", "false");
       document.body.style.overflow = "hidden";
+      enableModalFocusTrap(cartModal, { initialFocus: '[data-cart-modal-close="true"]' });
     }
 
     function closeCartModal() {
@@ -2215,6 +2448,7 @@
       cartModal.classList.remove("flex");
       cartModal.setAttribute("aria-hidden", "true");
       document.body.style.overflow = "";
+      disableModalFocusTrap(cartModal);
     }
 
     for (var co = 0; co < cartOpenBtns.length; co++) {
@@ -2227,10 +2461,12 @@
       cartCloseBtns[cc].addEventListener("click", closeCartModal);
     }
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") closeCartModal();
+      if (e.key === "Escape" && cartModal && !cartModal.classList.contains("hidden")) {
+        closeCartModal();
+      }
     });
 
-    // 15.0b Fast SMS Auth Modal (Open/Close, Guest Login Interception)
+    // 15.0b Auth Modal (Open/Close, Focus Management)
     var authModal = document.querySelector('[data-auth-modal="true"]');
     var authOpenBtns = document.querySelectorAll(
       '[data-auth-modal-open="true"], [data-account-action="modal_login"]'
@@ -2245,13 +2481,7 @@
       authModal.classList.add("flex");
       authModal.setAttribute("aria-hidden", "false");
       document.body.style.overflow = "hidden";
-
-      var mobInput = authModal.querySelector("#ese-sms-mobile");
-      if (mobInput) {
-        setTimeout(function () {
-          mobInput.focus();
-        }, 100);
-      }
+      enableModalFocusTrap(authModal, { initialFocus: "#ese-modal-username" });
     }
 
     function closeAuthModal() {
@@ -2260,6 +2490,7 @@
       authModal.classList.remove("flex");
       authModal.setAttribute("aria-hidden", "true");
       document.body.style.overflow = "";
+      disableModalFocusTrap(authModal);
     }
 
     for (var ao = 0; ao < authOpenBtns.length; ao++) {
@@ -2280,112 +2511,58 @@
       }
     });
 
-    if (cartModal) {
+    function bindCartModalRowEvents() {
+      if (!cartModal) return;
       var modalRows = cartModal.querySelectorAll("[data-cart-modal-row]");
-      var modalCountEl = cartModal.querySelector('[data-cart-modal-count="true"]');
-      var modalTotalEl = cartModal.querySelector('[data-cart-modal-total="true"]');
-      var modalEmptyEl = cartModal.querySelector('[data-cart-modal-empty="true"]');
-      var modalRestoreBtn = cartModal.querySelector('[data-cart-modal-restore="true"]');
-      var modalAddBtns = cartModal.querySelectorAll("[data-cart-modal-add]");
-
-      function syncCartModalUI() {
-        var total = 0;
-        var activeCount = 0;
-        var hasUnitPrice = false;
-        for (var i = 0; i < modalRows.length; i++) {
-          var row = modalRows[i];
-          var slug = row.getAttribute("data-cart-modal-row") || "";
-          var unitPrice = parseInt(row.getAttribute("data-unit-price") || "0", 10);
-          var qty = parseInt(row.getAttribute("data-current-qty") || "0", 10);
-          var qtyEl = row.querySelector('[data-cart-modal-qty="' + slug + '"]');
-          var rowTotalEl = row.querySelector('[data-cart-modal-row-total="' + slug + '"]');
-
-          if (unitPrice > 0) hasUnitPrice = true;
-
-          if (qty > 0) {
-            activeCount++;
-            total += unitPrice * qty;
-            row.classList.remove("hidden");
-            row.classList.add("flex", "flex-col", "sm:flex-row");
-            if (qtyEl) qtyEl.textContent = toPersianDigits(qty);
-            if (rowTotalEl && unitPrice > 0) rowTotalEl.textContent = formatToman(unitPrice * qty);
-          } else {
-            row.classList.add("hidden");
-            row.classList.remove("flex", "flex-col", "sm:flex-row");
-          }
-        }
-
-        if (modalCountEl) modalCountEl.textContent = toPersianDigits(activeCount) + " کالا";
-        if (modalTotalEl && hasUnitPrice && total > 0) modalTotalEl.textContent = formatToman(total);
-        if (modalEmptyEl) {
-          if (activeCount === 0) {
-            modalEmptyEl.classList.remove("hidden");
-            modalEmptyEl.classList.add("flex");
-          } else {
-            modalEmptyEl.classList.add("hidden");
-            modalEmptyEl.classList.remove("flex");
-          }
-        }
-        updateHeaderCartBadge();
-      }
 
       for (var mr = 0; mr < modalRows.length; mr++) {
         (function (row) {
-          var slug = row.getAttribute("data-cart-modal-row") || "";
-          var step = parseInt(row.getAttribute("data-step-qty") || "1", 10);
-          var decBtn = row.querySelector('[data-cart-modal-dec="' + slug + '"]');
-          var incBtn = row.querySelector('[data-cart-modal-inc="' + slug + '"]');
-          var remBtn = row.querySelector('[data-cart-modal-remove="' + slug + '"]');
+          var itemKey = row.getAttribute("data-cart-item-key") || row.getAttribute("data-cart-modal-row") || "";
+          var decBtn = row.querySelector('[data-cart-modal-dec]');
+          var incBtn = row.querySelector('[data-cart-modal-inc]');
+          var remBtn = row.querySelector('[data-cart-modal-remove]');
 
-          if (decBtn) {
-            decBtn.addEventListener("click", function () {
-              var cur = parseInt(row.getAttribute("data-current-qty") || "0", 10);
-              row.setAttribute("data-current-qty", String(Math.max(0, cur - step)));
-              syncCartModalUI();
+          if (decBtn && !decBtn.dataset.bound) {
+            decBtn.dataset.bound = "true";
+            decBtn.addEventListener("click", function (e) {
+              e.preventDefault();
+              var cur = parseInt(row.getAttribute("data-current-qty") || "1", 10);
+              var nextQty = Math.max(0, cur - 1);
+              updateCartItemQuantity(itemKey, nextQty, row);
             });
           }
-          if (incBtn) {
-            incBtn.addEventListener("click", function () {
-              var cur = parseInt(row.getAttribute("data-current-qty") || "0", 10);
-              row.setAttribute("data-current-qty", String(cur + step));
-              syncCartModalUI();
+          if (incBtn && !incBtn.dataset.bound) {
+            incBtn.dataset.bound = "true";
+            incBtn.addEventListener("click", function (e) {
+              e.preventDefault();
+              var cur = parseInt(row.getAttribute("data-current-qty") || "1", 10);
+              var nextQty = cur + 1;
+              updateCartItemQuantity(itemKey, nextQty, row);
             });
           }
-          if (remBtn) {
-            remBtn.addEventListener("click", function () {
-              row.setAttribute("data-current-qty", "0");
-              syncCartModalUI();
+          if (remBtn && !remBtn.dataset.bound) {
+            remBtn.dataset.bound = "true";
+            remBtn.addEventListener("click", function (e) {
+              e.preventDefault();
+              removeCartItem(itemKey, row);
             });
           }
         })(modalRows[mr]);
       }
-
-      for (var ma = 0; ma < modalAddBtns.length; ma++) {
-        modalAddBtns[ma].addEventListener("click", function () {
-          var targetSlug = this.getAttribute("data-cart-modal-add") || "";
-          var targetRow = cartModal.querySelector('[data-cart-modal-row="' + targetSlug + '"]');
-          if (!targetRow) return;
-          var cur = parseInt(targetRow.getAttribute("data-current-qty") || "0", 10);
-          var defAdd = parseInt(targetRow.getAttribute("data-default-add-qty") || "1", 10);
-          targetRow.setAttribute("data-current-qty", String(cur + defAdd));
-          syncCartModalUI();
-        });
-      }
-
-      if (modalRestoreBtn) {
-        modalRestoreBtn.addEventListener("click", function () {
-          for (var i = 0; i < modalRows.length; i++) {
-            var initQ = modalRows[i].getAttribute("data-initial-qty") || "0";
-            modalRows[i].setAttribute("data-current-qty", initQ);
-          }
-          syncCartModalUI();
-        });
-      }
-
-      syncCartModalUI();
     }
 
-    updateHeaderCartBadge();
+    bindCartModalRowEvents();
+
+    // Hook into WooCommerce cart jQuery events
+    if (window.jQuery) {
+      window.jQuery(document.body).on("added_to_cart removed_from_cart wc_fragments_refreshed wc_fragments_loaded", function (e, fragments) {
+        if (fragments) {
+          applyCartFragments(fragments);
+        } else {
+          fetchRefreshedFragments();
+        }
+      });
+    }
 
     // 15a. PDP Quantity Stepper & Live Total + Add to Cart
     var pdpRoot = document.querySelector('[data-pdp-qty-root="true"]');
@@ -2977,13 +3154,14 @@
 
     var h1ActiveScene = "0";
     var h1IsFullVideo = false;
+    var h1ActiveVideoUrl = h1Video ? (h1Video.getAttribute("data-default-video") || h1Video.getAttribute("src") || "") : "";
 
     if (h1Video) {
       h1Video.playbackRate = 1.0;
     }
 
     function syncH1VideoUI() {
-      var showVid = h1ActiveScene === "0" || h1IsFullVideo;
+      var showVid = Boolean(h1ActiveVideoUrl) && (h1ActiveScene === "0" || h1IsFullVideo || Boolean(h1ActiveVideoUrl));
       if (h1Video) {
         if (showVid) {
           h1Video.classList.remove("opacity-0", "z-0", "pointer-events-none");
@@ -2991,6 +3169,13 @@
         } else {
           h1Video.classList.add("opacity-0", "z-0", "pointer-events-none");
           h1Video.classList.remove("opacity-100", "z-10");
+        }
+      }
+      if (h1PlayBtn) {
+        if (h1ActiveVideoUrl) {
+          h1PlayBtn.classList.remove("hidden");
+        } else {
+          h1PlayBtn.classList.add("hidden");
         }
       }
       for (var im = 0; im < h1Imgs.length; im++) {
@@ -3062,6 +3247,7 @@
 
     if (h1PlayBtn) {
       h1PlayBtn.addEventListener("click", function () {
+        if (!h1ActiveVideoUrl) return;
         h1IsFullVideo = true;
         syncH1VideoUI();
         if (h1Video) {
@@ -3083,7 +3269,7 @@
         if (h1Video) {
           h1Video.playbackRate = 1.0;
           h1Video.muted = true;
-          if (h1ActiveScene === "0") {
+          if (h1ActiveVideoUrl) {
             h1Video.play().catch(function () {});
           } else {
             h1Video.pause();
@@ -3102,6 +3288,9 @@
       var activateH1 = function (targetIdx, btnEl) {
         h1ActiveScene = String(targetIdx);
         h1IsFullVideo = false;
+        var nextVideoUrl = btnEl ? (btnEl.getAttribute("data-scene-video") || "") : "";
+        var nextPoster = btnEl ? (btnEl.getAttribute("data-scene-poster") || "") : "";
+        h1ActiveVideoUrl = nextVideoUrl;
         for (var i = 0; i < h1Btns.length; i++) {
           var isAct =
             String(h1Btns[i].getAttribute("data-home1-scene-btn")) === String(targetIdx);
@@ -3116,16 +3305,21 @@
               : "inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] font-extrabold transition-all cursor-pointer border-slate-200 bg-slate-50 text-slate-700";
           }
         }
-        if (h1ActiveScene === "0") {
-          if (h1Video) {
-            h1Video.muted = true;
+        if (h1Video) {
+          h1Video.muted = true;
+          if (nextPoster) {
+            h1Video.setAttribute("poster", nextPoster);
+          }
+          if (nextVideoUrl) {
+            if (h1Video.getAttribute("src") !== nextVideoUrl) {
+              h1Video.setAttribute("src", nextVideoUrl);
+              h1Video.load();
+            }
             h1Video.currentTime = 0;
             h1Video.play().catch(function () {});
-          }
-        } else {
-          if (h1Video) {
-            h1Video.muted = true;
+          } else {
             h1Video.pause();
+            h1Video.removeAttribute("src");
           }
         }
         syncH1VideoUI();
@@ -3410,7 +3604,6 @@
     initBlogArchive();
     initRecruitmentTabs();
     initShareButtons();
-    initContactForm();
   }
 
   if (document.readyState === "loading") {

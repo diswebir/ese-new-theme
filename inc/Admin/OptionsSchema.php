@@ -1,7 +1,7 @@
 <?php
 /**
  * Comprehensive Options Schema for Erfan Sanat Theme.
- * Defines all 11 admin tabs, panels, and hundreds of granular customization fields.
+ * Defines all 9 admin tabs, panels, and granular customization fields.
  *
  * @package ErfanSanat\Theme
  */
@@ -23,11 +23,17 @@ class OptionsSchema {
     protected static ?array $defaultsCache = null;
 
     /**
-     * Clear cached schema and defaults.
+     * Cache for flat field map.
+     */
+    protected static ?array $fieldMapCache = null;
+
+    /**
+     * Clear cached schema, defaults, and field map.
      */
     public static function clearCache(): void {
-        self::$schemaCache = null;
+        self::$schemaCache   = null;
         self::$defaultsCache = null;
+        self::$fieldMapCache = null;
     }
 
     /**
@@ -240,7 +246,7 @@ class OptionsSchema {
                                 'width'   => 'half',
                                 'choices' => [
                                     'direct_link' => 'هدایت به برگه حساب کاربری (/my-account/)',
-                                    'modal_login' => 'باز شدن مودال لاگین سریع پیامکی',
+                                    'modal_login' => 'باز شدن مودال ورود سریع',
                                 ],
                             ],
                             'header_cart_hide_empty'   => [
@@ -511,7 +517,13 @@ class OptionsSchema {
                                 ],
                             ],
 
-                            'hero_video_url'      => ['type' => 'text', 'label' => 'آدرس ویدیو تیزر رسمی (فایل mp4)', 'desc' => 'آدرس ویدیو تیزر در پس‌زمینه هیرو (می‌توانید از کتابخانه رسانه کپی کنید).', 'default' => 'images/hero-video.mp4', 'width' => 'half'],
+                            'hero_video_url'      => [
+                                'type'    => 'video',
+                                'label'   => 'ویدیو تیزر اصلی هیرو (MP4 / WebM)',
+                                'desc'    => 'ویدیوی اصلی پس‌زمینه هیرو را از کتابخانه رسانه انتخاب کنید یا آدرس مستقیم وارد نمایید.',
+                                'default' => '',
+                                'width'   => 'half',
+                            ],
                             'hero_video_poster'   => ['type' => 'image', 'label' => 'تصویر پوستر ویدیو (Poster)', 'desc' => 'تصویر اولیه پیش از بارگذاری کامل ویدیو.', 'default' => 'images/hero.jpg', 'width' => 'half'],
                             'hero_teaser_title'   => ['type' => 'text', 'label' => 'عنوان نوار تیزر کارخانه', 'default' => 'تیزر رسمی خط تولید و پروژه‌های عرفان صنعت اصفهان'],
                             'hero_teaser_btn_text'=> ['type' => 'text', 'label' => 'متن لینک تیزر کارخانه', 'default' => 'درباره کارخانه', 'width' => 'half'],
@@ -520,14 +532,15 @@ class OptionsSchema {
                             'hero_scenes' => [
                                 'type'         => 'repeater',
                                 'label'        => 'اسلایدها و تب‌های پروژه‌های استانی هیرو (سوئیچ صحنه)',
-                                'desc'         => 'دکمه‌های انتخاب پروژه‌ها و استان‌ها در پایین سمت چپ هیرو همراه با تصویر و اطلاعات هر پروژه.',
+                                'desc'         => 'دکمه‌های انتخاب پروژه‌ها و استان‌ها در پایین سمت چپ هیرو همراه با تصویر، ویدیو و اطلاعات هر پروژه.',
                                 'button_label' => 'افزودن اسلاید / استان جدید',
                                 'fields'       => [
                                     'tab_label' => ['type' => 'text', 'label' => 'عنوان تب دکمه (مثلاً البرز)', 'default' => 'البرز', 'width' => 'half'],
                                     'title'     => ['type' => 'text', 'label' => 'عنوان کامل پروژه', 'default' => 'تونل نوری نیم‌آرک پارک جهان‌نما', 'width' => 'half'],
                                     'cta_text'  => ['type' => 'text', 'label' => 'متن دکمه مشاهده', 'default' => 'مشاهده پروژه', 'width' => 'half'],
                                     'url'       => ['type' => 'text', 'label' => 'آدرس لینک پروژه', 'default' => '/projects/half-arch-tunnel-alborz/', 'width' => 'half'],
-                                    'image'     => ['type' => 'image', 'label' => 'تصویر پس‌زمینه اسلاید', 'default' => 'images/light-tunnel.jpg'],
+                                    'image'     => ['type' => 'image', 'label' => 'تصویر پس‌زمینه / پوستر اسلاید', 'default' => 'images/light-tunnel.jpg'],
+                                    'video'     => ['type' => 'video', 'label' => 'ویدیوی اختصاصی این صحنه (اختیاری - MP4/WebM)', 'desc' => 'در صورت تنظیم، هنگام انتخاب این تب به‌جای تصویر ثابت پخش می‌شود.', 'default' => ''],
                                 ],
                                 'default'      => [
                                     [
@@ -864,7 +877,6 @@ class OptionsSchema {
                             'badge_ip68_text'    => ['type' => 'text', 'label' => 'متن برچسب استاندارد ضدآب', 'default' => 'استاندارد عایق IP68', 'width' => 'half'],
                             'badge_warranty_text'=> ['type' => 'text', 'label' => 'متن برچسب گارانتی', 'default' => '۲۴ ماه گارانتی تعویض', 'width' => 'half'],
                             'pdf_catalog_text'   => ['type' => 'text', 'label' => 'متن دکمه دانلود کاتالوگ محصول', 'default' => 'دانلود کاتالوگ و مشخصات فنی (PDF)', 'width' => 'half'],
-                            'specs_tab_title'    => ['type' => 'text', 'label' => 'عنوان تب مشخصات فنی', 'default' => 'مشخصات فنی و استانداردهای محصول', 'width' => 'half'],
                         ],
                     ],
                     [
@@ -889,14 +901,14 @@ class OptionsSchema {
                         'desc'  => 'تنظیمات نمایش نوار زیردسته‌ها و دکمه‌های هدر بالای صفحه دسته‌بندی.',
                         'fields' => [
                             'shop_show_subcategories' => [
-                                'type'    => 'checkbox',
+                                'type'    => 'toggle',
                                 'label'   => 'نمایش نوار زیردسته‌ها',
                                 'desc'    => 'در صورتی که دسته‌بندی دارای زیرشاخه باشد، نوار زیردسته‌ها با تعداد کالاها نمایش داده شود.',
                                 'default' => '1',
                                 'width'   => 'half',
                             ],
                             'shop_show_inquiry_btn' => [
-                                'type'    => 'checkbox',
+                                'type'    => 'toggle',
                                 'label'   => 'نمایش دکمه استعلام قیمت پروژه',
                                 'desc'    => 'نمایش دکمه تماس و استعلام سریع قیمت پروژه‌ای در کارت هدر.',
                                 'default' => '1',
@@ -913,23 +925,7 @@ class OptionsSchema {
                 ],
             ],
 
-            /* ------------------------------------------------------------- 8. پروژه‌ها و نمونه‌کارها */
-            'projects' => [
-                'label' => 'پروژه‌ها و کارنامه',
-                'icon'  => 'dashicons-portfolio',
-                'panels' => [
-                    [
-                        'title' => 'تنظیمات آرشیو و صفحات تک‌پروژه',
-                        'fields' => [
-                            'projects_archive_title' => ['type' => 'text', 'label' => 'تیتر صفحه آرشیو پروژه‌ها', 'default' => 'کارنامه پروژه‌های اجرا شده عرفان صنعت در کشور'],
-                            'projects_archive_desc'  => ['type' => 'textarea', 'label' => 'توضیحات آرشیو پروژه‌ها', 'default' => 'مجموعه تصاویر و مشخصات فنی پروژه‌های نورپردازی شهری، میادین و پل‌ها.'],
-                            'project_inquiry_cta'    => ['type' => 'text', 'label' => 'متن دکمه استعلام پروژه مشابه', 'default' => 'استعلام هزینه و سفارش پروژه مشابه'],
-                        ],
-                    ],
-                ],
-            ],
-
-            /* ------------------------------------------------------------- 9. برگه‌های داخلی */
+            /* ------------------------------------------------------------- 8. برگه‌های داخلی */
             'pages' => [
                 'label' => 'برگه‌های داخلی',
                 'icon'  => 'dashicons-admin-page',
@@ -958,7 +954,23 @@ class OptionsSchema {
                         'title' => 'برگه گارانتی و خدمات پس از فروش (Warranty)',
                         'fields' => [
                             'warranty_hero_title' => ['type' => 'text', 'label' => 'تیتر برگه شرایط گارانتی', 'default' => 'شرایط گارانتی طلایی تعویض و خدمات پس از فروش'],
+                            'warranty_hero_desc'  => ['type' => 'textarea', 'label' => 'توضیح بالای برگه گارانتی', 'default' => 'آرامش خاطر مدیران شهری، پیمانکاران و خریداران با تعهد رسمی کارخانه عرفان صنعت اصفهان.'],
                             'warranty_terms'      => ['type' => 'textarea', 'label' => 'متن ضوابط تعویض قطعات', 'default' => 'کلیه محصولات تولیدی عرفان صنعت دارای ۲۴ ماه گارانتی تعویض بدون قید و شرط در برابر نفوذ آب، گرد و غبار و سوختگی ال‌ای‌دی می‌باشند.'],
+                        ],
+                    ],
+                    [
+                        'title' => 'برگه درباره ما (About Us)',
+                        'fields' => [
+                            'about_hero_title'    => ['type' => 'text', 'label' => 'تیتر بالای صفحه درباره ما', 'default' => 'درباره شرکت عرفان صنعت اصفهان'],
+                            'about_hero_desc'     => ['type' => 'textarea', 'label' => 'شرح صفحه درباره ما', 'default' => 'بیش از دو دهه پیشگامی در طراحی، نوآوری و تولید صنعتی پیشرفته‌ترین سیستم‌های نورپردازی شهری و سازه‌های معماری در خاورمیانه.'],
+                        ],
+                    ],
+                    [
+                        'title' => 'لندینگ درب‌بازکن آریا (Arya Landing)',
+                        'fields' => [
+                            'arya_kicker'         => ['type' => 'text', 'label' => 'برچسب بالای لندینگ آریا', 'default' => 'نسل جدید درب‌بازکن‌های کارتی و ریموتی ESE'],
+                            'arya_title'          => ['type' => 'text', 'label' => 'تیتر لندینگ آریا', 'default' => 'درب‌بازکن کارتی و ریموتی <span class="text-emerald-700">آریا</span>؛ نهایت امنیت و سهولت'],
+                            'arya_desc'           => ['type' => 'textarea', 'label' => 'توضیحات لندینگ آریا', 'default' => 'بدون نیاز به تعویض قفل یا سیم‌کشی مجدد! درب ساختمان، مجتمع مسکونی یا دفتر کار خود را با کارت RFID، تگ جاسوئیچی یا ریموت کنترل باز کنید.'],
                         ],
                     ],
                 ],
@@ -992,8 +1004,31 @@ class OptionsSchema {
                         'title' => 'داده‌های ساختاریافته Google Schema',
                         'fields' => [
                             'schema_enable'     => ['type' => 'toggle', 'label' => 'تزریق اتوماتیک اسکیماهای JSON-LD', 'default' => 1],
+                            'schema_faq_enable' => ['type' => 'toggle', 'label' => 'تزریق اسکیمای سوالات متداول (FAQPage)', 'default' => 1],
                             'schema_org_name'   => ['type' => 'text', 'label' => 'نام سازمان در اسکیما', 'default' => 'شرکت دانش‌بنیان عرفان صنعت اصفهان'],
                             'schema_price_curr' => ['type' => 'text', 'label' => 'واحد پول محصولات در اسکیما', 'default' => 'IRR', 'width' => 'half'],
+                        ],
+                    ],
+                    [
+                        'title' => 'متادیتا، شبکه‌های اجتماعی و زبان‌ها',
+                        'fields' => [
+                            'meta_og_enable'       => ['type' => 'toggle', 'label' => 'تولید متاتگ‌های OpenGraph و Twitter Cards', 'default' => 1],
+                            'hreflang_enable'      => ['type' => 'toggle', 'label' => 'تولید اتوماتیک تگ‌های زبان (Hreflang)', 'default' => 1],
+                            'seo_default_og_image' => ['type' => 'image', 'label' => 'تصویر پیش‌فرض اشتراک‌گذاری شبکه‌های اجتماعی (OG Image)', 'default' => ''],
+                        ],
+                    ],
+                    [
+                        'title' => 'بهینه‌سازی، سرعت و بارگذاری (Performance & DeBloat)',
+                        'desc'  => 'مدیریت و غیرفعال‌سازی اسکریپت‌ها، استایل‌ها و درخواست‌های غیرضروری برای افزایش سرعت بارگذاری.',
+                        'fields' => [
+                            'perf_clean_head'      => ['type' => 'toggle', 'label' => 'پاکسازی تگ‌های غیرضروری هدر (Clean Head)', 'default' => 1],
+                            'perf_no_emoji'        => ['type' => 'toggle', 'label' => 'غیرفعال‌سازی ایموجی‌های وردپرس (Disable Emojis)', 'default' => 1],
+                            'perf_debloat_blocks'  => ['type' => 'toggle', 'label' => 'حذف استایل‌های بلوک در صفحات غیربلوکی (Block Styles DeBloat)', 'default' => 1],
+                            'perf_debloat_wc'      => ['type' => 'toggle', 'label' => 'حذف استایل و اسکریپت ووکامرس در صفحات غیرفروشگاهی (WC Asset Trimming)', 'default' => 1],
+                            'perf_no_embeds'       => ['type' => 'toggle', 'label' => 'غیرفعال‌سازی اسکریپت‌های توکار وردپرس (Disable WP Embed)', 'default' => 1],
+                            'perf_disable_xmlrpc'  => ['type' => 'toggle', 'label' => 'غیرفعال‌سازی کامل پروتکل XML-RPC و پینگ‌بک', 'default' => 1],
+                            'perf_preload_fonts'   => ['type' => 'toggle', 'label' => 'پیش‌بارگذاری فونت‌های اصلی وزیرمتن (Preload WOFF2)', 'default' => 1],
+                            'perf_preload_lcp'     => ['type' => 'toggle', 'label' => 'پیش‌بارگذاری تصویر بنر صفحه اصلی (Preload LCP Hero)', 'default' => 1],
                         ],
                     ],
                     [
@@ -1003,217 +1038,6 @@ class OptionsSchema {
                             'custom_css'        => ['type' => 'code', 'label' => 'استایل‌های سفارشی (Custom CSS)'],
                             'header_scripts'    => ['type' => 'code', 'label' => 'اسکریپت‌های هدر (<head>)'],
                             'footer_scripts'    => ['type' => 'code', 'label' => 'اسکریپت‌های فوتر (قبل از </body>)'],
-                        ],
-                    ],
-                ],
-            ],
-
-            /* ------------------------------------------------------------- 12. پنل پیامک و ورود/ثبت‌نام OTP */
-            'sms_auth' => [
-                'label' => 'پیامک و ورود کاربران',
-                'icon'  => 'dashicons-smartphone',
-                'panels' => [
-                    [
-                        'title' => 'سبک طراحی و ظاهر صفحه ورود',
-                        'desc'  => 'انتخاب از بین ۳ سبک گرافیکی کاملاً متمایز و تنظیم المان‌های بصری صفحه ورود مشتریان.',
-                        'fields' => [
-                            'sms_login_style' => [
-                                'type'    => 'select',
-                                'label'   => 'سبک گرافیکی صفحه لاگین',
-                                'desc'    => 'طرح ظاهری و تجربه کاربری صفحه ورود و عضویت را انتخاب کنید. با انتخاب هر طرح، تنها تنظیمات اختصاصی آن در زیر نمایش داده خواهد شد.',
-                                'default' => 'style-modern-card',
-                                'choices' => [
-                                    'style-modern-card'    => 'طرح ۱: کارت شرکتی متمرکز و استاندارد (Centered Modern Card)',
-                                    'style-split-editorial' => 'طرح ۲: چیدمان مجله‌ای دوقسمتی با تصویر کارخانه (Split-Screen Editorial)',
-                                    'style-brand-banner'   => 'طرح ۳: پرتال جامع شرکتی دو ستونه با ستون اعتبارات و مزایای سازمانی (Executive Architectural Canvas)',
-                                ],
-                                'width'   => 'full',
-                            ],
-
-                            // ================= Style 1 Specific Fields =================
-                            'sms_style1_badge' => [
-                                'type'    => 'text',
-                                'label'   => 'برچسب بالای کارت (مخصوص طرح ۱)',
-                                'desc'    => 'متن نشان کوچک اعتباری در بالای کارت ورود.',
-                                'default' => 'سامانه ورود امن مشتریان عرفان صنعت',
-                                'width'   => 'half',
-                            ],
-                            'sms_style1_footer_note' => [
-                                'type'    => 'text',
-                                'label'   => 'یادداشت امنیتی پاورقی کارت (مخصوص طرح ۱)',
-                                'desc'    => 'متن سلب مسئولیت و تضمین حریم خصوصی در پایین فرم.',
-                                'default' => 'اطلاعات هویتی شما نزد عرفان صنعت محفوظ و رمزنگاری‌شده است.',
-                                'width'   => 'half',
-                            ],
-                            'sms_style1_show_guarantee' => [
-                                'type'    => 'toggle',
-                                'label'   => 'نمایش نشان گارانتی طلایی در پایین کارت (مخصوص طرح ۱)',
-                                'desc'    => 'آیا برچسب ۲۴ ماه گارانتی طلایی تعویض در زیر فرم نمایش داده شود؟',
-                                'default' => 1,
-                            ],
-
-                            // ================= Style 2 Specific Fields =================
-                            'sms_split_image' => [
-                                'type'    => 'image',
-                                'label'   => 'تصویر پرچمدار پروژه‌ها (مخصوص طرح ۲)',
-                                'desc'    => 'تصویر صنعتی باکیفیت از المان‌های نوری شهری یا کارخانه جهت نمایش در نیمه کناری فرم.',
-                                'default' => '',
-                            ],
-                            'sms_split_quote' => [
-                                'type'    => 'textarea',
-                                'label'   => 'نقل‌قول و شعار سازمانی (مخصوص طرح ۲)',
-                                'default' => 'شرکت دانش‌بنیان عرفان صنعت اصفهان — پیشگام در طراحی و تولید سازه‌های نوری مدرن شهری و صنعتی با ۲۴ ماه گارانتی طلایی تعویض.',
-                            ],
-                            'sms_split_author' => [
-                                'type'    => 'text',
-                                'label'   => 'عنوان یا سِمت معرفی (مخصوص طرح ۲)',
-                                'desc'    => 'عنوان زیر نقل قول (مثال: واحد مهندسی و توسعه کارخانه عرفان صنعت)',
-                                'default' => 'واحد مهندسی و توسعه کارخانه عرفان صنعت',
-                                'width'   => 'half',
-                            ],
-                            'sms_split_stat1' => [
-                                'type'    => 'text',
-                                'label'   => 'آمار اول - سابقه (مخصوص طرح ۲)',
-                                'default' => '۲۵+ سال تجربه در تولید',
-                                'width'   => 'half',
-                            ],
-                            'sms_split_stat2' => [
-                                'type'    => 'text',
-                                'label'   => 'آمار دوم - گارانتی (مخصوص طرح ۲)',
-                                'default' => '۲۴ ماه گارانتی طلایی تعویض',
-                                'width'   => 'half',
-                            ],
-
-                            // ================= Style 3 Specific Fields =================
-                            'sms_style3_header_tagline' => [
-                                'type'    => 'text',
-                                'label'   => 'شعار سربرگ برند (مخصوص طرح ۳)',
-                                'desc'    => 'شعاری که در بنر بالای صفحه لاگین نمایش داده می‌شود.',
-                                'default' => 'پیشرو در طراحی و تولید پیشرفته‌ترین سازه‌ها و تجهیزات نورپردازی صنعتی و شهری ایران',
-                                'width'   => 'full',
-                            ],
-                            'sms_style3_trust1' => [
-                                'type'    => 'text',
-                                'label'   => 'عنوان مزیت اول (مخصوص طرح ۳)',
-                                'default' => 'ورود سریع بدون نیاز به رمز عبور',
-                                'width'   => 'half',
-                            ],
-                            'sms_style3_trust2' => [
-                                'type'    => 'text',
-                                'label'   => 'عنوان مزیت دوم (مخصوص طرح ۳)',
-                                'default' => 'ارسال آنی کد تایید با خط خدماتی',
-                                'width'   => 'half',
-                            ],
-                            'sms_style3_trust3' => [
-                                'type'    => 'text',
-                                'label'   => 'عنوان مزیت سوم (مخصوص طرح ۳)',
-                                'default' => 'پشتیبانی ۲۴ ساعته پروژه‌ها',
-                                'width'   => 'half',
-                            ],
-
-                            // ================= Common Navigation Fields =================
-                            'sms_redirect_destination' => [
-                                'type'    => 'select',
-                                'label'   => 'مقصد کاربر پس از ورود موفق',
-                                'desc'    => 'در صورت نبودن صفحه ارجاع قبلی (redirect_to)، کاربر به کدام بخش هدایت شود؟',
-                                'default' => 'myaccount',
-                                'choices' => [
-                                    'myaccount' => 'پیشخوان حساب کاربری (/my-account/)',
-                                    'cart'      => 'سبد خرید و تسویه‌حساب فروشگاه (/cart/)',
-                                    'home'      => 'صفحه اصلی وب‌سایت',
-                                    'custom'    => 'آدرس دلخواه و سفارشی',
-                                ],
-                                'width'   => 'half',
-                            ],
-                            'sms_redirect_custom_url' => [
-                                'type'    => 'text',
-                                'label'   => 'آدرس سفارشی هدایت پس از ورود',
-                                'desc'    => 'در صورت انتخاب "آدرس دلخواه" در فیلد بالا (مثال: /shop/)',
-                                'default' => '',
-                                'width'   => 'half',
-                            ],
-                        ],
-                    ],
-                    [
-                        'title' => 'اتصال به وب‌سرویس IPPanel Edge',
-                        'desc'  => 'تنظیمات اتصال به درگاه پیامکی پیشرفته edge.ippanel.com جهت ارسال سریع کدهای اعتبارسنجی.',
-                        'fields' => [
-                            'sms_enabled'      => ['type' => 'toggle', 'label' => 'فعال‌سازی سیستم ورود و ثبت‌نام با پیامک (OTP)', 'desc' => 'در صورت غیرفعال بودن، فرم استاندارد نام کاربری و رمز عبور نمایش داده خواهد شد.', 'default' => 1],
-                            'sms_api_key'      => ['type' => 'text', 'label' => 'کلید دسترسی دائمی API (Access Key)', 'desc' => 'از بخش توسعه‌دهندگان > کلیدهای دسترسی در پنل IPPanel کپی کنید.'],
-                            'sms_line_number'  => ['type' => 'text', 'label' => 'شماره خط فرستنده اختصاصی', 'default' => '+983000505', 'desc' => 'شماره خط اختصاصی یا خدماتی شما (مانند 3000505+)', 'width' => 'half'],
-                            'sms_pattern_code' => ['type' => 'text', 'label' => 'کد الگوی پیامک (Pattern Code)', 'desc' => 'کد پترن تایید شده در پنل پیامک حاوی متغیر code%', 'width' => 'half'],
-                            'sms_test_mobile'  => ['type' => 'text', 'label' => 'شماره موبایل تست پیامک', 'desc' => 'جهت تست ارسال پیامک و بررسی آنلاین اعتبار حساب در پیشخوان مدیریت', 'width' => 'half'],
-                        ],
-                    ],
-                    [
-                        'title' => 'سیاست‌های امنیتی و غیرفعال‌سازی رمز عبور',
-                        'desc'  => 'کنترل دقیق مسدودسازی لاگین سنتی، انتقال wp-login.php، مقابله با نفوذ و کلید اضطراری مدیریت.',
-                        'fields' => [
-                            'sms_force_mobile_only' => [
-                                'type'    => 'toggle',
-                                'label'   => 'اجبار ورود فقط با موبایل و غیرفعال‌سازی سراسری کلمه عبور',
-                                'desc'    => 'با فعال‌سازی این گزینه، تمام فرم‌ها و تلاش‌های ورود با رمز عبور در سایت مسدود شده و کاربران منحصراً با شماره همراه وارد می‌شوند.',
-                                'default' => 1,
-                            ],
-                            'sms_redirect_wp_login' => [
-                                'type'    => 'toggle',
-                                'label'   => 'انتقال خودکار صفحه wp-login.php به صفحه ورود پیامکی',
-                                'desc'    => 'هرگونه مراجعه مستقیم به صفحه wp-login.php را با حفظ صفحه مقصد به /my-account/ ریدایرکت می‌کند.',
-                                'default' => 1,
-                            ],
-                            'sms_block_xmlrpc' => [
-                                'type'    => 'toggle',
-                                'label'   => 'غیرفعال‌سازی پروتکل XML-RPC',
-                                'desc'    => 'مسدودسازی دسترسی XML-RPC جهت جلوگیری از حملات Brute-Force دورزننده لاگین.',
-                                'default' => 1,
-                            ],
-                            'sms_emergency_key' => [
-                                'type'    => 'text',
-                                'label'   => 'کلید اضطراری ورود ادمین (Emergency Bypass Key)',
-                                'desc'    => 'در صورت بروز اختلال در پنل پیامک، با افزودن emergency_key=کلید_شما به انتهای آدرس wp-login.php، فرم ورود سنتی کلمه عبور صرفاً برای دارنده کلید باز خواهد شد.',
-                                'default' => 'ese-admin-emergency-bypass',
-                            ],
-                            'sms_daily_limit' => [
-                                'type'    => 'range',
-                                'label'   => 'سقف دریافت پیامک روزانه برای هر شماره همراه',
-                                'desc'    => 'جلوگیری از حملات تخلیه شارژ پنل (SMS Draining) توسط افراد سودجو.',
-                                'default' => 10,
-                                'min'     => 3,
-                                'max'     => 30,
-                                'step'    => 1,
-                                'unit'    => 'مرتبه در روز',
-                            ],
-                            'sms_lockout_duration' => [
-                                'type'    => 'range',
-                                'label'   => 'زمان مسدودسازی موقت پس از اتمام دفعات مجاز کد اشتباه',
-                                'desc'    => 'مدت زمانی که شماره به صورت موقت در حالت قفل امنیتی قرار می‌گیرد.',
-                                'default' => 15,
-                                'min'     => 5,
-                                'max'     => 60,
-                                'step'    => 5,
-                                'unit'    => 'دقیقه',
-                            ],
-                        ],
-                    ],
-                    [
-                        'title' => 'پارامترهای کد تایید (OTP)',
-                        'desc'  => 'پیکربندی تعداد ارقام، مدت زمان انقضا و جلوگیری از ارسال‌های رگباری.',
-                        'fields' => [
-                            'sms_otp_digits'    => ['type' => 'range', 'label' => 'تعداد ارقام کد یک‌بار مصرف', 'default' => 5, 'min' => 4, 'max' => 8, 'step' => 1, 'unit' => 'رقم'],
-                            'sms_otp_expiry'    => ['type' => 'range', 'label' => 'مدت زمان اعتبار هر کد', 'default' => 3, 'min' => 1, 'max' => 10, 'step' => 1, 'unit' => 'دقیقه'],
-                            'sms_otp_max_tries' => ['type' => 'range', 'label' => 'حداکثر دفعات مجاز ورود کد اشتباه', 'default' => 5, 'min' => 2, 'max' => 10, 'step' => 1, 'unit' => 'مرتبه'],
-                            'sms_cooldown'      => ['type' => 'range', 'label' => 'فاصله زمانی بین دو ارسال مجدد کد', 'default' => 120, 'min' => 15, 'max' => 300, 'step' => 15, 'unit' => 'ثانیه'],
-                        ],
-                    ],
-                    [
-                        'title' => 'متون و رابط کاربری فرم ورود',
-                        'desc'  => 'شخصی‌سازی متون راهنما، دکمه‌ها و پیام‌های نمایش داده شده به مشتریان.',
-                        'fields' => [
-                            'sms_ui_title'      => ['type' => 'text', 'label' => 'تیتر فرم ورود/عضویت', 'default' => 'ورود و عضویت در سامانه عرفان صنعت', 'width' => 'half'],
-                            'sms_ui_subtitle'   => ['type' => 'text', 'label' => 'توضیحات زیر تیتر', 'default' => 'جهت دسترسی به میز کاربری، استعلام‌ها و فاکتورها شماره موبایل خود را وارد نمایید', 'width' => 'half'],
-                            'sms_ui_btn_send'   => ['type' => 'text', 'label' => 'متن دکمه ارسال کد', 'default' => 'دریافت کد تایید پیامکی', 'width' => 'half'],
-                            'sms_ui_btn_verify' => ['type' => 'text', 'label' => 'متن دکمه نهایی ورود', 'default' => 'ورود به حساب کاربری', 'width' => 'half'],
-                            'sms_welcome_new'   => ['type' => 'text', 'label' => 'پیام خوش‌آمدگویی پس از ورود موفق', 'default' => 'با موفقیت وارد حساب کاربری خود در عرفان صنعت شدید.'],
                         ],
                     ],
                 ],
@@ -1250,5 +1074,45 @@ class OptionsSchema {
 
         self::$defaultsCache = $defaults;
         return self::$defaultsCache;
+    }
+
+    /**
+     * Get flat map of all field definitions keyed by option key.
+     * Includes embedded sortable toggles as boolean toggles and repeaters with nested subfields.
+     *
+     * @return array<string, array>
+     */
+    public static function getFieldMap(): array {
+        if (self::$fieldMapCache !== null) {
+            return self::$fieldMapCache;
+        }
+
+        $map    = [];
+        $schema = self::getSchema();
+
+        foreach ($schema as $tab) {
+            if (!isset($tab['panels']) || !is_array($tab['panels'])) {
+                continue;
+            }
+            foreach ($tab['panels'] as $panel) {
+                if (!isset($panel['fields']) || !is_array($panel['fields'])) {
+                    continue;
+                }
+                foreach ($panel['fields'] as $key => $field) {
+                    $map[$key] = $field;
+                    if (($field['type'] ?? '') === 'sortable' && !empty($field['toggles']) && is_array($field['toggles'])) {
+                        foreach ($field['toggles'] as $toggleKey) {
+                            $map[$toggleKey] = [
+                                'type'    => 'toggle',
+                                'default' => 1,
+                            ];
+                        }
+                    }
+                }
+            }
+        }
+
+        self::$fieldMapCache = $map;
+        return self::$fieldMapCache;
     }
 }

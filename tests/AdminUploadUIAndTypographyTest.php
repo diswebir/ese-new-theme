@@ -88,7 +88,7 @@ assertCondition(
 
 // Test 5: admin-options.js preserves save button HTML instead of stripping icons with .text()
 $js = file_get_contents(__DIR__ . '/../assets/js/admin-options.js');
-$preservesHtml = str_contains($js, 'var origHtml = $btn.html()') || str_contains($js, '$btn.html(origHtml)');
+$preservesHtml = str_contains($js, '$btn.prop(\'disabled\', true)') && str_contains($js, '$btn.prop(\'disabled\', false)') && !str_contains($js, '$btn.text(');
 assertCondition(
     'admin-options.js preserves save button HTML and dashicons during AJAX submit',
     $preservesHtml,

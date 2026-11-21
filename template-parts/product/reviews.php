@@ -18,8 +18,8 @@ $ratingCount   = $product ? $product->get_rating_count() : 0;
 $averageRating = $product ? (float) $product->get_average_rating() : 0.0;
 $hasRatings    = $ratingCount > 0 && $averageRating > 0;
 
-$ratingDisplay   = $hasRatings ? number_format($averageRating, 1) : '4.9';
-$ratingDisplayFa = function_exists('es_fa_num') ? es_fa_num($ratingDisplay) : $ratingDisplay;
+$ratingDisplay   = $hasRatings ? number_format($averageRating, 1) : '-';
+$ratingDisplayFa = ($hasRatings && function_exists('es_fa_num')) ? es_fa_num($ratingDisplay) : ($hasRatings ? $ratingDisplay : '-');
 $reviewsCountDisplayFa = function_exists('es_fa_num') ? es_fa_num($ratingCount) : (string) $ratingCount;
 
 // Fetch approved comments
@@ -48,11 +48,11 @@ if (empty($comments)) {
                     <?php echo esc_html($ratingDisplayFa); ?>
                 </div>
                 <div>
-                    <div class="flex items-center gap-1" aria-label="میانگین امتیاز <?php echo esc_attr($ratingDisplayFa); ?> از ۵">
+                    <div class="flex items-center gap-1" aria-label="<?php echo $hasRatings ? ('میانگین امتیاز ' . esc_attr($ratingDisplayFa) . ' از ۵') : 'بدون امتیاز ثبت‌شده'; ?>">
                         <?php
-                        $roundedScore = (int) round($hasRatings ? $averageRating : 5);
+                        $roundedScore = $hasRatings ? (int) round($averageRating) : 0;
                         for ($s = 1; $s <= 5; $s++) :
-                            $filled = $s <= $roundedScore;
+                            $filled = ($s <= $roundedScore && $hasRatings);
                         ?>
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 <?php echo $filled ? 'fill-amber-400 text-amber-400' : 'text-slate-200'; ?>" aria-hidden="true">
                                 <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
@@ -60,7 +60,11 @@ if (empty($comments)) {
                         <?php endfor; ?>
                     </div>
                     <div class="mt-1 text-xs font-bold text-slate-600">
-                        میانگین امتیاز خریداران برای <?php the_title(); ?>
+                        <?php if ($hasRatings) : ?>
+                            میانگین امتیاز خریداران برای <?php the_title(); ?>
+                        <?php else : ?>
+                            هنوز امتیازی برای این محصول ثبت نشده است.
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>
@@ -74,9 +78,6 @@ if (empty($comments)) {
             <?php if (!empty($comments)) : ?>
                 <?php foreach ($comments as $comment) :
                     $commentRating = (int) get_comment_meta($comment->comment_ID, 'rating', true);
-                    if ($commentRating <= 0) {
-                        $commentRating = 5;
-                    }
                     $commentOrg = get_comment_meta($comment->comment_ID, 'comment_org', true);
                     $commentDate = get_comment_date('Y/m/d', $comment);
                 ?>
@@ -107,65 +108,13 @@ if (empty($comments)) {
                     </div>
                 <?php endforeach; ?>
             <?php else : ?>
-                <!-- Default / Initial Verified Testimonials matching Reference -->
-                <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs">
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                        <div>
-                            <div class="text-sm font-black text-slate-900">مهندس سعید رضایی‌پور</div>
-                            <div class="mt-0.5 text-[11px] font-bold text-emerald-700">واحد زیباسازی و تاسیسات شهری</div>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <div class="flex items-center gap-0.5" aria-label="امتیاز ۵ از ۵">
-                                <?php for ($star = 1; $star <= 5; $star++) : ?>
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                                <?php endfor; ?>
-                            </div>
-                            <span class="rounded-lg bg-slate-100 px-2.5 py-1 text-[10.5px] font-bold text-slate-500 tabular-nums">۱۴۰۴/۰۱/۱۸</span>
-                        </div>
+                <div class="rounded-2xl border border-dashed border-slate-200 bg-white p-8 text-center shadow-2xs">
+                    <div class="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-emerald-50 text-emerald-700 mb-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
                     </div>
-                    <p class="mt-3 text-[13px] font-medium leading-7 text-slate-600">
-                        کیفیت عایق‌بندی IP68 و شدت نوردهی این محصول در پروژه اجرایی ما بسیار عالی بود. بعد از بارندگی‌های اخیر بدون کوچک‌ترین نفوذ رطوبت یا افت نور کار می‌کند.
-                    </p>
-                </div>
-
-                <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs">
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                        <div>
-                            <div class="text-sm font-black text-slate-900">مهندس محمدحسین کاظمی</div>
-                            <div class="mt-0.5 text-[11px] font-bold text-emerald-700">پیمانکار پروژه‌های روشنایی معابر</div>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <div class="flex items-center gap-0.5" aria-label="امتیاز ۵ از ۵">
-                                <?php for ($star = 1; $star <= 5; $star++) : ?>
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                                <?php endfor; ?>
-                            </div>
-                            <span class="rounded-lg bg-slate-100 px-2.5 py-1 text-[10.5px] font-bold text-slate-500 tabular-nums">۱۴۰۳/۱۲/۲۲</span>
-                        </div>
-                    </div>
-                    <p class="mt-3 text-[13px] font-medium leading-7 text-slate-600">
-                        خرید مستقیم از کارخانه عرفان صنعت اصفهان همراه با پیش‌فاکتور رسمی سامانه ستاد و بسته‌بندی ایمن، سرعت تحویل پروژه ما را دو برابر کرد.
-                    </p>
-                </div>
-
-                <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs">
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                        <div>
-                            <div class="text-sm font-black text-slate-900">مهندس علی‌اکبر شریفی</div>
-                            <div class="mt-0.5 text-[11px] font-bold text-emerald-700">کارشناس مسئول برق و نورپردازی</div>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <div class="flex items-center gap-0.5" aria-label="امتیاز ۴ از ۵">
-                                <?php for ($star = 1; $star <= 4; $star++) : ?>
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                                <?php endfor; ?>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 text-slate-200" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                            </div>
-                            <span class="rounded-lg bg-slate-100 px-2.5 py-1 text-[10.5px] font-bold text-slate-500 tabular-nums">۱۴۰۳/۱۱/۰۹</span>
-                        </div>
-                    </div>
-                    <p class="mt-3 text-[13px] font-medium leading-7 text-slate-600">
-                        کیفیت ساخت بدنه و کابل‌ها کاملاً صنعتی و بادوام است و پشتیبانی فنی کارخانه برای راه‌اندازی بسیار همراه و پاسخگو بودند.
+                    <h3 class="text-sm font-black text-slate-900">هنوز دیدگاهی ثبت نشده است</h3>
+                    <p class="mt-1 text-xs text-slate-500 leading-relaxed max-w-sm mx-auto">
+                        هنوز دیدگاهی برای این کالا ثبت نشده است. اولین نفری باشید که تجربه خود را با سایر خریداران به اشتراک می‌گذارد.
                     </p>
                 </div>
             <?php endif; ?>

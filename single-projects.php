@@ -479,8 +479,13 @@ while (have_posts()) :
                     </ul>
                 </div>
 
-                <!-- 5. Video Showcase (if video exists) -->
-                <?php if ($videoEnabled && !empty($projectVideo)) : ?>
+                <!-- 5. Video Showcase (if video exists and renders safely) -->
+                <?php
+                $renderedProjectVideo = ($videoEnabled && !empty($projectVideo) && function_exists('es_render_project_video'))
+                    ? es_render_project_video((string) $projectVideo, (string) $mainImgUrl, (string) $videoTitle)
+                    : '';
+                if ($renderedProjectVideo !== '') :
+                ?>
                     <div class="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 lg:p-9 shadow-xs space-y-5">
                         <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
                             <span class="grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 text-emerald-700">
@@ -493,23 +498,10 @@ while (have_posts()) :
                         </div>
 
                         <div class="relative aspect-video w-full overflow-hidden rounded-2xl bg-slate-950 shadow-md">
-                            <?php if (str_contains($projectVideo, '<iframe')) : ?>
-                                <div class="aspect-video w-full h-full [&>iframe]:w-full [&>iframe]:h-full [&>iframe]:rounded-2xl">
-                                    <?php echo $projectVideo; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-                                </div>
-                            <?php elseif (str_contains($projectVideo, 'aparat.com')) :
-                                $embedUrl = $projectVideo;
-                                if (!str_contains($embedUrl, '/embed/')) {
-                                    $embedUrl = preg_replace('/aparat\.com\/v\/([a-zA-Z0-9]+)/', 'aparat.com/video/video/embed/videohash/$1/vt/frame', $embedUrl);
-                                }
+                            <?php
+                            // Safely render video via es_render_project_video() (supports raw <iframe>, aparat.com, YouTube/Vimeo oEmbed, and direct MP4/WebM/OGG)
+                            echo $renderedProjectVideo;
                             ?>
-                                <iframe src="<?php echo esc_url($embedUrl); ?>" allowFullScreen="true" class="h-full w-full border-0 rounded-2xl"></iframe>
-                            <?php else : ?>
-                                <video controls class="h-full w-full rounded-2xl object-cover" poster="<?php echo esc_url($mainImgUrl); ?>">
-                                    <source src="<?php echo esc_url($projectVideo); ?>" type="video/mp4">
-                                    <?php esc_html_e('مرورگر شما از پخش مستقیم ویدیو پشتیبانی نمی‌کند.', 'erfansanat'); ?>
-                                </video>
-                            <?php endif; ?>
                         </div>
                     </div>
                 <?php endif; ?>
@@ -547,6 +539,13 @@ while (have_posts()) :
                 <?php
                     endif;
                 endif;
+                ?>
+
+                <!-- Comments Section -->
+                <?php
+                if (comments_open() || get_comments_number()) {
+                    comments_template();
+                }
                 ?>
 
             </div>

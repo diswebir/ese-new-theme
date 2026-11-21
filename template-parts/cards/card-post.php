@@ -16,15 +16,17 @@ $imgUrl    = $args['image'] ?? (get_the_post_thumbnail_url($postId, 'medium_larg
 $categories = get_the_category($postId);
 $catName = (!empty($categories) && !is_wp_error($categories)) ? $categories[0]->name : __('مجله علمی', 'erfansanat');
 
-// Date & reading time
-$date = function_exists('es_persian_date') ? es_persian_date(get_post_time('U', true, $postId)) : get_the_date('j F Y', $postId);
-$content = get_post_field('post_content', $postId);
-$wordCount = str_word_count(strip_tags($content));
-$readMinutes = max(1, ceil($wordCount / 200));
+// Date & reading time (Persian/UTF-8 safe)
+$date        = function_exists('es_persian_date') ? es_persian_date(get_post_time('U', true, $postId)) : get_the_date('j F Y', $postId);
+$content     = (string) get_post_field('post_content', $postId);
+$plainText   = trim(wp_strip_all_tags($content));
+$charCount   = mb_strlen($plainText, 'UTF-8');
+$readMinutes = max(1, (int) ceil($charCount / 700));
+$faMinutes   = function_exists('es_fa_num') ? es_fa_num($readMinutes) : (string) $readMinutes;
 
 $excerpt = $args['excerpt'] ?? get_the_excerpt($postId);
 if (empty($excerpt)) {
-    $excerpt = wp_trim_words(strip_tags($content), 25, '...');
+    $excerpt = wp_trim_words(wp_strip_all_tags($content), 25, '...');
 }
 ?>
 
@@ -36,10 +38,10 @@ if (empty($excerpt)) {
         </div>
         <div class="mt-3 flex items-center gap-2 text-[11px] font-bold text-slate-500 tabular-nums">
             <span class="text-emerald-700"><?php echo esc_html($catName); ?></span>
-            <span>·</span>
+            <span aria-hidden="true">·</span>
             <span><?php echo esc_html($date); ?></span>
-            <span>·</span>
-            <span><?php printf(esc_html__('%d دقیقه مطالعه', 'erfansanat'), (int) $readMinutes); ?></span>
+            <span aria-hidden="true">·</span>
+            <span><?php printf(esc_html__('%s دقیقه مطالعه', 'erfansanat'), esc_html($faMinutes)); ?></span>
         </div>
         <h3 class="mt-1.5 line-clamp-2 text-right text-sm leading-6 font-extrabold text-slate-900 transition-colors group-hover:text-emerald-700">
             <?php echo esc_html($title); ?>

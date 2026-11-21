@@ -11,14 +11,15 @@ defined('ABSPATH') || exit;
 
 get_header();
 
-$shopUrl = function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/');
-$projectsUrl = get_post_type_archive_link('projects') ?: home_url('/project/');
-$contactPage = get_page_by_path('تماس-با-ما') ?: get_page_by_path('contact');
-$contactUrl = $contactPage ? get_permalink($contactPage) : home_url('/تماس-با-ما/');
-$aboutPage = get_page_by_path('درباره-ما') ?: get_page_by_path('about');
-$aboutUrl = $aboutPage ? get_permalink($aboutPage) : home_url('/درباره-ما/');
-$blogPage = get_page_by_path('blog');
-$blogUrl = $blogPage ? get_permalink($blogPage) : home_url('/blog/');
+$shopUrl     = function_exists('es_wc_page_url') ? es_wc_page_url('shop', home_url('/shop/')) : home_url('/shop/');
+$projectsUrl = get_post_type_archive_link('projects') ?: home_url('/projects/');
+$contactUrl  = function_exists('es_get_page_url_by_template')
+    ? es_get_page_url_by_template('page-templates/page-contact.php', ['تماس-با-ما', 'contact-us', 'contact'], 'contact')
+    : home_url('/contact/');
+$aboutUrl    = function_exists('es_get_page_url_by_template')
+    ? es_get_page_url_by_template('page-templates/page-about.php', ['درباره-ما', 'about-us', 'about'], 'about')
+    : home_url('/about/');
+$blogUrl     = function_exists('es_get_blog_url') ? es_get_blog_url() : home_url('/');
 ?>
 
 <style>
@@ -109,7 +110,7 @@ $blogUrl = $blogPage ? get_permalink($blogPage) : home_url('/blog/');
                     <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
                     <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-600"></span>
                 </span>
-                <span>کد وضعیت ۴۰۴ &bull; سیگنال یافت نشد (خارج از مدار)</span>
+                <span><?php esc_html_e('کد وضعیت ۴۰۴ • سیگنال یافت نشد (خارج از مدار)', 'erfansanat'); ?></span>
             </div>
         </div>
 
@@ -134,14 +135,14 @@ $blogUrl = $blogPage ? get_permalink($blogPage) : home_url('/blog/');
             </svg>
 
             <!-- Big 404 Typography with Emerald Metallic Gradient -->
-            <div class="relative z-10 flex items-center justify-center gap-1.5" dir="ltr">
+            <div class="relative z-10 flex items-center justify-center gap-1.5" dir="ltr" aria-hidden="true">
                 <span class="text-6xl sm:text-7xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-br from-emerald-800 via-emerald-600 to-teal-700 drop-shadow-sm font-sans">
                     ۴
                 </span>
                 
                 <!-- Disconnected Signal Icon instead of zero -->
                 <div class="relative mx-1 flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white shadow-lg shadow-emerald-600/30 ese-sparkle-node">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-7 h-7 sm:w-8 sm:h-8">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-7 h-7 sm:w-8 sm:h-8" aria-hidden="true">
                         <path d="M2 2l20 20"></path>
                         <path d="M8.5 16.5a5 5 0 0 1 7 0"></path>
                         <path d="M5 12.5a10 10 0 0 1 4-2.5"></path>
@@ -159,57 +160,57 @@ $blogUrl = $blogPage ? get_permalink($blogPage) : home_url('/blog/');
         <!-- Headings and Description -->
         <div class="space-y-3">
             <h1 class="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 tracking-tight">
-                صفحه مورد نظر در مدار نیست!
+                <?php esc_html_e('صفحه مورد نظر در مدار نیست!', 'erfansanat'); ?>
             </h1>
             <p class="text-xs sm:text-sm font-normal text-slate-500 leading-relaxed max-w-md mx-auto">
-                آدرسی که وارد کرده‌اید یافت نشد؛ ممکن است نشانی تغییر کرده یا موقتاً در دسترس نباشد. با پیوندهای زیر می‌توانید سریع به مقصد برسید.
+                <?php esc_html_e('آدرسی که وارد کرده‌اید یافت نشد؛ ممکن است نشانی تغییر کرده یا موقتاً در دسترس نباشد. با پیوندهای زیر می‌توانید سریع به مقصد برسید.', 'erfansanat'); ?>
             </p>
         </div>
 
         <!-- Primary & Secondary Action Buttons -->
         <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
             <a href="<?php echo esc_url(home_url('/')); ?>" class="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-l from-emerald-700 via-emerald-600 to-emerald-700 px-6 py-3.5 text-xs sm:text-sm font-black text-white shadow-md shadow-emerald-700/20 transition-all hover:from-emerald-800 hover:to-emerald-800 hover:shadow-lg hover:shadow-emerald-700/25 hover:-translate-y-0.5 active:translate-y-0">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true">
                     <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path>
                     <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
                 </svg>
-                <span>بازگشت به صفحه اصلی</span>
+                <span><?php esc_html_e('بازگشت به صفحه اصلی', 'erfansanat'); ?></span>
             </a>
 
             <a href="<?php echo esc_url($shopUrl); ?>" class="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3.5 text-xs sm:text-sm font-black text-slate-700 shadow-2xs transition-all hover:border-emerald-300 hover:bg-slate-50 hover:text-emerald-800 hover:-translate-y-0.5 active:translate-y-0">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-emerald-600">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-emerald-600" aria-hidden="true">
                     <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
                     <path d="M3 6h18"></path>
                     <path d="M16 10a4 4 0 0 1-8 0"></path>
                 </svg>
-                <span>فروشگاه محصولات</span>
+                <span><?php esc_html_e('فروشگاه محصولات', 'erfansanat'); ?></span>
             </a>
         </div>
 
         <!-- Quick Navigation Links (مسیریابی سریع) -->
         <div class="ese-quick-links pt-6 border-t border-slate-200/70 max-w-md mx-auto">
             <span class="block text-[11px] font-bold text-slate-400 mb-3">
-                دسته‌بندی‌های پرکاربرد برای مسیریابی سریع:
+                <?php esc_html_e('دسته‌بندی‌های پرکاربرد برای مسیریابی سریع:', 'erfansanat'); ?>
             </span>
             <div class="flex flex-wrap items-center justify-center gap-2">
                 <a href="<?php echo esc_url($projectsUrl); ?>" class="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white/80 px-3.5 py-1.5 text-xs font-bold text-slate-600 transition-colors hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-800">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3 text-emerald-600"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
-                    <span>پروژه‌ها و نمونه‌کارها</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3 text-emerald-600" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                    <span><?php esc_html_e('پروژه‌ها و نمونه‌کارها', 'erfansanat'); ?></span>
                 </a>
 
                 <a href="<?php echo esc_url($blogUrl); ?>" class="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white/80 px-3.5 py-1.5 text-xs font-bold text-slate-600 transition-colors hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-800">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3 text-emerald-600"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"></path><path d="M6 6h10"></path><path d="M6 10h10"></path></svg>
-                    <span>مقالات و وبلاگ</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3 text-emerald-600" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"></path><path d="M6 6h10"></path><path d="M6 10h10"></path></svg>
+                    <span><?php esc_html_e('مقالات و وبلاگ', 'erfansanat'); ?></span>
                 </a>
 
                 <a href="<?php echo esc_url($aboutUrl); ?>" class="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white/80 px-3.5 py-1.5 text-xs font-bold text-slate-600 transition-colors hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-800">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3 text-emerald-600"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-                    <span>درباره ما</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3 text-emerald-600" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    <span><?php esc_html_e('درباره ما', 'erfansanat'); ?></span>
                 </a>
 
                 <a href="<?php echo esc_url($contactUrl); ?>" class="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white/80 px-3.5 py-1.5 text-xs font-bold text-slate-600 transition-colors hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-800">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3 text-emerald-600"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-                    <span>تماس با پشتیبانی</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3 text-emerald-600" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                    <span><?php esc_html_e('تماس با پشتیبانی', 'erfansanat'); ?></span>
                 </a>
             </div>
         </div>

@@ -454,7 +454,7 @@ assertCondition(str_contains($walkerContent, 'data-mobile-acc-panel="menu-item-{
 echo "\n--- SECTION 9: SearchHandler Backend Scope Filtering ---\n";
 
 $searchHandlerFile = file_get_contents(dirname(__DIR__) . '/inc/Ajax/SearchHandler.php');
-assertCondition(str_contains($searchHandlerFile, '$scope = isset($_REQUEST[\'scope\'])'), 'GATE-SRH-01', 'SearchHandler reads requested scope or option default');
+assertCondition(str_contains($searchHandlerFile, '$scope = isset($_REQUEST[\'scope\'])') || str_contains($searchHandlerFile, '$scopeRaw = isset($_POST[\'scope\'])'), 'GATE-SRH-01', 'SearchHandler reads requested scope or option default');
 assertCondition(str_contains($searchHandlerFile, '$includeProducts = ($scope === \'all\' || $scope === \'products\');'), 'GATE-SRH-02', 'SearchHandler gates products query by scope');
 assertCondition(str_contains($searchHandlerFile, '$includeProjects = ($scope === \'all\' || $scope === \'projects\');'), 'GATE-SRH-03', 'SearchHandler gates projects query by scope');
 assertCondition(str_contains($searchHandlerFile, '\'scope\'    => $scope,'), 'GATE-SRH-04', 'SearchHandler returns active scope in JSON response');

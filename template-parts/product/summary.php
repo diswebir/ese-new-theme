@@ -31,9 +31,10 @@ $phoneClean = function_exists('es_clean_phone') ? es_clean_phone($phoneSales) : 
 $ratingCount  = $product ? $product->get_rating_count() : 0;
 $averageRating = $product ? $product->get_average_rating() : 0;
 $hasRatings   = $ratingCount > 0 && $averageRating > 0;
-// Convert numeric rating to Persian-formatted string
-$ratingDisplay = $hasRatings ? number_format((float) $averageRating, 1) : '۴.۹';
+// Convert numeric rating to Persian-formatted string only if real ratings exist
+$ratingDisplay = $hasRatings ? (function_exists('es_to_persian_digits') ? es_to_persian_digits(number_format((float) $averageRating, 1)) : number_format((float) $averageRating, 1)) : '';
 $reviewsCount  = $hasRatings ? $ratingCount : 0;
+$reviewsCountDisplay = function_exists('es_to_persian_digits') ? es_to_persian_digits($reviewsCount) : (string) $reviewsCount;
 ?>
 
 <div class="space-y-6 lg:col-span-5 lg:sticky lg:top-28">
@@ -48,14 +49,14 @@ $reviewsCount  = $hasRatings ? $ratingCount : 0;
                 </span>
             </div>
             <div class="flex items-center gap-2.5 text-[11.5px] font-bold text-slate-600">
+                <?php if ($hasRatings) : ?>
                 <span class="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-amber-600 ring-1 ring-amber-200">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                     <span><?php echo esc_html($ratingDisplay); ?></span>
                 </span>
-                <?php if ($reviewsCount > 0) : ?>
                 <span class="inline-flex items-center gap-1 text-slate-400">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></svg>
-                    <span><?php echo esc_html($reviewsCount . ' نظر'); ?></span>
+                    <span><?php echo esc_html($reviewsCountDisplay . ' نظر'); ?></span>
                 </span>
                 <?php else : ?>
                 <span class="inline-flex items-center gap-1 text-slate-400">

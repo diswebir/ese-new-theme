@@ -2,16 +2,27 @@
 /**
  * My Addresses
  *
- * Shows billing and shipping addresses in modern side-by-side cards.
+ * This template can be overridden by copying it to yourtheme/woocommerce/myaccount/my-address.php.
  *
- * @package ErfanSanat\Theme
+ * HOWEVER, on occasion WooCommerce will need to update template files and you
+ * (the theme developer) will need to copy the new files to your theme to
+ * maintain compatibility. We try to do this as little as possible, but it does
+ * happen. When this occurs the version of the template file will be bumped and
+ * the readme will list any important changes.
+ *
+ * @see     https://woocommerce.com/document/template-structure/
+ * @package WooCommerce\Templates
+ * @version 9.3.0
  */
 
 defined('ABSPATH') || exit;
 
 $customer_id = get_current_user_id();
 
-if (!wc_ship_to_billing_address_only() && wc_shipping_enabled()) {
+$shipToBillingOnly = function_exists('wc_ship_to_billing_address_only') ? wc_ship_to_billing_address_only() : false;
+$shippingEnabled   = function_exists('wc_shipping_enabled') ? wc_shipping_enabled() : false;
+
+if (!$shipToBillingOnly && $shippingEnabled) {
     $get_addresses = apply_filters(
         'woocommerce_my_account_get_addresses',
         [
@@ -41,7 +52,9 @@ if (!wc_ship_to_billing_address_only() && wc_shipping_enabled()) {
             </span>
             <div>
                 <h2 class="text-base font-black text-slate-900 sm:text-lg">نشانی‌ها و اطلاعات ارسال بار</h2>
-                <p class="text-xs text-slate-500">نشانی‌های ثبت‌شده پیش‌فرض برای صدور فاکتور رسمی و ارسال قطعات به کارگاه‌های شهری</p>
+                <p class="text-xs text-slate-500">
+                    <?php echo apply_filters('woocommerce_my_account_my_address_description', esc_html__('نشانی‌های ثبت‌شده پیش‌فرض برای صدور فاکتور رسمی و ارسال قطعات به کارگاه‌های شهری', 'woocommerce')); ?>
+                </p>
             </div>
         </div>
     </div>
@@ -49,7 +62,8 @@ if (!wc_ship_to_billing_address_only() && wc_shipping_enabled()) {
     <!-- Address Cards Grid -->
     <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <?php foreach ($get_addresses as $name => $address_title) :
-            $address = wc_get_account_formatted_address($name);
+            $address = function_exists('wc_get_account_formatted_address') ? wc_get_account_formatted_address($name) : '';
+            $editUrl = function_exists('wc_get_endpoint_url') ? wc_get_endpoint_url('edit-address', $name) : es_wc_account_url();
             $isShipping = ('shipping' === $name);
         ?>
             <div class="woocommerce-Address rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-xs flex flex-col justify-between gap-5 transition-all hover:border-emerald-300 hover:shadow-sm">
@@ -65,7 +79,7 @@ if (!wc_ship_to_billing_address_only() && wc_shipping_enabled()) {
                             </span>
                             <h3 class="text-sm font-black text-slate-900"><?php echo esc_html($address_title); ?></h3>
                         </div>
-                        <a href="<?php echo esc_url(wc_get_endpoint_url('edit-address', $name)); ?>" class="edit text-xs font-bold text-emerald-700 hover:text-emerald-900 flex items-center gap-1 hover:underline">
+                        <a href="<?php echo esc_url($editUrl); ?>" class="edit text-xs font-bold text-emerald-700 hover:text-emerald-900 flex items-center gap-1 hover:underline">
                             <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path><path d="m15 5 4 4"></path></svg>
                             <span><?php echo $address ? esc_html__('ویرایش', 'woocommerce') : esc_html__('افزودن', 'woocommerce'); ?></span>
                         </a>
@@ -78,14 +92,24 @@ if (!wc_ship_to_billing_address_only() && wc_shipping_enabled()) {
                             </address>
                         <?php else : ?>
                             <p class="text-slate-400 italic">
-                                شما هنوز این نشانی را در سامانه ثبت نکرده‌اید.
+                                <?php esc_html_e('You have not set up this type of address yet.', 'woocommerce'); ?>
                             </p>
                         <?php endif; ?>
                     </div>
                 </div>
 
+                <?php
+                /**
+                 * Fires after the address on the my account page.
+                 *
+                 * @param string $name Address type.
+                 * @since 8.7.0
+                 */
+                do_action('woocommerce_my_account_after_my_address', $name);
+                ?>
+
                 <div class="pt-2">
-                    <a href="<?php echo esc_url(wc_get_endpoint_url('edit-address', $name)); ?>" class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 py-2.5 text-xs font-black text-slate-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800">
+                    <a href="<?php echo esc_url($editUrl); ?>" class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 py-2.5 text-xs font-black text-slate-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800">
                         <span><?php echo $address ? 'تغییر و ویرایش این نشانی' : 'ثبت نشانی جدید'; ?></span>
                     </a>
                 </div>

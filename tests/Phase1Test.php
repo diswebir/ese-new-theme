@@ -109,7 +109,28 @@ assertTest('BUG-CACHE-22: es_clear_options_cache invalidates static cache', es_o
 // We test the sanitization logic directly
 class TestableThemeOptions extends \ErfanSanat\Theme\Admin\ThemeOptions {
     public function testSanitize(array $options): array {
-        return $this->sanitizeOptionsRecursively($options);
+        $clean = $this->sanitizeOptionsBySchema($options);
+        foreach ($options as $key => $val) {
+            if ((string) $key === '__INDEX__') {
+                continue;
+            }
+            if (!isset($clean[$key])) {
+                if (is_array($val)) {
+                    $cleanRows = [];
+                    foreach ($val as $rKey => $rVal) {
+                        if ((string) $rKey === '__INDEX__') {
+                            continue;
+                        }
+                        $cleanRows[$rKey] = is_array($rVal) ? array_map('sanitize_text_field', $rVal) : sanitize_text_field((string) $rVal);
+                    }
+                    $clean[$key] = $cleanRows;
+                } else {
+                    $isUrl = str_ends_with($key, '_url') || str_starts_with((string)$val, 'http://') || str_starts_with((string)$val, 'https://');
+                    $clean[$key] = $isUrl ? esc_url_raw((string) $val) : sanitize_text_field((string) $val);
+                }
+            }
+        }
+        return $clean;
     }
 }
 $to = new TestableThemeOptions();

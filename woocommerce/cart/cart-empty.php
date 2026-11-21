@@ -1,13 +1,23 @@
 <?php
 /**
- * Empty Cart Page Template.
+ * Empty cart page
  *
- * @package ErfanSanat\Theme
+ * This template can be overridden by copying it to yourtheme/woocommerce/cart/cart-empty.php.
+ *
+ * @see     https://woocommerce.com/document/template-structure/
+ * @package WooCommerce\Templates
+ * @version 7.0.1
  */
 
 defined('ABSPATH') || exit;
 
 do_action('woocommerce_before_cart');
+
+$shopPageId  = function_exists('wc_get_page_id') ? wc_get_page_id('shop') : 0;
+$shopUrl     = function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : (function_exists('home_url') ? home_url('/shop/') : '/shop/');
+$redirectUrl = apply_filters('woocommerce_return_to_shop_redirect', $shopUrl);
+$buttonText  = apply_filters('woocommerce_return_to_shop_text', __('مشاهده محصولات و فروشگاه', 'erfansanat'));
+$themeButtonClass = function_exists('wc_wp_theme_get_element_class_name') ? wc_wp_theme_get_element_class_name('button') : '';
 ?>
 
 <div class="woocommerce mx-auto max-w-4xl px-5 py-16 lg:py-24 text-center">
@@ -27,10 +37,10 @@ do_action('woocommerce_before_cart');
 
         <?php do_action('woocommerce_cart_is_empty'); ?>
 
-        <?php if (wc_get_page_id('shop') > 0) : ?>
+        <?php if ($shopPageId > 0 || !function_exists('wc_get_page_id')) : ?>
             <div class="pt-2">
-                <a href="<?php echo esc_url(apply_filters('woocommerce_return_to_shop_redirect', wc_get_page_permalink('shop'))); ?>" class="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-l from-emerald-700 via-emerald-600 to-emerald-700 px-6 py-3.5 text-xs font-black text-white shadow-md transition-all hover:from-emerald-800 hover:to-emerald-800">
-                    <span>مشاهده محصولات و فروشگاه</span>
+                <a href="<?php echo esc_url($redirectUrl); ?>" class="button wc-backward<?php echo esc_attr($themeButtonClass ? ' ' . $themeButtonClass : ''); ?> inline-flex items-center gap-2 rounded-2xl bg-gradient-to-l from-emerald-700 via-emerald-600 to-emerald-700 px-6 py-3.5 text-xs font-black text-white shadow-md transition-all hover:from-emerald-800 hover:to-emerald-800">
+                    <span><?php echo esc_html($buttonText); ?></span>
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
                 </a>
             </div>

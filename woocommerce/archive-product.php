@@ -1,13 +1,22 @@
 <?php
 /**
- * WooCommerce Archive Product Template (Shop & Categories).
+ * The Template for displaying product archives, including the main shop page which is a post type archive
  *
- * @package ErfanSanat\Theme
+ * This template can be overridden by copying it to yourtheme/woocommerce/archive-product.php.
+ *
+ * @see https://woocommerce.com/document/template-structure/
+ * @package WooCommerce\Templates
+ * @version 8.6.0
  */
 
 defined('ABSPATH') || exit;
 
-get_header();
+get_header('shop');
+
+/**
+ * Hook: woocommerce_before_main_content.
+ */
+do_action('woocommerce_before_main_content');
 
 // Determine current archive context
 $isTaxCategory = is_tax('product_cat');
@@ -20,19 +29,21 @@ $pageDesc  = '';
 if ($isTaxCategory && $currentTerm) {
     $pageTitle = single_term_title('', false);
     $pageDesc  = term_description();
-} elseif (is_shop()) {
-    $pageTitle = woocommerce_page_title(false);
-    $pageDesc  = the_archive_description('', false) ?: 'مجموعه تخصصی و دانش‌بنیان تجهیزات نورپردازی شهری، المان‌های معماری و سیستم‌های هوشمند کنترل نور';
+} elseif (function_exists('is_shop') && is_shop()) {
+    $optShopTitle = function_exists('es_opt') ? es_opt('shop_archive_title', '') : '';
+    $optShopDesc  = function_exists('es_opt') ? es_opt('shop_archive_desc', '') : '';
+    $pageTitle    = !empty($optShopTitle) ? $optShopTitle : (function_exists('woocommerce_page_title') ? woocommerce_page_title(false) : 'فروشگاه');
+    $pageDesc     = !empty($optShopDesc) ? $optShopDesc : get_the_archive_description();
 } else {
     $pageTitle = get_the_archive_title();
     $pageDesc  = get_the_archive_description();
 }
 
 if (empty($pageTitle)) {
-    $pageTitle = es_opt('shop_archive_title', 'فروشگاه محصولات نورپردازی شهری و صنعتی');
+    $pageTitle = function_exists('es_opt') ? es_opt('shop_archive_title', 'فروشگاه محصولات نورپردازی شهری و صنعتی') : 'فروشگاه';
 }
 if (empty($pageDesc)) {
-    $pageDesc = es_opt('shop_archive_desc', 'تولیدکننده انواع پوینت لایت، ریسه‌های نوری، والواشر و المان‌های شهری با گارانتی تعویض و خدمات مهندسی.');
+    $pageDesc = function_exists('es_opt') ? es_opt('shop_archive_desc', 'تولیدکننده انواع پوینت لایت، ریسه‌های نوری، والواشر و المان‌های شهری با گارانتی تعویض و خدمات مهندسی.') : '';
 }
 
 // Category Thumbnail (supports native WooCommerce thumbnail_id, custom thumbnail meta, parent thumb, and product fallback)
@@ -121,6 +132,14 @@ $allCategories = get_terms([
 
     <!-- Section 1: Hero Banner & Breadcrumbs -->
     <section class="relative overflow-hidden bg-[#f8fafc] pb-8 pt-28 lg:pb-12 lg:pt-36">
+        <?php
+        /**
+         * Hook: woocommerce_shop_loop_header.
+         *
+         * @since 8.6.0
+         */
+        do_action('woocommerce_shop_loop_header');
+        ?>
         <div aria-hidden="true" class="pointer-events-none absolute inset-0">
             <div class="absolute inset-0" style="background-image:radial-gradient(1000px 500px at 78% -6%, rgba(16,185,129,0.06), transparent 60%)"></div>
             <div class="light-dot-grid absolute inset-0 opacity-40"></div>
@@ -285,11 +304,24 @@ $allCategories = get_terms([
                     </span>
                 </div>
 
+                <?php
+                /**
+                 * Hook: woocommerce_before_shop_loop.
+                 */
+                do_action('woocommerce_before_shop_loop');
+                ?>
+
                 <?php if (have_posts()) : ?>
                     <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
                         <?php
                         while (have_posts()) :
                             the_post();
+
+                            /**
+                             * Hook: woocommerce_shop_loop.
+                             */
+                            do_action('woocommerce_shop_loop');
+
                             get_template_part('template-parts/cards/card-product');
                         endwhile;
                         ?>
@@ -307,8 +339,21 @@ $allCategories = get_terms([
                         ?>
                     </div>
 
+                    <?php
+                    /**
+                     * Hook: woocommerce_after_shop_loop.
+                     */
+                    do_action('woocommerce_after_shop_loop');
+                    ?>
+
                 <?php else : ?>
                     <div class="rounded-3xl border border-dashed border-slate-300 bg-white p-12 text-center">
+                        <?php
+                        /**
+                         * Hook: woocommerce_no_products_found.
+                         */
+                        do_action('woocommerce_no_products_found');
+                        ?>
                         <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mx-auto h-12 w-12 text-slate-300"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                         <h2 class="mt-4 text-base font-extrabold text-slate-800">محصولی در این بخش یافت نشد</h2>
                         <p class="mt-1 text-xs text-slate-500">لطفاً فیلترهای جستجو را تغییر دهید یا به صفحه اصلی فروشگاه بازگردید.</p>
@@ -645,4 +690,14 @@ document.addEventListener('DOMContentLoaded', function() {
 </script>
 
 <?php
-get_footer();
+/**
+ * Hook: woocommerce_after_main_content.
+ */
+do_action('woocommerce_after_main_content');
+
+/**
+ * Hook: woocommerce_sidebar.
+ */
+do_action('woocommerce_sidebar');
+
+get_footer('shop');

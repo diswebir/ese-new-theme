@@ -26,8 +26,12 @@ $resolveMedia = static function(string $path, string $fallback = ''): string {
     if (empty($target)) {
         return '';
     }
+    // Block unsafe protocols like javascript:, data:, vbscript:
+    if (preg_match('/^(javascript|vbscript|data):/i', $target)) {
+        return '';
+    }
     if (str_starts_with($target, 'http://') || str_starts_with($target, 'https://') || str_starts_with($target, '//') || str_starts_with($target, '/')) {
-        return $target;
+        return function_exists('es_resolve_url') ? es_resolve_url($target, $fallback) : $target;
     }
     return es_asset($target);
 };
@@ -52,11 +56,15 @@ if (empty($quickTags) || !is_array($quickTags)) {
 $tagChunks = array_chunk($quickTags, (int) max(1, ceil(count($quickTags) / 2)));
 
 // 4. Video & Teaser Info
-$videoUrl      = (string) es_opt('hero_video_url', 'images/hero-video.mp4');
+$videoUrl      = (string) es_opt('hero_video_url', '');
+if ($videoUrl === 'images/hero-video.mp4' && !file_exists(get_theme_file_path('assets/images/hero-video.mp4'))) {
+    $videoUrl = '';
+}
 $videoPoster   = (string) es_opt('hero_video_poster', 'images/hero.jpg');
-$teaserTitle   = (string) es_opt('hero_teaser_title', 'تیزر رسمی خط تولید و پروژه‌های عرفان صنعت اصفهان');
-$teaserBtnText = (string) es_opt('hero_teaser_btn_text', 'درباره کارخانه');
-$teaserBtnUrl  = (string) es_opt('hero_teaser_btn_url', '/about/');
+$teaserTitle          = (string) es_opt('hero_teaser_title', 'تیزر رسمی خط تولید و پروژه‌های عرفان صنعت اصفهان');
+$teaserBtnText        = (string) es_opt('hero_teaser_btn_text', 'درباره کارخانه');
+$teaserBtnUrl         = (string) es_opt('hero_teaser_btn_url', '/about/');
+$resolvedTeaserBtnUrl = function_exists('es_resolve_url') ? es_resolve_url($teaserBtnUrl, '/about/') : $teaserBtnUrl;
 
 // 5. Scenes & Province Switcher
 $scenes = es_opt('hero_scenes', []);
@@ -175,7 +183,7 @@ $renderHeroIcon = static function(string $iconName): string {
     };
 };
 ?>
-<section id="home" aria-label="بخش آغازین - طرح خانه ۱ (نوتچ معماری و دسته‌بندی‌ها)" class="relative bg-[#f6f8f7] pt-28 pb-10 sm:pt-32 sm:pb-12 lg:pt-36 lg:pb-14">
+<section id="home" aria-label="<?php esc_attr_e('بخش آغازین - طرح خانه ۱ (نوتچ معماری و دسته‌بندی‌ها)', 'erfansanat'); ?>" class="relative bg-[#f6f8f7] pt-28 pb-10 sm:pt-32 sm:pb-12 lg:pt-36 lg:pb-14">
   <div class="mx-auto max-w-[1300px] px-3 sm:px-6 lg:px-8">
     <div data-home1-hero-frame="true" class="relative rounded-[2rem] bg-slate-950 sm:rounded-[2.75rem]">
       <div class="relative h-[470px] w-full rounded-[2rem] sm:h-[540px] sm:rounded-[2.75rem] lg:h-[590px]">
@@ -183,18 +191,19 @@ $renderHeroIcon = static function(string $iconName): string {
         <!-- Background Scenes Images & Video -->
         <div class="pointer-events-none absolute inset-0 overflow-hidden rounded-[2rem] sm:rounded-[2.75rem]">
           <!-- Scene 0: Master Teaser Poster -->
-          <img src="<?php echo esc_url($resolveMedia($videoPoster, 'images/hero.jpg')); ?>" alt="<?php echo esc_attr($teaserTitle); ?>" data-home1-scene-img="0" class="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center transition-all duration-700 ease-out z-10 scale-105 opacity-100"/>
+          <img src="<?php echo esc_url($resolveMedia($videoPoster, 'images/hero.jpg')); ?>" alt="<?php echo esc_attr($teaserTitle); ?>" fetchpriority="high" decoding="sync" data-home1-scene-img="0" class="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center transition-all duration-700 ease-out z-10 scale-105 opacity-100"/>
           
           <!-- Scene 1..N: Province & Project Backgrounds -->
           <?php foreach ($scenes as $sIdx => $scene): 
               $sImg   = $resolveMedia($scene['image'] ?? '', 'images/hero.jpg');
               $sTitle = $scene['title'] ?? '';
           ?>
-            <img src="<?php echo esc_url($sImg); ?>" alt="<?php echo esc_attr($sTitle); ?>" data-home1-scene-img="<?php echo esc_attr($sIdx + 1); ?>" class="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center transition-all duration-700 ease-out z-0 scale-100 opacity-0"/>
+            <img src="<?php echo esc_url($sImg); ?>" alt="<?php echo esc_attr($sTitle); ?>" loading="lazy" decoding="async" data-home1-scene-img="<?php echo esc_attr($sIdx + 1); ?>" class="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center transition-all duration-700 ease-out z-0 scale-100 opacity-0"/>
           <?php endforeach; ?>
 
           <!-- Inline Background Video -->
-          <video src="<?php echo esc_url($resolveMedia($videoUrl, 'images/hero-video.mp4')); ?>" poster="<?php echo esc_attr($resolveMedia($videoPoster, 'images/hero.jpg')); ?>" autoPlay="" muted="" loop="" playsInline="" preload="metadata" data-home1-inline-video="true" class="absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-500 ease-out z-10 opacity-100"></video>
+          <?php $resolvedHeroVideo = $resolveMedia($videoUrl, ''); ?>
+<video <?php if ($resolvedHeroVideo !== '') : ?>src="<?php echo esc_url($resolvedHeroVideo); ?>"<?php endif; ?> poster="<?php echo esc_url($resolveMedia($videoPoster, 'images/hero.jpg')); ?>" autoPlay="" muted="" loop="" playsInline="" preload="metadata" data-home1-inline-video="true" data-default-video="<?php echo esc_url($resolvedHeroVideo); ?>" class="absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-500 ease-out z-10 <?php echo $resolvedHeroVideo !== '' ? 'opacity-100' : 'opacity-0 pointer-events-none'; ?>"></video>
         </div>
 
         <!-- Atmospheric Glow & Vignette -->
@@ -207,10 +216,10 @@ $renderHeroIcon = static function(string $iconName): string {
         <div data-home1-video-controls="true" class="absolute top-5 left-5 z-30 flex items-center gap-2 transition-all duration-500 pointer-events-none -translate-y-3 opacity-0">
           <button type="button" data-home1-video-close="true" class="inline-flex items-center gap-2 rounded-2xl border border-white/30 bg-slate-950/75 px-4 py-2.5 text-xs font-black text-white shadow-xl backdrop-blur-xl transition-all hover:border-emerald-400 hover:bg-slate-900 cursor-pointer">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pause h-3.5 w-3.5 text-emerald-400" aria-hidden="true"><rect x="14" y="3" width="5" height="18" rx="1"></rect><rect x="5" y="3" width="5" height="18" rx="1"></rect></svg>
-            <span>توقف ویدیو و بازگشت به نمای طرح</span>
+            <span><?php esc_html_e('توقف ویدیو و بازگشت به نمای طرح', 'erfansanat'); ?></span>
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x h-4 w-4 text-slate-300" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
           </button>
-          <button type="button" data-home1-video-mute="true" aria-label="قطع یا وصل صدای ویدیو" class="grid h-10 w-10 place-items-center rounded-2xl border border-white/30 bg-slate-950/75 text-white shadow-xl backdrop-blur-xl transition-all hover:border-emerald-400 hover:bg-slate-900 cursor-pointer">
+          <button type="button" data-home1-video-mute="true" aria-label="<?php esc_attr_e('قطع یا وصل صدای ویدیو', 'erfansanat'); ?>" class="grid h-10 w-10 place-items-center rounded-2xl border border-white/30 bg-slate-950/75 text-white shadow-xl backdrop-blur-xl transition-all hover:border-emerald-400 hover:bg-slate-900 cursor-pointer">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume2 lucide-volume-2 h-4 w-4 text-emerald-400" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"></path><path d="M16 9a5 5 0 0 1 0 6"></path><path d="M19.364 18.364a9 9 0 0 0 0-12.728"></path></svg>
           </button>
         </div>
@@ -269,7 +278,7 @@ $renderHeroIcon = static function(string $iconName): string {
             <div dir="ltr" class="pointer-events-none absolute bottom-[62%] left-1/2 -translate-x-1/2 select-none ps-[0.16em] font-mono text-[52px] xs:text-[68px] leading-none font-black tracking-[0.16em] text-white/95 drop-shadow-[0_18px_42px_rgba(0,0,0,0.7)] sm:text-[124px] lg:text-[148px]">
               ESE
             </div>
-            <button type="button" data-home1-play-trigger="true" aria-label="پخش کامل تیزر ویدیویی شرکت در همین بخش" class="group relative z-10 flex h-20 w-20 xs:h-22 xs:w-22 items-center justify-center rounded-full border border-white/45 bg-slate-950/60 text-white shadow-[0_16px_45px_rgba(0,0,0,0.55),0_0_50px_rgba(16,185,129,0.45)] backdrop-blur-xl transition-transform duration-300 hover:scale-105 sm:h-28 sm:w-28 cursor-pointer">
+            <button type="button" data-home1-play-trigger="true" aria-label="<?php esc_attr_e('پخش کامل تیزر ویدیویی شرکت در همین بخش', 'erfansanat'); ?>" class="group relative z-10 flex h-20 w-20 xs:h-22 xs:w-22 items-center justify-center rounded-full border border-white/45 bg-slate-950/60 text-white shadow-[0_16px_45px_rgba(0,0,0,0.55),0_0_50px_rgba(16,185,129,0.45)] backdrop-blur-xl transition-transform duration-300 hover:scale-105 sm:h-28 sm:w-28 cursor-pointer<?php echo $resolvedHeroVideo === '' ? ' hidden' : ''; ?>">
               <svg viewBox="0 0 100 100" class="pointer-events-none absolute inset-0 m-auto h-[calc(100%-12px)] w-[calc(100%-12px)] animate-[spin_36s_linear_infinite]">
                 <defs><path id="eseCircleTextPath" d="M 50, 50 m -37, 0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0"></path></defs>
                 <text class="fill-white/95 font-mono text-[8.2px] font-bold tracking-[2.1px] uppercase"><textPath href="#eseCircleTextPath" startOffset="0%">ERFAN SANAT ESFAHAN • PLAY VIDEO •</textPath></text>
@@ -283,7 +292,7 @@ $renderHeroIcon = static function(string $iconName): string {
 
         <!-- Bottom-Right Teaser Info Badge (Desktop) -->
         <div data-home1-overlay-item="true" class="absolute right-5 bottom-16 z-20 hidden items-center gap-2 transition-all duration-500 lg:flex translate-y-0 opacity-100">
-          <a href="<?php echo esc_url($teaserBtnUrl); ?>" data-home1-scene-link="true" class="inline-flex items-center gap-2 rounded-2xl border border-white/25 bg-slate-950/65 px-3.5 py-2 text-xs font-extrabold text-white backdrop-blur-xl transition-colors hover:border-emerald-400 hover:bg-slate-950/85">
+          <a href="<?php echo esc_url($resolvedTeaserBtnUrl); ?>" data-home1-scene-link="true" class="inline-flex items-center gap-2 rounded-2xl border border-white/25 bg-slate-950/65 px-3.5 py-2 text-xs font-extrabold text-white backdrop-blur-xl transition-colors hover:border-emerald-400 hover:bg-slate-950/85">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-map-pin h-3.5 w-3.5 text-emerald-400" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path><circle cx="12" cy="10" r="3"></circle></svg>
             <span data-home1-scene-title="true"><?php echo esc_html($teaserTitle); ?></span>
             <span class="text-white/40">·</span>
@@ -293,21 +302,25 @@ $renderHeroIcon = static function(string $iconName): string {
         </div>
 
         <!-- Bottom-Left Scene Switcher Tabs (Mobile & Desktop) -->
-        <div data-home1-overlay-item="true" class="absolute inset-x-2 bottom-12 sm:bottom-12 z-20 flex items-center justify-start sm:justify-center gap-1 overflow-x-auto no-scrollbar rounded-2xl border border-white/20 bg-slate-950/75 p-1.5 backdrop-blur-xl transition-all duration-500 lg:inset-x-auto lg:bottom-16 lg:left-5 lg:justify-start lg:gap-1.5 translate-y-0 opacity-100" role="tablist" aria-label="انتخاب تیزر معرفی شرکت یا پروژه‌های استانی">
+        <div data-home1-overlay-item="true" class="absolute inset-x-2 bottom-12 sm:bottom-12 z-20 flex items-center justify-start sm:justify-center gap-1 overflow-x-auto no-scrollbar rounded-2xl border border-white/20 bg-slate-950/75 p-1.5 backdrop-blur-xl transition-all duration-500 lg:inset-x-auto lg:bottom-16 lg:left-5 lg:justify-start lg:gap-1.5 translate-y-0 opacity-100" role="tablist" aria-label="<?php esc_attr_e('انتخاب تیزر معرفی شرکت یا پروژه‌های استانی', 'erfansanat'); ?>">
           <!-- Button 0: Master Company Teaser -->
-          <button type="button" data-home1-scene-btn="0" data-scene-title="<?php echo esc_attr($teaserTitle); ?>" data-scene-href="<?php echo esc_url($teaserBtnUrl); ?>" data-scene-cta="<?php echo esc_attr($teaserBtnText); ?>" data-scene-is-video="true" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold transition-all cursor-pointer whitespace-nowrap bg-emerald-500 text-slate-950 shadow-xs">
+          <button type="button" data-home1-scene-btn="0" data-scene-title="<?php echo esc_attr($teaserTitle); ?>" data-scene-href="<?php echo esc_url($resolvedTeaserBtnUrl); ?>" data-scene-cta="<?php echo esc_attr($teaserBtnText); ?>" data-scene-video="<?php echo esc_url($resolvedHeroVideo); ?>" data-scene-poster="<?php echo esc_url($resolveMedia($videoPoster, 'images/hero.jpg')); ?>" data-scene-is-video="<?php echo $resolvedHeroVideo !== '' ? 'true' : 'false'; ?>" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold transition-all cursor-pointer whitespace-nowrap bg-emerald-500 text-slate-950 shadow-xs">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-play h-3 w-3 fill-current" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"></path></svg>
-            <span>معرفی شرکت</span>
+            <span><?php esc_html_e('معرفی شرکت', 'erfansanat'); ?></span>
           </button>
 
           <!-- Buttons 1..N: Province & Project Scenes -->
           <?php foreach ($scenes as $sIdx => $scene): 
-              $tabLabel = $scene['tab_label'] ?? ('صحنه ' . ($sIdx + 1));
+              $tabLabel = !empty($scene['tab_label'])
+                  ? $scene['tab_label']
+                  : sprintf(__('صحنه %s', 'erfansanat'), function_exists('es_fa_num') ? es_fa_num($sIdx + 1) : ($sIdx + 1));
               $sTitle   = $scene['title'] ?? '';
-              $sCta     = $scene['cta_text'] ?? 'مشاهده پروژه';
-              $sUrl     = $scene['url'] ?? '#';
+              $sCta     = !empty($scene['cta_text']) ? $scene['cta_text'] : __('مشاهده پروژه', 'erfansanat');
+              $sUrl     = function_exists('es_resolve_url') ? es_resolve_url((string) ($scene['url'] ?? '#'), '#') : ($scene['url'] ?? '#');
+              $sVid     = $resolveMedia($scene['video'] ?? '', '');
+              $sPoster  = $resolveMedia($scene['image'] ?? '', 'images/hero.jpg');
           ?>
-            <button type="button" data-home1-scene-btn="<?php echo esc_attr($sIdx + 1); ?>" data-scene-title="<?php echo esc_attr($sTitle); ?>" data-scene-href="<?php echo esc_url($sUrl); ?>" data-scene-cta="<?php echo esc_attr($sCta); ?>" data-scene-is-video="false" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold transition-all cursor-pointer whitespace-nowrap text-white/85 hover:bg-white/10 hover:text-white">
+            <button type="button" data-home1-scene-btn="<?php echo esc_attr($sIdx + 1); ?>" data-scene-title="<?php echo esc_attr($sTitle); ?>" data-scene-href="<?php echo esc_url($sUrl); ?>" data-scene-cta="<?php echo esc_attr($sCta); ?>" data-scene-video="<?php echo esc_url($sVid); ?>" data-scene-poster="<?php echo esc_url($sPoster); ?>" data-scene-is-video="<?php echo $sVid !== '' ? 'true' : 'false'; ?>" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold transition-all cursor-pointer whitespace-nowrap text-white/85 hover:bg-white/10 hover:text-white">
               <span><?php echo esc_html($tabLabel); ?></span>
             </button>
           <?php endforeach; ?>

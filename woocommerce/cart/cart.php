@@ -1,11 +1,19 @@
 <?php
 /**
- * Cart Page Template.
+ * Cart Page
  *
- * @package ErfanSanat\Theme
+ * This template can be overridden by copying it to yourtheme/woocommerce/cart/cart.php.
+ *
+ * @see     https://woocommerce.com/document/template-structure/
+ * @package WooCommerce\Templates
+ * @version 10.8.0
  */
 
 defined('ABSPATH') || exit;
+
+if (!function_exists('WC') || !WC()->cart) {
+    return;
+}
 
 do_action('woocommerce_before_cart');
 ?>
@@ -37,7 +45,7 @@ do_action('woocommerce_before_cart');
         </div>
     </div>
 
-    <form class="woocommerce-cart-form" action="<?php echo esc_url(wc_get_cart_url()); ?>" method="post">
+    <form class="woocommerce-cart-form" action="<?php echo esc_url(function_exists('wc_get_cart_url') ? wc_get_cart_url() : home_url('/cart/')); ?>" method="post">
         <?php do_action('woocommerce_before_cart_table'); ?>
 
         <div class="grid items-start gap-8 lg:grid-cols-12">
@@ -56,6 +64,8 @@ do_action('woocommerce_before_cart');
 
                 <div class="space-y-4">
                     <?php
+                    do_action('woocommerce_before_cart_contents');
+
                     foreach (WC()->cart->get_cart() as $cartItemKey => $cartItem) {
                         $_product   = apply_filters('woocommerce_cart_item_product', $cartItem['data'], $cartItem, $cartItemKey);
                         $product_id = apply_filters('woocommerce_cart_item_product_id', $cartItem['product_id'], $cartItem, $cartItemKey);
@@ -83,6 +93,7 @@ do_action('woocommerce_before_cart');
                                             <?php echo esc_html($_product->get_name()); ?>
                                         <?php endif; ?>
                                     </h3>
+                                    <?php do_action('woocommerce_after_cart_item_name', $cartItem, $cartItemKey); ?>
                                     <?php echo wc_get_formatted_cart_item_data($cartItem); ?>
                                     <div class="text-xs font-bold text-emerald-800">
                                         <?php echo apply_filters('woocommerce_cart_item_price', WC()->cart->get_product_price($_product), $cartItem, $cartItemKey); ?>
@@ -187,7 +198,7 @@ do_action('woocommerce_before_cart');
                         </div>
                     </div>
 
-                    <a href="<?php echo esc_url(wc_get_checkout_url()); ?>" class="group relative inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-l from-emerald-700 via-emerald-600 to-emerald-700 px-5 py-4 text-sm font-black text-white shadow-md transition-all hover:from-emerald-800 hover:to-emerald-800 cursor-pointer">
+                    <a href="<?php echo esc_url(function_exists('wc_get_checkout_url') ? wc_get_checkout_url() : home_url('/checkout/')); ?>" class="group relative inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-l from-emerald-700 via-emerald-600 to-emerald-700 px-5 py-4 text-sm font-black text-white shadow-md transition-all hover:from-emerald-800 hover:to-emerald-800 cursor-pointer">
                         <span>ثبت اطلاعات و ادامه تسویه‌حساب</span>
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 transition-transform group-hover:-translate-x-1"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
                     </a>
@@ -202,6 +213,8 @@ do_action('woocommerce_before_cart');
 
         <?php do_action('woocommerce_after_cart_table'); ?>
     </form>
+
+    <?php do_action('woocommerce_before_cart_collaterals'); ?>
 
     <div class="cart-collaterals mt-8">
         <?php

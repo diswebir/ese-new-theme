@@ -13,20 +13,45 @@ defined('ABSPATH') || exit;
 class FieldRenderer {
 
     /**
+     * Resolve relative asset path for admin previews cleanly.
+     */
+    protected static function resolvePreviewUrl(string $val): string {
+        $trimmed = trim($val);
+        if ($trimmed === '') {
+            return '';
+        }
+        if (function_exists('es_resolve_url')) {
+            return es_resolve_url($trimmed, '');
+        }
+        if (preg_match('#^(https?:)?//#i', $trimmed) || str_starts_with($trimmed, '/')) {
+            return $trimmed;
+        }
+        return function_exists('es_asset') ? es_asset($trimmed) : $trimmed;
+    }
+
+    /**
      * Render a single field control.
      *
-     * @param string $key Field key.
-     * @param array $field Field definition.
-     * @param mixed $value Current value.
+     * @param string $key    Field key.
+     * @param array  $field  Field definition.
+     * @param mixed  $value  Current value.
      * @param string $prefix Input name prefix.
      */
     public static function renderField(string $key, array $field, mixed $value, string $prefix = 'es_options'): void {
-        $type      = $field['type'] ?? 'text';
-        $label     = $field['label'] ?? $key;
-        $desc      = $field['desc'] ?? '';
-        $width     = isset($field['width']) && $field['width'] === 'half' ? ' es-field--half' : '';
+        $type  = $field['type'] ?? 'text';
+        $label = $field['label'] ?? $key;
+        $desc  = $field['desc'] ?? '';
+
+        $width = '';
+        if (isset($field['width'])) {
+            if ($field['width'] === 'half') {
+                $width = ' es-field--half';
+            } elseif ($field['width'] === 'third') {
+                $width = ' es-field--third';
+            }
+        }
+
         $name        = $prefix . '[' . $key . ']';
-        // Unique DOM ID based on prefix to fix BUG-HTML-16 for repeaters
         $cleanPrefix = preg_replace('/[^a-zA-Z0-9_\-]/', '-', (string) $prefix);
         $cleanPrefix = preg_replace('/-+/', '-', (string) $cleanPrefix);
         $cleanPrefix = trim((string) $cleanPrefix, '-');
@@ -34,9 +59,9 @@ class FieldRenderer {
         $searchKey   = mb_strtolower($label . ' ' . $desc . ' ' . $key);
 
         if ($type === 'sortable') {
-            $choices = $field['choices'] ?? [];
+            $choices        = $field['choices'] ?? [];
             $searchKeywords = implode(' ', array_values($choices));
-            $searchKey = mb_strtolower($label . ' ' . $desc . ' ' . $key . ' ' . $searchKeywords);
+            $searchKey      = mb_strtolower($label . ' ' . $desc . ' ' . $key . ' ' . $searchKeywords);
 
             printf(
                 '<div class="es-field es-field--sortable%s" data-field="%s" data-search="%s">',
@@ -56,14 +81,11 @@ class FieldRenderer {
 
             echo '<div class="es-field__control">';
             self::renderSortable($key, $field, $value, $prefix);
-            echo '</div>';
-            echo '</div>';
+            echo '</div></div>';
             return;
         }
 
         if ($type === 'repeater') {
-            $searchKey = mb_strtolower($label . ' ' . $desc . ' ' . $key);
-
             printf(
                 '<div class="es-field es-field--repeater%s" data-field="%s" data-search="%s">',
                 esc_attr($width),
@@ -82,12 +104,11 @@ class FieldRenderer {
 
             echo '<div class="es-field__control">';
             self::renderRepeater($key, $field, $value, $prefix);
-            echo '</div>';
-            echo '</div>';
+            echo '</div></div>';
             return;
         }
 
-        $isGrouped = in_array($type, ['toggle', 'image', 'color', 'range'], true);
+        $isGrouped = in_array($type, ['toggle', 'checkbox', 'image', 'video', 'color', 'range'], true);
 
         printf(
             '<div class="es-field es-field--%s%s" data-field="%s" data-search="%s">',
@@ -131,11 +152,15 @@ class FieldRenderer {
                 break;
 
             case 'number':
+                $minAttr = isset($field['min']) ? ' min="' . esc_attr((string) $field['min']) . '"' : '';
+                $maxAttr = isset($field['max']) ? ' max="' . esc_attr((string) $field['max']) . '"' : '';
                 printf(
-                    '<input type="number" id="%s" name="%s" value="%s" class="es-input es-input--number" />',
+                    '<input type="number" id="%s" name="%s" value="%s" class="es-input es-input--number"%s%s />',
                     esc_attr($id),
                     esc_attr($name),
-                    esc_attr((string) $value)
+                    esc_attr((string) $value),
+                    $minAttr,
+                    $maxAttr
                 );
                 break;
 
@@ -158,6 +183,7 @@ class FieldRenderer {
                 break;
 
             case 'toggle':
+            case 'checkbox':
                 printf(
                     '<label class="es-switch"><input type="hidden" name="%s" value="0" /><input type="checkbox" id="%s" name="%s" value="1" %s class="es-switch__input" /><span class="es-switch__track"><span class="es-switch__dot"></span></span></label>',
                     esc_attr($name),
@@ -168,13 +194,14 @@ class FieldRenderer {
                 break;
 
             case 'color':
-                $colorVal = !empty($value) ? (string) $value : ($field['default'] ?? '#047857');
+                $rawColor  = trim((string) $value);
+                $pickerVal = preg_match('/^#[0-9a-f]{6}$/i', $rawColor) ? $rawColor : ($field['default'] ?? '#047857');
                 printf(
-                    '<div class="es-color"><input type="color" value="%s" class="es-color__picker" /><input type="text" id="%s" name="%s" value="%s" class="es-color__text" dir="ltr" /><button type="button" class="es-color__reset" data-default="%s" title="بازنشانی">↺</button></div>',
-                    esc_attr($colorVal),
+                    '<div class="es-color"><input type="color" value="%s" class="es-color__picker" /><input type="text" id="%s" name="%s" value="%s" class="es-color__text" dir="ltr" placeholder="#047857" /><button type="button" class="es-color__reset" data-default="%s" title="بازنشانی">↺</button></div>',
+                    esc_attr($pickerVal),
                     esc_attr($id),
                     esc_attr($name),
-                    esc_attr($colorVal),
+                    esc_attr($rawColor),
                     esc_attr($field['default'] ?? '#047857')
                 );
                 break;
@@ -185,9 +212,9 @@ class FieldRenderer {
                     foreach ($field['choices'] as $valKey => $valLabel) {
                         printf(
                             '<option value="%s" %s>%s</option>',
-                            esc_attr($valKey),
+                            esc_attr((string) $valKey),
                             (string) $value === (string) $valKey ? 'selected="selected"' : '',
-                            esc_html($valLabel)
+                            esc_html((string) $valLabel)
                         );
                     }
                 }
@@ -198,6 +225,10 @@ class FieldRenderer {
                 self::renderImagePicker($key, $field, $value, $prefix);
                 break;
 
+            case 'video':
+                self::renderVideoPicker($key, $field, $value, $prefix);
+                break;
+
             default:
                 printf(
                     '<input type="text" id="%s" name="%s" value="%s" class="es-input" />',
@@ -205,32 +236,10 @@ class FieldRenderer {
                     esc_attr($name),
                     esc_attr((string) $value)
                 );
-
-                if ($key === 'sms_emergency_key') {
-                    $keyVal = !empty($value) ? (string) $value : 'ese-admin-emergency-bypass';
-                    $emergencyUrl = function_exists('site_url') ? site_url('wp-login.php?emergency_key=' . rawurlencode($keyVal)) : '/wp-login.php?emergency_key=' . rawurlencode($keyVal);
-                    echo '<div class="ese-emergency-link-box" style="margin-top:12px;padding:14px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;">';
-                    echo '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">';
-                    echo '<span style="font-size:12px;font-weight:800;color:#0f172a;">🔗 آدرس مستقیم ورود اضطراری به سایت:</span>';
-                    echo '<span style="font-size:10.5px;color:#047857;font-weight:700;background:#dcfce7;padding:3px 9px;border-radius:6px;">آماده استفاده و کپی</span>';
-                    echo '</div>';
-                    echo '<div style="display:flex;align-items:center;gap:8px;" dir="ltr">';
-                    echo '<input type="text" readonly id="ese-emergency-link-input" value="' . esc_url($emergencyUrl) . '" style="flex:1;background:#ffffff;border:1px solid #94a3b8;border-radius:8px;padding:8px 12px;font-family:monospace;font-size:12px;color:#0f172a;direction:ltr;" />';
-                    echo '<button type="button" id="ese-btn-copy-emergency" class="button button-secondary" style="white-space:nowrap;font-size:12px;font-weight:700;padding:5px 14px;height:auto;line-height:26px;">';
-                    echo '<span class="dashicons dashicons-admin-page" style="vertical-align:middle;font-size:15px;width:15px;height:15px;"></span> ';
-                    echo '<span class="ese-copy-text">کپی لینک</span>';
-                    echo '</button>';
-                    echo '</div>';
-                    echo '<p style="margin:8px 0 0 0;font-size:11px;color:#64748b;line-height:1.6;">';
-                    echo 'این پیوند را کپی و در جایی امن یادداشت فرمایید. در صورت بروز هرگونه اختلال یا اتمام شارژ پنل پیامک، با باز کردن این آدرس فرم ورود سنتی رمز عبور فعال خواهد شد.';
-                    echo '</p>';
-                    echo '</div>';
-                }
                 break;
         }
 
-        echo '</div>'; // .es-field__control
-        echo '</div>'; // .es-field
+        echo '</div></div>';
     }
 
     /**
@@ -242,12 +251,13 @@ class FieldRenderer {
         $cleanPrefix = preg_replace('/-+/', '-', (string) $cleanPrefix);
         $cleanPrefix = trim((string) $cleanPrefix, '-');
         $id          = 'es-' . preg_replace('/^es[_-]/', '', $cleanPrefix) . '-' . $key;
-        $url         = (string) $value;
+        $rawUrl      = (string) $value;
+        $previewUrl  = self::resolvePreviewUrl($rawUrl);
 
         echo '<div class="es-image" data-target="' . esc_attr($id) . '">';
-        echo '<div class="es-image__preview' . (!empty($url) ? ' has-image' : '') . '">';
-        if (!empty($url)) {
-            echo '<img src="' . esc_url($url) . '" alt="" class="es-image__img" />';
+        echo '<div class="es-image__preview' . (!empty($previewUrl) ? ' has-image' : '') . '">';
+        if (!empty($previewUrl)) {
+            echo '<img src="' . esc_url($previewUrl) . '" alt="" class="es-image__img" />';
         } else {
             echo '<div class="es-image__empty"><span class="dashicons dashicons-cloud-upload"></span><span class="es-image__placeholder">انتخاب تصویر</span></div>';
         }
@@ -258,14 +268,46 @@ class FieldRenderer {
             '<input type="text" id="%s" name="%s" value="%s" class="es-input es-input--ltr es-image__input" placeholder="آدرس تصویر یا انتخاب از رسانه..." />',
             esc_attr($id),
             esc_attr($name),
-            esc_attr($url)
+            esc_attr($rawUrl)
         );
         echo '<div class="es-image__btns">';
         echo '<button type="button" class="button button-secondary es-image__pick"><span class="dashicons dashicons-format-image"></span> انتخاب از گالری رسانه</button>';
         echo '<button type="button" class="button es-image__remove" title="حذف تصویر"><span class="dashicons dashicons-trash"></span></button>';
+        echo '</div></div></div>';
+    }
+
+    /**
+     * Render Video Picker with WordPress Media Library modal (supports MP4/WebM URLs).
+     */
+    public static function renderVideoPicker(string $key, array $field, mixed $value, string $prefix = 'es_options'): void {
+        $name        = $prefix . '[' . $key . ']';
+        $cleanPrefix = preg_replace('/[^a-zA-Z0-9_\-]/', '-', (string) $prefix);
+        $cleanPrefix = preg_replace('/-+/', '-', (string) $cleanPrefix);
+        $cleanPrefix = trim((string) $cleanPrefix, '-');
+        $id          = 'es-' . preg_replace('/^es[_-]/', '', $cleanPrefix) . '-' . $key;
+        $rawUrl      = (string) $value;
+        $previewUrl  = self::resolvePreviewUrl($rawUrl);
+
+        echo '<div class="es-video" data-target="' . esc_attr($id) . '">';
+        echo '<div class="es-video__preview' . (!empty($previewUrl) ? ' has-video' : '') . '">';
+        if (!empty($previewUrl)) {
+            echo '<video src="' . esc_url($previewUrl) . '" muted playsinline preload="metadata" class="es-video__player"></video>';
+        } else {
+            echo '<div class="es-video__empty"><span class="dashicons dashicons-video-alt3"></span><span class="es-video__placeholder">انتخاب ویدیو</span></div>';
+        }
         echo '</div>';
-        echo '</div>';
-        echo '</div>';
+
+        echo '<div class="es-video__actions">';
+        printf(
+            '<input type="text" id="%s" name="%s" value="%s" class="es-input es-input--ltr es-video__input" placeholder="آدرس فایل ویدیو (mp4/webm) یا انتخاب از کتابخانه رسانه..." />',
+            esc_attr($id),
+            esc_attr($name),
+            esc_attr($rawUrl)
+        );
+        echo '<div class="es-video__btns">';
+        echo '<button type="button" class="button button-secondary es-video__pick"><span class="dashicons dashicons-video-alt3"></span> انتخاب ویدیو از رسانه</button>';
+        echo '<button type="button" class="button es-video__remove" title="حذف ویدیو"><span class="dashicons dashicons-trash"></span></button>';
+        echo '</div></div></div>';
     }
 
     /**
@@ -296,7 +338,7 @@ class FieldRenderer {
             }
 
             $toggleKey = $toggles[$slug] ?? '';
-            $enabled = true;
+            $enabled   = true;
             if ($toggleKey) {
                 $enabled = isset($allOptions[$toggleKey]) ? !empty($allOptions[$toggleKey]) && (string) $allOptions[$toggleKey] !== '0' : true;
             }
@@ -337,54 +379,52 @@ class FieldRenderer {
     public static function renderRepeater(string $key, array $field, mixed $value, string $prefix = 'es_options'): void {
         if (is_string($value)) {
             $decoded = json_decode($value, true);
-            $value = is_array($decoded) ? $decoded : [];
+            $value   = is_array($decoded) ? $decoded : [];
         }
 
-        $rows       = is_array($value) ? array_values($value) : [];
-        $subFields  = $field['fields'] ?? [];
-        $repeaterId = 'es-repeater-' . $key;
+        $rows        = is_array($value) ? array_values($value) : [];
+        $subFields   = $field['fields'] ?? [];
+        $repeaterId  = 'es-repeater-' . $key;
+        $buttonLabel = !empty($field['button_label']) ? (string) $field['button_label'] : 'افزودن ردیف جدید';
 
-        printf('<div class="es-repeater" id="%s" data-key="%s">', esc_attr($repeaterId), esc_attr($key));
-        // Fallback input so empty repeaters submit empty value instead of missing field (Fix BUG-DATA-03)
+        printf('<div class="es-repeater" id="%s" data-key="%s" data-next-index="%d">', esc_attr($repeaterId), esc_attr($key), count($rows));
         printf('<input type="hidden" name="%s[%s]" value="" />', esc_attr($prefix), esc_attr($key));
         echo '<div class="es-repeater__rows">';
 
         foreach ($rows as $index => $row) {
-            echo '<div class="es-repeater__row" data-index="' . esc_attr($index) . '">';
+            echo '<div class="es-repeater__row" data-index="' . esc_attr((string) $index) . '">';
             echo '<div class="es-repeater__header">';
             echo '<span class="dashicons dashicons-menu es-repeater__handle"></span>';
-            echo '<span class="es-repeater__row-title">ردیف #' . esc_html($index + 1) . '</span>';
+            echo '<span class="es-repeater__row-title">ردیف #' . esc_html((string) ($index + 1)) . '</span>';
             echo '<button type="button" class="es-repeater__delete" title="حذف ردیف"><span class="dashicons dashicons-trash"></span></button>';
             echo '</div>';
 
             echo '<div class="es-repeater__content">';
             foreach ($subFields as $subKey => $subDef) {
-                $subVal = $row[$subKey] ?? ($subDef['default'] ?? '');
+                $subVal        = is_array($row) && array_key_exists($subKey, $row) ? $row[$subKey] : ($subDef['default'] ?? '');
                 $subNamePrefix = $prefix . '[' . $key . '][' . $index . ']';
                 self::renderField($subKey, $subDef, $subVal, $subNamePrefix);
             }
-            echo '</div>';
-            echo '</div>'; // .es-repeater__row
+            echo '</div></div>';
         }
 
-        echo '</div>'; // .es-repeater__rows
-
-        echo '<div class="es-repeater__footer">';
-        echo '<button type="button" class="button button-secondary es-repeater__add" data-key="' . esc_attr($key) . '"><span class="dashicons dashicons-plus-alt2"></span> افزودن ردیف جدید</button>';
         echo '</div>';
 
-        // Hidden empty template for JS cloning using standard HTML5 template (Fix BUG-UI-04)
+        echo '<div class="es-repeater__footer">';
+        echo '<button type="button" class="button button-secondary es-repeater__add" data-key="' . esc_attr($key) . '"><span class="dashicons dashicons-plus-alt2"></span> ' . esc_html($buttonLabel) . '</button>';
+        echo '</div>';
+
         echo '<template class="es-repeater__template" data-key="' . esc_attr($key) . '">';
         echo '<div class="es-repeater__row" data-index="__INDEX__">';
         echo '<div class="es-repeater__header"><span class="dashicons dashicons-menu es-repeater__handle"></span><span class="es-repeater__row-title">ردیف جدید</span><button type="button" class="es-repeater__delete"><span class="dashicons dashicons-trash"></span></button></div>';
         echo '<div class="es-repeater__content">';
         foreach ($subFields as $subKey => $subDef) {
-            $subVal = $subDef['default'] ?? '';
+            $subVal        = $subDef['default'] ?? '';
             $subNamePrefix = $prefix . '[' . $key . '][__INDEX__]';
             self::renderField($subKey, $subDef, $subVal, $subNamePrefix);
         }
         echo '</div></div></template>';
 
-        echo '</div>'; // .es-repeater
+        echo '</div>';
     }
 }

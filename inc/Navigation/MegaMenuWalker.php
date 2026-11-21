@@ -12,6 +12,13 @@ defined('ABSPATH') || exit;
 class MegaMenuWalker extends \Walker_Nav_Menu {
 
     /**
+     * ID of the current parent menu item with children.
+     *
+     * @var int
+     */
+    protected int $currentParentId = 0;
+
+    /**
      * Starts the list before the elements are added.
      *
      * @param string   $output Used to append additional content (passed by reference).
@@ -21,7 +28,8 @@ class MegaMenuWalker extends \Walker_Nav_Menu {
     public function start_lvl(&$output, $depth = 0, $args = null): void {
         $indent = str_repeat("\t", $depth);
         if ($depth === 0) {
-            $output .= "\n{$indent}<div class=\"absolute inset-x-4 top-full z-50 mx-auto max-w-[780px] pt-2.5 transition-all duration-200 lg:inset-x-8 invisible translate-y-1 opacity-0 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100\" data-desktop-mega-panel=\"menu\">\n";
+            $panelKey = $this->currentParentId > 0 ? "item-{$this->currentParentId}" : 'menu';
+            $output .= "\n{$indent}<div class=\"absolute inset-x-4 top-full z-50 mx-auto max-w-[780px] pt-2.5 transition-all duration-200 lg:inset-x-8 invisible translate-y-1 opacity-0 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100\" data-desktop-mega-panel=\"{$panelKey}\">\n";
             $output .= "{$indent}\t<div class=\"overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-4 shadow-[0_24px_60px_-18px_rgba(15,23,42,0.22)]\">\n";
             $output .= "{$indent}\t\t<ul class=\"grid grid-cols-2 gap-2\">\n";
         } else {
@@ -65,8 +73,9 @@ class MegaMenuWalker extends \Walker_Nav_Menu {
 
         if ($depth === 0) {
             if ($hasChildren) {
+                $this->currentParentId = (int) $item->ID;
                 $output .= "\n{$indent}<div class=\"group static\" data-mega-menu=\"true\">\n";
-                $output .= "{$indent}\t<button type=\"button\" data-desktop-mega-trigger=\"menu\" aria-expanded=\"false\" class=\"inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[13px] font-extrabold transition-all cursor-pointer whitespace-nowrap text-slate-700 hover:bg-slate-50 hover:text-emerald-700\">\n";
+                $output .= "{$indent}\t<button type=\"button\" data-desktop-mega-trigger=\"item-{$item->ID}\" aria-expanded=\"false\" class=\"inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[13px] font-extrabold transition-all cursor-pointer whitespace-nowrap text-slate-700 hover:bg-slate-50 hover:text-emerald-700\">\n";
                 $output .= "{$indent}\t\t<span>" . esc_html($item->title) . "</span>\n";
                 $output .= "{$indent}\t\t<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevron-down h-3.5 w-3.5 transition-transform duration-200 group-hover:rotate-180 text-slate-400\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></svg>\n";
                 $output .= "{$indent}\t</button>\n";

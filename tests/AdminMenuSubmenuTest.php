@@ -97,6 +97,25 @@ if (!function_exists('add_action')) {
     function add_action($tag, $callback_to_add, $priority = 10, $accepted_args = 1) {}
 }
 
+if (!function_exists('sanitize_key')) {
+    function sanitize_key($key) {
+        $key = strtolower((string) $key);
+        return preg_replace('/[^a-z0-9_\-]/', '', $key);
+    }
+}
+
+if (!function_exists('sanitize_text_field')) {
+    function sanitize_text_field($str) {
+        return trim(strip_tags((string) $str));
+    }
+}
+
+if (!function_exists('wp_unslash')) {
+    function wp_unslash($value) {
+        return is_string($value) ? stripslashes($value) : $value;
+    }
+}
+
 require_once __DIR__ . '/../inc/Admin/ThemeOptions.php';
 
 use ErfanSanat\Theme\Admin\ThemeOptions;

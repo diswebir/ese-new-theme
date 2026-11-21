@@ -1,18 +1,24 @@
 <?php
 /**
- * Downloads Template
+ * Downloads
  *
- * Shows available downloads for technical documents, catalogs, and IES files.
+ * Shows downloads on the account page.
  *
- * @package ErfanSanat\Theme
+ * This template can be overridden by copying it to yourtheme/woocommerce/myaccount/downloads.php.
+ *
+ * @see     https://woocommerce.com/document/template-structure/
+ * @package WooCommerce\Templates
+ * @version 7.8.0
  */
 
-defined('ABSPATH') || exit;
+if (!defined('ABSPATH')) {
+    exit;
+}
 
-$downloads     = WC()->customer->get_downloadable_products();
+$downloads     = (function_exists('WC') && WC()->customer) ? WC()->customer->get_downloadable_products() : [];
 $has_downloads = (bool) $downloads;
 
-do_action('woocommerce_before_available_downloads');
+do_action('woocommerce_before_account_downloads', $has_downloads);
 ?>
 
 <div class="es-downloads-page space-y-6">
@@ -31,6 +37,10 @@ do_action('woocommerce_before_available_downloads');
     </div>
 
     <?php if ($has_downloads) : ?>
+        <?php
+        do_action('woocommerce_before_available_downloads');
+        do_action('woocommerce_available_downloads', $downloads);
+        ?>
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <?php foreach ($downloads as $download) :
                 $downloadUrl  = $download['download_url'];
@@ -90,4 +100,7 @@ do_action('woocommerce_before_available_downloads');
 
 </div>
 
-<?php do_action('woocommerce_after_available_downloads'); ?>
+<?php
+do_action('woocommerce_after_available_downloads');
+do_action('woocommerce_after_account_downloads', $has_downloads);
+?>

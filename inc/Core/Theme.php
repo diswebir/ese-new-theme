@@ -49,18 +49,20 @@ class Theme {
         \ErfanSanat\Theme\PostTypes\Projects::init();
         \ErfanSanat\Theme\Taxonomies\ProjectTaxonomies::init();
 
-        // Boot AJAX Search & Filters
+        // Boot AJAX Search, Filters & Cart Handler
         \ErfanSanat\Theme\Ajax\SearchHandler::init();
         \ErfanSanat\Theme\Ajax\FilterHandler::init();
+        \ErfanSanat\Theme\Ajax\CartHandler::init();
 
         // Boot Forms Engine
         \ErfanSanat\Theme\Forms\FormHandler::init();
 
         // Boot SEO & Schemas
         \ErfanSanat\Theme\SEO\SchemaManager::init();
+        \ErfanSanat\Theme\SEO\MetaManager::init();
 
-        // Boot SMS Authentication Engine
-        \ErfanSanat\Theme\SMS\AuthController::init();
+        // Boot Theme Options frontend CSS tokens, custom CSS, and scripts unconditionally
+        \ErfanSanat\Theme\Admin\ThemeOptions::registerFrontendHooks();
 
         // Boot admin modules if in WP Admin
         if (is_admin()) {
@@ -77,7 +79,7 @@ class Theme {
      */
     protected function defineConstants(): void {
         if (!defined('ERFAN_SANAT_VERSION')) {
-            define('ERFAN_SANAT_VERSION', '1.0.0');
+            define('ERFAN_SANAT_VERSION', '2.5.0');
         }
         if (!defined('ERFAN_SANAT_DIR')) {
             define('ERFAN_SANAT_DIR', get_template_directory());
@@ -95,24 +97,46 @@ class Theme {
      */
     protected function initHooks(): void {
         add_action('after_setup_theme', [$this, 'setupTheme']);
+        add_action('after_switch_theme', [$this, 'handleThemeSwitch']);
+        add_action('init', [$this, 'runDeferredMigrations'], 5);
         add_filter('navigation_markup_template', [$this, 'filterPaginationMarkup'], 10, 2);
 
-        // WooCommerce account localization & Persian fallback filters
-        add_filter('woocommerce_account_orders_columns', [$this, 'filterAccountOrdersColumns'], 20);
-        add_filter('woocommerce_my_account_my_orders_actions', [$this, 'filterAccountOrdersActions'], 20, 2);
-        add_filter('gettext', [$this, 'translateWooCommerceStrings'], 20, 3);
-        add_filter('gettext_with_context', [$this, 'translateWooCommerceContextStrings'], 20, 4);
+        // WooCommerce account localization & Persian fallback filters (only under Persian locales)
+        $isPersianLocale = str_starts_with(function_exists('determine_locale') ? determine_locale() : get_locale(), 'fa');
+        if ($isPersianLocale) {
+            add_filter('woocommerce_account_orders_columns', [$this, 'filterAccountOrdersColumns'], 20);
+            add_filter('woocommerce_my_account_my_orders_actions', [$this, 'filterAccountOrdersActions'], 20, 2);
+            add_filter('gettext', [$this, 'translateWooCommerceStrings'], 20, 3);
+            add_filter('gettext_with_context', [$this, 'translateWooCommerceContextStrings'], 20, 4);
+            add_filter('woocommerce_product_single_add_to_cart_text', [$this, 'filterSingleAddToCartText']);
+            add_filter('woocommerce_reset_variations_link', [$this, 'filterResetVariationsLink']);
+        }
 
         // Single Product Page: remove default WooCommerce summary hooks that our
         // custom template (template-parts/product/summary.php) renders manually.
         add_action('wp', [$this, 'unhookSingleProductSummary']);
 
-        // Single Product Variable & Simple Add to Cart Button Persian Text
-        add_filter('woocommerce_product_single_add_to_cart_text', [$this, 'filterSingleAddToCartText']);
-        add_filter('woocommerce_reset_variations_link', [$this, 'filterResetVariationsLink']);
-
         // Save custom product review meta (organization/city & rating)
         add_action('comment_post', [$this, 'saveCommentCustomMeta']);
+    }
+
+    /**
+     * Run idempotent theme options migrations on init.
+     */
+    public function runDeferredMigrations(): void {
+        if (function_exists('es_maybe_migrate_options')) {
+            es_maybe_migrate_options();
+        }
+    }
+
+    /**
+     * Flush rewrite rules cleanly on theme switch and ensure migrations run.
+     */
+    public function handleThemeSwitch(): void {
+        if (function_exists('es_maybe_migrate_options')) {
+            es_maybe_migrate_options();
+        }
+        flush_rewrite_rules(false);
     }
 
     /**
@@ -142,6 +166,10 @@ class Theme {
      * @param int $commentId
      */
     public function saveCommentCustomMeta(int $commentId): void {
+        $comment = get_comment($commentId);
+        if (!$comment || get_post_type((int) $comment->comment_post_ID) !== 'product') {
+            return;
+        }
         if (isset($_POST['comment_org']) && is_string($_POST['comment_org'])) {
             $org = sanitize_text_field(wp_unslash($_POST['comment_org']));
             if (!empty($org)) {

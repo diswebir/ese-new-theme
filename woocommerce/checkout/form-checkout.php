@@ -1,11 +1,21 @@
 <?php
 /**
- * Checkout Form Template.
+ * Checkout Form
  *
- * @package ErfanSanat\Theme
+ * This template can be overridden by copying it to yourtheme/woocommerce/checkout/form-checkout.php.
+ *
+ * @see https://woocommerce.com/document/template-structure/
+ * @package WooCommerce\Templates
+ * @version 9.4.0
  */
 
-defined('ABSPATH') || exit;
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+if (!function_exists('WC') || !isset($checkout)) {
+    return;
+}
 
 do_action('woocommerce_before_checkout_form', $checkout);
 
@@ -30,7 +40,7 @@ if (!$checkout->is_registration_enabled() && $checkout->is_registration_required
         </div>
     </div>
 
-    <form name="checkout" method="post" class="checkout woocommerce-checkout" action="<?php echo esc_url(wc_get_checkout_url()); ?>" enctype="multipart/form-data">
+    <form name="checkout" method="post" class="checkout woocommerce-checkout" action="<?php echo esc_url(function_exists('wc_get_checkout_url') ? wc_get_checkout_url() : home_url('/checkout/')); ?>" enctype="multipart/form-data" aria-label="<?php echo esc_attr__('Checkout', 'woocommerce'); ?>">
 
         <div class="grid items-start gap-8 lg:grid-cols-12">
 

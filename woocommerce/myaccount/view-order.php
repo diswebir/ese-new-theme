@@ -1,22 +1,33 @@
 <?php
 /**
- * View Order Template
+ * View Order
  *
- * Shows full order breakdown, status pills, and interactive industrial production timeline.
+ * Shows the details of a particular order on the account page.
  *
- * @package ErfanSanat\Theme
+ * This template can be overridden by copying it to yourtheme/woocommerce/myaccount/view-order.php.
+ *
+ * HOWEVER, on occasion WooCommerce will need to update template files and you
+ * (the theme developer) will need to copy the new files to your theme to
+ * maintain compatibility. We try to do this as little as possible, but it does
+ * happen. When this occurs the version of the template file will be bumped and
+ * the readme will list any important changes.
+ *
+ * @see     https://woocommerce.com/document/template-structure/
+ * @package WooCommerce\Templates
+ * @version 10.6.0
  */
 
 defined('ABSPATH') || exit;
 
-$order = wc_get_order($order_id);
+$order = function_exists('wc_get_order') ? wc_get_order($order_id) : null;
 
 if (!$order) {
     return;
 }
 
-$statusSlug = $order->get_status();
-$statusName = wc_get_order_status_name($statusSlug);
+$statusSlug    = $order->get_status();
+$rawStatusName = function_exists('wc_get_order_status_name') ? wc_get_order_status_name($statusSlug) : $statusSlug;
+$statusName    = apply_filters('woocommerce_order_details_status', $rawStatusName, $order);
 $persianStatusMap = [
     'completed'  => 'تکمیل و تحویل شده',
     'processing' => 'در حال ساخت در کارخانه',
@@ -27,7 +38,8 @@ $persianStatusMap = [
     'failed'     => 'ناموفق',
 ];
 $displayStatus = $persianStatusMap[$statusSlug] ?? $statusName;
-$notes      = $order->get_customer_order_notes();
+$notes         = method_exists($order, 'get_customer_order_notes') ? $order->get_customer_order_notes() : [];
+$ordersUrl     = function_exists('wc_get_account_endpoint_url') ? wc_get_account_endpoint_url('orders') : es_wc_account_url();
 
 // Determine timeline stage
 $stage = 1; // Default: Order registered
@@ -48,7 +60,7 @@ if (in_array($statusSlug, ['on-hold', 'pending'], true)) {
     <div class="flex flex-col justify-between gap-4 border-b border-slate-100 pb-5 sm:flex-row sm:items-center">
         <div>
             <div class="flex items-center gap-3">
-                <a href="<?php echo esc_url(wc_get_account_endpoint_url('orders')); ?>" class="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 text-slate-500 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 transition-colors" title="بازگشت به لیست سفارشات">
+                <a href="<?php echo esc_url($ordersUrl); ?>" class="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 text-slate-500 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 transition-colors" title="بازگشت به لیست سفارشات">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 rotate-180"><polyline points="9 18 15 12 9 6"></polyline></svg>
                 </a>
                 <div>
@@ -57,7 +69,7 @@ if (in_array($statusSlug, ['on-hold', 'pending'], true)) {
                         <span class="font-mono text-emerald-800">#<?php echo esc_html($order->get_order_number()); ?></span>
                     </h2>
                     <p class="text-xs text-slate-500 mt-0.5">
-                        ثبت شده در تاریخ <?php echo esc_html(wc_format_datetime($order->get_date_created())); ?>
+                        ثبت شده در تاریخ <?php echo esc_html(function_exists('wc_format_datetime') ? wc_format_datetime($order->get_date_created()) : $order->get_date_created()->date_i18n(get_option('date_format'))); ?>
                     </p>
                 </div>
             </div>
@@ -173,7 +185,7 @@ if (in_array($statusSlug, ['on-hold', 'pending'], true)) {
                             <?php echo wp_kses_post(wpautop(wptexturize($note->content))); ?>
                         </div>
                         <time class="woocommerce-OrderUpdate-date date text-[11px] text-slate-400 mt-1 block">
-                            <?php echo esc_html(wc_format_datetime($note->date_created)); ?>
+                            <?php echo esc_html(function_exists('wc_format_datetime') ? wc_format_datetime($note->date_created) : (is_object($note->date_created) && method_exists($note->date_created, 'date_i18n') ? $note->date_created->date_i18n(get_option('date_format')) : '')); ?>
                         </time>
                     </li>
                 <?php endforeach; ?>

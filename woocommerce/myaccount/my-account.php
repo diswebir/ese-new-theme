@@ -1,16 +1,27 @@
 <?php
 /**
- * My Account Page Template.
+ * My Account page
  *
- * @package ErfanSanat\Theme
+ * This template can be overridden by copying it to yourtheme/woocommerce/myaccount/my-account.php.
+ *
+ * HOWEVER, on occasion WooCommerce will need to update template files and you
+ * (the theme developer) will need to copy the new files to your theme to
+ * maintain compatibility. We try to do this as little as possible, but it does
+ * happen. When this occurs the version of the template file will be bumped and
+ * the readme will list any important changes.
+ *
+ * @see     https://woocommerce.com/document/template-structure/
+ * @package WooCommerce\Templates
+ * @version 3.5.0
  */
 
 defined('ABSPATH') || exit;
 
-$currentUser = wp_get_current_user();
+$currentUser  = wp_get_current_user();
 $accountTitle = function_exists('es_opt') ? es_opt('myaccount_title', 'خوش آمدید، ' . ($currentUser->display_name ?: 'کاربر گرامی')) : 'خوش آمدید، ' . ($currentUser->display_name ?: 'کاربر گرامی');
 $accountDesc  = function_exists('es_opt') ? es_opt('myaccount_desc', 'میز کار اختصاصی، سفارش‌ها، استعلام‌های قیمت و اسناد فنی') : 'میز کار اختصاصی، سفارش‌ها، استعلام‌های قیمت و اسناد فنی';
 $supportDesc  = function_exists('es_opt') ? es_opt('myaccount_support_desc', 'در صورت نیاز به پیگیری فوری یا تغییر آدرس باربری با واحد فروش تماس حاصل فرمایید.') : 'در صورت نیاز به پیگیری فوری یا تغییر آدرس باربری با واحد فروش تماس حاصل فرمایید.';
+$logoutUrl    = function_exists('wc_logout_url') ? wc_logout_url() : wp_logout_url(home_url('/'));
 ?>
 
 <div class="woocommerce es-myaccount-container w-full">
@@ -32,7 +43,7 @@ $supportDesc  = function_exists('es_opt') ? es_opt('myaccount_support_desc', 'د
         </div>
 
         <div class="flex items-center gap-2">
-            <a href="<?php echo esc_url(wc_logout_url()); ?>" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-600 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700">
+            <a href="<?php echo esc_url($logoutUrl); ?>" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-600 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
                 <span>خروج از حساب</span>
             </a>

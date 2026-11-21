@@ -38,7 +38,7 @@ use ErfanSanat\Theme\Admin\FieldRenderer;
 
 class TestableThemeOptions extends ThemeOptions {
     public function testSanitize(array $options): array {
-        return $this->sanitizeOptionsRecursively($options);
+        return $this->sanitizeOptionsBySchema($options);
     }
 }
 
@@ -177,9 +177,10 @@ class ThemeOptionsAndCategoryBannerTest {
         $jsPath = __DIR__ . '/../assets/js/admin-options.js';
         $jsContent = file_get_contents($jsPath);
 
-        // Check if fadeOut callback restores the synced message HTML
+        // Check if fadeOut callback or statusTimer restores the synced message HTML
         $hasRestoreMsg = strpos($jsContent, 'همگام است') !== false
-            && preg_match('/fadeOut\(\s*\d+,\s*function\(\)\s*\{[\s\S]*?همگام است/u', $jsContent);
+            && (preg_match('/fadeOut\(\s*\d+,\s*function\(\)\s*\{[\s\S]*?همگام است/u', $jsContent)
+                || strpos($jsContent, "setStatus('saved', 'تمامی تغییرات با دیتابیس همگام است.')") !== false);
 
         $this->assert(
             (bool) $hasRestoreMsg,

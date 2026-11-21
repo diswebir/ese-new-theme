@@ -1,6 +1,7 @@
 /**
  * Erfan Sanat Theme Options Admin Script.
- * Handles tab navigation, real-time field search, sortables, repeaters, media pickers, and AJAX saving.
+ * Handles tab navigation, real-time field search, sortables, repeaters,
+ * image & video media pickers, Reset/Export/Import, and AJAX saving.
  */
 
 (function($) {
@@ -11,23 +12,53 @@
         var $form = $('#es-theme-options-form');
         var $status = $('.es-save-bar__status');
         var isDirty = false;
+        var statusTimer = null;
 
-        function markDirty() {
-            if (!isDirty) {
-                isDirty = true;
-                $status.addClass('is-unsaved').html('<span class="es-save-bar__dot"></span><span class="dashicons dashicons-warning"></span><span class="es-save-bar__status-text">تغییرات ذخیره‌نشده دارید.</span>');
+        function setStatus(type, text) {
+            if (statusTimer) {
+                clearTimeout(statusTimer);
+                statusTimer = null;
+            }
+            $status.empty();
+            $status.append($('<span class="es-save-bar__dot"></span>'));
+
+            if (type === 'unsaved') {
+                $status.addClass('is-unsaved')
+                    .append($('<span class="dashicons dashicons-warning"></span>'))
+                    .append($('<span class="es-save-bar__status-text"></span>').text(text));
+            } else if (type === 'error') {
+                $status.addClass('is-unsaved')
+                    .append($('<span class="dashicons dashicons-warning" style="color:#dc2626;"></span>'))
+                    .append($('<span class="es-save-bar__status-text"></span>').text(text));
+            } else if (type === 'saving') {
+                $status.removeClass('is-unsaved')
+                    .append($('<span class="spinner is-active" style="float:none;margin:0 4px;visibility:visible;"></span>'))
+                    .append($('<span class="es-save-bar__status-text"></span>').text(text));
+            } else {
+                $status.removeClass('is-unsaved')
+                    .append($('<span class="dashicons dashicons-yes" style="color:#047857;"></span>'))
+                    .append($('<span class="es-save-bar__status-text"></span>').text(text));
             }
         }
 
-        // Detect any field change (excluding search filter input)
+        function markDirty() {
+            if (statusTimer) {
+                clearTimeout(statusTimer);
+                statusTimer = null;
+            }
+            if (!isDirty) {
+                isDirty = true;
+                setStatus('unsaved', 'تغییرات ذخیره‌نشده دارید.');
+            }
+        }
+
         $form.on('input change', 'input, textarea, select', function() {
-            if ($(this).is('#es-options-search-input')) {
+            if ($(this).is('#es-options-search-input') || $(this).is('#es-import-file-input')) {
                 return;
             }
             markDirty();
         });
 
-        // Warn before leaving page if there are unsaved changes
         $(window).on('beforeunload', function() {
             if (isDirty) {
                 return 'شما تغییرات ذخیره‌نشده دارید. آیا مطمئنید که می‌خواهید صفحه را ترک کنید؟';
@@ -39,20 +70,19 @@
             e.preventDefault();
             var targetTab = $(this).data('tab');
 
-            $('.es-options-tab-link').removeClass('is-active');
-            $(this).addClass('is-active');
+            $('.es-options-tab-link').removeClass('is-active').attr('aria-selected', 'false');
+            $(this).addClass('is-active').attr('aria-selected', 'true');
+            $('#es-active-tab-input').val(targetTab);
 
             $('.es-tab-pane').removeClass('is-active');
             $('#es-tab-' + targetTab).addClass('is-active');
 
-            // Reset search filter so new tab displays all fields
             $('#es-options-search-input').val('');
             $('.es-field').show();
             $('.es-panel').show();
             $('.es-no-search-results').remove();
             $('.es-segmented-bar').show();
 
-            // Restore subpanel state for this tab
             var $targetPane = $('#es-tab-' + targetTab);
             var activeSubId = $targetPane.find('.es-pill-btn.is-active').data('subpanel');
             if (activeSubId) {
@@ -60,13 +90,12 @@
                 $targetPane.find('.es-subpanel[data-subpanel-id="' + activeSubId + '"]').removeClass('is-hidden').addClass('is-active');
             }
 
-            // Store active tab in localStorage
             if (window.localStorage) {
                 localStorage.setItem('es_active_admin_tab', targetTab);
             }
         });
 
-        // 1.1 Sticky Segmented Pill Sub-Tabs Switching (Option 1)
+        // 1.1 Segmented Pill Sub-Tabs
         $(document).on('click', '.es-pill-btn', function(e) {
             e.preventDefault();
             var $btn = $(this);
@@ -80,14 +109,12 @@
             $tabPane.find('.es-subpanel').removeClass('is-active').addClass('is-hidden');
             $tabPane.find('.es-subpanel[data-subpanel-id="' + targetSubId + '"]').removeClass('is-hidden').addClass('is-active');
 
-            // Save active subpanel in localStorage
             var currentTab = $tabPane.attr('id').replace('es-tab-', '');
             if (window.localStorage) {
                 localStorage.setItem('es_active_subpanel_' + currentTab, targetSubId);
             }
         });
 
-        // Restore active subpanels per tab on load
         $('.es-tab-pane').each(function() {
             var $pane = $(this);
             var tabName = $pane.attr('id').replace('es-tab-', '');
@@ -99,7 +126,6 @@
             }
         });
 
-        // Restore active tab: URL query param ?tab= takes precedence over localStorage
         var activeTabSet = false;
         if (window.location && window.location.search) {
             try {
@@ -109,9 +135,7 @@
                     $('.es-options-tab-link[data-tab="' + urlTab + '"]').trigger('click');
                     activeTabSet = true;
                 }
-            } catch (err) {
-                // Fallback for older browsers
-            }
+            } catch (err) {}
         }
         if (!activeTabSet && window.localStorage) {
             var savedTab = localStorage.getItem('es_active_admin_tab');
@@ -120,7 +144,7 @@
             }
         }
 
-        // 2. Real-time Search Filter & Prevent Form Submission on Enter
+        // 2. Real-time Search Filter
         $('#es-options-search-input').on('keydown', function(e) {
             if (e.key === 'Enter' || e.keyCode === 13) {
                 e.preventDefault();
@@ -136,12 +160,9 @@
                 $('.es-field').show();
                 $('.es-panel').show();
                 $('.es-segmented-bar').show();
-                // Restore active tab
                 var activeTab = $('.es-options-tab-link.is-active').data('tab');
                 $('.es-tab-pane').removeClass('is-active');
                 var $activePane = $('#es-tab-' + activeTab).addClass('is-active');
-
-                // Restore active subpanel
                 var activeSubId = $activePane.find('.es-pill-btn.is-active').data('subpanel');
                 if (activeSubId) {
                     $activePane.find('.es-subpanel').removeClass('is-active').addClass('is-hidden');
@@ -150,14 +171,13 @@
                 return;
             }
 
-            // In search mode, show all panes and filter fields
             $('.es-tab-pane').addClass('is-active');
             $('.es-segmented-bar').hide();
             $('.es-subpanel').removeClass('is-hidden is-active');
 
             var totalMatched = 0;
             $('.es-field').each(function() {
-                var searchData = $(this).data('search') || '';
+                var searchData = String($(this).data('search') || '');
                 if (searchData.indexOf(query) !== -1) {
                     $(this).show();
                     totalMatched++;
@@ -166,10 +186,8 @@
                 }
             });
 
-            // Hide panels with no visible fields
             $('.es-panel').each(function() {
-                var visibleFields = $(this).find('.es-field:visible').length;
-                if (visibleFields > 0) {
+                if ($(this).find('.es-field:visible').length > 0) {
                     $(this).show();
                 } else {
                     $(this).hide();
@@ -177,17 +195,20 @@
             });
 
             if (totalMatched === 0) {
-                $('.es-options-main').append('<div class="es-no-search-results" style="padding:40px 20px;text-align:center;color:#64748b;font-weight:700;"><span class="dashicons dashicons-search" style="font-size:32px;width:32px;height:32px;margin-bottom:8px;color:#94a3b8;display:block;margin:0 auto 8px;"></span>هیچ گزینه‌ای مطابق با عبارت جستجو یافت نشد.</div>');
+                var $emptyBox = $('<div class="es-no-search-results" style="padding:40px 20px;text-align:center;color:#64748b;font-weight:700;"></div>');
+                $emptyBox.append($('<span class="dashicons dashicons-search" style="font-size:32px;width:32px;height:32px;display:block;margin:0 auto 8px;color:#94a3b8;"></span>'));
+                $emptyBox.append(document.createTextNode('هیچ گزینه‌ای مطابق با عبارت جستجو یافت نشد.'));
+                $('.es-options-main').append($emptyBox);
             }
         });
 
-        // 3. Sortable Sections List
+        // 3. Sortable Sections
         if ($.fn.sortable) {
             $('.es-sortable__list').sortable({
                 handle: '.es-sortable__handle',
                 axis: 'y',
                 placeholder: 'es-sortable__placeholder',
-                update: function(event, ui) {
+                update: function() {
                     var $wrapper = $(this).closest('.es-sortable');
                     var order = [];
                     $(this).find('.es-sortable__item').each(function() {
@@ -199,7 +220,6 @@
             });
         }
 
-        // Sortable item on/off toggle
         $(document).on('change', '.es-sortable__toggle', function() {
             var $item = $(this).closest('.es-sortable__item');
             if ($(this).is(':checked')) {
@@ -210,10 +230,9 @@
             markDirty();
         });
 
-        // 4. Color Picker Synchronization
+        // 4. Color Picker
         $(document).on('input change', '.es-color__picker', function() {
-            var val = $(this).val();
-            $(this).siblings('.es-color__text').val(val);
+            $(this).siblings('.es-color__text').val($(this).val());
             markDirty();
         });
 
@@ -234,69 +253,154 @@
             }
         });
 
-        // 5. Range Slider Synchronization
+        // 5. Range Slider
         $(document).on('input', '.es-range__slider', function() {
             var val = $(this).val();
             var $valEl = $(this).siblings('.es-range__val');
             var unit = $valEl.find('small').text();
-            $valEl.html(val + '<small>' + unit + '</small>');
+            $valEl.empty().append(document.createTextNode(String(val))).append($('<small></small>').text(unit));
             markDirty();
         });
 
-        // 6. WordPress Media Library Image Picker (Singleton pattern - Fix BUG-PERF-15)
-        var sharedMediaFrame = null;
+        // 6. Media Pickers (Image & Video - Safe DOM + Media Guards)
+        function setImagePreview($preview, url) {
+            $preview.empty();
+            if (url) {
+                $preview.addClass('has-image').append($('<img>').attr({ src: url, alt: '', 'class': 'es-image__img' }));
+            } else {
+                $preview.removeClass('has-image').append(
+                    $('<div class="es-image__empty"></div>')
+                        .append($('<span class="dashicons dashicons-cloud-upload"></span>'))
+                        .append($('<span class="es-image__placeholder">انتخاب تصویر</span>'))
+                );
+            }
+        }
+
+        function setVideoPreview($preview, url) {
+            $preview.empty();
+            if (url) {
+                $preview.addClass('has-video').append(
+                    $('<video muted playsinline preload="metadata" class="es-video__player"></video>').attr('src', url)
+                );
+            } else {
+                $preview.removeClass('has-video').append(
+                    $('<div class="es-video__empty"></div>')
+                        .append($('<span class="dashicons dashicons-video-alt3"></span>'))
+                        .append($('<span class="es-video__placeholder">انتخاب ویدیو</span>'))
+                );
+            }
+        }
+
+        var sharedImageFrame = null;
         $(document).on('click', '.es-image__pick, .es-image__preview', function(e) {
             e.preventDefault();
+            if (typeof wp === 'undefined' || !wp.media) {
+                return;
+            }
             var $container = $(this).closest('.es-image');
             var $input = $container.find('.es-image__input');
             var $preview = $container.find('.es-image__preview');
 
-            if (sharedMediaFrame) {
-                sharedMediaFrame.off('select');
+            if (sharedImageFrame) {
+                sharedImageFrame.off('select');
             } else {
-                sharedMediaFrame = wp.media({
+                sharedImageFrame = wp.media({
                     title: 'انتخاب تصویر',
+                    library: { type: 'image' },
                     button: { text: 'استفاده از این تصویر' },
                     multiple: false
                 });
             }
 
-            sharedMediaFrame.on('select', function() {
-                var attachment = sharedMediaFrame.state().get('selection').first().toJSON();
+            sharedImageFrame.on('select', function() {
+                var attachment = sharedImageFrame.state().get('selection').first().toJSON();
                 if (attachment && attachment.url) {
                     $input.val(attachment.url);
-                    $preview.addClass('has-image').html('<img src="' + attachment.url + '" class="es-image__img" alt="" />');
+                    setImagePreview($preview, attachment.url);
                     markDirty();
                 }
             });
 
-            sharedMediaFrame.open();
+            sharedImageFrame.open();
         });
 
         $(document).on('click', '.es-image__remove', function(e) {
             e.preventDefault();
             var $container = $(this).closest('.es-image');
             $container.find('.es-image__input').val('');
-            $container.find('.es-image__preview').removeClass('has-image').html('<div class="es-image__empty"><span class="dashicons dashicons-cloud-upload"></span><span class="es-image__placeholder">انتخاب تصویر</span></div>');
+            setImagePreview($container.find('.es-image__preview'), '');
             markDirty();
         });
 
-        // Live preview sync when pasting or manually typing image URL
         $(document).on('input change blur', '.es-image__input', function() {
             var url = $(this).val().trim();
-            var $container = $(this).closest('.es-image');
-            var $preview = $container.find('.es-image__preview');
-            if (url) {
-                $preview.addClass('has-image').html('<img src="' + url + '" class="es-image__img" alt="" />');
-            } else {
-                $preview.removeClass('has-image').html('<div class="es-image__empty"><span class="dashicons dashicons-cloud-upload"></span><span class="es-image__placeholder">انتخاب تصویر</span></div>');
-            }
+            setImagePreview($(this).closest('.es-image').find('.es-image__preview'), url);
         });
 
-        // 7. Repeaters (Add / Remove / Sort)
+        var sharedVideoFrame = null;
+        $(document).on('click', '.es-video__pick, .es-video__empty', function(e) {
+            e.preventDefault();
+            if (typeof wp === 'undefined' || !wp.media) {
+                return;
+            }
+            var $container = $(this).closest('.es-video');
+            var $input = $container.find('.es-video__input');
+            var $preview = $container.find('.es-video__preview');
+
+            if (sharedVideoFrame) {
+                sharedVideoFrame.off('select');
+            } else {
+                sharedVideoFrame = wp.media({
+                    title: 'انتخاب فایل ویدیو (MP4 / WebM)',
+                    library: { type: 'video' },
+                    button: { text: 'انتخاب این ویدیو' },
+                    multiple: false
+                });
+            }
+
+            sharedVideoFrame.on('select', function() {
+                var attachment = sharedVideoFrame.state().get('selection').first().toJSON();
+                if (attachment && attachment.url) {
+                    $input.val(attachment.url);
+                    setVideoPreview($preview, attachment.url);
+                    markDirty();
+                }
+            });
+
+            sharedVideoFrame.open();
+        });
+
+        $(document).on('click', '.es-video__remove', function(e) {
+            e.preventDefault();
+            var $container = $(this).closest('.es-video');
+            $container.find('.es-video__input').val('');
+            setVideoPreview($container.find('.es-video__preview'), '');
+            markDirty();
+        });
+
+        $(document).on('input change blur', '.es-video__input', function() {
+            var url = $(this).val().trim();
+            setVideoPreview($(this).closest('.es-video').find('.es-video__preview'), url);
+        });
+
+        // 7. Repeaters (Monotonic indices + sequential name reindexing on add/delete/sort)
         function reindexRepeaterRows($repeater) {
+            var repeaterKey = $repeater.data('key');
+            var namePrefixPattern = new RegExp('^(es_options\\[' + String(repeaterKey).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\]\\[)(?:\\d+|__INDEX__)(\\].*)$');
+
             $repeater.find('.es-repeater__row').each(function(i) {
-                $(this).find('.es-repeater__row-title').text('ردیف #' + (i + 1));
+                var $row = $(this);
+                $row.attr('data-index', String(i));
+                $row.find('.es-repeater__row-title').text('ردیف #' + (i + 1));
+
+                $row.find('[name]').each(function() {
+                    var origName = $(this).attr('name');
+                    if (!origName) return;
+                    var updated = origName.replace(namePrefixPattern, '$1' + i + '$2');
+                    if (updated !== origName) {
+                        $(this).attr('name', updated);
+                    }
+                });
             });
         }
 
@@ -308,8 +412,9 @@
             var templateEl = $repeater.find('.es-repeater__template')[0];
             var templateHtml = templateEl ? (templateEl.innerHTML || $(templateEl).html() || '') : '';
 
-            var newIndex = new Date().getTime();
-            var html = templateHtml.replace(/__INDEX__/g, newIndex);
+            var nextIdx = parseInt($repeater.attr('data-next-index') || String($rows.children().length), 10);
+            $repeater.attr('data-next-index', String(nextIdx + 1));
+            var html = templateHtml.replace(/__INDEX__/g, String(nextIdx));
 
             $rows.append(html);
             reindexRepeaterRows($repeater);
@@ -342,7 +447,7 @@
             });
         }
 
-        // 8. Keyboard Shortcut Ctrl+S / Cmd+S to Save Options (Fix BUG-OPT-54)
+        // 8. Ctrl+S / Cmd+S Save Shortcut
         $(document).on('keydown', function(e) {
             if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.keyCode === 83)) {
                 e.preventDefault();
@@ -355,253 +460,115 @@
             e.preventDefault();
 
             var $btn = $('.es-save-btn');
-            var origHtml = $btn.html();
+            $btn.prop('disabled', true);
+            setStatus('saving', 'در حال ذخیره‌سازی و همگام‌سازی...');
 
-            $btn.prop('disabled', true).html('<span class="spinner is-active" style="float:none;margin:0 4px;visibility:visible;"></span> در حال ذخیره‌سازی...');
-            $status.html('<span class="spinner is-active" style="float:none;margin:0 4px;visibility:visible;"></span> در حال ارتباط با سرور...');
+            var params = $form.serializeArray();
+            var payload = [];
+            for (var p = 0; p < params.length; p++) {
+                if (params[p].name === 'action') {
+                    payload.push({ name: 'action', value: 'es_save_theme_options' });
+                } else {
+                    payload.push(params[p]);
+                }
+            }
 
-            var formData = $form.serialize();
-
-            $.post(ajaxurl, formData)
+            $.post(ajaxurl, $.param(payload))
                 .done(function(res) {
                     if (res && res.success) {
                         isDirty = false;
-                        $status.removeClass('is-unsaved').html('<span class="es-save-bar__dot"></span><span class="dashicons dashicons-yes" style="color:#047857;"></span><span class="es-save-bar__status-text">تمام تغییرات ذخیره شد ✓</span>');
-                        setTimeout(function() {
-                            $status.fadeOut(300, function() {
-                                $(this).html('<span class="es-save-bar__dot"></span><span class="dashicons dashicons-yes" style="color:#047857;"></span><span class="es-save-bar__status-text">تمامی تغییرات با دیتابیس همگام است.</span>').fadeIn(200);
-                            });
+                        setStatus('saved', 'تمام تغییرات ذخیره شد ✓');
+                        statusTimer = setTimeout(function() {
+                            if (!isDirty) {
+                                setStatus('saved', 'تمامی تغییرات با دیتابیس همگام است.');
+                            }
                         }, 4000);
                     } else {
                         var msg = (res && res.data && res.data.message) ? res.data.message : 'خطا در ذخیره‌سازی اطلاعات';
-                        $status.addClass('is-unsaved').html('<span class="es-save-bar__dot"></span><span class="dashicons dashicons-warning" style="color:#dc2626;"></span><span class="es-save-bar__status-text">' + msg + '</span>');
+                        setStatus('error', msg);
                     }
                 })
                 .fail(function() {
-                    $status.addClass('is-unsaved').html('<span class="dashicons dashicons-warning" style="color:#dc2626;"></span> خطای ارتباط با سرور.');
+                    setStatus('error', 'خطای ارتباط با سرور.');
                 })
                 .always(function() {
-                    $btn.prop('disabled', false).html(origHtml);
+                    $btn.prop('disabled', false);
                 });
         });
 
-        // 10. Admin Test SMS Dispatch
-        $('#ese-btn-test-sms').on('click', function(e) {
+        // 10. Reset / Export / Import
+        $('#es-btn-reset-options').on('click', function(e) {
             e.preventDefault();
-            var $btn = $(this);
-            var $result = $('#ese-test-sms-result');
-            var testMobile = $('input[name="es_options[sms_test_mobile]"]').val();
-            var patternCode = $('input[name="es_options[sms_pattern_code]"]').val();
-            var nonce = $('input[name="es_nonce"]').val();
-
-            var origHtml = $btn.html();
-            $btn.prop('disabled', true).html('<span class="spinner is-active" style="float:none;margin:0 4px;visibility:visible;"></span> در حال ارسال...');
-            $result.hide().empty();
-
-            $.post(ajaxurl, {
-                action: 'ese_sms_test',
-                nonce: nonce,
-                mobile: testMobile,
-                pattern_code: patternCode
-            })
-            .done(function(res) {
-                if (res && res.success) {
-                    $result.css({
-                        'background': '#ecfdf5',
-                        'color': '#065f46',
-                        'border': '1px solid #a7f3d0'
-                    }).html('<span class="dashicons dashicons-yes" style="vertical-align:middle;margin-left:4px;"></span> ' + res.data.message).fadeIn(200);
-                    // Also refresh credit badge if present
-                    $('#ese-btn-check-credit').trigger('click');
-                } else {
-                    var err = (res && res.data && res.data.message) ? res.data.message : 'خطا در ارسال پیامک آزمایشی.';
-                    $result.css({
-                        'background': '#fef2f2',
-                        'color': '#991b1b',
-                        'border': '1px solid #fecaca'
-                    }).html('<span class="dashicons dashicons-warning" style="vertical-align:middle;margin-left:4px;"></span> ' + err).fadeIn(200);
-                }
-            })
-            .fail(function() {
-                $result.css({
-                    'background': '#fef2f2',
-                    'color': '#991b1b',
-                    'border': '1px solid #fecaca'
-                }).html('<span class="dashicons dashicons-warning" style="vertical-align:middle;margin-left:4px;"></span> خطای ارتباط با سرور وردپرس.').fadeIn(200);
-            })
-            .always(function() {
-                $btn.prop('disabled', false).html(origHtml);
-            });
-        });
-
-        // 11. Live Credit Balance Check
-        $('#ese-btn-check-credit').on('click', function(e) {
-            e.preventDefault();
-            var $btn = $(this);
-            var $badge = $('#ese-live-credit-val');
-            var nonce = $('input[name="es_nonce"]').val();
-
-            var origHtml = $btn.html();
-            $btn.prop('disabled', true).html('<span class="spinner is-active" style="float:none;margin:0 4px;visibility:visible;"></span> در حال استعلام...');
-            $badge.text('در حال دریافت...');
-
-            $.post(ajaxurl, {
-                action: 'ese_sms_get_credit',
-                nonce: nonce
-            })
-            .done(function(res) {
-                if (res && res.success && res.data) {
-                    $badge.text(res.data.formatted);
-                    $('#ese-sms-gateway-status').html('● وب‌سرویس متصل').css({
-                        'background': '#dcfce7',
-                        'color': '#166534'
-                    });
-                } else {
-                    var err = (res && res.data && res.data.message) ? res.data.message : 'ناموفق';
-                    $badge.text(err);
-                    $('#ese-sms-gateway-status').html('▲ خطای اتصال').css({
-                        'background': '#fee2e2',
-                        'color': '#991b1b'
-                    });
-                }
-            })
-            .fail(function() {
-                $badge.text('خطای سرور');
-            })
-            .always(function() {
-                $btn.prop('disabled', false).html(origHtml);
-            });
-        });
-
-        // 12. Clear SMS Audit Logs
-        $('#ese-btn-clear-sms-logs').on('click', function(e) {
-            e.preventDefault();
-            if (!confirm('آیا مطمئن هستید که می‌خواهید تمام لاگ‌های ثبت‌شده پیامک را پاک کنید؟')) {
+            if (!confirm('آیا مطمئنید می‌خواهید تمام تنظیمات قالب به پیش‌فرض بازگردد؟')) {
                 return;
             }
-
-            var $btn = $(this);
             var nonce = $('input[name="es_nonce"]').val();
-            $btn.prop('disabled', true).text('در حال پاکسازی...');
-
-            $.post(ajaxurl, {
-                action: 'ese_sms_clear_logs',
-                nonce: nonce
-            })
-            .done(function(res) {
-                if (res && res.success) {
-                    $('#ese-sms-logs-table').fadeOut(200, function() {
-                        $(this).after('<p id="ese-no-sms-logs" style="font-size:12px;color:#64748b;">تاریخچه لاگ‌ها با موفقیت پاکسازی شد.</p>').remove();
-                    });
-                } else {
-                    alert('خطا در پاکسازی لاگ‌ها.');
-                }
-            })
-            .always(function() {
-                $btn.prop('disabled', false).html('<span class="dashicons dashicons-trash" style="vertical-align:middle;"></span> پاکسازی تاریخچه لاگ‌ها');
-            });
-        });
-
-        // 13. Dynamic Conditional Visibility for SMS Layout Styles
-        function updateSmsStyleConditionalFields(animate) {
-            var $styleSelect = $('select[name="es_options[sms_login_style]"]');
-            if (!$styleSelect.length) {
-                return;
-            }
-            var selectedStyle = $styleSelect.val() || 'style-modern-card';
-
-            var style1Fields = [
-                'sms_style1_badge',
-                'sms_style1_footer_note',
-                'sms_style1_show_guarantee'
-            ];
-
-            var style2Fields = [
-                'sms_split_image',
-                'sms_split_quote',
-                'sms_split_author',
-                'sms_split_stat1',
-                'sms_split_stat2'
-            ];
-
-            var style3Fields = [
-                'sms_style3_header_tagline',
-                'sms_style3_trust1',
-                'sms_style3_trust2',
-                'sms_style3_trust3'
-            ];
-
-            function toggleGroup(fields, show) {
-                fields.forEach(function(fieldName) {
-                    var $field = $('.es-field[data-field="' + fieldName + '"]');
-                    if (!$field.length) return;
-                    if (show) {
-                        if (animate) {
-                            $field.stop(true, true).slideDown(200);
-                        } else {
-                            $field.show();
-                        }
+            setStatus('saving', 'در حال بازنشانی تنظیمات...');
+            $.post(ajaxurl, { action: 'es_reset_options', es_nonce: nonce })
+                .done(function(res) {
+                    if (res && res.success) {
+                        isDirty = false;
+                        window.location.reload();
                     } else {
-                        if (animate) {
-                            $field.stop(true, true).slideUp(200);
-                        } else {
-                            $field.hide();
-                        }
+                        setStatus('error', (res && res.data && res.data.message) || 'خطا در بازنشانی.');
+                    }
+                })
+                .fail(function() {
+                    setStatus('error', 'خطای ارتباط با سرور.');
+                });
+        });
+
+        $('#es-btn-export-options').on('click', function(e) {
+            e.preventDefault();
+            var nonce = $('input[name="es_nonce"]').val();
+            $.post(ajaxurl, { action: 'es_export_options', es_nonce: nonce })
+                .done(function(res) {
+                    if (res && res.success && res.data && res.data.payload) {
+                        var blob = new Blob([JSON.stringify(res.data.payload, null, 2)], { type: 'application/json' });
+                        var url = URL.createObjectURL(blob);
+                        var a = document.createElement('a');
+                        a.href = url;
+                        a.download = res.data.filename || 'ese-theme-options.json';
+                        document.body.appendChild(a);
+                        a.click();
+                        a.remove();
+                        URL.revokeObjectURL(url);
+                    } else {
+                        setStatus('error', (res && res.data && res.data.message) || 'خطا در برون‌ریزی.');
                     }
                 });
-            }
-
-            toggleGroup(style1Fields, selectedStyle === 'style-modern-card');
-            toggleGroup(style2Fields, selectedStyle === 'style-split-editorial');
-            toggleGroup(style3Fields, selectedStyle === 'style-brand-banner' || selectedStyle === 'style-cyber-dark');
-        }
-
-        // Bind change event
-        $form.on('change', 'select[name="es_options[sms_login_style]"]', function() {
-            updateSmsStyleConditionalFields(true);
         });
 
-        // Initial setup on document ready
-        updateSmsStyleConditionalFields(false);
-
-        // 14. Emergency Bypass Link Generator & One-Click Copy
-        $form.on('input change', 'input[name="es_options[sms_emergency_key]"]', function() {
-            var keyVal = $(this).val().trim();
-            var $linkInput = $('#ese-emergency-link-input');
-            if ($linkInput.length) {
-                var currentUrl = $linkInput.val();
-                var baseUrl = currentUrl.split('?')[0];
-                $linkInput.val(baseUrl + '?emergency_key=' + encodeURIComponent(keyVal));
-            }
-        });
-
-        $(document).on('click', '#ese-btn-copy-emergency', function(e) {
+        $('#es-btn-import-options').on('click', function(e) {
             e.preventDefault();
-            var $input = $('#ese-emergency-link-input');
-            var url = $input.val();
-            var $btn = $(this);
-            var $text = $btn.find('.ese-copy-text');
+            $('#es-import-file-input').val('').trigger('click');
+        });
 
-            function showCopied() {
-                $text.text('کپی شد! ✓');
-                $btn.addClass('button-primary');
-                setTimeout(function() {
-                    $text.text('کپی لینک');
-                    $btn.removeClass('button-primary');
-                }, 2000);
-            }
-
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(url).then(showCopied).catch(function() {
-                    $input.select();
-                    document.execCommand('copy');
-                    showCopied();
+        $('#es-import-file-input').on('change', function() {
+            var file = this.files && this.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function(evt) {
+                var nonce = $('input[name="es_nonce"]').val();
+                setStatus('saving', 'در حال درون‌ریزی تنظیمات...');
+                $.post(ajaxurl, {
+                    action: 'es_import_options',
+                    es_nonce: nonce,
+                    import_json: String(evt.target.result || '')
+                })
+                .done(function(res) {
+                    if (res && res.success) {
+                        isDirty = false;
+                        window.location.reload();
+                    } else {
+                        setStatus('error', (res && res.data && res.data.message) || 'خطا در درون‌ریزی فایل JSON.');
+                    }
+                })
+                .fail(function() {
+                    setStatus('error', 'خطای ارتباط با سرور.');
                 });
-            } else {
-                $input.select();
-                document.execCommand('copy');
-                showCopied();
-            }
+            };
+            reader.readAsText(file);
         });
 
     });

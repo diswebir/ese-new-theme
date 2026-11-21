@@ -2,7 +2,11 @@
 /**
  * Edit account form
  *
- * @package ErfanSanat\Theme
+ * This template can be overridden by copying it to yourtheme/woocommerce/myaccount/form-edit-account.php.
+ *
+ * @see https://woocommerce.com/document/template-structure/
+ * @package WooCommerce\Templates
+ * @version 10.5.0
  */
 
 defined('ABSPATH') || exit;
@@ -36,35 +40,37 @@ do_action('woocommerce_before_edit_account_form');
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div class="space-y-1.5">
                     <label for="account_first_name" class="text-xs font-bold text-slate-700">
-                        <?php esc_html_e('نام', 'woocommerce'); ?> <span class="text-rose-500">*</span>
+                        <?php esc_html_e('نام', 'woocommerce'); ?> <span class="required text-rose-500" aria-hidden="true">*</span>
                     </label>
-                    <input type="text" class="woocommerce-Input woocommerce-Input--text input-text w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm font-medium text-slate-800 transition-colors focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20" name="account_first_name" id="account_first_name" autocomplete="given-name" value="<?php echo esc_attr($user->first_name); ?>" required />
+                    <input type="text" class="woocommerce-Input woocommerce-Input--text input-text w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm font-medium text-slate-800 transition-colors focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20" name="account_first_name" id="account_first_name" autocomplete="given-name" value="<?php echo esc_attr($user->first_name); ?>" required aria-required="true" />
                 </div>
 
                 <div class="space-y-1.5">
                     <label for="account_last_name" class="text-xs font-bold text-slate-700">
-                        <?php esc_html_e('نام خانوادگی', 'woocommerce'); ?> <span class="text-rose-500">*</span>
+                        <?php esc_html_e('نام خانوادگی', 'woocommerce'); ?> <span class="required text-rose-500" aria-hidden="true">*</span>
                     </label>
-                    <input type="text" class="woocommerce-Input woocommerce-Input--text input-text w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm font-medium text-slate-800 transition-colors focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20" name="account_last_name" id="account_last_name" autocomplete="family-name" value="<?php echo esc_attr($user->last_name); ?>" required />
+                    <input type="text" class="woocommerce-Input woocommerce-Input--text input-text w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm font-medium text-slate-800 transition-colors focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20" name="account_last_name" id="account_last_name" autocomplete="family-name" value="<?php echo esc_attr($user->last_name); ?>" required aria-required="true" />
                 </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
                 <div class="space-y-1.5">
                     <label for="account_display_name" class="text-xs font-bold text-slate-700">
-                        <?php esc_html_e('نام نمایشی در سامانه', 'woocommerce'); ?> <span class="text-rose-500">*</span>
+                        <?php esc_html_e('نام نمایشی در سامانه', 'woocommerce'); ?> <span class="required text-rose-500" aria-hidden="true">*</span>
                     </label>
-                    <input type="text" class="woocommerce-Input woocommerce-Input--text input-text w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm font-medium text-slate-800 transition-colors focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20" name="account_display_name" id="account_display_name" value="<?php echo esc_attr($user->display_name); ?>" required />
-                    <span class="text-[11px] text-slate-400 block">این نام در پیشخوان و دیدگاه‌های شما نمایش داده می‌شود.</span>
+                    <input type="text" class="woocommerce-Input woocommerce-Input--text input-text w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm font-medium text-slate-800 transition-colors focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20" name="account_display_name" id="account_display_name" value="<?php echo esc_attr($user->display_name); ?>" required aria-required="true" aria-describedby="account_display_name_description" />
+                    <span id="account_display_name_description" class="text-[11px] text-slate-400 block">این نام در پیشخوان و دیدگاه‌های شما نمایش داده می‌شود.</span>
                 </div>
 
                 <div class="space-y-1.5">
                     <label for="account_email" class="text-xs font-bold text-slate-700">
-                        <?php esc_html_e('آدرس ایمیل رسمی', 'woocommerce'); ?> <span class="text-rose-500">*</span>
+                        <?php esc_html_e('آدرس ایمیل رسمی', 'woocommerce'); ?> <span class="required text-rose-500" aria-hidden="true">*</span>
                     </label>
-                    <input type="email" class="woocommerce-Input woocommerce-Input--email input-text w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm font-medium text-slate-800 transition-colors focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20" name="account_email" id="account_email" autocomplete="email" value="<?php echo esc_attr($user->user_email); ?>" required dir="ltr" />
+                    <input type="email" class="woocommerce-Input woocommerce-Input--email input-text w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm font-medium text-slate-800 transition-colors focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20" name="account_email" id="account_email" autocomplete="email" value="<?php echo esc_attr($user->user_email); ?>" required aria-required="true" dir="ltr" />
                 </div>
             </div>
+
+            <?php do_action('woocommerce_edit_account_form_fields'); ?>
         </div>
 
         <?php
@@ -112,7 +118,7 @@ do_action('woocommerce_before_edit_account_form');
 
         <div class="pt-2 flex items-center gap-3">
             <?php wp_nonce_field('save_account_details', 'save-account-details-nonce'); ?>
-            <button type="submit" class="woocommerce-Button button woocommerce-Button--primary inline-flex items-center gap-2 rounded-2xl bg-emerald-700 px-6 py-3.5 text-xs font-black text-white shadow-sm transition-all hover:bg-emerald-800 cursor-pointer" name="save_account_details" value="<?php esc_attr_e('Save changes', 'woocommerce'); ?>">
+            <button type="submit" class="woocommerce-Button button woocommerce-Button--primary<?php echo esc_attr(function_exists('wc_wp_theme_get_element_class_name') && wc_wp_theme_get_element_class_name('button') ? ' ' . wc_wp_theme_get_element_class_name('button') : ''); ?> inline-flex items-center gap-2 rounded-2xl bg-emerald-700 px-6 py-3.5 text-xs font-black text-white shadow-sm transition-all hover:bg-emerald-800 cursor-pointer" name="save_account_details" value="<?php esc_attr_e('Save changes', 'woocommerce'); ?>">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
                 <span>ذخیره تغییرات حساب کاربری</span>
             </button>

@@ -2,7 +2,11 @@
 /**
  * Reset password form
  *
- * @package ErfanSanat\Theme
+ * This template can be overridden by copying it to yourtheme/woocommerce/myaccount/form-reset-password.php.
+ *
+ * @see https://woocommerce.com/document/template-structure/
+ * @package WooCommerce\Templates
+ * @version 9.2.0
  */
 
 defined('ABSPATH') || exit;
@@ -29,16 +33,16 @@ do_action('woocommerce_before_reset_password_form');
 
                 <div class="space-y-1.5">
                     <label for="password_1" class="text-xs font-bold text-slate-700">
-                        <?php esc_html_e('کلمه عبور جدید', 'woocommerce'); ?> <span class="text-rose-500">*</span>
+                        <?php esc_html_e('کلمه عبور جدید', 'woocommerce'); ?> <span class="required text-rose-500" aria-hidden="true">*</span><span class="screen-reader-text"><?php esc_html_e('Required', 'woocommerce'); ?></span>
                     </label>
-                    <input type="password" class="woocommerce-Input woocommerce-Input--text input-text w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm font-medium text-slate-800 transition-colors focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20" name="password_1" id="password_1" autocomplete="new-password" required dir="ltr" />
+                    <input type="password" class="woocommerce-Input woocommerce-Input--text input-text w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm font-medium text-slate-800 transition-colors focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20" name="password_1" id="password_1" autocomplete="new-password" required aria-required="true" dir="ltr" />
                 </div>
 
                 <div class="space-y-1.5">
                     <label for="password_2" class="text-xs font-bold text-slate-700">
-                        <?php esc_html_e('تکرار کلمه عبور جدید', 'woocommerce'); ?> <span class="text-rose-500">*</span>
+                        <?php esc_html_e('تکرار کلمه عبور جدید', 'woocommerce'); ?> <span class="required text-rose-500" aria-hidden="true">*</span><span class="screen-reader-text"><?php esc_html_e('Required', 'woocommerce'); ?></span>
                     </label>
-                    <input type="password" class="woocommerce-Input woocommerce-Input--text input-text w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm font-medium text-slate-800 transition-colors focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20" name="password_2" id="password_2" autocomplete="new-password" required dir="ltr" />
+                    <input type="password" class="woocommerce-Input woocommerce-Input--text input-text w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm font-medium text-slate-800 transition-colors focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20" name="password_2" id="password_2" autocomplete="new-password" required aria-required="true" dir="ltr" />
                 </div>
 
                 <input type="hidden" name="reset_key" value="<?php echo esc_attr($args['key'] ?? ''); ?>" />
@@ -51,7 +55,7 @@ do_action('woocommerce_before_reset_password_form');
                 <div class="pt-2">
                     <input type="hidden" name="wc_reset_password" value="true" />
                     <?php wp_nonce_field('reset_password', 'woocommerce-reset-password-nonce'); ?>
-                    <button type="submit" class="woocommerce-Button button group relative inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-l from-emerald-700 via-emerald-600 to-emerald-700 px-5 py-3.5 text-sm font-black text-white shadow-md transition-all hover:from-emerald-800 hover:to-emerald-800 cursor-pointer" value="<?php esc_attr_e('ذخیره کلمه عبور جدید', 'woocommerce'); ?>">
+                    <button type="submit" class="woocommerce-Button button<?php echo esc_attr(function_exists('wc_wp_theme_get_element_class_name') && wc_wp_theme_get_element_class_name('button') ? ' ' . wc_wp_theme_get_element_class_name('button') : ''); ?> group relative inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-l from-emerald-700 via-emerald-600 to-emerald-700 px-5 py-3.5 text-sm font-black text-white shadow-md transition-all hover:from-emerald-800 hover:to-emerald-800 cursor-pointer" value="<?php esc_attr_e('ذخیره کلمه عبور جدید', 'woocommerce'); ?>">
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
                         <span><?php esc_html_e('ذخیره و ورود به سامانه', 'woocommerce'); ?></span>
                     </button>

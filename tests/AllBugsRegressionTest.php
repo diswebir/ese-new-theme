@@ -101,7 +101,7 @@ use ErfanSanat\Theme\Admin\OptionsSchema;
 
 class TestableThemeOptions extends ThemeOptions {
     public function testSanitize(array $options): array {
-        return $this->sanitizeOptionsRecursively($options);
+        return $this->sanitizeOptionsBySchema($options);
     }
 }
 $to = new TestableThemeOptions();
@@ -129,10 +129,10 @@ $themeOptCode = file_get_contents($rootDir . '/inc/Admin/ThemeOptions.php');
 testGate('BUG-SEC-01', str_contains($themeOptCode, "wp_unslash(\$_POST['es_options'])"), "wp_unslash is invoked on raw POST options in handleAjaxSave");
 
 // 2. BUG-DATA-02
-$cleanText = $to->testSanitize(['button_text' => 'استعلام آنلاین و مشاوره مهندسی']);
-$cleanLink = $to->testSanitize(['button_url' => 'https://erfansanat.com/contact']);
-testGate('BUG-DATA-02', $cleanText['button_text'] === 'استعلام آنلاین و مشاوره مهندسی' && !str_starts_with($cleanText['button_text'], 'http://'), "Text fields ending with _text are not corrupted by esc_url_raw");
-testGate('BUG-DATA-02', $cleanLink['button_url'] === 'https://erfansanat.com/contact', "URL fields are preserved and validated");
+$cleanText = $to->testSanitize(['topbar_link_text' => 'استعلام آنلاین و مشاوره مهندسی']);
+$cleanLink = $to->testSanitize(['hero_video_url' => 'https://erfansanat.com/contact.mp4']);
+testGate('BUG-DATA-02', ($cleanText['topbar_link_text'] ?? '') === 'استعلام آنلاین و مشاوره مهندسی' && !str_starts_with($cleanText['topbar_link_text'] ?? '', 'http://'), "Text fields ending with _text are not corrupted by esc_url_raw");
+testGate('BUG-DATA-02', ($cleanLink['hero_video_url'] ?? '') === 'https://erfansanat.com/contact.mp4', "URL/media fields are preserved and validated by sanitizeOptionsBySchema");
 
 // 3. BUG-DATA-03
 ob_start();
@@ -140,18 +140,19 @@ FieldRenderer::renderRepeater('test_features', [
     'fields' => ['title' => ['type' => 'text', 'title' => 'Title']],
 ], []);
 $repeaterOutput = ob_get_clean();
+$emptyRepeaterSanitized = $to->testSanitize(['hero_scenes' => '']);
 testGate('BUG-DATA-03', str_contains($repeaterOutput, 'name="es_options[test_features]" value=""'), "Hidden fallback input rendered for empty repeaters");
-testGate('BUG-DATA-03', str_contains($themeOptCode, "if (!is_array(\$cleanOptions[\$fKey]))") && str_contains($themeOptCode, "\$cleanOptions[\$fKey] = [];"), "Empty repeater fallback cleanly converted to empty array in handleAjaxSave");
+testGate('BUG-DATA-03', array_key_exists('hero_scenes', $emptyRepeaterSanitized) && $emptyRepeaterSanitized['hero_scenes'] === [], "Empty repeater fallback cleanly converted to empty array by sanitizeOptionsBySchema");
 
 // 4. BUG-UI-04
 testGate('BUG-UI-04', str_contains($repeaterOutput, '<template class="es-repeater__template"'), "Repeater template row wrapped inside <template> tag to prevent serialization");
 $sanitizedIndex = $to->testSanitize([
-    'slides' => [
+    'hero_scenes' => [
         '__INDEX__' => ['title' => 'Dummy'],
         '0' => ['title' => 'Real Slide']
     ]
 ]);
-testGate('BUG-UI-04', !isset($sanitizedIndex['slides']['__INDEX__']) && isset($sanitizedIndex['slides'][0]), "__INDEX__ template row stripped during sanitization");
+testGate('BUG-UI-04', !isset($sanitizedIndex['hero_scenes']['__INDEX__']) && isset($sanitizedIndex['hero_scenes'][0]) && ($sanitizedIndex['hero_scenes'][0]['title'] ?? '') === 'Real Slide', "__INDEX__ template row stripped during sanitization");
 
 // 5. BUG-UX-05
 testGate('BUG-UX-05', es_clean_phone('۰۳۱ - ۹۱۰۹۱۰۱۱') === '03191091011', "Persian digits correctly converted to ASCII in es_clean_phone");
@@ -238,9 +239,11 @@ testGate('BUG-INT-14',
 // 15. BUG-PERF-15
 $adminJsCode = file_get_contents($rootDir . '/assets/js/admin-options.js');
 testGate('BUG-PERF-15',
-    str_contains($adminJsCode, 'sharedMediaFrame') &&
-    str_contains($adminJsCode, "sharedMediaFrame.off('select')"),
-    "WordPress media frame cached as singleton to prevent memory leaks"
+    str_contains($adminJsCode, 'sharedImageFrame') &&
+    str_contains($adminJsCode, "sharedImageFrame.off('select')") &&
+    str_contains($adminJsCode, 'sharedVideoFrame') &&
+    str_contains($adminJsCode, "sharedVideoFrame.off('select')"),
+    "WordPress image/video media frames cached as singletons to prevent memory leaks"
 );
 
 // 16. BUG-HTML-16
@@ -429,8 +432,8 @@ testGate('BUG-UI-35',
     str_contains($fieldRendererContent, 'dashicons-cloud-upload') &&
     str_contains($adminCssContent, '.es-image__pick') &&
     str_contains($adminCssContent, '.es-image__remove') &&
-    str_contains($adminJsContent, 'origHtml = $btn.html()'),
-    "Admin upload component has cloud-upload empty state, flex centered buttons, and preserves save button HTML"
+    !str_contains($adminJsContent, '$btn.text('),
+    "Admin upload component has cloud-upload empty state, flex centered buttons, and never overwrites save button HTML"
 );
 
 // 36. BUG-UI-36: Single Product Gallery Deduplication & Lightbox Modal
@@ -509,11 +512,12 @@ testGate('BUG-UI-42',
 );
 
 // 43. BUG-OPT-42: Logo width not corrupted by esc_url_raw
-$themeOptionsContent = file_get_contents($rootDir . '/inc/Admin/ThemeOptions.php');
+$cleanLogoWidth = $to->testSanitize(['logo_width' => '180']);
+$clampedLogoWidth = $to->testSanitize(['logo_width' => '999']);
 testGate('BUG-OPT-42',
-    str_contains($themeOptionsContent, 'absint($val)') &&
-    str_contains($themeOptionsContent, 'logo_width'),
-    "Numeric and range options (like logo_width) sanitized with absint without prepending http://"
+    ($cleanLogoWidth['logo_width'] ?? null) === 180 &&
+    ($clampedLogoWidth['logo_width'] ?? null) === 280,
+    "Numeric and range options (like logo_width) sanitized and clamped as integers by sanitizeOptionsBySchema without prepending http://"
 );
 
 // 44. BUG-OPT-43: Search input excluded from marking form dirty

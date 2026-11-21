@@ -105,15 +105,35 @@ class Projects {
      */
     public function customizeAdminColumns(array $columns): array {
         $newColumns = [];
-        $newColumns['cb'] = $columns['cb'];
-        $newColumns['thumbnail'] = __('تصویر', 'erfansanat');
-        $newColumns['title'] = $columns['title'];
-        $newColumns['taxonomy-project_type'] = __('نوع پروژه', 'erfansanat');
-        $newColumns['taxonomy-city'] = __('شهر محل اجرا', 'erfansanat');
-        $newColumns['finish_time'] = __('تاریخ تکمیل', 'erfansanat');
-        $newColumns['same_key_hrefl'] = __('کلید Hreflang', 'erfansanat');
-        $newColumns['views'] = __('بازدید', 'erfansanat');
-        $newColumns['date'] = $columns['date'];
+        $insertedBeforeTitle = false;
+        $insertedBeforeDate  = false;
+
+        foreach ($columns as $key => $label) {
+            if ($key === 'title' && !$insertedBeforeTitle) {
+                $newColumns['thumbnail'] = __('تصویر', 'erfansanat');
+                $insertedBeforeTitle     = true;
+            }
+            if ($key === 'date' && !$insertedBeforeDate) {
+                $newColumns['taxonomy-project_type'] = $columns['taxonomy-project_type'] ?? __('نوع پروژه', 'erfansanat');
+                $newColumns['taxonomy-city']         = $columns['taxonomy-city'] ?? __('شهر محل اجرا', 'erfansanat');
+                $newColumns['finish_time']           = __('تاریخ تکمیل', 'erfansanat');
+                $newColumns['same_key_hrefl']        = __('کلید Hreflang', 'erfansanat');
+                $newColumns['views']                 = __('بازدید', 'erfansanat');
+                $insertedBeforeDate                  = true;
+            }
+            if (!isset($newColumns[$key])) {
+                $newColumns[$key] = $label;
+            }
+        }
+
+        if (!$insertedBeforeTitle) {
+            $newColumns['thumbnail'] = __('تصویر', 'erfansanat');
+        }
+        if (!$insertedBeforeDate) {
+            $newColumns['finish_time']    = __('تاریخ تکمیل', 'erfansanat');
+            $newColumns['same_key_hrefl'] = __('کلید Hreflang', 'erfansanat');
+            $newColumns['views']          = __('بازدید', 'erfansanat');
+        }
 
         return $newColumns;
     }
@@ -166,7 +186,7 @@ class Projects {
 
         $taxonomies = ['project_type', 'city'];
         foreach ($taxonomies as $taxonomy) {
-            $selected = isset($_GET[$taxonomy]) ? sanitize_text_field($_GET[$taxonomy]) : '';
+            $selected = isset($_GET[$taxonomy]) ? sanitize_text_field(wp_unslash($_GET[$taxonomy])) : '';
             $info = get_taxonomy($taxonomy);
             if (!$info) {
                 continue;

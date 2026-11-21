@@ -1,10 +1,20 @@
 <?php
 /**
- * Orders Template
+ * Orders
  *
- * Shows user orders with modern Persian cards, tables, and status pills.
+ * Shows orders on the account page.
  *
- * @package ErfanSanat\Theme
+ * This template can be overridden by copying it to yourtheme/woocommerce/myaccount/orders.php.
+ *
+ * HOWEVER, on occasion WooCommerce will need to update template files and you
+ * (the theme developer) will need to copy the new files to your theme to
+ * maintain compatibility. We try to do this as little as possible, but it does
+ * happen. When this occurs the version of the template file will be bumped and
+ * the readme will list any important changes.
+ *
+ * @see     https://woocommerce.com/document/template-structure/
+ * @package WooCommerce\Templates
+ * @version 9.5.0
  */
 
 defined('ABSPATH') || exit;
@@ -42,7 +52,8 @@ do_action('woocommerce_before_account_orders', $has_orders);
                             'order-total'   => 'مبلغ کل',
                             'order-actions' => 'عملیات',
                         ];
-                        foreach (wc_get_account_orders_columns() as $column_id => $column_name) :
+                        $orderColumns = function_exists('wc_get_account_orders_columns') ? wc_get_account_orders_columns() : [];
+                        foreach ($orderColumns as $column_id => $column_name) :
                             $headerText = $persianHeaders[$column_id] ?? $column_name;
                         ?>
                             <th class="woocommerce-orders-table__header woocommerce-orders-table__header-<?php echo esc_attr($column_id); ?> py-3.5 px-4"><span class="nobr"><?php echo esc_html($headerText); ?></span></th>
@@ -53,10 +64,13 @@ do_action('woocommerce_before_account_orders', $has_orders);
                 <tbody class="divide-y divide-slate-100">
                     <?php
                     foreach ($customer_orders->orders as $customer_order) {
-                        $order      = wc_get_order($customer_order);
+                        $order = function_exists('wc_get_order') ? wc_get_order($customer_order) : null;
+                        if (!$order) {
+                            continue;
+                        }
                         $item_count = $order->get_item_count();
                         $statusSlug = $order->get_status();
-                        $statusName = wc_get_order_status_name($statusSlug);
+                        $statusName = function_exists('wc_get_order_status_name') ? wc_get_order_status_name($statusSlug) : $statusSlug;
 
                         $persianStatusMap = [
                             'completed'  => 'تکمیل و تحویل شده',
@@ -70,7 +84,7 @@ do_action('woocommerce_before_account_orders', $has_orders);
                         $displayStatus = $persianStatusMap[$statusSlug] ?? $statusName;
                         ?>
                         <tr class="woocommerce-orders-table__row woocommerce-orders-table__row--status-<?php echo esc_attr($statusSlug); ?> order hover:bg-slate-50/70 transition-colors">
-                            <?php foreach (wc_get_account_orders_columns() as $column_id => $column_name) : ?>
+                            <?php foreach ($orderColumns as $column_id => $column_name) : ?>
                                 <td class="woocommerce-orders-table__cell woocommerce-orders-table__cell-<?php echo esc_attr($column_id); ?> py-3.5 px-4" data-title="<?php echo esc_attr($column_name); ?>">
                                     <?php if (has_action('woocommerce_my_account_my_orders_column_' . $column_id)) : ?>
                                         <?php do_action('woocommerce_my_account_my_orders_column_' . $column_id, $order); ?>
@@ -82,7 +96,7 @@ do_action('woocommerce_before_account_orders', $has_orders);
 
                                     <?php elseif ('order-date' === $column_id) : ?>
                                         <time datetime="<?php echo esc_attr($order->get_date_created()->date('c')); ?>" class="text-slate-600 font-medium">
-                                            <?php echo esc_html(wc_format_datetime($order->get_date_created())); ?>
+                                            <?php echo esc_html(function_exists('wc_format_datetime') ? wc_format_datetime($order->get_date_created()) : $order->get_date_created()->date_i18n(get_option('date_format'))); ?>
                                         </time>
 
                                     <?php elseif ('order-status' === $column_id) : ?>
@@ -118,7 +132,7 @@ do_action('woocommerce_before_account_orders', $has_orders);
                                     <?php elseif ('order-actions' === $column_id) : ?>
                                         <div class="flex items-center gap-1.5 justify-end">
                                             <?php
-                                            $actions = wc_get_account_orders_actions($order);
+                                            $actions = function_exists('wc_get_account_orders_actions') ? wc_get_account_orders_actions($order) : [];
                                             if (!empty($actions)) {
                                                 $actionLabels = [
                                                     'view'   => 'مشاهده فاکتور',
@@ -153,9 +167,12 @@ do_action('woocommerce_before_account_orders', $has_orders);
         <div class="space-y-3 sm:hidden">
             <?php
             foreach ($customer_orders->orders as $customer_order) {
-                $order      = wc_get_order($customer_order);
+                $order = function_exists('wc_get_order') ? wc_get_order($customer_order) : null;
+                if (!$order) {
+                    continue;
+                }
                 $statusSlug = $order->get_status();
-                $statusName = wc_get_order_status_name($statusSlug);
+                $statusName = function_exists('wc_get_order_status_name') ? wc_get_order_status_name($statusSlug) : $statusSlug;
                 $persianStatusMap = [
                     'completed'  => 'تکمیل و تحویل شده',
                     'processing' => 'در حال ساخت / آماده‌سازی',
@@ -194,7 +211,7 @@ do_action('woocommerce_before_account_orders', $has_orders);
 
                     <div class="flex items-center justify-between text-xs">
                         <span class="text-slate-400">تاریخ:</span>
-                        <span class="font-medium text-slate-700"><?php echo esc_html(wc_format_datetime($order->get_date_created())); ?></span>
+                        <span class="font-medium text-slate-700"><?php echo esc_html(function_exists('wc_format_datetime') ? wc_format_datetime($order->get_date_created()) : $order->get_date_created()->date_i18n(get_option('date_format'))); ?></span>
                     </div>
 
                     <div class="flex items-center justify-between text-xs">
@@ -217,13 +234,13 @@ do_action('woocommerce_before_account_orders', $has_orders);
         <?php if (1 < $customer_orders->max_num_pages) : ?>
             <div class="woocommerce-pagination woocommerce-pagination--without-numbers woocommerce-Pagination flex justify-center gap-2 pt-4">
                 <?php if (1 !== $current_page) : ?>
-                    <a class="woocommerce-button woocommerce-button--previous woocommerce-Button woocommerce-Button--previous button rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50" href="<?php echo esc_url(wc_get_endpoint_url('orders', $current_page - 1)); ?>">
+                    <a class="woocommerce-button woocommerce-button--previous woocommerce-Button woocommerce-Button--previous button rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50" href="<?php echo esc_url(function_exists('wc_get_endpoint_url') ? wc_get_endpoint_url('orders', $current_page - 1) : es_wc_account_url()); ?>">
                         صفحه قبلی
                     </a>
                 <?php endif; ?>
 
                 <?php if (intval($customer_orders->max_num_pages) !== $current_page) : ?>
-                    <a class="woocommerce-button woocommerce-button--next woocommerce-Button woocommerce-Button--next button rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50" href="<?php echo esc_url(wc_get_endpoint_url('orders', $current_page + 1)); ?>">
+                    <a class="woocommerce-button woocommerce-button--next woocommerce-Button woocommerce-Button--next button rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50" href="<?php echo esc_url(function_exists('wc_get_endpoint_url') ? wc_get_endpoint_url('orders', $current_page + 1) : es_wc_account_url()); ?>">
                         صفحه بعدی
                     </a>
                 <?php endif; ?>

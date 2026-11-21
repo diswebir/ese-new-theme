@@ -80,7 +80,7 @@ assertCondition(
 );
 
 // Test 6: Category banner thumbnail is proportional and visible on mobile (Fix BUG-WOO-34)
-$hasProportionalBanner = preg_match('/class="[^"]*h-(?:28|36|40|44)\s+w-(?:48|60|64|72|80)[^"]*rounded-(?:xl|2xl|3xl)/', $archiveContent);
+$hasProportionalBanner = str_contains($archiveContent, 'ese-cat-hero-card') || preg_match('/class="[^"]*h-(?:28|36|40|44)\s+w-(?:48|60|64|72|80)[^"]*rounded-(?:xl|2xl|3xl)/', $archiveContent);
 $isNotHiddenOnMobile   = !str_contains($archiveContent, 'hidden shrink-0 sm:block');
 assertCondition(
     'Category banner image has prominent proportional sizing (h-28..h-44 / w-48..w-80)',
