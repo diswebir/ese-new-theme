@@ -51,58 +51,103 @@ while (have_posts()) :
 <main id="main-content" class="min-h-screen bg-slate-50/50">
 
     <!-- Section 1: Article Header & Breadcrumbs -->
-    <section class="relative overflow-hidden bg-[#f6f8f7] pt-28 pb-10 lg:pt-36 lg:pb-14">
+    <section class="relative overflow-hidden bg-[#f6f8f7] pt-20 pb-10 lg:bg-white lg:pt-28 lg:pb-14">
         <div aria-hidden="true" class="pointer-events-none absolute inset-0">
             <div class="absolute inset-0" style="background-image:radial-gradient(1000px 500px at 78% -6%, rgba(0,177,64,0.1), transparent 60%)"></div>
-            <div class="light-dot-grid absolute inset-0 opacity-50"></div>
+            <div class="light-dot-grid absolute inset-0 opacity-50 lg:hidden"></div>
+            <div class="hidden lg:block absolute inset-0" style="background-image:linear-gradient(to right, rgba(5,150,105,0.065) 1px, transparent 1px), linear-gradient(to bottom, rgba(5,150,105,0.065) 1px, transparent 1px); background-size:40px 40px; -webkit-mask-image:radial-gradient(ellipse 52% 62% at 75% 18%, #000 10%, transparent 72%); mask-image:radial-gradient(ellipse 52% 62% at 75% 18%, #000 10%, transparent 72%);"></div>
         </div>
 
-        <div class="relative z-10 mx-auto max-w-4xl px-5 lg:px-8">
+        <div class="relative z-10 mx-auto max-w-4xl px-5 lg:max-w-7xl lg:px-8">
             <!-- Breadcrumbs -->
-            <nav aria-label="<?php esc_attr_e('مسیر صفحه', 'erfansanat'); ?>" class="inline-flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-1.5 rounded-2xl px-4 py-2.5 text-[12.5px] font-semibold backdrop-blur border border-emerald-100 bg-white text-slate-500 shadow-[0_8px_24px_-16px_rgba(5,150,105,0.35)]">
-                <a href="<?php echo esc_url(home_url('/')); ?>" class="flex shrink-0 items-center gap-1.5 rounded-lg px-1.5 py-0.5 transition-colors hover:bg-emerald-50 hover:text-emerald-700">
-                    <span class="grid h-6 w-6 place-items-center rounded-lg bg-emerald-50 text-emerald-700">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
-                    </span>
-                    <?php esc_html_e('صفحه اصلی', 'erfansanat'); ?>
-                </a>
-                <span class="flex min-w-0 items-center gap-1.5">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 shrink-0 text-slate-300" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
-                    <a href="<?php echo esc_url($blogUrl); ?>" class="truncate rounded-lg px-1.5 py-0.5 transition-colors hover:bg-emerald-50 hover:text-emerald-700"><?php esc_html_e('وبلاگ و مقالات', 'erfansanat'); ?></a>
-                </span>
-                <?php if ($primaryCat) : ?>
-                    <span class="flex min-w-0 items-center gap-1.5">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 shrink-0 text-slate-300" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
-                        <a href="<?php echo esc_url(get_category_link($primaryCat)); ?>" class="truncate rounded-lg px-1.5 py-0.5 transition-colors hover:bg-emerald-50 hover:text-emerald-700"><?php echo esc_html($primaryCat->name); ?></a>
-                    </span>
-                <?php endif; ?>
-            </nav>
+            <?php
+            $bcItems = [
+                ['label' => __('وبلاگ و مقالات', 'erfansanat'), 'url' => $blogUrl],
+            ];
+            if ($primaryCat) {
+                $catLink = get_category_link($primaryCat);
+                if (!is_wp_error($catLink)) {
+                    $bcItems[] = ['label' => $primaryCat->name, 'url' => $catLink];
+                }
+            }
+            $bcItems[] = ['label' => $postTitle];
+            get_template_part('template-parts/common/breadcrumb', null, ['items' => $bcItems]);
 
-            <div class="mt-6 space-y-4">
-                <div class="flex flex-wrap items-center gap-3 text-xs font-bold text-slate-500">
+            $heroExcerpt = has_excerpt()
+                ? get_the_excerpt()
+                : wp_trim_words(wp_strip_all_tags((string) $contentRaw), 28, '…');
+            $hasThumb = has_post_thumbnail();
+            ?>
+
+            <div class="mt-6 lg:mt-8 <?php echo $hasThumb ? 'lg:grid lg:grid-cols-12 lg:items-center lg:gap-12' : 'lg:max-w-4xl'; ?>">
+                <!-- Right Column (Desktop): Category, Title, Excerpt & Clean Meta -->
+                <div class="<?php echo $hasThumb ? 'lg:col-span-7' : ''; ?>">
                     <?php if ($primaryCat) : ?>
-                        <span class="rounded-full bg-emerald-100 px-3 py-1 font-extrabold text-emerald-800">
+                        <span class="hidden lg:inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50/90 px-3 py-1 text-xs font-extrabold text-emerald-800">
                             <?php echo esc_html($primaryCat->name); ?>
                         </span>
                     <?php endif; ?>
-                    <span><?php echo esc_html($postDate); ?></span>
-                    <span aria-hidden="true">•</span>
-                    <span><?php printf(esc_html__('زمان مطالعه: %s دقیقه', 'erfansanat'), esc_html($faReadMin)); ?></span>
-                    <span aria-hidden="true">•</span>
-                    <span class="tabular-nums"><?php printf(esc_html__('%s بازدید', 'erfansanat'), esc_html($faViews)); ?></span>
+
+                    <h1 class="text-2xl font-black leading-tight text-slate-900 sm:text-3xl lg:mt-4 lg:text-[2.35rem] lg:leading-[1.34] lg:tracking-tight">
+                        <?php the_title(); ?>
+                    </h1>
+
+                    <?php if (!empty($heroExcerpt)) : ?>
+                        <p class="hidden lg:block mt-4 max-w-xl text-[15px] leading-8 font-medium text-slate-500">
+                            <?php echo esc_html($heroExcerpt); ?>
+                        </p>
+                    <?php endif; ?>
+
+                    <!-- Desktop Clean Meta Row -->
+                    <div class="hidden lg:flex mt-7 flex-wrap items-center gap-5 border-t border-slate-200/80 pt-5 text-xs font-bold text-slate-500">
+                        <span class="inline-flex items-center gap-1.5">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                            <span><?php echo esc_html($postDate); ?></span>
+                        </span>
+                        <span class="inline-flex items-center gap-1.5">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                            <span><?php printf(esc_html__('زمان مطالعه: %s دقیقه', 'erfansanat'), esc_html($faReadMin)); ?></span>
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 tabular-nums">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            <span><?php printf(esc_html__('%s بازدید', 'erfansanat'), esc_html($faViews)); ?></span>
+                        </span>
+                    </div>
                 </div>
 
-                <h1 class="text-2xl font-black leading-tight text-slate-900 sm:text-3xl lg:text-[2.35rem]">
-                    <?php the_title(); ?>
-                </h1>
+                <!-- Left Column (Desktop) / Below Title (Mobile): Featured Image -->
+                <?php if ($hasThumb) : ?>
+                    <div class="mt-7 lg:mt-0 lg:col-span-5">
+                        <div class="overflow-hidden rounded-3xl border border-slate-200/80 shadow-md lg:rounded-2xl lg:border-slate-200/90 lg:bg-white/85 lg:p-1.5 lg:shadow-[0_24px_55px_-28px_rgba(15,23,42,0.2)]">
+                            <?php the_post_thumbnail('full', ['class' => 'w-full object-cover max-h-[480px] lg:aspect-[16/11] lg:rounded-xl']); ?>
+                        </div>
+                    </div>
+                <?php endif; ?>
             </div>
 
-            <!-- Featured Image -->
-            <?php if (has_post_thumbnail()) : ?>
-                <div class="mt-8 overflow-hidden rounded-3xl border border-slate-200/80 shadow-md">
-                    <?php the_post_thumbnail('full', ['class' => 'w-full object-cover max-h-[480px]']); ?>
-                </div>
-            <?php endif; ?>
+            <!-- Mobile Article Meta Bar (Untouched on < lg) -->
+            <div class="mt-5 grid grid-cols-2 gap-2.5 rounded-2xl border border-emerald-100/90 bg-white/95 p-3 shadow-xs backdrop-blur-sm sm:grid-cols-4 sm:p-3.5 lg:hidden">
+                <?php if ($primaryCat) : ?>
+                    <span class="inline-flex items-center justify-center rounded-xl border border-emerald-200/80 bg-emerald-50 px-3 py-2 text-center text-xs font-extrabold text-emerald-800">
+                        <?php echo esc_html($primaryCat->name); ?>
+                    </span>
+                <?php endif; ?>
+
+                <span class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 text-[11.5px] font-bold text-slate-600 sm:text-xs">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    <span class="truncate"><?php echo esc_html($postDate); ?></span>
+                </span>
+
+                <span class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 text-[11.5px] font-bold text-slate-600 sm:text-xs">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    <span class="truncate"><?php printf(esc_html__('زمان مطالعه: %s دقیقه', 'erfansanat'), esc_html($faReadMin)); ?></span>
+                </span>
+
+                <span class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 text-[11.5px] font-bold text-slate-600 tabular-nums sm:text-xs">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    <span class="truncate"><?php printf(esc_html__('%s بازدید', 'erfansanat'), esc_html($faViews)); ?></span>
+                </span>
+            </div>
         </div>
     </section>
 
@@ -183,23 +228,98 @@ while (have_posts()) :
             </article>
 
             <!-- Sidebar (Col 4) -->
+            <?php
+            $ctaEnabled = function_exists('es_is_on') ? es_is_on('single_cta_enabled', true) : true;
+            if ($ctaEnabled) :
+                $ctaBadge      = function_exists('es_opt') ? (string) es_opt('single_cta_badge', 'پشتیبانی مهندسی و فروش') : 'پشتیبانی مهندسی و فروش';
+                $ctaTitle      = function_exists('es_opt') ? (string) es_opt('single_cta_title', 'نیاز به مشاوره تخصصی نورپردازی دارید؟') : 'نیاز به مشاوره تخصصی نورپردازی دارید؟';
+                $ctaDesc       = function_exists('es_opt') ? (string) es_opt('single_cta_desc', 'کارشناسان فنی عرفان صنعت آماده محاسبه لوکس نوری، انتخاب تجهیزات مناسب و ارائه پیش‌فاکتور رسمی برای پروژه شما هستند.') : 'کارشناسان فنی عرفان صنعت آماده محاسبه لوکس نوری، انتخاب تجهیزات مناسب و ارائه پیش‌فاکتور رسمی برای پروژه شما هستند.';
+                $ctaHighlights = function_exists('es_opt') ? (string) es_opt('single_cta_highlights', "طراحی و مشاوره فنی رایگان پیش از خرید\nضمانت ۲۴ ماهه تعویض و خدمات پس از فروش\nارسال مستقیم از کارخانه به سراسر کشور") : "طراحی و مشاوره فنی رایگان پیش از خرید\nضمانت ۲۴ ماهه تعویض و خدمات پس از فروش\nارسال مستقیم از کارخانه به سراسر کشور";
+                $ctaPhoneRaw   = function_exists('es_opt') ? trim((string) es_opt('single_cta_phone', '')) : '';
+                $ctaPhoneShow  = $ctaPhoneRaw !== '' ? $ctaPhoneRaw : $phoneFactory;
+                $ctaPhoneClean = function_exists('es_clean_phone') ? es_clean_phone($ctaPhoneShow) : $phoneClean;
+                $ctaPhoneLabel = function_exists('es_opt') ? (string) es_opt('single_cta_phone_label', 'تماس مستقیم:') : 'تماس مستقیم:';
+                $ctaBtnText    = function_exists('es_opt') ? (string) es_opt('single_cta_btn_text', 'ثبت درخواست مشاوره رایگان') : 'ثبت درخواست مشاوره رایگان';
+                $ctaBtnUrlRaw  = function_exists('es_opt') ? trim((string) es_opt('single_cta_btn_url', '/contact/')) : '/contact/';
+                if ($ctaBtnUrlRaw === '' || $ctaBtnUrlRaw === '/contact/') {
+                    $ctaBtnUrl = function_exists('es_get_page_url_by_template')
+                        ? es_get_page_url_by_template('page-templates/contact.php', ['contact'], '/contact/')
+                        : home_url('/contact/');
+                } else {
+                    $ctaBtnUrl = function_exists('es_resolve_url') ? es_resolve_url($ctaBtnUrlRaw, home_url('/contact/')) : $ctaBtnUrlRaw;
+                }
+                $highlightLines = array_values(array_filter(array_map('trim', (array) preg_split('/\r\n|\r|\n/', $ctaHighlights))));
+            ?>
             <aside class="space-y-6 lg:col-span-4">
                 <div class="sticky top-28 space-y-6">
                     <!-- Technical Consultation Box -->
-                    <div class="rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-800 to-emerald-950 p-6 text-white shadow-md space-y-4">
-                        <div class="space-y-1">
-                            <span class="text-xs font-bold text-emerald-300"><?php esc_html_e('واحد فنی مهندسی', 'erfansanat'); ?></span>
-                            <h2 class="text-base font-black"><?php esc_html_e('مشاوره فنی رایگان پروژه', 'erfansanat'); ?></h2>
+                    <div class="es-single-cta-card relative overflow-hidden rounded-[2rem] border border-emerald-200/80 bg-white shadow-[0_28px_60px_-28px_rgba(0,80,40,0.22)]" style="background-color: var(--es-card-bg, #ffffff);">
+                        <div aria-hidden="true" class="es-cta-gradient-bar"></div>
+                        <div class="p-6 space-y-5">
+                            <?php if ($ctaBadge !== '') : ?>
+                                <div class="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-extrabold text-emerald-800">
+                                    <span class="relative flex h-2 w-2">
+                                        <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75"></span>
+                                        <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-600"></span>
+                                    </span>
+                                    <span><?php echo esc_html($ctaBadge); ?></span>
+                                </div>
+                            <?php endif; ?>
+
+                            <div class="space-y-2">
+                                <h2 class="text-[17px] font-black leading-8 text-slate-900">
+                                    <?php echo esc_html($ctaTitle); ?>
+                                </h2>
+                                <?php if ($ctaDesc !== '') : ?>
+                                    <p class="text-[13px] leading-7 text-slate-600">
+                                        <?php echo esc_html($ctaDesc); ?>
+                                    </p>
+                                <?php endif; ?>
+                            </div>
+
+                            <?php if (!empty($highlightLines)) : ?>
+                                <ul class="flex flex-col gap-2.5 rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4">
+                                    <?php foreach ($highlightLines as $hlLine) : ?>
+                                        <li class="flex items-start gap-2.5 text-xs font-semibold leading-6 text-slate-700">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="mt-1 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true">
+                                                <path d="M20 6 9 17l-5-5"></path>
+                                            </svg>
+                                            <span><?php echo esc_html($hlLine); ?></span>
+                                        </li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            <?php endif; ?>
+
+                            <div class="flex flex-col gap-2.5 pt-1">
+                                <?php if ($ctaPhoneClean !== '') : ?>
+                                    <a href="tel:<?php echo esc_attr($ctaPhoneClean); ?>" class="flex w-full items-center justify-center gap-2 rounded-full bg-emerald-700 px-5 py-3.5 text-sm font-black text-white shadow-[0_16px_40px_-12px_rgba(0,125,45,0.45)] transition-all hover:bg-emerald-800">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0" aria-hidden="true">
+                                            <path d="M13 2a9 9 0 0 1 9 9"></path>
+                                            <path d="M13 6a5 5 0 0 1 5 5"></path>
+                                            <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"></path>
+                                        </svg>
+                                        <?php if ($ctaPhoneLabel !== '') : ?>
+                                            <span><?php echo esc_html($ctaPhoneLabel); ?></span>
+                                        <?php endif; ?>
+                                        <span dir="ltr"><?php echo esc_html(function_exists('es_fa_num') ? es_fa_num($ctaPhoneShow) : $ctaPhoneShow); ?></span>
+                                    </a>
+                                <?php endif; ?>
+
+                                <?php if ($ctaBtnText !== '') : ?>
+                                    <a href="<?php echo esc_url($ctaBtnUrl); ?>" class="flex w-full items-center justify-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-5 py-3 text-[13px] font-extrabold text-emerald-800 transition-colors hover:bg-emerald-100">
+                                        <span><?php echo esc_html($ctaBtnText); ?></span>
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0" aria-hidden="true">
+                                            <path d="M7 17V7h10"></path>
+                                            <path d="M17 17 7 7"></path>
+                                        </svg>
+                                    </a>
+                                <?php endif; ?>
+                            </div>
                         </div>
-                        <p class="text-xs leading-6 text-emerald-100/90">
-                            <?php esc_html_e('جهت محاسبه تعداد تجهیزات نوری، نوع درایور و براورد هزینه اجرای پروژه خود با مهندسان ما تماس بگیرید.', 'erfansanat'); ?>
-                        </p>
-                        <a href="tel:<?php echo esc_attr($phoneClean); ?>" dir="ltr" class="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-white py-3 text-xs font-black text-emerald-900 transition-colors hover:bg-emerald-50">
-                            <span><?php echo esc_html(function_exists('es_fa_num') ? es_fa_num($phoneFactory) : $phoneFactory); ?></span>
-                        </a>
                     </div>
                 </div>
             </aside>
+            <?php endif; ?>
 
         </div>
     </section>
