@@ -122,6 +122,23 @@ while (have_posts()) :
                 object-fit: cover;
                 border-radius: 0.75rem;
             }
+            .ese-single-body-grid {
+                display: grid !important;
+                grid-template-columns: minmax(0, 1fr) 22.5rem;
+                gap: 2rem !important;
+            }
+            .ese-single-body-grid > article,
+            .ese-single-body-grid > aside {
+                grid-column: auto !important;
+            }
+            .ese-single-body-grid .es-single-cta-card {
+                width: 100% !important;
+                margin-inline-start: 0 !important;
+            }
+            .ese-single-body-grid .ese-prose {
+                font-size: 1.03125rem;
+                line-height: 2.2;
+            }
         }
     </style>
 
@@ -222,7 +239,7 @@ while (have_posts()) :
 
     <!-- Section 2: Article Body, TOC & Sidebar -->
     <section class="mx-auto max-w-[1300px] px-5 py-12 lg:px-8 lg:py-16">
-        <div class="grid gap-10 lg:grid-cols-12">
+        <div class="ese-single-body-grid grid gap-10 lg:grid-cols-12">
 
             <!-- Main Content Column (Col 8) -->
             <article class="space-y-8 lg:col-span-8">
