@@ -18,7 +18,7 @@ if (!is_array($items) || empty($items)) {
     $items = $defaultItems;
 }
 ?>
-<section class="mx-auto max-w-[1300px] px-5 pt-14 lg:px-8 lg:pt-20">
+<section class="mx-auto max-w-[1300px] px-5 pt-12 lg:px-8" style="padding-top:3.5rem;">
     <div custom="0">
         <div class="grid gap-4 rounded-[2rem] border border-emerald-100 bg-white p-6 shadow-[0_20px_50px_-28px_rgba(5,150,105,0.12)] sm:grid-cols-2 lg:grid-cols-4 lg:p-8">
             <?php foreach ($items as $item) :
