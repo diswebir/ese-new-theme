@@ -78,6 +78,46 @@ class SectionManager {
             ];
         }
 
+        if ($page === 'licenses') {
+            return [
+                'hero' => [
+                    'id'       => 'hero',
+                    'title'    => __('بنر هیرو و معرفی مجوزها', 'erfansanat'),
+                    'template' => 'template-parts/licenses/section-hero',
+                    'enabled'  => true,
+                    'order'    => 1,
+                ],
+                'highlights' => [
+                    'id'       => 'highlights',
+                    'title'    => __('نوار ۴ تاییدیه کلیدی', 'erfansanat'),
+                    'template' => 'template-parts/licenses/section-highlights',
+                    'enabled'  => true,
+                    'order'    => 2,
+                ],
+                'grid' => [
+                    'id'       => 'grid',
+                    'title'    => __('گرید کارت‌ها و تصاویر مجوزها و افتخارات', 'erfansanat'),
+                    'template' => 'template-parts/licenses/section-grid',
+                    'enabled'  => true,
+                    'order'    => 3,
+                ],
+                'tenders' => [
+                    'id'       => 'tenders',
+                    'title'    => __('باکس مناقصات و سامانه ستاد', 'erfansanat'),
+                    'template' => 'template-parts/licenses/section-tenders',
+                    'enabled'  => true,
+                    'order'    => 4,
+                ],
+                'cta' => [
+                    'id'       => 'cta',
+                    'title'    => __('فراخوان مشاوره و اطلاعات تماس', 'erfansanat'),
+                    'template' => 'template-parts/licenses/section-cta',
+                    'enabled'  => true,
+                    'order'    => 5,
+                ],
+            ];
+        }
+
         if ($page !== 'home') {
             return [];
         }
