@@ -138,38 +138,20 @@ while (have_posts()) :
         </div>
 
         <div class="ese-single-hero-container relative z-10 mx-auto max-w-4xl px-5">
-            <!-- Mobile Breadcrumbs (unchanged) -->
-            <div class="ese-single-hero-mobile-only">
-                <?php
-                $bcItems = [
-                    ['label' => __('وبلاگ و مقالات', 'erfansanat'), 'url' => $blogUrl],
-                ];
-                if ($primaryCat) {
-                    $catLink = get_category_link($primaryCat);
-                    if (!is_wp_error($catLink)) {
-                        $bcItems[] = ['label' => $primaryCat->name, 'url' => $catLink];
-                    }
+            <!-- Breadcrumbs (standard across all pages) -->
+            <?php
+            $bcItems = [
+                ['label' => __('وبلاگ و مقالات', 'erfansanat'), 'url' => $blogUrl],
+            ];
+            if ($primaryCat) {
+                $catLink = get_category_link($primaryCat);
+                if (!is_wp_error($catLink)) {
+                    $bcItems[] = ['label' => $primaryCat->name, 'url' => $catLink];
                 }
-                $bcItems[] = ['label' => $postTitle];
-                get_template_part('template-parts/common/breadcrumb', null, ['items' => $bcItems]);
-                ?>
-            </div>
-
-            <!-- Desktop Minimal Breadcrumb (Design 2) -->
-            <nav aria-label="<?php esc_attr_e('مسیر صفحه', 'erfansanat'); ?>" class="ese-single-hero-desktop-only">
-                <div class="inline-flex items-center gap-2 text-xs font-semibold text-slate-400">
-                    <a href="<?php echo esc_url(home_url('/')); ?>" class="font-bold text-emerald-700 hover:text-emerald-800"><?php esc_html_e('صفحه اصلی', 'erfansanat'); ?></a>
-                    <span>/</span>
-                    <a href="<?php echo esc_url($blogUrl); ?>" class="hover:text-slate-600"><?php esc_html_e('وبلاگ و مقالات', 'erfansanat'); ?></a>
-                    <?php if ($primaryCat) :
-                        $catLink = get_category_link($primaryCat);
-                        if (!is_wp_error($catLink)) : ?>
-                            <span>/</span>
-                            <a href="<?php echo esc_url($catLink); ?>" class="font-bold text-slate-700 hover:text-emerald-700"><?php echo esc_html($primaryCat->name); ?></a>
-                        <?php endif;
-                    endif; ?>
-                </div>
-            </nav>
+            }
+            $bcItems[] = ['label' => $postTitle];
+            get_template_part('template-parts/common/breadcrumb', null, ['items' => $bcItems]);
+            ?>
 
             <!-- Desktop Split Hero / Mobile Stacked Hero -->
             <div class="ese-single-hero-grid mt-6">
