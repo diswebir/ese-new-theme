@@ -157,14 +157,6 @@ while (have_posts()) :
             <div class="ese-single-hero-grid mt-6">
                 <!-- Right Column on Desktop (Title, Excerpt & Desktop Meta) -->
                 <div class="ese-single-hero-content <?php echo has_post_thumbnail() ? '' : 'is-full'; ?>">
-                    <?php if ($primaryCat) : ?>
-                        <div class="ese-single-hero-desktop-only">
-                            <span class="inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50/90 px-3 py-1 text-xs font-extrabold text-emerald-800">
-                                <?php echo esc_html($primaryCat->name); ?>
-                            </span>
-                        </div>
-                    <?php endif; ?>
-
                     <h1 class="ese-single-hero-title text-2xl font-black leading-tight text-slate-900 sm:text-3xl">
                         <?php the_title(); ?>
                     </h1>
