@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پیش‌نمایش ۵ طرح پیشنهادی فیلتر پروژه‌ها | عرفان صنعت اصفهان</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            200: '#a7f3d0',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['IRANYekanX', 'Vazirmatn', 'Tahoma', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @font-face {
+            font-family: 'IRANYekanX';
+            src: url('assets/fonts/iranyekan/IRANYekanX-Regular.woff2') format('woff2');
+            font-weight: 400;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'IRANYekanX';
+            src: url('assets/fonts/iranyekan/IRANYekanX-Bold.woff2') format('woff2');
+            font-weight: 700;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'IRANYekanX';
+            src: url('assets/fonts/iranyekan/IRANYekanX-ExtraBold.woff2') format('woff2');
+            font-weight: 800;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'IRANYekanX';
+            src: url('assets/fonts/iranyekan/IRANYekanX-Black.woff2') format('woff2');
+            font-weight: 900;
+            font-display: swap;
+        }
+        body {
+            font-family: 'IRANYekanX', 'Vazirmatn', Tahoma, sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 antialiased selection:bg-emerald-500 selection:text-white">
+
+    <!-- Top Sticky Header for Template Selection -->
+    <header class="sticky top-0 z-50 border-b border-slate-200/90 bg-white/95 backdrop-blur-md shadow-xs">
+        <div class="mx-auto max-w-[1300px] px-4 py-3 sm:px-6 lg:px-8">
+            <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="inline-flex h-7 items-center rounded-lg bg-emerald-100 px-2.5 text-xs font-black text-emerald-800">بررسی و انتخاب</span>
+                        <h1 class="text-base font-black text-slate-900 sm:text-lg">۵ طرح اختصاصی بهبود فیلتر دسته‌بندی و شهر پروژه‌ها</h1>
+                    </div>
+                    <p class="mt-0.5 text-xs text-slate-500">حل مشکل لیست‌های طویل عمودی، اضافه شدن جستجوی داخلی، دراپ‌داون‌های مدرن و چیپ‌های تعاملی</p>
+                </div>
+                <!-- Quick Navigation Tabs -->
+                <nav class="flex flex-wrap items-center gap-1.5 overflow-x-auto text-xs font-bold hide-scrollbar">
+                    <button type="button" onclick="scrollToDesign('all')" class="nav-tab active-tab rounded-xl border border-emerald-600 bg-emerald-50 px-3 py-1.5 text-emerald-800 transition-all">همه طرح‌ها</button>
+                    <button type="button" onclick="scrollToDesign('design1')" class="nav-tab rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-slate-600 hover:border-emerald-300 transition-all">طرح ۱: نوار افقی مدرن</button>
+                    <button type="button" onclick="scrollToDesign('design2')" class="nav-tab rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-slate-600 hover:border-emerald-300 transition-all">طرح ۲: سایدبار دراپ‌داونی</button>
+                    <button type="button" onclick="scrollToDesign('design3')" class="nav-tab rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-slate-600 hover:border-emerald-300 transition-all">طرح ۳: تگ‌های اسکرول‌شونده</button>
+                    <button type="button" onclick="scrollToDesign('design4')" class="nav-tab rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-slate-600 hover:border-emerald-300 transition-all">طرح ۴: ماتریس دسته‌ها</button>
+                    <button type="button" onclick="scrollToDesign('design5')" class="nav-tab rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-slate-600 hover:border-emerald-300 transition-all">طرح ۵: منوی پاپ‌اوور گرید</button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="mx-auto max-w-[1300px] px-4 py-8 sm:px-6 lg:px-8 space-y-16">
+
+        <!-- ========================================================================= -->
+        <!-- DESIGN 1: نوار افقی یکپارچه بالای گرید (Modern Horizontal Filter Bar) -->
+        <!-- ========================================================================= -->
+        <section id="design1" class="scroll-mt-24 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm sm:p-8">
+            <div class="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-5">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="grid h-7 w-7 place-items-center rounded-lg bg-emerald-600 text-xs font-black text-white">۱</span>
+                        <h2 class="text-lg font-black text-slate-900 sm:text-xl">طرح اول: نوار افقی یکپارچه با دراپ‌داون‌های مدرن (Horizontal Filter Bar)</h2>
+                    </div>
+                    <p class="mt-1 text-xs text-slate-500 sm:text-sm">ایده‌آل‌ترین ساختار برای پروژه‌های پرتعداد: حذف سایدبار طویل و انتقال فیلترها به بالای گرید، باعث افزایش عرض پروژه‌ها و تجربه شبیه سایت‌های مطرح معماری و مهندسی می‌شود.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-extrabold text-emerald-800">پیشنهادی تیم طراحی ★</span>
+                </div>
+            </div>
+
+            <!-- Interactive Demo 1 -->
+            <div class="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4 sm:p-6">
+                <!-- Filter Bar -->
+                <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+                    <div class="grid grid-cols-1 gap-3 md:grid-cols-12 md:items-center">
+                        
+                        <!-- Search Field (Col 4) -->
+                        <div class="relative md:col-span-4">
+                            <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                            </span>
+                            <input type="text" placeholder="جستجو در نام پروژه، کارفرما..." class="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2.5 pr-10 pl-3 text-xs font-bold text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none transition-all">
+                        </div>
+
+                        <!-- Category Dropdown (Col 4) -->
+                        <div class="relative md:col-span-4" id="d1-cat-wrapper">
+                            <button type="button" onclick="toggleDropdown('d1-cat-menu')" class="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50/60 py-2.5 px-3.5 text-xs font-bold text-slate-700 hover:bg-slate-100/70 transition-all focus:border-emerald-500 focus:outline-none">
+                                <div class="flex items-center gap-2 truncate">
+                                    <svg class="h-4 w-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                                    <span id="d1-cat-label" class="truncate">دسته‌بندی موضوعی: <strong class="text-slate-900">همه موضوعات</strong></span>
+                                </div>
+                                <svg class="h-4 w-4 text-slate-400 shrink-0 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                            </button>
+
+                            <!-- Dropdown Menu -->
+                            <div id="d1-cat-menu" class="dropdown-panel hidden absolute left-0 right-0 top-full z-30 mt-1.5 rounded-2xl border border-slate-200 bg-white p-2.5 shadow-xl">
+                                <div class="mb-2 px-1">
+                                    <input type="text" oninput="filterList(this, 'd1-cat-items')" placeholder="جستجوی سریع دسته..." class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold placeholder-slate-400 focus:border-emerald-500 focus:outline-none">
+                                </div>
+                                <div id="d1-cat-items" class="custom-scrollbar max-h-56 space-y-0.5 overflow-y-auto">
+                                    <button type="button" onclick="selectD1Cat('همه موضوعات', 'd1-cat-label', 'd1-cat-menu')" class="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold text-emerald-800 bg-emerald-50">
+                                        <span>همه موضوعات پروژه‌ها</span>
+                                        <span class="text-[11px] text-emerald-600">۸۵۰</span>
+                                    </button>
+                                    <button type="button" onclick="selectD1Cat('نورپردازی شهری', 'd1-cat-label', 'd1-cat-menu')" class="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50">
+                                        <span>نورپردازی شهری</span>
+                                        <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500">۳۱</span>
+                                    </button>
+                                    <button type="button" onclick="selectD1Cat('المان های نورانی', 'd1-cat-label', 'd1-cat-menu')" class="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50">
+                                        <span>المان های نورانی</span>
+                                        <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500">۲۹</span>
+                                    </button>
+                                    <button type="button" onclick="selectD1Cat('تونل نوری', 'd1-cat-label', 'd1-cat-menu')" class="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50">
+                                        <span>تونل نوری</span>
+                                        <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500">۱۴</span>
+                                    </button>
+                                    <button type="button" onclick="selectD1Cat('نورپردازی خیابان', 'd1-cat-label', 'd1-cat-menu')" class="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50">
+                                        <span>نورپردازی خیابان</span>
+                                        <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500">۷</span>
+                                    </button>
+                                    <button type="button" onclick="selectD1Cat('درخت نوری', 'd1-cat-label', 'd1-cat-menu')" class="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50">
+                                        <span>درخت نوری</span>
+                                        <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500">۶</span>
+                                    </button>
+                                    <button type="button" onclick="selectD1Cat('نورپردازی میدان', 'd1-cat-label', 'd1-cat-menu')" class="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50">
+                                        <span>نورپردازی میدان</span>
+                                        <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500">۶</span>
+                                    </button>
+                                    <button type="button" onclick="selectD1Cat('سقف نوری', 'd1-cat-label', 'd1-cat-menu')" class="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50">
+                                        <span>سقف نوری</span>
+                                        <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500">۶</span>
+                                    </button>
+                                    <button type="button" onclick="selectD1Cat('حیوانات نوری', 'd1-cat-label', 'd1-cat-menu')" class="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50">
+                                        <span>حیوانات نوری</span>
+                                        <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500">۴</span>
+                                    </button>
+                                    <button type="button" onclick="selectD1Cat('توپ نورانی | گوی نورانی', 'd1-cat-label', 'd1-cat-menu')" class="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50">
+                                        <span>توپ نورانی | گوی نورانی</span>
+                                        <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500">۳</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- City Dropdown (Col 3) -->
+                        <div class="relative md:col-span-3" id="d1-city-wrapper">
+                            <button type="button" onclick="toggleDropdown('d1-city-menu')" class="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50/60 py-2.5 px-3.5 text-xs font-bold text-slate-700 hover:bg-slate-100/70 transition-all focus:border-emerald-500 focus:outline-none">
+                                <div class="flex items-center gap-2 truncate">
+                                    <svg class="h-4 w-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                    <span id="d1-city-label" class="truncate">شهر: <strong class="text-slate-900">همه استان‌ها و شهرها</strong></span>
+                                </div>
+                                <svg class="h-4 w-4 text-slate-400 shrink-0 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                            </button>
+
+                            <!-- Dropdown Menu -->
+                            <div id="d1-city-menu" class="dropdown-panel hidden absolute left-0 right-0 top-full z-30 mt-1.5 rounded-2xl border border-slate-200 bg-white p-2.5 shadow-xl">
+                                <div class="mb-2 px-1">
+                                    <input type="text" oninput="filterList(this, 'd1-city-items')" placeholder="جستجوی شهر یا استان..." class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold placeholder-slate-400 focus:border-emerald-500 focus:outline-none">
+                                </div>
+                                <div id="d1-city-items" class="custom-scrollbar max-h-56 space-y-0.5 overflow-y-auto">
+                                    <button type="button" onclick="selectD1Cat('همه شهرها', 'd1-city-label', 'd1-city-menu')" class="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold text-emerald-800 bg-emerald-50">
+                                        <span>همه استان‌ها و شهرها</span>
+                                        <span class="text-[11px] text-emerald-600">۲۷ شهر</span>
+                                    </button>
+                                    <button type="button" onclick="selectD1Cat('اصفهان', 'd1-city-label', 'd1-city-menu')" class="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50">
+                                        <span>پروژه‌های اصفهان</span>
+                                        <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500">۱۳</span>
+                                    </button>
+                                    <button type="button" onclick="selectD1Cat('کرمان', 'd1-city-label', 'd1-city-menu')" class="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50">
+                                        <span>پروژه‌های کرمان</span>
+                                        <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500">۱۰</span>
+                                    </button>
+                                    <button type="button" onclick="selectD1Cat('البرز', 'd1-city-label', 'd1-city-menu')" class="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50">
+                                        <span>پروژه‌های البرز</span>
+                                        <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500">۵</span>
+                                    </button>
+                                    <button type="button" onclick="selectD1Cat('قم', 'd1-city-label', 'd1-city-menu')" class="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50">
+                                        <span>پروژه‌های قم</span>
+                                        <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500">۴</span>
+                                    </button>
+                                    <button type="button" onclick="selectD1Cat('گلستان', 'd1-city-label', 'd1-city-menu')" class="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50">
+                                        <span>پروژه‌های گلستان</span>
+                                        <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500">۴</span>
+                                    </button>
+                                    <button type="button" onclick="selectD1Cat('تهران', 'd1-city-label', 'd1-city-menu')" class="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50">
+                                        <span>پروژه‌های تهران</span>
+                                        <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500">۲</span>
+                                    </button>
+                                    <button type="button" onclick="selectD1Cat('خوزستان / اهواز', 'd1-city-label', 'd1-city-menu')" class="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50">
+                                        <span>پروژه‌های خوزستان / اهواز</span>
+                                        <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500">۴</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Reset / Action (Col 1) -->
+                        <div class="flex items-center justify-end md:col-span-1">
+                            <button type="button" onclick="resetD1()" class="flex h-10 w-full items-center justify-center gap-1 rounded-xl bg-slate-100 text-xs font-extrabold text-slate-600 hover:bg-rose-50 hover:text-rose-700 transition-colors" title="پاک‌کردن فیلترها">
+                                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                                <span class="md:hidden">بازنشانی</span>
+                            </button>
+                        </div>
+
+                    </div>
+
+                    <!-- Active Filter Chips Sub-row -->
+                    <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 text-xs">
+                        <span class="text-[11px] font-bold text-slate-400">فیلترهای انتخابی:</span>
+                        <span class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 border border-emerald-200/80 px-2.5 py-1 font-bold text-emerald-800">
+                            موضوع: نورپردازی شهری
+                            <button type="button" class="text-emerald-500 hover:text-emerald-900">×</button>
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 border border-emerald-200/80 px-2.5 py-1 font-bold text-emerald-800">
+                            شهر: اصفهان
+                            <button type="button" class="text-emerald-500 hover:text-emerald-900">×</button>
+                        </span>
+                        <span class="mr-auto text-[11px] font-semibold text-slate-500">نمایش <strong>۴۲ پروژه منطبق</strong></span>
+                    </div>
+                </div>
+
+                <!-- Sample 3-Col / 4-Col Grid preview -->
+                <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
+                        <div class="h-40 rounded-xl bg-slate-200/80 flex items-center justify-center text-slate-400 text-xs font-bold">تصویر پروژه ۱</div>
+                        <h4 class="mt-3 text-sm font-extrabold text-slate-900">تونل نوری کمانی کرمان</h4>
+                        <p class="mt-1 text-xs text-slate-500">میدان کوثر کرمان • شهرداری منطقه ۲</p>
+                    </div>
+                    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
+                        <div class="h-40 rounded-xl bg-slate-200/80 flex items-center justify-center text-slate-400 text-xs font-bold">تصویر پروژه ۲</div>
+                        <h4 class="mt-3 text-sm font-extrabold text-slate-900">نورپردازی پل فول‌کالر قم</h4>
+                        <p class="mt-1 text-xs text-slate-500">قم • المان‌های خطی RGB هوشمند</p>
+                    </div>
+                    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
+                        <div class="h-40 rounded-xl bg-slate-200/80 flex items-center justify-center text-slate-400 text-xs font-bold">تصویر پروژه ۳</div>
+                        <h4 class="mt-3 text-sm font-extrabold text-slate-900">درخت نوری آرتام اصفهان</h4>
+                        <p class="mt-1 text-xs text-slate-500">اصفهان • المان نوری تعاملی</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analysis -->
+            <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 text-xs">
+                <div class="rounded-xl bg-emerald-50/70 p-3.5 border border-emerald-100">
+                    <strong class="text-emerald-900 font-extrabold block mb-1">مزایای طرح ۱:</strong>
+                    <ul class="list-disc list-inside space-y-1 text-emerald-800">
+                        <li>عرض کارت‌های پروژه به حداکثر می‌رسد (دیگر سایدبار یک‌چهارم صفحه را نمی‌سوزاند).</li>
+                        <li>امکان سرچ زنده داخل هر دراپ‌داون، پیدا کردن شهر یا موضوع دلخواه از بین ۲۷ آیتم را فوری می‌کند.</li>
+                        <li>کاملاً سازگار با موبایل بدون نیاز به دراورهای سنگین.</li>
+                    </ul>
+                </div>
+                <div class="rounded-xl bg-slate-100/70 p-3.5 border border-slate-200">
+                    <strong class="text-slate-800 font-extrabold block mb-1">مناسب برای:</strong>
+                    <p class="text-slate-600">سایت‌های مدرن شرکتی و کاتالوگ‌های معتبر صنعتی که می‌خواهند پروژه‌ها در مرکز توجه مخاطب باشند.</p>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ========================================================================= -->
+        <!-- DESIGN 2: سایدبار دراپ‌داونی هوشمند با تگ‌های سریع (Smart Dropdown Sidebar) -->
+        <!-- ========================================================================= -->
+        <section id="design2" class="scroll-mt-24 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm sm:p-8">
+            <div class="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-5">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="grid h-7 w-7 place-items-center rounded-lg bg-teal-600 text-xs font-black text-white">۲</span>
+                        <h2 class="text-lg font-black text-slate-900 sm:text-xl">طرح دوم: سایدبار فشرده با دراپ‌داون‌های هوشمند و تگ‌های سریع (Smart Dropdown Sidebar)</h2>
+                    </div>
+                    <p class="mt-1 text-xs text-slate-500 sm:text-sm">حفظ جایگاه سایدبار سنتی، اما حذف لیست‌های کشیده و بی‌پایان؛ به جای ۲۷ ردیف پشت سر هم، یک دراپ‌داون سرچ‌دار + ۳ تگ پربازدید قرار می‌گیرد.</p>
+                </div>
+                <span class="rounded-full bg-teal-50 border border-teal-200 px-3 py-1 text-xs font-extrabold text-teal-800">حفظ ساختار سایدبار</span>
+            </div>
+
+            <!-- Interactive Demo 2 -->
+            <div class="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4 sm:p-6">
+                <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+                    
+                    <!-- Sidebar Column (Col 4) -->
+                    <div class="lg:col-span-4 xl:col-span-3">
+                        <div class="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                                <span class="text-xs font-black text-slate-900 flex items-center gap-1.5">
+                                    <svg class="h-4 w-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+                                    فیلترهای هوشمند
+                                </span>
+                                <button type="button" class="text-[11px] font-bold text-slate-400 hover:text-rose-600">پاک کردن</button>
+                            </div>
+
+                            <!-- Search -->
+                            <div>
+                                <label class="mb-1.5 block text-[11px] font-bold text-slate-600">جستجوی کلمه کلیدی</label>
+                                <input type="text" placeholder="مثلاً: تونل نوری، البرز..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold placeholder-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none">
+                            </div>
+
+                            <!-- Category Dropdown in Sidebar -->
+                            <div class="relative" id="d2-cat-wrapper">
+                                <label class="mb-1.5 block text-[11px] font-bold text-slate-600">موضوع پروژه</label>
+                                <button type="button" onclick="toggleDropdown('d2-cat-menu')" class="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 focus:border-emerald-500 focus:outline-none">
+                                    <span id="d2-cat-label" class="truncate">انتخاب دسته‌بندی موضوعی...</span>
+                                    <svg class="h-3.5 w-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                                </button>
+
+                                <div id="d2-cat-menu" class="dropdown-panel hidden absolute left-0 right-0 top-full z-20 mt-1 rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
+                                    <input type="text" oninput="filterList(this, 'd2-cat-items')" placeholder="جستجوی دسته‌بندی..." class="mb-1.5 w-full rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs">
+                                    <div id="d2-cat-items" class="custom-scrollbar max-h-48 overflow-y-auto space-y-0.5">
+                                        <button type="button" onclick="selectD2Cat('نورپردازی شهری (۳۱)', 'd2-cat-label', 'd2-cat-menu')" class="w-full text-right px-2 py-1.5 text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 rounded">نورپردازی شهری (۳۱)</button>
+                                        <button type="button" onclick="selectD2Cat('المان های نورانی (۲۹)', 'd2-cat-label', 'd2-cat-menu')" class="w-full text-right px-2 py-1.5 text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 rounded">المان های نورانی (۲۹)</button>
+                                        <button type="button" onclick="selectD2Cat('تونل نوری (۱۴)', 'd2-cat-label', 'd2-cat-menu')" class="w-full text-right px-2 py-1.5 text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 rounded">تونل نوری (۱۴)</button>
+                                        <button type="button" onclick="selectD2Cat('درخت نوری (۶)', 'd2-cat-label', 'd2-cat-menu')" class="w-full text-right px-2 py-1.5 text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 rounded">درخت نوری (۶)</button>
+                                        <button type="button" onclick="selectD2Cat('نورپردازی میدان (۶)', 'd2-cat-label', 'd2-cat-menu')" class="w-full text-right px-2 py-1.5 text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 rounded">نورپردازی میدان (۶)</button>
+                                    </div>
+                                </div>
+
+                                <!-- Quick Chips for top categories -->
+                                <div class="mt-2 flex flex-wrap gap-1">
+                                    <span class="cursor-pointer rounded-md bg-emerald-50 border border-emerald-200/60 px-2 py-0.5 text-[10px] font-bold text-emerald-800 hover:bg-emerald-100">المان‌های نورانی</span>
+                                    <span class="cursor-pointer rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600 hover:bg-slate-200">تونل نوری</span>
+                                    <span class="cursor-pointer rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600 hover:bg-slate-200">سقف نوری</span>
+                                </div>
+                            </div>
+
+                            <!-- City Dropdown in Sidebar -->
+                            <div class="relative" id="d2-city-wrapper">
+                                <label class="mb-1.5 block text-[11px] font-bold text-slate-600">شهر و استان اجرا</label>
+                                <button type="button" onclick="toggleDropdown('d2-city-menu')" class="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 focus:border-emerald-500 focus:outline-none">
+                                    <span id="d2-city-label" class="truncate">انتخاب شهر یا استان...</span>
+                                    <svg class="h-3.5 w-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                                </button>
+
+                                <div id="d2-city-menu" class="dropdown-panel hidden absolute left-0 right-0 top-full z-20 mt-1 rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
+                                    <input type="text" oninput="filterList(this, 'd2-city-items')" placeholder="جستجوی شهر..." class="mb-1.5 w-full rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs">
+                                    <div id="d2-city-items" class="custom-scrollbar max-h-48 overflow-y-auto space-y-0.5">
+                                        <button type="button" onclick="selectD2Cat('اصفهان (۱۳)', 'd2-city-label', 'd2-city-menu')" class="w-full text-right px-2 py-1.5 text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 rounded">اصفهان (۱۳)</button>
+                                        <button type="button" onclick="selectD2Cat('کرمان (۱۰)', 'd2-city-label', 'd2-city-menu')" class="w-full text-right px-2 py-1.5 text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 rounded">کرمان (۱۰)</button>
+                                        <button type="button" onclick="selectD2Cat('البرز (۵)', 'd2-city-label', 'd2-city-menu')" class="w-full text-right px-2 py-1.5 text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 rounded">البرز (۵)</button>
+                                        <button type="button" onclick="selectD2Cat('قم (۴)', 'd2-city-label', 'd2-city-menu')" class="w-full text-right px-2 py-1.5 text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 rounded">قم (۴)</button>
+                                        <button type="button" onclick="selectD2Cat('تهران (۲)', 'd2-city-label', 'd2-city-menu')" class="w-full text-right px-2 py-1.5 text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 rounded">تهران (۲)</button>
+                                    </div>
+                                </div>
+
+                                <!-- Quick Chips for top cities -->
+                                <div class="mt-2 flex flex-wrap gap-1">
+                                    <span class="cursor-pointer rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600 hover:bg-emerald-50 hover:text-emerald-800">اصفهان</span>
+                                    <span class="cursor-pointer rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600 hover:bg-emerald-50 hover:text-emerald-800">کرمان</span>
+                                    <span class="cursor-pointer rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600 hover:bg-emerald-50 hover:text-emerald-800">البرز</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Grid Mock (Col 8) -->
+                    <div class="lg:col-span-8 xl:col-span-9 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="rounded-2xl border border-slate-200 bg-white p-4">
+                            <div class="h-36 rounded-xl bg-slate-200/80 flex items-center justify-center text-xs font-bold text-slate-400">نمای پروژه ۱</div>
+                            <h4 class="mt-3 text-sm font-black text-slate-900">تونل نوری نیم‌آرک البرز</h4>
+                            <p class="mt-1 text-xs text-slate-500">البرز • المان شهری</p>
+                        </div>
+                        <div class="rounded-2xl border border-slate-200 bg-white p-4">
+                            <div class="h-36 rounded-xl bg-slate-200/80 flex items-center justify-center text-xs font-bold text-slate-400">نمای پروژه ۲</div>
+                            <h4 class="mt-3 text-sm font-black text-slate-900">میدان شهدای جهان اسلام اصفهان</h4>
+                            <p class="mt-1 text-xs text-slate-500">اصفهان • نورپردازی میدان</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 text-xs">
+                <div class="rounded-xl bg-teal-50/70 p-3.5 border border-teal-100">
+                    <strong class="text-teal-900 font-extrabold block mb-1">مزایای طرح ۲:</strong>
+                    <ul class="list-disc list-inside space-y-1 text-teal-800">
+                        <li>سایدبار را حفظ می‌کند اما طول آن از ۱۲۰۰ پیکسل اسکرول خسته‌کننده به حدود ۲۵۰ پیکسل کامپکت کاهش می‌یابد.</li>
+                        <li>دسترسی سریع به ۳ گزینه محبوب بدون نیاز به باز کردن منو.</li>
+                    </ul>
+                </div>
+                <div class="rounded-xl bg-slate-100/70 p-3.5 border border-slate-200">
+                    <strong class="text-slate-800 font-extrabold block mb-1">مناسب برای:</strong>
+                    <p class="text-slate-600">افرادی که ساختار سایدبار سمت راست را ترجیح می‌دهند اما از طولانی بودن و بی‌پایان بودن لیست‌ها گلایه دارند.</p>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ========================================================================= -->
+        <!-- DESIGN 3: نوار تگ‌های اسکرول‌شونده + دراپ‌داون تکمیلی (Horizontal Pills + Dropdown) -->
+        <!-- ========================================================================= -->
+        <section id="design3" class="scroll-mt-24 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm sm:p-8">
+            <div class="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-5">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="grid h-7 w-7 place-items-center rounded-lg bg-indigo-600 text-xs font-black text-white">۳</span>
+                        <h2 class="text-lg font-black text-slate-900 sm:text-xl">طرح سوم: نوار پیل‌های افقی لغزان + دراپ‌داون شهر (YouTube/Pinterest Style)</h2>
+                    </div>
+                    <p class="mt-1 text-xs text-slate-500 sm:text-sm">مشابه رابط کاربری یوتیوب، اپ استور و پینترست؛ موضوعات پرطرفدار به صورت قرص‌های دکمه‌ای افقی قابل اسکرول با یک کلیک فعال می‌شوند و شهرها در یک دراپ‌داون جمع‌وجور قرار دارند.</p>
+                </div>
+                <span class="rounded-full bg-indigo-50 border border-indigo-200 px-3 py-1 text-xs font-extrabold text-indigo-800">محبوب‌ترین الگوی مدرن UI</span>
+            </div>
+
+            <!-- Interactive Demo 3 -->
+            <div class="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4 sm:p-6 space-y-4">
+                
+                <!-- Category Horizontal Scroll Bar -->
+                <div class="relative flex items-center">
+                    <div id="pills-container" class="flex items-center gap-2 overflow-x-auto hide-scrollbar py-1 pr-1 pl-10 scroll-smooth">
+                        <button type="button" class="shrink-0 rounded-full border border-emerald-600 bg-emerald-600 px-4 py-2 text-xs font-black text-white shadow-xs">همه موضوعات (۸۵۰)</button>
+                        <button type="button" class="shrink-0 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 transition-all">المان های نورانی (۲۹)</button>
+                        <button type="button" class="shrink-0 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 transition-all">نورپردازی شهری (۳۱)</button>
+                        <button type="button" class="shrink-0 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 transition-all">تونل نوری (۱۴)</button>
+                        <button type="button" class="shrink-0 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 transition-all">درخت نوری (۶)</button>
+                        <button type="button" class="shrink-0 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 transition-all">سقف نوری (۶)</button>
+                        <button type="button" class="shrink-0 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 transition-all">نورپردازی میدان (۶)</button>
+                        <button type="button" class="shrink-0 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 transition-all">حیوانات نوری (۴)</button>
+                        
+                        <!-- More Dropdown Button -->
+                        <div class="relative shrink-0">
+                            <button type="button" onclick="toggleDropdown('d3-more-cat-menu')" class="flex items-center gap-1 rounded-full border border-dashed border-emerald-500 bg-emerald-50/70 px-3.5 py-2 text-xs font-extrabold text-emerald-800 hover:bg-emerald-100 transition-all">
+                                <span>سایر موضوعات (۱۹ مورد دیگر)</span>
+                                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                            </button>
+                            <div id="d3-more-cat-menu" class="dropdown-panel hidden absolute left-0 top-full z-20 mt-1.5 w-64 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+                                <div class="custom-scrollbar max-h-48 overflow-y-auto space-y-1">
+                                    <a href="#" class="block rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-600 hover:bg-emerald-50 hover:text-emerald-800">هرم نوری (۳)</a>
+                                    <a href="#" class="block rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-600 hover:bg-emerald-50 hover:text-emerald-800">تونل کمانی (۳)</a>
+                                    <a href="#" class="block rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-600 hover:bg-emerald-50 hover:text-emerald-800">تونل نوری قلبی (۳)</a>
+                                    <a href="#" class="block rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-600 hover:bg-emerald-50 hover:text-emerald-800">نورپردازی پل (۲)</a>
+                                    <a href="#" class="block rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-600 hover:bg-emerald-50 hover:text-emerald-800">نورپردازی تیربرق (۲)</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Secondary Sub-Bar: City Dropdown + Search + Status -->
+                <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white p-3 shadow-2xs">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="text-xs font-bold text-slate-500">فیلتر شهر:</span>
+                        <!-- City Dropdown -->
+                        <div class="relative">
+                            <button type="button" onclick="toggleDropdown('d3-city-menu')" class="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100">
+                                <svg class="h-3.5 w-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                <span>همه استان‌ها و شهرها (۲۷ شهر)</span>
+                                <svg class="h-3 w-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                            </button>
+                            <div id="d3-city-menu" class="dropdown-panel hidden absolute right-0 top-full z-20 mt-1 w-64 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+                                <div class="custom-scrollbar max-h-48 overflow-y-auto space-y-1">
+                                    <a href="#" class="block rounded-lg px-2 py-1.5 text-xs font-bold text-emerald-800 bg-emerald-50">همه شهرها (۲۷)</a>
+                                    <a href="#" class="block rounded-lg px-2 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50">اصفهان (۱۳)</a>
+                                    <a href="#" class="block rounded-lg px-2 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50">کرمان (۱۰)</a>
+                                    <a href="#" class="block rounded-lg px-2 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50">البرز (۵)</a>
+                                    <a href="#" class="block rounded-lg px-2 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50">قم (۴)</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <div class="relative w-48 sm:w-64">
+                            <input type="text" placeholder="جستجو نام پروژه..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 pr-8 text-xs font-bold placeholder-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none">
+                            <svg class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        </div>
+                        <span class="text-xs font-bold text-slate-500"><strong>۸۵۰</strong> پروژه</span>
+                    </div>
+                </div>
+
+                <!-- 3-Col Cards -->
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 pt-2">
+                    <div class="rounded-2xl border border-slate-200 bg-white p-4">
+                        <div class="h-36 rounded-xl bg-slate-200/80 flex items-center justify-center text-xs font-bold text-slate-400">تصویر پروژه</div>
+                        <h4 class="mt-3 text-sm font-extrabold text-slate-900">تونل نوری ۹۰ درجه البرز</h4>
+                        <p class="mt-1 text-xs text-slate-500">البرز • المان نورانی شهری</p>
+                    </div>
+                    <div class="rounded-2xl border border-slate-200 bg-white p-4">
+                        <div class="h-36 rounded-xl bg-slate-200/80 flex items-center justify-center text-xs font-bold text-slate-400">تصویر پروژه</div>
+                        <h4 class="mt-3 text-sm font-extrabold text-slate-900">نورپردازی نمای مجتمع تجاری تهران</h4>
+                        <p class="mt-1 text-xs text-slate-500">تهران • نما و ساختمان</p>
+                    </div>
+                    <div class="rounded-2xl border border-slate-200 bg-white p-4">
+                        <div class="h-36 rounded-xl bg-slate-200/80 flex items-center justify-center text-xs font-bold text-slate-400">تصویر پروژه</div>
+                        <h4 class="mt-3 text-sm font-extrabold text-slate-900">تونل نوری قلبی خورسند</h4>
+                        <p class="mt-1 text-xs text-slate-500">کرمان • المان پارک و بوستان</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 text-xs">
+                <div class="rounded-xl bg-indigo-50/70 p-3.5 border border-indigo-100">
+                    <strong class="text-indigo-900 font-extrabold block mb-1">مزایای طرح ۳:</strong>
+                    <ul class="list-disc list-inside space-y-1 text-indigo-800">
+                        <li>فوق‌العاده سریع و یک‌کلیکه: کاربر بدون باز کردن هیچ منویی، سریعاً بین موضوعات اصلی سوییچ می‌کند.</li>
+                        <li>روی گوشی‌های موبایل با یک سوایپ انگشت (Swipe) بسیار روان حرکت می‌کند.</li>
+                    </ul>
+                </div>
+                <div class="rounded-xl bg-slate-100/70 p-3.5 border border-slate-200">
+                    <strong class="text-slate-800 font-extrabold block mb-1">مناسب برای:</strong>
+                    <p class="text-slate-600">کاربرانی که می‌خواهند بدون درگیر شدن با لیست‌های شلوغ، پرطرفدارترین سازه‌های نوری را سریع بررسی کنند.</p>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ========================================================================= -->
+        <!-- DESIGN 4: ماتریس طبقه‌بندی خوشه‌ای (Categorized Group Matrix & Location Tabs) -->
+        <!-- ========================================================================= -->
+        <section id="design4" class="scroll-mt-24 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm sm:p-8">
+            <div class="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-5">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="grid h-7 w-7 place-items-center rounded-lg bg-amber-600 text-xs font-black text-white">۴</span>
+                        <h2 class="text-lg font-black text-slate-900 sm:text-xl">طرح چهارم: ماتریس خوشه‌ای دسته‌ها و زون‌های شهری (Grouped Mega-Matrix)</h2>
+                    </div>
+                    <p class="mt-1 text-xs text-slate-500 sm:text-sm">به جای انداختن ۲۷ دسته فله‌ای زیر هم، آنها را در ۳ خوشه منطقی (المان‌های نوری، نورپردازی شهری و نما، سازه‌های خاص) دسته‌بندی کرده و شهرها را بر اساس استان و کلان‌شهر تفکیک می‌کند.</p>
+                </div>
+                <span class="rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-xs font-extrabold text-amber-800">ساختار مهندسی و منظم</span>
+            </div>
+
+            <!-- Interactive Demo 4 -->
+            <div class="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4 sm:p-6 space-y-4">
+                
+                <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-4">
+                    
+                    <!-- Top Cluster Navigation -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-xs font-black text-slate-800">خوشه‌های اصلی:</span>
+                            <button type="button" class="rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white shadow-2xs">همه (۸۵۰)</button>
+                            <button type="button" class="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200">المان‌های شهری و نمادها (۴۵)</button>
+                            <button type="button" class="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200">نورپردازی خیابان، پل و میادین (۵۲)</button>
+                            <button type="button" class="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200">تونل‌های نوری و سازه‌ها (۲۴)</button>
+                        </div>
+
+                        <!-- Reset -->
+                        <button type="button" class="text-xs font-bold text-slate-400 hover:text-rose-600">بازنشانی همه</button>
+                    </div>
+
+                    <!-- Dual Dropdowns Row -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        
+                        <!-- Sub-category select -->
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">زیر‌موضوع تخصصی</label>
+                            <select class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-800 focus:border-emerald-500 focus:outline-none">
+                                <option>همه زیرمجموعه‌ها (انتخاب کنید...)</option>
+                                <option>المان های نورانی (۲۹)</option>
+                                <option>تونل نوری کمانی (۳)</option>
+                                <option>تونل نوری نیم‌آرک (۱)</option>
+                                <option>حیوانات نوری (۴)</option>
+                                <option>درخت نوری (۶)</option>
+                                <option>سقف نوری (۶)</option>
+                                <option>توپ و گوی نورانی (۳)</option>
+                            </select>
+                        </div>
+
+                        <!-- Province & City select -->
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">استان / شهر مجری</label>
+                            <select class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-800 focus:border-emerald-500 focus:outline-none">
+                                <option>همه استان‌ها و شهرها (سراسر کشور)</option>
+                                <optgroup label="کلان‌شهرها">
+                                    <option>اصفهان (۱۳ پروژه)</option>
+                                    <option>تهران (۲ پروژه)</option>
+                                    <option>البرز (۵ پروژه)</option>
+                                    <option>قم (۴ پروژه)</option>
+                                </optgroup>
+                                <optgroup label="سایر مناطق">
+                                    <option>کرمان (۱۰ پروژه)</option>
+                                    <option>گلستان (۴ پروژه)</option>
+                                    <option>خوزستان / اهواز (۴ پروژه)</option>
+                                    <option>گیلان / مازندران (۳ پروژه)</option>
+                                    <option>کیش (۱ پروژه)</option>
+                                    <option>پروژه‌های بین‌المللی (عراق)</option>
+                                </optgroup>
+                            </select>
+                        </div>
+
+                        <!-- Search -->
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">جستجوی کارفرما یا پروژه</label>
+                            <input type="text" placeholder="مثلاً: شهرداری منطقه ۱..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold placeholder-slate-400 focus:border-emerald-500 focus:outline-none">
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 text-xs">
+                <div class="rounded-xl bg-amber-50/70 p-3.5 border border-amber-100">
+                    <strong class="text-amber-900 font-extrabold block mb-1">مزایای طرح ۴:</strong>
+                    <ul class="list-disc list-inside space-y-1 text-amber-800">
+                        <li>دسته‌بندی‌های سردرگم‌کننده را به ۳ شاخه اصلی تبدیل می‌کند که کارفرما دقیقاً می‌داند دنبال چه چیزی است.</li>
+                        <li>شهرها به صورت استاندارد در گروه‌های کلان‌شهری دسته‌بندی می‌شوند و از شلوغی جلوگیری می‌شود.</li>
+                    </ul>
+                </div>
+                <div class="rounded-xl bg-slate-100/70 p-3.5 border border-slate-200">
+                    <strong class="text-slate-800 font-extrabold block mb-1">مناسب برای:</strong>
+                    <p class="text-slate-600">شهرداری‌ها و کارفرمایان رسمی که با عنوانین تخصصی نورپردازی شهری و دسته‌های استاندارد کار می‌کنند.</p>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ========================================================================= -->
+        <!-- DESIGN 5: کنترل‌بار مینیمال با پاپ‌اوورهای چندستونه گرید (Multi-Column Mega Popovers) -->
+        <!-- ========================================================================= -->
+        <section id="design5" class="scroll-mt-24 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm sm:p-8">
+            <div class="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-5">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="grid h-7 w-7 place-items-center rounded-lg bg-rose-600 text-xs font-black text-white">۵</span>
+                        <h2 class="text-lg font-black text-slate-900 sm:text-xl">طرح پنجم: کنترل‌بار مینیمال با پاپ‌اوورهای چندستونه گرید (Mega Grid Popover)</h2>
+                    </div>
+                    <p class="mt-1 text-xs text-slate-500 sm:text-sm">ظاهر بسیار خلوت و مدرن در حالت بسته؛ با کلیک روی هر دکمه، یک پنجره شناور عریض با چیدمان ۳ ستونه باز می‌شود تا تمام ۲۷ دسته بدون نیاز به اسکرول طولانی در یک نگاه دیده شوند.</p>
+                </div>
+                <span class="rounded-full bg-rose-50 border border-rose-200 px-3 py-1 text-xs font-extrabold text-rose-800">لوکس‌ترین نما در یک نگاه</span>
+            </div>
+
+            <!-- Interactive Demo 5 -->
+            <div class="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4 sm:p-6">
+                
+                <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        
+                        <div class="flex flex-wrap items-center gap-2">
+                            <!-- Mega Popover 1: Categories -->
+                            <div class="relative" id="d5-cat-wrapper">
+                                <button type="button" onclick="toggleDropdown('d5-cat-popover')" class="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-bold text-slate-800 hover:border-emerald-400 hover:bg-emerald-50 transition-all">
+                                    <svg class="h-4 w-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"/></svg>
+                                    <span>دسته‌بندی موضوعی: <strong class="text-emerald-700">همه موارد (۲۷ دسته)</strong></span>
+                                    <svg class="h-3.5 w-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                                </button>
+
+                                <!-- 3-Column Popover -->
+                                <div id="d5-cat-popover" class="dropdown-panel hidden absolute right-0 top-full z-30 mt-2 w-[340px] sm:w-[580px] rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl">
+                                    <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+                                        <h4 class="text-xs font-black text-slate-900">انتخاب موضوع از میان ۲۷ دسته‌بندی</h4>
+                                        <button type="button" onclick="toggleDropdown('d5-cat-popover')" class="text-slate-400 hover:text-slate-700 text-sm">✕</button>
+                                    </div>
+                                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-72 overflow-y-auto custom-scrollbar pr-1">
+                                        <a href="#" class="rounded-xl border border-emerald-500 bg-emerald-50 px-2.5 py-2 text-xs font-bold text-emerald-800 flex items-center justify-between">
+                                            <span>همه پروژه‌ها</span>
+                                            <span class="text-[10px] text-emerald-600">۸۵۰</span>
+                                        </a>
+                                        <a href="#" class="rounded-xl border border-slate-100 bg-slate-50 px-2.5 py-2 text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 flex items-center justify-between">
+                                            <span class="truncate">نورپردازی شهری</span>
+                                            <span class="text-[10px] text-slate-400">۳۱</span>
+                                        </a>
+                                        <a href="#" class="rounded-xl border border-slate-100 bg-slate-50 px-2.5 py-2 text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 flex items-center justify-between">
+                                            <span class="truncate">المان های نورانی</span>
+                                            <span class="text-[10px] text-slate-400">۲۹</span>
+                                        </a>
+                                        <a href="#" class="rounded-xl border border-slate-100 bg-slate-50 px-2.5 py-2 text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 flex items-center justify-between">
+                                            <span class="truncate">تونل نوری</span>
+                                            <span class="text-[10px] text-slate-400">۱۴</span>
+                                        </a>
+                                        <a href="#" class="rounded-xl border border-slate-100 bg-slate-50 px-2.5 py-2 text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 flex items-center justify-between">
+                                            <span class="truncate">درخت نوری</span>
+                                            <span class="text-[10px] text-slate-400">۶</span>
+                                        </a>
+                                        <a href="#" class="rounded-xl border border-slate-100 bg-slate-50 px-2.5 py-2 text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 flex items-center justify-between">
+                                            <span class="truncate">سقف نوری</span>
+                                            <span class="text-[10px] text-slate-400">۶</span>
+                                        </a>
+                                        <a href="#" class="rounded-xl border border-slate-100 bg-slate-50 px-2.5 py-2 text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 flex items-center justify-between">
+                                            <span class="truncate">نورپردازی میدان</span>
+                                            <span class="text-[10px] text-slate-400">۶</span>
+                                        </a>
+                                        <a href="#" class="rounded-xl border border-slate-100 bg-slate-50 px-2.5 py-2 text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 flex items-center justify-between">
+                                            <span class="truncate">حیوانات نوری</span>
+                                            <span class="text-[10px] text-slate-400">۴</span>
+                                        </a>
+                                        <a href="#" class="rounded-xl border border-slate-100 bg-slate-50 px-2.5 py-2 text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 flex items-center justify-between">
+                                            <span class="truncate">تونل کمانی</span>
+                                            <span class="text-[10px] text-slate-400">۳</span>
+                                        </a>
+                                        <a href="#" class="rounded-xl border border-slate-100 bg-slate-50 px-2.5 py-2 text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 flex items-center justify-between">
+                                            <span class="truncate">تونل نوری قلبی</span>
+                                            <span class="text-[10px] text-slate-400">۳</span>
+                                        </a>
+                                        <a href="#" class="rounded-xl border border-slate-100 bg-slate-50 px-2.5 py-2 text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 flex items-center justify-between">
+                                            <span class="truncate">توپ و گوی نورانی</span>
+                                            <span class="text-[10px] text-slate-400">۳</span>
+                                        </a>
+                                        <a href="#" class="rounded-xl border border-slate-100 bg-slate-50 px-2.5 py-2 text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 flex items-center justify-between">
+                                            <span class="truncate">هرم نوری</span>
+                                            <span class="text-[10px] text-slate-400">۳</span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Mega Popover 2: Cities -->
+                            <div class="relative" id="d5-city-wrapper">
+                                <button type="button" onclick="toggleDropdown('d5-city-popover')" class="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-bold text-slate-800 hover:border-emerald-400 hover:bg-emerald-50 transition-all">
+                                    <svg class="h-4 w-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                    <span>شهر و استان: <strong class="text-emerald-700">کل کشور (۲۷ شهر)</strong></span>
+                                    <svg class="h-3.5 w-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                                </button>
+
+                                <!-- 2-Column Popover -->
+                                <div id="d5-city-popover" class="dropdown-panel hidden absolute right-0 top-full z-30 mt-2 w-[320px] sm:w-[480px] rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl">
+                                    <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+                                        <h4 class="text-xs font-black text-slate-900">تفکیک پروژه‌ها بر اساس استان و شهر</h4>
+                                        <button type="button" onclick="toggleDropdown('d5-city-popover')" class="text-slate-400 hover:text-slate-700 text-sm">✕</button>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2 max-h-64 overflow-y-auto custom-scrollbar pr-1">
+                                        <a href="#" class="rounded-xl border border-emerald-500 bg-emerald-50 px-2.5 py-2 text-xs font-bold text-emerald-800 flex items-center justify-between">
+                                            <span>همه شهرها</span>
+                                            <span class="text-[10px] text-emerald-600">۲۷</span>
+                                        </a>
+                                        <a href="#" class="rounded-xl border border-slate-100 bg-slate-50 px-2.5 py-2 text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 flex items-center justify-between">
+                                            <span>پروژه‌های اصفهان</span>
+                                            <span class="text-[10px] text-slate-400">۱۳</span>
+                                        </a>
+                                        <a href="#" class="rounded-xl border border-slate-100 bg-slate-50 px-2.5 py-2 text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 flex items-center justify-between">
+                                            <span>پروژه‌های کرمان</span>
+                                            <span class="text-[10px] text-slate-400">۱۰</span>
+                                        </a>
+                                        <a href="#" class="rounded-xl border border-slate-100 bg-slate-50 px-2.5 py-2 text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 flex items-center justify-between">
+                                            <span>پروژه‌های البرز</span>
+                                            <span class="text-[10px] text-slate-400">۵</span>
+                                        </a>
+                                        <a href="#" class="rounded-xl border border-slate-100 bg-slate-50 px-2.5 py-2 text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 flex items-center justify-between">
+                                            <span>پروژه‌های قم</span>
+                                            <span class="text-[10px] text-slate-400">۴</span>
+                                        </a>
+                                        <a href="#" class="rounded-xl border border-slate-100 bg-slate-50 px-2.5 py-2 text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 flex items-center justify-between">
+                                            <span>پروژه‌های تهران</span>
+                                            <span class="text-[10px] text-slate-400">۲</span>
+                                        </a>
+                                        <a href="#" class="rounded-xl border border-slate-100 bg-slate-50 px-2.5 py-2 text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 flex items-center justify-between">
+                                            <span>پروژه‌های کیش</span>
+                                            <span class="text-[10px] text-slate-400">۱</span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right / Left Controls: Live Search -->
+                        <div class="relative w-full sm:w-64">
+                            <input type="text" placeholder="جستجو نام پروژه..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 pr-8 text-xs font-bold placeholder-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none">
+                            <svg class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 text-xs">
+                <div class="rounded-xl bg-rose-50/70 p-3.5 border border-rose-100">
+                    <strong class="text-rose-900 font-extrabold block mb-1">مزایای طرح ۵:</strong>
+                    <ul class="list-disc list-inside space-y-1 text-rose-800">
+                        <li>ظاهر کنترل‌بار در حالت عادی بسیار شیک، خلوت و مینیمال است.</li>
+                        <li>با کلیک، پاپ‌اوور مشبک باز می‌شود که نیازی به اسکرول عمودی طولانی ندارد و همه ۲۷ گزینه در چند ستون پیش روی کاربر است.</li>
+                    </ul>
+                </div>
+                <div class="rounded-xl bg-slate-100/70 p-3.5 border border-slate-200">
+                    <strong class="text-slate-800 font-extrabold block mb-1">مناسب برای:</strong>
+                    <p class="text-slate-600">پروژه‌های لوکس با تنوع بالا که می‌خواهند یک مگامنو (Mega-menu) مدرن برای فیلترها داشته باشند.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Summary & Next Step Box -->
+        <div class="rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50/80 via-white to-emerald-50/40 p-6 sm:p-8 text-center space-y-3">
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-black text-emerald-800">قدم بعدی</span>
+            <h3 class="text-lg font-black text-slate-900">کدام طرح را برای پیاده‌سازی نهایی در قالب انتخاب می‌فرمایید؟</h3>
+            <p class="text-xs text-slate-600 max-w-2xl mx-auto leading-6">
+                شما می‌توانید این ۵ طرح را به صورت زنده تست کرده (کلیک روی دراپ‌داون‌ها، تست ریسپانسیو و تایپ در سرچ) و شماره طرح مورد نظر خود را بفرمایید تا بلافاصله روی فایل‌های اصلی آرشیو پروژه‌ها (<code class="bg-slate-100 px-1 py-0.5 rounded text-emerald-800 font-mono">archive-projects.php</code> و تاکسونومی‌ها) با فیلتر واقعی دیتابیس اعمال و پیاده‌سازی شود.
+            </p>
+        </div>
+
+    </main>
+
+    <!-- Interactive Script -->
+    <script>
+        function toggleDropdown(id) {
+            const menu = document.getElementById(id);
+            const isHidden = menu.classList.contains('hidden');
+            
+            // Close all dropdowns
+            document.querySelectorAll('.dropdown-panel').forEach(p => {
+                if (p.id !== id) p.classList.add('hidden');
+            });
+
+            if (isHidden) {
+                menu.classList.remove('hidden');
+            } else {
+                menu.classList.add('hidden');
+            }
+        }
+
+        // Close on outside click
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('#d1-cat-wrapper') &&
+                !e.target.closest('#d1-city-wrapper') &&
+                !e.target.closest('#d2-cat-wrapper') &&
+                !e.target.closest('#d2-city-wrapper') &&
+                !e.target.closest('#d3-more-cat-menu') &&
+                !e.target.closest('#d3-city-menu') &&
+                !e.target.closest('#d5-cat-wrapper') &&
+                !e.target.closest('#d5-city-wrapper') &&
+                !e.target.closest('button[onclick*="toggleDropdown"]')) {
+                document.querySelectorAll('.dropdown-panel').forEach(p => p.classList.add('hidden'));
+            }
+        });
+
+        function filterList(input, listId) {
+            const filter = input.value.trim().toLowerCase();
+            const list = document.getElementById(listId);
+            const items = list.querySelectorAll('button, a');
+            items.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                if (text.includes(filter)) {
+                    item.style.display = '';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        function selectD1Cat(name, labelId, menuId) {
+            document.getElementById(labelId).innerHTML = `دسته‌بندی موضوعی: <strong class="text-slate-900">${name}</strong>`;
+            document.getElementById(menuId).classList.add('hidden');
+        }
+
+        function selectD2Cat(name, labelId, menuId) {
+            document.getElementById(labelId).textContent = name;
+            document.getElementById(menuId).classList.add('hidden');
+        }
+
+        function resetD1() {
+            document.getElementById('d1-cat-label').innerHTML = `دسته‌بندی موضوعی: <strong class="text-slate-900">همه موضوعات</strong>`;
+            document.getElementById('d1-city-label').innerHTML = `شهر: <strong class="text-slate-900">همه استان‌ها و شهرها</strong>`;
+        }
+
+        function scrollToDesign(id) {
+            if (id === 'all') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }
+            // Update active button state
+            document.querySelectorAll('.nav-tab').forEach(b => {
+                b.classList.remove('active-tab', 'border-emerald-600', 'bg-emerald-50', 'text-emerald-800');
+                b.classList.add('border-slate-200', 'bg-white', 'text-slate-600');
+            });
+            event.target.classList.remove('border-slate-200', 'bg-white', 'text-slate-600');
+            event.target.classList.add('active-tab', 'border-emerald-600', 'bg-emerald-50', 'text-emerald-800');
+        }
+    </script>
+</body>
+</html>
