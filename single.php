@@ -65,7 +65,7 @@ while (have_posts()) :
             .ese-single-hero-mobile-only { display: none !important; }
             .ese-single-hero-desktop-only { display: block; }
             .ese-single-hero-container {
-                max-width: 80rem !important;
+                max-width: 1300px !important;
                 padding-left: 2rem !important;
                 padding-right: 2rem !important;
             }
@@ -221,7 +221,7 @@ while (have_posts()) :
     </section>
 
     <!-- Section 2: Article Body, TOC & Sidebar -->
-    <section class="mx-auto max-w-7xl px-5 py-12 lg:px-8 lg:py-16">
+    <section class="mx-auto max-w-[1300px] px-5 py-12 lg:px-8 lg:py-16">
         <div class="grid gap-10 lg:grid-cols-12">
 
             <!-- Main Content Column (Col 8) -->
