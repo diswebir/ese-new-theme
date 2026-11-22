@@ -38,6 +38,46 @@ class SectionManager {
      * @return array
      */
     public static function getDefaultSections(string $page = 'home'): array {
+        if ($page === 'about') {
+            return [
+                'hero' => [
+                    'id'       => 'hero',
+                    'title'    => __('بنر هیرو و آمارهای کلیدی', 'erfansanat'),
+                    'template' => 'template-parts/about/section-hero',
+                    'enabled'  => true,
+                    'order'    => 1,
+                ],
+                'overview' => [
+                    'id'       => 'overview',
+                    'title'    => __('معرفی، تاریخچه و آمار کارخانه', 'erfansanat'),
+                    'template' => 'template-parts/about/section-overview',
+                    'enabled'  => true,
+                    'order'    => 2,
+                ],
+                'iso' => [
+                    'id'       => 'iso',
+                    'title'    => __('گواهینامه بین‌المللی ISO 9001:2015', 'erfansanat'),
+                    'template' => 'template-parts/about/section-iso',
+                    'enabled'  => true,
+                    'order'    => 3,
+                ],
+                'principles' => [
+                    'id'       => 'principles',
+                    'title'    => __('اصول بنیادین و بنر پروژه‌ها', 'erfansanat'),
+                    'template' => 'template-parts/about/section-principles',
+                    'enabled'  => true,
+                    'order'    => 4,
+                ],
+                'cta' => [
+                    'id'       => 'cta',
+                    'title'    => __('فراخوان مشاوره و اطلاعات تماس', 'erfansanat'),
+                    'template' => 'template-parts/about/section-cta',
+                    'enabled'  => true,
+                    'order'    => 5,
+                ],
+            ];
+        }
+
         if ($page !== 'home') {
             return [];
         }
@@ -159,13 +199,16 @@ class SectionManager {
      */
     public static function getActiveSections(string $page = 'home'): array {
         $defaults = self::getDefaultSections($page);
-        if ($page !== 'home') {
-            return $defaults;
+        if (empty($defaults)) {
+            return [];
         }
+
+        $orderOptionKey = $page === 'home' ? 'home_sections_order' : $page . '_sections_order';
+        $togglePrefix   = $page === 'home' ? 'section_' : $page . '_section_';
 
         // 1. Determine ordered list of sections
         $ordered = [];
-        $orderOpt = function_exists('es_opt') ? es_opt('home_sections_order', '') : '';
+        $orderOpt = function_exists('es_opt') ? es_opt($orderOptionKey, '') : '';
         if (!empty($orderOpt) && is_string($orderOpt)) {
             $slugs = array_filter(array_map('trim', explode(',', $orderOpt)));
             foreach ($slugs as $slug) {
@@ -200,7 +243,7 @@ class SectionManager {
         // 2. Filter every section by its individual toggle switch (Fix BUG-CORE-09)
         $active = [];
         foreach ($ordered as $slug => $sec) {
-            $toggleKey = 'section_' . str_replace('-', '_', $slug) . '_enabled';
+            $toggleKey = $togglePrefix . str_replace('-', '_', $slug) . '_enabled';
             $defaultState = $sec['enabled'] ?? true;
             $isEnabled = function_exists('es_is_on') ? es_is_on($toggleKey, $defaultState) : $defaultState;
             if ($isEnabled) {
@@ -216,9 +259,10 @@ class SectionManager {
      *
      * @param string $sectionId
      * @param array $args
+     * @param string $page
      */
-    public static function renderSection(string $sectionId, array $args = []): void {
-        $defaults = self::getDefaultSections('home');
+    public static function renderSection(string $sectionId, array $args = [], string $page = 'home'): void {
+        $defaults = self::getDefaultSections($page);
         if (!isset($defaults[$sectionId])) {
             return;
         }
@@ -243,7 +287,7 @@ class SectionManager {
     public static function renderAllActive(string $page = 'home'): void {
         $sections = self::getActiveSections($page);
         foreach ($sections as $sec) {
-            self::renderSection($sec['id']);
+            self::renderSection($sec['id'], [], $page);
         }
     }
 }
