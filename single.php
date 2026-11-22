@@ -53,56 +53,148 @@ while (have_posts()) :
 
 <main id="main-content" class="min-h-screen bg-slate-50/50">
 
+    <style>
+        .ese-single-hero-desktop-only { display: none; }
+        @media (min-width: 1024px) {
+            .ese-single-hero {
+                background-color: #ffffff !important;
+                border-bottom: 1px solid rgba(226, 232, 240, 0.75);
+                padding-top: 7.5rem !important;
+                padding-bottom: 4rem !important;
+            }
+            .ese-single-hero-mobile-only { display: none !important; }
+            .ese-single-hero-desktop-only { display: block; }
+            .ese-single-hero-container {
+                max-width: 80rem !important;
+                padding-left: 2rem !important;
+                padding-right: 2rem !important;
+            }
+            .ese-single-hero-grid {
+                display: grid !important;
+                grid-template-columns: repeat(12, minmax(0, 1fr));
+                align-items: center;
+                gap: 3rem;
+                margin-top: 1.75rem !important;
+            }
+            .ese-single-hero-content { grid-column: span 7 / span 7; }
+            .ese-single-hero-content.is-full { grid-column: span 10 / span 10; }
+            .ese-single-hero-media { grid-column: span 5 / span 5; margin-top: 0 !important; }
+            .ese-single-hero-title {
+                font-size: 2.35rem !important;
+                line-height: 1.34 !important;
+                letter-spacing: -0.015em;
+                color: #020617 !important;
+                margin-top: 1rem;
+            }
+            .ese-single-hero-excerpt {
+                display: block !important;
+                margin-top: 1rem;
+                max-width: 36rem;
+                font-size: 15px;
+                line-height: 2;
+                font-weight: 500;
+                color: #64748b;
+            }
+            .ese-single-hero-meta-desktop {
+                display: flex !important;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 1.25rem;
+                margin-top: 1.75rem;
+                padding-top: 1.25rem;
+                border-top: 1px solid rgba(226, 232, 240, 0.85);
+                font-size: 0.75rem;
+                font-weight: 700;
+                color: #64748b;
+            }
+            .ese-single-hero-img-frame {
+                border-radius: 1rem !important;
+                border: 1px solid rgba(226, 232, 240, 0.9) !important;
+                background: rgba(255, 255, 255, 0.88);
+                padding: 0.375rem;
+                box-shadow: 0 24px 55px -28px rgba(15, 23, 42, 0.22) !important;
+            }
+            .ese-single-hero-img-frame img {
+                aspect-ratio: 16 / 11;
+                max-height: none !important;
+                width: 100%;
+                height: auto;
+                object-fit: cover;
+                border-radius: 0.75rem;
+            }
+        }
+    </style>
+
     <!-- Section 1: Article Header & Breadcrumbs -->
-    <section class="relative overflow-hidden bg-[#f6f8f7] pt-20 pb-10 lg:border-b lg:border-slate-200/70 lg:bg-white lg:pt-28 lg:pb-14">
+    <section class="ese-single-hero relative overflow-hidden bg-[#f6f8f7] pt-20 pb-10">
         <div aria-hidden="true" class="pointer-events-none absolute inset-0">
             <!-- Mobile background (unchanged) -->
-            <div class="absolute inset-0 lg:hidden" style="background-image:radial-gradient(1000px 500px at 78% -6%, rgba(0,177,64,0.1), transparent 60%)"></div>
-            <div class="light-dot-grid absolute inset-0 opacity-50 lg:hidden"></div>
+            <div class="ese-single-hero-mobile-only absolute inset-0" style="background-image:radial-gradient(1000px 500px at 78% -6%, rgba(0,177,64,0.1), transparent 60%)"></div>
+            <div class="ese-single-hero-mobile-only light-dot-grid absolute inset-0 opacity-50"></div>
 
             <!-- Desktop localized fading square grid + subtle emerald glow -->
-            <div class="hidden lg:block absolute inset-0" style="background-image:linear-gradient(to right, rgba(5,150,105,0.075) 1px, transparent 1px), linear-gradient(to bottom, rgba(5,150,105,0.075) 1px, transparent 1px); background-size:38px 38px; -webkit-mask-image:radial-gradient(ellipse 52% 68% at 74% 18%, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.28) 45%, transparent 78%); mask-image:radial-gradient(ellipse 52% 68% at 74% 18%, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.28) 45%, transparent 78%);"></div>
-            <div class="hidden lg:block absolute inset-0" style="background-image:radial-gradient(620px 320px at 78% 0%, rgba(16,185,129,0.09), transparent 65%)"></div>
+            <div class="ese-single-hero-desktop-only absolute inset-0" style="background-image:linear-gradient(to right, rgba(5,150,105,0.075) 1px, transparent 1px), linear-gradient(to bottom, rgba(5,150,105,0.075) 1px, transparent 1px); background-size:38px 38px; -webkit-mask-image:radial-gradient(ellipse 52% 68% at 74% 18%, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.28) 45%, transparent 78%); mask-image:radial-gradient(ellipse 52% 68% at 74% 18%, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.28) 45%, transparent 78%);"></div>
+            <div class="ese-single-hero-desktop-only absolute inset-0" style="background-image:radial-gradient(620px 320px at 78% 0%, rgba(16,185,129,0.09), transparent 65%)"></div>
         </div>
 
-        <div class="relative z-10 mx-auto max-w-4xl px-5 lg:max-w-7xl lg:px-8">
-            <!-- Breadcrumbs -->
-            <?php
-            $bcItems = [
-                ['label' => __('وبلاگ و مقالات', 'erfansanat'), 'url' => $blogUrl],
-            ];
-            if ($primaryCat) {
-                $catLink = get_category_link($primaryCat);
-                if (!is_wp_error($catLink)) {
-                    $bcItems[] = ['label' => $primaryCat->name, 'url' => $catLink];
+        <div class="ese-single-hero-container relative z-10 mx-auto max-w-4xl px-5">
+            <!-- Mobile Breadcrumbs (unchanged) -->
+            <div class="ese-single-hero-mobile-only">
+                <?php
+                $bcItems = [
+                    ['label' => __('وبلاگ و مقالات', 'erfansanat'), 'url' => $blogUrl],
+                ];
+                if ($primaryCat) {
+                    $catLink = get_category_link($primaryCat);
+                    if (!is_wp_error($catLink)) {
+                        $bcItems[] = ['label' => $primaryCat->name, 'url' => $catLink];
+                    }
                 }
-            }
-            $bcItems[] = ['label' => $postTitle];
-            get_template_part('template-parts/common/breadcrumb', null, ['items' => $bcItems]);
-            ?>
+                $bcItems[] = ['label' => $postTitle];
+                get_template_part('template-parts/common/breadcrumb', null, ['items' => $bcItems]);
+                ?>
+            </div>
 
-            <!-- Desktop Split Hero / Mobile Stacked Hero (mobile layout untouched) -->
-            <div class="mt-6 lg:mt-8 lg:grid lg:grid-cols-12 lg:items-center lg:gap-12">
+            <!-- Desktop Minimal Breadcrumb (Design 2) -->
+            <nav aria-label="<?php esc_attr_e('مسیر صفحه', 'erfansanat'); ?>" class="ese-single-hero-desktop-only">
+                <div class="inline-flex items-center gap-2 text-xs font-semibold text-slate-400">
+                    <a href="<?php echo esc_url(home_url('/')); ?>" class="font-bold text-emerald-700 hover:text-emerald-800"><?php esc_html_e('صفحه اصلی', 'erfansanat'); ?></a>
+                    <span>/</span>
+                    <a href="<?php echo esc_url($blogUrl); ?>" class="hover:text-slate-600"><?php esc_html_e('وبلاگ و مقالات', 'erfansanat'); ?></a>
+                    <?php if ($primaryCat) :
+                        $catLink = get_category_link($primaryCat);
+                        if (!is_wp_error($catLink)) : ?>
+                            <span>/</span>
+                            <a href="<?php echo esc_url($catLink); ?>" class="font-bold text-slate-700 hover:text-emerald-700"><?php echo esc_html($primaryCat->name); ?></a>
+                        <?php endif;
+                    endif; ?>
+                </div>
+            </nav>
+
+            <!-- Desktop Split Hero / Mobile Stacked Hero -->
+            <div class="ese-single-hero-grid mt-6">
                 <!-- Right Column on Desktop (Title, Excerpt & Desktop Meta) -->
-                <div class="<?php echo has_post_thumbnail() ? 'lg:col-span-7' : 'lg:col-span-10'; ?>">
+                <div class="ese-single-hero-content <?php echo has_post_thumbnail() ? '' : 'is-full'; ?>">
                     <?php if ($primaryCat) : ?>
-                        <span class="hidden lg:inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50/90 px-3 py-1 text-xs font-extrabold text-emerald-800 mb-4">
-                            <?php echo esc_html($primaryCat->name); ?>
-                        </span>
+                        <div class="ese-single-hero-desktop-only">
+                            <span class="inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50/90 px-3 py-1 text-xs font-extrabold text-emerald-800">
+                                <?php echo esc_html($primaryCat->name); ?>
+                            </span>
+                        </div>
                     <?php endif; ?>
 
-                    <h1 class="text-2xl font-black leading-tight text-slate-900 sm:text-3xl lg:text-[2.35rem] lg:leading-[1.34] lg:tracking-tight lg:text-slate-950">
+                    <h1 class="ese-single-hero-title text-2xl font-black leading-tight text-slate-900 sm:text-3xl">
                         <?php the_title(); ?>
                     </h1>
 
                     <?php if ($heroExcerpt !== '') : ?>
-                        <p class="hidden lg:block mt-4 max-w-xl text-[15px] leading-8 font-medium text-slate-500">
+                        <p class="ese-single-hero-desktop-only ese-single-hero-excerpt">
                             <?php echo esc_html($heroExcerpt); ?>
                         </p>
                     <?php endif; ?>
 
                     <!-- Desktop Clean Single-Row Meta Bar -->
-                    <div class="hidden lg:flex mt-7 flex-wrap items-center gap-5 border-t border-slate-200/80 pt-5 text-xs font-bold text-slate-500">
+                    <div class="ese-single-hero-desktop-only ese-single-hero-meta-desktop">
                         <span class="inline-flex items-center gap-1.5">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
                             <span><?php echo esc_html($postDate); ?></span>
@@ -120,16 +212,16 @@ while (have_posts()) :
 
                 <!-- Featured Image (Left Column on Desktop, Stacked on Mobile) -->
                 <?php if (has_post_thumbnail()) : ?>
-                    <div class="mt-7 lg:mt-0 lg:col-span-5">
-                        <div class="overflow-hidden rounded-3xl border border-slate-200/80 shadow-md lg:rounded-2xl lg:border-slate-200/90 lg:bg-white/85 lg:p-1.5 lg:shadow-[0_24px_55px_-28px_rgba(15,23,42,0.22)]">
-                            <?php the_post_thumbnail('full', ['class' => 'w-full object-cover max-h-[480px] lg:aspect-[16/11] lg:max-h-none lg:rounded-xl']); ?>
+                    <div class="ese-single-hero-media mt-7">
+                        <div class="ese-single-hero-img-frame overflow-hidden rounded-3xl border border-slate-200/80 shadow-md">
+                            <?php the_post_thumbnail('full', ['class' => 'w-full object-cover max-h-[480px]']); ?>
                         </div>
                     </div>
                 <?php endif; ?>
             </div>
 
             <!-- Mobile Article Meta Bar (unchanged on mobile, hidden on desktop) -->
-            <div class="mt-5 grid grid-cols-2 gap-2.5 rounded-2xl border border-emerald-100/90 bg-white/95 p-3 shadow-xs backdrop-blur-sm sm:grid-cols-4 sm:p-3.5 lg:hidden">
+            <div class="ese-single-hero-mobile-only mt-5 grid grid-cols-2 gap-2.5 rounded-2xl border border-emerald-100/90 bg-white/95 p-3 shadow-xs backdrop-blur-sm sm:grid-cols-4 sm:p-3.5">
                 <?php if ($primaryCat) : ?>
                     <span class="inline-flex items-center justify-center rounded-xl border border-emerald-200/80 bg-emerald-50 px-3 py-2 text-center text-xs font-extrabold text-emerald-800">
                         <?php echo esc_html($primaryCat->name); ?>
