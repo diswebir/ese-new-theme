@@ -46,16 +46,23 @@ while (have_posts()) :
     $postDate     = function_exists('es_persian_date') ? es_persian_date(get_post_time('U', true, $postId)) : get_the_date('j F Y');
     $faReadMin    = function_exists('es_fa_num') ? es_fa_num($readingMin) : (string) $readingMin;
     $faViews      = function_exists('es_fa_num') ? es_fa_num($currentViews) : (string) $currentViews;
+    $heroExcerpt  = has_excerpt($postId)
+        ? wp_strip_all_tags((string) get_the_excerpt($postId))
+        : wp_trim_words(wp_strip_all_tags((string) $contentRaw), 26, '...');
 ?>
 
 <main id="main-content" class="min-h-screen bg-slate-50/50">
 
     <!-- Section 1: Article Header & Breadcrumbs -->
-    <section class="relative overflow-hidden bg-[#f6f8f7] pt-20 pb-10 lg:bg-white lg:pt-28 lg:pb-14">
+    <section class="relative overflow-hidden bg-[#f6f8f7] pt-20 pb-10 lg:border-b lg:border-slate-200/70 lg:bg-white lg:pt-28 lg:pb-14">
         <div aria-hidden="true" class="pointer-events-none absolute inset-0">
-            <div class="absolute inset-0" style="background-image:radial-gradient(1000px 500px at 78% -6%, rgba(0,177,64,0.1), transparent 60%)"></div>
+            <!-- Mobile background (unchanged) -->
+            <div class="absolute inset-0 lg:hidden" style="background-image:radial-gradient(1000px 500px at 78% -6%, rgba(0,177,64,0.1), transparent 60%)"></div>
             <div class="light-dot-grid absolute inset-0 opacity-50 lg:hidden"></div>
-            <div class="hidden lg:block absolute inset-0" style="background-image:linear-gradient(to right, rgba(5,150,105,0.065) 1px, transparent 1px), linear-gradient(to bottom, rgba(5,150,105,0.065) 1px, transparent 1px); background-size:40px 40px; -webkit-mask-image:radial-gradient(ellipse 52% 62% at 75% 18%, #000 10%, transparent 72%); mask-image:radial-gradient(ellipse 52% 62% at 75% 18%, #000 10%, transparent 72%);"></div>
+
+            <!-- Desktop localized fading square grid + subtle emerald glow -->
+            <div class="hidden lg:block absolute inset-0" style="background-image:linear-gradient(to right, rgba(5,150,105,0.075) 1px, transparent 1px), linear-gradient(to bottom, rgba(5,150,105,0.075) 1px, transparent 1px); background-size:38px 38px; -webkit-mask-image:radial-gradient(ellipse 52% 68% at 74% 18%, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.28) 45%, transparent 78%); mask-image:radial-gradient(ellipse 52% 68% at 74% 18%, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.28) 45%, transparent 78%);"></div>
+            <div class="hidden lg:block absolute inset-0" style="background-image:radial-gradient(620px 320px at 78% 0%, rgba(16,185,129,0.09), transparent 65%)"></div>
         </div>
 
         <div class="relative z-10 mx-auto max-w-4xl px-5 lg:max-w-7xl lg:px-8">
@@ -72,60 +79,56 @@ while (have_posts()) :
             }
             $bcItems[] = ['label' => $postTitle];
             get_template_part('template-parts/common/breadcrumb', null, ['items' => $bcItems]);
-
-            $heroExcerpt = has_excerpt()
-                ? get_the_excerpt()
-                : wp_trim_words(wp_strip_all_tags((string) $contentRaw), 28, '…');
-            $hasThumb = has_post_thumbnail();
             ?>
 
-            <div class="mt-6 lg:mt-8 <?php echo $hasThumb ? 'lg:grid lg:grid-cols-12 lg:items-center lg:gap-12' : 'lg:max-w-4xl'; ?>">
-                <!-- Right Column (Desktop): Category, Title, Excerpt & Clean Meta -->
-                <div class="<?php echo $hasThumb ? 'lg:col-span-7' : ''; ?>">
+            <!-- Desktop Split Hero / Mobile Stacked Hero (mobile layout untouched) -->
+            <div class="mt-6 lg:mt-8 lg:grid lg:grid-cols-12 lg:items-center lg:gap-12">
+                <!-- Right Column on Desktop (Title, Excerpt & Desktop Meta) -->
+                <div class="<?php echo has_post_thumbnail() ? 'lg:col-span-7' : 'lg:col-span-10'; ?>">
                     <?php if ($primaryCat) : ?>
-                        <span class="hidden lg:inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50/90 px-3 py-1 text-xs font-extrabold text-emerald-800">
+                        <span class="hidden lg:inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50/90 px-3 py-1 text-xs font-extrabold text-emerald-800 mb-4">
                             <?php echo esc_html($primaryCat->name); ?>
                         </span>
                     <?php endif; ?>
 
-                    <h1 class="text-2xl font-black leading-tight text-slate-900 sm:text-3xl lg:mt-4 lg:text-[2.35rem] lg:leading-[1.34] lg:tracking-tight">
+                    <h1 class="text-2xl font-black leading-tight text-slate-900 sm:text-3xl lg:text-[2.35rem] lg:leading-[1.34] lg:tracking-tight lg:text-slate-950">
                         <?php the_title(); ?>
                     </h1>
 
-                    <?php if (!empty($heroExcerpt)) : ?>
+                    <?php if ($heroExcerpt !== '') : ?>
                         <p class="hidden lg:block mt-4 max-w-xl text-[15px] leading-8 font-medium text-slate-500">
                             <?php echo esc_html($heroExcerpt); ?>
                         </p>
                     <?php endif; ?>
 
-                    <!-- Desktop Clean Meta Row -->
+                    <!-- Desktop Clean Single-Row Meta Bar -->
                     <div class="hidden lg:flex mt-7 flex-wrap items-center gap-5 border-t border-slate-200/80 pt-5 text-xs font-bold text-slate-500">
                         <span class="inline-flex items-center gap-1.5">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
                             <span><?php echo esc_html($postDate); ?></span>
                         </span>
                         <span class="inline-flex items-center gap-1.5">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
                             <span><?php printf(esc_html__('زمان مطالعه: %s دقیقه', 'erfansanat'), esc_html($faReadMin)); ?></span>
                         </span>
                         <span class="inline-flex items-center gap-1.5 tabular-nums">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                             <span><?php printf(esc_html__('%s بازدید', 'erfansanat'), esc_html($faViews)); ?></span>
                         </span>
                     </div>
                 </div>
 
-                <!-- Left Column (Desktop) / Below Title (Mobile): Featured Image -->
-                <?php if ($hasThumb) : ?>
+                <!-- Featured Image (Left Column on Desktop, Stacked on Mobile) -->
+                <?php if (has_post_thumbnail()) : ?>
                     <div class="mt-7 lg:mt-0 lg:col-span-5">
-                        <div class="overflow-hidden rounded-3xl border border-slate-200/80 shadow-md lg:rounded-2xl lg:border-slate-200/90 lg:bg-white/85 lg:p-1.5 lg:shadow-[0_24px_55px_-28px_rgba(15,23,42,0.2)]">
-                            <?php the_post_thumbnail('full', ['class' => 'w-full object-cover max-h-[480px] lg:aspect-[16/11] lg:rounded-xl']); ?>
+                        <div class="overflow-hidden rounded-3xl border border-slate-200/80 shadow-md lg:rounded-2xl lg:border-slate-200/90 lg:bg-white/85 lg:p-1.5 lg:shadow-[0_24px_55px_-28px_rgba(15,23,42,0.22)]">
+                            <?php the_post_thumbnail('full', ['class' => 'w-full object-cover max-h-[480px] lg:aspect-[16/11] lg:max-h-none lg:rounded-xl']); ?>
                         </div>
                     </div>
                 <?php endif; ?>
             </div>
 
-            <!-- Mobile Article Meta Bar (Untouched on < lg) -->
+            <!-- Mobile Article Meta Bar (unchanged on mobile, hidden on desktop) -->
             <div class="mt-5 grid grid-cols-2 gap-2.5 rounded-2xl border border-emerald-100/90 bg-white/95 p-3 shadow-xs backdrop-blur-sm sm:grid-cols-4 sm:p-3.5 lg:hidden">
                 <?php if ($primaryCat) : ?>
                     <span class="inline-flex items-center justify-center rounded-xl border border-emerald-200/80 bg-emerald-50 px-3 py-2 text-center text-xs font-extrabold text-emerald-800">
