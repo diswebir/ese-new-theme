@@ -17,9 +17,14 @@ $pageEyebrow = function_exists('es_opt') ? es_opt('arc_prj_eyebrow', '') : '';
 $pageTitle   = function_exists('es_opt') ? (es_opt('arc_prj_title', '') ?: es_opt('projects_archive_title', 'پروژه‌های نورپردازی شهری و آذین‌بندی میادین')) : 'پروژه‌های نورپردازی شهری و آذین‌بندی میادین';
 $pageDesc    = function_exists('es_opt') ? (es_opt('arc_prj_desc', '') ?: es_opt('projects_archive_desc', 'کارنامه طراحی، ساخت و اجرای بیش از ۸۵۰ پروژه نورپردازی شهری، المان‌های نوری، تونل‌های کمانی و نماهای هوشمند در سراسر ایران و خاورمیانه')) : 'کارنامه طراحی، ساخت و اجرای بیش از ۸۵۰ پروژه نورپردازی شهری، المان‌های نوری، تونل‌های کمانی و نماهای هوشمند در سراسر ایران و خاورمیانه';
 
+$termDescription = '';
+$rawTermTitle    = '';
 if ($currentTerm) {
-    $pageTitle = single_term_title('', false);
-    $pageDesc  = term_description() ?: "آرشیو پروژه‌های اجرا شده در حوزه {$pageTitle} توسط شرکت مهندسی عرفان صنعت اصفهان.";
+    $rawTermTitle    = single_term_title('', false);
+    $pageTitle       = $isCityTax ? "پروژه‌های {$rawTermTitle}" : $rawTermTitle;
+    $pageEyebrow     = $isCityTax ? 'تفکیک استانی و شهری پروژه‌ها' : 'دسته‌بندی موضوعی پروژه‌ها';
+    $pageDesc        = "کارنامه، تصاویر و مشخصات فنی پروژه‌های اجرا شده در حوزه {$rawTermTitle} توسط شرکت مهندسی عرفان صنعت اصفهان در سراسر کشور.";
+    $termDescription = term_description();
 }
 
 // Fetch all project_type terms ordered by count DESC
@@ -97,15 +102,112 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query()));
 .ese-filter-btn.is-active .ese-filter-btn-arrow {
     transform: rotate(180deg);
 }
-@media (max-width: 1023px) {
-    .ese-mobile-filter-drawer .ese-filter-dropdown-panel {
-        position: relative;
-        top: 0;
-        box-shadow: none;
-        border: 1px solid #e2e8f0;
-        background: #f8fafc;
-        margin-top: 0.5rem;
-    }
+
+/* Category SEO Description Expandable Card & Fade Overlay */
+.es-cat-description-card {
+    position: relative;
+    overflow: hidden;
+}
+.es-cat-desc-wrapper {
+    position: relative;
+    overflow: hidden;
+    transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.es-cat-desc-fade {
+    position: absolute !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    height: 140px !important;
+    background: linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.45) 25%,
+        rgba(255, 255, 255, 0.85) 60%,
+        rgba(255, 255, 255, 0.98) 85%,
+        #ffffff 100%
+    ) !important;
+    pointer-events: none !important;
+    z-index: 10 !important;
+    transition: opacity 0.35s ease-in-out !important;
+}
+.es-cat-desc-btn-wrap {
+    position: relative !important;
+    z-index: 20 !important;
+    text-align: center !important;
+    margin-top: -36px !important;
+    padding-top: 0 !important;
+    padding-bottom: 4px !important;
+    transition: all 0.35s ease-in-out !important;
+}
+.es-cat-desc-btn-wrap.is-expanded {
+    margin-top: 1.5rem !important;
+    padding-top: 1.25rem !important;
+    border-top: 1px dashed #e2e8f0 !important;
+}
+.es-cat-desc-toggle {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    padding: 0.625rem 1.5rem !important;
+    font-size: 0.8125rem !important;
+    font-weight: 800 !important;
+    color: #065f46 !important;
+    background: #ffffff !important;
+    border: 1.5px solid #a7f3d0 !important;
+    border-radius: 9999px !important;
+    box-shadow: 0 4px 16px -2px rgba(5, 150, 105, 0.18), 0 2px 4px -1px rgba(0, 0, 0, 0.05) !important;
+    cursor: pointer !important;
+    backdrop-filter: blur(8px) !important;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+.es-cat-desc-toggle:hover {
+    background: #ecfdf5 !important;
+    border-color: #34d399 !important;
+    color: #047857 !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 24px -4px rgba(5, 150, 105, 0.28) !important;
+}
+.es-cat-desc-toggle:active {
+    transform: translateY(0) scale(0.98) !important;
+}
+.es-cat-desc-btn-wrap.is-expanded .es-cat-desc-toggle {
+    background: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+    color: #475569 !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04) !important;
+}
+.es-cat-desc-btn-wrap.is-expanded .es-cat-desc-toggle:hover {
+    background: #f1f5f9 !important;
+    border-color: #94a3b8 !important;
+    color: #1e293b !important;
+}
+.es-cat-desc-content h1, .es-cat-desc-content h2, .es-cat-desc-content h3 {
+    color: #0f172a;
+    font-weight: 900;
+    margin-top: 1.5rem;
+    margin-bottom: 0.75rem;
+}
+.es-cat-desc-content h1 { font-size: 1.25rem; }
+.es-cat-desc-content h2 { font-size: 1.125rem; }
+.es-cat-desc-content h3 { font-size: 1rem; }
+.es-cat-desc-content p {
+    margin-bottom: 1rem;
+    line-height: 2;
+}
+.es-cat-desc-content a {
+    color: #059669;
+    font-weight: 700;
+    text-decoration: underline;
+}
+.es-cat-desc-content a:hover {
+    color: #047857;
+}
+.es-cat-desc-content ul {
+    list-style-type: disc;
+    margin-right: 1.25rem;
+    margin-bottom: 1rem;
+    line-height: 1.9;
 }
 </style>
 
@@ -131,7 +233,7 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query()));
                 $bcItems = [];
                 if ($currentTerm) {
                     $bcItems[] = ['label' => 'پروژه‌ها', 'url' => get_post_type_archive_link('projects')];
-                    $bcItems[] = ['label' => $pageTitle];
+                    $bcItems[] = ['label' => $rawTermTitle ?: $pageTitle];
                 } else {
                     $bcItems[] = ['label' => 'پروژه‌ها'];
                 }
@@ -146,8 +248,13 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query()));
 
             <!-- Page Title & Excerpt -->
             <div class="mt-6">
-                <?php if (!empty($pageEyebrow) && !$currentTerm) : ?>
-                    <span class="mb-2 inline-block rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-black text-emerald-700"><?php echo esc_html($pageEyebrow); ?></span>
+                <?php if (!empty($pageEyebrow)) : ?>
+                    <div class="mb-2.5">
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 text-xs font-black text-emerald-800">
+                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                            <span><?php echo esc_html($pageEyebrow); ?></span>
+                        </span>
+                    </div>
                 <?php endif; ?>
                 <h1 class="text-2xl font-black <?php echo !empty($bgImage) ? 'text-white' : 'text-slate-900'; ?> sm:text-3xl lg:text-4xl">
                     <?php echo esc_html($pageTitle); ?>
@@ -363,17 +470,17 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query()));
             <div class="lg:col-span-8 xl:col-span-9 space-y-8">
 
                 <!-- Mobile Filter Trigger Bar (Visible only on mobile/tablet) -->
-                <div class="flex items-center justify-between gap-3 lg:hidden rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-2xs">
-                    <button type="button" id="ese-open-projects-filter" class="inline-flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200/90 px-4 py-2.5 text-xs font-extrabold text-emerald-800 transition-all hover:bg-emerald-100 active:scale-95 shadow-2xs">
-                        <svg class="h-4 w-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
-                        <span>فیلتر و دسته‌بندی پروژه‌ها</span>
+                <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs lg:hidden">
+                    <span class="text-xs font-semibold text-slate-500">
+                        نمایش <strong class="font-black text-slate-900" data-project-count="true"><?php echo (int) $totalProjectsCount; ?></strong> پروژه
+                    </span>
+                    <button type="button" data-archive-drawer-open="true" class="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-3.5 py-2 text-[12px] font-extrabold text-white shadow-xs transition-colors hover:bg-emerald-800 cursor-pointer">
+                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+                        <span>فیلتر و دسته‌بندی</span>
                         <?php if ($hasActiveFilters) : ?>
-                            <span class="h-2 w-2 rounded-full bg-emerald-600"></span>
+                            <span class="h-2 w-2 rounded-full bg-emerald-300"></span>
                         <?php endif; ?>
                     </button>
-                    <span class="text-xs font-semibold text-slate-500">
-                        نمایش <strong class="font-black text-slate-900"><?php echo (int) $totalProjectsCount; ?></strong> پروژه
-                    </span>
                 </div>
 
                 <!-- Projects Grid -->
@@ -412,192 +519,172 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query()));
                     </div>
                 <?php endif; ?>
 
-                <!-- City Navigation Directory -->
-                <?php if (!empty($cities) && !is_wp_error($cities)) : ?>
-                    <div class="mt-12 rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8">
-                        <h3 class="text-base font-black text-slate-900 mb-4 flex items-center gap-2">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-emerald-700"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                            <span>دسترسی سریع به پروژه‌های استانی و شهری:</span>
-                        </h3>
-                        <div class="flex flex-wrap gap-2">
-                            <?php foreach ($cities as $c) :
-                                $isCityActive = ($isCityTax && $currentTerm && $currentTerm->term_id === $c->term_id);
-                            ?>
-                                <a href="<?php echo esc_url(get_term_link($c)); ?>" class="rounded-xl border <?php echo $isCityActive ? 'border-emerald-600 bg-emerald-50 text-emerald-800 font-extrabold' : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-300 hover:bg-white'; ?> px-3.5 py-2 text-xs font-bold transition-all">
-                                    <span>پروژه‌های <?php echo esc_html($c->name); ?></span>
-                                    <span class="font-mono text-[11px] text-slate-400 mr-1">(<?php echo esc_html($c->count); ?>)</span>
-                                </a>
-                            <?php endforeach; ?>
+                <!-- Taxonomy Description & SEO Technical Guide (Collapsible Card replacing old city box) -->
+                <?php if ($currentTerm && !empty($termDescription)) : ?>
+                    <div class="mt-12 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs sm:p-8 es-cat-description-card" data-category-desc="true">
+                        <div class="mb-6 flex flex-col gap-4 border-b border-slate-100 pb-5 sm:flex-row sm:items-center sm:justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-emerald-700 shadow-xs border border-emerald-100/60">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"></path><path d="M6 6h10"></path><path d="M6 10h10"></path></svg>
+                                </span>
+                                <div>
+                                    <h2 class="text-base font-black text-slate-900 sm:text-lg">
+                                        راهنمای جامع و مشخصات فنی <?php echo esc_html($rawTermTitle ?: $pageTitle); ?>
+                                    </h2>
+                                    <p class="mt-0.5 text-xs font-semibold text-slate-500">نکات کلیدی طراحی، استانداردها و تکنولوژی اجرای مستقیم</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Full SEO Content Container with Smooth Expand/Collapse -->
+                        <div class="relative">
+                            <div class="es-cat-desc-wrapper relative overflow-hidden transition-[max-height] duration-500 ease-in-out" style="max-height: 240px;">
+                                <div class="es-cat-desc-content space-y-4 text-sm leading-8 text-slate-700 sm:text-[15px] sm:leading-8">
+                                    <?php echo wp_kses_post($termDescription); ?>
+                                </div>
+                                <!-- Bottom fade out overlay for collapsed preview -->
+                                <div class="es-cat-desc-fade pointer-events-none absolute bottom-0 inset-x-0 transition-opacity duration-300"></div>
+                            </div>
+
+                            <!-- Read More / Read Less Toggle Button -->
+                            <div class="es-cat-desc-btn-wrap text-center">
+                                <button type="button" class="es-cat-desc-toggle" aria-expanded="false">
+                                    <span class="es-cat-desc-toggle-text">مشاهده بیشتر و مطالعه راهنما</span>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="es-cat-desc-icon h-4 w-4 transition-transform duration-300"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 <?php endif; ?>
 
             </div>
         </div>
-    </section>
 
-    <!-- Mobile Filter Modal / Drawer (Design 2 Streamlined) -->
-    <div id="ese-projects-filter-modal" class="ese-mobile-filter-drawer" aria-hidden="true">
-        <!-- Backdrop -->
-        <div id="ese-projects-filter-backdrop" class="ese-mobile-filter-backdrop"></div>
+        <!-- Mobile Floating Action Button (FAB) inside #archive -->
+        <div class="fixed bottom-5 left-1/2 z-40 -translate-x-1/2 lg:hidden">
+            <button type="button" data-archive-drawer-open="true" class="flex items-center gap-2.5 rounded-full border border-emerald-400/30 bg-slate-950/95 px-5 py-3.5 text-[13px] font-black text-white shadow-[0_18px_40px_-10px_rgba(0,0,0,0.55)] backdrop-blur-md transition-transform active:scale-95 cursor-pointer whitespace-nowrap">
+                <svg class="h-4 w-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+                <span>فیلتر و دسته‌بندی پروژه‌ها</span>
+                <span class="rounded-full bg-emerald-600 px-2.5 py-0.5 text-[11px] font-extrabold text-white">
+                    <span data-project-count="true"><?php echo (int) $totalProjectsCount; ?></span>
+                </span>
+            </button>
+        </div>
 
-        <!-- Panel -->
-        <div class="ese-mobile-filter-panel">
-            <!-- Modal Header -->
-            <div class="flex items-center justify-between border-b border-slate-100 p-4 bg-slate-50/50">
-                <div class="flex items-center gap-2">
-                    <span class="grid h-8 w-8 place-items-center rounded-lg bg-emerald-50 text-emerald-700">
-                        <svg class="h-4 w-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
-                    </span>
-                    <h3 class="text-sm font-black text-slate-900">فیلتر و دسته‌بندی پروژه‌ها</h3>
-                </div>
-                <button type="button" id="ese-close-projects-filter" class="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors" aria-label="بستن فیلترها">
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
-            </div>
+        <!-- Mobile Filter Drawer / Modal inside #archive -->
+        <div data-archive-drawer="true" aria-label="فیلتر و دسته‌بندی پروژه‌ها" aria-modal="true" role="dialog" class="hidden fixed inset-0 z-50 items-end justify-center p-0 sm:items-center sm:p-4 lg:hidden">
+            <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-xs transition-opacity duration-300 ease-out opacity-0" data-archive-drawer-backdrop="true"></div>
+            <div data-archive-drawer-panel="true" class="relative z-10 flex max-h-[86vh] w-full max-w-lg flex-col overflow-hidden rounded-t-[2rem] bg-white shadow-2xl sm:rounded-[2rem] transition-transform duration-300 ease-out transform translate-y-full sm:translate-y-6 sm:scale-95">
 
-            <!-- Modal Body (Scrollable) -->
-            <div class="flex-1 overflow-y-auto p-4 space-y-6">
-                <!-- Search Box -->
-                <div>
-                    <label for="modal-project-search" class="mb-2 block text-xs font-bold text-slate-700">جستجو در پروژه‌ها</label>
-                    <form role="search" method="get" action="<?php echo esc_url(home_url('/')); ?>" class="relative">
-                        <input type="hidden" name="post_type" value="projects" />
-                        <input type="text" id="modal-project-search" name="s" value="<?php echo get_search_query(); ?>" placeholder="نام پروژه، شهر، کارفرما..." class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pr-10 pl-3.5 text-xs font-medium text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none" />
-                        <svg class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                    </form>
-                </div>
-
-                <!-- Mobile Project Types Dropdown -->
-                <?php if (!empty($projectTypes) && !is_wp_error($projectTypes)) : ?>
-                    <div class="ese-filter-dropdown-wrapper space-y-2" data-filter-wrapper="cat-mobile">
-                        <div class="flex items-center justify-between text-xs font-bold text-slate-700">
-                            <span>دسته‌بندی موضوعی</span>
-                            <?php if ($isTypeTax && $currentTerm) : ?>
-                                <a href="<?php echo esc_url(get_post_type_archive_link('projects')); ?>" class="text-[11px] text-rose-600 font-bold">حذف</a>
-                            <?php endif; ?>
+                <!-- Drawer Header -->
+                <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+                    <div class="flex items-center gap-2.5">
+                        <span class="grid h-9 w-9 place-items-center rounded-xl bg-emerald-50 text-emerald-700">
+                            <svg class="h-4.5 w-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+                        </span>
+                        <div>
+                            <h3 class="text-[15px] font-black text-slate-900">فیلتر و دسته‌بندی پروژه‌ها</h3>
+                            <p class="text-[11.5px] font-semibold text-slate-500">انتخاب دسته‌بندی موضوعی یا شهر و استان اجرا</p>
                         </div>
-
-                        <!-- Dropdown Trigger Button -->
-                        <button type="button" class="ese-filter-btn flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 py-2.5 px-3 text-xs font-bold text-slate-800 focus:border-emerald-500 focus:outline-none <?php echo ($isTypeTax && $currentTerm) ? 'border-emerald-500 bg-emerald-50 text-emerald-900 font-extrabold' : ''; ?>" aria-expanded="false" data-dropdown-id="cat-mobile">
-                            <span class="truncate">
-                                <?php if ($isTypeTax && $currentTerm) : ?>
-                                    <?php echo esc_html($currentTerm->name); ?> (<?php echo (int) $currentTerm->count; ?>)
-                                <?php else : ?>
-                                    همه موضوعات پروژه‌ها
-                                <?php endif; ?>
-                            </span>
-                            <svg class="ese-filter-btn-arrow h-4 w-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <?php if ($hasActiveFilters) : ?>
+                            <a href="<?php echo esc_url(get_post_type_archive_link('projects')); ?>" class="inline-flex items-center gap-1 rounded-lg border border-rose-100 bg-rose-50/80 px-2.5 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-100">
+                                <span>پاکسازی</span>
+                            </a>
+                        <?php endif; ?>
+                        <button type="button" data-archive-drawer-close="true" class="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 cursor-pointer" aria-label="بستن پنجره فیلتر">
+                            <svg class="h-4.5 w-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                         </button>
+                    </div>
+                </div>
 
-                        <!-- Dropdown Menu -->
-                        <div id="cat-mobile" class="ese-filter-dropdown-panel">
-                            <div class="relative mb-2">
-                                <input type="text" placeholder="جستجوی دسته..." class="ese-filter-search-box w-full rounded-lg border border-slate-200 bg-slate-50 py-1.5 pr-7 pl-2 text-xs font-bold text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:outline-none" />
-                                <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                <!-- Drawer Body -->
+                <div class="flex-1 space-y-5 overflow-y-auto p-5">
+                    <!-- Search -->
+                    <div>
+                        <label for="project-modal-search" class="mb-2 block text-[12px] font-extrabold text-slate-700">جستجو در پروژه‌ها</label>
+                        <form role="search" method="get" action="<?php echo esc_url(home_url('/')); ?>" class="relative">
+                            <input type="hidden" name="post_type" value="projects" />
+                            <svg class="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                            <input type="search" id="project-modal-search" name="s" value="<?php echo esc_attr(get_search_query()); ?>" placeholder="نام پروژه، شهر، کارفرما..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pr-10 pl-3.5 text-[13px] font-medium text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none" />
+                        </form>
+                    </div>
+
+                    <!-- Project Types (Categories) -->
+                    <?php if (!empty($projectTypes) && !is_wp_error($projectTypes)) : ?>
+                        <div class="ese-drawer-filter-group border-t border-slate-100 pt-4">
+                            <div class="mb-2 flex items-center justify-between">
+                                <span class="text-[12px] font-extrabold text-slate-700">دسته‌بندی موضوعی</span>
+                                <?php if ($isTypeTax && $currentTerm) : ?>
+                                    <a href="<?php echo esc_url(get_post_type_archive_link('projects')); ?>" class="text-[11px] font-bold text-rose-600 hover:underline">حذف فیلتر</a>
+                                <?php endif; ?>
                             </div>
-                            <div class="ese-filter-scrollbar max-h-48 overflow-y-auto space-y-0.5">
-                                <a href="<?php echo esc_url(get_post_type_archive_link('projects')); ?>" class="flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold <?php echo (!$isTypeTax && !$isCityTax) ? 'bg-emerald-50 text-emerald-800 font-extrabold' : 'text-slate-700 hover:bg-slate-50'; ?>">
+                            <div class="relative mb-2">
+                                <input type="text" placeholder="جستجوی موضوع..." class="ese-filter-search-box w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2 pr-8 pl-3 text-[12px] font-bold text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none" />
+                                <svg class="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                            </div>
+                            <div class="ese-filter-scrollbar space-y-1 max-h-56 overflow-y-auto pr-1">
+                                <a href="<?php echo esc_url(get_post_type_archive_link('projects')); ?>" class="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-bold transition-colors <?php echo (!$isTypeTax && !$isCityTax) ? 'border border-emerald-600 bg-emerald-50 text-emerald-800 font-extrabold' : 'text-slate-600 hover:bg-slate-50'; ?>">
                                     <span>همه موضوعات</span>
-                                    <span class="text-[11px] font-mono text-slate-400"><?php echo wp_count_posts('projects')->publish; ?></span>
+                                    <span class="text-[11px] text-slate-400"><?php echo (int) (wp_count_posts('projects')->publish ?? 0); ?></span>
                                 </a>
                                 <?php foreach ($projectTypes as $pType) :
                                     $isActive = ($isTypeTax && $currentTerm && $currentTerm->term_id === $pType->term_id);
                                 ?>
-                                    <a href="<?php echo esc_url(get_term_link($pType)); ?>" class="ese-filter-item flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold <?php echo $isActive ? 'bg-emerald-50 text-emerald-800 font-extrabold' : 'text-slate-700 hover:bg-slate-50'; ?>" data-label="<?php echo esc_attr(mb_strtolower($pType->name)); ?>">
+                                    <a href="<?php echo esc_url(get_term_link($pType)); ?>" class="ese-filter-item flex items-center justify-between rounded-xl px-3 py-2 text-xs font-bold transition-colors <?php echo $isActive ? 'border border-emerald-600 bg-emerald-50 text-emerald-800 font-extrabold' : 'text-slate-600 hover:bg-slate-50'; ?>" data-label="<?php echo esc_attr(mb_strtolower($pType->name)); ?>">
                                         <span class="truncate"><?php echo esc_html($pType->name); ?></span>
-                                        <span class="text-[11px] font-mono rounded bg-slate-100 px-1.5 py-0.5 text-slate-500 shrink-0 mr-1.5"><?php echo esc_html($pType->count); ?></span>
+                                        <span class="text-[11px] text-slate-400 shrink-0 mr-1.5"><?php echo esc_html($pType->count); ?></span>
                                     </a>
                                 <?php endforeach; ?>
                             </div>
                         </div>
+                    <?php endif; ?>
 
-                        <!-- Top Quick Chips (Mobile) -->
-                        <?php if (!empty($topProjectTypes)) : ?>
-                            <div class="mt-2 flex flex-wrap gap-1.5">
-                                <?php foreach ($topProjectTypes as $topP) :
-                                    $isTopActive = ($isTypeTax && $currentTerm && $currentTerm->term_id === $topP->term_id);
-                                ?>
-                                    <a href="<?php echo esc_url(get_term_link($topP)); ?>" class="rounded-lg px-2 py-1 text-[11px] font-bold transition-all <?php echo $isTopActive ? 'bg-emerald-600 text-white font-extrabold' : 'bg-slate-100 text-slate-600 border border-slate-200/60'; ?>">
-                                        <?php echo esc_html($topP->name); ?>
-                                    </a>
-                                <?php endforeach; ?>
-                            </div>
-                        <?php endif; ?>
-                    </div>
-                <?php endif; ?>
-
-                <!-- Mobile Cities Dropdown -->
-                <?php if (!empty($cities) && !is_wp_error($cities)) : ?>
-                    <div class="ese-filter-dropdown-wrapper space-y-2 border-t border-slate-100 pt-4" data-filter-wrapper="city-mobile">
-                        <div class="flex items-center justify-between text-xs font-bold text-slate-700">
-                            <span>شهر و استان</span>
-                            <?php if ($isCityTax && $currentTerm) : ?>
-                                <a href="<?php echo esc_url(get_post_type_archive_link('projects')); ?>" class="text-[11px] text-rose-600 font-bold">حذف</a>
-                            <?php endif; ?>
-                        </div>
-
-                        <!-- Dropdown Trigger Button -->
-                        <button type="button" class="ese-filter-btn flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 py-2.5 px-3 text-xs font-bold text-slate-800 focus:border-emerald-500 focus:outline-none <?php echo ($isCityTax && $currentTerm) ? 'border-emerald-500 bg-emerald-50 text-emerald-900 font-extrabold' : ''; ?>" aria-expanded="false" data-dropdown-id="city-mobile">
-                            <span class="truncate">
+                    <!-- Cities -->
+                    <?php if (!empty($cities) && !is_wp_error($cities)) : ?>
+                        <div class="ese-drawer-filter-group border-t border-slate-100 pt-4">
+                            <div class="mb-2 flex items-center justify-between">
+                                <span class="text-[12px] font-extrabold text-slate-700">شهر و استان</span>
                                 <?php if ($isCityTax && $currentTerm) : ?>
-                                    پروژه‌های <?php echo esc_html($currentTerm->name); ?> (<?php echo (int) $currentTerm->count; ?>)
-                                <?php else : ?>
-                                    همه استان‌ها و شهرها
+                                    <a href="<?php echo esc_url(get_post_type_archive_link('projects')); ?>" class="text-[11px] font-bold text-rose-600 hover:underline">حذف فیلتر</a>
                                 <?php endif; ?>
-                            </span>
-                            <svg class="ese-filter-btn-arrow h-4 w-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                        </button>
-
-                        <!-- Dropdown Menu -->
-                        <div id="city-mobile" class="ese-filter-dropdown-panel">
-                            <div class="relative mb-2">
-                                <input type="text" placeholder="جستجوی شهر..." class="ese-filter-search-box w-full rounded-lg border border-slate-200 bg-slate-50 py-1.5 pr-7 pl-2 text-xs font-bold text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:outline-none" />
-                                <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                             </div>
-                            <div class="ese-filter-scrollbar max-h-48 overflow-y-auto space-y-0.5">
-                                <a href="<?php echo esc_url(get_post_type_archive_link('projects')); ?>" class="flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold <?php echo (!$isTypeTax && !$isCityTax) ? 'bg-emerald-50 text-emerald-800 font-extrabold' : 'text-slate-700 hover:bg-slate-50'; ?>">
+                            <div class="relative mb-2">
+                                <input type="text" placeholder="جستجوی شهر..." class="ese-filter-search-box w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2 pr-8 pl-3 text-[12px] font-bold text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none" />
+                                <svg class="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                            </div>
+                            <div class="ese-filter-scrollbar space-y-1 max-h-56 overflow-y-auto pr-1">
+                                <a href="<?php echo esc_url(get_post_type_archive_link('projects')); ?>" class="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-bold transition-colors <?php echo (!$isTypeTax && !$isCityTax) ? 'border border-emerald-600 bg-emerald-50 text-emerald-800 font-extrabold' : 'text-slate-600 hover:bg-slate-50'; ?>">
                                     <span>همه شهرها</span>
-                                    <span class="text-[11px] font-mono text-slate-400"><?php echo count($cities); ?> شهر</span>
+                                    <span class="text-[11px] text-slate-400"><?php echo count($cities); ?> شهر</span>
                                 </a>
                                 <?php foreach ($cities as $c) :
                                     $isCityActive = ($isCityTax && $currentTerm && $currentTerm->term_id === $c->term_id);
                                 ?>
-                                    <a href="<?php echo esc_url(get_term_link($c)); ?>" class="ese-filter-item flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold <?php echo $isCityActive ? 'bg-emerald-50 text-emerald-800 font-extrabold' : 'text-slate-700 hover:bg-slate-50'; ?>" data-label="<?php echo esc_attr(mb_strtolower($c->name)); ?>">
+                                    <a href="<?php echo esc_url(get_term_link($c)); ?>" class="ese-filter-item flex items-center justify-between rounded-xl px-3 py-2 text-xs font-bold transition-colors <?php echo $isCityActive ? 'border border-emerald-600 bg-emerald-50 text-emerald-800 font-extrabold' : 'text-slate-600 hover:bg-slate-50'; ?>" data-label="<?php echo esc_attr(mb_strtolower($c->name)); ?>">
                                         <span class="truncate">پروژه‌های <?php echo esc_html($c->name); ?></span>
-                                        <span class="text-[11px] font-mono rounded bg-slate-100 px-1.5 py-0.5 text-slate-500 shrink-0 mr-1.5"><?php echo esc_html($c->count); ?></span>
+                                        <span class="text-[11px] text-slate-400 shrink-0 mr-1.5"><?php echo esc_html($c->count); ?></span>
                                     </a>
                                 <?php endforeach; ?>
                             </div>
                         </div>
+                    <?php endif; ?>
+                </div>
 
-                        <!-- Top Quick Chips (Mobile) -->
-                        <?php if (!empty($topCities)) : ?>
-                            <div class="mt-2 flex flex-wrap gap-1.5">
-                                <?php foreach ($topCities as $topC) :
-                                    $isTopCityActive = ($isCityTax && $currentTerm && $currentTerm->term_id === $topC->term_id);
-                                ?>
-                                    <a href="<?php echo esc_url(get_term_link($topC)); ?>" class="rounded-lg px-2 py-1 text-[11px] font-bold transition-all <?php echo $isTopCityActive ? 'bg-emerald-600 text-white font-extrabold' : 'bg-slate-100 text-slate-600 border border-slate-200/60'; ?>">
-                                        <?php echo esc_html($topC->name); ?>
-                                    </a>
-                                <?php endforeach; ?>
-                            </div>
-                        <?php endif; ?>
-                    </div>
-                <?php endif; ?>
-            </div>
-
-            <!-- Modal Footer -->
-            <div class="border-t border-slate-100 p-4 bg-slate-50/70 flex items-center gap-3">
-                <button type="button" id="ese-projects-filter-apply" class="flex-1 rounded-xl bg-emerald-600 py-3 text-center text-xs font-extrabold text-white shadow-md shadow-emerald-600/20 hover:bg-emerald-700 transition-colors">
-                    مشاهده نتایج (<?php echo (int) $totalProjectsCount; ?>)
-                </button>
-                <a href="<?php echo esc_url(get_post_type_archive_link('projects')); ?>" class="rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-xs font-bold text-slate-600 hover:bg-rose-50 hover:text-rose-700 transition-colors">
-                    بازنشانی
-                </a>
+                <!-- Drawer Footer -->
+                <div class="border-t border-slate-100 p-4 bg-slate-50/70 flex items-center gap-3">
+                    <button type="button" data-archive-drawer-close="true" class="flex-1 rounded-xl bg-emerald-700 py-3 text-center text-xs font-extrabold text-white shadow-md shadow-emerald-700/20 hover:bg-emerald-800 transition-colors cursor-pointer">
+                        مشاهده پروژه‌ها (<span data-project-count="true"><?php echo (int) $totalProjectsCount; ?></span>)
+                    </button>
+                    <a href="<?php echo esc_url(get_post_type_archive_link('projects')); ?>" class="rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-xs font-bold text-slate-600 hover:bg-rose-50 hover:text-rose-700 transition-colors cursor-pointer">
+                        بازنشانی فیلترها
+                    </a>
+                </div>
             </div>
         </div>
-    </div>
+
+    </section>
 
     <!-- Bottom CTA Section -->
     <?php if (function_exists('es_is_on') ? es_is_on('arc_prj_cta', true) : true) : ?>
@@ -608,36 +695,7 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query()));
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // 1. Mobile Filter Drawer Open/Close
-    const filterModal = document.getElementById('ese-projects-filter-modal');
-    const openFilterBtn = document.getElementById('ese-open-projects-filter');
-    const closeFilterBtn = document.getElementById('ese-close-projects-filter');
-    const backdropFilter = document.getElementById('ese-projects-filter-backdrop');
-    const applyFilterBtn = document.getElementById('ese-projects-filter-apply');
-
-    if (filterModal && openFilterBtn) {
-        function openFilterDrawer() {
-            filterModal.classList.add('is-active');
-            document.body.classList.add('ese-filter-modal-open');
-        }
-        function closeFilterDrawer() {
-            filterModal.classList.remove('is-active');
-            document.body.classList.remove('ese-filter-modal-open');
-        }
-
-        openFilterBtn.addEventListener('click', openFilterDrawer);
-        if (closeFilterBtn) closeFilterBtn.addEventListener('click', closeFilterDrawer);
-        if (backdropFilter) backdropFilter.addEventListener('click', closeFilterDrawer);
-        if (applyFilterBtn) applyFilterBtn.addEventListener('click', closeFilterDrawer);
-
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape' && filterModal.classList.contains('is-active')) {
-                closeFilterDrawer();
-            }
-        });
-    }
-
-    // 2. Smart Dropdowns (Design 2)
+    // 1. Smart Dropdowns (Desktop Sidebar)
     const dropdownBtns = document.querySelectorAll('.ese-filter-btn');
     const dropdownPanels = document.querySelectorAll('.ese-filter-dropdown-panel');
 
@@ -694,15 +752,15 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // 3. Live search inside each dropdown
+    // 2. Live search inside each dropdown and mobile drawer filter group
     const searchInputs = document.querySelectorAll('.ese-filter-search-box');
     searchInputs.forEach(input => {
         input.addEventListener('input', function() {
             const query = this.value.trim().toLowerCase();
-            const panel = this.closest('.ese-filter-dropdown-panel');
-            if (!panel) return;
+            const container = this.closest('.ese-filter-dropdown-panel, .ese-drawer-filter-group');
+            if (!container) return;
 
-            const items = panel.querySelectorAll('.ese-filter-item');
+            const items = container.querySelectorAll('.ese-filter-item');
             items.forEach(item => {
                 const label = item.getAttribute('data-label') || item.textContent.toLowerCase();
                 if (!query || label.includes(query)) {
@@ -713,6 +771,50 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         });
     });
+
+    // 4. Taxonomy SEO Technical Guide Expand / Collapse Toggle
+    const descCard = document.querySelector('.es-cat-description-card');
+    if (descCard) {
+        const content = descCard.querySelector('.es-cat-desc-content');
+        const wrapper = descCard.querySelector('.es-cat-desc-wrapper');
+        const fade = descCard.querySelector('.es-cat-desc-fade');
+        const toggleBtn = descCard.querySelector('.es-cat-desc-toggle');
+        const toggleText = descCard.querySelector('.es-cat-desc-toggle-text');
+        const toggleIcon = descCard.querySelector('.es-cat-desc-icon');
+        const btnWrap = descCard.querySelector('.es-cat-desc-btn-wrap');
+
+        const COLLAPSED_HEIGHT = 240;
+
+        if (content && wrapper && toggleBtn) {
+            // Check if scrollHeight is actually bigger than collapsed height
+            if (content.scrollHeight <= COLLAPSED_HEIGHT + 40) {
+                wrapper.style.maxHeight = 'none';
+                if (fade) fade.style.display = 'none';
+                if (btnWrap) btnWrap.style.display = 'none';
+            } else {
+                let isExpanded = false;
+                toggleBtn.addEventListener('click', function() {
+                    isExpanded = !isExpanded;
+                    if (isExpanded) {
+                        wrapper.style.maxHeight = (content.scrollHeight + 80) + 'px';
+                        if (fade) fade.style.opacity = '0';
+                        if (btnWrap) btnWrap.classList.add('is-expanded');
+                        if (toggleText) toggleText.textContent = 'بستن و نمایش کمتر';
+                        if (toggleIcon) toggleIcon.classList.add('rotate-180');
+                        toggleBtn.setAttribute('aria-expanded', 'true');
+                    } else {
+                        wrapper.style.maxHeight = COLLAPSED_HEIGHT + 'px';
+                        if (fade) fade.style.opacity = '1';
+                        if (btnWrap) btnWrap.classList.remove('is-expanded');
+                        if (toggleText) toggleText.textContent = 'مشاهده بیشتر و مطالعه راهنما';
+                        if (toggleIcon) toggleIcon.classList.remove('rotate-180');
+                        toggleBtn.setAttribute('aria-expanded', 'false');
+                        descCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
+                });
+            }
+        }
+    }
 });
 </script>
 
