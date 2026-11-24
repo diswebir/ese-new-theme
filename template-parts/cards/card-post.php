@@ -1,6 +1,6 @@
 <?php
 /**
- * Blog Post Card Template Part - Aligned with static-mirror/blog.html reference.
+ * Blog Post Card Template Part - Reusable modular blog post card.
  *
  * @package ErfanSanat\Theme
  */

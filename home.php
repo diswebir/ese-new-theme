@@ -1,6 +1,6 @@
 <?php
 /**
- * Blog Index Template (home.php) - Aligned with static-mirror/blog.html reference
+ * Blog Index Template (home.php) - Native modular blog archive.
  * with 3-post auto-playing hero slider and reference pagination bar.
  *
  * @package ErfanSanat\Theme

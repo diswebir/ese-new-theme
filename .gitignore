@@ -1,20 +1,29 @@
 # Dependencies & Version Control
 node_modules/
-.git/
+vendor/
 
-# Non-runtime development & analysis artifacts
-static-mirror/
-ref-temp/
+# Local / Temporary Development Artifacts
+.ai-workspace/
 scratch/
 temp/
-tests/
-scripts/
-docs/
-agent.md
-bugs.md
+*.tmp
+*.bak
+*.swp
+*.orig
 
-# Packaging & Logs
+# Build & Packaging Outputs
 *.zip
+*.tar.gz
+dist/
+
+# Logs & Environment Files
 *.log
+.env
+.env.*
+
+# OS & Editor Metadata
 .DS_Store
 Thumbs.db
+.idea/
+.vscode/
+*.sublime-*

@@ -1,17 +1,21 @@
-# WordPress Theme Distribution Exclusions
+# WordPress Theme Production Package Exclusions
+# Files/folders listed here are excluded when building a production WP upload ZIP.
+
 .git/
 .gitignore
 .distignore
+.ai-workspace/
 node_modules/
-static-mirror/
-ref-temp/
-scratch/
-temp/
-tests/
-scripts/
+vendor/
+
+# Development Documentation, Plans & Automated Tests
 docs/
+tests/
 agent.md
-bugs.md
+README.md
+CHANGELOG.md
+
+# Packaging, Logs & OS Metadata
 *.zip
 *.log
 .DS_Store

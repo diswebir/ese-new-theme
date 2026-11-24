@@ -3,7 +3,7 @@
  * Single Product Custom Reviews Template Part.
  *
  * Replaces unstyled default comments with a bespoke 2-column reviews interface
- * matching the static-mirror design.
+ * matching the Erfan Sanat design system.
  *
  * @package ErfanSanat\Theme
  */
