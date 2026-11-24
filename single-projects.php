@@ -224,7 +224,7 @@ while (have_posts()) :
         </div>
 
         <!-- 4-Column Metric Stat Strip below Hero -->
-        <div class="relative z-20 bg-white pb-8">
+        <div class="relative z-20 bg-white py-8">
             <div class="mx-auto max-w-7xl px-5 lg:px-8">
                 <div class="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-emerald-100 bg-emerald-100 shadow-[0_24px_50px_-24px_rgba(0,80,40,0.25)] lg:grid-cols-4">
                     <!-- Stat 1: Location -->
