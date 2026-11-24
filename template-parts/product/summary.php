@@ -77,14 +77,19 @@ $reviewsCountDisplay = function_exists('es_to_persian_digits') ? es_to_persian_d
                     </span>
                 </div>
 
-                <?php if ($product && $product->get_price_html()) : ?>
+                <?php
+                $hidePrices = function_exists('es_is_on') && es_is_on('shop_hide_prices', false);
+                if ($product && $product->get_price_html()) :
+                ?>
                     <div class="mt-2 flex flex-wrap items-baseline justify-between gap-2">
                         <div class="text-2xl font-black text-emerald-800">
                             <?php echo $product->get_price_html(); ?>
                         </div>
-                        <span class="rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800">
-                            قیمت مصوب کارخانه
-                        </span>
+                        <?php if (!$hidePrices) : ?>
+                            <span class="rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800">
+                                قیمت مصوب کارخانه
+                            </span>
+                        <?php endif; ?>
                     </div>
                 <?php endif; ?>
             </div>
@@ -167,10 +172,13 @@ $reviewsCountDisplay = function_exists('es_to_persian_digits') ? es_to_persian_d
             </div>
 
             <!-- Trust & Warranty Badges Grid -->
+            <?php
+            $warrantyBadgeText = function_exists('es_opt') ? (es_opt('badge_warranty_text', '') ?: '۲۴ ماه گارانتی') : '۲۴ ماه گارانتی';
+            ?>
             <div class="grid grid-cols-3 gap-2 border-t border-slate-100 pt-5 text-center">
                 <div class="rounded-xl bg-slate-50 p-2.5">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mx-auto h-4.5 w-4.5 text-emerald-600" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>
-                    <div class="mt-1 text-[11px] font-bold text-slate-700">۲۴ ماه گارانتی</div>
+                    <div class="mt-1 text-[11px] font-bold text-slate-700"><?php echo esc_html($warrantyBadgeText); ?></div>
                 </div>
                 <div class="rounded-xl bg-slate-50 p-2.5">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mx-auto h-4.5 w-4.5 text-emerald-600" aria-hidden="true"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"></path><circle cx="12" cy="8" r="6"></circle></svg>

@@ -4,12 +4,6 @@
  *
  * This template can be overridden by copying it to yourtheme/woocommerce/myaccount/my-account.php.
  *
- * HOWEVER, on occasion WooCommerce will need to update template files and you
- * (the theme developer) will need to copy the new files to your theme to
- * maintain compatibility. We try to do this as little as possible, but it does
- * happen. When this occurs the version of the template file will be bumped and
- * the readme will list any important changes.
- *
  * @see     https://woocommerce.com/document/template-structure/
  * @package WooCommerce\Templates
  * @version 3.5.0
@@ -17,84 +11,129 @@
 
 defined('ABSPATH') || exit;
 
-$currentUser  = wp_get_current_user();
-$accountTitle = function_exists('es_opt') ? es_opt('myaccount_title', 'خوش آمدید، ' . ($currentUser->display_name ?: 'کاربر گرامی')) : 'خوش آمدید، ' . ($currentUser->display_name ?: 'کاربر گرامی');
-$accountDesc  = function_exists('es_opt') ? es_opt('myaccount_desc', 'میز کار اختصاصی، سفارش‌ها، استعلام‌های قیمت و اسناد فنی') : 'میز کار اختصاصی، سفارش‌ها، استعلام‌های قیمت و اسناد فنی';
-$supportDesc  = function_exists('es_opt') ? es_opt('myaccount_support_desc', 'در صورت نیاز به پیگیری فوری یا تغییر آدرس باربری با واحد فروش تماس حاصل فرمایید.') : 'در صورت نیاز به پیگیری فوری یا تغییر آدرس باربری با واحد فروش تماس حاصل فرمایید.';
-$logoutUrl    = function_exists('wc_logout_url') ? wc_logout_url() : wp_logout_url(home_url('/'));
+$currentUser   = wp_get_current_user();
+$currentUserId = (int) ($currentUser->ID ?? 0);
+$displayName   = trim((string) ($currentUser->display_name ?: $currentUser->user_login ?: 'کاربر گرامی'));
+$billingOrg    = $currentUserId > 0 ? trim((string) get_user_meta($currentUserId, 'billing_company', true)) : '';
+$orgLabel      = $billingOrg !== '' ? $billingOrg : (function_exists('es_opt') ? es_opt('myaccount_title', 'پرتال مشتریان و سازمان‌ها') : 'پرتال مشتریان و سازمان‌ها');
+$customerCode  = 'ESE-C-' . ($currentUserId > 0 ? (4000 + $currentUserId) : 4000);
+
+// Initials (first character of first & second word if available)
+$nameParts = preg_split('/\s+/u', $displayName, -1, PREG_SPLIT_NO_EMPTY);
+if (!empty($nameParts) && count($nameParts) >= 2) {
+    $initials = mb_substr($nameParts[0], 0, 1) . "\u{200C}" . mb_substr($nameParts[1], 0, 1);
+} else {
+    $initials = mb_substr($displayName, 0, 1) ?: 'E';
+}
+
+$shopUrl           = function_exists('es_wc_shop_url') ? es_wc_shop_url() : home_url('/shop/');
+$inquiryUrl        = function_exists('es_opt') ? es_opt('myaccount_inquiry_url', home_url('/contact/')) : home_url('/contact/');
+$logoutUrl         = function_exists('wc_logout_url') ? wc_logout_url() : wp_logout_url(home_url('/'));
+$supportPhone      = function_exists('es_opt') ? (es_opt('myaccount_support_phone', '') ?: es_opt('phone_factory', '۰۳۱-۹۱۰۹۱۰۱۱')) : '۰۳۱-۹۱۰۹۱۰۱۱';
+$supportPhoneClean = function_exists('es_clean_phone') ? es_clean_phone($supportPhone) : preg_replace('/[^0-9+]/', '', $supportPhone);
+$salesExpertName   = function_exists('es_opt') ? es_opt('sales_manager_name', 'آقای محمدعلی قربانی') : 'آقای محمدعلی قربانی';
+
+$isEndpoint = function_exists('is_wc_endpoint_url') ? is_wc_endpoint_url() : false;
 ?>
 
-<div class="woocommerce es-myaccount-container w-full">
+<div class="woocommerce es-myaccount-container min-h-screen bg-[#f8faf9] pb-16 lg:pb-24" data-account-dashboard="true">
 
-    <!-- Account Header Banner -->
-    <div class="mb-8 rounded-3xl border border-emerald-100 bg-gradient-to-l from-emerald-50 via-white to-white p-6 shadow-xs flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div class="flex items-center gap-4">
-            <div class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-emerald-700 text-xl font-black text-white shadow-sm">
-                <?php echo esc_html(mb_substr($currentUser->display_name ?: 'E', 0, 1)); ?>
-            </div>
-            <div>
-                <h1 class="text-lg font-black text-slate-900 sm:text-xl">
-                    خوش آمدید، <?php echo esc_html($currentUser->display_name ?: 'کاربر گرامی'); ?>
-                </h1>
-                <p class="text-xs text-slate-500 mt-0.5">
-                    <?php echo esc_html($accountDesc); ?>
-                </p>
-            </div>
-        </div>
-
-        <div class="flex items-center gap-2">
-            <a href="<?php echo esc_url($logoutUrl); ?>" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-600 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-                <span>خروج از حساب</span>
-            </a>
-        </div>
-    </div>
-
-    <!-- Two-Column Layout -->
-    <div class="grid items-start gap-6 lg:grid-cols-12 lg:gap-8">
-
-        <!-- Navigation Sidebar (Col 4 on lg, Col 3 on xl) -->
-        <aside class="space-y-4 lg:col-span-4 xl:col-span-3">
-            <div class="rounded-3xl border border-slate-200/90 bg-white p-3.5 sm:p-4 shadow-xs overflow-hidden">
+    <!-- Reference-Matched Account Header -->
+    <header class="border-b border-slate-200/80 bg-white pt-28 pb-8 sm:pb-10 lg:pt-36 lg:pb-12">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <!-- Shared Breadcrumb -->
+            <div class="mb-5">
                 <?php
-                /**
-                 * My Account navigation.
-                 *
-                 * @hooked woocommerce_account_navigation
-                 */
-                do_action('woocommerce_account_navigation');
+                get_template_part('template-parts/common/breadcrumb', null, [
+                    'items' => [
+                        ['label' => 'فروشگاه تجهیزات', 'url' => $shopUrl],
+                        ['label' => 'حساب کاربری و سفارشات'],
+                    ],
+                ]);
                 ?>
             </div>
 
-            <!-- Support Box -->
-            <?php
-            $supportPhone      = function_exists('es_opt') ? (es_opt('myaccount_support_phone', '') ?: es_opt('phone_factory', '۰۳۱-۹۱۰۹۱۰۱۱')) : '۰۳۱-۹۱۰۹۱۰۱۱';
-            $supportPhoneClean = function_exists('es_clean_phone') ? es_clean_phone($supportPhone) : preg_replace('/[^0-9+]/', '', $supportPhone);
-            ?>
-            <div class="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4 text-xs space-y-2">
-                <div class="font-extrabold text-emerald-950 flex items-center gap-1.5">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-emerald-700"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-                    <span>پشتیبانی سفارشات:</span>
+            <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+                <!-- User Identity Block -->
+                <div class="flex items-center gap-4 sm:gap-5">
+                    <div class="grid h-16 w-16 shrink-0 place-items-center rounded-2xl border border-emerald-200/80 bg-emerald-50/70 text-xl font-black text-emerald-800">
+                        <?php echo esc_html($initials); ?>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2.5 text-xs text-slate-500">
+                            <span data-account-display-org="true" class="font-bold text-emerald-800"><?php echo esc_html($orgLabel); ?></span>
+                            <span class="text-slate-300">|</span>
+                            <span dir="ltr" class="font-mono font-bold text-slate-500 tabular-nums"><?php echo esc_html($customerCode); ?></span>
+                            <span class="hidden text-slate-300 sm:inline">|</span>
+                            <span class="hidden font-semibold text-slate-500 sm:inline">تاییدشده سامانه ستاد</span>
+                        </div>
+                        <h1 data-account-display-name="true" class="mt-1.5 text-xl font-black tracking-tight text-slate-950 sm:text-2xl lg:text-3xl">
+                            <?php echo esc_html($displayName); ?>
+                        </h1>
+                    </div>
                 </div>
-                <p class="text-slate-600 leading-5"><?php echo esc_html($supportDesc); ?></p>
-                <a href="tel:<?php echo esc_attr($supportPhoneClean); ?>" class="font-black text-emerald-800 block hover:underline"><?php echo esc_html($supportPhone); ?></a>
-            </div>
-        </aside>
 
-        <!-- Account Content (Col 8 on lg, Col 9 on xl) -->
-        <main class="lg:col-span-8 xl:col-span-9 min-w-0">
-            <div class="woocommerce-MyAccount-content rounded-3xl border border-slate-200/90 bg-white shadow-xs">
-                <?php
-                /**
-                 * My Account content.
-                 *
-                 * @hooked woocommerce_account_content
-                 */
-                do_action('woocommerce_account_content');
-                ?>
+                <!-- Header Quick Action Buttons -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <a href="<?php echo esc_url($shopUrl); ?>" class="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3 text-xs font-extrabold text-slate-700 transition-all hover:border-emerald-300 hover:text-emerald-800 whitespace-nowrap">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-emerald-700" aria-hidden="true"><path d="M16 10a4 4 0 0 1-8 0"></path><path d="M3.103 6.034h17.794"></path><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"></path></svg>
+                        <span>فروشگاه محصولات</span>
+                    </a>
+                    <a href="<?php echo esc_url($inquiryUrl); ?>" class="inline-flex items-center gap-2 rounded-2xl bg-emerald-700 px-5 py-3 text-xs font-extrabold text-white shadow-xs transition-all hover:bg-emerald-800 whitespace-nowrap">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+                        <span>ثبت استعلام قیمت جدید</span>
+                    </a>
+                    <a href="<?php echo esc_url($logoutUrl); ?>" class="inline-flex items-center gap-1.5 rounded-2xl border border-rose-200/80 bg-rose-50/50 px-4 py-3 text-xs font-extrabold text-rose-700 transition-colors hover:bg-rose-100 whitespace-nowrap" title="خروج از حساب کاربری">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                        <span>خروج</span>
+                    </a>
+                </div>
             </div>
-        </main>
+        </div>
+    </header>
 
+    <!-- Main 12-Column Dashboard Body -->
+    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+        <div class="grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
+
+            <!-- Sidebar Navigation (Col 3) -->
+            <aside class="lg:col-span-3 lg:sticky lg:top-28">
+                <div class="rounded-3xl border border-slate-200/80 bg-white p-3.5 sm:p-5 shadow-2xs">
+                    <div class="mb-3 hidden px-3 text-[11px] font-extrabold text-slate-400 lg:block">
+                        مدیریت حساب و سفارش‌ها
+                    </div>
+
+                    <?php do_action('woocommerce_account_navigation'); ?>
+
+                    <!-- Dedicated Sales Expert Card -->
+                    <div class="mt-6 hidden border-t border-slate-100 pt-6 lg:block">
+                        <div class="rounded-2xl bg-[#f8faf9] p-5">
+                            <div class="text-[11px] font-bold text-slate-400">کارشناس فروش اختصاصی شما</div>
+                            <div class="mt-1.5 text-xs font-black text-slate-900"><?php echo esc_html($salesExpertName); ?></div>
+                            <div dir="ltr" class="mt-1 text-right text-xs font-medium text-slate-500 tabular-nums"><?php echo esc_html($supportPhone); ?></div>
+                            <a href="tel:<?php echo esc_attr($supportPhoneClean); ?>" class="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-extrabold text-emerald-800 transition-colors hover:border-emerald-300 hover:bg-emerald-50/50">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 text-emerald-600" aria-hidden="true"><path d="M13 2a9 9 0 0 1 9 9"></path><path d="M13 6a5 5 0 0 1 5 5"></path><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"></path></svg>
+                                <span>تماس مستقیم با کارخانه</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Account Content (Col 9) -->
+            <div class="lg:col-span-9 min-w-0">
+                <?php if ($isEndpoint) : ?>
+                    <div class="woocommerce-MyAccount-content rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-2xs">
+                        <?php do_action('woocommerce_account_content'); ?>
+                    </div>
+                <?php else : ?>
+                    <div class="woocommerce-MyAccount-content">
+                        <?php do_action('woocommerce_account_content'); ?>
+                    </div>
+                <?php endif; ?>
+            </div>
+
+        </div>
     </div>
 
 </div>

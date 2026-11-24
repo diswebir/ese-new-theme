@@ -11,7 +11,7 @@ $kicker     = function_exists('es_opt') ? es_opt('branches_kicker', 'مراجع�
 $title      = function_exists('es_opt') ? es_opt('branches_title', 'نشانی کارخانه و دفتر مرکزی اصفهان') : 'نشانی کارخانه و دفتر مرکزی اصفهان';
 $address    = function_exists('es_opt') ? (es_opt('branches_address') ?: es_opt('address_factory', 'اصفهان، شهرستان خمینی‌شهر، شهرک صنعتی برق و الکترونیک، بلوار الکترونیک، فرعی دوم، پلاک ۱۱۹')) : 'اصفهان، شهرستان خمینی‌شهر، شهرک صنعتی برق و الکترونیک، بلوار الکترونیک، فرعی دوم، پلاک ۱۱۹';
 $postalCode = function_exists('es_opt') ? es_opt('postal_code_factory', '۸۴۱۸۱۴۸۶۷۸') : '۸۴۱۸۱۴۸۶۷۸';
-$mapUrl     = function_exists('es_opt') ? es_opt('factory_map_url', home_url('/contact/')) : home_url('/contact/');
+$mapUrl     = function_exists('es_opt') ? es_opt('factory_map_url', es_get_page_url('contact')) : es_get_page_url('contact');
 $branchRows = function_exists('es_rows') ? es_rows('branches') : [];
 ?>
 <section aria-label="موقعیت کارخانه روی نقشه و پشتیبانی فنی عرفان صنعت" class="mx-auto max-w-[1300px] px-4 pt-2 pb-16 sm:px-6 sm:pb-20 lg:px-8">

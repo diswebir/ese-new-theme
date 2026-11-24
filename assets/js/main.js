@@ -594,20 +594,48 @@
   function initArchiveDrawer(archiveRoot) {
     var drawer = archiveRoot.querySelector('[data-archive-drawer="true"]');
     if (!drawer) return;
+    if (drawer.getAttribute("data-drawer-ready") === "true") return;
+    drawer.setAttribute("data-drawer-ready", "true");
 
     var openBtns = archiveRoot.querySelectorAll('[data-archive-drawer-open="true"]');
     var closeBtns = archiveRoot.querySelectorAll('[data-archive-drawer-close="true"]');
     var backdrop = archiveRoot.querySelector('[data-archive-drawer-backdrop="true"]');
+    var panel = drawer.querySelector('[data-archive-drawer-panel="true"]') || drawer.querySelector(".relative.z-10");
+    var isClosing = false;
 
     function setOpen(openState) {
       if (openState) {
+        isClosing = false;
         drawer.classList.remove("hidden");
         drawer.classList.add("flex");
         document.body.style.overflow = "hidden";
+        requestAnimationFrame(function () {
+          if (backdrop) {
+            backdrop.classList.remove("opacity-0");
+            backdrop.classList.add("opacity-100");
+          }
+          if (panel) {
+            panel.classList.remove("translate-y-full", "sm:translate-y-6", "sm:scale-95");
+            panel.classList.add("translate-y-0", "sm:translate-y-0", "sm:scale-100");
+          }
+        });
       } else {
-        drawer.classList.add("hidden");
-        drawer.classList.remove("flex");
+        isClosing = true;
+        if (backdrop) {
+          backdrop.classList.remove("opacity-100");
+          backdrop.classList.add("opacity-0");
+        }
+        if (panel) {
+          panel.classList.remove("translate-y-0", "sm:translate-y-0", "sm:scale-100");
+          panel.classList.add("translate-y-full", "sm:translate-y-6", "sm:scale-95");
+        }
         document.body.style.overflow = "";
+        setTimeout(function () {
+          if (isClosing) {
+            drawer.classList.add("hidden");
+            drawer.classList.remove("flex");
+          }
+        }, 300);
       }
     }
 
@@ -885,6 +913,7 @@
   function initProductsArchive() {
     var archive = document.querySelector("[data-products-archive]");
     if (!archive) return;
+    if (archive.getAttribute("data-filters-ready") === "true") return;
 
     initArchiveDrawer(archive);
 
@@ -1129,7 +1158,7 @@
      ─────────────────────────────────────────────── */
   function initProductDetailAndFaqs() {
     var tabsContainer = document.querySelector('[data-prod-tabs-container="true"]');
-    if (tabsContainer) {
+    if (tabsContainer && !tabsContainer.querySelector('.es-pdp-tab-btn')) {
       var tabBtns = tabsContainer.querySelectorAll("[data-prod-tab-btn]");
       var tabPanels = tabsContainer.querySelectorAll("[data-prod-tab-panel]");
 
@@ -1222,7 +1251,7 @@
             }
             for (var ic = 0; ic < allIcons.length; ic++) {
               allIcons[ic].classList.remove("bg-emerald-800", "text-white", "rotate-45", "shadow-sm");
-              allIcons[ic].classList.add("bg-emerald-50", "text-emerald-700");
+              allIcons[ic].classList.add("bg-emerald-50", "text-emerald-700", "group-hover:bg-emerald-100", "group-hover:text-emerald-800");
               allIcons[ic].classList.remove("bg-emerald-100", "text-emerald-800");
             }
             for (var tg = 0; tg < allToggles.length; tg++) {
@@ -1236,7 +1265,7 @@
               this.setAttribute("aria-expanded", "true");
               if (icon) {
                 icon.classList.add("bg-emerald-800", "text-white", "rotate-45", "shadow-sm");
-                icon.classList.remove("bg-emerald-50", "text-emerald-700", "bg-emerald-100", "text-emerald-800");
+                icon.classList.remove("bg-emerald-50", "text-emerald-700", "bg-emerald-100", "text-emerald-800", "group-hover:bg-emerald-100", "group-hover:text-emerald-800");
               }
             }
           });
@@ -1648,46 +1677,151 @@
      14. Mega-Menu Tabs, Mobile Accordions & Live AJAX Search
      ─────────────────────────────────────────────── */
   function initMegaMenuAndSearch() {
-    // 14a. Desktop Mega-Menu Triggers (Hover + Click)
+    // 14a. Desktop Mega-Menu Triggers (Hover + Click + Escape + Outside Click)
     var headerEl = document.querySelector('[data-navbar-header="true"]');
+    var navEl = headerEl ? headerEl.querySelector('nav[aria-label="منوی اصلی"]') : null;
+    var triggerMode = navEl ? (navEl.getAttribute("data-mega-trigger-mode") || "hover_click") : "hover_click";
+    var megaBackdrop = document.querySelector('[data-mega-backdrop-overlay="true"]');
     var desktopTriggers = document.querySelectorAll("[data-desktop-mega-trigger]");
     var desktopPanels = document.querySelectorAll("[data-desktop-mega-panel]");
 
     function setDesktopMegaMenu(activeKey) {
+      var anyOpen = false;
       for (var t = 0; t < desktopTriggers.length; t++) {
         var trig = desktopTriggers[t];
         var key = trig.getAttribute("data-desktop-mega-trigger");
         var isAct = key === activeKey;
         trig.setAttribute("aria-expanded", String(isAct));
+        var chev = trig.querySelector("[data-desktop-mega-chevron]");
+        if (chev) {
+          if (isAct) chev.classList.add("rotate-180");
+          else chev.classList.remove("rotate-180");
+        }
       }
       for (var p = 0; p < desktopPanels.length; p++) {
         var panel = desktopPanels[p];
         var pKey = panel.getAttribute("data-desktop-mega-panel");
         if (pKey === activeKey) {
+          anyOpen = true;
+          panel.classList.add("es-mega-open", "visible", "translate-y-0", "opacity-100");
           panel.classList.remove("invisible", "translate-y-1", "opacity-0");
-          panel.classList.add("visible", "translate-y-0", "opacity-100");
         } else {
+          panel.classList.remove("es-mega-open", "visible", "translate-y-0", "opacity-100");
           panel.classList.add("invisible", "translate-y-1", "opacity-0");
-          panel.classList.remove("visible", "translate-y-0", "opacity-100");
+        }
+      }
+      if (megaBackdrop) {
+        if (anyOpen) {
+          megaBackdrop.classList.remove("hidden");
+          megaBackdrop.classList.add("block");
+        } else {
+          megaBackdrop.classList.add("hidden");
+          megaBackdrop.classList.remove("block");
         }
       }
     }
 
     for (var d = 0; d < desktopTriggers.length; d++) {
-      desktopTriggers[d].addEventListener("mouseenter", function () {
-        setDesktopMegaMenu(this.getAttribute("data-desktop-mega-trigger"));
-      });
+      if (triggerMode !== "click_only") {
+        desktopTriggers[d].addEventListener("mouseenter", function () {
+          setDesktopMegaMenu(this.getAttribute("data-desktop-mega-trigger"));
+        });
+      }
       desktopTriggers[d].addEventListener("click", function (e) {
+        var clickBehavior = this.getAttribute("data-mega-parent-click") || "toggle";
+        if (clickBehavior === "navigate" && this.tagName === "A") {
+          return;
+        }
         e.preventDefault();
         var key = this.getAttribute("data-desktop-mega-trigger");
         var isAlreadyOpen = this.getAttribute("aria-expanded") === "true";
         setDesktopMegaMenu(isAlreadyOpen ? null : key);
       });
     }
-    if (headerEl) {
+
+    // Close open mega menu when hovering plain top-level links inside nav
+    if (navEl) {
+      var plainLinks = navEl.querySelectorAll(":scope > a");
+      for (var pl = 0; pl < plainLinks.length; pl++) {
+        plainLinks[pl].addEventListener("mouseenter", function () {
+          setDesktopMegaMenu(null);
+        });
+      }
+    }
+
+    if (headerEl && triggerMode !== "click_only") {
       headerEl.addEventListener("mouseleave", function () {
         setDesktopMegaMenu(null);
       });
+    }
+
+    // Close mega menu on Escape key or clicking outside header
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" || e.keyCode === 27) {
+        setDesktopMegaMenu(null);
+      }
+    });
+    document.addEventListener("click", function (e) {
+      if (headerEl && !headerEl.contains(e.target)) {
+        setDesktopMegaMenu(null);
+      }
+    });
+    if (megaBackdrop) {
+      megaBackdrop.addEventListener("click", function () {
+        setDesktopMegaMenu(null);
+      });
+    }
+
+    // 14a-2. Scoped Dynamic Desktop Mega-Menu Tabs
+    var scopedDesktopMenus = document.querySelectorAll("[data-mega-tabs-scope]");
+    for (var sm = 0; sm < scopedDesktopMenus.length; sm++) {
+      (function (scopeEl) {
+        var tabs = scopeEl.querySelectorAll("[data-mega-tab]");
+        var panels = scopeEl.querySelectorAll("[data-mega-tab-panel]");
+        function activateScopedTab(idxStr) {
+          for (var i = 0; i < tabs.length; i++) {
+            var btn = tabs[i];
+            var isAct = btn.getAttribute("data-mega-tab") === idxStr;
+            var iconWrap = btn.querySelector("[data-mega-tab-icon]");
+            if (isAct) {
+              btn.classList.add("bg-white", "text-emerald-950", "shadow-2xs", "ring-1", "ring-emerald-200");
+              btn.classList.remove("text-slate-700", "hover:bg-white/70");
+              if (iconWrap) {
+                iconWrap.classList.add("bg-emerald-700", "text-white");
+                iconWrap.classList.remove("bg-emerald-50", "text-emerald-700");
+              }
+            } else {
+              btn.classList.remove("bg-white", "text-emerald-950", "shadow-2xs", "ring-1", "ring-emerald-200");
+              btn.classList.add("text-slate-700", "hover:bg-white/70");
+              if (iconWrap) {
+                iconWrap.classList.remove("bg-emerald-700", "text-white");
+                iconWrap.classList.add("bg-emerald-50", "text-emerald-700");
+              }
+            }
+          }
+          for (var j = 0; j < panels.length; j++) {
+            var pnl = panels[j];
+            if (pnl.getAttribute("data-mega-tab-panel") === idxStr) {
+              pnl.classList.remove("hidden");
+              pnl.classList.add("block");
+            } else {
+              pnl.classList.add("hidden");
+              pnl.classList.remove("block");
+            }
+          }
+        }
+        for (var t = 0; t < tabs.length; t++) {
+          tabs[t].addEventListener("mouseenter", function () {
+            activateScopedTab(this.getAttribute("data-mega-tab"));
+          });
+          tabs[t].addEventListener("click", function () {
+            activateScopedTab(this.getAttribute("data-mega-tab"));
+          });
+          tabs[t].addEventListener("focus", function () {
+            activateScopedTab(this.getAttribute("data-mega-tab"));
+          });
+        }
+      })(scopedDesktopMenus[sm]);
     }
 
     // 14b. Products Mega-Menu Tab Switching (Desktop)
@@ -1764,6 +1898,8 @@
     }
 
     // 14d. Mobile Off-Canvas Accordion Sections & Mobile Mega-Menu Inner Tabs
+    var mobileAccContainer = document.querySelector("[data-mobile-accordion-mode]");
+    var mobileAccMode = mobileAccContainer ? (mobileAccContainer.getAttribute("data-mobile-accordion-mode") || "single") : "single";
     var mobileAccBtns = document.querySelectorAll("[data-mobile-acc-btn]");
     for (var a = 0; a < mobileAccBtns.length; a++) {
       mobileAccBtns[a].addEventListener("click", function () {
@@ -1772,6 +1908,23 @@
         var icon = this.querySelector("[data-mobile-acc-icon]");
         if (!panel) return;
         var isHidden = panel.classList.contains("hidden");
+
+        if (isHidden && mobileAccMode === "single") {
+          for (var ob = 0; ob < mobileAccBtns.length; ob++) {
+            var otherBtn = mobileAccBtns[ob];
+            if (otherBtn === this) continue;
+            var otherKey = otherBtn.getAttribute("data-mobile-acc-btn");
+            var otherPanel = document.querySelector('[data-mobile-acc-panel="' + otherKey + '"]');
+            var otherIcon = otherBtn.querySelector("[data-mobile-acc-icon]");
+            if (otherPanel) {
+              otherPanel.classList.add("hidden");
+              otherPanel.classList.remove("flex");
+            }
+            otherBtn.setAttribute("aria-expanded", "false");
+            if (otherIcon) otherIcon.classList.remove("rotate-180");
+          }
+        }
+
         if (isHidden) {
           panel.classList.remove("hidden");
           panel.classList.add("flex");
@@ -1784,6 +1937,45 @@
           if (icon) icon.classList.remove("rotate-180");
         }
       });
+    }
+
+    // Scoped Dynamic Mobile Mega-Menu Inner Tabs
+    var scopedMobileMenus = document.querySelectorAll("[data-mobile-tabs-scope]");
+    for (var mm = 0; mm < scopedMobileMenus.length; mm++) {
+      (function (scopeEl) {
+        var mTabs = scopeEl.querySelectorAll("[data-mobile-mega-tab]");
+        var mPanels = scopeEl.querySelectorAll("[data-mobile-mega-panel]");
+        for (var mt = 0; mt < mTabs.length; mt++) {
+          mTabs[mt].addEventListener("click", function () {
+            var idxStr = this.getAttribute("data-mobile-mega-tab");
+            for (var b = 0; b < mTabs.length; b++) {
+              var tb = mTabs[b];
+              if (tb.getAttribute("data-mobile-mega-tab") === idxStr) {
+                tb.classList.add("border-emerald-600", "bg-emerald-700", "text-white");
+                tb.classList.remove("border-slate-200", "bg-white", "text-slate-700");
+              } else {
+                tb.classList.remove("border-emerald-600", "bg-emerald-700", "text-white");
+                tb.classList.add("border-slate-200", "bg-white", "text-slate-700");
+              }
+            }
+            for (var p = 0; p < mPanels.length; p++) {
+              var pnl = mPanels[p];
+              var gridMode = pnl.getAttribute("data-mobile-panel-grid") || "list";
+              if (pnl.getAttribute("data-mobile-mega-panel") === idxStr) {
+                pnl.classList.remove("hidden");
+                if (gridMode === "grid") {
+                  pnl.classList.add("grid", "grid-cols-2", "gap-1");
+                } else {
+                  pnl.classList.add("space-y-1", "block");
+                }
+              } else {
+                pnl.classList.add("hidden");
+                pnl.classList.remove("block", "grid", "grid-cols-2", "gap-1", "space-y-1");
+              }
+            }
+          });
+        }
+      })(scopedMobileMenus[mm]);
     }
 
     // Mobile Products Mega-Menu Group Tabs

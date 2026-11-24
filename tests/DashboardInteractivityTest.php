@@ -29,55 +29,55 @@ $content = file_exists($dashboardPath) ? file_get_contents($dashboardPath) : '';
 $wcCssPath = dirname(__DIR__) . '/assets/css/woocommerce-custom.css';
 $wcCss = file_exists($wcCssPath) ? file_get_contents($wcCssPath) : '';
 
-// 1. Metric card 1 (Total orders) is a clickable link
-$m1Clickable = (bool) preg_match('/<a[^>]+orders[^>]+>.*?کل سفارش‌ها/su', $content);
+// 1. Metric card 1 (Orders) is a clickable link
+$m1Clickable = (bool) preg_match('/<a[^>]+ordersUrl[^>]+>.*?سفارش‌های خرید آنلاین/su', $content);
 $check(
     $m1Clickable,
     'GATE-1',
-    "Metric Card 1 (کل سفارش‌ها) is a clickable link (<a>) pointing to orders endpoint"
+    "Metric Card 1 (سفارش‌های خرید آنلاین) is a clickable link (<a>) pointing to orders endpoint"
 );
 
-// 2. Metric card 2 (Active orders) is a clickable link
-$m2Clickable = (bool) preg_match('/<a[^>]+orders[^>]+>.*?سفارش‌های در جریان/su', $content);
+// 2. Metric card 2 (Inquiries RFQ) is a clickable tab jump button
+$m2Clickable = (bool) preg_match('/<button[^>]+data-account-jump-tab="inquiries"[^>]*>.*?استعلام‌ها و پیش‌فاکتور/su', $content);
 $check(
     $m2Clickable,
     'GATE-2',
-    "Metric Card 2 (سفارش‌های در جریان) is a clickable link (<a>) pointing to orders endpoint"
+    "Metric Card 2 (استعلام‌ها و پیش‌فاکتور) is an interactive tab jump button"
 );
 
-// 3. Metric card 3 (Downloads) is a clickable link
-$m3Clickable = (bool) preg_match('/<a[^>]+downloads[^>]+>.*?اسناد فنی و کاتالوگ/su', $content);
+// 3. Metric card 3 (Warranty) is a clickable tab jump button
+$m3Clickable = (bool) preg_match('/<button[^>]+data-account-jump-tab="warranty"[^>]*>.*?ضمانت‌نامه و سریال/su', $content);
 $check(
     $m3Clickable,
     'GATE-3',
-    "Metric Card 3 (اسناد فنی و کاتالوگ) is a clickable link (<a>) pointing to downloads endpoint"
+    "Metric Card 3 (ضمانت‌نامه و سریال) is an interactive tab jump button"
 );
 
 // 4. Metric card 4 (Shipping Destination) is a clickable link
-$m4Clickable = (bool) preg_match('/<a[^>]+edit-address[^>]+>.*?مقصد تحویل بار/su', $content);
+$m4Clickable = (bool) preg_match('/<a[^>]+addressUrl[^>]+>.*?مقصد تحویل بار/su', $content);
 $check(
     $m4Clickable,
     'GATE-4',
     "Metric Card 4 (مقصد تحویل بار) is a clickable link (<a>) pointing to edit-address endpoint"
 );
 
-// 5. Section heading is "دسترسی سریع"
-$hasQuickAccessTitle = str_contains($content, 'دسترسی سریع') && !str_contains($content, 'دسترسی‌های سریع مهندسی و بازرگانی');
+// 5. Reference 4-step factory order tracker exists
+$hasQuickAccessTitle = str_contains($content, 'رهگیری لحظه‌ای آخرین سفارش در کارخانه') && !str_contains($content, 'دسترسی‌های سریع مهندسی و بازرگانی');
 $check(
     $hasQuickAccessTitle,
     'GATE-5',
-    "Quick actions section heading is updated from 'دسترسی‌های سریع مهندسی و بازرگانی' to 'دسترسی سریع'"
+    "Dashboard renders reference 4-step factory order tracker heading"
 );
 
 // 6. Elimination of uncompiled Tailwind classes (border-sky-100, border-teal-100, hover:bg-slate-900)
 $hasNoBrokenClasses = !str_contains($content, 'border-sky-100') &&
                       !str_contains($content, 'border-teal-100') &&
                       !str_contains($content, 'hover:bg-slate-900') &&
-                      str_contains($content, 'es-quick-action-card');
+                      str_contains($content, 'es-account-metrics');
 $check(
     $hasNoBrokenClasses,
     'GATE-6',
-    "Quick action cards eliminate uncompiled Tailwind utility classes and use unified .es-quick-action-card"
+    "Dashboard eliminates uncompiled Tailwind utility classes and uses .es-account-metrics"
 );
 
 // 7. Dedicated explicit CSS in woocommerce-custom.css for quick action cards

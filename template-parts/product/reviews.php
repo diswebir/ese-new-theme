@@ -149,19 +149,20 @@ if (empty($comments)) {
                     <div class="mt-2.5 flex items-center justify-center gap-2" role="radiogroup" aria-label="انتخاب تعداد ستاره از ۱ تا ۵">
                         <?php
                         $ratingLabels = [
-                            1 => '۱ ستاره (ضعیف)',
-                            2 => '۲ ستاره (متوسط)',
-                            3 => '۳ ستاره (خوب)',
-                            4 => '۴ ستاره (خیلی خوب)',
-                            5 => '۵ ستاره (عالی و درجه یک)',
+                            1 => '۱ از ۵ ستاره (ضعیف)',
+                            2 => '۲ از ۵ ستاره (متوسط)',
+                            3 => '۳ از ۵ ستاره (خوب)',
+                            4 => '۴ از ۵ ستاره (خیلی خوب)',
+                            5 => '۵ از ۵ ستاره (عالی و درجه یک)',
                         ];
                         for ($r = 1; $r <= 5; $r++) :
+                            $rFa = function_exists('es_fa_num') ? es_fa_num($r) : (string) $r;
                         ?>
-                            <button type="button" class="group/star flex flex-col items-center gap-1 rounded-xl border border-slate-100 bg-slate-50/70 px-2.5 py-2 transition-all hover:border-amber-300 hover:bg-amber-50/60 cursor-pointer es-review-star-btn" data-star-value="<?php echo $r; ?>" data-star-label="<?php echo esc_attr($r . ' از ۵ ستاره (' . $ratingLabels[$r] . ')'); ?>" aria-label="<?php echo esc_attr($ratingLabels[$r]); ?>">
+                            <button type="button" class="group/star flex flex-col items-center gap-1 rounded-xl border border-amber-300 bg-amber-50/60 px-2.5 py-2 transition-all hover:border-amber-300 hover:bg-amber-50/60 cursor-pointer es-review-star-btn" data-star-value="<?php echo $r; ?>" data-star-label="<?php echo esc_attr($ratingLabels[$r]); ?>" aria-label="<?php echo esc_attr($ratingLabels[$r]); ?>">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 transition-transform group-hover/star:scale-110 fill-amber-400 text-amber-400 es-star-icon" aria-hidden="true">
                                     <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
                                 </svg>
-                                <span class="text-[10px] font-black text-slate-500 tabular-nums"><?php echo $r; ?></span>
+                                <span class="text-[10px] font-black text-slate-600 tabular-nums"><?php echo esc_html($rFa); ?></span>
                             </button>
                         <?php endfor; ?>
                     </div>

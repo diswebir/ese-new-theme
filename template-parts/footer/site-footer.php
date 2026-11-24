@@ -49,14 +49,14 @@ $workingHours = es_option('working_hours', 'شنبه تا پنجشنبه — ۷ 
             <div class="lg:col-span-2">
                 <h3 class="mb-4 text-sm font-extrabold text-slate-900"><?php esc_html_e('دسترسی سریع', 'erfansanat'); ?></h3>
                 <ul class="space-y-2.5 text-[13px] text-slate-600">
-                    <li><a href="<?php echo esc_url(function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/')); ?>" class="transition-colors hover:text-emerald-700"><?php esc_html_e('فروشگاه محصولات', 'erfansanat'); ?></a></li>
-                    <li><a href="<?php echo esc_url(get_post_type_archive_link('projects') ?: home_url('/projects/')); ?>" class="transition-colors hover:text-emerald-700"><?php esc_html_e('پروژه‌های اجراشده', 'erfansanat'); ?></a></li>
-                    <li><a href="<?php echo esc_url(home_url('/services/')); ?>" class="transition-colors hover:text-emerald-700"><?php esc_html_e('خدمات نورپردازی', 'erfansanat'); ?></a></li>
-                    <li><a href="<?php echo esc_url(home_url('/licenses-and-honors/')); ?>" class="transition-colors hover:text-emerald-700"><?php esc_html_e('مجوزها و افتخارات', 'erfansanat'); ?></a></li>
-                    <li><a href="<?php echo esc_url(home_url('/faq/')); ?>" class="transition-colors hover:text-emerald-700"><?php esc_html_e('سوالات متداول', 'erfansanat'); ?></a></li>
-                    <li><a href="<?php echo esc_url(home_url('/refund_returns/')); ?>" class="transition-colors hover:text-emerald-700"><?php esc_html_e('شرایط گارانتی محصولات', 'erfansanat'); ?></a></li>
-                    <li><a href="<?php echo esc_url(home_url('/recruitment/')); ?>" class="transition-colors hover:text-emerald-700"><?php esc_html_e('فرصت‌های شغلی و استخدام', 'erfansanat'); ?></a></li>
-                    <li><a href="<?php echo esc_url(get_permalink(get_option('page_for_posts')) ?: home_url('/blog/')); ?>" class="transition-colors hover:text-emerald-700"><?php esc_html_e('اخبار و مقالات', 'erfansanat'); ?></a></li>
+                    <li><a href="<?php echo esc_url(es_get_page_url('shop')); ?>" class="transition-colors hover:text-emerald-700"><?php esc_html_e('فروشگاه محصولات', 'erfansanat'); ?></a></li>
+                    <li><a href="<?php echo esc_url(es_get_page_url('projects')); ?>" class="transition-colors hover:text-emerald-700"><?php esc_html_e('پروژه‌های اجراشده', 'erfansanat'); ?></a></li>
+                    <li><a href="<?php echo esc_url(es_get_page_url('services')); ?>" class="transition-colors hover:text-emerald-700"><?php esc_html_e('خدمات نورپردازی', 'erfansanat'); ?></a></li>
+                    <li><a href="<?php echo esc_url(es_get_page_url('licenses')); ?>" class="transition-colors hover:text-emerald-700"><?php esc_html_e('مجوزها و افتخارات', 'erfansanat'); ?></a></li>
+                    <li><a href="<?php echo esc_url(es_get_page_url('faq')); ?>" class="transition-colors hover:text-emerald-700"><?php esc_html_e('سوالات متداول', 'erfansanat'); ?></a></li>
+                    <li><a href="<?php echo esc_url(es_get_page_url('warranty')); ?>" class="transition-colors hover:text-emerald-700"><?php esc_html_e('شرایط گارانتی محصولات', 'erfansanat'); ?></a></li>
+                    <li><a href="<?php echo esc_url(es_get_page_url('recruitment')); ?>" class="transition-colors hover:text-emerald-700"><?php esc_html_e('فرصت‌های شغلی و استخدام', 'erfansanat'); ?></a></li>
+                    <li><a href="<?php echo esc_url(es_get_page_url('blog')); ?>" class="transition-colors hover:text-emerald-700"><?php esc_html_e('اخبار و مقالات', 'erfansanat'); ?></a></li>
                 </ul>
             </div>
 

@@ -177,11 +177,12 @@ class FormHandler {
             return;
         }
 
-        $name    = isset($_POST['name']) ? sanitize_text_field(wp_unslash($_POST['name'])) : '';
-        $phone   = isset($_POST['phone']) ? sanitize_text_field(wp_unslash($_POST['phone'])) : '';
-        $subject = isset($_POST['subject']) ? sanitize_text_field(wp_unslash($_POST['subject'])) : __('تماس با ما', 'erfansanat');
-        $message = isset($_POST['message']) ? sanitize_textarea_field(wp_unslash($_POST['message'])) : '';
-        $email   = isset($_POST['email']) ? sanitize_email(wp_unslash($_POST['email'])) : '';
+        $name         = isset($_POST['name']) ? sanitize_text_field(wp_unslash($_POST['name'])) : '';
+        $phone        = isset($_POST['phone']) ? sanitize_text_field(wp_unslash($_POST['phone'])) : '';
+        $organization = isset($_POST['organization']) ? sanitize_text_field(wp_unslash($_POST['organization'])) : '';
+        $subject      = isset($_POST['subject']) && $_POST['subject'] !== '' ? sanitize_text_field(wp_unslash($_POST['subject'])) : __('تماس با ما', 'erfansanat');
+        $message      = isset($_POST['message']) ? sanitize_textarea_field(wp_unslash($_POST['message'])) : '';
+        $email        = isset($_POST['email']) ? sanitize_email(wp_unslash($_POST['email'])) : '';
 
         if (empty($name) || empty($phone) || empty($message)) {
             wp_send_json_error(['message' => __('لطفاً تمام فیلدهای الزامی (نام، شماره تماس و شرح درخواست) را تکمیل فرمایید.', 'erfansanat')], 400);
@@ -202,6 +203,7 @@ class FormHandler {
         update_post_meta($postId, '_es_form_type', 'contact');
         update_post_meta($postId, '_es_name', $name);
         update_post_meta($postId, '_es_phone', $phone);
+        update_post_meta($postId, '_es_organization', $organization);
         update_post_meta($postId, '_es_email', $email);
         update_post_meta($postId, '_es_subject', $subject);
         update_post_meta($postId, '_es_message', $message);
@@ -212,6 +214,7 @@ class FormHandler {
             'نوع فرم'           => 'تماس و مشاوره',
             'نام و نام‌خانوادگی' => $name,
             'شماره تماس'        => $phone,
+            'سازمان / شهرداری'  => $organization ?: 'ثبت نشده',
             'پست الکترونیکی'     => $email ?: 'ثبت نشده',
             'موضوع'             => $subject,
             'متن پیام'           => $message,

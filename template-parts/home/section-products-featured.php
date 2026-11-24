@@ -43,7 +43,7 @@ $prodQuery = new \WP_Query([
                 </div>
             </div>
             <div class="shrink-0" custom="0.12">
-                <a href="<?php echo esc_url(function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/products/')); ?>" class="group inline-flex items-center gap-2 rounded-2xl border border-slate-200/90 bg-white px-5 py-3 text-xs font-black text-slate-800 shadow-2xs transition-all hover:border-emerald-600 hover:text-emerald-700 hover:shadow-xs">
+                <a href="<?php echo esc_url(es_get_page_url('shop')); ?>" class="group inline-flex items-center gap-2 rounded-2xl border border-slate-200/90 bg-white px-5 py-3 text-xs font-black text-slate-800 shadow-2xs transition-all hover:border-emerald-600 hover:text-emerald-700 hover:shadow-xs">
                     <span><?php esc_html_e('مشاهده کاتالوگ و تمام محصولات', 'erfansanat'); ?></span>
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left h-4 w-4 text-emerald-600 transition-transform group-hover:-translate-x-1" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
                 </a>
@@ -97,7 +97,7 @@ $prodQuery = new \WP_Query([
                             <?php esc_html_e('واحد مهندسی و قالب‌سازی کارخانه آماده طراحی سه‌بعدی و ساخت سازه‌های نوری سفارشی برای میادین و بوستان‌هاست.', 'erfansanat'); ?>
                         </p>
                     </div>
-                    <a href="<?php echo esc_url(home_url('/contact/')); ?>" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-xs font-black text-white transition-colors hover:bg-emerald-800">
+                    <a href="<?php echo esc_url(es_get_page_url('contact')); ?>" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-xs font-black text-white transition-colors hover:bg-emerald-800">
                         <span><?php esc_html_e('ثبت سفارش اختصاصی', 'erfansanat'); ?></span>
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-left h-4 w-4" aria-hidden="true"><path d="M7 17V7h10"></path><path d="M17 17 7 7"></path></svg>
                     </a>

@@ -13,6 +13,11 @@ if (!defined('ABSPATH')) {
     exit; // Exit if accessed directly
 }
 
+// Neutralize default WooCommerce content wrappers & raw breadcrumb before <main>
+remove_action('woocommerce_before_main_content', 'woocommerce_output_content_wrapper', 10);
+remove_action('woocommerce_before_main_content', 'woocommerce_breadcrumb', 20);
+remove_action('woocommerce_after_main_content', 'woocommerce_output_content_wrapper_end', 10);
+
 get_header('shop');
 
 while (have_posts()) :
@@ -52,7 +57,7 @@ while (have_posts()) :
     $terms = get_the_terms($productId, 'product_cat');
     $primaryCat = (!empty($terms) && !is_wp_error($terms)) ? $terms[0] : null;
 
-    // Usages
+    // Usages (supports ProductMetaboxes 'add-new-usage' and legacy 'name_karbord' / 'usage' / 'title')
     $rawUsages = get_post_meta($productId, 'usage_product', true);
     $usages    = [];
     if (!empty($rawUsages)) {
@@ -62,8 +67,10 @@ while (have_posts()) :
                 if (is_string($u) && !empty(trim($u))) {
                     $usages[] = trim($u);
                 } elseif (is_array($u)) {
-                    $val = $u['name_karbord'] ?? ($u['usage'] ?? ($u['title'] ?? ''));
-                    if (!empty($val)) $usages[] = trim($val);
+                    $val = $u['add-new-usage'] ?? ($u['name_karbord'] ?? ($u['usage'] ?? ($u['title'] ?? '')));
+                    if (!empty($val)) {
+                        $usages[] = trim((string) $val);
+                    }
                 }
             }
         }
@@ -72,20 +79,40 @@ while (have_posts()) :
         $usages = ['آذین‌بندی درختان و بلوارها', 'نورپردازی پل‌ها و تقاطع‌ها', 'تونل‌های نوری و سازه‌های شهری'];
     }
 
-    // Fetch project categories / types for applications section
+    // Fetch project categories / types for applications section (prioritize product's usage_countr term IDs)
     $projectTypes = [];
     if (taxonomy_exists('project_type')) {
-        $terms = get_terms([
+        $rawUsageTax = get_post_meta($productId, 'usage_countr', true);
+        $usageTermIds = [];
+        if (!empty($rawUsageTax)) {
+            $decodedTax = \ErfanSanat\Theme\Admin\ProductMetaboxes::decodeMeta($rawUsageTax);
+            if (is_string($decodedTax)) {
+                $decodedTax = array_filter(array_map('trim', explode(',', $decodedTax)));
+            }
+            if (is_array($decodedTax)) {
+                $usageTermIds = array_values(array_filter(array_map('absint', $decodedTax)));
+            }
+        }
+
+        $termQueryArgs = [
             'taxonomy'   => 'project_type',
             'hide_empty' => false,
             'number'     => 6,
-        ]);
-        if (!empty($terms) && !is_wp_error($terms)) {
-            foreach ($terms as $t) {
-                $projectTypes[] = [
-                    'name' => 'پروژه‌های ' . $t->name,
-                    'link' => get_term_link($t),
-                ];
+        ];
+        if (!empty($usageTermIds)) {
+            $termQueryArgs['include'] = $usageTermIds;
+            $termQueryArgs['orderby'] = 'include';
+        }
+        $pTypeTerms = get_terms($termQueryArgs);
+        if (!empty($pTypeTerms) && !is_wp_error($pTypeTerms)) {
+            foreach ($pTypeTerms as $t) {
+                $tLink = get_term_link($t);
+                if (!is_wp_error($tLink)) {
+                    $projectTypes[] = [
+                        'name' => 'پروژه‌های ' . $t->name,
+                        'link' => $tLink,
+                    ];
+                }
             }
         }
     }
@@ -98,8 +125,9 @@ while (have_posts()) :
         ];
     }
 
+    $showContentTab = function_exists('es_is_on') ? es_is_on('spd_content', true) : true;
+
     do_action('woocommerce_before_main_content');
-    do_action('woocommerce_before_single_product');
 ?>
 
 <main id="main-content" class="min-h-screen bg-slate-50/50">
@@ -114,28 +142,20 @@ while (have_posts()) :
 
         <div class="relative z-10 mx-auto max-w-[1300px] px-5 lg:px-8">
             <!-- Breadcrumbs -->
-            <nav aria-label="مسیر صفحه" class="inline-flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-1.5 rounded-2xl px-4 py-2.5 text-[12.5px] font-semibold backdrop-blur border border-emerald-100 bg-white text-slate-500 shadow-[0_8px_24px_-16px_rgba(5,150,105,0.35)]">
-                <a href="<?php echo esc_url(home_url('/')); ?>" class="flex shrink-0 items-center gap-1.5 rounded-lg px-1.5 py-0.5 transition-colors hover:bg-emerald-50 hover:text-emerald-700">
-                    <span class="grid h-6 w-6 place-items-center rounded-lg bg-emerald-50 text-emerald-700">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
-                    </span>
-                    صفحه اصلی
-                </a>
-                <span class="flex min-w-0 items-center gap-1.5">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 shrink-0 text-slate-300" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
-                    <a href="<?php echo esc_url(function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/')); ?>" class="truncate rounded-lg px-1.5 py-0.5 transition-colors hover:bg-emerald-50 hover:text-emerald-700">فروشگاه محصولات</a>
-                </span>
-                <?php if ($primaryCat) : ?>
-                    <span class="flex min-w-0 items-center gap-1.5">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 shrink-0 text-slate-300" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
-                        <a href="<?php echo esc_url(get_term_link($primaryCat)); ?>" class="truncate rounded-lg px-1.5 py-0.5 transition-colors hover:bg-emerald-50 hover:text-emerald-700"><?php echo esc_html($primaryCat->name); ?></a>
-                    </span>
-                <?php endif; ?>
-                <span class="flex min-w-0 items-center gap-1.5">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 shrink-0 text-slate-300" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
-                    <span class="max-w-[16rem] truncate rounded-lg px-2 py-0.5 font-extrabold bg-emerald-50 text-emerald-800"><?php the_title(); ?></span>
-                </span>
-            </nav>
+            <?php
+            $shopUrl = function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/');
+            $bcItems = [
+                ['label' => 'فروشگاه محصولات', 'url' => $shopUrl],
+            ];
+            if ($primaryCat) {
+                $catLink = get_term_link($primaryCat);
+                if (!is_wp_error($catLink)) {
+                    $bcItems[] = ['label' => $primaryCat->name, 'url' => $catLink];
+                }
+            }
+            $bcItems[] = ['label' => get_the_title()];
+            get_template_part('template-parts/common/breadcrumb', null, ['items' => $bcItems]);
+            ?>
 
             <div class="pt-6">
                 <?php if ($primaryCat) : ?>
@@ -158,6 +178,7 @@ while (have_posts()) :
 
     <!-- Section 2: Product Presentation (Gallery & Summary) -->
     <section class="mx-auto max-w-[1300px] px-5 py-8 sm:py-10 lg:px-8 lg:py-12">
+        <?php do_action('woocommerce_before_single_product'); ?>
         <?php do_action('woocommerce_before_single_product_summary'); ?>
         <div class="grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
             <div class="lg:col-span-7">
@@ -174,34 +195,34 @@ while (have_posts()) :
             <!-- Tabs Navigation -->
             <div class="flex gap-2 overflow-x-auto no-scrollbar border-b border-slate-100 bg-slate-50/70 p-3 sm:flex-wrap sm:px-6">
                 <!-- Tab 1: معرفی و کاربردها -->
-                <?php if (function_exists('es_is_on') ? es_is_on('spd_content', true) : true) : ?>
+                <?php if ($showContentTab) : ?>
                 <button type="button" data-prod-tab-btn="desc" class="es-pdp-tab-btn flex shrink-0 items-center gap-2 rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-[13px] font-extrabold transition-all cursor-pointer whitespace-nowrap bg-emerald-800 text-white shadow-sm" data-tab-target="desc">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path><path d="M20 2v4"></path><path d="M22 4h-4"></path><circle cx="4" cy="20" r="2"></circle></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-prod-tab-icon="true" class="h-4 w-4 text-white" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path><path d="M20 2v4"></path><path d="M22 4h-4"></path><circle cx="4" cy="20" r="2"></circle></svg>
                     <span><?php echo esc_html(function_exists('es_opt') ? es_opt('spd_content_title', 'معرفی و کاربردها') : 'معرفی و کاربردها'); ?></span>
                 </button>
                 <?php endif; ?>
 
                 <!-- Tab 2: مشخصات فنی و شناسه‌ها -->
-                <button type="button" data-prod-tab-btn="specs" class="es-pdp-tab-btn flex shrink-0 items-center gap-2 rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-[13px] font-extrabold transition-all cursor-pointer whitespace-nowrap text-slate-600 hover:bg-emerald-100/60 hover:text-emerald-900" data-tab-target="specs">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-emerald-700" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="M12 11h4"></path><path d="M12 16h4"></path><path d="M8 11h.01"></path><path d="M8 16h.01"></path></svg>
+                <button type="button" data-prod-tab-btn="specs" class="es-pdp-tab-btn flex shrink-0 items-center gap-2 rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-[13px] font-extrabold transition-all cursor-pointer whitespace-nowrap <?php echo $showContentTab ? 'text-slate-600 hover:bg-emerald-100/60 hover:text-emerald-900' : 'bg-emerald-800 text-white shadow-sm'; ?>" data-tab-target="specs">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-prod-tab-icon="true" class="h-4 w-4 <?php echo $showContentTab ? 'text-emerald-700' : 'text-white'; ?>" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="M12 11h4"></path><path d="M12 16h4"></path><path d="M8 11h.01"></path><path d="M8 16h.01"></path></svg>
                     <span><?php echo esc_html(function_exists('es_opt') ? (es_opt('spd_specs', '') ?: es_opt('specs_tab_title', 'مشخصات فنی و شناسه‌ها')) : 'مشخصات فنی و شناسه‌ها'); ?></span>
                 </button>
 
                 <!-- Tab 3: نصب و نگهداری -->
                 <button type="button" data-prod-tab-btn="install" class="es-pdp-tab-btn flex shrink-0 items-center gap-2 rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-[13px] font-extrabold transition-all cursor-pointer whitespace-nowrap text-slate-600 hover:bg-emerald-100/60 hover:text-emerald-900" data-tab-target="install">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-emerald-700" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"></path></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-prod-tab-icon="true" class="h-4 w-4 text-emerald-700" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"></path></svg>
                     <span>نصب و نگهداری</span>
                 </button>
 
                 <!-- Tab 4: کاتالوگ و فایل‌ها -->
                 <button type="button" data-prod-tab-btn="docs" class="es-pdp-tab-btn flex shrink-0 items-center gap-2 rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-[13px] font-extrabold transition-all cursor-pointer whitespace-nowrap text-slate-600 hover:bg-emerald-100/60 hover:text-emerald-900" data-tab-target="docs">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-emerald-700" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-prod-tab-icon="true" class="h-4 w-4 text-emerald-700" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>
                     <span>کاتالوگ و فایل‌ها</span>
                 </button>
 
                 <!-- Tab 5: نظرات کاربران -->
                 <button type="button" data-prod-tab-btn="reviews" class="es-pdp-tab-btn flex shrink-0 items-center gap-2 rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-[13px] font-extrabold transition-all cursor-pointer whitespace-nowrap text-slate-600 hover:bg-emerald-100/60 hover:text-emerald-900" data-tab-target="reviews">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-emerald-700" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-prod-tab-icon="true" class="h-4 w-4 text-emerald-700" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path></svg>
                     <span>نظرات کاربران</span>
                 </button>
             </div>
@@ -209,7 +230,7 @@ while (have_posts()) :
             <!-- Tabs Panels -->
             <div class="p-6 sm:p-8 lg:p-10">
                 <!-- Panel 1: Description & Usages -->
-                <div id="tab-panel-desc" data-prod-tab-panel="desc" class="es-tab-panel block">
+                <div id="tab-panel-desc" data-prod-tab-panel="desc" class="es-tab-panel <?php echo $showContentTab ? 'block' : 'hidden'; ?>">
                     <div class="space-y-8">
                         <!-- 1. Full-Width Product Description -->
                         <div class="space-y-6">
@@ -243,7 +264,24 @@ while (have_posts()) :
                             <?php endif; ?>
                         </div>
 
-                        <!-- 2. Full-Width Project Applications Section Underneath Description -->
+                        <!-- 2. Full-Width Usages & Project Applications Section Underneath Description -->
+                        <?php if (!empty($usages)) : ?>
+                            <div class="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-5 sm:p-6">
+                                <h3 class="mb-3.5 flex items-center gap-2 text-sm sm:text-base font-extrabold text-slate-900">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4.5 w-4.5 text-emerald-700" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>
+                                    <span>موارد مصرف و زمینه‌های کاربرد:</span>
+                                </h3>
+                                <div class="flex flex-wrap gap-2">
+                                    <?php foreach ($usages as $usageItem) : ?>
+                                        <span class="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200/70 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-2xs">
+                                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>
+                                            <span><?php echo esc_html($usageItem); ?></span>
+                                        </span>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                        <?php endif; ?>
+
                         <div class="rounded-2xl border border-emerald-100 bg-emerald-50/40 p-6 sm:p-7">
                             <h3 class="mb-4 flex items-center gap-2 text-base font-extrabold text-slate-900">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-emerald-700" aria-hidden="true">
@@ -270,7 +308,7 @@ while (have_posts()) :
                 </div>
 
                 <!-- Panel 2: Specifications Table -->
-                <div id="tab-panel-specs" data-prod-tab-panel="specs" class="es-tab-panel hidden">
+                <div id="tab-panel-specs" data-prod-tab-panel="specs" class="es-tab-panel <?php echo $showContentTab ? 'hidden' : 'block'; ?>">
                     <?php get_template_part('template-parts/product/specs-table'); ?>
                 </div>
 
@@ -367,7 +405,7 @@ while (have_posts()) :
                                 </div>
                                 <div class="mt-5 flex items-center gap-1.5 text-xs font-extrabold text-emerald-700">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>
-                                    <span>دریافت فایل کاتالوگ</span>
+                                    <span><?php echo esc_html(function_exists('es_opt') ? (es_opt('pdf_catalog_text', '') ?: 'دریافت فایل کاتالوگ') : 'دریافت فایل کاتالوگ'); ?></span>
                                 </div>
                             </a>
 
@@ -420,7 +458,10 @@ while (have_posts()) :
 
     <!-- Section 4: Related Projects -->
     <?php
-    $relatedProjectIds = get_post_meta($productId, 'mortabet_mahsole_2', true);
+    $relatedProjectIds = get_post_meta($productId, 'project-ids', true);
+    if (empty($relatedProjectIds)) {
+        $relatedProjectIds = get_post_meta($productId, 'mortabet_mahsole_2', true);
+    }
     $projQueryArgs = [
         'post_type'      => 'projects',
         'posts_per_page' => 3,
@@ -428,9 +469,15 @@ while (have_posts()) :
     ];
     if (!empty($relatedProjectIds)) {
         $projIds = \ErfanSanat\Theme\Admin\ProductMetaboxes::decodeMeta($relatedProjectIds);
+        if (is_string($projIds)) {
+            $projIds = array_filter(array_map('trim', explode(',', $projIds)));
+        }
         if (is_array($projIds) && !empty($projIds)) {
-            $projQueryArgs['post__in'] = $projIds;
-            $projQueryArgs['orderby'] = 'post__in';
+            $projIds = array_values(array_filter(array_map('absint', $projIds)));
+            if (!empty($projIds)) {
+                $projQueryArgs['post__in'] = $projIds;
+                $projQueryArgs['orderby']  = 'post__in';
+            }
         }
     }
     $projectsQuery = new \WP_Query($projQueryArgs);

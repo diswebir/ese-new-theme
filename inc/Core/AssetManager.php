@@ -66,6 +66,7 @@ class AssetManager {
             || is_tax('project_type')
             || is_tax('city')
             || is_search()
+            || is_page_template('page-templates/contact.php')
             || is_page_template('page-templates/page-contact.php')
             || is_page_template('page-templates/page-recruitment.php');
 

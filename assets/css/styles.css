@@ -697,7 +697,277 @@ a.page-numbers.next:hover {
     margin: 2rem 0;
 }
 
+/* ==========================================================================
+   13. Model 1 Single-Line Scrollable Breadcrumb & Scrollbar Helper
+   ========================================================================== */
+.no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+.es-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+    font-size: 0.78125rem;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.es-breadcrumb__home {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 0.75rem;
+    border: 1px solid #d1fae5;
+    background: #ffffff;
+    padding: 0.375rem 0.625rem;
+    color: #475569;
+    transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.es-breadcrumb__home:hover {
+    border-color: #6ee7b7;
+    color: var(--color-emerald-700, #047857);
+}
+
+.es-breadcrumb__link {
+    flex-shrink: 0;
+    border-radius: 0.5rem;
+    padding: 0.25rem 0.375rem;
+    color: #64748b;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.es-breadcrumb__link:hover {
+    color: var(--color-emerald-700, #047857);
+    background-color: rgba(236, 253, 245, 0.8);
+}
+
+.es-breadcrumb__current {
+    flex-shrink: 0;
+    max-width: 14rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border-radius: 0.5rem;
+    background: var(--color-emerald-50, #ecfdf5);
+    padding: 0.25rem 0.625rem;
+    font-weight: 800;
+    color: var(--color-emerald-800, #065f46);
+}
+
+@media (min-width: 640px) {
+    .es-breadcrumb__current {
+        max-width: 26rem;
+    }
+}
+
+/* ==========================================================================
+   14. Smooth Animated Emerald Gradient Bar (Single Post CTA)
+   ========================================================================== */
+.es-cta-gradient-bar {
+    height: 0.5rem;
+    width: 100%;
+    background: linear-gradient(
+        90deg,
+        var(--color-emerald-900, #064e3b),
+        var(--color-emerald-700, #047857),
+        var(--color-emerald-500, #10b981),
+        var(--color-emerald-300, #6ee7b7),
+        var(--color-teal-700, #0f766e),
+        var(--color-emerald-700, #047857),
+        var(--color-emerald-900, #064e3b)
+    );
+    background-size: 300% 100%;
+    animation: esGreenGradientFlow 7s ease-in-out infinite;
+}
+
+@keyframes esGreenGradientFlow {
+    0% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .es-cta-gradient-bar {
+        animation: none;
+        background-position: 50% 50%;
+    }
+}
+
+@media (min-width: 1024px) {
+    .es-single-cta-card {
+        width: 90%;
+        margin-inline-start: auto;
+    }
+}
+
+/* ==========================================================================
+   15. Shop Archive Price Range Slider, Segmented Pills & Mobile Drawer UX
+   ========================================================================== */
+
+/* Price Range Slider Track & Base */
+input[type="range"][data-product-price-range="true"] {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 0.5rem;
+    background: #d1fae5;
+    border-radius: 9999px;
+    outline: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+input[type="range"][data-product-price-range="true"]:focus-visible {
+    outline: 2px solid var(--color-emerald-500, #10b981);
+    outline-offset: 3px;
+}
+
+/* Track styling - WebKit */
+input[type="range"][data-product-price-range="true"]::-webkit-slider-runnable-track {
+    width: 100%;
+    height: 0.5rem;
+    background: #d1fae5;
+    border-radius: 9999px;
+    border: none;
+    transition: background-color 0.2s ease;
+}
+
+/* Track styling - Mozilla Firefox */
+input[type="range"][data-product-price-range="true"]::-moz-range-track {
+    width: 100%;
+    height: 0.5rem;
+    background: #d1fae5;
+    border-radius: 9999px;
+    border: none;
+    transition: background-color 0.2s ease;
+}
+
+input[type="range"][data-product-price-range="true"]::-moz-range-progress {
+    background-color: var(--color-emerald-600, #059669);
+    border-radius: 9999px;
+    height: 0.5rem;
+}
+
+/* Slider Thumb - WebKit */
+input[type="range"][data-product-price-range="true"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: -0.375rem; /* Center thumb vertically on 0.5rem track */
+    border-radius: 9999px;
+    background: #ffffff;
+    border: 2.5px solid var(--color-emerald-600, #059669);
+    box-shadow: 0 2px 6px -1px rgba(5, 150, 105, 0.4), 0 1px 3px rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+                box-shadow 0.18s ease,
+                border-color 0.18s ease;
+}
+
+input[type="range"][data-product-price-range="true"]:hover::-webkit-slider-thumb {
+    transform: scale(1.18);
+    border-color: var(--color-emerald-700, #047857);
+    box-shadow: 0 4px 12px -2px rgba(5, 150, 105, 0.5), 0 2px 4px rgba(0, 0, 0, 0.12);
+}
+
+input[type="range"][data-product-price-range="true"]:active::-webkit-slider-thumb {
+    transform: scale(1.25);
+    background: #f0fdf4;
+    border-color: var(--color-emerald-800, #065f46);
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2), 0 4px 14px -2px rgba(5, 150, 105, 0.6);
+}
+
+/* Slider Thumb - Mozilla Firefox */
+input[type="range"][data-product-price-range="true"]::-moz-range-thumb {
+    width: 1.15rem;
+    height: 1.15rem;
+    border-radius: 9999px;
+    background: #ffffff;
+    border: 2.5px solid var(--color-emerald-600, #059669);
+    box-shadow: 0 2px 6px -1px rgba(5, 150, 105, 0.4), 0 1px 3px rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+                box-shadow 0.18s ease,
+                border-color 0.18s ease;
+}
+
+input[type="range"][data-product-price-range="true"]:hover::-moz-range-thumb {
+    transform: scale(1.18);
+    border-color: var(--color-emerald-700, #047857);
+    box-shadow: 0 4px 12px -2px rgba(5, 150, 105, 0.5), 0 2px 4px rgba(0, 0, 0, 0.12);
+}
+
+input[type="range"][data-product-price-range="true"]:active::-moz-range-thumb {
+    transform: scale(1.25);
+    background: #f0fdf4;
+    border-color: var(--color-emerald-800, #065f46);
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2), 0 4px 14px -2px rgba(5, 150, 105, 0.6);
+}
+
+/* Purchase Mode Segmented Pills Styling */
+.es-segmented-pill {
+    position: relative;
+    user-select: none;
+    transition: background-color 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+                color 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+                box-shadow 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+                transform 0.12s ease;
+}
+
+.es-segmented-pill:active {
+    transform: scale(0.96);
+}
+
+.es-segmented-pill.is-active {
+    background-color: var(--color-emerald-700, #047857);
+    color: #ffffff;
+    box-shadow: 0 2px 6px -1px rgba(5, 150, 105, 0.4), 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+/* Mobile Drawer Hardware Acceleration */
+[data-archive-drawer="true"] [data-archive-drawer-panel="true"] {
+    will-change: transform;
+}
 
 
 
 
+
+
+
+
+
+
+/* Dynamic Mega Menu Utilities */
+.es-mega-w-740{max-width:740px}
+.es-mega-w-780{max-width:780px}
+.es-mega-w-860{max-width:860px}
+.es-mega-w-960{max-width:960px}
+.es-mega-w-340{width:340px}
+.es-mega-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.es-mega-anim-scale{transform:scale(0.97)}
+.es-mega-anim-scale.es-mega-open{transform:scale(1)}
+.es-mega-anim-instant{transition:none!important}
+.es-badge-amber{background-color:#fffbeb;color:#b45309;--tw-ring-color:rgba(245,158,11,.25)}
+.es-badge-rose{background-color:#fff1f2;color:#be123c;--tw-ring-color:rgba(244,63,94,.25)}
+.es-badge-sky{background-color:#f0f9ff;color:#0369a1;--tw-ring-color:rgba(14,165,233,.25)}
+.rotate-180{transform:rotate(180deg)}

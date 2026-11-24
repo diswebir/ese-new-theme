@@ -97,11 +97,15 @@ class SchemaManager {
             }
         }
 
-        // 5. Article Schema on Single Post
+        // 5. Article Schema & Google-compliant AggregateRating (CreativeWorkSeries) on Single Post
         if (is_singular('post')) {
             $articleSchema = $this->getArticleSchema();
             if ($articleSchema) {
                 $graph[] = $articleSchema;
+            }
+            $postRatingSchema = $this->getPostRatingSchema();
+            if ($postRatingSchema) {
+                $graph[] = $postRatingSchema;
             }
         }
 
@@ -117,6 +121,11 @@ class SchemaManager {
         $faqSchema = $this->getFaqSchema();
         if ($faqSchema) {
             $graph[] = $faqSchema;
+        }
+
+        // 8. ContactPage Schema on Contact template
+        if (is_page_template(['page-templates/contact.php', 'page-templates/page-contact.php']) || is_page('contact')) {
+            $graph[] = $this->getContactPageSchema();
         }
 
         if (empty($graph)) {
@@ -215,12 +224,17 @@ class SchemaManager {
         }
 
         if (!empty($address)) {
-            $schema['address'] = [
+            $postalCode = function_exists('es_option') ? trim((string) es_option('postal_code_factory', '')) : '';
+            $addressNode = [
                 '@type'           => 'PostalAddress',
                 'streetAddress'   => $address,
                 'addressLocality' => 'Isfahan',
                 'addressCountry'  => 'IR',
             ];
+            if ($postalCode !== '') {
+                $addressNode['postalCode'] = $postalCode;
+            }
+            $schema['address'] = $addressNode;
         }
 
         if (!empty($sameAs)) {
@@ -228,6 +242,36 @@ class SchemaManager {
         }
 
         return $schema;
+    }
+
+    /**
+     * Get ContactPage Schema for the Contact Us template.
+     *
+     * @return array<string, mixed>
+     */
+    public function getContactPageSchema(): array {
+        $url = is_singular() ? (get_permalink() ?: home_url('/contact/')) : home_url('/contact/');
+        $name = function_exists('es_option')
+            ? ((string) es_option('contact_hero_title', '') ?: 'تماس با ما')
+            : 'تماس با ما';
+        $desc = function_exists('es_option')
+            ? (string) es_option('contact_hero_desc', '')
+            : '';
+
+        $node = [
+            '@type'       => 'ContactPage',
+            '@id'         => trailingslashit($url) . '#webpage',
+            'url'         => $url,
+            'name'        => $name,
+            'isPartOf'    => ['@id' => home_url('/#website')],
+            'about'       => ['@id' => home_url('/#organization')],
+            'inLanguage'  => 'fa-IR',
+        ];
+        if ($desc !== '') {
+            $node['description'] = wp_strip_all_tags($desc);
+        }
+
+        return $node;
     }
 
     /**
@@ -425,7 +469,52 @@ class SchemaManager {
             $schema['image'] = [$image];
         }
 
+        $commentCount = (int) get_comments_number($post->ID);
+        if ($commentCount > 0) {
+            $schema['commentCount'] = $commentCount;
+        }
+
         return $schema;
+    }
+
+    /**
+     * Get Google-compliant AggregateRating Schema (CreativeWorkSeries) for rated blog posts.
+     * Google Search Central does not support aggregateRating directly on Article;
+     * CreativeWorkSeries is an officially supported Review Snippet item type.
+     *
+     * @param \WP_Post|null $post
+     * @return array<string, mixed>|null
+     */
+    public function getPostRatingSchema(?\WP_Post $post = null): ?array {
+        if (!$post) {
+            $post = get_post();
+        }
+
+        if (!$post || $post->post_type !== 'post' || !function_exists('es_get_post_rating_stats')) {
+            return null;
+        }
+
+        $ratingStats = es_get_post_rating_stats((int) $post->ID);
+        if ($ratingStats['count'] <= 0 || $ratingStats['average'] <= 0) {
+            return null;
+        }
+
+        $title = wp_strip_all_tags(html_entity_decode(get_the_title($post), ENT_QUOTES, 'UTF-8'));
+        $url   = get_permalink($post);
+
+        return [
+            '@type'           => 'CreativeWorkSeries',
+            '@id'             => $url . '#rating',
+            'name'            => $title,
+            'url'             => $url,
+            'aggregateRating' => [
+                '@type'       => 'AggregateRating',
+                'ratingValue' => number_format((float) $ratingStats['average'], 1, '.', ''),
+                'ratingCount' => (int) $ratingStats['count'],
+                'bestRating'  => '5',
+                'worstRating' => '1',
+            ],
+        ];
     }
 
     /**

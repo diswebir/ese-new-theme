@@ -885,6 +885,271 @@ if (!function_exists('es_get_page_url_by_template')) {
     }
 }
 
+if (!function_exists('es_get_page_url')) {
+    /**
+     * Get the resolved permalink for a canonical site page, archive, or template.
+     *
+     * Order of resolution:
+     * 1. Theme option override: es_opt('page_url_' . $pageKey), resolved via es_resolve_url().
+     * 2. Dedicated WordPress / WooCommerce page or archive resolvers (projects, shop, blog, cart, checkout, myaccount).
+     * 3. Template-based page lookup (_wp_page_template meta) checking canonical and legacy filenames.
+     * 4. Slug-based page lookup (get_page_by_path) checking Latin and Persian variations.
+     * 5. Fallback to default URL or home_url('/' . $defaultSlug . '/').
+     *
+     * @param string $pageKey Canonical key (e.g. 'contact', 'about', 'projects', 'shop', 'blog', 'services', 'warranty', 'recruitment', 'faq', 'licenses', 'arya').
+     * @param string $default Optional explicit fallback URL or slug.
+     * @return string Fully-qualified resolved URL.
+     */
+    function es_get_page_url(string $pageKey, string $default = ''): string {
+        $pageKey = strtolower(trim($pageKey));
+        if ($pageKey === '') {
+            return function_exists('home_url') ? home_url('/') : '/';
+        }
+
+        // Static memoization cache for O(1) performance across duplicate calls per request.
+        static $resolvedUrls = [];
+
+        if ($pageKey === '__clear_cache__') {
+            $resolvedUrls = [];
+            return '';
+        }
+
+        $cacheKey = $pageKey . '|' . $default;
+        if (isset($resolvedUrls[$cacheKey])) {
+            return $resolvedUrls[$cacheKey];
+        }
+
+        // 1. Check Theme Option Override (e.g. page_url_contact, page_url_about)
+        if (function_exists('es_opt')) {
+            $optUrl = (string) es_opt('page_url_' . $pageKey, '');
+            if ($optUrl !== '') {
+                $resolved = function_exists('es_resolve_url') ? es_resolve_url($optUrl) : $optUrl;
+                if (!empty($resolved)) {
+                    $resolvedUrls[$cacheKey] = $resolved;
+                    return $resolved;
+                }
+            }
+        }
+
+        // 2. Special WP Archives & WooCommerce Pages
+        switch ($pageKey) {
+            case 'projects':
+                if (function_exists('get_post_type_archive_link')) {
+                    $archive = get_post_type_archive_link('projects');
+                    if (!empty($archive)) {
+                        $resolvedUrls[$cacheKey] = (string) $archive;
+                        return (string) $archive;
+                    }
+                }
+                $defaultFallback = 'projects';
+                break;
+
+            case 'shop':
+                if (function_exists('wc_get_page_id')) {
+                    $shopId = (int) wc_get_page_id('shop');
+                    if ($shopId > 0 && function_exists('get_permalink')) {
+                        $shopUrl = get_permalink($shopId);
+                        if (!empty($shopUrl)) {
+                            $resolvedUrls[$cacheKey] = (string) $shopUrl;
+                            return (string) $shopUrl;
+                        }
+                    }
+                }
+                if (function_exists('wc_get_page_permalink')) {
+                    $shopUrl = wc_get_page_permalink('shop');
+                    if (!empty($shopUrl)) {
+                        $resolvedUrls[$cacheKey] = (string) $shopUrl;
+                        return (string) $shopUrl;
+                    }
+                }
+                $defaultFallback = 'shop';
+                break;
+
+            case 'blog':
+                if (function_exists('es_get_blog_url')) {
+                    $blogUrl = es_get_blog_url();
+                    if (!empty($blogUrl) && $blogUrl !== (function_exists('home_url') ? home_url('/') : '/')) {
+                        $resolvedUrls[$cacheKey] = $blogUrl;
+                        return $blogUrl;
+                    }
+                }
+                $postsPageId = function_exists('get_option') ? (int) get_option('page_for_posts', 0) : 0;
+                if ($postsPageId > 0 && function_exists('get_permalink')) {
+                    $blogUrl = get_permalink($postsPageId);
+                    if (!empty($blogUrl)) {
+                        $resolvedUrls[$cacheKey] = (string) $blogUrl;
+                        return (string) $blogUrl;
+                    }
+                }
+                $defaultFallback = 'blog';
+                break;
+
+            case 'cart':
+                if (function_exists('wc_get_cart_url')) {
+                    $cartUrl = wc_get_cart_url();
+                    if (!empty($cartUrl)) {
+                        $resolvedUrls[$cacheKey] = (string) $cartUrl;
+                        return (string) $cartUrl;
+                    }
+                }
+                $defaultFallback = 'cart';
+                break;
+
+            case 'checkout':
+                if (function_exists('wc_get_checkout_url')) {
+                    $checkoutUrl = wc_get_checkout_url();
+                    if (!empty($checkoutUrl)) {
+                        $resolvedUrls[$cacheKey] = (string) $checkoutUrl;
+                        return (string) $checkoutUrl;
+                    }
+                }
+                $defaultFallback = 'checkout';
+                break;
+
+            case 'myaccount':
+            case 'account':
+                if (function_exists('wc_get_page_permalink')) {
+                    $accountUrl = wc_get_page_permalink('myaccount');
+                    if (!empty($accountUrl)) {
+                        $resolvedUrls[$cacheKey] = (string) $accountUrl;
+                        return (string) $accountUrl;
+                    }
+                }
+                $defaultFallback = 'my-account';
+                break;
+
+            default:
+                $defaultFallback = $pageKey;
+                break;
+        }
+
+        // 3. Mapping Table for Template & Slug Fallbacks
+        $pageDefinitions = [
+            'contact' => [
+                'templates' => ['page-templates/page-contact.php', 'page-templates/contact.php'],
+                'slugs'     => ['contact', 'contact-us', 'تماس-با-ما'],
+                'default'   => 'contact',
+            ],
+            'about' => [
+                'templates' => ['page-templates/page-about.php', 'page-templates/about.php'],
+                'slugs'     => ['about', 'about-us', 'درباره-ما'],
+                'default'   => 'about',
+            ],
+            'services' => [
+                'templates' => ['page-templates/page-services.php', 'page-templates/services.php'],
+                'slugs'     => ['services', 'our-services', 'خدمات'],
+                'default'   => 'services',
+            ],
+            'warranty' => [
+                'templates' => ['page-templates/page-warranty.php', 'page-templates/warranty.php'],
+                'slugs'     => ['refund_returns', 'warranty', 'guarantee', 'گارانتی'],
+                'default'   => 'refund_returns',
+            ],
+            'recruitment' => [
+                'templates' => ['page-templates/page-recruitment.php', 'page-templates/recruitment.php'],
+                'slugs'     => ['recruitment', 'jobs', 'careers', 'استخدام'],
+                'default'   => 'recruitment',
+            ],
+            'faq' => [
+                'templates' => ['page-templates/page-faq.php', 'page-templates/faq.php'],
+                'slugs'     => ['faq', 'questions', 'سوالات-متداول'],
+                'default'   => 'faq',
+            ],
+            'licenses' => [
+                'templates' => ['page-templates/page-licenses.php', 'page-templates/licenses.php'],
+                'slugs'     => ['licenses-and-honors', 'licenses', 'honors', 'مجوزها-و-افتخارات'],
+                'default'   => 'licenses-and-honors',
+            ],
+            'arya' => [
+                'templates' => ['page-templates/page-landing-arya.php', 'page-templates/arya.php'],
+                'slugs'     => ['arya', 'landing-arya', 'آریا'],
+                'default'   => 'arya',
+            ],
+        ];
+
+        if (isset($pageDefinitions[$pageKey])) {
+            $def = $pageDefinitions[$pageKey];
+
+            // A. Check Templates in Database
+            if (function_exists('get_pages') && function_exists('get_permalink')) {
+                foreach ($def['templates'] as $tpl) {
+                    $pages = get_pages([
+                        'meta_key'     => '_wp_page_template',
+                        'meta_value'   => $tpl,
+                        'number'       => 1,
+                        'post_status'  => 'publish',
+                        'hierarchical' => 0,
+                    ]);
+                    if (!empty($pages) && isset($pages[0]->ID)) {
+                        $url = get_permalink((int) $pages[0]->ID);
+                        if (!empty($url)) {
+                            $resolvedUrls[$cacheKey] = (string) $url;
+                            return (string) $url;
+                        }
+                    }
+                }
+            }
+
+            // B. Check Slugs in Database
+            if (function_exists('get_page_by_path') && function_exists('get_permalink')) {
+                foreach ($def['slugs'] as $slug) {
+                    $cleanSlug = trim((string) $slug, '/');
+                    if ($cleanSlug === '') {
+                        continue;
+                    }
+                    $page = get_page_by_path($cleanSlug);
+                    if ($page && isset($page->ID) && ($page->post_status ?? 'publish') === 'publish') {
+                        $url = get_permalink((int) $page->ID);
+                        if (!empty($url)) {
+                            $resolvedUrls[$cacheKey] = (string) $url;
+                            return (string) $url;
+                        }
+                    }
+                    // Also check sanitize_title($cleanSlug) if cleanSlug has unicode
+                    $sanSlug = function_exists('sanitize_title') ? sanitize_title($cleanSlug) : $cleanSlug;
+                    if ($sanSlug !== $cleanSlug) {
+                        $pageSan = get_page_by_path($sanSlug);
+                        if ($pageSan && isset($pageSan->ID) && ($pageSan->post_status ?? 'publish') === 'publish') {
+                            $url = get_permalink((int) $pageSan->ID);
+                            if (!empty($url)) {
+                                $resolvedUrls[$cacheKey] = (string) $url;
+                                return (string) $url;
+                            }
+                        }
+                    }
+                }
+            }
+
+            $defaultFallback = $def['default'];
+        }
+
+        // 4. Fallback Handling
+        if ($default !== '') {
+            $url = function_exists('es_resolve_url') ? es_resolve_url($default) : $default;
+        } else {
+            $cleanDefault = trim($defaultFallback, '/');
+            $url = function_exists('home_url')
+                ? ($cleanDefault !== '' ? home_url('/' . $cleanDefault . '/') : home_url('/'))
+                : ($cleanDefault !== '' ? '/' . $cleanDefault . '/' : '/');
+        }
+
+        $resolvedUrls[$cacheKey] = $url;
+        return $url;
+    }
+}
+
+if (!function_exists('es_clear_page_url_cache')) {
+    /**
+     * Flush the in-memory memoized page URL cache.
+     */
+    function es_clear_page_url_cache(): void {
+        if (function_exists('es_option')) {
+            es_option('__CLEAR_CACHE__');
+        }
+        es_get_page_url('__CLEAR_CACHE__');
+    }
+}
+
 if (!function_exists('es_process_article_toc')) {
     /**
      * Extract h2/h3 Table of Contents items and safely inject/merge id & scroll-mt-28 attributes
@@ -978,6 +1243,46 @@ if (!function_exists('es_process_article_toc')) {
         return [
             'content' => is_string($processed) ? $processed : $html,
             'toc'     => $tocItems,
+        ];
+    }
+}
+
+if (!function_exists('es_get_post_rating_stats')) {
+    /**
+     * Calculate aggregate star rating (1..5) and count from approved comments for a post.
+     *
+     * @param int $postId
+     * @return array{average: float, count: int}
+     */
+    function es_get_post_rating_stats(int $postId): array {
+        if ($postId <= 0 || !function_exists('get_comments')) {
+            return ['average' => 0.0, 'count' => 0];
+        }
+
+        $commentIds = get_comments([
+            'post_id' => $postId,
+            'status'  => 'approve',
+            'fields'  => 'ids',
+        ]);
+
+        if (empty($commentIds) || !is_array($commentIds)) {
+            return ['average' => 0.0, 'count' => 0];
+        }
+
+        $sum   = 0;
+        $count = 0;
+        foreach ($commentIds as $cid) {
+            $val = (int) get_comment_meta((int) $cid, 'rating', true);
+            if ($val >= 1 && $val <= 5) {
+                $sum += $val;
+                $count++;
+            }
+        }
+
+        $avg = $count > 0 ? round($sum / $count, 1) : 0.0;
+        return [
+            'average' => $avg,
+            'count'   => $count,
         ];
     }
 }

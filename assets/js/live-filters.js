@@ -182,9 +182,17 @@
                 .then(res => res.json())
                 .then(data => {
                     if (data && data.success) {
+                        const container = form.parentElement || document;
+                        const successBox = container.querySelector('[data-contact-success="true"]');
+                        const msgText = (data.data && data.data.message) ? data.data.message : 'درخواست شما با موفقیت ثبت شد.';
                         if (feedbackEl) {
                             feedbackEl.className = 'text-xs font-bold p-3 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200';
-                            feedbackEl.textContent = data.data.message || 'درخواست شما با موفقیت ثبت شد.';
+                            feedbackEl.textContent = msgText;
+                        }
+                        if (successBox && form.hasAttribute('data-contact-form')) {
+                            form.classList.add('hidden');
+                            successBox.classList.remove('hidden');
+                            successBox.classList.add('flex');
                         }
                         form.reset();
                     } else {
@@ -212,6 +220,22 @@
 
         if (contactForm) {
             handleFormSubmit(contactForm, 'es_submit_contact', 'contact-form-feedback');
+            const container = contactForm.parentElement || document;
+            const successBox = container.querySelector('[data-contact-success="true"]');
+            const resetBtn = container.querySelector('[data-contact-reset="true"]');
+            const feedbackEl = document.getElementById('contact-form-feedback');
+            if (resetBtn && successBox) {
+                resetBtn.addEventListener('click', function() {
+                    successBox.classList.add('hidden');
+                    successBox.classList.remove('flex');
+                    contactForm.reset();
+                    contactForm.classList.remove('hidden');
+                    if (feedbackEl) {
+                        feedbackEl.classList.add('hidden');
+                        feedbackEl.textContent = '';
+                    }
+                });
+            }
         }
 
         if (recruitForm) {

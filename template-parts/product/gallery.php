@@ -19,16 +19,19 @@ if ($product) {
     }
 }
 
-// Fallback to legacy galerry_produ meta key
+// Fallback to legacy galerry_produ meta key (supports arrays, JSON/serialized, or comma-separated IDs)
 if (empty($galleryIds)) {
     $rawGal = get_post_meta($productId, 'galerry_produ', true);
     if (!empty($rawGal)) {
         $decoded = \ErfanSanat\Theme\Admin\ProductMetaboxes::decodeMeta($rawGal);
+        if (is_string($decoded)) {
+            $decoded = array_filter(array_map('trim', explode(',', (string) $rawGal)));
+        }
         if (is_array($decoded)) {
             foreach ($decoded as $item) {
-                if (is_numeric($item)) {
+                if (is_numeric($item) && (int) $item > 0) {
                     $galleryIds[] = (int) $item;
-                } elseif (is_array($item) && isset($item['id'])) {
+                } elseif (is_array($item) && isset($item['id']) && (int) $item['id'] > 0) {
                     $galleryIds[] = (int) $item['id'];
                 }
             }
@@ -207,10 +210,10 @@ if (empty($projectTypes)) {
         </button>
         <?php if (count($allProductImgs) > 1) : ?>
             <button type="button" class="absolute top-1/2 start-4 -translate-y-1/2 z-20 flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-emerald-600 cursor-pointer ese-prod-lightbox-prev" aria-label="قبلی">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-6 w-6"><path d="m15 18-6-6 6-6"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-6 w-6"><path d="m9 18 6-6-6-6"/></svg>
             </button>
             <button type="button" class="absolute top-1/2 end-4 -translate-y-1/2 z-20 flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-emerald-600 cursor-pointer ese-prod-lightbox-next" aria-label="بعدی">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-6 w-6"><path d="m9 18 6-6-6-6"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-6 w-6"><path d="m15 18-6-6 6-6"/></svg>
             </button>
         <?php endif; ?>
         <div class="relative z-10 max-h-[85vh] max-w-[90vw] p-2">

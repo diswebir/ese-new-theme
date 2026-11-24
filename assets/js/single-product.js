@@ -21,10 +21,20 @@ document.addEventListener('DOMContentLoaded', function() {
                 tabBtns.forEach(b => {
                     b.classList.remove('bg-emerald-800', 'text-white', 'shadow-sm');
                     b.classList.add('text-slate-600', 'hover:bg-emerald-100/60', 'hover:text-emerald-900');
+                    const icon = b.querySelector('[data-prod-tab-icon]');
+                    if (icon) {
+                        icon.classList.remove('text-white');
+                        icon.classList.add('text-emerald-700');
+                    }
                 });
                 // Activate clicked button
                 this.classList.add('bg-emerald-800', 'text-white', 'shadow-sm');
                 this.classList.remove('text-slate-600', 'hover:bg-emerald-100/60', 'hover:text-emerald-900');
+                const activeIcon = this.querySelector('[data-prod-tab-icon]');
+                if (activeIcon) {
+                    activeIcon.classList.add('text-white');
+                    activeIcon.classList.remove('text-emerald-700');
+                }
 
                 // Toggle panels
                 panels.forEach(p => {
@@ -72,6 +82,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     let currentIndex = 0;
+    let slideFadeTimer = null;
 
     function toPersianDigits(n) {
         return String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -83,16 +94,23 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // 1. Update Main Slider Image with Subtle Fade
         if (mainImg) {
+            if (slideFadeTimer) {
+                clearTimeout(slideFadeTimer);
+                slideFadeTimer = null;
+            }
             if (animate) {
                 mainImg.style.opacity = '0.35';
                 mainImg.style.transform = 'scale(0.98)';
-                setTimeout(() => {
+                slideFadeTimer = setTimeout(() => {
                     mainImg.src = productImgs[currentIndex];
                     mainImg.style.opacity = '1';
                     mainImg.style.transform = 'scale(1)';
+                    slideFadeTimer = null;
                 }, 140);
             } else {
                 mainImg.src = productImgs[currentIndex];
+                mainImg.style.opacity = '1';
+                mainImg.style.transform = 'scale(1)';
             }
         }
 
@@ -101,15 +119,21 @@ document.addEventListener('DOMContentLoaded', function() {
             sliderCounter.textContent = toPersianDigits(currentIndex + 1) + ' / ' + toPersianDigits(productImgs.length);
         }
 
-        // 3. Update Thumbnail Highlight and Auto-scroll into View
+        // 3. Update Thumbnail Highlight and Auto-scroll Horizontally Without Vertical Page Jump
         if (thumbBtns.length) {
-            thumbBtns.forEach((btn, idx) => {
+            thumbBtns.forEach(btn => {
                 const btnIdx = parseInt(btn.dataset.index, 10);
                 if (btnIdx === currentIndex) {
                     btn.classList.remove('border-transparent', 'opacity-70', 'border');
                     btn.classList.add('border-emerald-500', 'border-2', 'shadow-md', 'shadow-emerald-500/20', 'opacity-100');
-                    // Smoothly center the active thumbnail in the single-row track
-                    btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                    if (thumbsTrack) {
+                        const targetLeft = btn.offsetLeft - (thumbsTrack.clientWidth / 2) + (btn.offsetWidth / 2);
+                        if (typeof thumbsTrack.scrollTo === 'function') {
+                            thumbsTrack.scrollTo({ left: targetLeft, behavior: 'smooth' });
+                        } else {
+                            thumbsTrack.scrollLeft = targetLeft;
+                        }
+                    }
                 } else {
                     btn.classList.remove('border-emerald-500', 'border-2', 'shadow-md', 'shadow-emerald-500/20', 'opacity-100');
                     btn.classList.add('border-transparent', 'opacity-70');
@@ -219,8 +243,8 @@ document.addEventListener('DOMContentLoaded', function() {
     document.addEventListener('keydown', function(e) {
         if (!lightbox || lightbox.classList.contains('hidden')) return;
         if (e.key === 'Escape') closeLightbox();
-        if (e.key === 'ArrowRight' || e.key === 'ArrowUp') updateLightbox(currentIndex + 1);
-        if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') updateLightbox(currentIndex - 1);
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') updateLightbox(currentIndex + 1);
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') updateLightbox(currentIndex - 1);
     });
 
     // =========================================================================

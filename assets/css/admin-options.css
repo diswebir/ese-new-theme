@@ -1289,3 +1289,517 @@ body.wp-admin #wpadminbar,
     align-items: center;
     gap: 8px;
 }
+
+/* ==========================================================================
+   Tools & More Settings Tab (.es-tools-grid & .es-tool-card)
+   ========================================================================== */
+.es-tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 22px;
+    margin-top: 6px;
+}
+
+.es-tool-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.es-tool-card:hover {
+    border-color: #cbd5e1;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    transform: translateY(-2px);
+}
+
+.es-tool-card__header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.es-tool-card__icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.es-tool-card__icon .dashicons {
+    font-size: 24px;
+    width: 24px;
+    height: 24px;
+    line-height: 24px;
+}
+
+.es-tool-card__icon--emerald {
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+}
+
+.es-tool-card__icon--blue {
+    background: #eff6ff;
+    color: #2563eb;
+    border: 1px solid #bfdbfe;
+}
+
+.es-tool-card__icon--danger {
+    background: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+}
+
+.es-tool-card__icon--slate {
+    background: #f8fafc;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+}
+
+.es-tool-card__title {
+    margin: 0 0 4px 0 !important;
+    font-size: 15px !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    line-height: 1.3 !important;
+}
+
+.es-tool-card__badge {
+    display: inline-block;
+    padding: 2px 10px;
+    background: #ecfdf5;
+    color: #047857;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 20px;
+    border: 1px solid #a7f3d0;
+}
+
+.es-tool-card__badge--blue {
+    background: #eff6ff;
+    color: #2563eb;
+    border-color: #bfdbfe;
+}
+
+.es-tool-card__badge--danger {
+    background: #fef2f2;
+    color: #dc2626;
+    border-color: #fecaca;
+}
+
+.es-tool-card__badge--slate {
+    background: #f1f5f9;
+    color: #475569;
+    border-color: #cbd5e1;
+}
+
+.es-tool-card__desc {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.75;
+    margin: 0 0 16px 0;
+    flex-grow: 1;
+}
+
+.es-tool-card__note {
+    background: #f8fafc;
+    border-right: 3px solid #3b82f6;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    color: #475569;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 16px;
+    line-height: 1.6;
+}
+
+.es-tool-card__note .dashicons {
+    color: #3b82f6;
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+.es-tool-card__action {
+    margin-top: auto;
+    padding-top: 10px;
+}
+
+.es-tool-btn {
+    height: 44px !important;
+    line-height: 44px !important;
+    box-sizing: border-box !important;
+    padding: 0 20px !important;
+    border-radius: 12px !important;
+    font-size: 13.5px !important;
+    font-weight: 800 !important;
+    font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    cursor: pointer !important;
+    white-space: nowrap !important;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    width: 100% !important;
+    text-shadow: none !important;
+}
+
+.es-tool-btn .dashicons {
+    font-size: 18px !important;
+    width: 18px !important;
+    height: 18px !important;
+    line-height: 18px !important;
+}
+
+.es-tool-btn--emerald {
+    background: #047857 !important;
+    color: #ffffff !important;
+    border: 1.5px solid #047857 !important;
+    box-shadow: 0 4px 12px rgba(4, 120, 87, 0.2) !important;
+}
+
+.es-tool-btn--emerald:hover {
+    background: #065f46 !important;
+    border-color: #065f46 !important;
+    color: #ffffff !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 6px 16px rgba(4, 120, 87, 0.3) !important;
+}
+
+.es-tool-btn--blue {
+    background: #2563eb !important;
+    color: #ffffff !important;
+    border: 1.5px solid #2563eb !important;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2) !important;
+}
+
+.es-tool-btn--blue:hover {
+    background: #1d4ed8 !important;
+    border-color: #1d4ed8 !important;
+    color: #ffffff !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3) !important;
+}
+
+.es-tool-btn--danger {
+    background: #dc2626 !important;
+    color: #ffffff !important;
+    border: 1.5px solid #dc2626 !important;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.2) !important;
+}
+
+.es-tool-btn--danger:hover {
+    background: #b91c1c !important;
+    border-color: #b91c1c !important;
+    color: #ffffff !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 6px 16px rgba(220, 38, 38, 0.3) !important;
+}
+
+.es-sys-info-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.es-sys-info-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 13px;
+}
+
+.es-sys-info-item__label {
+    color: #64748b;
+    font-weight: 700;
+}
+
+.es-sys-info-item__val {
+    color: #0f172a;
+    font-weight: 800;
+    direction: ltr;
+}
+
+/* ==========================================================================
+   Page URL Routing & Smart Status Validator
+   ========================================================================== */
+.es-page-url-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+}
+
+.es-page-url-field__input-wrap {
+    display: flex;
+    align-items: center;
+    position: relative;
+    width: 100%;
+}
+
+.es-page-url-field__input-wrap .es-page-url-input {
+    width: 100%;
+    direction: ltr;
+    text-align: left;
+    font-family: monospace, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 13px;
+    padding-left: 12px;
+}
+
+.es-page-url-field__spinner {
+    position: absolute;
+    left: 10px;
+}
+
+.es-page-status {
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.6;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: all 0.2s ease;
+}
+
+.es-page-status__header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.es-page-status__icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.es-page-status__message {
+    font-weight: 500;
+}
+
+.es-page-status__actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 4px;
+}
+
+/* Green: Active and Target Template Match */
+.es-page-status--green {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+}
+.es-page-status--green .dashicons {
+    color: #059669;
+}
+
+/* Yellow: Active but Template Mismatch */
+.es-page-status--yellow {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    color: #92400e;
+}
+.es-page-status--yellow .dashicons {
+    color: #d97706;
+}
+
+/* Red: Trashed Slug Collision Warning */
+.es-page-status--red {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+}
+.es-page-status--red .dashicons {
+    color: #dc2626;
+}
+
+/* Blue: Missing Page with 1-Click Create */
+.es-page-status--blue {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1e40af;
+}
+.es-page-status--blue .dashicons {
+    color: #2563eb;
+}
+
+/* Slate: External or Anchor Link */
+.es-page-status--slate,
+.es-page-status--external,
+.es-page-status--neutral {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #475569;
+}
+.es-page-status--slate .dashicons {
+    color: #64748b;
+}
+
+/* Action buttons inside status badge */
+.es-page-status .button-small {
+    font-size: 11px !important;
+    height: 28px !important;
+    line-height: 26px !important;
+    padding: 0 10px !important;
+    border-radius: 6px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    text-decoration: none !important;
+    cursor: pointer !important;
+}
+
+.es-page-status .es-btn-view,
+.es-page-status .es-btn-edit {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #334155 !important;
+}
+.es-page-status .es-btn-view:hover,
+.es-page-status .es-btn-edit:hover {
+    background: #f1f5f9 !important;
+    border-color: #94a3b8 !important;
+    color: #0f172a !important;
+}
+
+.es-page-status .es-btn-assign-template {
+    background: #d97706 !important;
+    border-color: #b45309 !important;
+    color: #ffffff !important;
+}
+.es-page-status .es-btn-assign-template:hover {
+    background: #b45309 !important;
+}
+
+.es-page-status .es-btn-create-page {
+    background: #0284c7 !important;
+    border-color: #0369a1 !important;
+    color: #ffffff !important;
+}
+.es-page-status .es-btn-create-page:hover {
+    background: #0369a1 !important;
+}
+
+.es-page-status .es-btn-trash {
+    color: #dc2626 !important;
+    border-color: #fca5a5 !important;
+    background: #ffffff !important;
+}
+.es-page-status .es-btn-trash:hover {
+    background: #fee2e2 !important;
+    border-color: #f87171 !important;
+}
+
+
+/* ==========================================================================
+   Menu Locations Status Cards (menus_mega tab)
+   ========================================================================== */
+.es-menu-source-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+    border: 1px solid #d1fae5;
+    background: #ecfdf5;
+}
+.es-menu-source-banner.is-static {
+    border-color: #fde68a;
+    background: #fffbeb;
+}
+.es-menu-source-banner strong {
+    display: block;
+    font-size: 13px;
+    color: #065f46;
+    margin-bottom: 3px;
+}
+.es-menu-source-banner.is-static strong {
+    color: #92400e;
+}
+.es-menu-source-banner span {
+    font-size: 12px;
+    color: #475569;
+}
+.es-menu-locations-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+@media (max-width: 782px) {
+    .es-menu-locations-grid {
+        grid-template-columns: 1fr;
+    }
+}
+.es-menu-loc-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.es-menu-loc-card.is-assigned {
+    border-color: #a7f3d0;
+    background: #f0fdf4;
+}
+.es-menu-loc-card__head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.es-menu-loc-card__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #94a3b8;
+    flex-shrink: 0;
+}
+.es-menu-loc-card.is-assigned .es-menu-loc-card__dot {
+    background: #10b981;
+}
+.es-menu-loc-card__head code {
+    font-size: 10px;
+    background: rgba(15, 23, 42, 0.06);
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-right: auto;
+}
+.es-menu-loc-card__meta {
+    font-size: 12px;
+    color: #475569;
+}
+.es-menu-loc-card__actions {
+    display: flex;
+    justify-content: flex-end;
+}

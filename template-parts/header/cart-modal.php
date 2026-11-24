@@ -13,7 +13,7 @@ $cartCount = $cart ? $cart->get_cart_contents_count() : 0;
 $cartSubtotal = $cart ? $cart->get_cart_subtotal() : '۰ تومان';
 $cartUrl = function_exists('wc_get_cart_url') ? wc_get_cart_url() : home_url('/cart/');
 $checkoutUrl = function_exists('wc_get_checkout_url') ? wc_get_checkout_url() : home_url('/checkout/');
-$shopUrl = function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/');
+$shopUrl = es_get_page_url('shop');
 ?>
 
 <div data-cart-modal="true" aria-hidden="true" class="fixed inset-0 z-[95] items-center justify-center p-3 sm:p-5 hidden">
@@ -153,7 +153,7 @@ $shopUrl = function_exists('wc_get_page_permalink') ? wc_get_page_permalink('sho
                     <span><?php esc_html_e('تکمیل خرید و پرداخت', 'erfansanat'); ?></span>
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left h-3.5 w-3.5" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
                 </a>
-                <a href="<?php echo esc_url(home_url('/contact/')); ?>" class="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 text-xs font-extrabold text-emerald-900 transition-colors hover:bg-emerald-100 sm:col-span-4 whitespace-nowrap">
+                <a href="<?php echo esc_url(es_get_page_url('contact')); ?>" class="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 text-xs font-extrabold text-emerald-900 transition-colors hover:bg-emerald-100 sm:col-span-4 whitespace-nowrap">
                     <span><?php esc_html_e('استعلام قیمت و مشاوره', 'erfansanat'); ?></span>
                 </a>
                 <a href="<?php echo esc_url($cartUrl); ?>" class="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-extrabold text-slate-700 transition-colors hover:border-emerald-300 hover:text-emerald-800 sm:col-span-3 whitespace-nowrap">

@@ -24,18 +24,7 @@ $faTotal      = function_exists('es_fa_num') ? es_fa_num($totalResults) : (strin
         </div>
 
         <div class="relative z-10 mx-auto max-w-7xl px-5 lg:px-8">
-            <nav aria-label="<?php esc_attr_e('مسیر صفحه', 'erfansanat'); ?>" class="inline-flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-1.5 rounded-2xl px-4 py-2.5 text-[12.5px] font-semibold backdrop-blur border border-emerald-100 bg-white text-slate-500 shadow-[0_8px_24px_-16px_rgba(5,150,105,0.35)]">
-                <a href="<?php echo esc_url(home_url('/')); ?>" class="flex shrink-0 items-center gap-1.5 rounded-lg px-1.5 py-0.5 transition-colors hover:bg-emerald-50 hover:text-emerald-700">
-                    <span class="grid h-6 w-6 place-items-center rounded-lg bg-emerald-50 text-emerald-700">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
-                    </span>
-                    <?php esc_html_e('صفحه اصلی', 'erfansanat'); ?>
-                </a>
-                <span class="flex min-w-0 items-center gap-1.5">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 shrink-0 text-slate-300" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
-                    <span class="max-w-[16rem] truncate rounded-lg px-2 py-0.5 font-extrabold bg-emerald-50 text-emerald-800"><?php esc_html_e('نتایج جستجو', 'erfansanat'); ?></span>
-                </span>
-            </nav>
+            <?php get_template_part('template-parts/common/breadcrumb', null, ['items' => [['label' => __('نتایج جستجو', 'erfansanat')]]]); ?>
 
             <div class="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
@@ -95,13 +84,30 @@ $faTotal      = function_exists('es_fa_num') ? es_fa_num($totalResults) : (strin
             </div>
 
         <?php else : ?>
-            <div class="rounded-3xl border border-dashed border-slate-300 bg-white p-12 text-center max-w-2xl mx-auto space-y-4">
-                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mx-auto h-12 w-12 text-slate-300" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                <h2 class="text-base font-extrabold text-slate-800"><?php esc_html_e('هیچ موردی مطابق با جستجوی شما یافت نشد', 'erfansanat'); ?></h2>
-                <p class="text-xs text-slate-500 leading-6"><?php esc_html_e('لطفاً عبارت دیگری را جستجو کنید یا از طریق منوی بالای سایت به دسته‌بندی محصولات و پروژه‌ها مراجعه نمایید.', 'erfansanat'); ?></p>
-                <a href="<?php echo esc_url(home_url('/')); ?>" class="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-xs font-extrabold text-white transition-colors hover:bg-emerald-800">
-                    <?php esc_html_e('بازگشت به صفحه اصلی', 'erfansanat'); ?>
-                </a>
+            <div class="py-6 sm:py-10">
+                <div class="mx-auto max-w-xl rounded-3xl border border-slate-200/90 bg-white p-8 text-center shadow-xs sm:p-12 relative overflow-hidden">
+                    <div class="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 h-44 w-44 rounded-full bg-emerald-50/80 blur-2xl"></div>
+                    <div class="relative mx-auto mb-5 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 ring-8 ring-emerald-50/50 shadow-2xs">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-7 w-7" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                    </div>
+                    <h2 class="relative text-lg font-black text-slate-900 sm:text-xl">
+                        <?php esc_html_e('هیچ موردی مطابق با جستجوی شما یافت نشد', 'erfansanat'); ?>
+                    </h2>
+                    <p class="relative mt-2 text-xs font-semibold leading-relaxed text-slate-500 sm:text-sm">
+                        <?php esc_html_e('لطفاً عبارت دیگری را جستجو کنید یا از طریق منوی بالای سایت به دسته‌بندی محصولات و پروژه‌ها مراجعه نمایید.', 'erfansanat'); ?>
+                    </p>
+                    <div class="relative mt-6 flex flex-wrap items-center justify-center gap-3">
+                        <a href="<?php echo esc_url(home_url('/')); ?>" class="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-xs font-black text-white shadow-xs transition-all hover:bg-emerald-800 hover:shadow-md">
+                            <span><?php esc_html_e('بازگشت به صفحه اصلی', 'erfansanat'); ?></span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 rotate-180" aria-hidden="true">
+                                <path d="m9 18 6-6-6-6"></path>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
             </div>
         <?php endif; ?>
     </section>

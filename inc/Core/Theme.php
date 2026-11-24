@@ -61,6 +61,9 @@ class Theme {
         \ErfanSanat\Theme\SEO\SchemaManager::init();
         \ErfanSanat\Theme\SEO\MetaManager::init();
 
+        // Boot WooCommerce Shop Manager (pricing, catalog mode, stock & ordering options)
+        \ErfanSanat\Theme\WooCommerce\ShopManager::init();
+
         // Boot Theme Options frontend CSS tokens, custom CSS, and scripts unconditionally
         \ErfanSanat\Theme\Admin\ThemeOptions::registerFrontendHooks();
 
@@ -71,6 +74,7 @@ class Theme {
             \ErfanSanat\Theme\Admin\ProductMetaboxes::init();
             \ErfanSanat\Theme\Admin\ProjectMetaboxes::init();
             \ErfanSanat\Theme\Admin\TaxonomyMetaboxes::init();
+            \ErfanSanat\Theme\Navigation\NavMenuMetaBox::init();
         }
     }
 
@@ -116,8 +120,11 @@ class Theme {
         // custom template (template-parts/product/summary.php) renders manually.
         add_action('wp', [$this, 'unhookSingleProductSummary']);
 
-        // Save custom product review meta (organization/city & rating)
+        // Save custom comment/review meta (organization/city & star rating)
         add_action('comment_post', [$this, 'saveCommentCustomMeta']);
+        add_filter('comment_form_default_fields', [$this, 'removeCommentWebsiteField']);
+        add_filter('get_comment_author_link', [$this, 'stripCommentAuthorUrl'], 10, 2);
+        add_filter('comment_text', [$this, 'prependCommentStarRating'], 10, 2);
     }
 
     /**
@@ -161,16 +168,20 @@ class Theme {
     }
 
     /**
-     * Save custom product review meta fields.
+     * Save custom comment/review meta fields (rating for posts/products/projects, comment_org for products).
      *
      * @param int $commentId
      */
     public function saveCommentCustomMeta(int $commentId): void {
         $comment = get_comment($commentId);
-        if (!$comment || get_post_type((int) $comment->comment_post_ID) !== 'product') {
+        if (!$comment) {
             return;
         }
-        if (isset($_POST['comment_org']) && is_string($_POST['comment_org'])) {
+        $postType = get_post_type((int) $comment->comment_post_ID);
+        if (!in_array($postType, ['product', 'post', 'projects'], true)) {
+            return;
+        }
+        if ($postType === 'product' && isset($_POST['comment_org']) && is_string($_POST['comment_org'])) {
             $org = sanitize_text_field(wp_unslash($_POST['comment_org']));
             if (!empty($org)) {
                 update_comment_meta($commentId, 'comment_org', $org);
@@ -185,6 +196,65 @@ class Theme {
     }
 
     /**
+     * Remove website URL field from WordPress comment forms.
+     *
+     * @param array<string, string> $fields
+     * @return array<string, string>
+     */
+    public function removeCommentWebsiteField(array $fields): array {
+        unset($fields['url']);
+        return $fields;
+    }
+
+    /**
+     * Strip external website link from comment author display.
+     *
+     * @param string $return
+     * @param string $author
+     * @return string
+     */
+    public function stripCommentAuthorUrl(string $return, string $author): string {
+        return esc_html($author);
+    }
+
+    /**
+     * Prepend star rating display to comment text on single blog posts / projects.
+     *
+     * @param string          $text
+     * @param \WP_Comment|int $comment
+     * @return string
+     */
+    public function prependCommentStarRating(string $text, $comment = null): string {
+        if (is_admin()) {
+            return $text;
+        }
+        $commentObj = $comment instanceof \WP_Comment ? $comment : ($comment ? get_comment($comment) : get_comment());
+        if (!$commentObj) {
+            return $text;
+        }
+        $postType = get_post_type((int) $commentObj->comment_post_ID);
+        if ($postType === 'product') {
+            return $text;
+        }
+        $rating = (int) get_comment_meta((int) $commentObj->comment_ID, 'rating', true);
+        if ($rating < 1 || $rating > 5) {
+            return $text;
+        }
+
+        $faRating = function_exists('es_fa_num') ? es_fa_num((string) $rating) : (string) $rating;
+        $starsHtml = '<div class="es-comment-rating mb-2 inline-flex items-center gap-1" aria-label="' . esc_attr(sprintf('امتیاز %s از ۵', $faRating)) . '">';
+        for ($i = 1; $i <= 5; $i++) {
+            $isFilled = ($i <= $rating);
+            $fillAttr = $isFilled ? '#f59e0b' : 'none';
+            $strokeAttr = $isFilled ? '#f59e0b' : '#cbd5e1';
+            $starsHtml .= '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="' . $fillAttr . '" stroke="' . $strokeAttr . '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+        }
+        $starsHtml .= '<span class="mr-1 text-[11px] font-extrabold text-amber-600 tabular-nums">' . esc_html($faRating . ' از ۵') . '</span></div>';
+
+        return $starsHtml . "\n" . $text;
+    }
+
+    /**
      * Remove duplicate WooCommerce single-product default hooks.
      * Must run on 'wp' so is_product() is available.
      * We keep hook entry points intact so third-party plugins (analytics, schema, marketing)
@@ -194,6 +264,12 @@ class Theme {
         if (!function_exists('is_product') || !is_product()) {
             return;
         }
+
+        // 0. Before & After Main Content: remove default WooCommerce wrappers and breadcrumb
+        // (Otherwise woocommerce_breadcrumb outputs raw text above <main> behind the fixed header)
+        remove_action('woocommerce_before_main_content', 'woocommerce_output_content_wrapper', 10);
+        remove_action('woocommerce_before_main_content', 'woocommerce_breadcrumb', 20);
+        remove_action('woocommerce_after_main_content', 'woocommerce_output_content_wrapper_end', 10);
 
         // 1. Before Single Product Summary: remove default sale flash and core gallery
         // (Template uses bespoke template-parts/product/gallery.php)
@@ -385,6 +461,7 @@ class Theme {
         register_nav_menus([
             'main-mega-menu'       => esc_html__('مگامنوی اصلی دسکتاپ', 'erfansanat'),
             'mobile-menu'          => esc_html__('فهرست موبایل چندسطحی', 'erfansanat'),
+            'topbar-menu'          => esc_html__('منوی لینک‌های سریع نوار بالایی (Top Bar)', 'erfansanat'),
             'footer-products-menu' => esc_html__('منوی تولیدات شرکت (فوتر)', 'erfansanat'),
             'landing-menu'         => esc_html__('منوی اسکرول لندینگ‌ها', 'erfansanat'),
             'tolidat-sherkat'      => esc_html__('منوی تولیدات شرکت (کلید سنتی)', 'erfansanat'),

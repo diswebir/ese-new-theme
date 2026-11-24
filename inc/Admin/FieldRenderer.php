@@ -229,6 +229,10 @@ class FieldRenderer {
                 self::renderVideoPicker($key, $field, $value, $prefix);
                 break;
 
+            case 'page_url':
+                self::renderPageUrlField($key, $field, $value, $prefix);
+                break;
+
             default:
                 printf(
                     '<input type="text" id="%s" name="%s" value="%s" class="es-input" />',
@@ -426,5 +430,127 @@ class FieldRenderer {
         echo '</div></div></template>';
 
         echo '</div>';
+    }
+
+    /**
+     * Render page URL field with real-time status inspection & 1-click action buttons.
+     */
+    public static function renderPageUrlField(string $key, array $field, mixed $value, string $prefix = 'es_options'): void {
+        $cleanPrefix    = preg_replace('/[^a-zA-Z0-9_\-]/', '-', (string) $prefix);
+        $id             = 'es-' . $cleanPrefix . '-' . $key;
+        $name           = $prefix . '[' . $key . ']';
+        $valStr         = (string) $value;
+        $targetTemplate = (string) ($field['target_template'] ?? '');
+        $targetType     = (string) ($field['target_type'] ?? 'template');
+        $targetTitle    = (string) ($field['target_title'] ?? $field['target_page_title'] ?? $field['page_title'] ?? '');
+        $fallbackSlugs  = isset($field['fallback_slugs']) && is_array($field['fallback_slugs']) ? $field['fallback_slugs'] : [];
+        $placeholder    = (string) ($field['placeholder'] ?? $field['default'] ?? '');
+
+        $initialStatus = class_exists(ThemeOptions::class)
+            ? ThemeOptions::getPageSlugStatus($valStr, $targetTemplate, $targetType, $targetTitle, $fallbackSlugs)
+            : ['state' => 'neutral', 'message' => ''];
+
+        $slugsAttr = esc_attr((string) wp_json_encode($fallbackSlugs));
+
+        echo '<div class="es-page-url-field" data-key="' . esc_attr($key) . '">';
+        echo '<div class="es-page-url-field__input-wrap">';
+        printf(
+            '<input type="text" id="%s" name="%s" value="%s" placeholder="%s" class="es-input es-input--ltr es-page-url-input" ' .
+            'data-key="%s" data-target-template="%s" data-target-type="%s" data-target-title="%s" data-fallback-slugs="%s" autocomplete="off" />',
+            esc_attr($id),
+            esc_attr($name),
+            esc_attr($valStr),
+            esc_attr($placeholder),
+            esc_attr($key),
+            esc_attr($targetTemplate),
+            esc_attr($targetType),
+            esc_attr($targetTitle),
+            $slugsAttr
+        );
+        echo '<span class="es-page-url-field__spinner spinner" style="display:none;float:none;margin:0 6px;"></span>';
+        echo '</div>';
+        echo '<div class="es-page-url-status-wrap">';
+        echo self::renderPageStatusBadge($initialStatus);
+        echo '</div>';
+        echo '</div>';
+    }
+
+    /**
+     * Render the visual status badge and 1-click action buttons based on page inspection state.
+     *
+     * @param array $status Status payload containing state, message, page_id, slug, target_template, etc.
+     * @return string Rendered HTML.
+     */
+    public static function renderPageStatusBadge(array $status): string {
+        $state          = $status['state'] ?? 'neutral';
+        $message        = $status['message'] ?? '';
+        $pageId         = (int) ($status['page_id'] ?? 0);
+        $slug           = (string) ($status['slug'] ?? '');
+        $targetTemplate = (string) ($status['target_template'] ?? '');
+        $targetTitle    = (string) ($status['page_title'] ?? $status['target_title'] ?? '');
+
+        $stateClass = 'es-page-status--' . esc_attr($state);
+        $icon       = 'dashicons-info';
+
+        switch ($state) {
+            case 'green':
+                $icon = 'dashicons-yes-alt';
+                break;
+            case 'yellow':
+                $icon = 'dashicons-warning';
+                break;
+            case 'red':
+                $icon = 'dashicons-trash';
+                break;
+            case 'blue':
+                $icon = 'dashicons-info';
+                break;
+            case 'slate':
+            case 'external':
+            case 'neutral':
+                $icon = 'dashicons-admin-links';
+                break;
+        }
+
+        ob_start();
+        ?>
+        <div class="es-page-status <?php echo esc_attr($stateClass); ?>">
+            <div class="es-page-status__header">
+                <span class="dashicons <?php echo esc_attr($icon); ?> es-page-status__icon"></span>
+                <span class="es-page-status__message"><?php echo esc_html($message); ?></span>
+            </div>
+            <div class="es-page-status__actions">
+                <?php if ($state === 'green' && $pageId > 0): ?>
+                    <a href="<?php echo esc_url(get_permalink($pageId)); ?>" target="_blank" class="button button-small es-btn-view">
+                        <?php esc_html_e('مشاهده برگه ↗', 'erfansanat'); ?>
+                    </a>
+                    <a href="<?php echo esc_url(get_edit_post_link($pageId)); ?>" target="_blank" class="button button-small es-btn-edit">
+                        <?php esc_html_e('ویرایش در وردپرس ↗', 'erfansanat'); ?>
+                    </a>
+                <?php elseif ($state === 'yellow' && $pageId > 0): ?>
+                    <?php if (!empty($targetTemplate)): ?>
+                        <button type="button" class="button button-small button-primary es-btn-assign-template" data-page-id="<?php echo esc_attr((string) $pageId); ?>" data-template="<?php echo esc_attr($targetTemplate); ?>">
+                            <span class="dashicons dashicons-update" style="font-size:14px;vertical-align:middle;margin-left:2px;"></span>
+                            <?php esc_html_e('تنظیم خودکار قالب هدف (۱ کلیک)', 'erfansanat'); ?>
+                        </button>
+                    <?php endif; ?>
+                    <a href="<?php echo esc_url(get_edit_post_link($pageId)); ?>" target="_blank" class="button button-small es-btn-edit">
+                        <?php esc_html_e('ویرایش در وردپرس ↗', 'erfansanat'); ?>
+                    </a>
+                <?php elseif ($state === 'red'): ?>
+                    <a href="<?php echo esc_url(admin_url('edit.php?post_status=trash&post_type=page')); ?>" target="_blank" class="button button-small button-link-delete es-btn-trash">
+                        <span class="dashicons dashicons-trash" style="font-size:14px;vertical-align:middle;margin-left:2px;"></span>
+                        <?php esc_html_e('مشاهده و پاکسازی سطل زباله', 'erfansanat'); ?>
+                    </a>
+                <?php elseif ($state === 'blue'): ?>
+                    <button type="button" class="button button-small button-primary es-btn-create-page" data-slug="<?php echo esc_attr($slug); ?>" data-template="<?php echo esc_attr($targetTemplate); ?>" data-title="<?php echo esc_attr($targetTitle); ?>">
+                        <span class="dashicons dashicons-plus-alt" style="font-size:14px;vertical-align:middle;margin-left:2px;"></span>
+                        <?php esc_html_e('ایجاد خودکار این برگه با یک کلیک', 'erfansanat'); ?>
+                    </button>
+                <?php endif; ?>
+            </div>
+        </div>
+        <?php
+        return trim((string) ob_get_clean());
     }
 }

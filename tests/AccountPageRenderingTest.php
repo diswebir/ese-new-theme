@@ -63,12 +63,12 @@ echo do_shortcode('[woocommerce_my_account]');
 $userHtml = ob_get_clean();
 
 $check(
-    str_contains($userHtml, 'خوش آمدید') &&
+    str_contains($userHtml, 'data-account-dashboard="true"') &&
     str_contains($userHtml, 'es-account-metrics') &&
     str_contains($userHtml, 'پیشخوان کاربری') &&
-    str_contains($userHtml, 'سفارش‌های من'),
+    str_contains($userHtml, 'سفارش‌های خرید آنلاین'),
     'GATE-4',
-    "Logged-in user sees personalized header banner, Persian sidebar navigation, and metric cards"
+    "Logged-in user sees reference header, Persian sidebar navigation, and metric cards"
 );
 
 // 5. Check Header user button has icon only (no text label)

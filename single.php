@@ -40,7 +40,7 @@ while (have_posts()) :
 
     $postUrl      = get_permalink();
     $postTitle    = get_the_title();
-    $blogUrl      = function_exists('es_get_blog_url') ? es_get_blog_url() : home_url('/');
+    $blogUrl      = function_exists('es_get_page_url') ? es_get_page_url('blog') : (function_exists('es_get_blog_url') ? es_get_blog_url() : home_url('/'));
     $phoneFactory = function_exists('es_opt') ? (string) es_opt('phone_factory', '031-91091011') : '031-91091011';
     $phoneClean   = function_exists('es_clean_phone') ? es_clean_phone($phoneFactory) : '03191091011';
     $postDate     = function_exists('es_persian_date') ? es_persian_date(get_post_time('U', true, $postId)) : get_the_date('j F Y');
@@ -328,11 +328,9 @@ while (have_posts()) :
                 $ctaBtnText    = function_exists('es_opt') ? (string) es_opt('single_cta_btn_text', 'ثبت درخواست مشاوره رایگان') : 'ثبت درخواست مشاوره رایگان';
                 $ctaBtnUrlRaw  = function_exists('es_opt') ? trim((string) es_opt('single_cta_btn_url', '/contact/')) : '/contact/';
                 if ($ctaBtnUrlRaw === '' || $ctaBtnUrlRaw === '/contact/') {
-                    $ctaBtnUrl = function_exists('es_get_page_url_by_template')
-                        ? es_get_page_url_by_template('page-templates/contact.php', ['contact'], '/contact/')
-                        : home_url('/contact/');
+                    $ctaBtnUrl = es_get_page_url('contact');
                 } else {
-                    $ctaBtnUrl = function_exists('es_resolve_url') ? es_resolve_url($ctaBtnUrlRaw, home_url('/contact/')) : $ctaBtnUrlRaw;
+                    $ctaBtnUrl = function_exists('es_resolve_url') ? es_resolve_url($ctaBtnUrlRaw, es_get_page_url('contact')) : $ctaBtnUrlRaw;
                 }
                 $highlightLines = array_values(array_filter(array_map('trim', (array) preg_split('/\r\n|\r|\n/', $ctaHighlights))));
             ?>

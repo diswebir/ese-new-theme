@@ -49,6 +49,14 @@ class ThemeOptions {
         add_action('wp_ajax_es_reset_options', [$this, 'handleAjaxReset']);
         add_action('wp_ajax_es_export_options', [$this, 'handleAjaxExport']);
         add_action('wp_ajax_es_import_options', [$this, 'handleAjaxImport']);
+
+        // Smart Page Status Validator & 1-Click Resolvers
+        add_action('wp_ajax_es_check_page_status', [$this, 'handleAjaxCheckPageStatus']);
+        add_action('wp_ajax_es_create_page_for_slug', [$this, 'handleAjaxCreatePageForSlug']);
+        add_action('wp_ajax_es_assign_page_template', [$this, 'handleAjaxAssignPageTemplate']);
+
+        // Dynamic Mega Menu Seeder
+        add_action('wp_ajax_es_seed_default_menus', [$this, 'handleAjaxSeedMenus']);
     }
 
     /**
@@ -103,12 +111,60 @@ class ThemeOptions {
      * Output dynamic CSS design tokens, typography, and smooth scroll rules in frontend <head>.
      */
     public function outputFrontendThemeVars(): void {
-        $primary      = sanitize_hex_color((string) es_opt('color_primary', '#047857')) ?: '#047857';
-        $primaryDark  = sanitize_hex_color((string) es_opt('color_primary_dark', '#065f46')) ?: '#065f46';
-        $primaryLight = sanitize_hex_color((string) es_opt('color_primary_light', '#10b981')) ?: '#10b981';
-        $accentGold   = sanitize_hex_color((string) es_opt('color_accent_gold', '#f59e0b')) ?: '#f59e0b';
-        $bodyBg       = sanitize_hex_color((string) es_opt('color_body_bg', '#f6f8f7')) ?: '#f6f8f7';
-        $cardBg       = sanitize_hex_color((string) es_opt('color_card_bg', '#ffffff')) ?: '#ffffff';
+        $preset = (string) es_opt('color_preset', 'erfan-emerald');
+        $presets = [
+            'erfan-emerald' => [
+                'primary'       => '#047857',
+                'primary_dark'  => '#065f46',
+                'primary_light' => '#10b981',
+                'accent_gold'   => '#f59e0b',
+                'body_bg'       => '#f6f8f7',
+                'card_bg'       => '#ffffff',
+                'text_primary'  => '#0f172a',
+                'text_muted'    => '#475569',
+            ],
+            'industrial-navy' => [
+                'primary'       => '#1d4ed8',
+                'primary_dark'  => '#1e3a8a',
+                'primary_light' => '#3b82f6',
+                'accent_gold'   => '#f59e0b',
+                'body_bg'       => '#f8fafc',
+                'card_bg'       => '#ffffff',
+                'text_primary'  => '#0f172a',
+                'text_muted'    => '#475569',
+            ],
+            'royal-teal' => [
+                'primary'       => '#0f766e',
+                'primary_dark'  => '#115e59',
+                'primary_light' => '#14b8a6',
+                'accent_gold'   => '#d97706',
+                'body_bg'       => '#f5f9f9',
+                'card_bg'       => '#ffffff',
+                'text_primary'  => '#0f172a',
+                'text_muted'    => '#475569',
+            ],
+        ];
+
+        if ($preset !== 'custom' && isset($presets[$preset])) {
+            $p            = $presets[$preset];
+            $primary      = $p['primary'];
+            $primaryDark  = $p['primary_dark'];
+            $primaryLight = $p['primary_light'];
+            $accentGold   = $p['accent_gold'];
+            $bodyBg       = $p['body_bg'];
+            $cardBg       = $p['card_bg'];
+            $textPrimary  = $p['text_primary'];
+            $textMuted    = $p['text_muted'];
+        } else {
+            $primary      = sanitize_hex_color((string) es_opt('color_primary', '#047857')) ?: '#047857';
+            $primaryDark  = sanitize_hex_color((string) es_opt('color_primary_dark', '#065f46')) ?: '#065f46';
+            $primaryLight = sanitize_hex_color((string) es_opt('color_primary_light', '#10b981')) ?: '#10b981';
+            $accentGold   = sanitize_hex_color((string) es_opt('color_accent_gold', '#f59e0b')) ?: '#f59e0b';
+            $bodyBg       = sanitize_hex_color((string) es_opt('color_body_bg', '#f6f8f7')) ?: '#f6f8f7';
+            $cardBg       = sanitize_hex_color((string) es_opt('color_card_bg', '#ffffff')) ?: '#ffffff';
+            $textPrimary  = sanitize_hex_color((string) es_opt('color_text_primary', '#0f172a')) ?: '#0f172a';
+            $textMuted    = sanitize_hex_color((string) es_opt('color_text_muted', '#475569')) ?: '#475569';
+        }
 
         $fontFamilyOpt = (string) es_opt('font_family', 'Vazirmatn');
         $fontStack     = $fontFamilyOpt === 'system'
@@ -129,19 +185,29 @@ class ThemeOptions {
         $css .= "  --es-gold: {$accentGold};\n";
         $css .= "  --es-body-bg: {$bodyBg};\n";
         $css .= "  --es-card-bg: {$cardBg};\n";
+        $css .= "  --es-text-primary: {$textPrimary};\n";
+        $css .= "  --es-text-muted: {$textMuted};\n";
+        $css .= "  --es-surface-tint: color-mix(in srgb, {$primary} 6%, #ffffff);\n";
         $css .= "  --es-base-font-size: {$fontSize}px;\n";
         $css .= "  --font-sans: {$fontStack};\n";
-        if (strcasecmp($primary, '#047857') !== 0) {
-            $css .= "  --color-emerald-700: {$primary};\n";
-        }
-        if (strcasecmp($primaryDark, '#065f46') !== 0) {
-            $css .= "  --color-emerald-800: {$primaryDark};\n";
-        }
-        if (strcasecmp($primaryLight, '#10b981') !== 0) {
+
+        if (strcasecmp($primary, '#047857') !== 0 || strcasecmp($primaryDark, '#065f46') !== 0 || strcasecmp($primaryLight, '#10b981') !== 0) {
+            $css .= "  --color-emerald-50: color-mix(in srgb, {$primaryLight} 8%, #ffffff);\n";
+            $css .= "  --color-emerald-100: color-mix(in srgb, {$primaryLight} 16%, #ffffff);\n";
+            $css .= "  --color-emerald-200: color-mix(in srgb, {$primaryLight} 30%, #ffffff);\n";
+            $css .= "  --color-emerald-300: color-mix(in srgb, {$primaryLight} 52%, #ffffff);\n";
+            $css .= "  --color-emerald-400: color-mix(in srgb, {$primaryLight} 78%, #ffffff);\n";
             $css .= "  --color-emerald-500: {$primaryLight};\n";
+            $css .= "  --color-emerald-600: color-mix(in srgb, {$primary} 78%, {$primaryLight});\n";
+            $css .= "  --color-emerald-700: {$primary};\n";
+            $css .= "  --color-emerald-800: {$primaryDark};\n";
+            $css .= "  --color-emerald-900: color-mix(in srgb, {$primaryDark} 82%, #000000);\n";
+            $css .= "  --color-emerald-950: color-mix(in srgb, {$primaryDark} 60%, #000000);\n";
+            $css .= "  --color-teal-700: color-mix(in srgb, {$primary} 85%, #0f766e);\n";
         }
         if (strcasecmp($accentGold, '#f59e0b') !== 0) {
             $css .= "  --color-amber-500: {$accentGold};\n";
+            $css .= "  --color-amber-600: color-mix(in srgb, {$accentGold} 82%, #000000);\n";
         }
         $css .= "}\n";
 
@@ -149,7 +215,10 @@ class ThemeOptions {
             $css .= "html { scroll-behavior: smooth; }\n";
         }
 
-        $css .= "body { font-family: {$fontStack}; font-size: {$fontSize}px; background-color: {$bodyBg}; }\n";
+        $css .= "body { font-family: {$fontStack}; font-size: {$fontSize}px; color: {$textPrimary}; background-color: {$bodyBg}; }\n";
+        if (strcasecmp($cardBg, '#ffffff') !== 0) {
+            $css .= ".card-light { background-color: {$cardBg}; }\n";
+        }
 
         echo "\n<style id=\"ese-theme-tokens\">\n" . $css . "</style>\n";
     }
@@ -324,6 +393,9 @@ class ThemeOptions {
                 return $str;
 
             case 'textarea':
+                if ($key === 'contact_map_iframe') {
+                    return self::sanitizeMapIframe((string) $val);
+                }
                 return sanitize_textarea_field((string) $val);
 
             case 'image':
@@ -331,6 +403,9 @@ class ThemeOptions {
                 return self::sanitizeMediaValue((string) $val);
 
             case 'code':
+                if ($key === 'contact_map_iframe') {
+                    return self::sanitizeMapIframe((string) $val);
+                }
                 if ($key === 'custom_css') {
                     return is_string($val) ? self::stripStyleTags($val) : '';
                 }
@@ -381,9 +456,34 @@ class ThemeOptions {
                 }
                 return array_values($rows);
 
+            case 'page_url':
+                return sanitize_text_field((string) $val);
+
             default:
                 return sanitize_text_field((string) $val);
         }
+    }
+
+    /**
+     * Sanitize interactive map embed markup allowing safe <iframe> attributes only.
+     */
+    public static function sanitizeMapIframe(string $val): string {
+        $stripped = (string) preg_replace('#<(script|style)\b[^>]*>.*?</\1>#is', '', $val);
+        $allowed  = [
+            'iframe' => [
+                'src'             => true,
+                'width'           => true,
+                'height'          => true,
+                'style'           => true,
+                'class'           => true,
+                'title'           => true,
+                'allowfullscreen' => true,
+                'loading'         => true,
+                'referrerpolicy'  => true,
+                'frameborder'     => true,
+            ],
+        ];
+        return trim(wp_kses($stripped, $allowed));
     }
 
     /**
@@ -589,6 +689,340 @@ class ThemeOptions {
     }
 
     /**
+     * Inspect a page URL / slug and assess its status in the WordPress database.
+     *
+     * @param string $url Target URL, path, or slug entered by user.
+     * @param string $targetTemplate Expected WordPress page template (e.g. 'page-templates/contact.php').
+     * @param string $targetType Target type: 'template', 'archive', 'shop', 'blog'.
+     * @param string $targetTitle Target page title for auto-creation.
+     * @param array $fallbackSlugs Optional list of fallback slugs.
+     * @return array Status array with keys: state ('green'|'yellow'|'red'|'blue'|'slate'|'empty'), message, page_id, slug, etc.
+     */
+    public static function getPageSlugStatus(string $url, string $targetTemplate = '', string $targetType = 'template', string $targetTitle = '', array $fallbackSlugs = []): array {
+        $trimmed = trim($url);
+        if ($trimmed === '') {
+            return [
+                'state'   => 'empty',
+                'message' => __('آدرسی وارد نشده است (از مقدار پیش‌فرض استفاده می‌شود).', 'erfansanat'),
+            ];
+        }
+
+        if (str_starts_with($trimmed, '#') || str_starts_with($trimmed, 'tel:') || str_starts_with($trimmed, 'mailto:')) {
+            return [
+                'state'   => 'slate',
+                'message' => __('پیوند لنگر، تماس تلفنی یا ایمیل (بدون نیاز به برگه داخلی).', 'erfansanat'),
+            ];
+        }
+
+        $homeHost = function_exists('home_url') ? (string) wp_parse_url(home_url(), PHP_URL_HOST) : '';
+        $urlHost  = (string) wp_parse_url($trimmed, PHP_URL_HOST);
+        if (!empty($urlHost) && !empty($homeHost) && strcasecmp($urlHost, $homeHost) !== 0) {
+            return [
+                'state'   => 'slate',
+                'message' => sprintf(__('پیوند خارجی به دامنه %s (بدون نیاز به برگه داخلی).', 'erfansanat'), esc_html($urlHost)),
+            ];
+        }
+
+        $path = wp_parse_url($trimmed, PHP_URL_PATH) ?: $trimmed;
+        $path = trim((string) $path, '/');
+        if ($path === '') {
+            return [
+                'state'   => 'green',
+                'message' => __('اشاره به صفحه اصلی وب‌سایت.', 'erfansanat'),
+            ];
+        }
+
+        $segments = explode('/', $path);
+        $rawSlug  = urldecode(end($segments));
+        $sanSlug  = function_exists('sanitize_title') ? sanitize_title($rawSlug) : $rawSlug;
+
+        global $wpdb;
+
+        // 1. Archive check (projects)
+        if ($targetType === 'archive') {
+            if ($wpdb) {
+                $collidingPage = $wpdb->get_row($wpdb->prepare(
+                    "SELECT ID, post_title FROM {$wpdb->posts} WHERE post_type = 'page' AND post_status = 'publish' AND (post_name = %s OR post_name = %s) LIMIT 1",
+                    $rawSlug, $sanSlug
+                ));
+                if ($collidingPage) {
+                    return [
+                        'state'   => 'yellow',
+                        'message' => sprintf(__('یک برگه وردپرس با نامک «%s» ساخته شده است که ممکن است با صفحه آرشیو تداخل کند.', 'erfansanat'), esc_html($collidingPage->post_title)),
+                        'page_id' => (int) $collidingPage->ID,
+                        'slug'    => $rawSlug,
+                    ];
+                }
+            }
+            return [
+                'state'   => 'green',
+                'message' => __('آدرس مستقیماً به صفحه آرشیو پست‌تایپ اشاره می‌کند.', 'erfansanat'),
+                'slug'    => $rawSlug,
+            ];
+        }
+
+        // 2. Shop check
+        if ($targetType === 'shop') {
+            if (function_exists('wc_get_page_id')) {
+                $shopId = (int) wc_get_page_id('shop');
+                if ($shopId > 0 && function_exists('get_post_status') && get_post_status($shopId) === 'publish') {
+                    return [
+                        'state'   => 'green',
+                        'message' => sprintf(__('برگه فروشگاه ووکامرس (شناسه: %d) فعال و در دسترس است.', 'erfansanat'), $shopId),
+                        'page_id' => $shopId,
+                        'slug'    => $rawSlug,
+                    ];
+                }
+            }
+        }
+
+        // 3. Blog check
+        if ($targetType === 'blog') {
+            $postsPageId = function_exists('get_option') ? (int) get_option('page_for_posts', 0) : 0;
+            if ($postsPageId > 0 && function_exists('get_post_status') && get_post_status($postsPageId) === 'publish') {
+                return [
+                    'state'   => 'green',
+                    'message' => sprintf(__('برگه وبلاگ و نوشته‌های وردپرس (شناسه: %d) فعال و در دسترس است.', 'erfansanat'), $postsPageId),
+                    'page_id' => $postsPageId,
+                    'slug'    => $rawSlug,
+                ];
+            }
+        }
+
+        if (!$wpdb) {
+            return [
+                'state'   => 'neutral',
+                'message' => __('دیتابیس در دسترس نیست.', 'erfansanat'),
+            ];
+        }
+
+        // 4. Trash Check (Red State: prevents -2 collisions)
+        $trashLike1 = $wpdb->esc_like($rawSlug . '__trashed') . '%';
+        $trashLike2 = $wpdb->esc_like($sanSlug . '__trashed') . '%';
+        $trashed = $wpdb->get_row($wpdb->prepare(
+            "SELECT p.ID, p.post_title, p.post_name FROM {$wpdb->posts} p
+             LEFT JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id AND pm.meta_key = '_wp_desired_post_slug'
+             WHERE p.post_status = 'trash' AND (p.post_name = %s OR p.post_name = %s OR p.post_name LIKE %s OR p.post_name LIKE %s OR pm.meta_value = %s OR pm.meta_value = %s)
+             ORDER BY p.ID DESC LIMIT 1",
+            $rawSlug, $sanSlug, $trashLike1, $trashLike2, $rawSlug, $sanSlug
+        ));
+
+        if ($trashed) {
+            return [
+                'state'      => 'red',
+                'message'    => sprintf(
+                    __('هشدار تداخل: برگه «%s» (شناسه: %d) با همین نامک در سطل زباله قرار دارد. برای جلوگیری از تداخل نامک و ایجاد پسوند عددی (-2)، سطل زباله را خالی یا این برگه را کاملاً پاک کنید.', 'erfansanat'),
+                    esc_html($trashed->post_title ?: $rawSlug),
+                    (int) $trashed->ID
+                ),
+                'page_id'    => (int) $trashed->ID,
+                'slug'       => $rawSlug,
+            ];
+        }
+
+        // 5. Active Pages Check
+        $active = $wpdb->get_row($wpdb->prepare(
+            "SELECT ID, post_title, post_name, post_status FROM {$wpdb->posts}
+             WHERE post_type = 'page' AND post_status IN ('publish', 'draft', 'pending', 'private') AND (post_name = %s OR post_name = %s)
+             ORDER BY CASE WHEN post_status = 'publish' THEN 1 ELSE 2 END, ID DESC LIMIT 1",
+            $rawSlug, $sanSlug
+        ));
+
+        if ($active) {
+            $assignedTemplate = function_exists('get_page_template_slug') ? (string) get_page_template_slug($active->ID) : '';
+            $themeTemplates   = function_exists('wp_get_theme') ? wp_get_theme()->get_page_templates() : [];
+            $targetLabel      = $themeTemplates[$targetTemplate] ?? $targetTemplate;
+            $currentLabel     = !empty($assignedTemplate) ? ($themeTemplates[$assignedTemplate] ?? $assignedTemplate) : __('قالب پیش‌فرض (Default)', 'erfansanat');
+
+            $isMatch = false;
+            if (empty($targetTemplate)) {
+                $isMatch = true;
+            } elseif ($assignedTemplate === $targetTemplate) {
+                $isMatch = true;
+            } else {
+                // Canonical equivalence check (handles page-templates/page-X.php vs page-templates/X.php)
+                $canonicalTarget   = str_replace(['page-templates/page-', 'page-templates/'], '', $targetTemplate);
+                $canonicalAssigned = str_replace(['page-templates/page-', 'page-templates/'], '', $assignedTemplate);
+                if (!empty($canonicalTarget) && $canonicalTarget === $canonicalAssigned) {
+                    $isMatch = true;
+                }
+            }
+
+            if ($isMatch) {
+                return [
+                    'state'           => 'green',
+                    'message'         => sprintf(__('برگه «%s» (شناسه: %d) فعال است و قالب هدف به درستی متصل است.', 'erfansanat'), esc_html($active->post_title), (int) $active->ID),
+                    'page_id'         => (int) $active->ID,
+                    'slug'            => $rawSlug,
+                    'target_template' => $targetTemplate,
+                ];
+            }
+
+            return [
+                'state'            => 'yellow',
+                'message'          => sprintf(
+                    __('برگه «%s» (شناسه: %d) یافت شد، اما قالب آن روی «%s» تنظیم است (قالب موردنیاز: «%s»).', 'erfansanat'),
+                    esc_html($active->post_title),
+                    (int) $active->ID,
+                    esc_html($currentLabel),
+                    esc_html($targetLabel)
+                ),
+                'page_id'          => (int) $active->ID,
+                'slug'             => $rawSlug,
+                'target_template'  => $targetTemplate,
+                'current_template' => $assignedTemplate,
+                'page_title'       => $active->post_title,
+            ];
+        }
+
+        // 6. Not Found (Blue State: 1-click auto create)
+        return [
+            'state'           => 'blue',
+            'message'         => sprintf(__('هیچ برگه‌ای با نامک «%s» در سایت یافت نشد. می‌توانید با دکمه زیر برگه را به طور خودکار ایجاد نمایید.', 'erfansanat'), esc_html($rawSlug)),
+            'slug'            => $rawSlug,
+            'target_template' => $targetTemplate,
+            'page_title'      => $targetTitle ?: $rawSlug,
+        ];
+    }
+
+    /**
+     * AJAX handler: Check page status for a given URL / slug dynamically.
+     */
+    public function handleAjaxCheckPageStatus(): void {
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => __('دسترسی غیرمجاز.', 'erfansanat')], 403);
+            return;
+        }
+
+        $nonce = isset($_POST['es_nonce'])
+            ? sanitize_text_field(wp_unslash($_POST['es_nonce']))
+            : (isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '');
+
+        if (!wp_verify_nonce($nonce, self::NONCE_ACTION)) {
+            wp_send_json_error(['message' => __('اعتبارسنجی امنیتی نامعتبر است.', 'erfansanat')], 403);
+            return;
+        }
+
+        $url            = isset($_POST['url']) ? sanitize_text_field(wp_unslash($_POST['url'])) : '';
+        $targetTemplate = isset($_POST['target_template']) ? sanitize_text_field(wp_unslash($_POST['target_template'])) : '';
+        $targetType     = isset($_POST['target_type']) ? sanitize_key(wp_unslash($_POST['target_type'])) : 'template';
+        $targetTitle    = isset($_POST['target_title']) ? sanitize_text_field(wp_unslash($_POST['target_title'])) : '';
+
+        $status = self::getPageSlugStatus($url, $targetTemplate, $targetType, $targetTitle);
+        $html   = FieldRenderer::renderPageStatusBadge($status);
+
+        wp_send_json_success([
+            'status' => $status,
+            'html'   => $html,
+        ]);
+    }
+
+    /**
+     * AJAX handler: Auto-create a page for a missing slug and assign its target template (1-Click).
+     */
+    public function handleAjaxCreatePageForSlug(): void {
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => __('دسترسی غیرمجاز.', 'erfansanat')], 403);
+            return;
+        }
+
+        $nonce = isset($_POST['es_nonce'])
+            ? sanitize_text_field(wp_unslash($_POST['es_nonce']))
+            : (isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '');
+
+        if (!wp_verify_nonce($nonce, self::NONCE_ACTION)) {
+            wp_send_json_error(['message' => __('اعتبارسنجی امنیتی نامعتبر است.', 'erfansanat')], 403);
+            return;
+        }
+
+        $rawSlug        = isset($_POST['slug']) ? sanitize_text_field(wp_unslash($_POST['slug'])) : '';
+        $targetTemplate = isset($_POST['target_template']) ? sanitize_text_field(wp_unslash($_POST['target_template'])) : '';
+        $targetTitle    = isset($_POST['target_title']) ? sanitize_text_field(wp_unslash($_POST['target_title'])) : '';
+
+        $slug = sanitize_title($rawSlug) ?: $rawSlug;
+        if (empty($slug)) {
+            wp_send_json_error(['message' => __('نامک برگه نامعتبر یا خالی است.', 'erfansanat')], 400);
+            return;
+        }
+
+        if (empty($targetTitle)) {
+            $targetTitle = ucfirst(str_replace('-', ' ', $slug));
+        }
+
+        $postId = wp_insert_post([
+            'post_title'  => $targetTitle,
+            'post_name'   => $slug,
+            'post_type'   => 'page',
+            'post_status' => 'publish',
+        ]);
+
+        if (is_wp_error($postId) || empty($postId)) {
+            $err = is_wp_error($postId) ? $postId->get_error_message() : __('خطا در ساخت برگه.', 'erfansanat');
+            wp_send_json_error(['message' => $err], 500);
+            return;
+        }
+
+        if (!empty($targetTemplate)) {
+            update_post_meta((int) $postId, '_wp_page_template', $targetTemplate);
+        }
+
+        $newStatus = self::getPageSlugStatus('/' . $slug . '/', $targetTemplate, 'template', $targetTitle);
+        $html      = FieldRenderer::renderPageStatusBadge($newStatus);
+
+        wp_send_json_success([
+            'page_id' => (int) $postId,
+            'status'  => $newStatus,
+            'html'    => $html,
+            'message' => sprintf(__('برگه «%s» با موفقیت ایجاد و قالب مربوطه تنظیم شد.', 'erfansanat'), esc_html($targetTitle)),
+        ]);
+    }
+
+    /**
+     * AJAX handler: Assign the target template to an existing page (1-Click).
+     */
+    public function handleAjaxAssignPageTemplate(): void {
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => __('دسترسی غیرمجاز.', 'erfansanat')], 403);
+            return;
+        }
+
+        $nonce = isset($_POST['es_nonce'])
+            ? sanitize_text_field(wp_unslash($_POST['es_nonce']))
+            : (isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '');
+
+        if (!wp_verify_nonce($nonce, self::NONCE_ACTION)) {
+            wp_send_json_error(['message' => __('اعتبارسنجی امنیتی نامعتبر است.', 'erfansanat')], 403);
+            return;
+        }
+
+        $pageId         = isset($_POST['page_id']) ? (int) $_POST['page_id'] : 0;
+        $targetTemplate = isset($_POST['target_template']) ? sanitize_text_field(wp_unslash($_POST['target_template'])) : '';
+
+        if ($pageId <= 0 || !get_post($pageId)) {
+            wp_send_json_error(['message' => __('شناسه برگه نامعتبر است.', 'erfansanat')], 400);
+            return;
+        }
+
+        if (empty($targetTemplate)) {
+            wp_send_json_error(['message' => __('قالب هدف نامعتبر است.', 'erfansanat')], 400);
+            return;
+        }
+
+        update_post_meta($pageId, '_wp_page_template', $targetTemplate);
+
+        $post      = get_post($pageId);
+        $newStatus = self::getPageSlugStatus('/' . $post->post_name . '/', $targetTemplate, 'template', $post->post_title);
+        $html      = FieldRenderer::renderPageStatusBadge($newStatus);
+
+        wp_send_json_success([
+            'page_id' => $pageId,
+            'status'  => $newStatus,
+            'html'    => $html,
+            'message' => __('قالب هدف با موفقیت به برگه اختصاص داده شد.', 'erfansanat'),
+        ]);
+    }
+
+    /**
      * Render the main dashboard view.
      */
     public function renderDashboardView(): void {
@@ -638,15 +1072,6 @@ class ThemeOptions {
                             <input type="search" id="es-options-search-input" placeholder="<?php esc_attr_e('جستجوی سریع بین گزینه‌ها و تنظیمات...', 'erfansanat'); ?>" autocomplete="off" />
                             <span class="dashicons dashicons-search"></span>
                         </div>
-                        <button type="button" id="es-btn-export-options" class="button button-secondary" title="<?php esc_attr_e('دریافت خروجی JSON از تنظیمات فعلی', 'erfansanat'); ?>">
-                            <span class="dashicons dashicons-download" style="vertical-align: middle;"></span>
-                            <?php esc_html_e('برون‌ریزی', 'erfansanat'); ?>
-                        </button>
-                        <button type="button" id="es-btn-import-options" class="button button-secondary" title="<?php esc_attr_e('بارگذاری تنظیمات از فایل JSON', 'erfansanat'); ?>">
-                            <span class="dashicons dashicons-upload" style="vertical-align: middle;"></span>
-                            <?php esc_html_e('درون‌ریزی', 'erfansanat'); ?>
-                        </button>
-                        <input type="file" id="es-import-file-input" accept=".json,application/json" style="display:none;" />
                         <button type="submit" class="button es-save-btn es-save-btn--header">
                             <span class="dashicons dashicons-saved" style="vertical-align: middle; margin-left: 4px;"></span>
                             <?php esc_html_e('ذخیره تغییرات', 'erfansanat'); ?>
@@ -710,30 +1135,42 @@ class ThemeOptions {
                                     </div>
                                 <?php endif; ?>
 
-                                <?php foreach ($panels as $pIndex => $panel):
-                                    $pId         = $panel['id'] ?? ('panel-' . $pIndex);
-                                    $isSubActive = ($panelCount <= 1 || $pIndex === 0);
-                                ?>
-                                    <div class="es-panel es-subpanel <?php echo $isSubActive ? 'is-active' : 'is-hidden'; ?>" data-subpanel-id="<?php echo esc_attr($pId); ?>">
-                                        <div class="es-panel__header">
-                                            <h3 class="es-panel__title"><?php echo esc_html($panel['title']); ?></h3>
-                                            <?php if (!empty($panel['desc'])): ?>
-                                                <p class="es-panel__desc"><?php echo esc_html($panel['desc']); ?></p>
-                                            <?php endif; ?>
+                                <?php if ($tabKey === 'more_settings'): ?>
+                                    <?php $this->renderMoreSettingsTab($panels, $storedOptions); ?>
+                                <?php else: ?>
+
+                                    <?php foreach ($panels as $pIndex => $panel):
+                                        $pId         = $panel['id'] ?? ('panel-' . $pIndex);
+                                        $isSubActive = ($panelCount <= 1 || $pIndex === 0);
+                                    ?>
+                                        <div class="es-panel es-subpanel <?php echo $isSubActive ? 'is-active' : 'is-hidden'; ?>" data-subpanel-id="<?php echo esc_attr($pId); ?>">
+                                            <div class="es-panel__header">
+                                                <h3 class="es-panel__title"><?php echo esc_html($panel['title']); ?></h3>
+                                                <?php if (!empty($panel['desc'])): ?>
+                                                    <p class="es-panel__desc"><?php echo esc_html($panel['desc']); ?></p>
+                                                <?php endif; ?>
+                                            </div>
+                                            <div class="es-panel__body">
+                                                <?php
+                                                if ($tabKey === 'menus_mega' && $pId === 'menu_locations') {
+                                                    $this->renderMenuLocationsStatusBox();
+                                                }
+                                                if ($tabKey === 'menus_mega' && $pId === 'menu_seeder_tools') {
+                                                    $this->renderMenusMegaSeederPanel();
+                                                } else {
+                                                    $fields = $panel['fields'] ?? [];
+                                                    foreach ($fields as $fieldKey => $fieldDef) {
+                                                        $fieldVal = array_key_exists($fieldKey, $storedOptions)
+                                                            ? $storedOptions[$fieldKey]
+                                                            : ($fieldDef['default'] ?? '');
+                                                        FieldRenderer::renderField($fieldKey, $fieldDef, $fieldVal, 'es_options');
+                                                    }
+                                                }
+                                                ?>
+                                            </div>
                                         </div>
-                                        <div class="es-panel__body">
-                                            <?php
-                                            $fields = $panel['fields'] ?? [];
-                                            foreach ($fields as $fieldKey => $fieldDef) {
-                                                $fieldVal = array_key_exists($fieldKey, $storedOptions)
-                                                    ? $storedOptions[$fieldKey]
-                                                    : ($fieldDef['default'] ?? '');
-                                                FieldRenderer::renderField($fieldKey, $fieldDef, $fieldVal, 'es_options');
-                                            }
-                                            ?>
-                                        </div>
-                                    </div>
-                                <?php endforeach; ?>
+                                    <?php endforeach; ?>
+                                <?php endif; ?>
                             </div>
                         <?php endforeach; ?>
                     </div>
@@ -761,6 +1198,313 @@ class ThemeOptions {
                     </div>
                 </div>
             </form>
+        </div>
+        <?php
+    }
+
+    /**
+     * Render the "More Settings" (تنظیمات بیشتر) tab with backup, import/export, and system tools.
+     */
+    protected function renderMoreSettingsTab(array $panels, array $storedOptions): void {
+        $totalOptionsCount = count($storedOptions);
+        $phpVersion        = PHP_VERSION;
+        $wpVersion         = get_bloginfo('version');
+        $uploadMax         = size_format(wp_max_upload_size());
+        $memoryLimit       = defined('WP_MEMORY_LIMIT') ? WP_MEMORY_LIMIT : 'N/A';
+        ?>
+        <!-- Subpanel 1: Backup & Migration -->
+        <div class="es-panel es-subpanel is-active" data-subpanel-id="panel-backup-restore">
+            <div class="es-panel__header">
+                <h3 class="es-panel__title"><?php esc_html_e('پشتیبان‌گیری و انتقال تنظیمات قالب', 'erfansanat'); ?></h3>
+                <p class="es-panel__desc"><?php esc_html_e('ابزارهای رسمی دریافت نسخه پشتیبان، برون‌ریزی و درون‌ریزی تمامی تنظیمات، گزینه‌ها و پیکربندی‌های قالب با فرمت استاندارد JSON.', 'erfansanat'); ?></p>
+            </div>
+            <div class="es-panel__body">
+                <div class="es-tools-grid">
+                    <!-- Export Card -->
+                    <div class="es-tool-card es-tool-card--export">
+                        <div class="es-tool-card__header">
+                            <div class="es-tool-card__icon es-tool-card__icon--emerald">
+                                <span class="dashicons dashicons-database-export"></span>
+                            </div>
+                            <div>
+                                <h4 class="es-tool-card__title"><?php esc_html_e('برون‌ریزی تنظیمات (تهیه فایل پشتیبان)', 'erfansanat'); ?></h4>
+                                <span class="es-tool-card__badge"><?php esc_html_e('خروجی JSON استاندارد', 'erfansanat'); ?></span>
+                            </div>
+                        </div>
+                        <p class="es-tool-card__desc">
+                            <?php esc_html_e('تمامی متغیرها، رنگ‌بندی‌ها، محتواهای سکشن‌ها، فونت‌ها و تنظیمات عمومی سایت در قالب یک فایل JSON دانلود می‌شوند. این فایل به عنوان نسخه پشتیبان ایمن یا جهت انتقال تنظیمات به دامنه و وب‌سایت دیگر قابل استفاده است.', 'erfansanat'); ?>
+                        </p>
+                        <div class="es-tool-card__action">
+                            <button type="button" id="es-btn-export-options" class="button es-tool-btn es-tool-btn--emerald">
+                                <span class="dashicons dashicons-download" aria-hidden="true"></span>
+                                <span><?php esc_html_e('دریافت فایل پشتیبان تنظیمات (JSON)', 'erfansanat'); ?></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Import Card -->
+                    <div class="es-tool-card es-tool-card--import">
+                        <div class="es-tool-card__header">
+                            <div class="es-tool-card__icon es-tool-card__icon--blue">
+                                <span class="dashicons dashicons-database-import"></span>
+                            </div>
+                            <div>
+                                <h4 class="es-tool-card__title"><?php esc_html_e('درون‌ریزی تنظیمات (بازیابی فایل پشتیبان)', 'erfansanat'); ?></h4>
+                                <span class="es-tool-card__badge es-tool-card__badge--blue"><?php esc_html_e('اعتبارسنجی خودکار', 'erfansanat'); ?></span>
+                            </div>
+                        </div>
+                        <p class="es-tool-card__desc">
+                            <?php esc_html_e('فایل JSON پشتیبان قبلی خود را انتخاب کنید تا تنظیمات به صورت آنی بارگذاری، اعتبارسنجی و ذخیره شوند. ساختار فایل قبل از ذخیره‌سازی از نظر امنیتی فیلتر و ضدعفونی می‌شود.', 'erfansanat'); ?>
+                        </p>
+                        <div class="es-tool-card__note">
+                            <span class="dashicons dashicons-info"></span>
+                            <span><?php esc_html_e('نکته: درون‌ریزی تنظیمات، مقادیر جاری را جایگزین خواهد کرد. در صورت نیاز ابتدا نسخه پشتیبان تهیه کنید.', 'erfansanat'); ?></span>
+                        </div>
+                        <div class="es-tool-card__action">
+                            <button type="button" id="es-btn-import-options" class="button es-tool-btn es-tool-btn--blue">
+                                <span class="dashicons dashicons-upload" aria-hidden="true"></span>
+                                <span><?php esc_html_e('انتخاب و بارگذاری فایل JSON', 'erfansanat'); ?></span>
+                            </button>
+                            <input type="file" id="es-import-file-input" accept=".json,application/json" style="display:none;" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Subpanel 2: Reset & Maintenance -->
+        <div class="es-panel es-subpanel is-hidden" data-subpanel-id="panel-reset-maintenance">
+            <div class="es-panel__header">
+                <h3 class="es-panel__title"><?php esc_html_e('بازنشانی تنظیمات و نگهداری سیستم', 'erfansanat'); ?></h3>
+                <p class="es-panel__desc"><?php esc_html_e('بازگردانی مقادیر به پیش‌فرض کارخانه و بررسی وضعیت زیرساخت و محیط هاستینگ وردپرس.', 'erfansanat'); ?></p>
+            </div>
+            <div class="es-panel__body">
+                <div class="es-tools-grid">
+                    <!-- Factory Reset Card -->
+                    <div class="es-tool-card es-tool-card--danger">
+                        <div class="es-tool-card__header">
+                            <div class="es-tool-card__icon es-tool-card__icon--danger">
+                                <span class="dashicons dashicons-image-rotate"></span>
+                            </div>
+                            <div>
+                                <h4 class="es-tool-card__title"><?php esc_html_e('بازنشانی به تنظیمات پیش‌فرض کارخانه', 'erfansanat'); ?></h4>
+                                <span class="es-tool-card__badge es-tool-card__badge--danger"><?php esc_html_e('عملیات حساس', 'erfansanat'); ?></span>
+                            </div>
+                        </div>
+                        <p class="es-tool-card__desc">
+                            <?php esc_html_e('تمامی مقادیر، رنگ‌ها، سکشن‌ها و کدهای سفارشی این پیشخوان به تنظیمات اولیه و استاندارد نسخه ۲.۵ قالب عرفان صنعت بازگردانده می‌شوند. این عملیات برگشت‌پذیر نیست.', 'erfansanat'); ?>
+                        </p>
+                        <div class="es-tool-card__action">
+                            <button type="button" class="button es-tool-btn es-tool-btn--danger es-btn-reset-trigger">
+                                <span class="dashicons dashicons-trash" aria-hidden="true"></span>
+                                <span><?php esc_html_e('بازنشانی تمام تنظیمات به پیش‌فرض کارخانه', 'erfansanat'); ?></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- System Info Card -->
+                    <div class="es-tool-card es-tool-card--info">
+                        <div class="es-tool-card__header">
+                            <div class="es-tool-card__icon es-tool-card__icon--slate">
+                                <span class="dashicons dashicons-admin-site-alt3"></span>
+                            </div>
+                            <div>
+                                <h4 class="es-tool-card__title"><?php esc_html_e('اطلاعات محیط فنی و سیستم', 'erfansanat'); ?></h4>
+                                <span class="es-tool-card__badge es-tool-card__badge--slate"><?php esc_html_e('ESE Core v2.5', 'erfansanat'); ?></span>
+                            </div>
+                        </div>
+                        <div class="es-sys-info-list">
+                            <div class="es-sys-info-item">
+                                <span class="es-sys-info-item__label"><?php esc_html_e('نسخه قالب:', 'erfansanat'); ?></span>
+                                <span class="es-sys-info-item__val"><?php esc_html_e('نسخه ۲.۵ (ESE Core)', 'erfansanat'); ?></span>
+                            </div>
+                            <div class="es-sys-info-item">
+                                <span class="es-sys-info-item__label"><?php esc_html_e('نسخه وردپرس:', 'erfansanat'); ?></span>
+                                <span class="es-sys-info-item__val"><?php echo esc_html($wpVersion); ?></span>
+                            </div>
+                            <div class="es-sys-info-item">
+                                <span class="es-sys-info-item__label"><?php esc_html_e('نسخه PHP:', 'erfansanat'); ?></span>
+                                <span class="es-sys-info-item__val"><?php echo esc_html($phpVersion); ?></span>
+                            </div>
+                            <div class="es-sys-info-item">
+                                <span class="es-sys-info-item__label"><?php esc_html_e('محدودیت حافظه PHP:', 'erfansanat'); ?></span>
+                                <span class="es-sys-info-item__val"><?php echo esc_html($memoryLimit); ?></span>
+                            </div>
+                            <div class="es-sys-info-item">
+                                <span class="es-sys-info-item__label"><?php esc_html_e('حداکثر حجم مجاز آپلود:', 'erfansanat'); ?></span>
+                                <span class="es-sys-info-item__val"><?php echo esc_html($uploadMax); ?></span>
+                            </div>
+                            <div class="es-sys-info-item">
+                                <span class="es-sys-info-item__label"><?php esc_html_e('تعداد کل تنظیمات فعال:', 'erfansanat'); ?></span>
+                                <span class="es-sys-info-item__val"><?php echo esc_html(number_format_i18n($totalOptionsCount)); ?> <?php esc_html_e('گزینه', 'erfansanat'); ?></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <?php
+    }
+
+    /**
+     * Handle AJAX request to seed or rebuild default Mega Menu & Topbar menus.
+     */
+    public function handleAjaxSeedMenus(): void {
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => __('دسترسی غیرمجاز.', 'erfansanat')], 403);
+            return;
+        }
+
+        $nonce = isset($_POST['es_nonce']) ? sanitize_text_field(wp_unslash($_POST['es_nonce'])) : '';
+        if (!wp_verify_nonce($nonce, self::NONCE_ACTION)) {
+            wp_send_json_error(['message' => __('اعتبارسنجی امنیتی نامعتبر است.', 'erfansanat')], 403);
+            return;
+        }
+
+        $mode      = isset($_POST['mode']) ? sanitize_key(wp_unslash($_POST['mode'])) : 'create_or_sync';
+        $overwrite = ($mode === 'rebuild');
+
+        if (!class_exists('\ErfanSanat\Theme\Navigation\MenuSeeder')) {
+            wp_send_json_error(['message' => __('ماژول MenuSeeder یافت نشد.', 'erfansanat')], 500);
+            return;
+        }
+
+        $result = \ErfanSanat\Theme\Navigation\MenuSeeder::seedDefaultMenus($overwrite, true);
+
+        wp_send_json_success([
+            'message' => $overwrite
+                ? __('ساختار پیش‌فرض مگامنوها با موفقیت بازسازی و به جایگاه‌های هدر متصل شد.', 'erfansanat')
+                : __('فهرست مگامنو ساخته / همگام‌سازی شد و حالت داینامیک فعال گردید.', 'erfansanat'),
+            'result'  => $result,
+        ]);
+    }
+
+    /**
+     * Render live WordPress nav menu locations status cards inside menus_mega -> menu_locations.
+     */
+    protected function renderMenuLocationsStatusBox(): void {
+        if (!class_exists('\ErfanSanat\Theme\Navigation\MenuSeeder')) {
+            return;
+        }
+        $locations = \ErfanSanat\Theme\Navigation\MenuSeeder::getLocationsStatus();
+        $navSource = function_exists('es_opt') ? (string) es_opt('header_nav_source', 'mega_catalog') : 'mega_catalog';
+        $isDynamic = ($navSource === 'wp_menu');
+        ?>
+        <div class="es-menu-locations-wrap" style="margin-bottom: 18px;">
+            <div class="es-menu-source-banner <?php echo $isDynamic ? 'is-dynamic' : 'is-static'; ?>">
+                <div>
+                    <strong>
+                        <?php echo $isDynamic
+                            ? esc_html__('وضعیت فعلی هدر: فهرست داینامیک وردپرس فعال است', 'erfansanat')
+                            : esc_html__('وضعیت فعلی هدر: مگامنوی استاتیک قالب فعال است', 'erfansanat'); ?>
+                    </strong>
+                    <span>
+                        <?php echo $isDynamic
+                            ? esc_html__('منوی دسکتاپ و موبایل مستقیماً از بخش «نمایش ← فهرست‌ها» خوانده می‌شوند.', 'erfansanat')
+                            : esc_html__('برای استفاده از فهرست‌های وردپرس، از زیرتب «ساخت و همگام‌سازی خودکار» دکمه راه‌اندازی را بزنید یا از تب هدر گزینه منبع ناوبری را روی فهرست وردپرس بگذارید.', 'erfansanat'); ?>
+                    </span>
+                </div>
+                <a href="<?php echo esc_url(admin_url('nav-menus.php')); ?>" class="button button-secondary" target="_blank" rel="noopener">
+                    <span class="dashicons dashicons-external" style="vertical-align: middle; margin-left: 4px;"></span>
+                    <?php esc_html_e('مدیریت فهرست‌های وردپرس', 'erfansanat'); ?>
+                </a>
+            </div>
+
+            <div class="es-menu-locations-grid">
+                <?php foreach ($locations as $loc) : ?>
+                    <div class="es-menu-loc-card <?php echo !empty($loc['assigned']) ? 'is-assigned' : 'is-unassigned'; ?>">
+                        <div class="es-menu-loc-card__head">
+                            <span class="es-menu-loc-card__dot"></span>
+                            <strong><?php echo esc_html($loc['label']); ?></strong>
+                            <code><?php echo esc_html($loc['key']); ?></code>
+                        </div>
+                        <div class="es-menu-loc-card__meta">
+                            <?php if (!empty($loc['assigned'])) : ?>
+                                <span><?php echo esc_html(sprintf(__('فهرست متصل: %s (%d آیتم)', 'erfansanat'), $loc['menu_name'], (int) $loc['item_count'])); ?></span>
+                            <?php else : ?>
+                                <span><?php esc_html_e('فهرستی به این جایگاه متصل نیست (از همگام‌سازی یا پیش‌فرض استفاده می‌شود)', 'erfansanat'); ?></span>
+                            <?php endif; ?>
+                        </div>
+                        <div class="es-menu-loc-card__actions">
+                            <a href="<?php echo esc_url($loc['edit_url']); ?>" class="button button-small" target="_blank" rel="noopener">
+                                <?php echo !empty($loc['assigned']) ? esc_html__('ویرایش آیتم‌ها', 'erfansanat') : esc_html__('تخصیص فهرست', 'erfansanat'); ?>
+                            </a>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+        <?php
+    }
+
+    /**
+     * Render rich 1-click Seeder & Guide cards inside menus_mega -> menu_seeder_tools.
+     */
+    protected function renderMenusMegaSeederPanel(): void {
+        ?>
+        <div class="es-tools-grid">
+            <div class="es-tool-card es-tool-card--export">
+                <div class="es-tool-card__header">
+                    <div class="es-tool-card__icon es-tool-card__icon--emerald">
+                        <span class="dashicons dashicons-plus-alt"></span>
+                    </div>
+                    <div>
+                        <h4 class="es-tool-card__title"><?php esc_html_e('ساخت / همگام‌سازی خودکار مگامنو', 'erfansanat'); ?></h4>
+                        <span class="es-tool-card__badge"><?php esc_html_e('غیرمخرب (ایمن)', 'erfansanat'); ?></span>
+                    </div>
+                </div>
+                <p class="es-tool-card__desc">
+                    <?php esc_html_e('یک فهرست تمیز و استاندارد شامل ۴ مگامنو (محصولات تب‌دار، پروژه‌ها بر اساس سازه/شهر، خدمات و کارت‌های درباره شرکت) به همراه منوی نوار بالا ساخته، به جایگاه‌ها متصل و حالت داینامیک را فعال می‌کند. فهرست‌های قدیمی شما دست‌نخورده باقی می‌مانند.', 'erfansanat'); ?>
+                </p>
+                <div class="es-tool-card__action">
+                    <button type="button" id="es-btn-seed-menus" class="button es-tool-btn es-tool-btn--emerald">
+                        <span class="dashicons dashicons-yes-alt" aria-hidden="true"></span>
+                        <span><?php esc_html_e('ساخت و فعال‌سازی فهرست مگامنو', 'erfansanat'); ?></span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="es-tool-card es-tool-card--danger">
+                <div class="es-tool-card__header">
+                    <div class="es-tool-card__icon es-tool-card__icon--danger">
+                        <span class="dashicons dashicons-image-rotate"></span>
+                    </div>
+                    <div>
+                        <h4 class="es-tool-card__title"><?php esc_html_e('بازسازی کامل ساختار پیش‌فرض مگامنو', 'erfansanat'); ?></h4>
+                        <span class="es-tool-card__badge es-tool-card__badge--danger"><?php esc_html_e('بازنشانی فهرست اصلی', 'erfansanat'); ?></span>
+                    </div>
+                </div>
+                <p class="es-tool-card__desc">
+                    <?php esc_html_e('چنانچه فهرست «مگامنوی اصلی عرفان صنعت» را تغییر داده‌اید و می‌خواهید تمام آیتم‌ها، زیرمنوها و تنظیمات مگامنوی آن به ساختار استاندارد کارخانه برگردد، از این گزینه استفاده کنید.', 'erfansanat'); ?>
+                </p>
+                <div class="es-tool-card__action">
+                    <button type="button" id="es-btn-rebuild-menus" class="button es-tool-btn es-tool-btn--danger">
+                        <span class="dashicons dashicons-update" aria-hidden="true"></span>
+                        <span><?php esc_html_e('بازسازی ساختار استاندارد مگامنو', 'erfansanat'); ?></span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="es-tool-card es-tool-card--info">
+                <div class="es-tool-card__header">
+                    <div class="es-tool-card__icon es-tool-card__icon--slate">
+                        <span class="dashicons dashicons-editor-help"></span>
+                    </div>
+                    <div>
+                        <h4 class="es-tool-card__title"><?php esc_html_e('راهنمای ویرایش در فهرست‌های وردپرس', 'erfansanat'); ?></h4>
+                        <span class="es-tool-card__badge es-tool-card__badge--slate"><?php esc_html_e('۳ گام ساده', 'erfansanat'); ?></span>
+                    </div>
+                </div>
+                <p class="es-tool-card__desc">
+                    <?php esc_html_e('۱. به «نمایش ← فهرست‌ها» بروید و فهرست «مگامنوی اصلی عرفان صنعت» را باز کنید. ۲. روی هر سرمنو (سطح اول) باکس «تنظیمات مگامنو و آیکون عرفان صنعت» را باز کرده و چیدمان (تب‌دار، سازمانی، کشویی یا خودکار از دسته‌بندی‌ها) را انتخاب کنید. ۳. برای تب‌های سطح دوم، آیکون و عنوان کوتاه موبایل تعیین کنید و ذخیره بزنید.', 'erfansanat'); ?>
+                </p>
+                <div class="es-tool-card__action">
+                    <a href="<?php echo esc_url(admin_url('nav-menus.php')); ?>" class="button es-tool-btn es-tool-btn--blue" target="_blank" rel="noopener">
+                        <span class="dashicons dashicons-menu-alt" aria-hidden="true"></span>
+                        <span><?php esc_html_e('ورود به بخش فهرست‌های وردپرس', 'erfansanat'); ?></span>
+                    </a>
+                </div>
+            </div>
         </div>
         <?php
     }

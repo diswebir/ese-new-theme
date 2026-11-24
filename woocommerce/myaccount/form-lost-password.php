@@ -10,11 +10,26 @@
  */
 
 defined('ABSPATH') || exit;
-
-do_action('woocommerce_before_lost_password_form');
 ?>
 
-<div class="woocommerce mx-auto max-w-xl px-4 py-10 sm:px-6 lg:py-16">
+<section class="relative min-h-screen overflow-hidden bg-[#f8faf9] pt-28 pb-16 lg:pt-36 lg:pb-24">
+    <div class="mx-auto max-w-xl px-4 sm:px-6">
+        <div class="mb-6">
+            <?php
+            get_template_part('template-parts/common/breadcrumb', null, [
+                'items' => [
+                    ['label' => 'حساب کاربری', 'url' => function_exists('es_wc_account_url') ? es_wc_account_url() : home_url('/my-account/')],
+                    ['label' => 'بازیابی کلمه عبور'],
+                ],
+            ]);
+            ?>
+        </div>
+        <div class="mb-4">
+            <?php do_action('woocommerce_before_lost_password_form'); ?>
+        </div>
+    </div>
+
+<div class="woocommerce mx-auto max-w-xl px-4 sm:px-6">
     <div class="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xl shadow-slate-200/50">
 
         <!-- Header -->
@@ -63,6 +78,7 @@ do_action('woocommerce_before_lost_password_form');
 
     </div>
 </div>
+</section>
 
 <?php
 do_action('woocommerce_after_lost_password_form');

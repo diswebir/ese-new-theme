@@ -101,6 +101,11 @@ class MetaManager {
                 }
             }
 
+            // Fallback for Contact page template
+            if (empty($desc) && is_page_template(['page-templates/contact.php', 'page-templates/page-contact.php']) && function_exists('es_opt')) {
+                $desc = (string) es_opt('contact_hero_desc', '');
+            }
+
             // Fallback for WooCommerce product short description
             if (empty($desc) && function_exists('is_product') && is_product() && function_exists('wc_get_product')) {
                 $product = wc_get_product($postId);

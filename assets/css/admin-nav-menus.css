@@ -1,0 +1,112 @@
+/* Custom Mega Menu Fields in Appearance -> Menus */
+.es-menu-meta-box {
+    margin: 10px 0 6px;
+    border: 1px solid #d1fae5;
+    border-radius: 8px;
+    background: #f8fafc;
+    overflow: hidden;
+    clear: both;
+}
+
+.es-menu-meta-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 9px 12px;
+    background: #ecfdf5;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    color: #065f46;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: right;
+    font-family: inherit;
+}
+
+.es-menu-meta-toggle:hover {
+    background: #d1fae5;
+}
+
+.es-menu-meta-box.is-open .es-menu-meta-toggle {
+    border-bottom-color: #d1fae5;
+}
+
+.es-menu-meta-toggle__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.es-menu-meta-pill {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #047857;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.es-menu-meta-toggle__chevron {
+    transition: transform 0.2s ease;
+}
+
+.es-menu-meta-box.is-open .es-menu-meta-toggle__chevron {
+    transform: rotate(180deg);
+}
+
+.es-menu-meta-body {
+    padding: 12px;
+}
+
+.es-menu-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.es-menu-grid:last-child {
+    margin-bottom: 0;
+}
+
+.es-menu-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.es-menu-field--full {
+    grid-column: 1 / -1;
+}
+
+.es-menu-field input,
+.es-menu-field select,
+.es-menu-field textarea {
+    width: 100%;
+    font-size: 12px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    padding: 5px 8px;
+    background: #ffffff;
+}
+
+.es-menu-promo-fields {
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 6px;
+    background: #ffffff;
+    border: 1px dashed #6ee7b7;
+}
+
+.es-menu-subtitle {
+    font-size: 11px;
+    font-weight: 700;
+    color: #047857;
+    margin-bottom: 8px;
+}

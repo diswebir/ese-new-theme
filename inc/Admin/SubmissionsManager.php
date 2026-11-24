@@ -282,24 +282,26 @@ class SubmissionsManager {
         $out = fopen('php://output', 'w');
         fprintf($out, chr(0xEF) . chr(0xBB) . chr(0xBF));
 
-        fputcsv($out, ['شناسه', 'تاریخ ثبت', 'نوع فرم', 'نام و نام‌خانوادگی', 'شماره تماس', 'ایمیل', 'موضوع / موقعیت', 'فایل رزومه', 'وضعیت', 'متن پیام']);
+        fputcsv($out, ['شناسه', 'تاریخ ثبت', 'نوع فرم', 'نام و نام‌خانوادگی', 'سازمان / شرکت', 'شماره تماس', 'ایمیل', 'موضوع / موقعیت', 'فایل رزومه', 'وضعیت', 'متن پیام']);
 
         foreach ($submissions as $post) {
-            $formType   = get_post_meta($post->ID, '_es_form_type', true) ?: 'تماس';
-            $name       = get_post_meta($post->ID, '_es_name', true);
-            $phone      = get_post_meta($post->ID, '_es_phone', true);
-            $email      = get_post_meta($post->ID, '_es_email', true);
-            $subject    = get_post_meta($post->ID, '_es_subject', true);
-            $resumeName = get_post_meta($post->ID, '_es_resume_name', true)
+            $formType     = get_post_meta($post->ID, '_es_form_type', true) ?: 'تماس';
+            $name         = get_post_meta($post->ID, '_es_name', true);
+            $organization = get_post_meta($post->ID, '_es_organization', true);
+            $phone        = get_post_meta($post->ID, '_es_phone', true);
+            $email        = get_post_meta($post->ID, '_es_email', true);
+            $subject      = get_post_meta($post->ID, '_es_subject', true);
+            $resumeName   = get_post_meta($post->ID, '_es_resume_name', true)
                 ?: ($this->resolveProtectedResumePath($post->ID) !== '' ? wp_basename((string) get_post_meta($post->ID, '_es_resume_path', true)) : '');
-            $status     = get_post_meta($post->ID, '_es_status', true) === 'read' ? 'خوانده شده' : 'جدید';
-            $message    = get_post_meta($post->ID, '_es_message', true);
+            $status       = get_post_meta($post->ID, '_es_status', true) === 'read' ? 'خوانده شده' : 'جدید';
+            $message      = get_post_meta($post->ID, '_es_message', true);
 
             fputcsv($out, [
                 $this->sanitizeCsvCell($post->ID),
                 $this->sanitizeCsvCell(get_the_date('Y/m/d H:i', $post)),
                 $this->sanitizeCsvCell($formType),
                 $this->sanitizeCsvCell($name),
+                $this->sanitizeCsvCell($organization),
                 $this->sanitizeCsvCell($phone),
                 $this->sanitizeCsvCell($email),
                 $this->sanitizeCsvCell($subject),
@@ -405,16 +407,17 @@ class SubmissionsManager {
                 <tbody>
                     <?php if ($query->have_posts()): ?>
                         <?php while ($query->have_posts()): $query->the_post();
-                            $id         = get_the_ID();
-                            $formType   = get_post_meta($id, '_es_form_type', true) ?: 'contact';
-                            $name       = get_post_meta($id, '_es_name', true) ?: get_the_title();
-                            $phone      = get_post_meta($id, '_es_phone', true) ?: '—';
-                            $email      = get_post_meta($id, '_es_email', true);
-                            $subject    = get_post_meta($id, '_es_subject', true) ?: '—';
-                            $message    = get_post_meta($id, '_es_message', true);
-                            $hasResume  = $this->resolveProtectedResumePath($id) !== '';
-                            $legacyUrl  = !$hasResume ? (string) get_post_meta($id, '_es_resume_url', true) : '';
-                            $status     = get_post_meta($id, '_es_status', true) ?: 'unread';
+                            $id           = get_the_ID();
+                            $formType     = get_post_meta($id, '_es_form_type', true) ?: 'contact';
+                            $name         = get_post_meta($id, '_es_name', true) ?: get_the_title();
+                            $organization = get_post_meta($id, '_es_organization', true);
+                            $phone        = get_post_meta($id, '_es_phone', true) ?: '—';
+                            $email        = get_post_meta($id, '_es_email', true);
+                            $subject      = get_post_meta($id, '_es_subject', true) ?: '—';
+                            $message      = get_post_meta($id, '_es_message', true);
+                            $hasResume    = $this->resolveProtectedResumePath($id) !== '';
+                            $legacyUrl    = !$hasResume ? (string) get_post_meta($id, '_es_resume_url', true) : '';
+                            $status       = get_post_meta($id, '_es_status', true) ?: 'unread';
 
                             $typeBadge = match ($formType) {
                                 'recruitment' => '<span style="background: #e0f2fe; color: #0284c7; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: bold;">استخدام</span>',
@@ -430,6 +433,9 @@ class SubmissionsManager {
                                 <td style="text-align: center; font-family: monospace; font-weight: bold;"><?php echo esc_html((string) $id); ?></td>
                                 <td>
                                     <strong><?php echo esc_html((string) $name); ?></strong>
+                                    <?php if ($organization): ?>
+                                        <div style="font-size: 11px; color: #047857; font-weight: 600;"><?php echo esc_html((string) $organization); ?></div>
+                                    <?php endif; ?>
                                     <?php if ($email): ?>
                                         <div style="font-size: 11px; color: #64748b; direction: ltr; text-align: right;"><?php echo esc_html((string) $email); ?></div>
                                     <?php endif; ?>

@@ -11,15 +11,15 @@ defined('ABSPATH') || exit;
 
 get_header();
 
-$shopUrl     = function_exists('es_wc_page_url') ? es_wc_page_url('shop', home_url('/shop/')) : home_url('/shop/');
-$projectsUrl = get_post_type_archive_link('projects') ?: home_url('/projects/');
-$contactUrl  = function_exists('es_get_page_url_by_template')
+$shopUrl     = function_exists('es_get_page_url') ? es_get_page_url('shop') : (function_exists('es_wc_page_url') ? es_wc_page_url('shop', home_url('/shop/')) : home_url('/shop/'));
+$projectsUrl = es_get_page_url('projects');
+$contactUrl  = function_exists('es_get_page_url') ? es_get_page_url('contact') : (function_exists('es_get_page_url_by_template')
     ? es_get_page_url_by_template('page-templates/page-contact.php', ['تماس-با-ما', 'contact-us', 'contact'], 'contact')
-    : home_url('/contact/');
-$aboutUrl    = function_exists('es_get_page_url_by_template')
+    : home_url('/contact/'));
+$aboutUrl    = function_exists('es_get_page_url') ? es_get_page_url('about') : (function_exists('es_get_page_url_by_template')
     ? es_get_page_url_by_template('page-templates/page-about.php', ['درباره-ما', 'about-us', 'about'], 'about')
-    : home_url('/about/');
-$blogUrl     = function_exists('es_get_blog_url') ? es_get_blog_url() : home_url('/');
+    : home_url('/about/'));
+$blogUrl     = function_exists('es_get_page_url') ? es_get_page_url('blog') : (function_exists('es_get_blog_url') ? es_get_blog_url() : home_url('/'));
 ?>
 
 <style>

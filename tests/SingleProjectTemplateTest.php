@@ -57,13 +57,22 @@ assertSProj(
     'BUG-SPROJ-04: Main column contains gallery slider, rich description, technical specifications, and key achievements'
 );
 
-// BUG-SPROJ-05: Sidebar contains Summary Card, Dark CTA Card, and 24-Month Warranty Badges
+// BUG-SPROJ-05: Sidebar contains enhanced Summary Card, Dark CTA Card, and 5-item auto-sliding compact feature strip
 assertSProj(
     strpos($content, 'خلاصه پروژه') !== false &&
     strpos($content, 'پروژه مشابهی در ذهن دارید؟') !== false &&
+    strpos($content, 'bg-emerald-950') !== false &&
+    strpos($content, 'from-emerald-950') === false &&
     strpos($content, '۲۴ ماه گارانتی') !== false &&
-    strpos($content, '۵ سال خدمات') !== false,
-    'BUG-SPROJ-05: Aside contains project summary, dark CTA card with direct call, and warranty badges'
+    strpos($content, 'استاندارد IP68') !== false &&
+    strpos($content, '۵ سال خدمات') !== false &&
+    strpos($content, 'طراحی سه‌بعدی اختصاصی') !== false &&
+    strpos($content, 'کنترل هوشمند سناریومحور') !== false &&
+    strpos($content, 'id="ese-sidebar-feature-slider"') !== false &&
+    strpos($content, 'ese-feature-slide') !== false &&
+    strpos($content, 'bg-slate-300') !== false &&
+    strpos($content, 'translate-y-4') !== false,
+    'BUG-SPROJ-05: Aside contains enhanced project summary, dark CTA card with valid bg-emerald-950, and 5-feature compact auto-sliding card with compiled CSS classes'
 );
 
 // BUG-SPROJ-06: Video and Used Products integration preserved

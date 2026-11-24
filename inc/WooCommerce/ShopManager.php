@@ -1,0 +1,249 @@
+<?php
+/**
+ * WooCommerce Shop Management Engine.
+ * Powers shop-wide pricing, catalog mode, stock visibility, sorting, and card helpers
+ * controlled from Theme Options -> فروشگاه و محصولات.
+ *
+ * @package ErfanSanat\Theme\WooCommerce
+ */
+
+namespace ErfanSanat\Theme\WooCommerce;
+
+defined('ABSPATH') || exit;
+
+class ShopManager {
+
+    /**
+     * Allowed catalog orderby keys.
+     */
+    protected const ALLOWED_ORDERBY = ['menu_order', 'date', 'price', 'price-desc', 'popularity'];
+
+    /**
+     * Register all WooCommerce shop filters and query hooks.
+     */
+    public static function init(): void {
+        if (!function_exists('add_filter')) {
+            return;
+        }
+
+        // Pricing & variable price shortening
+        add_filter('woocommerce_variable_price_html', [__CLASS__, 'filterVariablePriceHtml'], 20, 2);
+        add_filter('woocommerce_variable_sale_price_html', [__CLASS__, 'filterVariablePriceHtml'], 20, 2);
+        add_filter('woocommerce_get_price_html', [__CLASS__, 'filterGeneralPriceHtml'], 25, 2);
+
+        // Catalog mode (disable online purchasing)
+        add_filter('woocommerce_is_purchasable', [__CLASS__, 'filterIsPurchasable'], 20, 2);
+
+        // Shop pagination & default ordering
+        add_filter('loop_shop_per_page', [__CLASS__, 'filterShopPerPage'], 20);
+        add_filter('woocommerce_default_catalog_orderby', [__CLASS__, 'filterDefaultOrderby'], 20);
+
+        // Out-of-stock visibility & sorting
+        add_filter('woocommerce_product_query_meta_query', [__CLASS__, 'filterOutOfStockMetaQuery'], 20, 2);
+        add_filter('posts_clauses', [__CLASS__, 'filterOutOfStockLast'], 20, 2);
+    }
+
+    /**
+     * Format price safely using wc_price() when available, or numeric fallback in CLI tests.
+     */
+    public static function formatPrice(float $amount): string {
+        if (function_exists('wc_price')) {
+            return (string) wc_price($amount);
+        }
+        $formatted = number_format($amount, 0, '.', ',');
+        return '<span class="woocommerce-Price-amount amount">' . esc_html($formatted) . ' تومان</span>';
+    }
+
+    /**
+     * Shorten variable product price range (e.g. "6M - 8M" -> "از 6M") when enabled.
+     * Also respects global hide-prices toggle.
+     *
+     * @param string $priceHtml Original WooCommerce price HTML.
+     * @param mixed  $product   WC_Product instance.
+     * @return string
+     */
+    public static function filterVariablePriceHtml(string $priceHtml, $product): string {
+        if (function_exists('es_is_on') && es_is_on('shop_hide_prices', false)) {
+            $hideText = function_exists('es_opt') ? (string) es_opt('shop_hide_price_text', 'تماس برای قیمت') : 'تماس برای قیمت';
+            $hideText = trim($hideText) !== '' ? $hideText : 'تماس برای قیمت';
+            return '<span class="es-hidden-price-label">' . esc_html($hideText) . '</span>';
+        }
+
+        if (!function_exists('es_is_on') || !es_is_on('shop_short_variable_price', false)) {
+            return $priceHtml;
+        }
+
+        if (!is_object($product) || !method_exists($product, 'get_variation_price')) {
+            return $priceHtml;
+        }
+
+        $minPrice = (float) $product->get_variation_price('min', true);
+        $maxPrice = (float) $product->get_variation_price('max', true);
+
+        if ($minPrice <= 0) {
+            return $priceHtml;
+        }
+
+        if ($maxPrice > $minPrice) {
+            $prefix = function_exists('es_opt') ? (string) es_opt('shop_variable_price_prefix', 'از ') : 'از ';
+            return '<span class="es-short-var-price"><span class="es-price-prefix">' . esc_html($prefix) . '</span>' . self::formatPrice($minPrice) . '</span>';
+        }
+
+        return self::formatPrice($minPrice);
+    }
+
+    /**
+     * Hide all product prices globally when shop_hide_prices is enabled.
+     *
+     * @param string $priceHtml Original price HTML.
+     * @param mixed  $product   WC_Product instance.
+     * @return string
+     */
+    public static function filterGeneralPriceHtml(string $priceHtml, $product): string {
+        if (function_exists('es_is_on') && es_is_on('shop_hide_prices', false)) {
+            $hideText = function_exists('es_opt') ? (string) es_opt('shop_hide_price_text', 'تماس برای قیمت') : 'تماس برای قیمت';
+            $hideText = trim($hideText) !== '' ? $hideText : 'تماس برای قیمت';
+            return '<span class="es-hidden-price-label">' . esc_html($hideText) . '</span>';
+        }
+
+        return $priceHtml;
+    }
+
+    /**
+     * Disable online purchasing across the store when catalog mode is active.
+     *
+     * @param bool  $purchasable Current state.
+     * @param mixed $product     WC_Product instance.
+     * @return bool
+     */
+    public static function filterIsPurchasable(bool $purchasable, $product): bool {
+        if (function_exists('es_is_on') && es_is_on('shop_catalog_mode', false)) {
+            return false;
+        }
+        return $purchasable;
+    }
+
+    /**
+     * Control number of products per shop/archive page.
+     *
+     * @param mixed $cols Existing per-page count.
+     * @return int
+     */
+    public static function filterShopPerPage($cols = 9): int {
+        $configured = function_exists('es_opt') ? (int) es_opt('shop_per_page', 9) : 9;
+        if ($configured < 3) {
+            return 9;
+        }
+        return min(48, $configured);
+    }
+
+    /**
+     * Control default catalog orderby from Theme Options.
+     *
+     * @param string $orderby Existing default orderby.
+     * @return string
+     */
+    public static function filterDefaultOrderby(string $orderby): string {
+        $configured = function_exists('es_opt') ? (string) es_opt('shop_default_orderby', 'menu_order') : 'menu_order';
+        return in_array($configured, self::ALLOWED_ORDERBY, true) ? $configured : $orderby;
+    }
+
+    /**
+     * Hide out-of-stock products from WooCommerce product queries when enabled.
+     *
+     * @param array $metaQuery Existing meta_query array.
+     * @param mixed $query     WC_Query instance.
+     * @return array
+     */
+    public static function filterOutOfStockMetaQuery(array $metaQuery, $query = null): array {
+        if (!function_exists('es_is_on') || !es_is_on('shop_hide_out_of_stock', false)) {
+            return $metaQuery;
+        }
+
+        $metaQuery[] = [
+            'key'     => '_stock_status',
+            'value'   => 'outofstock',
+            'compare' => '!=',
+        ];
+
+        return $metaQuery;
+    }
+
+    /**
+     * Push out-of-stock products to the end of shop/category listings when enabled.
+     *
+     * @param array     $clauses SQL clauses.
+     * @param \WP_Query $query   Current WP_Query.
+     * @return array
+     */
+    public static function filterOutOfStockLast(array $clauses, \WP_Query $query): array {
+        if (function_exists('is_admin') && is_admin()) {
+            return $clauses;
+        }
+        if (!$query->is_main_query()) {
+            return $clauses;
+        }
+        $isShopArchive = (function_exists('is_shop') && is_shop()) || (function_exists('is_product_taxonomy') && is_product_taxonomy());
+        if (!$isShopArchive) {
+            return $clauses;
+        }
+        if (!function_exists('es_is_on') || !es_is_on('shop_out_of_stock_last', false) || es_is_on('shop_hide_out_of_stock', false)) {
+            return $clauses;
+        }
+
+        global $wpdb;
+        if (!isset($wpdb) || !is_object($wpdb)) {
+            return $clauses;
+        }
+
+        if (!str_contains((string) ($clauses['join'] ?? ''), 'es_stock_meta')) {
+            $clauses['join'] .= " LEFT JOIN {$wpdb->postmeta} AS es_stock_meta ON ({$wpdb->posts}.ID = es_stock_meta.post_id AND es_stock_meta.meta_key = '_stock_status') ";
+        }
+
+        $stockOrder = "CASE WHEN es_stock_meta.meta_value = 'outofstock' THEN 1 ELSE 0 END ASC";
+        $existingOrder = trim((string) ($clauses['orderby'] ?? ''));
+        $clauses['orderby'] = $existingOrder !== '' ? ($stockOrder . ', ' . $existingOrder) : $stockOrder;
+
+        return $clauses;
+    }
+
+    /**
+     * Calculate maximum integer discount percentage for simple or variable products.
+     *
+     * @param mixed $product WC_Product instance.
+     * @return int Discount percent (0 if not on sale).
+     */
+    public static function getDiscountPercent($product): int {
+        if (!is_object($product)) {
+            return 0;
+        }
+
+        $isVariable = method_exists($product, 'is_type') && $product->is_type('variable');
+        if ($isVariable && method_exists($product, 'get_variation_prices')) {
+            $prices = $product->get_variation_prices(true);
+            $maxPct = 0;
+            if (!empty($prices['regular_price']) && !empty($prices['sale_price'])) {
+                foreach ($prices['regular_price'] as $varId => $regVal) {
+                    $reg  = (float) $regVal;
+                    $sale = isset($prices['sale_price'][$varId]) ? (float) $prices['sale_price'][$varId] : 0.0;
+                    if ($reg > 0 && $sale > 0 && $reg > $sale) {
+                        $pct = (int) round((($reg - $sale) / $reg) * 100);
+                        if ($pct > $maxPct) {
+                            $maxPct = $pct;
+                        }
+                    }
+                }
+            }
+            return $maxPct;
+        }
+
+        $reg  = method_exists($product, 'get_regular_price') ? (float) $product->get_regular_price() : 0.0;
+        $sale = method_exists($product, 'get_sale_price') ? (float) $product->get_sale_price() : 0.0;
+
+        if ($reg > 0 && $sale > 0 && $reg > $sale) {
+            return (int) round((($reg - $sale) / $reg) * 100);
+        }
+
+        return 0;
+    }
+}

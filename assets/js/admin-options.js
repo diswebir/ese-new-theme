@@ -497,7 +497,7 @@
         });
 
         // 10. Reset / Export / Import
-        $('#es-btn-reset-options').on('click', function(e) {
+        $('#es-btn-reset-options, .es-btn-reset-trigger').on('click', function(e) {
             e.preventDefault();
             if (!confirm('آیا مطمئنید می‌خواهید تمام تنظیمات قالب به پیش‌فرض بازگردد؟')) {
                 return;
@@ -569,6 +569,173 @@
                 });
             };
             reader.readAsText(file);
+        });
+
+        // 11. Smart Page URL Status Validator & 1-Click Resolvers
+        var pageUrlCheckTimers = {};
+
+        function checkPageUrlStatus($input) {
+            var key = $input.data('key');
+            var val = $input.val();
+            var targetTemplate = $input.data('target-template') || '';
+            var targetType = $input.data('target-type') || 'template';
+            var targetTitle = $input.data('target-title') || '';
+            var $wrap = $input.closest('.es-page-url-field');
+            var $spinner = $wrap.find('.es-page-url-field__spinner');
+            var $statusWrap = $wrap.find('.es-page-url-status-wrap');
+            var nonce = $('input[name="es_nonce"]').val();
+
+            if (pageUrlCheckTimers[key]) {
+                clearTimeout(pageUrlCheckTimers[key]);
+            }
+
+            pageUrlCheckTimers[key] = setTimeout(function() {
+                $spinner.show().css('visibility', 'visible');
+                $.post(ajaxurl, {
+                    action: 'es_check_page_status',
+                    es_nonce: nonce,
+                    url: val,
+                    target_template: targetTemplate,
+                    target_type: targetType,
+                    target_title: targetTitle,
+                    field_key: key
+                })
+                .done(function(res) {
+                    if (res && res.success && res.data && res.data.html) {
+                        $statusWrap.html(res.data.html);
+                    }
+                })
+                .always(function() {
+                    $spinner.hide();
+                });
+            }, 450);
+        }
+
+        $form.on('input change blur', '.es-page-url-input', function() {
+            checkPageUrlStatus($(this));
+        });
+
+        // 1-Click Page Auto-Creation
+        $form.on('click', '.es-btn-create-page', function(e) {
+            e.preventDefault();
+            var $btn = $(this);
+            var $wrap = $btn.closest('.es-page-url-field');
+            var $input = $wrap.find('.es-page-url-input');
+            var $statusWrap = $wrap.find('.es-page-url-status-wrap');
+            var slug = $btn.data('slug') || '';
+            var template = $btn.data('template') || '';
+            var title = $btn.data('title') || '';
+            var nonce = $('input[name="es_nonce"]').val();
+
+            if (!slug) {
+                var val = $input.val().replace(/^\/+|\/+$/g, '');
+                var segments = val.split('/');
+                slug = segments[segments.length - 1];
+            }
+
+            $btn.prop('disabled', true).text('در حال ساخت برگه...');
+
+            $.post(ajaxurl, {
+                action: 'es_create_page_for_slug',
+                es_nonce: nonce,
+                slug: slug,
+                target_template: template,
+                target_title: title
+            })
+            .done(function(res) {
+                if (res && res.success && res.data) {
+                    if (res.data.html) {
+                        $statusWrap.html(res.data.html);
+                    }
+                    setStatus('saved', res.data.message || 'برگه با موفقیت ایجاد شد.');
+                } else {
+                    var msg = (res && res.data && res.data.message) ? res.data.message : 'خطا در ایجاد برگه.';
+                    alert(msg);
+                    $btn.prop('disabled', false).text('ایجاد خودکار این برگه با یک کلیک');
+                }
+            })
+            .fail(function() {
+                alert('خطای ارتباط با سرور.');
+                $btn.prop('disabled', false).text('ایجاد خودکار این برگه با یک کلیک');
+            });
+        });
+
+        // 1-Click Template Auto-Assignment
+        $form.on('click', '.es-btn-assign-template', function(e) {
+            e.preventDefault();
+            var $btn = $(this);
+            var $wrap = $btn.closest('.es-page-url-field');
+            var $statusWrap = $wrap.find('.es-page-url-status-wrap');
+            var pageId = $btn.data('page-id') || 0;
+            var template = $btn.data('template') || '';
+            var nonce = $('input[name="es_nonce"]').val();
+
+            $btn.prop('disabled', true).text('در حال تنظیم قالب...');
+
+            $.post(ajaxurl, {
+                action: 'es_assign_page_template',
+                es_nonce: nonce,
+                page_id: pageId,
+                target_template: template
+            })
+            .done(function(res) {
+                if (res && res.success && res.data) {
+                    if (res.data.html) {
+                        $statusWrap.html(res.data.html);
+                    }
+                    setStatus('saved', res.data.message || 'قالب هدف به برگه متصل شد.');
+                } else {
+                    var msg = (res && res.data && res.data.message) ? res.data.message : 'خطا در اختصاص قالب.';
+                    alert(msg);
+                    $btn.prop('disabled', false).text('تنظیم خودکار قالب هدف (۱ کلیک)');
+                }
+            })
+            .fail(function() {
+                alert('خطای ارتباط با سرور.');
+                $btn.prop('disabled', false).text('تنظیم خودکار قالب هدف (۱ کلیک)');
+            });
+        });
+
+        // 12. Dynamic Mega Menu 1-Click Seeder & Rebuild
+        function runMenuSeeder($btn, mode, defaultText) {
+            var nonce = $('input[name="es_nonce"]').val();
+            $btn.prop('disabled', true);
+            setStatus('saving', 'در حال ساخت و همگام‌سازی فهرست‌های مگامنو...');
+
+            $.post(ajaxurl, {
+                action: 'es_seed_default_menus',
+                es_nonce: nonce,
+                mode: mode
+            })
+            .done(function(res) {
+                if (res && res.success) {
+                    isDirty = false;
+                    setStatus('saved', (res.data && res.data.message) || 'فهرست مگامنو با موفقیت ساخته شد.');
+                    setTimeout(function() {
+                        window.location.reload();
+                    }, 700);
+                } else {
+                    setStatus('error', (res && res.data && res.data.message) || 'خطا در ساخت فهرست مگامنو.');
+                    $btn.prop('disabled', false);
+                }
+            })
+            .fail(function() {
+                setStatus('error', 'خطای ارتباط با سرور.');
+                $btn.prop('disabled', false);
+            });
+        }
+
+        $(document).on('click', '#es-btn-seed-menus', function(e) {
+            e.preventDefault();
+            runMenuSeeder($(this), 'create_or_sync');
+        });
+
+        $(document).on('click', '#es-btn-rebuild-menus', function(e) {
+            e.preventDefault();
+            if (!window.confirm('آیا مطمئن هستید که می‌خواهید آیتم‌های فهرست «مگامنوی اصلی عرفان صنعت» به ساختار پیش‌فرض بازسازی شوند؟')) {
+                return;
+            }
+            runMenuSeeder($(this), 'rebuild');
         });
 
     });
