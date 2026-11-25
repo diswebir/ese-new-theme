@@ -528,7 +528,7 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query()));
 
                             <div class="relative z-10 flex flex-col items-center justify-center px-6 py-16 text-center sm:py-20 lg:py-24">
                                 <!-- Icon -->
-                                <div class="mb-6 inline-flex h-20 w-20 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-500 shadow-inner ring-8 ring-emerald-50/60">
+                                <div class="mb-6 inline-flex h-20 w-20 items-center justify-center rounded-2xl border border-emerald-200/60 bg-emerald-50 text-emerald-600 shadow-xs">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 8 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>
                                         <path d="M12 11v6"/><path d="M9 14h6"/>
@@ -583,11 +583,11 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query()));
                                 ?>
                                     <a href="<?php echo esc_url($termLink); ?>"
                                        class="group flex flex-col items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50/60 px-3 py-4 text-center text-xs font-bold text-slate-700 transition-all hover:border-emerald-300 hover:bg-emerald-50/60 hover:text-emerald-800 hover:shadow-xs">
-                                        <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white shadow-xs ring-1 ring-slate-100 group-hover:ring-emerald-200 transition-all">
+                                        <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/70 bg-white shadow-2xs transition-colors group-hover:border-emerald-200">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-600" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
                                         </span>
                                         <span class="leading-tight"><?php echo esc_html($pType->name); ?></span>
-                                        <span class="rounded-md bg-white px-2 py-0.5 text-[10px] font-black text-slate-400 ring-1 ring-slate-100">
+                                        <span class="rounded-md border border-slate-200/70 bg-white px-2 py-0.5 text-[10px] font-black text-slate-500 transition-colors group-hover:border-emerald-200/80 group-hover:text-emerald-700">
                                             <?php echo (int) $pType->count; ?> پروژه
                                         </span>
                                     </a>
@@ -611,10 +611,10 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query()));
                                     if (is_wp_error($termLink)) continue;
                                 ?>
                                     <a href="<?php echo esc_url($termLink); ?>"
-                                       class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700 transition-all hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-500" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+                                       class="group inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700 transition-all hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-500" aria-hidden="true"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                                         <?php echo esc_html($topC->name); ?>
-                                        <span class="rounded bg-white px-1.5 py-0.5 text-[10px] font-black text-slate-400 ring-1 ring-slate-100"><?php echo (int) $topC->count; ?></span>
+                                        <span class="rounded-md border border-slate-200/70 bg-white px-1.5 py-0.5 text-[10px] font-black text-slate-500 transition-colors group-hover:border-emerald-200/80 group-hover:text-emerald-700"><?php echo (int) $topC->count; ?></span>
                                     </a>
                                 <?php endforeach; ?>
                             </div>
