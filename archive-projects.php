@@ -578,8 +578,10 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query()));
                                 <?php foreach ($topProjectTypes as $pType) :
                                     $isCurrentActive = ($currentTerm && $currentTerm->term_id === $pType->term_id);
                                     if ($isCurrentActive) continue;
+                                    $termLink = get_term_link($pType);
+                                    if (is_wp_error($termLink)) continue;
                                 ?>
-                                    <a href="<?php echo esc_url(get_term_link($pType)); ?>"
+                                    <a href="<?php echo esc_url($termLink); ?>"
                                        class="group flex flex-col items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50/60 px-3 py-4 text-center text-xs font-bold text-slate-700 transition-all hover:border-emerald-300 hover:bg-emerald-50/60 hover:text-emerald-800 hover:shadow-xs">
                                         <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white shadow-xs ring-1 ring-slate-100 group-hover:ring-emerald-200 transition-all">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-600" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -604,8 +606,11 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query()));
                                 <h3 class="text-sm font-black text-slate-900"><?php esc_html_e('پروژه‌ها را بر اساس استان و شهر ببینید', 'erfansanat'); ?></h3>
                             </div>
                             <div class="flex flex-wrap gap-2">
-                                <?php foreach ($topCities as $topC) : ?>
-                                    <a href="<?php echo esc_url(get_term_link($topC)); ?>"
+                                <?php foreach ($topCities as $topC) :
+                                    $termLink = get_term_link($topC);
+                                    if (is_wp_error($termLink)) continue;
+                                ?>
+                                    <a href="<?php echo esc_url($termLink); ?>"
                                        class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700 transition-all hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-500" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
                                         <?php echo esc_html($topC->name); ?>
