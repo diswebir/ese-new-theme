@@ -142,7 +142,7 @@ class FontManager {
 
     /**
      * Convert any theme/upload font URL or relative path into a portable relative path.
-     * Rejects file:///, javascript:, data:, vbscript:, and directory traversal (..).
+     * Rejects local file-scheme URIs, javascript:, data:, vbscript:, and directory traversal (..).
      */
     public static function toPortableFontPath(string $pathOrUrl): string {
         $trimmed = trim(str_replace('\\', '/', $pathOrUrl));
@@ -198,7 +198,7 @@ class FontManager {
     public static function resolveFontUrl(string $storedPath): string {
         $portable = self::toPortableFontPath($storedPath);
         if ($portable === '') {
-            // Allow valid external https:// font URLs if explicitly stored, never file:///
+            // Allow valid external https:// font URLs if explicitly stored, never local file-scheme URIs
             $trimmed = trim($storedPath);
             if (preg_match('#^https?://#i', $trimmed) && !preg_match('#/wp-content/themes/#i', $trimmed)) {
                 return function_exists('esc_url_raw') ? esc_url_raw($trimmed) : $trimmed;
@@ -239,14 +239,14 @@ class FontManager {
     }
 
     /**
-     * Heal legacy hardcoded theme font URLs and strip file:/// URLs from custom CSS blocks.
+     * Heal legacy hardcoded theme font URLs and strip local file-scheme URLs from custom CSS blocks.
      */
     public static function normalizeLegacyFontUrlsInCss(string $css): string {
         if ($css === '') {
             return '';
         }
 
-        // Remove comma-separated file:/// url() entries cleanly
+        // Remove comma-separated local file-scheme url() entries cleanly
         $css = (string) preg_replace(
             '/\s*,\s*url\(\s*[\'"]?file:\/{3}[^)]*[\'"]?\s*\)(?:\s*format\(\s*[\'"][^\'"]*[\'"]\s*\))?/i',
             '',
@@ -836,7 +836,7 @@ class FontManager {
     /**
      * Helper to read an option from override array or es_opt().
      */
-    protected static function opt(string $key, mixed $default, ?array $options): mixed {
+    protected static function opt(string $key, mixed $default, ?array $options = null): mixed {
         if ($options !== null) {
             return array_key_exists($key, $options) ? $options[$key] : $default;
         }
@@ -849,56 +849,56 @@ class FontManager {
      * @param array<string, mixed>|null $options
      */
     public static function buildFrontendTypographyCss(?array $options = null): string {
-        $bodyKey   = self::sanitizeFontFamilyValue((string) self::opt('font_family', 'Vazirmatn'), false, $options);
+        $bodyKey   = self::sanitizeFontFamilyValue((string) self::opt('font_family', 'Vazirmatn', $options), false, $options);
         $bodyStack = self::resolveFontStack($bodyKey);
 
-        $baseFontSize = absint(self::opt('base_font_size', 14));
+        $baseFontSize = absint(self::opt('base_font_size', 14, $options));
         if ($baseFontSize < 12 || $baseFontSize > 20) {
             $baseFontSize = 14;
         }
-        $bodyWeight     = (string) self::opt('body_font_weight', '400');
+        $bodyWeight     = (string) self::opt('body_font_weight', '400', $options);
         $bodyWeightCss  = array_key_exists($bodyWeight, self::STATIC_WEIGHTS) ? $bodyWeight : '400';
-        $bodyLineHeight = self::sanitizeCssDimension((string) self::opt('body_line_height', '1.75')) ?: '1.75';
+        $bodyLineHeight = self::sanitizeCssDimension((string) self::opt('body_line_height', '1.75', $options)) ?: '1.75';
 
-        $headingKey   = self::sanitizeFontFamilyValue((string) self::opt('heading_font_family', 'inherit'), true, $options);
+        $headingKey   = self::sanitizeFontFamilyValue((string) self::opt('heading_font_family', 'inherit', $options), true, $options);
         $headingStack = $headingKey === 'inherit' ? 'var(--es-font-body)' : self::resolveFontStack($headingKey);
-        $headingWeightRaw = (string) self::opt('heading_font_weight', 'inherit');
+        $headingWeightRaw = (string) self::opt('heading_font_weight', 'inherit', $options);
         $headingWeightCss = ($headingWeightRaw !== 'inherit' && array_key_exists($headingWeightRaw, self::STATIC_WEIGHTS)) ? $headingWeightRaw : '';
-        $headingLH        = self::sanitizeCssDimension((string) self::opt('heading_line_height', ''));
+        $headingLH        = self::sanitizeCssDimension((string) self::opt('heading_line_height', '', $options));
 
-        $navKey     = self::sanitizeFontFamilyValue((string) self::opt('nav_font_family', 'inherit'), true, $options);
+        $navKey     = self::sanitizeFontFamilyValue((string) self::opt('nav_font_family', 'inherit', $options), true, $options);
         $navStack   = $navKey === 'inherit' ? 'var(--es-font-body)' : self::resolveFontStack($navKey);
-        $navWeightRaw = (string) self::opt('nav_font_weight', 'inherit');
+        $navWeightRaw = (string) self::opt('nav_font_weight', 'inherit', $options);
         $navWeightCss = ($navWeightRaw !== 'inherit' && array_key_exists($navWeightRaw, self::STATIC_WEIGHTS)) ? $navWeightRaw : '';
 
-        $btnKey     = self::sanitizeFontFamilyValue((string) self::opt('button_font_family', 'inherit'), true, $options);
+        $btnKey     = self::sanitizeFontFamilyValue((string) self::opt('button_font_family', 'inherit', $options), true, $options);
         $btnStack   = $btnKey === 'inherit' ? 'var(--es-font-body)' : self::resolveFontStack($btnKey);
-        $btnWeightRaw = (string) self::opt('button_font_weight', 'inherit');
+        $btnWeightRaw = (string) self::opt('button_font_weight', 'inherit', $options);
         $btnWeightCss = ($btnWeightRaw !== 'inherit' && array_key_exists($btnWeightRaw, self::STATIC_WEIGHTS)) ? $btnWeightRaw : '';
 
-        $shopKey    = self::sanitizeFontFamilyValue((string) self::opt('shop_font_family', 'inherit'), true, $options);
+        $shopKey    = self::sanitizeFontFamilyValue((string) self::opt('shop_font_family', 'inherit', $options), true, $options);
         $shopStack  = $shopKey === 'inherit' ? 'var(--es-font-body)' : self::resolveFontStack($shopKey);
 
-        $priceKey   = self::sanitizeFontFamilyValue((string) self::opt('price_font_family', 'inherit'), true, $options);
+        $priceKey   = self::sanitizeFontFamilyValue((string) self::opt('price_font_family', 'inherit', $options), true, $options);
         $priceStack = $priceKey === 'inherit' ? 'var(--es-font-shop)' : self::resolveFontStack($priceKey);
 
-        $proseKey   = self::sanitizeFontFamilyValue((string) self::opt('prose_font_family', 'inherit'), true, $options);
+        $proseKey   = self::sanitizeFontFamilyValue((string) self::opt('prose_font_family', 'inherit', $options), true, $options);
         $proseStack = $proseKey === 'inherit' ? 'var(--es-font-body)' : self::resolveFontStack($proseKey);
-        $proseSize  = absint(self::opt('prose_font_size', 15));
+        $proseSize  = absint(self::opt('prose_font_size', 15, $options));
         if ($proseSize < 13 || $proseSize > 22) {
             $proseSize = 15;
         }
-        $proseLH    = self::sanitizeCssDimension((string) self::opt('prose_line_height', '2.25')) ?: '2.25';
+        $proseLH    = self::sanitizeCssDimension((string) self::opt('prose_line_height', '2.25', $options)) ?: '2.25';
 
-        $footerKey   = self::sanitizeFontFamilyValue((string) self::opt('footer_font_family', 'inherit'), true, $options);
+        $footerKey   = self::sanitizeFontFamilyValue((string) self::opt('footer_font_family', 'inherit', $options), true, $options);
         $footerStack = $footerKey === 'inherit' ? 'var(--es-font-body)' : self::resolveFontStack($footerKey);
 
-        $monoKey   = self::sanitizeFontFamilyValue((string) self::opt('mono_font_family', 'inherit'), true, $options);
+        $monoKey   = self::sanitizeFontFamilyValue((string) self::opt('mono_font_family', 'inherit', $options), true, $options);
         $monoStack = $monoKey === 'inherit'
             ? ('"Vazirmatn", ' . self::MONO_FONT_STACK)
             : ($monoKey === 'system' ? self::MONO_FONT_STACK : ('"' . self::sanitizeFontFamilyIdentifier($monoKey) . '", ' . self::MONO_FONT_STACK));
 
-        $tabularNums = self::opt('font_tabular_nums', '1');
+        $tabularNums = self::opt('font_tabular_nums', '1', $options);
         $tabularOn   = !in_array(strtolower(trim((string) $tabularNums)), ['0', 'false', 'off', 'no'], true);
 
         $css  = ":root {\n";
@@ -965,7 +965,7 @@ class FontManager {
         }
 
         // Custom CSS selector rules
-        $rules = self::opt('custom_font_rules', []);
+        $rules = self::opt('custom_font_rules', [], $options);
         if (is_string($rules)) {
             $decoded = json_decode($rules, true);
             $rules   = is_array($decoded) ? $decoded : [];
@@ -1019,8 +1019,8 @@ class FontManager {
      * @param array<string, mixed>|null $options
      */
     public static function buildAdminTypographyCss(?array $options = null): string {
-        $adminScope = (string) self::opt('admin_font_scope', 'all_admin');
-        $adminFont  = self::sanitizeFontFamilyValue((string) self::opt('admin_font_family', 'Vazirmatn'), false, $options);
+        $adminScope = (string) self::opt('admin_font_scope', 'all_admin', $options);
+        $adminFont  = self::sanitizeFontFamilyValue((string) self::opt('admin_font_family', 'Vazirmatn', $options), false, $options);
 
         $css = self::buildCustomFontFacesCss($options);
 
@@ -1055,7 +1055,7 @@ class FontManager {
      * @param array<string, mixed>|null $options
      */
     public static function isVazirmatnUsed(?array $options = null): bool {
-        $body = self::sanitizeFontFamilyValue((string) self::opt('font_family', 'Vazirmatn'), false, $options);
+        $body = self::sanitizeFontFamilyValue((string) self::opt('font_family', 'Vazirmatn', $options), false, $options);
         if ($body === 'Vazirmatn') {
             return true;
         }
@@ -1071,12 +1071,12 @@ class FontManager {
             'mono_font_family',
         ];
         foreach ($sectionKeys as $key) {
-            if ((string) self::opt($key, 'inherit') === 'Vazirmatn') {
+            if ((string) self::opt($key, 'inherit', $options) === 'Vazirmatn') {
                 return true;
             }
         }
 
-        $rules = self::opt('custom_font_rules', []);
+        $rules = self::opt('custom_font_rules', [], $options);
         if (is_array($rules)) {
             foreach ($rules as $rule) {
                 if (is_array($rule) && ($rule['font_family'] ?? '') === 'Vazirmatn') {
@@ -1095,16 +1095,16 @@ class FontManager {
      * @return array<int, string>
      */
     public static function getPreloadFontItems(?array $options = null): array {
-        $preloadOn = self::opt('perf_preload_fonts', '1');
+        $preloadOn = self::opt('perf_preload_fonts', '1', $options);
         if (in_array(strtolower(trim((string) $preloadOn)), ['0', 'false', 'off', 'no'], true)) {
             return [];
         }
 
         $activeKeys = [];
-        $bodyKey    = self::sanitizeFontFamilyValue((string) self::opt('font_family', 'Vazirmatn'), false, $options);
+        $bodyKey    = self::sanitizeFontFamilyValue((string) self::opt('font_family', 'Vazirmatn', $options), false, $options);
         $activeKeys[] = $bodyKey;
 
-        $headingKey = self::sanitizeFontFamilyValue((string) self::opt('heading_font_family', 'inherit'), true, $options);
+        $headingKey = self::sanitizeFontFamilyValue((string) self::opt('heading_font_family', 'inherit', $options), true, $options);
         if ($headingKey !== 'inherit') {
             $activeKeys[] = $headingKey;
         }
@@ -1115,7 +1115,7 @@ class FontManager {
         }
 
         $available    = self::getAvailableFonts($options);
-        $preloadLatin = !in_array(strtolower(trim((string) self::opt('perf_preload_latin_subset', '1'))), ['0', 'false', 'off', 'no'], true);
+        $preloadLatin = !in_array(strtolower(trim((string) self::opt('perf_preload_latin_subset', '1', $options))), ['0', 'false', 'off', 'no'], true);
         $urls         = [];
 
         foreach ($activeKeys as $fontKey) {

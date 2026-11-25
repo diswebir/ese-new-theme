@@ -1130,6 +1130,28 @@ class ThemeOptions {
                             $isActive   = ($tabKey === $activeTab);
                             $panels     = $tab['panels'] ?? [];
                             $panelCount = count($panels);
+
+                            $panelStates = [];
+                            $firstEnabledPanelIndex = -1;
+                            foreach ($panels as $pIdx => $pItem) {
+                                $depToggle = (string) ($pItem['depends_on_toggle'] ?? '');
+                                $enabled   = true;
+                                if ($depToggle !== '') {
+                                    if (array_key_exists($depToggle, $storedOptions)) {
+                                        $rawVal  = $storedOptions[$depToggle];
+                                        $enabled = is_bool($rawVal)
+                                            ? $rawVal
+                                            : !in_array(strtolower(trim((string) $rawVal)), ['0', 'false', 'off', 'no'], true);
+                                    } else {
+                                        $enabled = function_exists('es_is_on') ? es_is_on($depToggle, true) : true;
+                                    }
+                                }
+                                $panelStates[$pIdx] = $enabled;
+                                if ($enabled && $firstEnabledPanelIndex === -1) {
+                                    $firstEnabledPanelIndex = $pIdx;
+                                }
+                            }
+                            $allPanelsDisabled = ($panelCount > 0 && $firstEnabledPanelIndex === -1);
                         ?>
                             <div
                                 class="es-tab-pane <?php echo $isActive ? 'is-active' : ''; ?>"
@@ -1138,18 +1160,41 @@ class ThemeOptions {
                                 aria-labelledby="es-tab-link-<?php echo esc_attr($tabKey); ?>"
                             >
                                 <?php if ($panelCount > 1): ?>
-                                    <div class="es-segmented-bar" role="tablist">
+                                    <div class="es-segmented-bar<?php echo $allPanelsDisabled ? ' is-hidden' : ''; ?>" role="tablist">
                                         <?php foreach ($panels as $pIndex => $panel):
-                                            $pId          = $panel['id'] ?? ('panel-' . $pIndex);
-                                            $pTitle       = $panel['title'] ?? ('بخش ' . ($pIndex + 1));
-                                            $pIcon        = $panel['icon'] ?? 'dashicons-admin-generic';
-                                            $isPillActive = ($pIndex === 0);
+                                            $pId            = $panel['id'] ?? ('panel-' . $pIndex);
+                                            $pTitle         = $panel['title'] ?? ('بخش ' . ($pIndex + 1));
+                                            $pIcon          = $panel['icon'] ?? 'dashicons-admin-generic';
+                                            $depToggle      = (string) ($panel['depends_on_toggle'] ?? '');
+                                            $isPanelEnabled = $panelStates[$pIndex] ?? true;
+                                            $isPillActive   = ($isPanelEnabled && $pIndex === $firstEnabledPanelIndex);
                                         ?>
-                                            <button type="button" class="es-pill-btn <?php echo $isPillActive ? 'is-active' : ''; ?>" data-subpanel="<?php echo esc_attr($pId); ?>" role="tab" aria-selected="<?php echo $isPillActive ? 'true' : 'false'; ?>">
+                                            <button
+                                                type="button"
+                                                class="es-pill-btn<?php echo $isPillActive ? ' is-active' : ''; ?><?php echo !$isPanelEnabled ? ' is-section-disabled' : ''; ?>"
+                                                data-subpanel="<?php echo esc_attr($pId); ?>"
+                                                <?php if ($depToggle !== ''): ?>data-depends-toggle="<?php echo esc_attr($depToggle); ?>"<?php endif; ?>
+                                                role="tab"
+                                                aria-selected="<?php echo $isPillActive ? 'true' : 'false'; ?>"
+                                            >
                                                 <span class="dashicons <?php echo esc_attr($pIcon); ?>"></span>
                                                 <span><?php echo esc_html($pTitle); ?></span>
                                             </button>
                                         <?php endforeach; ?>
+                                    </div>
+                                <?php endif; ?>
+
+                                <?php if ($tabKey === 'home_content'): ?>
+                                    <div id="es-home-empty-sections" class="es-empty-sections-notice<?php echo $allPanelsDisabled ? '' : ' is-hidden'; ?>">
+                                        <span class="dashicons dashicons-visibility" aria-hidden="true"></span>
+                                        <div>
+                                            <strong><?php esc_html_e('تمامی سکشن‌های صفحه اصلی در حال حاضر غیرفعال هستند.', 'erfansanat'); ?></strong>
+                                            <p><?php esc_html_e('تنظیمات هر سکشن تنها زمانی در این بخش نمایش داده می‌شود که آن سکشن در تب «چیدمان سکشن‌ها» فعال باشد.', 'erfansanat'); ?></p>
+                                        </div>
+                                        <button type="button" class="button button-primary es-jump-tab-btn" data-jump-tab="sections_order">
+                                            <span class="dashicons dashicons-sort" style="vertical-align:middle;margin-left:4px;"></span>
+                                            <?php esc_html_e('مدیریت و فعال‌سازی در چیدمان سکشن‌ها', 'erfansanat'); ?>
+                                        </button>
                                     </div>
                                 <?php endif; ?>
 
@@ -1158,10 +1203,16 @@ class ThemeOptions {
                                 <?php else: ?>
 
                                     <?php foreach ($panels as $pIndex => $panel):
-                                        $pId         = $panel['id'] ?? ('panel-' . $pIndex);
-                                        $isSubActive = ($panelCount <= 1 || $pIndex === 0);
+                                        $pId            = $panel['id'] ?? ('panel-' . $pIndex);
+                                        $depToggle      = (string) ($panel['depends_on_toggle'] ?? '');
+                                        $isPanelEnabled = $panelStates[$pIndex] ?? true;
+                                        $isSubActive    = $isPanelEnabled && ($panelCount <= 1 || $pIndex === $firstEnabledPanelIndex);
                                     ?>
-                                        <div class="es-panel es-subpanel <?php echo $isSubActive ? 'is-active' : 'is-hidden'; ?>" data-subpanel-id="<?php echo esc_attr($pId); ?>">
+                                        <div
+                                            class="es-panel es-subpanel <?php echo $isSubActive ? 'is-active' : 'is-hidden'; ?><?php echo !$isPanelEnabled ? ' is-section-disabled' : ''; ?>"
+                                            data-subpanel-id="<?php echo esc_attr($pId); ?>"
+                                            <?php if ($depToggle !== ''): ?>data-depends-toggle="<?php echo esc_attr($depToggle); ?>"<?php endif; ?>
+                                        >
                                             <div class="es-panel__header">
                                                 <h3 class="es-panel__title"><?php echo esc_html($panel['title']); ?></h3>
                                                 <?php if (!empty($panel['desc'])): ?>

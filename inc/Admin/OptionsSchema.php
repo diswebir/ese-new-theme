@@ -2420,7 +2420,52 @@ class OptionsSchema {
             ],
         ];
 
+        self::bindSectionPanelDependencies(self::$schemaCache);
+
         return self::$schemaCache;
+    }
+
+    /**
+     * Link modular section content panels (home_content, about_page, licenses_page)
+     * with their corresponding sortable toggle keys so disabled sections hide automatically.
+     *
+     * @param array<string, array<string, mixed>> $schema
+     */
+    private static function bindSectionPanelDependencies(array &$schema): void {
+        // 1. Homepage sections (sections_order -> home_content panels 0..14)
+        $homeToggles = $schema['sections_order']['panels'][0]['fields']['home_sections_order']['toggles'] ?? [];
+        if (!empty($homeToggles) && isset($schema['home_content']['panels']) && is_array($schema['home_content']['panels'])) {
+            $slugs = array_keys($homeToggles);
+            foreach ($schema['home_content']['panels'] as $idx => &$panel) {
+                if (isset($slugs[$idx])) {
+                    $slug = $slugs[$idx];
+                    $panel['id']                = $slug;
+                    $panel['depends_on_toggle'] = $homeToggles[$slug];
+                }
+            }
+            unset($panel);
+        }
+
+        // 2. About Us & Licenses modular page tabs (panel 0 = order, panels 1..N = sections)
+        $pageBindings = [
+            'about_page'    => ['field' => 'about_sections_order', 'order_id' => 'about_order'],
+            'licenses_page' => ['field' => 'licenses_sections_order', 'order_id' => 'licenses_order'],
+        ];
+        foreach ($pageBindings as $tabKey => $cfg) {
+            $toggles = $schema[$tabKey]['panels'][0]['fields'][$cfg['field']]['toggles'] ?? [];
+            if (empty($toggles) || !isset($schema[$tabKey]['panels']) || !is_array($schema[$tabKey]['panels'])) {
+                continue;
+            }
+            $schema[$tabKey]['panels'][0]['id'] = $cfg['order_id'];
+            $slugs = array_keys($toggles);
+            foreach ($slugs as $sIdx => $slug) {
+                $pIdx = $sIdx + 1;
+                if (isset($schema[$tabKey]['panels'][$pIdx])) {
+                    $schema[$tabKey]['panels'][$pIdx]['id']                = $slug;
+                    $schema[$tabKey]['panels'][$pIdx]['depends_on_toggle'] = $toggles[$slug];
+                }
+            }
+        }
     }
 
     /**

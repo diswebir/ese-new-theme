@@ -2019,3 +2019,52 @@ body.wp-admin #wpadminbar,
 .es-font-upload-status.is-error {
     color: #dc2626;
 }
+
+/* ==========================================================================
+   Section Layout -> Content Dynamic Dependency States
+   ========================================================================== */
+.is-section-disabled {
+    display: none !important;
+}
+
+.es-empty-sections-notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    padding: 20px 22px;
+    border-radius: 12px;
+    background: #fffbeb;
+    border: 1px dashed #f59e0b;
+    color: #78350f;
+    margin-bottom: 16px;
+}
+
+.es-empty-sections-notice.is-hidden {
+    display: none !important;
+}
+
+.es-empty-sections-notice > .dashicons {
+    font-size: 28px;
+    width: 28px;
+    height: 28px;
+    color: #d97706;
+    flex-shrink: 0;
+}
+
+.es-empty-sections-notice strong {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 4px;
+    color: #92400e;
+}
+
+.es-empty-sections-notice p {
+    margin: 0;
+    font-size: 12px;
+    color: #78350f;
+}
+
+.es-empty-sections-notice .es-jump-tab-btn {
+    margin-right: auto;
+}

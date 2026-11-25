@@ -65,6 +65,76 @@
             }
         });
 
+        function ensureValidActiveSubpanel($pane) {
+            if (!$pane || !$pane.length) return;
+            var $bar = $pane.find('.es-segmented-bar');
+            var $emptyNotice = $pane.find('.es-empty-sections-notice');
+            var $allPills = $pane.find('.es-pill-btn');
+            var $enabledPills = $allPills.not('.is-section-disabled');
+            var $enabledPanels = $pane.find('.es-subpanel').not('.is-section-disabled');
+
+            if ($allPills.length > 0 && $enabledPills.length === 0) {
+                $bar.addClass('is-hidden');
+                $allPills.removeClass('is-active').attr('aria-selected', 'false');
+                $pane.find('.es-subpanel').removeClass('is-active').addClass('is-hidden');
+                $emptyNotice.removeClass('is-hidden');
+                return;
+            }
+
+            $bar.removeClass('is-hidden');
+            $emptyNotice.addClass('is-hidden');
+
+            if ($enabledPills.length > 0) {
+                var $activePill = $enabledPills.filter('.is-active').first();
+                if (!$activePill.length) {
+                    $activePill = $enabledPills.first();
+                }
+                var activeSubId = $activePill.data('subpanel');
+                $allPills.removeClass('is-active').attr('aria-selected', 'false');
+                $activePill.addClass('is-active').attr('aria-selected', 'true');
+
+                $pane.find('.es-subpanel').removeClass('is-active').addClass('is-hidden');
+                $pane.find('.es-subpanel[data-subpanel-id="' + activeSubId + '"]').not('.is-section-disabled').removeClass('is-hidden').addClass('is-active');
+
+                var tabSlug = String($pane.attr('id') || '').replace('es-tab-', '');
+                if (tabSlug && window.localStorage) {
+                    localStorage.setItem('es_active_subpanel_' + tabSlug, activeSubId);
+                }
+            } else if ($enabledPanels.length > 0) {
+                $enabledPanels.first().removeClass('is-hidden').addClass('is-active');
+            }
+        }
+
+        function syncSectionDependencyVisibility(toggleKey, isEnabled) {
+            if (!toggleKey) return;
+            var $targets = $('[data-depends-toggle="' + toggleKey + '"]');
+            if (!$targets.length) return;
+
+            var affectedPanes = [];
+            $targets.each(function() {
+                var $el = $(this);
+                if (isEnabled) {
+                    $el.removeClass('is-section-disabled');
+                } else {
+                    $el.addClass('is-section-disabled').removeClass('is-active');
+                    if ($el.hasClass('es-pill-btn')) {
+                        $el.attr('aria-selected', 'false');
+                    }
+                    if ($el.hasClass('es-subpanel')) {
+                        $el.addClass('is-hidden');
+                    }
+                }
+                var paneEl = $el.closest('.es-tab-pane')[0];
+                if (paneEl && affectedPanes.indexOf(paneEl) === -1) {
+                    affectedPanes.push(paneEl);
+                }
+            });
+
+            affectedPanes.forEach(function(paneEl) {
+                ensureValidActiveSubpanel($(paneEl));
+            });
+        }
+
         // 1. Tab Switching
         $('.es-options-tab-link').on('click', function(e) {
             e.preventDefault();
@@ -75,23 +145,26 @@
             $('#es-active-tab-input').val(targetTab);
 
             $('.es-tab-pane').removeClass('is-active');
-            $('#es-tab-' + targetTab).addClass('is-active');
+            var $targetPane = $('#es-tab-' + targetTab).addClass('is-active');
 
             $('#es-options-search-input').val('');
             $('.es-field').show();
-            $('.es-panel').show();
+            $('.es-panel').not('.is-section-disabled').show();
             $('.es-no-search-results').remove();
             $('.es-segmented-bar').show();
 
-            var $targetPane = $('#es-tab-' + targetTab);
-            var activeSubId = $targetPane.find('.es-pill-btn.is-active').data('subpanel');
-            if (activeSubId) {
-                $targetPane.find('.es-subpanel').removeClass('is-active').addClass('is-hidden');
-                $targetPane.find('.es-subpanel[data-subpanel-id="' + activeSubId + '"]').removeClass('is-hidden').addClass('is-active');
-            }
+            ensureValidActiveSubpanel($targetPane);
 
             if (window.localStorage) {
                 localStorage.setItem('es_active_admin_tab', targetTab);
+            }
+        });
+
+        $(document).on('click', '.es-jump-tab-btn', function(e) {
+            e.preventDefault();
+            var targetTab = $(this).data('jump-tab');
+            if (targetTab) {
+                $('.es-options-tab-link[data-tab="' + targetTab + '"]').trigger('click');
             }
         });
 
@@ -99,6 +172,9 @@
         $(document).on('click', '.es-pill-btn', function(e) {
             e.preventDefault();
             var $btn = $(this);
+            if ($btn.hasClass('is-section-disabled')) {
+                return;
+            }
             var targetSubId = $btn.data('subpanel');
             var $bar = $btn.closest('.es-segmented-bar');
             var $tabPane = $btn.closest('.es-tab-pane');
@@ -107,7 +183,7 @@
             $btn.addClass('is-active').attr('aria-selected', 'true');
 
             $tabPane.find('.es-subpanel').removeClass('is-active').addClass('is-hidden');
-            $tabPane.find('.es-subpanel[data-subpanel-id="' + targetSubId + '"]').removeClass('is-hidden').addClass('is-active');
+            $tabPane.find('.es-subpanel[data-subpanel-id="' + targetSubId + '"]').not('.is-section-disabled').removeClass('is-hidden').addClass('is-active');
 
             var currentTab = $tabPane.attr('id').replace('es-tab-', '');
             if (window.localStorage) {
@@ -120,10 +196,12 @@
             var tabName = $pane.attr('id').replace('es-tab-', '');
             if (window.localStorage) {
                 var savedSub = localStorage.getItem('es_active_subpanel_' + tabName);
-                if (savedSub && $pane.find('.es-pill-btn[data-subpanel="' + savedSub + '"]').length) {
-                    $pane.find('.es-pill-btn[data-subpanel="' + savedSub + '"]').trigger('click');
+                var $savedPill = savedSub ? $pane.find('.es-pill-btn[data-subpanel="' + savedSub + '"]').not('.is-section-disabled') : $();
+                if ($savedPill.length) {
+                    $savedPill.trigger('click');
                 }
             }
+            ensureValidActiveSubpanel($pane);
         });
 
         var activeTabSet = false;
@@ -158,25 +236,26 @@
 
             if (!query) {
                 $('.es-field').show();
-                $('.es-panel').show();
+                $('.es-panel').not('.is-section-disabled').show();
                 $('.es-segmented-bar').show();
                 var activeTab = $('.es-options-tab-link.is-active').data('tab');
                 $('.es-tab-pane').removeClass('is-active');
                 var $activePane = $('#es-tab-' + activeTab).addClass('is-active');
-                var activeSubId = $activePane.find('.es-pill-btn.is-active').data('subpanel');
-                if (activeSubId) {
-                    $activePane.find('.es-subpanel').removeClass('is-active').addClass('is-hidden');
-                    $activePane.find('.es-subpanel[data-subpanel-id="' + activeSubId + '"]').removeClass('is-hidden').addClass('is-active');
-                }
+                ensureValidActiveSubpanel($activePane);
                 return;
             }
 
             $('.es-tab-pane').addClass('is-active');
             $('.es-segmented-bar').hide();
+            $('.es-empty-sections-notice').addClass('is-hidden');
             $('.es-subpanel').removeClass('is-hidden is-active');
 
             var totalMatched = 0;
             $('.es-field').each(function() {
+                if ($(this).closest('.es-panel').hasClass('is-section-disabled')) {
+                    $(this).hide();
+                    return;
+                }
                 var searchData = String($(this).data('search') || '');
                 if (searchData.indexOf(query) !== -1) {
                     $(this).show();
@@ -187,6 +266,10 @@
             });
 
             $('.es-panel').each(function() {
+                if ($(this).hasClass('is-section-disabled')) {
+                    $(this).hide();
+                    return;
+                }
                 if ($(this).find('.es-field:visible').length > 0) {
                     $(this).show();
                 } else {
@@ -222,11 +305,13 @@
 
         $(document).on('change', '.es-sortable__toggle', function() {
             var $item = $(this).closest('.es-sortable__item');
-            if ($(this).is(':checked')) {
+            var isChecked = $(this).is(':checked');
+            if (isChecked) {
                 $item.removeClass('is-disabled');
             } else {
                 $item.addClass('is-disabled');
             }
+            syncSectionDependencyVisibility($(this).data('toggle-key'), isChecked);
             markDirty();
         });
 
