@@ -522,11 +522,11 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query()));
                             <!-- Decorative background -->
                             <div class="pointer-events-none absolute inset-0" aria-hidden="true">
                                 <div class="absolute inset-0" style="background-image:radial-gradient(900px 400px at 50% -10%, rgba(16,185,129,0.07), transparent 60%)"></div>
-                                <div class="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-emerald-100/40 blur-[90px]"></div>
-                                <div class="absolute -left-20 bottom-0 h-64 w-64 rounded-full bg-teal-50/60 blur-[90px]"></div>
+                                <div class="absolute -right-24 -top-20 h-72 w-72 rounded-full bg-emerald-200/40 blur-[90px]"></div>
+                                <div class="absolute -left-28 bottom-0 h-64 w-64 rounded-full bg-teal-100/50 blur-[90px]"></div>
                             </div>
 
-                            <div class="relative z-10 flex flex-col items-center justify-center px-6 py-16 text-center sm:py-20 lg:py-24">
+                            <div class="relative z-10 flex flex-col items-center justify-center px-6 py-14 text-center sm:py-16 lg:py-20">
                                 <!-- Icon -->
                                 <div class="mb-6 inline-flex h-20 w-20 items-center justify-center rounded-2xl border border-emerald-200/60 bg-emerald-50 text-emerald-600 shadow-xs">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -556,7 +556,7 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query()));
                                     </a>
                                     <?php if ($hasActiveFilters) : ?>
                                         <a href="<?php echo esc_url(get_post_type_archive_link('projects')); ?>"
-                                           class="inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-5 py-3 text-sm font-extrabold text-rose-700 transition-colors hover:bg-rose-100">
+                                           class="inline-flex items-center gap-2 rounded-xl border border-rose-100 bg-rose-50 px-5 py-3 text-sm font-extrabold text-rose-700 transition-colors hover:border-rose-200 hover:bg-rose-50">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
                                             <span><?php esc_html_e('حذف فیلترهای فعال', 'erfansanat'); ?></span>
                                         </a>
@@ -582,12 +582,12 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query()));
                                     if (is_wp_error($termLink)) continue;
                                 ?>
                                     <a href="<?php echo esc_url($termLink); ?>"
-                                       class="group flex flex-col items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50/60 px-3 py-4 text-center text-xs font-bold text-slate-700 transition-all hover:border-emerald-300 hover:bg-emerald-50/60 hover:text-emerald-800 hover:shadow-xs">
-                                        <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/70 bg-white shadow-2xs transition-colors group-hover:border-emerald-200">
+                                       class="group flex flex-col items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50/60 px-3 py-4 text-center text-xs font-bold text-slate-700 transition-all hover:border-emerald-300 hover:bg-emerald-50/60 hover:text-emerald-800 hover:shadow-sm">
+                                        <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/70 bg-white shadow-2xs transition-colors group-hover:border-emerald-400">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-600" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
                                         </span>
                                         <span class="leading-tight"><?php echo esc_html($pType->name); ?></span>
-                                        <span class="rounded-md border border-slate-200/70 bg-white px-2 py-0.5 text-[10px] font-black text-slate-500 transition-colors group-hover:border-emerald-200/80 group-hover:text-emerald-700">
+                                        <span class="rounded-md border border-slate-200/70 bg-white px-2 py-0.5 text-[10px] font-black text-slate-500 transition-colors group-hover:border-emerald-400 group-hover:text-emerald-700">
                                             <?php echo (int) $pType->count; ?> پروژه
                                         </span>
                                     </a>
@@ -612,9 +612,9 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query()));
                                 ?>
                                     <a href="<?php echo esc_url($termLink); ?>"
                                        class="group inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700 transition-all hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-500" aria-hidden="true"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-600" aria-hidden="true"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                                         <?php echo esc_html($topC->name); ?>
-                                        <span class="rounded-md border border-slate-200/70 bg-white px-1.5 py-0.5 text-[10px] font-black text-slate-500 transition-colors group-hover:border-emerald-200/80 group-hover:text-emerald-700"><?php echo (int) $topC->count; ?></span>
+                                        <span class="rounded-md border border-slate-200/70 bg-white px-1.5 py-0.5 text-[10px] font-black text-slate-500 transition-colors group-hover:border-emerald-400 group-hover:text-emerald-700"><?php echo (int) $topC->count; ?></span>
                                     </a>
                                 <?php endforeach; ?>
                             </div>
