@@ -1311,3 +1311,137 @@ if (!function_exists('es_get_post_rating_stats')) {
         ];
     }
 }
+
+if (!function_exists('es_is_elementor_active')) {
+    /**
+     * Check whether the Elementor plugin is loaded and active.
+     */
+    function es_is_elementor_active(): bool {
+        return (function_exists('did_action') && did_action('elementor/loaded') > 0)
+            || defined('ELEMENTOR_VERSION')
+            || class_exists('\Elementor\Plugin', false);
+    }
+}
+
+if (!function_exists('es_is_built_with_elementor')) {
+    /**
+     * Safely check whether a singular post/page (or explicit post ID) is built with Elementor.
+     * Never auto-resolves from loop post IDs on archive pages.
+     */
+    function es_is_built_with_elementor(?int $postId = null): bool {
+        if (!es_is_elementor_active()) {
+            return false;
+        }
+
+        if ($postId === null) {
+            if (!function_exists('is_singular') || !is_singular()) {
+                return false;
+            }
+            $postId = function_exists('get_queried_object_id') ? (int) get_queried_object_id() : 0;
+            if ($postId <= 0 && function_exists('get_the_ID')) {
+                $postId = (int) get_the_ID();
+            }
+        }
+
+        if ($postId <= 0) {
+            return false;
+        }
+
+        if (class_exists('\Elementor\Plugin', false) && isset(\Elementor\Plugin::$instance)) {
+            $plugin = \Elementor\Plugin::$instance;
+            if (isset($plugin->documents) && method_exists($plugin->documents, 'get')) {
+                $doc = $plugin->documents->get($postId);
+                if ($doc && method_exists($doc, 'is_built_with_elementor')) {
+                    return (bool) $doc->is_built_with_elementor();
+                }
+            }
+        }
+
+        return function_exists('get_post_meta')
+            && get_post_meta($postId, '_elementor_edit_mode', true) === 'builder';
+    }
+}
+
+if (!function_exists('es_is_elementor_preview')) {
+    /**
+     * Safely check whether the current request is an Elementor editor/preview or library template preview.
+     */
+    function es_is_elementor_preview(): bool {
+        if (!es_is_elementor_active()) {
+            return false;
+        }
+
+        if (function_exists('is_singular') && is_singular('elementor_library')) {
+            return true;
+        }
+
+        if (class_exists('\Elementor\Plugin', false) && isset(\Elementor\Plugin::$instance)) {
+            $plugin = \Elementor\Plugin::$instance;
+            if (isset($plugin->preview)) {
+                if (method_exists($plugin->preview, 'is_preview_mode') && $plugin->preview->is_preview_mode()) {
+                    return true;
+                }
+                if (method_exists($plugin->preview, 'is_preview') && $plugin->preview->is_preview()) {
+                    return true;
+                }
+            }
+            if (isset($plugin->editor) && method_exists($plugin->editor, 'is_edit_mode') && $plugin->editor->is_edit_mode()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}
+
+if (!function_exists('es_elementor_has_location')) {
+    /**
+     * Check whether Elementor Pro Theme Builder has an active published document for a location.
+     */
+    function es_elementor_has_location(string $location): bool {
+        if ($location === '' || !es_is_elementor_active() || !function_exists('elementor_theme_do_location')) {
+            return false;
+        }
+
+        if (
+            in_array($location, ['header', 'footer', 'single', 'archive'], true)
+            && function_exists('is_page_template')
+            && is_page_template('elementor_canvas')
+        ) {
+            return false;
+        }
+
+        if (
+            in_array($location, ['single', 'archive'], true)
+            && function_exists('is_page_template')
+            && is_page_template('elementor_header_footer')
+        ) {
+            return false;
+        }
+
+        if (class_exists('\ElementorPro\Modules\ThemeBuilder\Module', false)) {
+            $tb = \ElementorPro\Modules\ThemeBuilder\Module::instance();
+            if ($tb && method_exists($tb, 'get_locations_manager')) {
+                $lm = $tb->get_locations_manager();
+                if ($lm && method_exists($lm, 'location_exits')) {
+                    return (bool) $lm->location_exits($location, true);
+                }
+            }
+        }
+
+        return false;
+    }
+}
+
+if (!function_exists('es_elementor_do_location')) {
+    /**
+     * Safely render an Elementor Pro Theme Builder location if available.
+     */
+    function es_elementor_do_location(string $location): bool {
+        if ($location === '' || !es_is_elementor_active() || !function_exists('elementor_theme_do_location')) {
+            return false;
+        }
+
+        return (bool) elementor_theme_do_location($location);
+    }
+}

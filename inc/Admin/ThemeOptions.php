@@ -17,6 +17,48 @@ class ThemeOptions {
     public const MENU_SLUG    = 'es-options';
 
     /**
+     * Self-contained schema definitions for Elementor compatibility & legacy DB diagnostics toggles.
+     * Kept here so OptionsSchema.php remains untouched while saving, sanitizing, and resetting cleanly.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public static function getElementorCompatFieldMap(): array {
+        return [
+            'elementor_preserve_theme_styles' => [
+                'type'    => 'toggle',
+                'label'   => __('محافظت از استایل‌های قالب در برابر کیت المنتور', 'erfansanat'),
+                'desc'    => __('جلوگیری از بازنویسی رنگ‌ها، فونت‌ها، لینک‌ها و کلاس‌های Tailwind قالب توسط استایل‌های عمومی Kit المنتور (.elementor-kit-*).', 'erfansanat'),
+                'default' => 1,
+            ],
+            'elementor_protect_managed_pages' => [
+                'type'    => 'toggle',
+                'label'   => __('محافظت غیرتخریبی از برگه‌های اختصاصی قالب', 'erfansanat'),
+                'desc'    => __('محافظت از صفحه اصلی، درباره ما، مجوزها، برگه‌های دارای قالب اختصاصی و صفحات ووکامرس (سبد خرید/تسویه‌حساب/حساب کاربری) در برابر داده‌های قدیمی _elementor_edit_mode و شرط‌های قدیمی Theme Builder بدون حذف داده‌های دیتابیس.', 'erfansanat'),
+                'default' => 1,
+            ],
+            'elementor_show_legacy_diagnostics' => [
+                'type'    => 'toggle',
+                'label'   => __('نمایش هشدار تشخیصی داده‌های قدیمی المنتور در پیشخوان', 'erfansanat'),
+                'desc'    => __('نمایش اعلان غیرتخریبی در پیشخوان وردپرس هنگام شناسایی متادیتای قدیمی المنتور یا شرط‌های Theme Builder فعال روی برگه‌های قالب.', 'erfansanat'),
+                'default' => 1,
+            ],
+        ];
+    }
+
+    /**
+     * Default values for Elementor compatibility toggles.
+     *
+     * @return array<string, int>
+     */
+    public static function getElementorCompatDefaults(): array {
+        $defaults = [];
+        foreach (self::getElementorCompatFieldMap() as $key => $field) {
+            $defaults[$key] = (int) ($field['default'] ?? 1);
+        }
+        return $defaults;
+    }
+
+    /**
      * Register frontend hooks unconditionally (outside is_admin()).
      */
     public static function registerFrontendHooks(): void {
@@ -206,6 +248,22 @@ class ThemeOptions {
             $css .= "  --color-amber-500: {$accentGold};\n";
             $css .= "  --color-amber-600: color-mix(in srgb, {$accentGold} 82%, #000000);\n";
         }
+
+        $topbarEnable = function_exists('es_is_on') ? es_is_on('topbar_enable', true) : true;
+        $topbarMobile = function_exists('es_is_on') ? es_is_on('topbar_mobile_enable', false) : false;
+        $density      = function_exists('es_opt') ? (string) es_opt('header_density', 'normal') : 'normal';
+        $mobileOffset = ($topbarEnable && $topbarMobile) ? '6.5rem' : '4.75rem';
+        if (!$topbarEnable) {
+            $desktopOffset = '4.75rem';
+        } elseif ($density === 'compact') {
+            $desktopOffset = '6.25rem';
+        } elseif ($density === 'spacious') {
+            $desktopOffset = '7.25rem';
+        } else {
+            $desktopOffset = '6.75rem';
+        }
+        $css .= "  --es-header-offset: {$mobileOffset};\n";
+        $css .= "  --es-header-offset-desktop: {$desktopOffset};\n";
         $css .= "}\n";
 
         if ($smoothScroll) {
@@ -216,9 +274,16 @@ class ThemeOptions {
             $css .= \ErfanSanat\Theme\Core\FontManager::buildFrontendTypographyCss();
         }
 
-        $css .= "body { color: {$textPrimary}; background-color: {$bodyBg}; }\n";
+        $elementorActive     = function_exists('es_is_elementor_active') && es_is_elementor_active();
+        $preserveThemeStyles = function_exists('es_is_on') ? es_is_on('elementor_preserve_theme_styles', true) : true;
+        if ($elementorActive && !$preserveThemeStyles) {
+            $css .= "body:not(.elementor-template-canvas):not([class*=\"elementor-kit-\"]) { color: {$textPrimary}; background-color: {$bodyBg}; }\n";
+        } else {
+            $css .= "html body:not(.elementor-template-canvas) { color: {$textPrimary}; background-color: {$bodyBg}; }\n";
+        }
+
         if (strcasecmp($cardBg, '#ffffff') !== 0) {
-            $css .= ".card-light { background-color: {$cardBg}; }\n";
+            $css .= ".card-light:not(.elementor *) { background-color: {$cardBg}; }\n";
         }
 
         echo "\n<style id=\"ese-theme-tokens\">\n" . $css . "</style>\n";
@@ -508,7 +573,7 @@ class ThemeOptions {
      * Sanitize submitted options strictly against OptionsSchema::getFieldMap().
      */
     public function sanitizeOptionsBySchema(array $rawOptions, array $existingOptions = []): array {
-        $fieldMap = OptionsSchema::getFieldMap();
+        $fieldMap = array_merge(OptionsSchema::getFieldMap(), self::getElementorCompatFieldMap());
         $clean    = [];
 
         foreach ($rawOptions as $key => $val) {
@@ -611,7 +676,7 @@ class ThemeOptions {
             return;
         }
 
-        $defaults = OptionsSchema::getDefaults();
+        $defaults = array_merge(OptionsSchema::getDefaults(), self::getElementorCompatDefaults());
         update_option(self::OPTION_NAME, $defaults);
 
         if (function_exists('es_clear_options_cache')) {
@@ -1411,6 +1476,196 @@ class ThemeOptions {
                             </div>
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Elementor Compatibility & Legacy DB Diagnostics -->
+        <?php
+        $elActive    = function_exists('es_is_elementor_active') && es_is_elementor_active();
+        $elProActive = defined('ELEMENTOR_PRO_VERSION') || class_exists('\ElementorPro\Plugin', false);
+        $elKitId     = (int) get_option('elementor_active_kit', 0);
+        $elCompatMap = self::getElementorCompatFieldMap();
+        $elDiag      = class_exists('\ErfanSanat\Theme\Integrations\Elementor')
+            ? \ErfanSanat\Theme\Integrations\Elementor::getLegacyDbDiagnostics()
+            : [
+                'stale_pages'          => [],
+                'stale_products'       => [],
+                'legacy_tb_conditions' => [],
+                'summary'              => [
+                    'stale_pages_count'    => 0,
+                    'stale_products_count' => 0,
+                    'tb_templates_count'   => 0,
+                    'has_conflicts'        => false,
+                ],
+            ];
+        $elSummary   = $elDiag['summary'];
+        ?>
+        <div id="es-elementor-diagnostics" class="es-panel" style="margin-top: 20px;">
+            <div class="es-panel__header">
+                <h3 class="es-panel__title"><?php esc_html_e('سازگاری با المنتور و عیب‌یابی غیرتخریبی دیتابیس', 'erfansanat'); ?></h3>
+                <p class="es-panel__desc"><?php esc_html_e('کنترل جداسازی CSS، محافظت غیرتخریبی از برگه‌های اختصاصی قالب و گزارش زنده وضعیت متادیتای المنتور در دیتابیس (بدون هیچ‌گونه حذف یا تغییر خودکار در دیتابیس).', 'erfansanat'); ?></p>
+            </div>
+            <div class="es-panel__body">
+                <div class="es-sys-info-list" style="margin-bottom: 18px;">
+                    <div class="es-sys-info-item">
+                        <span class="es-sys-info-item__label"><?php esc_html_e('وضعیت Elementor Core:', 'erfansanat'); ?></span>
+                        <span class="es-sys-info-item__val">
+                            <?php echo $elActive ? esc_html__('فعال', 'erfansanat') . (defined('ELEMENTOR_VERSION') ? ' (v' . esc_html((string) ELEMENTOR_VERSION) . ')' : '') : esc_html__('غیرفعال', 'erfansanat'); ?>
+                        </span>
+                    </div>
+                    <div class="es-sys-info-item">
+                        <span class="es-sys-info-item__label"><?php esc_html_e('وضعیت Elementor Pro:', 'erfansanat'); ?></span>
+                        <span class="es-sys-info-item__val">
+                            <?php echo $elProActive ? esc_html__('فعال', 'erfansanat') . (defined('ELEMENTOR_PRO_VERSION') ? ' (v' . esc_html((string) ELEMENTOR_PRO_VERSION) . ')' : '') : esc_html__('غیرفعال', 'erfansanat'); ?>
+                        </span>
+                    </div>
+                    <div class="es-sys-info-item">
+                        <span class="es-sys-info-item__label"><?php esc_html_e('کیت فعال المنتور (Active Kit):', 'erfansanat'); ?></span>
+                        <span class="es-sys-info-item__val"><?php echo $elKitId > 0 ? '#' . esc_html((string) $elKitId) : esc_html__('تنظیم نشده', 'erfansanat'); ?></span>
+                    </div>
+                    <div class="es-sys-info-item">
+                        <span class="es-sys-info-item__label"><?php esc_html_e('پشتیبانی Theme Builder Locations:', 'erfansanat'); ?></span>
+                        <span class="es-sys-info-item__val"><?php esc_html_e('ثبت شده (header, footer, single, archive)', 'erfansanat'); ?></span>
+                    </div>
+                </div>
+
+                <?php
+                foreach ($elCompatMap as $fieldKey => $fieldDef) {
+                    $fieldVal = array_key_exists($fieldKey, $storedOptions)
+                        ? $storedOptions[$fieldKey]
+                        : ($fieldDef['default'] ?? 1);
+                    FieldRenderer::renderField($fieldKey, $fieldDef, $fieldVal, 'es_options');
+                }
+                ?>
+
+                <div class="es-tool-card es-tool-card--info" style="margin-top: 18px;">
+                    <div class="es-tool-card__header">
+                        <div class="es-tool-card__icon es-tool-card__icon--<?php echo !empty($elSummary['has_conflicts']) ? 'danger' : 'emerald'; ?>">
+                            <span class="dashicons dashicons-<?php echo !empty($elSummary['has_conflicts']) ? 'warning' : 'yes-alt'; ?>"></span>
+                        </div>
+                        <div>
+                            <h4 class="es-tool-card__title"><?php esc_html_e('گزارش خواندنی وضعیت دیتابیس المنتور', 'erfansanat'); ?></h4>
+                            <span class="es-tool-card__badge">
+                                <?php
+                                echo !empty($elSummary['has_conflicts'])
+                                    ? esc_html__('تداخل بالقوه شناسایی شد (محافظت غیرتخریبی)', 'erfansanat')
+                                    : esc_html__('پاک و بدون تداخل', 'erfansanat');
+                                ?>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="es-sys-info-list" style="margin-top: 10px;">
+                        <div class="es-sys-info-item">
+                            <span class="es-sys-info-item__label"><?php esc_html_e('برگه‌های اختصاصی دارای _elementor_edit_mode:', 'erfansanat'); ?></span>
+                            <span class="es-sys-info-item__val"><?php echo esc_html((string) $elSummary['stale_pages_count']); ?></span>
+                        </div>
+                        <div class="es-sys-info-item">
+                            <span class="es-sys-info-item__label"><?php esc_html_e('محصولات دارای _elementor_edit_mode / قالب المنتور:', 'erfansanat'); ?></span>
+                            <span class="es-sys-info-item__val"><?php echo esc_html((string) $elSummary['stale_products_count']); ?></span>
+                        </div>
+                        <div class="es-sys-info-item">
+                            <span class="es-sys-info-item__label"><?php esc_html_e('قالب‌های فعال Elementor Pro Theme Builder:', 'erfansanat'); ?></span>
+                            <span class="es-sys-info-item__val"><?php echo esc_html((string) $elSummary['tb_templates_count']); ?></span>
+                        </div>
+                    </div>
+
+                    <?php if (!empty($elDiag['stale_pages'])): ?>
+                        <h5 style="margin: 14px 0 6px; font-size: 13px;"><?php esc_html_e('برگه‌های اختصاصی دارای متادیتای المنتور:', 'erfansanat'); ?></h5>
+                        <table class="widefat striped" style="margin-bottom: 10px;">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th><?php esc_html_e('عنوان برگه', 'erfansanat'); ?></th>
+                                    <th><?php esc_html_e('نقش در قالب', 'erfansanat'); ?></th>
+                                    <th><?php esc_html_e('قالب برگه', 'erfansanat'); ?></th>
+                                    <th><?php esc_html_e('عملیات', 'erfansanat'); ?></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($elDiag['stale_pages'] as $sp): ?>
+                                    <tr>
+                                        <td><?php echo esc_html((string) $sp['ID']); ?></td>
+                                        <td><?php echo esc_html((string) $sp['post_title']); ?></td>
+                                        <td><?php echo esc_html((string) $sp['role_label']); ?></td>
+                                        <td><code><?php echo esc_html((string) $sp['template']); ?></code></td>
+                                        <td>
+                                            <?php if (!empty($sp['edit_url'])): ?>
+                                                <a href="<?php echo esc_url((string) $sp['edit_url']); ?>"><?php esc_html_e('ویرایش', 'erfansanat'); ?></a>
+                                            <?php else: ?>
+                                                —
+                                            <?php endif; ?>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    <?php endif; ?>
+
+                    <?php if (!empty($elDiag['stale_products'])): ?>
+                        <h5 style="margin: 14px 0 6px; font-size: 13px;"><?php esc_html_e('محصولات دارای متادیتا یا قالب المنتور:', 'erfansanat'); ?></h5>
+                        <table class="widefat striped" style="margin-bottom: 10px;">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th><?php esc_html_e('عنوان محصول', 'erfansanat'); ?></th>
+                                    <th><?php esc_html_e('قالب برگه', 'erfansanat'); ?></th>
+                                    <th><?php esc_html_e('عملیات', 'erfansanat'); ?></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($elDiag['stale_products'] as $spr): ?>
+                                    <tr>
+                                        <td><?php echo esc_html((string) $spr['ID']); ?></td>
+                                        <td><?php echo esc_html((string) $spr['post_title']); ?></td>
+                                        <td><code><?php echo esc_html((string) $spr['template']); ?></code></td>
+                                        <td>
+                                            <?php if (!empty($spr['edit_url'])): ?>
+                                                <a href="<?php echo esc_url((string) $spr['edit_url']); ?>"><?php esc_html_e('ویرایش', 'erfansanat'); ?></a>
+                                            <?php else: ?>
+                                                —
+                                            <?php endif; ?>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    <?php endif; ?>
+
+                    <?php if (!empty($elDiag['legacy_tb_conditions'])): ?>
+                        <h5 style="margin: 14px 0 6px; font-size: 13px;"><?php esc_html_e('شرط‌های فعال Elementor Pro Theme Builder:', 'erfansanat'); ?></h5>
+                        <table class="widefat striped">
+                            <thead>
+                                <tr>
+                                    <th><?php esc_html_e('جایگاه', 'erfansanat'); ?></th>
+                                    <th>ID</th>
+                                    <th><?php esc_html_e('عنوان قالب', 'erfansanat'); ?></th>
+                                    <th><?php esc_html_e('شرط‌ها', 'erfansanat'); ?></th>
+                                    <th><?php esc_html_e('عملیات', 'erfansanat'); ?></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($elDiag['legacy_tb_conditions'] as $loc => $items): ?>
+                                    <?php foreach ($items as $item): ?>
+                                        <tr>
+                                            <td><code><?php echo esc_html((string) $loc); ?></code></td>
+                                            <td><?php echo esc_html((string) $item['id']); ?></td>
+                                            <td><?php echo esc_html((string) $item['title']); ?></td>
+                                            <td><code><?php echo esc_html(implode(', ', (array) ($item['conditions'] ?? []))); ?></code></td>
+                                            <td>
+                                                <?php if (!empty($item['edit_url'])): ?>
+                                                    <a href="<?php echo esc_url((string) $item['edit_url']); ?>"><?php esc_html_e('ویرایش', 'erfansanat'); ?></a>
+                                                <?php else: ?>
+                                                    —
+                                                <?php endif; ?>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>

@@ -917,10 +917,10 @@ class FontManager {
         $css .= "  --font-mono: var(--es-font-mono);\n";
         $css .= "}\n";
 
-        $css .= "body { font-family: var(--es-font-body); font-size: {$baseFontSize}px; font-weight: {$bodyWeightCss}; line-height: {$bodyLineHeight}; }\n";
+        $css .= "html body:not(.elementor-template-canvas) { font-family: var(--es-font-body); font-size: {$baseFontSize}px; font-weight: {$bodyWeightCss}; line-height: {$bodyLineHeight}; }\n";
 
         if ($headingKey !== 'inherit' || $headingWeightCss !== '' || $headingLH !== '') {
-            $css .= 'h1, h2, h3, h4, h5, h6, .es-heading { font-family: var(--es-font-heading);';
+            $css .= 'html body:not(.elementor-template-canvas) :is(h1, h2, h3, h4, h5, h6):not(.elementor, .elementor *), .es-heading { font-family: var(--es-font-heading);';
             if ($headingWeightCss !== '') {
                 $css .= " font-weight: {$headingWeightCss};";
             }
@@ -931,7 +931,7 @@ class FontManager {
         }
 
         if ($navKey !== 'inherit' || $navWeightCss !== '') {
-            $css .= '#site-header, #site-header nav, #site-header .es-nav-link, [data-desktop-mega-panel], #mobile-menu-drawer { font-family: var(--es-font-nav);';
+            $css .= '[data-navbar-header="true"]:not(.elementor *), [data-navbar-header="true"]:not(.elementor *) nav, [data-navbar-header="true"]:not(.elementor *) .es-nav-link, #site-header, #site-header nav, #site-header .es-nav-link, [data-desktop-mega-panel], [data-mobile-menu="true"], #mobile-menu-drawer { font-family: var(--es-font-nav);';
             if ($navWeightCss !== '') {
                 $css .= " font-weight: {$navWeightCss};";
             }
@@ -939,7 +939,7 @@ class FontManager {
         }
 
         if ($btnKey !== 'inherit' || $btnWeightCss !== '') {
-            $css .= 'button, .button, [type="submit"], .ese-cta-emerald-gradient, .ese-cta-emerald-pill { font-family: var(--es-font-button);';
+            $css .= 'html body:not(.elementor-template-canvas) :is(button, .button, [type="submit"]):not(.elementor, .elementor *):not(.eicon):not([class*="eicon-"]):not(.fa):not(.fas):not(.far):not(.fab), .ese-cta-emerald-gradient, .ese-cta-emerald-pill { font-family: var(--es-font-button);';
             if ($btnWeightCss !== '') {
                 $css .= " font-weight: {$btnWeightCss};";
             }
@@ -957,7 +957,7 @@ class FontManager {
         $css .= ".ese-prose { font-family: var(--es-font-prose); font-size: {$proseSize}px; line-height: {$proseLH}; }\n";
 
         if ($footerKey !== 'inherit') {
-            $css .= "footer, #site-footer { font-family: var(--es-font-footer); }\n";
+            $css .= "html body:not(.elementor-template-canvas) footer:not(.elementor, .elementor *, .elementor-location-footer), #site-footer:not(.elementor, .elementor *) { font-family: var(--es-font-footer); }\n";
         }
 
         if ($tabularOn) {

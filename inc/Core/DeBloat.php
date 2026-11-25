@@ -76,6 +76,10 @@ class DeBloat {
             return;
         }
 
+        if (function_exists('es_is_elementor_preview') && es_is_elementor_preview()) {
+            return;
+        }
+
         // Preserve Gutenberg / WC block styles when singular post/page has blocks
         if (is_singular() && function_exists('has_blocks') && has_blocks()) {
             return;
@@ -88,14 +92,19 @@ class DeBloat {
             return;
         }
 
+        $hasElementorWc = class_exists('\ErfanSanat\Theme\Integrations\Elementor')
+            && \ErfanSanat\Theme\Integrations\Elementor::pageHasWooCommerceWidgets();
+
         // Dequeue block styles on all non-block pages
         wp_dequeue_style('wp-block-library');
         wp_dequeue_style('wp-block-library-theme');
         wp_dequeue_style('classic-theme-styles');
         wp_dequeue_style('global-styles');
         wp_dequeue_style('core-block-supports');
-        wp_dequeue_style('wc-blocks-style');
-        wp_dequeue_style('wc-blocks-vendors-style');
+        if (!$hasElementorWc) {
+            wp_dequeue_style('wc-blocks-style');
+            wp_dequeue_style('wc-blocks-vendors-style');
+        }
     }
 
     /**
@@ -109,6 +118,15 @@ class DeBloat {
 
         // If WooCommerce is inactive, nothing to dequeue
         if (!class_exists('WooCommerce')) {
+            return;
+        }
+
+        if (function_exists('es_is_elementor_preview') && es_is_elementor_preview()) {
+            return;
+        }
+
+        if (class_exists('\ErfanSanat\Theme\Integrations\Elementor')
+            && \ErfanSanat\Theme\Integrations\Elementor::pageHasWooCommerceWidgets()) {
             return;
         }
 

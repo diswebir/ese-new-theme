@@ -26,6 +26,9 @@ class AssetManager {
      */
     public function registerHooks(): void {
         add_action('wp_enqueue_scripts', [$this, 'enqueueFrontendAssets']);
+        add_action('wp_enqueue_scripts', [$this, 'enqueueElementorCompatAssets'], 99);
+        add_action('elementor/frontend/after_enqueue_post_styles', [$this, 'enqueueElementorCompatAssets'], 20);
+        add_action('elementor/preview/enqueue_styles', [$this, 'enqueueElementorPreviewAssets'], 20);
         add_action('wp_head', [$this, 'outputPreloadHints'], 1);
     }
 
@@ -161,6 +164,96 @@ class AssetManager {
         if (is_singular() && comments_open() && get_option('thread_comments')) {
             wp_enqueue_script('comment-reply');
         }
+    }
+
+    /**
+     * Enqueue Elementor compatibility stylesheet after theme styles, elementor-frontend,
+     * WooCommerce notices, and active Elementor Kit CSS. Idempotent across multiple hooks.
+     */
+    public function enqueueElementorCompatAssets(): void {
+        if (!function_exists('es_is_elementor_active') || !es_is_elementor_active()) {
+            return;
+        }
+
+        $compatFile = ERFAN_SANAT_DIR . '/assets/css/elementor-compat.css';
+        if (!file_exists($compatFile)) {
+            return;
+        }
+
+        $deps = [];
+        if (wp_style_is('erfansanat-styles', 'enqueued') || wp_style_is('erfansanat-styles', 'registered')) {
+            $deps[] = 'erfansanat-styles';
+        }
+        if (wp_style_is('elementor-frontend', 'enqueued') || wp_style_is('elementor-frontend', 'registered')) {
+            $deps[] = 'elementor-frontend';
+        }
+        if (wp_style_is('e-woocommerce-notices', 'enqueued') || wp_style_is('e-woocommerce-notices', 'registered')) {
+            $deps[] = 'e-woocommerce-notices';
+        }
+
+        $kitId = (int) get_option('elementor_active_kit', 0);
+        if ($kitId > 0) {
+            $kitHandle = 'elementor-post-' . $kitId;
+            if (wp_style_is($kitHandle, 'enqueued') || wp_style_is($kitHandle, 'registered')) {
+                $deps[] = $kitHandle;
+            }
+        }
+
+        if (wp_style_is('erfansanat-elementor-compat', 'registered')) {
+            $wpStyles = wp_styles();
+            if (isset($wpStyles->registered['erfansanat-elementor-compat'])) {
+                $wpStyles->registered['erfansanat-elementor-compat']->deps = array_values(array_unique(array_merge(
+                    $wpStyles->registered['erfansanat-elementor-compat']->deps,
+                    $deps
+                )));
+            }
+        }
+
+        $compatVer = (string) filemtime($compatFile);
+        wp_enqueue_style(
+            'erfansanat-elementor-compat',
+            ERFAN_SANAT_ASSETS . '/css/elementor-compat.css',
+            array_values(array_unique($deps)),
+            $compatVer
+        );
+    }
+
+    /**
+     * Ensure theme fonts, main stylesheet, and Elementor compatibility CSS are enqueued in Elementor Preview.
+     */
+    public function enqueueElementorPreviewAssets(): void {
+        if (!function_exists('es_is_elementor_active') || !es_is_elementor_active()) {
+            return;
+        }
+
+        $styleDeps = [];
+        if (FontManager::isVazirmatnUsed() && !wp_style_is('erfansanat-fonts', 'enqueued')) {
+            $fontsCssFile = get_theme_file_path('assets/css/fonts.css');
+            if (file_exists($fontsCssFile)) {
+                wp_enqueue_style(
+                    'erfansanat-fonts',
+                    get_theme_file_uri('assets/css/fonts.css'),
+                    [],
+                    (string) filemtime($fontsCssFile)
+                );
+                $styleDeps[] = 'erfansanat-fonts';
+            }
+        } elseif (wp_style_is('erfansanat-fonts', 'enqueued') || wp_style_is('erfansanat-fonts', 'registered')) {
+            $styleDeps[] = 'erfansanat-fonts';
+        }
+
+        if (!wp_style_is('erfansanat-styles', 'enqueued')) {
+            $cssFile    = ERFAN_SANAT_DIR . '/assets/css/styles.css';
+            $cssVersion = file_exists($cssFile) ? (string) filemtime($cssFile) : ERFAN_SANAT_VERSION;
+            wp_enqueue_style(
+                'erfansanat-styles',
+                ERFAN_SANAT_ASSETS . '/css/styles.css',
+                $styleDeps,
+                $cssVersion
+            );
+        }
+
+        $this->enqueueElementorCompatAssets();
     }
 
     /**

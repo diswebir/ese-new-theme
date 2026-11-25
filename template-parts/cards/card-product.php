@@ -202,7 +202,9 @@ if ($hidePrices) {
         <?php elseif ($cardStyle === 'card-3') : ?>
             <a href="<?php echo esc_url($permalink); ?>" class="ese-card ese-card--3">
                 <div class="ese-card--3__media">
-                    <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" />
+                    <div class="ese-card--3__img-wrap">
+                        <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" />
+                    </div>
                     <span class="ese-card--3__notch"><?php echo esc_html($prodStatusLabel); ?></span>
                     <?php if ($cardShowIp || $cardShowSku) : ?>
                         <span class="ese-card--3__bottom-tab" dir="ltr">

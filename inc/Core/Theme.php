@@ -50,6 +50,9 @@ class Theme {
         \ErfanSanat\Theme\PostTypes\Projects::init();
         \ErfanSanat\Theme\Taxonomies\ProjectTaxonomies::init();
 
+        // Boot Elementor & Elementor Pro compatibility layer (safe no-op when plugin is inactive)
+        \ErfanSanat\Theme\Integrations\Elementor::init();
+
         // Boot AJAX Search, Filters & Cart Handler
         \ErfanSanat\Theme\Ajax\SearchHandler::init();
         \ErfanSanat\Theme\Ajax\FilterHandler::init();

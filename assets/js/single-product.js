@@ -337,4 +337,48 @@ document.addEventListener('DOMContentLoaded', function() {
             window.jQuery(input).trigger('change');
         }
     });
+
+    // =========================================================================
+    // 5. Click-to-Copy Product SKU Micro-Interaction
+    // =========================================================================
+    document.querySelectorAll('.ese-sku-copy-btn[data-copy-sku]').forEach(function(btn) {
+        const sku = btn.dataset.copySku || '';
+        const labelEl = btn.querySelector('.sku-label');
+        let resetTimer = null;
+
+        btn.addEventListener('click', function() {
+            if (!sku) return;
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(sku).catch(function() {});
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = sku;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                } catch (err) {}
+                document.body.removeChild(ta);
+            }
+
+            btn.classList.add('is-copied');
+            if (labelEl) {
+                labelEl.classList.remove('sku-code');
+                labelEl.textContent = 'کپی شد';
+            }
+
+            if (resetTimer) clearTimeout(resetTimer);
+            resetTimer = setTimeout(function() {
+                btn.classList.remove('is-copied');
+                if (labelEl) {
+                    labelEl.classList.add('sku-code');
+                    labelEl.textContent = sku;
+                }
+            }, 1400);
+        });
+    });
 });
