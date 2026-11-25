@@ -1576,51 +1576,51 @@ section#home {
     height: 0;
 }
 
-/* Bottom showcase tab: soft & rounded top corners with seamless fillet transition (no spikes) */
+/* Bottom showcase tab: soft, architectural S-curve fillets matching top notch */
 [data-home1-bottom-tab="true"] {
-    border-top-left-radius: 1.15rem !important;
-    border-top-right-radius: 1.15rem !important;
+    border-top-left-radius: 1.5rem !important;
+    border-top-right-radius: 1.5rem !important;
 }
 
 [data-home1-bottom-fillet="true"] {
-    width: 14px !important;
-    height: 14px !important;
+    width: 26px !important;
+    height: 26px !important;
     bottom: 0 !important;
 }
 
 [data-home1-bottom-fillet="true"].ese-bottom-fillet--left,
 [data-home1-bottom-fillet="true"]:first-of-type {
-    left: -13px !important;
+    left: -25px !important;
     right: auto !important;
 }
 
 [data-home1-bottom-fillet="true"].ese-bottom-fillet--right,
 [data-home1-bottom-fillet="true"]:last-of-type {
-    right: -13px !important;
+    right: -25px !important;
     left: auto !important;
 }
 
 @media (min-width: 640px) {
     [data-home1-bottom-tab="true"] {
-        border-top-left-radius: 1.35rem !important;
-        border-top-right-radius: 1.35rem !important;
+        border-top-left-radius: 1.75rem !important;
+        border-top-right-radius: 1.75rem !important;
         padding-top: 0.875rem;
     }
 
     [data-home1-bottom-fillet="true"] {
-        width: 18px !important;
-        height: 18px !important;
+        width: 32px !important;
+        height: 32px !important;
     }
 
     [data-home1-bottom-fillet="true"].ese-bottom-fillet--left,
     [data-home1-bottom-fillet="true"]:first-of-type {
-        left: -17px !important;
+        left: -31px !important;
         right: auto !important;
     }
 
     [data-home1-bottom-fillet="true"].ese-bottom-fillet--right,
     [data-home1-bottom-fillet="true"]:last-of-type {
-        right: -17px !important;
+        right: -31px !important;
         left: auto !important;
     }
 }
@@ -1655,12 +1655,12 @@ section#home {
         -webkit-overflow-scrolling: touch;
     }
 
-    /* Bottom tab on mobile: compact, centered & seamless connection */
+    /* Bottom tab on mobile: soft S-curve fillets matching top notch */
     [data-home1-bottom-tab="true"] {
-        padding-left: 1.25rem !important;
-        padding-right: 1.25rem !important;
-        border-top-left-radius: 1.15rem !important;
-        border-top-right-radius: 1.15rem !important;
+        padding-left: 1.5rem !important;
+        padding-right: 1.5rem !important;
+        border-top-left-radius: 1.5rem !important;
+        border-top-right-radius: 1.5rem !important;
     }
 
     /* Seamless top notch on mobile matching static cutout */
