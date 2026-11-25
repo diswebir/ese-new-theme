@@ -1576,51 +1576,53 @@ section#home {
     height: 0;
 }
 
-/* Bottom showcase tab: uniform gentle architectural S-curve fillets (16px mobile / 18px desktop) */
+/* Bottom showcase tab: sweeping elliptical S-curve fillets matching hero glass notch */
 [data-home1-bottom-tab="true"] {
-    border-top-left-radius: 16px !important;
-    border-top-right-radius: 16px !important;
+    min-height: 44px;
+    border-top-left-radius: 32px 22px !important;
+    border-top-right-radius: 32px 22px !important;
 }
 
 [data-home1-bottom-fillet="true"] {
-    width: 16px !important;
-    height: 16px !important;
+    width: 32px !important;
+    height: 22px !important;
     bottom: 0 !important;
 }
 
 [data-home1-bottom-fillet="true"].ese-bottom-fillet--left,
 [data-home1-bottom-fillet="true"]:first-of-type {
-    left: -15px !important;
+    left: -31px !important;
     right: auto !important;
 }
 
 [data-home1-bottom-fillet="true"].ese-bottom-fillet--right,
 [data-home1-bottom-fillet="true"]:last-of-type {
-    right: -15px !important;
+    right: -31px !important;
     left: auto !important;
 }
 
 @media (min-width: 640px) {
     [data-home1-bottom-tab="true"] {
-        border-top-left-radius: 18px !important;
-        border-top-right-radius: 18px !important;
+        min-height: 52px;
+        border-top-left-radius: 40px 26px !important;
+        border-top-right-radius: 40px 26px !important;
         padding-top: 0.875rem;
     }
 
     [data-home1-bottom-fillet="true"] {
-        width: 18px !important;
-        height: 18px !important;
+        width: 40px !important;
+        height: 26px !important;
     }
 
     [data-home1-bottom-fillet="true"].ese-bottom-fillet--left,
     [data-home1-bottom-fillet="true"]:first-of-type {
-        left: -17px !important;
+        left: -39px !important;
         right: auto !important;
     }
 
     [data-home1-bottom-fillet="true"].ese-bottom-fillet--right,
     [data-home1-bottom-fillet="true"]:last-of-type {
-        right: -17px !important;
+        right: -39px !important;
         left: auto !important;
     }
 }
@@ -1655,12 +1657,12 @@ section#home {
         -webkit-overflow-scrolling: touch;
     }
 
-    /* Bottom tab on mobile: uniform gentle 16px S-curve fillets */
+    /* Bottom tab on mobile: sweeping 32x22 elliptical S-curve fillets */
     [data-home1-bottom-tab="true"] {
-        padding-left: 1.5rem !important;
-        padding-right: 1.5rem !important;
-        border-top-left-radius: 16px !important;
-        border-top-right-radius: 16px !important;
+        padding-left: 1.75rem !important;
+        padding-right: 1.75rem !important;
+        border-top-left-radius: 32px 22px !important;
+        border-top-right-radius: 32px 22px !important;
     }
 
     /* Seamless top notch on mobile matching static cutout */
@@ -1673,30 +1675,31 @@ section#home {
    Homepage Section Corner Notches - Tangent-Matched Architectural S-Curves
    ========================================================================== */
 .ese-corner-notch {
-    --ese-cn-h: 40px;
-    --ese-cn-r: 16px;
-    --ese-cn-fh: 16px;
-    --ese-cn-fv: 16px;
+    --ese-cn-h: 42px;
+    --ese-cn-rx: 28px;
+    --ese-cn-ry: 20px;
+    --ese-cn-fv: 28px;
     display: flex;
     align-items: center;
     min-height: var(--ese-cn-h);
     padding-top: 0.5rem !important;
     padding-bottom: 0.5rem !important;
+    padding-inline: 1.75rem !important;
 }
 
 .ese-corner-notch--tr {
-    border-bottom-left-radius: var(--ese-cn-r) !important;
+    border-bottom-left-radius: var(--ese-cn-rx) var(--ese-cn-ry) !important;
 }
 
 .ese-corner-notch--bl {
-    border-top-right-radius: var(--ese-cn-r) !important;
+    border-top-right-radius: var(--ese-cn-rx) var(--ese-cn-ry) !important;
 }
 
 .ese-corner-notch__fillet--left {
     top: 2px !important;
-    left: calc(var(--ese-cn-fh) * -1 + 1px) !important;
-    width: var(--ese-cn-fh) !important;
-    height: var(--ese-cn-fh) !important;
+    left: calc(var(--ese-cn-rx) * -1 + 1px) !important;
+    width: var(--ese-cn-rx) !important;
+    height: var(--ese-cn-ry) !important;
 }
 
 .ese-corner-notch__fillet--bottom {
@@ -1715,19 +1718,20 @@ section#home {
 
 .ese-corner-notch__fillet--right {
     bottom: 2px !important;
-    right: calc(var(--ese-cn-fh) * -1 + 1px) !important;
-    width: var(--ese-cn-fh) !important;
-    height: var(--ese-cn-fh) !important;
+    right: calc(var(--ese-cn-rx) * -1 + 1px) !important;
+    width: var(--ese-cn-rx) !important;
+    height: var(--ese-cn-ry) !important;
 }
 
 @media (min-width: 640px) {
     .ese-corner-notch {
-        --ese-cn-h: 46px;
-        --ese-cn-r: 18px;
-        --ese-cn-fh: 18px;
-        --ese-cn-fv: 18px;
+        --ese-cn-h: 48px;
+        --ese-cn-rx: 36px;
+        --ese-cn-ry: 23px;
+        --ese-cn-fv: 36px;
         padding-top: 0.625rem !important;
         padding-bottom: 0.625rem !important;
+        padding-inline: 2.25rem !important;
     }
 }
 
