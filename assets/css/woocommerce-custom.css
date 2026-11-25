@@ -1576,53 +1576,60 @@ section#home {
     height: 0;
 }
 
-/* Bottom showcase tab: sweeping elliptical S-curve fillets matching hero glass notch */
+/* Bottom showcase tab: full-height cosine Cubic Bezier S-curve wings (creamy organic wave) */
 [data-home1-bottom-tab="true"] {
-    min-height: 44px;
-    border-top-left-radius: 32px 22px !important;
-    border-top-right-radius: 32px 22px !important;
+    min-height: 42px;
+    padding-left: 0.375rem !important;
+    padding-right: 0.375rem !important;
+    border-top-left-radius: 0 !important;
+    border-top-right-radius: 0 !important;
 }
 
 [data-home1-bottom-fillet="true"] {
-    width: 32px !important;
-    height: 22px !important;
+    width: 44px !important;
+    height: 100% !important;
+    top: 0 !important;
     bottom: 0 !important;
 }
 
 [data-home1-bottom-fillet="true"].ese-bottom-fillet--left,
 [data-home1-bottom-fillet="true"]:first-of-type {
-    left: -31px !important;
+    left: -43px !important;
     right: auto !important;
 }
 
 [data-home1-bottom-fillet="true"].ese-bottom-fillet--right,
 [data-home1-bottom-fillet="true"]:last-of-type {
-    right: -31px !important;
+    right: -43px !important;
     left: auto !important;
 }
 
 @media (min-width: 640px) {
     [data-home1-bottom-tab="true"] {
-        min-height: 52px;
-        border-top-left-radius: 40px 26px !important;
-        border-top-right-radius: 40px 26px !important;
+        min-height: 50px;
+        padding-left: 0.875rem !important;
+        padding-right: 0.875rem !important;
+        border-top-left-radius: 0 !important;
+        border-top-right-radius: 0 !important;
         padding-top: 0.875rem;
     }
 
     [data-home1-bottom-fillet="true"] {
-        width: 40px !important;
-        height: 26px !important;
+        width: 68px !important;
+        height: 100% !important;
+        top: 0 !important;
+        bottom: 0 !important;
     }
 
     [data-home1-bottom-fillet="true"].ese-bottom-fillet--left,
     [data-home1-bottom-fillet="true"]:first-of-type {
-        left: -39px !important;
+        left: -67px !important;
         right: auto !important;
     }
 
     [data-home1-bottom-fillet="true"].ese-bottom-fillet--right,
     [data-home1-bottom-fillet="true"]:last-of-type {
-        right: -39px !important;
+        right: -67px !important;
         left: auto !important;
     }
 }
@@ -1657,12 +1664,12 @@ section#home {
         -webkit-overflow-scrolling: touch;
     }
 
-    /* Bottom tab on mobile: sweeping 32x22 elliptical S-curve fillets */
+    /* Bottom tab on mobile: compact body with full-height cosine Bezier S-curve wings */
     [data-home1-bottom-tab="true"] {
-        padding-left: 1.75rem !important;
-        padding-right: 1.75rem !important;
-        border-top-left-radius: 32px 22px !important;
-        border-top-right-radius: 32px 22px !important;
+        padding-left: 0.375rem !important;
+        padding-right: 0.375rem !important;
+        border-top-left-radius: 0 !important;
+        border-top-right-radius: 0 !important;
     }
 
     /* Seamless top notch on mobile matching static cutout */
@@ -1674,64 +1681,100 @@ section#home {
 /* ==========================================================================
    Homepage Section Corner Notches - Tangent-Matched Architectural S-Curves
    ========================================================================== */
+.ese-corner-notch-wrap--tr {
+    top: 0 !important;
+    right: 0 !important;
+    left: auto !important;
+    bottom: auto !important;
+}
+
+.ese-corner-notch-wrap--bl {
+    bottom: 0 !important;
+    left: 0 !important;
+    right: auto !important;
+    top: auto !important;
+}
+
 .ese-corner-notch {
     --ese-cn-h: 42px;
-    --ese-cn-rx: 28px;
-    --ese-cn-ry: 20px;
-    --ese-cn-fv: 28px;
+    --ese-cn-wing: 52px;
+    --ese-cn-fv: 24px;
     display: flex;
     align-items: center;
     min-height: var(--ese-cn-h);
     padding-top: 0.5rem !important;
     padding-bottom: 0.5rem !important;
-    padding-inline: 1.75rem !important;
 }
 
 .ese-corner-notch--tr {
-    border-bottom-left-radius: var(--ese-cn-rx) var(--ese-cn-ry) !important;
+    border-bottom-left-radius: 0 !important;
+    border-top-right-radius: 2.25rem !important;
+    box-shadow: 1px -1px 0 1px #f6f8f7;
+    padding-right: 1.35rem !important;
+    padding-left: 0.65rem !important;
 }
 
 .ese-corner-notch--bl {
-    border-top-right-radius: var(--ese-cn-rx) var(--ese-cn-ry) !important;
+    border-top-right-radius: 0 !important;
+    border-bottom-left-radius: 2.25rem !important;
+    box-shadow: -1px 1px 0 1px #f6f8f7;
+    padding-left: 1.35rem !important;
+    padding-right: 0.65rem !important;
 }
 
 .ese-corner-notch__fillet--left {
-    top: 2px !important;
-    left: calc(var(--ese-cn-rx) * -1 + 1px) !important;
-    width: var(--ese-cn-rx) !important;
-    height: var(--ese-cn-ry) !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    left: calc(var(--ese-cn-wing) * -1 + 1px) !important;
+    width: var(--ese-cn-wing) !important;
+    height: 100% !important;
+    filter: drop-shadow(0 -1px 0 #f6f8f7);
 }
 
 .ese-corner-notch__fillet--bottom {
-    right: 2px !important;
+    right: 0 !important;
     bottom: calc(var(--ese-cn-fv) * -1 + 1px) !important;
     width: var(--ese-cn-fv) !important;
     height: var(--ese-cn-fv) !important;
+    filter: drop-shadow(1px 0 0 #f6f8f7);
 }
 
 .ese-corner-notch__fillet--top {
-    left: 2px !important;
+    left: 0 !important;
     top: calc(var(--ese-cn-fv) * -1 + 1px) !important;
     width: var(--ese-cn-fv) !important;
     height: var(--ese-cn-fv) !important;
+    filter: drop-shadow(-1px 0 0 #f6f8f7);
 }
 
 .ese-corner-notch__fillet--right {
-    bottom: 2px !important;
-    right: calc(var(--ese-cn-rx) * -1 + 1px) !important;
-    width: var(--ese-cn-rx) !important;
-    height: var(--ese-cn-ry) !important;
+    bottom: 0 !important;
+    top: 0 !important;
+    right: calc(var(--ese-cn-wing) * -1 + 1px) !important;
+    width: var(--ese-cn-wing) !important;
+    height: 100% !important;
+    filter: drop-shadow(0 1px 0 #f6f8f7);
 }
 
 @media (min-width: 640px) {
     .ese-corner-notch {
         --ese-cn-h: 48px;
-        --ese-cn-rx: 36px;
-        --ese-cn-ry: 23px;
-        --ese-cn-fv: 36px;
+        --ese-cn-wing: 68px;
+        --ese-cn-fv: 30px;
         padding-top: 0.625rem !important;
         padding-bottom: 0.625rem !important;
-        padding-inline: 2.25rem !important;
+    }
+
+    .ese-corner-notch--tr {
+        border-top-right-radius: 2.5rem !important;
+        padding-right: 1.75rem !important;
+        padding-left: 0.875rem !important;
+    }
+
+    .ese-corner-notch--bl {
+        border-bottom-left-radius: 2.5rem !important;
+        padding-left: 1.75rem !important;
+        padding-right: 0.875rem !important;
     }
 }
 
