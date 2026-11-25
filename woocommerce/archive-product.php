@@ -541,6 +541,9 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                     <!-- Product Grid (card-light) -->
                     <div class="grid gap-6 <?php echo esc_attr($gridColsClass); ?>" data-product-grid="true">
                         <?php
+                        $shopCardStyle = function_exists('es_resolve_card_style')
+                            ? es_resolve_card_style('shop_archive_product_card_style', 'product_card_style', 'shop')
+                            : 'shop';
                         $cardIndex = 0;
                         while (have_posts()) :
                             the_post();
@@ -553,7 +556,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                             do_action('woocommerce_shop_loop');
 
                             get_template_part('template-parts/cards/card-product', null, [
-                                'style' => 'shop',
+                                'style' => $shopCardStyle,
                                 'delay' => $delay,
                             ]);
                         endwhile;

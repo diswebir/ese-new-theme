@@ -354,6 +354,11 @@ class NavMenuMetaBox {
         $raw   = (array) wp_unslash($_POST['es_menu_meta'][$menuItemDbId]);
         $clean = self::sanitizeMeta($raw);
 
+        $existingMeta = function_exists('get_post_meta') ? get_post_meta($menuItemDbId) : [];
+        if (!is_array($existingMeta)) {
+            $existingMeta = [];
+        }
+
         $defaultValues = [
             MenuRegistry::META_LAYOUT      => 'auto',
             MenuRegistry::META_BADGE_COLOR => 'emerald',
@@ -365,9 +370,21 @@ class NavMenuMetaBox {
         ];
 
         foreach ($clean as $metaKey => $metaVal) {
-            if ($metaVal === '' || (isset($defaultValues[$metaKey]) && $metaVal === $defaultValues[$metaKey])) {
-                delete_post_meta($menuItemDbId, $metaKey);
-            } else {
+            $isDefaultOrEmpty = ($metaVal === '' || (isset($defaultValues[$metaKey]) && $metaVal === $defaultValues[$metaKey]));
+            $hasExisting      = array_key_exists($metaKey, $existingMeta);
+
+            if ($isDefaultOrEmpty) {
+                if ($hasExisting) {
+                    delete_post_meta($menuItemDbId, $metaKey);
+                }
+                continue;
+            }
+
+            $currentVal = ($hasExisting && is_array($existingMeta[$metaKey]) && array_key_exists(0, $existingMeta[$metaKey]))
+                ? (string) $existingMeta[$metaKey][0]
+                : null;
+
+            if ($currentVal !== $metaVal) {
                 update_post_meta($menuItemDbId, $metaKey, $metaVal);
             }
         }

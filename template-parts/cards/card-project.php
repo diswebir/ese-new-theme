@@ -1,6 +1,7 @@
 <?php
 /**
  * Project Card Template Part.
+ * Supports 6 selectable styles: card-1, card-2, card-3, card-6, card-9, card-10.
  *
  * @package ErfanSanat\Theme
  */
@@ -12,10 +13,16 @@ $title     = $args['title'] ?? get_the_title($projectId);
 $permalink = $args['permalink'] ?? get_permalink($projectId);
 $imgUrl    = $args['image'] ?? (get_the_post_thumbnail_url($projectId, 'medium_large') ?: es_asset('images/light-element.jpg'));
 
+$cardStyle = $args['style'] ?? (function_exists('es_opt') ? (string) es_opt('project_card_style', 'card-1') : 'card-1');
+$allowedStyles = ['card-1', 'card-2', 'card-3', 'card-6', 'card-9', 'card-10'];
+if (!in_array($cardStyle, $allowedStyles, true)) {
+    $cardStyle = 'card-1';
+}
+
 // City term
 $city = $args['city'] ?? '';
 if (empty($city)) {
-    $cities = get_the_terms($projectId, 'city');
+    $cities = function_exists('get_the_terms') ? get_the_terms($projectId, 'city') : [];
     if (!empty($cities) && !is_wp_error($cities)) {
         $city = $cities[0]->name;
     } else {
@@ -26,7 +33,7 @@ if (empty($city)) {
 // Project type & finish time
 $projectType = $args['type'] ?? '';
 if (empty($projectType)) {
-    $types = get_the_terms($projectId, 'project_type');
+    $types = function_exists('get_the_terms') ? get_the_terms($projectId, 'project_type') : [];
     if (!empty($types) && !is_wp_error($types)) {
         $projectType = $types[0]->name;
     } else {
@@ -36,10 +43,9 @@ if (empty($projectType)) {
 
 $finishTimeRaw = $args['finish_time'] ?? get_post_meta($projectId, 'finish-pro-time', true);
 if (empty($finishTimeRaw)) {
-    $finishTimeRaw = get_the_date('Y', $projectId);
+    $finishTimeRaw = function_exists('get_the_date') ? get_the_date('Y', $projectId) : '1403';
 }
 
-// Convert English digits to Persian digits via shared helper
 $toFa = static function ($str): string {
     return function_exists('es_fa_num') ? es_fa_num((string) $str) : (string) $str;
 };
@@ -51,40 +57,143 @@ $jalaliMonths = [
 ];
 
 $dateLabel = '';
-if (preg_match('/^(\d{4})\/(\d{1,2})(?:\/(\d{1,2}))?/', trim((string)$finishTimeRaw), $dm)) {
+if (preg_match('/^(\d{4})\/(\d{1,2})(?:\/(\d{1,2}))?/', trim((string) $finishTimeRaw), $dm)) {
     $y = $dm[1];
-    $m = (int)$dm[2];
+    $m = (int) $dm[2];
     $monthName = $jalaliMonths[$m] ?? '';
     $dateLabel = $monthName ? ($monthName . ' ' . $toFa($y)) : sprintf(__('سال %s', 'erfansanat'), $toFa($y));
-} elseif (preg_match('/^(\d{4})$/', trim((string)$finishTimeRaw), $dm)) {
+} elseif (preg_match('/^(\d{4})$/', trim((string) $finishTimeRaw), $dm)) {
     $dateLabel = sprintf(__('سال %s', 'erfansanat'), $toFa($dm[1]));
 } elseif (!empty($finishTimeRaw)) {
     $dateLabel = $toFa($finishTimeRaw);
 } else {
     $dateLabel = __('تکمیل‌شده', 'erfansanat');
 }
+
+$excerpt = $args['desc'] ?? (function_exists('get_the_excerpt') && $projectId ? get_the_excerpt($projectId) : '');
+$excerpt = trim(preg_replace('/\s+/', ' ', strip_tags((string) $excerpt)));
+if ($excerpt === '') {
+    $excerpt = __('اجرای تخصصی سازه‌های نوری و نورپردازی شهری با استاندارد حفاظتی IP68.', 'erfansanat');
+}
+
+$projectCode = 'PRJ-' . $toFa($projectId ? str_pad((string) $projectId, 3, '0', STR_PAD_LEFT) : '403');
+$ctaLabel    = __('مشاهده جزئیات پروژه', 'erfansanat');
+$arrowSvg    = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-left ese-card__ico" aria-hidden="true"><path d="M7 17V7h10"></path><path d="M17 17 7 7"></path></svg>';
 ?>
 
-<a href="<?php echo esc_url($permalink); ?>" class="card-light group flex h-full flex-col justify-between rounded-2xl p-3">
-    <div>
-        <div class="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-slate-900">
-            <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/65 via-transparent to-transparent"></div>
-            <span class="absolute bottom-2.5 right-2.5 rounded-md bg-slate-950/55 px-2 py-0.5 text-[10.5px] font-extrabold text-white backdrop-blur-xs">
-                <?php echo esc_html($city); ?>
-            </span>
+<?php if ($cardStyle === 'card-2') : ?>
+    <a href="<?php echo esc_url($permalink); ?>" class="ese-card ese-card--2">
+        <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" class="ese-card--2__bg" />
+        <div class="ese-card--2__scrim" aria-hidden="true"></div>
+        <div class="ese-card--2__top">
+            <span class="ese-card--2__chip-glass"><?php echo esc_html($city); ?></span>
+            <span class="ese-card--2__chip-dark"><?php echo esc_html($dateLabel); ?></span>
         </div>
-        <div class="mt-3 px-1">
-            <div class="text-[11px] font-bold text-emerald-700 tabular-nums">
-                <?php echo esc_html($projectType); ?> · <?php echo esc_html($dateLabel); ?>
+        <div class="ese-card--2__panel">
+            <div class="ese-card--2__meta">
+                <span><?php echo esc_html($projectType); ?></span>
             </div>
-            <h4 class="mt-1 line-clamp-2 min-h-[2.5rem] text-right text-xs sm:text-[13px] leading-5 font-extrabold text-slate-900 transition-colors group-hover:text-emerald-700">
-                <?php echo esc_html($title); ?>
-            </h4>
+            <h4 class="ese-card--2__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></h4>
+            <div class="ese-card--2__foot">
+                <span><?php echo esc_html($ctaLabel); ?></span>
+                <span class="ese-card--2__btn"><?php echo $arrowSvg; ?></span>
+            </div>
         </div>
-    </div>
-    <div class="mt-3 flex items-center justify-between border-t border-slate-100 px-1 pt-2.5 text-[11px] font-bold text-slate-500 group-hover:text-emerald-700">
-        <span><?php esc_html_e('مشاهده جزئیات پروژه', 'erfansanat'); ?></span>
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-left h-3.5 w-3.5" aria-hidden="true"><path d="M7 17V7h10"></path><path d="M17 17 7 7"></path></svg>
-    </div>
-</a>
+    </a>
+
+<?php elseif ($cardStyle === 'card-3') : ?>
+    <a href="<?php echo esc_url($permalink); ?>" class="ese-card ese-card--3">
+        <div class="ese-card--3__media">
+            <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" />
+            <span class="ese-card--3__notch"><?php echo esc_html($city); ?></span>
+            <span class="ese-card--3__bottom-tab"><?php echo esc_html($dateLabel); ?></span>
+        </div>
+        <div class="ese-card--3__body">
+            <h4 class="ese-card--3__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></h4>
+            <div class="ese-card--3__sub"><?php echo esc_html($projectType); ?></div>
+            <div class="ese-card--3__cta">
+                <span class="ese-card--3__sub"><?php echo esc_html($projectCode); ?></span>
+                <span class="ese-card--3__pill"><?php echo esc_html($ctaLabel); ?> <?php echo $arrowSvg; ?></span>
+            </div>
+        </div>
+    </a>
+
+<?php elseif ($cardStyle === 'card-6') : ?>
+    <a href="<?php echo esc_url($permalink); ?>" class="ese-card ese-card--6">
+        <div class="ese-card--6__head">
+            <span class="ese-card--6__live"><i></i><?php echo esc_html($projectType); ?></span>
+            <span class="ese-card--6__id"><?php echo esc_html($projectCode); ?></span>
+        </div>
+        <div class="ese-card--6__media">
+            <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" />
+        </div>
+        <h4 class="ese-card--6__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></h4>
+        <div class="ese-card--6__specs">
+            <div class="ese-card--6__cell"><span><?php esc_html_e('شهر اجرا', 'erfansanat'); ?></span><strong><?php echo esc_html($city); ?></strong></div>
+            <div class="ese-card--6__cell"><span><?php esc_html_e('تاریخ اتمام', 'erfansanat'); ?></span><strong><?php echo esc_html($dateLabel); ?></strong></div>
+        </div>
+        <div class="ese-card--6__cta">
+            <div class="ese-card--6__btn">
+                <span><?php echo esc_html($ctaLabel); ?></span>
+                <?php echo $arrowSvg; ?>
+            </div>
+        </div>
+    </a>
+
+<?php elseif ($cardStyle === 'card-9') : ?>
+    <a href="<?php echo esc_url($permalink); ?>" class="ese-card ese-card--9">
+        <div class="ese-card--9__media">
+            <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" />
+            <span class="ese-card--9__pill-top"><?php echo esc_html($city); ?></span>
+        </div>
+        <div class="ese-card--9__body">
+            <h4 class="ese-card--9__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></h4>
+            <div class="ese-card--9__sub"><?php echo esc_html($projectType); ?> · <?php echo esc_html($dateLabel); ?></div>
+            <div class="ese-card--9__foot">
+                <span class="ese-card--9__chip"><?php echo esc_html($ctaLabel); ?></span>
+                <span class="ese-card--9__orb"><?php echo $arrowSvg; ?></span>
+            </div>
+        </div>
+    </a>
+
+<?php elseif ($cardStyle === 'card-10') : ?>
+    <a href="<?php echo esc_url($permalink); ?>" class="ese-card ese-card--10">
+        <div class="ese-card--10__media">
+            <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" />
+            <div class="ese-card--10__curtain">
+                <div class="ese-card--10__curtain-cta"><?php echo esc_html($ctaLabel); ?> <?php echo $arrowSvg; ?></div>
+            </div>
+        </div>
+        <div class="ese-card--10__body">
+            <div class="ese-card--10__top">
+                <span><?php echo esc_html($projectType); ?></span>
+                <span><?php echo esc_html($city); ?></span>
+            </div>
+            <h4 class="ese-card--10__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></h4>
+            <div class="ese-card--10__foot">
+                <span><?php esc_html_e('تاریخ اتمام', 'erfansanat'); ?></span>
+                <strong><?php echo esc_html($dateLabel); ?></strong>
+            </div>
+        </div>
+    </a>
+
+<?php else : ?>
+    <!-- Style 1 (card-1): Architectural Clean -->
+    <a href="<?php echo esc_url($permalink); ?>" class="ese-card ese-card--1">
+        <div class="ese-card--1__media">
+            <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" />
+            <span class="ese-card--1__badge-br"><?php echo esc_html($city); ?></span>
+        </div>
+        <div class="ese-card--1__body">
+            <div class="ese-card--1__meta">
+                <span><?php echo esc_html($projectType); ?> · <?php echo esc_html($dateLabel); ?></span>
+            </div>
+            <h4 class="ese-card--1__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></h4>
+            <p class="ese-card--1__desc ese-card__line-clamp-2"><?php echo esc_html($excerpt); ?></p>
+            <div class="ese-card--1__foot">
+                <span><?php echo esc_html($ctaLabel); ?></span>
+                <?php echo $arrowSvg; ?>
+            </div>
+        </div>
+    </a>
+<?php endif; ?>

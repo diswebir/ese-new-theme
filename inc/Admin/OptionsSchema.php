@@ -37,6 +37,223 @@ class OptionsSchema {
     }
 
     /**
+     * Shared card style choices for Product and Project cards.
+     *
+     * @return array<string, string>
+     */
+    private static function getCardStyleChoices(string $type = 'project', bool $includeInherit = false): array {
+        $choices = [];
+        if ($includeInherit) {
+            $choices['inherit'] = 'ارث‌بری از سبک پیش‌فرض';
+        }
+        $choices['card-1']  = 'سبک ۱: کلاسیکِ معماری روشن (Architectural Clean)';
+        $choices['card-2']  = 'سبک ۲: گلس‌مورفیسم کریستالی تمام‌صفحه (Full-Bleed Crystal Glass)';
+        $choices['card-3']  = 'سبک ۳: نوتچ معماری S-شکل (Architectural S-Curve Notch)';
+        $choices['card-6']  = 'سبک ۴: مشخصات فنی مهندسی B2B (Technical Spec Blueprint)';
+        $choices['card-9']  = 'سبک ۵: بنتوی نرم قرصی (Soft Organic Bento)';
+        $choices['card-10'] = 'سبک ۶: پرده تعاملی هاور (Interactive Curtain Reveal)';
+
+        if ($type === 'product') {
+            $choices['shop']    = 'سبک کلاسیک فروشگاه (کارت سفید استاندارد)';
+            $choices['style-1'] = 'سبک صنعتی تیره (کلاسیک ۱)';
+            $choices['style-2'] = 'سبک شیشه‌ای جمع‌وجور (کلاسیک ۲)';
+        }
+
+        return $choices;
+    }
+
+    /**
+     * Build section typography fields with dynamic font choices.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private static function buildSectionTypographyFields(): array {
+        $baseChoices = class_exists('\ErfanSanat\Theme\Core\FontManager')
+            ? \ErfanSanat\Theme\Core\FontManager::getFontChoices(false)
+            : [
+                'Vazirmatn' => 'وزیرمتن (Vazirmatn - بارگذاری محلی سریع)',
+                'system'    => 'فونت پیش‌فرض سیستم عامل',
+            ];
+
+        $inheritChoices = class_exists('\ErfanSanat\Theme\Core\FontManager')
+            ? \ErfanSanat\Theme\Core\FontManager::getFontChoices(true)
+            : array_merge(['inherit' => 'ارث‌بری از فونت پایه سایت'], $baseChoices);
+
+        $weightChoices = [
+            'inherit' => 'پیش‌فرض (ارث‌بری)',
+            '300'     => '300 — سبک (Light)',
+            '400'     => '400 — معمولی (Regular)',
+            '500'     => '500 — متوسط (Medium)',
+            '600'     => '600 — نیمه‌ضخیم (SemiBold)',
+            '700'     => '700 — ضخیم (Bold)',
+            '800'     => '800 — فوق‌ضخیم (ExtraBold)',
+            '900'     => '900 — سیاه (Black)',
+        ];
+
+        return [
+            'font_family' => [
+                'type'    => 'select',
+                'label'   => 'فونت پیش‌فرض و پایه کل سایت (Body)',
+                'default' => 'Vazirmatn',
+                'choices' => $baseChoices,
+                'width'   => 'half',
+            ],
+            'base_font_size' => [
+                'type'    => 'range',
+                'label'   => 'اندازه پایه متون (پیکسل)',
+                'default' => 14,
+                'min'     => 12,
+                'max'     => 20,
+                'step'    => 1,
+                'unit'    => 'px',
+                'width'   => 'half',
+            ],
+            'body_font_weight' => [
+                'type'    => 'select',
+                'label'   => 'وزن پیش‌فرض متن بدنه',
+                'default' => '400',
+                'choices' => [
+                    '300' => '300 — سبک',
+                    '400' => '400 — معمولی (پیشنهادی)',
+                    '500' => '500 — متوسط',
+                    '600' => '600 — نیمه‌ضخیم',
+                    '700' => '700 — ضخیم',
+                ],
+                'width'   => 'half',
+            ],
+            'body_line_height' => [
+                'type'        => 'text',
+                'label'       => 'فاصله خطوط متن بدنه (Line Height)',
+                'default'     => '1.75',
+                'dir'         => 'ltr',
+                'placeholder' => '1.75',
+                'width'       => 'half',
+            ],
+            'heading_font_family' => [
+                'type'    => 'select',
+                'label'   => 'فونت تیترها و عناوین (H1 تا H6)',
+                'default' => 'inherit',
+                'choices' => $inheritChoices,
+                'width'   => 'third',
+            ],
+            'heading_font_weight' => [
+                'type'    => 'select',
+                'label'   => 'وزن تیترها',
+                'default' => 'inherit',
+                'choices' => $weightChoices,
+                'width'   => 'third',
+            ],
+            'heading_line_height' => [
+                'type'        => 'text',
+                'label'       => 'فاصله خطوط تیترها (اختیاری)',
+                'default'     => '',
+                'dir'         => 'ltr',
+                'placeholder' => '1.35',
+                'width'       => 'third',
+            ],
+            'nav_font_family' => [
+                'type'    => 'select',
+                'label'   => 'فونت هدر، نوار بالا و مگامنو',
+                'default' => 'inherit',
+                'choices' => $inheritChoices,
+                'width'   => 'half',
+            ],
+            'nav_font_weight' => [
+                'type'    => 'select',
+                'label'   => 'وزن منوی ناوبری',
+                'default' => 'inherit',
+                'choices' => $weightChoices,
+                'width'   => 'half',
+            ],
+            'button_font_family' => [
+                'type'    => 'select',
+                'label'   => 'فونت دکمه‌ها و فراخوان‌ها (Buttons & CTA)',
+                'default' => 'inherit',
+                'choices' => $inheritChoices,
+                'width'   => 'half',
+            ],
+            'button_font_weight' => [
+                'type'    => 'select',
+                'label'   => 'وزن متن دکمه‌ها',
+                'default' => 'inherit',
+                'choices' => $weightChoices,
+                'width'   => 'half',
+            ],
+            'shop_font_family' => [
+                'type'    => 'select',
+                'label'   => 'فونت فروشگاه و کارت‌های محصول',
+                'default' => 'inherit',
+                'choices' => $inheritChoices,
+                'width'   => 'half',
+            ],
+            'price_font_family' => [
+                'type'    => 'select',
+                'label'   => 'فونت قیمت‌ها و مبالغ مالی',
+                'default' => 'inherit',
+                'choices' => $inheritChoices,
+                'width'   => 'half',
+            ],
+            'prose_font_family' => [
+                'type'    => 'select',
+                'label'   => 'فونت متن مقالات و برگه‌ها (.ese-prose)',
+                'default' => 'inherit',
+                'choices' => $inheritChoices,
+                'width'   => 'third',
+            ],
+            'prose_font_size' => [
+                'type'    => 'range',
+                'label'   => 'اندازه متن مقالات (پیکسل)',
+                'default' => 15,
+                'min'     => 13,
+                'max'     => 22,
+                'step'    => 1,
+                'unit'    => 'px',
+                'width'   => 'third',
+            ],
+            'prose_line_height' => [
+                'type'        => 'text',
+                'label'       => 'فاصله خطوط مقالات',
+                'default'     => '2.25',
+                'dir'         => 'ltr',
+                'placeholder' => '2.25',
+                'width'       => 'third',
+            ],
+            'footer_font_family' => [
+                'type'    => 'select',
+                'label'   => 'فونت فوتر سازمانی',
+                'default' => 'inherit',
+                'choices' => $inheritChoices,
+                'width'   => 'half',
+            ],
+            'mono_font_family' => [
+                'type'    => 'select',
+                'label'   => 'فونت کدهای فنی و شناسه‌ها (Mono / Code)',
+                'default' => 'inherit',
+                'choices' => $inheritChoices,
+                'width'   => 'half',
+            ],
+            'admin_font_family' => [
+                'type'    => 'select',
+                'label'   => 'فونت پیشخوان مدیریت وردپرس',
+                'default' => 'Vazirmatn',
+                'choices' => $baseChoices,
+                'width'   => 'half',
+            ],
+            'admin_font_scope' => [
+                'type'    => 'select',
+                'label'   => 'دامنه اعمال فونت در پیشخوان',
+                'default' => 'all_admin',
+                'choices' => [
+                    'all_admin'  => 'کل پیشخوان وردپرس (منوها، نوار بالا و تنظیمات)',
+                    'theme_only' => 'فقط پنل تنظیمات قالب عرفان صنعت',
+                    'none'       => 'غیرفعال (استفاده از فونت پیش‌فرض وردپرس)',
+                ],
+                'width'   => 'half',
+            ],
+        ];
+    }
+
+    /**
      * Get the full options schema.
      *
      * @return array<string, array>
@@ -108,22 +325,111 @@ class OptionsSchema {
                             'color_text_muted'   => ['type' => 'color', 'label' => 'رنگ متن ثانویه و توضیحات', 'default' => '#475569', 'width' => 'half'],
                         ],
                     ],
+                ],
+            ],
+
+            /* ------------------------------------------------------------- 2. تایپوگرافی و فونت‌ها */
+            'typography' => [
+                'label' => 'تایپوگرافی و فونت‌ها',
+                'icon'  => 'dashicons-editor-textcolor',
+                'panels' => [
                     [
-                        'id'    => 'typography',
-                        'title' => 'تایپوگرافی',
-                        'icon'  => 'dashicons-editor-textcolor',
-                        'desc'  => 'انتخاب قلم سازمانی، فونت پیش‌فرض و مقیاس اندازه پایه متون وب‌سایت.',
+                        'id'    => 'font_library',
+                        'title' => 'کتابخانه و آپلود فونت‌ها',
+                        'icon'  => 'dashicons-upload',
+                        'desc'  => 'آپلود فونت‌های سفارشی (متغیر تک‌فایلی یا چندوزنی مجزا با فرمت‌های WOFF2 / WOFF / TTF) و ذخیره مستقیم در پوشه قالب با مسیر ۱۰۰٪ قابل‌حمل.',
                         'fields' => [
-                            'font_family' => [
-                                'type'    => 'select',
-                                'label'   => 'فونت پیش‌فرض وب‌سایت',
-                                'default' => 'Vazirmatn',
-                                'choices' => [
-                                    'Vazirmatn' => 'وزیرمتن (Vazirmatn - بارگذاری محلی سریع)',
-                                    'system'    => 'فونت پیش‌فرض سیستم عامل',
+                            'custom_fonts' => [
+                                'type'    => 'custom_fonts',
+                                'label'   => 'فونت‌های سفارشی',
+                                'default' => [],
+                            ],
+                        ],
+                    ],
+                    [
+                        'id'    => 'section_typography',
+                        'title' => 'فونت بخش‌های مختلف سایت',
+                        'icon'  => 'dashicons-admin-appearance',
+                        'desc'  => 'تنظیم دقیق فونت، وزن و فاصله خطوط برای کل بدنه سایت، تیترها، منو، دکمه‌ها، فروشگاه، مقالات، فوتر و پیشخوان مدیریت.',
+                        'fields' => self::buildSectionTypographyFields(),
+                    ],
+                    [
+                        'id'    => 'custom_selectors',
+                        'title' => 'فونت کلاس‌ها و سلکتورهای خاص CSS',
+                        'icon'  => 'dashicons-editor-code',
+                        'desc'  => 'اختصاص فونت، وزن و اندازه دلخواه به کلاس‌ها یا شناسه‌های خاص CSS (مانند .hero-title یا #custom-banner h2) بدون نیاز به کدنویسی دستی.',
+                        'fields' => [
+                            'custom_font_rules' => [
+                                'type'         => 'repeater',
+                                'label'        => 'قوانین فونت برای کلاس‌ها و سلکتورهای سفارشی',
+                                'button_label' => 'افزودن قانون فونت برای کلاس / سلکتور جدید',
+                                'default'      => [],
+                                'fields'       => [
+                                    'enabled'     => ['type' => 'toggle', 'label' => 'فعال‌سازی قانون', 'default' => 1, 'width' => 'half'],
+                                    'important'   => ['type' => 'toggle', 'label' => 'اعمال اولویت (!important)', 'default' => 0, 'width' => 'half'],
+                                    'label'       => ['type' => 'text', 'label' => 'عنوان راهنما (مثلاً تیتر بنر کمپین)', 'default' => '', 'width' => 'half'],
+                                    'selector'    => ['type' => 'text', 'label' => 'کلاس یا سلکتور CSS (مثلاً .my-title, #box h2)', 'default' => '', 'dir' => 'ltr', 'placeholder' => '.my-custom-class, .hero-title', 'width' => 'half'],
+                                    'font_family' => [
+                                        'type'    => 'select',
+                                        'label'   => 'فونت اختصاصی',
+                                        'default' => 'Vazirmatn',
+                                        'choices' => class_exists('\ErfanSanat\Theme\Core\FontManager')
+                                            ? \ErfanSanat\Theme\Core\FontManager::getFontChoices(false)
+                                            : ['Vazirmatn' => 'وزیرمتن (Vazirmatn)'],
+                                        'width'   => 'half',
+                                    ],
+                                    'font_weight' => [
+                                        'type'    => 'select',
+                                        'label'   => 'وزن قلم (Weight)',
+                                        'default' => 'inherit',
+                                        'choices' => [
+                                            'inherit' => 'ارث‌بری (پیش‌فرض)',
+                                            '100'     => '100 — نازک (Thin)',
+                                            '200'     => '200 — فوق‌سبک (ExtraLight)',
+                                            '300'     => '300 — سبک (Light)',
+                                            '400'     => '400 — معمولی (Regular)',
+                                            '500'     => '500 — متوسط (Medium)',
+                                            '600'     => '600 — نیمه‌ضخیم (SemiBold)',
+                                            '700'     => '700 — ضخیم (Bold)',
+                                            '800'     => '800 — فوق‌ضخیم (ExtraBold)',
+                                            '900'     => '900 — سیاه (Black)',
+                                        ],
+                                        'width'   => 'half',
+                                    ],
+                                    'font_size'   => ['type' => 'text', 'label' => 'اندازه فونت (اختیاری)', 'default' => '', 'dir' => 'ltr', 'placeholder' => '18px یا 1.25rem', 'width' => 'half'],
+                                    'line_height' => ['type' => 'text', 'label' => 'فاصله خطوط (اختیاری)', 'default' => '', 'dir' => 'ltr', 'placeholder' => '1.6', 'width' => 'half'],
                                 ],
                             ],
-                            'base_font_size' => ['type' => 'range', 'label' => 'اندازه پایه متون (پیکسل)', 'default' => 14, 'min' => 12, 'max' => 18, 'step' => 1, 'unit' => 'px'],
+                        ],
+                    ],
+                    [
+                        'id'    => 'font_performance',
+                        'title' => 'بهینه‌سازی، ارقام و پیش‌بارگذاری',
+                        'icon'  => 'dashicons-performance',
+                        'desc'  => 'کنترل نحوه نمایش حروف هنگام لود صفحه (FOUT/FOIT)، هم‌عرض‌سازی اعداد و پیش‌بارگذاری هوشمند فونت‌های فعال.',
+                        'fields' => [
+                            'font_display_mode' => [
+                                'type'    => 'select',
+                                'label'   => 'استراتژی نمایش فونت (font-display)',
+                                'default' => 'swap',
+                                'width'   => 'half',
+                                'choices' => [
+                                    'swap'     => 'swap — نمایش فوری متن و جایگزینی فونت (پیشنهادی)',
+                                    'optional' => 'optional — اولویت سرعت حداکثری در شبکه‌های کند',
+                                    'fallback' => 'fallback — تعادل بین swap و جلوگیری از پرش',
+                                    'block'    => 'block — انتظار کوتاه برای لود کامل فونت',
+                                ],
+                            ],
+                            'font_tabular_nums' => [
+                                'type'    => 'toggle',
+                                'label'   => 'هم‌عرض‌سازی اعداد در قیمت‌ها، جداول و آمارها (tabular-nums)',
+                                'default' => 1,
+                            ],
+                            'perf_preload_latin_subset' => [
+                                'type'    => 'toggle',
+                                'label'   => 'پیش‌بارگذاری هم‌زمان زیرمجموعه لاتین و اعداد (در صورت فعال بودن Preload)',
+                                'default' => 1,
+                            ],
                         ],
                     ],
                 ],
@@ -840,6 +1146,14 @@ class OptionsSchema {
                             'urban_kicker'    => ['type' => 'text', 'label' => 'برچسب بخش المان‌ها', 'default' => 'المان‌های نمادین میادین'],
                             'urban_title'     => ['type' => 'text', 'label' => 'تیتر بخش المان‌های شهری', 'default' => 'طراحی و ساخت المان‌های نوری حجمی، خورشیدنما و درختان نوری هوشمند'],
                             'urban_desc'      => ['type' => 'textarea', 'label' => 'توضیحات المان‌ها', 'default' => 'المان‌های نوری عرفان صنعت با مقاومت در برابر شرایط سخت اقلیمی، باد شدید و بارندگی با رنگ پودری الکترواستاتیک کوره ساخته می‌شوند.'],
+                            'home_projects_card_style' => [
+                                'type'    => 'select',
+                                'label'   => 'سبک کارت پروژه‌های صفحه اصلی',
+                                'desc'    => 'انتخاب سبک نمایش کارت پروژه‌ها در بخش گالری پروژه‌های صفحه اصلی.',
+                                'default' => 'inherit',
+                                'choices' => self::getCardStyleChoices('project', true),
+                                'width'   => 'full',
+                            ],
                         ],
                     ],
                     [
@@ -876,6 +1190,14 @@ class OptionsSchema {
                             'featured_desc'   => ['type' => 'textarea', 'label' => 'شرح محصولات پرچمدار', 'default' => 'محصولاتی که بالاترین تیراژ نصب و بیشترین رضایت کارفرمایان را به همراه داشته‌اند.'],
                             'featured_btn_text'=> ['type' => 'text', 'label' => 'متن دکمه ویترین', 'default' => 'مشاهده تمامی محصولات', 'width' => 'half'],
                             'featured_btn_url' => ['type' => 'text', 'label' => 'لینک دکمه ویترین', 'default' => '/shop/', 'width' => 'half'],
+                            'home_products_card_style' => [
+                                'type'    => 'select',
+                                'label'   => 'سبک کارت محصولات صفحه اصلی',
+                                'desc'    => 'انتخاب سبک نمایش کارت محصولات در ویترین محصولات صفحه اصلی.',
+                                'default' => 'inherit',
+                                'choices' => self::getCardStyleChoices('product', true),
+                                'width'   => 'full',
+                            ],
                         ],
                     ],
                     [
@@ -990,6 +1312,20 @@ class OptionsSchema {
                             'spd_content_title' => ['type' => 'text', 'label' => 'عنوان بخش توضیحات محصول', 'default' => 'توضیحات و کاربردهای محصول', 'width' => 'half'],
                             'spd_features'      => ['type' => 'text', 'label' => 'عنوان ویژگی‌های محصول', 'default' => 'ویژگی‌های کلیدی محصول', 'width' => 'half'],
                             'sp_related_title'  => ['type' => 'text', 'label' => 'عنوان بخش محصولات مرتبط و مشابه', 'default' => 'محصولات مرتبط و مشابه', 'width' => 'half'],
+                            'sp_related_products_card_style' => [
+                                'type'    => 'select',
+                                'label'   => 'سبک کارت محصولات مشابه در صفحه محصول',
+                                'default' => 'inherit',
+                                'choices' => self::getCardStyleChoices('product', true),
+                                'width'   => 'half',
+                            ],
+                            'sp_projects_card_style' => [
+                                'type'    => 'select',
+                                'label'   => 'سبک کارت پروژه‌های مرتبط در صفحه محصول',
+                                'default' => 'inherit',
+                                'choices' => self::getCardStyleChoices('project', true),
+                                'width'   => 'half',
+                            ],
                         ],
                     ],
                     [
@@ -1001,6 +1337,20 @@ class OptionsSchema {
                             'spr_video_on'      => ['type' => 'toggle', 'label' => 'نمایش ویدیوی مستند پروژه', 'default' => 1, 'width' => 'half'],
                             'spr_video_title'   => ['type' => 'text', 'label' => 'عنوان بخش ویدیوی پروژه', 'default' => 'مستند ویدیویی اجرای پروژه در شب', 'width' => 'half'],
                             'used_products_title'=> ['type' => 'text', 'label' => 'عنوان بخش محصولات استفاده شده', 'default' => 'تجهیزات و محصولات استفاده شده در این پروژه', 'width' => 'half'],
+                            'spr_used_products_card_style' => [
+                                'type'    => 'select',
+                                'label'   => 'سبک کارت محصولات استفاده‌شده در صفحه پروژه',
+                                'default' => 'inherit',
+                                'choices' => self::getCardStyleChoices('product', true),
+                                'width'   => 'half',
+                            ],
+                            'spr_related_projects_card_style' => [
+                                'type'    => 'select',
+                                'label'   => 'سبک کارت پروژه‌های مرتبط در صفحه پروژه',
+                                'default' => 'inherit',
+                                'choices' => self::getCardStyleChoices('project', true),
+                                'width'   => 'half',
+                            ],
                         ],
                     ],
                     [
@@ -1012,6 +1362,13 @@ class OptionsSchema {
                             'arc_prj_image'     => ['type' => 'image', 'label' => 'تصویر پس‌زمینه هدر آرشیو پروژه‌ها', 'default' => ''],
                             'arc_prj_cols'      => ['type' => 'select', 'label' => 'تعداد ستون‌های گرید پروژه‌ها در دسکتاپ', 'default' => '3', 'choices' => ['2' => 'دو ستونه (بزرگ)', '3' => 'سه ستونه (استاندارد)', '4' => 'چهار ستونه (متراکم)'], 'width' => 'half'],
                             'arc_prj_cta'       => ['type' => 'toggle', 'label' => 'نمایش سکشن فراخوان اقدام (CTA) در انتهای آرشیو پروژه‌ها', 'default' => 1, 'width' => 'half'],
+                            'projects_archive_card_style' => [
+                                'type'    => 'select',
+                                'label'   => 'سبک کارت پروژه‌ها در آرشیو پروژه‌ها',
+                                'default' => 'inherit',
+                                'choices' => self::getCardStyleChoices('project', true),
+                                'width'   => 'full',
+                            ],
                         ],
                     ],
                     [
@@ -1047,19 +1404,45 @@ class OptionsSchema {
                         ],
                     ],
                     [
-                        'title' => 'طراحی و استایل کارت‌های محصول (Product Cards)',
-                        'desc'  => 'انتخاب سبک طراحی کارت‌های محصول در فروشگاه و آرشیوها.',
+                        'title' => 'طراحی و استایل کارت‌های محصول و پروژه (Product & Project Cards)',
+                        'desc'  => 'انتخاب سبک پیش‌فرض و سبک اختصاصی کارت‌های محصول و پروژه در فروشگاه، صفحه اصلی، آرشیوها و جستجو.',
                         'fields' => [
                             'product_card_style' => [
                                 'type'    => 'select',
-                                'label'   => 'سبک طراحی کارت محصول',
-                                'desc'    => 'انتخاب سبک بصری کارت‌های محصول در تمام صفحات فروشگاه، آرشیو دسته‌ها، صفحه اصلی و پروژه‌ها.',
+                                'label'   => 'سبک پیش‌فرض کارت محصول (سراسری)',
+                                'desc'    => 'سبک پایه کارت‌های محصول در بخش‌هایی که روی «ارث‌بری» تنظیم شده‌اند.',
                                 'default' => 'style-1',
-                                'choices' => [
-                                    'style-1' => 'سبک ۱: صنعتی کامل (همراه با نشان IP، عنوان کامل و دکمه جهت‌نما)',
-                                    'style-2' => 'سبک ۲: مدرن و مینیمال شیشه‌ای (بدون رتبه IP، عنوان تک‌خطی با ...، فوق‌العاده جمع‌وجور)',
-                                ],
-                                'width'   => 'full',
+                                'choices' => self::getCardStyleChoices('product', false),
+                                'width'   => 'half',
+                            ],
+                            'project_card_style' => [
+                                'type'    => 'select',
+                                'label'   => 'سبک پیش‌فرض کارت پروژه (سراسری)',
+                                'desc'    => 'سبک پایه کارت‌های پروژه در بخش‌هایی که روی «ارث‌بری» تنظیم شده‌اند.',
+                                'default' => 'card-1',
+                                'choices' => self::getCardStyleChoices('project', false),
+                                'width'   => 'half',
+                            ],
+                            'shop_archive_product_card_style' => [
+                                'type'    => 'select',
+                                'label'   => 'سبک کارت محصول در آرشیو فروشگاه و دسته‌بندی‌ها',
+                                'default' => 'shop',
+                                'choices' => self::getCardStyleChoices('product', true),
+                                'width'   => 'half',
+                            ],
+                            'archive_search_product_card_style' => [
+                                'type'    => 'select',
+                                'label'   => 'سبک کارت محصول در آرشیو عمومی و نتایج جستجو',
+                                'default' => 'inherit',
+                                'choices' => self::getCardStyleChoices('product', true),
+                                'width'   => 'half',
+                            ],
+                            'archive_search_project_card_style' => [
+                                'type'    => 'select',
+                                'label'   => 'سبک کارت پروژه در آرشیو عمومی و نتایج جستجو',
+                                'default' => 'inherit',
+                                'choices' => self::getCardStyleChoices('project', true),
+                                'width'   => 'half',
                             ],
                         ],
                     ],

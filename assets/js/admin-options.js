@@ -738,5 +738,191 @@
             runMenuSeeder($(this), 'rebuild');
         });
 
+        // 13. Custom Font Studio (Upload, Live Preview, Delete, Dynamic Select Sync)
+        var fontSelectKeys = [
+            'font_family', 'heading_font_family', 'nav_font_family', 'button_font_family',
+            'shop_font_family', 'price_font_family', 'prose_font_family', 'footer_font_family',
+            'mono_font_family', 'admin_font_family'
+        ];
+
+        function syncUploadedFontToSelects(fontObj) {
+            if (!fontObj || !fontObj.family) return;
+            var family = String(fontObj.family);
+            var label = String(fontObj.label || family) + ' (فونت آپلودی)';
+
+            fontSelectKeys.forEach(function(key) {
+                var $sel = $('#es-options-' + key);
+                if ($sel.length && $sel.find('option[value="' + family + '"]').length === 0) {
+                    $sel.append($('<option></option>').val(family).text(label));
+                }
+            });
+
+            // Sync into custom_font_rules repeater rows & template
+            $('#es-repeater-custom_font_rules select[name$="[font_family]"]').each(function() {
+                var $s = $(this);
+                if ($s.find('option[value="' + family + '"]').length === 0) {
+                    $s.append($('<option></option>').val(family).text(label));
+                }
+            });
+            var $tpl = $('#es-repeater-custom_font_rules .es-repeater__template');
+            if ($tpl.length && $tpl[0].content) {
+                var tplSelect = $tpl[0].content.querySelector('select[name$="[font_family]"]');
+                if (tplSelect && !tplSelect.querySelector('option[value="' + family + '"]')) {
+                    var opt = document.createElement('option');
+                    opt.value = family;
+                    opt.textContent = label;
+                    tplSelect.appendChild(opt);
+                }
+            }
+        }
+
+        function removeFontFromSelects(family) {
+            if (!family) return;
+            fontSelectKeys.forEach(function(key) {
+                var $sel = $('#es-options-' + key);
+                if ($sel.length) {
+                    if ($sel.val() === family) {
+                        $sel.val(key === 'font_family' || key === 'admin_font_family' ? 'Vazirmatn' : 'inherit');
+                    }
+                    $sel.find('option[value="' + family + '"]').remove();
+                }
+            });
+            $('#es-repeater-custom_font_rules select[name$="[font_family]"]').each(function() {
+                var $s = $(this);
+                if ($s.val() === family) {
+                    $s.val('Vazirmatn');
+                }
+                $s.find('option[value="' + family + '"]').remove();
+            });
+        }
+
+        $(document).on('change', 'input[name="es_font_upload_mode"]', function() {
+            var mode = $(this).val();
+            if (mode === 'static') {
+                $('.es-font-mode-panel--variable').hide();
+                $('.es-font-mode-panel--static').show();
+            } else {
+                $('.es-font-mode-panel--static').hide();
+                $('.es-font-mode-panel--variable').show();
+            }
+        });
+
+        $(document).on('click', '#es-btn-upload-custom-font', function(e) {
+            e.preventDefault();
+            var $uploadBtn = $(this);
+            var $uploadLabel = $uploadBtn.find('.es-upload-btn-label');
+            var $statusBox = $('#es-font-upload-status');
+            var fontLabel = $('#es-font-upload-label').val().trim();
+            var fontFamily = $('#es-font-upload-family').val().trim();
+            var fontMode = $('input[name="es_font_upload_mode"]:checked').val() || 'variable';
+            var nonce = $('input[name="es_nonce"]').val();
+
+            $statusBox.removeClass('is-success is-error').text('');
+
+            if (!fontLabel || !fontFamily) {
+                $statusBox.addClass('is-error').text('لطفاً نام نمایشی و نام انگلیسی CSS فونت را وارد کنید.');
+                return;
+            }
+
+            var formData = new FormData();
+            formData.append('action', 'es_upload_custom_font');
+            formData.append('es_nonce', nonce);
+            formData.append('font_label', fontLabel);
+            formData.append('font_family', fontFamily);
+            formData.append('font_mode', fontMode);
+
+            var hasFile = false;
+            var $activePanel = fontMode === 'static' ? $('.es-font-mode-panel--static') : $('.es-font-mode-panel--variable');
+            $activePanel.find('input[type="file"]').each(function() {
+                if (this.files && this.files.length > 0) {
+                    hasFile = true;
+                    formData.append($(this).attr('name'), this.files[0]);
+                }
+            });
+
+            if (!hasFile) {
+                $statusBox.addClass('is-error').text('لطفاً حداقل یک فایل فونت (woff2، woff یا ttf) انتخاب نمایید.');
+                return;
+            }
+
+            $uploadBtn.prop('disabled', true);
+            $uploadLabel.text('در حال آپلود و بررسی امنیت فایل...');
+
+            $.ajax({
+                url: ajaxurl,
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false
+            })
+            .done(function(res) {
+                if (res && res.success && res.data) {
+                    $statusBox.addClass('is-success').text(res.data.message || 'فونت با موفقیت آپلود شد.');
+                    if (res.data.font_face_css) {
+                        $('#ese-admin-typography-dynamic').remove();
+                        $('head').append($('<style id="ese-admin-typography-dynamic"></style>').text(res.data.font_face_css));
+                    }
+                    if (res.data.card_html) {
+                        var $existingCard = $('.es-font-card[data-font-slug="' + res.data.font.slug + '"]');
+                        if ($existingCard.length) {
+                            $existingCard.replaceWith(res.data.card_html);
+                        } else {
+                            $('.es-font-library-grid').append(res.data.card_html);
+                        }
+                    }
+                    if (res.data.font) {
+                        syncUploadedFontToSelects(res.data.font);
+                    }
+                    $('#es-font-upload-label').val('');
+                    $('#es-font-upload-family').val('');
+                    $('.es-font-upload-form input[type="file"]').val('');
+                } else {
+                    var errMsg = (res && res.data && res.data.message) ? res.data.message : 'خطا در آپلود فونت.';
+                    $statusBox.addClass('is-error').text(errMsg);
+                }
+            })
+            .fail(function() {
+                $statusBox.addClass('is-error').text('خطای ارتباط با سرور هنگام آپلود فونت.');
+            })
+            .always(function() {
+                $uploadBtn.prop('disabled', false);
+                $uploadLabel.text('آپلود و ذخیره فونت در پوشه قالب');
+            });
+        });
+
+        $(document).on('click', '.es-btn-delete-custom-font', function(e) {
+            e.preventDefault();
+            var $delBtn = $(this);
+            var slug = $delBtn.data('slug');
+            var family = $delBtn.data('family');
+            var nonce = $('input[name="es_nonce"]').val();
+
+            if (!slug || !window.confirm('آیا از حذف دائمی این فونت سفارشی از پوشه قالب اطمینان دارید؟')) {
+                return;
+            }
+
+            $delBtn.prop('disabled', true);
+            $.post(ajaxurl, {
+                action: 'es_delete_custom_font',
+                es_nonce: nonce,
+                slug: slug
+            })
+            .done(function(res) {
+                if (res && res.success) {
+                    $delBtn.closest('.es-font-card').fadeOut(200, function() {
+                        $(this).remove();
+                    });
+                    removeFontFromSelects(family);
+                } else {
+                    alert((res && res.data && res.data.message) || 'خطا در حذف فونت.');
+                    $delBtn.prop('disabled', false);
+                }
+            })
+            .fail(function() {
+                alert('خطای ارتباط با سرور.');
+                $delBtn.prop('disabled', false);
+            });
+        });
+
     });
 })(jQuery);

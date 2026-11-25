@@ -129,9 +129,12 @@ class FilterHandler {
 
         ob_start();
         if ($query->have_posts()) {
+            $ajaxProdStyle = function_exists('es_resolve_card_style')
+                ? es_resolve_card_style('shop_archive_product_card_style', 'product_card_style', 'shop')
+                : 'shop';
             while ($query->have_posts()) {
                 $query->the_post();
-                get_template_part('template-parts/cards/card-product');
+                get_template_part('template-parts/cards/card-product', null, ['style' => $ajaxProdStyle]);
             }
         } else {
             echo '<div class="col-span-full py-12 text-center text-xs font-bold text-slate-500">' . esc_html__('هیچ محصولی با این مشخصات یافت نشد.', 'erfansanat') . '</div>';
@@ -204,9 +207,12 @@ class FilterHandler {
 
         ob_start();
         if ($query->have_posts()) {
+            $ajaxProjStyle = function_exists('es_resolve_card_style')
+                ? es_resolve_card_style('projects_archive_card_style', 'project_card_style', 'card-1')
+                : 'card-1';
             while ($query->have_posts()) {
                 $query->the_post();
-                get_template_part('template-parts/cards/card-project');
+                get_template_part('template-parts/cards/card-project', null, ['style' => $ajaxProjStyle]);
             }
         } else {
             echo '<div class="col-span-full py-12 text-center text-xs font-bold text-slate-500">' . esc_html__('پروژه‌ای با این مشخصات یافت نشد.', 'erfansanat') . '</div>';

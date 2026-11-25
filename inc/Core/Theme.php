@@ -42,6 +42,7 @@ class Theme {
         $this->defineConstants();
         $this->initHooks();
         DeBloat::init();
+        FontManager::init();
         AssetManager::init();
         \ErfanSanat\Theme\Admin\SectionManager::init();
 

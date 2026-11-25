@@ -286,7 +286,21 @@ class MenuRegistry {
             'auto_source'     => self::META_AUTO_SOURCE,
         ];
 
-        $result = $defaults;
+        $result  = $defaults;
+        $allMeta = get_post_meta($itemId);
+
+        if (is_array($allMeta)) {
+            foreach ($metaMap as $shortKey => $metaKey) {
+                if (isset($allMeta[$metaKey]) && is_array($allMeta[$metaKey]) && array_key_exists(0, $allMeta[$metaKey])) {
+                    $val = $allMeta[$metaKey][0];
+                    if ($val !== '' && $val !== null && $val !== false) {
+                        $result[$shortKey] = (string) $val;
+                    }
+                }
+            }
+            return $result;
+        }
+
         foreach ($metaMap as $shortKey => $metaKey) {
             $val = get_post_meta($itemId, $metaKey, true);
             if ($val !== '' && $val !== null && $val !== false) {

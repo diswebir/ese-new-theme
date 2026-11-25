@@ -23,28 +23,57 @@
         return match ? parseInt(match[1], 10) : 0;
     }
 
-    function refreshAllBoxes() {
+    function setBoxInputsDisabled($box, disabled) {
+        $box.find('.es-menu-meta-body :input').prop('disabled', disabled);
+    }
+
+    function markBoxTouched($box) {
+        if ($box.attr('data-es-touched') === '1') {
+            return;
+        }
+        $box.attr('data-es-touched', '1');
+        setBoxInputsDisabled($box, false);
+    }
+
+    function refreshBox($li, force) {
+        var $box = $li.find('.es-menu-meta-box');
+        if (!$box.length) {
+            return;
+        }
+
+        var depth = detectItemDepth($li);
+        var depthStr = String(depth);
+        if (force || $box.attr('data-es-depth') !== depthStr) {
+            $box.attr('data-es-depth', depthStr);
+            syncDepthVisibility($box, depth);
+        }
+
+        if ($box.attr('data-es-touched') !== '1') {
+            setBoxInputsDisabled($box, true);
+        }
+    }
+
+    function refreshAllBoxes(force) {
         $('#menu-to-edit .menu-item').each(function () {
-            var $li = $(this);
-            var depth = detectItemDepth($li);
-            var $box = $li.find('.es-menu-meta-box');
-            if ($box.length) {
-                $box.attr('data-es-depth', depth);
-                syncDepthVisibility($box, depth);
-            }
+            refreshBox($(this), force);
         });
     }
 
     $(document).ready(function () {
-        refreshAllBoxes();
+        refreshAllBoxes(true);
 
         $(document).on('click', '.es-menu-meta-toggle', function (e) {
             e.preventDefault();
             var $box = $(this).closest('.es-menu-meta-box');
+            markBoxTouched($box);
             var isOpen = $box.hasClass('is-open');
             $box.toggleClass('is-open', !isOpen);
             $(this).attr('aria-expanded', String(!isOpen));
             $box.find('.es-menu-meta-body').stop(true, true).slideToggle(180);
+        });
+
+        $(document).on('change input', '.es-menu-meta-box :input', function () {
+            markBoxTouched($(this).closest('.es-menu-meta-box'));
         });
 
         $(document).on('change', '.es-menu-layout-select', function () {
@@ -60,8 +89,18 @@
         if (typeof MutationObserver !== 'undefined') {
             var menuList = document.getElementById('menu-to-edit');
             if (menuList) {
+                var rafId = null;
                 var observer = new MutationObserver(function () {
-                    refreshAllBoxes();
+                    if (rafId !== null) {
+                        return;
+                    }
+                    var schedule = window.requestAnimationFrame || function (cb) {
+                        return window.setTimeout(cb, 16);
+                    };
+                    rafId = schedule(function () {
+                        rafId = null;
+                        refreshAllBoxes(false);
+                    });
                 });
                 observer.observe(menuList, { attributes: true, subtree: true, attributeFilter: ['class'], childList: true });
             }

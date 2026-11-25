@@ -57,6 +57,10 @@ class ThemeOptions {
 
         // Dynamic Mega Menu Seeder
         add_action('wp_ajax_es_seed_default_menus', [$this, 'handleAjaxSeedMenus']);
+
+        // Custom Font Library Upload & Delete
+        add_action('wp_ajax_es_upload_custom_font', [$this, 'handleAjaxUploadCustomFont']);
+        add_action('wp_ajax_es_delete_custom_font', [$this, 'handleAjaxDeleteCustomFont']);
     }
 
     /**
@@ -166,19 +170,14 @@ class ThemeOptions {
             $textMuted    = sanitize_hex_color((string) es_opt('color_text_muted', '#475569')) ?: '#475569';
         }
 
-        $fontFamilyOpt = (string) es_opt('font_family', 'Vazirmatn');
-        $fontStack     = $fontFamilyOpt === 'system'
-            ? '-apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif'
-            : '"Vazirmatn", "Segoe UI", Tahoma, sans-serif';
-
-        $fontSize = absint(es_opt('base_font_size', 14));
-        if ($fontSize < 12 || $fontSize > 18) {
-            $fontSize = 14;
-        }
-
         $smoothScroll = function_exists('es_is_on') ? es_is_on('smooth_scroll', true) : true;
 
-        $css  = ":root {\n";
+        $css = '';
+        if (class_exists('\ErfanSanat\Theme\Core\FontManager')) {
+            $css .= \ErfanSanat\Theme\Core\FontManager::buildCustomFontFacesCss();
+        }
+
+        $css .= ":root {\n";
         $css .= "  --es-primary: {$primary};\n";
         $css .= "  --es-primary-dark: {$primaryDark};\n";
         $css .= "  --es-primary-light: {$primaryLight};\n";
@@ -188,8 +187,6 @@ class ThemeOptions {
         $css .= "  --es-text-primary: {$textPrimary};\n";
         $css .= "  --es-text-muted: {$textMuted};\n";
         $css .= "  --es-surface-tint: color-mix(in srgb, {$primary} 6%, #ffffff);\n";
-        $css .= "  --es-base-font-size: {$fontSize}px;\n";
-        $css .= "  --font-sans: {$fontStack};\n";
 
         if (strcasecmp($primary, '#047857') !== 0 || strcasecmp($primaryDark, '#065f46') !== 0 || strcasecmp($primaryLight, '#10b981') !== 0) {
             $css .= "  --color-emerald-50: color-mix(in srgb, {$primaryLight} 8%, #ffffff);\n";
@@ -215,7 +212,11 @@ class ThemeOptions {
             $css .= "html { scroll-behavior: smooth; }\n";
         }
 
-        $css .= "body { font-family: {$fontStack}; font-size: {$fontSize}px; color: {$textPrimary}; background-color: {$bodyBg}; }\n";
+        if (class_exists('\ErfanSanat\Theme\Core\FontManager')) {
+            $css .= \ErfanSanat\Theme\Core\FontManager::buildFrontendTypographyCss();
+        }
+
+        $css .= "body { color: {$textPrimary}; background-color: {$bodyBg}; }\n";
         if (strcasecmp($cardBg, '#ffffff') !== 0) {
             $css .= ".card-light { background-color: {$cardBg}; }\n";
         }
@@ -230,6 +231,9 @@ class ThemeOptions {
         $customCss = function_exists('es_opt') ? (string) es_opt('custom_css', '') : '';
         if ($customCss !== '') {
             $sanitizedCss = self::stripStyleTags($customCss);
+            if ($sanitizedCss !== '' && class_exists('\ErfanSanat\Theme\Core\FontManager')) {
+                $sanitizedCss = \ErfanSanat\Theme\Core\FontManager::normalizeLegacyFontUrlsInCss($sanitizedCss);
+            }
             if ($sanitizedCss !== '') {
                 echo "\n<style id=\"ese-custom-css\">\n" . $sanitizedCss . "\n</style>\n";
             }
@@ -387,10 +391,18 @@ class ThemeOptions {
             case 'select':
                 $str     = (string) $val;
                 $choices = isset($field['choices']) && is_array($field['choices']) ? $field['choices'] : [];
+                if (str_ends_with($key, 'font_family') && class_exists('\ErfanSanat\Theme\Core\FontManager')) {
+                    $choices = \ErfanSanat\Theme\Core\FontManager::getFontChoices(array_key_exists('inherit', $choices));
+                }
                 if (!empty($choices) && !array_key_exists($str, $choices)) {
                     return $field['default'] ?? (string) array_key_first($choices);
                 }
                 return $str;
+
+            case 'custom_fonts':
+                return class_exists('\ErfanSanat\Theme\Core\FontManager')
+                    ? \ErfanSanat\Theme\Core\FontManager::sanitizeCustomFonts($val)
+                    : [];
 
             case 'textarea':
                 if ($key === 'contact_map_iframe') {
@@ -460,6 +472,12 @@ class ThemeOptions {
                 return sanitize_text_field((string) $val);
 
             default:
+                if ($key === 'selector' && class_exists('\ErfanSanat\Theme\Core\FontManager')) {
+                    return \ErfanSanat\Theme\Core\FontManager::sanitizeCssSelectorList((string) $val);
+                }
+                if (in_array($key, ['font_size', 'line_height', 'body_line_height', 'heading_line_height', 'prose_line_height'], true) && class_exists('\ErfanSanat\Theme\Core\FontManager')) {
+                    return \ErfanSanat\Theme\Core\FontManager::sanitizeCssDimension((string) $val);
+                }
                 return sanitize_text_field((string) $val);
         }
     }
@@ -1155,7 +1173,9 @@ class ThemeOptions {
                                                 if ($tabKey === 'menus_mega' && $pId === 'menu_locations') {
                                                     $this->renderMenuLocationsStatusBox();
                                                 }
-                                                if ($tabKey === 'menus_mega' && $pId === 'menu_seeder_tools') {
+                                                if ($tabKey === 'typography' && $pId === 'font_library') {
+                                                    $this->renderFontLibraryPanel($storedOptions);
+                                                } elseif ($tabKey === 'menus_mega' && $pId === 'menu_seeder_tools') {
                                                     $this->renderMenusMegaSeederPanel();
                                                 } else {
                                                     $fields = $panel['fields'] ?? [];
@@ -1507,5 +1527,245 @@ class ThemeOptions {
             </div>
         </div>
         <?php
+    }
+
+    /**
+     * Render a single font card for the Font Studio library grid.
+     *
+     * @param array<string, mixed> $font
+     */
+    protected function renderFontCard(array $font): string {
+        $slug      = (string) ($font['slug'] ?? '');
+        $label     = (string) ($font['label'] ?? $slug);
+        $family    = (string) ($font['family'] ?? '');
+        $mode      = (string) ($font['mode'] ?? 'variable');
+        $isBuiltin = !empty($font['builtin']);
+        $files     = isset($font['files']) && is_array($font['files']) ? $font['files'] : [];
+
+        $previewFamily = $family === 'system'
+            ? '-apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif'
+            : '"' . esc_attr($family) . '", "Vazirmatn", Tahoma, sans-serif';
+
+        $modeLabel = match ($mode) {
+            'variable' => 'فونت متغیر (100–900)',
+            'static'   => 'چندوزنی مجزا',
+            default    => 'سیستمی',
+        };
+
+        ob_start();
+        ?>
+        <div class="es-font-card" data-font-slug="<?php echo esc_attr($slug); ?>">
+            <div class="es-font-card__head">
+                <div>
+                    <h4 class="es-font-card__title"><?php echo esc_html($label); ?></h4>
+                    <span class="es-font-card__family"><?php echo esc_html($family); ?></span>
+                </div>
+                <span class="es-font-card__badge <?php echo $isBuiltin ? '' : 'es-font-card__badge--custom'; ?>">
+                    <?php echo $isBuiltin ? esc_html__('فونت توکار قالب', 'erfansanat') : esc_html__('فونت سفارشی', 'erfansanat'); ?>
+                </span>
+            </div>
+
+            <div class="es-font-preview-box" style="font-family: <?php echo esc_attr($previewFamily); ?>;">
+                <div>شرکت دانش‌بنیان عرفان صنعت اصفهان — ۱۲۳۴۵۶۷۸۹۰</div>
+                <div class="es-font-preview-box__en">Erfan Sanat Urban Lighting — 0123456789</div>
+            </div>
+
+            <div class="es-font-card__meta">
+                <span class="es-font-weight-pill"><?php echo esc_html($modeLabel); ?></span>
+                <?php if (!$isBuiltin && !empty($files)): ?>
+                    <?php foreach (array_keys($files) as $wKey): ?>
+                        <span class="es-font-weight-pill"><?php echo esc_html((string) $wKey); ?></span>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </div>
+
+            <?php if (!$isBuiltin): ?>
+                <div class="es-font-card__actions">
+                    <button type="button" class="button button-small button-link-delete es-btn-delete-custom-font" data-slug="<?php echo esc_attr($slug); ?>" data-family="<?php echo esc_attr($family); ?>">
+                        <span class="dashicons dashicons-trash" style="vertical-align:middle;"></span>
+                        <?php esc_html_e('حذف فونت', 'erfansanat'); ?>
+                    </button>
+                </div>
+            <?php endif; ?>
+        </div>
+        <?php
+        return trim((string) ob_get_clean());
+    }
+
+    /**
+     * Render the Font Studio library & custom uploader panel inside typography -> font_library.
+     *
+     * @param array<string, mixed> $storedOptions
+     */
+    protected function renderFontLibraryPanel(array $storedOptions): void {
+        $availableFonts = class_exists('\ErfanSanat\Theme\Core\FontManager')
+            ? \ErfanSanat\Theme\Core\FontManager::getAvailableFonts($storedOptions)
+            : [];
+        $staticWeights = class_exists('\ErfanSanat\Theme\Core\FontManager')
+            ? \ErfanSanat\Theme\Core\FontManager::STATIC_WEIGHTS
+            : [];
+        ?>
+        <div class="es-font-studio">
+            <div class="es-font-library-grid">
+                <?php foreach ($availableFonts as $font): ?>
+                    <?php echo $this->renderFontCard($font); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                <?php endforeach; ?>
+            </div>
+
+            <div class="es-font-upload-form">
+                <h4 class="es-font-upload-form__title">
+                    <span class="dashicons dashicons-plus-alt"></span>
+                    <?php esc_html_e('افزودن و آپلود فونت جدید در پوشه قالب (assets/fonts/custom/)', 'erfansanat'); ?>
+                </h4>
+                <p class="es-panel__desc" style="margin:0;">
+                    <?php esc_html_e('فایل‌های فونت با فرمت‌های استاندارد WOFF2 (پیشنهادی)، WOFF یا TTF مستقیماً درون پوشه قالب ذخیره می‌شوند تا با انتقال قالب روی هر هاست یا دامنه‌ای بدون نیاز به تنظیمات مجدد کار کنند.', 'erfansanat'); ?>
+                </p>
+
+                <div class="es-font-upload-row">
+                    <div>
+                        <label for="es-font-upload-label" style="display:block;font-weight:700;margin-bottom:4px;">
+                            <?php esc_html_e('نام نمایشی فونت (فارسی)', 'erfansanat'); ?>
+                        </label>
+                        <input type="text" id="es-font-upload-label" class="es-input" placeholder="مثلاً: ایران‌سنس ایکس" />
+                    </div>
+                    <div>
+                        <label for="es-font-upload-family" style="display:block;font-weight:700;margin-bottom:4px;">
+                            <?php esc_html_e('نام خانواده فونت در CSS (انگلیسی)', 'erfansanat'); ?>
+                        </label>
+                        <input type="text" id="es-font-upload-family" class="es-input es-input--ltr" dir="ltr" placeholder="e.g. IRANSansX" />
+                    </div>
+                </div>
+
+                <div>
+                    <span style="display:block;font-weight:700;margin-bottom:6px;"><?php esc_html_e('ساختار فایل‌های فونت:', 'erfansanat'); ?></span>
+                    <div class="es-font-mode-switch">
+                        <label class="es-font-mode-option">
+                            <input type="radio" name="es_font_upload_mode" value="variable" checked="checked" />
+                            <span><?php esc_html_e('فونت متغیر تک‌فایلی (Variable Font — پوشش تمام وزن‌ها ۱۰۰ تا ۹۰۰)', 'erfansanat'); ?></span>
+                        </label>
+                        <label class="es-font-mode-option">
+                            <input type="radio" name="es_font_upload_mode" value="static" />
+                            <span><?php esc_html_e('فونت چندوزنی مجزا (آپلود فایل جداگانه برای هر وزن)', 'erfansanat'); ?></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="es-font-mode-panel--variable">
+                    <div class="es-font-weight-slot">
+                        <div class="es-font-weight-slot__title"><?php esc_html_e('فایل فونت متغیر (100–900)', 'erfansanat'); ?></div>
+                        <div class="es-font-file-input-row">
+                            <label>WOFF2</label>
+                            <input type="file" name="font_files[variable][woff2]" accept=".woff2" />
+                        </div>
+                        <div class="es-font-file-input-row">
+                            <label>WOFF</label>
+                            <input type="file" name="font_files[variable][woff]" accept=".woff" />
+                        </div>
+                        <div class="es-font-file-input-row">
+                            <label>TTF</label>
+                            <input type="file" name="font_files[variable][ttf]" accept=".ttf" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="es-font-mode-panel--static" style="display:none;">
+                    <div class="es-font-weight-grid">
+                        <?php foreach ($staticWeights as $wKey => $wLabel): ?>
+                            <div class="es-font-weight-slot">
+                                <div class="es-font-weight-slot__title"><?php echo esc_html($wLabel); ?></div>
+                                <div class="es-font-file-input-row">
+                                    <label>WOFF2</label>
+                                    <input type="file" name="font_files[<?php echo esc_attr($wKey); ?>][woff2]" accept=".woff2" />
+                                </div>
+                                <div class="es-font-file-input-row">
+                                    <label>WOFF</label>
+                                    <input type="file" name="font_files[<?php echo esc_attr($wKey); ?>][woff]" accept=".woff" />
+                                </div>
+                                <div class="es-font-file-input-row">
+                                    <label>TTF</label>
+                                    <input type="file" name="font_files[<?php echo esc_attr($wKey); ?>][ttf]" accept=".ttf" />
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+
+                <div class="es-font-upload-footer">
+                    <button type="button" id="es-btn-upload-custom-font" class="button button-primary es-tool-btn es-tool-btn--emerald">
+                        <span class="dashicons dashicons-upload" aria-hidden="true"></span>
+                        <span class="es-upload-btn-label"><?php esc_html_e('آپلود و ذخیره فونت در پوشه قالب', 'erfansanat'); ?></span>
+                    </button>
+                    <span id="es-font-upload-status" class="es-font-upload-status"></span>
+                </div>
+            </div>
+        </div>
+        <?php
+    }
+
+    /**
+     * AJAX handler: Upload and register a custom font inside assets/fonts/custom/.
+     */
+    public function handleAjaxUploadCustomFont(): void {
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => __('دسترسی غیرمجاز.', 'erfansanat')], 403);
+            return;
+        }
+
+        $nonce = isset($_POST['es_nonce']) ? sanitize_text_field(wp_unslash($_POST['es_nonce'])) : '';
+        if (!wp_verify_nonce($nonce, self::NONCE_ACTION)) {
+            wp_send_json_error(['message' => __('اعتبارسنجی امنیتی نامعتبر است.', 'erfansanat')], 403);
+            return;
+        }
+
+        if (!class_exists('\ErfanSanat\Theme\Core\FontManager')) {
+            wp_send_json_error(['message' => __('ماژول FontManager در دسترس نیست.', 'erfansanat')], 500);
+            return;
+        }
+
+        $result = \ErfanSanat\Theme\Core\FontManager::handleFontUpload(wp_unslash($_POST), $_FILES);
+        if (empty($result['success']) || empty($result['font'])) {
+            wp_send_json_error(['message' => $result['message'] ?? __('خطا در آپلود فونت.', 'erfansanat')], 400);
+            return;
+        }
+
+        $font = $result['font'];
+        wp_send_json_success([
+            'message'       => $result['message'],
+            'font'          => $font,
+            'card_html'     => $this->renderFontCard($font),
+            'font_face_css' => \ErfanSanat\Theme\Core\FontManager::buildCustomFontFacesCss(),
+        ]);
+    }
+
+    /**
+     * AJAX handler: Delete a custom uploaded font from options and disk.
+     */
+    public function handleAjaxDeleteCustomFont(): void {
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => __('دسترسی غیرمجاز.', 'erfansanat')], 403);
+            return;
+        }
+
+        $nonce = isset($_POST['es_nonce']) ? sanitize_text_field(wp_unslash($_POST['es_nonce'])) : '';
+        if (!wp_verify_nonce($nonce, self::NONCE_ACTION)) {
+            wp_send_json_error(['message' => __('اعتبارسنجی امنیتی نامعتبر است.', 'erfansanat')], 403);
+            return;
+        }
+
+        $slug = isset($_POST['slug']) ? sanitize_key(wp_unslash($_POST['slug'])) : '';
+        if (!class_exists('\ErfanSanat\Theme\Core\FontManager')) {
+            wp_send_json_error(['message' => __('ماژول FontManager در دسترس نیست.', 'erfansanat')], 500);
+            return;
+        }
+
+        $result = \ErfanSanat\Theme\Core\FontManager::deleteCustomFont($slug);
+        if (empty($result['success'])) {
+            wp_send_json_error(['message' => $result['message'] ?? __('خطا در حذف فونت.', 'erfansanat')], 400);
+            return;
+        }
+
+        wp_send_json_success([
+            'message' => $result['message'],
+        ]);
     }
 }

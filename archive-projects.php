@@ -495,9 +495,12 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query()));
                 <?php if (have_posts()) : ?>
                     <div class="grid gap-6 sm:grid-cols-2 <?php echo esc_attr($gridColsClass); ?>">
                         <?php
+                        $projArchiveStyle = function_exists('es_resolve_card_style')
+                            ? es_resolve_card_style('projects_archive_card_style', 'project_card_style', 'card-1')
+                            : 'card-1';
                         while (have_posts()) :
                             the_post();
-                            get_template_part('template-parts/cards/card-project');
+                            get_template_part('template-parts/cards/card-project', null, ['style' => $projArchiveStyle]);
                         endwhile;
                         ?>
                     </div>

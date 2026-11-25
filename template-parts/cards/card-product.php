@@ -140,9 +140,183 @@ $footerBadgeText = !empty($minOrder) ? ('حداقل: ' . $minOrder) : ($isPurcha
 
 $colSpan     = $args['col_span'] ?? '';
 $customDelay = $args['delay'] ?? '0.04';
+
+$newCardStyles   = ['card-1', 'card-2', 'card-3', 'card-6', 'card-9', 'card-10'];
+$isNewCardStyle  = in_array($cardStyle, $newCardStyles, true);
+$prodStatusLabel = ($showOosBadge && $isOutOfStock)
+    ? __('ناموجود', 'erfansanat')
+    : ($isPurchasable ? __('خرید آنلاین', 'erfansanat') : __('استعلام پروژه', 'erfansanat'));
+$prodCatLabel    = !empty($primaryCatName) ? $primaryCatName : $subtitle;
+$prodArrowSvg    = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-left ese-card__ico" aria-hidden="true"><path d="M7 17V7h10"></path><path d="M17 17 7 7"></path></svg>';
+
+$prodPriceText = __('استعلام قیمت پروژه', 'erfansanat');
+if ($hidePrices) {
+    $prodPriceText = $hidePriceText ?: __('تماس برای قیمت', 'erfansanat');
+} elseif ($regularPrice > 0 && $salePrice > 0 && $regularPrice > $salePrice && function_exists('wc_price')) {
+    $rawSalePrice = wc_price($salePrice);
+    $prodPriceText = function_exists('wp_strip_all_tags') ? wp_strip_all_tags($rawSalePrice) : strip_tags($rawSalePrice);
+} elseif ($priceHtml) {
+    $prodPriceText = function_exists('wp_strip_all_tags') ? wp_strip_all_tags($priceHtml) : strip_tags($priceHtml);
+}
 ?>
 
-<?php if ($isShopCard) : ?>
+<?php if ($isNewCardStyle) : ?>
+    <div class="<?php echo esc_attr($colSpan); ?> h-full"
+         data-product-item="true"
+         data-product-purchasable="<?php echo $isPurchasable ? 'true' : 'false'; ?>"
+         data-product-price="<?php echo esc_attr((string) $numericPrice); ?>"
+         data-product-ip="<?php echo esc_attr($cleanIp); ?>"
+         data-product-voltage="<?php echo esc_attr($cleanVoltage); ?>"
+         data-product-rating="<?php echo esc_attr((string) $avgRating); ?>"
+         data-product-views="<?php echo esc_attr((string) $views); ?>"
+         data-product-category="<?php echo esc_attr($primaryCatName); ?>"
+         data-product-categories="<?php echo esc_attr(implode(' ', $catNames)); ?>"
+         data-product-search-text="<?php echo esc_attr($searchText); ?>"
+         custom="<?php echo esc_attr($customDelay); ?>">
+
+        <?php if ($cardStyle === 'card-2') : ?>
+            <a href="<?php echo esc_url($permalink); ?>" class="ese-card ese-card--2">
+                <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" class="ese-card--2__bg" />
+                <div class="ese-card--2__scrim" aria-hidden="true"></div>
+                <div class="ese-card--2__top">
+                    <span class="ese-card--2__chip-glass"><?php echo esc_html($prodStatusLabel); ?></span>
+                    <?php if ($cardShowIp && !empty($cleanIp)) : ?>
+                        <span class="ese-card--2__chip-dark" dir="ltr"><?php echo esc_html($cleanIp); ?></span>
+                    <?php endif; ?>
+                </div>
+                <div class="ese-card--2__panel">
+                    <div class="ese-card--2__meta">
+                        <span class="ese-card__truncate"><?php echo esc_html($prodCatLabel); ?></span>
+                        <?php if ($cardShowSku) : ?>
+                            <span dir="ltr"><?php echo esc_html($sku); ?></span>
+                        <?php endif; ?>
+                    </div>
+                    <h3 class="ese-card--2__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></h3>
+                    <div class="ese-card--2__foot">
+                        <span><?php echo esc_html($prodPriceText); ?></span>
+                        <span class="ese-card--2__btn"><?php echo $prodArrowSvg; ?></span>
+                    </div>
+                </div>
+            </a>
+
+        <?php elseif ($cardStyle === 'card-3') : ?>
+            <a href="<?php echo esc_url($permalink); ?>" class="ese-card ese-card--3">
+                <div class="ese-card--3__media">
+                    <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" />
+                    <span class="ese-card--3__notch"><?php echo esc_html($prodStatusLabel); ?></span>
+                    <?php if ($cardShowIp || $cardShowSku) : ?>
+                        <span class="ese-card--3__bottom-tab" dir="ltr">
+                            <?php echo esc_html(trim(($cardShowIp ? $cleanIp : '') . ($cardShowIp && $cardShowSku ? ' · ' : '') . ($cardShowSku ? $sku : ''))); ?>
+                        </span>
+                    <?php endif; ?>
+                </div>
+                <div class="ese-card--3__body">
+                    <h3 class="ese-card--3__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></h3>
+                    <div class="ese-card--3__sub"><?php echo esc_html($prodCatLabel); ?><?php echo $cardShowMoq ? esc_html(' · ' . $footerBadgeText) : ''; ?></div>
+                    <div class="ese-card--3__cta">
+                        <strong class="ese-card--3__price"><?php echo esc_html($prodPriceText); ?></strong>
+                        <span class="ese-card--3__pill"><?php esc_html_e('مشاهده', 'erfansanat'); ?> <?php echo $prodArrowSvg; ?></span>
+                    </div>
+                </div>
+            </a>
+
+        <?php elseif ($cardStyle === 'card-6') : ?>
+            <a href="<?php echo esc_url($permalink); ?>" class="ese-card ese-card--6">
+                <div class="ese-card--6__head">
+                    <span class="ese-card--6__live"><i></i><?php echo esc_html($prodStatusLabel); ?></span>
+                    <?php if ($cardShowSku) : ?>
+                        <span class="ese-card--6__id" dir="ltr"><?php echo esc_html($sku); ?></span>
+                    <?php endif; ?>
+                </div>
+                <div class="ese-card--6__media">
+                    <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" />
+                </div>
+                <h3 class="ese-card--6__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></h3>
+                <div class="ese-card--6__specs">
+                    <div class="ese-card--6__cell"><span><?php esc_html_e('حفاظت محیطی', 'erfansanat'); ?></span><strong dir="ltr"><?php echo esc_html($cleanIp); ?></strong></div>
+                    <div class="ese-card--6__cell"><span><?php esc_html_e('شرایط سفارش', 'erfansanat'); ?></span><strong><?php echo esc_html($footerBadgeText); ?></strong></div>
+                </div>
+                <div class="ese-card--6__cta">
+                    <div class="ese-card--6__btn">
+                        <span><?php echo esc_html($prodPriceText); ?></span>
+                        <span style="display:inline-flex;align-items:center;gap:4px;"><?php esc_html_e('بررسی فنی', 'erfansanat'); ?> <?php echo $prodArrowSvg; ?></span>
+                    </div>
+                </div>
+            </a>
+
+        <?php elseif ($cardStyle === 'card-9') : ?>
+            <a href="<?php echo esc_url($permalink); ?>" class="ese-card ese-card--9">
+                <div class="ese-card--9__media">
+                    <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" />
+                    <span class="ese-card--9__pill-top"><?php echo esc_html($prodStatusLabel); ?><?php echo ($cardShowIp && !empty($cleanIp)) ? esc_html(' · ' . $cleanIp) : ''; ?></span>
+                </div>
+                <div class="ese-card--9__body">
+                    <h3 class="ese-card--9__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></h3>
+                    <div class="ese-card--9__sub"><?php echo esc_html($prodCatLabel); ?></div>
+                    <div class="ese-card--9__foot">
+                        <span class="ese-card--9__chip"><?php echo esc_html($prodPriceText); ?></span>
+                        <span class="ese-card--9__orb"><?php echo $prodArrowSvg; ?></span>
+                    </div>
+                </div>
+            </a>
+
+        <?php elseif ($cardStyle === 'card-10') : ?>
+            <a href="<?php echo esc_url($permalink); ?>" class="ese-card ese-card--10">
+                <div class="ese-card--10__media">
+                    <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" />
+                    <div class="ese-card--10__curtain">
+                        <div class="ese-card--10__curtain-cta"><?php echo esc_html($prodStatusLabel); ?> <?php echo $prodArrowSvg; ?></div>
+                    </div>
+                </div>
+                <div class="ese-card--10__body">
+                    <div class="ese-card--10__top">
+                        <span class="ese-card__truncate"><?php echo esc_html($prodCatLabel); ?></span>
+                        <?php if ($cardShowIp && !empty($cleanIp)) : ?>
+                            <span dir="ltr"><?php echo esc_html($cleanIp); ?></span>
+                        <?php endif; ?>
+                    </div>
+                    <h3 class="ese-card--10__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></h3>
+                    <div class="ese-card--10__foot">
+                        <span><?php echo $cardShowSku ? esc_html($sku) : esc_html($footerBadgeText); ?></span>
+                        <strong><?php echo esc_html($prodPriceText); ?></strong>
+                    </div>
+                </div>
+            </a>
+
+        <?php else : ?>
+            <!-- Style 1 (card-1): Architectural Clean -->
+            <a href="<?php echo esc_url($permalink); ?>" class="ese-card ese-card--1">
+                <div class="ese-card--1__media">
+                    <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" />
+                    <span class="ese-card--1__badge-tl"><?php echo esc_html($prodStatusLabel); ?></span>
+                    <?php if (!empty($prodCatLabel)) : ?>
+                        <span class="ese-card--1__badge-br ese-card__truncate"><?php echo esc_html($prodCatLabel); ?></span>
+                    <?php endif; ?>
+                    <?php if ($cardShowIp && !empty($cleanIp)) : ?>
+                        <span class="ese-card--1__badge-bl" dir="ltr"><?php echo esc_html($cleanIp); ?></span>
+                    <?php endif; ?>
+                </div>
+                <div class="ese-card--1__body">
+                    <div class="ese-card--1__meta">
+                        <span><?php echo $cardShowSku ? esc_html($sku) : esc_html($prodCatLabel); ?></span>
+                        <?php if ($cardShowRating) : ?>
+                            <span>★ <?php echo esc_html($ratingFormatted); ?></span>
+                        <?php endif; ?>
+                    </div>
+                    <h3 class="ese-card--1__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></h3>
+                    <?php if ($cardShowExcerpt) : ?>
+                        <p class="ese-card--1__desc ese-card__line-clamp-2"><?php echo esc_html($excerpt); ?></p>
+                    <?php endif; ?>
+                    <div class="ese-card--1__foot">
+                        <span class="ese-card--1__price"><?php echo esc_html($prodPriceText); ?></span>
+                        <span style="display:inline-flex;align-items:center;gap:4px;"><?php esc_html_e('جزئیات', 'erfansanat'); ?> <?php echo $prodArrowSvg; ?></span>
+                    </div>
+                </div>
+            </a>
+        <?php endif; ?>
+    </div>
+
+<?php elseif ($isShopCard) : ?>
     <!-- Style Shop: Reference White Card (card-light) -->
     <div class="<?php echo esc_attr($colSpan); ?>" 
          data-product-item="true"

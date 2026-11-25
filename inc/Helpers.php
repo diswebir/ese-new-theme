@@ -83,6 +83,14 @@ if (!function_exists('es_maybe_migrate_options')) {
             }
         }
 
+        if (isset($options['custom_css']) && is_string($options['custom_css']) && $options['custom_css'] !== '' && class_exists('\ErfanSanat\Theme\Core\FontManager')) {
+            $normalizedCss = \ErfanSanat\Theme\Core\FontManager::normalizeLegacyFontUrlsInCss($options['custom_css']);
+            if ($normalizedCss !== $options['custom_css']) {
+                $options['custom_css'] = $normalizedCss;
+                $mutated = true;
+            }
+        }
+
         // Consolidate shadowed legacy keys into canonical schema keys when canonical key is empty/unset
         $shadowMap = [
             'specs_tab_title'        => 'spd_specs',
@@ -175,6 +183,20 @@ if (!function_exists('es_opt')) {
      */
     function es_opt(string $key = '', mixed $default = null): mixed {
         return es_option($key, $default);
+    }
+}
+
+if (!function_exists('es_resolve_card_style')) {
+    /**
+     * Resolve a card style option for a specific section/page, falling back to a global style option.
+     */
+    function es_resolve_card_style(string $contextKey, string $fallbackKey, string $default = 'card-1'): string {
+        $contextVal = function_exists('es_opt') ? (string) es_opt($contextKey, 'inherit') : 'inherit';
+        if ($contextVal !== '' && $contextVal !== 'inherit') {
+            return $contextVal;
+        }
+        $fallbackVal = function_exists('es_opt') ? (string) es_opt($fallbackKey, $default) : $default;
+        return $fallbackVal !== '' ? $fallbackVal : $default;
     }
 }
 
@@ -560,14 +582,17 @@ if (!function_exists('es_resolve_url')) {
             return function_exists('home_url') ? home_url($trimmed) : $trimmed;
         }
 
-        // Asset files inside assets/ or images/
+        // Asset files inside assets/, fonts/, or images/
         if (
             str_starts_with($trimmed, 'images/') ||
+            str_starts_with($trimmed, 'fonts/') ||
             str_starts_with($trimmed, 'assets/') ||
-            preg_match('/\.(jpg|jpeg|png|webp|gif|svg|ico|mp4|webm|pdf|woff2?)$/i', $trimmed)
+            preg_match('/\.(jpg|jpeg|png|webp|gif|svg|ico|mp4|webm|pdf|woff2?|ttf|otf)$/i', $trimmed)
         ) {
             $assetRel = str_starts_with($trimmed, 'assets/') ? substr($trimmed, 7) : $trimmed;
-            if (!str_starts_with($assetRel, 'images/') && !str_contains($assetRel, '/')) {
+            if (preg_match('/\.(woff2?|ttf|otf)$/i', $assetRel) && !str_starts_with($assetRel, 'fonts/') && !str_contains($assetRel, '/')) {
+                $assetRel = 'fonts/' . $assetRel;
+            } elseif (!str_starts_with($assetRel, 'images/') && !str_starts_with($assetRel, 'fonts/') && !str_contains($assetRel, '/')) {
                 $assetRel = 'images/' . $assetRel;
             }
             return es_asset($assetRel);

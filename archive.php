@@ -52,13 +52,19 @@ $archiveDesc  = get_the_archive_description();
             <h2 class="sr-only"><?php esc_html_e('فهرست مطالب آرشیو', 'erfansanat'); ?></h2>
             <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 <?php
+                $arcProjStyle = function_exists('es_resolve_card_style')
+                    ? es_resolve_card_style('archive_search_project_card_style', 'project_card_style', 'card-1')
+                    : 'card-1';
+                $arcProdStyle = function_exists('es_resolve_card_style')
+                    ? es_resolve_card_style('archive_search_product_card_style', 'product_card_style', 'style-1')
+                    : 'style-1';
                 while (have_posts()) :
                     the_post();
                     $postType = get_post_type();
                     if ($postType === 'projects') {
-                        get_template_part('template-parts/cards/card-project');
+                        get_template_part('template-parts/cards/card-project', null, ['style' => $arcProjStyle]);
                     } elseif ($postType === 'product' && function_exists('es_is_wc_active') && es_is_wc_active()) {
-                        get_template_part('template-parts/cards/card-product');
+                        get_template_part('template-parts/cards/card-product', null, ['style' => $arcProdStyle]);
                     } else {
                         get_template_part('template-parts/cards/card-post');
                     }

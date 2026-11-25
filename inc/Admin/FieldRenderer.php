@@ -39,6 +39,9 @@ class FieldRenderer {
      */
     public static function renderField(string $key, array $field, mixed $value, string $prefix = 'es_options'): void {
         $type  = $field['type'] ?? 'text';
+        if ($type === 'custom_fonts') {
+            return;
+        }
         $label = $field['label'] ?? $key;
         $desc  = $field['desc'] ?? '';
 
@@ -234,11 +237,19 @@ class FieldRenderer {
                 break;
 
             default:
+                $dirAttr         = !empty($field['dir']) && $field['dir'] === 'ltr' ? ' dir="ltr"' : '';
+                $extraInputClass = !empty($field['dir']) && $field['dir'] === 'ltr' ? ' es-input--ltr' : '';
+                $placeholderAttr = isset($field['placeholder']) && $field['placeholder'] !== ''
+                    ? ' placeholder="' . esc_attr((string) $field['placeholder']) . '"'
+                    : '';
                 printf(
-                    '<input type="text" id="%s" name="%s" value="%s" class="es-input" />',
+                    '<input type="text" id="%s" name="%s" value="%s" class="es-input%s"%s%s />',
                     esc_attr($id),
                     esc_attr($name),
-                    esc_attr((string) $value)
+                    esc_attr((string) $value),
+                    esc_attr($extraInputClass),
+                    $dirAttr,
+                    $placeholderAttr
                 );
                 break;
         }

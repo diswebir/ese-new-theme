@@ -22,7 +22,7 @@
 | پوشه / ماژول | کلاس‌ها | مسئولیت کلیدی |
 | :--- | :--- | :--- |
 | `inc/Helpers.php` | توابع گلوبال | `es_opt()`، `es_option()`، `es_is_on()`، `es_rows()`، `es_clean_phone()`، `es_fa_num()`، `es_asset()`، `es_maybe_migrate_options()` |
-| `inc/Core/` | `Autoloader`, `Theme`, `AssetManager`, `DeBloat` | بوت‌استرپ قالب، ثبت هوک‌ها، Enqueue شرطی، Preload فونت/LCP و حذف سربار وردپرس |
+| `inc/Core/` | `Autoloader`, `Theme`, `AssetManager`, `DeBloat`, `FontManager` | بوت‌استرپ قالب، ثبت هوک‌ها، Enqueue شرطی، مدیریت متمرکز و قابل‌حمل فونت‌ها، Preload هوشمند و حذف سربار وردپرس |
 | `inc/Admin/` | `ThemeOptions`, `OptionsSchema`, `FieldRenderer`, `SectionManager`, `ProductMetaboxes`, `ProjectMetaboxes`, `TaxonomyMetaboxes`, `SubmissionsManager` | پنل تنظیمات (۱۳ تب / ۴۰۲ فیلد)، مدیریت ۲۵ سکشن ماژولار، متاباکس‌های محصولات/پروژه‌ها/تکسونومی‌ها و مدیریت فرم‌های ارسالی |
 | `inc/Ajax/` | `CartHandler`, `FilterHandler`, `SearchHandler` | همگام‌سازی لحظه‌ای سبد خرید، فیلتر هوشمند ایجکس محصولات/پروژه‌ها و جستجوی زنده ایمن |
 | `inc/Forms/` | `FormHandler` | پردازش ایمن فرم‌های تماس، استعلام قیمت و استخدام همراه با ذخیره در دیتابیس و اعلان ایمیل |
@@ -37,8 +37,8 @@
 ## ۳. اسکیمای تنظیمات و مدیریت سکشن‌ها
 
 - **کلید واحد ذخیره در `wp_options`:** `ese_theme_options` (با میگریشن یک‌باره خودکار از `erfansanat_theme_options`).
-- **۱۳ تب تعریف‌شده در `OptionsSchema.php` (مجموعاً ۴۰۲ فیلد و زیرفیلد):**
-  `general`، `header`، `menus_mega`، `sections_order`، `home_content`، `singles`، `woocommerce`، `pages`، `about_page`، `licenses_page`، `footer`، `seo_scripts`، `more_settings`
+- **۱۴ تب تعریف‌شده در `OptionsSchema.php`:**
+  `general`، `typography`، `header`، `menus_mega`، `sections_order`، `home_content`، `singles`، `woocommerce`، `pages`، `about_page`، `licenses_page`، `footer`، `seo_scripts`، `more_settings`
 - **۲۵ سکشن ثبت‌شده در `SectionManager.php`:**
   - صفحه اصلی (`home`): ۱۵ سکشن در `template-parts/home/section-*.php`
   - برگه درباره ما (`about`): ۵ سکشن در `template-parts/about/section-*.php`

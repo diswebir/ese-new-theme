@@ -2,6 +2,18 @@
 
 تمامی تغییرات مهم و نسخه‌های منتشرشده قالب اختصاصی `ese-new-theme` در این فایل مستند می‌شوند.
 
+## [2.5.1] - 2026-11-25 (سیستم حرفه‌ای و قابل‌حمل مدیریت فونت و تایپوگرافی)
+
+### هسته مدیریت فونت (`FontManager`) و قابل‌حمل بودن مسیرها
+- ایجاد ماژول متمرکز `inc/Core/FontManager.php` و فایل استایل مستقل `assets/css/fonts.css` برای بارگذاری استاندارد و نسبی فونت `Vazirmatn` بدون هیچ‌گونه آدرس هاردکد دامنه یا `file:///`.
+- حذف قواعد `@font-face` تکراری از `assets/css/styles.css` و اتصال متغیرهای تایپوگرافی بخش‌های سایت (`--es-font-body`, `--es-font-heading`, `--es-font-nav`, `--es-font-button`, `--es-font-shop`, `--es-font-price`, `--es-font-prose`, `--es-font-footer`, `--es-font-mono`) در `styles.css` و `woocommerce-custom.css`.
+- افزودن لایه ترمیم خودکار آدرس‌های قدیمی فونت در `custom_css` و میگریشن گزینه‌ها (`normalizeLegacyFontUrlsInCss`) و بهینه‌سازی `outputPreloadHints()` در `AssetManager` برای Preload هوشمند فقط فونت‌های فعال.
+
+### پنل حرفه‌ای «تایپوگرافی و فونت‌ها» در پیشخوان ادمین
+- افزودن تب مستقل `typography` («تایپوگرافی و فونت‌ها») با ۴ زیرپنل: کتابخانه و آپلود فونت، فونت بخش‌های مختلف سایت، فونت کلاس‌ها و سلکتورهای خاص CSS (Repeater ایمن)، و تنظیمات بهینه‌سازی (`font-display`، `tabular-nums` و Preload زیرمجموعه لاتین).
+- پشتیبانی از آپلود فونت متغیر (Variable) و چندوزنی مجزا (`woff2`, `woff`, `ttf`) با بررسی امضای باینری فایل (Magic Bytes) و ذخیره‌سازی مستقیم در `assets/fonts/custom/` با مسیرهای نسبی قابل‌حمل.
+- افزودن سوئیت تست خودکار `tests/FontManagementSystemTest.php` و به‌روزرسانی `tests/GeneralTabSubpanelsTest.php`.
+
 ## [2.5.0] - 2026-11-24 (پاکسازی مخزن، به‌روزرسانی مستندات و آماده‌سازی انتشار)
 
 ### پاکسازی و سازمان‌دهی ساختار

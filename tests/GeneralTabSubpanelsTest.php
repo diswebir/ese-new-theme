@@ -31,12 +31,12 @@ $schema = OptionsSchema::getSchema();
 // 1. Top-level 'colors' tab should be removed
 assertTest('GATE-GEN-01', !isset($schema['colors']), "Top-level 'colors' tab is removed from root schema");
 
-// 2. Top-level 'typography' tab should be removed
-assertTest('GATE-GEN-02', !isset($schema['typography']), "Top-level 'typography' tab is removed from root schema");
+// 2. Top-level 'typography' tab should exist with 4 dedicated subpanels
+assertTest('GATE-GEN-02', isset($schema['typography']) && count($schema['typography']['panels'] ?? []) === 4, "Top-level 'typography' tab exists with 4 subpanels");
 
-// 3. 'general' tab must have exactly 4 subpanels
+// 3. 'general' tab must have 3 subpanels (brand, behavior, colors)
 $generalPanels = $schema['general']['panels'] ?? [];
-assertTest('GATE-GEN-03', count($generalPanels) === 4, "Tab 'general' contains exactly 4 subpanels (found: " . count($generalPanels) . ")");
+assertTest('GATE-GEN-03', count($generalPanels) === 3, "Tab 'general' contains 3 subpanels (found: " . count($generalPanels) . ")");
 
 // 4. Panel 1: Brand & Logo
 $pBrand = $generalPanels[0] ?? [];
@@ -53,12 +53,13 @@ $requiredColorFields = ['color_primary', 'color_primary_dark', 'color_primary_li
 $hasAllColors = empty(array_diff($requiredColorFields, $colorFields));
 assertTest('GATE-GEN-06', ($pColors['id'] ?? '') === 'colors' && ($pColors['icon'] ?? '') === 'dashicons-art' && $hasAllColors, "Subpanel 3 has id 'colors', dashicons-art, and all required color fields");
 
-// 7. Panel 4: Typography
-$pTypo = $generalPanels[3] ?? [];
+// 7. Dedicated Typography tab section_typography panel
+$typoPanels = $schema['typography']['panels'] ?? [];
+$pTypo = $typoPanels[1] ?? [];
 $typoFields = array_keys($pTypo['fields'] ?? []);
 $requiredTypoFields = ['font_family', 'base_font_size'];
 $hasAllTypo = empty(array_diff($requiredTypoFields, $typoFields));
-assertTest('GATE-GEN-07', ($pTypo['id'] ?? '') === 'typography' && ($pTypo['icon'] ?? '') === 'dashicons-editor-textcolor' && $hasAllTypo, "Subpanel 4 has id 'typography', dashicons-editor-textcolor, and all required font fields");
+assertTest('GATE-GEN-07', ($pTypo['id'] ?? '') === 'section_typography' && ($schema['typography']['icon'] ?? '') === 'dashicons-editor-textcolor' && $hasAllTypo, "Typography tab has section_typography panel, dashicons-editor-textcolor, and all required font fields");
 
 // 8. Defaults integrity
 $defaults = OptionsSchema::getDefaults();
@@ -66,6 +67,12 @@ $allDefaultsPresent = isset($defaults['color_primary']) && isset($defaults['font
 assertTest('GATE-GEN-08', $allDefaultsPresent, "OptionsSchema::getDefaults() retains color, typography, and general defaults");
 
 // 9. Render check: Segmented pills in ThemeOptions
+if (function_exists('wp_set_current_user')) {
+    $admins = get_users(['role' => 'administrator', 'number' => 1, 'fields' => 'ID']);
+    if (!empty($admins)) {
+        wp_set_current_user((int) $admins[0]);
+    }
+}
 ob_start();
 $themeOptions = new ThemeOptions();
 $themeOptions->renderDashboardView();
@@ -74,8 +81,8 @@ $output = ob_get_clean();
 $hasPillBrand = str_contains($output, 'data-subpanel="brand"');
 $hasPillBehavior = str_contains($output, 'data-subpanel="behavior"');
 $hasPillColors = str_contains($output, 'data-subpanel="colors"');
-$hasPillTypo = str_contains($output, 'data-subpanel="typography"');
-assertTest('GATE-GEN-09', $hasPillBrand && $hasPillBehavior && $hasPillColors && $hasPillTypo, "Dashboard renders segmented pill buttons for brand, behavior, colors, and typography under general tab");
+$hasPillTypo = str_contains($output, 'data-subpanel="section_typography"');
+assertTest('GATE-GEN-09', $hasPillBrand && $hasPillBehavior && $hasPillColors && $hasPillTypo, "Dashboard renders segmented pill buttons for general and typography subpanels");
 
 echo "\nSummary: {$passed} Passed, {$failed} Failed.\n";
 if ($failed > 0) {

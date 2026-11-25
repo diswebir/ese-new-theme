@@ -52,6 +52,9 @@ $prodQuery = new \WP_Query([
 
         <div class="mt-8 sm:mt-10 grid grid-cols-1 gap-4 sm:gap-5 sm:grid-cols-2 lg:grid-cols-4">
             <?php
+            $homeProdCardStyle = function_exists('es_resolve_card_style')
+                ? es_resolve_card_style('home_products_card_style', 'product_card_style', 'style-1')
+                : 'style-1';
             if ($prodQuery->have_posts()) :
                 $idx = 0;
                 while ($prodQuery->have_posts()) : $prodQuery->the_post();
@@ -59,6 +62,7 @@ $prodQuery = new \WP_Query([
                     $delay = number_format(0.04 + ($idx * 0.04), 2);
                     get_template_part('template-parts/cards/card-product', null, [
                         'id'       => get_the_ID(),
+                        'style'    => $homeProdCardStyle,
                         'col_span' => $colSpan,
                         'delay'    => $delay,
                     ]);
@@ -69,6 +73,7 @@ $prodQuery = new \WP_Query([
                 // Static mirror fallbacks
                 get_template_part('template-parts/cards/card-product', null, [
                     'id'        => 0,
+                    'style'     => $homeProdCardStyle,
                     'title'     => 'درختان نوری هوشمند',
                     'subtitle'  => 'مدل‌های دلسا · آرتام · آتریسا · ایلومینا',
                     'image'     => es_asset('images/light-tree.jpg'),

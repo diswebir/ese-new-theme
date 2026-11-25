@@ -12,6 +12,9 @@ $projQuery = new \WP_Query([
     'posts_per_page' => 5,
     'post_status'    => 'publish',
 ]);
+$homeProjCardStyle = function_exists('es_resolve_card_style')
+    ? es_resolve_card_style('home_projects_card_style', 'project_card_style', 'card-1')
+    : 'card-1';
 ?>
 <section aria-label="گالری نمونه‌کارها و پروژه‌های اجراشده عرفان صنعت" class="relative z-10 mx-auto max-w-[1300px] px-4 pt-2 pb-12 sm:px-6 sm:pb-16 lg:px-8">
     <div class="flex flex-col items-start justify-between gap-4 rounded-2xl border border-slate-200/85 bg-white p-5 sm:flex-row sm:items-center sm:p-6">
@@ -45,13 +48,14 @@ $projQuery = new \WP_Query([
         <?php
         if ($projQuery->have_posts()) :
             while ($projQuery->have_posts()) : $projQuery->the_post();
-                get_template_part('template-parts/cards/card-project', null, ['id' => get_the_ID()]);
+                get_template_part('template-parts/cards/card-project', null, ['id' => get_the_ID(), 'style' => $homeProjCardStyle]);
             endwhile;
             wp_reset_postdata();
         else :
             // Static fallbacks
             get_template_part('template-parts/cards/card-project', null, [
                 'id'          => 0,
+                'style'       => $homeProjCardStyle,
                 'title'       => 'اجرای پروژه نیم هرم نوری اهواز',
                 'type'        => 'المان‌های نورانی',
                 'city'        => 'اهواز',
@@ -61,6 +65,7 @@ $projQuery = new \WP_Query([
             ]);
             get_template_part('template-parts/cards/card-project', null, [
                 'id'          => 0,
+                'style'       => $homeProjCardStyle,
                 'title'       => 'نورپردازی میدان شهدای جهان اسلام اصفهان',
                 'type'        => 'نورپردازی میدان',
                 'city'        => 'اصفهان',
@@ -70,6 +75,7 @@ $projQuery = new \WP_Query([
             ]);
             get_template_part('template-parts/cards/card-project', null, [
                 'id'          => 0,
+                'style'       => $homeProjCardStyle,
                 'title'       => 'تونل نوری نیم‌آرک استان البرز',
                 'type'        => 'تونل نوری',
                 'city'        => 'استان البرز',
@@ -79,6 +85,7 @@ $projQuery = new \WP_Query([
             ]);
             get_template_part('template-parts/cards/card-project', null, [
                 'id'          => 0,
+                'style'       => $homeProjCardStyle,
                 'title'       => 'تونل نوری ۹۰ درجه استان البرز',
                 'type'        => 'تونل نوری',
                 'city'        => 'استان البرز',
@@ -88,6 +95,7 @@ $projQuery = new \WP_Query([
             ]);
             get_template_part('template-parts/cards/card-project', null, [
                 'id'          => 0,
+                'style'       => $homeProjCardStyle,
                 'title'       => 'تونل قلبی شهدای خورسند',
                 'type'        => 'تونل نوری',
                 'city'        => 'خورسند',
@@ -115,15 +123,15 @@ $projQuery = new \WP_Query([
         ]);
         if ($tunnelQuery->have_posts()) :
             while ($tunnelQuery->have_posts()) : $tunnelQuery->the_post();
-                get_template_part('template-parts/cards/card-project', null, ['id' => get_the_ID()]);
+                get_template_part('template-parts/cards/card-project', null, ['id' => get_the_ID(), 'style' => $homeProjCardStyle]);
             endwhile;
             wp_reset_postdata();
         else :
             get_template_part('template-parts/cards/card-project', null, [
-                'id' => 0, 'title' => 'تونل نوری نیم‌آرک استان البرز', 'type' => 'تونل نوری', 'city' => 'استان البرز', 'finish_time' => '۱۴۰۲', 'image' => es_asset('images/light-tunnel.jpg'), 'permalink' => home_url('/projects/half-arch-tunnel-alborz/'),
+                'id' => 0, 'style' => $homeProjCardStyle, 'title' => 'تونل نوری نیم‌آرک استان البرز', 'type' => 'تونل نوری', 'city' => 'استان البرز', 'finish_time' => '۱۴۰۲', 'image' => es_asset('images/light-tunnel.jpg'), 'permalink' => home_url('/projects/half-arch-tunnel-alborz/'),
             ]);
             get_template_part('template-parts/cards/card-project', null, [
-                'id' => 0, 'title' => 'المان درخت نوری آرتام دو طبقه', 'type' => 'درخت نوری', 'city' => 'اصفهان', 'finish_time' => '۱۴۰۴', 'image' => es_asset('images/light-tree.jpg'), 'permalink' => home_url('/projects/artam-tree-midan/'),
+                'id' => 0, 'style' => $homeProjCardStyle, 'title' => 'المان درخت نوری آرتام دو طبقه', 'type' => 'درخت نوری', 'city' => 'اصفهان', 'finish_time' => '۱۴۰۴', 'image' => es_asset('images/light-tree.jpg'), 'permalink' => home_url('/projects/artam-tree-midan/'),
             ]);
         endif;
         ?>
@@ -145,12 +153,12 @@ $projQuery = new \WP_Query([
         ]);
         if ($urbanQuery->have_posts()) :
             while ($urbanQuery->have_posts()) : $urbanQuery->the_post();
-                get_template_part('template-parts/cards/card-project', null, ['id' => get_the_ID()]);
+                get_template_part('template-parts/cards/card-project', null, ['id' => get_the_ID(), 'style' => $homeProjCardStyle]);
             endwhile;
             wp_reset_postdata();
         else :
             get_template_part('template-parts/cards/card-project', null, [
-                'id' => 0, 'title' => 'نورپردازی میدان شهدای جهان اسلام اصفهان', 'type' => 'نورپردازی میدان', 'city' => 'اصفهان', 'finish_time' => '۱۴۰۱', 'image' => es_asset('images/light-sphere.jpg'), 'permalink' => home_url('/projects/esfahan-shohada-square/'),
+                'id' => 0, 'style' => $homeProjCardStyle, 'title' => 'نورپردازی میدان شهدای جهان اسلام اصفهان', 'type' => 'نورپردازی میدان', 'city' => 'اصفهان', 'finish_time' => '۱۴۰۱', 'image' => es_asset('images/light-sphere.jpg'), 'permalink' => home_url('/projects/esfahan-shohada-square/'),
             ]);
         endif;
         ?>

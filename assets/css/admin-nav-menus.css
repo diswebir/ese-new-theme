@@ -22,7 +22,7 @@
     font-weight: 700;
     cursor: pointer;
     text-align: right;
-    font-family: inherit;
+    font-family: var(--es-admin-font, inherit);
 }
 
 .es-menu-meta-toggle:hover {

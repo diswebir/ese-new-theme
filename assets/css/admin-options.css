@@ -1803,3 +1803,219 @@ body.wp-admin #wpadminbar,
     display: flex;
     justify-content: flex-end;
 }
+
+/* ==========================================================================
+   Font Studio & Typography Manager UI
+   ========================================================================== */
+.es-font-studio {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.es-font-library-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 14px;
+}
+
+.es-font-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.es-font-card:hover {
+    border-color: #10b981;
+    box-shadow: 0 6px 18px -6px rgba(4, 120, 87, 0.14);
+}
+
+.es-font-card__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.es-font-card__title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.es-font-card__family {
+    display: inline-block;
+    margin-top: 4px;
+    font-size: 11px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: #047857;
+    background: #ecfdf5;
+    padding: 2px 8px;
+    border-radius: 6px;
+    direction: ltr;
+}
+
+.es-font-card__badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #475569;
+    white-space: nowrap;
+}
+
+.es-font-card__badge--custom {
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.es-font-preview-box {
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 15px;
+    line-height: 1.8;
+    color: #1e293b;
+}
+
+.es-font-preview-box__en {
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 4px;
+    direction: ltr;
+    text-align: left;
+}
+
+.es-font-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    font-size: 11px;
+    color: #64748b;
+}
+
+.es-font-weight-pill {
+    background: #f1f5f9;
+    color: #334155;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-weight: 700;
+    font-size: 11px;
+}
+
+.es-font-card__actions {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 6px;
+    border-top: 1px solid #f1f5f9;
+}
+
+.es-font-upload-form {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.es-font-upload-form__title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 800;
+    color: #065f46;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.es-font-upload-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+}
+
+.es-font-mode-switch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.es-font-mode-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 12px;
+}
+
+.es-font-weight-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 10px;
+}
+
+.es-font-weight-slot {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.es-font-weight-slot__title {
+    font-size: 12px;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.es-font-file-input-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+}
+
+.es-font-file-input-row label {
+    font-weight: 700;
+    color: #475569;
+    min-width: 48px;
+}
+
+.es-font-upload-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.es-font-upload-status {
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.es-font-upload-status.is-success {
+    color: #047857;
+}
+
+.es-font-upload-status.is-error {
+    color: #dc2626;
+}

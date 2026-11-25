@@ -500,9 +500,12 @@ while (have_posts()) :
 
             <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 <?php
+                $spProjStyle = function_exists('es_resolve_card_style')
+                    ? es_resolve_card_style('sp_projects_card_style', 'project_card_style', 'card-1')
+                    : 'card-1';
                 while ($projectsQuery->have_posts()) :
                     $projectsQuery->the_post();
-                    get_template_part('template-parts/cards/card-project');
+                    get_template_part('template-parts/cards/card-project', null, ['style' => $spProjStyle]);
                 endwhile;
                 wp_reset_postdata();
                 ?>
@@ -546,9 +549,12 @@ while (have_posts()) :
 
                 <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     <?php
+                    $spRelatedStyle = function_exists('es_resolve_card_style')
+                        ? es_resolve_card_style('sp_related_products_card_style', 'product_card_style', 'style-1')
+                        : 'style-1';
                     while ($relatedProductsQuery->have_posts()) :
                         $relatedProductsQuery->the_post();
-                        get_template_part('template-parts/cards/card-product');
+                        get_template_part('template-parts/cards/card-product', null, ['style' => $spRelatedStyle]);
                     endwhile;
                     wp_reset_postdata();
                     ?>

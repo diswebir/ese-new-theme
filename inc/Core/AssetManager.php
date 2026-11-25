@@ -33,6 +33,21 @@ class AssetManager {
      * Enqueue stylesheets and scripts for the frontend.
      */
     public function enqueueFrontendAssets(): void {
+        $styleDeps = [];
+
+        if (FontManager::isVazirmatnUsed()) {
+            $fontsCssFile = get_theme_file_path('assets/css/fonts.css');
+            $fontsCssVer  = file_exists($fontsCssFile) ? (string) filemtime($fontsCssFile) : ERFAN_SANAT_VERSION;
+
+            wp_enqueue_style(
+                'erfansanat-fonts',
+                get_theme_file_uri('assets/css/fonts.css'),
+                [],
+                $fontsCssVer
+            );
+            $styleDeps[] = 'erfansanat-fonts';
+        }
+
         // Enqueue compiled main stylesheet
         $cssFile    = ERFAN_SANAT_DIR . '/assets/css/styles.css';
         $cssVersion = file_exists($cssFile) ? (string) filemtime($cssFile) : ERFAN_SANAT_VERSION;
@@ -40,7 +55,7 @@ class AssetManager {
         wp_enqueue_style(
             'erfansanat-styles',
             ERFAN_SANAT_ASSETS . '/css/styles.css',
-            [],
+            $styleDeps,
             $cssVersion
         );
 
@@ -118,7 +133,7 @@ class AssetManager {
         }
 
         // Enqueue custom WooCommerce / Projects styles & homepage theme customizations
-        $isProjects = is_post_type_archive('projects') || is_tax('project_type') || is_tax('city');
+        $isProjects = is_post_type_archive('projects') || is_tax('project_type') || is_tax('city') || is_singular('projects');
         $isWc = (function_exists('is_woocommerce') && is_woocommerce())
              || (function_exists('is_product') && is_product())
              || (function_exists('is_cart') && is_cart())
@@ -126,7 +141,9 @@ class AssetManager {
              || (function_exists('is_account_page') && is_account_page())
              || $isProjects
              || is_front_page()
-             || is_home();
+             || is_home()
+             || is_search()
+             || is_archive();
 
         if ($isWc) {
             $wcCssFile = ERFAN_SANAT_DIR . '/assets/css/woocommerce-custom.css';
@@ -150,15 +167,10 @@ class AssetManager {
      * Output resource preload hints in wp_head for key webfonts and LCP image.
      */
     public function outputPreloadHints(): void {
-        // Preload WOFF2 webfonts
+        // Preload active WOFF2 webfonts dynamically based on configured typography
         $preloadFonts = function_exists('es_is_on') ? es_is_on('perf_preload_fonts', true) : true;
         if ($preloadFonts) {
-            $fonts = [
-                'vazirmatn-arabic.woff2',
-                'vazirmatn-latin.woff2',
-            ];
-            foreach ($fonts as $font) {
-                $fontUrl = ERFAN_SANAT_ASSETS . '/fonts/' . $font;
+            foreach (FontManager::getPreloadFontItems() as $fontUrl) {
                 echo '<link rel="preload" href="' . esc_url($fontUrl) . '" as="font" type="font/woff2" crossorigin>' . "\n";
             }
         }
