@@ -87,17 +87,17 @@ if (preg_match('/\.ese-corner-notch\s*\{([^}]*)\}/s', $cssContent, $mMobile)) {
         $r  = (int) $mr[1];
         $fh = (int) $mfh[1];
         $fv = (int) $mfv[1];
-        $mobileOk = ($h > 2) && ($r + $fh <= $h - 2) && ($fv > 0);
+        $mobileOk = ($h > 2) && ($r + $fh <= $h - 2) && ($r === $fh) && ($fh === $fv) && ($r <= 20);
     }
 }
 
 assertNotchTest(
     $mobileOk,
-    'CNG-04: Mobile .ese-corner-notch satisfies R_corner + R_h_fillet <= H_visible (H_box - 2)',
+    'CNG-04: Mobile .ese-corner-notch uses uniform gentle radius (R === fh === fv <= 20) and R + fh <= H_visible',
     $passed
 );
 
-// 5. Mathematical invariant on desktop (>=640px): R_corner + R_h_fillet <= H_box - 2
+// 5. Mathematical invariant on desktop (>=640px): R_corner + R_h_fillet <= H_box - 2 and uniform gentle radius
 $desktopOk = false;
 if (preg_match('/@media\s*\(\s*min-width:\s*640px\s*\)\s*\{\s*\.ese-corner-notch\s*\{([^}]*)\}/s', $cssContent, $mDesktop)) {
     $block = $mDesktop[1];
@@ -111,13 +111,13 @@ if (preg_match('/@media\s*\(\s*min-width:\s*640px\s*\)\s*\{\s*\.ese-corner-notch
         $r  = (int) $mr[1];
         $fh = (int) $mfh[1];
         $fv = (int) $mfv[1];
-        $desktopOk = ($h > 2) && ($r + $fh <= $h - 2) && ($fv > 0);
+        $desktopOk = ($h > 2) && ($r + $fh <= $h - 2) && ($r === $fh) && ($fh === $fv) && ($r <= 20);
     }
 }
 
 assertNotchTest(
     $desktopOk,
-    'CNG-05: Desktop (>=640px) .ese-corner-notch satisfies R_corner + R_h_fillet <= H_visible (H_box - 2)',
+    'CNG-05: Desktop (>=640px) .ese-corner-notch uses uniform gentle radius (R === fh === fv <= 20) and R + fh <= H_visible',
     $passed
 );
 
