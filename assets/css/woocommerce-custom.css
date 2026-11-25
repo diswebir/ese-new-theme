@@ -1625,6 +1625,24 @@ section#home {
     }
 }
 
+/* Province buttons: fitted to content width, never stretched right-to-left */
+[data-home1-hero-frame="true"] [role="tablist"] {
+    width: -moz-max-content !important;
+    width: max-content !important;
+    max-width: calc(100% - 1rem) !important;
+    margin-inline: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+}
+
+@media (min-width: 1024px) {
+    [data-home1-hero-frame="true"] [role="tablist"] {
+        left: 1.25rem !important;
+        right: auto !important;
+        margin-inline: 0 !important;
+    }
+}
+
 @media (max-width: 639.98px) {
     [data-home1-hero-frame="true"] {
         min-height: 470px;
@@ -1634,8 +1652,6 @@ section#home {
     [data-home1-hero-frame="true"] [role="tablist"] {
         bottom: 3.75rem !important; /* 60px above bottom edge */
         padding: 0.25rem 0.5rem !important;
-        max-width: calc(100% - 1rem) !important;
-        margin-inline: auto !important;
         -webkit-overflow-scrolling: touch;
     }
 
