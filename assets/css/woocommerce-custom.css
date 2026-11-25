@@ -1604,6 +1604,7 @@ section#home {
     [data-home1-bottom-tab="true"] {
         border-top-left-radius: 1.35rem !important;
         border-top-right-radius: 1.35rem !important;
+        padding-top: 0.875rem;
     }
 
     [data-home1-bottom-fillet="true"] {
@@ -1646,9 +1647,315 @@ section#home {
         border-top-right-radius: 1.15rem !important;
     }
 
-    /* Refined top notch on mobile: soft shadow & clean fit */
-    [data-home1-overlay-item="true"] .rounded-bl-[1.75rem] {
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    /* Seamless top notch on mobile matching static cutout */
+    [data-home1-overlay-item="true"] .rounded-bl-\[1\.75rem\] {
+        box-shadow: none;
+    }
+}
+
+/* ==========================================================================
+   Homepage Hero - Organic S-Curve Glassmorphic Branding Notch
+   ========================================================================== */
+.ese-hero-glass-notch {
+    --ese-f: 36px;
+    --ese-bl: 1.85rem;
+    --ese-tr: calc(2.25rem + 1px);
+    position: relative;
+    width: max-content;
+    min-width: 248px;
+    max-width: min(84vw, 330px);
+    padding: 0.72rem 0.95rem 0.88rem 1rem;
+    filter: drop-shadow(0 16px 32px rgba(2, 6, 23, 0.22));
+}
+
+@media (min-width: 640px) {
+    .ese-hero-glass-notch {
+        --ese-bl: 2.25rem;
+        --ese-tr: calc(2.75rem + 1px);
+        min-width: 315px;
+        max-width: min(82vw, 398px);
+        padding: 0.88rem 1.3rem 1.05rem 1.35rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .ese-hero-glass-notch {
+        --ese-bl: 2.45rem;
+        min-width: 360px;
+        max-width: 444px;
+        padding: 0.95rem 1.45rem 1.15rem 1.5rem;
+    }
+}
+
+.ese-hero-glass-notch__bg {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: calc(100% + var(--ese-f));
+    height: calc(100% + var(--ese-f));
+    pointer-events: none;
+    z-index: 0;
+    background: linear-gradient(
+        150deg,
+        rgba(255, 255, 255, 0.88) 0%,
+        rgba(250, 252, 251, 0.80) 52%,
+        rgba(240, 253, 248, 0.84) 100%
+    );
+    backdrop-filter: blur(28px) saturate(180%) brightness(1.08);
+    -webkit-backdrop-filter: blur(28px) saturate(180%) brightness(1.08);
+
+    /* Single unified alpha mask preserving main rounded rect + both 36px concave fillets */
+    -webkit-mask-image:
+        radial-gradient(circle var(--ese-f) at 0 var(--ese-f), transparent calc(var(--ese-f) - 0.5px), #000 calc(var(--ese-f) + 0.5px)),
+        radial-gradient(circle var(--ese-f) at 0 var(--ese-f), transparent calc(var(--ese-f) - 0.5px), #000 calc(var(--ese-f) + 0.5px)),
+        linear-gradient(#000, #000),
+        linear-gradient(#000, #000),
+        linear-gradient(#000, #000),
+        linear-gradient(#000, #000),
+        radial-gradient(circle var(--ese-tr) at 0 100%, #000 calc(var(--ese-tr) - 0.5px), transparent calc(var(--ese-tr) + 0.5px)),
+        radial-gradient(circle var(--ese-bl) at 100% 0, #000 calc(var(--ese-bl) - 0.5px), transparent calc(var(--ese-bl) + 0.5px));
+    -webkit-mask-position:
+        left 0 top 0,
+        right 0 bottom 0,
+        left calc(var(--ese-f) + var(--ese-bl) - 1px) top 0,
+        left var(--ese-f) top calc(var(--ese-tr) - 1px),
+        left var(--ese-f) top 0,
+        right 0 top calc(var(--ese-tr) - 1px),
+        right 0 top 0,
+        left var(--ese-f) bottom var(--ese-f);
+    -webkit-mask-size:
+        var(--ese-f) var(--ese-f),
+        var(--ese-f) var(--ese-f),
+        calc(100% - var(--ese-f) - var(--ese-bl) - var(--ese-tr) + 2px) calc(100% - var(--ese-f)),
+        calc(100% - var(--ese-f)) calc(100% - var(--ese-f) - var(--ese-tr) - var(--ese-bl) + 2px),
+        calc(var(--ese-bl) + 1px) calc(100% - var(--ese-f) - var(--ese-bl) + 1px),
+        calc(var(--ese-tr) + 1px) calc(100% - var(--ese-f) - var(--ese-tr) + 1px),
+        var(--ese-tr) var(--ese-tr),
+        var(--ese-bl) var(--ese-bl);
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-composite: source-over;
+
+    mask-image:
+        radial-gradient(circle var(--ese-f) at 0 var(--ese-f), transparent calc(var(--ese-f) - 0.5px), #000 calc(var(--ese-f) + 0.5px)),
+        radial-gradient(circle var(--ese-f) at 0 var(--ese-f), transparent calc(var(--ese-f) - 0.5px), #000 calc(var(--ese-f) + 0.5px)),
+        linear-gradient(#000, #000),
+        linear-gradient(#000, #000),
+        linear-gradient(#000, #000),
+        linear-gradient(#000, #000),
+        radial-gradient(circle var(--ese-tr) at 0 100%, #000 calc(var(--ese-tr) - 0.5px), transparent calc(var(--ese-tr) + 0.5px)),
+        radial-gradient(circle var(--ese-bl) at 100% 0, #000 calc(var(--ese-bl) - 0.5px), transparent calc(var(--ese-bl) + 0.5px));
+    mask-position:
+        left 0 top 0,
+        right 0 bottom 0,
+        left calc(var(--ese-f) + var(--ese-bl) - 1px) top 0,
+        left var(--ese-f) top calc(var(--ese-tr) - 1px),
+        left var(--ese-f) top 0,
+        right 0 top calc(var(--ese-tr) - 1px),
+        right 0 top 0,
+        left var(--ese-f) bottom var(--ese-f);
+    mask-size:
+        var(--ese-f) var(--ese-f),
+        var(--ese-f) var(--ese-f),
+        calc(100% - var(--ese-f) - var(--ese-bl) - var(--ese-tr) + 2px) calc(100% - var(--ese-f)),
+        calc(100% - var(--ese-f)) calc(100% - var(--ese-f) - var(--ese-tr) - var(--ese-bl) + 2px),
+        calc(var(--ese-bl) + 1px) calc(100% - var(--ese-f) - var(--ese-bl) + 1px),
+        calc(var(--ese-tr) + 1px) calc(100% - var(--ese-f) - var(--ese-tr) + 1px),
+        var(--ese-tr) var(--ese-tr),
+        var(--ese-bl) var(--ese-bl);
+    mask-repeat: no-repeat;
+    mask-composite: add;
+}
+
+/* Luminous glass highlight along inner curvature */
+.ese-hero-glass-notch__rim {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    border-bottom-left-radius: var(--ese-bl);
+    border-top-right-radius: var(--ese-tr);
+    box-shadow: none;
+}
+
+.ese-hero-glass-fillet {
+    position: absolute;
+    width: var(--ese-f);
+    height: var(--ese-f);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.ese-hero-glass-fillet--left {
+    left: calc(var(--ese-f) * -1);
+    top: 0;
+}
+
+.ese-hero-glass-fillet--bottom {
+    bottom: calc(var(--ese-f) * -1);
+    right: 0;
+}
+
+.ese-hero-glass-notch__inner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.ese-hero-glass-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    align-self: flex-start;
+    margin-bottom: 0.42rem;
+    padding: 0.22rem 0.68rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    box-shadow: 0 3px 10px -4px rgba(6, 78, 59, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    font-size: 0.65rem;
+    font-weight: 800;
+    color: #065f46;
+    line-height: 1.4;
+}
+
+@media (min-width: 640px) {
+    .ese-hero-glass-kicker {
+        font-size: 0.72rem;
+        padding: 0.24rem 0.76rem;
+    }
+}
+
+.ese-hero-glass-kicker__dot {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 999px;
+    background-color: #059669;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+    flex-shrink: 0;
+}
+
+@keyframes eseHeroShimmer {
+    0% {
+        background-position: 200% center;
+    }
+    100% {
+        background-position: -200% center;
+    }
+}
+
+.ese-hero-glass-title {
+    margin: 0;
+    text-align: right;
+    font-size: 1.12rem;
+    font-weight: 900;
+    line-height: 1.28;
+    letter-spacing: -0.025em;
+    background: linear-gradient(
+        90deg,
+        #047857 0%,
+        #059669 20%,
+        #10b981 38%,
+        #6ee7b7 50%,
+        #10b981 62%,
+        #059669 80%,
+        #047857 100%
+    );
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    animation: eseHeroShimmer 3.5s linear infinite;
+    filter: drop-shadow(0 2px 10px rgba(16, 185, 129, 0.28));
+}
+
+@media (min-width: 640px) {
+    .ese-hero-glass-title {
+        font-size: 1.38rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .ese-hero-glass-title {
+        font-size: 1.58rem;
+    }
+}
+
+.ese-hero-glass-pill {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    width: 100%;
+    margin-top: 0.45rem;
+    padding: 0.32rem 0.65rem;
+    border-radius: 0.75rem;
+    background: rgba(255, 255, 255, 0.52);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 4px 12px -6px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+@media (min-width: 640px) {
+    .ese-hero-glass-pill {
+        padding: 0.38rem 0.75rem;
+        border-radius: 0.85rem;
+    }
+}
+
+.ese-hero-glass-pill__bar {
+    position: absolute;
+    right: 0.38rem;
+    top: 0.38rem;
+    bottom: 0.38rem;
+    width: 2.5px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+}
+
+.ese-hero-glass-pill__text {
+    padding-right: 0.5rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+    color: #334155;
+}
+
+@media (min-width: 640px) {
+    .ese-hero-glass-pill__text {
+        font-size: 0.78rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .ese-hero-glass-pill__text {
+        font-size: 0.82rem;
+        white-space: nowrap;
+    }
+}
+
+.ese-hero-glass-pill__badge {
+    display: none;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    padding: 0.15rem 0.42rem;
+    border-radius: 0.45rem;
+    background: linear-gradient(135deg, #059669 0%, #065f46 100%);
+    color: #ffffff;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    box-shadow: 0 2px 6px -1px rgba(4, 120, 87, 0.35);
+}
+
+@media (min-width: 640px) {
+    .ese-hero-glass-pill__badge {
+        display: inline-flex;
     }
 }
 
