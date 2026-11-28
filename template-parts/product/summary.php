@@ -194,6 +194,7 @@ $cartUrl             = function_exists('wc_get_cart_url') ? wc_get_cart_url() : 
         </div>
     </div>
 
+    <?php if (!function_exists('es_is_on') || es_is_on('spd_bento_dock_enabled', true)) : ?>
     <!-- Card B: Detached Guarantee Bento Dock -->
     <div class="ese-pdp-bento-dock">
         <div class="ese-pdp-dock-item">
@@ -218,4 +219,5 @@ $cartUrl             = function_exists('wc_get_cart_url') ? wc_get_cart_url() : 
             <span class="ese-pdp-dock-sub">تحویل به پروژه</span>
         </div>
     </div>
+    <?php endif; ?>
 </div>

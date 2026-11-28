@@ -9,6 +9,8 @@ defined('ABSPATH') || exit;
 
 get_header();
 
+if (!function_exists('es_elementor_do_location') || !es_elementor_do_location('archive')) :
+
 $isTypeTax = is_tax('project_type');
 $isCityTax = is_tax('city');
 $currentTerm = ($isTypeTax || $isCityTax) ? get_queried_object() : null;
@@ -221,6 +223,7 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query()));
 
 <main id="main-content" class="min-h-screen bg-slate-50/50">
 
+    <?php if (!function_exists('es_is_on') || es_is_on('arc_prj_hero_enabled', true)) : ?>
     <!-- Section 1: Hero Banner & Breadcrumbs -->
     <section class="relative overflow-hidden bg-[#f8fafc] pb-8 pt-28 lg:pb-12 lg:pt-36 <?php echo !empty($bgImage) ? 'bg-cover bg-center text-white' : ''; ?>" <?php echo !empty($bgImage) ? 'style="background-image: linear-gradient(to bottom, rgba(15, 23, 42, 0.75), rgba(15, 23, 42, 0.9)), url(' . esc_url($bgImage) . ');"' : ''; ?>>
         <div aria-hidden="true" class="pointer-events-none absolute inset-0">
@@ -273,11 +276,13 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query()));
             </div>
         </div>
     </section>
+    <?php endif; ?>
 
     <!-- Section 2: Archive & Projects Grid with Smart Dropdown Sidebar (Design 2) -->
     <section id="archive" class="mx-auto max-w-7xl scroll-mt-24 px-5 py-12 lg:px-8 lg:py-16" data-projects-archive="true">
         <div class="grid items-start gap-8 lg:grid-cols-12">
 
+            <?php if (!function_exists('es_is_on') || es_is_on('arc_prj_filters_enabled', true)) : ?>
             <!-- Sidebar Filters (Desktop - Design 2) -->
             <aside aria-label="فیلتر و دسته‌بندی پروژه‌ها" class="hidden lg:col-span-4 lg:block xl:col-span-3">
                 <div class="sticky top-28 space-y-5 rounded-[1.75rem] border border-slate-200/90 bg-white p-5 shadow-xs">
@@ -473,9 +478,10 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query()));
 
                 </div>
             </aside>
+            <?php endif; ?>
 
             <!-- Main Project Grid & Content -->
-            <div class="lg:col-span-8 xl:col-span-9 space-y-8">
+            <div class="<?php echo (!function_exists('es_is_on') || es_is_on('arc_prj_filters_enabled', true)) ? 'lg:col-span-8 xl:col-span-9' : 'lg:col-span-12'; ?> space-y-8">
 
                 <!-- Mobile Filter Trigger Bar (Visible only on mobile/tablet) -->
                 <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs lg:hidden">
@@ -991,4 +997,5 @@ document.addEventListener('DOMContentLoaded', function() {
 </script>
 
 <?php
+endif;
 get_footer();

@@ -43,8 +43,12 @@ $prodQuery = new \WP_Query([
                 </div>
             </div>
             <div class="shrink-0" custom="0.12">
-                <a href="<?php echo esc_url(es_get_page_url('shop')); ?>" class="group inline-flex items-center gap-2 rounded-2xl border border-slate-200/90 bg-white px-5 py-3 text-xs font-black text-slate-800 shadow-2xs transition-all hover:border-emerald-600 hover:text-emerald-700 hover:shadow-xs">
-                    <span><?php esc_html_e('مشاهده کاتالوگ و تمام محصولات', 'erfansanat'); ?></span>
+                <?php
+                $featBtnText = function_exists('es_opt') ? es_opt('featured_btn_text', __('مشاهده کاتالوگ و تمام محصولات', 'erfansanat')) : __('مشاهده کاتالوگ و تمام محصولات', 'erfansanat');
+                $featBtnUrl  = function_exists('es_opt') ? (es_opt('featured_btn_url', '') ?: es_get_page_url('shop')) : es_get_page_url('shop');
+                ?>
+                <a href="<?php echo esc_url($featBtnUrl); ?>" class="group inline-flex items-center gap-2 rounded-2xl border border-slate-200/90 bg-white px-5 py-3 text-xs font-black text-slate-800 shadow-2xs transition-all hover:border-emerald-600 hover:text-emerald-700 hover:shadow-xs">
+                    <span><?php echo esc_html($featBtnText); ?></span>
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left h-4 w-4 text-emerald-600 transition-transform group-hover:-translate-x-1" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
                 </a>
             </div>

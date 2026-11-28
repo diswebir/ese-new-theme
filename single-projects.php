@@ -10,17 +10,35 @@ defined('ABSPATH') || exit;
 
 get_header();
 
+if (!function_exists('es_elementor_do_location') || !es_elementor_do_location('single')) :
+
 while (have_posts()) :
     the_post();
 
     $projectId = get_the_ID();
 
-    // Increment view counter
+    // Increment view counter (skip Elementor edit/preview/admin)
     $currentViews = (int) get_post_meta($projectId, 'number2-viewc', true);
     if ($currentViews === 0) {
         $currentViews = (int) get_post_meta($projectId, 'number-viewc', true);
     }
-    update_post_meta($projectId, 'number2-viewc', $currentViews + 1);
+    if (!is_admin() && !is_preview() && (!function_exists('es_is_elementor_edit_or_preview') || !es_is_elementor_edit_or_preview())) {
+        update_post_meta($projectId, 'number2-viewc', $currentViews + 1);
+    }
+
+    if (function_exists('es_is_built_with_elementor') && es_is_built_with_elementor((int) $projectId)) :
+        $esTopClearance = (!function_exists('is_page_template') || (!is_page_template('elementor_header_footer') && !is_page_template('elementor_canvas')))
+            && (!function_exists('es_elementor_has_location') || !es_elementor_has_location('header'))
+            && (!function_exists('es_opt') || es_opt('header_sticky_mode', 'fixed') !== 'static')
+            ? ' pt-20 md:pt-28'
+            : '';
+        ?>
+        <main id="main-content" class="min-h-screen<?php echo esc_attr($esTopClearance); ?>">
+            <?php the_content(); ?>
+        </main>
+        <?php
+        continue;
+    endif;
 
     // Taxonomies
     $cityTerms = get_the_terms($projectId, 'city');
@@ -223,6 +241,7 @@ while (have_posts()) :
             </div>
         </div>
 
+        <?php if (!function_exists('es_is_on') || es_is_on('spr_stats_enabled', true)) : ?>
         <!-- 4-Column Metric Stat Strip below Hero -->
         <div class="relative z-20 bg-white py-8">
             <div class="mx-auto max-w-7xl px-5 lg:px-8">
@@ -273,6 +292,7 @@ while (have_posts()) :
                 </div>
             </div>
         </div>
+        <?php endif; ?>
     </section>
 
     <!-- Section 2: Main Layout (8/4 Grid) -->
@@ -282,6 +302,7 @@ while (have_posts()) :
             <!-- ================= Col 8: Main Content ================= -->
             <div class="space-y-10 lg:col-span-8">
 
+                <?php if (!function_exists('es_is_on') || es_is_on('spr_gallery_enabled', true)) : ?>
                 <!-- 1. Gallery Slider with Expand & Thumbnails (#gallery) -->
                 <div id="gallery" class="scroll-mt-28">
                     <div class="group relative overflow-hidden rounded-[1.75rem] border border-emerald-100 shadow-lg bg-slate-900">
@@ -291,9 +312,11 @@ while (have_posts()) :
                             <?php echo esc_html($typeName); ?>
                         </span>
 
+                        <?php if (!function_exists('es_is_on') || es_is_on('spr_lightbox_on', true)) : ?>
                         <button type="button" id="ese-open-lightbox-btn" class="absolute left-5 top-5 grid h-10 w-10 place-items-center rounded-full border border-white/30 bg-emerald-950/70 text-white backdrop-blur-md transition-all hover:bg-emerald-600 cursor-pointer" aria-label="<?php esc_attr_e('نمایش بزرگ‌تر', 'erfansanat'); ?>">
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4.5 w-4.5"><path d="m15 15 6 6m0-6-6 6M9 9 3 3m0 6 6-6"></path><path d="M21 16v5h-5"></path><path d="M21 8V3h-5"></path><path d="M3 16v5h5"></path><path d="M3 8V3h5"></path></svg>
                         </button>
+                        <?php endif; ?>
 
                         <button type="button" id="ese-slider-prev" class="absolute right-4 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-white/25 bg-emerald-950/60 text-white opacity-0 backdrop-blur-md transition-all hover:bg-emerald-600 group-hover:opacity-100 cursor-pointer" aria-label="<?php esc_attr_e('تصویر قبلی', 'erfansanat'); ?>">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="m9 18 6-6-6-6"></path></svg>
@@ -321,6 +344,7 @@ while (have_posts()) :
                         </div>
                     <?php endif; ?>
                 </div>
+                <?php endif; ?>
 
                 <!-- 2. Project Description Card -->
                 <div class="rounded-3xl border border-emerald-100 bg-white p-7 shadow-xs lg:p-9">
@@ -345,6 +369,7 @@ while (have_posts()) :
                     </div>
                 </div>
 
+                <?php if (!function_exists('es_is_on') || es_is_on('spr_specs_enabled', true)) : ?>
                 <!-- 3. Technical Specifications Card -->
                 <div class="overflow-hidden rounded-3xl border border-emerald-100 bg-white shadow-xs">
                     <div class="border-b border-emerald-100 bg-emerald-50/70 px-7 py-5">
@@ -443,7 +468,9 @@ while (have_posts()) :
                         </div>
                     </div>
                 </div>
+                <?php endif; ?>
 
+                <?php if (!function_exists('es_is_on') || es_is_on('spr_highlights_enabled', true)) : ?>
                 <!-- 4. Key Highlights & Achievements Card -->
                 <div class="rounded-3xl border border-emerald-100 bg-emerald-50/50 p-7 lg:p-8">
                     <h3 class="mb-5 flex items-center gap-2.5 text-lg font-extrabold text-slate-900">
@@ -469,6 +496,7 @@ while (have_posts()) :
                         </li>
                     </ul>
                 </div>
+                <?php endif; ?>
 
                 <!-- 5. Video Showcase (if video exists and renders safely) -->
                 <?php
@@ -498,7 +526,7 @@ while (have_posts()) :
                 <?php endif; ?>
 
                 <!-- 6. Used WooCommerce Products (mortabet_mahsole_2) -->
-                <?php if (!empty($usedProdIds)) :
+                <?php if ((!function_exists('es_is_on') || es_is_on('spr_used_products_enabled', true)) && !empty($usedProdIds)) :
                     $usedProdsQuery = new \WP_Query([
                         'post_type'      => 'product',
                         'post__in'       => $usedProdIds,
@@ -713,7 +741,7 @@ while (have_posts()) :
             'post_status'    => 'publish',
         ]);
 
-        if ($otherProjsQuery->have_posts()) :
+        if ((!function_exists('es_is_on') || es_is_on('spr_related_enabled', true)) && $otherProjsQuery->have_posts()) :
         ?>
             <div class="mt-20 border-t border-slate-200/80 pt-16">
                 <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
@@ -743,6 +771,7 @@ while (have_posts()) :
 
     </section>
 
+    <?php if (!function_exists('es_is_on') || es_is_on('spr_lightbox_on', true)) : ?>
     <!-- ================= Lightbox Modal ================= -->
     <div id="ese-lightbox" class="fixed inset-0 z-[100] hidden items-center justify-center" role="dialog" aria-modal="true" aria-label="<?php esc_attr_e('نمایش تصویر پروژه', 'erfansanat'); ?>">
         <div class="absolute inset-0 bg-slate-950/95 backdrop-blur-md ese-lightbox-overlay cursor-pointer"></div>
@@ -760,6 +789,7 @@ while (have_posts()) :
         </div>
         <div class="absolute bottom-5 inset-x-0 z-20 text-center font-mono text-sm font-bold text-white/80 ese-lightbox-counter"></div>
     </div>
+    <?php endif; ?>
 
     <!-- Gallery & Slider Script -->
     <script>
@@ -933,5 +963,7 @@ while (have_posts()) :
 
 <?php
 endwhile;
+
+endif;
 
 get_footer();

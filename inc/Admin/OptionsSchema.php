@@ -1306,12 +1306,20 @@ class OptionsSchema {
                     [
                         'title' => 'تنظیمات صفحه تک‌محصول (Single Product)',
                         'fields' => [
-                            'spd_btn'           => ['type' => 'text', 'label' => 'متن دکمه خرید و استعلام محصول', 'default' => 'استعلام قیمت و خرید رسمی', 'width' => 'half'],
-                            'spd_specs'         => ['type' => 'text', 'label' => 'عنوان تب مشخصات فنی', 'default' => 'مشخصات فنی و استانداردها', 'width' => 'half'],
-                            'spd_content'       => ['type' => 'toggle', 'label' => 'نمایش تب توضیحات تکمیلی محصول', 'default' => 1, 'width' => 'half'],
-                            'spd_content_title' => ['type' => 'text', 'label' => 'عنوان بخش توضیحات محصول', 'default' => 'توضیحات و کاربردهای محصول', 'width' => 'half'],
-                            'spd_features'      => ['type' => 'text', 'label' => 'عنوان ویژگی‌های محصول', 'default' => 'ویژگی‌های کلیدی محصول', 'width' => 'half'],
-                            'sp_related_title'  => ['type' => 'text', 'label' => 'عنوان بخش محصولات مرتبط و مشابه', 'default' => 'محصولات مرتبط و مشابه', 'width' => 'half'],
+                            'spd_btn'                      => ['type' => 'text', 'label' => 'متن دکمه خرید و استعلام محصول', 'default' => 'استعلام قیمت و خرید رسمی', 'width' => 'half'],
+                            'spd_specs'                    => ['type' => 'text', 'label' => 'عنوان تب مشخصات فنی', 'default' => 'مشخصات فنی و استانداردها', 'width' => 'half'],
+                            'spd_content'                  => ['type' => 'toggle', 'label' => 'نمایش تب توضیحات تکمیلی محصول', 'default' => 1, 'width' => 'half'],
+                            'spd_content_title'            => ['type' => 'text', 'label' => 'عنوان بخش توضیحات محصول', 'default' => 'توضیحات و کاربردهای محصول', 'width' => 'half'],
+                            'spd_features'                 => ['type' => 'text', 'label' => 'عنوان ویژگی‌های محصول', 'default' => 'ویژگی‌های کلیدی محصول', 'width' => 'half'],
+                            'sp_related_title'             => ['type' => 'text', 'label' => 'عنوان بخش محصولات مرتبط و مشابه', 'default' => 'محصولات مرتبط و مشابه', 'width' => 'half'],
+                            'spd_specs_tab_enabled'        => ['type' => 'toggle', 'label' => 'نمایش تب مشخصات فنی محصول', 'default' => 1, 'width' => 'half'],
+                            'spd_install_tab_enabled'      => ['type' => 'toggle', 'label' => 'نمایش تب نصب و نگهداری', 'default' => 1, 'width' => 'half'],
+                            'spd_docs_tab_enabled'         => ['type' => 'toggle', 'label' => 'نمایش تب فایل‌ها و کاتالوگ', 'default' => 1, 'width' => 'half'],
+                            'spd_reviews_tab_enabled'      => ['type' => 'toggle', 'label' => 'نمایش تب دیدگاه‌ها و نظرات', 'default' => 1, 'width' => 'half'],
+                            'spd_related_projects_enabled' => ['type' => 'toggle', 'label' => 'نمایش بخش پروژه‌های مرتبط در تک‌محصول', 'default' => 1, 'width' => 'half'],
+                            'spd_faq_enabled'              => ['type' => 'toggle', 'label' => 'نمایش بخش سوالات متداول در تک‌محصول', 'default' => 1, 'width' => 'half'],
+                            'spd_related_products_enabled' => ['type' => 'toggle', 'label' => 'نمایش بخش محصولات مشابه در تک‌محصول', 'default' => 1, 'width' => 'half'],
+                            'spd_bento_dock_enabled'       => ['type' => 'toggle', 'label' => 'نمایش کارت تضمین‌ها (Bento Dock) در سایدبار محصول', 'default' => 1, 'width' => 'half'],
                             'sp_related_products_card_style' => [
                                 'type'    => 'select',
                                 'label'   => 'سبک کارت محصولات مشابه در صفحه محصول',
@@ -1331,12 +1339,18 @@ class OptionsSchema {
                     [
                         'title' => 'تنظیمات صفحه تک‌پروژه (Single Project)',
                         'fields' => [
-                            'spr_btn'           => ['type' => 'text', 'label' => 'متن دکمه استعلام پروژه', 'default' => 'استعلام اجرای پروژه مشابه', 'width' => 'half'],
-                            'spr_specs'         => ['type' => 'text', 'label' => 'عنوان جدول مشخصات پروژه', 'default' => 'مشخصات فنی و اجرایی پروژه', 'width' => 'half'],
-                            'spr_lightbox_on'   => ['type' => 'toggle', 'label' => 'فعال بودن مدال لایت‌باکس بزرگنمایی تصاویر', 'default' => 1, 'width' => 'half'],
-                            'spr_video_on'      => ['type' => 'toggle', 'label' => 'نمایش ویدیوی مستند پروژه', 'default' => 1, 'width' => 'half'],
-                            'spr_video_title'   => ['type' => 'text', 'label' => 'عنوان بخش ویدیوی پروژه', 'default' => 'مستند ویدیویی اجرای پروژه در شب', 'width' => 'half'],
-                            'used_products_title'=> ['type' => 'text', 'label' => 'عنوان بخش محصولات استفاده شده', 'default' => 'تجهیزات و محصولات استفاده شده در این پروژه', 'width' => 'half'],
+                            'spr_btn'                  => ['type' => 'text', 'label' => 'متن دکمه استعلام پروژه', 'default' => 'استعلام اجرای پروژه مشابه', 'width' => 'half'],
+                            'spr_specs'                => ['type' => 'text', 'label' => 'عنوان جدول مشخصات پروژه', 'default' => 'مشخصات فنی و اجرایی پروژه', 'width' => 'half'],
+                            'spr_lightbox_on'          => ['type' => 'toggle', 'label' => 'فعال بودن مدال لایت‌باکس بزرگنمایی تصاویر', 'default' => 1, 'width' => 'half'],
+                            'spr_video_on'             => ['type' => 'toggle', 'label' => 'نمایش ویدیوی مستند پروژه', 'default' => 1, 'width' => 'half'],
+                            'spr_stats_enabled'        => ['type' => 'toggle', 'label' => 'نمایش نوار آمار ۴ ستونه پروژه', 'default' => 1, 'width' => 'half'],
+                            'spr_gallery_enabled'      => ['type' => 'toggle', 'label' => 'نمایش گالری تصاویر پروژه', 'default' => 1, 'width' => 'half'],
+                            'spr_specs_enabled'        => ['type' => 'toggle', 'label' => 'نمایش جدول مشخصات فنی پروژه', 'default' => 1, 'width' => 'half'],
+                            'spr_highlights_enabled'   => ['type' => 'toggle', 'label' => 'نمایش باکس دستاوردها و ویژگی‌های پروژه', 'default' => 1, 'width' => 'half'],
+                            'spr_used_products_enabled'=> ['type' => 'toggle', 'label' => 'نمایش بخش محصولات استفاده‌شده در پروژه', 'default' => 1, 'width' => 'half'],
+                            'spr_related_enabled'      => ['type' => 'toggle', 'label' => 'نمایش بخش پروژه‌های مرتبط', 'default' => 1, 'width' => 'half'],
+                            'spr_video_title'          => ['type' => 'text', 'label' => 'عنوان بخش ویدیوی پروژه', 'default' => 'مستند ویدیویی اجرای پروژه در شب', 'width' => 'half'],
+                            'used_products_title'      => ['type' => 'text', 'label' => 'عنوان بخش محصولات استفاده شده', 'default' => 'تجهیزات و محصولات استفاده شده در این پروژه', 'width' => 'half'],
                             'spr_used_products_card_style' => [
                                 'type'    => 'select',
                                 'label'   => 'سبک کارت محصولات استفاده‌شده در صفحه پروژه',
@@ -1356,12 +1370,14 @@ class OptionsSchema {
                     [
                         'title' => 'تنظیمات صفحه آرشیو پروژه‌ها (Projects Archive)',
                         'fields' => [
-                            'arc_prj_eyebrow'   => ['type' => 'text', 'label' => 'برچسب بالای هدر آرشیو پروژه‌ها', 'default' => 'کارنامه اجرایی عرفان صنعت', 'width' => 'half'],
-                            'arc_prj_title'     => ['type' => 'text', 'label' => 'عنوان اصلی صفحه آرشیو پروژه‌ها', 'default' => 'پروژه‌های نورپردازی شهری و صنعتی در سراسر کشور', 'width' => 'half'],
-                            'arc_prj_desc'      => ['type' => 'textarea', 'label' => 'متن توضیحی سربرگ آرشیو پروژه‌ها', 'default' => 'گزیده‌ای از شاخص‌ترین المان‌های نوری، خورشیدنماها و نورپردازی ابنیه شهری اجرا شده برای شهرداری‌ها و سازمان‌های کشور.'],
-                            'arc_prj_image'     => ['type' => 'image', 'label' => 'تصویر پس‌زمینه هدر آرشیو پروژه‌ها', 'default' => ''],
-                            'arc_prj_cols'      => ['type' => 'select', 'label' => 'تعداد ستون‌های گرید پروژه‌ها در دسکتاپ', 'default' => '3', 'choices' => ['2' => 'دو ستونه (بزرگ)', '3' => 'سه ستونه (استاندارد)', '4' => 'چهار ستونه (متراکم)'], 'width' => 'half'],
-                            'arc_prj_cta'       => ['type' => 'toggle', 'label' => 'نمایش سکشن فراخوان اقدام (CTA) در انتهای آرشیو پروژه‌ها', 'default' => 1, 'width' => 'half'],
+                            'arc_prj_hero_enabled'    => ['type' => 'toggle', 'label' => 'نمایش بنر هیرو آرشیو پروژه‌ها', 'default' => 1, 'width' => 'half'],
+                            'arc_prj_filters_enabled' => ['type' => 'toggle', 'label' => 'نمایش نوار فیلترها و جستجوی پروژه‌ها', 'default' => 1, 'width' => 'half'],
+                            'arc_prj_eyebrow'         => ['type' => 'text', 'label' => 'برچسب بالای هدر آرشیو پروژه‌ها', 'default' => 'کارنامه اجرایی عرفان صنعت', 'width' => 'half'],
+                            'arc_prj_title'           => ['type' => 'text', 'label' => 'عنوان اصلی صفحه آرشیو پروژه‌ها', 'default' => 'پروژه‌های نورپردازی شهری و صنعتی در سراسر کشور', 'width' => 'half'],
+                            'arc_prj_desc'            => ['type' => 'textarea', 'label' => 'متن توضیحی سربرگ آرشیو پروژه‌ها', 'default' => 'گزیده‌ای از شاخص‌ترین المان‌های نوری، خورشیدنماها و نورپردازی ابنیه شهری اجرا شده برای شهرداری‌ها و سازمان‌های کشور.'],
+                            'arc_prj_image'           => ['type' => 'image', 'label' => 'تصویر پس‌زمینه هدر آرشیو پروژه‌ها', 'default' => ''],
+                            'arc_prj_cols'            => ['type' => 'select', 'label' => 'تعداد ستون‌های گرید پروژه‌ها در دسکتاپ', 'default' => '3', 'choices' => ['2' => 'دو ستونه (بزرگ)', '3' => 'سه ستونه (استاندارد)', '4' => 'چهار ستونه (متراکم)'], 'width' => 'half'],
+                            'arc_prj_cta'             => ['type' => 'toggle', 'label' => 'نمایش سکشن فراخوان اقدام (CTA) در انتهای آرشیو پروژه‌ها', 'default' => 1, 'width' => 'half'],
                             'projects_archive_card_style' => [
                                 'type'    => 'select',
                                 'label'   => 'سبک کارت پروژه‌ها در آرشیو پروژه‌ها',
@@ -1381,6 +1397,25 @@ class OptionsSchema {
                             'myaccount_support_desc'  => ['type' => 'textarea', 'label' => 'متن راهنمای پشتیبانی در سایدبار', 'default' => 'در صورت نیاز به پیگیری فوری سفارشات، تغییر آدرس باربری یا دریافت پیش‌فاکتور رسمی با واحد فروش تماس حاصل فرمایید.'],
                             'myaccount_inquiry_url'   => ['type' => 'text', 'label' => 'لینک دکمه ثبت استعلام جدید', 'default' => '/contact/', 'width' => 'half'],
                             'myaccount_catalog_url'   => ['type' => 'text', 'label' => 'لینک دانلود کاتالوگ جامع در پنل', 'default' => '/shop/', 'width' => 'half'],
+                        ],
+                    ],
+                    [
+                        'title' => 'تنظیمات برگه وبلاگ و آرشیو مقالات (Blog Archive)',
+                        'fields' => [
+                            'blog_archive_hero_enabled' => ['type' => 'toggle', 'label' => 'نمایش بنر هیرو و اسلایدر وبلاگ', 'default' => 1, 'width' => 'half'],
+                            'blog_archive_cats_enabled' => ['type' => 'toggle', 'label' => 'نمایش نوار دسته‌بندی‌های وبلاگ', 'default' => 1, 'width' => 'half'],
+                            'blog_archive_kicker'       => ['type' => 'text', 'label' => 'برچسب بالای هیرو وبلاگ', 'default' => 'مجله تخصصی روشنایی و نورپردازی شهری', 'width' => 'half'],
+                            'blog_archive_title'        => ['type' => 'text', 'label' => 'عنوان اصلی صفحه وبلاگ', 'default' => 'وبلاگ و مقالات تخصصی عرفان صنعت', 'width' => 'half'],
+                            'blog_archive_desc'         => ['type' => 'textarea', 'label' => 'توضیح زیر عنوان وبلاگ', 'default' => 'تازه‌ترین راهنماهای فنی، استانداردهای نورپردازی شهری و مقالات تخصصی مهندسی روشنایی.'],
+                        ],
+                    ],
+                    [
+                        'title' => 'تنظیمات بخش‌های مقالات تکی (Single Post Sections)',
+                        'fields' => [
+                            'single_toc_enabled'     => ['type' => 'toggle', 'label' => 'نمایش فهرست سرفصل‌های مقاله (TOC)', 'default' => 1, 'width' => 'third'],
+                            'single_share_enabled'   => ['type' => 'toggle', 'label' => 'نمایش دکمه‌های اشتراک‌گذاری مقاله', 'default' => 1, 'width' => 'third'],
+                            'single_related_enabled' => ['type' => 'toggle', 'label' => 'نمایش بخش مقالات مرتبط و پیشنهادی', 'default' => 1, 'width' => 'third'],
+                            'single_related_title'   => ['type' => 'text', 'label' => 'عنوان بخش مقالات مرتبط', 'default' => 'مقالات مرتبط و پیشنهادی'],
                         ],
                     ],
                 ],
@@ -1468,6 +1503,20 @@ class OptionsSchema {
                                 'type'    => 'text',
                                 'label'   => 'متن دکمه استعلام قیمت',
                                 'default' => 'استعلام قیمت پروژه',
+                                'width'   => 'half',
+                            ],
+                            'shop_hero_enabled' => [
+                                'type'    => 'toggle',
+                                'label'   => 'نمایش بخش هیرو و بنر بالای فروشگاه',
+                                'desc'    => 'در صورت غیرفعال کردن، بنر هدر بالای صفحه دسته‌بندی و فروشگاه نمایش داده نمی‌شود.',
+                                'default' => '1',
+                                'width'   => 'half',
+                            ],
+                            'shop_hero_image' => [
+                                'type'    => 'image',
+                                'label'   => 'تصویر پیش‌فرض بنر هدر فروشگاه',
+                                'desc'    => 'در صورتی که دسته‌بندی تصویر اختصاصی نداشته باشد، این تصویر نمایش داده می‌شود.',
+                                'default' => '',
                                 'width'   => 'half',
                             ],
                         ],
@@ -1824,16 +1873,18 @@ class OptionsSchema {
                             'contact_sections_order'      => [
                                 'type'    => 'sortable',
                                 'label'   => 'چیدمان، ترتیب نمایش و فعال/غیرفعال‌سازی سکشن‌های برگه تماس با ما',
-                                'default' => 'hero,channels,form-info,sales-team,map',
+                                'default' => 'hero,features,channels,form-info,sales-team,map',
                                 'choices' => [
                                     'hero'       => '۱. بخش هیرو، دکمه‌های تماس و نوار آمار',
-                                    'channels'   => '۲. ۴ کارت راه‌های ارتباطی (تلفن، ایمیل، ساعات کاری، آدرس)',
-                                    'form-info'  => '۳. فرم مشاوره رایگان، تصویر کارخانه و باکس طراحی روشنایی',
-                                    'sales-team' => '۴. کارشناسان و تیم مهندسی فروش (کارت‌های پرسنلی)',
-                                    'map'        => '۵. نقشه تعاملی موقعیت کارخانه',
+                                    'features'   => '۲. کارت‌های مزایا و تضمین‌های بالای صفحه تماس',
+                                    'channels'   => '۳. ۴ کارت راه‌های ارتباطی (تلفن، ایمیل، ساعات کاری، آدرس)',
+                                    'form-info'  => '۴. فرم مشاوره رایگان، تصویر کارخانه و باکس طراحی روشنایی',
+                                    'sales-team' => '۵. کارشناسان و تیم مهندسی فروش (کارت‌های پرسنلی)',
+                                    'map'        => '۶. نقشه تعاملی موقعیت کارخانه',
                                 ],
                                 'toggles' => [
                                     'hero'       => 'contact_hero_enabled',
+                                    'features'   => 'contact_features_enabled',
                                     'channels'   => 'contact_channels_enabled',
                                     'form-info'  => 'contact_form_info_enabled',
                                     'sales-team' => 'contact_sales_team_enabled',
@@ -1961,27 +2012,214 @@ class OptionsSchema {
                     [
                         'title' => 'برگه فرصت‌های شغلی و استخدام (Recruitment)',
                         'fields' => [
+                            'recruit_sections_order' => [
+                                'type'    => 'sortable',
+                                'label'   => 'چیدمان، ترتیب نمایش و فعال/غیرفعال‌سازی سکشن‌های برگه استخدام',
+                                'default' => 'hero,jobs,form',
+                                'choices' => [
+                                    'hero' => '۱. هدر و مزایای همکاری',
+                                    'jobs' => '۲. فهرست موقعیت‌های شغلی باز',
+                                    'form' => '۳. فرم ارسال رزومه و درخواست همکاری',
+                                ],
+                                'toggles' => [
+                                    'hero' => 'recruit_hero_enabled',
+                                    'jobs' => 'recruit_jobs_enabled',
+                                    'form' => 'recruit_form_enabled',
+                                ],
+                            ],
                             'recruit_title'       => ['type' => 'text', 'label' => 'تیتر برگه استخدام', 'default' => 'پیوستن به تیم مهندسی و بازرگانی عرفان صنعت'],
                             'recruit_desc'        => ['type' => 'textarea', 'label' => 'توضیحات استخدام', 'default' => 'ما مشتاق همکاری با متخصصان خلاق در زمینه الکترونیک، فروش و کنترل کیفیت هستیم.'],
                             'recruit_perk1'       => ['type' => 'text', 'label' => 'مزیت شغلی ۱', 'default' => 'بیمه تامین اجتماعی، بیمه تکمیلی و مزایای رفاهی'],
                             'recruit_perk2'       => ['type' => 'text', 'label' => 'مزیت شغلی ۲', 'default' => 'محیط پویا، دانش‌بنیان و امکان ارتقای شغلی'],
                             'recruit_perk3'       => ['type' => 'text', 'label' => 'مزیت شغلی ۳', 'default' => 'حقوق منظم و پاداش مبتنی بر عملکرد'],
+                            'recruit_jobs'        => [
+                                'type'         => 'repeater',
+                                'label'        => 'موقعیت‌های شغلی باز',
+                                'button_label' => 'افزودن موقعیت شغلی',
+                                'fields'       => [
+                                    'title' => ['type' => 'text', 'label' => 'عنوان شغل', 'default' => 'کارشناس فنی و مونتاژ الکترونیک', 'width' => 'half'],
+                                    'dept'  => ['type' => 'text', 'label' => 'واحد سازمانی', 'default' => 'خط تولید و فنی', 'width' => 'half'],
+                                    'type'  => ['type' => 'text', 'label' => 'نوع همکاری', 'default' => 'تمام وقت', 'width' => 'half'],
+                                    'desc'  => ['type' => 'textarea', 'label' => 'شرح وظایف و شرایط', 'default' => 'آشنایی با لحیم‌کاری قطعات الکترونیکی، تست و عایق‌کاری ریسه‌ها و باکس‌های کنترل LED.'],
+                                ],
+                                'default'      => [
+                                    ['title' => 'کارشناس فنی و مونتاژ الکترونیک', 'dept' => 'خط تولید و فنی', 'type' => 'تمام وقت', 'desc' => 'آشنایی با لحیم‌کاری قطعات الکترونیکی، تست و عایق‌کاری ریسه‌ها و باکس‌های کنترل LED.'],
+                                    ['title' => 'کارشناس فروش و ارتباط با شهرداری‌ها', 'dept' => 'واحد بازرگانی', 'type' => 'تمام وقت', 'desc' => 'دارای روابط عمومی بالا، تجربه پیگیری مناقصات سامانه ستاد و پاسخگویی به مشتریان پروژه‌ای.'],
+                                    ['title' => 'اپراتور تولید و قالب‌سازی', 'dept' => 'واحد تولید', 'type' => 'تمام وقت', 'desc' => 'مسلط به کار با دستگاه‌های تزریق پلاستیک و مونتاژ سازه‌های فلزی المان‌های شهری.'],
+                                ],
+                            ],
                         ],
                     ],
                     [
                         'title' => 'برگه گارانتی و خدمات پس از فروش (Warranty)',
                         'fields' => [
+                            'warranty_page_sections_order' => [
+                                'type'    => 'sortable',
+                                'label'   => 'چیدمان، ترتیب نمایش و فعال/غیرفعال‌سازی سکشن‌های برگه گارانتی',
+                                'default' => 'hero,terms,cards,cta',
+                                'choices' => [
+                                    'hero'  => '۱. هدر و عنوان شرایط گارانتی',
+                                    'terms' => '۲. باکس ضوابط رسمی گارانتی',
+                                    'cards' => '۳. کارت‌های شرایط تعویض و پشتیبانی',
+                                    'cta'   => '۴. باکس فراخوان و تماس واحد گارانتی',
+                                ],
+                                'toggles' => [
+                                    'hero'  => 'warranty_page_hero_enabled',
+                                    'terms' => 'warranty_page_terms_enabled',
+                                    'cards' => 'warranty_page_cards_enabled',
+                                    'cta'   => 'warranty_page_cta_enabled',
+                                ],
+                            ],
                             'warranty_hero_title' => ['type' => 'text', 'label' => 'تیتر برگه شرایط گارانتی', 'default' => 'شرایط گارانتی طلایی تعویض و خدمات پس از فروش'],
                             'warranty_hero_desc'  => ['type' => 'textarea', 'label' => 'توضیح بالای برگه گارانتی', 'default' => 'آرامش خاطر مدیران شهری، پیمانکاران و خریداران با تعهد رسمی کارخانه عرفان صنعت اصفهان.'],
                             'warranty_terms'      => ['type' => 'textarea', 'label' => 'متن ضوابط تعویض قطعات', 'default' => 'کلیه محصولات تولیدی عرفان صنعت دارای ۲۴ ماه گارانتی تعویض بدون قید و شرط در برابر نفوذ آب، گرد و غبار و سوختگی ال‌ای‌دی می‌باشند.'],
+                            'warranty_page_cards' => [
+                                'type'         => 'repeater',
+                                'label'        => 'کارت‌های راهنمای گارانتی و خدمات',
+                                'button_label' => 'افزودن کارت راهنما',
+                                'fields'       => [
+                                    'title' => ['type' => 'text', 'label' => 'عنوان کارت', 'default' => '۲۴ ماه گارانتی تعویض طلایی', 'width' => 'half'],
+                                    'desc'  => ['type' => 'textarea', 'label' => 'توضیح کارت', 'default' => 'تضمین تعویض قطعات معیوب ناشی از نقص تولید یا نفوذ رطوبت در تمامی محصولات دارای استاندارد IP68.'],
+                                ],
+                                'default'      => [
+                                    ['title' => '۲۴ ماه گارانتی تعویض طلایی', 'desc' => 'تضمین تعویض قطعات معیوب ناشی از نقص تولید یا نفوذ رطوبت در تمامی محصولات دارای استاندارد IP68.'],
+                                    ['title' => '۵ سال خدمات پس از فروش', 'desc' => 'تامین قطعات یدکی، پاورها و کنترلرهای اصلی برای پروژه‌های شهرداری‌ها و سازمان‌ها.'],
+                                    ['title' => 'استعلام و ثبت درخواست سریع', 'desc' => 'پیگیری فوری و صدور مجوز تعویض با ارائه شماره فاکتور رسمی یا کد رهگیری کالا.'],
+                                ],
+                            ],
+                            'warranty_page_cta_title' => ['type' => 'text', 'label' => 'تیتر باکس تماس گارانتی', 'default' => 'نیاز به ثبت درخواست گارانتی یا راهنمایی نصب دارید؟', 'width' => 'half'],
+                            'warranty_page_cta_desc'  => ['type' => 'text', 'label' => 'توضیح باکس تماس گارانتی', 'default' => 'کارشناسان پشتیبانی فنی کارخانه آماده پاسخگویی و پیگیری سریع پرونده گارانتی شما هستند.', 'width' => 'half'],
                         ],
                     ],
                     [
                         'title' => 'لندینگ درب‌بازکن آریا (Arya Landing)',
                         'fields' => [
+                            'arya_sections_order' => [
+                                'type'    => 'sortable',
+                                'label'   => 'چیدمان، ترتیب نمایش و فعال/غیرفعال‌سازی سکشن‌های لندینگ آریا',
+                                'default' => 'hero,features',
+                                'choices' => [
+                                    'hero'     => '۱. بخش هیرو، تصویر محصول و دکمه‌های سفارش',
+                                    'features' => '۲. کارت‌های ویژگی‌های فنی درب‌بازکن آریا',
+                                ],
+                                'toggles' => [
+                                    'hero'     => 'arya_hero_enabled',
+                                    'features' => 'arya_features_enabled',
+                                ],
+                            ],
                             'arya_kicker'         => ['type' => 'text', 'label' => 'برچسب بالای لندینگ آریا', 'default' => 'نسل جدید درب‌بازکن‌های کارتی و ریموتی ESE'],
                             'arya_title'          => ['type' => 'text', 'label' => 'تیتر لندینگ آریا', 'default' => 'درب‌بازکن کارتی و ریموتی <span class="text-emerald-700">آریا</span>؛ نهایت امنیت و سهولت'],
                             'arya_desc'           => ['type' => 'textarea', 'label' => 'توضیحات لندینگ آریا', 'default' => 'بدون نیاز به تعویض قفل یا سیم‌کشی مجدد! درب ساختمان، مجتمع مسکونی یا دفتر کار خود را با کارت RFID، تگ جاسوئیچی یا ریموت کنترل باز کنید.'],
+                            'arya_image'          => ['type' => 'image', 'label' => 'تصویر شاخص محصول آریا', 'default' => 'images/arya-opener.jpg', 'width' => 'half'],
+                            'arya_model_badge'    => ['type' => 'text', 'label' => 'برچسب مدل روی تصویر', 'default' => 'ARYA-RFID-PRO', 'width' => 'half'],
+                            'arya_btn_primary'    => ['type' => 'text', 'label' => 'متن دکمه استعلام قیمت', 'default' => 'استعلام قیمت و خرید محصول', 'width' => 'half'],
+                            'arya_btn_secondary'  => ['type' => 'text', 'label' => 'متن دکمه کاتالوگ', 'default' => 'مشاهده کاتالوگ فنی', 'width' => 'half'],
+                            'arya_features'       => [
+                                'type'         => 'repeater',
+                                'label'        => 'کارت‌های ویژگی‌های فنی آریا',
+                                'button_label' => 'افزودن ویژگی جدید',
+                                'fields'       => [
+                                    'title' => ['type' => 'text', 'label' => 'عنوان ویژگی', 'default' => 'کارت RFID و ریموت کدینگ', 'width' => 'half'],
+                                    'desc'  => ['type' => 'textarea', 'label' => 'توضیح ویژگی', 'default' => 'ظرفیت ثبت بیش از ۱۰۰۰ کارت و تگ با قابلیت حذف و اضافه آسان بدون نیاز به نصاب.'],
+                                ],
+                                'default'      => [
+                                    ['title' => 'کارت RFID و ریموت کدینگ', 'desc' => 'ظرفیت ثبت بیش از ۱۰۰۰ کارت و تگ با قابلیت حذف و اضافه آسان بدون نیاز به نصاب.'],
+                                    ['title' => 'نصب سریع روی انواع قفل‌ها', 'desc' => 'سازگار با تمامی قفل‌های برقی و زنجیری موجود در بازار بدون نیاز به تغییر سیم‌کشی.'],
+                                    ['title' => '۲۴ ماه گارانتی تعویض طلایی', 'desc' => 'تضمین کیفیت برد الکترونیکی و آنتن‌دهی بالا با خدمات مستقیم کارخانه عرفان صنعت.'],
+                                ],
+                            ],
+                        ],
+                    ],
+                    [
+                        'title' => 'برگه خدمات نورپردازی و مهندسی (Services)',
+                        'fields' => [
+                            'services_page_sections_order' => [
+                                'type'    => 'sortable',
+                                'label'   => 'چیدمان، ترتیب نمایش و فعال/غیرفعال‌سازی سکشن‌های برگه خدمات',
+                                'default' => 'hero,grid,cta',
+                                'choices' => [
+                                    'hero' => '۱. هدر و معرفی خدمات',
+                                    'grid' => '۲. کارت‌های خدمات مهندسی و اجرایی',
+                                    'cta'  => '۳. باکس فراخوان مشاوره مهندسی',
+                                ],
+                                'toggles' => [
+                                    'hero' => 'services_page_hero_enabled',
+                                    'grid' => 'services_page_grid_enabled',
+                                    'cta'  => 'services_page_cta_enabled',
+                                ],
+                            ],
+                            'services_page_kicker'    => ['type' => 'text', 'label' => 'برچسب بالای هدر خدمات', 'default' => 'خدمات تخصصی و مهندسی نورپردازی', 'width' => 'half'],
+                            'services_page_title'     => ['type' => 'text', 'label' => 'تیتر اصلی برگه خدمات', 'default' => 'توانمندی‌ها و خدمات فنی <span class="text-emerald-700">عرفان صنعت اصفهان</span>', 'width' => 'half'],
+                            'services_page_desc'      => ['type' => 'textarea', 'label' => 'توضیحات بالای برگه خدمات', 'default' => 'از طراحی سه‌بعدی و محاسبات نوری تا تولید صنعتی، اجرای میدانی و پشتیبانی بلندمدت پروژه‌های شهری و تجاری.'],
+                            'services_page_items'     => [
+                                'type'         => 'repeater',
+                                'label'        => 'فهرست کارت‌های خدمات',
+                                'button_label' => 'افزودن خدمت جدید',
+                                'fields'       => [
+                                    'title' => ['type' => 'text', 'label' => 'عنوان خدمت', 'default' => 'طراحی و شبیه‌سازی سه‌بعدی پروژه‌ها', 'width' => 'half'],
+                                    'url'   => ['type' => 'text', 'label' => 'لینک دکمه', 'default' => '/contact/', 'width' => 'half'],
+                                    'desc'  => ['type' => 'textarea', 'label' => 'توضیحات خدمت', 'default' => 'پیش‌نمایش دقیق نورپردازی ساختمان‌ها، بلوارها و میادین پیش از اجرا با نرم‌افزارهای تخصصی مهندسی نور.'],
+                                ],
+                                'default'      => [
+                                    ['title' => 'طراحی و شبیه‌سازی سه‌بعدی پروژه‌ها', 'url' => '/projects/', 'desc' => 'پیش‌نمایش دقیق نورپردازی ساختمان‌ها، بلوارها و میادین پیش از اجرا با نرم‌افزارهای تخصصی مهندسی نور.'],
+                                    ['title' => 'تولید انبوه و استاندارد تجهیزات نوری', 'url' => '/shop/', 'desc' => 'ساخت ریسه‌های LED ضدآب IP68، درختان نوری و المان‌های نوری شهری با ماشین‌آلات پیشرفته.'],
+                                    ['title' => 'اجرا، نصب و پشتیبانی سراسری', 'url' => '/contact/', 'desc' => 'تیم‌های اجرایی مجرب برای نصب ایمن در سراسر کشور به همراه ۵ سال پشتیبانی فنی کارخانه.'],
+                                ],
+                            ],
+                            'services_page_cta_title' => ['type' => 'text', 'label' => 'تیتر باکس فراخوان خدمات', 'default' => 'آماده اجرای پروژه نورپردازی در شهر شما هستیم', 'width' => 'half'],
+                            'services_page_cta_desc'  => ['type' => 'text', 'label' => 'توضیح باکس فراخوان خدمات', 'default' => 'برای دریافت مشاوره فنی و پیش‌فاکتور رسمی با واحد مهندسی فروش تماس بگیرید.', 'width' => 'half'],
+                        ],
+                    ],
+                    [
+                        'title' => 'برگه سوالات متداول (FAQ)',
+                        'fields' => [
+                            'faq_page_sections_order' => [
+                                'type'    => 'sortable',
+                                'label'   => 'چیدمان، ترتیب نمایش و فعال/غیرفعال‌سازی سکشن‌های برگه سوالات متداول',
+                                'default' => 'hero,accordions,cta',
+                                'choices' => [
+                                    'hero'       => '۱. هدر و تیتر سوالات متداول',
+                                    'accordions' => '۲. فهرست پرسش و پاسخ‌های آکاردئونی',
+                                    'cta'        => '۳. باکس تماس با کارشناسان',
+                                ],
+                                'toggles' => [
+                                    'hero'       => 'faq_page_hero_enabled',
+                                    'accordions' => 'faq_page_accordions_enabled',
+                                    'cta'        => 'faq_page_cta_enabled',
+                                ],
+                            ],
+                            'faq_page_kicker'    => ['type' => 'text', 'label' => 'برچسب بالای سوالات متداول', 'default' => 'راهنما و پاسخ به پرسش‌های شما', 'width' => 'half'],
+                            'faq_page_title'     => ['type' => 'text', 'label' => 'تیتر برگه سوالات متداول', 'default' => 'سوالات متداول <span class="text-emerald-700">نورپردازی و خرید</span>', 'width' => 'half'],
+                            'faq_page_desc'      => ['type' => 'textarea', 'label' => 'توضیحات بالای برگه سوالات متداول', 'default' => 'پاسخ شفاف و فنی به رایج‌ترین سوالات درباره استانداردها، گارانتی، نحوه ارسال و خرید سازمانی از کارخانه.'],
+                            'faq_page_items'     => [
+                                'type'         => 'repeater',
+                                'label'        => 'لیست پرسش و پاسخ‌ها',
+                                'button_label' => 'افزودن سوال جدید',
+                                'fields'       => [
+                                    'category' => ['type' => 'text', 'label' => 'دسته‌بندی', 'default' => 'فنی و کیفیت', 'width' => 'half'],
+                                    'question' => ['type' => 'text', 'label' => 'متن سوال', 'default' => 'آیا محصولات شما واقعاً ضدآب هستند و زیر باران و برف دوام می‌آورند؟', 'width' => 'half'],
+                                    'answer'   => ['type' => 'textarea', 'label' => 'پاسخ کامل', 'default' => 'بله، تمامی ریسه‌های سوزنی، بلوطی و پوینت‌لایت‌های تولیدی عرفان صنعت با عایق‌بندی تزریق مستقیم رزین و استاندارد واقعی IP68 تولید می‌شوند و در برابر بارندگی، یخبندان و تابش مستقیم آفتاب کاملاً مقاوم هستند.'],
+                                ],
+                                'default'      => [
+                                    ['category' => 'فنی و کیفیت', 'question' => 'آیا محصولات شما واقعاً ضدآب هستند و زیر باران و برف دوام می‌آورند؟', 'answer' => 'بله، تمامی ریسه‌های سوزنی، بلوطی و پوینت‌لایت‌های تولیدی عرفان صنعت با عایق‌بندی تزریق مستقیم رزین و استاندارد واقعی IP68 تولید می‌شوند و در برابر بارندگی، یخبندان و تابش مستقیم آفتاب کاملاً مقاوم هستند.'],
+                                    ['category' => 'فروش و گارانتی', 'question' => 'شرایط گارانتی ۲۴ ماهه محصولات چگونه است؟', 'answer' => 'کلیه محصولات دارای گارانتی تعویض طلایی کارخانه به مدت ۲۴ ماه و ۵ سال خدمات پس از فروش واقعی هستند.'],
+                                    ['category' => 'نحوه ارسال و نصب', 'question' => 'خرید برای پروژه‌های شهرداری‌ها و سامانه ستاد چگونه انجام می‌شود؟', 'answer' => 'شرکت دانش‌بنیان عرفان صنعت دارای شناسه ملی کالا (GS1) و عضو رسمی سامانه تدارکات الکترونیکی دولت (ستاد) بوده و پیش‌فاکتور رسمی را در کمتر از ۲ ساعت صادر می‌کند.'],
+                                ],
+                            ],
+                            'faq_page_cta_title' => ['type' => 'text', 'label' => 'تیتر باکس تماس سوالات متداول', 'default' => 'پاسخ سوال خود را نیافتید؟', 'width' => 'half'],
+                            'faq_page_cta_desc'  => ['type' => 'text', 'label' => 'توضیح باکس تماس سوالات متداول', 'default' => 'کارشناسان فنی کارخانه آماده مشاوره رایگان و پاسخگویی تلفنی به شما هستند.', 'width' => 'half'],
+                        ],
+                    ],
+                    [
+                        'title' => 'برگه خطای ۴۰۴ (404 Not Found)',
+                        'fields' => [
+                            'p404_badge_enabled'       => ['type' => 'toggle', 'label' => 'نمایش نشان وضعیت خطای ۴۰۴', 'default' => 1, 'width' => 'half'],
+                            'p404_graphic_enabled'     => ['type' => 'toggle', 'label' => 'نمایش گرافیک و عدد ۴۰۴', 'default' => 1, 'width' => 'half'],
+                            'p404_actions_enabled'     => ['type' => 'toggle', 'label' => 'نمایش دکمه‌های بازگشت و جستجو', 'default' => 1, 'width' => 'half'],
+                            'p404_quick_links_enabled' => ['type' => 'toggle', 'label' => 'نمایش لینک‌های دسترسی سریع', 'default' => 1, 'width' => 'half'],
+                            'p404_badge_text'          => ['type' => 'text', 'label' => 'متن نشان بالای صفحه ۴۰۴', 'default' => 'خطای ۴۰۴ · مسیر پیدا نشد', 'width' => 'half'],
+                            'p404_title'               => ['type' => 'text', 'label' => 'تیتر اصلی صفحه ۴۰۴', 'default' => 'به نظر می‌رسد این مدار قطع شده است!', 'width' => 'half'],
+                            'p404_desc'                => ['type' => 'textarea', 'label' => 'توضیحات صفحه ۴۰۴', 'default' => 'صفحه‌ای که به دنبال آن بودید حذف شده، تغییر نام داده یا موقتاً در دسترس نیست. می‌توانید از مسیرهای سریع زیر به بخش‌های اصلی سایت برگردید.'],
                         ],
                     ],
                     [
@@ -2338,11 +2576,21 @@ class OptionsSchema {
                 'icon'  => 'dashicons-feedback',
                 'panels' => [
                     [
+                        'title' => 'نمایش و چیدمان بخش‌های فوتر',
+                        'fields' => [
+                            'footer_badges_enabled'      => ['type' => 'toggle', 'label' => 'نمایش نشان‌های استاندارد (ISO/GS1/ستاد)', 'default' => 1, 'width' => 'half'],
+                            'footer_quick_links_enabled' => ['type' => 'toggle', 'label' => 'نمایش ستون دسترسی سریع', 'default' => 1, 'width' => 'half'],
+                            'footer_cats_enabled'        => ['type' => 'toggle', 'label' => 'نمایش ستون دسته‌بندی محصولات', 'default' => 1, 'width' => 'half'],
+                            'footer_contact_enabled'     => ['type' => 'toggle', 'label' => 'نمایش ستون اطلاعات تماس کارخانه', 'default' => 1, 'width' => 'half'],
+                        ],
+                    ],
+                    [
                         'title' => 'اطلاعات و متون فوتر',
                         'fields' => [
                             'footer_about'      => ['type' => 'textarea', 'label' => 'متن معرفی شرکت در فوتر', 'default' => 'طراح و تولیدکننده تجهیزات نورپردازی پیشرفته، المان‌های نوری تزئینی، درختان نوری هوشمند، خورشیدنماها، ریسه‌های LED (بلوطی، فندقی، سوزنی IP68) و پوینت لایت پیکسل با ۲۴ ماه گارانتی تعویض و ۵ سال خدمات پس از فروش.'],
                             'footer_copyright'  => ['type' => 'text', 'label' => 'متن کپی‌رایت انتهای فوتر', 'default' => '© تمامی حقوق این وب‌سایت متعلق به شرکت دانش‌بنیان عرفان صنعت اصفهان است.'],
-                            'working_hours'     => ['type' => 'text', 'label' => 'ساعات کاری کارخانه و دفتر', 'default' => 'شنبه تا پنجشنبه — ۷ صبح تا ۴:۳۰ بعدازظهر'],
+                            'sales_manager_name'=> ['type' => 'text', 'label' => 'نام مدیر فروش در فوتر', 'default' => 'آقای محمدعلی قربانی', 'width' => 'half'],
+                            'working_hours'     => ['type' => 'text', 'label' => 'ساعات کاری کارخانه و دفتر', 'default' => 'شنبه تا پنجشنبه — ۷ صبح تا ۴:۳۰ بعدازظهر', 'width' => 'half'],
                             'social_telegram'   => ['type' => 'text', 'label' => 'لینک کانال تلگرام', 'default' => 'https://t.me/erfansanat'],
                             'social_instagram'  => ['type' => 'text', 'label' => 'لینک پیج اینستاگرام', 'default' => 'https://instagram.com/erfansanat'],
                             'social_aparat'     => ['type' => 'text', 'label' => 'لینک کانال آپارات', 'default' => 'https://aparat.com/erfansanat'],
@@ -2487,6 +2735,11 @@ class OptionsSchema {
                     if (isset($panel['fields']) && is_array($panel['fields'])) {
                         foreach ($panel['fields'] as $key => $field) {
                             $defaults[$key] = $field['default'] ?? '';
+                            if (($field['type'] ?? '') === 'sortable' && !empty($field['toggles']) && is_array($field['toggles'])) {
+                                foreach ($field['toggles'] as $toggleKey) {
+                                    $defaults[$toggleKey] = 1;
+                                }
+                            }
                         }
                     }
                 }

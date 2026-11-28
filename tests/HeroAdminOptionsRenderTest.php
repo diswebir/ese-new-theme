@@ -3,8 +3,7 @@
  * Test: Hero Admin Options FieldRenderer Smoke Test
  */
 
-require_once dirname(__DIR__, 4) . '/wp-load.php';
-require_once dirname(__DIR__) . '/functions.php';
+require_once __DIR__ . '/bootstrap.php';
 
 use ErfanSanat\Theme\Admin\OptionsSchema;
 use ErfanSanat\Theme\Admin\FieldRenderer;

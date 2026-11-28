@@ -16,7 +16,7 @@
  * 5. main.js no longer appends .html to cleanHref.
  */
 
-require_once dirname(__DIR__, 4) . '/wp-load.php';
+require_once __DIR__ . '/bootstrap.php';
 
 use ErfanSanat\Theme\Admin\OptionsSchema;
 

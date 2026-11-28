@@ -5,7 +5,7 @@
  * @package ErfanSanat\Theme\Tests
  */
 
-require dirname(__DIR__, 4) . '/wp-load.php';
+require_once __DIR__ . '/bootstrap.php';
 
 echo "\n=================================================================\n";
 echo "  AUDIT: DASHBOARD METRIC INTERACTIVITY & CLEAN HOVER STYLING    \n";

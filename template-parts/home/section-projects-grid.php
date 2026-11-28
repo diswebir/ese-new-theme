@@ -26,6 +26,9 @@ $homeProjCardStyle = function_exists('es_resolve_card_style')
             <h3 class="mt-1 text-lg font-black text-slate-900 sm:text-xl">
                 <?php echo wp_kses_post(function_exists('es_opt') ? es_opt('urban_title', 'نمونه‌کارهای اجراشده در <span class="text-emerald-700">کلان‌شهرهای کشور</span>') : 'نمونه‌کارهای اجراشده در <span class="text-emerald-700">کلان‌شهرهای کشور</span>'); ?>
             </h3>
+            <?php $urbanDesc = function_exists('es_opt') ? es_opt('urban_desc', '') : ''; if (!empty($urbanDesc)) : ?>
+            <p class="mt-1 text-xs font-medium text-slate-600"><?php echo esc_html($urbanDesc); ?></p>
+            <?php endif; ?>
         </div>
         <div role="tablist" aria-label="دسته‌بندی نمونه‌کارها" class="inline-flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar rounded-2xl border border-slate-200/85 bg-[#f6f8f7] p-1.5 max-w-full">
             <button type="button" role="tab" aria-selected="true" data-home2-port-tab="all" class="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold transition-all cursor-pointer whitespace-nowrap bg-emerald-700 text-white shadow-xs">

@@ -67,18 +67,31 @@ defined('ABSPATH') || exit;
     ?>
     <?php wp_head(); ?>
 </head>
-<body <?php body_class('bg-[#f6f8f7] text-[#1e293b] antialiased'); ?>>
+<?php
+$esIsCanvas = function_exists('is_page_template') && is_page_template('elementor_canvas');
+?>
+<body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
 
 <div id="root">
     <div id="site-wrapper" class="relative min-h-screen overflow-x-clip selection:bg-emerald-600 selection:text-white">
+        <?php if (!$esIsCanvas) : ?>
         <!-- Background light grids & ambient gradient blur blobs -->
         <div class="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+            <?php if (!function_exists('es_is_on') || es_is_on('ambient_blobs', true)) : ?>
             <div class="absolute -top-36 right-[5%] h-[36rem] w-[36rem] rounded-full bg-emerald-200/40 blur-[130px]"></div>
             <div class="absolute top-[32%] -left-32 h-[32rem] w-[32rem] rounded-full bg-teal-100/50 blur-[130px]"></div>
             <div class="absolute bottom-[10%] right-[18%] h-[34rem] w-[34rem] rounded-full bg-green-100/60 blur-[140px]"></div>
+            <?php endif; ?>
+            <?php if (!function_exists('es_is_on') || es_is_on('grid_overlay', true)) : ?>
             <div class="light-dot-grid absolute inset-0 opacity-60"></div>
+            <?php endif; ?>
         </div>
+        <?php endif; ?>
 
         <div class="relative z-10">
-            <?php get_template_part('template-parts/header/site-header'); ?>
+            <?php
+            if (!$esIsCanvas && (!function_exists('es_elementor_do_location') || !es_elementor_do_location('header'))) {
+                get_template_part('template-parts/header/site-header');
+            }
+            ?>

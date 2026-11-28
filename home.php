@@ -10,6 +10,8 @@ defined('ABSPATH') || exit;
 
 get_header();
 
+if (!function_exists('es_elementor_do_location') || !es_elementor_do_location('archive')) :
+
 global $wp_query;
 
 $categories   = get_categories(['hide_empty' => true]);
@@ -52,6 +54,7 @@ $slideCount = count($heroSlides);
 
 <main id="main-content" class="min-h-screen bg-[#f8faf9]">
 
+    <?php if (!function_exists('es_is_on') || es_is_on('blog_archive_hero_enabled', true)) : ?>
     <!-- Section 1: Hero Banner & 3-Post Auto-Slider -->
     <section class="relative overflow-hidden bg-[#f6f8f7] pt-28 lg:pt-36">
         <div aria-hidden="true" class="pointer-events-none absolute inset-0">
@@ -80,17 +83,27 @@ $slideCount = count($heroSlides);
                             </svg>
                         </span>
                         <span class="text-[13px] font-extrabold text-emerald-800">
-                            <?php printf(esc_html__('مجله فنی و آموزشی عرفان صنعت · %s مقاله', 'erfansanat'), esc_html($faTotalPosts)); ?>
+                            <?php
+                            $blogKicker = function_exists('es_opt') ? es_opt('blog_archive_kicker', '') : '';
+                            echo $blogKicker !== '' ? esc_html($blogKicker) : sprintf(esc_html__('مجله فنی و آموزشی عرفان صنعت · %s مقاله', 'erfansanat'), esc_html($faTotalPosts));
+                            ?>
                         </span>
                     </div>
 
                     <h1 class="text-[2.5rem] font-black leading-[1.25] tracking-[-0.015em] text-slate-950 sm:text-[3.3rem] lg:text-[3.8rem] lg:leading-[1.18]">
+                        <?php
+                        $blogTitle = function_exists('es_opt') ? es_opt('blog_archive_title', '') : '';
+                        if ($blogTitle !== '') :
+                            echo wp_kses_post($blogTitle);
+                        else :
+                        ?>
                         <?php esc_html_e('اخبار و مقالات', 'erfansanat'); ?><br/>
                         <span class="bg-gradient-to-l from-emerald-800 via-emerald-600 to-teal-700 bg-clip-text text-transparent"><?php esc_html_e('نورپردازی شهری', 'erfansanat'); ?></span>
+                        <?php endif; ?>
                     </h1>
 
                     <p class="mt-6 max-w-[34rem] text-[15.5px] font-medium leading-9 text-slate-600">
-                        <?php esc_html_e('مقالات تخصصی، راهنماهای خرید، اخبار و رویدادها و دانش فنی صنعت روشنایی شهری و صنعتی؛ نوشته‌شده توسط کارشناسان فنی شرکت دانش‌بنیان عرفان صنعت اصفهان', 'erfansanat'); ?>
+                        <?php echo esc_html(function_exists('es_opt') ? (es_opt('blog_archive_desc', '') ?: __('مقالات تخصصی، راهنماهای خرید، اخبار و رویدادها و دانش فنی صنعت روشنایی شهری و صنعتی؛ نوشته‌شده توسط کارشناسان فنی شرکت دانش‌بنیان عرفان صنعت اصفهان', 'erfansanat')) : __('مقالات تخصصی، راهنماهای خرید، اخبار و رویدادها و دانش فنی صنعت روشنایی شهری و صنعتی؛ نوشته‌شده توسط کارشناسان فنی شرکت دانش‌بنیان عرفان صنعت اصفهان', 'erfansanat')); ?>
                     </p>
 
                     <!-- Blog Search -->
@@ -207,6 +220,7 @@ $slideCount = count($heroSlides);
 
         <div aria-hidden="true" class="relative z-10 -mb-px h-10 rounded-t-[2.5rem] bg-white sm:h-12"></div>
     </section>
+    <?php endif; ?>
 
     <!-- Section 2: Articles Grid -->
     <section id="articles" class="bg-white py-14 lg:py-16">
@@ -219,7 +233,7 @@ $slideCount = count($heroSlides);
                     </p>
                 </div>
 
-                <?php if (!empty($categories) && !is_wp_error($categories)) : ?>
+                <?php if ((!function_exists('es_is_on') || es_is_on('blog_archive_cats_enabled', true)) && !empty($categories) && !is_wp_error($categories)) : ?>
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="flex items-center gap-1.5 text-[12px] font-extrabold text-slate-600">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layers h-4 w-4 text-emerald-700" aria-hidden="true">
@@ -418,4 +432,5 @@ $slideCount = count($heroSlides);
 <?php endif; ?>
 
 <?php
+endif;
 get_footer();

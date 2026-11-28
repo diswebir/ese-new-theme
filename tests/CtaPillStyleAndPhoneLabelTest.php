@@ -5,7 +5,7 @@
  * @package ErfanSanat\Theme\Tests
  */
 
-require_once dirname(__DIR__, 4) . '/wp-load.php';
+require_once __DIR__ . '/bootstrap.php';
 
 echo "\n=================================================================\n";
 echo "  TEST: MINIMAL EMERALD PILL CTA & PHONE LABEL REFINEMENT        \n";

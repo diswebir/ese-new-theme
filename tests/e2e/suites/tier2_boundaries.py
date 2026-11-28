@@ -61,7 +61,7 @@ def t2_f1_01(env: E2EEnv) -> None:
 
 
 def t2_f1_02(env: E2EEnv) -> None:
-    add_product_to_cart(env, "/product/ilumina-lighting-element/")
+    add_product_to_cart(env, "/product/arya/")
     notice = env.page.evaluate(
         """() => {
             const msg = document.querySelector('.woocommerce-message');
@@ -85,7 +85,7 @@ def t2_f1_02(env: E2EEnv) -> None:
 
 
 def t2_f1_03(env: E2EEnv) -> None:
-    add_product_to_cart(env, "/product/ilumina-lighting-element/")
+    add_product_to_cart(env, "/product/arya/")
     goto_and_check(env, "/checkout/", viewport=DESKTOP)
     place_btn = env.page.locator("#place_order")
     if place_btn.count() == 0:
@@ -526,7 +526,7 @@ def t2_f7_04(env: E2EEnv) -> None:
 
 
 def t2_f7_05(env: E2EEnv) -> None:
-    add_product_to_cart(env, "/product/ilumina-lighting-element/")
+    add_product_to_cart(env, "/product/arya/")
     badge_text = env.page.locator('[data-header-cart-badge="true"]').first.inner_text().strip()
     if badge_text in ("", "0", "۰"):
         raise AssertionError(f"Expected non-zero cart badge after add-to-cart, got {badge_text!r}")
@@ -578,7 +578,7 @@ def t2_f8_03(env: E2EEnv) -> None:
 
 
 def t2_f8_04(env: E2EEnv) -> None:
-    goto_and_check(env, "/product/seven-color-led-string/", viewport=DESKTOP)
+    goto_and_check(env, "/product/led-string-light/", viewport=DESKTOP)
     selects = env.page.locator("form.variations_form select")
     if selects.count() == 0:
         raise AssertionError("Variable product missing variation <select> elements")
@@ -597,8 +597,8 @@ def t2_f8_04(env: E2EEnv) -> None:
     add_btn = env.page.locator("form.variations_form .single_add_to_cart_button").first
     if add_btn.is_disabled():
         raise AssertionError("Variable product add-to-cart button remained disabled after selecting variation")
-    add_btn.click()
-    env.page.wait_for_load_state("domcontentloaded", timeout=30000)
+    with env.page.expect_navigation(wait_until="load", timeout=30000):
+        add_btn.click()
     assert_no_runtime_errors(env, "T2-F8-04")
 
 

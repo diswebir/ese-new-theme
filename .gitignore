@@ -27,3 +27,9 @@ Thumbs.db
 .idea/
 .vscode/
 *.sublime-*
+
+# Python Cache & Tooling Artifacts
+__pycache__/
+*.pyc
+.superpowers/
+static-mirror/

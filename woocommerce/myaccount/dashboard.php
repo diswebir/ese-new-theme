@@ -279,7 +279,7 @@ $statusLabels = [
                             <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700">پاسخگویی زیر ۳۰ دقیقه</span>
                         </div>
                         <p class="mt-2 text-xs leading-relaxed text-slate-500">
-                            ویژه پروژه‌های شهرداری‌ها، بلوارها، المان‌های نوری شهری، درختان نوری و صدور پیش‌فاکتور سامانه ستاد.
+                            <?php echo esc_html(function_exists('es_opt') ? (es_opt('myaccount_support_desc', '') ?: 'ویژه پروژه‌های شهرداری‌ها، بلوارها، المان‌های نوری شهری، درختان نوری و صدور پیش‌فاکتور سامانه ستاد.') : 'ویژه پروژه‌های شهرداری‌ها، بلوارها، المان‌های نوری شهری، درختان نوری و صدور پیش‌فاکتور سامانه ستاد.'); ?>
                         </p>
                         <div class="mt-4 flex flex-wrap gap-2.5">
                             <a href="<?php echo esc_url($inquiryUrl); ?>" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-extrabold text-white hover:bg-emerald-800">
@@ -293,7 +293,7 @@ $statusLabels = [
                     <div class="pt-5">
                         <div class="flex items-center justify-between gap-3">
                             <span class="text-xs font-extrabold text-slate-800">اسناد فنی و کاتالوگ‌ها (<?php echo esc_html($faNum($downloadCount)); ?> فایل)</span>
-                            <a href="<?php echo esc_url($downloadsUrl); ?>" class="text-xs font-extrabold text-emerald-700 hover:underline">بخش دانلودها ←</a>
+                            <a href="<?php echo esc_url((function_exists('es_opt') ? es_opt('myaccount_catalog_url', '') : '') ?: $downloadsUrl); ?>" class="text-xs font-extrabold text-emerald-700 hover:underline">بخش دانلودها ←</a>
                         </div>
                     </div>
                 </div>

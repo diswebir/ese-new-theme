@@ -48,6 +48,7 @@ class NetworkCollector:
     server_errors: List[str] = field(default_factory=list)
     failed_assets: List[str] = field(default_factory=list)
     asset_responses: List[Dict[str, Any]] = field(default_factory=list)
+    expected_404: bool = False
 
     def reset(self) -> None:
         self.console_errors.clear()
@@ -55,6 +56,7 @@ class NetworkCollector:
         self.server_errors.clear()
         self.failed_assets.clear()
         self.asset_responses.clear()
+        self.expected_404 = False
 
 
 def attach_collectors(page: Page, base_url: str) -> NetworkCollector:
@@ -65,6 +67,9 @@ def attach_collectors(page: Page, base_url: str) -> NetworkCollector:
             text = msg.text
             # Ignore favicon 404 console noise if browser auto-requests /favicon.ico
             if "favicon.ico" in text:
+                return
+            # Ignore Chromium's automatic main-document 404 console error when testing 404 routes
+            if collector.expected_404 and "404 (Not Found)" in text:
                 return
             collector.console_errors.append(text)
 
@@ -144,6 +149,7 @@ def goto_and_check(
         env.page.set_viewport_size(viewport)
     if reset_collector:
         env.collector.reset()
+    env.collector.expected_404 = (expected_status == 404)
     url = env.url(target)
     resp = env.page.goto(url, wait_until="load", timeout=30000)
     if resp is None:
@@ -498,9 +504,5 @@ def add_product_to_cart(env: E2EEnv, product_path: str) -> None:
     btn = env.page.locator('form.cart button[name="add-to-cart"], form.cart button.single_add_to_cart_button').first
     if btn.count() == 0:
         raise AssertionError(f"No add-to-cart button found on {product_path}")
-    btn.click()
-    env.page.wait_for_load_state("domcontentloaded", timeout=30000)
-    try:
-        env.page.wait_for_load_state("networkidle", timeout=5000)
-    except Exception:
-        pass
+    with env.page.expect_navigation(wait_until="load", timeout=30000):
+        btn.click()

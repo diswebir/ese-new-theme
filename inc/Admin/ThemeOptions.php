@@ -26,20 +26,20 @@ class ThemeOptions {
         return [
             'elementor_preserve_theme_styles' => [
                 'type'    => 'toggle',
-                'label'   => __('محافظت از استایل‌های قالب در برابر کیت المنتور', 'erfansanat'),
-                'desc'    => __('جلوگیری از بازنویسی رنگ‌ها، فونت‌ها، لینک‌ها و کلاس‌های Tailwind قالب توسط استایل‌های عمومی Kit المنتور (.elementor-kit-*).', 'erfansanat'),
+                'label'   => 'محافظت از استایل‌های قالب در برابر کیت المنتور',
+                'desc'    => 'جلوگیری از بازنویسی رنگ‌ها، فونت‌ها، لینک‌ها و کلاس‌های Tailwind قالب توسط استایل‌های عمومی Kit المنتور (.elementor-kit-*).',
                 'default' => 1,
             ],
             'elementor_protect_managed_pages' => [
                 'type'    => 'toggle',
-                'label'   => __('محافظت غیرتخریبی از برگه‌های اختصاصی قالب', 'erfansanat'),
-                'desc'    => __('محافظت از صفحه اصلی، درباره ما، مجوزها، برگه‌های دارای قالب اختصاصی و صفحات ووکامرس (سبد خرید/تسویه‌حساب/حساب کاربری) در برابر داده‌های قدیمی _elementor_edit_mode و شرط‌های قدیمی Theme Builder بدون حذف داده‌های دیتابیس.', 'erfansanat'),
+                'label'   => 'محافظت غیرتخریبی از برگه‌های اختصاصی قالب',
+                'desc'    => 'محافظت از صفحه اصلی، درباره ما، مجوزها، برگه‌های دارای قالب اختصاصی و صفحات ووکامرس (سبد خرید/تسویه‌حساب/حساب کاربری) در برابر داده‌های قدیمی _elementor_edit_mode و شرط‌های قدیمی Theme Builder بدون حذف داده‌های دیتابیس.',
                 'default' => 1,
             ],
             'elementor_show_legacy_diagnostics' => [
                 'type'    => 'toggle',
-                'label'   => __('نمایش هشدار تشخیصی داده‌های قدیمی المنتور در پیشخوان', 'erfansanat'),
-                'desc'    => __('نمایش اعلان غیرتخریبی در پیشخوان وردپرس هنگام شناسایی متادیتای قدیمی المنتور یا شرط‌های Theme Builder فعال روی برگه‌های قالب.', 'erfansanat'),
+                'label'   => 'نمایش هشدار تشخیصی داده‌های قدیمی المنتور در پیشخوان',
+                'desc'    => 'نمایش اعلان غیرتخریبی در پیشخوان وردپرس هنگام شناسایی متادیتای قدیمی المنتور یا شرط‌های Theme Builder فعال روی برگه‌های قالب.',
                 'default' => 1,
             ],
         ];
@@ -284,6 +284,13 @@ class ThemeOptions {
 
         if (strcasecmp($cardBg, '#ffffff') !== 0) {
             $css .= ".card-light:not(.elementor *) { background-color: {$cardBg}; }\n";
+        }
+
+        if (function_exists('es_is_on') && !es_is_on('grid_overlay', true)) {
+            $css .= ".light-dot-grid, .grid-Floor { display: none !important; }\n";
+        }
+        if (function_exists('es_is_on') && !es_is_on('ambient_blobs', true)) {
+            $css .= "[data-es-ambient-blobs=\"true\"] { display: none !important; }\n";
         }
 
         echo "\n<style id=\"ese-theme-tokens\">\n" . $css . "</style>\n";

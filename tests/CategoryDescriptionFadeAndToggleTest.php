@@ -3,7 +3,7 @@
  * Test: Category SEO Description Fade Overlay & Seamless Toggle Button
  */
 
-require_once dirname(__DIR__, 4) . '/wp-load.php';
+require_once __DIR__ . '/bootstrap.php';
 
 $passed = 0;
 $failed = 0;

@@ -7,16 +7,18 @@
 
 defined('ABSPATH') || exit;
 
-$phoneSupport = (string) es_opt('phone_support', '031-91091011');
+$phoneSupport = (string) (es_opt('consult_phone', '') ?: es_opt('phone_support', '031-91091011'));
 $phoneClean   = function_exists('es_clean_phone') ? es_clean_phone($phoneSupport) : preg_replace('/[^0-9+]/', '', $phoneSupport);
 $emailSupport = trim((string) es_opt('email_contact', ''))
     ?: trim((string) es_opt('email_support', ''))
     ?: 'info@erfansanat.com';
 $workingHours = (string) es_opt('working_hours', __('شنبه تا پنجشنبه · ۷:۰۰ الی ۱۶:۳۰', 'erfansanat'));
 
-$consultKicker = es_opt('consult_kicker', __('مشاوره مهندسی و استعلام قیمت مستقیم از کارخانه', 'erfansanat'));
-$consultTitle  = es_opt('consult_title', __('روشنایی و هویت بصری متمایز را به <span class="text-emerald-700">شهر خود</span> دعوت کنید', 'erfansanat'));
-$consultDesc   = es_opt('consult_desc', __('واحد مهندسی فروش عرفان صنعت اصفهان آماده ارائه مشاوره تخصصی، طراحی سه‌بعدی المان‌های نوری، صدور پیش‌فاکتور رسمی سامانه تدارکات الکترونیکی دولت (ستاد) و ارسال مستقیم به سراسر کشور است.', 'erfansanat'));
+$consultKicker  = es_opt('consult_kicker', __('مشاوره مهندسی و استعلام قیمت مستقیم از کارخانه', 'erfansanat'));
+$consultTitle   = es_opt('consult_title', __('روشنایی و هویت بصری متمایز را به <span class="text-emerald-700">شهر خود</span> دعوت کنید', 'erfansanat'));
+$consultDesc    = es_opt('consult_desc', __('واحد مهندسی فروش عرفان صنعت اصفهان آماده ارائه مشاوره تخصصی، طراحی سه‌بعدی المان‌های نوری، صدور پیش‌فاکتور رسمی سامانه تدارکات الکترونیکی دولت (ستاد) و ارسال مستقیم به سراسر کشور است.', 'erfansanat'));
+$consultBtnText = es_opt('consult_btn_text', __('درخواست پیش‌فاکتور رسمی ستاد', 'erfansanat'));
+$consultBtnUrl  = es_opt('consult_btn_url', '') ?: es_get_page_url('contact');
 ?>
 <section id="contact" class="relative scroll-mt-24 px-4 pt-10 pb-6 sm:px-6 sm:pt-14 sm:pb-8 lg:px-8">
     <div class="mx-auto max-w-[1300px] overflow-hidden rounded-3xl border border-slate-200/85 bg-white p-6 shadow-xs sm:p-10 lg:p-12">
@@ -49,9 +51,9 @@ $consultDesc   = es_opt('consult_desc', __('واحد مهندسی فروش عر�
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-left h-4 w-4 transition-transform group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true"><path d="M7 17V7h10"></path><path d="M17 17 7 7"></path></svg>
                     </a>
 
-                    <a href="<?php echo esc_url(es_get_page_url('contact')); ?>" class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-[#f6f8f7] px-5 py-3.5 text-xs sm:text-sm font-extrabold text-slate-800 transition-colors hover:border-emerald-300 hover:bg-emerald-50/60">
+                    <a href="<?php echo esc_url($consultBtnUrl); ?>" class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-[#f6f8f7] px-5 py-3.5 text-xs sm:text-sm font-extrabold text-slate-800 transition-colors hover:border-emerald-300 hover:bg-emerald-50/60">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-check2 lucide-file-check-2 h-4 w-4 text-emerald-700" aria-hidden="true"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="m3 15 2 2 4-4"></path></svg>
-                        <span><?php esc_html_e('درخواست پیش‌فاکتور رسمی ستاد', 'erfansanat'); ?></span>
+                        <span><?php echo esc_html($consultBtnText); ?></span>
                     </a>
                 </div>
             </div>

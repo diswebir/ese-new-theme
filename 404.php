@@ -11,6 +11,8 @@ defined('ABSPATH') || exit;
 
 get_header();
 
+if (!function_exists('es_elementor_do_location') || !es_elementor_do_location('single')) :
+
 $shopUrl     = function_exists('es_get_page_url') ? es_get_page_url('shop') : (function_exists('es_wc_page_url') ? es_wc_page_url('shop', home_url('/shop/')) : home_url('/shop/'));
 $projectsUrl = es_get_page_url('projects');
 $contactUrl  = function_exists('es_get_page_url') ? es_get_page_url('contact') : (function_exists('es_get_page_url_by_template')
@@ -103,6 +105,7 @@ $blogUrl     = function_exists('es_get_page_url') ? es_get_page_url('blog') : (f
 
     <div class="relative z-10 w-full max-w-xl mx-auto text-center space-y-8">
 
+        <?php if (!function_exists('es_is_on') || es_is_on('p404_badge_enabled', true)) : ?>
         <!-- 404 Status Pill -->
         <div class="inline-flex items-center justify-center">
             <div class="ese-status-badge inline-flex items-center gap-2.5 rounded-full border border-emerald-500/20 bg-emerald-50/80 px-4 py-1.5 text-xs font-bold text-emerald-900 shadow-xs backdrop-blur-sm">
@@ -110,10 +113,12 @@ $blogUrl     = function_exists('es_get_page_url') ? es_get_page_url('blog') : (f
                     <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
                     <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-600"></span>
                 </span>
-                <span><?php esc_html_e('کد وضعیت ۴۰۴ • سیگنال یافت نشد (خارج از مدار)', 'erfansanat'); ?></span>
+                <span><?php echo esc_html(function_exists('es_opt') ? es_opt('p404_badge_text', __('کد وضعیت ۴۰۴ • سیگنال یافت نشد (خارج از مدار)', 'erfansanat')) : __('کد وضعیت ۴۰۴ • سیگنال یافت نشد (خارج از مدار)', 'erfansanat')); ?></span>
             </div>
         </div>
+        <?php endif; ?>
 
+        <?php if (!function_exists('es_is_on') || es_is_on('p404_graphic_enabled', true)) : ?>
         <!-- 404 Graphic & Visual Centerpiece -->
         <div class="ese-404-hero relative mx-auto w-56 h-48 sm:w-64 sm:h-52 flex items-center justify-center select-none">
             <!-- Background Decorative Rings -->
@@ -156,17 +161,19 @@ $blogUrl     = function_exists('es_get_page_url') ? es_get_page_url('blog') : (f
                 </span>
             </div>
         </div>
+        <?php endif; ?>
 
         <!-- Headings and Description -->
         <div class="space-y-3">
             <h1 class="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 tracking-tight">
-                <?php esc_html_e('صفحه مورد نظر در مدار نیست!', 'erfansanat'); ?>
+                <?php echo esc_html(function_exists('es_opt') ? es_opt('p404_title', __('صفحه مورد نظر در مدار نیست!', 'erfansanat')) : __('صفحه مورد نظر در مدار نیست!', 'erfansanat')); ?>
             </h1>
             <p class="text-xs sm:text-sm font-normal text-slate-500 leading-relaxed max-w-md mx-auto">
-                <?php esc_html_e('آدرسی که وارد کرده‌اید یافت نشد؛ ممکن است نشانی تغییر کرده یا موقتاً در دسترس نباشد. با پیوندهای زیر می‌توانید سریع به مقصد برسید.', 'erfansanat'); ?>
+                <?php echo esc_html(function_exists('es_opt') ? es_opt('p404_desc', __('آدرسی که وارد کرده‌اید یافت نشد؛ ممکن است نشانی تغییر کرده یا موقتاً در دسترس نباشد. با پیوندهای زیر می‌توانید سریع به مقصد برسید.', 'erfansanat')) : __('آدرسی که وارد کرده‌اید یافت نشد؛ ممکن است نشانی تغییر کرده یا موقتاً در دسترس نباشد. با پیوندهای زیر می‌توانید سریع به مقصد برسید.', 'erfansanat')); ?>
             </p>
         </div>
 
+        <?php if (!function_exists('es_is_on') || es_is_on('p404_actions_enabled', true)) : ?>
         <!-- Primary & Secondary Action Buttons -->
         <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
             <a href="<?php echo esc_url(home_url('/')); ?>" class="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-l from-emerald-700 via-emerald-600 to-emerald-700 px-6 py-3.5 text-xs sm:text-sm font-black text-white shadow-md shadow-emerald-700/20 transition-all hover:from-emerald-800 hover:to-emerald-800 hover:shadow-lg hover:shadow-emerald-700/25 hover:-translate-y-0.5 active:translate-y-0">
@@ -186,7 +193,9 @@ $blogUrl     = function_exists('es_get_page_url') ? es_get_page_url('blog') : (f
                 <span><?php esc_html_e('فروشگاه محصولات', 'erfansanat'); ?></span>
             </a>
         </div>
+        <?php endif; ?>
 
+        <?php if (!function_exists('es_is_on') || es_is_on('p404_quick_links_enabled', true)) : ?>
         <!-- Quick Navigation Links (مسیریابی سریع) -->
         <div class="ese-quick-links pt-6 border-t border-slate-200/70 max-w-md mx-auto">
             <span class="block text-[11px] font-bold text-slate-400 mb-3">
@@ -214,9 +223,11 @@ $blogUrl     = function_exists('es_get_page_url') ? es_get_page_url('blog') : (f
                 </a>
             </div>
         </div>
+        <?php endif; ?>
 
     </div>
 </main>
 
 <?php
+endif;
 get_footer();

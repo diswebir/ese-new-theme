@@ -2,6 +2,20 @@
 
 تمامی تغییرات مهم و نسخه‌های منتشرشده قالب اختصاصی `ese-new-theme` در این فایل مستند می‌شوند.
 
+## [2.6.0] - 2026-11-28 (تطبیق کامل با المنتور، اتصال ۱۰۰٪ تنظیمات ادمین و ارتقای سوئیت تست)
+
+### تطبیق کامل با المنتور (Elementor Compatibility) و Theme Builder
+- افزودن پشتیبانی کامل از `es_elementor_do_location('header' | 'footer' | 'single' | 'archive')` و `es_is_built_with_elementor()` در تمامی قالب‌های اصلی و ووکامرس (`header.php`, `footer.php`, `page.php`, `single.php`, `single-projects.php`, `404.php`, `archive.php`, `home.php`, `category.php`, `search.php`, `archive-projects.php`, `index.php`, `woocommerce/single-product.php`, `woocommerce/archive-product.php`).
+- ایزوله‌سازی CSS المنتور (`assets/css/elementor-compat.css`, `styles.css`, `woocommerce-custom.css`)، محافظت از `elementor_canvas` و افزودن محافظ شمارنده بازدید در حالت ویرایش/پیش‌نمایش المنتور.
+
+### اتصال ۱۰۰٪ تنظیمات پنل ادمین و کنترل کامل سکشن‌های همه صفحات
+- رفع کامل فیلدهای متصل‌نشده در `OptionsSchema` و `ThemeOptions` (`grid_overlay`, `ambient_blobs`, `back_to_top`, `sales_manager_name`, `address_office`, `urban_desc`, `story_desc_p2`, `story_image`, `featured_btn_*`, `catalog_file_url`, `warranty_*`, `consult_*`, `branches_desc`, `contact_*`, `myaccount_*`).
+- افزودن کنترل کامل ترتیب و فعال/غیرفعال‌سازی سکشن‌ها و آیتم‌ها از پنل ادمین برای تمامی برگه‌ها و صفحات: `contact.php`, `page-services.php`, `page-faq.php`, `page-warranty.php`, `page-recruitment.php`, `page-landing-arya.php`, `404.php`, `home.php`, `single.php`, `single-projects.php`, `archive-projects.php`, `woocommerce/single-product.php`, `woocommerce/archive-product.php` و `site-footer.php`.
+
+### سخت‌سازی اجراکننده تست‌ها و افزودن تست‌های جامع
+- رفع باگ False-Pass در `tests/run-all.php` و ایجاد `tests/bootstrap.php` مقاوم در برابر آفلاین بودن دیتابیس (پشتیبانی از اجرای واقعی تست‌ها حتی بدون اتصال MySQL).
+- افزودن سوئیت‌های `tests/AdminOptionsFullWiringTest.php`، `tests/PageSectionsAdminControlTest.php` و گسترش `tests/ElementorCompatibilityTest.php`.
+
 ## [2.5.1] - 2026-11-25 (سیستم حرفه‌ای و قابل‌حمل مدیریت فونت و تایپوگرافی)
 
 ### هسته مدیریت فونت (`FontManager`) و قابل‌حمل بودن مسیرها

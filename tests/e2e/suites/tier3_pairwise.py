@@ -53,7 +53,7 @@ def t3_03(env: E2EEnv) -> None:
     goto_and_check(env, "/shop/", viewport=DESKTOP)
     assert_nav_links_not_kit_green(env.page)
     assert_no_runtime_errors(env, "T3-03 /shop/")
-    goto_and_check(env, "/product/ilumina-lighting-element/", viewport=DESKTOP)
+    goto_and_check(env, "/product/arya/", viewport=DESKTOP)
     pdp_cta = env.page.evaluate(
         """() => {
             const btn = document.querySelector('form.cart button[name="add-to-cart"], .ese-pdp-cta');

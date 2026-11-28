@@ -9,6 +9,8 @@ defined('ABSPATH') || exit;
 
 get_header();
 
+if (!function_exists('es_elementor_do_location') || !es_elementor_do_location('archive')) :
+
 $blogUrl      = function_exists('es_get_blog_url') ? es_get_blog_url() : home_url('/');
 $archiveTitle = get_the_archive_title();
 $archiveDesc  = get_the_archive_description();
@@ -93,4 +95,5 @@ $archiveDesc  = get_the_archive_description();
 </main>
 
 <?php
+endif;
 get_footer();

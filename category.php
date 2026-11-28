@@ -9,6 +9,8 @@ defined('ABSPATH') || exit;
 
 get_header();
 
+if (!function_exists('es_elementor_do_location') || !es_elementor_do_location('archive')) :
+
 $currentCat = get_queried_object();
 $categories = get_categories(['hide_empty' => true]);
 $blogUrl    = function_exists('es_get_blog_url') ? es_get_blog_url() : home_url('/');
@@ -101,4 +103,5 @@ $blogUrl    = function_exists('es_get_blog_url') ? es_get_blog_url() : home_url(
 </main>
 
 <?php
+endif;
 get_footer();

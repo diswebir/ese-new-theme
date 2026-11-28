@@ -8,6 +8,9 @@
 defined('ABSPATH') || exit;
 
 get_header();
+
+$esIndexLocation = is_singular() ? 'single' : 'archive';
+if (!function_exists('es_elementor_do_location') || !es_elementor_do_location($esIndexLocation)) :
 ?>
 
 <main id="main-content" class="min-h-screen bg-slate-50/50 pt-28 lg:pt-36 pb-16">
@@ -17,10 +20,13 @@ get_header();
                 <?php
                 while (have_posts()) :
                     the_post();
+                    if (function_exists('es_is_built_with_elementor') && es_is_built_with_elementor((int) get_the_ID())) :
+                        the_content();
+                    else :
                 ?>
                     <article id="post-<?php the_ID(); ?>" <?php post_class('mx-auto max-w-4xl rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 lg:p-10 shadow-xs space-y-6'); ?>>
                         <header class="border-b border-slate-100 pb-5">
-                            <h1 class="text-2xl font-black leading-tight text-slate-900 sm:text-3xl">
+                            <h1 class="entry-title text-2xl font-black leading-tight text-slate-900 sm:text-3xl">
                                 <?php the_title(); ?>
                             </h1>
                         </header>
@@ -36,7 +42,9 @@ get_header();
                         ]);
                         ?>
                     </article>
-                <?php endwhile; ?>
+                <?php
+                    endif;
+                endwhile; ?>
             <?php else : ?>
                 <header class="mb-8">
                     <h1 class="text-2xl font-black text-slate-900 sm:text-3xl">
@@ -85,4 +93,5 @@ get_header();
 </main>
 
 <?php
+endif;
 get_footer();

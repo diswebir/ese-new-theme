@@ -9,13 +9,32 @@ defined('ABSPATH') || exit;
 
 get_header();
 
-$phoneSales = function_exists('es_option') ? (string) es_option('phone_sales', '031-91091011') : '031-91091011';
-$phoneClean = function_exists('es_clean_phone') ? es_clean_phone($phoneSales) : '03191091011';
-$shopUrl    = function_exists('es_wc_page_url') ? es_wc_page_url('shop', home_url('/shop/')) : home_url('/shop/');
+$phoneSales   = function_exists('es_option') ? (string) es_option('phone_sales', '031-91091011') : '031-91091011';
+$phoneClean   = function_exists('es_clean_phone') ? es_clean_phone($phoneSales) : '03191091011';
+$shopUrl      = function_exists('es_wc_page_url') ? es_wc_page_url('shop', home_url('/shop/')) : home_url('/shop/');
+$showHero     = !function_exists('es_is_on') || es_is_on('arya_hero_enabled', true);
+$showFeatures = !function_exists('es_is_on') || es_is_on('arya_features_enabled', true);
+$sectionOrder = array_filter(array_map('sanitize_key', explode(',', (string) es_opt('arya_sections_order', 'hero,features'))));
+if (empty($sectionOrder)) {
+    $sectionOrder = ['hero', 'features'];
+}
+$aryaImgOpt   = es_opt('arya_image', '');
+$aryaImage    = ($aryaImgOpt && filter_var($aryaImgOpt, FILTER_VALIDATE_URL)) ? $aryaImgOpt : es_asset('images/light-sphere.jpg');
+$aryaBadge    = es_opt('arya_model_badge', __('مدل Arya-1000', 'erfansanat'));
+$aryaFeatures = function_exists('es_rows') ? es_rows('arya_features') : [];
+if (empty($aryaFeatures)) {
+    $aryaFeatures = [
+        ['title' => __('ظرفیت تا ۱۰۰۰ کاربر', 'erfansanat'), 'desc' => __('امکان تعریف ۱۰۰۰ عدد کارت یا تگ اختصاصی برای ساکنین و پرسنل بدون افت سرعت تشخیص.', 'erfansanat')],
+        ['title' => __('نصب بدون تعویض قفل', 'erfansanat'), 'desc' => __('به سادگی بر روی انواع آیفون‌های صوتی و تصویری (کوماکس، تابا، سیماران، الکتروپیک) متصل می‌شود.', 'erfansanat')],
+        ['title' => __('حذف تک‌کارت مفقودی', 'erfansanat'), 'desc' => __('قابلیت حذف کارت مفقود شده بدون نیاز به ریست کردن کل سیستم و کارت‌های سایر واحدها.', 'erfansanat')],
+        ['title' => __('۲۴ ماه گارانتی ESE', 'erfansanat'), 'desc' => __('تولید شرکت دانش‌بنیان عرفان صنعت اصفهان با ۲۴ ماه گارانتی تعویض و پشتیبانی قطعات.', 'erfansanat')],
+    ];
+}
 ?>
 
 <main id="main-content" class="min-h-screen bg-slate-50/50">
 
+    <?php if ($showHero) : ?>
     <!-- Hero Banner -->
     <section class="relative overflow-hidden bg-[#f6f8f7] pt-28 pb-16 lg:pt-36 lg:pb-20 border-b border-emerald-100">
         <div aria-hidden="true" class="pointer-events-none absolute inset-0">
@@ -44,28 +63,30 @@ $shopUrl    = function_exists('es_wc_page_url') ? es_wc_page_url('shop', home_ur
                     <div class="flex flex-wrap items-center gap-4 pt-2">
                         <a href="tel:<?php echo esc_attr($phoneClean); ?>" class="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-l from-emerald-700 via-emerald-600 to-emerald-700 px-7 py-4 text-xs font-black text-white shadow-lg shadow-emerald-700/25 transition-all hover:from-emerald-800 hover:to-emerald-800">
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-                            <span><?php esc_html_e('سفارش تلفنی مستقیم:', 'erfansanat'); ?></span>
+                            <span><?php echo esc_html(es_opt('arya_btn_primary', __('سفارش تلفنی مستقیم:', 'erfansanat'))); ?></span>
                             <span dir="ltr"><?php echo esc_html(function_exists('es_fa_num') ? es_fa_num($phoneSales) : $phoneSales); ?></span>
                         </a>
 
                         <a href="<?php echo esc_url($shopUrl); ?>" class="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-6 py-4 text-xs font-black text-slate-700 hover:border-emerald-300 hover:bg-slate-50 transition-colors">
-                            <span><?php esc_html_e('مشاهده در فروشگاه آنلاین', 'erfansanat'); ?></span>
+                            <span><?php echo esc_html(es_opt('arya_btn_secondary', __('مشاهده در فروشگاه آنلاین', 'erfansanat'))); ?></span>
                         </a>
                     </div>
                 </div>
 
                 <div class="lg:col-span-5">
                     <div class="relative mx-auto aspect-square max-w-md overflow-hidden rounded-3xl border border-emerald-100 bg-white p-6 shadow-xl flex items-center justify-center">
-                        <img src="<?php echo esc_url(es_asset('images/light-sphere.jpg')); ?>" alt="<?php esc_attr_e('درب بازکن کارتی آریا', 'erfansanat'); ?>" class="h-full w-full object-contain" />
+                        <img src="<?php echo esc_url($aryaImage); ?>" alt="<?php esc_attr_e('درب بازکن کارتی آریا', 'erfansanat'); ?>" class="h-full w-full object-contain" />
                         <span class="absolute top-4 right-4 rounded-xl bg-emerald-800 px-3 py-1 font-mono text-[11px] font-bold text-white shadow-xs">
-                            <?php esc_html_e('مدل Arya-1000', 'erfansanat'); ?>
+                            <?php echo esc_html($aryaBadge); ?>
                         </span>
                     </div>
                 </div>
             </div>
         </div>
     </section>
+    <?php endif; ?>
 
+    <?php if ($showFeatures && !empty($aryaFeatures)) : ?>
     <!-- Key Features -->
     <section class="mx-auto max-w-7xl px-5 py-16 lg:px-8 space-y-12">
         <div class="text-center max-w-2xl mx-auto space-y-2">
@@ -74,31 +95,16 @@ $shopUrl    = function_exists('es_wc_page_url') ? es_wc_page_url('shop', home_ur
         </div>
 
         <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <?php foreach ($aryaFeatures as $idx => $feat) : ?>
             <div class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs space-y-3">
-                <span class="grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 text-emerald-700 font-bold"><?php echo esc_html(function_exists('es_fa_num') ? es_fa_num(1) : '۱'); ?></span>
-                <h3 class="text-base font-black text-slate-900"><?php esc_html_e('ظرفیت تا ۱۰۰۰ کاربر', 'erfansanat'); ?></h3>
-                <p class="text-xs leading-6 text-slate-600"><?php esc_html_e('امکان تعریف ۱۰۰۰ عدد کارت یا تگ اختصاصی برای ساکنین و پرسنل بدون افت سرعت تشخیص.', 'erfansanat'); ?></p>
+                <span class="grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 text-emerald-700 font-bold"><?php echo esc_html(function_exists('es_fa_num') ? es_fa_num($idx + 1) : (string) ($idx + 1)); ?></span>
+                <h3 class="text-base font-black text-slate-900"><?php echo esc_html($feat['title'] ?? ''); ?></h3>
+                <p class="text-xs leading-6 text-slate-600"><?php echo esc_html($feat['desc'] ?? ''); ?></p>
             </div>
-
-            <div class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs space-y-3">
-                <span class="grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 text-emerald-700 font-bold"><?php echo esc_html(function_exists('es_fa_num') ? es_fa_num(2) : '۲'); ?></span>
-                <h3 class="text-base font-black text-slate-900"><?php esc_html_e('نصب بدون تعویض قفل', 'erfansanat'); ?></h3>
-                <p class="text-xs leading-6 text-slate-600"><?php esc_html_e('به سادگی بر روی انواع آیفون‌های صوتی و تصویری (کوماکس، تابا، سیماران، الکتروپیک) متصل می‌شود.', 'erfansanat'); ?></p>
-            </div>
-
-            <div class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs space-y-3">
-                <span class="grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 text-emerald-700 font-bold"><?php echo esc_html(function_exists('es_fa_num') ? es_fa_num(3) : '۳'); ?></span>
-                <h3 class="text-base font-black text-slate-900"><?php esc_html_e('حذف تک‌کارت مفقودی', 'erfansanat'); ?></h3>
-                <p class="text-xs leading-6 text-slate-600"><?php esc_html_e('قابلیت حذف کارت مفقود شده بدون نیاز به ریست کردن کل سیستم و کارت‌های سایر واحدها.', 'erfansanat'); ?></p>
-            </div>
-
-            <div class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs space-y-3">
-                <span class="grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 text-emerald-700 font-bold"><?php echo esc_html(function_exists('es_fa_num') ? es_fa_num(4) : '۴'); ?></span>
-                <h3 class="text-base font-black text-slate-900"><?php esc_html_e('۲۴ ماه گارانتی ESE', 'erfansanat'); ?></h3>
-                <p class="text-xs leading-6 text-slate-600"><?php esc_html_e('تولید شرکت دانش‌بنیان عرفان صنعت اصفهان با ۲۴ ماه گارانتی تعویض و پشتیبانی قطعات.', 'erfansanat'); ?></p>
-            </div>
+            <?php endforeach; ?>
         </div>
     </section>
+    <?php endif; ?>
 
 </main>
 

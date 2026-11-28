@@ -9,6 +9,8 @@ defined('ABSPATH') || exit;
 
 get_header();
 
+if (!function_exists('es_elementor_do_location') || !es_elementor_do_location('archive')) :
+
 $searchQuery  = get_search_query();
 $totalResults = (int) $GLOBALS['wp_query']->found_posts;
 $faTotal      = function_exists('es_fa_num') ? es_fa_num($totalResults) : (string) $totalResults;
@@ -121,4 +123,5 @@ $faTotal      = function_exists('es_fa_num') ? es_fa_num($totalResults) : (strin
 </main>
 
 <?php
+endif;
 get_footer();

@@ -9,6 +9,7 @@ defined('ABSPATH') || exit;
 
 $kicker     = function_exists('es_opt') ? es_opt('branches_kicker', 'مراجعه حضوری و بازدید از خط تولید') : 'مراجعه حضوری و بازدید از خط تولید';
 $title      = function_exists('es_opt') ? es_opt('branches_title', 'نشانی کارخانه و دفتر مرکزی اصفهان') : 'نشانی کارخانه و دفتر مرکزی اصفهان';
+$branchesDesc = function_exists('es_opt') ? es_opt('branches_desc', '') : '';
 $address    = function_exists('es_opt') ? (es_opt('branches_address') ?: es_opt('address_factory', 'اصفهان، شهرستان خمینی‌شهر، شهرک صنعتی برق و الکترونیک، بلوار الکترونیک، فرعی دوم، پلاک ۱۱۹')) : 'اصفهان، شهرستان خمینی‌شهر، شهرک صنعتی برق و الکترونیک، بلوار الکترونیک، فرعی دوم، پلاک ۱۱۹';
 $postalCode = function_exists('es_opt') ? es_opt('postal_code_factory', '۸۴۱۸۱۴۸۶۷۸') : '۸۴۱۸۱۴۸۶۷۸';
 $mapUrl     = function_exists('es_opt') ? es_opt('factory_map_url', es_get_page_url('contact')) : es_get_page_url('contact');
@@ -32,6 +33,9 @@ $branchRows = function_exists('es_rows') ? es_rows('branches') : [];
             <div class="rounded-2xl border border-emerald-900/20 bg-gradient-to-b from-[#06130d] to-[#0a1e14] p-6 text-white shadow-xl lg:col-span-5">
                 <div class="text-xs font-extrabold text-emerald-300"><?php echo esc_html($kicker); ?></div>
                 <h3 class="mt-1.5 text-lg font-black text-white"><?php echo esc_html($title); ?></h3>
+                <?php if (!empty($branchesDesc)) : ?>
+                <p class="mt-1.5 text-xs leading-6 font-medium text-emerald-100/90"><?php echo esc_html($branchesDesc); ?></p>
+                <?php endif; ?>
                 <p class="mt-2.5 text-xs leading-6 font-medium text-slate-300"><?php echo esc_html($address); ?></p>
                 <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3.5 text-xs">
                     <span class="font-bold text-slate-300 tabular-nums"><?php echo esc_html(sprintf('کدپستی: %s', $postalCode)); ?></span>

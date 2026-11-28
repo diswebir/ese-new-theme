@@ -91,10 +91,14 @@ function connectDb(array $cfg): mysqli
         }
     }
 
-    $db = new mysqli($host, $cfg['db_user'], $cfg['db_password'], $cfg['db_name'], $port, $socket);
-    $charset = $cfg['db_charset'] !== '' ? $cfg['db_charset'] : 'utf8mb4';
-    $db->set_charset($charset);
-    return $db;
+    try {
+        $db = new mysqli($host, $cfg['db_user'], $cfg['db_password'], $cfg['db_name'], $port, $socket);
+        $charset = $cfg['db_charset'] !== '' ? $cfg['db_charset'] : 'utf8mb4';
+        $db->set_charset($charset);
+        return $db;
+    } catch (Throwable $e) {
+        failJson('Database connection failed: ' . $e->getMessage());
+    }
 }
 
 /**

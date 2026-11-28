@@ -360,23 +360,20 @@ def t1_f7_01(env: E2EEnv) -> None:
 
 
 def t1_f7_02(env: E2EEnv) -> None:
-    from concurrent.futures import ThreadPoolExecutor
-
-    php_files: List[Path] = [
-        p for p in env.theme_dir.rglob("*.php")
+    php_files: List[str] = [
+        str(p) for p in env.theme_dir.rglob("*.php")
         if ".git" not in p.parts and "vendor" not in p.parts
     ]
     if not php_files:
         raise AssertionError("No PHP files found for php -l")
 
-    def lint_one(f: Path) -> str | None:
-        proc = subprocess.run(["php", "-l", str(f)], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    failures = []
+    batch_size = 30
+    for i in range(0, len(php_files), batch_size):
+        chunk = php_files[i : i + batch_size]
+        proc = subprocess.run(["php", "-n", "-l"] + chunk, capture_output=True, text=True, encoding="utf-8", errors="replace")
         if proc.returncode != 0:
-            return f"{f}: {proc.stdout} {proc.stderr}"
-        return None
-
-    with ThreadPoolExecutor(max_workers=8) as pool:
-        failures = [res for res in pool.map(lint_one, php_files) if res is not None]
+            failures.append(f"{proc.stdout}\n{proc.stderr}")
     if failures:
         raise AssertionError("PHP syntax errors found:\n" + "\n".join(failures[:10]))
 

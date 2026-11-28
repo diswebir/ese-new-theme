@@ -13,14 +13,26 @@
 defined('ABSPATH') || exit;
 
 get_header();
+
+if (!function_exists('es_elementor_do_location') || !es_elementor_do_location('single')) :
+    $esPageId       = function_exists('get_queried_object_id') ? (int) get_queried_object_id() : 0;
+    $esIsElPage     = function_exists('es_is_built_with_elementor') && es_is_built_with_elementor($esPageId);
+    $esTopClearance = ($esIsElPage
+        && (!function_exists('is_page_template') || (!is_page_template('elementor_header_footer') && !is_page_template('elementor_canvas')))
+        && (!function_exists('es_elementor_has_location') || !es_elementor_has_location('header'))
+        && (!function_exists('es_opt') || es_opt('header_sticky_mode', 'fixed') !== 'static'))
+        ? ' pt-20 md:pt-28'
+        : '';
 ?>
 
-<main id="main-content" class="min-h-screen bg-slate-50/50">
+<main id="main-content" class="min-h-screen <?php echo $esIsElPage ? trim($esTopClearance) : 'bg-slate-50/50'; ?>">
     <?php
     while (have_posts()) :
         the_post();
 
         if (function_exists('is_account_page') && is_account_page()) :
+            the_content();
+        elseif (function_exists('es_is_built_with_elementor') && es_is_built_with_elementor((int) get_the_ID())) :
             the_content();
         else :
     ?>
@@ -34,7 +46,7 @@ get_header();
             <div class="relative z-10 mx-auto max-w-5xl px-5 lg:px-8">
                 <?php get_template_part('template-parts/common/breadcrumb', null, ['items' => [['label' => get_the_title()]]]); ?>
 
-                <h1 class="mt-6 text-2xl font-black leading-tight text-slate-900 sm:text-3xl lg:text-4xl">
+                <h1 class="entry-title mt-6 text-2xl font-black leading-tight text-slate-900 sm:text-3xl lg:text-4xl">
                     <?php the_title(); ?>
                 </h1>
             </div>
@@ -70,4 +82,5 @@ get_header();
 </main>
 
 <?php
+endif;
 get_footer();

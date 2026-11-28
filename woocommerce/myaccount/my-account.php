@@ -70,6 +70,12 @@ $isEndpoint = function_exists('is_wc_endpoint_url') ? is_wc_endpoint_url() : fal
                         <h1 data-account-display-name="true" class="mt-1.5 text-xl font-black tracking-tight text-slate-950 sm:text-2xl lg:text-3xl">
                             <?php echo esc_html($displayName); ?>
                         </h1>
+                        <?php
+                        $myaccountDesc = function_exists('es_opt') ? es_opt('myaccount_desc', '') : '';
+                        if ($myaccountDesc !== '') :
+                        ?>
+                            <p class="mt-1 text-xs font-medium text-slate-500"><?php echo esc_html($myaccountDesc); ?></p>
+                        <?php endif; ?>
                     </div>
                 </div>
 

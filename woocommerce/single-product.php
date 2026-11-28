@@ -20,6 +20,8 @@ remove_action('woocommerce_after_main_content', 'woocommerce_output_content_wrap
 
 get_header('shop');
 
+if (!function_exists('es_elementor_do_location') || !es_elementor_do_location('single')) :
+
 while (have_posts()) :
     the_post();
 
@@ -203,28 +205,36 @@ while (have_posts()) :
                 <?php endif; ?>
 
                 <!-- Tab 2: مشخصات فنی و شناسه‌ها -->
+                <?php if (!function_exists('es_is_on') || es_is_on('spd_specs_tab_enabled', true)) : ?>
                 <button type="button" data-prod-tab-btn="specs" class="es-pdp-tab-btn flex shrink-0 items-center gap-2 rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-[13px] font-extrabold transition-all cursor-pointer whitespace-nowrap <?php echo $showContentTab ? 'text-slate-600 hover:bg-emerald-100/60 hover:text-emerald-900' : 'bg-emerald-800 text-white shadow-sm'; ?>" data-tab-target="specs">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-prod-tab-icon="true" class="h-4 w-4 <?php echo $showContentTab ? 'text-emerald-700' : 'text-white'; ?>" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="M12 11h4"></path><path d="M12 16h4"></path><path d="M8 11h.01"></path><path d="M8 16h.01"></path></svg>
                     <span><?php echo esc_html(function_exists('es_opt') ? (es_opt('spd_specs', '') ?: es_opt('specs_tab_title', 'مشخصات فنی و شناسه‌ها')) : 'مشخصات فنی و شناسه‌ها'); ?></span>
                 </button>
+                <?php endif; ?>
 
                 <!-- Tab 3: نصب و نگهداری -->
+                <?php if (!function_exists('es_is_on') || es_is_on('spd_install_tab_enabled', true)) : ?>
                 <button type="button" data-prod-tab-btn="install" class="es-pdp-tab-btn flex shrink-0 items-center gap-2 rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-[13px] font-extrabold transition-all cursor-pointer whitespace-nowrap text-slate-600 hover:bg-emerald-100/60 hover:text-emerald-900" data-tab-target="install">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-prod-tab-icon="true" class="h-4 w-4 text-emerald-700" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"></path></svg>
                     <span>نصب و نگهداری</span>
                 </button>
+                <?php endif; ?>
 
                 <!-- Tab 4: کاتالوگ و فایل‌ها -->
+                <?php if (!function_exists('es_is_on') || es_is_on('spd_docs_tab_enabled', true)) : ?>
                 <button type="button" data-prod-tab-btn="docs" class="es-pdp-tab-btn flex shrink-0 items-center gap-2 rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-[13px] font-extrabold transition-all cursor-pointer whitespace-nowrap text-slate-600 hover:bg-emerald-100/60 hover:text-emerald-900" data-tab-target="docs">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-prod-tab-icon="true" class="h-4 w-4 text-emerald-700" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>
                     <span>کاتالوگ و فایل‌ها</span>
                 </button>
+                <?php endif; ?>
 
                 <!-- Tab 5: نظرات کاربران -->
+                <?php if (!function_exists('es_is_on') || es_is_on('spd_reviews_tab_enabled', true)) : ?>
                 <button type="button" data-prod-tab-btn="reviews" class="es-pdp-tab-btn flex shrink-0 items-center gap-2 rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-[13px] font-extrabold transition-all cursor-pointer whitespace-nowrap text-slate-600 hover:bg-emerald-100/60 hover:text-emerald-900" data-tab-target="reviews">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-prod-tab-icon="true" class="h-4 w-4 text-emerald-700" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path></svg>
                     <span>نظرات کاربران</span>
                 </button>
+                <?php endif; ?>
             </div>
 
             <!-- Tabs Panels -->
@@ -308,11 +318,14 @@ while (have_posts()) :
                 </div>
 
                 <!-- Panel 2: Specifications Table -->
+                <?php if (!function_exists('es_is_on') || es_is_on('spd_specs_tab_enabled', true)) : ?>
                 <div id="tab-panel-specs" data-prod-tab-panel="specs" class="es-tab-panel <?php echo $showContentTab ? 'hidden' : 'block'; ?>">
                     <?php get_template_part('template-parts/product/specs-table'); ?>
                 </div>
+                <?php endif; ?>
 
                 <!-- Panel 3: Installation & Maintenance -->
+                <?php if (!function_exists('es_is_on') || es_is_on('spd_install_tab_enabled', true)) : ?>
                 <div id="tab-panel-install" data-prod-tab-panel="install" class="es-tab-panel hidden">
                     <div class="space-y-8">
                         <div>
@@ -385,8 +398,10 @@ while (have_posts()) :
                         </div>
                     </div>
                 </div>
+                <?php endif; ?>
 
                 <!-- Panel 4: Catalog & Technical Downloads -->
+                <?php if (!function_exists('es_is_on') || es_is_on('spd_docs_tab_enabled', true)) : ?>
                 <div id="tab-panel-docs" data-prod-tab-panel="docs" class="es-tab-panel hidden">
                     <div>
                         <h3 class="mb-5 text-lg font-extrabold text-slate-900">فایل‌های فنی، کاتالوگ و نقشه‌های اجرایی</h3>
@@ -447,11 +462,14 @@ while (have_posts()) :
                         </div>
                     </div>
                 </div>
+                <?php endif; ?>
 
                 <!-- Panel 5: Reviews -->
+                <?php if (!function_exists('es_is_on') || es_is_on('spd_reviews_tab_enabled', true)) : ?>
                 <div id="tab-panel-reviews" data-prod-tab-panel="reviews" class="es-tab-panel hidden">
                     <?php get_template_part('template-parts/product/reviews'); ?>
                 </div>
+                <?php endif; ?>
             </div>
         </div>
     </section>
@@ -482,7 +500,7 @@ while (have_posts()) :
     }
     $projectsQuery = new \WP_Query($projQueryArgs);
 
-    if ($projectsQuery->have_posts()) :
+    if ((!function_exists('es_is_on') || es_is_on('spd_related_projects_enabled', true)) && $projectsQuery->have_posts()) :
     ?>
         <section class="mx-auto max-w-[1300px] px-5 pb-14 lg:px-8">
             <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
@@ -514,10 +532,13 @@ while (have_posts()) :
     <?php endif; ?>
 
     <!-- Section 5: FAQ Accordion -->
-    <?php get_template_part('template-parts/product/faq'); ?>
+    <?php if (!function_exists('es_is_on') || es_is_on('spd_faq_enabled', true)) : ?>
+        <?php get_template_part('template-parts/product/faq'); ?>
+    <?php endif; ?>
 
     <!-- Section 6: Related Products -->
     <?php
+    if (!function_exists('es_is_on') || es_is_on('spd_related_products_enabled', true)) :
     $relCatIds = wp_get_post_terms($productId, 'product_cat', ['fields' => 'ids']);
     $relArgs = [
         'post_type'      => 'product',
@@ -561,7 +582,10 @@ while (have_posts()) :
                 </div>
             </div>
         </section>
-    <?php endif; ?>
+    <?php
+    endif;
+    endif;
+    ?>
 
     <?php do_action('woocommerce_after_single_product'); ?>
 
@@ -570,5 +594,7 @@ while (have_posts()) :
 <?php
 do_action('woocommerce_after_main_content');
 endwhile;
+
+endif;
 
 get_footer();

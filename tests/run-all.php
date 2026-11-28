@@ -34,9 +34,10 @@ if ($filter !== '') {
     ));
 }
 
-$total  = count($testFiles);
-$passed = 0;
-$failed = [];
+$total   = count($testFiles);
+$passed  = 0;
+$skipped = 0;
+$failed  = [];
 
 echo "=== Erfan Sanat Theme Test Runner ({$total} suite(s)) ===\n\n";
 
@@ -49,16 +50,31 @@ foreach ($testFiles as $file) {
     $code = 0;
     exec($cmd, $out, $code);
 
-    if ($code === 0) {
+    $outStr = implode("\n", $out);
+    $hasDbError = str_contains($outStr, '<title>Database Error</title>')
+        || str_contains($outStr, 'Error establishing a database connection');
+    $hasPhpError = str_contains($outStr, 'Fatal error:')
+        || str_contains($outStr, 'Parse error:')
+        || str_contains($outStr, 'Uncaught ');
+    $hasFailMarker = (bool) preg_match('/^\s*\[FAIL\]/m', $outStr)
+        || (preg_match('/\bFAILED\b/', $outStr) && !preg_match('/(?:\/|\b)\s*0\s+FAILED\b/i', $outStr));
+    $isEmpty = trim($outStr) === '';
+    $isDbSkip = ($code === 0 && str_contains($outStr, '[SKIP_DB_OFFLINE]') && !$hasDbError && !$hasPhpError && !$hasFailMarker);
+
+    if ($code !== 0 || $hasDbError || $hasPhpError || $hasFailMarker || $isEmpty) {
+        $reason = $hasDbError ? 'DB connection error' : ($isEmpty ? 'empty output' : "exit {$code}");
+        $failed[$name] = $outStr;
+        echo "[FAIL] {$name} ({$reason})\n";
+    } elseif ($isDbSkip) {
+        $skipped++;
+        echo "[SKIP] {$name} (DB offline)\n";
+    } else {
         $passed++;
         echo "[PASS] {$name}\n";
-    } else {
-        $failed[$name] = implode("\n", $out);
-        echo "[FAIL] {$name} (exit {$code})\n";
     }
 }
 
-echo "\n=== Summary: {$passed}/{$total} passed ===\n";
+echo "\n=== Summary: {$passed} passed, {$skipped} skipped, " . count($failed) . " failed (total {$total}) ===\n";
 
 if (!empty($failed)) {
     echo "\n--- Failure Details ---\n";

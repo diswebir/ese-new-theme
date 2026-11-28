@@ -45,6 +45,8 @@ $heroTitleSub   = $heroTitleParts[1] ?? '';
 // Contact Phones, Email, Addresses & Hours
 $phoneOffice      = es_opt('contact_phone_sales', es_opt('phone_support', '۰۳۱-۹۱۰۹۱۰۱۱'));
 $phoneOfficeClean = es_clean_phone((string) $phoneOffice);
+$phoneFactory     = es_opt('contact_phone_factory', $phoneOffice);
+$phoneSupport     = es_opt('contact_phone_support', es_opt('phone_support', '۰۹۱۳۰۵۵۹۰۲۶'));
 $phoneMobile      = es_opt('phone_sales', '۰۹۱۳۷۹۷۶۹۱۵');
 $phoneMobileClean = es_clean_phone((string) $phoneMobile);
 $email            = sanitize_email((string) es_opt('email_contact', 'info@erfansanat.com')) ?: 'info@erfansanat.com';
@@ -54,6 +56,7 @@ $workDays  = es_opt('contact_working_hours_shift', 'شنبه تا پنجشنبه
 
 $factoryShort  = es_opt('contact_address_factory', 'خمینی‌شهر، شهرک صنعتی برق و الکترونیک');
 $factoryFull   = es_opt('address_factory', 'اصفهان، شهرستان خمینی‌شهر، شهرک صنعتی برق و الکترونیک، بلوار الکترونیک، فرعی دوم، پلاک ۱۱۹');
+$officeAddress = es_opt('contact_address_office', es_opt('address_office', ''));
 $postalCode    = es_opt('postal_code_factory', '۸۴۱۸۱۴۸۶۷۸');
 $channelsTitle = es_opt('contact_channels_title', 'راه‌های ارتباطی سریع و مستقیم');
 $channelsDesc  = es_opt('contact_channels_desc', 'پاسخگویی مستقیم کارشناسان فروش، پشتیبانی فنی و هماهنگی بازدید از کارخانه');
@@ -67,7 +70,15 @@ $defaultStats = [
 ];
 $heroStats = es_rows('contact_stats', $defaultStats);
 
+$contactFeatures = es_rows('contact_features', [
+    ['title' => 'گارانتی ۲۴ ماهه طلایی', 'desc' => 'ضمانت تعویض و خدمات رسمی کارخانه'],
+    ['title' => 'ارسال سریع به سراسر کشور', 'desc' => 'تحویل باربری و اکسپرس پروژه‌ای'],
+    ['title' => 'پشتیبانی فنی و مهندسی', 'desc' => 'مشاوره تخصصی روشنایی و طراحی'],
+    ['title' => 'مشاوره رایگان پیش از خرید', 'desc' => 'محاسبه لوکس نوری و بهینه‌سازی بودجه'],
+]);
+
 // Form & Info Column Texts
+$formBadge = es_opt('contact_form_badge', 'فرم درخواست مشاوره رایگان');
 $formTitle = es_opt('contact_form_title', 'فرم درخواست مشاوره رایگان');
 $formDesc  = es_opt('contact_form_desc', 'اطلاعات پروژه خود را ثبت کنید؛ کارشناسان ما در سریع‌ترین زمان با شما تماس می‌گیرند. اگر طرح خاص و موردنظر خودتان را دارید، می‌توانیم آن را به صورت کامل پیاده‌سازی کنیم.');
 $faqTitle  = es_opt('contact_faq_title', 'آیا خدمات طراحی روشنایی هم ارائه می‌دهید؟');
@@ -90,9 +101,10 @@ $rawMapIframe = (string) es_opt('contact_map_iframe', '');
 $mapIframe    = $rawMapIframe !== '' ? ThemeOptions::sanitizeMapIframe($rawMapIframe) : '';
 
 // Sortable Contact Sections Configuration
-$defaultSectionOrder = ['hero', 'channels', 'form-info', 'sales-team', 'map'];
+$defaultSectionOrder = ['hero', 'features', 'channels', 'form-info', 'sales-team', 'map'];
 $toggleMap           = [
     'hero'       => 'contact_hero_enabled',
+    'features'   => 'contact_features_enabled',
     'channels'   => 'contact_channels_enabled',
     'form-info'  => 'contact_form_info_enabled',
     'sales-team' => 'contact_sales_team_enabled',
@@ -264,6 +276,29 @@ foreach ($orderArr as $sectionSlug):
         <?php endif; ?>
     </section>
 <?php
+            break;
+
+        case 'features':
+            if (!empty($contactFeatures)):
+?>
+    <!-- Section: Contact Features & Guarantees -->
+    <section class="mx-auto max-w-7xl px-5 pt-10 pb-2 lg:px-8 <?php echo esc_attr($firstSectionTopPad); ?>">
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <?php foreach ($contactFeatures as $cf): ?>
+            <div class="card-light rounded-2xl p-5 flex items-start gap-3">
+                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+                </span>
+                <div>
+                    <div class="text-xs font-black text-slate-900"><?php echo esc_html((string) ($cf['title'] ?? '')); ?></div>
+                    <div class="mt-1 text-[11px] font-medium text-slate-600"><?php echo esc_html((string) ($cf['desc'] ?? '')); ?></div>
+                </div>
+            </div>
+            <?php endforeach; ?>
+        </div>
+    </section>
+<?php
+            endif;
             break;
 
         case 'channels':

@@ -9,6 +9,8 @@ defined('ABSPATH') || exit;
 
 get_header();
 
+if (!function_exists('es_elementor_do_location') || !es_elementor_do_location('single')) :
+
 while (have_posts()) :
     the_post();
 
@@ -20,6 +22,25 @@ while (have_posts()) :
         $currentViews++;
         update_post_meta($postId, 'number2-viewc', $currentViews);
     }
+
+    if (function_exists('es_is_built_with_elementor') && es_is_built_with_elementor((int) $postId)) :
+        $esTopClearance = (!function_exists('is_page_template') || (!is_page_template('elementor_header_footer') && !is_page_template('elementor_canvas')))
+            && (!function_exists('es_elementor_has_location') || !es_elementor_has_location('header'))
+            && (!function_exists('es_opt') || es_opt('header_sticky_mode', 'fixed') !== 'static')
+            ? ' pt-20 md:pt-28'
+            : '';
+        ?>
+        <main id="main-content" class="min-h-screen<?php echo esc_attr($esTopClearance); ?>">
+            <?php the_content(); ?>
+            <?php if (comments_open() || get_comments_number()) : ?>
+                <div class="mx-auto max-w-5xl px-5 py-10 lg:px-8">
+                    <?php comments_template(); ?>
+                </div>
+            <?php endif; ?>
+        </main>
+        <?php
+        continue;
+    endif;
 
     // Categories
     $categories = get_the_category();
@@ -245,7 +266,7 @@ while (have_posts()) :
             <article class="space-y-8 lg:col-span-8">
 
                 <!-- Table of Contents (TOC) -->
-                <?php if (!empty($tocItems)) : ?>
+                <?php if ((!function_exists('es_is_on') || es_is_on('single_toc_enabled', true)) && !empty($tocItems)) : ?>
                     <nav aria-label="<?php esc_attr_e('فهرست سرفصل‌های مقاله', 'erfansanat'); ?>" class="rounded-3xl border border-emerald-100 bg-white p-6 shadow-xs">
                         <div class="flex items-center gap-2 text-sm font-black text-slate-900 mb-4 pb-3 border-b border-slate-100">
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-emerald-700" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
@@ -278,6 +299,7 @@ while (have_posts()) :
                 ]);
                 ?>
 
+                <?php if (!function_exists('es_is_on') || es_is_on('single_share_enabled', true)) : ?>
                 <!-- Share Buttons (اشتراک‌گذاری) -->
                 <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <span class="text-xs font-black text-slate-800 flex items-center gap-2">
@@ -303,6 +325,7 @@ while (have_posts()) :
                         </button>
                     </div>
                 </div>
+                <?php endif; ?>
 
                 <!-- Comments -->
                 <?php
@@ -420,12 +443,12 @@ while (have_posts()) :
         'no_found_rows'       => true,
     ]);
 
-    if ($relPosts->have_posts()) :
+    if ((!function_exists('es_is_on') || es_is_on('single_related_enabled', true)) && $relPosts->have_posts()) :
     ?>
         <section class="border-t border-emerald-100 bg-white py-14 lg:py-16">
             <div class="mx-auto max-w-7xl px-5 lg:px-8">
                 <div class="mb-8 flex items-center justify-between">
-                    <h2 class="text-xl font-extrabold text-slate-900 sm:text-2xl"><?php esc_html_e('مقالات مرتبط و پیشنهادی', 'erfansanat'); ?></h2>
+                    <h2 class="text-xl font-extrabold text-slate-900 sm:text-2xl"><?php echo esc_html(function_exists('es_opt') ? es_opt('single_related_title', __('مقالات مرتبط و پیشنهادی', 'erfansanat')) : __('مقالات مرتبط و پیشنهادی', 'erfansanat')); ?></h2>
                 </div>
                 <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     <?php
@@ -490,5 +513,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 <?php
 endwhile;
+
+endif;
 
 get_footer();

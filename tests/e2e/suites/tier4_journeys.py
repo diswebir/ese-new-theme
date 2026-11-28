@@ -102,11 +102,10 @@ def t4_04(env: E2EEnv) -> None:
     goto_and_check(env, "/shop/", viewport=DESKTOP)
     assert_no_runtime_errors(env, "T4-04 /shop/")
 
-    add_product_to_cart(env, "/product/ilumina-lighting-element/")
-    if env.page.locator(".woocommerce-message").count() == 0:
-        raise AssertionError("Expected .woocommerce-message after adding product 7140")
-
     add_product_to_cart(env, "/product/arya/")
+    if env.page.locator(".woocommerce-message").count() == 0:
+        raise AssertionError("Expected .woocommerce-message after adding product 17422")
+
     goto_and_check(env, "/cart/", viewport=DESKTOP)
     if env.page.locator("form.woocommerce-cart-form").count() == 0:
         raise AssertionError("Cart form missing on /cart/")

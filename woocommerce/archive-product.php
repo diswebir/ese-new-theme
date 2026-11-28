@@ -21,6 +21,8 @@ remove_action('woocommerce_sidebar', 'woocommerce_get_sidebar', 10);
 
 get_header('shop');
 
+if (!function_exists('es_elementor_do_location') || !es_elementor_do_location('archive')) :
+
 /**
  * Hook: woocommerce_before_main_content.
  */
@@ -177,6 +179,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
 
 <main id="main-content" class="min-h-screen bg-slate-50/50">
 
+    <?php if (!function_exists('es_is_on') || es_is_on('shop_hero_enabled', true)) : ?>
     <!-- Section 1: Hero Banner & Breadcrumbs (Reference Exact Design) -->
     <section class="relative overflow-hidden bg-[#f6f8f7] pb-12 pt-28 lg:pb-16 lg:pt-36">
         <?php
@@ -258,7 +261,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                             <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-700 transition-colors group-hover:bg-emerald-100 group-hover:text-emerald-800">
                                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
                             </span>
-                            <span class="text-[11.5px] font-extrabold leading-4 text-slate-700">استاندارد IP67 / IP68</span>
+                            <span class="text-[11.5px] font-extrabold leading-4 text-slate-700"><?php echo esc_html(function_exists('es_opt') ? (es_opt('badge_ip68_text', '') ?: 'استاندارد IP67 / IP68') : 'استاندارد IP67 / IP68'); ?></span>
                         </div>
                         <div class="group flex items-center gap-2.5 rounded-2xl border border-emerald-100 bg-white px-3 py-2.5 shadow-xs transition-all hover:border-emerald-200 hover:shadow-xs">
                             <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-700 transition-colors group-hover:bg-emerald-100 group-hover:text-emerald-800">
@@ -270,7 +273,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                             <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-700 transition-colors group-hover:bg-emerald-100 group-hover:text-emerald-800">
                                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                             </span>
-                            <span class="text-[11.5px] font-extrabold leading-4 text-slate-700">۲۴ ماه گارانتی تعویض</span>
+                            <span class="text-[11.5px] font-extrabold leading-4 text-slate-700"><?php echo esc_html(function_exists('es_opt') ? (es_opt('badge_warranty_text', '') ?: '۲۴ ماه گارانتی تعویض') : '۲۴ ماه گارانتی تعویض'); ?></span>
                         </div>
                         <div class="group flex items-center gap-2.5 rounded-2xl border border-emerald-100 bg-white px-3 py-2.5 shadow-xs transition-all hover:border-emerald-200 hover:shadow-xs">
                             <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-700 transition-colors group-hover:bg-emerald-100 group-hover:text-emerald-800">
@@ -309,15 +312,17 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                     <div class="relative overflow-hidden rounded-[2.5rem] border-2 border-white/80 shadow-[0_32px_70px_-28px_rgba(0,80,40,0.28)] ese-cat-hero-card">
                         <img src="<?php echo esc_url($heroImgUrl); ?>" alt="<?php echo esc_attr($pageTitle); ?>" class="h-[22rem] w-full object-cover sm:h-[25rem] lg:h-[28rem]" />
                         <div class="absolute inset-0 bg-gradient-to-t from-emerald-950/45 via-transparent to-transparent"></div>
+                        <?php if (!function_exists('es_is_on') || es_is_on('shop_show_inquiry_btn', true)) : ?>
                         <div class="absolute bottom-5 inset-x-3.5 sm:bottom-6 sm:inset-x-4 flex items-center justify-between gap-3 rounded-2xl border border-white/60 bg-white/90 px-3.5 py-2.5 sm:px-4 sm:py-3 backdrop-blur-md shadow-lg">
                             <div class="flex flex-col min-w-0">
                                 <span class="text-[10.5px] sm:text-[11px] font-bold text-slate-500 truncate">پیشنهاد ویژه کارخانه</span>
                                 <span class="text-[13px] sm:text-[14px] font-black text-slate-900 truncate">استعلام قیمت روز + مشاوره رایگان</span>
                             </div>
                             <a href="tel:<?php echo esc_attr($contactPhoneClean); ?>" class="shrink-0 rounded-xl bg-emerald-700 px-3 py-1.5 sm:px-3.5 sm:py-2 text-[12px] sm:text-[12.5px] font-black text-white shadow-lg transition-colors hover:bg-emerald-800">
-                                تماس بگیرید
+                                <?php echo esc_html(function_exists('es_opt') ? (es_opt('shop_inquiry_btn_text', '') ?: 'تماس بگیرید') : 'تماس بگیرید'); ?>
                             </a>
                         </div>
+                        <?php endif; ?>
                     </div>
                     <span class="absolute -top-4 right-4 sm:right-6 lg:right-8 z-20 flex items-center gap-2 rounded-2xl border border-emerald-100 bg-white px-3.5 py-2 sm:px-4 sm:py-2.5 shadow-xl">
                         <span class="relative flex h-2.5 w-2.5">
@@ -339,6 +344,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
 
         <div aria-hidden="true" class="relative z-10 -mb-px h-10 rounded-t-[2.5rem] bg-white sm:h-12"></div>
     </section>
+    <?php endif; ?>
 
     <!-- Section 2: Archive & Product Grid (Reference Exact Structure) -->
     <section id="archive" class="mx-auto max-w-7xl scroll-mt-24 px-5 py-12 lg:px-8 lg:py-16" data-products-archive="true">
@@ -1593,5 +1599,7 @@ do_action('woocommerce_after_main_content');
  * Hook: woocommerce_sidebar.
  */
 do_action('woocommerce_sidebar');
+
+endif;
 
 get_footer('shop');

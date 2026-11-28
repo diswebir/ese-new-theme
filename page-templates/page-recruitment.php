@@ -9,36 +9,48 @@ defined('ABSPATH') || exit;
 
 get_header();
 
+$showHero     = !function_exists('es_is_on') || es_is_on('recruit_hero_enabled', true);
+$showJobs     = !function_exists('es_is_on') || es_is_on('recruit_jobs_enabled', true);
+$showForm     = !function_exists('es_is_on') || es_is_on('recruit_form_enabled', true);
+$sectionOrder = array_filter(array_map('sanitize_key', explode(',', (string) es_opt('recruit_sections_order', 'hero,jobs,form'))));
+if (empty($sectionOrder)) {
+    $sectionOrder = ['hero', 'jobs', 'form'];
+}
+
 $recruitPerks = array_values(array_filter([
     trim((string) es_opt('recruit_perk1', __('بیمه تامین اجتماعی، بیمه تکمیلی و مزایای رفاهی', 'erfansanat'))),
     trim((string) es_opt('recruit_perk2', __('محیط پویا، دانش‌بنیان و امکان ارتقای شغلی', 'erfansanat'))),
     trim((string) es_opt('recruit_perk3', __('حقوق منظم و پاداش مبتنی بر عملکرد', 'erfansanat'))),
 ]));
 
-$openJobs = [
-    [
-        'title' => __('مهندس الکترونیک و میکروکنترلر (R&D)', 'erfansanat'),
-        'dept' => __('واحد تحقیق و توسعه', 'erfansanat'),
-        'type' => __('تمام وقت · اصفهان', 'erfansanat'),
-        'desc' => __('تسلط بر طراحی مدارهای دیجیتال، برنامه‌نویسی STM32 / ARM و پروتکل‌های نوری DMX512 و SPI.', 'erfansanat'),
-    ],
-    [
-        'title' => __('کارشناس فروش سازمانی و مناقصات', 'erfansanat'),
-        'dept' => __('واحد بازرگانی و فروش', 'erfansanat'),
-        'type' => __('تمام وقت · اصفهان', 'erfansanat'),
-        'desc' => __('آشنا با سامانه تدارکات الکترونیکی دولت (ستاد)، فرآیندهای مناقصات شهرداری‌ها و روابط عمومی قوی.', 'erfansanat'),
-    ],
-    [
-        'title' => __('تکنسین مونتاژ و کنترل کیفیت (QC)', 'erfansanat'),
-        'dept' => __('خطوط تولید کارخانه', 'erfansanat'),
-        'type' => __('تمام وقت · شهرک صنعتی برق و الکترونیک', 'erfansanat'),
-        'desc' => __('آشنا با مونتاژ بردهای الکترونیکی، آزمون‌های تست عایق IP68 و استانداردسازی صنعتی.', 'erfansanat'),
-    ],
-];
+$openJobs = function_exists('es_rows') ? es_rows('recruit_jobs') : [];
+if (empty($openJobs)) {
+    $openJobs = [
+        [
+            'title' => __('مهندس الکترونیک و میکروکنترلر (R&D)', 'erfansanat'),
+            'dept'  => __('واحد تحقیق و توسعه', 'erfansanat'),
+            'type'  => __('تمام وقت · اصفهان', 'erfansanat'),
+            'desc'  => __('تسلط بر طراحی مدارهای دیجیتال، برنامه‌نویسی STM32 / ARM و پروتکل‌های نوری DMX512 و SPI.', 'erfansanat'),
+        ],
+        [
+            'title' => __('کارشناس فروش سازمانی و مناقصات', 'erfansanat'),
+            'dept'  => __('واحد بازرگانی و فروش', 'erfansanat'),
+            'type'  => __('تمام وقت · اصفهان', 'erfansanat'),
+            'desc'  => __('آشنا با سامانه تدارکات الکترونیکی دولت (ستاد)، فرآیندهای مناقصات شهرداری‌ها و روابط عمومی قوی.', 'erfansanat'),
+        ],
+        [
+            'title' => __('تکنسین مونتاژ و کنترل کیفیت (QC)', 'erfansanat'),
+            'dept'  => __('خطوط تولید کارخانه', 'erfansanat'),
+            'type'  => __('تمام وقت · شهرک صنعتی برق و الکترونیک', 'erfansanat'),
+            'desc'  => __('آشنا با مونتاژ بردهای الکترونیکی، آزمون‌های تست عایق IP68 و استانداردسازی صنعتی.', 'erfansanat'),
+        ],
+    ];
+}
 ?>
 
 <main id="main-content" class="min-h-screen bg-slate-50/50">
 
+    <?php if ($showHero) : ?>
     <!-- Hero Banner -->
     <section class="relative overflow-hidden bg-[#f6f8f7] pt-28 pb-12 lg:pt-36 lg:pb-16">
         <div aria-hidden="true" class="pointer-events-none absolute inset-0">
@@ -70,28 +82,33 @@ $openJobs = [
             </div>
         </div>
     </section>
+    <?php endif; ?>
 
+    <?php if ($showJobs || $showForm) : ?>
     <!-- Jobs List & Application Form -->
     <section class="mx-auto max-w-7xl px-5 py-12 lg:px-8 lg:py-16">
         <div class="grid gap-10 lg:grid-cols-12">
 
+            <?php if ($showJobs) : ?>
             <!-- Jobs List (Col 6) -->
-            <div class="space-y-4 lg:col-span-6">
+            <div class="space-y-4 <?php echo $showForm ? 'lg:col-span-6' : 'lg:col-span-12'; ?>">
                 <h2 class="text-lg font-black text-slate-900 mb-4"><?php esc_html_e('موقعیت‌های شغلی فعال', 'erfansanat'); ?></h2>
                 <?php foreach ($openJobs as $job) : ?>
                     <div class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs space-y-3 hover:border-emerald-300 transition-all">
                         <div class="flex items-center justify-between">
-                            <span class="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-0.5 text-xs font-extrabold text-emerald-800"><?php echo esc_html($job['dept']); ?></span>
-                            <span class="text-xs text-slate-400 font-bold"><?php echo esc_html($job['type']); ?></span>
+                            <span class="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-0.5 text-xs font-extrabold text-emerald-800"><?php echo esc_html($job['dept'] ?? ''); ?></span>
+                            <span class="text-xs text-slate-400 font-bold"><?php echo esc_html($job['type'] ?? ''); ?></span>
                         </div>
-                        <h3 class="text-base font-black text-slate-900"><?php echo esc_html($job['title']); ?></h3>
-                        <p class="text-xs leading-6 text-slate-600"><?php echo esc_html($job['desc']); ?></p>
+                        <h3 class="text-base font-black text-slate-900"><?php echo esc_html($job['title'] ?? ''); ?></h3>
+                        <p class="text-xs leading-6 text-slate-600"><?php echo esc_html($job['desc'] ?? ''); ?></p>
                     </div>
                 <?php endforeach; ?>
             </div>
+            <?php endif; ?>
 
+            <?php if ($showForm) : ?>
             <!-- Application Form (Col 6) -->
-            <div class="lg:col-span-6">
+            <div class="<?php echo $showJobs ? 'lg:col-span-6' : 'lg:col-span-12'; ?>">
                 <div class="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-xs space-y-5">
                     <h2 class="text-lg font-black text-slate-900 border-b border-slate-100 pb-3"><?php esc_html_e('ارسال رزومه و درخواست همکاری', 'erfansanat'); ?></h2>
 
@@ -142,9 +159,11 @@ $openJobs = [
                     </form>
                 </div>
             </div>
+            <?php endif; ?>
 
         </div>
     </section>
+    <?php endif; ?>
 
 </main>
 

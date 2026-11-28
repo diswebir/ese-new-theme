@@ -37,7 +37,7 @@ if (empty($cleanIp) && $product) {
     }
 }
 if (empty($cleanIp)) {
-    $cleanIp = 'IP68';
+    $cleanIp = function_exists('es_opt') ? (es_opt('badge_ip68_text', '') ?: 'IP68') : 'IP68';
 }
 
 // Voltage attribute or meta
