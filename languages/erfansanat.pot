@@ -2,51 +2,63 @@
 # This file is distributed under the GNU General Public License v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Erfan Sanat 2.5.0\n"
+"Project-Id-Version: Erfan Sanat 2.6.0\n"
 "Report-Msgid-Bugs-To: https://erfansanat.com\n"
 "Last-Translator: Erfan Sanat <info@erfansanat.com>\n"
 "Language-Team: Persian <info@erfansanat.com>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-21 12:26:44+00:00\n"
+"POT-Creation-Date: 2026-11-28 12:49+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: Erfan Sanat POT Generator 2.5.0\n"
+"X-Generator: Erfan Sanat POT Generator 2.6.0\n"
 "X-Domain: erfansanat\n"
 
-#: inc/Admin/ThemeOptions.php:586
+#: inc/Integrations/Elementor.php:581
+msgid "%d برگه اختصاصی با متادیتای قدیمی المنتور"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:776
 msgid "%d تنظیم با موفقیت درون‌ریزی و ذخیره شد."
 msgstr ""
 
-#: single-projects.php:581
+#: single-projects.php:636
 msgid "%d دسته محصول"
 msgstr ""
 
-#: single-projects.php:526
+#: inc/Integrations/Elementor.php:587
+msgid "%d شرط فعال Theme Builder"
+msgstr ""
+
+#: inc/Integrations/Elementor.php:584
+msgid "%d محصول با تنظیمات المنتور"
+msgstr ""
+
+#: single-projects.php:545
 msgid "%d محصول برگزیده"
 msgstr ""
 
-#: inc/Admin/SubmissionsManager.php:387
+#: inc/Admin/SubmissionsManager.php:389
 msgid "%d مورد"
 msgstr ""
 
-#: single.php:92
+#: single.php:220 single.php:255
 msgid "%s بازدید"
 msgstr ""
 
-#: template-parts/cards/card-post.php:44
+#: home.php:185 template-parts/cards/card-post.php:73
 msgid "%s دقیقه مطالعه"
 msgstr ""
 
-#: comments.php:47
+#: comments.php:51
 msgid "%s دیدگاه و پرسش کاربران"
 msgstr ""
 
-#: inc/Admin/SubmissionsManager.php:503
+#: inc/Admin/SubmissionsManager.php:509
 msgid "&laquo; قبلی"
 msgstr ""
 
-#: comments.php:83
+#: comments.php:105
 msgid "&rarr; دیدگاه‌های قبلی"
 msgstr ""
 
@@ -62,84 +74,182 @@ msgstr ""
 msgid "+ افزودن سوال و پاسخ"
 msgstr ""
 
+#: template-parts/about/section-overview.php:26
+msgid "<strong class=\"text-slate-900\">شرکت دانش‌بنیان عرفان صنعت اصفهان</strong> با بیش از دو دهه سابقه فعالیت، یکی از شرکت‌های پیشرو در حوزه طراحی، تولید و اجرای پروژه‌های نورپردازی شهری و المان‌های نوری در کشور به‌شمار می‌رود. ما با تکیه بر دانش فنی نیروهای متخصص، بهره‌گیری از فناوری‌های نوین و استفاده از متریال باکیفیت، در مسیر ارتقاء کیفیت بصری فضاهای شهری و ایجاد محیط‌هایی جذاب، ایمن و ماندگار گام برداشته‌ایم."
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1456
+msgid "ESE Core v2.5"
+msgstr ""
+
 #: template-parts/header/auth-modal.php:136
 msgid "Log In"
 msgstr ""
 
-#: comments.php:130
-msgid "https://..."
+#: inc/PostTypes/Projects.php:42
+msgctxt "Post Type General Name"
+msgid "پروژه‌ها"
 msgstr ""
 
-#: comments.php:125
+#: inc/PostTypes/Projects.php:43
+msgctxt "Post Type Singular Name"
+msgid "پروژه"
+msgstr ""
+
+#: comments.php:147
 msgid "name@example.com"
 msgstr ""
 
-#: 404.php:166
+#: inc/Taxonomies/ProjectTaxonomies.php:36
+msgctxt "taxonomy general name"
+msgid "انواع پروژه"
+msgstr ""
+
+#: inc/Taxonomies/ProjectTaxonomies.php:65
+msgctxt "taxonomy general name"
+msgid "شهرها و استان‌ها"
+msgstr ""
+
+#: inc/Taxonomies/ProjectTaxonomies.php:66
+msgctxt "taxonomy singular name"
+msgid "شهر"
+msgstr ""
+
+#: inc/Taxonomies/ProjectTaxonomies.php:37
+msgctxt "taxonomy singular name"
+msgid "نوع پروژه"
+msgstr ""
+
+#: template-parts/about/section-hero.php:14
+msgid "«درخشان‌تر از همیشه، آینده‌ای روشن را برای ایران می‌سازیم» — پیشگام طراحی، تولید و اجرای پروژه‌های نورپردازی شهری و صنعتی در ایران"
+msgstr ""
+
+#: inc/Navigation/MenuRegistry.php:69
+msgid "آبی / اطلاع‌رسانی"
+msgstr ""
+
+#: home.php:230
+msgid "آخرین مقالات و اخبار"
+msgstr ""
+
+#: woocommerce/myaccount/form-login.php:255
+msgid "آدرس ایمیل"
+msgstr ""
+
+#: inc/Navigation/NavMenuMetaBox.php:133
+msgid "آدرس دکمه فوتر ۱"
+msgstr ""
+
+#: inc/Navigation/NavMenuMetaBox.php:141
+msgid "آدرس دکمه فوتر ۲"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:849
+msgid "آدرس مستقیماً به صفحه آرشیو پست‌تایپ اشاره می‌کند."
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:796
+msgid "آدرسی وارد نشده است (از مقدار پیش‌فرض استفاده می‌شود)."
+msgstr ""
+
+#: 404.php:172
 msgid "آدرسی که وارد کرده‌اید یافت نشد؛ ممکن است نشانی تغییر کرده یا موقتاً در دسترس نباشد. با پیوندهای زیر می‌توانید سریع به مقصد برسید."
 msgstr ""
 
-#: page-templates/page-warranty.php:45
+#: page-templates/page-warranty.php:51
 msgid "آرامش خاطر مدیران شهری، پیمانکاران و خریداران با تعهد رسمی کارخانه عرفان صنعت اصفهان."
+msgstr ""
+
+#: home.php:244
+msgid "آرشیو دسته‌بندی‌ها:"
 msgstr ""
 
 #: inc/PostTypes/Projects.php:46
 msgid "آرشیو پروژه‌ها"
 msgstr ""
 
-#: page-templates/page-licenses.php:31
-msgid "آزمایشگاه‌های مرجع و همکار استاندارد ایران"
+#: inc/Navigation/MenuRegistry.php:427
+msgid "آرشیو پروژه‌ها بر اساس شهر محل اجرا"
 msgstr ""
 
-#: page-templates/page-recruitment.php:29
+#: inc/Navigation/MenuRegistry.php:418
+msgid "آرشیو پروژه‌ها بر اساس نوع سازه نوری"
+msgstr ""
+
+#: page-templates/page-recruitment.php:39
 msgid "آشنا با سامانه تدارکات الکترونیکی دولت (ستاد)، فرآیندهای مناقصات شهرداری‌ها و روابط عمومی قوی."
 msgstr ""
 
-#: page-templates/page-recruitment.php:35
+#: page-templates/page-recruitment.php:45
 msgid "آشنا با مونتاژ بردهای الکترونیکی، آزمون‌های تست عایق IP68 و استانداردسازی صنعتی."
+msgstr ""
+
+#: template-parts/licenses/section-tenders.php:15
+msgid "آمادگی کامل جهت عقد قراردادهای رسمی و عرضه در سامانه تدارکات الکترونیکی دولت (ستاد)"
 msgstr ""
 
 #: inc/PostTypes/Projects.php:65
 msgid "آپلود شده در این پروژه"
 msgstr ""
 
-#: inc/Admin/SubmissionsManager.php:475
+#: inc/Admin/ThemeOptions.php:2009
+msgid "آپلود و ذخیره فونت در پوشه قالب"
+msgstr ""
+
+#: inc/Admin/SubmissionsManager.php:481
 msgid "آیا از حذف این پیام اطمینان دارید؟"
 msgstr ""
 
-#: search.php:58
+#: inc/Navigation/NavMenuMetaBox.php:222
+msgid "آیکون (Lucide SVG)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1362
+msgid "ابزارهای رسمی دریافت نسخه پشتیبان، برون‌ریزی و درون‌ریزی تمامی تنظیمات، گزینه‌ها و پیکربندی‌های قالب با فرمت استاندارد JSON."
+msgstr ""
+
+#: template-parts/cards/card-project.php:76
+msgid "اجرای تخصصی سازه‌های نوری و نورپردازی شهری با استاندارد حفاظتی IP68."
+msgstr ""
+
+#: search.php:49
 msgid "اجرای جستجو"
 msgstr ""
 
-#: page-templates/page-services.php:25
+#: page-templates/page-services.php:34
 msgid "اجرای ریسه‌های پیکسلی ضدآب IP68، ریسه‌های سوزنی و بلوطی با قابلیت هماهنگ‌سازی (Sync) در طول بلوارها."
 msgstr ""
 
-#: template-parts/footer/site-footer.php:59
+#: home.php:100 template-parts/footer/site-footer.php:73
 msgid "اخبار و مقالات"
 msgstr ""
 
-#: home.php:39
-msgid "اخبار و مقالات تخصصی"
+#: template-parts/cards/card-post.php:94
+msgid "ادامه مطلب"
 msgstr ""
 
-#: home.php:17
-msgid "اخبار، مقالات و راهنمای جامع نورپردازی شهری"
-msgstr ""
-
-#: page-templates/page-services.php:78
+#: page-templates/page-services.php:75
 msgid "ارائه راهکارهای جامع و کلیدتحویل از مدلسازی ۳ بعدی و شبیه‌سازی Dialux تا ساخت صنعتی سازه و راه‌اندازی نرم‌افزاری در محل پروژه."
 msgstr ""
 
-#: page-templates/page-recruitment.php:107
+#: template-parts/licenses/section-tenders.php:26
+msgid "ارائه پیش‌فاکتور رسمی ممهور در کمتر از ۲ ساعت کاری"
+msgstr ""
+
+#: page-templates/page-recruitment.php:113
 msgid "ارسال رزومه و درخواست همکاری"
 msgstr ""
 
-#: page-templates/page-recruitment.php:151
+#: page-templates/page-recruitment.php:157
 msgid "ارسال رزومه کاری"
 msgstr ""
 
-#: page-templates/page-contact.php:181
-msgid "ارسال پیام و ثبت درخواست"
+#: template-parts/about/section-principles.php:16
+msgid "از مشاوره رایگان تا ۵ سال خدمات پس از فروش"
+msgstr ""
+
+#: template-parts/about/section-hero.php:28
+msgid "از ۱۳۷۸"
 msgstr ""
 
 #: inc/Taxonomies/ProjectTaxonomies.php:69
@@ -150,23 +260,27 @@ msgstr ""
 msgid "استان / منطقه والد:"
 msgstr ""
 
-#: single-projects.php:625
+#: single-projects.php:682
 msgid "استاندارد IP68"
 msgstr ""
 
-#: page-templates/page-about.php:96
-msgid "استاندارد IP68 واقعی"
-msgstr ""
-
-#: single-projects.php:418
+#: single-projects.php:434
 msgid "استاندارد محافظت فیزیکی"
 msgstr ""
 
-#: inc/Admin/SectionManager.php:111
+#: inc/Navigation/MenuRegistry.php:82
+msgid "استاندارد مگامنو (۷۸۰ پیکسل)"
+msgstr ""
+
+#: template-parts/about/section-principles.php:15
+msgid "استانداردهای زیست‌محیطی"
+msgstr ""
+
+#: inc/Admin/SectionManager.php:191
 msgid "استانداردهای کیفیت و آب‌بندی IP68"
 msgstr ""
 
-#: inc/Forms/FormHandler.php:369
+#: inc/Forms/FormHandler.php:372
 msgid "استعلام قیمت"
 msgstr ""
 
@@ -174,8 +288,12 @@ msgstr ""
 msgid "استعلام قیمت و مشاوره"
 msgstr ""
 
-#: page-templates/page-contact.php:167
-msgid "استعلام قیمت و پیش‌فاکتور رسمی"
+#: template-parts/cards/card-product.php:152 template-parts/cards/card-product.php:443
+msgid "استعلام قیمت پروژه"
+msgstr ""
+
+#: template-parts/cards/card-product.php:148 template-parts/cards/card-product.php:362
+msgid "استعلام پروژه"
 msgstr ""
 
 #: inc/Ajax/SearchHandler.php:195 inc/Ajax/SearchHandler.php:202
@@ -190,35 +308,47 @@ msgstr ""
 msgid "استفاده به عنوان تصویر شاخص"
 msgstr ""
 
-#: page-templates/page-licenses.php:26
-msgid "استقرار کامل نظام مدیریت کیفیت در تمامی فرآیندهای طراحی، مهندسی، تأمین قطعات، خطوط تولید و خدمات پس از فروش."
+#: home.php:209
+msgid "اسلاید %s"
 msgstr ""
 
-#: inc/Admin/SectionManager.php:48
+#: home.php:137
+msgid "اسلایدر مقالات منتخب"
+msgstr ""
+
+#: inc/Admin/SectionManager.php:128
 msgid "اسلایدر و بنر هیرو اصلی"
 msgstr ""
 
-#: page-templates/page-licenses.php:84
-msgid "اسناد رسمی اعتبار، گواهینامه‌های بین‌المللی کیفیت و آزمون‌های آزمایشگاهی محصولات ESE جهت درج در اسناد مناقصات و قراردادهای دولتی."
+#: inc/Admin/ThemeOptions.php:821
+msgid "اشاره به صفحه اصلی وب‌سایت."
 msgstr ""
 
-#: single.php:154
+#: single.php:307
 msgid "اشتراک‌گذاری این مقاله:"
 msgstr ""
 
-#: single.php:164
+#: single.php:317
 msgid "اشتراک‌گذاری در تلگرام"
 msgstr ""
 
-#: single.php:159
+#: single.php:312
 msgid "اشتراک‌گذاری در واتساپ"
 msgstr ""
 
-#: template-parts/cards/card-project.php:22
+#: template-parts/cards/card-project.php:29
 msgid "اصفهان"
 msgstr ""
 
-#: template-parts/footer/site-footer.php:80
+#: template-parts/about/section-principles.php:10
+msgid "اصول بنیادین <span class=\"text-emerald-700\">عرفان صنعت</span>"
+msgstr ""
+
+#: inc/Admin/SectionManager.php:66
+msgid "اصول بنیادین و بنر پروژه‌ها"
+msgstr ""
+
+#: template-parts/footer/site-footer.php:98
 msgid "اطلاعات تماس کارخانه"
 msgstr ""
 
@@ -226,24 +356,32 @@ msgstr ""
 msgid "اطلاعات تکمیلی، گالری و مشخصات پروژه (عرفان صنعت)"
 msgstr ""
 
-#: single-projects.php:365
+#: single-projects.php:381
 msgid "اطلاعات ثبتی، مشخصات اجرایی و استانداردهای فنی پیاده‌سازی‌شده"
 msgstr ""
 
-#: inc/Admin/SubmissionsManager.php:161 inc/Admin/SubmissionsManager.php:198 inc/Admin/SubmissionsManager.php:217 inc/Admin/ThemeOptions.php:469 inc/Admin/ThemeOptions.php:492 inc/Admin/ThemeOptions.php:519 inc/Admin/ThemeOptions.php:550
+#: inc/Admin/ThemeOptions.php:1455
+msgid "اطلاعات محیط فنی و سیستم"
+msgstr ""
+
+#: inc/Admin/SubmissionsManager.php:161 inc/Admin/SubmissionsManager.php:198 inc/Admin/SubmissionsManager.php:217 inc/Admin/ThemeOptions.php:659 inc/Admin/ThemeOptions.php:682 inc/Admin/ThemeOptions.php:709
 msgid "اعتبارسنجی امنیتی نامعتبر است."
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:444
+#: inc/Admin/ThemeOptions.php:634
 msgid "اعتبارسنجی امنیتی نامعتبر است. لطفاً صفحه را رفرش فرمایید."
 msgstr ""
 
-#: inc/Forms/FormHandler.php:358
+#: inc/Forms/FormHandler.php:361
 msgid "اعتبارسنجی امنیتی ناموفق بود."
 msgstr ""
 
-#: inc/Forms/FormHandler.php:171 inc/Forms/FormHandler.php:230
+#: inc/Forms/FormHandler.php:171 inc/Forms/FormHandler.php:233
 msgid "اعتبارسنجی امنیتی ناموفق بود. لطفاً صفحه را مجدداً بارگذاری کنید."
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1396
+msgid "اعتبارسنجی خودکار"
 msgstr ""
 
 #: inc/Ajax/CartHandler.php:204 inc/Ajax/CartHandler.php:240
@@ -266,23 +404,35 @@ msgstr ""
 msgid "افزودن نوع پروژه جدید"
 msgstr ""
 
+#: inc/Admin/ThemeOptions.php:1931
+msgid "افزودن و آپلود فونت جدید در پوشه قالب (assets/fonts/custom/)"
+msgstr ""
+
 #: inc/PostTypes/Projects.php:50
 msgid "افزودن پروژه جدید"
 msgstr ""
 
-#: template-parts/cards/card-project.php:33
+#: template-parts/cards/card-project.php:40
 msgid "المان‌های نوری"
 msgstr ""
 
-#: page-templates/page-recruitment.php:133
+#: page-templates/page-recruitment.php:139
 msgid "الکترونیک و R&D"
 msgstr ""
 
-#: inc/Forms/FormHandler.php:283
+#: comments.php:167
+msgid "امتیاز شما به این مطلب:"
+msgstr ""
+
+#: inc/Forms/FormHandler.php:286
 msgid "امکان ایجاد مسیر ذخیره‌سازی امن وجود ندارد."
 msgstr ""
 
-#: page-templates/page-landing-arya.php:91
+#: template-parts/licenses/section-tenders.php:28
+msgid "امکان بازدید حضوری هیئت‌های کارشناسی از خطوط تولید کارخانه"
+msgstr ""
+
+#: page-templates/page-landing-arya.php:27
 msgid "امکان تعریف ۱۰۰۰ عدد کارت یا تگ اختصاصی برای ساکنین و پرسنل بدون افت سرعت تشخیص."
 msgstr ""
 
@@ -290,12 +440,16 @@ msgstr ""
 msgid "امکان تغییر تعداد، حذف اقلام و صدور پیش‌فاکتور رسمی کارخانه"
 msgstr ""
 
-#: comments.php:106
+#: comments.php:128
 msgid "امکان ثبت دیدگاه جدید برای این مطلب بسته شده است."
 msgstr ""
 
 #: inc/Admin/TaxonomyMetaboxes.php:152
 msgid "انتخاب / تغییر تصویر"
+msgstr ""
+
+#: comments.php:169
+msgid "انتخاب امتیاز از ۱ تا ۵ ستاره"
 msgstr ""
 
 #: inc/Admin/ProductMetaboxes.php:419
@@ -310,7 +464,7 @@ msgstr ""
 msgid "انتخاب تصویر کاور دسته"
 msgstr ""
 
-#: template-parts/home/section-hero.php:305
+#: template-parts/home/section-hero.php:307
 msgid "انتخاب تیزر معرفی شرکت یا پروژه‌های استانی"
 msgstr ""
 
@@ -318,68 +472,199 @@ msgstr ""
 msgid "انتخاب فایل رسانه"
 msgstr ""
 
-#: comments.php:144
+#: inc/Admin/ThemeOptions.php:1409
+msgid "انتخاب و بارگذاری فایل JSON"
+msgstr ""
+
+#: comments.php:188
 msgid "انصراف از پاسخ"
 msgstr ""
 
-#: inc/Taxonomies/ProjectTaxonomies.php:36 inc/Taxonomies/ProjectTaxonomies.php:46
-msgctxt "taxonomy general name"
+#: template-parts/about/section-iso.php:21
+msgid "انطباق با الزامات و استانداردهای جهانی"
+msgstr ""
+
+#: inc/Taxonomies/ProjectTaxonomies.php:46
 msgid "انواع پروژه"
 msgstr ""
 
-#: single-projects.php:351
-msgid "این سازه با کنترل هوشمند آنلاین، قابلیت اجرای ده‌ها سناریوی حرکتی فول‌کالر، هماهنگی با موسیقی و تقویم مناسبتی را دارا بوده و به یکی از نمادهای درخشان شهری بدل شده است."
+#: template-parts/about/section-overview.php:23
+msgid "اولین تولیدکننده ریسه و تزئینات شهری در ایران"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:645
-msgid "بارگذاری تنظیمات از فایل JSON"
+#: inc/Admin/FieldRenderer.php:559
+msgid "ایجاد خودکار این برگه با یک کلیک"
+msgstr ""
+
+#: single-projects.php:366
+msgid "این سازه با کنترل هوشمند آنلاین، قابلیت اجرای ده‌ها سناریوی حرکتی فول‌کالر، هماهنگی با موسیقی و تقویم مناسبتی را دارا بوده و به یکی از نمادهای درخشان شهری بدل شده است."
 msgstr ""
 
 #: inc/PostTypes/Projects.php:121 inc/PostTypes/Projects.php:135
 msgid "بازدید"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:752
+#: inc/Admin/ThemeOptions.php:1816
+msgid "بازسازی ساختار استاندارد مگامنو"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1806
+msgid "بازسازی کامل ساختار پیش‌فرض مگامنو"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1433
+msgid "بازنشانی به تنظیمات پیش‌فرض کارخانه"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1443
+msgid "بازنشانی تمام تنظیمات به پیش‌فرض کارخانه"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1421
+msgid "بازنشانی تنظیمات و نگهداری سیستم"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1807
+msgid "بازنشانی فهرست اصلی"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1332
 msgid "بازنشانی پیش‌فرض‌ها"
 msgstr ""
 
-#: template-parts/footer/site-footer.php:108
+#: inc/Admin/ThemeOptions.php:1422
+msgid "بازگردانی مقادیر به پیش‌فرض کارخانه و بررسی وضعیت زیرساخت و محیط هاستینگ وردپرس."
+msgstr ""
+
+#: template-parts/footer/site-footer.php:128
 msgid "بازگشت به بالا"
 msgstr ""
 
-#: 404.php:177 index.php:80 search.php:103
+#: 404.php:184 index.php:88 search.php:112
 msgid "بازگشت به صفحه اصلی"
+msgstr ""
+
+#: inc/Admin/SectionManager.php:106
+msgid "باکس مناقصات و سامانه ستاد"
 msgstr ""
 
 #: template-parts/home/section-hero.php:186
 msgid "بخش آغازین - طرح خانه ۱ (نوتچ معماری و دسته‌بندی‌ها)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:661
+#: inc/Admin/ThemeOptions.php:1176
 msgid "بخش‌های تنظیمات قالب"
+msgstr ""
+
+#: inc/Navigation/MenuRegistry.php:123
+msgid "بدون آیکون"
 msgstr ""
 
 #: inc/Admin/TaxonomyMetaboxes.php:96 inc/Admin/TaxonomyMetaboxes.php:146 inc/Admin/TaxonomyMetaboxes.php:216
 msgid "بدون تصویر"
 msgstr ""
 
-#: page-templates/page-landing-arya.php:52
+#: page-templates/page-landing-arya.php:60
 msgid "بدون نیاز به تعویض قفل یا سیم‌کشی مجدد! درب ساختمان، مجتمع مسکونی یا دفتر کار خود را با کارت RFID، تگ جاسوئیچی یا ریموت کنترل باز کنید."
 msgstr ""
 
-#: template-parts/header/site-header.php:282
+#: inc/Navigation/MenuRegistry.php:422 inc/Navigation/MenuRegistry.php:423
+msgid "بر اساس شهر اجرا"
+msgstr ""
+
+#: inc/Navigation/MenuRegistry.php:413 inc/Navigation/MenuRegistry.php:414
+msgid "بر اساس نوع سازه"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1737
+msgid "برای استفاده از فهرست‌های وردپرس، از زیرتب «ساخت و همگام‌سازی خودکار» دکمه راه‌اندازی را بزنید یا از تب هدر گزینه منبع ناوبری را روی فهرست وردپرس بگذارید."
+msgstr ""
+
+#: template-parts/header/site-header.php:316
 msgid "برای جستجوی زنده، حداقل ۳ حرف تایپ کنید..."
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:643
-msgid "برون‌ریزی"
+#: template-parts/cards/card-product.php:244
+msgid "بررسی فنی"
 msgstr ""
 
-#: single-projects.php:684
+#: single-projects.php:698
+msgid "برنامه‌ریزی افکت‌ها و تقویم مناسبتی"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1373
+msgid "برون‌ریزی تنظیمات (تهیه فایل پشتیبان)"
+msgstr ""
+
+#: inc/Navigation/NavMenuMetaBox.php:167
+msgid "برچسب آمار ۱"
+msgstr ""
+
+#: inc/Navigation/NavMenuMetaBox.php:175
+msgid "برچسب آمار ۲"
+msgstr ""
+
+#: inc/Navigation/NavMenuMetaBox.php:151
+msgid "برچسب بالای کارت"
+msgstr ""
+
+#: inc/Navigation/MenuRegistry.php:187
+msgid "برگزیده / ستاره (Star)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:944
+msgid "برگه «%s» (شناسه: %d) فعال است و قالب هدف به درستی متصل است."
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:954
+msgid "برگه «%s» (شناسه: %d) یافت شد، اما قالب آن روی «%s» تنظیم است (قالب موردنیاز: «%s»)."
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1066
+msgid "برگه «%s» با موفقیت ایجاد و قالب مربوطه تنظیم شد."
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:861
+msgid "برگه فروشگاه ووکامرس (شناسه: %d) فعال و در دسترس است."
+msgstr ""
+
+#: inc/Integrations/Elementor.php:445
+msgid "برگه قالب اختصاصی"
+msgstr ""
+
+#: inc/Integrations/Elementor.php:446
+msgid "برگه ماژولار قالب"
+msgstr ""
+
+#: inc/Integrations/Elementor.php:395
+msgid "برگه وبلاگ / نوشته‌ها"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:875
+msgid "برگه وبلاگ و نوشته‌های وردپرس (شناسه: %d) فعال و در دسترس است."
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1568
+msgid "برگه‌های اختصاصی دارای _elementor_edit_mode:"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1582
+msgid "برگه‌های اختصاصی دارای متادیتای المنتور:"
+msgstr ""
+
+#: template-parts/licenses/section-grid.php:104
+msgid "بزرگ‌نمایی"
+msgstr ""
+
+#: template-parts/licenses/section-grid.php:99
+msgid "بزرگ‌نمایی تصویر %s"
+msgstr ""
+
+#: single-projects.php:778 template-parts/licenses/section-grid.php:153
 msgid "بستن"
 msgstr ""
 
-#: template-parts/header/site-header.php:240
+#: template-parts/header/site-header.php:274
 msgid "بستن جستجو"
 msgstr ""
 
@@ -391,19 +676,31 @@ msgstr ""
 msgid "بستن پنجره ورود"
 msgstr ""
 
-#: archive.php:82 category.php:95 home.php:90 index.php:70 search.php:91 single-projects.php:690
+#: inc/Navigation/MenuRegistry.php:84
+msgid "بسیار عریض (۹۶۰ پیکسل)"
+msgstr ""
+
+#: archive.php:82 category.php:89 home.php:329 home.php:334 index.php:78 search.php:88
 msgid "بعدی"
 msgstr ""
 
-#: inc/Admin/SubmissionsManager.php:504
+#: inc/Admin/SubmissionsManager.php:510
 msgid "بعدی &raquo;"
 msgstr ""
 
-#: inc/Admin/SectionManager.php:139
+#: inc/Admin/SectionManager.php:219
 msgid "بنر فراخوان اقدام و فرم استعلام سریع"
 msgstr ""
 
-#: page-templates/page-landing-arya.php:97
+#: inc/Admin/SectionManager.php:45
+msgid "بنر هیرو و آمارهای کلیدی"
+msgstr ""
+
+#: inc/Admin/SectionManager.php:85
+msgid "بنر هیرو و معرفی مجوزها"
+msgstr ""
+
+#: page-templates/page-landing-arya.php:28
 msgid "به سادگی بر روی انواع آیفون‌های صوتی و تصویری (کوماکس، تابا، سیماران، الکتروپیک) متصل می‌شود."
 msgstr ""
 
@@ -419,39 +716,35 @@ msgstr ""
 msgid "به‌روزرسانی پروژه"
 msgstr ""
 
-#: page-templates/page-about.php:61
-msgid "بیش از دو دهه پیشگامی در صنعت روشنایی ایران"
+#: template-parts/about/section-overview.php:25
+msgid "بیش از دو دهه پیشگامی در <span class=\"text-emerald-700\">صنعت روشنایی ایران</span>"
 msgstr ""
 
-#: page-templates/page-about.php:48
-msgid "بیش از دو دهه پیشگامی در طراحی، نوآوری و تولید صنعتی پیشرفته‌ترین سیستم‌های نورپردازی شهری و سازه‌های معماری در خاورمیانه."
-msgstr ""
-
-#: page-templates/page-recruitment.php:13
+#: page-templates/page-recruitment.php:21
 msgid "بیمه تامین اجتماعی، بیمه تکمیلی و مزایای رفاهی"
 msgstr ""
 
-#: page-templates/page-licenses.php:20
-msgid "تأییدیه سطح فناوری در حوزه طراحی و تولید تجهیزات پیشرفته الکترونیک و سیستم‌های کنترل هوشمند نورپردازی شهری."
+#: template-parts/about/section-overview.php:22
+msgid "تأسیس ۱۳۷۸"
 msgstr ""
 
-#: page-templates/page-licenses.php:32
-msgid "تأییدیه مقاومت کامل در برابر غوطه‌وری مداوم در آب، نفوذ گرد و غبار، اشعه UV و شوک‌های حرارتی در شرایط اقلیمی سخت."
+#: template-parts/cards/card-project.php:135 template-parts/cards/card-project.php:176
+msgid "تاریخ اتمام"
 msgstr ""
 
 #: inc/PostTypes/Projects.php:119 inc/PostTypes/Projects.php:133
 msgid "تاریخ تکمیل"
 msgstr ""
 
-#: inc/Admin/SectionManager.php:83
+#: inc/Admin/SectionManager.php:163
 msgid "تایم‌لاین دستاوردها و تاریخچه (۱۳۸۰ تا ۱۴۰۵)"
 msgstr ""
 
-#: page-templates/page-services.php:37
+#: page-templates/page-services.php:44
 msgid "تبدیل نمای مجتمع‌های تجاری و اداری به نمایشگرهای نوری بزرگ با پوینت لایت‌های پیکسلی و کنترل هوشمند آنلاین."
 msgstr ""
 
-#: inc/Admin/SectionManager.php:55
+#: inc/Admin/SectionManager.php:135
 msgid "تب‌های فیلتر پروژه‌های نوری"
 msgstr ""
 
@@ -459,19 +752,43 @@ msgstr ""
 msgid "تجهیزات روشنایی"
 msgstr ""
 
-#: page-templates/page-warranty.php:84
+#: inc/Navigation/MenuRegistry.php:127
+msgid "تجهیزات پیکسلی و برد (CPU)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1763
+msgid "تخصیص فهرست"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1559
+msgid "تداخل بالقوه شناسایی شد (محافظت غیرتخریبی)"
+msgstr ""
+
+#: template-parts/licenses/section-highlights.php:13
+msgid "تست آزمایشگاهی IP68"
+msgstr ""
+
+#: page-templates/page-warranty.php:28
 msgid "تست غوطه‌وری در آب، تست شوک حرارتی، تست ولتاژ و تست پایداری رنگ قبل از بسته‌بندی نهایی در خط تولید."
 msgstr ""
 
-#: page-templates/page-recruitment.php:23
+#: page-templates/page-recruitment.php:33
 msgid "تسلط بر طراحی مدارهای دیجیتال، برنامه‌نویسی STM32 / ARM و پروتکل‌های نوری DMX512 و SPI."
+msgstr ""
+
+#: inc/Integrations/Elementor.php:398
+msgid "تسویه‌حساب ووکامرس"
+msgstr ""
+
+#: inc/Navigation/MenuRegistry.php:49
+msgid "تشخیص خودکار بر اساس زیرمنوها"
 msgstr ""
 
 #: inc/PostTypes/Projects.php:113 inc/PostTypes/Projects.php:130
 msgid "تصویر"
 msgstr ""
 
-#: single-projects.php:311 template-parts/product/gallery.php:137
+#: single-projects.php:325 template-parts/product/gallery.php:140
 msgid "تصویر بعدی"
 msgstr ""
 
@@ -487,7 +804,7 @@ msgstr ""
 msgid "تصویر شاخص پروژه"
 msgstr ""
 
-#: single-projects.php:307 template-parts/product/gallery.php:134
+#: single-projects.php:321 template-parts/product/gallery.php:137
 msgid "تصویر قبلی"
 msgstr ""
 
@@ -515,15 +832,19 @@ msgstr ""
 msgid "تصویر گالری ۶"
 msgstr ""
 
-#: page-templates/page-warranty.php:76
+#: page-templates/page-warranty.php:27
 msgid "تضمین دسترسی کامل به چیپ‌ها، لنزها، درایورها و بردهای الکترونیکی اصلی تا ۵ سال پس از نصب پروژه."
 msgstr ""
 
-#: search.php:50
+#: single-projects.php:722
+msgid "تضمین کیفیت عرفان صنعت"
+msgstr ""
+
+#: search.php:41
 msgid "تعداد %s مورد یافت شد."
 msgstr ""
 
-#: single-projects.php:580
+#: single-projects.php:634
 msgid "تعداد تجهیزات:"
 msgstr ""
 
@@ -535,123 +856,171 @@ msgstr ""
 msgid "تعداد درخواست‌ها بیش از حد مجاز است. لطفاً کمی صبر کنید."
 msgstr ""
 
-#: inc/Forms/FormHandler.php:176 inc/Forms/FormHandler.php:235 inc/Forms/FormHandler.php:363
+#: inc/Forms/FormHandler.php:176 inc/Forms/FormHandler.php:238 inc/Forms/FormHandler.php:366
 msgid "تعداد درخواست‌های ارسالی بیش از حد مجاز است. لطفاً چند دقیقه دیگر تلاش کنید."
 msgstr ""
 
-#: page-templates/page-about.php:102
-msgid "تعهد بی قید و شرط تعویض قطعه در صورت هرگونه نقص"
+#: inc/Navigation/NavMenuMetaBox.php:202
+msgid "تعداد ستون لینک‌های این تب"
 msgstr ""
 
-#: page-templates/page-warranty.php:68
+#: inc/Admin/ThemeOptions.php:1481
+msgid "تعداد کل تنظیمات فعال:"
+msgstr ""
+
+#: template-parts/about/section-principles.php:13
+msgid "تعهد به کیفیت"
+msgstr ""
+
+#: page-templates/page-warranty.php:26
 msgid "تعویض سریع قطعه معیوب بدون اتلاف وقت و بدون معطلی در خط تعمیر، برای تمامی تولیدات استاندارد کارخانه."
 msgstr ""
 
-#: single-projects.php:616
+#: single-projects.php:678
 msgid "تعویض قطعات و پایداری عملکرد"
 msgstr ""
 
-#: page-templates/page-contact.php:71
-msgid "تلفن تماس فروش و مشاوره:"
-msgstr ""
-
-#: inc/Forms/FormHandler.php:182 page-templates/page-contact.php:41
+#: inc/Forms/FormHandler.php:183
 msgid "تماس با ما"
 msgstr ""
 
-#: page-templates/page-about.php:131
-msgid "تماس با واحد فروش:"
-msgstr ""
-
-#: page-templates/page-warranty.php:94
+#: page-templates/page-warranty.php:90
 msgid "تماس با واحد گارانتی:"
 msgstr ""
 
-#: 404.php:213
+#: 404.php:222
 msgid "تماس با پشتیبانی"
 msgstr ""
 
-#: page-templates/page-contact.php:47
-msgid "تماس با کارخانه و دفاتر مهندسی عرفان صنعت"
+#: page-templates/page-faq.php:149
+msgid "تماس با پشتیبانی:"
 msgstr ""
 
-#: template-parts/home/section-contact-cta.php:68
+#: template-parts/cards/card-product.php:154
+msgid "تماس برای قیمت"
+msgstr ""
+
+#: template-parts/about/section-cta.php:85 template-parts/home/section-contact-cta.php:70 template-parts/licenses/section-cta.php:80
 msgid "تماس مستقیم با واحد فروش و مهندسی"
 msgstr ""
 
-#: template-parts/home/section-contact-cta.php:48
+#: template-parts/about/section-cta.php:21 template-parts/home/section-contact-cta.php:50 template-parts/licenses/section-cta.php:21
 msgid "تماس مستقیم با کارشناسان فروش"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:504
+#: inc/Navigation/MenuRegistry.php:171
+msgid "تماس و مشاوره (Phone Call)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:694
 msgid "تمام تنظیمات به مقادیر پیش‌فرض کارخانه بازنشانی شد."
 msgstr ""
 
-#: page-templates/page-recruitment.php:22 page-templates/page-recruitment.php:28
+#: page-templates/page-recruitment.php:32 page-templates/page-recruitment.php:38
 msgid "تمام وقت · اصفهان"
 msgstr ""
 
-#: page-templates/page-recruitment.php:34
+#: page-templates/page-recruitment.php:44
 msgid "تمام وقت · شهرک صنعتی برق و الکترونیک"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:747
+#: inc/Admin/ThemeOptions.php:1327
 msgid "تمامی تغییرات با دیتابیس همگام است."
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1263
+msgid "تمامی سکشن‌های صفحه اصلی در حال حاضر غیرفعال هستند."
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1378
+msgid "تمامی متغیرها، رنگ‌بندی‌ها، محتواهای سکشن‌ها، فونت‌ها و تنظیمات عمومی سایت در قالب یک فایل JSON دانلود می‌شوند. این فایل به عنوان نسخه پشتیبان ایمن یا جهت انتقال تنظیمات به دامنه و وب‌سایت دیگر قابل استفاده است."
+msgstr ""
+
+#: template-parts/licenses/section-tenders.php:16
+msgid "تمامی محصولات تولیدی شرکت دانش‌بنیان عرفان صنعت اصفهان دارای کد ملی کالا، کد بین‌المللی GS1 (GTIN)، کد HS گمرکی و کد ISIC صنعتی بوده و مستندات آزمایشگاهی آن‌ها جهت پیوست در اسناد مناقصه و خریدهای دولتی آماده ارائه به کارفرمایان محترم است."
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1438
+msgid "تمامی مقادیر، رنگ‌ها، سکشن‌ها و کدهای سفارشی این پیشخوان به تنظیمات اولیه و استاندارد نسخه ۲.۵ قالب عرفان صنعت بازگردانده می‌شوند. این عملیات برگشت‌پذیر نیست."
 msgstr ""
 
 #: inc/PostTypes/Projects.php:61
 msgid "تنظیم تصویر شاخص"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:613
+#: inc/Admin/FieldRenderer.php:545
+msgid "تنظیم خودکار قالب هدف (۱ کلیک)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1532
+msgid "تنظیم نشده"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1137
 msgid "تنظیمات با موفقیت ذخیره شد."
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:218 inc/Admin/ThemeOptions.php:238
+#: inc/Admin/ThemeOptions.php:363 inc/Admin/ThemeOptions.php:383
 msgid "تنظیمات قالب عرفان صنعت"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:230
+#: inc/Navigation/NavMenuMetaBox.php:77
+msgid "تنظیمات مگامنو و آیکون عرفان صنعت"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1264
+msgid "تنظیمات هر سکشن تنها زمانی در این بخش نمایش داده می‌شود که آن سکشن در تب «چیدمان سکشن‌ها» فعال باشد."
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:375
 msgid "تنظیمات پوسته"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:455
+#: inc/Admin/ThemeOptions.php:645
 msgid "تنظیمات پوسته عرفان صنعت اصفهان با موفقیت ذخیره شد."
 msgstr ""
 
-#: page-templates/page-recruitment.php:146
-msgid "توضیحات تکمیلی یا پیام شما"
+#: inc/Navigation/NavMenuMetaBox.php:148
+msgid "تنظیمات کارت معرفی سازمانی (ستون سمت راست مگامنو)"
 msgstr ""
 
-#: page-templates/page-contact.php:177
-msgid "توضیحاتی در مورد متراژ، شهر محل اجرا، زمان‌بندی پروژه و تجهیزات مورد نیاز بنویسید..."
+#: inc/Navigation/NavMenuMetaBox.php:198
+msgid "توضیح / زیرعنوان کوتاه (برای کارت‌ها)"
+msgstr ""
+
+#: inc/Navigation/NavMenuMetaBox.php:199
+msgid "توضیح تک‌خطی زیر عنوان کارت"
+msgstr ""
+
+#: inc/Navigation/NavMenuMetaBox.php:159
+msgid "توضیح کوتاه کارت معرفی"
+msgstr ""
+
+#: page-templates/page-recruitment.php:152
+msgid "توضیحات تکمیلی یا پیام شما"
 msgstr ""
 
 #: template-parts/home/section-hero.php:219
 msgid "توقف ویدیو و بازگشت به نمای طرح"
 msgstr ""
 
-#: page-templates/page-about.php:91
-msgid "تولید تمام‌دانش‌بنیان"
-msgstr ""
-
-#: page-templates/page-landing-arya.php:109
+#: page-templates/page-landing-arya.php:30
 msgid "تولید شرکت دانش‌بنیان عرفان صنعت اصفهان با ۲۴ ماه گارانتی تعویض و پشتیبانی قطعات."
 msgstr ""
 
-#: template-parts/cards/card-product.php:38
+#: template-parts/cards/card-product.php:519
 msgid "تولید کارخانه با عایق‌بندی تزریق مستقیم پلیمری"
 msgstr ""
 
-#: page-templates/page-about.php:79
-msgid "تولیدات این مجموعه شامل انواع ریسه‌های هوشمند پیکسلی، المان‌های حجمی نوری، والواشرها و پوینت لایت‌های دارای درجه حفاظت IP68 است که با گارانتی تعویض ۲۴ ماهه و ۵ سال پشتیبانی قطعات عرضه می‌شوند."
+#: template-parts/cards/card-product.php:131
+msgid "تولید کارخانه دانش‌بنیان عرفان صنعت با استاندارد صنعتی، آب‌بندی التراسونیک و گارانتی تعویض ۲۴ ماهه."
 msgstr ""
 
 #: inc/Ajax/SearchHandler.php:200
 msgid "تومان"
 msgstr ""
 
-#: template-parts/home/section-projects-grid.php:33
+#: template-parts/home/section-projects-grid.php:39
 msgid "تونل و درخت نوری"
 msgstr ""
 
@@ -659,43 +1028,63 @@ msgstr ""
 msgid "تکمیل خرید و پرداخت"
 msgstr ""
 
-#: template-parts/cards/card-project.php:64
+#: single-projects.php:593 template-parts/cards/card-project.php:70
 msgid "تکمیل‌شده"
 msgstr ""
 
-#: page-templates/page-recruitment.php:135
+#: page-templates/page-recruitment.php:141
 msgid "تکنسین مونتاژ و کنترل کیفیت"
 msgstr ""
 
-#: page-templates/page-recruitment.php:32
+#: page-templates/page-recruitment.php:42
 msgid "تکنسین مونتاژ و کنترل کیفیت (QC)"
 msgstr ""
 
-#: comments.php:62
+#: template-parts/about/section-hero.php:32
+msgid "تیم مهندسی و اجرایی"
+msgstr ""
+
+#: comments.php:83
 msgid "ثبت دیدگاه جدید"
 msgstr ""
 
-#: page-templates/page-licenses.php:44
-msgid "ثبت رسمی در سامانه ستاد ایران با کد اختصاصی جهت شرکت در مناقصات، استعلام‌ها و معاملات رسمی شهرداری‌ها و سازمان‌های دولتی."
-msgstr ""
-
-#: template-parts/home/section-products-featured.php:101
+#: template-parts/home/section-products-featured.php:110
 msgid "ثبت سفارش اختصاصی"
 msgstr ""
 
-#: home.php:48
-msgid "جدیدترین استانداردهای مهندسی روشنایی، تحلیل پروژه‌ها، مقایسه تخصصی محصولات و نکات کاربردی قبل از خرید تجهیزات."
+#: inc/Admin/ThemeOptions.php:1536
+msgid "ثبت شده (header, footer, single, archive)"
 msgstr ""
 
-#: inc/Admin/SectionManager.php:132
+#: woocommerce/myaccount/form-login.php:314
+msgid "ثبت‌نام و ایجاد حساب"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1648
+msgid "جایگاه"
+msgstr ""
+
+#: inc/Admin/SectionManager.php:212
 msgid "جدیدترین مقالات و راهنماهای وبلاگ"
 msgstr ""
 
-#: search.php:46
+#: template-parts/cards/card-product.php:314
+msgid "جزئیات"
+msgstr ""
+
+#: search.php:37
 msgid "جستجو در محصولات، پروژه‌ها و مقالات"
 msgstr ""
 
-#: template-parts/header/site-header.php:273
+#: home.php:112
+msgid "جستجو در مقالات"
+msgstr ""
+
+#: home.php:117
+msgid "جستجو در مقالات… (مثلاً تونل نوری، والواشر)"
+msgstr ""
+
+#: template-parts/header/site-header.php:307
 msgid "جستجوهای پرطرفدار:"
 msgstr ""
 
@@ -703,7 +1092,7 @@ msgstr ""
 msgid "جستجوی انواع پروژه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:638
+#: inc/Admin/ThemeOptions.php:1162
 msgid "جستجوی سریع بین گزینه‌ها و تنظیمات..."
 msgstr ""
 
@@ -711,7 +1100,7 @@ msgstr ""
 msgid "جستجوی شهرها"
 msgstr ""
 
-#: search.php:57
+#: search.php:48
 msgid "جستجوی مجدد..."
 msgstr ""
 
@@ -723,27 +1112,23 @@ msgstr ""
 msgid "جمع کل اقلام:"
 msgstr ""
 
-#: page-templates/page-licenses.php:126
-msgid "جهت ارائه مدارک در مناقصات شهرداری‌ها و سازمان‌های دولتی، با دفتر حقوقی و بازرگانی کارخانه تماس حاصل فرمایید."
-msgstr ""
-
-#: woocommerce/myaccount/form-login.php:59
-msgid "جهت دسترسی به حساب کاربری در %s وارد شوید."
+#: template-parts/licenses/section-tenders.php:18
+msgid "جهت دریافت فایل PDF گواهینامه‌ها و استعلام بهای محصولات با واحد فروش کارخانه تماس بگیرید:"
 msgstr ""
 
 #: template-parts/header/auth-modal.php:65
 msgid "جهت دسترسی به پنل کاربری و سفارش‌ها، مشخصات خود را وارد کنید."
 msgstr ""
 
-#: single.php:195
-msgid "جهت محاسبه تعداد تجهیزات نوری، نوع درایور و براورد هزینه اجرای پروژه خود با مهندسان ما تماس بگیرید."
-msgstr ""
-
-#: inc/Forms/FormHandler.php:263
+#: inc/Forms/FormHandler.php:266
 msgid "حجم فایل رزومه نمی‌تواند بیشتر از ۵ مگابایت باشد."
 msgstr ""
 
-#: inc/Admin/SubmissionsManager.php:479 inc/Admin/TaxonomyMetaboxes.php:102 inc/Admin/TaxonomyMetaboxes.php:175 inc/Admin/TaxonomyMetaboxes.php:287
+#: inc/Admin/ThemeOptions.php:1477
+msgid "حداکثر حجم مجاز آپلود:"
+msgstr ""
+
+#: inc/Admin/SubmissionsManager.php:485 inc/Admin/TaxonomyMetaboxes.php:102 inc/Admin/TaxonomyMetaboxes.php:175 inc/Admin/TaxonomyMetaboxes.php:287
 msgid "حذف"
 msgstr ""
 
@@ -755,15 +1140,23 @@ msgstr ""
 msgid "حذف تصویر شاخص"
 msgstr ""
 
-#: page-templates/page-landing-arya.php:102
+#: page-templates/page-landing-arya.php:29
 msgid "حذف تک‌کارت مفقودی"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1899
+msgid "حذف فونت"
+msgstr ""
+
+#: archive-projects.php:570
+msgid "حذف فیلترهای فعال"
 msgstr ""
 
 #: inc/Ajax/CartHandler.php:168 template-parts/header/cart-modal.php:113
 msgid "حذف کالا از سبد"
 msgstr ""
 
-#: template-parts/header/site-header.php:202
+#: template-parts/header/site-header.php:236
 msgid "حساب من"
 msgstr ""
 
@@ -771,99 +1164,147 @@ msgstr ""
 msgid "حساب کاربری ندارید؟ ثبت‌نام در صفحه عضویت"
 msgstr ""
 
-#: page-templates/page-recruitment.php:15
+#: inc/Integrations/Elementor.php:399
+msgid "حساب کاربری ووکامرس"
+msgstr ""
+
+#: template-parts/cards/card-product.php:238
+msgid "حفاظت محیطی"
+msgstr ""
+
+#: page-templates/page-recruitment.php:23
 msgid "حقوق منظم و پاداش مبتنی بر عملکرد"
 msgstr ""
 
-#: page-templates/page-services.php:75
+#: template-parts/about/section-overview.php:27
+msgid "حوزه فعالیت عرفان صنعت شامل طراحی و ساخت المان‌های نوری تزئینی، اجرای پروژه‌های نورپردازی محوطه‌ای، پارکی، خیابانی و میدانی، تولید تجهیزات تعاملی نوری و ارائه راهکارهای خلاقانه برای زیباسازی محیط‌های عمومی است."
+msgstr ""
+
+#: page-templates/page-services.php:72
 msgid "خدمات تخصصی طراحی، ساخت و اجرای نورپردازی شهری"
 msgstr ""
 
-#: inc/Admin/SectionManager.php:104
+#: inc/Admin/SectionManager.php:184
 msgid "خدمات تخصصی نورپردازی معابر و میادین"
 msgstr ""
 
-#: page-templates/page-services.php:69
+#: page-templates/page-services.php:70
+msgid "خدمات تخصصی و مهندسی نورپردازی"
+msgstr ""
+
+#: inc/Navigation/MenuRegistry.php:183
+msgid "خدمات فنی و مهندسی (Wrench)"
+msgstr ""
+
+#: page-templates/page-services.php:67
 msgid "خدمات مهندسی"
 msgstr ""
 
-#: template-parts/footer/site-footer.php:54
+#: template-parts/footer/site-footer.php:68
 msgid "خدمات نورپردازی"
 msgstr ""
 
-#: inc/Admin/SubmissionsManager.php:367
+#: inc/Admin/ThemeOptions.php:1374
+msgid "خروجی JSON استاندارد"
+msgstr ""
+
+#: inc/Admin/SubmissionsManager.php:369
 msgid "خروجی اکسل (CSV)"
 msgstr ""
 
-#: template-parts/cards/card-product.php:64 template-parts/cards/card-product.php:100
+#: template-parts/cards/card-product.php:148 template-parts/cards/card-product.php:358 template-parts/cards/card-product.php:467 template-parts/cards/card-product.php:507
 msgid "خرید آنلاین"
 msgstr ""
 
-#: inc/Forms/FormHandler.php:308
+#: inc/Forms/FormHandler.php:311
 msgid "خطا در آپلود فایل رزومه: %s"
 msgstr ""
 
-#: inc/Forms/FormHandler.php:323
+#: inc/Admin/ThemeOptions.php:2040
+msgid "خطا در آپلود فونت."
+msgstr ""
+
+#: inc/Forms/FormHandler.php:326
 msgid "خطا در ثبت اطلاعات در سامانه."
 msgstr ""
 
-#: inc/Forms/FormHandler.php:198
+#: inc/Forms/FormHandler.php:199
 msgid "خطا در ثبت اطلاعات در سامانه. لطفاً بعداً تلاش فرمایید."
 msgstr ""
 
-#: inc/Forms/FormHandler.php:384
+#: inc/Forms/FormHandler.php:387
 msgid "خطا در ثبت اطلاعات."
 msgstr ""
 
-#: inc/Forms/FormHandler.php:258
+#: inc/Admin/ThemeOptions.php:2076
+msgid "خطا در حذف فونت."
+msgstr ""
+
+#: inc/Forms/FormHandler.php:261
 msgid "خطا در دریافت فایل رزومه."
 msgstr ""
 
-#: page-templates/page-recruitment.php:33
+#: inc/Admin/ThemeOptions.php:1050
+msgid "خطا در ساخت برگه."
+msgstr ""
+
+#: page-templates/page-recruitment.php:43
 msgid "خطوط تولید کارخانه"
 msgstr ""
 
-#: single-projects.php:559
+#: single-projects.php:588
 msgid "خلاصه پروژه"
 msgstr ""
 
-#: page-templates/page-licenses.php:117
-msgid "دارای اصالت و استعلام معتبر"
+#: template-parts/about/section-principles.php:14
+msgid "خلق المان‌های نوری منحصربه‌فرد با فناوری‌های نوین"
 msgstr ""
 
-#: page-templates/page-licenses.php:50
-msgid "دارای کدهای اختصاصی GTIN و ایران‌کد برای تمامی خطوط تولید جهت درج در فاکتورهای رسمی و بارنامه‌های صادراتی."
+#: template-parts/about/section-iso.php:16
+msgid "دارای اعتبار رسمی"
 msgstr ""
 
-#: page-templates/page-licenses.php:21
-msgid "دانش‌بنیان"
-msgstr ""
-
-#: inc/Admin/SubmissionsManager.php:451
+#: inc/Admin/SubmissionsManager.php:457
 msgid "دانلود امن رزومه متقاضی"
 msgstr ""
 
-#: inc/Admin/SubmissionsManager.php:458
+#: inc/Admin/SubmissionsManager.php:464
 msgid "دانلود رزومه (قدیمی)"
 msgstr ""
 
-#: page-templates/page-landing-arya.php:70
+#: woocommerce/archive-product.php:640
+msgid "در حال حاضر هیچ محصولی تحت این فیلتر یا دسته‌بندی موجود نیست. لطفاً فیلترهای دیگر را انتخاب فرمایید یا به فروشگاه بازگردید."
+msgstr ""
+
+#: archive-projects.php:556
+msgid "در حال حاضر هیچ پروژه‌ای تحت این فیلتر یا دسته‌بندی ثبت نشده است. فیلترهای دیگر را امتحان کنید یا به آرشیو کامل پروژه‌ها بازگردید."
+msgstr ""
+
+#: inc/Integrations/Elementor.php:594
+msgid "در دیتابیس شناسایی شد. هیچ داده‌ای به صورت خودکار حذف نشده و حالت محافظت غیرتخریبی فعال است."
+msgstr ""
+
+#: page-templates/page-landing-arya.php:78
 msgid "درب بازکن کارتی آریا"
 msgstr ""
 
-#: page-templates/page-about.php:45
-msgid "درباره شرکت عرفان صنعت اصفهان"
+#: template-parts/about/section-hero.php:12
+msgid "درباره شرکت"
 msgstr ""
 
-#: 404.php:208 page-templates/page-about.php:36
+#: 404.php:217 template-parts/about/section-hero.php:59
 msgid "درباره ما"
 msgstr ""
 
-#: page-templates/page-landing-arya.php:36
+#: inc/Navigation/MenuRegistry.php:151
+msgid "درباره کارخانه / تاییدیه (File Check)"
+msgstr ""
+
+#: page-templates/page-landing-arya.php:46
 msgid "درب‌بازکن آریا"
 msgstr ""
 
-#: page-templates/page-landing-arya.php:48
+#: page-templates/page-landing-arya.php:56
 msgid "درب‌بازکن کارتی و ریموتی <span class=\"text-emerald-700\">آریا</span>؛ نهایت امنیت و سهولت"
 msgstr ""
 
@@ -875,143 +1316,207 @@ msgstr ""
 msgid "درج در پروژه"
 msgstr ""
 
-#: inc/Forms/FormHandler.php:405
+#: inc/Navigation/MenuRegistry.php:135
+msgid "درخت نوری و المان (Trees)"
+msgstr ""
+
+#: template-parts/about/section-principles.php:23
+msgid "درخشش در جای‌جای ایران و فراتر از مرزها"
+msgstr ""
+
+#: template-parts/about/section-principles.php:24
+msgid "درخشش محصولات عرفان صنعت در سراسر ایران، گواهی بر تعهد بی‌چون و چرای ما به کیفیت، نوآوری و زیبایی است. از کلان‌شهرهای پویا تا شهرهای کوچک و صمیمی، نور عرفان صنعت نمادی از پیشرفت، توسعه پایدار و تعهد به آینده‌ای روشن‌تر است. اعتماد شما بزرگ‌ترین سرمایه ماست و تمامی محصولات ما با ۲۴ ماه گارانتی و ۵ سال خدمات پس از فروش ارائه می‌شوند."
+msgstr ""
+
+#: inc/Forms/FormHandler.php:408
 msgid "درخواست استعلام شما با موفقیت ثبت شد. واحد فروش به زودی با شما تماس می‌گیرد."
 msgstr ""
 
-#: inc/Forms/FormHandler.php:221
+#: inc/Forms/FormHandler.php:224
 msgid "درخواست شما با موفقیت ثبت گردید. کارشناسان فنی عرفان صنعت اصفهان در اسرع وقت با شما تماس خواهند گرفت."
 msgstr ""
 
-#: page-templates/page-contact.php:169
-msgid "درخواست عاملیت و نمایندگی فروش"
-msgstr ""
-
-#: page-templates/page-licenses.php:128
-msgid "درخواست مدارک رسمی ←"
-msgstr ""
-
-#: template-parts/home/section-contact-cta.php:54
+#: template-parts/about/section-cta.php:22 template-parts/home/section-contact-cta.php:20 template-parts/licenses/section-cta.php:22
 msgid "درخواست پیش‌فاکتور رسمی ستاد"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:647
-msgid "درون‌ریزی"
+#: inc/Admin/ThemeOptions.php:1395
+msgid "درون‌ریزی تنظیمات (بازیابی فایل پشتیبان)"
 msgstr ""
 
-#: template-parts/home/section-contact-cta.php:88
+#: template-parts/about/section-cta.php:28 template-parts/home/section-contact-cta.php:90 template-parts/licenses/section-cta.php:95
 msgid "دریافت استعلام فنی و پیش‌فاکتور رسمی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:641
-msgid "دریافت خروجی JSON از تنظیمات فعلی"
+#: inc/Admin/ThemeOptions.php:1383
+msgid "دریافت فایل پشتیبان تنظیمات (JSON)"
 msgstr ""
 
-#: template-parts/footer/site-footer.php:50
+#: template-parts/licenses/section-tenders.php:17
+msgid "دریافت مستندات و کاتالوگ رسمی"
+msgstr ""
+
+#: template-parts/footer/site-footer.php:64
 msgid "دسترسی سریع"
 msgstr ""
 
-#: inc/Admin/SubmissionsManager.php:151 inc/Admin/SubmissionsManager.php:210 inc/Admin/SubmissionsManager.php:252 inc/Admin/SubmissionsManager.php:321 inc/Admin/ThemeOptions.php:435 inc/Admin/ThemeOptions.php:464 inc/Admin/ThemeOptions.php:486 inc/Admin/ThemeOptions.php:513 inc/Admin/ThemeOptions.php:544 inc/Admin/ThemeOptions.php:596
+#: inc/Admin/SubmissionsManager.php:151 inc/Admin/SubmissionsManager.php:210 inc/Admin/SubmissionsManager.php:252 inc/Admin/SubmissionsManager.php:323 inc/Admin/ThemeOptions.php:625 inc/Admin/ThemeOptions.php:654
 msgid "دسترسی غیرمجاز."
 msgstr ""
 
-#: template-parts/footer/site-footer.php:65
+#: inc/Navigation/MenuRegistry.php:179
+msgid "دسته‌بندی / پوشه (Folder)"
+msgstr ""
+
+#: template-parts/footer/site-footer.php:81
 msgid "دسته‌بندی محصولات"
 msgstr ""
 
-#: single-projects.php:396
+#: single-projects.php:412
 msgid "دسته‌بندی و نوع سازه"
 msgstr ""
 
-#: 404.php:193
+#: 404.php:202
 msgid "دسته‌بندی‌های پرکاربرد برای مسیریابی سریع:"
 msgstr ""
 
-#: comments.php:140
+#: inc/Admin/ThemeOptions.php:885
+msgid "دیتابیس در دسترس نیست."
+msgstr ""
+
+#: comments.php:184
 msgid "دیدگاه یا پرسش فنی خود را مطرح کنید"
 msgstr ""
 
-#: comments.php:86
+#: comments.php:108
 msgid "دیدگاه‌های بعدی &larr;"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:652 inc/Admin/ThemeOptions.php:759
+#: inc/Admin/ThemeOptions.php:1167 inc/Admin/ThemeOptions.php:1339
 msgid "ذخیره تغییرات"
 msgstr ""
 
-#: comments.php:136
+#: comments.php:153
 msgid "ذخیره نام و ایمیل من در مرورگر برای دفعات بعد"
 msgstr ""
 
-#: page-templates/page-contact.php:63
-msgid "راه‌های ارتباط مستقیم"
+#: page-templates/page-faq.php:95
+msgid "راهنما و پاسخ به پرسش‌های شما"
 msgstr ""
 
-#: inc/Forms/FormHandler.php:349
+#: inc/Admin/ThemeOptions.php:1827
+msgid "راهنمای ویرایش در فهرست‌های وردپرس"
+msgstr ""
+
+#: inc/Forms/FormHandler.php:352
 msgid "رزومه و درخواست همکاری شما با موفقیت ثبت شد. تیم منابع انسانی عرفان صنعت اصفهان اطلاعات شما را بررسی و در صورت انطباق با شما تماس خواهد گرفت."
+msgstr ""
+
+#: template-parts/about/section-principles.php:13
+msgid "رعایت سخت‌گیرانه استانداردهای فنی در تمام مراحل تولید"
 msgstr ""
 
 #: template-parts/header/auth-modal.php:89
 msgid "رمز عبور"
 msgstr ""
 
-#: template-parts/home/section-contact-cta.php:18
+#: inc/Navigation/NavMenuMetaBox.php:234
+msgid "رنگ نشان"
+msgstr ""
+
+#: template-parts/about/section-cta.php:19 template-parts/home/section-contact-cta.php:18 template-parts/licenses/section-cta.php:19
 msgid "روشنایی و هویت بصری متمایز را به <span class=\"text-emerald-700\">شهر خود</span> دعوت کنید"
 msgstr ""
 
-#: single-projects.php:571
+#: template-parts/about/section-iso.php:20
+msgid "رویکرد مشتری‌مدار و بهبود مستمر"
+msgstr ""
+
+#: inc/Navigation/MenuRegistry.php:131
+msgid "ریسه‌ها و تزئینات (Sparkles)"
+msgstr ""
+
+#: single-projects.php:617
 msgid "زمان اجرا:"
 msgstr ""
 
-#: single.php:90
+#: single.php:216 single.php:250
 msgid "زمان مطالعه: %s دقیقه"
 msgstr ""
 
-#: page-templates/page-services.php:42
+#: inc/Navigation/MenuRegistry.php:66
+msgid "زمردی (پیش‌فرض برند)"
+msgstr ""
+
+#: inc/Navigation/MenuRegistry.php:108
+msgid "زیرمنوهای دستی وردپرس (پیش‌فرض)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1785
+msgid "ساخت / همگام‌سازی خودکار مگامنو"
+msgstr ""
+
+#: page-templates/page-services.php:48
 msgid "ساخت تونل‌های نوری و سازه‌های حجمی تعاملی"
 msgstr ""
 
-#: template-parts/home/section-products-featured.php:89
+#: template-parts/home/section-products-featured.php:98
 msgid "ساخت سفارشی"
 msgstr ""
 
-#: template-parts/home/section-contact-cta.php:100
+#: inc/Admin/ThemeOptions.php:1795
+msgid "ساخت و فعال‌سازی فهرست مگامنو"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1953
+msgid "ساختار فایل‌های فونت:"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1709
+msgid "ساختار پیش‌فرض مگامنوها با موفقیت بازسازی و به جایگاه‌های هدر متصل شد."
+msgstr ""
+
+#: inc/Navigation/MenuRegistry.php:167
+msgid "سازمان و استخدام (Building)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1513
+msgid "سازگاری با المنتور و عیب‌یابی غیرتخریبی دیتابیس"
+msgstr ""
+
+#: template-parts/about/section-cta.php:115 template-parts/home/section-contact-cta.php:102 template-parts/licenses/section-cta.php:106
 msgid "ساعات پاسخگویی کارخانه"
 msgstr ""
 
-#: page-templates/page-contact.php:106
-msgid "ساعات کاری:"
-msgstr ""
-
-#: template-parts/cards/card-project.php:58 template-parts/cards/card-project.php:60
+#: template-parts/cards/card-project.php:64 template-parts/cards/card-project.php:66
 msgid "سال %s"
 msgstr ""
 
-#: single-projects.php:278
+#: single-projects.php:288
 msgid "سال بهره‌برداری"
 msgstr ""
 
-#: single-projects.php:575
+#: single-projects.php:625
 msgid "سال بهره‌برداری:"
 msgstr ""
 
-#: single-projects.php:406
+#: template-parts/about/section-hero.php:35 template-parts/about/section-overview.php:30
+msgid "سال تجربه درخشان"
+msgstr ""
+
+#: single-projects.php:422
 msgid "سال تحویل نهایی"
 msgstr ""
 
-#: page-templates/page-licenses.php:45
-msgid "سامانه ستاد"
-msgstr ""
-
-#: page-templates/page-recruitment.php:136
+#: page-templates/page-recruitment.php:142
 msgid "سایر"
 msgstr ""
 
-#: inc/Forms/FormHandler.php:241
+#: inc/Forms/FormHandler.php:244
 msgid "سایر تخصص‌ها"
 msgstr ""
 
-#: page-templates/page-recruitment.php:136
+#: page-templates/page-recruitment.php:142
 msgid "سایر تخصص‌ها (رزومه آزاد)"
 msgstr ""
 
@@ -1027,16 +1532,36 @@ msgstr ""
 msgid "سبد خرید و پیش‌فاکتور"
 msgstr ""
 
-#: single.php:121
+#: inc/Integrations/Elementor.php:397
+msgid "سبد خرید ووکامرس"
+msgstr ""
+
+#: inc/Navigation/NavMenuMetaBox.php:117
+msgid "سرتیتر ستون / پنل مگامنو"
+msgstr ""
+
+#: single.php:273
 msgid "سرفصل‌های این مقاله (فهرست عناوین)"
 msgstr ""
 
-#: page-templates/page-landing-arya.php:58
+#: inc/Navigation/MenuRegistry.php:191
+msgid "سریع / هوشمند (Zap)"
+msgstr ""
+
+#: page-templates/page-landing-arya.php:66
 msgid "سفارش تلفنی مستقیم:"
 msgstr ""
 
-#: page-templates/page-faq.php:74 template-parts/footer/site-footer.php:56
+#: inc/Navigation/NavMenuMetaBox.php:79
+msgid "سفارشی‌شده"
+msgstr ""
+
+#: page-templates/page-faq.php:92 template-parts/footer/site-footer.php:70
 msgid "سوالات متداول"
+msgstr ""
+
+#: inc/Navigation/MenuRegistry.php:163
+msgid "سوالات متداول (FAQ)"
 msgstr ""
 
 #: inc/Admin/TaxonomyMetaboxes.php:161
@@ -1047,48 +1572,80 @@ msgstr ""
 msgid "سوالات متداول دسته‌بندی (faq)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:632
+#: inc/Admin/ThemeOptions.php:1156
 msgid "سیستم جامع کنترل و ویرایش داینامیک تمامی تنظیمات، سکشن‌ها و عناصر وب‌سایت"
 msgstr ""
 
-#: page-templates/page-licenses.php:25
-msgid "سیستم مدیریت کیفیت بین‌المللی (QMS)"
+#: template-parts/about/section-iso.php:14
+msgid "سیستم مدیریت کیفیت بین‌المللی"
 msgstr ""
 
-#: single-projects.php:438
+#: template-parts/about/section-iso.php:19
+msgid "سیستم مدیریت کیفیت در تمامی فرآیندها"
+msgstr ""
+
+#: single-projects.php:454
 msgid "سیستم کنترل و پردازش"
 msgstr ""
 
-#: template-parts/footer/site-footer.php:57
+#: single-projects.php:693
+msgid "شبیه‌سازی دقیق نورپردازی پیش از اجرا"
+msgstr ""
+
+#: template-parts/cards/card-product.php:239
+msgid "شرایط سفارش"
+msgstr ""
+
+#: template-parts/footer/site-footer.php:71
 msgid "شرایط گارانتی محصولات"
 msgstr ""
 
-#: page-templates/page-warranty.php:36
+#: page-templates/page-warranty.php:44
 msgid "شرایط گارانتی و خدمات"
 msgstr ""
 
-#: page-templates/page-warranty.php:42
+#: page-templates/page-warranty.php:48
 msgid "شرایط گارانتی ۲۴ ماهه تعویض و خدمات پس از فروش"
 msgstr ""
 
-#: page-templates/page-contact.php:176
-msgid "شرح درخواست و ابعاد پروژه *"
+#: inc/Admin/ThemeOptions.php:1651
+msgid "شرط‌ها"
 msgstr ""
 
-#: page-templates/page-about.php:42
-msgid "شرکت دانش‌بنیان نورپردازی شهری"
+#: inc/Admin/ThemeOptions.php:1644
+msgid "شرط‌های فعال Elementor Pro Theme Builder:"
 msgstr ""
 
-#: page-templates/page-about.php:78
-msgid "شرکت عرفان صنعت اصفهان (ESE) از سال ۱۳۸۰ به عنوان یکی از پیشگامان صنعت نورپردازی و مبلمان شهری در ایران، با تکیه بر دانش بومی و تیم مهندسی خلاق، پروژه‌های ماندگاری را در بیش از ۱۰۰ شهر کشور به مرحله اجرا رسانده است."
+#: template-parts/about/section-overview.php:24 template-parts/licenses/section-highlights.php:11
+msgid "شرکت دانش‌بنیان"
 msgstr ""
 
-#: page-templates/page-contact.php:154 page-templates/page-recruitment.php:121
+#: template-parts/about/section-hero.php:27
+msgid "شرکت دانش‌بنیان عرفان صنعت اصفهان"
+msgstr ""
+
+#: template-parts/about/section-hero.php:11
+msgid "شرکت دانش‌بنیان — تأسیس ۱۳۷۸"
+msgstr ""
+
+#: template-parts/about/section-iso.php:12
+msgid "شرکت ما با افتخار موفق به اخذ گواهینامه ISO 9001:2015 شده است. این گواهینامه بین‌المللی، مهر تأییدی است بر سیستم مدیریت کیفیت پیاده‌سازی‌شده در تمامی فرآیندهای سازمان ما؛ از طراحی و تولید تا ارائه خدمات پس از فروش، با رویکردی مشتری‌مدار و تمرکز بر بهبود مستمر."
+msgstr ""
+
+#: page-templates/page-recruitment.php:127
 msgid "شماره تماس مستقیم *"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1092
+msgid "شناسه برگه نامعتبر است."
 msgstr ""
 
 #: inc/Admin/TaxonomyMetaboxes.php:155
 msgid "شناسه تصویر کاور دسته‌بندی در کلید thumbnail برای سازگاری با دیتابیس زنده."
+msgstr ""
+
+#: template-parts/licenses/section-highlights.php:14
+msgid "شناسه رسمی GS1 / ستاد"
 msgstr ""
 
 #: inc/Admin/SubmissionsManager.php:165 inc/Admin/SubmissionsManager.php:221
@@ -1099,49 +1656,43 @@ msgstr ""
 msgid "شناسه کالا ارسال نشده است."
 msgstr ""
 
-#: template-parts/home/section-contact-cta.php:15
+#: template-parts/about/section-cta.php:16 template-parts/home/section-contact-cta.php:15 template-parts/licenses/section-cta.php:16
 msgid "شنبه تا پنجشنبه · ۷:۰۰ الی ۱۶:۳۰"
 msgstr ""
 
-#: page-templates/page-contact.php:19
-msgid "شنبه تا پنجشنبه — ۷ صبح تا ۴:۳۰ بعدازظهر"
-msgstr ""
-
-#: inc/Taxonomies/ProjectTaxonomies.php:66
-msgctxt "taxonomy singular name"
-msgid "شهر"
-msgstr ""
-
-#: page-templates/page-about.php:118
-msgid "شهر تحت پوشش"
+#: template-parts/cards/card-project.php:134
+msgid "شهر اجرا"
 msgstr ""
 
 #: inc/PostTypes/Projects.php:118
 msgid "شهر محل اجرا"
 msgstr ""
 
-#: inc/Taxonomies/ProjectTaxonomies.php:65
-msgctxt "taxonomy general name"
-msgid "شهرها و استان‌ها"
+#: inc/Navigation/MenuRegistry.php:147
+msgid "شهر و موقعیت (Map Pin)"
 msgstr ""
 
 #: inc/Taxonomies/ProjectTaxonomies.php:75
 msgid "شهرها و مناطق"
 msgstr ""
 
-#: template-parts/home/section-hero.php:316
+#: template-parts/home/section-hero.php:318
 msgid "صحنه %s"
 msgstr ""
 
-#: index.php:32 page-templates/page-about.php:72 page.php:59 single.php:143
+#: index.php:38 page.php:64 single.php:295
 msgid "صفحات:"
 msgstr ""
 
-#: archive.php:32 category.php:32 home.php:35 page-templates/page-about.php:32 page-templates/page-contact.php:37 page-templates/page-faq.php:70 page-templates/page-landing-arya.php:32 page-templates/page-licenses.php:71 page-templates/page-recruitment.php:55 page-templates/page-services.php:65 page-templates/page-warranty.php:32 page.php:36 search.php:32 single-projects.php:147 single.php:67
+#: home.php:276
+msgid "صفحه <span class=\"font-black text-emerald-800\">%1$s</span> از <span class=\"font-black text-slate-900\">%2$s</span>"
+msgstr ""
+
+#: inc/Integrations/Elementor.php:394 template-parts/common/breadcrumb.php:20 template-parts/common/breadcrumb.php:25
 msgid "صفحه اصلی"
 msgstr ""
 
-#: 404.php:163
+#: 404.php:169
 msgid "صفحه مورد نظر در مدار نیست!"
 msgstr ""
 
@@ -1149,131 +1700,175 @@ msgstr ""
 msgid "صفحه‌بندی آرشیو"
 msgstr ""
 
-#: page-templates/page-about.php:72 page.php:59
+#: page.php:64
 msgid "صفحه‌بندی برگه"
 msgstr ""
 
-#: comments.php:81
+#: comments.php:103
 msgid "صفحه‌بندی دیدگاه‌ها"
 msgstr ""
 
-#: woocommerce/archive-product.php:337
+#: woocommerce/archive-product.php:579
 msgid "صفحه‌بندی محصولات"
 msgstr ""
 
-#: index.php:71
+#: index.php:79
 msgid "صفحه‌بندی مطالب"
 msgstr ""
 
-#: category.php:96
+#: category.php:90 home.php:271
 msgid "صفحه‌بندی مقالات"
 msgstr ""
 
-#: single.php:143
+#: single.php:295
 msgid "صفحه‌بندی مقاله"
 msgstr ""
 
-#: search.php:92
+#: search.php:89
 msgid "صفحه‌بندی نتایج جستجو"
 msgstr ""
 
-#: index.php:32
+#: index.php:38
 msgid "صفحه‌بندی نوشته"
 msgstr ""
 
-#: home.php:91
-msgid "صفحه‌بندی وبلاگ"
-msgstr ""
-
-#: archive-projects.php:211
+#: archive-projects.php:521
 msgid "صفحه‌بندی پروژه‌ها"
 msgstr ""
 
-#: page-templates/page-licenses.php:39
-msgid "صمت"
+#: template-parts/licenses/section-tenders.php:29
+msgid "ضمانت‌نامه معتبر ۲۴ ماهه تعویض و ۵ سال خدمات پس از فروش"
 msgstr ""
 
-#: page-templates/page-warranty.php:55
+#: page-templates/page-warranty.php:62
 msgid "ضوابط رسمی گارانتی و تعویض قطعات"
 msgstr ""
 
-#: page-templates/page-about.php:92
-msgid "طراحی صفر تا صد بردها و نرم‌افزارها در ایران"
+#: single-projects.php:692
+msgid "طراحی سه‌بعدی اختصاصی"
 msgstr ""
 
-#: page-templates/page-landing-arya.php:84
+#: page-templates/page-landing-arya.php:94
 msgid "طراحی مهندسی شده با سخت‌افزار ضد نویز و مصرف برق بهینه"
 msgstr ""
 
-#: template-parts/home/section-products-featured.php:93
+#: template-parts/home/section-products-featured.php:102
 msgid "طراحی و ساخت المان"
 msgstr ""
 
-#: page-templates/page-services.php:19
+#: page-templates/page-services.php:29
 msgid "طراحی و ساخت المان‌های نوری غول‌پیکر، درختان نوری فول‌کالر، گوی‌های نوری و خورشیدنما برای میادین اصلی شهرها."
 msgstr ""
 
-#: page-templates/page-services.php:43
+#: page-templates/page-services.php:49
 msgid "طراحی، محاسبات فونداسیون، جوشکاری صنعتی و تجهیز تونل‌های نوری کمانی و قلبی با برنامه‌ریزی افکت‌های مناسبتی."
 msgstr ""
 
-#: page-templates/page-landing-arya.php:90
+#: inc/Navigation/MenuRegistry.php:67
+msgid "طلایی / کهربایی"
+msgstr ""
+
+#: page-templates/page-landing-arya.php:27
 msgid "ظرفیت تا ۱۰۰۰ کاربر"
 msgstr ""
 
-#: page-templates/page-about.php:97
-msgid "عایق‌بندی رزینی التراسونیک در برابر شدیدترین باران‌ها"
-msgstr ""
-
-#: search.php:56
+#: search.php:47
 msgid "عبارت جستجو"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:219
+#: woocommerce/archive-product.php:598
+msgid "عبارت جستجو را تغییر دهید یا فیلترهای فعال را پاک کنید تا محصولات نمایش داده شوند."
+msgstr ""
+
+#: inc/Navigation/NavMenuMetaBox.php:163
+msgid "عدد آمار ۱"
+msgstr ""
+
+#: inc/Navigation/NavMenuMetaBox.php:171
+msgid "عدد آمار ۲"
+msgstr ""
+
+#: inc/Navigation/NavMenuMetaBox.php:99
+msgid "عرض پنل مگامنو"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:364 template-parts/about/section-hero.php:10
 msgid "عرفان صنعت"
 msgstr ""
 
-#: template-parts/header/auth-modal.php:18 woocommerce/myaccount/form-login.php:21
+#: template-parts/about/section-hero.php:13 template-parts/header/auth-modal.php:18 woocommerce/myaccount/form-login.php:19
 msgid "عرفان صنعت اصفهان"
 msgstr ""
 
-#: page-templates/page-about.php:110
-msgid "عرفان صنعت در یک نگاه"
+#: inc/Navigation/MenuRegistry.php:83
+msgid "عریض (۸۶۰ پیکسل)"
 msgstr ""
 
-#: woocommerce/myaccount/form-login.php:50
+#: woocommerce/myaccount/form-login.php:129
 msgid "عضویت در سامانه"
 msgstr ""
 
-#: page-templates/page-licenses.php:42
-msgid "عضویت در سامانه تدارکات الکترونیکی دولت (ستاد)"
-msgstr ""
-
-#: page-templates/page-licenses.php:48
-msgid "عضویت رسمی در سامانه بین‌المللی GS1 و ایران‌کد"
-msgstr ""
-
-#: inc/Admin/SubmissionsManager.php:471
+#: inc/Admin/SubmissionsManager.php:477
 msgid "علامت به عنوان جدید"
 msgstr ""
 
-#: inc/Admin/SubmissionsManager.php:471
+#: inc/Admin/SubmissionsManager.php:477
 msgid "علامت به عنوان خوانده شده"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1590 inc/Admin/ThemeOptions.php:1621 inc/Admin/ThemeOptions.php:1652
+msgid "عملیات"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1434
+msgid "عملیات حساس"
 msgstr ""
 
 #: inc/Admin/SubmissionsManager.php:190
 msgid "عملیات نامعتبر است."
 msgstr ""
 
+#: inc/Admin/ThemeOptions.php:1587
+msgid "عنوان برگه"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1650
+msgid "عنوان قالب"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1619
+msgid "عنوان محصول"
+msgstr ""
+
 #: inc/Admin/TaxonomyMetaboxes.php:178 inc/Admin/TaxonomyMetaboxes.php:294
 msgid "عنوان پرسش (name_question):"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:557
+#: inc/Navigation/NavMenuMetaBox.php:155
+msgid "عنوان کارت معرفی"
+msgstr ""
+
+#: inc/Navigation/NavMenuMetaBox.php:194
+msgid "عنوان کوتاه تب در موبایل"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1521 inc/Admin/ThemeOptions.php:1527
+msgid "غیرفعال"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1786
+msgid "غیرمخرب (ایمن)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:747
 msgid "فایل JSON نامعتبر است."
 msgstr ""
 
-#: page-templates/page-recruitment.php:141
+#: inc/Admin/ThemeOptions.php:1400
+msgid "فایل JSON پشتیبان قبلی خود را انتخاب کنید تا تنظیمات به صورت آنی بارگذاری، اعتبارسنجی و ذخیره شوند. ساختار فایل قبل از ذخیره‌سازی از نظر امنیتی فیلتر و ضدعفونی می‌شود."
+msgstr ""
+
+#: page-templates/page-recruitment.php:147
 msgid "فایل رزومه کاری (PDF، DOC یا DOCX — حداکثر ۵ مگابایت)"
 msgstr ""
 
@@ -1281,64 +1876,116 @@ msgstr ""
 msgid "فایل رزومه یافت نشد."
 msgstr ""
 
+#: inc/Admin/ThemeOptions.php:1968
+msgid "فایل فونت متغیر (100–900)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1934
+msgid "فایل‌های فونت با فرمت‌های استاندارد WOFF2 (پیشنهادی)، WOFF یا TTF مستقیماً درون پوشه قالب ذخیره می‌شوند تا با انتقال قالب روی هر هاست یا دامنه‌ای بدون نیاز به تنظیمات مجدد کار کنند."
+msgstr ""
+
+#: inc/Admin/SectionManager.php:73 inc/Admin/SectionManager.php:113
+msgid "فراخوان مشاوره و اطلاعات تماس"
+msgstr ""
+
 #: template-parts/header/auth-modal.php:93
 msgid "فراموشی رمز عبور؟"
 msgstr ""
 
-#: page-templates/page-recruitment.php:59
+#: page-templates/page-recruitment.php:62
 msgid "فرصت‌های شغلی"
 msgstr ""
 
-#: template-parts/footer/site-footer.php:58
+#: template-parts/footer/site-footer.php:72
 msgid "فرصت‌های شغلی و استخدام"
 msgstr ""
 
-#: single-projects.php:603
+#: single-projects.php:667
 msgid "فرم استعلام و برآورد هزینه"
 msgstr ""
 
-#: page-templates/page-contact.php:139
-msgid "فرم درخواست مشاوره و استعلام پروژه"
-msgstr ""
-
-#: inc/Forms/FormHandler.php:277
+#: inc/Forms/FormHandler.php:280
 msgid "فرمت فایل رزومه مجاز نیست. فقط PDF، DOC و DOCX پذیرفته می‌شود."
 msgstr ""
 
-#: page-templates/page-recruitment.php:134
+#: page-templates/page-recruitment.php:140
 msgid "فروش و بازرگانی"
 msgstr ""
 
-#: 404.php:186 template-parts/footer/site-footer.php:52
+#: inc/Navigation/MenuRegistry.php:175
+msgid "فروشگاه آنلاین (Shopping Bag)"
+msgstr ""
+
+#: 404.php:193 template-parts/footer/site-footer.php:66
 msgid "فروشگاه محصولات"
 msgstr ""
 
-#: single.php:118
+#: inc/Integrations/Elementor.php:396
+msgid "فروشگاه ووکامرس"
+msgstr ""
+
+#: inc/Navigation/MenuRegistry.php:85
+msgid "فشرده کشویی (۳۴۰ پیکسل)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1521 inc/Admin/ThemeOptions.php:1527
+msgid "فعال"
+msgstr ""
+
+#: single.php:270
 msgid "فهرست سرفصل‌های مقاله"
 msgstr ""
 
-#: index.php:55
+#: inc/Admin/ThemeOptions.php:1756
+msgid "فهرست متصل: %s (%d آیتم)"
+msgstr ""
+
+#: index.php:63
 msgid "فهرست مطالب"
 msgstr ""
 
-#: archive.php:60
+#: archive.php:54
 msgid "فهرست مطالب آرشیو"
 msgstr ""
 
-#: home.php:56
-msgid "فهرست مقالات تخصصی"
-msgstr ""
-
-#: category.php:59
+#: category.php:53
 msgid "فهرست مقالات دسته‌بندی"
 msgstr ""
 
-#: inc/Core/Theme.php:387
+#: inc/Core/Theme.php:467
 msgid "فهرست موبایل چندسطحی"
 msgstr ""
 
-#: search.php:69
+#: inc/Admin/ThemeOptions.php:1710
+msgid "فهرست مگامنو ساخته / همگام‌سازی شد و حالت داینامیک فعال گردید."
+msgstr ""
+
+#: search.php:60
 msgid "فهرست نتایج یافت‌شده"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1758
+msgid "فهرستی به این جایگاه متصل نیست (از همگام‌سازی یا پیش‌فرض استفاده می‌شود)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1877
+msgid "فونت توکار قالب"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1877
+msgid "فونت سفارشی"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1957
+msgid "فونت متغیر تک‌فایلی (Variable Font — پوشش تمام وزن‌ها ۱۰۰ تا ۹۰۰)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1961
+msgid "فونت چندوزنی مجزا (آپلود فایل جداگانه برای هر وزن)"
+msgstr ""
+
+#: inc/Integrations/Elementor.php:165
+msgid "فونت‌های قالب عرفان صنعت"
 msgstr ""
 
 #: inc/Ajax/CartHandler.php:146 template-parts/header/cart-modal.php:91
@@ -1349,39 +1996,59 @@ msgstr ""
 msgid "فیلتر لیست پروژه‌ها"
 msgstr ""
 
-#: page-templates/page-landing-arya.php:103
+#: page-templates/page-landing-arya.php:29
 msgid "قابلیت حذف کارت مفقود شده بدون نیاز به ریست کردن کل سیستم و کارت‌های سایر واحدها."
 msgstr ""
 
-#: single-projects.php:469
+#: single-projects.php:487
 msgid "قابلیت کنترل و زمان‌بندی هوشمند از طریق اپلیکیشن موبایل و سرور"
 msgstr ""
 
-#: archive.php:81 category.php:94 home.php:89 index.php:69 search.php:90 single-projects.php:687
+#: inc/Admin/ThemeOptions.php:1589 inc/Admin/ThemeOptions.php:1620
+msgid "قالب برگه"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1111
+msgid "قالب هدف با موفقیت به برگه اختصاص داده شد."
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1097
+msgid "قالب هدف نامعتبر است."
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:925
+msgid "قالب پیش‌فرض (Default)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1576
+msgid "قالب‌های فعال Elementor Pro Theme Builder:"
+msgstr ""
+
+#: archive.php:81 category.php:88 home.php:288 home.php:293 index.php:77 search.php:87
 msgid "قبلی"
+msgstr ""
+
+#: inc/Navigation/MenuRegistry.php:68
+msgid "قرمز / فوری"
 msgstr ""
 
 #: template-parts/home/section-hero.php:222
 msgid "قطع یا وصل صدای ویدیو"
 msgstr ""
 
-#: page-templates/page-contact.php:167
-msgid "قیمت و پیش‌فاکتور"
-msgstr ""
-
-#: inc/Forms/FormHandler.php:187
+#: inc/Forms/FormHandler.php:188
 msgid "لطفاً تمام فیلدهای الزامی (نام، شماره تماس و شرح درخواست) را تکمیل فرمایید."
 msgstr ""
 
-#: search.php:101
+#: search.php:108
 msgid "لطفاً عبارت دیگری را جستجو کنید یا از طریق منوی بالای سایت به دسته‌بندی محصولات و پروژه‌ها مراجعه نمایید."
 msgstr ""
 
-#: inc/Forms/FormHandler.php:246
+#: inc/Forms/FormHandler.php:249
 msgid "لطفاً فیلدهای الزامی (نام و شماره تماس) را تکمیل فرمایید."
 msgstr ""
 
-#: inc/Forms/FormHandler.php:373
+#: inc/Forms/FormHandler.php:376
 msgid "لطفاً نام و شماره تماس خود را وارد فرمایید."
 msgstr ""
 
@@ -1393,143 +2060,259 @@ msgstr ""
 msgid "لیست پروژه‌ها"
 msgstr ""
 
-#: page-templates/page-recruitment.php:68
+#: woocommerce/myaccount/form-login.php:300
+msgid "لینک تنظیم کلمه عبور جدید به آدرس ایمیل شما ارسال خواهد شد."
+msgstr ""
+
+#: inc/Navigation/NavMenuMetaBox.php:183
+msgid "لینک دکمه کارت معرفی"
+msgstr ""
+
+#: page-templates/page-recruitment.php:69
 msgid "ما مشتاق همکاری با متخصصان خلاق در زمینه الکترونیک، فروش و کنترل کیفیت هستیم."
 msgstr ""
 
-#: page-templates/page-about.php:122
-msgid "ماه گارانتی تعویض"
+#: inc/Admin/ThemeOptions.php:2034 inc/Admin/ThemeOptions.php:2070
+msgid "ماژول FontManager در دسترس نیست."
 msgstr ""
 
-#: comments.php:149
+#: inc/Admin/ThemeOptions.php:1701
+msgid "ماژول MenuSeeder یافت نشد."
+msgstr ""
+
+#: inc/Navigation/NavMenuMetaBox.php:122
+msgid "متن تکمیلی هدر پنل (اختیاری)"
+msgstr ""
+
+#: inc/Navigation/NavMenuMetaBox.php:129
+msgid "متن دکمه فوتر ۱ (لینک فرعی)"
+msgstr ""
+
+#: inc/Navigation/NavMenuMetaBox.php:137
+msgid "متن دکمه فوتر ۲ (دکمه اصلی سبز)"
+msgstr ""
+
+#: inc/Navigation/NavMenuMetaBox.php:179
+msgid "متن دکمه کارت معرفی"
+msgstr ""
+
+#: comments.php:193
 msgid "متن دیدگاه یا سوال فنی"
 msgstr ""
 
-#: comments.php:120
+#: inc/Navigation/NavMenuMetaBox.php:230
+msgid "متن نشان چشمک‌زن (Badge)"
+msgstr ""
+
+#: inc/Navigation/MenuRegistry.php:81
+msgid "متوسط (۷۴۰ پیکسل)"
+msgstr ""
+
+#: comments.php:142
 msgid "مثال: علی احمدی"
 msgstr ""
 
-#: page-templates/page-contact.php:151
-msgid "مثلاً: مهندس رضایی (شهرداری اصفهان)"
+#: inc/Navigation/NavMenuMetaBox.php:118
+msgid "مثلاً: دسته‌بندی تولیدات"
 msgstr ""
 
-#: single-projects.php:448
+#: inc/Navigation/NavMenuMetaBox.php:130
+msgid "مثلاً: فروشگاه آنلاین"
+msgstr ""
+
+#: inc/Navigation/NavMenuMetaBox.php:138
+msgid "مثلاً: مشاهده همه"
+msgstr ""
+
+#: inc/Navigation/NavMenuMetaBox.php:231
+msgid "مثلاً: ویژه یا جدید"
+msgstr ""
+
+#: inc/Navigation/NavMenuMetaBox.php:195
+msgid "مثلاً: پیکسل و برد"
+msgstr ""
+
+#: single-projects.php:464
 msgid "مجری و طراح صنعتی"
 msgstr ""
 
-#: template-parts/cards/card-post.php:17
+#: home.php:166 template-parts/cards/card-post.php:17
 msgid "مجله علمی"
 msgstr ""
 
-#: page-templates/page-licenses.php:38
-msgid "مجوز رسمی تولید صنعتی انواع ریسه، پوینت لایت، پروژکتور و المان‌های نورپردازی شهری در شهرک صنعتی برق و الکترونیک اصفهان."
+#: home.php:88
+msgid "مجله فنی و آموزشی عرفان صنعت · %s مقاله"
 msgstr ""
 
-#: page-templates/page-licenses.php:75 template-parts/footer/site-footer.php:55
+#: template-parts/footer/site-footer.php:69 template-parts/licenses/section-hero.php:22
 msgid "مجوزها و افتخارات"
 msgstr ""
 
-#: page-templates/page-licenses.php:81
-msgid "مجوزها، استانداردها و افتخارات ملی عرفان صنعت"
+#: inc/Navigation/MenuRegistry.php:155
+msgid "مجوزها و افتخارات (Award)"
 msgstr ""
 
-#: index.php:78
+#: template-parts/licenses/section-hero.php:11
+msgid "مجوزها و افتخارات <span class=\"text-emerald-700\">شرکت دانش‌بنیان عرفان صنعت اصفهان</span>"
+msgstr ""
+
+#: index.php:86
 msgid "محتوایی برای نمایش یافت نشد."
 msgstr ""
 
-#: template-parts/header/site-header.php:162
+#: inc/Admin/ThemeOptions.php:1473
+msgid "محدودیت حافظه PHP:"
+msgstr ""
+
+#: template-parts/about/section-hero.php:38
+msgid "محصول متنوع"
+msgstr ""
+
+#: template-parts/header/site-header.php:196 template-parts/header/site-header.php:405
 msgid "محصولات"
 msgstr ""
 
-#: template-parts/header/site-header.php:295
+#: inc/Admin/ThemeOptions.php:1572
+msgid "محصولات دارای _elementor_edit_mode / قالب المنتور:"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1614
+msgid "محصولات دارای متادیتا یا قالب المنتور:"
+msgstr ""
+
+#: template-parts/header/site-header.php:329
 msgid "محصولات مرتبط"
 msgstr ""
 
-#: single-projects.php:376
+#: woocommerce/archive-product.php:595
+msgid "محصولی با این مشخصات یافت نشد"
+msgstr ""
+
+#: woocommerce/archive-product.php:637
+msgid "محصولی در این بخش یافت نشد"
+msgstr ""
+
+#: single-projects.php:392
 msgid "محل اجرای پروژه"
 msgstr ""
 
-#: page-templates/page-recruitment.php:14
+#: page-templates/page-recruitment.php:22
 msgid "محیط پویا، دانش‌بنیان و امکان ارتقای شغلی"
 msgstr ""
 
-#: single-projects.php:428
+#: single-projects.php:444
 msgid "مدت زمان اجرای پروژه"
 msgstr ""
 
-#: page-templates/page-landing-arya.php:72
+#: page-templates/page-landing-arya.php:23
 msgid "مدل Arya-1000"
 msgstr ""
 
-#: template-parts/cards/card-product.php:25
+#: template-parts/cards/card-product.php:26
 msgid "مدل‌های صنعتی و سفارشی"
 msgstr ""
 
-#: template-parts/footer/site-footer.php:91
-msgid "مدیر فروش (آقای محمدعلی قربانی): %s"
+#: inc/Admin/ThemeOptions.php:1742
+msgid "مدیریت فهرست‌های وردپرس"
 msgstr ""
 
-#: template-parts/header/auth-modal.php:116
+#: inc/Admin/ThemeOptions.php:1268
+msgid "مدیریت و فعال‌سازی در چیدمان سکشن‌ها"
+msgstr ""
+
+#: template-parts/about/section-hero.php:30
+msgid "مدیریت کیفیت بین‌المللی"
+msgstr ""
+
+#: template-parts/header/auth-modal.php:116 woocommerce/myaccount/form-login.php:202
 msgid "مرا به خاطر بسپار"
 msgstr ""
 
-#: page-templates/page-licenses.php:109
-msgid "مرجع صادرکننده:"
-msgstr ""
-
-#: inc/Helpers.php:817
+#: inc/Helpers.php:842
 msgid "مرورگر شما از پخش مستقیم ویدیو پشتیبانی نمی‌کند."
 msgstr ""
 
-#: page-templates/page-licenses.php:43
-msgid "مرکز توسعه تجارت الکترونیکی"
-msgstr ""
-
-#: page-templates/page-licenses.php:49
-msgid "مرکز ملی شماره‌گذاری کالا و خدمات"
-msgstr ""
-
-#: archive.php:27 category.php:27 home.php:30 page-templates/page-about.php:27 page-templates/page-contact.php:32 page-templates/page-faq.php:65 page-templates/page-landing-arya.php:27 page-templates/page-licenses.php:66 page-templates/page-recruitment.php:50 page-templates/page-services.php:60 page-templates/page-warranty.php:27 page.php:31 search.php:27 single.php:62
+#: template-parts/common/breadcrumb.php:19
 msgid "مسیر صفحه"
+msgstr ""
+
+#: template-parts/cards/card-product.php:220
+msgid "مشاهده"
 msgstr ""
 
 #: template-parts/home/section-blog-preview.php:37
 msgid "مشاهده آرشیو مقالات"
 msgstr ""
 
-#: single-projects.php:662 template-parts/home/section-projects-grid.php:161
+#: single-projects.php:752 template-parts/home/section-projects-grid.php:172
 msgid "مشاهده آرشیو کامل پروژه‌ها"
 msgstr ""
 
-#: template-parts/cards/card-project.php:87
+#: inc/Admin/FieldRenderer.php:536
+msgid "مشاهده برگه ↗"
+msgstr ""
+
+#: inc/Navigation/MegaMenuWalker.php:466
+msgid "مشاهده بیشتر"
+msgstr ""
+
+#: inc/Integrations/Elementor.php:596
+msgid "مشاهده جزئیات و تنظیمات سازگاری"
+msgstr ""
+
+#: template-parts/cards/card-project.php:80
 msgid "مشاهده جزئیات پروژه"
 msgstr ""
 
-#: single-projects.php:496
+#: single-projects.php:515
 msgid "مشاهده جلوه‌های بصری، پویایی نور و عملکرد زنده پروژه در شب"
 msgstr ""
 
-#: page-templates/page-landing-arya.php:63
+#: page-templates/page-landing-arya.php:71
 msgid "مشاهده در فروشگاه آنلاین"
+msgstr ""
+
+#: template-parts/licenses/section-tenders.php:19
+msgid "مشاهده محصولات دارای شناسه رسمی"
 msgstr ""
 
 #: woocommerce/cart/cart-empty.php:19
 msgid "مشاهده محصولات و فروشگاه"
 msgstr ""
 
-#: inc/Helpers.php:784
+#: inc/Navigation/MegaMenuWalker.php:398
+msgid "مشاهده همه"
+msgstr ""
+
+#: inc/Navigation/MobileMenuWalker.php:313
+msgid "مشاهده همه %s"
+msgstr ""
+
+#: woocommerce/archive-product.php:602 woocommerce/archive-product.php:644
+msgid "مشاهده همه محصولات"
+msgstr ""
+
+#: archive-projects.php:563
+msgid "مشاهده همه پروژه‌ها"
+msgstr ""
+
+#: inc/Admin/FieldRenderer.php:554
+msgid "مشاهده و پاکسازی سطل زباله"
+msgstr ""
+
+#: inc/Helpers.php:809
 msgid "مشاهده ویدیو در سرویس اشتراک ویدیو"
 msgstr ""
 
-#: inc/PostTypes/Projects.php:55 template-parts/home/section-hero.php:318
+#: inc/PostTypes/Projects.php:55 template-parts/home/section-hero.php:320
 msgid "مشاهده پروژه"
 msgstr ""
 
-#: inc/PostTypes/Projects.php:56
+#: inc/PostTypes/Projects.php:56 template-parts/about/section-principles.php:25
 msgid "مشاهده پروژه‌ها"
 msgstr ""
 
-#: page-templates/page-services.php:99
+#: page-templates/page-services.php:100
 msgid "مشاهده پروژه‌های اجراشده"
 msgstr ""
 
@@ -1541,143 +2324,179 @@ msgstr ""
 msgid "مشاهده کاتالوگ و تمام محصولات"
 msgstr ""
 
-#: single-projects.php:215
+#: single-projects.php:224
 msgid "مشاهده گالری و تصاویر"
 msgstr ""
 
-#: page-templates/page-contact.php:50
-msgid "مشاوره رایگان پروژه‌های نورپردازی شهری، استعلام پیش‌فاکتور رسمی سامانه ستاد و هماهنگی بازدید از خط تولید."
-msgstr ""
-
-#: single.php:192
-msgid "مشاوره فنی رایگان پروژه"
-msgstr ""
-
-#: template-parts/home/section-contact-cta.php:17
+#: template-parts/about/section-cta.php:18 template-parts/home/section-contact-cta.php:17 template-parts/licenses/section-cta.php:18
 msgid "مشاوره مهندسی و استعلام قیمت مستقیم از کارخانه"
 msgstr ""
 
-#: page-templates/page-contact.php:168
-msgid "مشاوره مهندسی و طراحی نورپردازی شهری"
-msgstr ""
-
-#: page-templates/page-services.php:114
+#: page-templates/page-services.php:117
 msgid "مشاوره مهندسی:"
 msgstr ""
 
-#: page-templates/page-contact.php:168
-msgid "مشاوره نورپردازی شهری"
+#: single-projects.php:648
+msgid "مشاوره و طراحی رایگان"
 msgstr ""
 
-#: inc/Admin/SectionManager.php:125
+#: template-parts/about/section-hero.php:37 template-parts/about/section-overview.php:32
+msgid "مشتری فعال"
+msgstr ""
+
+#: inc/Admin/SectionManager.php:205
 msgid "مشتریان، شهرداری‌ها و سازمان‌های همکار"
+msgstr ""
+
+#: template-parts/about/section-principles.php:16
+msgid "مشتری‌مداری"
 msgstr ""
 
 #: inc/Admin/ProductMetaboxes.php:85
 msgid "مشخصات تخصصی و اطلاعات تکمیلی محصول (عرفان صنعت)"
 msgstr ""
 
-#: page-templates/page-contact.php:140
-msgid "مشخصات خود را ثبت نمایید؛ کارشناسان فنی ما در کوتاه‌ترین زمان با شما تماس می‌گیرند."
-msgstr ""
-
-#: template-parts/home/section-products-featured.php:94
+#: template-parts/home/section-products-featured.php:103
 msgid "مطابق طرح اختصاصی شما"
 msgstr ""
 
-#: template-parts/cards/card-post.php:54
+#: home.php:193
 msgid "مطالعه مقاله"
 msgstr ""
 
-#: page-templates/page-licenses.php:19
-msgid "معاونت علمی، فناوری و اقتصاد دانش‌بنیان ریاست جمهوری"
+#: inc/Navigation/MegaMenuWalker.php:463
+msgid "معرفی سازمان"
 msgstr ""
 
-#: template-parts/home/section-hero.php:309
+#: template-parts/home/section-hero.php:311
 msgid "معرفی شرکت"
 msgstr ""
 
-#: single-projects.php:338
+#: single-projects.php:353
 msgid "معرفی و شرح اجرای پروژه"
 msgstr ""
 
-#: inc/Admin/SectionManager.php:69
+#: inc/Admin/SectionManager.php:149
 msgid "معرفی ۲۵ سال تجربه مهندسی و کارخانه"
 msgstr ""
 
-#: single.php:224
+#: inc/Admin/SectionManager.php:52
+msgid "معرفی، تاریخچه و آمار کارخانه"
+msgstr ""
+
+#: home.php:106
+msgid "مقالات تخصصی، راهنماهای خرید، اخبار و رویدادها و دانش فنی صنعت روشنایی شهری و صنعتی؛ نوشته‌شده توسط کارشناسان فنی شرکت دانش‌بنیان عرفان صنعت اصفهان"
+msgstr ""
+
+#: single.php:451
 msgid "مقالات مرتبط و پیشنهادی"
 msgstr ""
 
-#: 404.php:203
+#: 404.php:212
 msgid "مقالات و وبلاگ"
 msgstr ""
 
-#: single-projects.php:626
+#: home.php:232
+msgid "مقاله"
+msgstr ""
+
+#: home.php:153
+msgid "مقاله بعدی"
+msgstr ""
+
+#: home.php:150
+msgid "مقاله قبلی"
+msgstr ""
+
+#: single-projects.php:683
 msgid "مقاومت کامل در برابر بارندگی و رطوبت"
 msgstr ""
 
-#: inc/Core/Theme.php:389
+#: inc/Navigation/NavMenuMetaBox.php:209
+msgid "منبع زیرمنوها (دستی یا خودکار)"
+msgstr ""
+
+#: home.php:144
+msgid "منتخب سردبیر"
+msgstr ""
+
+#: inc/Core/Theme.php:470
 msgid "منوی اسکرول لندینگ‌ها"
 msgstr ""
 
-#: inc/Core/Theme.php:391
+#: inc/Core/Theme.php:472
 msgid "منوی اسکرول لندینگ‌ها (کلید سنتی)"
 msgstr ""
 
-#: inc/Core/Theme.php:388
+#: inc/Core/Theme.php:469
 msgid "منوی تولیدات شرکت (فوتر)"
 msgstr ""
 
-#: inc/Core/Theme.php:390
+#: inc/Core/Theme.php:471
 msgid "منوی تولیدات شرکت (کلید سنتی)"
 msgstr ""
 
-#: template-parts/header/site-header.php:328
+#: inc/Admin/ThemeOptions.php:1736
+msgid "منوی دسکتاپ و موبایل مستقیماً از بخش «نمایش ← فهرست‌ها» خوانده می‌شوند."
+msgstr ""
+
+#: inc/Core/Theme.php:468
+msgid "منوی لینک‌های سریع نوار بالایی (Top Bar)"
+msgstr ""
+
+#: template-parts/header/site-header.php:365
 msgid "منوی ناوبری و دسترسی"
 msgstr ""
 
-#: page-templates/page-recruitment.php:133
+#: page-templates/page-recruitment.php:139
 msgid "مهندس الکترونیک و میکروکنترلر"
 msgstr ""
 
-#: page-templates/page-recruitment.php:20
+#: page-templates/page-recruitment.php:30
 msgid "مهندس الکترونیک و میکروکنترلر (R&D)"
 msgstr ""
 
-#: page-templates/page-services.php:111
+#: page-templates/page-services.php:114
 msgid "مهندسان عرفان صنعت در تمام مراحل از برآورد متریال و طراحی اولیه تا راه‌اندازی و گارانتی در کنار شما هستند."
 msgstr ""
 
-#: page-templates/page-contact.php:165
-msgid "موضوع درخواست"
+#: template-parts/licenses/section-highlights.php:11
+msgid "مورد تایید معاونت علمی ریاست جمهوری"
 msgstr ""
 
-#: page-templates/page-recruitment.php:131
+#: page-templates/page-recruitment.php:137
 msgid "موقعیت شغلی درخواستی *"
 msgstr ""
 
-#: single-projects.php:245
+#: single-projects.php:255
 msgid "موقعیت پروژه"
 msgstr ""
 
-#: single-projects.php:567
+#: single-projects.php:609
 msgid "موقعیت:"
 msgstr ""
 
-#: page-templates/page-recruitment.php:91
+#: page-templates/page-recruitment.php:95
 msgid "موقعیت‌های شغلی فعال"
 msgstr ""
 
-#: page-templates/page-recruitment.php:135
+#: page-templates/page-recruitment.php:141
 msgid "مونتاژ و QC"
 msgstr ""
 
-#: inc/Core/Theme.php:386
+#: inc/Core/Theme.php:466
 msgid "مگامنوی اصلی دسکتاپ"
 msgstr ""
 
-#: template-parts/home/section-projects-grid.php:37
+#: inc/Navigation/MenuRegistry.php:50
+msgid "مگامنوی تب‌دار ۲ ستونه (مدل محصولات و پروژه‌ها)"
+msgstr ""
+
+#: inc/Navigation/MenuRegistry.php:51
+msgid "مگامنوی سازمانی با کارت معرفی (مدل درباره شرکت)"
+msgstr ""
+
+#: template-parts/home/section-projects-grid.php:43
 msgid "میادین و بلوار"
 msgstr ""
 
@@ -1689,63 +2508,99 @@ msgstr ""
 msgid "می‌توانید برای مشاهده تولیدات به کاتالوگ محصولات مراجعه کنید."
 msgstr ""
 
+#: inc/Admin/ThemeOptions.php:1946
+msgid "نام خانواده فونت در CSS (انگلیسی)"
+msgstr ""
+
 #: inc/Taxonomies/ProjectTaxonomies.php:74
 msgid "نام شهر جدید"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1940
+msgid "نام نمایشی فونت (فارسی)"
 msgstr ""
 
 #: inc/Taxonomies/ProjectTaxonomies.php:45
 msgid "نام نوع پروژه جدید"
 msgstr ""
 
-#: comments.php:119
+#: comments.php:141
 msgid "نام و نام خانوادگی"
 msgstr ""
 
-#: page-templates/page-recruitment.php:115
+#: page-templates/page-recruitment.php:121
 msgid "نام و نام خانوادگی *"
 msgstr ""
 
-#: page-templates/page-contact.php:150
-msgid "نام و نام خانوادگی / سازمان *"
+#: woocommerce/myaccount/form-login.php:237
+msgid "نام کاربری"
+msgstr ""
+
+#: woocommerce/myaccount/form-login.php:154
+msgid "نام کاربری یا آدرس ایمیل"
+msgstr ""
+
+#: woocommerce/myaccount/form-login.php:139
+msgid "نام کاربری یا ایمیل سازمانی و کلمه عبور خود را وارد نمایید."
 msgstr ""
 
 #: template-parts/header/auth-modal.php:72
 msgid "نام کاربری یا نشانی ایمیل"
 msgstr ""
 
+#: template-parts/cards/card-product.php:147 template-parts/cards/card-product.php:354
+msgid "ناموجود"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1034
+msgid "نامک برگه نامعتبر یا خالی است."
+msgstr ""
+
 #: inc/PostTypes/Projects.php:67
 msgid "ناوبری لیست پروژه‌ها"
 msgstr ""
 
-#: search.php:36
+#: search.php:29
 msgid "نتایج جستجو"
 msgstr ""
 
-#: search.php:44
+#: search.php:35
 msgid "نتایج جستجو برای: %s"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:630
+#: inc/Navigation/NavMenuMetaBox.php:108
+msgid "نسبت ستون تب / محتوا"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1469
+msgid "نسخه PHP:"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1461
+msgid "نسخه قالب:"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1465
+msgid "نسخه وردپرس:"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1462
+msgid "نسخه ۲.۵ (ESE Core)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1154
 msgid "نسخه ۲.۵ | ESE Core"
 msgstr ""
 
-#: page-templates/page-landing-arya.php:44
+#: page-templates/page-landing-arya.php:52
 msgid "نسل جدید درب‌بازکن‌های کارتی و ریموتی ESE"
 msgstr ""
 
-#: comments.php:147
+#: comments.php:191
 msgid "نشانی ایمیل شما منتشر نخواهد شد. بخش‌های موردنیاز علامت‌گذاری شده‌اند."
 msgstr ""
 
-#: page-templates/page-contact.php:128
-msgid "نشانی دفتر مرکزی و بازرگانی:"
-msgstr ""
-
-#: page-templates/page-contact.php:117
-msgid "نشانی کارخانه و خط تولید:"
-msgstr ""
-
-#: inc/Admin/SectionManager.php:146
+#: inc/Admin/SectionManager.php:226
 msgid "نشانی کارخانه، دفتر مرکزی و اطلاعات تماس"
 msgstr ""
 
@@ -1757,64 +2612,87 @@ msgstr ""
 msgid "نشست امنیتی نامعتبر است. لطفاً صفحه را نوسازی کنید."
 msgstr ""
 
-#: page-templates/page-landing-arya.php:96
+#: page-templates/page-landing-arya.php:28
 msgid "نصب بدون تعویض قفل"
 msgstr ""
 
-#: comments.php:54
+#: comments.php:58
 msgid "نظرات، تجربیات و سوالات تخصصی در مورد این بخش"
 msgstr ""
 
-#: single-projects.php:228
+#: inc/Admin/ThemeOptions.php:1588
+msgid "نقش در قالب"
+msgstr ""
+
+#: single-projects.php:237
 msgid "نمای اجراشده"
+msgstr ""
+
+#: template-parts/about/section-overview.php:45
+msgid "نمای بیرونی کارخانه عرفان صنعت اصفهان"
 msgstr ""
 
 #: template-parts/header/cart-modal.php:160
 msgid "نمای کامل سبد"
 msgstr ""
 
-#: single-projects.php:303
+#: single-projects.php:316
 msgid "نمایش بزرگ‌تر"
 msgstr ""
 
-#: single-projects.php:682
+#: single-projects.php:776
 msgid "نمایش تصویر پروژه"
 msgstr ""
 
-#: page-templates/page-contact.php:169
-msgid "نمایندگی فروش"
+#: template-parts/about/section-principles.php:14
+msgid "نوآوری در طراحی"
 msgstr ""
 
-#: page-templates/page-services.php:24
+#: inc/Admin/SectionManager.php:92
+msgid "نوار ۴ تاییدیه کلیدی"
+msgstr ""
+
+#: page-templates/page-services.php:33
 msgid "نورپردازی خیابان، بلوار و آذین‌بندی درختان"
 msgstr ""
 
-#: page-templates/page-services.php:31
+#: page-templates/page-services.php:39
 msgid "نورپردازی دینامیک عرشه، پایه‌ها و قوس پل‌های بتنی و کابلی با پروژکتورهای زاویه‌بسته و والواشرهای پرقدرت."
 msgstr ""
 
-#: page-templates/page-services.php:18
+#: home.php:101
+msgid "نورپردازی شهری"
+msgstr ""
+
+#: page-templates/page-services.php:28
 msgid "نورپردازی میدان و المان‌های شهری"
 msgstr ""
 
-#: page-templates/page-services.php:36
+#: page-templates/page-services.php:43
 msgid "نورپردازی نمای ساختمان و مدیا نما (Media Facade)"
 msgstr ""
 
-#: page-templates/page-services.php:30
+#: page-templates/page-services.php:38
 msgid "نورپردازی پل‌ها و تقاطع‌های غیرهمسطح"
 msgstr ""
 
-#: index.php:49
+#: index.php:57
 msgid "نوشته‌ها و مقالات"
 msgstr ""
 
-#: inc/PostTypes/Projects.php:117 inc/Taxonomies/ProjectTaxonomies.php:37
-msgctxt "taxonomy singular name"
+#: inc/Navigation/MenuRegistry.php:143
+msgid "نوع سازه / لایه‌ها (Layers)"
+msgstr ""
+
+#: inc/Navigation/NavMenuMetaBox.php:90
+msgid "نوع مگامنو / چیدمان"
+msgstr ""
+
+#: inc/PostTypes/Projects.php:117
 msgid "نوع پروژه"
 msgstr ""
 
-#: single-projects.php:267
+#: single-projects.php:277
 msgid "نوع پروژه و سازه"
 msgstr ""
 
@@ -1826,12 +2704,24 @@ msgstr ""
 msgid "نوع پروژه والد:"
 msgstr ""
 
-#: page-templates/page-licenses.php:125
-msgid "نیاز به دریافت تصویر برابر اصل اسناد و گواهینامه‌ها دارید؟"
+#: inc/Admin/ThemeOptions.php:1404
+msgid "نکته: درون‌ریزی تنظیمات، مقادیر جاری را جایگزین خواهد کرد. در صورت نیاز ابتدا نسخه پشتیبان تهیه کنید."
 msgstr ""
 
-#: page-templates/page-warranty.php:90
+#: page-templates/page-warranty.php:86
 msgid "نیاز به فعال‌سازی یا استعلام سریال گارانتی دارید؟"
+msgstr ""
+
+#: template-parts/about/section-overview.php:33
+msgid "نیروی متخصص"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:904
+msgid "هشدار تداخل: برگه «%s» (شناسه: %d) با همین نامک در سطل زباله قرار دارد. برای جلوگیری از تداخل نامک و ایجاد پسوند عددی (-2)، سطل زباله را خالی یا این برگه را کاملاً پاک کنید."
+msgstr ""
+
+#: home.php:124
+msgid "همه"
 msgstr ""
 
 #: inc/PostTypes/Projects.php:196
@@ -1842,7 +2732,7 @@ msgstr ""
 msgid "همه انواع پروژه"
 msgstr ""
 
-#: template-parts/home/section-projects-grid.php:29
+#: template-parts/home/section-projects-grid.php:35
 msgid "همه سازه‌های نوری"
 msgstr ""
 
@@ -1850,11 +2740,15 @@ msgstr ""
 msgid "همه شهرها"
 msgstr ""
 
-#: template-parts/header/site-header.php:296
+#: template-parts/header/site-header.php:330
 msgid "همه محصولات ←"
 msgstr ""
 
-#: category.php:65 home.php:62
+#: home.php:247
+msgid "همه مطالب"
+msgstr ""
+
+#: category.php:59
 msgid "همه مقالات"
 msgstr ""
 
@@ -1862,11 +2756,11 @@ msgstr ""
 msgid "همه پروژه‌ها"
 msgstr ""
 
-#: template-parts/header/site-header.php:307
+#: template-parts/header/site-header.php:341
 msgid "همه پروژه‌ها ←"
 msgstr ""
 
-#: comments.php:98
+#: comments.php:120
 msgid "هنوز دیدگاهی برای این مطلب ثبت نشده است. اولین نفری باشید که دیدگاه خود را به اشتراک می‌گذارد."
 msgstr ""
 
@@ -1874,67 +2768,67 @@ msgstr ""
 msgid "هنوز مطلبی در این آرشیو منتشر نشده است"
 msgstr ""
 
-#: home.php:98
-msgid "هنوز مقاله‌ای در این بخش منتشر نشده است"
+#: home.php:344
+msgid "هنوز مقاله‌ای در این بخش منتشر نشده است."
 msgstr ""
 
-#: category.php:103
+#: category.php:97
 msgid "هنوز مقاله‌ای در این دسته‌بندی منتشر نشده است"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:563
+#: inc/Admin/ThemeOptions.php:971
+msgid "هیچ برگه‌ای با نامک «%s» در سایت یافت نشد. می‌توانید با دکمه زیر برگه را به طور خودکار ایجاد نمایید."
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:753
 msgid "هیچ تنظیم معتبری در فایل یافت نشد."
 msgstr ""
 
-#: inc/Ajax/FilterHandler.php:52 inc/Ajax/FilterHandler.php:137
+#: inc/Ajax/FilterHandler.php:52 inc/Ajax/FilterHandler.php:140
 msgid "هیچ محصولی با این مشخصات یافت نشد."
 msgstr ""
 
-#: search.php:100
+#: search.php:105
 msgid "هیچ موردی مطابق با جستجوی شما یافت نشد"
 msgstr ""
 
-#: template-parts/header/site-header.php:315
+#: template-parts/header/site-header.php:349
 msgid "هیچ نتیجه‌ای متناسب با جستجوی شما یافت نشد."
 msgstr ""
 
-#: inc/Admin/SubmissionsManager.php:489
+#: inc/Admin/SubmissionsManager.php:495
 msgid "هیچ پیامی در این بخش یافت نشد."
 msgstr ""
 
-#: page-templates/page-recruitment.php:27
+#: page-templates/page-recruitment.php:37
 msgid "واحد بازرگانی و فروش"
 msgstr ""
 
-#: page-templates/page-recruitment.php:21
+#: page-templates/page-recruitment.php:31
 msgid "واحد تحقیق و توسعه"
 msgstr ""
 
-#: single.php:191
-msgid "واحد فنی مهندسی"
-msgstr ""
-
-#: template-parts/home/section-contact-cta.php:19
+#: template-parts/about/section-cta.php:20 template-parts/home/section-contact-cta.php:19 template-parts/licenses/section-cta.php:20
 msgid "واحد مهندسی فروش عرفان صنعت اصفهان آماده ارائه مشاوره تخصصی، طراحی سه‌بعدی المان‌های نوری، صدور پیش‌فاکتور رسمی سامانه تدارکات الکترونیکی دولت (ستاد) و ارسال مستقیم به سراسر کشور است."
 msgstr ""
 
-#: template-parts/home/section-products-featured.php:97
+#: template-parts/home/section-products-featured.php:106
 msgid "واحد مهندسی و قالب‌سازی کارخانه آماده طراحی سه‌بعدی و ساخت سازه‌های نوری سفارشی برای میادین و بوستان‌هاست."
 msgstr ""
 
-#: archive.php:36 category.php:36 inc/Ajax/SearchHandler.php:279
+#: inc/Navigation/MenuRegistry.php:139
+msgid "والواشر و خطی (Waves)"
+msgstr ""
+
+#: archive.php:32 category.php:32 home.php:71 inc/Ajax/SearchHandler.php:279
 msgid "وبلاگ"
 msgstr ""
 
-#: single.php:71
+#: single.php:182
 msgid "وبلاگ و مقالات"
 msgstr ""
 
-#: comments.php:129
-msgid "وب‌سایت یا نام سازمان (اختیاری)"
-msgstr ""
-
-#: template-parts/header/site-header.php:202
+#: template-parts/header/site-header.php:236
 msgid "ورود / ثبت‌نام"
 msgstr ""
 
@@ -1942,19 +2836,35 @@ msgstr ""
 msgid "ورود از طریق صفحه حساب کاربری"
 msgstr ""
 
-#: template-parts/header/auth-modal.php:62 template-parts/header/auth-modal.php:129 template-parts/header/auth-modal.php:139 woocommerce/myaccount/form-login.php:38 woocommerce/myaccount/form-login.php:58
+#: inc/Admin/ThemeOptions.php:1837
+msgid "ورود به بخش فهرست‌های وردپرس"
+msgstr ""
+
+#: template-parts/header/auth-modal.php:62 template-parts/header/auth-modal.php:129 template-parts/header/auth-modal.php:139 woocommerce/myaccount/form-login.php:117 woocommerce/myaccount/form-login.php:138 woocommerce/myaccount/form-login.php:217
 msgid "ورود به حساب کاربری"
 msgstr ""
 
-#: woocommerce/myaccount/form-login.php:27
+#: woocommerce/myaccount/form-login.php:106
 msgid "ورود یا ثبت‌نام"
 msgstr ""
 
-#: page-templates/page-licenses.php:37
-msgid "وزارت صنعت، معدن و تجارت"
+#: inc/Admin/ThemeOptions.php:1519
+msgid "وضعیت Elementor Core:"
 msgstr ""
 
-#: inc/Admin/SubmissionsManager.php:375
+#: inc/Admin/ThemeOptions.php:1525
+msgid "وضعیت Elementor Pro:"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1731
+msgid "وضعیت فعلی هدر: فهرست داینامیک وردپرس فعال است"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1732
+msgid "وضعیت فعلی هدر: مگامنوی استاتیک قالب فعال است"
+msgstr ""
+
+#: inc/Admin/SubmissionsManager.php:377
 msgid "وضعیت پیام با موفقیت به‌روزرسانی شد."
 msgstr ""
 
@@ -1962,12 +2872,24 @@ msgstr ""
 msgid "ووکامرس فعال نیست."
 msgstr ""
 
-#: inc/Admin/SectionManager.php:90
+#: inc/Admin/SectionManager.php:170
 msgid "ویترین منتخب محصولات پرچمدار"
 msgstr ""
 
-#: inc/Helpers.php:757
+#: inc/Helpers.php:782
 msgid "ویدیو پروژه"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1602 inc/Admin/ThemeOptions.php:1632 inc/Admin/ThemeOptions.php:1665
+msgid "ویرایش"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1763
+msgid "ویرایش آیتم‌ها"
+msgstr ""
+
+#: inc/Admin/FieldRenderer.php:539 inc/Admin/FieldRenderer.php:549
+msgid "ویرایش در وردپرس ↗"
 msgstr ""
 
 #: inc/Taxonomies/ProjectTaxonomies.php:71
@@ -1982,15 +2904,23 @@ msgstr ""
 msgid "ویرایش پروژه"
 msgstr ""
 
-#: page-templates/page-landing-arya.php:83
+#: template-parts/cards/card-post.php:46
+msgid "ویژه"
+msgstr ""
+
+#: template-parts/licenses/section-tenders.php:14
+msgid "ویژه شهرداری‌ها، دهیاری‌ها و دستگاه‌های اجرایی"
+msgstr ""
+
+#: page-templates/page-landing-arya.php:93
 msgid "ویژگی‌های برجسته درب‌بازکن آریا"
 msgstr ""
 
-#: single-projects.php:460
+#: single-projects.php:478
 msgid "ویژگی‌های برجسته و دستاوردهای پروژه"
 msgstr ""
 
-#: inc/Admin/SectionManager.php:76
+#: inc/Admin/SectionManager.php:156
 msgid "ویژگی‌های متمایز و بومی‌سازی سازه‌ها"
 msgstr ""
 
@@ -1998,23 +2928,31 @@ msgstr ""
 msgid "ویژگی‌های پروژه"
 msgstr ""
 
-#: comments.php:141
+#: comments.php:185
 msgid "پاسخ به دیدگاه %s"
 msgstr ""
 
-#: page-templates/page-faq.php:83
+#: page-templates/page-faq.php:100
 msgid "پاسخ به سوالات متداول در زمینه استعلام قیمت سامانه ستاد، گارانتی ۲۴ ماهه تعویض، مشخصات فنی و نحوه ارسال بار."
+msgstr ""
+
+#: page-templates/page-faq.php:145
+msgid "پاسخ سوال خود را نیافتید؟"
 msgstr ""
 
 #: inc/Admin/TaxonomyMetaboxes.php:182 inc/Admin/TaxonomyMetaboxes.php:304
 msgid "پاسخ کامل (answer_question):"
 msgstr ""
 
-#: single-projects.php:473
+#: inc/Admin/ThemeOptions.php:1560
+msgid "پاک و بدون تداخل"
+msgstr ""
+
+#: single-projects.php:491
 msgid "پایداری کامل سازه فلزی در برابر وزش باد شدید و تنش‌های ارتعاشی"
 msgstr ""
 
-#: template-parts/home/section-hero.php:281
+#: template-parts/home/section-hero.php:283
 msgid "پخش کامل تیزر ویدیویی شرکت در همین بخش"
 msgstr ""
 
@@ -2026,48 +2964,63 @@ msgstr ""
 msgid "پرسش جدید"
 msgstr ""
 
-#: comments.php:150
+#: comments.php:194
 msgid "پرسش، نظر یا تجربه خود را در خصوص این موضوع بنویسید..."
 msgstr ""
 
-#: page-templates/page-faq.php:80
+#: page-templates/page-faq.php:97
 msgid "پرسش‌های متداول مشتریان و کارفرمایان"
 msgstr ""
 
-#: page-templates/page-licenses.php:36
-msgid "پروانه بهره‌برداری صنعتی"
+#: inc/Navigation/MenuRegistry.php:110
+msgid "پرشدن خودکار از انواع سازه پروژه"
 msgstr ""
 
-#: inc/PostTypes/Projects.php:43 inc/PostTypes/Projects.php:45
-msgctxt "Post Type Singular Name"
+#: inc/Navigation/MenuRegistry.php:109
+msgid "پرشدن خودکار از دسته‌بندی محصولات"
+msgstr ""
+
+#: inc/Navigation/MenuRegistry.php:54
+msgid "پرشدن خودکار از دسته‌بندی محصولات ووکامرس"
+msgstr ""
+
+#: inc/Navigation/MenuRegistry.php:111
+msgid "پرشدن خودکار از شهرهای اجرای پروژه"
+msgstr ""
+
+#: inc/Navigation/MenuRegistry.php:55
+msgid "پرشدن خودکار از پروژه‌ها (نوع سازه و شهر)"
+msgstr ""
+
+#: inc/PostTypes/Projects.php:45
 msgid "پروژه"
 msgstr ""
 
-#: single-projects.php:347
+#: single-projects.php:362
 msgid "پروژه %s با استفاده از مدرن‌ترین تجهیزات نورپردازی پیکسلی و استانداردهای عایق‌بندی تزریق مستقیم در %s نصب و راه‌اندازی شد. کلیه مراحل از طراحی کانسپت سه‌بعدی تا محاسبات سازه، برنامه‌نویسی افکت‌ها و تحویل نهایی توسط متخصصین شرکت عرفان صنعت اصفهان به انجام رسیده است."
+msgstr ""
+
+#: template-parts/about/section-hero.php:36 template-parts/about/section-overview.php:31
+msgid "پروژه تکمیل‌شده"
 msgstr ""
 
 #: inc/PostTypes/Projects.php:52
 msgid "پروژه جدید"
 msgstr ""
 
-#: single-projects.php:591
+#: single-projects.php:652
 msgid "پروژه مشابهی در ذهن دارید؟"
-msgstr ""
-
-#: page-templates/page-about.php:114
-msgid "پروژه موفق شهری"
 msgstr ""
 
 #: inc/Ajax/SearchHandler.php:243
 msgid "پروژه نورپردازی"
 msgstr ""
 
-#: page-templates/page-services.php:110
+#: page-templates/page-services.php:113
 msgid "پروژه نورپردازی جدیدی در دست اقدام دارید؟"
 msgstr ""
 
-#: single-projects.php:57
+#: single-projects.php:75
 msgid "پروژه نورپردازی و طراحی المان اختصاصی %s در %s توسط تیم مهندسی شرکت دانش‌بنیان عرفان صنعت اصفهان با بالاترین استانداردهای صنعتی و کیفی به اجرا درآمد."
 msgstr ""
 
@@ -2075,8 +3028,12 @@ msgstr ""
 msgid "پروژه والد:"
 msgstr ""
 
-#: inc/Ajax/FilterHandler.php:212
+#: inc/Ajax/FilterHandler.php:218
 msgid "پروژه‌ای با این مشخصات یافت نشد."
+msgstr ""
+
+#: archive-projects.php:552
+msgid "پروژه‌ای در این بخش یافت نشد"
 msgstr ""
 
 #: inc/PostTypes/Projects.php:59
@@ -2087,20 +3044,23 @@ msgstr ""
 msgid "پروژه‌ای یافت نشد"
 msgstr ""
 
-#: inc/PostTypes/Projects.php:42 inc/PostTypes/Projects.php:44 inc/PostTypes/Projects.php:72 single-projects.php:151 template-parts/header/site-header.php:167
-msgctxt "Post Type General Name"
+#: inc/PostTypes/Projects.php:44 inc/PostTypes/Projects.php:72 single-projects.php:162 template-parts/header/site-header.php:201 template-parts/header/site-header.php:405
 msgid "پروژه‌ها"
 msgstr ""
 
-#: 404.php:198
+#: archive-projects.php:615
+msgid "پروژه‌ها را بر اساس استان و شهر ببینید"
+msgstr ""
+
+#: 404.php:207
 msgid "پروژه‌ها و نمونه‌کارها"
 msgstr ""
 
-#: template-parts/footer/site-footer.php:53 template-parts/header/site-header.php:306
+#: template-parts/footer/site-footer.php:67 template-parts/header/site-header.php:340
 msgid "پروژه‌های اجراشده"
 msgstr ""
 
-#: single-projects.php:659
+#: single-projects.php:749
 msgid "پروژه‌های مرتبط دیگر"
 msgstr ""
 
@@ -2108,43 +3068,43 @@ msgstr ""
 msgid "پروژه‌های نورپردازی شهری و سازه‌های نوری اجرا شده"
 msgstr ""
 
-#: comments.php:124
+#: comments.php:146
 msgid "پست الکترونیک (ایمیل)"
 msgstr ""
 
-#: template-parts/home/section-contact-cta.php:84
+#: template-parts/about/section-cta.php:100 template-parts/home/section-contact-cta.php:86 template-parts/licenses/section-cta.php:93
 msgid "پست الکترونیک سازمانی"
 msgstr ""
 
-#: page-templates/page-contact.php:161 page-templates/page-recruitment.php:125
+#: page-templates/page-recruitment.php:131
 msgid "پست الکترونیکی (اختیاری)"
 msgstr ""
 
-#: page-templates/page-contact.php:95
-msgid "پست الکترونیکی سازمانی:"
+#: template-parts/licenses/section-hero.php:12
+msgid "پشتوانه بیش از دو دهه تولید صنعتی؛ از گواهی دانش‌بنیان معاونت علمی ریاست جمهوری و استاندارد مدیریت کیفیت ISO 9001:2015 تا گواهی‌های آزمایشگاهی IP67 / IP68 و کدهای بین‌المللی GS1"
 msgstr ""
 
-#: template-parts/home/section-contact-cta.php:102
+#: inc/Admin/ThemeOptions.php:1535
+msgid "پشتیبانی Theme Builder Locations:"
+msgstr ""
+
+#: template-parts/about/section-cta.php:29 template-parts/home/section-contact-cta.php:104 template-parts/licenses/section-cta.php:108
 msgid "پشتیبانی تلفنی پروژه‌ها در تمام ایام هفته"
 msgstr ""
 
-#: single-projects.php:636
+#: single-projects.php:688
 msgid "پشتیبانی فنی و تأمین دائمی قطعات"
 msgstr ""
 
-#: inc/Admin/SectionManager.php:118
+#: inc/Admin/SectionManager.php:198
 msgid "پشتیبانی فنی و گارانتی تعویض ۲۴ ماهه"
 msgstr ""
 
-#: page-templates/page-contact.php:83
-msgid "پشتیبانی فنی و گارانتی:"
+#: inc/Admin/ThemeOptions.php:1361
+msgid "پشتیبان‌گیری و انتقال تنظیمات قالب"
 msgstr ""
 
-#: page-templates/page-contact.php:170
-msgid "پشتیبانی گارانتی و خدمات پس از فروش"
-msgstr ""
-
-#: inc/Admin/SubmissionsManager.php:373
+#: inc/Admin/SubmissionsManager.php:375
 msgid "پیام با موفقیت حذف گردید."
 msgstr ""
 
@@ -2156,55 +3116,99 @@ msgstr ""
 msgid "پیام‌ها و فرم‌ها"
 msgstr ""
 
-#: inc/Admin/SubmissionsManager.php:362
+#: inc/Admin/SubmissionsManager.php:364
 msgid "پیام‌ها و فرم‌های دریافتی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:229
+#: inc/Admin/ThemeOptions.php:374
 msgid "پیشخوان تنظیمات پوسته"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:629
+#: inc/Admin/ThemeOptions.php:1153
 msgid "پیشخوان مدیریت و تنظیمات قالب عرفان صنعت"
 msgstr ""
 
-#: page-templates/page-recruitment.php:65
+#: archive-projects.php:584
+msgid "پیشنهاد: سایر دسته‌بندی‌های پروژه"
+msgstr ""
+
+#: inc/Navigation/MenuRegistry.php:80
+msgid "پیش‌فرض تنظیمات قالب"
+msgstr ""
+
+#: template-parts/licenses/section-tenders.php:27
+msgid "پیوست برگه‌های آنالیز فنی و گواهی‌های آزمایشگاهی IP67 / IP68"
+msgstr ""
+
+#: page-templates/page-recruitment.php:66
 msgid "پیوستن به تیم مهندسی و بازرگانی عرفان صنعت"
 msgstr ""
 
-#: single-projects.php:465
+#: inc/Admin/ThemeOptions.php:812
+msgid "پیوند خارجی به دامنه %s (بدون نیاز به برگه داخلی)."
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:803
+msgid "پیوند لنگر، تماس تلفنی یا ایمیل (بدون نیاز به برگه داخلی)."
+msgstr ""
+
+#: single-projects.php:483
 msgid "پیکسل‌های ضدآب با عایق‌بندی تزریق مستقیم پلیمری IP68"
 msgstr ""
 
-#: inc/Admin/SectionManager.php:97
+#: inc/Admin/ThemeOptions.php:1811
+msgid "چنانچه فهرست «مگامنوی اصلی عرفان صنعت» را تغییر داده‌اید و می‌خواهید تمام آیتم‌ها، زیرمنوها و تنظیمات مگامنوی آن به ساختار استاندارد کارخانه برگردد، از این گزینه استفاده کنید."
+msgstr ""
+
+#: inc/Navigation/MenuRegistry.php:53
+msgid "چندستونه کلاسیک (ستون‌های موازی)"
+msgstr ""
+
+#: template-parts/about/section-principles.php:15
+msgid "چیپ‌های LED پربازده و مصرف انرژی بهینه"
+msgstr ""
+
+#: inc/Navigation/MenuRegistry.php:195
+msgid "کاتالوگ / شبکه (Grid)"
+msgstr ""
+
+#: inc/Admin/SectionManager.php:177
 msgid "کاتالوگ جامع محصولات و دسته‌بندی‌ها"
 msgstr ""
 
-#: page-templates/page-recruitment.php:134
+#: page-templates/page-recruitment.php:140
 msgid "کارشناس فروش سازمانی"
 msgstr ""
 
-#: page-templates/page-recruitment.php:26
+#: page-templates/page-recruitment.php:36
 msgid "کارشناس فروش سازمانی و مناقصات"
 msgstr ""
 
-#: single-projects.php:594
+#: template-parts/cards/card-post.php:35
+msgid "کارشناسان فنی عرفان صنعت"
+msgstr ""
+
+#: single-projects.php:655
 msgid "کارشناسان فنی عرفان صنعت آماده مشاوره رایگان، بازدید از محل پروژه و ارائه طرح سه‌بعدی اختصاصی هستند."
 msgstr ""
 
-#: page-templates/page-warranty.php:91
+#: page-templates/page-faq.php:146
+msgid "کارشناسان فنی کارخانه آماده مشاوره رایگان و پاسخگویی تلفنی به شما هستند."
+msgstr ""
+
+#: page-templates/page-warranty.php:87
 msgid "کارشناسان پشتیبانی فنی کارخانه آماده پاسخگویی و ارائه خدمات به شهرداری‌ها و پیمانکاران هستند."
 msgstr ""
 
-#: single-projects.php:256
+#: single-projects.php:266
 msgid "کارفرما"
 msgstr ""
 
-#: single-projects.php:386
+#: single-projects.php:402
 msgid "کارفرما / سازمان سفارش‌دهنده"
 msgstr ""
 
-#: single-projects.php:563
+#: single-projects.php:601
 msgid "کارفرما:"
 msgstr ""
 
@@ -2212,19 +3216,35 @@ msgstr ""
 msgid "کاهش تعداد"
 msgstr ""
 
-#: 404.php:113
+#: 404.php:116
 msgid "کد وضعیت ۴۰۴ • سیگنال یافت نشد (خارج از مدار)"
+msgstr ""
+
+#: template-parts/licenses/section-highlights.php:14
+msgid "کدگذاری بین‌المللی GTIN و ایران‌کد"
+msgstr ""
+
+#: inc/Navigation/MenuRegistry.php:52
+msgid "کشویی فشرده تک‌ستونه (مدل خدمات)"
+msgstr ""
+
+#: woocommerce/myaccount/form-login.php:172 woocommerce/myaccount/form-login.php:274
+msgid "کلمه عبور"
+msgstr ""
+
+#: woocommerce/myaccount/form-login.php:205
+msgid "کلمه عبور را فراموش کرده‌اید؟"
 msgstr ""
 
 #: inc/PostTypes/Projects.php:120 inc/PostTypes/Projects.php:134
 msgid "کلید Hreflang"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:754
+#: inc/Admin/ThemeOptions.php:1334
 msgid "کلید میانبر ذخیره"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:574
+#: inc/Admin/ThemeOptions.php:764
 msgid "کلیدهای فایل با اسکیماى قالب مطابقت ندارند."
 msgstr ""
 
@@ -2232,83 +3252,146 @@ msgstr ""
 msgid "کلیه محصولات تولیدی عرفان صنعت دارای ۲۴ ماه گارانتی تعویض بدون قید و شرط در برابر نفوذ آب، گرد و غبار و سوختگی ال‌ای‌دی می‌باشند."
 msgstr ""
 
-#: page-templates/page-warranty.php:83
+#: inc/Admin/ThemeOptions.php:1514
+msgid "کنترل جداسازی CSS، محافظت غیرتخریبی از برگه‌های اختصاصی قالب و گزارش زنده وضعیت متادیتای المنتور در دیتابیس (بدون هیچ‌گونه حذف یا تغییر خودکار در دیتابیس)."
+msgstr ""
+
+#: single-projects.php:697
+msgid "کنترل هوشمند سناریومحور"
+msgstr ""
+
+#: page-templates/page-warranty.php:28
 msgid "کنترل کیفیت ۴ مرحله‌ای (QC)"
 msgstr ""
 
-#: single.php:169
+#: single.php:322
 msgid "کپی شد!"
 msgstr ""
 
-#: single.php:171
+#: single.php:324
 msgid "کپی لینک"
 msgstr ""
 
-#: single.php:169
+#: single.php:322
 msgid "کپی لینک مقاله"
 msgstr ""
 
-#: page-templates/page-contact.php:170
-msgid "گارانتی و خدمات"
+#: inc/Admin/ThemeOptions.php:1531
+msgid "کیت فعال المنتور (Active Kit):"
 msgstr ""
 
-#: inc/Admin/SectionManager.php:62
+#: inc/Navigation/MenuRegistry.php:159
+msgid "گارانتی و ضمانت (Shield Check)"
+msgstr ""
+
+#: inc/Admin/SectionManager.php:142
 msgid "گرید نمونه‌کارهای اجراشده کلان‌شهرها"
 msgstr ""
 
-#: page-templates/page-licenses.php:30
-msgid "گواهی آزمون درجه حفاظت نفوذپذیری IP67 و IP68"
+#: inc/Admin/SectionManager.php:99
+msgid "گرید کارت‌ها و تصاویر مجوزها و افتخارات"
 msgstr ""
 
-#: page-templates/page-licenses.php:18
-msgid "گواهی شرکت دانش‌بنیان"
+#: inc/Admin/ThemeOptions.php:1555
+msgid "گزارش خواندنی وضعیت دیتابیس المنتور"
 msgstr ""
 
-#: page-templates/page-licenses.php:24
+#: inc/Integrations/Elementor.php:592
+msgid "گزارش سازگاری المنتور (قالب عرفان صنعت):"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1482
+msgid "گزینه"
+msgstr ""
+
+#: template-parts/licenses/section-highlights.php:13
+msgid "گواهی مقاومت کامل در برابر آب و گردوغبار"
+msgstr ""
+
+#: template-parts/about/section-iso.php:11
+msgid "گواهینامه ISO 9001:2015؛ <span class=\"text-emerald-700\">نشانه تعهد ما به کیفیت</span>"
+msgstr ""
+
+#: template-parts/about/section-iso.php:10
+msgid "گواهینامه بین‌المللی"
+msgstr ""
+
+#: inc/Admin/SectionManager.php:59
 msgid "گواهینامه بین‌المللی ISO 9001:2015"
 msgstr ""
 
-#: page-templates/page-contact.php:155
-msgid "۰۹۱۲..."
+#: template-parts/licenses/section-highlights.php:12
+msgid "گواهینامه بین‌المللی مدیریت کیفیت تولید"
 msgstr ""
 
-#: comments.php:43
+#: template-parts/licenses/section-hero.php:10
+msgid "گواهینامه‌ها، استانداردها و تاییدیه‌های رسمی"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:841
+msgid "یک برگه وردپرس با نامک «%s» ساخته شده است که ممکن است با صفحه آرشیو تداخل کند."
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1790
+msgid "یک فهرست تمیز و استاندارد شامل ۴ مگامنو (محصولات تب‌دار، پروژه‌ها بر اساس سازه/شهر، خدمات و کارت‌های درباره شرکت) به همراه منوی نوار بالا ساخته، به جایگاه‌ها متصل و حالت داینامیک را فعال می‌کند. فهرست‌های قدیمی شما دست‌نخورده باقی می‌مانند."
+msgstr ""
+
+#: comments.php:47
 msgid "۱ نظر برای این مطلب ثبت شده است"
 msgstr ""
 
-#: template-parts/home/section-contact-cta.php:72
+#: inc/Admin/ThemeOptions.php:1832
+msgid "۱. به «نمایش ← فهرست‌ها» بروید و فهرست «مگامنوی اصلی عرفان صنعت» را باز کنید. ۲. روی هر سرمنو (سطح اول) باکس «تنظیمات مگامنو و آیکون عرفان صنعت» را باز کرده و چیدمان (تب‌دار، سازمانی، کشویی یا خودکار از دسته‌بندی‌ها) را انتخاب کنید. ۳. برای تب‌های سطح دوم، آیکون و عنوان کوتاه موبایل تعیین کنید و ذخیره بزنید."
+msgstr ""
+
+#: template-parts/about/section-cta.php:27 template-parts/home/section-contact-cta.php:74 template-parts/licenses/section-cta.php:82
 msgid "۱۰ خط ویژه"
 msgstr ""
 
-#: single-projects.php:615
+#: template-parts/about/section-hero.php:31
+msgid "۱۴۰+ نیروی متخصص"
+msgstr ""
+
+#: inc/Navigation/NavMenuMetaBox.php:204
+msgid "۲ ستونه (پیش‌فرض)"
+msgstr ""
+
+#: single-projects.php:677
 msgid "۲۴ ماه گارانتی"
 msgstr ""
 
-#: page-templates/page-landing-arya.php:108
+#: page-templates/page-landing-arya.php:30
 msgid "۲۴ ماه گارانتی ESE"
 msgstr ""
 
-#: single-projects.php:477
+#: single-projects.php:495
 msgid "۲۴ ماه گارانتی بی‌قیدوشرط تعویض قطعات و ۵ سال خدمات پشتیبانی"
 msgstr ""
 
-#: page-templates/page-about.php:101
-msgid "۲۴ ماه گارانتی تعویض"
-msgstr ""
-
-#: page-templates/page-warranty.php:67
+#: page-templates/page-warranty.php:26
 msgid "۲۴ ماه گارانتی تعویض ESE"
 msgstr ""
 
-#: page-templates/page-warranty.php:75
+#: inc/Navigation/NavMenuMetaBox.php:205
+msgid "۳ ستونه (مناسب شهرها و لیست‌های بلند)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:1828
+msgid "۳ گام ساده"
+msgstr ""
+
+#: inc/Navigation/MenuRegistry.php:97
+msgid "۴ به ۸ (ستون تب باریک‌تر - مدل پروژه‌ها)"
+msgstr ""
+
+#: inc/Navigation/MenuRegistry.php:96
+msgid "۵ به ۷ (استاندارد محصولات و سازمانی)"
+msgstr ""
+
+#: page-templates/page-warranty.php:27
 msgid "۵ سال تأمین قطعات اصلی"
 msgstr ""
 
-#: single-projects.php:635
+#: single-projects.php:687
 msgid "۵ سال خدمات"
 msgstr ""
-
-#: page-templates/page-licenses.php:118
-msgid "✓ فعال"
-msgstr ""
-

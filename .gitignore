@@ -33,3 +33,7 @@ __pycache__/
 *.pyc
 .superpowers/
 static-mirror/
+
+# E2E Runtime Artifacts (locks, fixtures snapshots)
+tests/e2e/.e2e.lock
+tests/e2e/.runtime/

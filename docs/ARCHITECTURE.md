@@ -1,6 +1,6 @@
 # ARCHITECTURE.md — مستند جامع معماری و ساختار داده‌های قالب عرفان صنعت (`ese-new-theme`)
 
-> **نسخه قالب:** `2.5.0` | **آخرین به‌روزرسانی:** 2026-11-24
+> **نسخه قالب:** `2.6.0` | **آخرین به‌روزرسانی:** 2026-11-28
 
 این سند مرجع فنی معماری نرم‌افزاری، پست‌تایپ‌ها، تکسونومی‌ها، کلیدهای متای دیتابیس، موقعیت‌های منو، اسکیمای تنظیمات و قالب‌های برگه در پوسته اختصاصی **عرفان صنعت اصفهان** است.
 
@@ -23,9 +23,10 @@
 | :--- | :--- | :--- |
 | `inc/Helpers.php` | توابع گلوبال | `es_opt()`، `es_option()`، `es_is_on()`، `es_rows()`، `es_clean_phone()`، `es_fa_num()`، `es_asset()`، `es_maybe_migrate_options()` |
 | `inc/Core/` | `Autoloader`, `Theme`, `AssetManager`, `DeBloat`, `FontManager` | بوت‌استرپ قالب، ثبت هوک‌ها، Enqueue شرطی، مدیریت متمرکز و قابل‌حمل فونت‌ها، Preload هوشمند و حذف سربار وردپرس |
-| `inc/Admin/` | `ThemeOptions`, `OptionsSchema`, `FieldRenderer`, `SectionManager`, `ProductMetaboxes`, `ProjectMetaboxes`, `TaxonomyMetaboxes`, `SubmissionsManager` | پنل تنظیمات (۱۳ تب / ۴۰۲ فیلد)، مدیریت ۲۵ سکشن ماژولار، متاباکس‌های محصولات/پروژه‌ها/تکسونومی‌ها و مدیریت فرم‌های ارسالی |
+| `inc/Admin/` | `ThemeOptions`, `OptionsSchema`, `FieldRenderer`, `SectionManager`, `ProductMetaboxes`, `ProjectMetaboxes`, `TaxonomyMetaboxes`, `SubmissionsManager` | پنل تنظیمات (۱۴ تب / ۵۰۰ فیلد)، مدیریت ۲۵ سکشن ماژولار و کنترل سکشن‌های برگه‌ها، متاباکس‌ها و مدیریت فرم‌های ارسالی |
 | `inc/Ajax/` | `CartHandler`, `FilterHandler`, `SearchHandler` | همگام‌سازی لحظه‌ای سبد خرید، فیلتر هوشمند ایجکس محصولات/پروژه‌ها و جستجوی زنده ایمن |
 | `inc/Forms/` | `FormHandler` | پردازش ایمن فرم‌های تماس، استعلام قیمت و استخدام همراه با ذخیره در دیتابیس و اعلان ایمیل |
+| `inc/Integrations/` | `Elementor` | سازگاری کامل با Elementor Free & Pro Theme Builder، ایزوله‌سازی CSS، ثبت فونت `Vazirmatn` و محافظت از صفحات بوم/تمام‌عرض |
 | `inc/Navigation/` | `MegaMenuWalker`, `MobileMenuWalker`, `MenuRegistry`, `MenuSeeder`, `NavMenuMetaBox` | مگامنو دسکتاپ، منوی کشویی موبایل و فیلدهای سفارشی آیتم‌های منو |
 | `inc/PostTypes/` | `Projects` | ثبت پست‌تایپ سفارشی `projects` |
 | `inc/Taxonomies/` | `ProjectTaxonomies` | ثبت تکسونومی‌های `project_type` و `city` و فیلترهای ستون ادمین |

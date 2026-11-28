@@ -4,7 +4,7 @@ Tags: rtl-language-support, custom-colors, custom-menu, featured-images, threade
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 2.5.0
+Stable tag: 2.6.0
 License: GNU General Public License v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,8 +21,9 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 * جستجوی زنده ایمن و فیلترهای هوشمند ایجکس با جاوااسکریپت بومی و بدون خطر XSS.
 * سیستم داده‌های ساختاریافته Google Schema (JSON-LD) یکپارچه با پشتیبانی از @graph.
 * مدیریت پیشرفته متاهای سئو، OpenGraph و کارت‌های توییتر بدون تداخل با افزونه‌های سئو.
-* پنل تنظیمات پیشرفته با ۱۳ تب، بیش از ۴۰۰ فیلد داینامیک، کلیدهای میانبر (Ctrl+S) و درون‌ریزی/برون‌بری JSON.
+* پنل تنظیمات پیشرفته با ۱۴ تب، ۵۰۰ فیلد داینامیک، کلیدهای میانبر (Ctrl+S) و درون‌ریزی/برون‌بری JSON.
 * پشتیبانی کامل از زبان‌های راست‌به‌چپ (RTL) و اعداد فارسی.
+* سازگاری کامل اختیاری با افزونه Elementor و Elementor Pro Theme Builder (بدون هیچ‌گونه وابستگی اجباری).
 
 == Installation ==
 
@@ -40,6 +41,15 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 پوسته از هندلر اختصاصی AJAX (CartHandler) همراه با فیلتر woocommerce_add_to_cart_fragments استفاده می‌کند تا تغییرات سبد خرید، مودال و نشان‌ها را بدون نیاز به رفرش صفحه به‌روزرسانی کند.
 
 == Changelog ==
+
+= 2.6.0 =
+* سازگاری کامل با Elementor و Elementor Pro Theme Builder (`es_elementor_do_location`، `elementor-compat.css` و محافظ شمارنده بازدید).
+* اتصال ۱۰۰٪ فیلدهای پنل تنظیمات ادمین (`OptionsSchema` شامل ۱۴ تب و ۵۰۰ فیلد) و افزودن کنترل ترتیب و نمایش سکشن‌های تمامی برگه‌ها و ووکامرس از پنل ادمین.
+* سخت‌سازی اجراکننده تست‌ها (`tests/run-all.php`)، افزودن `tests/bootstrap.php` و ارتقای پوشش تست‌ها به ۵۵ سوئیت PHP و ۹۵ تست Playwright E2E.
+
+= 2.5.1 =
+* افزوده شدن ماژول متمرکز `FontManager` و استایل مستقل `assets/css/fonts.css` همراه با تب مستقل مدیریت تایپوگرافی و آپلود فونت سفارشی.
+* همگام‌سازی خودکار وضعیت فعال/غیرفعال بودن سکشن‌ها با پنل‌های محتوا در پیشخوان ادمین.
 
 = 2.5.0 =
 * افزوده شدن ماژول جامع DeBloat و بهینه‌سازی استایل‌های بلوک و ووکامرس در صفحات غیرمرتبط.

@@ -3536,17 +3536,21 @@
       }
     }
 
-    /* Home 2: Interactive & Wheel-Step History Timeline (1380 - 1405) */
+    /* Home 2: Sticky Scrollytelling History Timeline (1380 - 1405) */
     var h2HistTrack = document.querySelector('[data-history-scroll-track="true"]');
+    var h2HistRunway = document.querySelector('[data-history-runway="true"]');
+    var h2HistSticky = document.querySelector('[data-history-sticky="true"]');
     var h2HistStage = document.querySelector('[data-history-stage="true"]');
+    var h2HistDeck = h2HistTrack ? h2HistTrack.querySelector(".es-tl-deck") : null;
     var h2HistBtns = document.querySelectorAll("[data-home2-history-btn]");
     var h2HistPanels = document.querySelectorAll("[data-home2-history-panel]");
     var h2HistPrevBtns = document.querySelectorAll('[data-home2-history-prev="true"]');
     var h2HistNextBtns = document.querySelectorAll('[data-home2-history-next="true"]');
     var h2HistProgBar = document.querySelector('[data-history-progress-bar="true"]');
+    var h2HistRailFill = document.querySelector('[data-history-rail-fill="true"]');
     var h2HistStepLabel = document.querySelector('[data-history-step-label="true"]');
     var h2CurrentIdx = 0;
-    var h2LastStepTime = 0;
+    var h2ProgrammaticUntil = 0;
     var faNums = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
     var toFaNum = function (n) {
       return String(n).replace(/\d/g, function (d) {
@@ -3554,131 +3558,242 @@
       });
     };
 
+    if (h2HistTrack) {
+      var revealTimeline = function () {
+        h2HistTrack.classList.add("is-visible");
+      };
+      if ("IntersectionObserver" in window) {
+        var h2RevealObserver = new IntersectionObserver(
+          function (entries, observer) {
+            for (var e = 0; e < entries.length; e++) {
+              if (entries[e].isIntersecting) {
+                revealTimeline();
+                observer.disconnect();
+                break;
+              }
+            }
+          },
+          { threshold: 0.08, rootMargin: "0px 0px -6% 0px" }
+        );
+        h2RevealObserver.observe(h2HistTrack);
+        if (h2HistTrack.getBoundingClientRect().top < (window.innerHeight || 800)) {
+          revealTimeline();
+          h2RevealObserver.disconnect();
+        }
+      } else {
+        revealTimeline();
+      }
+    }
+
     if (h2HistBtns.length > 0 && h2HistPanels.length > 0) {
       var totalHistSteps = h2HistBtns.length;
-      var activateH2History = function (targetIdx) {
-        h2CurrentIdx = Math.max(0, Math.min(totalHistSteps - 1, Number(targetIdx) || 0));
+      var prefersReducedMotion =
+        window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var h2StickyTopPx = 88;
+
+      var updateStickyTopOffset = function () {
+        if (!h2HistTrack) return;
+        var siteHeader = document.querySelector("header");
+        var topOffset = 88;
+        if (siteHeader) {
+          var headerStyle = window.getComputedStyle ? window.getComputedStyle(siteHeader) : null;
+          if (headerStyle && (headerStyle.position === "fixed" || headerStyle.position === "sticky")) {
+            topOffset = Math.max(72, Math.min(124, Math.round(siteHeader.getBoundingClientRect().height) + 12));
+          }
+        }
+        h2StickyTopPx = topOffset;
+        h2HistTrack.style.setProperty("--es-tl-sticky-top", String(topOffset) + "px");
+      };
+
+      var activateH2History = function (targetIdx, direction, fromScroll) {
+        var nextIdx = Math.max(0, Math.min(totalHistSteps - 1, Number(targetIdx) || 0));
+        var dir = direction || (nextIdx >= h2CurrentIdx ? "next" : "prev");
+        h2CurrentIdx = nextIdx;
+
+        if (h2HistDeck) {
+          h2HistDeck.setAttribute("data-dir", dir);
+        }
+
         var activeYearText = "۱۳۸۰";
         for (var i = 0; i < h2HistBtns.length; i++) {
           var btnIdx = Number(h2HistBtns[i].getAttribute("data-home2-history-btn")) || 0;
           var isAct = btnIdx === h2CurrentIdx;
           var isPassed = btnIdx < h2CurrentIdx;
           h2HistBtns[i].setAttribute("aria-selected", isAct ? "true" : "false");
-          h2HistBtns[i].className = isAct
-            ? "group flex flex-col items-start justify-between rounded-2xl border px-3.5 py-2.5 text-right transition-all cursor-pointer border-emerald-700 bg-emerald-700 text-white shadow-sm"
-            : isPassed
-            ? "group flex flex-col items-start justify-between rounded-2xl border px-3.5 py-2.5 text-right transition-all cursor-pointer border-emerald-200/90 bg-emerald-50/70 text-emerald-950 hover:bg-emerald-100/70"
-            : "group flex flex-col items-start justify-between rounded-2xl border px-3.5 py-2.5 text-right transition-all cursor-pointer border-slate-200/75 bg-[#f6f8f7] text-slate-700 hover:border-emerald-200 hover:bg-white";
-          var spans = h2HistBtns[i].querySelectorAll("span");
-          if (spans.length >= 1 && isAct) {
-            activeYearText = spans[0].textContent || "";
-          }
-          if (spans.length >= 2) {
-            spans[1].className = isAct
-              ? "inline-flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-black tabular-nums bg-white/20 text-white"
-              : isPassed
-              ? "inline-flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-black tabular-nums bg-emerald-600 text-white"
-              : "inline-flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-black tabular-nums bg-slate-200/80 text-slate-600";
-          }
-          if (spans.length >= 3) {
-            spans[2].className = isAct
-              ? "mt-1 line-clamp-1 text-[10.5px] font-bold text-emerald-100"
-              : isPassed
-              ? "mt-1 line-clamp-1 text-[10.5px] font-bold text-emerald-800"
-              : "mt-1 line-clamp-1 text-[10.5px] font-bold text-slate-500";
+          h2HistBtns[i].setAttribute("data-state", isAct ? "active" : isPassed ? "passed" : "upcoming");
+          var yearSpan = h2HistBtns[i].querySelector(".es-tl-tab-year");
+          if (yearSpan && isAct) {
+            activeYearText = yearSpan.textContent || "";
           }
         }
+
         if (h2HistStepLabel) {
           h2HistStepLabel.textContent =
             "گام " + toFaNum(h2CurrentIdx + 1) + " از " + toFaNum(totalHistSteps) + " (سال " + activeYearText + ")";
         }
-        if (h2HistProgBar) {
-          var pct = Math.round(((h2CurrentIdx + 1) / totalHistSteps) * 100);
-          h2HistProgBar.style.width = String(pct) + "%";
+
+        if (!fromScroll) {
+          if (h2HistProgBar) {
+            var pct = Math.round(((h2CurrentIdx + 1) / totalHistSteps) * 100);
+            h2HistProgBar.style.width = String(pct) + "%";
+          }
+          if (h2HistRailFill) {
+            var railPct = totalHistSteps > 1 ? Math.round((h2CurrentIdx / (totalHistSteps - 1)) * 100) : 100;
+            h2HistRailFill.style.width = String(railPct) + "%";
+          }
         }
+
         for (var p = 0; p < h2HistPanels.length; p++) {
           var isPanelAct =
             String(h2HistPanels[p].getAttribute("data-home2-history-panel")) === String(h2CurrentIdx);
+          h2HistPanels[p].setAttribute("aria-hidden", isPanelAct ? "false" : "true");
           if (isPanelAct) {
-            h2HistPanels[p].classList.remove("hidden");
-            h2HistPanels[p].classList.add("grid");
+            h2HistPanels[p].classList.add("is-active");
           } else {
-            h2HistPanels[p].classList.add("hidden");
-            h2HistPanels[p].classList.remove("grid");
+            h2HistPanels[p].classList.remove("is-active");
           }
         }
       };
 
-      var targetStageEl = h2HistStage || h2HistTrack;
-      if (targetStageEl) {
-        window.addEventListener(
-          "wheel",
-          function (e) {
-            if (window.innerWidth < 768) return;
-            var rect = targetStageEl.getBoundingClientRect();
-            var vh = window.innerHeight || 800;
-            var inActiveZone = rect.top <= vh * 0.34 && rect.bottom >= vh * 0.52;
-            if (!inActiveZone) return;
+      var isDesktopStickyActive = function () {
+        return Boolean(h2HistRunway && h2HistSticky && window.innerWidth >= 1024 && !prefersReducedMotion);
+      };
 
-            var deltaY = e.deltaY || 0;
-            if (Math.abs(deltaY) < 6) return;
+      var scrollToHistoryStep = function (targetIdx) {
+        if (!isDesktopStickyActive()) return;
+        var runwayRect = h2HistRunway.getBoundingClientRect();
+        var totalScrollable = Math.max(1, h2HistRunway.offsetHeight - h2HistSticky.offsetHeight);
+        var runwayDocTop = (window.pageYOffset || document.documentElement.scrollTop || 0) + runwayRect.top;
+        var baseTop = runwayDocTop - h2StickyTopPx;
+        var stepFraction = (targetIdx + 0.5) / totalHistSteps;
+        if (targetIdx === 0) stepFraction = 0.02;
+        if (targetIdx === totalHistSteps - 1) stepFraction = 0.99;
+        var targetScrollY = Math.max(baseTop, Math.min(baseTop + totalScrollable, baseTop + stepFraction * totalScrollable));
+        h2ProgrammaticUntil = Date.now() + 700;
+        window.scrollTo({ top: targetScrollY, behavior: "smooth" });
+      };
 
-            var now = Date.now();
-            if (deltaY > 0) {
-              if (h2CurrentIdx < totalHistSteps - 1) {
-                e.preventDefault();
-                if (now - h2LastStepTime >= 380) {
-                  h2LastStepTime = now;
-                  activateH2History(h2CurrentIdx + 1);
-                }
-                return;
-              }
-              if (now - h2LastStepTime < 380) {
-                e.preventDefault();
-                return;
-              }
-            } else if (deltaY < 0) {
-              if (h2CurrentIdx > 0) {
-                e.preventDefault();
-                if (now - h2LastStepTime >= 380) {
-                  h2LastStepTime = now;
-                  activateH2History(h2CurrentIdx - 1);
-                }
-                return;
-              }
-              if (now - h2LastStepTime < 380) {
-                e.preventDefault();
-                return;
-              }
-            }
-          },
-          { passive: false }
-        );
+      var h2ScrollRaf = 0;
+      var syncHistoryFromScroll = function () {
+        h2ScrollRaf = 0;
+        if (!isDesktopStickyActive()) return;
+        var runwayRect = h2HistRunway.getBoundingClientRect();
+        var totalScrollable = Math.max(1, h2HistRunway.offsetHeight - h2HistSticky.offsetHeight);
+        var scrolled = Math.max(0, Math.min(totalScrollable, h2StickyTopPx - runwayRect.top));
+        var rawProgress = scrolled / totalScrollable;
+
+        if (h2HistRailFill) {
+          h2HistRailFill.style.width = (rawProgress * 100).toFixed(2) + "%";
+        }
+        if (h2HistProgBar) {
+          var minPct = Math.round((1 / totalHistSteps) * 100);
+          var barPct = Math.round(minPct + rawProgress * (100 - minPct));
+          h2HistProgBar.style.width = String(barPct) + "%";
+        }
+
+        if (Date.now() < h2ProgrammaticUntil) return;
+
+        var nextIdx =
+          rawProgress >= 0.995
+            ? totalHistSteps - 1
+            : Math.min(totalHistSteps - 1, Math.floor(rawProgress * totalHistSteps));
+        if (nextIdx !== h2CurrentIdx) {
+          activateH2History(nextIdx, nextIdx > h2CurrentIdx ? "next" : "prev", true);
+        }
+      };
+
+      var scheduleHistorySync = function () {
+        if (h2ScrollRaf) return;
+        h2ScrollRaf = window.requestAnimationFrame(syncHistoryFromScroll);
+      };
+
+      updateStickyTopOffset();
+      if (isDesktopStickyActive()) {
+        syncHistoryFromScroll();
       }
+
+      window.addEventListener("scroll", scheduleHistorySync, { passive: true });
+      window.addEventListener(
+        "resize",
+        function () {
+          updateStickyTopOffset();
+          scheduleHistorySync();
+        },
+        { passive: true }
+      );
 
       for (var hb = 0; hb < h2HistBtns.length; hb++) {
         (function (btn) {
           btn.addEventListener("click", function () {
-            h2LastStepTime = Date.now();
-            activateH2History(btn.getAttribute("data-home2-history-btn"));
+            var idx = Number(btn.getAttribute("data-home2-history-btn")) || 0;
+            activateH2History(idx, idx >= h2CurrentIdx ? "next" : "prev", false);
+            scrollToHistoryStep(idx);
+          });
+
+          btn.addEventListener("keydown", function (e) {
+            if (e.key === "ArrowLeft") {
+              e.preventDefault();
+              var nextIdx = h2CurrentIdx < totalHistSteps - 1 ? h2CurrentIdx + 1 : 0;
+              activateH2History(nextIdx, "next", false);
+              scrollToHistoryStep(nextIdx);
+              if (h2HistBtns[nextIdx]) h2HistBtns[nextIdx].focus();
+            } else if (e.key === "ArrowRight") {
+              e.preventDefault();
+              var prevIdx = h2CurrentIdx > 0 ? h2CurrentIdx - 1 : totalHistSteps - 1;
+              activateH2History(prevIdx, "prev", false);
+              scrollToHistoryStep(prevIdx);
+              if (h2HistBtns[prevIdx]) h2HistBtns[prevIdx].focus();
+            }
           });
         })(h2HistBtns[hb]);
       }
 
       for (var pv = 0; pv < h2HistPrevBtns.length; pv++) {
         h2HistPrevBtns[pv].addEventListener("click", function () {
-          h2LastStepTime = Date.now();
-          var nextIdx = h2CurrentIdx > 0 ? h2CurrentIdx - 1 : totalHistSteps - 1;
-          activateH2History(nextIdx);
+          var prevIdx = h2CurrentIdx > 0 ? h2CurrentIdx - 1 : totalHistSteps - 1;
+          activateH2History(prevIdx, "prev", false);
+          scrollToHistoryStep(prevIdx);
         });
       }
 
       for (var nx = 0; nx < h2HistNextBtns.length; nx++) {
         h2HistNextBtns[nx].addEventListener("click", function () {
-          h2LastStepTime = Date.now();
           var nextIdx = h2CurrentIdx < totalHistSteps - 1 ? h2CurrentIdx + 1 : 0;
-          activateH2History(nextIdx);
+          activateH2History(nextIdx, "next", false);
+          scrollToHistoryStep(nextIdx);
         });
+      }
+
+      if (h2HistStage) {
+        var h2TouchStartX = 0;
+        var h2TouchStartY = 0;
+        h2HistStage.addEventListener(
+          "touchstart",
+          function (e) {
+            if (!e.changedTouches || !e.changedTouches.length) return;
+            h2TouchStartX = e.changedTouches[0].clientX;
+            h2TouchStartY = e.changedTouches[0].clientY;
+          },
+          { passive: true }
+        );
+        h2HistStage.addEventListener(
+          "touchend",
+          function (e) {
+            if (!e.changedTouches || !e.changedTouches.length) return;
+            var dx = e.changedTouches[0].clientX - h2TouchStartX;
+            var dy = e.changedTouches[0].clientY - h2TouchStartY;
+            if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+              if (dx > 0) {
+                var nextIdx = h2CurrentIdx < totalHistSteps - 1 ? h2CurrentIdx + 1 : 0;
+                activateH2History(nextIdx, "next", false);
+              } else {
+                var prevIdx = h2CurrentIdx > 0 ? h2CurrentIdx - 1 : totalHistSteps - 1;
+                activateH2History(prevIdx, "prev", false);
+              }
+            }
+          },
+          { passive: true }
+        );
       }
     }
 

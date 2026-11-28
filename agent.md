@@ -44,10 +44,11 @@ ese-new-theme/
 ├── woocommerce/               # بازنویسی استاندارد تمپلیت‌های ووکامرس (archive, single, cart, checkout, myaccount)
 ├── inc/                       # هسته شیءگرا (PSR-4: ErfanSanat\Theme\)
 │   ├── Helpers.php            # توابع سراسری: es_opt(), es_option(), es_is_on(), es_rows(), es_clean_phone(), es_fa_num()
-│   ├── Core/                  # Autoloader, Theme, AssetManager, DeBloat
-│   ├── Admin/                 # ThemeOptions, OptionsSchema (13 tabs / 402 fields), FieldRenderer, SectionManager, Metaboxes, SubmissionsManager
+│   ├── Core/                  # Autoloader, Theme, AssetManager, DeBloat, FontManager
+│   ├── Admin/                 # ThemeOptions, OptionsSchema (14 tabs / 500 fields), FieldRenderer, SectionManager, Metaboxes, SubmissionsManager
 │   ├── Ajax/                  # CartHandler, FilterHandler, SearchHandler
 │   ├── Forms/                 # FormHandler (فرم‌های تماس، استعلام و استخدام)
+│   ├── Integrations/          # Elementor (سازگاری کامل با Elementor Free & Pro Theme Builder)
 │   ├── Navigation/            # MegaMenuWalker, MobileMenuWalker, MenuRegistry, MenuSeeder, NavMenuMetaBox
 │   ├── PostTypes/             # Projects (CPT: projects)
 │   ├── Taxonomies/            # ProjectTaxonomies (project_type, city)
@@ -55,7 +56,7 @@ ese-new-theme/
 │   └── WooCommerce/           # ShopManager
 ├── assets/                    # CSS, JS, Fonts (Vazirmatn WOFF2), Images
 ├── languages/                 # فایل POT ترجمه (erfansanat.pot)
-├── tests/                     # ۴۵ سوئیت تست خودکار + اسکریپت اجرا (tests/run-all.php)
+├── tests/                     # ۵۵ سوئیت تست خودکار PHP + اجراکننده (tests/run-all.php) + E2E (tests/e2e/run_e2e.py)
 ├── docs/                      # مستندات معماری، نقشه راه، گزارش ممیزی و پلن‌ها (docs/plans/)
 ├── agent.md                   # همین فایل دستورالعمل مهندسی
 ├── README.md / CHANGELOG.md / readme.txt

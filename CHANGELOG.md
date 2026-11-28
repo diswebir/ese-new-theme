@@ -4,6 +4,10 @@
 
 ## [2.6.0] - 2026-11-28 (تطبیق کامل با المنتور، اتصال ۱۰۰٪ تنظیمات ادمین و ارتقای سوئیت تست)
 
+### ارتقای تجربه کاربری و انیمیشن تایم‌لاین تاریخچه صفحه اصلی (`section-timeline`)
+- بازطراحی کامل مکانیزم اسکرول تایم‌لاین (`template-parts/home/section-timeline.php`, `assets/css/styles.css`, `assets/js/main.js`) از قفل `wheel` به ساختار استاندارد **Sticky Scroll-Driven Scrollytelling** با مسیر حرکت ۳۴۰vh در دسکتاپ و همگام‌سازی روان `requestAnimationFrame`.
+- افزودن افکت ورود پلکانی (Entrance Reveal) با `IntersectionObserver` در ابتدای ورود سکشن به دید کاربر، نوار خط پیشرفت متصل (Connected Rail)، تیک مراحل عبورکرده، واترمارک تایپوگرافی سال‌ها، تم ویژه خورشیدی برای ایستگاه ۱۴۰۵ (برند سانیرما)، انیمیشن جهت‌دار کارت‌ها، ناوبری صفحه‌کلید RTL و سوایپ لمسی موبایل، به‌همراه پشتیبانی کامل از `prefers-reduced-motion` و افزودن تست `tests/TimelineScrollUiTest.php`.
+
 ### تطبیق کامل با المنتور (Elementor Compatibility) و Theme Builder
 - افزودن پشتیبانی کامل از `es_elementor_do_location('header' | 'footer' | 'single' | 'archive')` و `es_is_built_with_elementor()` در تمامی قالب‌های اصلی و ووکامرس (`header.php`, `footer.php`, `page.php`, `single.php`, `single-projects.php`, `404.php`, `archive.php`, `home.php`, `category.php`, `search.php`, `archive-projects.php`, `index.php`, `woocommerce/single-product.php`, `woocommerce/archive-product.php`).
 - ایزوله‌سازی CSS المنتور (`assets/css/elementor-compat.css`, `styles.css`, `woocommerce-custom.css`)، محافظت از `elementor_canvas` و افزودن محافظ شمارنده بازدید در حالت ویرایش/پیش‌نمایش المنتور.

@@ -1,18 +1,25 @@
 # MASTER_PLAN.md — نقشه راه جامع و وضعیت پروژه قالب عرفان صنعت (`ese-new-theme`)
 
-> **آخرین به‌روزرسانی:** 2026-11-24 | **نسخه قالب:** `2.5.0` | **وضعیت کلی:** ✅ **تکمیل‌شده و آماده انتشار (100%)**
+> **آخرین به‌روزرسانی:** 2026-11-28 | **نسخه قالب:** `2.6.0` | **وضعیت کلی:** ✅ **تکمیل‌شده و آماده انتشار (100%)**
 
 ---
 
 ## خلاصه وضعیت پیشرفت (Progress Overview)
 
-- **فازهای تکمیل‌شده:** ۹ از ۹ فاز اصلی (`100%`)
-- **سوئیت تست‌های خودکار:** ۴۵ فایل تست در `tests/` همراه با اجرای یکپارچه `tests/run-all.php`
-- **وضعیت پاکسازی مخزن:** پاکسازی کامل (~۵۳.۴ مگابایت فایل اضافی حذف شد؛ ۱۱۲ فایل PHP اجرایی، ۵ فایل JS و ۴ فایل CSS بررسی و تایید شدند)
+- **فازهای تکمیل‌شده:** ۱۰ از ۱۰ فاز (`100%`)
+- **سوئیت تست‌های خودکار PHP:** ۵۵ فایل تست در `tests/` همراه با `tests/bootstrap.php` مقاوم در برابر حالت آفلاین و اجرای یکپارچه `tests/run-all.php`
+- **تست‌های مرورگر E2E:** ۹۵ تست Playwright در `tests/e2e/run_e2e.py` (۴ تیِر: Baseline، Elementor Free و Elementor Pro)
+- **وضعیت پاکسازی مخزن:** ۱۱۵ فایل PHP اجرایی، ۵ فایل JS و ۶ فایل CSS بررسی و تایید شدند.
 
 ---
 
 ## فازهای تکمیل‌شده
+
+### Phase 10 (v2.5.1 → v2.6.0): مدیریت متمرکز فونت، تطبیق کامل المنتور و کنترل ۱۰۰٪ ادمین — `✅ PASSED`
+- [x] **Task 10.1 (`FontManager`):** مدیریت متمرکز و قابل‌حمل فونت `Vazirmatn` و فونت‌های سفارشی در `inc/Core/FontManager.php` و `assets/css/fonts.css` همراه با تب مستقل `typography`.
+- [x] **Task 10.2 (Elementor Full Compatibility):** ماژول `inc/Integrations/Elementor.php`، استایل ایزوله `assets/css/elementor-compat.css` و پشتیبانی کامل از `es_elementor_do_location()` در تمام قالب‌های هسته و ووکامرس.
+- [x] **Task 10.3 (100% Admin Option Wiring & Page Section Controls):** اتصال ۱۰۰٪ فیلدهای `OptionsSchema` (`۱۴ تب / ۵۰۰ فیلد`) و افزودن کنترل ترتیب و نمایش سکشن‌های تمامی برگه‌ها و ووکامرس در پنل ادمین.
+- [x] **Task 10.4 (Hardened QA & Testing):** رفع باگ False-Pass در `tests/run-all.php`، افزودن `tests/bootstrap.php` و سوئیت‌های `AdminOptionsFullWiringTest.php`، `PageSectionsAdminControlTest.php` و `ElementorCompatibilityTest.php`.
 
 ### Phase 1: زیرساخت هسته قالب، Autoloader و مدیریت Assets — `✅ PASSED`
 - [x] **Task 1.1:** اسکلت پایه قالب (`style.css`, `functions.php`, `index.php`) و معماری OOP با نیم‌اسپیس `ErfanSanat\Theme\` (`inc/Core/Autoloader.php`, `inc/Core/Theme.php`).
