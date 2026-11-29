@@ -118,6 +118,43 @@ class SectionManager {
             ];
         }
 
+        if ($page === 'faq') {
+            return [
+                'hero' => [
+                    'id'         => 'hero',
+                    'title'      => __('بنر هیرو، آمار و جستجوی زنده', 'erfansanat'),
+                    'template'   => 'template-parts/faq/section-hero',
+                    'toggle_key' => 'faq_page_hero_enabled',
+                    'enabled'    => true,
+                    'order'      => 1,
+                ],
+                'highlights' => [
+                    'id'         => 'highlights',
+                    'title'      => __('نوار کارت‌های موضوعی و دسترسی سریع', 'erfansanat'),
+                    'template'   => 'template-parts/faq/section-highlights',
+                    'toggle_key' => 'faq_page_highlights_enabled',
+                    'enabled'    => true,
+                    'order'      => 2,
+                ],
+                'accordions' => [
+                    'id'         => 'accordions',
+                    'title'      => __('فهرست پرسش و پاسخ‌ها و فیلتر دسته‌بندی', 'erfansanat'),
+                    'template'   => 'template-parts/faq/section-accordions',
+                    'toggle_key' => 'faq_page_accordions_enabled',
+                    'enabled'    => true,
+                    'order'      => 3,
+                ],
+                'cta' => [
+                    'id'         => 'cta',
+                    'title'      => __('باکس فراخوان مشاوره و اطلاعات تماس', 'erfansanat'),
+                    'template'   => 'template-parts/faq/section-cta',
+                    'toggle_key' => 'faq_page_cta_enabled',
+                    'enabled'    => true,
+                    'order'      => 4,
+                ],
+            ];
+        }
+
         if ($page !== 'home') {
             return [];
         }
@@ -243,8 +280,12 @@ class SectionManager {
             return [];
         }
 
-        $orderOptionKey = $page === 'home' ? 'home_sections_order' : $page . '_sections_order';
-        $togglePrefix   = $page === 'home' ? 'section_' : $page . '_section_';
+        $orderOptionKey = match ($page) {
+            'home'  => 'home_sections_order',
+            'faq'   => 'faq_page_sections_order',
+            default => $page . '_sections_order',
+        };
+        $togglePrefix = $page === 'home' ? 'section_' : $page . '_section_';
 
         // 1. Determine ordered list of sections
         $ordered = [];
@@ -283,7 +324,7 @@ class SectionManager {
         // 2. Filter every section by its individual toggle switch (Fix BUG-CORE-09)
         $active = [];
         foreach ($ordered as $slug => $sec) {
-            $toggleKey = $togglePrefix . str_replace('-', '_', $slug) . '_enabled';
+            $toggleKey = $sec['toggle_key'] ?? ($togglePrefix . str_replace('-', '_', $slug) . '_enabled');
             $defaultState = $sec['enabled'] ?? true;
             $isEnabled = function_exists('es_is_on') ? es_is_on($toggleKey, $defaultState) : $defaultState;
             if ($isEnabled) {

@@ -63,9 +63,12 @@ if (!function_exists('es_elementor_do_location') || !es_elementor_do_location($e
                 <h2 class="sr-only"><?php esc_html_e('فهرست مطالب', 'erfansanat'); ?></h2>
                 <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     <?php
+                    $indexPostStyle = function_exists('es_resolve_card_style')
+                        ? es_resolve_card_style('blog_archive_card_style', 'post_card_style', 'classic')
+                        : 'classic';
                     while (have_posts()) :
                         the_post();
-                        get_template_part('template-parts/cards/card-post');
+                        get_template_part('template-parts/cards/card-post', null, ['style' => $indexPostStyle]);
                     endwhile;
                     ?>
                 </div>

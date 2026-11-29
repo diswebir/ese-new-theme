@@ -49,7 +49,7 @@ $contactHtml  = file_get_contents($contactPath);
 $cssContent   = file_get_contents($cssPath);
 
 $passed = 0;
-$total = 7;
+$total = 8;
 
 echo "--- RUNNING HOMEPAGE UI POLISH REGRESSION TESTS (TDD) ---\n";
 
@@ -135,6 +135,24 @@ if ($hasLtrContactPhone) {
     $passed++;
 } else {
     echo "FAIL 7: Contact CTA lacks LTR phone number formatting.\n";
+}
+
+// Test 8: Custom Design CTA Card uses Design 3-B (.ese-custom-cta) spanning 2 columns on sm+
+$hasCtaColSpan = preg_match('/<div[^>]*class="[^"]*\bsm:col-span-2\b[^"]*"[^>]*custom="0\.18"|<div[^>]*custom="0\.18"[^>]*class="[^"]*\bsm:col-span-2\b[^"]*"/i', $prodHtml);
+$hasCtaNotchBentoMarkup = str_contains($prodHtml, 'ese-custom-cta')
+    && str_contains($prodHtml, 'ese-custom-cta__stage')
+    && str_contains($prodHtml, 'ese-custom-cta__notch')
+    && str_contains($prodHtml, 'ese-custom-cta__lead-card')
+    && str_contains($prodHtml, 'ese-custom-cta__pair');
+$hasCtaNotchBentoCss = str_contains($cssContent, '.ese-custom-cta')
+    && str_contains($cssContent, '.ese-custom-cta__stage')
+    && str_contains($cssContent, '.ese-custom-cta__notch');
+
+if ($hasCtaColSpan && $hasCtaNotchBentoMarkup && $hasCtaNotchBentoCss) {
+    echo "PASS 8: Custom Design CTA card implements Design 3-B (.ese-custom-cta) across 2 columns.\n";
+    $passed++;
+} else {
+    echo "FAIL 8: Custom Design CTA card lacks Design 3-B markup, CSS, or sm:col-span-2.\n";
 }
 
 echo "\nResult: $passed / $total tests passed.\n";

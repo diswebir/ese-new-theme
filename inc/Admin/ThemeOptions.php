@@ -466,6 +466,17 @@ class ThemeOptions {
                 if (str_ends_with($key, 'font_family') && class_exists('\ErfanSanat\Theme\Core\FontManager')) {
                     $choices = \ErfanSanat\Theme\Core\FontManager::getFontChoices(array_key_exists('inherit', $choices));
                 }
+                if ($key === 'home_blog_category' && function_exists('get_categories')) {
+                    $choices = ['0' => 'همه دسته‌بندی‌ها (بدون فیلتر)'];
+                    $cats = get_categories(['hide_empty' => false]);
+                    if (is_array($cats)) {
+                        foreach ($cats as $cat) {
+                            if (isset($cat->term_id, $cat->name)) {
+                                $choices[(string) $cat->term_id] = (string) $cat->name;
+                            }
+                        }
+                    }
+                }
                 if (!empty($choices) && !array_key_exists($str, $choices)) {
                     return $field['default'] ?? (string) array_key_first($choices);
                 }

@@ -167,5 +167,28 @@ $check(
     'main.js supports mobile touch swipe and RTL keyboard navigation'
 );
 
+$stickyPos  = strpos($rendered, 'data-history-sticky="true"');
+$headingPos = strpos($rendered, '<h2');
+$check(
+    $stickyPos !== false && $headingPos !== false && $stickyPos < $headingPos,
+    'TL-15',
+    'section-timeline.php places heading inside data-history-sticky so sticky starts at section top'
+);
+
+$check(
+    str_contains($css, '.es-tl-panel:not(.is-active)')
+    && str_contains($css, 'grid-template-columns: minmax(0, 1fr)'),
+    'TL-16',
+    'styles.css scopes inactive panel scale to :not(.is-active) and enforces full-width deck grid'
+);
+
+$check(
+    str_contains($rendered, 'data-history-scroll-cue="true"')
+    && str_contains($css, 'min-height: calc(100vh - var(--es-tl-sticky-top')
+    && str_contains($css, 'justify-content: center'),
+    'TL-17',
+    'section-timeline.php and styles.css vertically center sticky stage and render scroll cue'
+);
+
 echo "\nSummary: {$pass} passed, {$fail} failed\n";
 exit($fail > 0 ? 1 : 0);

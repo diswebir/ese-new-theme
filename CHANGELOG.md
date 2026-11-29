@@ -2,6 +2,17 @@
 
 تمامی تغییرات مهم و نسخه‌های منتشرشده قالب اختصاصی `ese-new-theme` در این فایل مستند می‌شوند.
 
+## [Unreleased]
+
+### ارتقای ماژولار برگه سوالات متداول (`/faq/`) و افزودن تب اختصاصی در تنظیمات قالب (`faq_page`)
+- ایجاد تمپلیت خودکار `page-faq.php` در ریشه قالب و بازنویسی `page-templates/page-faq.php` به ساختار ماژولار ۴ سکشنه در `SectionManager::getDefaultSections('faq')` (`hero`, `highlights`, `accordions`, `cta`) به همراه ۴ قطعه ماژولار در `template-parts/faq/section-*.php`.
+- افزودن تب اختصاصی `faq_page` («برگه سوالات متداول») در `inc/Admin/OptionsSchema.php` با ۵ زیرپنل، همگام‌سازی خودکار نمایش پنل‌ها در `bindSectionPanelDependencies()` و مقداردهی پیش‌فرض با ۲۰ پرسش و پاسخ واقعی در ۴ دسته‌بندی (`OptionsSchema::getDefaultFaqItems()`, `es_get_faq_page_data()`).
+- افزودن فایل‌های شرطی `assets/css/faq-page.css` و `assets/js/faq-page.js` در `inc/Core/AssetManager.php` (جستجوی زنده با نرمال‌سازی حروف فارسی/عربی، فیلتر دسته‌بندی سایدبار چسبان/تب، کارت‌های پرش موضوعی، باز/بستن همه، کپی لینک مستقیم و اسکرول با هش `#faq-q-*`).
+- افزودن محافظت غیرتخریبی برای اسلاگ `faq` در `inc/Integrations/Elementor.php` و همگام‌سازی اسکیمای `FAQPage` JSON-LD در `inc/SEO/SchemaManager.php` با تنظیمات قالب و افزودن تست `tests/FaqPageUpgradeTest.php`.
+
+### بازطراحی کارت CTA «طراحی و ساخت المان اختصاصی» صفحه اصلی (`section-products-featured`)
+- پیاده‌سازی طرح «ادیتوریال روشن» برای کارت CTA سفارشی‌سازی (`.ese-custom-cta` در `assets/css/woocommerce-custom.css`) بر اساس مکاگ UI انتخابی از سه طرح ارائه‌شده: بنتوی نامتقارن (کاشی شاخص بلند + سه کاشی پشته‌ای)، هایلایت ماژیکی سبز زیر خط دوم عنوان، دکمهٔ مشکی کپسولی با چیپ آیکون دایره‌ای سبز و لینک متنی زیرخط‌دار مشاوره. هماهنگ با اسکیل فونت و بریک‌پوینت‌های قالب (640/1200)، بدون تغییر ساختار HTML و با حفظ پاس کامل تست رگرسیون `HomepageUiPolishRegressionTest`.
+
 ## [2.6.0] - 2026-11-28 (تطبیق کامل با المنتور، اتصال ۱۰۰٪ تنظیمات ادمین و ارتقای سوئیت تست)
 
 ### ارتقای تجربه کاربری و انیمیشن تایم‌لاین تاریخچه صفحه اصلی (`section-timeline`)

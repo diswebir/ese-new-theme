@@ -145,6 +145,7 @@ class AssetManager {
              || $isProjects
              || is_front_page()
              || is_home()
+             || is_singular('post')
              || is_search()
              || is_archive();
 
@@ -158,6 +159,36 @@ class AssetManager {
                 ['erfansanat-styles'],
                 $wcCssVer
             );
+        }
+
+        // Enqueue dedicated FAQ page styles & interactive script conditionally
+        $isFaqPage = (function_exists('is_page') && is_page('faq'))
+            || (function_exists('is_page_template') && is_page_template('page-templates/page-faq.php'));
+
+        if ($isFaqPage) {
+            $faqCssFile = ERFAN_SANAT_DIR . '/assets/css/faq-page.css';
+            if (file_exists($faqCssFile)) {
+                wp_enqueue_style(
+                    'erfansanat-faq-page',
+                    ERFAN_SANAT_ASSETS . '/css/faq-page.css',
+                    ['erfansanat-styles'],
+                    (string) filemtime($faqCssFile)
+                );
+            }
+
+            $faqJsFile = ERFAN_SANAT_DIR . '/assets/js/faq-page.js';
+            if (file_exists($faqJsFile)) {
+                wp_enqueue_script(
+                    'erfansanat-faq-page',
+                    ERFAN_SANAT_ASSETS . '/js/faq-page.js',
+                    [],
+                    (string) filemtime($faqJsFile),
+                    [
+                        'strategy'  => 'defer',
+                        'in_footer' => true,
+                    ]
+                );
+            }
         }
 
         // Enqueue comment reply script when needed

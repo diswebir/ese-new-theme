@@ -60,6 +60,9 @@ $archiveDesc  = get_the_archive_description();
                 $arcProdStyle = function_exists('es_resolve_card_style')
                     ? es_resolve_card_style('archive_search_product_card_style', 'product_card_style', 'style-1')
                     : 'style-1';
+                $arcPostStyle = function_exists('es_resolve_card_style')
+                    ? es_resolve_card_style('archive_search_post_card_style', 'post_card_style', 'classic')
+                    : 'classic';
                 while (have_posts()) :
                     the_post();
                     $postType = get_post_type();
@@ -68,7 +71,7 @@ $archiveDesc  = get_the_archive_description();
                     } elseif ($postType === 'product' && function_exists('es_is_wc_active') && es_is_wc_active()) {
                         get_template_part('template-parts/cards/card-product', null, ['style' => $arcProdStyle]);
                     } else {
-                        get_template_part('template-parts/cards/card-post');
+                        get_template_part('template-parts/cards/card-post', null, ['style' => $arcPostStyle]);
                     }
                 endwhile;
                 ?>

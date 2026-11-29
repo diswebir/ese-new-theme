@@ -434,7 +434,7 @@ class Elementor {
                     $tpl         = (string) ($row['page_template'] ?? '');
                     $isSpecial   = isset($managedIdsById[$pid])
                         || ($tpl !== '' && str_starts_with($tpl, 'page-templates/'))
-                        || in_array($postName, ['about', 'licenses-and-honors'], true);
+                        || in_array($postName, ['about', 'licenses-and-honors', 'faq'], true);
 
                     if (!$isSpecial) {
                         continue;
@@ -660,7 +660,12 @@ class Elementor {
             $postId = function_exists('get_queried_object_id') ? (int) get_queried_object_id() : 0;
             if ($postId > 0) {
                 $assignedTpl = function_exists('get_post_meta') ? (string) get_post_meta($postId, '_wp_page_template', true) : '';
-                if ($assignedTpl !== '' && str_starts_with($assignedTpl, 'page-templates/')) {
+                if (
+                    $assignedTpl !== ''
+                    && str_starts_with($assignedTpl, 'page-templates/')
+                    && function_exists('get_theme_file_path')
+                    && file_exists(get_theme_file_path($assignedTpl))
+                ) {
                     return ['managed' => true, 'type' => 'custom_template', 'template' => $assignedTpl];
                 }
 
@@ -670,6 +675,9 @@ class Elementor {
                 }
                 if ($slug === 'licenses-and-honors') {
                     return ['managed' => true, 'type' => 'slug_template', 'template' => 'page-licenses-and-honors.php'];
+                }
+                if ($slug === 'faq') {
+                    return ['managed' => true, 'type' => 'slug_template', 'template' => 'page-faq.php'];
                 }
             }
         }

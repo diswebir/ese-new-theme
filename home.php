@@ -257,11 +257,29 @@ $slideCount = count($heroSlides);
 
             <!-- Posts Grid -->
             <?php if (have_posts()) : ?>
-                <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                <?php
+                $blogArchiveCardStyle = function_exists('es_resolve_card_style')
+                    ? es_resolve_card_style('blog_archive_card_style', 'post_card_style', 'classic')
+                    : 'classic';
+                $blogArchiveLayout = function_exists('es_opt') ? (string) es_opt('blog_archive_layout', 'grid') : 'grid';
+                $blogArchiveCols   = function_exists('es_opt') ? (int) es_opt('blog_archive_columns', 3) : 3;
+                $blogArchiveClasses = function_exists('es_blog_layout_classes')
+                    ? es_blog_layout_classes($blogArchiveLayout, $blogArchiveCols, 'archive')
+                    : 'ese-blog-layout ese-blog-layout--grid ese-blog-cols-3';
+                ?>
+                <div class="<?php echo esc_attr($blogArchiveClasses); ?>">
                     <?php
+                    $postIdx = 0;
                     while (have_posts()) :
                         the_post();
-                        get_template_part('template-parts/cards/card-post');
+                        $isFeatured = ($blogArchiveLayout === 'magazine' && $postIdx === 0);
+                        echo '<div class="ese-blog-item' . ($isFeatured ? ' ese-blog-item--featured' : '') . '">';
+                        get_template_part('template-parts/cards/card-post', null, [
+                            'style'    => $blogArchiveCardStyle,
+                            'featured' => $isFeatured,
+                        ]);
+                        echo '</div>';
+                        $postIdx++;
                     endwhile;
                     ?>
                 </div>

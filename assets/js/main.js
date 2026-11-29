@@ -3549,6 +3549,8 @@
     var h2HistProgBar = document.querySelector('[data-history-progress-bar="true"]');
     var h2HistRailFill = document.querySelector('[data-history-rail-fill="true"]');
     var h2HistStepLabel = document.querySelector('[data-history-step-label="true"]');
+    var h2HistCue = document.querySelector('[data-history-scroll-cue="true"]');
+    var h2HistCueText = document.querySelector('[data-history-scroll-cue-text="true"]');
     var h2CurrentIdx = 0;
     var h2ProgrammaticUntil = 0;
     var faNums = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
@@ -3598,7 +3600,7 @@
         if (siteHeader) {
           var headerStyle = window.getComputedStyle ? window.getComputedStyle(siteHeader) : null;
           if (headerStyle && (headerStyle.position === "fixed" || headerStyle.position === "sticky")) {
-            topOffset = Math.max(72, Math.min(124, Math.round(siteHeader.getBoundingClientRect().height) + 12));
+            topOffset = Math.max(68, Math.min(112, Math.round(siteHeader.getBoundingClientRect().height) + 8));
           }
         }
         h2StickyTopPx = topOffset;
@@ -3630,6 +3632,16 @@
         if (h2HistStepLabel) {
           h2HistStepLabel.textContent =
             "گام " + toFaNum(h2CurrentIdx + 1) + " از " + toFaNum(totalHistSteps) + " (سال " + activeYearText + ")";
+        }
+
+        if (h2HistCue) {
+          var isLastStep = h2CurrentIdx >= totalHistSteps - 1;
+          h2HistCue.setAttribute("data-is-last", isLastStep ? "true" : "false");
+          if (h2HistCueText) {
+            h2HistCueText.textContent = isLastStep
+              ? "پایان مسیر افتخارات — برای ادامه صفحه اسکرول کنید"
+              : "برای مشاهده سال بعدی اسکرول کنید";
+          }
         }
 
         if (!fromScroll) {
@@ -3895,6 +3907,121 @@
     }
   }
 
+  /* ───────────────────────────────────────────────
+     Blog Preview Horizontal Carousel Controller
+     ─────────────────────────────────────────────── */
+  function initBlogCarousels() {
+    var carousels = document.querySelectorAll('[data-blog-carousel="true"]');
+    if (!carousels || carousels.length === 0) return;
+
+    var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    for (var i = 0; i < carousels.length; i++) {
+      (function (root) {
+        var track = root.querySelector('[data-blog-carousel-track="true"]');
+        if (!track) return;
+
+        var prevBtn = root.querySelector('[data-blog-carousel-prev="true"]');
+        var nextBtn = root.querySelector('[data-blog-carousel-next="true"]');
+        var autoplay = root.getAttribute("data-autoplay") === "true" && !reduceMotion;
+        var timer = null;
+
+        function getStep() {
+          var firstItem = track.querySelector(".ese-blog-item");
+          if (!firstItem) return 320;
+          var style = window.getComputedStyle(track);
+          var gap = parseFloat(style.columnGap || style.gap || "16") || 16;
+          return firstItem.getBoundingClientRect().width + gap;
+        }
+
+        function isRtl() {
+          return window.getComputedStyle(track).direction === "rtl";
+        }
+
+        function stepNext(wrap) {
+          var step = getStep();
+          var rtl = isRtl();
+          var maxScroll = track.scrollWidth - track.clientWidth;
+          if (maxScroll <= 4) return;
+
+          if (wrap) {
+            var atEnd = rtl
+              ? Math.abs(track.scrollLeft) >= maxScroll - 8
+              : track.scrollLeft >= maxScroll - 8;
+            if (atEnd) {
+              track.scrollTo({ left: 0, behavior: reduceMotion ? "auto" : "smooth" });
+              return;
+            }
+          }
+
+          track.scrollBy({
+            left: rtl ? -step : step,
+            behavior: reduceMotion ? "auto" : "smooth",
+          });
+        }
+
+        function stepPrev() {
+          var step = getStep();
+          var rtl = isRtl();
+          var maxScroll = track.scrollWidth - track.clientWidth;
+          if (maxScroll <= 4) return;
+          var atStart = Math.abs(track.scrollLeft) <= 8;
+          if (atStart) {
+            track.scrollTo({
+              left: rtl ? -maxScroll : maxScroll,
+              behavior: reduceMotion ? "auto" : "smooth",
+            });
+            return;
+          }
+          track.scrollBy({
+            left: rtl ? step : -step,
+            behavior: reduceMotion ? "auto" : "smooth",
+          });
+        }
+
+        function stopAuto() {
+          if (timer) {
+            clearInterval(timer);
+            timer = null;
+          }
+        }
+
+        function startAuto() {
+          if (!autoplay) return;
+          stopAuto();
+          timer = setInterval(function () {
+            stepNext(true);
+          }, 5000);
+        }
+
+        if (nextBtn) {
+          nextBtn.addEventListener("click", function (e) {
+            e.preventDefault();
+            stepNext(true);
+            startAuto();
+          });
+        }
+
+        if (prevBtn) {
+          prevBtn.addEventListener("click", function (e) {
+            e.preventDefault();
+            stepPrev();
+            startAuto();
+          });
+        }
+
+        if (autoplay) {
+          root.addEventListener("mouseenter", stopAuto);
+          root.addEventListener("mouseleave", startAuto);
+          root.addEventListener("focusin", stopAuto);
+          root.addEventListener("focusout", startAuto);
+          root.addEventListener("touchstart", stopAuto, { passive: true });
+          startAuto();
+        }
+      })(carousels[i]);
+    }
+  }
+
   function initAll() {
     initNavbar();
     initMegaMenuAndSearch();
@@ -3909,6 +4036,7 @@
     initProductDetailAndFaqs();
     initPurchaseJourney();
     initBlogArchive();
+    initBlogCarousels();
     initRecruitmentTabs();
     initShareButtons();
   }

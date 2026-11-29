@@ -452,9 +452,12 @@ while (have_posts()) :
                 </div>
                 <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     <?php
+                    $singleRelPostStyle = function_exists('es_resolve_card_style')
+                        ? es_resolve_card_style('single_related_post_card_style', 'post_card_style', 'classic')
+                        : 'classic';
                     while ($relPosts->have_posts()) :
                         $relPosts->the_post();
-                        get_template_part('template-parts/cards/card-post');
+                        get_template_part('template-parts/cards/card-post', null, ['style' => $singleRelPostStyle]);
                     endwhile;
                     wp_reset_postdata();
                     ?>

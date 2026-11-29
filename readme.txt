@@ -42,6 +42,9 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 == Changelog ==
 
+= Unreleased =
+* بازطراحی بصری کارت CTA «طراحی و ساخت المان اختصاصی» در سکشن محصولات ویژه صفحه اصلی به سبک ادیتوریال روشن با بنتوی نامتقارن و دکمهٔ کپسولی (فقط CSS، بدون تغییر ساختار HTML).
+
 = 2.6.0 =
 * سازگاری کامل با Elementor و Elementor Pro Theme Builder (`es_elementor_do_location`، `elementor-compat.css` و محافظ شمارنده بازدید).
 * اتصال ۱۰۰٪ فیلدهای پنل تنظیمات ادمین (`OptionsSchema` شامل ۱۴ تب و ۵۰۰ فیلد) و افزودن کنترل ترتیب و نمایش سکشن‌های تمامی برگه‌ها و ووکامرس از پنل ادمین.

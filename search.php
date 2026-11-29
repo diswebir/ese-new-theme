@@ -66,6 +66,9 @@ $faTotal      = function_exists('es_fa_num') ? es_fa_num($totalResults) : (strin
                 $searchProjStyle = function_exists('es_resolve_card_style')
                     ? es_resolve_card_style('archive_search_project_card_style', 'project_card_style', 'card-1')
                     : 'card-1';
+                $searchPostStyle = function_exists('es_resolve_card_style')
+                    ? es_resolve_card_style('archive_search_post_card_style', 'post_card_style', 'classic')
+                    : 'classic';
                 while (have_posts()) :
                     the_post();
                     $postType = get_post_type();
@@ -74,7 +77,7 @@ $faTotal      = function_exists('es_fa_num') ? es_fa_num($totalResults) : (strin
                     } elseif ($postType === 'projects') {
                         get_template_part('template-parts/cards/card-project', null, ['style' => $searchProjStyle]);
                     } else {
-                        get_template_part('template-parts/cards/card-post');
+                        get_template_part('template-parts/cards/card-post', null, ['style' => $searchPostStyle]);
                     }
                 endwhile;
                 ?>

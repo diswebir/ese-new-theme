@@ -132,25 +132,25 @@ $milestones = [
 $totalMilestones = count($milestones);
 $assetFn         = function_exists('es_asset') ? 'es_asset' : static fn(string $p): string => $p;
 ?>
-<section id="company-history" data-history-scroll-track="true" data-history-total="<?php echo esc_attr((string) $totalMilestones); ?>" aria-label="تاریخچه شرکت دانش‌بنیان عرفان صنعت اصفهان" class="es-tl-section relative mx-auto max-w-[1300px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-    <div class="mx-auto flex max-w-2xl flex-col items-center gap-3 text-center">
-        <div data-history-reveal="0">
-            <div class="inline-flex items-center gap-2 text-xs font-extrabold tracking-wide text-emerald-700 sm:text-[13px]">
-                <span aria-hidden="true" class="h-3.5 w-1 rounded-full bg-emerald-600"></span>
-                <span><?php echo esc_html($timelineKicker); ?></span>
+<section id="company-history" data-history-scroll-track="true" data-history-total="<?php echo esc_attr((string) $totalMilestones); ?>" aria-label="تاریخچه شرکت دانش‌بنیان عرفان صنعت اصفهان" class="es-tl-section relative mx-auto max-w-[1300px] px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-4">
+    <div data-history-runway="true" class="es-tl-runway">
+        <div data-history-sticky="true" data-history-stage="true" class="es-tl-sticky">
+            <div class="mx-auto flex max-w-2xl flex-col items-center gap-2 text-center">
+                <div data-history-reveal="0">
+                    <div class="inline-flex items-center gap-2 text-xs font-extrabold tracking-wide text-emerald-700 sm:text-[13px]">
+                        <span aria-hidden="true" class="h-3.5 w-1 rounded-full bg-emerald-600"></span>
+                        <span><?php echo esc_html($timelineKicker); ?></span>
+                    </div>
+                </div>
+                <div data-history-reveal="1">
+                    <h2 class="text-2xl font-black leading-[1.32] tracking-tight text-slate-900 [text-wrap:balance] sm:text-3xl lg:text-[2.25rem]"><?php echo wp_kses_post($timelineTitle); ?></h2>
+                </div>
+                <div data-history-reveal="2">
+                    <p class="text-sm leading-7 font-medium text-slate-600 sm:text-[15px] sm:leading-8"><?php echo esc_html($timelineDesc); ?></p>
+                </div>
             </div>
-        </div>
-        <div data-history-reveal="1">
-            <h2 class="text-2xl font-black leading-[1.32] tracking-tight text-slate-900 [text-wrap:balance] sm:text-3xl lg:text-[2.25rem]"><?php echo wp_kses_post($timelineTitle); ?></h2>
-        </div>
-        <div data-history-reveal="2">
-            <p class="text-sm leading-7 font-medium text-slate-600 sm:text-[15px] sm:leading-8"><?php echo esc_html($timelineDesc); ?></p>
-        </div>
-    </div>
 
-    <div data-history-runway="true" class="es-tl-runway mt-8">
-        <div data-history-sticky="true" data-history-stage="true" data-history-reveal="3" class="es-tl-sticky">
-            <div class="es-tl-nav-card rounded-3xl p-3.5 sm:p-5">
+            <div data-history-reveal="3" class="es-tl-nav-card mt-5 rounded-3xl p-3.5 sm:p-4">
                 <div class="mb-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
                     <div class="flex items-center gap-2 text-xs font-extrabold text-slate-700">
                         <span class="es-tl-pulse-dot" aria-hidden="true"></span>
@@ -198,10 +198,10 @@ $assetFn         = function_exists('es_asset') ? 'es_asset' : static fn(string $
                 </div>
             </div>
 
-            <div class="es-tl-deck mt-5" data-dir="next">
+            <div data-history-reveal="4" class="es-tl-deck mt-4" data-dir="next">
                 <?php foreach ($milestones as $idx => $m) :
                     $isFirst    = ($idx === 0);
-                    $panelClass = 'es-tl-panel card-light items-center gap-6 rounded-3xl p-6 sm:p-8 lg:grid lg:grid-cols-12 lg:gap-10';
+                    $panelClass = 'es-tl-panel card-light items-center gap-6 rounded-3xl p-5 sm:p-7 lg:grid lg:grid-cols-12 lg:gap-10';
                     if ($isFirst) {
                         $panelClass .= ' is-active';
                     }
@@ -288,6 +288,13 @@ $assetFn         = function_exists('es_asset') ? 'es_asset' : static fn(string $
                     </div>
                 </div>
                 <?php endforeach; ?>
+            </div>
+
+            <div data-history-scroll-cue="true" data-is-last="false" class="es-tl-scroll-cue mt-4 hidden lg:flex items-center justify-center gap-2 text-xs font-bold text-slate-400">
+                <span data-history-scroll-cue-text="true">برای مشاهده سال بعدی اسکرول کنید</span>
+                <span class="es-tl-cue-arrow inline-flex h-6 w-6 items-center justify-center rounded-full border border-slate-200/80 bg-white/80 text-emerald-700" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                </span>
             </div>
         </div>
     </div>

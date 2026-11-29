@@ -3378,13 +3378,271 @@ section#home {
     margin-top: 0.1rem;
 }
 
+/* ==========================================================================
+   Homepage Featured Products — Custom Design Asymmetric Notch Bento CTA (.ese-custom-cta)
+   ========================================================================== */
+.ese-custom-cta {
+    height: 100%;
+    min-height: 295px;
+    background: #ffffff;
+    border-radius: 1.6rem;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow: 0 8px 24px -16px rgba(15, 23, 42, 0.14);
+    padding: 0.75rem;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.ese-custom-cta:hover {
+    transform: translateY(-4px);
+    border-color: rgba(5, 150, 105, 0.35);
+    box-shadow: 0 18px 36px -18px rgba(5, 150, 105, 0.22);
+}
+
+@media (min-width: 640px) {
+    .ese-custom-cta {
+        grid-template-columns: 1.05fr 1.05fr;
+        gap: 1.15rem;
+    }
+}
+
+.ese-custom-cta__content {
+    padding: 0.65rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.9rem;
+}
+
+.ese-custom-cta__kicker-row {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+.ese-custom-cta__kicker-ico {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.7rem;
+    background: #ecfdf5;
+    color: #047857;
+    display: grid;
+    place-items: center;
+}
+
+.ese-custom-cta__kicker {
+    font-size: 0.74rem;
+    font-weight: 900;
+    color: #047857;
+}
+
+.ese-custom-cta__title {
+    margin: 0.75rem 0 0;
+    font-size: 1.12rem;
+    font-weight: 900;
+    line-height: 1.42;
+    color: #0f172a;
+}
+
+@media (min-width: 640px) {
+    .ese-custom-cta__title {
+        font-size: 1.28rem;
+    }
+}
+
+.ese-custom-cta__title span {
+    display: block;
+    color: #047857;
+}
+
+.ese-custom-cta__desc {
+    margin: 0.45rem 0 0;
+    font-size: 0.76rem;
+    line-height: 1.75;
+    color: #64748b;
+    font-weight: 500;
+}
+
+.ese-custom-cta__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    padding-top: 0.75rem;
+    border-top: 1px dashed #e2e8f0;
+}
+
+.ese-custom-cta__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.55rem 1rem 0.55rem 0.55rem;
+    border-radius: 0.9rem;
+    background: #047857;
+    color: #ffffff;
+    font-size: 0.76rem;
+    font-weight: 900;
+    text-decoration: none;
+    transition: background-color 0.25s ease;
+}
+
+.ese-custom-cta__btn:hover {
+    background: #065f46;
+}
+
+.ese-custom-cta__btn-orb {
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 0.6rem;
+    background: rgba(255, 255, 255, 0.16);
+    display: grid;
+    place-items: center;
+}
+
+.ese-custom-cta__trust {
+    font-size: 0.69rem;
+    font-weight: 700;
+    color: #64748b;
+}
+
+.ese-custom-cta__stage {
+    position: relative;
+    border-radius: 1.25rem;
+    background: linear-gradient(155deg, #f0fdf6 0%, #e4f8ed 100%);
+    border: 1px solid rgba(5, 150, 105, 0.14);
+    padding: 2.3rem 0.85rem 0.85rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.55rem;
+    overflow: hidden;
+}
+
+.ese-custom-cta__notch {
+    position: absolute;
+    top: 0;
+    right: 0;
+    background: #ffffff;
+    color: #047857;
+    font-size: 0.69rem;
+    font-weight: 900;
+    padding: 0.34rem 0.85rem;
+    border-bottom-left-radius: 0.95rem;
+    border-bottom: 1px solid rgba(5, 150, 105, 0.12);
+    border-left: 1px solid rgba(5, 150, 105, 0.12);
+}
+
+.ese-custom-cta__lead-card {
+    background: #ffffff;
+    border-radius: 0.95rem;
+    border: 1px solid rgba(5, 150, 105, 0.14);
+    padding: 0.72rem 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    box-shadow: 0 4px 12px -8px rgba(15, 23, 42, 0.1);
+}
+
+.ese-custom-cta__lead-left {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.ese-custom-cta__lead-ico {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.65rem;
+    background: #ecfdf5;
+    color: #047857;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+
+.ese-custom-cta__lead-title {
+    font-size: 0.76rem;
+    font-weight: 900;
+    color: #0f172a;
+}
+
+.ese-custom-cta__lead-sub {
+    font-size: 0.67rem;
+    font-weight: 600;
+    color: #64748b;
+    margin-top: 0.1rem;
+}
+
+.ese-custom-cta__code {
+    font-family: ui-monospace, monospace;
+    font-size: 0.66rem;
+    font-weight: 900;
+    color: #047857;
+    background: #ecfdf5;
+    padding: 0.22rem 0.5rem;
+    border-radius: 0.5rem;
+    flex-shrink: 0;
+}
+
+.ese-custom-cta__pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+}
+
+.ese-custom-cta__mini {
+    background: #ffffff;
+    border-radius: 0.95rem;
+    border: 1px solid rgba(5, 150, 105, 0.12);
+    padding: 0.68rem 0.75rem;
+}
+
+.ese-custom-cta__mini strong {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 900;
+    color: #047857;
+}
+
+.ese-custom-cta__mini span {
+    display: block;
+    font-size: 0.67rem;
+    font-weight: 700;
+    color: #475569;
+    margin-top: 0.15rem;
+}
+
+.ese-custom-cta__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: #065f46;
+    padding-top: 0.2rem;
+}
+
+.ese-custom-cta__bar i {
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background: #10b981;
+    flex-shrink: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .ese-sku-copy-btn,
     .ese-pdp-cta,
     .ese-pdp-cta-arrow,
     .ese-pdp-split-link,
     .ese-pdp-dock-item,
-    .ese-pdp-dock-ico {
+    .ese-pdp-dock-ico,
+    .ese-custom-cta,
+    .ese-custom-cta__btn {
         transition-duration: 0.01ms !important;
     }
 }

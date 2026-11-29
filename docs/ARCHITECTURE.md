@@ -38,12 +38,13 @@
 ## ۳. اسکیمای تنظیمات و مدیریت سکشن‌ها
 
 - **کلید واحد ذخیره در `wp_options`:** `ese_theme_options` (با میگریشن یک‌باره خودکار از `erfansanat_theme_options`).
-- **۱۴ تب تعریف‌شده در `OptionsSchema.php`:**
-  `general`، `typography`، `header`، `menus_mega`، `sections_order`، `home_content`، `singles`، `woocommerce`، `pages`، `about_page`، `licenses_page`، `footer`، `seo_scripts`، `more_settings`
-- **۲۵ سکشن ثبت‌شده در `SectionManager.php`:**
+- **۱۵ تب تعریف‌شده در `OptionsSchema.php`:**
+  `general`، `typography`، `header`، `menus_mega`، `sections_order`، `home_content`، `singles`، `woocommerce`، `pages`، `about_page`، `licenses_page`، `faq_page`، `footer`، `seo_scripts`، `more_settings`
+- **۲۹ سکشن ثبت‌شده در `SectionManager.php`:**
   - صفحه اصلی (`home`): ۱۵ سکشن در `template-parts/home/section-*.php`
   - برگه درباره ما (`about`): ۵ سکشن در `template-parts/about/section-*.php`
   - برگه مجوزها و افتخارات (`licenses`): ۵ سکشن در `template-parts/licenses/section-*.php`
+  - برگه سوالات متداول (`faq`): ۴ سکشن در `template-parts/faq/section-*.php`
 
 ---
 
@@ -96,4 +97,4 @@
 - `contact.php` (و alias قدیمی `page-contact.php`)
 - `page-about.php` (به‌علاوه `page-about.php` در ریشه برای اسلاگ `/about/`)
 - `page-licenses.php` (به‌علاوه `page-licenses-and-honors.php` در ریشه برای اسلاگ `/licenses-and-honors/`)
-- `page-faq.php`، `page-services.php`، `page-warranty.php`، `page-recruitment.php`، `page-landing-arya.php`
+- `page-faq.php` (به‌علاوه `page-faq.php` در ریشه برای اسلاگ `/faq/`)، `page-services.php`، `page-warranty.php`، `page-recruitment.php`، `page-landing-arya.php`

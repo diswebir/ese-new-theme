@@ -200,6 +200,30 @@ if (!function_exists('es_resolve_card_style')) {
     }
 }
 
+if (!function_exists('es_blog_layout_classes')) {
+    /**
+     * Build validated CSS container classes for blog listing layouts.
+     *
+     * @param string     $layout  grid|carousel|masonry|magazine
+     * @param int|string $columns 2|3|4
+     * @param string     $context home|archive
+     * @return string
+     */
+    function es_blog_layout_classes(string $layout = 'grid', int|string $columns = 4, string $context = 'home'): string {
+        $allowedLayouts = $context === 'archive'
+            ? ['grid', 'masonry', 'magazine']
+            : ['grid', 'carousel', 'masonry', 'magazine'];
+        if (!in_array($layout, $allowedLayouts, true)) {
+            $layout = 'grid';
+        }
+        $cols = (int) $columns;
+        if (!in_array($cols, [2, 3, 4], true)) {
+            $cols = $context === 'archive' ? 3 : 4;
+        }
+        return 'ese-blog-layout ese-blog-layout--' . $layout . ' ese-blog-cols-' . $cols;
+    }
+}
+
 if (!function_exists('es_is_on')) {
     /**
      * Check if a toggle option is enabled (true/1).
@@ -1443,5 +1467,87 @@ if (!function_exists('es_elementor_do_location')) {
         }
 
         return (bool) elementor_theme_do_location($location);
+    }
+}
+
+if (!function_exists('es_get_faq_page_data')) {
+    /**
+     * Load, normalize, and group FAQ page items by category from Theme Options
+     * with fallback to the 20 default company FAQ items.
+     *
+     * @return array{
+     *     categories: array<string, array{
+     *         key: string,
+     *         title: string,
+     *         count: int,
+     *         items: array<int, array{id: string, index: int, q: string, a: string, category: string, cat_key: string}>
+     *     }>,
+     *     total_items: int,
+     *     total_categories: int,
+     *     flat_items: array<int, array{id: string, index: int, q: string, a: string, category: string, cat_key: string}>
+     * }
+     */
+    function es_get_faq_page_data(): array {
+        $rows = function_exists('es_rows') ? es_rows('faq_page_items') : [];
+        if (empty($rows) && class_exists('\ErfanSanat\Theme\Admin\OptionsSchema')) {
+            $rows = \ErfanSanat\Theme\Admin\OptionsSchema::getDefaultFaqItems();
+        }
+
+        $categories  = [];
+        $flatItems   = [];
+        $catLookup   = [];
+        $catIndex    = 0;
+        $globalIndex = 0;
+
+        foreach ($rows as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            $question = trim((string) ($row['question'] ?? ''));
+            $answer   = trim((string) ($row['answer'] ?? ''));
+            if ($question === '' || $answer === '') {
+                continue;
+            }
+
+            $catTitle = trim((string) ($row['category'] ?? ''));
+            if ($catTitle === '') {
+                $catTitle = __('سوالات متداول', 'erfansanat');
+            }
+
+            if (!isset($catLookup[$catTitle])) {
+                $catIndex++;
+                $catKey = 'faq-cat-' . $catIndex;
+                $catLookup[$catTitle] = $catKey;
+                $categories[$catKey] = [
+                    'key'   => $catKey,
+                    'title' => $catTitle,
+                    'count' => 0,
+                    'items' => [],
+                ];
+            } else {
+                $catKey = $catLookup[$catTitle];
+            }
+
+            $globalIndex++;
+            $item = [
+                'id'       => 'faq-q-' . $globalIndex,
+                'index'    => $globalIndex,
+                'q'        => $question,
+                'a'        => $answer,
+                'category' => $catTitle,
+                'cat_key'  => $catKey,
+            ];
+
+            $categories[$catKey]['items'][] = $item;
+            $categories[$catKey]['count']++;
+            $flatItems[] = $item;
+        }
+
+        return [
+            'categories'       => $categories,
+            'total_items'      => count($flatItems),
+            'total_categories' => count($categories),
+            'flat_items'       => $flatItems,
+        ];
     }
 }

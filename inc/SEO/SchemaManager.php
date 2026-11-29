@@ -600,10 +600,32 @@ class SchemaManager {
         }
 
         if ($isFaqPage) {
-            $postFaq = get_post_meta($postId, 'faq', true);
-            if (is_array($postFaq) && !empty($postFaq)) {
-                $rawFaq = $postFaq;
-            } else {
+            if (function_exists('es_get_faq_page_data')) {
+                $faqData = es_get_faq_page_data();
+                if (!empty($faqData['flat_items'])) {
+                    $rawFaq = array_map(
+                        static fn(array $item): array => [
+                            'question' => $item['q'],
+                            'answer'   => $item['a'],
+                        ],
+                        $faqData['flat_items']
+                    );
+                }
+            } elseif (function_exists('es_rows')) {
+                $optFaq = es_rows('faq_page_items');
+                if (!empty($optFaq)) {
+                    $rawFaq = $optFaq;
+                }
+            }
+
+            if (empty($rawFaq)) {
+                $postFaq = get_post_meta($postId, 'faq', true);
+                if (is_array($postFaq) && !empty($postFaq)) {
+                    $rawFaq = $postFaq;
+                }
+            }
+
+            if (empty($rawFaq)) {
                 $rawFaq = [
                     ['name_question' => 'شرکت دانش‌بنیان عرفان صنعت اصفهان در چه زمینه‌ای فعالیت می‌کند؟', 'answer_question' => 'طراحی، مهندسی و تولید تجهیزات نورپردازی پیشرفته شهری، صنعتی و سیستم‌های هوشمند کنترل روشنایی.'],
                     ['name_question' => 'آیا محصولات شامل گارانتی تعویض هستند؟', 'answer_question' => 'بله، تمامی محصولات تولیدی عرفان صنعت دارای ۲۴ ماه گارانتی تعویض و ۵ سال خدمات پس از فروش می‌باشند.'],
