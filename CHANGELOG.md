@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+### بازطراحی کامل سکشن خدمات صفحه اصلی به اسلایدر تعاملی «لایت پریمیوم» با کنترل کامل از پنل ادمین (`section-services`)
+- بازنویسی `template-parts/home/section-services.php` از ساختار آکاردئونی قبلی به اسلایدر تعاملی تم روشن (طرح برگزیده از مکاگ ۳گانه): لیست تب‌های خدمات با نشانگر لبه، توضیح بسط‌شونده، نوار پیشرفت اسلاید خودکار، پیش‌نمایش تصویری با کراس‌فید و زوم نرم، کپشن شیشه‌ای، شمارنده فارسی، نقطه‌های همگام و توقف اسلاید خودکار با هاور؛ سازگار با `prefers-reduced-motion` (اسلاید خودکار غیرفعال می‌شود).
+- افزودن فایل اختصاصی `assets/css/home-services.css` (اسکوپ‌شده زیر `.es-svc`) با enqueue شرطی در `inc/Core/AssetManager.php` فقط برای صفحه اصلی و جایگزینی منطق آکاردئون با کنترلر اسلایدر (`initHomeServices`) در `assets/js/main.js`؛ سکشن بدون قاب کارت و با پس‌زمینه شفاف روی پس‌زمینه اصلی صفحه نشسته است.
+- افزودن کنترل‌های پنل ادمین در `inc/Admin/OptionsSchema.php` (پنل «۹. محتوای خدمات»): فیلد تکرارشونده `services_items` (عنوان، آیکون از ۷ آیکون SVG، توضیحات، تصویر اسلاید) با مقادیر پیش‌فرض ۵ خدمت فعلی، به‌همراه کلید `services_autoplay` و اسلایدر `services_autoplay_speed` (۳۰۰۰ تا ۱۲۰۰۰ میلی‌ثانیه)؛ سرتیترها همان کلیدهای قبلی `services_kicker/services_title/services_desc` باقی مانده‌اند تا نگاشت Visual Site Studio دست‌نخورده بماند.
+- سوئیت تست کامل (۶۶/۶۶) و `node --check` پاس؛ مکاگ موقت انتخاب طرح حذف شد.
+
 ### ارتقای ماژولار برگه سوالات متداول (`/faq/`) و افزودن تب اختصاصی در تنظیمات قالب (`faq_page`)
 - ایجاد تمپلیت خودکار `page-faq.php` در ریشه قالب و بازنویسی `page-templates/page-faq.php` به ساختار ماژولار ۴ سکشنه در `SectionManager::getDefaultSections('faq')` (`hero`, `highlights`, `accordions`, `cta`) به همراه ۴ قطعه ماژولار در `template-parts/faq/section-*.php`.
 - افزودن تب اختصاصی `faq_page` («برگه سوالات متداول») در `inc/Admin/OptionsSchema.php` با ۵ زیرپنل، همگام‌سازی خودکار نمایش پنل‌ها در `bindSectionPanelDependencies()` و مقداردهی پیش‌فرض با ۲۰ پرسش و پاسخ واقعی در ۴ دسته‌بندی (`OptionsSchema::getDefaultFaqItems()`, `es_get_faq_page_data()`).

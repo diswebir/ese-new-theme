@@ -39,7 +39,7 @@
 
     // 1. Live Search Modal / Header Handling
     function initLiveSearch() {
-        const searchInputs = document.querySelectorAll('input[type="text"][name="s"], #product-sidebar-search');
+        const searchInputs = document.querySelectorAll('input[type="text"][name="s"]');
 
         searchInputs.forEach(input => {
             input.addEventListener('input', debounce(function() {
@@ -68,24 +68,116 @@
         });
     }
 
-    // 2. Archive Filters (Products)
+    // 2. Archive Filters (Products — Full-Catalog AJAX + Server Pagination Preservation)
     function initProductFilters() {
         const archiveContainer = document.querySelector('[data-products-archive="true"]');
         if (!archiveContainer) return;
 
-        const gridContainer       = archiveContainer.querySelector('.grid.grid-cols-1');
-        const paginationContainer = archiveContainer.querySelector('.navigation.pagination')
-            ? archiveContainer.querySelector('.navigation.pagination').parentElement
-            : archiveContainer.querySelector('[data-products-pagination="true"]');
-        const countSpan           = document.querySelector('[data-product-count="true"]');
-        const searchInput         = document.querySelector('#product-sidebar-search');
+        const gridContainer       = archiveContainer.querySelector('[data-product-grid="true"]');
+        const paginationContainer = archiveContainer.querySelector('[data-products-pagination="true"]');
+        const emptyState          = archiveContainer.querySelector('[data-product-empty="true"]');
+        const countBadges         = archiveContainer.querySelectorAll('[data-product-count="true"]');
+        const searchInputs        = archiveContainer.querySelectorAll('[data-product-search="true"]');
+        const purchaseBtns        = archiveContainer.querySelectorAll('[data-product-purchase-mode]');
+        const priceSliders        = archiveContainer.querySelectorAll('[data-product-price-range="true"]');
+        const priceLabels         = archiveContainer.querySelectorAll('[data-product-price-label="true"]');
+        const ipSelects           = archiveContainer.querySelectorAll('[data-product-ip-filter="true"]');
+        const voltageSelects      = archiveContainer.querySelectorAll('[data-product-voltage-filter="true"]');
+        const sortSelect          = archiveContainer.querySelector('[data-product-sort="true"]');
+        const clearBtns           = archiveContainer.querySelectorAll('[data-product-clear-filters="true"]');
 
-        function fetchFilteredProducts(params) {
+        const perPage           = parseInt(archiveContainer.getAttribute('data-per-page') || (paginationContainer ? paginationContainer.getAttribute('data-per-page') || '9' : '9'), 10) || 9;
+        const sliderMax         = parseInt(archiveContainer.getAttribute('data-slider-max') || '15000000', 10) || 15000000;
+        const archiveCategory   = archiveContainer.getAttribute('data-archive-category') || '';
+        const initialCountValue = archiveContainer.getAttribute('data-total-count') || (countBadges.length ? countBadges[0].textContent : '0');
+
+        const initialGridNodes       = gridContainer ? Array.from(gridContainer.childNodes).map(n => n.cloneNode(true)) : [];
+        const initialPaginationNodes = paginationContainer ? Array.from(paginationContainer.childNodes).map(n => n.cloneNode(true)) : [];
+
+        let currentSearch       = '';
+        let currentPurchaseMode = 'all';
+        let currentMaxPrice     = sliderMax;
+        let currentIp           = 'all';
+        let currentVoltage      = 'all';
+        let currentSort         = 'default';
+        let requestSeq          = 0;
+
+        function formatPriceText(val) {
+            if (val >= sliderMax) return 'همه قیمت‌ها';
+            if (val >= 1000000000) {
+                const billion = val / 1000000000;
+                return 'تا ' + (Number.isInteger(billion) ? billion : billion.toFixed(1)) + ' میلیارد تومان';
+            }
+            const million = val / 1000000;
+            const formatted = Number.isInteger(million) ? million : million.toFixed(1);
+            return 'تا ' + formatted + ' میلیون تومان';
+        }
+
+        function hasActiveFilters() {
+            return (
+                currentSearch.trim() !== '' ||
+                currentPurchaseMode !== 'all' ||
+                currentMaxPrice < sliderMax ||
+                currentIp !== 'all' ||
+                currentVoltage !== 'all' ||
+                currentSort !== 'default'
+            );
+        }
+
+        function syncClearButtonVisibility() {
+            const showClear = (
+                currentSearch.trim() !== '' ||
+                currentPurchaseMode !== 'all' ||
+                currentMaxPrice < sliderMax ||
+                currentIp !== 'all' ||
+                currentVoltage !== 'all'
+            );
+            clearBtns.forEach(btn => {
+                btn.classList.toggle('hidden', !showClear);
+                btn.classList.toggle('inline-flex', showClear);
+            });
+        }
+
+        function restoreInitialServerState() {
+            requestSeq++;
+            if (gridContainer) {
+                gridContainer.replaceChildren(...initialGridNodes.map(n => n.cloneNode(true)));
+                gridContainer.classList.remove('hidden');
+                gridContainer.style.opacity = '1';
+            }
+            if (paginationContainer) {
+                paginationContainer.replaceChildren(...initialPaginationNodes.map(n => n.cloneNode(true)));
+                paginationContainer.classList.remove('hidden');
+            }
+            if (emptyState) {
+                emptyState.classList.add('hidden');
+            }
+            countBadges.forEach(badge => {
+                badge.textContent = initialCountValue;
+            });
+            syncClearButtonVisibility();
+        }
+
+        function fetchFilteredProducts(paged) {
+            syncClearButtonVisibility();
+
+            if (!hasActiveFilters()) {
+                restoreInitialServerState();
+                return;
+            }
+
+            const seq = ++requestSeq;
             const formData = new FormData();
             formData.append('action', 'es_filter_products');
-            if (params.category) formData.append('category', params.category);
-            if (params.s) formData.append('s', params.s);
-            if (params.paged) formData.append('paged', params.paged);
+            formData.append('paged', String(paged || 1));
+            formData.append('per_page', String(perPage));
+            if (archiveCategory) formData.append('category', archiveCategory);
+            if (currentSearch.trim() !== '') formData.append('s', currentSearch.trim());
+            formData.append('purchase_mode', currentPurchaseMode);
+            if (currentMaxPrice < sliderMax) formData.append('max_price', String(currentMaxPrice));
+            if (currentIp !== 'all') formData.append('ip', currentIp);
+            if (currentVoltage !== 'all') formData.append('voltage', currentVoltage);
+            formData.append('sort', currentSort);
             if (nonce) formData.append('nonce', nonce);
 
             if (gridContainer) gridContainer.style.opacity = '0.5';
@@ -96,38 +188,137 @@
             })
             .then(res => res.json())
             .then(data => {
+                if (seq !== requestSeq) return;
                 if (gridContainer) gridContainer.style.opacity = '1';
-                if (data.success && data.data) {
-                    if (gridContainer) {
-                        const nodes = sanitizeAndParseNodes(data.data.html || '');
-                        gridContainer.replaceChildren(...nodes);
-                    }
-                    if (paginationContainer) {
-                        const pagNodes = sanitizeAndParseNodes(data.data.pagination || '');
-                        paginationContainer.replaceChildren(...pagNodes);
-                    }
-                    if (countSpan) countSpan.textContent = data.data.count;
+                if (!data || !data.success || !data.data) return;
 
-                    // Update URL without refresh
-                    if (params.updateUrl !== false) {
-                        const url = new URL(window.location);
-                        if (params.s) url.searchParams.set('s', params.s);
-                        else url.searchParams.delete('s');
-                        window.history.pushState({}, '', url);
-                    }
+                const totalCount = parseInt(data.data.count || 0, 10);
+                countBadges.forEach(badge => {
+                    badge.textContent = String(totalCount);
+                });
+
+                if (gridContainer) {
+                    const nodes = sanitizeAndParseNodes(data.data.html || '');
+                    gridContainer.replaceChildren(...nodes);
+                    gridContainer.classList.toggle('hidden', totalCount === 0);
+                }
+
+                if (emptyState) {
+                    emptyState.classList.toggle('hidden', totalCount !== 0);
+                }
+
+                if (paginationContainer) {
+                    const pagHtml = data.data.pagination || '';
+                    const pagNodes = sanitizeAndParseNodes(pagHtml);
+                    paginationContainer.replaceChildren(...pagNodes);
+                    paginationContainer.classList.toggle('hidden', pagNodes.length === 0);
                 }
             })
             .catch(err => {
+                if (seq !== requestSeq) return;
                 if (gridContainer) gridContainer.style.opacity = '1';
                 console.error('Filter error:', err);
             });
         }
 
-        if (searchInput) {
-            searchInput.addEventListener('input', debounce(function() {
-                fetchFilteredProducts({ s: this.value.trim() });
-            }, 400));
+        const debouncedFetch = debounce(function() {
+            fetchFilteredProducts(1);
+        }, 300);
+
+        function updatePurchaseButtons(mode) {
+            currentPurchaseMode = mode;
+            purchaseBtns.forEach(btn => {
+                const isActive = (btn.getAttribute('data-product-purchase-mode') === mode);
+                btn.classList.toggle('is-active', isActive);
+                btn.classList.toggle('bg-emerald-700', isActive);
+                btn.classList.toggle('text-white', isActive);
+                btn.classList.toggle('shadow-xs', isActive);
+                btn.classList.toggle('text-slate-600', !isActive);
+                btn.classList.toggle('hover:text-slate-900', !isActive);
+                btn.classList.toggle('hover:bg-white/60', !isActive);
+            });
         }
+
+        purchaseBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const mode = this.getAttribute('data-product-purchase-mode') || 'all';
+                updatePurchaseButtons(mode);
+                fetchFilteredProducts(1);
+            });
+        });
+
+        searchInputs.forEach(input => {
+            input.addEventListener('input', function() {
+                currentSearch = this.value || '';
+                searchInputs.forEach(other => {
+                    if (other !== input) other.value = currentSearch;
+                });
+                debouncedFetch();
+            });
+        });
+
+        priceSliders.forEach(slider => {
+            slider.addEventListener('input', function() {
+                const val = parseInt(this.value || String(sliderMax), 10);
+                currentMaxPrice = isNaN(val) ? sliderMax : val;
+                priceSliders.forEach(other => {
+                    if (other !== slider) other.value = String(currentMaxPrice);
+                });
+                const labelText = formatPriceText(currentMaxPrice);
+                priceLabels.forEach(label => {
+                    label.textContent = labelText;
+                });
+                debouncedFetch();
+            });
+        });
+
+        ipSelects.forEach(select => {
+            select.addEventListener('change', function() {
+                currentIp = this.value || 'all';
+                ipSelects.forEach(other => {
+                    if (other !== select) other.value = currentIp;
+                });
+                fetchFilteredProducts(1);
+            });
+        });
+
+        voltageSelects.forEach(select => {
+            select.addEventListener('change', function() {
+                currentVoltage = this.value || 'all';
+                voltageSelects.forEach(other => {
+                    if (other !== select) other.value = currentVoltage;
+                });
+                fetchFilteredProducts(1);
+            });
+        });
+
+        if (sortSelect) {
+            sortSelect.addEventListener('change', function() {
+                currentSort = this.value || 'default';
+                fetchFilteredProducts(1);
+            });
+        }
+
+        clearBtns.forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                currentSearch       = '';
+                currentPurchaseMode = 'all';
+                currentMaxPrice     = sliderMax;
+                currentIp           = 'all';
+                currentVoltage      = 'all';
+                currentSort         = 'default';
+
+                searchInputs.forEach(input => { input.value = ''; });
+                priceSliders.forEach(slider => { slider.value = String(sliderMax); });
+                priceLabels.forEach(label => { label.textContent = 'همه قیمت‌ها'; });
+                ipSelects.forEach(select => { select.value = 'all'; });
+                voltageSelects.forEach(select => { select.value = 'all'; });
+                if (sortSelect) sortSelect.value = 'default';
+                updatePurchaseButtons('all');
+                restoreInitialServerState();
+            });
+        });
 
         if (paginationContainer) {
             paginationContainer.addEventListener('click', function(e) {
@@ -137,11 +328,8 @@
                 const match = href.match(/#page-(\d+)/);
                 if (match) {
                     e.preventDefault();
-                    fetchFilteredProducts({
-                        s: searchInput ? searchInput.value.trim() : '',
-                        paged: parseInt(match[1], 10),
-                        updateUrl: false,
-                    });
+                    fetchFilteredProducts(parseInt(match[1], 10));
+                    archiveContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }
             });
         }

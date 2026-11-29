@@ -540,6 +540,36 @@
             }
         });
 
+        function serializeOptionsToJson($targetForm) {
+            var params = $targetForm.serializeArray();
+            var root = {};
+            for (var i = 0; i < params.length; i++) {
+                var name = params[i].name;
+                if (name.indexOf('es_options[') !== 0) {
+                    continue;
+                }
+                var path = [];
+                var re = /\[([^\]]*)\]/g;
+                var m;
+                while ((m = re.exec(name)) !== null) {
+                    path.push(m[1]);
+                }
+                if (!path.length) {
+                    continue;
+                }
+                var cur = root;
+                for (var j = 0; j < path.length - 1; j++) {
+                    var seg = path[j];
+                    if (!cur[seg] || typeof cur[seg] !== 'object' || Array.isArray(cur[seg])) {
+                        cur[seg] = {};
+                    }
+                    cur = cur[seg];
+                }
+                cur[path[path.length - 1]] = params[i].value;
+            }
+            return JSON.stringify(root);
+        }
+
         // 9. AJAX Form Save
         $form.on('submit', function(e) {
             e.preventDefault();
@@ -548,17 +578,13 @@
             $btn.prop('disabled', true);
             setStatus('saving', 'در حال ذخیره‌سازی و همگام‌سازی...');
 
-            var params = $form.serializeArray();
-            var payload = [];
-            for (var p = 0; p < params.length; p++) {
-                if (params[p].name === 'action') {
-                    payload.push({ name: 'action', value: 'es_save_theme_options' });
-                } else {
-                    payload.push(params[p]);
-                }
-            }
+            var nonce = $('input[name="es_nonce"]').val() || '';
 
-            $.post(ajaxurl, $.param(payload))
+            $.post(ajaxurl, {
+                action: 'es_save_theme_options',
+                es_nonce: nonce,
+                es_options_json: serializeOptionsToJson($form)
+            })
                 .done(function(res) {
                     if (res && res.success) {
                         isDirty = false;
@@ -573,8 +599,11 @@
                         setStatus('error', msg);
                     }
                 })
-                .fail(function() {
-                    setStatus('error', 'خطای ارتباط با سرور.');
+                .fail(function(xhr) {
+                    var errMsg = (xhr && xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message)
+                        ? xhr.responseJSON.data.message
+                        : 'خطای ارتباط با سرور.';
+                    setStatus('error', errMsg);
                 })
                 .always(function() {
                     $btn.prop('disabled', false);

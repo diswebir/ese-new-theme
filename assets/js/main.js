@@ -127,6 +127,7 @@
 
       var updateScroll = function () {
         var currentScrollY = window.scrollY;
+        header.classList.toggle("is-past-adminbar", currentScrollY >= 46);
 
         // 1. Smart Hide behavior (hide on scroll down past threshold, show on scroll up)
         if (stickyMode === "smart_hide") {
@@ -304,121 +305,115 @@
   }
 
   /* ───────────────────────────────────────────────
-     4. Home Page Services Accordion & Sticky Preview
+     4. Home Page Services Slider (Light Premium)
      ─────────────────────────────────────────────── */
   function initHomeServices() {
     var section = document.querySelector('[data-services-section="true"]');
     if (!section) return;
 
-    var rows = section.querySelectorAll("[data-service-row]");
-    var previewImg = section.querySelector('[data-service-preview-img="true"]');
-    var previewTitle = section.querySelector('[data-service-preview-title="true"]');
-    var previewDesc = section.querySelector('[data-service-preview-desc="true"]');
-    var previewCounter = section.querySelector('[data-service-preview-counter="true"]');
-    var previewIcons = section.querySelectorAll("[data-service-preview-icon]");
+    var tabs = section.querySelectorAll("[data-service-tab]");
+    if (!tabs.length) return;
 
-    function setActiveService(index) {
-      for (var i = 0; i < rows.length; i++) {
-        var row = rows[i];
-        var isActive = i === index;
-        var indicator = row.querySelector("[data-service-indicator]");
-        var num = row.querySelector("[data-service-num]");
-        var heading = row.querySelector("[data-service-heading]");
-        var rowIcon = row.querySelector("[data-service-row-icon]");
-        var desc = row.querySelector("[data-service-desc]");
-        var mobileImg = row.querySelector("[data-service-mobile-img]");
+    var imgA = section.querySelector('[data-service-img-a="true"]');
+    var imgB = section.querySelector('[data-service-img-b="true"]');
+    var capIconWrap = section.querySelector(".es-svc__capico");
+    var capTitle = section.querySelector('[data-service-cap-title="true"]');
+    var capDesc = section.querySelector('[data-service-cap-desc="true"]');
+    var capBox = section.querySelector('[data-service-cap="true"]');
+    var countEl = section.querySelector('[data-service-count="true"]');
+    var autoplay = section.getAttribute("data-autoplay") === "1";
+    var reducedMotion =
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-        if (isActive) {
-          row.classList.add("rounded-2xl", "bg-emerald-50");
-          row.classList.remove("hover:bg-slate-50");
-          if (indicator) {
-            indicator.classList.add("h-3/4");
-            indicator.classList.remove("h-0");
-          }
-          if (num) {
-            num.classList.add("text-emerald-700");
-            num.classList.remove("text-slate-400");
-          }
-          if (heading) {
-            heading.classList.add("text-emerald-950");
-            heading.classList.remove("text-slate-800");
-          }
-          if (rowIcon) {
-            rowIcon.classList.add("scale-110", "text-emerald-700");
-            rowIcon.classList.remove("text-slate-400", "group-hover:text-emerald-600");
-          }
-          if (desc) {
-            desc.classList.remove("hidden");
-            desc.classList.add("block");
-          }
-          if (mobileImg) {
-            mobileImg.classList.remove("hidden");
-            mobileImg.classList.add("block");
-          }
-          if (previewImg) {
-            previewImg.setAttribute("src", row.getAttribute("data-service-img") || "");
-            previewImg.setAttribute("alt", row.getAttribute("data-service-title") || "");
-          }
-          if (previewTitle) {
-            previewTitle.textContent = row.getAttribute("data-service-title") || "";
-          }
-          if (previewDesc) {
-            previewDesc.textContent = row.getAttribute("data-service-desc-text") || "";
-          }
-          if (previewCounter) {
-            previewCounter.textContent = row.getAttribute("data-service-counter") || "";
-          }
-        } else {
-          row.classList.remove("rounded-2xl", "bg-emerald-50");
-          row.classList.add("hover:bg-slate-50");
-          if (indicator) {
-            indicator.classList.remove("h-3/4");
-            indicator.classList.add("h-0");
-          }
-          if (num) {
-            num.classList.remove("text-emerald-700");
-            num.classList.add("text-slate-400");
-          }
-          if (heading) {
-            heading.classList.remove("text-emerald-950");
-            heading.classList.add("text-slate-800");
-          }
-          if (rowIcon) {
-            rowIcon.classList.remove("scale-110", "text-emerald-700");
-            rowIcon.classList.add("text-slate-400", "group-hover:text-emerald-600");
-          }
-          if (desc) {
-            desc.classList.add("hidden");
-            desc.classList.remove("block");
-          }
-          if (mobileImg) {
-            mobileImg.classList.add("hidden");
-            mobileImg.classList.remove("block");
-          }
-        }
+    var index = 0;
+    var useA = true;
+    var faDigits = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
+
+    function faNum(num) {
+      return String(num).replace(/[0-9]/g, function (d) {
+        return faDigits[+d] || d;
+      });
+    }
+
+    function show(i) {
+      if (i < 0) i = tabs.length - 1;
+      if (i >= tabs.length) i = 0;
+      index = i;
+      var tab = tabs[i];
+
+      for (var t = 0; t < tabs.length; t++) {
+        tabs[t].classList.toggle("is-active", t === i);
+        tabs[t].setAttribute("aria-selected", t === i ? "true" : "false");
       }
 
-      for (var k = 0; k < previewIcons.length; k++) {
-        var iconSpan = previewIcons[k];
-        if (k === index) {
-          iconSpan.classList.remove("hidden");
-          iconSpan.classList.add("block");
+      /* Crossfade preview image */
+      var nextImg = useA ? imgB : imgA;
+      var curImg = useA ? imgA : imgB;
+      if (nextImg) {
+        nextImg.setAttribute("src", tab.getAttribute("data-img") || "");
+        nextImg.setAttribute("alt", tab.getAttribute("data-title") || "");
+        var swapped = false;
+        var activate = function () {
+          if (swapped) return;
+          swapped = true;
+          if (curImg) curImg.classList.remove("is-active");
+          nextImg.classList.add("is-active");
+        };
+        if (nextImg.complete) {
+          activate();
         } else {
-          iconSpan.classList.add("hidden");
-          iconSpan.classList.remove("block");
+          nextImg.onload = activate;
+          window.setTimeout(activate, 350);
         }
+        useA = !useA;
+      }
+
+      /* Update caption */
+      if (capTitle) capTitle.textContent = tab.getAttribute("data-title") || "";
+      if (capDesc) capDesc.textContent = tab.getAttribute("data-desc") || "";
+      if (capIconWrap) {
+        var iconSpans = capIconWrap.querySelectorAll("[data-service-cap-icon]");
+        for (var k = 0; k < iconSpans.length; k++) {
+          iconSpans[k].classList.toggle(
+            "is-active",
+            iconSpans[k].getAttribute("data-service-cap-icon") === String(i)
+          );
+        }
+      }
+      if (countEl) countEl.textContent = faNum(i + 1) + " / " + faNum(tabs.length);
+      if (capBox) {
+        capBox.classList.remove("is-swap");
+        void capBox.offsetWidth;
+        capBox.classList.add("is-swap");
       }
     }
 
-    for (var i = 0; i < rows.length; i++) {
+    for (var i = 0; i < tabs.length; i++) {
       (function (idx) {
-        rows[idx].addEventListener("mouseenter", function () {
-          setActiveService(idx);
-        });
-        rows[idx].addEventListener("click", function () {
-          setActiveService(idx);
+        tabs[idx].addEventListener("click", function () {
+          if (idx !== index) show(idx);
         });
       })(i);
+    }
+
+    /* Auto-advance is driven by the active tab's progress bar animation,
+       so pausing CSS animations also pauses the rotation. */
+    if (autoplay && tabs.length > 1 && !reducedMotion) {
+      for (var p = 0; p < tabs.length; p++) {
+        var bar = tabs[p].querySelector(".es-svc__prog i");
+        if (bar) {
+          bar.addEventListener("animationend", function () {
+            show((index + 1) % tabs.length);
+          });
+        }
+      }
+      section.addEventListener("mouseenter", function () {
+        section.classList.add("is-paused");
+      });
+      section.addEventListener("mouseleave", function () {
+        section.classList.remove("is-paused");
+      });
     }
   }
 
@@ -677,6 +672,7 @@
     }
 
     if (!paginationRoot) return safePage;
+    if (paginationRoot.querySelector(".navigation.pagination")) return safePage;
 
     if (totalPages <= 1) {
       paginationRoot.classList.add("hidden");
@@ -913,7 +909,7 @@
   function initProductsArchive() {
     var archive = document.querySelector("[data-products-archive]");
     if (!archive) return;
-    if (archive.getAttribute("data-filters-ready") === "true") return;
+    if (archive.getAttribute("data-filters-ready") === "true" || archive.querySelector(".navigation.pagination")) return;
 
     initArchiveDrawer(archive);
 
@@ -3488,6 +3484,7 @@
             String(h1Btns[i].getAttribute("data-home1-scene-btn")) === String(targetIdx);
           var isDesktopBtn = h1Btns[i].parentElement && h1Btns[i].parentElement.getAttribute("role") === "tablist";
           if (isDesktopBtn) {
+            h1Btns[i].setAttribute("aria-selected", isAct ? "true" : "false");
             h1Btns[i].className = isAct
               ? "inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold transition-all cursor-pointer bg-emerald-500 text-slate-950 shadow-xs"
               : "inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold transition-all cursor-pointer text-white/85 hover:bg-white/10 hover:text-white";

@@ -42,14 +42,133 @@ class FilterHandler {
     }
 
     /**
-     * Filter WooCommerce Products via AJAX.
+     * Extract normalized filterable attributes for a WooCommerce product,
+     * matching template-parts/cards/card-product.php logic.
+     *
+     * @param int  $productId     Product ID.
+     * @param bool $isCatalogMode Whether global catalog mode is active.
+     * @return array<string, mixed>
+     */
+    protected function extractProductFilterMeta(int $productId, bool $isCatalogMode): array {
+        $product = function_exists('wc_get_product') ? wc_get_product($productId) : null;
+
+        $cleanIp = '';
+        if ($product) {
+            $ipRaw = $product->get_attribute('pa_ip-rating') ?: $product->get_attribute('pa_ip') ?: get_post_meta($productId, 'ip_rating', true);
+            if (!empty($ipRaw) && preg_match('/(IP\s*\d{2})/i', (string) $ipRaw, $m)) {
+                $cleanIp = strtoupper(str_replace(' ', '', $m[1]));
+            } elseif (!empty($ipRaw)) {
+                $cleanIp = wp_strip_all_tags((string) $ipRaw);
+            }
+        }
+        if ($cleanIp === '') {
+            $cleanIp = function_exists('es_opt') ? (string) (es_opt('badge_ip68_text', '') ?: 'IP68') : 'IP68';
+        }
+
+        $cleanVoltage = '';
+        if ($product) {
+            $voltRaw = $product->get_attribute('pa_voltage') ?: get_post_meta($productId, 'voltage', true);
+            if (!empty($voltRaw)) {
+                $cleanVoltage = wp_strip_all_tags((string) $voltRaw);
+            }
+        }
+        if ($cleanVoltage === '') {
+            $cleanVoltage = '12V/24V DC';
+        }
+
+        $isPurchasable = false;
+        $numericPrice  = 0;
+        $avgRating     = 0.0;
+
+        if ($product) {
+            $trueSale      = get_post_meta($productId, 'true_sale', true);
+            $isPurchasable = !$isCatalogMode
+                && ($trueSale === '1' || $trueSale === 1 || $trueSale === 'yes' || (method_exists($product, 'is_purchasable') && $product->is_purchasable()))
+                && (method_exists($product, 'get_price') && $product->get_price() !== '');
+            if (method_exists($product, 'is_in_stock') && !$product->is_in_stock()) {
+                $isPurchasable = false;
+            }
+            $numericPrice = method_exists($product, 'get_price') ? (int) $product->get_price() : 0;
+            $avgRating    = method_exists($product, 'get_average_rating') ? (float) $product->get_average_rating() : 0.0;
+        }
+        if ($avgRating <= 0.0) {
+            $kksr      = (float) get_post_meta($productId, '_kksr_avg', true);
+            $avgRating = $kksr > 0 ? $kksr : 4.9;
+        }
+
+        $views = (int) (get_post_meta($productId, 'total_views', true) ?: get_post_meta($productId, 'number-viewc', true) ?: get_post_meta($productId, 'total_sales', true));
+        if ($views <= 0) {
+            $views = 1500 + (($productId * 37) % 3500);
+        }
+
+        $sku = ($product && method_exists($product, 'get_sku')) ? (string) $product->get_sku() : '';
+        if ($sku === '') {
+            $sku = (string) (get_post_meta($productId, 'gs1_id', true) ?: get_post_meta($productId, 'product_id', true) ?: ('ESE-' . str_pad((string) $productId, 4, '0', STR_PAD_LEFT)));
+        }
+
+        $terms      = wp_get_post_terms($productId, 'product_cat');
+        $catNames   = (!is_wp_error($terms) && !empty($terms)) ? wp_list_pluck($terms, 'name') : [];
+        $subtitle   = (string) get_post_meta($productId, 'zireonvan', true);
+        $postObj    = get_post($productId);
+        $searchText = trim(
+            ($postObj ? $postObj->post_title . ' ' . $postObj->post_excerpt . ' ' . wp_strip_all_tags($postObj->post_content) : '')
+            . ' ' . $subtitle
+            . ' ' . implode(' ', $catNames)
+            . ' ' . $sku
+            . ' ' . $cleanIp
+            . ' ' . $cleanVoltage
+        );
+
+        return [
+            'id'          => $productId,
+            'purchasable' => $isPurchasable,
+            'price'       => $numericPrice,
+            'ip'          => strtoupper($cleanIp),
+            'voltage'     => strtoupper($cleanVoltage),
+            'rating'      => $avgRating,
+            'views'       => $views,
+            'search_text' => mb_strtolower($searchText, 'UTF-8'),
+        ];
+    }
+
+    /**
+     * Build standard theme pagination markup (<nav class="navigation pagination"><div class="nav-links">...</div></nav>).
+     */
+    protected function buildThemePaginationHtml(int $totalPages, int $currentPage, string $screenReaderLabel): string {
+        if ($totalPages <= 1) {
+            return '';
+        }
+
+        $links = paginate_links([
+            'base'      => '#page-%#%',
+            'format'    => '',
+            'total'     => $totalPages,
+            'current'   => $currentPage,
+            'type'      => 'plain',
+            'mid_size'  => 2,
+            'prev_text' => '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 inline"><polyline points="9 18 15 12 9 6"></polyline></svg> <span>قبلی</span>',
+            'next_text' => '<span>بعدی</span> <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 inline"><polyline points="15 18 9 12 15 6"></polyline></svg>',
+        ]);
+
+        if (empty($links)) {
+            return '';
+        }
+
+        return '<nav class="navigation pagination" aria-label="' . esc_attr($screenReaderLabel) . '">'
+            . '<h2 class="screen-reader-text sr-only">' . esc_html($screenReaderLabel) . '</h2>'
+            . '<div class="nav-links">' . $links . '</div>'
+            . '</nav>';
+    }
+
+    /**
+     * Filter WooCommerce Products via AJAX across the full catalog.
      */
     public function filterProducts(): void {
         $this->verifyRequest();
 
         if (!post_type_exists('product')) {
             wp_send_json_success([
-                'html'       => '<div class="col-span-full py-12 text-center text-xs font-bold text-slate-500">' . esc_html__('هیچ محصولی با این مشخصات یافت نشد.', 'erfansanat') . '</div>',
+                'html'       => '',
                 'count'      => 0,
                 'max_pages'  => 0,
                 'pagination' => '',
@@ -57,23 +176,29 @@ class FilterHandler {
             return;
         }
 
-        $paged    = isset($_POST['paged']) ? max(1, (int) $_POST['paged']) : 1;
-        $category = isset($_POST['category']) ? sanitize_text_field(wp_unslash($_POST['category'])) : '';
-        $search   = isset($_POST['s']) ? sanitize_text_field(wp_unslash($_POST['s'])) : '';
-        $inStock  = isset($_POST['in_stock']) ? sanitize_text_field(wp_unslash($_POST['in_stock'])) : '';
-        $trueSale = isset($_POST['true_sale']) ? sanitize_text_field(wp_unslash($_POST['true_sale'])) : '';
+        $defaultPerPage = function_exists('es_opt') ? max(3, min(48, (int) es_opt('shop_per_page', 9))) : 9;
+        $perPage        = isset($_POST['per_page']) ? max(3, min(48, (int) $_POST['per_page'])) : $defaultPerPage;
+        $paged          = isset($_POST['paged']) ? max(1, (int) $_POST['paged']) : 1;
+        $category       = isset($_POST['category']) ? sanitize_text_field(wp_unslash($_POST['category'])) : '';
+        $search         = isset($_POST['s']) ? trim(sanitize_text_field(wp_unslash($_POST['s']))) : '';
+        $inStock        = isset($_POST['in_stock']) ? sanitize_text_field(wp_unslash($_POST['in_stock'])) : '';
+        $trueSale       = isset($_POST['true_sale']) ? sanitize_text_field(wp_unslash($_POST['true_sale'])) : '';
+        $purchaseMode   = isset($_POST['purchase_mode']) ? sanitize_text_field(wp_unslash($_POST['purchase_mode'])) : 'all';
+        $maxPrice       = isset($_POST['max_price']) ? max(0, (int) $_POST['max_price']) : 0;
+        $ipFilter       = isset($_POST['ip']) ? strtoupper(sanitize_text_field(wp_unslash($_POST['ip']))) : 'ALL';
+        $voltageFilter  = isset($_POST['voltage']) ? strtoupper(sanitize_text_field(wp_unslash($_POST['voltage']))) : 'ALL';
+        $sort           = isset($_POST['sort']) ? sanitize_text_field(wp_unslash($_POST['sort'])) : 'default';
 
+        $defaultOrderby = function_exists('es_opt') ? (string) es_opt('shop_default_orderby', 'menu_order') : 'menu_order';
         $queryArgs = [
             'post_type'      => 'product',
             'post_status'    => 'publish',
             'has_password'   => false,
-            'posts_per_page' => 12,
-            'paged'          => $paged,
+            'posts_per_page' => -1,
+            'fields'         => 'ids',
+            'orderby'        => ($defaultOrderby === 'date') ? 'date' : 'menu_order title',
+            'order'          => ($defaultOrderby === 'date') ? 'DESC' : 'ASC',
         ];
-
-        if (!empty($search)) {
-            $queryArgs['s'] = $search;
-        }
 
         // Tax Query: product_cat + product_visibility exclusion
         $taxQuery = [];
@@ -117,6 +242,12 @@ class FilterHandler {
                 'key'   => '_stock_status',
                 'value' => 'instock',
             ];
+        } elseif (function_exists('es_is_on') && es_is_on('shop_hide_out_of_stock', false)) {
+            $metaQuery[] = [
+                'key'     => '_stock_status',
+                'value'   => 'outofstock',
+                'compare' => '!=',
+            ];
         }
         if (!empty($metaQuery)) {
             if (count($metaQuery) > 1) {
@@ -125,36 +256,97 @@ class FilterHandler {
             $queryArgs['meta_query'] = $metaQuery;
         }
 
-        $query = new \WP_Query($queryArgs);
+        $candidateIds = get_posts($queryArgs);
+        $isCatalogMode = function_exists('es_is_on') ? es_is_on('shop_catalog_mode', false) : false;
+        $searchLower   = $search !== '' ? mb_strtolower($search, 'UTF-8') : '';
 
-        ob_start();
-        if ($query->have_posts()) {
+        $matchedItems = [];
+        foreach ($candidateIds as $pid) {
+            $meta = $this->extractProductFilterMeta((int) $pid, $isCatalogMode);
+
+            if ($purchaseMode === 'online' && !$meta['purchasable']) {
+                continue;
+            }
+            if ($purchaseMode === 'inquiry' && $meta['purchasable']) {
+                continue;
+            }
+            if ($maxPrice > 0 && (!$meta['purchasable'] || $meta['price'] > $maxPrice)) {
+                continue;
+            }
+            if ($ipFilter !== '' && $ipFilter !== 'ALL' && !str_contains($meta['ip'], $ipFilter)) {
+                continue;
+            }
+            if ($voltageFilter !== '' && $voltageFilter !== 'ALL' && !str_contains($meta['voltage'], $voltageFilter)) {
+                continue;
+            }
+            if ($searchLower !== '' && mb_strpos($meta['search_text'], $searchLower, 0, 'UTF-8') === false) {
+                continue;
+            }
+
+            $matchedItems[] = $meta;
+        }
+
+        if ($sort !== 'default') {
+            usort($matchedItems, static function (array $a, array $b) use ($sort): int {
+                if ($sort === 'price-asc') {
+                    $pA = $a['price'] > 0 ? $a['price'] : PHP_INT_MAX;
+                    $pB = $b['price'] > 0 ? $b['price'] : PHP_INT_MAX;
+                    return $pA <=> $pB;
+                }
+                if ($sort === 'price-desc') {
+                    return $b['price'] <=> $a['price'];
+                }
+                if ($sort === 'rating') {
+                    return $b['rating'] <=> $a['rating'];
+                }
+                if ($sort === 'popular') {
+                    return $b['views'] <=> $a['views'];
+                }
+                return 0;
+            });
+        }
+
+        $totalFound = count($matchedItems);
+        $maxPages   = $totalFound > 0 ? (int) ceil($totalFound / $perPage) : 0;
+        $safePage   = $maxPages > 0 ? min($paged, $maxPages) : 1;
+        $offset     = ($safePage - 1) * $perPage;
+        $pageSlice  = array_slice($matchedItems, $offset, $perPage);
+
+        $html = '';
+        if (!empty($pageSlice)) {
             $ajaxProdStyle = function_exists('es_resolve_card_style')
                 ? es_resolve_card_style('shop_archive_product_card_style', 'product_card_style', 'shop')
                 : 'shop';
-            while ($query->have_posts()) {
-                $query->the_post();
-                get_template_part('template-parts/cards/card-product', null, ['style' => $ajaxProdStyle]);
-            }
-        } else {
-            echo '<div class="col-span-full py-12 text-center text-xs font-bold text-slate-500">' . esc_html__('هیچ محصولی با این مشخصات یافت نشد.', 'erfansanat') . '</div>';
-        }
-        $html = ob_get_clean();
-        wp_reset_postdata();
 
-        $pagination = paginate_links([
-            'base'    => '#page-%#%',
-            'format'  => '',
-            'total'   => $query->max_num_pages,
-            'current' => $paged,
-            'type'    => 'list',
-        ]);
+            ob_start();
+            global $post;
+            $origPost = $post ?? null;
+            foreach ($pageSlice as $idx => $item) {
+                $postObj = get_post((int) $item['id']);
+                if (!$postObj) {
+                    continue;
+                }
+                $post = $postObj;
+                setup_postdata($post);
+                $delay = sprintf('%.2f', 0.02 + ((($idx + 1) % 6) * 0.03));
+                get_template_part('template-parts/cards/card-product', null, [
+                    'style' => $ajaxProdStyle,
+                    'delay' => $delay,
+                ]);
+            }
+            $post = $origPost;
+            wp_reset_postdata();
+            $html = (string) ob_get_clean();
+        }
+
+        $pagination = $this->buildThemePaginationHtml($maxPages, $safePage, __('صفحه‌بندی محصولات', 'erfansanat'));
 
         wp_send_json_success([
             'html'       => $html,
-            'count'      => $query->found_posts,
-            'max_pages'  => $query->max_num_pages,
-            'pagination' => $pagination ?: '',
+            'count'      => $totalFound,
+            'max_pages'  => $maxPages,
+            'page'       => $safePage,
+            'pagination' => $pagination,
         ]);
     }
 

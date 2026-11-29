@@ -153,12 +153,36 @@ class AssetManager {
             $wcCssFile = ERFAN_SANAT_DIR . '/assets/css/woocommerce-custom.css';
             $wcCssVer  = file_exists($wcCssFile) ? (string) filemtime($wcCssFile) : ERFAN_SANAT_VERSION;
 
+            $wcStyleDeps = ['erfansanat-styles'];
+            foreach (['woocommerce-layout', 'woocommerce-smallscreen', 'woocommerce-general'] as $wcHandle) {
+                if (wp_style_is($wcHandle, 'enqueued') || wp_style_is($wcHandle, 'registered')) {
+                    $wcStyleDeps[] = $wcHandle;
+                }
+            }
+
             wp_enqueue_style(
                 'erfansanat-woocommerce-custom',
                 ERFAN_SANAT_ASSETS . '/css/woocommerce-custom.css',
-                ['erfansanat-styles'],
+                $wcStyleDeps,
                 $wcCssVer
             );
+        }
+
+        // Enqueue dedicated guest My Account auth script conditionally
+        if (function_exists('is_account_page') && is_account_page()) {
+            $accountAuthJsFile = ERFAN_SANAT_DIR . '/assets/js/account-auth.js';
+            if (file_exists($accountAuthJsFile)) {
+                wp_enqueue_script(
+                    'erfansanat-account-auth',
+                    ERFAN_SANAT_ASSETS . '/js/account-auth.js',
+                    [],
+                    (string) filemtime($accountAuthJsFile),
+                    [
+                        'strategy'  => 'defer',
+                        'in_footer' => true,
+                    ]
+                );
+            }
         }
 
         // Enqueue dedicated FAQ page styles & interactive script conditionally
@@ -187,6 +211,19 @@ class AssetManager {
                         'strategy'  => 'defer',
                         'in_footer' => true,
                     ]
+                );
+            }
+        }
+
+        // Enqueue dedicated home services slider styles on the front page
+        if (function_exists('is_front_page') && is_front_page()) {
+            $homeServicesCssFile = ERFAN_SANAT_DIR . '/assets/css/home-services.css';
+            if (file_exists($homeServicesCssFile)) {
+                wp_enqueue_style(
+                    'erfansanat-home-services',
+                    ERFAN_SANAT_ASSETS . '/css/home-services.css',
+                    ['erfansanat-styles'],
+                    (string) filemtime($homeServicesCssFile)
                 );
             }
         }

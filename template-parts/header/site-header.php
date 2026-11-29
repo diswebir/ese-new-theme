@@ -17,13 +17,30 @@ $bgStyle       = function_exists('es_opt') ? es_opt('header_bg_style', 'glass') 
 $borderShadow  = function_exists('es_opt') ? es_opt('header_border_shadow', 'border_bottom') : 'border_bottom';
 
 // Top Bar Options
-$topbarEnable  = function_exists('es_is_on') ? es_is_on('topbar_enable', true) : true;
-$topbarMobile  = function_exists('es_is_on') ? es_is_on('topbar_mobile_enable', false) : false;
-$topbarTheme   = function_exists('es_opt') ? es_opt('topbar_theme', 'emerald_soft') : 'emerald_soft';
-$topbarBadge   = function_exists('es_opt') ? es_opt('topbar_badge', 'تولید ملی • دانش‌بنیان') : 'تولید ملی • دانش‌بنیان';
-$topbarText    = function_exists('es_opt') ? es_opt('topbar_text', 'طراحی و تولید انواع المان‌های نوری شهری، درخت نوری هوشمند و پروژکتورهای صنعتی با ۲۴ ماه گارانتی طلایی تعویض') : 'طراحی و تولید انواع المان‌های نوری شهری، درخت نوری هوشمند و پروژکتورهای صنعتی با ۲۴ ماه گارانتی طلایی تعویض';
-$topbarLinkText= function_exists('es_opt') ? es_opt('topbar_link_text', 'استعلام آنلاین') : 'استعلام آنلاین';
-$topbarLinkUrl = function_exists('es_opt') ? es_opt('topbar_link_url', '#inquiry') : '#inquiry';
+$topbarEnable      = function_exists('es_is_on') ? es_is_on('topbar_enable', true) : true;
+$topbarMobile      = function_exists('es_is_on') ? es_is_on('topbar_mobile_enable', false) : false;
+$topbarTheme       = function_exists('es_opt') ? es_opt('topbar_theme', 'emerald_soft') : 'emerald_soft';
+$topbarBadge       = function_exists('es_opt') ? es_opt('topbar_badge', 'تولید ملی • دانش‌بنیان') : 'تولید ملی • دانش‌بنیان';
+$topbarText        = function_exists('es_opt') ? es_opt('topbar_text', 'طراحی و تولید انواع المان‌های نوری شهری، درخت نوری هوشمند و پروژکتورهای صنعتی با ۲۴ ماه گارانتی طلایی تعویض') : 'طراحی و تولید انواع المان‌های نوری شهری، درخت نوری هوشمند و پروژکتورهای صنعتی با ۲۴ ماه گارانتی طلایی تعویض';
+$topbarCtaEnable   = function_exists('es_is_on') ? es_is_on('topbar_cta_enable', true) : true;
+$topbarLinkText    = function_exists('es_opt') ? es_opt('topbar_link_text', 'استعلام آنلاین') : 'استعلام آنلاین';
+$topbarLinkUrl     = function_exists('es_opt') ? es_opt('topbar_link_url', '#inquiry') : '#inquiry';
+$topbarLinksEnable = function_exists('es_is_on') ? es_is_on('topbar_links_enable', true) : true;
+$topbarLinksSource = function_exists('es_opt') ? (string) es_opt('topbar_links_source', 'custom') : 'custom';
+$defaultTopbarLinks = [
+    ['enabled' => 1, 'title' => 'مجوزها و افتخارات', 'url' => 'licenses', 'highlight' => 0, 'new_tab' => 0],
+    ['enabled' => 1, 'title' => 'گارانتی ۲۴ ماهه', 'url' => 'warranty', 'highlight' => 0, 'new_tab' => 0],
+    ['enabled' => 1, 'title' => 'استخدام', 'url' => 'recruitment', 'highlight' => 0, 'new_tab' => 0],
+    ['enabled' => 1, 'title' => 'پنل کاربری و سفارشات', 'url' => 'myaccount', 'highlight' => 1, 'new_tab' => 0],
+];
+$topbarCustomLinks = function_exists('es_opt') ? es_opt('topbar_custom_links', $defaultTopbarLinks) : $defaultTopbarLinks;
+if (is_string($topbarCustomLinks)) {
+    $decodedLinks      = json_decode($topbarCustomLinks, true);
+    $topbarCustomLinks = is_array($decodedLinks) ? $decodedLinks : $defaultTopbarLinks;
+}
+if (!is_array($topbarCustomLinks)) {
+    $topbarCustomLinks = $defaultTopbarLinks;
+}
 
 // Actions & Header Buttons Configuration
 $actionsOrderRaw = function_exists('es_opt') ? es_opt('header_actions_order', 'search,account,cart,cta,phone') : 'search,account,cart,cta,phone';
@@ -140,28 +157,75 @@ $headerClasses = trim("{$stickyClass} transition-all duration-300 {$borderClass}
         data-header-bg="<?php echo esc_attr($bgStyle); ?>"
         data-header-border="<?php echo esc_attr($borderShadow); ?>"
         class="<?php echo esc_attr($headerClasses); ?>"><?php if ($topbarEnable) : ?>
-<div class="<?php echo esc_attr($topbarVisClass . ' ' . $topbarThemeClass); ?>"><div class="mx-auto flex <?php echo esc_attr($containerClass); ?> items-center justify-between px-5 py-1.5 lg:px-8"><div class="flex items-center gap-2.5 font-medium"><?php if (!empty($topbarBadge)) : ?><span class="rounded-full bg-emerald-700 px-2 py-0.5 text-[10px] font-black text-white"><?php echo esc_html($topbarBadge); ?></span><?php endif; ?><span class="font-extrabold"><?php echo esc_html($topbarText); ?></span></div><div class="hidden lg:flex items-center gap-3.5"><?php if (!empty($topbarLinkText)) : ?><a href="<?php echo esc_url($topbarLinkUrl); ?>" class="<?php echo esc_attr($topbarBtnClass); ?>"><?php echo esc_html($topbarLinkText); ?></a><span class="text-slate-300">·</span><?php endif; ?><?php
-$topbarRendered = false;
-if ($topbarMenuOn && has_nav_menu('topbar-menu')) {
-    $tbLocations = get_nav_menu_locations();
-    $tbMenuId    = isset($tbLocations['topbar-menu']) ? (int) $tbLocations['topbar-menu'] : 0;
-    $tbItems     = $tbMenuId > 0 ? wp_get_nav_menu_items($tbMenuId) : [];
-    if (is_array($tbItems) && !empty($tbItems)) {
-        $tbTopItems = array_values(array_filter($tbItems, static fn($it) => (int) ($it->menu_item_parent ?? 0) === 0));
-        $tbCount    = count($tbTopItems);
-        foreach ($tbTopItems as $tbIdx => $tbItem) {
-            $isLast = ($tbIdx === $tbCount - 1);
-            $tbCls  = $isLast ? $topbarUserLink : ('font-bold transition-colors ' . $topbarLinkHover);
-            echo '<a href="' . esc_url((string) $tbItem->url) . '" class="' . esc_attr($tbCls) . '">' . esc_html((string) $tbItem->title) . '</a>';
-            if (!$isLast) {
-                echo '<span class="text-slate-300">·</span>';
+<div data-topbar="true" data-topbar-mobile="<?php echo $topbarMobile ? 'true' : 'false'; ?>" class="<?php echo esc_attr($topbarVisClass . ' ' . $topbarThemeClass); ?>"><div class="mx-auto flex <?php echo esc_attr($containerClass); ?> items-center justify-between px-5 py-1.5 lg:px-8"><div class="flex items-center gap-2.5 font-medium"><?php if (!empty($topbarBadge)) : ?><span class="rounded-full bg-emerald-700 px-2 py-0.5 text-[10px] font-black text-white"><?php echo esc_html($topbarBadge); ?></span><?php endif; ?><span class="font-extrabold"><?php echo esc_html($topbarText); ?></span></div><?php
+$showTopbarCta    = $topbarCtaEnable && !empty($topbarLinkText);
+$topbarQuickItems = [];
+if ($topbarLinksEnable) {
+    if ($topbarLinksSource === 'wp_menu' && $topbarMenuOn && has_nav_menu('topbar-menu')) {
+        $tbLocations = get_nav_menu_locations();
+        $tbMenuId    = isset($tbLocations['topbar-menu']) ? (int) $tbLocations['topbar-menu'] : 0;
+        $tbItems     = $tbMenuId > 0 ? wp_get_nav_menu_items($tbMenuId) : [];
+        if (is_array($tbItems) && !empty($tbItems)) {
+            $tbTopItems = array_values(array_filter($tbItems, static fn($it) => (int) ($it->menu_item_parent ?? 0) === 0));
+            $tbCount    = count($tbTopItems);
+            foreach ($tbTopItems as $tbIdx => $tbItem) {
+                $topbarQuickItems[] = [
+                    'title'     => (string) $tbItem->title,
+                    'url'       => (string) $tbItem->url,
+                    'highlight' => ($tbIdx === $tbCount - 1),
+                    'new_tab'   => (($tbItem->target ?? '') === '_blank'),
+                ];
             }
         }
-        $topbarRendered = true;
+    }
+    if (empty($topbarQuickItems)) {
+        foreach ($topbarCustomLinks as $tbRow) {
+            if (!is_array($tbRow)) {
+                continue;
+            }
+            $rowEnabledRaw = strtolower(trim((string) ($tbRow['enabled'] ?? '1')));
+            if (in_array($rowEnabledRaw, ['0', 'false', 'off', 'no'], true)) {
+                continue;
+            }
+            $rowTitle = trim((string) ($tbRow['title'] ?? ''));
+            if ($rowTitle === '') {
+                continue;
+            }
+            $rawUrl = trim((string) ($tbRow['url'] ?? ''));
+            if ($rawUrl !== '' && preg_match('/^[a-z0-9_-]+$/i', $rawUrl) && function_exists('es_get_page_url')) {
+                $resolvedUrl = es_get_page_url($rawUrl);
+            } else {
+                $resolvedUrl = function_exists('es_resolve_url') ? es_resolve_url($rawUrl, '#') : ($rawUrl !== '' ? $rawUrl : '#');
+            }
+            $rowHighlightRaw = strtolower(trim((string) ($tbRow['highlight'] ?? '0')));
+            $rowNewTabRaw    = strtolower(trim((string) ($tbRow['new_tab'] ?? '0')));
+            $topbarQuickItems[] = [
+                'title'     => $rowTitle,
+                'url'       => $resolvedUrl,
+                'highlight' => !in_array($rowHighlightRaw, ['', '0', 'false', 'off', 'no'], true),
+                'new_tab'   => !in_array($rowNewTabRaw, ['', '0', 'false', 'off', 'no'], true),
+            ];
+        }
     }
 }
-if (!$topbarRendered) :
-?><a href="<?php echo esc_url(es_get_page_url('licenses')); ?>" class="font-bold transition-colors <?php echo esc_attr($topbarLinkHover); ?>">مجوزها و افتخارات</a><span class="text-slate-300">·</span><a href="<?php echo esc_url(es_get_page_url('warranty')); ?>" class="font-bold transition-colors <?php echo esc_attr($topbarLinkHover); ?>">گارانتی ۲۴ ماهه</a><span class="text-slate-300">·</span><a href="<?php echo esc_url(es_get_page_url('recruitment')); ?>" class="font-bold transition-colors <?php echo esc_attr($topbarLinkHover); ?>">استخدام</a><span class="text-slate-300">·</span><a href="<?php echo esc_url(es_get_page_url('myaccount')); ?>" class="<?php echo esc_attr($topbarUserLink); ?>">پنل کاربری و سفارشات</a><?php endif; ?></div></div></div>
+if ($showTopbarCta || !empty($topbarQuickItems)) :
+?><div data-topbar-actions="true" class="hidden lg:flex items-center gap-3.5"><?php
+    if ($showTopbarCta) :
+        ?><a href="<?php echo esc_url($topbarLinkUrl); ?>" class="<?php echo esc_attr($topbarBtnClass); ?>"><?php echo esc_html($topbarLinkText); ?></a><?php
+        if (!empty($topbarQuickItems)) :
+            ?><span class="text-slate-300">·</span><?php
+        endif;
+    endif;
+    $tbQuickCount = count($topbarQuickItems);
+    foreach ($topbarQuickItems as $tbIdx => $tbQuickItem) :
+        $tbCls = !empty($tbQuickItem['highlight']) ? $topbarUserLink : ('font-bold transition-colors ' . $topbarLinkHover);
+        $tbTargetAttr = !empty($tbQuickItem['new_tab']) ? ' target="_blank" rel="noopener noreferrer"' : '';
+        ?><a href="<?php echo esc_url($tbQuickItem['url']); ?>" class="<?php echo esc_attr($tbCls); ?>"<?php echo $tbTargetAttr; ?>><?php echo esc_html($tbQuickItem['title']); ?></a><?php
+        if ($tbIdx < $tbQuickCount - 1) :
+            ?><span class="text-slate-300">·</span><?php
+        endif;
+    endforeach;
+?></div><?php endif; ?></div></div>
 <?php endif; ?><div class="relative mx-auto flex <?php echo esc_attr($containerClass . ' ' . $densityClass); ?> items-center justify-between gap-2 px-3 sm:gap-3 sm:px-5 lg:px-8"><a href="<?php echo esc_url(home_url('/')); ?>" class="group flex min-w-0 shrink items-center gap-2 whitespace-nowrap sm:shrink-0 sm:gap-2.5">
 <?php
 $siteLogo = function_exists('es_opt') ? es_opt('logo_image', '') : '';

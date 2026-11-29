@@ -1551,3 +1551,129 @@ if (!function_exists('es_get_faq_page_data')) {
         ];
     }
 }
+
+if (!function_exists('es_extract_production_year')) {
+    /**
+     * Extract formatted Solar Hijri production year label from project meta or Gregorian date fallback.
+     *
+     * @param string $rawFinishTime Raw value from finish-pro-time project meta.
+     * @param int    $gy             Fallback Gregorian year (or already-Jalali year < 1700).
+     * @param int    $gm             Fallback Gregorian month.
+     * @param int    $gd             Fallback Gregorian day.
+     */
+    function es_extract_production_year(string $rawFinishTime, int $gy = 0, int $gm = 0, int $gd = 0): string {
+        $persian = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+        $arabic  = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+        $latin   = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+
+        $trimmed    = trim($rawFinishTime);
+        $normalized = str_replace($arabic, $latin, str_replace($persian, $latin, $trimmed));
+
+        if ($normalized !== '') {
+            if (preg_match('/(13|14)\d{2}/', $normalized, $m)) {
+                return 'سال تولید ' . es_fa_num($m[0]);
+            }
+            if (preg_match('/(19|20)\d{2}/', $normalized, $m)) {
+                [$jy] = es_gregorian_to_jalali((int) $m[0], 6, 15);
+                return 'سال تولید ' . es_fa_num($jy);
+            }
+            return 'سال تولید ' . es_fa_num($trimmed);
+        }
+
+        if ($gy > 0) {
+            if ($gy < 1700) {
+                return 'سال تولید ' . es_fa_num($gy);
+            }
+            [$jy] = es_gregorian_to_jalali($gy, $gm > 0 ? $gm : 6, $gd > 0 ? $gd : 15);
+            return 'سال تولید ' . es_fa_num($jy);
+        }
+
+        return 'خط تولید صنعتی اصفهان';
+    }
+}
+
+if (!function_exists('es_get_recent_project_slides')) {
+    /**
+     * Query up to N recent published projects for shop hero showcase slider.
+     *
+     * @param int    $limit       Maximum number of slides (1..12).
+     * @param string $fallbackImg Fallback image URL when a project lacks thumbnail/gallery.
+     * @return array<int, array{id: int, title: string, url: string, image: string, year_label: string}>
+     */
+    function es_get_recent_project_slides(int $limit = 6, string $fallbackImg = ''): array {
+        $limit = max(1, min(12, $limit));
+        if (!function_exists('get_posts') || !function_exists('post_type_exists') || !post_type_exists('projects')) {
+            return [];
+        }
+
+        $primaryPosts = get_posts([
+            'post_type'              => 'projects',
+            'post_status'            => 'publish',
+            'posts_per_page'         => $limit,
+            'orderby'                => 'date',
+            'order'                  => 'DESC',
+            'meta_key'               => '_thumbnail_id',
+            'no_found_rows'          => true,
+            'ignore_sticky_posts'    => true,
+            'update_post_term_cache' => false,
+        ]);
+
+        $posts = is_array($primaryPosts) ? $primaryPosts : [];
+        if (count($posts) < $limit) {
+            $excludeIds = array_map(static fn($p) => (int) ($p->ID ?? 0), $posts);
+            $extraPosts = get_posts([
+                'post_type'              => 'projects',
+                'post_status'            => 'publish',
+                'posts_per_page'         => $limit - count($posts),
+                'orderby'                => 'date',
+                'order'                  => 'DESC',
+                'post__not_in'           => $excludeIds,
+                'no_found_rows'          => true,
+                'ignore_sticky_posts'    => true,
+                'update_post_term_cache' => false,
+            ]);
+            if (is_array($extraPosts)) {
+                $posts = array_merge($posts, $extraPosts);
+            }
+        }
+
+        $slides = [];
+        foreach ($posts as $proj) {
+            $pid = (int) ($proj->ID ?? 0);
+            if ($pid <= 0) {
+                continue;
+            }
+
+            $imgUrl = function_exists('get_the_post_thumbnail_url') ? (string) get_the_post_thumbnail_url($pid, 'large') : '';
+            if ($imgUrl === '') {
+                $altMeta = get_post_meta($pid, 'second-image', true);
+                if (is_numeric($altMeta) && (int) $altMeta > 0 && function_exists('wp_get_attachment_image_url')) {
+                    $imgUrl = (string) wp_get_attachment_image_url((int) $altMeta, 'large');
+                } elseif (is_string($altMeta) && filter_var($altMeta, FILTER_VALIDATE_URL)) {
+                    $imgUrl = $altMeta;
+                }
+            }
+            if ($imgUrl === '') {
+                $imgUrl = $fallbackImg;
+            }
+            if ($imgUrl === '') {
+                continue;
+            }
+
+            $rawFinish = (string) get_post_meta($pid, 'finish-pro-time', true);
+            $gy        = function_exists('get_post_time') ? (int) get_post_time('Y', false, $pid) : 0;
+            $gm        = function_exists('get_post_time') ? (int) get_post_time('n', false, $pid) : 0;
+            $gd        = function_exists('get_post_time') ? (int) get_post_time('j', false, $pid) : 0;
+
+            $slides[] = [
+                'id'         => $pid,
+                'title'      => function_exists('get_the_title') ? trim((string) get_the_title($pid)) : (string) ($proj->post_title ?? ''),
+                'url'        => function_exists('get_permalink') ? (string) get_permalink($pid) : '#archive',
+                'image'      => $imgUrl,
+                'year_label' => es_extract_production_year($rawFinish, $gy, $gm, $gd),
+            ];
+        }
+
+        return $slides;
+    }
+}

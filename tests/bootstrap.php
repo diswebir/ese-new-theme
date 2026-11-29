@@ -699,6 +699,11 @@ if (!function_exists('wp_enqueue_script')) {
         $GLOBALS['__es_scripts'][$handle] = ['src' => $src, 'deps' => $deps, 'ver' => $ver];
     }
 }
+if (!function_exists('wp_dequeue_script')) {
+    function wp_dequeue_script(string $handle): void {
+        unset($GLOBALS['__es_scripts'][$handle]);
+    }
+}
 if (!function_exists('wp_add_inline_style')) {
     function wp_add_inline_style(string $handle, string $data): bool {
         $GLOBALS['__es_inline_styles'][$handle][] = $data;

@@ -180,8 +180,69 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
 <main id="main-content" class="min-h-screen bg-slate-50/50">
 
     <?php if (!function_exists('es_is_on') || es_is_on('shop_hero_enabled', true)) : ?>
-    <!-- Section 1: Hero Banner & Breadcrumbs (Reference Exact Design) -->
-    <section class="relative overflow-hidden bg-[#f6f8f7] pb-12 pt-28 lg:pb-16 lg:pt-36">
+    <?php
+    $bcItems = [];
+    if ($isTaxCategory && $currentTerm) {
+        $shopBaseUrl = function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/');
+        $bcItems[]   = ['label' => __('فروشگاه محصولات', 'erfansanat'), 'url' => $shopBaseUrl];
+        $bcItems[]   = ['label' => $pageTitle];
+    } else {
+        $bcItems[] = ['label' => __('فروشگاه محصولات', 'erfansanat')];
+    }
+
+    $productCountFa = function_exists('es_fa_num') ? es_fa_num((string) (int) $productCount) : (string) (int) $productCount;
+    $phoneDisplay   = function_exists('es_fa_num') ? es_fa_num($contactPhone) : $contactPhone;
+    $heroKicker     = $isTaxCategory ? ('آرشیو تخصصی ' . $pageTitle) : __('تولید مستقیم کارخانه · بدون واسطه', 'erfansanat');
+    $ipSpecText     = (function_exists('es_opt') ? trim((string) es_opt('badge_ip68_text', '')) : '') ?: __('تأییدیه IP67 / IP68', 'erfansanat');
+    $warrantySpec   = (function_exists('es_opt') ? trim((string) es_opt('badge_warranty_text', '')) : '') ?: __('۲۴ ماه گارانتی تعویض', 'erfansanat');
+    $inquiryBtnText = (function_exists('es_opt') ? trim((string) es_opt('shop_inquiry_btn_text', '')) : '') ?: __('استعلام قیمت پروژه', 'erfansanat');
+    $frameCaption   = $isTaxCategory ? ('مجموعه محصولات ' . $pageTitle) : __('تجهیزات نصب‌شده در پروژه‌های شهری', 'erfansanat');
+
+    // Catalog Download Button Options (Admin Theme Options)
+    $showCatalogBtn = !function_exists('es_is_on') || es_is_on('shop_show_catalog_btn', true);
+    $catalogBtnText = (function_exists('es_opt') ? trim((string) es_opt('shop_catalog_btn_text', '')) : '') ?: __('دانلود کاتالوگ', 'erfansanat');
+    $catalogRawUrl  = function_exists('es_opt') ? trim((string) es_opt('shop_catalog_file_url', '')) : '';
+    if ($catalogRawUrl === '' && function_exists('es_opt')) {
+        $catalogRawUrl = trim((string) es_opt('catalog_file_url', ''));
+    }
+    $catalogResolvedUrl = ($catalogRawUrl !== '' && function_exists('es_resolve_url'))
+        ? es_resolve_url($catalogRawUrl, '')
+        : $catalogRawUrl;
+    $hasCatalogPdf = ($catalogResolvedUrl !== '');
+    $catalogHref   = $hasCatalogPdf ? $catalogResolvedUrl : '#archive';
+
+    // Recent 6 Published Projects Slider (falls back cleanly if offline/empty)
+    $projectSlides = function_exists('es_get_recent_project_slides')
+        ? es_get_recent_project_slides(6, $heroImgUrl)
+        : [];
+    $heroSlides = $projectSlides;
+    if ($isTaxCategory && $currentTerm && !empty($heroImgUrl)) {
+        $hasCustomCatThumb = !empty(get_term_meta($currentTermId, 'thumbnail_id', true)) || !empty(get_term_meta($currentTermId, 'thumbnail', true));
+        if ($hasCustomCatThumb) {
+            array_unshift($heroSlides, [
+                'id'         => 0,
+                'title'      => $frameCaption,
+                'url'        => '#archive',
+                'image'      => $heroImgUrl,
+                'year_label' => __('خط تولید صنعتی اصفهان · تأسیس ۱۳۷۸', 'erfansanat'),
+            ]);
+            $heroSlides = array_slice($heroSlides, 0, 6);
+        }
+    }
+    if (empty($heroSlides)) {
+        $heroSlides = [[
+            'id'         => 0,
+            'title'      => $frameCaption,
+            'url'        => '#archive',
+            'image'      => $heroImgUrl,
+            'year_label' => __('خط تولید صنعتی اصفهان · تأسیس ۱۳۷۸', 'erfansanat'),
+        ]];
+    }
+    $slideCount = count($heroSlides);
+    $firstSlide = $heroSlides[0];
+    ?>
+    <!-- Section 1: Minimal Corporate Architectural Split Hero (Design 4) -->
+    <section class="relative overflow-hidden bg-[#f6f8f7] pb-12 pt-28 lg:pb-16 lg:pt-36 es-shop-hero">
         <?php
         /**
          * Hook: woocommerce_shop_loop_header.
@@ -189,107 +250,69 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
         do_action('woocommerce_shop_loop_header');
         ?>
         <div aria-hidden="true" class="pointer-events-none absolute inset-0">
-            <div class="absolute inset-0" style="background-image:radial-gradient(1000px 500px at 78% -6%, rgba(0,177,64,0.1), transparent 60%)"></div>
-            <div class="light-dot-grid absolute inset-0 opacity-50"></div>
-            <div class="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-emerald-200/50 blur-[110px]"></div>
-            <div class="absolute -left-28 bottom-10 h-72 w-72 rounded-full bg-teal-100/60 blur-[110px]"></div>
-            <div class="absolute left-[10%] top-0 h-full w-px bg-gradient-to-b from-transparent via-emerald-300/25 to-transparent"></div>
+            <div class="light-dot-grid absolute inset-0" style="opacity: 0.3;"></div>
         </div>
 
-        <div class="relative z-10 mx-auto max-w-7xl px-5 lg:px-8">
-            <!-- Breadcrumbs -->
-            <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
-                <nav aria-label="مسیر صفحه" class="inline-flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-1.5 rounded-2xl px-4 py-2.5 text-[12.5px] font-semibold backdrop-blur border border-emerald-100 bg-white text-slate-500 shadow-[0_8px_24px_-16px_rgba(5,150,105,0.35)]">
-                    <a href="<?php echo esc_url(home_url('/')); ?>" class="flex shrink-0 items-center gap-1.5 rounded-lg px-1.5 py-0.5 transition-colors hover:bg-emerald-50 hover:text-emerald-700">
-                        <span class="grid h-6 w-6 place-items-center rounded-lg bg-emerald-50 text-emerald-700">
-                            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-                        </span>
-                        <span>صفحه اصلی</span>
-                    </a>
-                    
-                    <span class="flex min-w-0 items-center gap-1.5">
-                        <svg class="h-3.5 w-3.5 shrink-0 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-                        <?php if ($isTaxCategory && $currentTerm) : ?>
-                            <a href="<?php echo esc_url(function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/')); ?>" class="rounded-lg px-2 py-0.5 transition-colors hover:bg-emerald-50 hover:text-emerald-700">فروشگاه محصولات</a>
-                            <svg class="h-3.5 w-3.5 shrink-0 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-                            <span class="max-w-[16rem] truncate rounded-lg px-2 py-0.5 font-extrabold bg-emerald-50 text-emerald-800"><?php echo esc_html($pageTitle); ?></span>
-                        <?php else : ?>
-                            <span class="max-w-[16rem] truncate rounded-lg px-2 py-0.5 font-extrabold bg-emerald-50 text-emerald-800">فروشگاه محصولات</span>
-                        <?php endif; ?>
-                    </span>
-                </nav>
+        <div class="es-shop-hero__container">
+            <div class="es-shop-hero__topbar">
+                <?php get_template_part('template-parts/common/breadcrumb', null, ['items' => $bcItems]); ?>
 
-                <div class="inline-flex items-center gap-2 rounded-2xl border border-emerald-100 bg-white/90 px-3.5 py-2 text-xs font-bold text-slate-700 shadow-2xs backdrop-blur-xs">
-                    <span class="relative flex h-2.5 w-2.5">
-                        <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-                        <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-600"></span>
-                    </span>
-                    <span><strong><?php echo (int) $productCount; ?></strong> کالا در کاتالوگ فعال</span>
+                <div class="es-shop-hero__status">
+                    <span class="es-shop-hero__status-dot" aria-hidden="true"></span>
+                    <span><strong><?php echo esc_html($productCountFa); ?></strong> <?php esc_html_e('کالا در کاتالوگ فعال', 'erfansanat'); ?></span>
                 </div>
             </div>
 
-            <!-- Hero Two Columns Layout -->
-            <div class="grid items-center gap-12 pb-8 pt-2 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14 lg:pb-12">
+            <div class="es-shop-hero__split">
                 <!-- Text Column (Right in RTL) -->
                 <div>
-                    <div class="mb-6 inline-flex items-center gap-2.5 rounded-full border border-emerald-200 bg-white py-1.5 pl-5 pr-1.5 shadow-sm">
-                        <span class="grid h-8 w-8 place-items-center rounded-full bg-emerald-600 text-white shadow-md shadow-emerald-600/25">
-                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2m1-1h6m4 0h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14M17 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm-10 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>
-                        </span>
-                        <span class="text-[13px] font-extrabold text-emerald-800">
-                            <?php echo $isTaxCategory ? ('آرشیو تخصصی ' . esc_html($pageTitle)) : 'فروشگاه رسمی تولیدات کارخانه عرفان صنعت'; ?>
-                        </span>
-                    </div>
+                    <div class="es-shop-hero__kicker"><?php echo esc_html($heroKicker); ?></div>
 
-                    <h1 class="text-[2.3rem] font-black leading-[1.28] tracking-[-0.015em] text-slate-950 sm:text-[3rem] lg:text-[3.4rem] lg:leading-[1.22]">
+                    <h1 class="es-shop-hero__title">
                         <?php echo esc_html($titleMain); ?>
                         <?php if (!empty($titleHighlight)) : ?>
-                            <br/>
-                            <span class="bg-gradient-to-l from-emerald-800 via-emerald-600 to-teal-700 bg-clip-text text-transparent">
-                                <?php echo esc_html($titleHighlight); ?>
-                            </span>
+                            <span class="es-shop-hero__title-accent"><?php echo esc_html($titleHighlight); ?></span>
                         <?php endif; ?>
                     </h1>
 
-                    <p class="mt-6 max-w-[36rem] text-[15.5px] font-medium leading-9 text-slate-600 lg:text-[16px]">
+                    <p class="es-shop-hero__lead">
                         <?php echo esc_html($headerExcerpt); ?>
                     </p>
 
-                    <!-- 4 Feature Badges -->
-                    <div class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                        <div class="group flex items-center gap-2.5 rounded-2xl border border-emerald-100 bg-white px-3 py-2.5 shadow-xs transition-all hover:border-emerald-200 hover:shadow-xs">
-                            <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-700 transition-colors group-hover:bg-emerald-100 group-hover:text-emerald-800">
-                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                            </span>
-                            <span class="text-[11.5px] font-extrabold leading-4 text-slate-700"><?php echo esc_html(function_exists('es_opt') ? (es_opt('badge_ip68_text', '') ?: 'استاندارد IP67 / IP68') : 'استاندارد IP67 / IP68'); ?></span>
-                        </div>
-                        <div class="group flex items-center gap-2.5 rounded-2xl border border-emerald-100 bg-white px-3 py-2.5 shadow-xs transition-all hover:border-emerald-200 hover:shadow-xs">
-                            <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-700 transition-colors group-hover:bg-emerald-100 group-hover:text-emerald-800">
-                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                            </span>
-                            <span class="text-[11.5px] font-extrabold leading-4 text-slate-700">دارای کد GS1 و ستاد</span>
-                        </div>
-                        <div class="group flex items-center gap-2.5 rounded-2xl border border-emerald-100 bg-white px-3 py-2.5 shadow-xs transition-all hover:border-emerald-200 hover:shadow-xs">
-                            <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-700 transition-colors group-hover:bg-emerald-100 group-hover:text-emerald-800">
-                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                            </span>
-                            <span class="text-[11.5px] font-extrabold leading-4 text-slate-700"><?php echo esc_html(function_exists('es_opt') ? (es_opt('badge_warranty_text', '') ?: '۲۴ ماه گارانتی تعویض') : '۲۴ ماه گارانتی تعویض'); ?></span>
-                        </div>
-                        <div class="group flex items-center gap-2.5 rounded-2xl border border-emerald-100 bg-white px-3 py-2.5 shadow-xs transition-all hover:border-emerald-200 hover:shadow-xs">
-                            <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-700 transition-colors group-hover:bg-emerald-100 group-hover:text-emerald-800">
-                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                            </span>
-                            <span class="text-[11.5px] font-extrabold leading-4 text-slate-700">۵ سال خدمات پس از فروش</span>
-                        </div>
+                    <div class="es-shop-hero__specs">
+                        <span class="es-shop-hero__spec">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                            <span><?php echo esc_html($ipSpecText); ?></span>
+                        </span>
+                        <span class="es-shop-hero__spec">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+                            <span><?php esc_html_e('کد GS1 و سامانه ستاد', 'erfansanat'); ?></span>
+                        </span>
+                        <span class="es-shop-hero__spec">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            <span><?php echo esc_html($warrantySpec); ?></span>
+                        </span>
                     </div>
 
-                    <!-- Category Ribbon if this is a taxonomy archive -->
+                    <div class="es-shop-hero__actions">
+                        <a href="#archive" class="es-shop-hero__btn-primary">
+                            <span><?php esc_html_e('مرور محصولات فروشگاه', 'erfansanat'); ?></span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+                        </a>
+                        <?php if (!function_exists('es_is_on') || es_is_on('shop_show_inquiry_btn', true)) : ?>
+                            <a href="tel:<?php echo esc_attr($contactPhoneClean); ?>" class="es-shop-hero__btn-secondary">
+                                <span><?php echo esc_html($inquiryBtnText); ?>:</span>
+                                <span dir="ltr" class="es-tabular-nums es-shop-hero__phone"><?php echo esc_html($phoneDisplay); ?></span>
+                            </a>
+                        <?php endif; ?>
+                    </div>
+
                     <?php if ($showSubcats && !empty($childCategories) && !is_wp_error($childCategories)) : ?>
-                        <div class="mt-8 border-t border-slate-200/70 pt-6">
-                            <div class="flex flex-col sm:flex-row sm:items-center gap-3">
-                                <div class="flex items-center gap-2 text-xs font-black text-slate-700 shrink-0">
-                                    <svg class="h-4 w-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"/></svg>
-                                    <span>زیردسته‌های این شاخه:</span>
+                        <div class="es-shop-hero__subcats">
+                            <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+                                <div class="flex shrink-0 items-center gap-2 text-xs font-black text-slate-700">
+                                    <svg class="h-4 w-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"/></svg>
+                                    <span><?php esc_html_e('زیردسته‌های این شاخه:', 'erfansanat'); ?></span>
                                 </div>
                                 <div class="flex flex-wrap items-center gap-2">
                                     <?php foreach ($childCategories as $childCat) : ?>
@@ -306,48 +329,249 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                     <?php endif; ?>
                 </div>
 
-                <!-- Visual Card Column (Left in RTL) -->
-                <div class="relative mx-auto w-full max-w-[30rem] pb-4">
-                    <div aria-hidden="true" class="absolute left-1/2 top-1/2 h-[70%] w-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-200/50 blur-[80px]"></div>
-                    <div class="relative overflow-hidden rounded-[2.5rem] border-2 border-white/80 shadow-[0_32px_70px_-28px_rgba(0,80,40,0.28)] ese-cat-hero-card">
-                        <img src="<?php echo esc_url($heroImgUrl); ?>" alt="<?php echo esc_attr($pageTitle); ?>" class="h-[22rem] w-full object-cover sm:h-[25rem] lg:h-[28rem]" />
-                        <div class="absolute inset-0 bg-gradient-to-t from-emerald-950/45 via-transparent to-transparent"></div>
-                        <?php if (!function_exists('es_is_on') || es_is_on('shop_show_inquiry_btn', true)) : ?>
-                        <div class="absolute bottom-5 inset-x-3.5 sm:bottom-6 sm:inset-x-4 flex items-center justify-between gap-3 rounded-2xl border border-white/60 bg-white/90 px-3.5 py-2.5 sm:px-4 sm:py-3 backdrop-blur-md shadow-lg">
-                            <div class="flex flex-col min-w-0">
-                                <span class="text-[10.5px] sm:text-[11px] font-bold text-slate-500 truncate">پیشنهاد ویژه کارخانه</span>
-                                <span class="text-[13px] sm:text-[14px] font-black text-slate-900 truncate">استعلام قیمت روز + مشاوره رایگان</span>
-                            </div>
-                            <a href="tel:<?php echo esc_attr($contactPhoneClean); ?>" class="shrink-0 rounded-xl bg-emerald-700 px-3 py-1.5 sm:px-3.5 sm:py-2 text-[12px] sm:text-[12.5px] font-black text-white shadow-lg transition-colors hover:bg-emerald-800">
-                                <?php echo esc_html(function_exists('es_opt') ? (es_opt('shop_inquiry_btn_text', '') ?: 'تماس بگیرید') : 'تماس بگیرید'); ?>
-                            </a>
+                <!-- Clean Museum Project Slider Frame Column (Left in RTL) -->
+                <div>
+                    <div class="es-shop-hero__frame ese-cat-hero-card" data-es-shop-slider="true" data-autoplay-ms="3000" role="region" aria-roledescription="اسلایدر" aria-label="<?php esc_attr_e('آخرین پروژه‌های اجراشده عرفان صنعت', 'erfansanat'); ?>">
+                        <div class="es-shop-hero__img-wrap es-shop-slider__viewport">
+                            <?php foreach ($heroSlides as $sIdx => $slide) :
+                                $isActiveSlide = ($sIdx === 0);
+                            ?>
+                                <a
+                                    href="<?php echo esc_url($slide['url']); ?>"
+                                    class="es-shop-slider__slide<?php echo $isActiveSlide ? ' is-active' : ''; ?>"
+                                    data-es-slider-slide="<?php echo (int) $sIdx; ?>"
+                                    data-slide-title="<?php echo esc_attr($slide['title']); ?>"
+                                    data-slide-year="<?php echo esc_attr($slide['year_label']); ?>"
+                                    data-slide-url="<?php echo esc_attr($slide['url']); ?>"
+                                    <?php echo $isActiveSlide ? '' : 'aria-hidden="true" tabindex="-1"'; ?>
+                                >
+                                    <img
+                                        src="<?php echo esc_url($slide['image']); ?>"
+                                        alt="<?php echo esc_attr($slide['title']); ?>"
+                                        class="es-shop-hero__img es-shop-slider__img"
+                                        loading="<?php echo $isActiveSlide ? 'eager' : 'lazy'; ?>"
+                                        decoding="async"
+                                    />
+                                </a>
+                            <?php endforeach; ?>
+
+                            <?php if ($slideCount > 1) : ?>
+                                <button type="button" class="es-shop-slider__arrow es-shop-slider__arrow--prev" data-es-slider-prev="true" aria-label="<?php esc_attr_e('پروژه قبلی', 'erfansanat'); ?>">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+                                </button>
+                                <button type="button" class="es-shop-slider__arrow es-shop-slider__arrow--next" data-es-slider-next="true" aria-label="<?php esc_attr_e('پروژه بعدی', 'erfansanat'); ?>">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+                                </button>
+
+                                <div class="es-shop-hero__dots-dock">
+                                    <div class="es-shop-hero__dots" role="tablist" aria-label="<?php esc_attr_e('اسلایدهای پروژه‌های اخیر', 'erfansanat'); ?>">
+                                        <svg viewBox="0 0 36 26" preserveAspectRatio="none" aria-hidden="true" class="es-shop-hero__dots-fillet es-shop-hero__dots-fillet--left">
+                                            <path class="es-shop-hero__dots-fillet-fill" d="M 36 0.5 C 18.72 0.5, 17.28 25.5, 0 25.5 L 0 26 L 36 26 Z"></path>
+                                            <path class="es-shop-hero__dots-fillet-stroke" d="M 36 0.5 C 18.72 0.5, 17.28 25.5, 0 25.5" fill="none" vector-effect="non-scaling-stroke"></path>
+                                        </svg>
+                                        <svg viewBox="0 0 36 26" preserveAspectRatio="none" aria-hidden="true" class="es-shop-hero__dots-fillet es-shop-hero__dots-fillet--right">
+                                            <path class="es-shop-hero__dots-fillet-fill" d="M 0 0.5 C 17.28 0.5, 18.72 25.5, 36 25.5 L 36 26 L 0 26 Z"></path>
+                                            <path class="es-shop-hero__dots-fillet-stroke" d="M 0 0.5 C 17.28 0.5, 18.72 25.5, 36 25.5" fill="none" vector-effect="non-scaling-stroke"></path>
+                                        </svg>
+                                        <?php foreach ($heroSlides as $dIdx => $slide) :
+                                            $isActiveDot = ($dIdx === 0);
+                                            $dotNumFa    = function_exists('es_fa_num') ? es_fa_num((string) ($dIdx + 1)) : (string) ($dIdx + 1);
+                                        ?>
+                                            <button
+                                                type="button"
+                                                class="es-shop-hero__dot<?php echo $isActiveDot ? ' is-active' : ''; ?>"
+                                                data-es-slider-dot="<?php echo (int) $dIdx; ?>"
+                                                role="tab"
+                                                aria-selected="<?php echo $isActiveDot ? 'true' : 'false'; ?>"
+                                                aria-label="<?php echo esc_attr(sprintf(__('اسلاید %s: %s', 'erfansanat'), $dotNumFa, $slide['title'])); ?>"
+                                            ><span aria-hidden="true"></span></button>
+                                        <?php endforeach; ?>
+                                    </div>
+                                </div>
+                            <?php endif; ?>
                         </div>
-                        <?php endif; ?>
+
+                        <div class="es-shop-hero__cap">
+                            <div class="es-shop-hero__cap-info" data-es-slider-cap-info="true">
+                                <a href="<?php echo esc_url($firstSlide['url']); ?>" class="es-shop-hero__cap-title" data-es-slider-title="true">
+                                    <?php echo esc_html($firstSlide['title']); ?>
+                                </a>
+                                <div class="es-shop-hero__cap-sub" data-es-slider-year="true">
+                                    <?php echo esc_html($firstSlide['year_label']); ?>
+                                </div>
+                            </div>
+
+                            <?php if ($showCatalogBtn) : ?>
+                                <a
+                                    href="<?php echo esc_url($catalogHref); ?>"
+                                    class="es-shop-hero__catalog-btn"
+                                    <?php echo $hasCatalogPdf ? 'target="_blank" rel="noopener noreferrer" download' : ''; ?>
+                                >
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
+                                    <span><?php echo esc_html($catalogBtnText); ?></span>
+                                </a>
+                            <?php endif; ?>
+                        </div>
                     </div>
-                    <span class="absolute -top-4 right-4 sm:right-6 lg:right-8 z-20 flex items-center gap-2 rounded-2xl border border-emerald-100 bg-white px-3.5 py-2 sm:px-4 sm:py-2.5 shadow-xl">
-                        <span class="relative flex h-2.5 w-2.5">
-                            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-70"></span>
-                            <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-600"></span>
-                        </span>
-                        <span class="text-[12px] sm:text-[12.5px] font-extrabold text-slate-900">موجود در انبار کارخانه</span>
-                    </span>
-                    <span class="absolute -bottom-2 left-4 sm:left-6 lg:left-5 xl:left-6 z-20 flex items-center gap-2.5 rounded-2xl bg-emerald-800 px-3.5 py-2.5 sm:px-4 sm:py-3 text-white border-2 border-white/90 shadow-[0_20px_40px_-16px_rgba(0,80,40,0.5)]">
-                        <svg class="h-5 w-5 shrink-0 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                        <span class="flex flex-col leading-tight whitespace-nowrap">
-                            <span class="text-[12.5px] sm:text-[13px] font-black">۲۴ ماه گارانتی</span>
-                            <span class="text-[10px] sm:text-[10.5px] font-medium text-emerald-200">۵ سال خدمات پس از فروش</span>
-                        </span>
-                    </span>
+
+                    <?php if ($slideCount > 1) : ?>
+                    <script>
+                    (function () {
+                        var root = document.querySelector('[data-es-shop-slider="true"]');
+                        if (!root) return;
+                        var slides = Array.prototype.slice.call(root.querySelectorAll('[data-es-slider-slide]'));
+                        if (slides.length < 2) return;
+
+                        var dots = Array.prototype.slice.call(root.querySelectorAll('[data-es-slider-dot]'));
+                        var prevBtn = root.querySelector('[data-es-slider-prev="true"]');
+                        var nextBtn = root.querySelector('[data-es-slider-next="true"]');
+                        var capInfo = root.querySelector('[data-es-slider-cap-info="true"]');
+                        var titleEl = root.querySelector('[data-es-slider-title="true"]');
+                        var yearEl = root.querySelector('[data-es-slider-year="true"]');
+                        var intervalMs = parseInt(root.getAttribute('data-autoplay-ms') || '3000', 10) || 3000;
+                        var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                        var current = 0;
+                        var timerId = null;
+                        var swapTimer = null;
+                        var paused = false;
+
+                        function updateCaption(slide) {
+                            if (!titleEl || !yearEl) return;
+                            var nextTitle = slide.getAttribute('data-slide-title') || '';
+                            var nextYear  = slide.getAttribute('data-slide-year') || '';
+                            var nextUrl   = slide.getAttribute('data-slide-url') || '#archive';
+
+                            if (reduceMotion || !capInfo) {
+                                titleEl.textContent = nextTitle;
+                                titleEl.setAttribute('href', nextUrl);
+                                yearEl.textContent = nextYear;
+                                return;
+                            }
+
+                            clearTimeout(swapTimer);
+                            capInfo.classList.add('is-swapping');
+                            swapTimer = setTimeout(function () {
+                                titleEl.textContent = nextTitle;
+                                titleEl.setAttribute('href', nextUrl);
+                                yearEl.textContent = nextYear;
+                                capInfo.classList.remove('is-swapping');
+                            }, 160);
+                        }
+
+                        function goTo(index) {
+                            var nextIdx = (index + slides.length) % slides.length;
+                            if (nextIdx === current) return;
+
+                            slides[current].classList.remove('is-active');
+                            slides[current].setAttribute('aria-hidden', 'true');
+                            slides[current].setAttribute('tabindex', '-1');
+                            if (dots[current]) {
+                                dots[current].classList.remove('is-active');
+                                dots[current].setAttribute('aria-selected', 'false');
+                            }
+
+                            current = nextIdx;
+                            slides[current].classList.add('is-active');
+                            slides[current].removeAttribute('aria-hidden');
+                            slides[current].removeAttribute('tabindex');
+                            if (dots[current]) {
+                                dots[current].classList.add('is-active');
+                                dots[current].setAttribute('aria-selected', 'true');
+                            }
+
+                            updateCaption(slides[current]);
+                        }
+
+                        function stopAutoplay() {
+                            if (timerId) {
+                                clearInterval(timerId);
+                                timerId = null;
+                            }
+                        }
+
+                        function startAutoplay() {
+                            stopAutoplay();
+                            if (reduceMotion || paused || document.hidden) return;
+                            timerId = setInterval(function () {
+                                goTo(current + 1);
+                            }, intervalMs);
+                        }
+
+                        if (prevBtn) {
+                            prevBtn.addEventListener('click', function () {
+                                goTo(current - 1);
+                                startAutoplay();
+                            });
+                        }
+                        if (nextBtn) {
+                            nextBtn.addEventListener('click', function () {
+                                goTo(current + 1);
+                                startAutoplay();
+                            });
+                        }
+                        dots.forEach(function (dot, i) {
+                            dot.addEventListener('click', function () {
+                                goTo(i);
+                                startAutoplay();
+                            });
+                        });
+
+                        root.addEventListener('mouseenter', function () { paused = true; stopAutoplay(); });
+                        root.addEventListener('mouseleave', function () { paused = false; startAutoplay(); });
+                        root.addEventListener('focusin', function () { paused = true; stopAutoplay(); });
+                        root.addEventListener('focusout', function (e) {
+                            if (!root.contains(e.relatedTarget)) {
+                                paused = false;
+                                startAutoplay();
+                            }
+                        });
+                        document.addEventListener('visibilitychange', function () {
+                            if (document.hidden) stopAutoplay();
+                            else startAutoplay();
+                        });
+
+                        var touchStartX = null;
+                        var viewport = root.querySelector('.es-shop-slider__viewport');
+                        if (viewport) {
+                            viewport.addEventListener('touchstart', function (e) {
+                                if (e.touches && e.touches.length === 1) {
+                                    touchStartX = e.touches[0].clientX;
+                                }
+                            }, { passive: true });
+                            viewport.addEventListener('touchend', function (e) {
+                                if (touchStartX === null || !e.changedTouches || !e.changedTouches.length) return;
+                                var dx = e.changedTouches[0].clientX - touchStartX;
+                                touchStartX = null;
+                                if (Math.abs(dx) > 40) {
+                                    goTo(dx > 0 ? current - 1 : current + 1);
+                                    startAutoplay();
+                                }
+                            }, { passive: true });
+                        }
+
+                        startAutoplay();
+                    })();
+                    </script>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
 
-        <div aria-hidden="true" class="relative z-10 -mb-px h-10 rounded-t-[2.5rem] bg-white sm:h-12"></div>
+        <div aria-hidden="true" class="es-shop-hero__divider"></div>
     </section>
     <?php endif; ?>
 
     <!-- Section 2: Archive & Product Grid (Reference Exact Structure) -->
-    <section id="archive" class="mx-auto max-w-7xl scroll-mt-24 px-5 py-12 lg:px-8 lg:py-16" data-products-archive="true">
+    <section
+        id="archive"
+        class="mx-auto max-w-7xl scroll-mt-24 px-5 py-12 lg:px-8 lg:py-16"
+        data-products-archive="true"
+        data-filters-ready="true"
+        data-archive-category="<?php echo ($isTaxCategory && $currentTerm) ? esc_attr((string) $currentTerm->slug) : ''; ?>"
+        data-per-page="<?php echo (int) $shopPerPage; ?>"
+        data-slider-max="<?php echo (int) $sliderMaxPrice; ?>"
+        data-total-count="<?php echo (int) $productCount; ?>"
+    >
         <div class="grid items-start gap-8 lg:grid-cols-12">
 
             <?php if ($shopSidebarMode !== 'hidden') : ?>
@@ -570,7 +794,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                     </div>
 
                     <!-- Pagination -->
-                    <div class="mt-12 flex justify-center" data-pagination-root="true" data-per-page="<?php echo (int) $shopPerPage; ?>">
+                    <div class="mt-12 flex justify-center" data-products-pagination="true" data-per-page="<?php echo (int) $shopPerPage; ?>">
                         <?php
                         the_posts_pagination([
                             'mid_size'           => 2,
@@ -1230,251 +1454,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // 2. Interactive Client-Side Filter Bridge for Buttons, Sliders & Selects
-    const archiveRoot = document.querySelector('[data-products-archive="true"]');
-    if (archiveRoot) {
-        archiveRoot.setAttribute('data-filters-ready', 'true');
-        const searchInputs   = archiveRoot.querySelectorAll('[data-product-search="true"]');
-        const purchaseBtns   = archiveRoot.querySelectorAll('[data-product-purchase-mode]');
-        const priceSliders   = archiveRoot.querySelectorAll('[data-product-price-range="true"]');
-        const priceLabels    = archiveRoot.querySelectorAll('[data-product-price-label="true"]');
-        const ipSelects      = archiveRoot.querySelectorAll('[data-product-ip-filter="true"]');
-        const voltageSelects = archiveRoot.querySelectorAll('[data-product-voltage-filter="true"]');
-        const sortSelect     = archiveRoot.querySelector('[data-product-sort="true"]');
-        const clearBtns      = archiveRoot.querySelectorAll('[data-product-clear-filters="true"]');
-        const productItems   = archiveRoot.querySelectorAll('[data-product-item="true"]');
-        const countBadges    = archiveRoot.querySelectorAll('[data-product-count="true"]');
-        const emptyState     = archiveRoot.querySelector('[data-product-empty="true"]');
-        const productGrid    = archiveRoot.querySelector('[data-product-grid="true"]');
-
-        let currentSearch       = '';
-        let currentPurchaseMode = 'all';
-        let currentMaxPrice     = 15000000;
-        let currentIp           = 'all';
-        let currentVoltage      = 'all';
-        let currentSort         = 'default';
-
-        function formatPriceText(val) {
-            if (val >= 15000000) return 'همه قیمت‌ها';
-            const million = val / 1000000;
-            const formatted = Number.isInteger(million) ? million : million.toFixed(1);
-            return 'تا ' + formatted + ' میلیون تومان';
-        }
-
-        function checkClearFiltersButton() {
-            const hasActiveFilter = (
-                currentSearch.trim() !== '' ||
-                currentPurchaseMode !== 'all' ||
-                currentMaxPrice < 15000000 ||
-                currentIp !== 'all' ||
-                currentVoltage !== 'all'
-            );
-
-            clearBtns.forEach(function(btn) {
-                if (hasActiveFilter) {
-                    btn.classList.remove('hidden');
-                    btn.classList.add('inline-flex');
-                } else {
-                    btn.classList.add('hidden');
-                    btn.classList.remove('inline-flex');
-                }
-            });
-        }
-
-        function applyFilters() {
-            let visibleCount = 0;
-            const q = currentSearch.trim().toLowerCase();
-
-            // Sort products if requested
-            if (productGrid && currentSort !== 'default') {
-                const itemsArr = Array.prototype.slice.call(productItems);
-                itemsArr.sort(function(a, b) {
-                    if (currentSort === 'price-asc') {
-                        const pA = parseInt(a.getAttribute('data-product-price') || '999999999', 10) || 999999999;
-                        const pB = parseInt(b.getAttribute('data-product-price') || '999999999', 10) || 999999999;
-                        return pA - pB;
-                    }
-                    if (currentSort === 'price-desc') {
-                        const pA = parseInt(a.getAttribute('data-product-price') || '0', 10) || 0;
-                        const pB = parseInt(b.getAttribute('data-product-price') || '0', 10) || 0;
-                        return pB - pA;
-                    }
-                    if (currentSort === 'rating') {
-                        const rA = parseFloat(a.getAttribute('data-product-rating') || '0');
-                        const rB = parseFloat(b.getAttribute('data-product-rating') || '0');
-                        return rB - rA;
-                    }
-                    if (currentSort === 'popular') {
-                        const vA = parseInt(a.getAttribute('data-product-views') || '0', 10);
-                        const vB = parseInt(b.getAttribute('data-product-views') || '0', 10);
-                        return vB - vA;
-                    }
-                    return 0;
-                });
-                itemsArr.forEach(function(item) {
-                    productGrid.appendChild(item);
-                });
-            }
-
-            productItems.forEach(function(item) {
-                const isPurch = item.getAttribute('data-product-purchasable') === 'true';
-                const price = parseInt(item.getAttribute('data-product-price') || '0', 10) || 0;
-                const ip = (item.getAttribute('data-product-ip') || '').toUpperCase();
-                const voltage = (item.getAttribute('data-product-voltage') || '').toUpperCase();
-                const searchData = (item.getAttribute('data-product-search-text') || '').toLowerCase();
-
-                // 1. Purchase Mode
-                let matchPurch = true;
-                if (currentPurchaseMode === 'online') matchPurch = isPurch;
-                else if (currentPurchaseMode === 'inquiry') matchPurch = !isPurch;
-
-                // 2. Price
-                let matchPrice = true;
-                if (currentMaxPrice < 15000000) {
-                    matchPrice = isPurch && (price <= currentMaxPrice);
-                }
-
-                // 3. IP
-                let matchIp = true;
-                if (currentIp !== 'all') {
-                    matchIp = ip.indexOf(currentIp.toUpperCase()) !== -1;
-                }
-
-                // 4. Voltage
-                let matchVoltage = true;
-                if (currentVoltage !== 'all') {
-                    matchVoltage = voltage.indexOf(currentVoltage.toUpperCase()) !== -1;
-                }
-
-                // 5. Search
-                let matchSearch = true;
-                if (q) {
-                    matchSearch = searchData.indexOf(q) !== -1;
-                }
-
-                if (matchPurch && matchPrice && matchIp && matchVoltage && matchSearch) {
-                    item.classList.remove('hidden');
-                    visibleCount++;
-                } else {
-                    item.classList.add('hidden');
-                }
-            });
-
-            countBadges.forEach(function(badge) {
-                badge.textContent = visibleCount;
-            });
-
-            if (emptyState) {
-                if (visibleCount === 0) {
-                    emptyState.classList.remove('hidden');
-                    if (productGrid) productGrid.classList.add('hidden');
-                } else {
-                    emptyState.classList.add('hidden');
-                    if (productGrid) productGrid.classList.remove('hidden');
-                }
-            }
-
-            checkClearFiltersButton();
-        }
-
-        function updatePurchaseActiveState(mode) {
-            currentPurchaseMode = mode;
-            purchaseBtns.forEach(function(btn) {
-                const bMode = btn.getAttribute('data-product-purchase-mode');
-                if (bMode === mode) {
-                    btn.classList.add('is-active', 'bg-emerald-700', 'text-white', 'shadow-xs');
-                    btn.classList.remove('text-slate-600', 'hover:text-slate-900', 'hover:bg-white/60');
-                } else {
-                    btn.classList.remove('is-active', 'bg-emerald-700', 'text-white', 'shadow-xs');
-                    btn.classList.add('text-slate-600', 'hover:text-slate-900', 'hover:bg-white/60');
-                }
-            });
-            applyFilters();
-        }
-
-        function resetAllFilters() {
-            currentSearch       = '';
-            currentPurchaseMode = 'all';
-            currentMaxPrice     = 15000000;
-            currentIp           = 'all';
-            currentVoltage      = 'all';
-
-            searchInputs.forEach(function(input) { input.value = ''; });
-            priceSliders.forEach(function(slider) { slider.value = '15000000'; });
-            priceLabels.forEach(function(label) { label.textContent = 'همه قیمت‌ها'; });
-            ipSelects.forEach(function(select) { select.value = 'all'; });
-            voltageSelects.forEach(function(select) { select.value = 'all'; });
-
-            updatePurchaseActiveState('all');
-        }
-
-        // Attach listeners
-        purchaseBtns.forEach(function(btn) {
-            btn.addEventListener('click', function() {
-                const mode = this.getAttribute('data-product-purchase-mode') || 'all';
-                updatePurchaseActiveState(mode);
-            });
-        });
-
-        searchInputs.forEach(function(input) {
-            input.addEventListener('input', function() {
-                currentSearch = this.value || '';
-                searchInputs.forEach(function(other) {
-                    if (other !== input) other.value = currentSearch;
-                });
-                applyFilters();
-            });
-        });
-
-        priceSliders.forEach(function(slider) {
-            slider.addEventListener('input', function() {
-                const val = parseInt(this.value || '15000000', 10);
-                currentMaxPrice = val;
-                priceSliders.forEach(function(other) {
-                    if (other !== slider) other.value = String(val);
-                });
-                const labelText = formatPriceText(val);
-                priceLabels.forEach(function(label) {
-                    label.textContent = labelText;
-                });
-                applyFilters();
-            });
-        });
-
-        ipSelects.forEach(function(select) {
-            select.addEventListener('change', function() {
-                currentIp = this.value || 'all';
-                ipSelects.forEach(function(other) {
-                    if (other !== select) other.value = currentIp;
-                });
-                applyFilters();
-            });
-        });
-
-        voltageSelects.forEach(function(select) {
-            select.addEventListener('change', function() {
-                currentVoltage = this.value || 'all';
-                voltageSelects.forEach(function(other) {
-                    if (other !== select) other.value = currentVoltage;
-                });
-                applyFilters();
-            });
-        });
-
-        if (sortSelect) {
-            sortSelect.addEventListener('change', function() {
-                currentSort = this.value || 'default';
-                applyFilters();
-            });
-        }
-
-        clearBtns.forEach(function(btn) {
-            btn.addEventListener('click', function(e) {
-                e.preventDefault();
-                resetAllFilters();
-            });
-        });
-    }
+    // 2. Full-catalog AJAX filtering & pagination is handled cleanly by assets/js/live-filters.js.
 
     // 3. Mobile Drawer Open / Close / Backdrop with Smooth Transition
     const openBtns = document.querySelectorAll('[data-archive-drawer-open="true"]');

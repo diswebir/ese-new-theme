@@ -3646,3 +3646,1575 @@ section#home {
         transition-duration: 0.01ms !important;
     }
 }
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Blog Preview & Archive Layouts (Grid, Carousel, Masonry, Magazine) + Card-6
+   ─────────────────────────────────────────────────────────────────────────── */
+.ese-card--6__specs--single {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.ese-blog-carousel-nav {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.35rem;
+    height: 2.35rem;
+    border-radius: 0.75rem;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #334155;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+}
+
+.ese-blog-carousel-nav:hover {
+    border-color: #10b981;
+    background: #ecfdf5;
+    color: #047857;
+    transform: translateY(-1px);
+}
+
+.ese-blog-item {
+    min-width: 0;
+}
+
+.ese-blog-item > .ese-card,
+.ese-blog-item > .card-light {
+    height: 100%;
+}
+
+/* 1. Grid Layout */
+.ese-blog-layout--grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+}
+
+@media (min-width: 640px) {
+    .ese-blog-layout--grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1024px) {
+    .ese-blog-layout--grid.ese-blog-cols-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ese-blog-layout--grid.ese-blog-cols-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .ese-blog-layout--grid.ese-blog-cols-4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+/* 2. Horizontal Carousel Layout */
+.ese-blog-layout--carousel {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 84%;
+    gap: 1.25rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-top: 0.35rem;
+    padding-bottom: 0.75rem;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.ese-blog-layout--carousel::-webkit-scrollbar {
+    display: none;
+}
+
+.ese-blog-layout--carousel .ese-blog-item {
+    scroll-snap-align: start;
+}
+
+@media (min-width: 640px) {
+    .ese-blog-layout--carousel {
+        grid-auto-columns: calc(50% - 0.625rem);
+    }
+}
+
+@media (min-width: 1024px) {
+    .ese-blog-layout--carousel.ese-blog-cols-2 {
+        grid-auto-columns: calc(50% - 0.625rem);
+    }
+
+    .ese-blog-layout--carousel.ese-blog-cols-3 {
+        grid-auto-columns: calc(33.3333% - 0.84rem);
+    }
+
+    .ese-blog-layout--carousel.ese-blog-cols-4 {
+        grid-auto-columns: calc(25% - 0.94rem);
+    }
+}
+
+/* 3. Masonry Layout */
+.ese-blog-layout--masonry {
+    column-count: 1;
+    column-gap: 1.5rem;
+}
+
+.ese-blog-layout--masonry .ese-blog-item {
+    break-inside: avoid;
+    margin-bottom: 1.5rem;
+}
+
+.ese-blog-layout--masonry .ese-blog-item > .ese-card,
+.ese-blog-layout--masonry .ese-blog-item > .card-light {
+    height: auto;
+}
+
+@media (min-width: 640px) {
+    .ese-blog-layout--masonry {
+        column-count: 2;
+    }
+}
+
+@media (min-width: 1024px) {
+    .ese-blog-layout--masonry.ese-blog-cols-2 {
+        column-count: 2;
+    }
+
+    .ese-blog-layout--masonry.ese-blog-cols-3 {
+        column-count: 3;
+    }
+
+    .ese-blog-layout--masonry.ese-blog-cols-4 {
+        column-count: 4;
+    }
+}
+
+.ese-blog-layout--masonry .ese-blog-item:nth-child(3n+2) .card-light {
+    min-height: 25rem;
+}
+
+.ese-blog-layout--masonry .ese-blog-item:nth-child(3n+2) .card-light > div:first-child {
+    height: 16.5rem;
+}
+
+.ese-blog-layout--masonry .ese-blog-item:nth-child(3n+2) .ese-card--6__media {
+    aspect-ratio: 4 / 3;
+}
+
+.ese-blog-layout--masonry .ese-blog-item:nth-child(3n+2) .ese-card--1__media,
+.ese-blog-layout--masonry .ese-blog-item:nth-child(3n+2) .ese-card--10__media {
+    aspect-ratio: 4 / 3;
+}
+
+/* 4. Magazine Layout */
+.ese-blog-layout--magazine {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+}
+
+@media (min-width: 640px) {
+    .ese-blog-layout--magazine {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ese-blog-layout--magazine .ese-blog-item--featured {
+        grid-column: span 2;
+    }
+}
+
+@media (min-width: 1024px) {
+    .ese-blog-layout--magazine.ese-blog-cols-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ese-blog-layout--magazine.ese-blog-cols-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .ese-blog-layout--magazine.ese-blog-cols-4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .ese-blog-card--featured.card-light {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+    }
+
+    .ese-blog-card--featured.card-light > div:first-child {
+        height: 100%;
+        min-height: 18rem;
+    }
+
+    .ese-blog-layout--magazine.ese-blog-cols-2 .ese-blog-card--featured {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        align-items: stretch;
+    }
+
+    .ese-blog-layout--magazine.ese-blog-cols-2 .ese-blog-card--featured > div:first-child {
+        height: 100%;
+        min-height: 19rem;
+    }
+}
+
+
+/* ==========================================================================
+   Guest My Account Login & Register Portal (.ese-auth-page)
+   Isolates #customer_login from WooCommerce unlayered float/border/input rules
+   ========================================================================== */
+.ese-auth-page {
+    position: relative;
+    min-height: 100vh;
+    background-color: #f8faf9;
+    padding-top: 7.25rem;
+    padding-bottom: 4rem;
+    overflow: hidden;
+    direction: rtl;
+}
+
+@media (min-width: 1024px) {
+    .ese-auth-page {
+        padding-top: 8.75rem;
+        padding-bottom: 5.5rem;
+    }
+}
+
+.ese-auth-bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.ese-auth-bg-glow {
+    position: absolute;
+    inset: 0;
+    background-image:
+        radial-gradient(960px 480px at 78% -6%, rgba(0, 177, 64, 0.1), transparent 62%),
+        radial-gradient(720px 420px at 14% 92%, rgba(5, 150, 105, 0.06), transparent 60%);
+}
+
+.ese-auth-bg-grid {
+    position: absolute;
+    inset: 0;
+    opacity: 0.45;
+}
+
+.ese-auth-container {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 1180px;
+    margin-inline: auto;
+    padding-inline: 1rem;
+}
+
+@media (min-width: 640px) {
+    .ese-auth-container {
+        padding-inline: 1.5rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .ese-auth-container {
+        padding-inline: 2rem;
+    }
+}
+
+.ese-auth-breadcrumb {
+    margin-bottom: 1.5rem;
+}
+
+.ese-auth-notices {
+    margin-bottom: 1.5rem;
+}
+
+.ese-auth-notices:empty {
+    display: none;
+}
+
+.ese-auth-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+}
+
+/* Mobile-first: Auth form first, Brand info second */
+.ese-auth-form-col {
+    order: 1;
+    min-width: 0;
+}
+
+.ese-auth-brand-col {
+    order: 2;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+    .ese-auth-grid {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 2.75rem;
+        align-items: center;
+    }
+
+    .ese-auth-brand-col {
+        grid-column: span 5 / span 5;
+        order: 1;
+        padding-top: 0.25rem;
+    }
+
+    .ese-auth-form-col {
+        grid-column: span 7 / span 7;
+        order: 2;
+    }
+}
+
+/* Brand & B2B Trust Column */
+.ese-auth-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    align-self: flex-start;
+    border-radius: 9999px;
+    border: 1px solid #a7f3d0;
+    background-color: #ecfdf5;
+    padding: 0.4375rem 0.9375rem;
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: #065f46;
+}
+
+.ese-auth-badge-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background-color: #059669;
+    box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.16);
+}
+
+.ese-auth-headline {
+    margin: 0;
+    font-size: 1.625rem;
+    font-weight: 900;
+    line-height: 1.38;
+    letter-spacing: -0.02em;
+    color: #020617;
+}
+
+@media (min-width: 640px) {
+    .ese-auth-headline {
+        font-size: 2rem;
+    }
+}
+
+.ese-auth-brand-accent {
+    color: #047857;
+}
+
+.ese-auth-lead {
+    margin: 0.75rem 0 0;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.85;
+    color: #475569;
+}
+
+.ese-auth-benefits {
+    list-style: none;
+    margin: 0;
+    padding: 1.25rem;
+    border-radius: 1.5rem;
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    background-color: #ffffff;
+    box-shadow: 0 4px 20px -10px rgba(15, 23, 42, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+}
+
+.ese-auth-benefit-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.ese-auth-benefit-icon {
+    display: grid;
+    place-items: center;
+    width: 2.125rem;
+    height: 2.125rem;
+    flex-shrink: 0;
+    border-radius: 0.75rem;
+    background-color: #ecfdf5;
+    border: 1px solid #d1fae5;
+    color: #047857;
+}
+
+.ese-auth-benefit-title {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.6;
+    color: #334155;
+}
+
+.ese-auth-support-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.125rem 1.25rem;
+    border-radius: 1.5rem;
+    border: 1px solid #d1fae5;
+    background: linear-gradient(135deg, rgba(236, 253, 245, 0.9) 0%, rgba(240, 253, 244, 0.7) 100%);
+}
+
+.ese-auth-support-info {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+    flex: 1 1 200px;
+}
+
+.ese-auth-support-icon {
+    display: grid;
+    place-items: center;
+    width: 2.375rem;
+    height: 2.375rem;
+    flex-shrink: 0;
+    border-radius: 0.875rem;
+    background-color: #ffffff;
+    border: 1px solid #a7f3d0;
+    color: #047857;
+    box-shadow: 0 2px 6px rgba(4, 120, 87, 0.08);
+}
+
+.ese-auth-support-title {
+    font-size: 0.8125rem;
+    font-weight: 900;
+    color: #022c22;
+}
+
+.ese-auth-support-desc {
+    margin: 0.2rem 0 0;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.5;
+    color: #475569;
+}
+
+.ese-auth-support-phone {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 0.875rem;
+    background-color: #ffffff;
+    border: 1px solid #a7f3d0;
+    padding: 0.625rem 1rem;
+    font-size: 0.8125rem;
+    font-weight: 900;
+    color: #065f46;
+    text-decoration: none !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    transition: all 0.2s ease;
+}
+
+.ese-auth-support-phone:hover {
+    background-color: #047857;
+    border-color: #047857;
+    color: #ffffff;
+}
+
+/* ==========================================================================
+   WooCommerce Total Neutralization Inside #customer_login.ese-auth-card
+   ========================================================================== */
+.woocommerce #customer_login.ese-auth-card,
+.woocommerce-page #customer_login.ese-auth-card,
+#customer_login.ese-auth-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    border-radius: 1.5rem !important;
+    border: 1px solid rgba(226, 232, 240, 0.95) !important;
+    background-color: #ffffff !important;
+    box-shadow:
+        0 20px 45px -18px rgba(15, 23, 42, 0.12),
+        0 4px 12px -4px rgba(15, 23, 42, 0.05) !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.woocommerce #customer_login.ese-auth-card.col2-set::before,
+.woocommerce #customer_login.ese-auth-card.col2-set::after,
+.woocommerce-page #customer_login.ese-auth-card.col2-set::before,
+.woocommerce-page #customer_login.ese-auth-card.col2-set::after {
+    display: none !important;
+    content: none !important;
+}
+
+.woocommerce #customer_login.ese-auth-card .u-column1,
+.woocommerce #customer_login.ese-auth-card .u-column2,
+.woocommerce #customer_login.ese-auth-card .col-1,
+.woocommerce #customer_login.ese-auth-card .col-2,
+.woocommerce-page #customer_login.ese-auth-card .u-column1,
+.woocommerce-page #customer_login.ese-auth-card .u-column2,
+.woocommerce-page #customer_login.ese-auth-card .col-1,
+.woocommerce-page #customer_login.ese-auth-card .col-2 {
+    float: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    clear: none !important;
+}
+
+.ese-auth-card-body.ese-auth-panels {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+}
+
+#customer_login.ese-auth-card .ese-auth-panel {
+    grid-area: 1 / 1;
+    display: flex !important;
+    flex-direction: column;
+    min-width: 0;
+    height: 100%;
+    transition: opacity 0.18s ease, visibility 0.18s ease;
+}
+
+#customer_login.ese-auth-card .ese-auth-panel.is-active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    position: relative;
+    z-index: 2;
+}
+
+#customer_login.ese-auth-card .ese-auth-panel.is-inactive {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    position: relative;
+    z-index: 1;
+    user-select: none;
+}
+
+#customer_login.ese-auth-card .ese-auth-panel .ese-auth-form {
+    padding-bottom: 1.5rem !important;
+}
+
+.woocommerce #customer_login.ese-auth-card form.login,
+.woocommerce #customer_login.ese-auth-card form.register,
+.woocommerce-page #customer_login.ese-auth-card form.login,
+.woocommerce-page #customer_login.ese-auth-card form.register,
+#customer_login.ese-auth-card form.ese-auth-form {
+    border: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    text-align: right !important;
+}
+
+.woocommerce #customer_login.ese-auth-card form .form-row,
+.woocommerce-page #customer_login.ese-auth-card form .form-row {
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    float: none !important;
+}
+
+.woocommerce #customer_login.ese-auth-card form .form-row::before,
+.woocommerce #customer_login.ese-auth-card form .form-row::after {
+    display: none !important;
+    content: none !important;
+}
+
+.woocommerce #customer_login.ese-auth-card form .form-row label {
+    line-height: 1.5 !important;
+}
+
+.woocommerce #customer_login.ese-auth-card form .form-row .required {
+    visibility: visible !important;
+    color: #e11d48 !important;
+    text-decoration: none !important;
+    border: 0 !important;
+}
+
+/* Neutralize WooCommerce dynamic .password-input wrapper & duplicate eye button */
+.woocommerce #customer_login.ese-auth-card .password-input,
+.woocommerce-page #customer_login.ese-auth-card .password-input,
+#customer_login.ese-auth-card .password-input {
+    display: block !important;
+    width: 100% !important;
+    position: static !important;
+}
+
+.woocommerce #customer_login.ese-auth-card .show-password-input,
+.woocommerce-page #customer_login.ese-auth-card .show-password-input,
+#customer_login.ese-auth-card .show-password-input {
+    display: none !important;
+}
+
+/* Segmented Tabs Header */
+.ese-auth-tabs {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.5rem;
+    background-color: #f1f5f4;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.ese-auth-tab-btn {
+    flex: 1 1 0%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.875rem;
+    padding: 0.625rem 0.875rem;
+    border-radius: 1rem;
+    border: 1px solid transparent;
+    background: transparent;
+    font-size: 0.8125rem;
+    font-weight: 800;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (min-width: 640px) {
+    .ese-auth-tab-btn {
+        font-size: 0.875rem;
+    }
+}
+
+.ese-auth-tab-btn:hover:not(.is-active) {
+    color: #065f46;
+    background-color: rgba(255, 255, 255, 0.72);
+}
+
+.ese-auth-tab-btn.is-active {
+    background: linear-gradient(135deg, #047857 0%, #059669 100%);
+    color: #ffffff;
+    box-shadow: 0 6px 16px -6px rgba(4, 120, 87, 0.5);
+}
+
+.ese-auth-tab-btn:focus-visible {
+    outline: 2px solid #059669;
+    outline-offset: 2px;
+}
+
+/* Single Header (when registration is disabled) */
+.ese-auth-single-header {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 1.25rem 1.5rem;
+    background-color: #f8faf9;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+@media (min-width: 640px) {
+    .ese-auth-single-header {
+        padding: 1.375rem 2rem;
+    }
+}
+
+.ese-auth-single-header-icon {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex-shrink: 0;
+    border-radius: 0.9375rem;
+    background-color: #d1fae5;
+    color: #065f46;
+}
+
+.ese-auth-single-header-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 900;
+    color: #0f172a;
+}
+
+.ese-auth-single-header-desc {
+    margin: 0.2rem 0 0;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #64748b;
+}
+
+/* Card Body & Panel Head */
+.ese-auth-card-body {
+    padding: 1.5rem 1.25rem;
+}
+
+@media (min-width: 640px) {
+    .ese-auth-card-body {
+        padding: 2rem 2.25rem;
+    }
+}
+
+.ese-auth-panel-head {
+    margin-bottom: 1.375rem;
+}
+
+.ese-auth-panel-title {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 900;
+    color: #0f172a;
+}
+
+.ese-auth-panel-subtitle {
+    margin: 0.25rem 0 0;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.65;
+    color: #64748b;
+}
+
+.ese-auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.125rem;
+}
+
+.ese-auth-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.ese-auth-label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: #334155;
+    margin: 0;
+}
+
+/* Input Wrapper & Icons */
+.ese-auth-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.ese-auth-input-icon {
+    position: absolute;
+    right: 0.9375rem;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    color: #94a3b8;
+    pointer-events: none;
+    transition: color 0.2s ease;
+}
+
+.ese-auth-input-wrap:focus-within .ese-auth-input-icon {
+    color: #047857;
+}
+
+.woocommerce #customer_login.ese-auth-card input.ese-auth-input,
+#customer_login.ese-auth-card input.ese-auth-input {
+    width: 100% !important;
+    height: 3.125rem !important;
+    border-radius: 0.875rem !important;
+    border: 1.5px solid #e2e8f0 !important;
+    background-color: #f8fafc !important;
+    padding: 0.75rem 2.75rem 0.75rem 1rem !important;
+    font-size: 0.875rem !important;
+    font-weight: 500 !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+    transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.woocommerce #customer_login.ese-auth-card input.ese-auth-input.ese-auth-input--has-toggle,
+#customer_login.ese-auth-card input.ese-auth-input.ese-auth-input--has-toggle {
+    padding: 0.75rem 2.75rem 0.75rem 3.125rem !important;
+}
+
+.woocommerce #customer_login.ese-auth-card input.ese-auth-input::placeholder,
+#customer_login.ese-auth-card input.ese-auth-input::placeholder {
+    color: #94a3b8 !important;
+    font-weight: 400 !important;
+}
+
+.woocommerce #customer_login.ese-auth-card input.ese-auth-input:focus,
+#customer_login.ese-auth-card input.ese-auth-input:focus {
+    border-color: #059669 !important;
+    background-color: #ffffff !important;
+    outline: none !important;
+    box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.12) !important;
+}
+
+/* Password Toggle Button */
+.ese-auth-password-toggle {
+    position: absolute;
+    left: 0.4375rem;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 0;
+    border-radius: 0.625rem;
+    background: transparent;
+    color: #64748b;
+    cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.ese-auth-password-toggle:hover {
+    background-color: #e2e8f0;
+    color: #0f172a;
+}
+
+.ese-auth-password-toggle:focus-visible {
+    outline: 2px solid #059669;
+    outline-offset: 1px;
+}
+
+.ese-auth-password-toggle .ese-icon-eye-off {
+    display: none;
+}
+
+.ese-auth-password-toggle.is-visible .ese-icon-eye {
+    display: none;
+}
+
+.ese-auth-password-toggle.is-visible .ese-icon-eye-off {
+    display: block;
+    color: #047857;
+}
+
+/* Remember Me & Lost Password Row */
+.woocommerce #customer_login.ese-auth-card .ese-auth-options-row,
+#customer_login.ese-auth-card .ese-auth-options-row {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 0.75rem !important;
+    padding-top: 0.125rem !important;
+}
+
+.ese-auth-remember {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    font-size: 0.75rem !important;
+    font-weight: 700 !important;
+    color: #475569 !important;
+    cursor: pointer;
+    margin: 0 !important;
+}
+
+.woocommerce #customer_login.ese-auth-card input.ese-auth-checkbox,
+#customer_login.ese-auth-card input.ese-auth-checkbox {
+    width: 1rem !important;
+    height: 1rem !important;
+    margin: 0 !important;
+    border-radius: 0.3125rem !important;
+    border: 1.5px solid #cbd5e1 !important;
+    accent-color: #047857;
+    cursor: pointer;
+}
+
+.ese-auth-lost-link {
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: #047857;
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+
+.ese-auth-lost-link:hover {
+    color: #064e3b;
+    text-decoration: underline;
+}
+
+/* Primary Submit Button */
+.ese-auth-submit-row {
+    padding-top: 0.375rem !important;
+}
+
+.woocommerce #customer_login.ese-auth-card button.ese-auth-submit,
+.woocommerce-page #customer_login.ese-auth-card button.ese-auth-submit,
+#customer_login.ese-auth-card button.ese-auth-submit {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.625rem !important;
+    width: 100% !important;
+    min-height: 3.25rem !important;
+    padding: 0.875rem 1.5rem !important;
+    border: 0 !important;
+    border-radius: 0.9375rem !important;
+    background: linear-gradient(135deg, #047857 0%, #059669 100%) !important;
+    color: #ffffff !important;
+    font-size: 0.9375rem !important;
+    font-weight: 800 !important;
+    line-height: 1.25 !important;
+    box-shadow: 0 10px 22px -8px rgba(4, 120, 87, 0.48) !important;
+    cursor: pointer !important;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease !important;
+}
+
+.woocommerce #customer_login.ese-auth-card button.ese-auth-submit:hover,
+#customer_login.ese-auth-card button.ese-auth-submit:hover {
+    background: linear-gradient(135deg, #065f46 0%, #047857 100%) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 14px 26px -8px rgba(4, 120, 87, 0.55) !important;
+}
+
+.woocommerce #customer_login.ese-auth-card button.ese-auth-submit:focus-visible,
+#customer_login.ese-auth-card button.ese-auth-submit:focus-visible {
+    outline: 3px solid rgba(5, 150, 105, 0.35);
+    outline-offset: 2px;
+}
+
+.ese-auth-submit-arrow {
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+
+#customer_login.ese-auth-card button.ese-auth-submit:hover .ese-auth-submit-arrow {
+    transform: translateX(-3px);
+}
+
+/* Info Callout (Auto Password Mode) */
+.ese-auth-info-callout {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    margin: 0;
+    padding: 0.875rem 1rem;
+    border-radius: 0.875rem;
+    border: 1px solid #d1fae5;
+    background-color: #f0fdf4;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.65;
+    color: #065f46;
+}
+
+.ese-auth-info-callout svg {
+    flex-shrink: 0;
+    margin-top: 0.125rem;
+}
+
+/* Card Footer */
+.ese-auth-card-footer {
+    margin-top: auto;
+    padding-top: 1.125rem;
+    border-top: 1px solid #f1f5f9;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.ese-auth-switch-prompt {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.ese-auth-switch-btn {
+    border: 0;
+    background: transparent;
+    padding: 0.25rem 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 900;
+    color: #047857;
+    cursor: pointer;
+    border-radius: 0.5rem;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ese-auth-switch-btn:hover {
+    background-color: #ecfdf5;
+    color: #065f46;
+}
+
+.ese-auth-security-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    color: #64748b;
+    margin-inline-start: auto;
+}
+
+.ese-auth-security-note svg {
+    color: #059669;
+}
+
+/* ==========================================================================
+   Shop Archive Hero — Design 4: Clean Architectural Split (Minimal Corporate)
+   ========================================================================== */
+.es-shop-hero__container {
+    position: relative;
+    z-index: 10;
+    max-width: 1300px;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+}
+
+@media (min-width: 1024px) {
+    .es-shop-hero__container {
+        padding-inline: 2rem;
+    }
+}
+
+.es-shop-hero__topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+}
+
+.es-shop-hero__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #475569;
+    font-variant-numeric: tabular-nums;
+}
+
+.es-shop-hero__status strong {
+    color: #0f172a;
+    font-weight: 900;
+}
+
+.es-shop-hero__status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background-color: #059669;
+    flex-shrink: 0;
+}
+
+.es-shop-hero__split {
+    margin-top: 1.5rem;
+    display: grid;
+    gap: 2.25rem;
+    align-items: center;
+}
+
+@media (min-width: 1024px) {
+    .es-shop-hero__split {
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 3.5rem;
+    }
+}
+
+.es-shop-hero__kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: #047857;
+    letter-spacing: -0.01em;
+}
+
+.es-shop-hero__kicker::before {
+    content: "";
+    width: 1.25rem;
+    height: 2px;
+    background-color: #047857;
+    border-radius: 1px;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.es-shop-hero__title {
+    margin-top: 0.75rem;
+    font-size: clamp(1.85rem, 3.1vw, 2.65rem);
+    font-weight: 900;
+    line-height: 1.28;
+    letter-spacing: -0.02em;
+    color: #0f172a;
+    text-wrap: balance;
+}
+
+.es-shop-hero__title-accent {
+    color: #047857;
+}
+
+.es-shop-hero__lead {
+    margin-top: 1rem;
+    max-width: 52ch;
+    border-inline-start: 2px solid #059669;
+    padding-inline-start: 1rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.85;
+    color: #475569;
+}
+
+.es-shop-hero__specs {
+    margin-top: 1.4rem;
+    padding-top: 1.15rem;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem 1.75rem;
+}
+
+.es-shop-hero__spec {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #334155;
+}
+
+.es-shop-hero__spec svg {
+    color: #047857;
+    flex-shrink: 0;
+}
+
+.es-shop-hero__actions {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.es-shop-hero__btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.625rem 1.35rem;
+    border-radius: 0.75rem;
+    background-color: #047857;
+    color: #ffffff;
+    font-size: 0.8125rem;
+    font-weight: 800;
+    border: 1px solid #047857;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 2px 6px -1px rgba(4, 120, 87, 0.25);
+    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.es-shop-hero__btn-primary:hover {
+    background-color: #065f46;
+    border-color: #065f46;
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px -4px rgba(4, 120, 87, 0.35);
+}
+
+.es-shop-hero__btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.625rem 1.25rem;
+    border-radius: 0.75rem;
+    background-color: #ffffff;
+    color: #1e293b;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    border: 1px solid #cbd5e1;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+}
+
+.es-shop-hero__btn-secondary:hover {
+    border-color: #047857;
+    color: #047857;
+    background-color: #ffffff;
+}
+
+.es-shop-hero__phone {
+    font-weight: 900;
+    color: #047857;
+}
+
+.es-shop-hero__btn-primary:focus-visible,
+.es-shop-hero__btn-secondary:focus-visible,
+.es-shop-hero__cap-link:focus-visible {
+    outline: 2px solid #059669;
+    outline-offset: 2px;
+}
+
+.es-shop-hero__subcats {
+    margin-top: 1.5rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid #e2e8f0;
+}
+
+.es-shop-hero__frame.ese-cat-hero-card {
+    width: 100%;
+    max-width: 100%;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 1.25rem;
+    padding: 0.625rem;
+    box-shadow: 0 12px 32px -18px rgba(15, 23, 42, 0.14);
+    transform: none;
+}
+
+.es-shop-hero__frame.ese-cat-hero-card:hover {
+    border-color: #cbd5e1;
+    box-shadow: 0 16px 36px -18px rgba(15, 23, 42, 0.18);
+    transform: none;
+}
+
+.es-shop-hero__img-wrap {
+    overflow: hidden;
+    border-radius: 0.875rem;
+    aspect-ratio: 16 / 10;
+    background-color: #f1f5f9;
+    position: relative;
+}
+
+.es-shop-hero__img-wrap::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 1px solid #cbd5e1;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.es-shop-hero__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.es-shop-slider__slide {
+    position: absolute;
+    inset: 0;
+    display: block;
+    opacity: 0;
+    visibility: hidden;
+    z-index: 0;
+    text-decoration: none;
+    transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.65s;
+}
+
+.es-shop-slider__slide.is-active {
+    opacity: 1;
+    visibility: visible;
+    z-index: 1;
+    transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+}
+
+.es-shop-slider__img {
+    transform: scale(1.045);
+    transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+}
+
+.es-shop-slider__slide.is-active .es-shop-slider__img {
+    transform: scale(1);
+}
+
+.es-shop-slider__arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 5;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
+    border-radius: 9999px;
+    border: 1px solid rgba(226, 232, 240, 0.92);
+    background: rgba(255, 255, 255, 0.9);
+    color: #0f172a;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.28);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.es-shop-slider__arrow--prev {
+    right: 0.65rem;
+}
+
+.es-shop-slider__arrow--next {
+    left: 0.65rem;
+}
+
+.es-shop-slider__arrow:hover {
+    background: #ffffff;
+    border-color: #047857;
+    color: #047857;
+    transform: translateY(-50%) scale(1.06);
+}
+
+.es-shop-slider__arrow:focus-visible {
+    outline: 2px solid #059669;
+    outline-offset: 2px;
+}
+
+.es-shop-hero__dots-dock {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.es-shop-hero__dots {
+    position: relative;
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: max-content;
+    height: 26px;
+    gap: 0.1rem;
+    padding: 2px 0.5rem 0;
+    background-color: #ffffff;
+    border-top: 1px solid #cbd5e1;
+    filter: drop-shadow(0 -2px 8px rgba(15, 23, 42, 0.08));
+}
+
+.es-shop-hero__dots-fillet {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 28px;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.es-shop-hero__dots-fillet--left {
+    left: -27px;
+    right: auto;
+}
+
+.es-shop-hero__dots-fillet--right {
+    right: -27px;
+    left: auto;
+}
+
+@media (min-width: 640px) {
+    .es-shop-hero__dots {
+        padding-inline: 0.625rem;
+    }
+
+    .es-shop-hero__dots-fillet {
+        width: 36px;
+    }
+
+    .es-shop-hero__dots-fillet--left {
+        left: -35px;
+    }
+
+    .es-shop-hero__dots-fillet--right {
+        right: -35px;
+    }
+}
+
+.es-shop-hero__dots-fillet-fill {
+    fill: #ffffff;
+}
+
+.es-shop-hero__dots-fillet-stroke {
+    stroke: #cbd5e1;
+    stroke-width: 1px;
+}
+
+.es-shop-hero__dot {
+    position: relative;
+    z-index: 2;
+    min-width: 18px;
+    min-height: 22px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.es-shop-hero__dot span {
+    display: block;
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background-color: #cbd5e1;
+    transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.22s ease;
+}
+
+.es-shop-hero__dot:hover span {
+    background-color: #94a3b8;
+}
+
+.es-shop-hero__dot.is-active span {
+    width: 16px;
+    background-color: #047857;
+}
+
+.es-shop-hero__dot:focus-visible {
+    outline: 2px solid #059669;
+    outline-offset: 1px;
+    border-radius: 9999px;
+}
+
+.es-shop-hero__cap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.7rem 0.4rem 0.2rem;
+}
+
+.es-shop-hero__cap-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.es-shop-hero__cap-title {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.8125rem;
+    font-weight: 800;
+    color: #0f172a;
+    text-decoration: none;
+    transition: opacity 0.22s ease, color 0.15s ease;
+}
+
+.es-shop-hero__cap-title:hover {
+    color: #047857;
+}
+
+.es-shop-hero__cap-sub {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #64748b;
+    margin-top: 0.15rem;
+    transition: opacity 0.22s ease;
+}
+
+.es-shop-hero__cap-info.is-swapping .es-shop-hero__cap-title,
+.es-shop-hero__cap-info.is-swapping .es-shop-hero__cap-sub {
+    opacity: 0;
+}
+
+.es-shop-hero__catalog-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 36px;
+    padding: 0.425rem 0.9rem;
+    border-radius: 0.625rem;
+    border: 1px solid #a7f3d0;
+    background-color: #ecfdf5;
+    color: #065f46;
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.es-shop-hero__catalog-btn:hover {
+    background-color: #047857;
+    border-color: #047857;
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.es-shop-hero__catalog-btn:focus-visible,
+.es-shop-hero__cap-title:focus-visible {
+    outline: 2px solid #059669;
+    outline-offset: 2px;
+    border-radius: 0.5rem;
+}
+
+.es-shop-hero__cap-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #047857;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.es-shop-hero__cap-link:hover {
+    text-decoration: underline;
+}
+
+.es-shop-hero__divider {
+    position: absolute;
+    bottom: 0;
+    inset-inline: 0;
+    height: 1px;
+    background-color: #e2e8f0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .es-shop-hero__btn-primary,
+    .es-shop-hero__btn-secondary,
+    .es-shop-hero__frame.ese-cat-hero-card,
+    .es-shop-slider__slide,
+    .es-shop-slider__img,
+    .es-shop-slider__arrow,
+    .es-shop-hero__dot span,
+    .es-shop-hero__catalog-btn {
+        transition: none;
+        transform: none;
+    }
+
+    .es-shop-slider__arrow {
+        transform: translateY(-50%);
+    }
+}
+

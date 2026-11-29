@@ -629,6 +629,29 @@ class ThemeOptions {
     }
 
     /**
+     * Extract submitted options array from JSON payload or standard POST fields.
+     *
+     * Using `es_options_json` avoids PHP `max_input_vars` truncation when forms
+     * exceed 1,000 inputs. Returns null only when an invalid JSON payload is sent.
+     */
+    protected function extractRawOptionsFromRequest(): ?array {
+        if (isset($_POST['es_options_json'])) {
+            $decoded = json_decode((string) wp_unslash($_POST['es_options_json']), true);
+            return is_array($decoded) ? $decoded : null;
+        }
+
+        if (isset($_POST['es_options'])) {
+            return (array) wp_unslash($_POST['es_options']);
+        }
+
+        if (isset($_POST['options'])) {
+            return (array) wp_unslash($_POST['options']);
+        }
+
+        return [];
+    }
+
+    /**
      * Handle AJAX options saving securely.
      */
     public function handleAjaxSave(): void {
@@ -646,9 +669,11 @@ class ThemeOptions {
             return;
         }
 
-        $rawOptions = isset($_POST['es_options'])
-            ? (array) wp_unslash($_POST['es_options'])
-            : (isset($_POST['options']) ? (array) wp_unslash($_POST['options']) : []);
+        $rawOptions = $this->extractRawOptionsFromRequest();
+        if ($rawOptions === null) {
+            wp_send_json_error(['message' => __('ساختار داده‌های ارسالی نامعتبر است.', 'erfansanat')], 400);
+            return;
+        }
 
         $this->processSavePayload($rawOptions);
 
@@ -670,7 +695,7 @@ class ThemeOptions {
             wp_die(__('اعتبارسنجی امنیتی نامعتبر است.', 'erfansanat'), '', ['response' => 403]);
         }
 
-        $rawOptions = isset($_POST['es_options']) ? (array) wp_unslash($_POST['es_options']) : [];
+        $rawOptions = $this->extractRawOptionsFromRequest() ?? [];
         $this->processSavePayload($rawOptions);
 
         $tab = isset($_POST['es_active_tab']) ? sanitize_key(wp_unslash($_POST['es_active_tab'])) : '';

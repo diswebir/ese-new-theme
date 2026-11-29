@@ -1370,3 +1370,94 @@ input[type="range"][data-product-price-range="true"]:active::-moz-range-thumb {
         transform: none !important;
     }
 }
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Compiled Responsive Utilities & WordPress Admin Bar Fixed-Header Offsets
+   ─────────────────────────────────────────────────────────────────────────── */
+.max-h-9 {
+    max-height: calc(var(--spacing) * 9);
+}
+
+.text-emerald-100\/90 {
+    color: color-mix(in oklab, var(--color-emerald-100) 90%, transparent);
+}
+
+.hover\:bg-slate-800:hover {
+    background-color: var(--color-slate-800);
+}
+
+.hover\:opacity-95:hover {
+    opacity: 0.95;
+}
+
+@media (width >= 400px) {
+    .min-\[400px\]\:inline {
+        display: inline;
+    }
+
+    .min-\[400px\]\:w-auto {
+        width: auto;
+    }
+
+    .min-\[400px\]\:px-2\.5 {
+        padding-inline: calc(var(--spacing) * 2.5);
+    }
+}
+
+@media (width >= 420px) {
+    .min-\[420px\]\:block {
+        display: block;
+    }
+}
+
+@media (width >= 40rem) {
+    .sm\:max-h-none {
+        max-height: none;
+    }
+}
+
+@media (width >= 48rem) {
+    .md\:block {
+        display: block;
+    }
+
+    .md\:col-span-2 {
+        grid-column: span 2 / span 2;
+    }
+}
+
+@media (width >= 64rem) {
+    .lg\:col-span-12 {
+        grid-column: span 12 / span 12;
+    }
+}
+
+@media screen and (min-width: 783px) {
+    body.admin-bar [data-navbar-header="true"]:not(.relative) {
+        top: 32px;
+    }
+
+    body.admin-bar [data-mobile-sidebar="true"] {
+        top: 32px;
+        height: calc(100dvh - 32px);
+        max-height: calc(100dvh - 32px);
+    }
+}
+
+@media screen and (min-width: 601px) and (max-width: 782px) {
+    body.admin-bar [data-navbar-header="true"]:not(.relative) {
+        top: 46px;
+    }
+
+    body.admin-bar [data-mobile-sidebar="true"] {
+        top: 46px;
+        height: calc(100dvh - 46px);
+        max-height: calc(100dvh - 46px);
+    }
+}
+
+@media screen and (max-width: 600px) {
+    body.admin-bar [data-navbar-header="true"]:not(.relative):not(.is-past-adminbar) {
+        top: 46px;
+    }
+}
