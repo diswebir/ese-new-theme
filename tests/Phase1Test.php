@@ -61,7 +61,7 @@ if (!function_exists('esc_html')) {
 define('ABSPATH', __DIR__ . '/../');
 define('ERFAN_SANAT_DIR', dirname(__DIR__));
 define('ERFAN_SANAT_ASSETS', '');
-define('ERFAN_SANAT_VERSION', '2.6.0');
+define('ERFAN_SANAT_VERSION', '2.6.1');
 
 require_once __DIR__ . '/../inc/Helpers.php';
 require_once __DIR__ . '/../inc/Admin/OptionsSchema.php';

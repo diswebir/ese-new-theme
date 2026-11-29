@@ -34,12 +34,12 @@ class NavMenuMetaBox {
 
         $cssRel  = 'assets/css/admin-nav-menus.css';
         $cssFile = get_theme_file_path($cssRel);
-        $cssVer  = file_exists($cssFile) ? (string) filemtime($cssFile) : (defined('ERFAN_SANAT_VERSION') ? ERFAN_SANAT_VERSION : '2.6.0');
+        $cssVer  = file_exists($cssFile) ? (string) filemtime($cssFile) : (defined('ERFAN_SANAT_VERSION') ? ERFAN_SANAT_VERSION : '2.6.1');
         wp_enqueue_style('es-admin-nav-menus', get_theme_file_uri($cssRel), [], $cssVer);
 
         $jsRel  = 'assets/js/admin-nav-menus.js';
         $jsFile = get_theme_file_path($jsRel);
-        $jsVer  = file_exists($jsFile) ? (string) filemtime($jsFile) : (defined('ERFAN_SANAT_VERSION') ? ERFAN_SANAT_VERSION : '2.6.0');
+        $jsVer  = file_exists($jsFile) ? (string) filemtime($jsFile) : (defined('ERFAN_SANAT_VERSION') ? ERFAN_SANAT_VERSION : '2.6.1');
         wp_enqueue_script('es-admin-nav-menus', get_theme_file_uri($jsRel), ['jquery'], $jsVer, true);
     }
 
