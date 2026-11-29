@@ -5,6 +5,9 @@
 .gitignore
 .distignore
 .ai-workspace/
+.superpowers/
+static-mirror/
+dist/
 node_modules/
 vendor/
 
@@ -15,8 +18,10 @@ agent.md
 README.md
 CHANGELOG.md
 
-# Packaging, Logs & OS Metadata
+# Packaging, Cache, Logs & OS Metadata
 *.zip
 *.log
+*.pyc
+__pycache__/
 .DS_Store
 Thumbs.db
