@@ -15,6 +15,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: release-ci
+  cancel-in-progress: false
+
 jobs:
   detect-version:
     name: Detect Theme Version Bump
@@ -36,6 +40,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           BEFORE_SHA: ${{ github.event.before }}
           FORCE_RELEASE: ${{ inputs.force_release }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           import os
           import re
@@ -74,8 +79,15 @@ jobs:
                       previous = tag_ver
                       break
 
+          rel_check = subprocess.run(
+              ["gh", "release", "view", f"v{current}"],
+              capture_output=True,
+              text=True,
+          )
+          release_missing = rel_check.returncode != 0
+
           is_manual = os.environ.get("EVENT_NAME") == "workflow_dispatch" and os.environ.get("FORCE_RELEASE", "true").lower() == "true"
-          bumped = ver_tuple(current) > ver_tuple(previous) or is_manual
+          bumped = ver_tuple(current) > ver_tuple(previous) or release_missing or is_manual
 
           out_file = os.environ["GITHUB_OUTPUT"]
           with open(out_file, "a", encoding="utf-8") as fh:
@@ -89,6 +101,7 @@ jobs:
                   sf.write("### Version Bump Check\n")
                   sf.write(f"- **Previous:** `{previous}`\n")
                   sf.write(f"- **Current (`style.css`):** `{current}`\n")
+                  sf.write(f"- **Release Missing for `v{current}`:** `{release_missing}`\n")
                   sf.write(f"- **Run Full CI & Build cPanel ZIP:** `{bumped}`\n")
 
   ci-and-package:
@@ -166,6 +179,10 @@ jobs:
           SHA_FILE="dist/erfansanat-theme-${VER}.zip.sha256"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$ZIP_FILE" "$SHA_FILE" --clobber
+          elif git rev-parse -q --verify "refs/tags/$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" "$ZIP_FILE" "$SHA_FILE" \
+              --title "Erfan Sanat Theme v${VER}" \
+              --notes-file dist/release-notes.md
           else
             gh release create "$TAG" "$ZIP_FILE" "$SHA_FILE" \
               --target "${{ github.sha }}" \
