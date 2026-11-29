@@ -1,0 +1,174 @@
+name: Version-Gated CI & cPanel Release
+
+on:
+  push:
+    branches:
+      - main
+      - freesh
+  workflow_dispatch:
+    inputs:
+      force_release:
+        description: "Build & publish cPanel ZIP even if version did not increase"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  detect-version:
+    name: Detect Theme Version Bump
+    runs-on: ubuntu-latest
+    outputs:
+      version_bumped: ${{ steps.ver.outputs.version_bumped }}
+      current_version: ${{ steps.ver.outputs.current_version }}
+      previous_version: ${{ steps.ver.outputs.previous_version }}
+    steps:
+      - name: Checkout repository with full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Compare theme version against previous commit/tag
+        id: ver
+        shell: python
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          FORCE_RELEASE: ${{ inputs.force_release }}
+        run: |
+          import os
+          import re
+          import subprocess
+          from pathlib import Path
+
+          def parse_ver(text: str) -> str:
+              m = re.search(r"^\s*Version:\s*([0-9]+(?:\.[0-9]+)*)", text, re.MULTILINE)
+              return m.group(1) if m else "0.0.0"
+
+          def ver_tuple(v: str) -> tuple[int, ...]:
+              return tuple(int(p) for p in v.split("."))
+
+          current = parse_ver(Path("style.css").read_text(encoding="utf-8"))
+          previous = "0.0.0"
+          before_sha = os.environ.get("BEFORE_SHA", "")
+
+          if before_sha and before_sha != "0" * 40:
+              res = subprocess.run(
+                  ["git", "show", f"{before_sha}:style.css"],
+                  capture_output=True,
+                  text=True,
+              )
+              if res.returncode == 0 and res.stdout:
+                  previous = parse_ver(res.stdout)
+
+          if previous == "0.0.0":
+              tags = subprocess.run(
+                  ["git", "tag", "--list", "v*", "--sort=-version:refname"],
+                  capture_output=True,
+                  text=True,
+              )
+              for tag in tags.stdout.splitlines():
+                  tag_ver = tag.lstrip("v").strip()
+                  if tag_ver and tag_ver != current:
+                      previous = tag_ver
+                      break
+
+          is_manual = os.environ.get("EVENT_NAME") == "workflow_dispatch" and os.environ.get("FORCE_RELEASE", "true").lower() == "true"
+          bumped = ver_tuple(current) > ver_tuple(previous) or is_manual
+
+          out_file = os.environ["GITHUB_OUTPUT"]
+          with open(out_file, "a", encoding="utf-8") as fh:
+              fh.write(f"current_version={current}\n")
+              fh.write(f"previous_version={previous}\n")
+              fh.write(f"version_bumped={'true' if bumped else 'false'}\n")
+
+          summary_file = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_file:
+              with open(summary_file, "a", encoding="utf-8") as sf:
+                  sf.write("### Version Bump Check\n")
+                  sf.write(f"- **Previous:** `{previous}`\n")
+                  sf.write(f"- **Current (`style.css`):** `{current}`\n")
+                  sf.write(f"- **Run Full CI & Build cPanel ZIP:** `{bumped}`\n")
+
+  ci-and-package:
+    name: Full CI & Build erfansanat-theme-${{ needs.detect-version.outputs.current_version }}.zip
+    needs: detect-version
+    if: needs.detect-version.outputs.version_bumped == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: mbstring, json, dom, xml, zip
+          coverage: none
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Verify version sync & CSS brace balance
+        run: python3 scripts/build-release-zip.py --version "${{ needs.detect-version.outputs.current_version }}" --verify-sync --check-only
+
+      - name: PHP syntax lint (php -l)
+        run: |
+          set -e
+          errors=0
+          while IFS= read -r -d '' file; do
+            if ! php -l "$file" >/dev/null; then
+              php -l "$file"
+              errors=$((errors + 1))
+            fi
+          done < <(find . -type f -name "*.php" -not -path "./.git/*" -not -path "./static-mirror/*" -not -path "./vendor/*" -not -path "./node_modules/*" -print0)
+          echo "PHP lint errors: $errors"
+          test "$errors" -eq 0
+
+      - name: JavaScript syntax lint (node --check)
+        run: |
+          set -e
+          for f in assets/js/*.js; do
+            node --check "$f"
+          done
+
+      - name: Run full automated PHP test suite
+        run: php tests/run-all.php
+
+      - name: Build & verify cPanel release ZIP
+        run: |
+          python3 scripts/build-release-zip.py \
+            --version "${{ needs.detect-version.outputs.current_version }}" \
+            --verify-sync \
+            --extract-notes dist/release-notes.md
+
+      - name: Upload cPanel ZIP & SHA256 as Workflow Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: erfansanat-theme-${{ needs.detect-version.outputs.current_version }}
+          path: |
+            dist/erfansanat-theme-${{ needs.detect-version.outputs.current_version }}.zip
+            dist/erfansanat-theme-${{ needs.detect-version.outputs.current_version }}.zip.sha256
+          retention-days: 90
+
+      - name: Publish or update GitHub Release v${{ needs.detect-version.outputs.current_version }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VER: ${{ needs.detect-version.outputs.current_version }}
+        run: |
+          TAG="v${VER}"
+          ZIP_FILE="dist/erfansanat-theme-${VER}.zip"
+          SHA_FILE="dist/erfansanat-theme-${VER}.zip.sha256"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ZIP_FILE" "$SHA_FILE" --clobber
+          else
+            gh release create "$TAG" "$ZIP_FILE" "$SHA_FILE" \
+              --target "${{ github.sha }}" \
+              --title "Erfan Sanat Theme v${VER}" \
+              --notes-file dist/release-notes.md
+          fi

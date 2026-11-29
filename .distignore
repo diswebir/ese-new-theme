@@ -2,12 +2,14 @@
 # Files/folders listed here are excluded when building a production WP upload ZIP.
 
 .git/
+.github/
 .gitignore
 .distignore
 .ai-workspace/
 .superpowers/
 static-mirror/
 dist/
+scripts/
 node_modules/
 vendor/
 
