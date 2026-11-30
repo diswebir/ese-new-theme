@@ -1038,5 +1038,92 @@
             });
         });
 
+        /* ==================================================================
+           Interactive Educational Help Tooltips ("!") — Smart Placement & Pin
+           ================================================================== */
+        function positionHelpTooltip($tip) {
+            var $popover = $tip.find('.es-help-tip__popover');
+            var $trigger = $tip.find('.es-help-tip__trigger');
+            if (!$popover.length || !$trigger.length) {
+                return;
+            }
+
+            $tip.removeClass('is-bottom');
+            $popover.css({ right: '', left: '' });
+
+            var triggerRect = $trigger[0].getBoundingClientRect();
+            var popHeight = Math.min($popover[0].scrollHeight || 280, 360);
+            var $scrollContainer = $tip.closest('.es-options-main');
+            var topBound = $scrollContainer.length
+                ? Math.max(12, $scrollContainer[0].getBoundingClientRect().top)
+                : 32;
+            var bottomBound = $scrollContainer.length
+                ? Math.min(window.innerHeight - 12, $scrollContainer[0].getBoundingClientRect().bottom)
+                : (window.innerHeight - 12);
+
+            var spaceAbove = triggerRect.top - topBound;
+            var spaceBelow = bottomBound - triggerRect.bottom;
+            if (spaceAbove < popHeight + 16 && spaceBelow > spaceAbove) {
+                $tip.addClass('is-bottom');
+            }
+
+            if (window.innerWidth > 782) {
+                var popRect = $popover[0].getBoundingClientRect();
+                if (popRect.left < 16) {
+                    var shiftRight = 16 - popRect.left;
+                    $popover.css('right', (-10 - shiftRight) + 'px');
+                } else if (popRect.right > window.innerWidth - 16) {
+                    var shiftLeft = popRect.right - (window.innerWidth - 16);
+                    $popover.css('right', (-10 + shiftLeft) + 'px');
+                }
+            }
+        }
+
+        function closeAllHelpTooltips($except) {
+            $('.es-help-tip.is-open').each(function() {
+                if ($except && $except.length && this === $except[0]) {
+                    return;
+                }
+                $(this).removeClass('is-open');
+                $(this).find('.es-help-tip__trigger').attr('aria-expanded', 'false');
+            });
+        }
+
+        $(document).on('mouseenter focusin', '.es-help-tip', function() {
+            positionHelpTooltip($(this));
+        });
+
+        $(document).on('click', '.es-help-tip__trigger', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            var $tip = $(this).closest('.es-help-tip');
+            var willOpen = !$tip.hasClass('is-open');
+            closeAllHelpTooltips($tip);
+            if (willOpen) {
+                positionHelpTooltip($tip);
+                $tip.addClass('is-open');
+                $(this).attr('aria-expanded', 'true');
+            } else {
+                $tip.removeClass('is-open');
+                $(this).attr('aria-expanded', 'false');
+            }
+        });
+
+        $(document).on('click', '.es-help-tip__popover', function(e) {
+            e.stopPropagation();
+        });
+
+        $(document).on('click', function(e) {
+            if (!$(e.target).closest('.es-help-tip').length) {
+                closeAllHelpTooltips();
+            }
+        });
+
+        $(document).on('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeAllHelpTooltips();
+            }
+        });
+
     });
 })(jQuery);

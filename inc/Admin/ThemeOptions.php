@@ -29,18 +29,143 @@ class ThemeOptions {
                 'label'   => 'محافظت از استایل‌های قالب در برابر کیت المنتور',
                 'desc'    => 'جلوگیری از بازنویسی رنگ‌ها، فونت‌ها، لینک‌ها و کلاس‌های Tailwind قالب توسط استایل‌های عمومی Kit المنتور (.elementor-kit-*).',
                 'default' => 1,
+                'tooltip' => [
+                    'title'       => 'محافظت از استایل‌های قالب در برابر کیت المنتور',
+                    'summary'     => 'کلاس `es-preserve-theme-styles` را به تگ `<body>` اضافه می‌کند تا فایل `elementor-compat.css` از بازنویسی فونت وزیرمتن، رنگ لینک‌ها و استایل‌های پایه قالب توسط `.elementor-kit-*` جلوگیری کند.',
+                    'steps_title' => 'نحوه استفاده و رفع تداخل استایل:',
+                    'steps'       => [
+                        'در حالت عادی این سوییچ را **روشن** نگه دارید تا هدر، فوتر، دکمه‌ها و کارت‌های قالب ظاهر اصلی خود را حفظ کنند.',
+                        'وارد `المنتور ← تنظیمات ← عمومی` شوید و دو گزینه «غیرفعال کردن رنگ‌های پیش‌فرض» و «غیرفعال کردن فونت‌های پیش‌فرض» را تیک بزنید.',
+                        'اگر صفحه‌ای را با قالب `Elementor Canvas` طراحی می‌کنید، قالب به‌طور خودکار این ایزوله‌سازی را برمی‌دارد تا طراحی بوم خالی بدون محدودیت اجرا شود.',
+                        'اگر دکمه یا متن یک ویجت المنتور از استایل دلخواه شما پیروی نمی‌کند، در همان ویجت تب «استایل» رنگ و تایپوگرافی را مستقیماً مقداردهی کرده و سپس از `المنتور ← ابزارها ← بازسازی فایل‌ها و داده‌ها` کش CSS را بازسازی کنید.',
+                    ],
+                    'note'        => 'غیرفعال کردن این گزینه فقط در صورتی توصیه می‌شود که کل طراحی سایت را یکپارچه با Site Settings المنتور مدیریت می‌کنید.',
+                ],
             ],
             'elementor_protect_managed_pages' => [
                 'type'    => 'toggle',
                 'label'   => 'محافظت غیرتخریبی از برگه‌های اختصاصی قالب',
                 'desc'    => 'محافظت از صفحه اصلی، درباره ما، مجوزها، برگه‌های دارای قالب اختصاصی و صفحات ووکامرس (سبد خرید/تسویه‌حساب/حساب کاربری) در برابر داده‌های قدیمی _elementor_edit_mode و شرط‌های قدیمی Theme Builder بدون حذف داده‌های دیتابیس.',
                 'default' => 1,
+                'tooltip' => [
+                    'title'       => 'محافظت غیرتخریبی از برگه‌های اختصاصی قالب',
+                    'summary'     => 'هنگام بارگذاری صفحه اصلی، برگه‌های ماژولار (`about`، `licenses-and-honors`، `faq`)، برگه‌های `page-templates/*` و صفحات اصلی ووکامرس، مانع از جایگزینی قالب توسط `_elementor_edit_mode` قدیمی یا شرط‌های `single`/`archive` سازنده قالب می‌شود.',
+                    'steps_title' => 'نحوه عیب‌یابی و برطرف کردن تداخل برگه‌ها:',
+                    'steps'       => [
+                        'این گزینه هیچ رکوردی را از دیتابیس حذف نمی‌کند؛ برای محافظت فوری برگه‌های قالب آن را **روشن** نگه دارید.',
+                        'اگر برگه اصلی یا یکی از برگه‌های اختصاصی با ظاهر المنتور باز می‌شود، مطمئن شوید این سوییچ فعال است و کش افزونه‌های کش (مانند WP Rocket / LiteSpeed) را پاک کنید.',
+                        'اگر می‌خواهید یک برگه جدید را کاملاً با المنتور بسازید، از یک برگه مجزا با قالب «پیش‌فرض» یا «تمام‌عرض المنتور» استفاده کنید و به برگه‌های سیستمی قالب دست نزنید.',
+                        'برای پاکسازی ریشه‌ای هشدارها، موارد لیست‌شده در جدول «گزارش خواندنی وضعیت دیتابیس المنتور» در پایین همین صفحه را بررسی و اصلاح کنید.',
+                    ],
+                    'note'        => 'در حالت پیش‌نمایش/ویرایشگر المنتور (`es_is_elementor_preview`) این محافظت موقتاً متوقف می‌شود تا ویرایشگر بدون مانع کار کند.',
+                ],
             ],
             'elementor_show_legacy_diagnostics' => [
                 'type'    => 'toggle',
                 'label'   => 'نمایش هشدار تشخیصی داده‌های قدیمی المنتور در پیشخوان',
                 'desc'    => 'نمایش اعلان غیرتخریبی در پیشخوان وردپرس هنگام شناسایی متادیتای قدیمی المنتور یا شرط‌های Theme Builder فعال روی برگه‌های قالب.',
                 'default' => 1,
+                'tooltip' => [
+                    'title'       => 'هشدار تشخیصی داده‌های قدیمی المنتور در پیشخوان',
+                    'summary'     => 'هر زمان المنتور فعال باشد و در دیتابیس متادیتای `_elementor_edit_mode` روی برگه‌های اختصاصی یا شرط فعال Theme Builder وجود داشته باشد، یک اعلان غیرتخریبی در بالای پیشخوان نمایش می‌دهد.',
+                    'steps_title' => 'نحوه مدیریت و رفع هشدار پیشخوان:',
+                    'steps'       => [
+                        'اگر روی ضربدر بستن اعلان در پیشخوان کلیک کنید، اعلان فقط برای حساب کاربری فعلی شما مخفی می‌شود.',
+                        'برای پنهان‌کردن سراسری اعلان برای تمام مدیران سایت، این سوییچ را خاموش و تنظیمات را ذخیره کنید.',
+                        'بهترین و اصولی‌ترین راه‌حل این است که سوییچ روشن بماند و تداخل‌های ثبت‌شده در کارت گزارش پایین را برطرف کنید تا اعلان به‌طور خودکار ناپدید شود.',
+                    ],
+                    'note'        => 'این ابزار صرفاً حالت خواندنی (Read-Only) دارد و هیچ تغییری در جدول‌های دیتابیس ایجاد نمی‌کند.',
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Structured Persian educational & troubleshooting guides for Elementor status and DB diagnostics rows.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public static function getElementorDiagnosticsTooltips(): array {
+        return [
+            'el_core_status' => [
+                'title'       => 'وضعیت Elementor Core',
+                'summary'     => 'نشان می‌دهد هسته اصلی افزونه Elementor هم‌اکنون در وردپرس بارگذاری و فعال است یا خیر.',
+                'steps_title' => 'آموزش بررسی و رفع مشکل:',
+                'steps'       => [
+                    'اگر صفحات سایت را با تنظیمات خود قالب مدیریت می‌کنید و به المنتور نیازی ندارید، وضعیت «غیرفعال» بهترین حالت برای سرعت سایت است.',
+                    'اگر قصد ویرایش برگه‌ها با المنتور را دارید ولی وضعیت «غیرفعال» است، به مسیر `افزونه‌ها ← افزونه‌های نصب‌شده` بروید و افزونه `Elementor` را فعال کنید.',
+                    'در صورت مشاهده به‌هم‌ریختگی استایل بعد از آپدیت المنتور، به `المنتور ← ابزارها ← عمومی` رفته و دکمه `Regenerate Files & Data` را بزنید.',
+                ],
+                'note'        => 'وقتی Elementor غیرفعال باشد، فایل‌های سازگاری المنتور هیچ سربار اضافه‌ای روی صفحات سایت تحمیل نمی‌کنند.',
+            ],
+            'el_pro_status' => [
+                'title'       => 'وضعیت Elementor Pro',
+                'summary'     => 'فعال بودن نسخه حرفه‌ای Elementor Pro و ماژول سازنده قالب (Theme Builder) را بررسی می‌کند.',
+                'steps_title' => 'آموزش بررسی و رفع تداخل:',
+                'steps'       => [
+                    'قالب عرفان صنعت برای هدر، فوتر، صفحه اصلی، محصولات و وبلاگ نیازی به Elementor Pro ندارد و «غیرفعال» بودن آن کاملاً طبیعی است.',
+                    'اگر Elementor Pro فعال است و بخش‌هایی از سایت ناگهان تغییر شکل داده‌اند، وارد `قالب‌ها ← سازنده قالب (Theme Builder)` شوید و قالب‌های منتشرشده را بررسی کنید.',
+                    'اطمینان حاصل کنید سوییچ «محافظت غیرتخریبی از برگه‌های اختصاصی قالب» روشن باشد تا شرط‌های سراسری نسخه Pro برگه‌های اصلی قالب را بازنویسی نکنند.',
+                ],
+            ],
+            'el_active_kit' => [
+                'title'       => 'کیت فعال المنتور (Active Kit)',
+                'summary'     => 'شناسه تنظیمات سراسری کیت المنتور (`elementor_active_kit`) است که رنگ‌ها، فونت‌ها و متغیرهای عمومی ویجت‌های المنتور در آن ذخیره می‌شوند.',
+                'steps_title' => 'آموزش ساخت یا اصلاح Active Kit:',
+                'steps'       => [
+                    'اگر المنتور فعال است اما مقدار «تنظیم نشده» نمایش داده می‌شود، از پیشخوان وارد `المنتور ← ابزارها ← عمومی` شوید و گزینه **بازسازی کیت (Recreate Kit)** را اجرا کنید.',
+                    'اگر پس از نصب کیت جدید رنگ یا فونت کل سایت تغییر کرده، در `المنتور ← تنظیمات ← عمومی` گزینه‌های غیرفعال‌سازی رنگ‌ها و فونت‌های پیش‌فرض را فعال کنید.',
+                    'روشن بودن سوییچ «محافظت از استایل‌های قالب در برابر کیت المنتور» از تداخل `.elementor-kit-*` با ظاهر قالب جلوگیری می‌کند.',
+                ],
+                'note'        => 'فونت `Vazirmatn` و فونت‌های سفارشی آپلودشده قالب به‌صورت خودکار در گروه `فونت‌های قالب عرفان صنعت` داخل تنظیمات تایپوگرافی المنتور ثبت می‌شوند.',
+            ],
+            'el_tb_locations' => [
+                'title'       => 'پشتیبانی Theme Builder Locations',
+                'summary'     => 'قالب عرفان صنعت هر ۴ جایگاه اصلی (`header`، `footer`، `single`، `archive`) را از طریق `register_all_core_location` برای المنتور ثبت کرده است.',
+                'steps_title' => 'آموزش کنترل و برطرف کردن تداخل جایگاه‌ها:',
+                'steps'       => [
+                    'اگر قصد استفاده از هدر یا فوتر اختصاصی قالب را دارید، هیچ قالب فعالِ دارای شرط روی جایگاه `Header` یا `Footer` در سازنده قالب المنتور نداشته باشید.',
+                    'در صورت ساخت هدر با المنتور، کلاس هدر ثابت قالب (`es-has-fixed-header`) به‌صورت خودکار غیرفعال می‌شود تا دو هدر هم‌زمان نمایش داده نشوند.',
+                    'اگر هدر یا فوتر المنتور به‌اشتباه جایگزین قالب شده، در `قالب‌ها ← سازنده قالب` قالب مربوطه را ویرایش کرده و `Display Conditions` آن را حذف کنید یا قالب را به پیش‌نویس ببرید.',
+                ],
+            ],
+            'diag_stale_pages' => [
+                'title'       => 'رفع تداخل برگه‌های اختصاصی دارای _elementor_edit_mode',
+                'summary'     => 'تعداد برگه‌های اختصاصی قالب (صفحه اصلی، برگه نوشته‌ها، سبد خرید/تسویه‌حساب/حساب کاربری، درباره ما، مجوزها، سوالات متداول یا برگه‌های `page-templates/*`) که در دیتابیس هنوز متادیتای `_elementor_edit_mode = builder` دارند.',
+                'steps_title' => 'آموزش کامل و گام‌به‌گام برطرف کردن:',
+                'steps'       => [
+                    'از جدول «برگه‌های اختصاصی دارای متادیتای المنتور» در پایین همین کارت، روی لینک **ویرایش** کنار برگه موردنظر کلیک کنید.',
+                    'در ستون تنظیمات سمت چپ برگه (بخش **قالب / Template**)، بررسی کنید قالب برگه روی قالب اختصاصی صحیح (یا `Default Template`) قرار داشته باشد و روی `Elementor Canvas` یا `Elementor Full Width` نباشد.',
+                    'اگر ویرایشگر المنتور فعال است، در نوار بالای ویرایشگر کلاسیک/گوتنبرگ روی دکمه **«بازگشت به ویرایشگر وردپرس» (Back to WordPress Editor)** کلیک کنید و سپس برگه را **به‌روزرسانی (Update)** نمایید.',
+                    'اگر برگه قبلاً با المنتور بوده و پس از خروج هنوز در این فهرست دیده می‌شود (متادیتای یتیم قدیمی)، ابتدا از دیتابیس بکاپ بگیرید؛ سپس در ابزار دیتابیس (مانند phpMyAdmin) در جدول `wp_postmeta` رکورد با `post_id` همان برگه و `meta_key = _elementor_edit_mode` (و در صورت عدم نیاز `_elementor_data`) را حذف کنید.',
+                    'در پایان صفحه تنظیمات قالب را رفرش کنید تا شمارنده این مورد به `0` برسد.',
+                ],
+                'note'        => 'تا زمانی که سوییچ «محافظت غیرتخریبی از برگه‌های اختصاصی قالب» روشن است، سایت بدون نیاز به حذف فوری دیتابیس به‌درستی نمایش داده می‌شود.',
+            ],
+            'diag_stale_products' => [
+                'title'       => 'رفع تداخل محصولات دارای _elementor_edit_mode / قالب المنتور',
+                'summary'     => 'تعداد محصولات ووکامرسی که با المنتور ویرایش شده‌اند (`_elementor_edit_mode = builder`) یا قالب صفحه آن‌ها روی `elementor_header_footer` / `elementor_canvas` تنظیم شده و ممکن است چیدمان اختصاصی محصول قالب را دور بزنند.',
+                'steps_title' => 'آموزش کامل و گام‌به‌گام برطرف کردن:',
+                'steps'       => [
+                    'در جدول «محصولات دارای متادیتا یا قالب المنتور» پایین، روی لینک **ویرایش** کنار محصول کلیک کنید.',
+                    'در صفحه ویرایش محصول، پنل کناری **تنظیمات برگه / Template** را باز کرده و در صورت انتخاب بودن `Elementor Canvas` یا `Elementor Full Width`، آن را به **قالب پیش‌فرض (`Default Template`)** تغییر دهید.',
+                    'اگر محصول نباید با المنتور رندر شود، روی دکمه **«بازگشت به ویرایشگر وردپرس» (Back to WordPress Editor)** کلیک کرده و محصول را **به‌روزرسانی** کنید.',
+                    'اگر همچنان متادیتای قدیمی باقی مانده است، پس از تهیه نسخه پشتیبان از دیتابیس، در جدول `wp_postmeta` برای `post_id` آن محصول کلیدهای `_elementor_edit_mode` و `_elementor_template_type` را بررسی و پاکسازی کنید و قالب `_wp_page_template` را روی `default` قرار دهید.',
+                ],
+                'note'        => 'اگر عمداً توضیحات یک محصول را با المنتور ساخته‌اید، تنها تغییر قالب از Canvas به `Default Template` کافیست تا هدر، گالری و باکس خرید استاندارد قالب حفظ شود.',
+            ],
+            'diag_tb_conditions' => [
+                'title'       => 'رفع تداخل قالب‌های فعال Elementor Pro Theme Builder',
+                'summary'     => 'تعداد قالب‌های منتشرشده در `elementor_library` که در گزینه `elementor_pro_theme_builder_conditions` دارای شرط نمایش فعال هستند و می‌توانند روی صفحات، نوشته‌ها، محصولات یا هدر و فوتر قالب اعمال شوند.',
+                'steps_title' => 'آموزش کامل و گام‌به‌گام برطرف کردن:',
+                'steps'       => [
+                    'از پیشخوان وردپرس وارد `قالب‌ها ← سازنده قالب (Theme Builder)` شوید یا از جدول «شرط‌های فعال Elementor Pro Theme Builder» در پایین روی لینک **ویرایش** کلیک کنید.',
+                    'روی گزینه **Display Conditions** (شرایط نمایش) آن قالب کلیک کنید.',
+                    'شرط‌های کلی و تداخل‌ساز مانند `Entire Site`، `All Singular`، `All Pages` یا `All Products` را حذف کنید یا با افزودن شرط `Exclude` برگه‌های اختصاصی قالب را از آن مستثنی نمایید.',
+                    'اگر قصد دارید از طراحی بومی قالب عرفان صنعت استفاده کنید، قالب اضافی المنتور را به حالت **پیش‌نویس (Draft)** تغییر دهید یا به زباله‌دان منتقل کنید.',
+                    'پس از اصلاح شرط‌ها، در مسیر `المنتور ← ابزارها` فایل‌های CSS را بازسازی کرده و کش سایت را پاک نمایید.',
+                ],
+                'note'        => 'حذف یا محدودکردن Display Conditions کاملاً برگشت‌پذیر است و محتوای خود قالب المنتور را پاک نمی‌کند.',
             ],
         ];
     }
@@ -1542,7 +1667,60 @@ class ThemeOptions {
                     'has_conflicts'        => false,
                 ],
             ];
-        $elSummary   = $elDiag['summary'];
+        $elSummary    = $elDiag['summary'];
+        $diagTooltips = self::getElementorDiagnosticsTooltips();
+
+        $elStatusRows = [
+            [
+                'key'     => 'el_core_status',
+                'label'   => __('وضعیت Elementor Core:', 'erfansanat'),
+                'val'     => $elActive
+                    ? __('فعال', 'erfansanat') . (defined('ELEMENTOR_VERSION') ? ' (v' . (string) ELEMENTOR_VERSION . ')' : '')
+                    : __('غیرفعال', 'erfansanat'),
+                'variant' => 'info',
+            ],
+            [
+                'key'     => 'el_pro_status',
+                'label'   => __('وضعیت Elementor Pro:', 'erfansanat'),
+                'val'     => $elProActive
+                    ? __('فعال', 'erfansanat') . (defined('ELEMENTOR_PRO_VERSION') ? ' (v' . (string) ELEMENTOR_PRO_VERSION . ')' : '')
+                    : __('غیرفعال', 'erfansanat'),
+                'variant' => 'info',
+            ],
+            [
+                'key'     => 'el_active_kit',
+                'label'   => __('کیت فعال المنتور (Active Kit):', 'erfansanat'),
+                'val'     => $elKitId > 0 ? '#' . (string) $elKitId : __('تنظیم نشده', 'erfansanat'),
+                'variant' => ($elActive && $elKitId <= 0) ? 'warning' : 'info',
+            ],
+            [
+                'key'     => 'el_tb_locations',
+                'label'   => __('پشتیبانی Theme Builder Locations:', 'erfansanat'),
+                'val'     => __('ثبت شده (header, footer, single, archive)', 'erfansanat'),
+                'variant' => 'info',
+            ],
+        ];
+
+        $elDbMetricRows = [
+            [
+                'key'     => 'diag_stale_pages',
+                'label'   => __('برگه‌های اختصاصی دارای _elementor_edit_mode:', 'erfansanat'),
+                'val'     => (string) $elSummary['stale_pages_count'],
+                'variant' => ((int) $elSummary['stale_pages_count'] > 0) ? 'warning' : 'info',
+            ],
+            [
+                'key'     => 'diag_stale_products',
+                'label'   => __('محصولات دارای _elementor_edit_mode / قالب المنتور:', 'erfansanat'),
+                'val'     => (string) $elSummary['stale_products_count'],
+                'variant' => ((int) $elSummary['stale_products_count'] > 0) ? 'warning' : 'info',
+            ],
+            [
+                'key'     => 'diag_tb_conditions',
+                'label'   => __('قالب‌های فعال Elementor Pro Theme Builder:', 'erfansanat'),
+                'val'     => (string) $elSummary['tb_templates_count'],
+                'variant' => ((int) $elSummary['tb_templates_count'] > 0) ? 'warning' : 'info',
+            ],
+        ];
         ?>
         <div id="es-elementor-diagnostics" class="es-panel" style="margin-top: 20px;">
             <div class="es-panel__header">
@@ -1551,26 +1729,25 @@ class ThemeOptions {
             </div>
             <div class="es-panel__body">
                 <div class="es-sys-info-list" style="margin-bottom: 18px;">
-                    <div class="es-sys-info-item">
-                        <span class="es-sys-info-item__label"><?php esc_html_e('وضعیت Elementor Core:', 'erfansanat'); ?></span>
-                        <span class="es-sys-info-item__val">
-                            <?php echo $elActive ? esc_html__('فعال', 'erfansanat') . (defined('ELEMENTOR_VERSION') ? ' (v' . esc_html((string) ELEMENTOR_VERSION) . ')' : '') : esc_html__('غیرفعال', 'erfansanat'); ?>
-                        </span>
-                    </div>
-                    <div class="es-sys-info-item">
-                        <span class="es-sys-info-item__label"><?php esc_html_e('وضعیت Elementor Pro:', 'erfansanat'); ?></span>
-                        <span class="es-sys-info-item__val">
-                            <?php echo $elProActive ? esc_html__('فعال', 'erfansanat') . (defined('ELEMENTOR_PRO_VERSION') ? ' (v' . esc_html((string) ELEMENTOR_PRO_VERSION) . ')' : '') : esc_html__('غیرفعال', 'erfansanat'); ?>
-                        </span>
-                    </div>
-                    <div class="es-sys-info-item">
-                        <span class="es-sys-info-item__label"><?php esc_html_e('کیت فعال المنتور (Active Kit):', 'erfansanat'); ?></span>
-                        <span class="es-sys-info-item__val"><?php echo $elKitId > 0 ? '#' . esc_html((string) $elKitId) : esc_html__('تنظیم نشده', 'erfansanat'); ?></span>
-                    </div>
-                    <div class="es-sys-info-item">
-                        <span class="es-sys-info-item__label"><?php esc_html_e('پشتیبانی Theme Builder Locations:', 'erfansanat'); ?></span>
-                        <span class="es-sys-info-item__val"><?php esc_html_e('ثبت شده (header, footer, single, archive)', 'erfansanat'); ?></span>
-                    </div>
+                    <?php foreach ($elStatusRows as $row): ?>
+                        <?php
+                        $rowTip = $diagTooltips[$row['key']] ?? [];
+                        if (!empty($rowTip)) {
+                            $rowTip['variant'] = $row['variant'];
+                        }
+                        ?>
+                        <div class="es-sys-info-item">
+                            <span class="es-sys-info-item__label-wrap">
+                                <span class="es-sys-info-item__label"><?php echo esc_html($row['label']); ?></span>
+                                <?php
+                                if (!empty($rowTip)) {
+                                    FieldRenderer::renderHelpTooltip($rowTip, $row['label']);
+                                }
+                                ?>
+                            </span>
+                            <span class="es-sys-info-item__val"><?php echo esc_html($row['val']); ?></span>
+                        </div>
+                    <?php endforeach; ?>
                 </div>
 
                 <?php
@@ -1600,18 +1777,25 @@ class ThemeOptions {
                     </div>
 
                     <div class="es-sys-info-list" style="margin-top: 10px;">
-                        <div class="es-sys-info-item">
-                            <span class="es-sys-info-item__label"><?php esc_html_e('برگه‌های اختصاصی دارای _elementor_edit_mode:', 'erfansanat'); ?></span>
-                            <span class="es-sys-info-item__val"><?php echo esc_html((string) $elSummary['stale_pages_count']); ?></span>
-                        </div>
-                        <div class="es-sys-info-item">
-                            <span class="es-sys-info-item__label"><?php esc_html_e('محصولات دارای _elementor_edit_mode / قالب المنتور:', 'erfansanat'); ?></span>
-                            <span class="es-sys-info-item__val"><?php echo esc_html((string) $elSummary['stale_products_count']); ?></span>
-                        </div>
-                        <div class="es-sys-info-item">
-                            <span class="es-sys-info-item__label"><?php esc_html_e('قالب‌های فعال Elementor Pro Theme Builder:', 'erfansanat'); ?></span>
-                            <span class="es-sys-info-item__val"><?php echo esc_html((string) $elSummary['tb_templates_count']); ?></span>
-                        </div>
+                        <?php foreach ($elDbMetricRows as $row): ?>
+                            <?php
+                            $rowTip = $diagTooltips[$row['key']] ?? [];
+                            if (!empty($rowTip)) {
+                                $rowTip['variant'] = $row['variant'];
+                            }
+                            ?>
+                            <div class="es-sys-info-item">
+                                <span class="es-sys-info-item__label-wrap">
+                                    <span class="es-sys-info-item__label"><?php echo esc_html($row['label']); ?></span>
+                                    <?php
+                                    if (!empty($rowTip)) {
+                                        FieldRenderer::renderHelpTooltip($rowTip, $row['label']);
+                                    }
+                                    ?>
+                                </span>
+                                <span class="es-sys-info-item__val"><?php echo esc_html($row['val']); ?></span>
+                            </div>
+                        <?php endforeach; ?>
                     </div>
 
                     <?php if (!empty($elDiag['stale_pages'])): ?>

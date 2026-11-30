@@ -121,11 +121,19 @@ class FieldRenderer {
             esc_attr($searchKey)
         );
 
+        $hasTooltip = !empty($field['tooltip']);
         echo '<div class="es-field__label">';
+        if ($hasTooltip) {
+            echo '<div class="es-field__title-row">';
+        }
         if ($isGrouped) {
             echo '<span class="es-field__title">' . esc_html($label) . '</span>';
         } else {
             echo '<label for="' . esc_attr($id) . '">' . esc_html($label) . '</label>';
+        }
+        if ($hasTooltip) {
+            self::renderHelpTooltip($field['tooltip'], (string) $label);
+            echo '</div>';
         }
 
         if (!empty($desc)) {
@@ -563,5 +571,77 @@ class FieldRenderer {
         </div>
         <?php
         return trim((string) ob_get_clean());
+    }
+
+    /**
+     * Escape tooltip text safely and format backtick-wrapped spans as inline LTR <code>.
+     */
+    protected static function formatTooltipText(string $text): string {
+        $escaped = esc_html($text);
+        $escaped = (string) preg_replace('/`([^`]+)`/', '<code dir="ltr">$1</code>', $escaped);
+        return (string) preg_replace('/\*\*([^*]+)\*\*/', '<strong>$1</strong>', $escaped);
+    }
+
+    /**
+     * Render an exclamation-mark ("!") help tooltip trigger and structured RTL guide popover.
+     *
+     * @param array<string, mixed>|string $tooltip
+     */
+    public static function renderHelpTooltip(array|string $tooltip, string $fallbackTitle = ''): void {
+        if (is_string($tooltip)) {
+            $tooltip = ['summary' => $tooltip];
+        }
+
+        $title      = trim((string) ($tooltip['title'] ?? $fallbackTitle));
+        $summary    = trim((string) ($tooltip['summary'] ?? ''));
+        $stepsTitle = trim((string) ($tooltip['steps_title'] ?? __('آموزش گام‌به‌گام برطرف کردن:', 'erfansanat')));
+        $steps      = isset($tooltip['steps']) && is_array($tooltip['steps']) ? array_filter(array_map('strval', $tooltip['steps'])) : [];
+        $note       = trim((string) ($tooltip['note'] ?? ''));
+        $variant    = sanitize_html_class((string) ($tooltip['variant'] ?? 'info'));
+
+        if ($summary === '' && empty($steps) && $note === '') {
+            return;
+        }
+
+        $ariaLabel = $title !== ''
+            ? sprintf(__('راهنمای آموزشی: %s', 'erfansanat'), $title)
+            : __('راهنمای آموزشی', 'erfansanat');
+        ?>
+        <span class="es-help-tip es-help-tip--<?php echo esc_attr($variant); ?>">
+            <button type="button" class="es-help-tip__trigger" aria-expanded="false" aria-label="<?php echo esc_attr($ariaLabel); ?>">
+                <span aria-hidden="true">!</span>
+            </button>
+            <div class="es-help-tip__popover" role="tooltip">
+                <?php if ($title !== ''): ?>
+                    <div class="es-help-tip__header">
+                        <span class="es-help-tip__badge" aria-hidden="true">!</span>
+                        <strong class="es-help-tip__title"><?php echo esc_html($title); ?></strong>
+                    </div>
+                <?php endif; ?>
+
+                <?php if ($summary !== ''): ?>
+                    <p class="es-help-tip__summary"><?php echo self::formatTooltipText($summary); ?></p>
+                <?php endif; ?>
+
+                <?php if (!empty($steps)): ?>
+                    <div class="es-help-tip__section">
+                        <div class="es-help-tip__section-title"><?php echo esc_html($stepsTitle); ?></div>
+                        <ol class="es-help-tip__steps">
+                            <?php foreach ($steps as $step): ?>
+                                <li><?php echo self::formatTooltipText($step); ?></li>
+                            <?php endforeach; ?>
+                        </ol>
+                    </div>
+                <?php endif; ?>
+
+                <?php if ($note !== ''): ?>
+                    <div class="es-help-tip__note">
+                        <span class="dashicons dashicons-info" aria-hidden="true"></span>
+                        <span><?php echo self::formatTooltipText($note); ?></span>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </span>
+        <?php
     }
 }
