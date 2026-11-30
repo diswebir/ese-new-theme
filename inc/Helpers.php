@@ -1677,3 +1677,169 @@ if (!function_exists('es_get_recent_project_slides')) {
         return $slides;
     }
 }
+
+if (!function_exists('es_get_square_image_url')) {
+    /**
+     * Return a 1:1 center-cropped square image URL for an attachment ID.
+     * Generates and caches a 1:1 center-crop copy in uploads/es-square-cache/ if needed.
+     */
+    function es_get_square_image_url(int $attachmentId, int $size = 640): string {
+        if ($attachmentId <= 0) {
+            return '';
+        }
+
+        $size = max(160, min(1200, $size));
+
+        // 1. Use pre-registered square image size if it already exists and is 1:1
+        if (function_exists('wp_get_attachment_image_src')) {
+            $sq = wp_get_attachment_image_src($attachmentId, 'es-hero-square');
+            if (is_array($sq) && !empty($sq[0]) && (int) $sq[1] > 0 && (int) $sq[1] === (int) $sq[2]) {
+                return (string) $sq[0];
+            }
+        }
+
+        // 2. If original image is already 1:1, serve large/full directly
+        if (function_exists('wp_get_attachment_metadata')) {
+            $meta = wp_get_attachment_metadata($attachmentId);
+            if (is_array($meta) && !empty($meta['width']) && !empty($meta['height']) && (int) $meta['width'] === (int) $meta['height']) {
+                $direct = function_exists('wp_get_attachment_image_url')
+                    ? (string) (wp_get_attachment_image_url($attachmentId, 'large') ?: wp_get_attachment_image_url($attachmentId, 'full'))
+                    : '';
+                if ($direct !== '') {
+                    return $direct;
+                }
+            }
+        }
+
+        // 3. Generate & cache a true 1:1 center-cropped copy via WP Image Editor
+        if (function_exists('get_attached_file') && function_exists('wp_upload_dir') && function_exists('wp_get_image_editor')) {
+            $srcPath = get_attached_file($attachmentId);
+            if (is_string($srcPath) && $srcPath !== '' && file_exists($srcPath)) {
+                $uploads = wp_upload_dir();
+                if (!empty($uploads['basedir']) && !empty($uploads['baseurl'])) {
+                    $ext       = strtolower((string) pathinfo($srcPath, PATHINFO_EXTENSION)) ?: 'jpg';
+                    $cacheDir  = trailingslashit($uploads['basedir']) . 'es-square-cache';
+                    $cacheName = 'sq-' . $attachmentId . '-' . $size . '.' . $ext;
+                    $cachePath = $cacheDir . '/' . $cacheName;
+                    $cacheUrl  = trailingslashit($uploads['baseurl']) . 'es-square-cache/' . $cacheName;
+
+                    if (file_exists($cachePath) && @filemtime($cachePath) >= @filemtime($srcPath)) {
+                        return $cacheUrl;
+                    }
+
+                    if (wp_mkdir_p($cacheDir)) {
+                        $editor = wp_get_image_editor($srcPath);
+                        if (!is_wp_error($editor)) {
+                            $resized = $editor->resize($size, $size, true);
+                            if (!is_wp_error($resized)) {
+                                $saved = $editor->save($cachePath);
+                                if (!is_wp_error($saved) && !empty($saved['path']) && file_exists($saved['path'])) {
+                                    $savedFile = basename($saved['path']);
+                                    return trailingslashit($uploads['baseurl']) . 'es-square-cache/' . $savedFile;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (function_exists('wp_get_attachment_image_url')) {
+            return (string) (wp_get_attachment_image_url($attachmentId, 'large') ?: wp_get_attachment_image_url($attachmentId, 'full'));
+        }
+
+        return '';
+    }
+}
+
+if (!function_exists('es_get_product_cat_image_url')) {
+    /**
+     * Automatically resolve a product_cat image URL (own thumbnail -> child category -> product image)
+     * and return it center-cropped to 1:1 when backed by an attachment ID.
+     */
+    function es_get_product_cat_image_url(int $termId, string $fallback = '', int $squareSize = 640): string {
+        if ($termId <= 0) {
+            return $fallback;
+        }
+
+        $resolveMeta = static function (int $tid) use ($squareSize): string {
+            $thumbId = (int) get_term_meta($tid, 'thumbnail_id', true);
+            if ($thumbId > 0) {
+                $url = es_get_square_image_url($thumbId, $squareSize);
+                if ($url !== '') {
+                    return $url;
+                }
+            }
+            $legacy = trim((string) get_term_meta($tid, 'thumbnail', true));
+            if ($legacy !== '') {
+                if (is_numeric($legacy) && (int) $legacy > 0) {
+                    $url = es_get_square_image_url((int) $legacy, $squareSize);
+                    if ($url !== '') {
+                        return $url;
+                    }
+                } elseif (filter_var($legacy, FILTER_VALIDATE_URL)) {
+                    return $legacy;
+                }
+            }
+            return '';
+        };
+
+        // 1. Category's own thumbnail
+        $own = $resolveMeta($termId);
+        if ($own !== '') {
+            return $own;
+        }
+
+        // 2. First child category with a thumbnail
+        $children = get_terms([
+            'taxonomy'   => 'product_cat',
+            'parent'     => $termId,
+            'hide_empty' => false,
+            'number'     => 10,
+            'orderby'    => 'count',
+            'order'      => 'DESC',
+        ]);
+        if (!is_wp_error($children) && !empty($children)) {
+            foreach ($children as $child) {
+                if ($child instanceof WP_Term) {
+                    $childImg = $resolveMeta((int) $child->term_id);
+                    if ($childImg !== '') {
+                        return $childImg;
+                    }
+                }
+            }
+        }
+
+        // 3. Featured image of latest published product in this category (including descendants)
+        $productIds = get_posts([
+            'post_type'              => 'product',
+            'post_status'            => 'publish',
+            'posts_per_page'         => 1,
+            'fields'                 => 'ids',
+            'no_found_rows'          => true,
+            'ignore_sticky_posts'    => true,
+            'update_post_term_cache' => false,
+            'meta_query'             => [[
+                'key'     => '_thumbnail_id',
+                'compare' => 'EXISTS',
+            ]],
+            'tax_query'              => [[
+                'taxonomy'         => 'product_cat',
+                'field'            => 'term_id',
+                'terms'            => [$termId],
+                'include_children' => true,
+            ]],
+        ]);
+        if (!empty($productIds)) {
+            $prodThumbId = (int) get_post_thumbnail_id((int) $productIds[0]);
+            if ($prodThumbId > 0) {
+                $url = es_get_square_image_url($prodThumbId, $squareSize);
+                if ($url !== '') {
+                    return $url;
+                }
+            }
+        }
+
+        return $fallback;
+    }
+}

@@ -78,23 +78,21 @@ if ($isTaxCategory && $currentTerm) {
     }
 }
 
-// Category / Hero Image
+// Category / Hero Image (auto-resolved & 1:1 center-cropped)
 $heroImgUrl = '';
 if ($isTaxCategory && $currentTermId) {
-    $thumbId = get_term_meta($currentTermId, 'thumbnail_id', true) ?: get_term_meta($currentTermId, 'thumbnail', true);
-    if (!empty($thumbId)) {
-        $heroImgUrl = is_numeric($thumbId) ? wp_get_attachment_image_url((int)$thumbId, 'full') : $thumbId;
+    if (function_exists('es_get_product_cat_image_url')) {
+        $heroImgUrl = es_get_product_cat_image_url($currentTermId, '', 640);
     }
-    if (empty($heroImgUrl) && $currentTerm && $currentTerm->parent > 0) {
-        $parentThumbId = get_term_meta($currentTerm->parent, 'thumbnail_id', true) ?: get_term_meta($currentTerm->parent, 'thumbnail', true);
-        if (!empty($parentThumbId)) {
-            $heroImgUrl = is_numeric($parentThumbId) ? wp_get_attachment_image_url((int)$parentThumbId, 'full') : $parentThumbId;
-        }
+    if (empty($heroImgUrl) && $currentTerm && $currentTerm->parent > 0 && function_exists('es_get_product_cat_image_url')) {
+        $heroImgUrl = es_get_product_cat_image_url((int) $currentTerm->parent, '', 640);
     }
 } else {
     $optHeroImg = function_exists('es_opt') ? es_opt('shop_hero_image') : '';
     if (!empty($optHeroImg)) {
-        $heroImgUrl = is_numeric($optHeroImg) ? wp_get_attachment_image_url((int)$optHeroImg, 'full') : $optHeroImg;
+        $heroImgUrl = is_numeric($optHeroImg) && function_exists('es_get_square_image_url')
+            ? es_get_square_image_url((int) $optHeroImg, 640)
+            : (is_numeric($optHeroImg) ? (string) wp_get_attachment_image_url((int) $optHeroImg, 'large') : (string) $optHeroImg);
     }
 }
 if (empty($heroImgUrl)) {
@@ -125,11 +123,20 @@ $contactPhoneClean = preg_replace('/[^0-9+]/', '', $contactPhone);
 $contactEmail      = function_exists('es_opt') ? es_opt('general_contact_email', 'info@erfansanat.com') : 'info@erfansanat.com';
 $showSubcats       = function_exists('es_opt') ? (es_opt('shop_show_subcategories', '1') !== '0') : true;
 
-// Excerpt for Hero Header
+// Excerpt for Hero Header (word-boundary clean trim, never cuts mid-word)
 $headerExcerpt = $pageDesc;
 if (!empty($pageDesc)) {
     $cleanDesc = trim(preg_replace('/\s+/', ' ', wp_strip_all_tags($pageDesc)));
-    $headerExcerpt = mb_strlen($cleanDesc, 'UTF-8') > 240 ? mb_substr($cleanDesc, 0, 235, 'UTF-8') . '...' : $cleanDesc;
+    if (mb_strlen($cleanDesc, 'UTF-8') > 195) {
+        $cut = mb_substr($cleanDesc, 0, 195, 'UTF-8');
+        $lastSpace = mb_strrpos($cut, ' ', 0, 'UTF-8');
+        if ($lastSpace !== false && $lastSpace > 120) {
+            $cut = mb_substr($cut, 0, $lastSpace, 'UTF-8');
+        }
+        $headerExcerpt = rtrim($cut, " \t\n\r\0\x0B،؛.") . '…';
+    } else {
+        $headerExcerpt = $cleanDesc;
+    }
 }
 
 // Shop layout & behavior Theme Options
@@ -211,23 +218,58 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
     $hasCatalogPdf = ($catalogResolvedUrl !== '');
     $catalogHref   = $hasCatalogPdf ? $catalogResolvedUrl : '#archive';
 
-    // Recent 6 Published Projects Slider (falls back cleanly if offline/empty)
-    $projectSlides = function_exists('es_get_recent_project_slides')
-        ? es_get_recent_project_slides(6, $heroImgUrl)
-        : [];
-    $heroSlides = $projectSlides;
-    if ($isTaxCategory && $currentTerm && !empty($heroImgUrl)) {
-        $hasCustomCatThumb = !empty(get_term_meta($currentTermId, 'thumbnail_id', true)) || !empty(get_term_meta($currentTermId, 'thumbnail', true));
-        if ($hasCustomCatThumb) {
-            array_unshift($heroSlides, [
-                'id'         => 0,
-                'title'      => $frameCaption,
-                'url'        => '#archive',
-                'image'      => $heroImgUrl,
-                'year_label' => __('خط تولید صنعتی اصفهان · تأسیس ۱۳۷۸', 'erfansanat'),
-            ]);
-            $heroSlides = array_slice($heroSlides, 0, 6);
+    // Slider autoplay speed from Theme Options (ms)
+    $sliderSpeedMs = function_exists('es_opt') ? max(1500, min(15000, (int) es_opt('shop_hero_slider_speed', 4000))) : 4000;
+
+    // Main Product Categories Slider (up to 6 top-level categories with auto-resolved 1:1 category images)
+    $heroSlides = [];
+    $mainCats   = get_terms([
+        'taxonomy'   => 'product_cat',
+        'parent'     => 0,
+        'hide_empty' => true,
+        'number'     => 6,
+        'orderby'    => 'count',
+        'order'      => 'DESC',
+    ]);
+    if (!is_wp_error($mainCats) && !empty($mainCats)) {
+        foreach ($mainCats as $mainCat) {
+            if (!($mainCat instanceof WP_Term)) {
+                continue;
+            }
+            $catLink = get_term_link($mainCat);
+            if (is_wp_error($catLink)) {
+                $catLink = '#archive';
+            }
+            $catImg = function_exists('es_get_product_cat_image_url')
+                ? es_get_product_cat_image_url((int) $mainCat->term_id, $heroImgUrl, 640)
+                : $heroImgUrl;
+            $catCountFa = function_exists('es_fa_num') ? es_fa_num((string) (int) $mainCat->count) : (string) (int) $mainCat->count;
+            $heroSlides[] = [
+                'id'         => (int) $mainCat->term_id,
+                'title'      => $mainCat->name,
+                'url'        => $catLink,
+                'image'      => $catImg,
+                'year_label' => $mainCat->count > 0
+                    ? sprintf(__('%s محصول در این دسته‌بندی', 'erfansanat'), $catCountFa)
+                    : __('دسته‌بندی اصلی محصولات', 'erfansanat'),
+            ];
         }
+    }
+    if ($isTaxCategory && $currentTerm && !empty($heroImgUrl)) {
+        $heroSlides = array_values(array_filter($heroSlides, static function ($s) use ($currentTermId) {
+            return (int) ($s['id'] ?? 0) !== (int) $currentTermId;
+        }));
+        $curCountFa = function_exists('es_fa_num') ? es_fa_num((string) (int) $currentTerm->count) : (string) (int) $currentTerm->count;
+        array_unshift($heroSlides, [
+            'id'         => (int) $currentTermId,
+            'title'      => $currentTerm->name,
+            'url'        => '#archive',
+            'image'      => $heroImgUrl,
+            'year_label' => $currentTerm->count > 0
+                ? sprintf(__('%s محصول در این دسته‌بندی', 'erfansanat'), $curCountFa)
+                : $frameCaption,
+        ]);
+        $heroSlides = array_slice($heroSlides, 0, 6);
     }
     if (empty($heroSlides)) {
         $heroSlides = [[
@@ -250,7 +292,8 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
         do_action('woocommerce_shop_loop_header');
         ?>
         <div aria-hidden="true" class="pointer-events-none absolute inset-0">
-            <div class="light-dot-grid absolute inset-0" style="opacity: 0.3;"></div>
+            <div class="es-shop-hero__mesh-grid"></div>
+            <div class="es-shop-hero__glow"></div>
         </div>
 
         <div class="es-shop-hero__container">
@@ -307,31 +350,66 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                         <?php endif; ?>
                     </div>
 
-                    <?php if ($showSubcats && !empty($childCategories) && !is_wp_error($childCategories)) : ?>
+                    <?php if ($showSubcats && !empty($childCategories) && !is_wp_error($childCategories)) :
+                        $subcatList        = array_values($childCategories);
+                        $hasSubcatMarquee  = count($subcatList) > 3;
+                        $repeatTimes       = $hasSubcatMarquee ? max(1, (int) ceil(8 / count($subcatList))) : 1;
+                        $marqueeHalfItems  = [];
+                        if ($hasSubcatMarquee) {
+                            for ($r = 0; $r < $repeatTimes; $r++) {
+                                $marqueeHalfItems = array_merge($marqueeHalfItems, $subcatList);
+                            }
+                        }
+                        $marqueeDuration   = max(42, count($marqueeHalfItems) * 6);
+                    ?>
                         <div class="es-shop-hero__subcats">
-                            <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
-                                <div class="flex shrink-0 items-center gap-2 text-xs font-black text-slate-700">
+                            <div class="ese-cat-subcat-head">
+                                <div class="flex items-center gap-2 text-xs font-black text-slate-700">
                                     <svg class="h-4 w-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"/></svg>
-                                    <span><?php esc_html_e('زیردسته‌های این شاخه:', 'erfansanat'); ?></span>
+                                    <span><?php esc_html_e('زیردسته‌ها:', 'erfansanat'); ?></span>
                                 </div>
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <?php foreach ($childCategories as $childCat) : ?>
+                            </div>
+
+                            <?php if ($hasSubcatMarquee) : ?>
+                                <div class="ese-cat-subcat-marquee" dir="ltr">
+                                    <div class="ese-cat-subcat-marquee-track" style="--es-marquee-duration: <?php echo (int) $marqueeDuration; ?>s;">
+                                        <?php for ($loopPass = 0; $loopPass < 2; $loopPass++) : ?>
+                                            <div class="ese-cat-subcat-marquee-group"<?php echo $loopPass === 1 ? ' aria-hidden="true"' : ''; ?>>
+                                                <?php foreach ($marqueeHalfItems as $childCat) :
+                                                    $childCountFa = function_exists('es_fa_num') ? es_fa_num((string) (int) $childCat->count) : (string) (int) $childCat->count;
+                                                ?>
+                                                    <a href="<?php echo esc_url(get_term_link($childCat)); ?>" class="ese-cat-subcat-chip" dir="rtl"<?php echo $loopPass === 1 ? ' tabindex="-1"' : ''; ?>>
+                                                        <span><?php echo esc_html($childCat->name); ?></span>
+                                                        <?php if ($childCat->count > 0) : ?>
+                                                            <span class="ese-cat-subcat-badge"><?php echo esc_html($childCountFa); ?></span>
+                                                        <?php endif; ?>
+                                                    </a>
+                                                <?php endforeach; ?>
+                                            </div>
+                                        <?php endfor; ?>
+                                    </div>
+                                </div>
+                            <?php else : ?>
+                                <div class="ese-cat-subcat-static">
+                                    <?php foreach ($subcatList as $childCat) :
+                                        $childCountFa = function_exists('es_fa_num') ? es_fa_num((string) (int) $childCat->count) : (string) (int) $childCat->count;
+                                    ?>
                                         <a href="<?php echo esc_url(get_term_link($childCat)); ?>" class="ese-cat-subcat-chip">
                                             <span><?php echo esc_html($childCat->name); ?></span>
                                             <?php if ($childCat->count > 0) : ?>
-                                                <span class="ese-cat-subcat-badge"><?php echo (int) $childCat->count; ?></span>
+                                                <span class="ese-cat-subcat-badge"><?php echo esc_html($childCountFa); ?></span>
                                             <?php endif; ?>
                                         </a>
                                     <?php endforeach; ?>
                                 </div>
-                            </div>
+                            <?php endif; ?>
                         </div>
                     <?php endif; ?>
                 </div>
 
-                <!-- Clean Museum Project Slider Frame Column (Left in RTL) -->
+                <!-- Clean Museum Category Slider Frame Column (Left in RTL) -->
                 <div>
-                    <div class="es-shop-hero__frame ese-cat-hero-card" data-es-shop-slider="true" data-autoplay-ms="3000" role="region" aria-roledescription="اسلایدر" aria-label="<?php esc_attr_e('آخرین پروژه‌های اجراشده عرفان صنعت', 'erfansanat'); ?>">
+                    <div class="es-shop-hero__frame ese-cat-hero-card" data-es-shop-slider="true" data-autoplay-ms="<?php echo (int) $sliderSpeedMs; ?>" role="region" aria-roledescription="اسلایدر" aria-label="<?php esc_attr_e('دسته‌بندی‌های اصلی محصولات عرفان صنعت', 'erfansanat'); ?>">
                         <div class="es-shop-hero__img-wrap es-shop-slider__viewport">
                             <?php foreach ($heroSlides as $sIdx => $slide) :
                                 $isActiveSlide = ($sIdx === 0);
@@ -356,15 +434,15 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                             <?php endforeach; ?>
 
                             <?php if ($slideCount > 1) : ?>
-                                <button type="button" class="es-shop-slider__arrow es-shop-slider__arrow--prev" data-es-slider-prev="true" aria-label="<?php esc_attr_e('پروژه قبلی', 'erfansanat'); ?>">
+                                <button type="button" class="es-shop-slider__arrow es-shop-slider__arrow--prev" data-es-slider-prev="true" aria-label="<?php esc_attr_e('دسته‌بندی قبلی', 'erfansanat'); ?>">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
                                 </button>
-                                <button type="button" class="es-shop-slider__arrow es-shop-slider__arrow--next" data-es-slider-next="true" aria-label="<?php esc_attr_e('پروژه بعدی', 'erfansanat'); ?>">
+                                <button type="button" class="es-shop-slider__arrow es-shop-slider__arrow--next" data-es-slider-next="true" aria-label="<?php esc_attr_e('دسته‌بندی بعدی', 'erfansanat'); ?>">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
                                 </button>
 
                                 <div class="es-shop-hero__dots-dock">
-                                    <div class="es-shop-hero__dots" role="tablist" aria-label="<?php esc_attr_e('اسلایدهای پروژه‌های اخیر', 'erfansanat'); ?>">
+                                    <div class="es-shop-hero__dots" role="tablist" aria-label="<?php esc_attr_e('اسلایدهای دسته‌بندی‌های محصولات', 'erfansanat'); ?>">
                                         <svg viewBox="0 0 36 26" preserveAspectRatio="none" aria-hidden="true" class="es-shop-hero__dots-fillet es-shop-hero__dots-fillet--left">
                                             <path class="es-shop-hero__dots-fillet-fill" d="M 36 0.5 C 18.72 0.5, 17.28 25.5, 0 25.5 L 0 26 L 36 26 Z"></path>
                                             <path class="es-shop-hero__dots-fillet-stroke" d="M 36 0.5 C 18.72 0.5, 17.28 25.5, 0 25.5" fill="none" vector-effect="non-scaling-stroke"></path>
@@ -401,16 +479,14 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                                 </div>
                             </div>
 
-                            <?php if ($showCatalogBtn) : ?>
-                                <a
-                                    href="<?php echo esc_url($catalogHref); ?>"
-                                    class="es-shop-hero__catalog-btn"
-                                    <?php echo $hasCatalogPdf ? 'target="_blank" rel="noopener noreferrer" download' : ''; ?>
-                                >
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
-                                    <span><?php echo esc_html($catalogBtnText); ?></span>
-                                </a>
-                            <?php endif; ?>
+                            <a
+                                href="<?php echo esc_url($firstSlide['url']); ?>"
+                                class="es-shop-hero__catalog-btn"
+                                data-es-slider-cta="true"
+                            >
+                                <span><?php esc_html_e('مشاهده محصولات', 'erfansanat'); ?></span>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+                            </a>
                         </div>
                     </div>
 
@@ -428,7 +504,8 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                         var capInfo = root.querySelector('[data-es-slider-cap-info="true"]');
                         var titleEl = root.querySelector('[data-es-slider-title="true"]');
                         var yearEl = root.querySelector('[data-es-slider-year="true"]');
-                        var intervalMs = parseInt(root.getAttribute('data-autoplay-ms') || '3000', 10) || 3000;
+                        var ctaEl = root.querySelector('[data-es-slider-cta="true"]');
+                        var intervalMs = parseInt(root.getAttribute('data-autoplay-ms') || '4000', 10) || 4000;
                         var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
                         var current = 0;
                         var timerId = null;
@@ -440,6 +517,10 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                             var nextTitle = slide.getAttribute('data-slide-title') || '';
                             var nextYear  = slide.getAttribute('data-slide-year') || '';
                             var nextUrl   = slide.getAttribute('data-slide-url') || '#archive';
+
+                            if (ctaEl) {
+                                ctaEl.setAttribute('href', nextUrl);
+                            }
 
                             if (reduceMotion || !capInfo) {
                                 titleEl.textContent = nextTitle;
@@ -951,32 +1032,58 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                 }
                 ?>
 
-                <div class="mt-8 rounded-[2rem] border border-emerald-100/90 bg-white p-6 shadow-xs sm:p-8">
-                    <div class="mb-6 flex items-center gap-2.5">
-                        <span class="grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 text-emerald-700">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg>
-                        </span>
-                        <div>
-                            <h3 class="text-base font-extrabold text-slate-900">
-                                سوالات متداول درباره <?php echo esc_html($pageTitle); ?>
-                            </h3>
-                            <p class="text-xs text-slate-500">پاسخ‌های فنی و پشتیبانی تولیدکننده</p>
+                <?php $catFaqCountFa = function_exists('es_fa_num') ? es_fa_num((string) count($catFaqItems)) : (string) count($catFaqItems); ?>
+                <div class="mt-8 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs sm:p-8 lg:p-10">
+                    <!-- Section Header with badge and count -->
+                    <div class="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-6">
+                        <div class="flex items-center gap-3.5">
+                            <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-emerald-100 bg-emerald-50 text-emerald-700 shadow-2xs">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg>
+                            </span>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="inline-block h-2 w-2 rounded-full bg-emerald-600"></span>
+                                    <span class="text-xs font-black tracking-wide text-emerald-800"><?php esc_html_e('راهنمای خریداران و کارفرمایان', 'erfansanat'); ?></span>
+                                </div>
+                                <h3 class="mt-1 text-xl font-black text-slate-900 sm:text-2xl">
+                                    سوالات متداول درباره <?php echo esc_html($pageTitle); ?>
+                                </h3>
+                                <p class="mt-1 text-xs text-slate-500 sm:text-[13px]"><?php esc_html_e('پاسخ به پرتکرارترین پرسش‌های فنی، شرایط استعلام و ضمانت کارخانه', 'erfansanat'); ?></p>
+                            </div>
+                        </div>
+                        <div class="inline-flex items-center gap-2 rounded-full border border-emerald-100 bg-emerald-50/70 px-3.5 py-1.5 text-xs font-bold text-emerald-900">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-emerald-700" aria-hidden="true"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4c0-1.1.9-2 2-2h12a2 2 0 0 1 2 2v5Z"></path><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"></path></svg>
+                            <span><?php echo esc_html($catFaqCountFa); ?> <?php esc_html_e('سوال پاسخ داده شده', 'erfansanat'); ?></span>
                         </div>
                     </div>
 
+                    <!-- FAQ Items Accordion -->
                     <div data-faq-list="true" class="divide-y divide-slate-100">
                         <?php foreach ($catFaqItems as $idx => $faq) :
                             $isFirst = ($idx === 0);
                         ?>
-                            <div class="py-3.5 first:pt-0 last:pb-0 es-cat-faq-item">
-                                <button type="button" class="flex w-full items-center justify-between gap-4 py-2 text-right cursor-pointer es-cat-faq-btn" aria-expanded="false">
-                                    <span class="text-sm font-extrabold text-slate-800"><?php echo esc_html($faq['q']); ?></span>
-                                    <span class="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-600 transition-transform">
-                                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                            <div class="py-4.5 sm:py-5 first:pt-0 last:pb-0 es-faq-item">
+                                <button type="button"
+                                        data-faq-toggle="<?php echo esc_attr($idx); ?>"
+                                        aria-expanded="<?php echo $isFirst ? 'true' : 'false'; ?>"
+                                        aria-controls="es-cat-faq-ans-<?php echo esc_attr($idx); ?>"
+                                        class="group flex w-full items-center justify-between gap-4 py-2 text-right cursor-pointer select-none es-faq-btn">
+                                    <span class="text-[15px] font-extrabold text-slate-800 transition-colors group-hover:text-emerald-700 sm:text-base">
+                                        <?php echo esc_html($faq['q']); ?>
+                                    </span>
+                                    <span data-faq-icon="<?php echo esc_attr($idx); ?>"
+                                          class="grid h-8 w-8 shrink-0 place-items-center rounded-xl transition-all duration-200 <?php echo $isFirst ? 'bg-emerald-800 text-white rotate-45 shadow-sm' : 'bg-emerald-50 text-emerald-700 group-hover:bg-emerald-100 group-hover:text-emerald-800'; ?>">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
                                     </span>
                                 </button>
-                                <div class="hidden pt-2 text-xs leading-6 text-slate-600 es-cat-faq-answer">
-                                    <?php echo esc_html($faq['a']); ?>
+                                <div id="es-cat-faq-ans-<?php echo esc_attr($idx); ?>"
+                                     data-faq-body="<?php echo esc_attr($idx); ?>"
+                                     class="<?php echo $isFirst ? 'block' : 'hidden'; ?> pt-3 pb-2 es-faq-body">
+                                    <div class="es-faq-ans-box rounded-2xl bg-emerald-50/50 px-5 py-4 text-slate-700 sm:px-6 sm:py-4.5">
+                                        <p class="text-[14px] leading-8 sm:text-[15px] sm:leading-8 text-slate-700">
+                                            <?php echo esc_html($faq['a']); ?>
+                                        </p>
+                                    </div>
                                 </div>
                             </div>
                         <?php endforeach; ?>
@@ -1390,28 +1497,6 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
     }
-
-    // Category FAQ items accordion toggle
-    const catFaqItems = document.querySelectorAll('.es-cat-faq-item');
-    catFaqItems.forEach(function(item) {
-        const btn = item.querySelector('.es-cat-faq-btn');
-        const ans = item.querySelector('.es-cat-faq-answer');
-        const icon = btn ? btn.querySelector('svg') : null;
-        if (!btn || !ans) return;
-
-        btn.addEventListener('click', function() {
-            const isOpen = !ans.classList.contains('hidden');
-            if (isOpen) {
-                ans.classList.add('hidden');
-                btn.setAttribute('aria-expanded', 'false');
-                if (icon) icon.classList.remove('rotate-180');
-            } else {
-                ans.classList.remove('hidden');
-                btn.setAttribute('aria-expanded', 'true');
-                if (icon) icon.classList.add('rotate-180');
-            }
-        });
-    });
 
     // 1. FAQ Accordion Handler in SEO Section
     const faqCards = document.querySelectorAll('.es-shop-faq-card');

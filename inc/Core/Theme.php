@@ -441,6 +441,7 @@ class Theme {
 
         // Enable feature images / post thumbnails
         add_theme_support('post-thumbnails');
+        add_image_size('es-hero-square', 640, 640, ['center', 'center']);
 
         // Enable HTML5 markup support
         add_theme_support('html5', [
