@@ -90,6 +90,83 @@ class FormHandler {
     }
 
     /**
+     * Send JSON response to browser immediately, flush HTTP output, then run deferred work (e.g. wp_mail).
+     *
+     * @param array<string, mixed> $data
+     * @param bool                 $success
+     * @param int                  $statusCode
+     * @param callable|null        $postSend
+     */
+    public static function flushJsonAndRun(array $data, bool $success = true, int $statusCode = 200, ?callable $postSend = null): void {
+        if ($postSend === null) {
+            if ($success) {
+                wp_send_json_success($data, $statusCode);
+            } else {
+                wp_send_json_error($data, $statusCode);
+            }
+            return;
+        }
+
+        if (function_exists('ignore_user_abort')) {
+            @ignore_user_abort(true);
+        }
+        @ini_set('zlib.output_compression', '0');
+        if (function_exists('apache_setenv')) {
+            @apache_setenv('no-gzip', '1');
+        }
+
+        while (ob_get_level() > 0) {
+            @ob_end_clean();
+        }
+
+        $json = (string) wp_json_encode([
+            'success' => $success,
+            'data'    => $data,
+        ]);
+
+        if (!headers_sent()) {
+            status_header($statusCode);
+            header('Content-Type: application/json; charset=' . get_option('blog_charset', 'UTF-8'));
+            header('X-Content-Type-Options: nosniff');
+            header('Cache-Control: no-cache, must-revalidate, max-age=0');
+            header('Connection: close');
+            header('Content-Length: ' . strlen($json));
+        }
+
+        echo $json;
+
+        if (function_exists('fastcgi_finish_request')) {
+            @fastcgi_finish_request();
+        } else {
+            @flush();
+        }
+
+        $postSend();
+        exit;
+    }
+
+    /**
+     * Dispatch wp_mail with a short SMTP timeout so dead local mail relays never hang workers.
+     *
+     * @param string|array<int, string> $to
+     * @param string                    $subject
+     * @param string                    $body
+     * @param array<int, string>        $headers
+     */
+    public static function sendMailFast(string|array $to, string $subject, string $body, array $headers): bool {
+        $timeoutHook = static function ($phpmailer): void {
+            if (is_object($phpmailer)) {
+                $phpmailer->Timeout   = 3;
+                $phpmailer->Timelimit = 5;
+            }
+        };
+        add_action('phpmailer_init', $timeoutHook, 999);
+        $sent = wp_mail($to, $subject, $body, $headers);
+        remove_action('phpmailer_init', $timeoutHook, 999);
+        return (bool) $sent;
+    }
+
+    /**
      * Validate security strictly via POST nonce & honeypot.
      */
     protected function validateSecurity(bool $allowAjaxNonce = false): bool {
@@ -121,7 +198,9 @@ class FormHandler {
      * Enforce IP-based submission throttling (max 5 requests per 10 minutes per form action).
      */
     protected function checkRateLimit(string $actionKey): bool {
-        $ip      = sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? ''));
+        $ip      = function_exists('es_get_client_ip')
+            ? es_get_client_ip()
+            : sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? ''));
         $rateKey = 'es_form_rl_' . md5($ip . '|' . $actionKey);
         $hits    = (int) get_transient($rateKey);
 
@@ -208,9 +287,9 @@ class FormHandler {
         update_post_meta($postId, '_es_subject', $subject);
         update_post_meta($postId, '_es_message', $message);
         update_post_meta($postId, '_es_status', 'unread');
-        update_post_meta($postId, '_es_ip', sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? '')));
+        update_post_meta($postId, '_es_ip', function_exists('es_get_client_ip') ? es_get_client_ip() : sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? '')));
 
-        $this->sendNotificationEmail('پیام تماس و مشاوره جدید', [
+        $contactEmailFields = [
             'نوع فرم'           => 'تماس و مشاوره',
             'نام و نام‌خانوادگی' => $name,
             'شماره تماس'        => $phone,
@@ -218,11 +297,18 @@ class FormHandler {
             'پست الکترونیکی'     => $email ?: 'ثبت نشده',
             'موضوع'             => $subject,
             'متن پیام'           => $message,
-        ]);
+        ];
 
-        wp_send_json_success([
-            'message' => __('درخواست شما با موفقیت ثبت گردید. کارشناسان فنی عرفان صنعت اصفهان در اسرع وقت با شما تماس خواهند گرفت.', 'erfansanat'),
-        ]);
+        self::flushJsonAndRun(
+            [
+                'message' => __('درخواست شما با موفقیت ثبت گردید. کارشناسان فنی عرفان صنعت اصفهان در اسرع وقت با شما تماس خواهند گرفت.', 'erfansanat'),
+            ],
+            true,
+            200,
+            function () use ($contactEmailFields): void {
+                $this->sendNotificationEmail('پیام تماس و مشاوره جدید', $contactEmailFields);
+            }
+        );
     }
 
     /**
@@ -337,20 +423,27 @@ class FormHandler {
         update_post_meta($postId, '_es_resume_path', $resumePath);
         update_post_meta($postId, '_es_resume_name', $resumeName);
         update_post_meta($postId, '_es_status', 'unread');
-        update_post_meta($postId, '_es_ip', sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? '')));
+        update_post_meta($postId, '_es_ip', function_exists('es_get_client_ip') ? es_get_client_ip() : sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? '')));
 
-        $this->sendNotificationEmail('درخواست همکاری و ارسال رزومه جدید', [
+        $recruitEmailFields = [
             'نوع فرم'           => 'فرصت‌های شغلی و استخدام',
             'نام و نام‌خانوادگی' => $name,
             'شماره تماس'        => $phone,
             'موقعیت شغلی'       => $position,
             'توضیحات'           => $notes ?: 'ندارد',
             'فایل رزومه'        => $resumeName !== '' ? sprintf('فایل %s پیوست شده و از بخش پیام‌ها در پیشخوان قابل دانلود است.', $resumeName) : 'پیوست نشده',
-        ]);
+        ];
 
-        wp_send_json_success([
-            'message' => __('رزومه و درخواست همکاری شما با موفقیت ثبت شد. تیم منابع انسانی عرفان صنعت اصفهان اطلاعات شما را بررسی و در صورت انطباق با شما تماس خواهد گرفت.', 'erfansanat'),
-        ]);
+        self::flushJsonAndRun(
+            [
+                'message' => __('رزومه و درخواست همکاری شما با موفقیت ثبت شد. تیم منابع انسانی عرفان صنعت اصفهان اطلاعات شما را بررسی و در صورت انطباق با شما تماس خواهد گرفت.', 'erfansanat'),
+            ],
+            true,
+            200,
+            function () use ($recruitEmailFields): void {
+                $this->sendNotificationEmail('درخواست همکاری و ارسال رزومه جدید', $recruitEmailFields);
+            }
+        );
     }
 
     /**
@@ -367,20 +460,78 @@ class FormHandler {
             return;
         }
 
-        $name    = isset($_POST['name']) ? sanitize_text_field(wp_unslash($_POST['name'])) : '';
-        $phone   = isset($_POST['phone']) ? sanitize_text_field(wp_unslash($_POST['phone'])) : '';
-        $product = isset($_POST['product']) ? sanitize_text_field(wp_unslash($_POST['product'])) : __('استعلام قیمت', 'erfansanat');
-        $message = isset($_POST['message']) ? sanitize_textarea_field(wp_unslash($_POST['message'])) : '';
+        $inquirySource = isset($_POST['inquiry_source']) ? sanitize_key(wp_unslash($_POST['inquiry_source'])) : '';
+        if ($inquirySource === 'product_modal' && !is_user_logged_in()) {
+            wp_send_json_error(['message' => __('برای ثبت استعلام رسمی محصول ابتدا وارد حساب کاربری خود شوید.', 'erfansanat')], 401);
+            return;
+        }
+
+        $name         = isset($_POST['name']) ? sanitize_text_field(wp_unslash($_POST['name'])) : '';
+        $phone        = isset($_POST['phone']) ? sanitize_text_field(wp_unslash($_POST['phone'])) : '';
+        $city         = isset($_POST['city']) ? sanitize_text_field(wp_unslash($_POST['city'])) : '';
+        $organization = isset($_POST['organization']) ? sanitize_text_field(wp_unslash($_POST['organization'])) : '';
+        $quantity     = isset($_POST['quantity']) ? sanitize_text_field(wp_unslash($_POST['quantity'])) : '';
+        $inquiryType  = isset($_POST['inquiry_type']) ? sanitize_text_field(wp_unslash($_POST['inquiry_type'])) : '';
+        $product      = isset($_POST['product']) ? sanitize_text_field(wp_unslash($_POST['product'])) : __('استعلام قیمت', 'erfansanat');
+        $productId    = isset($_POST['product_id']) ? absint(wp_unslash($_POST['product_id'])) : 0;
+        $rawPageUrl   = isset($_POST['page_url']) ? esc_url_raw(trim((string) wp_unslash($_POST['page_url']))) : '';
+        $pageUrl      = ($rawPageUrl !== '') ? $rawPageUrl : ($productId > 0 ? (string) get_permalink($productId) : '');
+        $message      = isset($_POST['message']) ? sanitize_textarea_field(wp_unslash($_POST['message'])) : '';
 
         if (empty($name) || empty($phone)) {
             wp_send_json_error(['message' => __('لطفاً نام و شماره تماس خود را وارد فرمایید.', 'erfansanat')], 400);
             return;
         }
 
+        if ($inquirySource === 'product_modal' && empty($city)) {
+            wp_send_json_error(['message' => __('لطفاً استان و شهر پروژه را وارد فرمایید.', 'erfansanat')], 400);
+            return;
+        }
+
+        $metaInput = [
+            '_es_form_type'      => 'inquiry',
+            '_es_inquiry_status' => 'pending',
+            '_es_name'           => $name,
+            '_es_phone'          => $phone,
+            '_es_subject'        => $product,
+            '_es_message'        => $message,
+            '_es_status'         => 'unread',
+            '_es_ip'             => function_exists('es_get_client_ip')
+                ? es_get_client_ip()
+                : sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? '')),
+        ];
+
+        if ($city !== '') {
+            $metaInput['_es_city'] = $city;
+        }
+        if ($organization !== '') {
+            $metaInput['_es_organization'] = $organization;
+        }
+        if ($quantity !== '') {
+            $metaInput['_es_quantity'] = $quantity;
+        }
+        if ($inquiryType !== '') {
+            $metaInput['_es_inquiry_type'] = $inquiryType;
+        }
+        if ($pageUrl !== '') {
+            $metaInput['_es_page_url'] = $pageUrl;
+        }
+        if ($productId > 0) {
+            $metaInput['_es_product_id'] = $productId;
+        }
+        if (is_user_logged_in()) {
+            $curUser = wp_get_current_user();
+            $metaInput['_es_user_id'] = get_current_user_id();
+            if ($curUser instanceof \WP_User && is_email($curUser->user_email)) {
+                $metaInput['_es_email'] = sanitize_email($curUser->user_email);
+            }
+        }
+
         $postId = wp_insert_post([
             'post_type'   => self::POST_TYPE,
             'post_status' => 'publish',
             'post_title'  => sprintf('استعلام: %s - %s (%s)', $name, $product, current_time('Y-m-d H:i')),
+            'meta_input'  => $metaInput,
         ]);
 
         if (is_wp_error($postId) || !$postId) {
@@ -388,25 +539,37 @@ class FormHandler {
             return;
         }
 
-        update_post_meta($postId, '_es_form_type', 'inquiry');
-        update_post_meta($postId, '_es_name', $name);
-        update_post_meta($postId, '_es_phone', $phone);
-        update_post_meta($postId, '_es_subject', $product);
-        update_post_meta($postId, '_es_message', $message);
-        update_post_meta($postId, '_es_status', 'unread');
-        update_post_meta($postId, '_es_ip', sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? '')));
-
-        $this->sendNotificationEmail('استعلام قیمت جدید', [
-            'نوع فرم'    => 'استعلام محصول',
+        $emailFields = [
+            'نوع فرم'    => $inquiryType !== '' ? ('استعلام محصول · ' . $inquiryType) : 'استعلام محصول',
             'نام'        => $name,
             'شماره تماس' => $phone,
-            'محصول'      => $product,
-            'توضیحات'    => $message ?: 'ندارد',
-        ]);
+        ];
+        if ($city !== '') {
+            $emailFields['استان / شهر'] = $city;
+        }
+        if ($organization !== '') {
+            $emailFields['مجموعه / سازمان'] = $organization;
+        }
+        $emailFields['محصول'] = $product;
+        if ($quantity !== '') {
+            $emailFields['تعداد / متراژ'] = $quantity;
+        }
+        if ($pageUrl !== '') {
+            $emailFields['آدرس صفحه مبدأ'] = $pageUrl;
+        }
+        $emailFields['توضیحات'] = $message ?: 'ندارد';
 
-        wp_send_json_success([
-            'message' => __('درخواست استعلام شما با موفقیت ثبت شد. واحد فروش به زودی با شما تماس می‌گیرد.', 'erfansanat'),
-        ]);
+        self::flushJsonAndRun(
+            [
+                'message'       => __('درخواست استعلام شما با موفقیت ثبت شد. کارشناسان فروش در اسرع وقت با شما تماس می‌گیرند.', 'erfansanat'),
+                'tracking_code' => 'ES-RFQ-' . $postId,
+            ],
+            true,
+            200,
+            function () use ($emailFields): void {
+                $this->sendNotificationEmail('استعلام قیمت جدید', $emailFields);
+            }
+        );
     }
 
     /**
@@ -468,6 +631,6 @@ class FormHandler {
             'From: ' . $siteTitle . ' <' . $fromAddr . '>',
         ];
 
-        wp_mail($to, $subject, $body, $headers);
+        self::sendMailFast($to, $subject, $body, $headers);
     }
 }

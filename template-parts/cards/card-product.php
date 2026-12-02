@@ -13,7 +13,19 @@ $product   = function_exists('wc_get_product') ? wc_get_product($productId) : nu
 
 $title     = $args['title'] ?? get_the_title($productId);
 $permalink = $args['permalink'] ?? get_permalink($productId);
+$thumbId   = (empty($args['image']) && (int) $productId > 0 && function_exists('get_post_thumbnail_id')) ? (int) get_post_thumbnail_id((int) $productId) : 0;
 $imgUrl    = $args['image'] ?? (get_the_post_thumbnail_url($productId, 'large') ?: (function_exists('es_asset') ? es_asset('images/light-tree.jpg') : ''));
+$renderProdImg = static function (string $extraClass = '') use ($thumbId, $imgUrl, $title): string {
+    $attrs = ['alt' => (string) $title, 'loading' => 'lazy', 'decoding' => 'async'];
+    if ($extraClass !== '') {
+        $attrs['class'] = $extraClass;
+    }
+    if (function_exists('es_render_image')) {
+        return es_render_image($thumbId, (string) $imgUrl, 'large', $attrs);
+    }
+    $clsAttr = $extraClass !== '' ? ' class="' . esc_attr($extraClass) . '"' : '';
+    return '<img src="' . esc_url((string) $imgUrl) . '" alt="' . esc_attr((string) $title) . '" loading="lazy" decoding="async"' . $clsAttr . ' />';
+};
 
 // Card style configuration
 $cardStyle = $args['style'] ?? (function_exists('es_opt') ? es_opt('product_card_style', 'style-1') : 'style-1');
@@ -176,7 +188,7 @@ if ($hidePrices) {
 
         <?php if ($cardStyle === 'card-2') : ?>
             <a href="<?php echo esc_url($permalink); ?>" class="ese-card ese-card--2">
-                <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" class="ese-card--2__bg" />
+                <?php echo $renderProdImg('ese-card--2__bg'); ?>
                 <div class="ese-card--2__scrim" aria-hidden="true"></div>
                 <div class="ese-card--2__top">
                     <span class="ese-card--2__chip-glass"><?php echo esc_html($prodStatusLabel); ?></span>
@@ -203,12 +215,14 @@ if ($hidePrices) {
             <a href="<?php echo esc_url($permalink); ?>" class="ese-card ese-card--3">
                 <div class="ese-card--3__media">
                     <div class="ese-card--3__img-wrap">
-                        <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" />
+                        <?php echo $renderProdImg(); ?>
                     </div>
                     <span class="ese-card--3__notch"><?php echo esc_html($prodStatusLabel); ?></span>
                     <?php if ($cardShowIp || $cardShowSku) : ?>
                         <span class="ese-card--3__bottom-tab" dir="ltr">
-                            <?php echo esc_html(trim(($cardShowIp ? $cleanIp : '') . ($cardShowIp && $cardShowSku ? ' · ' : '') . ($cardShowSku ? $sku : ''))); ?>
+                            <svg viewBox="0 0 28 22" preserveAspectRatio="none" aria-hidden="true" class="ese-card--3__bottom-fillet ese-card--3__bottom-fillet--left"><path fill="#ffffff" d="M 28 0 C 14.56 0, 13.44 22, 0 22 L 28 22 Z"></path></svg>
+                            <svg viewBox="0 0 28 22" preserveAspectRatio="none" aria-hidden="true" class="ese-card--3__bottom-fillet ese-card--3__bottom-fillet--right"><path fill="#ffffff" d="M 0 0 C 13.44 0, 14.56 22, 28 22 L 0 22 Z"></path></svg>
+                            <span><?php echo esc_html(trim(($cardShowIp ? $cleanIp : '') . ($cardShowIp && $cardShowSku ? ' · ' : '') . ($cardShowSku ? $sku : ''))); ?></span>
                         </span>
                     <?php endif; ?>
                 </div>
@@ -231,7 +245,7 @@ if ($hidePrices) {
                     <?php endif; ?>
                 </div>
                 <div class="ese-card--6__media">
-                    <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" />
+                    <?php echo $renderProdImg(); ?>
                 </div>
                 <h3 class="ese-card--6__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></h3>
                 <div class="ese-card--6__specs">
@@ -249,7 +263,7 @@ if ($hidePrices) {
         <?php elseif ($cardStyle === 'card-9') : ?>
             <a href="<?php echo esc_url($permalink); ?>" class="ese-card ese-card--9">
                 <div class="ese-card--9__media">
-                    <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" />
+                    <?php echo $renderProdImg(); ?>
                     <span class="ese-card--9__pill-top"><?php echo esc_html($prodStatusLabel); ?><?php echo ($cardShowIp && !empty($cleanIp)) ? esc_html(' · ' . $cleanIp) : ''; ?></span>
                 </div>
                 <div class="ese-card--9__body">
@@ -265,7 +279,7 @@ if ($hidePrices) {
         <?php elseif ($cardStyle === 'card-10') : ?>
             <a href="<?php echo esc_url($permalink); ?>" class="ese-card ese-card--10">
                 <div class="ese-card--10__media">
-                    <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" />
+                    <?php echo $renderProdImg(); ?>
                     <div class="ese-card--10__curtain">
                         <div class="ese-card--10__curtain-cta"><?php echo esc_html($prodStatusLabel); ?> <?php echo $prodArrowSvg; ?></div>
                     </div>
@@ -289,7 +303,7 @@ if ($hidePrices) {
             <!-- Style 1 (card-1): Architectural Clean -->
             <a href="<?php echo esc_url($permalink); ?>" class="ese-card ese-card--1">
                 <div class="ese-card--1__media">
-                    <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" />
+                    <?php echo $renderProdImg(); ?>
                     <span class="ese-card--1__badge-tl"><?php echo esc_html($prodStatusLabel); ?></span>
                     <?php if (!empty($prodCatLabel)) : ?>
                         <span class="ese-card--1__badge-br ese-card__truncate"><?php echo esc_html($prodCatLabel); ?></span>
@@ -335,10 +349,7 @@ if ($hidePrices) {
         
         <a href="<?php echo esc_url($permalink); ?>" class="card-light group flex h-full flex-col overflow-hidden rounded-[1.5rem] hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
             <div class="relative h-52 overflow-hidden bg-slate-100">
-                <img src="<?php echo esc_url($imgUrl); ?>" 
-                     alt="<?php echo esc_attr($title); ?>" 
-                     loading="lazy" 
-                     class="h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110 <?php echo ($showOosBadge && $isOutOfStock) ? 'opacity-65 grayscale-[40%]' : ''; ?>" />
+                <?php echo $renderProdImg('h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110 ' . (($showOosBadge && $isOutOfStock) ? 'opacity-65 grayscale-[40%]' : '')); ?>
                 
                 <div class="absolute inset-x-3.5 top-3.5 flex items-start justify-between gap-2 pointer-events-none">
                     <?php if (!empty($primaryCatName)) : ?>
@@ -459,7 +470,7 @@ if ($hidePrices) {
     <!-- Style 2: Modern Minimal Glass Layout -->
     <div class="<?php echo esc_attr($colSpan); ?>" custom="<?php echo esc_attr($customDelay); ?>">
         <a href="<?php echo esc_url($permalink); ?>" class="card-glow group relative flex h-full min-h-[260px] sm:min-h-[295px] flex-col justify-between overflow-hidden rounded-3xl border border-slate-200/80 bg-slate-950 p-3.5 sm:p-4 card-product--style-2 <?php echo $colSpan ? 'min-h-[320px] sm:min-h-[380px]' : ''; ?>">
-            <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
+            <?php echo $renderProdImg('absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105'); ?>
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent"></div>
             
             <?php if ($isPurchasable) : ?>
@@ -495,7 +506,7 @@ if ($hidePrices) {
     <!-- Style 1: Industrial Dark Card Layout -->
     <div class="<?php echo esc_attr($colSpan); ?>" custom="<?php echo esc_attr($customDelay); ?>">
         <a href="<?php echo esc_url($permalink); ?>" class="card-glow group relative flex h-full min-h-[260px] sm:min-h-[295px] flex-col justify-between overflow-hidden rounded-3xl border border-slate-200/80 bg-slate-950 p-5 sm:p-6 card-product--style-1 <?php echo $colSpan ? 'min-h-[320px] sm:min-h-[380px]' : ''; ?>">
-            <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
+            <?php echo $renderProdImg('absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105'); ?>
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/45 to-slate-950/20"></div>
             
             <div class="relative z-10 flex items-center justify-between gap-2">

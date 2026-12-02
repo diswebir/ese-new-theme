@@ -8,9 +8,10 @@
 defined('ABSPATH') || exit;
 
 $overviewImageRaw = es_opt('about_overview_image', '');
+$overviewImgId    = (is_numeric($overviewImageRaw) && (int) $overviewImageRaw > 0) ? (int) $overviewImageRaw : 0;
 $overviewImageUrl = '';
-if (is_numeric($overviewImageRaw) && (int) $overviewImageRaw > 0) {
-    $overviewImageUrl = (string) wp_get_attachment_image_url((int) $overviewImageRaw, 'large');
+if ($overviewImgId > 0) {
+    $overviewImageUrl = (string) wp_get_attachment_image_url($overviewImgId, 'large');
 } elseif (is_string($overviewImageRaw) && trim($overviewImageRaw) !== '') {
     $overviewImageUrl = trim($overviewImageRaw);
 }
@@ -42,9 +43,20 @@ if (!is_array($stats) || empty($stats)) {
         <div custom="0">
             <div class="relative">
                 <div class="relative overflow-hidden rounded-[1.75rem] border border-emerald-100 shadow-xl">
-                    <img src="<?php echo esc_url($overviewImageUrl); ?>" alt="<?php esc_attr_e('نمای بیرونی کارخانه عرفان صنعت اصفهان', 'erfansanat'); ?>" class="h-80 w-full object-cover lg:h-[26rem]"/>
+                    <?php
+                    if (function_exists('es_render_image')) {
+                        echo es_render_image($overviewImgId, $overviewImageUrl, 'large', [
+                            'alt'      => __('نمای بیرونی کارخانه عرفان صنعت اصفهان', 'erfansanat'),
+                            'class'    => 'h-80 w-full object-cover lg:h-[26rem]',
+                            'loading'  => 'lazy',
+                            'decoding' => 'async',
+                        ]);
+                    } else {
+                    ?>
+                        <img src="<?php echo esc_url($overviewImageUrl); ?>" alt="<?php esc_attr_e('نمای بیرونی کارخانه عرفان صنعت اصفهان', 'erfansanat'); ?>" class="h-80 w-full object-cover lg:h-[26rem]" loading="lazy" decoding="async"/>
+                    <?php } ?>
                     <div class="absolute left-5 top-5 px-3.5 py-2">
-                        <img src="<?php echo esc_url($logoUrl); ?>" alt="ESE ERFAN" class="h-10 w-28 object-contain"/>
+                        <img src="<?php echo esc_url($logoUrl); ?>" alt="ESE ERFAN" class="h-10 w-28 object-contain" loading="lazy" decoding="async"/>
                     </div>
                 </div>
                 <?php if ($badgeTitle !== '' || $badgeSub !== '') : ?>

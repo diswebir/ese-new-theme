@@ -123,7 +123,7 @@ foreach ($defaultSectionOrder as $defaultSlug) {
 }
 ?>
 
-<main>
+<main id="main-content">
 <?php
 $renderedCount = 0;
 foreach ($orderArr as $sectionSlug):

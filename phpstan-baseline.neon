@@ -1,0 +1,877 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Strict comparison using \!\=\= between non\-falsy\-string and ''0'' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 2
+			path: inc/Admin/FieldRenderer.php
+
+		-
+			message: '#^Function add_meta_box not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Admin/ProductMetaboxes.php
+
+		-
+			message: '#^Function current_user_can invoked with 2 parameters, 1 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: inc/Admin/ProductMetaboxes.php
+
+		-
+			message: '#^Function is_serialized not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Admin/ProductMetaboxes.php
+
+		-
+			message: '#^Function wp_is_post_revision not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Admin/ProductMetaboxes.php
+
+		-
+			message: '#^Function add_meta_box not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Admin/ProjectMetaboxes.php
+
+		-
+			message: '#^Function current_user_can invoked with 2 parameters, 1 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: inc/Admin/ProjectMetaboxes.php
+
+		-
+			message: '#^Function delete_post_meta not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: inc/Admin/ProjectMetaboxes.php
+
+		-
+			message: '#^Function esc_url_raw invoked with 2 parameters, 1 required\.$#'
+			identifier: arguments.count
+			count: 2
+			path: inc/Admin/ProjectMetaboxes.php
+
+		-
+			message: '#^Function wp_is_post_revision not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Admin/ProjectMetaboxes.php
+
+		-
+			message: '#^Function add_menu_page not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Admin/SubmissionsManager.php
+
+		-
+			message: '#^Function get_post_type not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: inc/Admin/SubmissionsManager.php
+
+		-
+			message: '#^Function get_the_date not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: inc/Admin/SubmissionsManager.php
+
+		-
+			message: '#^Function paginate_links not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Admin/SubmissionsManager.php
+
+		-
+			message: '#^Function sanitize_file_name not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Admin/SubmissionsManager.php
+
+		-
+			message: '#^Function untrailingslashit not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Admin/SubmissionsManager.php
+
+		-
+			message: '#^Function wp_basename not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: inc/Admin/SubmissionsManager.php
+
+		-
+			message: '#^Function wp_check_filetype not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Admin/SubmissionsManager.php
+
+		-
+			message: '#^Function wp_date not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Admin/SubmissionsManager.php
+
+		-
+			message: '#^Function wp_delete_post not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Admin/SubmissionsManager.php
+
+		-
+			message: '#^Function wp_die not found\.$#'
+			identifier: function.notFound
+			count: 11
+			path: inc/Admin/SubmissionsManager.php
+
+		-
+			message: '#^Function wp_nonce_url not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: inc/Admin/SubmissionsManager.php
+
+		-
+			message: '#^Function wp_normalize_path not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: inc/Admin/SubmissionsManager.php
+
+		-
+			message: '#^Function wp_reset_postdata not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Admin/SubmissionsManager.php
+
+		-
+			message: '#^Function wp_safe_redirect not found\.$#'
+			identifier: function.notFound
+			count: 3
+			path: inc/Admin/SubmissionsManager.php
+
+		-
+			message: '#^Access to property \$term_id on an unknown class WP_Term\.$#'
+			identifier: class.notFound
+			count: 3
+			path: inc/Admin/TaxonomyMetaboxes.php
+
+		-
+			message: '#^Function current_user_can invoked with 2 parameters, 1 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: inc/Admin/TaxonomyMetaboxes.php
+
+		-
+			message: '#^Function delete_term_meta not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: inc/Admin/TaxonomyMetaboxes.php
+
+		-
+			message: '#^Function update_term_meta not found\.$#'
+			identifier: function.notFound
+			count: 3
+			path: inc/Admin/TaxonomyMetaboxes.php
+
+		-
+			message: '#^Parameter \$term of method ErfanSanat\\Theme\\Admin\\TaxonomyMetaboxes\:\:renderEditFields\(\) has invalid type WP_Term\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/Admin/TaxonomyMetaboxes.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: inc/Admin/ThemeOptions.php
+
+		-
+			message: '#^Call to function is_array\(\) with array\<mixed, mixed\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: inc/Admin/ThemeOptions.php
+
+		-
+			message: '#^Function add_menu_page not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Admin/ThemeOptions.php
+
+		-
+			message: '#^Function add_submenu_page not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: inc/Admin/ThemeOptions.php
+
+		-
+			message: '#^Function wp_date not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: inc/Admin/ThemeOptions.php
+
+		-
+			message: '#^Function wp_die not found\.$#'
+			identifier: function.notFound
+			count: 3
+			path: inc/Admin/ThemeOptions.php
+
+		-
+			message: '#^Function wp_insert_post not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Admin/ThemeOptions.php
+
+		-
+			message: '#^Function wp_safe_redirect not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: inc/Admin/ThemeOptions.php
+
+		-
+			message: '#^Function wp_send_json_error not found\.$#'
+			identifier: function.notFound
+			count: 33
+			path: inc/Admin/ThemeOptions.php
+
+		-
+			message: '#^Function wp_send_json_success not found\.$#'
+			identifier: function.notFound
+			count: 10
+			path: inc/Admin/ThemeOptions.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<array\<mixed\>\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: inc/Admin/ThemeOptions.php
+
+		-
+			message: '#^Function add_submenu_page not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Admin/VisualSiteStudio.php
+
+		-
+			message: '#^Function wp_die not found\.$#'
+			identifier: function.notFound
+			count: 3
+			path: inc/Admin/VisualSiteStudio.php
+
+		-
+			message: '#^Function wp_safe_redirect not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Admin/VisualSiteStudio.php
+
+		-
+			message: '#^Function get_the_terms not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Ajax/CartHandler.php
+
+		-
+			message: '#^Function wp_send_json_error not found\.$#'
+			identifier: function.notFound
+			count: 6
+			path: inc/Ajax/CartHandler.php
+
+		-
+			message: '#^Function wp_send_json_success not found\.$#'
+			identifier: function.notFound
+			count: 3
+			path: inc/Ajax/CartHandler.php
+
+		-
+			message: '#^Function paginate_links not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: inc/Ajax/FilterHandler.php
+
+		-
+			message: '#^Function setup_postdata not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Ajax/FilterHandler.php
+
+		-
+			message: '#^Function wp_get_post_terms not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Ajax/FilterHandler.php
+
+		-
+			message: '#^Function wp_reset_postdata not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: inc/Ajax/FilterHandler.php
+
+		-
+			message: '#^Function wp_send_json_error not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: inc/Ajax/FilterHandler.php
+
+		-
+			message: '#^Function wp_send_json_success not found\.$#'
+			identifier: function.notFound
+			count: 3
+			path: inc/Ajax/FilterHandler.php
+
+		-
+			message: '#^Call to an undefined method WP_Query\:\:get\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: inc/Ajax/SearchHandler.php
+
+		-
+			message: '#^Function get_the_category not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Ajax/SearchHandler.php
+
+		-
+			message: '#^Function get_the_terms not found\.$#'
+			identifier: function.notFound
+			count: 3
+			path: inc/Ajax/SearchHandler.php
+
+		-
+			message: '#^Function wp_reset_postdata not found\.$#'
+			identifier: function.notFound
+			count: 3
+			path: inc/Ajax/SearchHandler.php
+
+		-
+			message: '#^Function wp_send_json_error not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: inc/Ajax/SearchHandler.php
+
+		-
+			message: '#^Function wp_send_json_success not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: inc/Ajax/SearchHandler.php
+
+		-
+			message: '#^Function comments_open not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Core/AssetManager.php
+
+		-
+			message: '#^Function wp_styles not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Core/AssetManager.php
+
+		-
+			message: '#^Function remove_action invoked with 4 parameters, 2\-3 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: inc/Core/DeBloat.php
+
+		-
+			message: '#^Function wp_dequeue_style not found\.$#'
+			identifier: function.notFound
+			count: 11
+			path: inc/Core/DeBloat.php
+
+		-
+			message: '#^Function wp_deregister_script not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Core/DeBloat.php
+
+		-
+			message: '#^Match arm comparison between ''otf'' and ''otf'' is always true\.$#'
+			identifier: match.alwaysTrue
+			count: 1
+			path: inc/Core/FontManager.php
+
+		-
+			message: '#^Class WP_Comment not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/Core/Theme.php
+
+		-
+			message: '#^Function add_image_size not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Core/Theme.php
+
+		-
+			message: '#^Function flush_rewrite_rules not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Core/Theme.php
+
+		-
+			message: '#^Function get_comment not found\.$#'
+			identifier: function.notFound
+			count: 3
+			path: inc/Core/Theme.php
+
+		-
+			message: '#^Function get_comment_meta not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Core/Theme.php
+
+		-
+			message: '#^Function get_post_type not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: inc/Core/Theme.php
+
+		-
+			message: '#^Function load_theme_textdomain not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Core/Theme.php
+
+		-
+			message: '#^Function update_comment_meta not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: inc/Core/Theme.php
+
+		-
+			message: '#^Parameter \$comment of method ErfanSanat\\Theme\\Core\\Theme\:\:prependCommentStarRating\(\) has invalid type WP_Comment\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/Core/Theme.php
+
+		-
+			message: '#^Function current_time not found\.$#'
+			identifier: function.notFound
+			count: 3
+			path: inc/Forms/FormHandler.php
+
+		-
+			message: '#^Function is_email not found\.$#'
+			identifier: function.notFound
+			count: 3
+			path: inc/Forms/FormHandler.php
+
+		-
+			message: '#^Function sanitize_file_name not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Forms/FormHandler.php
+
+		-
+			message: '#^Function wp_basename not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Forms/FormHandler.php
+
+		-
+			message: '#^Function wp_check_filetype_and_ext not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Forms/FormHandler.php
+
+		-
+			message: '#^Function wp_handle_upload not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Forms/FormHandler.php
+
+		-
+			message: '#^Function wp_insert_post not found\.$#'
+			identifier: function.notFound
+			count: 3
+			path: inc/Forms/FormHandler.php
+
+		-
+			message: '#^Function wp_mail not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Forms/FormHandler.php
+
+		-
+			message: '#^Function wp_send_json_error not found\.$#'
+			identifier: function.notFound
+			count: 17
+			path: inc/Forms/FormHandler.php
+
+		-
+			message: '#^Function wp_send_json_success not found\.$#'
+			identifier: function.notFound
+			count: 3
+			path: inc/Forms/FormHandler.php
+
+		-
+			message: '#^Function wp_specialchars_decode not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Forms/FormHandler.php
+
+		-
+			message: '#^Access to property \$term_id on an unknown class WP_Term\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/Helpers.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: inc/Helpers.php
+
+		-
+			message: '#^Class WP_Term not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/Helpers.php
+
+		-
+			message: '#^Function esc_url_raw invoked with 2 parameters, 1 required\.$#'
+			identifier: arguments.count
+			count: 2
+			path: inc/Helpers.php
+
+		-
+			message: '#^Function get_comment_meta not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Helpers.php
+
+		-
+			message: '#^Function get_post_thumbnail_id not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Helpers.php
+
+		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: inc/Integrations/Elementor.php
+
+		-
+			message: '#^Comparison operation "\>" between int\<1, max\> and 0 is always true\.$#'
+			identifier: greater.alwaysTrue
+			count: 1
+			path: inc/Integrations/Elementor.php
+
+		-
+			message: '#^Function check_ajax_referer not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Integrations/Elementor.php
+
+		-
+			message: '#^Function wp_send_json_error not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Integrations/Elementor.php
+
+		-
+			message: '#^Function wp_send_json_success not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Integrations/Elementor.php
+
+		-
+			message: '#^Parameter \$args of method ErfanSanat\\Theme\\Navigation\\MegaMenuWalker\:\:start_lvl\(\) has invalid type ErfanSanat\\Theme\\Navigation\\stdClass\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/Navigation/MegaMenuWalker.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: inc/Navigation/MenuRegistry.php
+
+		-
+			message: '#^Function get_term_link not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: inc/Navigation/MenuRegistry.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 3
+			path: inc/Navigation/MenuSeeder.php
+
+		-
+			message: '#^Function get_theme_mod not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Navigation/MenuSeeder.php
+
+		-
+			message: '#^Function set_theme_mod not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Navigation/MenuSeeder.php
+
+		-
+			message: '#^Function wp_create_nav_menu not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Navigation/MenuSeeder.php
+
+		-
+			message: '#^Function wp_delete_post not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Navigation/MenuSeeder.php
+
+		-
+			message: '#^Function wp_update_nav_menu_item not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Navigation/MenuSeeder.php
+
+		-
+			message: '#^Parameter \$args of method ErfanSanat\\Theme\\Navigation\\MobileMenuWalker\:\:start_lvl\(\) has invalid type ErfanSanat\\Theme\\Navigation\\stdClass\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/Navigation/MobileMenuWalker.php
+
+		-
+			message: '#^Function delete_post_meta not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/Navigation/NavMenuMetaBox.php
+
+		-
+			message: '#^Function _x not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: inc/PostTypes/Projects.php
+
+		-
+			message: '#^Function get_taxonomy not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/PostTypes/Projects.php
+
+		-
+			message: '#^Function get_the_post_thumbnail not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/PostTypes/Projects.php
+
+		-
+			message: '#^Function has_post_thumbnail not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/PostTypes/Projects.php
+
+		-
+			message: '#^Function wp_dropdown_categories not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/PostTypes/Projects.php
+
+		-
+			message: '#^Function get_post_thumbnail_id not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/SEO/MetaManager.php
+
+		-
+			message: '#^Function get_term_link not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/SEO/MetaManager.php
+
+		-
+			message: '#^Function has_excerpt not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: inc/SEO/MetaManager.php
+
+		-
+			message: '#^Function has_post_thumbnail not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/SEO/MetaManager.php
+
+		-
+			message: '#^Function term_description not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: inc/SEO/MetaManager.php
+
+		-
+			message: '#^Call to function is_array\(\) with non\-empty\-array\<mixed, mixed\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: inc/SEO/SchemaManager.php
+
+		-
+			message: '#^Call to method get_average_rating\(\) on an unknown class WC_Product\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/SEO/SchemaManager.php
+
+		-
+			message: '#^Call to method get_children\(\) on an unknown class WC_Product\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/SEO/SchemaManager.php
+
+		-
+			message: '#^Call to method get_description\(\) on an unknown class WC_Product\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/SEO/SchemaManager.php
+
+		-
+			message: '#^Call to method get_id\(\) on an unknown class WC_Product\.$#'
+			identifier: class.notFound
+			count: 8
+			path: inc/SEO/SchemaManager.php
+
+		-
+			message: '#^Call to method get_image_id\(\) on an unknown class WC_Product\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/SEO/SchemaManager.php
+
+		-
+			message: '#^Call to method get_name\(\) on an unknown class WC_Product\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/SEO/SchemaManager.php
+
+		-
+			message: '#^Call to method get_price\(\) on an unknown class WC_Product\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/SEO/SchemaManager.php
+
+		-
+			message: '#^Call to method get_rating_count\(\) on an unknown class WC_Product\.$#'
+			identifier: class.notFound
+			count: 2
+			path: inc/SEO/SchemaManager.php
+
+		-
+			message: '#^Call to method get_short_description\(\) on an unknown class WC_Product\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/SEO/SchemaManager.php
+
+		-
+			message: '#^Call to method get_sku\(\) on an unknown class WC_Product\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/SEO/SchemaManager.php
+
+		-
+			message: '#^Call to method get_variation_price\(\) on an unknown class WC_Product\.$#'
+			identifier: class.notFound
+			count: 2
+			path: inc/SEO/SchemaManager.php
+
+		-
+			message: '#^Call to method is_in_stock\(\) on an unknown class WC_Product\.$#'
+			identifier: class.notFound
+			count: 2
+			path: inc/SEO/SchemaManager.php
+
+		-
+			message: '#^Call to method is_type\(\) on an unknown class WC_Product\.$#'
+			identifier: class.notFound
+			count: 1
+			path: inc/SEO/SchemaManager.php
+
+		-
+			message: '#^Function get_ancestors not found\.$#'
+			identifier: function.notFound
+			count: 4
+			path: inc/SEO/SchemaManager.php
+
+		-
+			message: '#^Function get_comments_number not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/SEO/SchemaManager.php
+
+		-
+			message: '#^Function get_post_ancestors not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/SEO/SchemaManager.php
+
+		-
+			message: '#^Function get_post_thumbnail_id not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: inc/SEO/SchemaManager.php
+
+		-
+			message: '#^Function get_term not found\.$#'
+			identifier: function.notFound
+			count: 4
+			path: inc/SEO/SchemaManager.php
+
+		-
+			message: '#^Function get_term_link not found\.$#'
+			identifier: function.notFound
+			count: 16
+			path: inc/SEO/SchemaManager.php
+
+		-
+			message: '#^Function get_the_author_meta not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/SEO/SchemaManager.php
+
+		-
+			message: '#^Function get_the_category not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/SEO/SchemaManager.php
+
+		-
+			message: '#^Function get_the_date not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: inc/SEO/SchemaManager.php
+
+		-
+			message: '#^Function get_the_modified_date not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: inc/SEO/SchemaManager.php
+
+		-
+			message: '#^Function get_the_terms not found\.$#'
+			identifier: function.notFound
+			count: 4
+			path: inc/SEO/SchemaManager.php
+
+		-
+			message: '#^Function has_excerpt not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: inc/SEO/SchemaManager.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\{0\: non\-falsy\-string, 1\?\: non\-falsy\-string, 2\?\: non\-falsy\-string\}\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: inc/SEO/SchemaManager.php
+
+		-
+			message: '#^Function _x not found\.$#'
+			identifier: function.notFound
+			count: 4
+			path: inc/Taxonomies/ProjectTaxonomies.php
+
+		-
+			message: '#^Call to an undefined method WP_Query\:\:is_main_query\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: inc/WooCommerce/ShopManager.php

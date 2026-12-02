@@ -11,6 +11,7 @@ defined('ABSPATH') || exit;
 $postId    = isset($args['id']) ? (int) $args['id'] : (function_exists('get_the_ID') ? (int) get_the_ID() : 0);
 $title     = $args['title'] ?? ($postId > 0 && function_exists('get_the_title') ? get_the_title($postId) : '');
 $permalink = $args['permalink'] ?? ($postId > 0 && function_exists('get_permalink') ? get_permalink($postId) : '#');
+$thumbId   = (empty($args['image']) && $postId > 0 && function_exists('get_post_thumbnail_id')) ? (int) get_post_thumbnail_id($postId) : 0;
 $imgUrl    = $args['image'] ?? (($postId > 0 && function_exists('get_the_post_thumbnail_url') ? get_the_post_thumbnail_url($postId, 'medium_large') : '') ?: es_asset('images/light-tunnel.jpg'));
 
 $cardStyle = $args['style'] ?? (function_exists('es_opt') ? (string) es_opt('post_card_style', 'classic') : 'classic');
@@ -76,13 +77,32 @@ $featuredClass = $isFeatured ? ' ese-blog-card--featured' : '';
 $isSticky      = ($postId > 0 && function_exists('is_sticky')) ? is_sticky($postId) : false;
 $toFa          = static fn ($v): string => function_exists('es_fa_num') ? es_fa_num((string) $v) : (string) $v;
 $postCode      = 'ART-' . $toFa($postId > 0 ? str_pad((string) $postId, 3, '0', STR_PAD_LEFT) : '101');
+$badgeOrCode   = $isSticky ? __('★ ویژه', 'erfansanat') : $postCode;
 $ctaLabel      = __('ادامه مطلب', 'erfansanat');
 $arrowSvg      = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-left ese-card__ico" aria-hidden="true"><path d="M7 17V7h10"></path><path d="M17 17 7 7"></path></svg>';
+$renderImg     = static function (string $extraClass = '') use ($thumbId, $imgUrl, $title): string {
+    $attrs = ['alt' => $title, 'loading' => 'lazy', 'decoding' => 'async'];
+    if ($extraClass !== '') {
+        $attrs['class'] = $extraClass;
+    }
+    if (function_exists('es_render_image')) {
+        return es_render_image($thumbId, (string) $imgUrl, 'medium_large', $attrs);
+    }
+    $clsAttr = $extraClass !== '' ? ' class="' . esc_attr($extraClass) . '"' : '';
+    return '<img src="' . esc_url((string) $imgUrl) . '" alt="' . esc_attr($title) . '" loading="lazy" decoding="async"' . $clsAttr . ' />';
+};
+$excerptHtml = ($showExcerpt && !empty($excerpt))
+    ? '<p class="ese-card--1__desc ese-card__line-clamp-2">' . esc_html($excerpt) . '</p>'
+    : '';
+$dateReadMeta = implode(' · ', array_filter([
+    $showDate ? $date : '',
+    $showReadTime ? $readTimeLabel : '',
+]));
 ?>
 
 <?php if ($cardStyle === 'card-2') : ?>
     <a href="<?php echo esc_url($permalink); ?>" data-post-card-style="card-2" class="ese-card ese-card--2<?php echo esc_attr($featuredClass); ?>">
-        <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" class="ese-card--2__bg" />
+        <?php echo $renderImg('ese-card--2__bg'); ?>
         <div class="ese-card--2__scrim" aria-hidden="true"></div>
         <div class="ese-card--2__top">
             <?php if ($showCategory) : ?>
@@ -120,7 +140,7 @@ $arrowSvg      = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
     <a href="<?php echo esc_url($permalink); ?>" data-post-card-style="card-3" class="ese-card ese-card--3<?php echo esc_attr($featuredClass); ?>">
         <div class="ese-card--3__media">
             <div class="ese-card--3__img-wrap">
-                <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" />
+                <?php echo $renderImg(); ?>
             </div>
             <?php if ($showCategory) : ?>
                 <span class="ese-card--3__notch"><?php echo esc_html($catName); ?></span>
@@ -142,11 +162,9 @@ $arrowSvg      = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                     ?>
                 </div>
             <?php endif; ?>
-            <?php if ($isFeatured && $showExcerpt && !empty($excerpt)) : ?>
-                <p class="ese-card--1__desc ese-card__line-clamp-2"><?php echo esc_html($excerpt); ?></p>
-            <?php endif; ?>
+            <?php echo $isFeatured ? $excerptHtml : ''; ?>
             <div class="ese-card--3__cta">
-                <span class="ese-card--3__sub"><?php echo esc_html($isSticky ? __('★ ویژه', 'erfansanat') : $postCode); ?></span>
+                <span class="ese-card--3__sub"><?php echo esc_html($badgeOrCode); ?></span>
                 <span class="ese-card--3__pill"><?php echo esc_html($ctaLabel); ?> <?php echo $arrowSvg; ?></span>
             </div>
         </div>
@@ -160,15 +178,13 @@ $arrowSvg      = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
             <?php else : ?>
                 <span></span>
             <?php endif; ?>
-            <span class="ese-card--6__id"><?php echo esc_html($isSticky ? __('★ ویژه', 'erfansanat') : $postCode); ?></span>
+            <span class="ese-card--6__id"><?php echo esc_html($badgeOrCode); ?></span>
         </div>
         <div class="ese-card--6__media">
-            <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" />
+            <?php echo $renderImg(); ?>
         </div>
         <h3 class="ese-card--6__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></h3>
-        <?php if ($showExcerpt && !empty($excerpt) && $isFeatured) : ?>
-            <p class="ese-card--1__desc ese-card__line-clamp-2"><?php echo esc_html($excerpt); ?></p>
-        <?php endif; ?>
+        <?php echo $isFeatured ? $excerptHtml : ''; ?>
         <?php if ($showDate || $showReadTime) :
             $specCount = ($showDate ? 1 : 0) + ($showReadTime ? 1 : 0);
         ?>
@@ -197,27 +213,17 @@ $arrowSvg      = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
 <?php elseif ($cardStyle === 'card-9') : ?>
     <a href="<?php echo esc_url($permalink); ?>" data-post-card-style="card-9" class="ese-card ese-card--9<?php echo esc_attr($featuredClass); ?>">
         <div class="ese-card--9__media">
-            <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" />
+            <?php echo $renderImg(); ?>
             <?php if ($showCategory) : ?>
                 <span class="ese-card--9__pill-top"><?php echo esc_html($catName); ?></span>
             <?php endif; ?>
         </div>
         <div class="ese-card--9__body">
             <h3 class="ese-card--9__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></h3>
-            <?php if ($showDate || $showReadTime) : ?>
-                <div class="ese-card--9__sub">
-                    <?php
-                    $metaParts = array_filter([
-                        $showDate ? $date : '',
-                        $showReadTime ? $readTimeLabel : '',
-                    ]);
-                    echo esc_html(implode(' · ', $metaParts));
-                    ?>
-                </div>
+            <?php if ($dateReadMeta !== '') : ?>
+                <div class="ese-card--9__sub"><?php echo esc_html($dateReadMeta); ?></div>
             <?php endif; ?>
-            <?php if ($showExcerpt && !empty($excerpt) && $isFeatured) : ?>
-                <p class="ese-card--1__desc ese-card__line-clamp-2"><?php echo esc_html($excerpt); ?></p>
-            <?php endif; ?>
+            <?php echo $isFeatured ? $excerptHtml : ''; ?>
             <div class="ese-card--9__foot">
                 <span class="ese-card--9__chip"><?php echo esc_html($showAuthor ? $authorName : $ctaLabel); ?></span>
                 <span class="ese-card--9__orb"><?php echo $arrowSvg; ?></span>
@@ -228,7 +234,7 @@ $arrowSvg      = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
 <?php elseif ($cardStyle === 'card-10') : ?>
     <a href="<?php echo esc_url($permalink); ?>" data-post-card-style="card-10" class="ese-card ese-card--10<?php echo esc_attr($featuredClass); ?>">
         <div class="ese-card--10__media">
-            <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" />
+            <?php echo $renderImg(); ?>
             <div class="ese-card--10__curtain">
                 <div class="ese-card--10__curtain-cta"><?php esc_html_e('مطالعه مقاله', 'erfansanat'); ?> <?php echo $arrowSvg; ?></div>
             </div>
@@ -241,9 +247,7 @@ $arrowSvg      = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                 </div>
             <?php endif; ?>
             <h3 class="ese-card--10__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></h3>
-            <?php if ($showExcerpt && !empty($excerpt) && $isFeatured) : ?>
-                <p class="ese-card--1__desc ese-card__line-clamp-2"><?php echo esc_html($excerpt); ?></p>
-            <?php endif; ?>
+            <?php echo $isFeatured ? $excerptHtml : ''; ?>
             <div class="ese-card--10__foot">
                 <span><?php echo $showAuthor ? esc_html($authorName) : esc_html($ctaLabel); ?></span>
                 <?php if ($showDate) : ?>
@@ -256,7 +260,7 @@ $arrowSvg      = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
 <?php elseif ($cardStyle === 'card-1') : ?>
     <a href="<?php echo esc_url($permalink); ?>" data-post-card-style="card-1" class="ese-card ese-card--1<?php echo esc_attr($featuredClass); ?>">
         <div class="ese-card--1__media">
-            <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" />
+            <?php echo $renderImg(); ?>
             <?php if ($showCategory) : ?>
                 <span class="ese-card--1__badge-br ese-card__truncate"><?php echo esc_html($catName); ?></span>
             <?php endif; ?>
@@ -272,9 +276,7 @@ $arrowSvg      = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                 </div>
             <?php endif; ?>
             <h3 class="ese-card--1__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></h3>
-            <?php if ($showExcerpt && !empty($excerpt)) : ?>
-                <p class="ese-card--1__desc ese-card__line-clamp-2"><?php echo esc_html($excerpt); ?></p>
-            <?php endif; ?>
+            <?php echo $excerptHtml; ?>
             <div class="ese-card--1__foot">
                 <span><?php echo $showAuthor ? esc_html($authorName) : ''; ?></span>
                 <span style="display:inline-flex;align-items:center;gap:4px;"><?php echo esc_html($ctaLabel); ?> <?php echo $arrowSvg; ?></span>
@@ -286,7 +288,7 @@ $arrowSvg      = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
     <!-- Classic Style (default): Reference Light Blog Card -->
     <a href="<?php echo esc_url($permalink); ?>" data-post-card-style="classic" class="card-light group flex h-full flex-col overflow-hidden rounded-[1.5rem]<?php echo esc_attr($featuredClass); ?>">
         <div class="relative h-52 overflow-hidden bg-slate-900">
-            <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" class="h-full w-full object-cover transition-transform duration-[1.1s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110" />
+            <?php echo $renderImg('h-full w-full object-cover transition-transform duration-[1.1s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110'); ?>
             <?php if ($showCategory) : ?>
                 <span class="absolute right-4 top-4 rounded-full bg-emerald-950/80 px-3.5 py-1.5 text-[11px] font-bold text-emerald-100 backdrop-blur-md">
                     <?php echo esc_html($catName); ?>

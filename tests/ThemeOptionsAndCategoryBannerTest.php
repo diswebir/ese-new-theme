@@ -94,16 +94,18 @@ class ThemeOptionsAndCategoryBannerTest {
 
         $wcCssPath = __DIR__ . '/../assets/css/woocommerce-custom.css';
         $wcCssContent = file_get_contents($wcCssPath);
+        $helpersContent = (string) file_get_contents(__DIR__ . '/../inc/Helpers.php');
 
         $hasExplicitClass = strpos($archiveContent, 'ese-cat-hero-card') !== false;
-        $hasWcThumbnailFallback = strpos($archiveContent, 'thumbnail_id') !== false;
+        $hasWcThumbnailFallback = strpos($archiveContent, 'es_get_product_cat_image_url') !== false
+            && strpos($helpersContent, 'thumbnail_id') !== false;
         $hasCssRules = strpos($wcCssContent, '.ese-cat-hero-card') !== false
             && strpos($wcCssContent, 'object-fit: cover') !== false;
 
         $this->assert(
             $hasExplicitClass && $hasWcThumbnailFallback && $hasCssRules,
             'BUG-UI-42',
-            'Category hero banner uses dedicated .ese-cat-hero-card with explicit CSS dimensions and checks thumbnail_id'
+            'Category hero banner uses dedicated .ese-cat-hero-card with explicit CSS dimensions and checks thumbnail_id via es_get_product_cat_image_url'
         );
     }
 
@@ -280,13 +282,15 @@ class ThemeOptionsAndCategoryBannerTest {
      */
     protected function testBugOpt51CategoryBannerPrioritizesThumbnailIdAndSyncsMeta(): void {
         $archivePath = __DIR__ . '/../woocommerce/archive-product.php';
-        $archiveContent = file_get_contents($archivePath);
+        $archiveContent = (string) file_get_contents($archivePath);
+        $helpersContent = (string) file_get_contents(__DIR__ . '/../inc/Helpers.php');
 
         $metaboxPath = __DIR__ . '/../inc/Admin/TaxonomyMetaboxes.php';
-        $metaboxContent = file_get_contents($metaboxPath);
+        $metaboxContent = (string) file_get_contents($metaboxPath);
 
-        // In archive-product.php, thumbnail_id should be checked first or prioritized
-        $prioritizesThumbnailId = preg_match('/get_term_meta\([^,]+,\s*[\'"]thumbnail_id[\'"]\s*,\s*true\)/', $archiveContent);
+        // archive-product.php delegates to es_get_product_cat_image_url(), which prioritizes thumbnail_id first
+        $prioritizesThumbnailId = strpos($archiveContent, 'es_get_product_cat_image_url') !== false
+            && preg_match('/get_term_meta\([^,]+,\s*[\'"]thumbnail_id[\'"]\s*,\s*true\)/', $helpersContent);
 
         // In TaxonomyMetaboxes.php, saving updates thumbnail_id as well
         $syncsThumbnailId = strpos($metaboxContent, 'thumbnail_id') !== false;
@@ -294,7 +298,7 @@ class ThemeOptionsAndCategoryBannerTest {
         $this->assert(
             $prioritizesThumbnailId && $syncsThumbnailId,
             'BUG-OPT-51',
-            'archive-product.php checks thumbnail_id and TaxonomyMetaboxes.php keeps thumbnail and thumbnail_id synchronized'
+            'archive-product.php resolves thumbnail_id via es_get_product_cat_image_url and TaxonomyMetaboxes.php keeps thumbnail and thumbnail_id synchronized'
         );
     }
 

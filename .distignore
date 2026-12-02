@@ -12,6 +12,16 @@ dist/
 scripts/
 node_modules/
 vendor/
+assets/css/src/
+package.json
+package-lock.json
+composer.json
+composer.lock
+phpcs.xml.dist
+phpstan.neon.dist
+phpstan-baseline.neon
+phpstan-bootstrap.php
+.editorconfig
 
 # Development Documentation, Plans & Automated Tests
 docs/

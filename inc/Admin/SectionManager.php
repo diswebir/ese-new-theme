@@ -354,8 +354,10 @@ class SectionManager {
         } else {
             $file = ERFAN_SANAT_DIR . '/' . $template . '.php';
             if (file_exists($file)) {
-                extract($args);
-                include $file;
+                $renderIsolated = static function (string $__esTemplateFile, array $args): void {
+                    include $__esTemplateFile;
+                };
+                $renderIsolated($file, $args);
             }
         }
     }

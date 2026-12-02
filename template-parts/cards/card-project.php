@@ -11,6 +11,7 @@ defined('ABSPATH') || exit;
 $projectId = $args['id'] ?? get_the_ID();
 $title     = $args['title'] ?? get_the_title($projectId);
 $permalink = $args['permalink'] ?? get_permalink($projectId);
+$thumbId   = (empty($args['image']) && (int) $projectId > 0 && function_exists('get_post_thumbnail_id')) ? (int) get_post_thumbnail_id((int) $projectId) : 0;
 $imgUrl    = $args['image'] ?? (get_the_post_thumbnail_url($projectId, 'medium_large') ?: es_asset('images/light-element.jpg'));
 
 $cardStyle = $args['style'] ?? (function_exists('es_opt') ? (string) es_opt('project_card_style', 'card-1') : 'card-1');
@@ -79,11 +80,22 @@ if ($excerpt === '') {
 $projectCode = 'PRJ-' . $toFa($projectId ? str_pad((string) $projectId, 3, '0', STR_PAD_LEFT) : '403');
 $ctaLabel    = __('مشاهده جزئیات پروژه', 'erfansanat');
 $arrowSvg    = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-left ese-card__ico" aria-hidden="true"><path d="M7 17V7h10"></path><path d="M17 17 7 7"></path></svg>';
+$renderProjImg = static function (string $extraClass = '') use ($thumbId, $imgUrl, $title): string {
+    $attrs = ['alt' => (string) $title, 'loading' => 'lazy', 'decoding' => 'async'];
+    if ($extraClass !== '') {
+        $attrs['class'] = $extraClass;
+    }
+    if (function_exists('es_render_image')) {
+        return es_render_image($thumbId, (string) $imgUrl, 'medium_large', $attrs);
+    }
+    $clsAttr = $extraClass !== '' ? ' class="' . esc_attr($extraClass) . '"' : '';
+    return '<img src="' . esc_url((string) $imgUrl) . '" alt="' . esc_attr((string) $title) . '" loading="lazy" decoding="async"' . $clsAttr . ' />';
+};
 ?>
 
 <?php if ($cardStyle === 'card-2') : ?>
     <a href="<?php echo esc_url($permalink); ?>" class="ese-card ese-card--2">
-        <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" class="ese-card--2__bg" />
+        <?php echo $renderProjImg('ese-card--2__bg'); ?>
         <div class="ese-card--2__scrim" aria-hidden="true"></div>
         <div class="ese-card--2__top">
             <span class="ese-card--2__chip-glass"><?php echo esc_html($city); ?></span>
@@ -105,7 +117,7 @@ $arrowSvg    = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" v
     <a href="<?php echo esc_url($permalink); ?>" class="ese-card ese-card--3">
         <div class="ese-card--3__media">
             <div class="ese-card--3__img-wrap">
-                <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" />
+                <?php echo $renderProjImg(); ?>
             </div>
             <span class="ese-card--3__notch"><?php echo esc_html($city); ?></span>
             <span class="ese-card--3__bottom-tab"><?php echo esc_html($dateLabel); ?></span>
@@ -127,7 +139,7 @@ $arrowSvg    = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" v
             <span class="ese-card--6__id"><?php echo esc_html($projectCode); ?></span>
         </div>
         <div class="ese-card--6__media">
-            <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" />
+            <?php echo $renderProjImg(); ?>
         </div>
         <h4 class="ese-card--6__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></h4>
         <div class="ese-card--6__specs">
@@ -145,7 +157,7 @@ $arrowSvg    = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" v
 <?php elseif ($cardStyle === 'card-9') : ?>
     <a href="<?php echo esc_url($permalink); ?>" class="ese-card ese-card--9">
         <div class="ese-card--9__media">
-            <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" />
+            <?php echo $renderProjImg(); ?>
             <span class="ese-card--9__pill-top"><?php echo esc_html($city); ?></span>
         </div>
         <div class="ese-card--9__body">
@@ -161,7 +173,7 @@ $arrowSvg    = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" v
 <?php elseif ($cardStyle === 'card-10') : ?>
     <a href="<?php echo esc_url($permalink); ?>" class="ese-card ese-card--10">
         <div class="ese-card--10__media">
-            <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" />
+            <?php echo $renderProjImg(); ?>
             <div class="ese-card--10__curtain">
                 <div class="ese-card--10__curtain-cta"><?php echo esc_html($ctaLabel); ?> <?php echo $arrowSvg; ?></div>
             </div>
@@ -183,7 +195,7 @@ $arrowSvg    = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" v
     <!-- Style 1 (card-1): Architectural Clean -->
     <a href="<?php echo esc_url($permalink); ?>" class="ese-card ese-card--1">
         <div class="ese-card--1__media">
-            <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" loading="lazy" />
+            <?php echo $renderProjImg(); ?>
             <span class="ese-card--1__badge-br"><?php echo esc_html($city); ?></span>
         </div>
         <div class="ese-card--1__body">

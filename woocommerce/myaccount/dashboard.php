@@ -85,6 +85,49 @@ $statusLabels = [
     'refunded'   => 'مسترد شده',
     'failed'     => 'ناموفق',
 ];
+
+// 2. Fetch logged-in user's submitted price inquiries & admin responses
+$userInquiries        = [];
+$inquiryTotalCount    = 0;
+$inquiryRespondedCount = 0;
+$inquiryStatusMap     = class_exists('\ErfanSanat\Theme\Admin\SubmissionsManager')
+    ? \ErfanSanat\Theme\Admin\SubmissionsManager::getInquiryStatuses()
+    : [
+        'pending'     => ['label' => 'در انتظار بررسی', 'bg' => '#fef3c7', 'color' => '#b45309', 'border' => '#fde68a'],
+        'in_progress' => ['label' => 'در حال بررسی و پیگیری', 'bg' => '#e0f2fe', 'color' => '#0369a1', 'border' => '#bae6fd'],
+        'quoted'      => ['label' => 'پاسخ داده شد / پیش‌فاکتور صادر شد', 'bg' => '#ecfdf5', 'color' => '#047857', 'border' => '#a7f3d0'],
+        'completed'   => ['label' => 'تایید نهایی / مختومه', 'bg' => '#f1f5f9', 'color' => '#334155', 'border' => '#cbd5e1'],
+    ];
+
+if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
+    if (class_exists('\ErfanSanat\Theme\Admin\SubmissionsManager') && method_exists('\ErfanSanat\Theme\Admin\SubmissionsManager', 'getUserInquiries')) {
+        $userInquiries = \ErfanSanat\Theme\Admin\SubmissionsManager::getUserInquiries($currentUserId, 50);
+    } else {
+        $userInquiries = get_posts([
+            'post_type'      => \ErfanSanat\Theme\Forms\FormHandler::POST_TYPE,
+            'post_status'    => 'publish',
+            'posts_per_page' => 50,
+            'orderby'        => 'date',
+            'order'          => 'DESC',
+            'meta_query'     => [
+                'relation' => 'AND',
+                ['key' => '_es_form_type', 'value' => 'inquiry', 'compare' => '='],
+                ['key' => '_es_user_id', 'value' => (string) $currentUserId, 'compare' => '='],
+            ],
+        ]);
+    }
+
+    if (!empty($userInquiries)) {
+        $inquiryTotalCount = count($userInquiries);
+        foreach ($userInquiries as $inqPost) {
+            $inqStat = (string) get_post_meta($inqPost->ID, '_es_inquiry_status', true);
+            $inqNote = trim((string) get_post_meta($inqPost->ID, '_es_admin_note', true));
+            if (in_array($inqStat, ['quoted', 'completed'], true) || $inqNote !== '') {
+                $inquiryRespondedCount++;
+            }
+        }
+    }
+}
 ?>
 
 <!-- PANEL 1: OVERVIEW -->
@@ -115,8 +158,20 @@ $statusLabels = [
                 </div>
             </div>
             <div class="mt-5">
-                <div data-account-kpi-inquiries="true" class="text-2xl font-black text-slate-950 tabular-nums">سامانه RFQ</div>
-                <div class="mt-1.5 text-xs font-medium text-slate-400">پاسخگویی کارشناس زیر ۳۰ دقیقه</div>
+                <div data-account-kpi-inquiries="true" class="text-2xl font-black text-slate-950 tabular-nums">
+                    <?php echo $inquiryTotalCount > 0 ? esc_html($faNum($inquiryTotalCount) . ' استعلام') : 'سامانه RFQ'; ?>
+                </div>
+                <div class="mt-1.5 text-xs font-medium text-slate-400">
+                    <?php
+                    if ($inquiryTotalCount > 0) {
+                        echo $inquiryRespondedCount > 0
+                            ? esc_html($faNum($inquiryRespondedCount) . ' درخواست پاسخ‌داده‌شده')
+                            : 'در انتظار بررسی کارشناس فروش';
+                    } else {
+                        echo 'پاسخگویی کارشناس زیر ۳۰ دقیقه';
+                    }
+                    ?>
+                </div>
             </div>
         </button>
 
@@ -333,19 +388,127 @@ $statusLabels = [
             </div>
         </div>
 
-        <div class="rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 p-6 text-center space-y-3">
-            <p class="text-xs font-bold text-slate-600 leading-6">
-                جهت دریافت پیش‌فاکتور رسمی قابل ارائه در سامانه تدارکات الکترونیکی دولت (ستاد) یا استعلام قیمت عمده پروژه‌های روشنایی، درخواست خود را ثبت کنید تا کارشناسان فروش با شما تماس بگیرند.
-            </p>
-            <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
-                <a href="<?php echo esc_url($inquiryUrl); ?>" class="inline-flex items-center gap-2 rounded-2xl bg-emerald-700 px-5 py-3 text-xs font-extrabold text-white hover:bg-emerald-800">
-                    <span>ورود به فرم ثبت استعلام قیمت</span>
-                </a>
-                <a href="tel:<?php echo esc_attr($supportClean); ?>" class="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3 text-xs font-extrabold text-slate-700 hover:border-emerald-300 hover:text-emerald-800">
-                    <span>تماس با واحد فروش: <?php echo esc_html($supportPhone); ?></span>
-                </a>
+        <?php if (!empty($userInquiries)) : ?>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="فیلتر وضعیت استعلام‌ها">
+                    <button type="button" data-inq-filter="all" class="rounded-full bg-emerald-700 px-3.5 py-1.5 text-xs font-extrabold text-white cursor-pointer transition-colors">
+                        همه (<?php echo esc_html($faNum($inquiryTotalCount)); ?>)
+                    </button>
+                    <button type="button" data-inq-filter="pending" class="rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-extrabold text-slate-600 hover:border-emerald-300 cursor-pointer transition-colors">
+                        در حال بررسی (<?php echo esc_html($faNum(max(0, $inquiryTotalCount - $inquiryRespondedCount))); ?>)
+                    </button>
+                    <button type="button" data-inq-filter="responded" class="rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-extrabold text-slate-600 hover:border-emerald-300 cursor-pointer transition-colors">
+                        پاسخ‌داده‌شده (<?php echo esc_html($faNum($inquiryRespondedCount)); ?>)
+                    </button>
+                </div>
             </div>
-        </div>
+
+            <div class="space-y-4">
+                <?php foreach ($userInquiries as $inqPost) :
+                    $inqId        = (int) $inqPost->ID;
+                    $inqSubject   = (string) get_post_meta($inqId, '_es_subject', true) ?: get_the_title($inqId);
+                    $inqCity      = (string) get_post_meta($inqId, '_es_city', true);
+                    $inqOrg       = (string) get_post_meta($inqId, '_es_organization', true);
+                    $inqQty       = (string) get_post_meta($inqId, '_es_quantity', true);
+                    $inqType      = (string) get_post_meta($inqId, '_es_inquiry_type', true);
+                    $inqPageUrl   = (string) get_post_meta($inqId, '_es_page_url', true);
+                    $inqUserMsg   = trim((string) get_post_meta($inqId, '_es_message', true));
+                    $inqStatusKey = (string) get_post_meta($inqId, '_es_inquiry_status', true) ?: 'pending';
+                    if (!array_key_exists($inqStatusKey, $inquiryStatusMap)) {
+                        $inqStatusKey = 'pending';
+                    }
+                    $inqStatusMeta = $inquiryStatusMap[$inqStatusKey];
+                    $inqAdminNote  = trim((string) get_post_meta($inqId, '_es_admin_note', true));
+                    $inqRespAt     = (string) get_post_meta($inqId, '_es_responded_at', true);
+                    $inqDateDisp   = get_the_date('Y/m/d · H:i', $inqId);
+                    $inqFilterBucket = (in_array($inqStatusKey, ['quoted', 'completed'], true) || $inqAdminNote !== '') ? 'responded' : 'pending';
+                ?>
+                    <article data-inq-card-bucket="<?php echo esc_attr($inqFilterBucket); ?>" class="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs transition-colors hover:border-emerald-200">
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <span dir="ltr" class="rounded-lg bg-slate-100 px-2.5 py-1 font-mono text-[11px] font-black text-slate-700">
+                                    ES-RFQ-<?php echo esc_html((string) $inqId); ?>
+                                </span>
+                                <span class="text-xs font-bold text-slate-400 tabular-nums"><?php echo esc_html($faNum($inqDateDisp)); ?></span>
+                            </div>
+                            <span
+                                class="inline-flex items-center rounded-full px-3 py-1 text-[11.5px] font-extrabold"
+                                style="background: <?php echo esc_attr($inqStatusMeta['bg']); ?>; color: <?php echo esc_attr($inqStatusMeta['color']); ?>; border: 1px solid <?php echo esc_attr($inqStatusMeta['border']); ?>;"
+                            >
+                                <?php echo esc_html($inqStatusMeta['label']); ?>
+                            </span>
+                        </div>
+
+                        <div class="mt-4 flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                                <h3 class="text-sm font-black text-slate-950 sm:text-base"><?php echo esc_html($inqSubject); ?></h3>
+                                <div class="mt-2 flex flex-wrap items-center gap-2 text-[11.5px] font-bold text-slate-600">
+                                    <?php if ($inqType !== '') : ?>
+                                        <span class="rounded-lg bg-emerald-50 px-2.5 py-1 text-emerald-800"><?php echo esc_html($inqType); ?></span>
+                                    <?php endif; ?>
+                                    <?php if ($inqCity !== '') : ?>
+                                        <span class="rounded-lg bg-slate-100 px-2.5 py-1">شهر: <?php echo esc_html($inqCity); ?></span>
+                                    <?php endif; ?>
+                                    <?php if ($inqOrg !== '') : ?>
+                                        <span class="rounded-lg bg-slate-100 px-2.5 py-1"><?php echo esc_html($inqOrg); ?></span>
+                                    <?php endif; ?>
+                                    <?php if ($inqQty !== '') : ?>
+                                        <span class="rounded-lg bg-slate-100 px-2.5 py-1">تعداد/متراژ: <?php echo esc_html($inqQty); ?></span>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+                            <?php if ($inqPageUrl !== '') : ?>
+                                <a href="<?php echo esc_url($inqPageUrl); ?>" class="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-[11.5px] font-extrabold text-emerald-800 transition-colors hover:border-emerald-300 hover:bg-emerald-50">
+                                    <span>مشاهده صفحه محصول ↗</span>
+                                </a>
+                            <?php endif; ?>
+                        </div>
+
+                        <?php if ($inqUserMsg !== '') : ?>
+                            <div class="mt-3 rounded-xl bg-slate-50/80 px-4 py-3 text-xs leading-6 text-slate-600">
+                                <span class="font-extrabold text-slate-700">توضیحات ثبت‌شده شما:</span>
+                                <?php echo nl2br(esc_html($inqUserMsg)); ?>
+                            </div>
+                        <?php endif; ?>
+
+                        <!-- Admin Outcome & Response Note Box -->
+                        <div class="mt-4 rounded-2xl border <?php echo $inqAdminNote !== '' ? 'border-emerald-200 bg-emerald-50/50' : 'border-slate-200/80 bg-slate-50/60'; ?> p-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs font-black <?php echo $inqAdminNote !== '' ? 'text-emerald-900' : 'text-slate-700'; ?>">
+                                    نتیجه و توضیحات واحد مهندسی فروش
+                                </span>
+                                <?php if ($inqRespAt !== '') : ?>
+                                    <span class="text-[11px] font-bold text-slate-500 tabular-nums">به‌روزرسانی: <?php echo esc_html($faNum($inqRespAt)); ?></span>
+                                <?php endif; ?>
+                            </div>
+                            <p class="mt-1.5 text-xs leading-6 <?php echo $inqAdminNote !== '' ? 'font-semibold text-slate-800 whitespace-pre-wrap' : 'text-slate-500'; ?>">
+                                <?php
+                                if ($inqAdminNote !== '') {
+                                    echo esc_html($inqAdminNote);
+                                } else {
+                                    echo esc_html__('درخواست شما با موفقیت در کارتابل کارشناسان ثبت شده است. پس از بررسی یا صدور پیش‌فاکتور، نتیجه دقیق در همین بخش نمایش داده می‌شود.', 'erfansanat');
+                                }
+                                ?>
+                            </p>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        <?php else : ?>
+            <div class="rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 p-6 text-center space-y-3">
+                <p class="text-xs font-bold text-slate-600 leading-6">
+                    هنوز درخواست استعلام قیمتی با حساب کاربری شما ثبت نشده است. برای دریافت پیش‌فاکتور رسمی قابل ارائه در سامانه تدارکات الکترونیکی دولت (ستاد) یا استعلام قیمت پروژه‌ها، از صفحه محصول یا فرم استعلام اقدام کنید.
+                </p>
+                <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+                    <a href="<?php echo esc_url($inquiryUrl); ?>" class="inline-flex items-center gap-2 rounded-2xl bg-emerald-700 px-5 py-3 text-xs font-extrabold text-white hover:bg-emerald-800">
+                        <span>ورود به فرم ثبت استعلام قیمت</span>
+                    </a>
+                    <a href="tel:<?php echo esc_attr($supportClean); ?>" class="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3 text-xs font-extrabold text-slate-700 hover:border-emerald-300 hover:text-emerald-800">
+                        <span>تماس با واحد فروش: <?php echo esc_html($supportPhone); ?></span>
+                    </a>
+                </div>
+            </div>
+        <?php endif; ?>
     </div>
 </div>
 

@@ -570,12 +570,13 @@ testGate('BUG-OPT-50',
     "assets/css/admin-options.css defines .es-input--ltr with direction: ltr for URL/code fields"
 );
 
-// 52. BUG-OPT-51: Category hero banner prioritizes thumbnail_id and TaxonomyMetaboxes keeps them synced
+// 52. BUG-OPT-51: Category hero banner prioritizes thumbnail_id via es_get_product_cat_image_url and TaxonomyMetaboxes keeps them synced
 $taxonomyMetaboxContent = file_get_contents($rootDir . '/inc/Admin/TaxonomyMetaboxes.php');
 testGate('BUG-OPT-51',
-    str_contains($archiveCode, "get_term_meta(\$currentTermId, 'thumbnail_id', true)") &&
+    str_contains($archiveCode, 'es_get_product_cat_image_url($currentTermId') &&
+    str_contains($helpersContent, "get_term_meta(\$tid, 'thumbnail_id', true)") &&
     str_contains($taxonomyMetaboxContent, 'thumbnail_id'),
-    "archive-product.php checks thumbnail_id and TaxonomyMetaboxes.php keeps thumbnail and thumbnail_id synchronized"
+    "archive-product.php resolves category banner via es_get_product_cat_image_url (checking thumbnail_id) and TaxonomyMetaboxes.php keeps them synced"
 );
 
 // 53. BUG-OPT-52: Repeater dynamic row numbering

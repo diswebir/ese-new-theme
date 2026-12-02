@@ -200,6 +200,28 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
     $productCountFa = function_exists('es_fa_num') ? es_fa_num((string) (int) $productCount) : (string) (int) $productCount;
     $phoneDisplay   = function_exists('es_fa_num') ? es_fa_num($contactPhone) : $contactPhone;
     $heroKicker     = $isTaxCategory ? ('آرشیو تخصصی ' . $pageTitle) : __('تولید مستقیم کارخانه · بدون واسطه', 'erfansanat');
+    $heroBackUrl    = '';
+    $heroBackPrefix = '';
+    $heroBackTarget = '';
+    if ($isTaxCategory && $currentTerm) {
+        $shopFallbackUrl = function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/');
+        if (!empty($currentTerm->parent)) {
+            $parentCat = get_term((int) $currentTerm->parent, 'product_cat');
+            if ($parentCat instanceof WP_Term && !is_wp_error($parentCat)) {
+                $parentCatLink = get_term_link($parentCat);
+                if (!is_wp_error($parentCatLink)) {
+                    $heroBackUrl    = (string) $parentCatLink;
+                    $heroBackPrefix = __('بازگشت به دسته:', 'erfansanat');
+                    $heroBackTarget = $parentCat->name;
+                }
+            }
+        }
+        if ($heroBackUrl === '') {
+            $heroBackUrl    = (string) $shopFallbackUrl;
+            $heroBackPrefix = __('بازگشت به:', 'erfansanat');
+            $heroBackTarget = __('فروشگاه محصولات', 'erfansanat');
+        }
+    }
     $ipSpecText     = (function_exists('es_opt') ? trim((string) es_opt('badge_ip68_text', '')) : '') ?: __('تأییدیه IP67 / IP68', 'erfansanat');
     $warrantySpec   = (function_exists('es_opt') ? trim((string) es_opt('badge_warranty_text', '')) : '') ?: __('۲۴ ماه گارانتی تعویض', 'erfansanat');
     $inquiryBtnText = (function_exists('es_opt') ? trim((string) es_opt('shop_inquiry_btn_text', '')) : '') ?: __('استعلام قیمت پروژه', 'erfansanat');
@@ -221,57 +243,139 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
     // Slider autoplay speed from Theme Options (ms)
     $sliderSpeedMs = function_exists('es_opt') ? max(1500, min(15000, (int) es_opt('shop_hero_slider_speed', 4000))) : 4000;
 
-    // Main Product Categories Slider (up to 6 top-level categories with auto-resolved 1:1 category images)
-    $heroSlides = [];
-    $mainCats   = get_terms([
-        'taxonomy'   => 'product_cat',
-        'parent'     => 0,
-        'hide_empty' => true,
-        'number'     => 6,
-        'orderby'    => 'count',
-        'order'      => 'DESC',
-    ]);
-    if (!is_wp_error($mainCats) && !empty($mainCats)) {
-        foreach ($mainCats as $mainCat) {
-            if (!($mainCat instanceof WP_Term)) {
-                continue;
+    // Dynamic Hero Slider:
+    // - On /shop/: main product categories (parent => 0)
+    // - On category with subcategories: its subcategories
+    // - On category without subcategories: products of that category (CTA: "مشاهده محصول")
+    $heroSlides    = [];
+    $sliderMode    = 'categories';
+    $sliderCtaText = __('مشاهده محصولات', 'erfansanat');
+
+    if ($isTaxCategory && $currentTerm) {
+        $hasSubcatsForSlider = !empty($childCategories) && !is_wp_error($childCategories);
+
+        if ($hasSubcatsForSlider) {
+            $sliderMode = 'subcategories';
+            $subForSlider = array_values($childCategories);
+            usort($subForSlider, static function ($a, $b) {
+                return (int) ($b->count ?? 0) <=> (int) ($a->count ?? 0);
+            });
+            $subForSlider = array_slice($subForSlider, 0, 6);
+
+            foreach ($subForSlider as $subCat) {
+                if (!($subCat instanceof WP_Term)) {
+                    continue;
+                }
+                $subLink = get_term_link($subCat);
+                if (is_wp_error($subLink)) {
+                    $subLink = '#archive';
+                }
+                $subImg = function_exists('es_get_product_cat_image_url')
+                    ? es_get_product_cat_image_url((int) $subCat->term_id, $heroImgUrl, 640)
+                    : $heroImgUrl;
+                $subCountFa = function_exists('es_fa_num') ? es_fa_num((string) (int) $subCat->count) : (string) (int) $subCat->count;
+                $heroSlides[] = [
+                    'id'         => (int) $subCat->term_id,
+                    'title'      => $subCat->name,
+                    'url'        => $subLink,
+                    'image'      => $subImg,
+                    'year_label' => $subCat->count > 0
+                        ? sprintf(__('%s محصول در این زیردسته', 'erfansanat'), $subCountFa)
+                        : $currentTerm->name,
+                ];
             }
-            $catLink = get_term_link($mainCat);
-            if (is_wp_error($catLink)) {
-                $catLink = '#archive';
+        } else {
+            $sliderMode    = 'products';
+            $sliderCtaText = __('مشاهده محصول', 'erfansanat');
+
+            $catProducts = get_posts([
+                'post_type'              => 'product',
+                'post_status'            => 'publish',
+                'posts_per_page'         => 6,
+                'no_found_rows'          => true,
+                'ignore_sticky_posts'    => true,
+                'update_post_term_cache' => false,
+                'tax_query'              => [[
+                    'taxonomy'         => 'product_cat',
+                    'field'            => 'term_id',
+                    'terms'            => [$currentTermId],
+                    'include_children' => true,
+                ]],
+            ]);
+
+            if (!empty($catProducts)) {
+                foreach ($catProducts as $catProd) {
+                    $pid     = (int) ($catProd->ID ?? 0);
+                    if ($pid <= 0) {
+                        continue;
+                    }
+                    $pThumbId = (int) get_post_thumbnail_id($pid);
+                    $pImg     = ($pThumbId > 0 && function_exists('es_get_square_image_url'))
+                        ? es_get_square_image_url($pThumbId, 640)
+                        : ($pThumbId > 0 ? (string) wp_get_attachment_image_url($pThumbId, 'large') : '');
+                    if ($pImg === '') {
+                        $pImg = $heroImgUrl;
+                    }
+
+                    $pSubLabel = $currentTerm->name;
+                    if (function_exists('wc_get_product')) {
+                        $wcProd = wc_get_product($pid);
+                        if ($wcProd) {
+                            $rawPrice = $wcProd->get_price();
+                            if ($rawPrice !== '' && is_numeric($rawPrice) && (float) $rawPrice > 0) {
+                                $formattedPrice = number_format((float) $rawPrice, 0, '.', ',');
+                                $pSubLabel = (function_exists('es_fa_num') ? es_fa_num($formattedPrice) : $formattedPrice) . ' ' . __('تومان', 'erfansanat');
+                            }
+                        }
+                    }
+
+                    $heroSlides[] = [
+                        'id'         => $pid,
+                        'title'      => trim((string) get_the_title($pid)),
+                        'url'        => (string) get_permalink($pid),
+                        'image'      => $pImg,
+                        'year_label' => $pSubLabel,
+                    ];
+                }
             }
-            $catImg = function_exists('es_get_product_cat_image_url')
-                ? es_get_product_cat_image_url((int) $mainCat->term_id, $heroImgUrl, 640)
-                : $heroImgUrl;
-            $catCountFa = function_exists('es_fa_num') ? es_fa_num((string) (int) $mainCat->count) : (string) (int) $mainCat->count;
-            $heroSlides[] = [
-                'id'         => (int) $mainCat->term_id,
-                'title'      => $mainCat->name,
-                'url'        => $catLink,
-                'image'      => $catImg,
-                'year_label' => $mainCat->count > 0
-                    ? sprintf(__('%s محصول در این دسته‌بندی', 'erfansanat'), $catCountFa)
-                    : __('دسته‌بندی اصلی محصولات', 'erfansanat'),
-            ];
+        }
+    } else {
+        $mainCats = get_terms([
+            'taxonomy'   => 'product_cat',
+            'parent'     => 0,
+            'hide_empty' => true,
+            'number'     => 6,
+            'orderby'    => 'count',
+            'order'      => 'DESC',
+        ]);
+        if (!is_wp_error($mainCats) && !empty($mainCats)) {
+            foreach ($mainCats as $mainCat) {
+                if (!($mainCat instanceof WP_Term)) {
+                    continue;
+                }
+                $catLink = get_term_link($mainCat);
+                if (is_wp_error($catLink)) {
+                    $catLink = '#archive';
+                }
+                $catImg = function_exists('es_get_product_cat_image_url')
+                    ? es_get_product_cat_image_url((int) $mainCat->term_id, $heroImgUrl, 640)
+                    : $heroImgUrl;
+                $catCountFa = function_exists('es_fa_num') ? es_fa_num((string) (int) $mainCat->count) : (string) (int) $mainCat->count;
+                $heroSlides[] = [
+                    'id'         => (int) $mainCat->term_id,
+                    'title'      => $mainCat->name,
+                    'url'        => $catLink,
+                    'image'      => $catImg,
+                    'year_label' => $mainCat->count > 0
+                        ? sprintf(__('%s محصول در این دسته‌بندی', 'erfansanat'), $catCountFa)
+                        : __('دسته‌بندی اصلی محصولات', 'erfansanat'),
+                ];
+            }
         }
     }
-    if ($isTaxCategory && $currentTerm && !empty($heroImgUrl)) {
-        $heroSlides = array_values(array_filter($heroSlides, static function ($s) use ($currentTermId) {
-            return (int) ($s['id'] ?? 0) !== (int) $currentTermId;
-        }));
-        $curCountFa = function_exists('es_fa_num') ? es_fa_num((string) (int) $currentTerm->count) : (string) (int) $currentTerm->count;
-        array_unshift($heroSlides, [
-            'id'         => (int) $currentTermId,
-            'title'      => $currentTerm->name,
-            'url'        => '#archive',
-            'image'      => $heroImgUrl,
-            'year_label' => $currentTerm->count > 0
-                ? sprintf(__('%s محصول در این دسته‌بندی', 'erfansanat'), $curCountFa)
-                : $frameCaption,
-        ]);
-        $heroSlides = array_slice($heroSlides, 0, 6);
-    }
+
     if (empty($heroSlides)) {
+        $sliderCtaText = __('مشاهده محصولات', 'erfansanat');
         $heroSlides = [[
             'id'         => 0,
             'title'      => $frameCaption,
@@ -280,6 +384,14 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
             'year_label' => __('خط تولید صنعتی اصفهان · تأسیس ۱۳۷۸', 'erfansanat'),
         ]];
     }
+
+    $sliderRegionLabel = $sliderMode === 'products'
+        ? __('محصولات این دسته‌بندی', 'erfansanat')
+        : ($sliderMode === 'subcategories' ? __('زیردسته‌های این دسته‌بندی', 'erfansanat') : __('دسته‌بندی‌های اصلی محصولات عرفان صنعت', 'erfansanat'));
+    $sliderPrevLabel = $sliderMode === 'products' ? __('محصول قبلی', 'erfansanat') : __('دسته‌بندی قبلی', 'erfansanat');
+    $sliderNextLabel = $sliderMode === 'products' ? __('محصول بعدی', 'erfansanat') : __('دسته‌بندی بعدی', 'erfansanat');
+    $sliderDotsLabel = $sliderMode === 'products' ? __('اسلایدهای محصولات دسته‌بندی', 'erfansanat') : __('اسلایدهای دسته‌بندی‌های محصولات', 'erfansanat');
+
     $slideCount = count($heroSlides);
     $firstSlide = $heroSlides[0];
     ?>
@@ -302,14 +414,24 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
 
                 <div class="es-shop-hero__status">
                     <span class="es-shop-hero__status-dot" aria-hidden="true"></span>
-                    <span><strong><?php echo esc_html($productCountFa); ?></strong> <?php esc_html_e('کالا در کاتالوگ فعال', 'erfansanat'); ?></span>
+                    <span><strong><?php echo esc_html($productCountFa); ?></strong> <?php esc_html_e('محصول موجود و آماده تحویل', 'erfansanat'); ?></span>
                 </div>
             </div>
 
             <div class="es-shop-hero__split">
                 <!-- Text Column (Right in RTL) -->
                 <div>
-                    <div class="es-shop-hero__kicker"><?php echo esc_html($heroKicker); ?></div>
+                    <?php if ($isTaxCategory && !empty($heroBackUrl)) : ?>
+                        <a href="<?php echo esc_url($heroBackUrl); ?>" class="es-hero-back-pill" title="<?php echo esc_attr($heroBackPrefix . ' ' . $heroBackTarget); ?>">
+                            <span class="es-hero-back-pill__ico" aria-hidden="true">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+                            </span>
+                            <span class="es-hero-back-pill__prefix"><?php echo esc_html($heroBackPrefix); ?></span>
+                            <span class="es-hero-back-pill__target"><?php echo esc_html($heroBackTarget); ?></span>
+                        </a>
+                    <?php else : ?>
+                        <div class="es-shop-hero__kicker"><?php echo esc_html($heroKicker); ?></div>
+                    <?php endif; ?>
 
                     <h1 class="es-shop-hero__title">
                         <?php echo esc_html($titleMain); ?>
@@ -407,9 +529,9 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                     <?php endif; ?>
                 </div>
 
-                <!-- Clean Museum Category Slider Frame Column (Left in RTL) -->
+                <!-- Clean Museum Category / Product Slider Frame Column (Left in RTL) -->
                 <div>
-                    <div class="es-shop-hero__frame ese-cat-hero-card" data-es-shop-slider="true" data-autoplay-ms="<?php echo (int) $sliderSpeedMs; ?>" role="region" aria-roledescription="اسلایدر" aria-label="<?php esc_attr_e('دسته‌بندی‌های اصلی محصولات عرفان صنعت', 'erfansanat'); ?>">
+                    <div class="es-shop-hero__frame ese-cat-hero-card" data-es-shop-slider="true" data-autoplay-ms="<?php echo (int) $sliderSpeedMs; ?>" role="region" aria-roledescription="اسلایدر" aria-label="<?php echo esc_attr($sliderRegionLabel); ?>">
                         <div class="es-shop-hero__img-wrap es-shop-slider__viewport">
                             <?php foreach ($heroSlides as $sIdx => $slide) :
                                 $isActiveSlide = ($sIdx === 0);
@@ -434,15 +556,15 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                             <?php endforeach; ?>
 
                             <?php if ($slideCount > 1) : ?>
-                                <button type="button" class="es-shop-slider__arrow es-shop-slider__arrow--prev" data-es-slider-prev="true" aria-label="<?php esc_attr_e('دسته‌بندی قبلی', 'erfansanat'); ?>">
+                                <button type="button" class="es-shop-slider__arrow es-shop-slider__arrow--prev" data-es-slider-prev="true" aria-label="<?php echo esc_attr($sliderPrevLabel); ?>">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
                                 </button>
-                                <button type="button" class="es-shop-slider__arrow es-shop-slider__arrow--next" data-es-slider-next="true" aria-label="<?php esc_attr_e('دسته‌بندی بعدی', 'erfansanat'); ?>">
+                                <button type="button" class="es-shop-slider__arrow es-shop-slider__arrow--next" data-es-slider-next="true" aria-label="<?php echo esc_attr($sliderNextLabel); ?>">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
                                 </button>
 
                                 <div class="es-shop-hero__dots-dock">
-                                    <div class="es-shop-hero__dots" role="tablist" aria-label="<?php esc_attr_e('اسلایدهای دسته‌بندی‌های محصولات', 'erfansanat'); ?>">
+                                    <div class="es-shop-hero__dots" role="tablist" aria-label="<?php echo esc_attr($sliderDotsLabel); ?>">
                                         <svg viewBox="0 0 36 26" preserveAspectRatio="none" aria-hidden="true" class="es-shop-hero__dots-fillet es-shop-hero__dots-fillet--left">
                                             <path class="es-shop-hero__dots-fillet-fill" d="M 36 0.5 C 18.72 0.5, 17.28 25.5, 0 25.5 L 0 26 L 36 26 Z"></path>
                                             <path class="es-shop-hero__dots-fillet-stroke" d="M 36 0.5 C 18.72 0.5, 17.28 25.5, 0 25.5" fill="none" vector-effect="non-scaling-stroke"></path>
@@ -484,7 +606,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                                 class="es-shop-hero__catalog-btn"
                                 data-es-slider-cta="true"
                             >
-                                <span><?php esc_html_e('مشاهده محصولات', 'erfansanat'); ?></span>
+                                <span><?php echo esc_html($sliderCtaText); ?></span>
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
                             </a>
                         </div>
@@ -1359,9 +1481,9 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
 
     <?php if ($showContactCta) : ?>
     <!-- Section 3: Contact & Inquiry CTA (Reference Exact Section #contact) -->
-    <section id="contact" class="relative scroll-mt-24 px-3.5 pt-10 pb-6 sm:px-6 sm:pt-14 sm:pb-8 lg:px-8">
-        <div class="mx-auto max-w-[1300px] overflow-hidden rounded-3xl border border-slate-200/85 bg-white p-5 shadow-xs sm:p-10 lg:p-12">
-            <div class="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
+    <section id="contact" class="relative scroll-mt-24 px-5 pt-8 pb-6 sm:pt-10 sm:pb-8 lg:px-8">
+        <div class="mx-auto max-w-7xl overflow-hidden rounded-3xl border border-slate-200/85 bg-white p-5 shadow-xs sm:p-7 lg:p-8">
+            <div class="grid items-center gap-6 lg:grid-cols-12 lg:gap-8">
                 
                 <!-- Right Side: CTA Text & Actions -->
                 <div class="flex flex-col items-start gap-4 lg:col-span-7">

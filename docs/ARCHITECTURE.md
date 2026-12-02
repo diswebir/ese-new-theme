@@ -1,6 +1,6 @@
 # ARCHITECTURE.md — مستند جامع معماری و ساختار داده‌های قالب عرفان صنعت (`ese-new-theme`)
 
-> **نسخه قالب:** `2.6.0` | **آخرین به‌روزرسانی:** 2026-11-28
+> **نسخه قالب:** `2.6.2` | **آخرین به‌روزرسانی:** 2026-12-01
 
 این سند مرجع فنی معماری نرم‌افزاری، پست‌تایپ‌ها، تکسونومی‌ها، کلیدهای متای دیتابیس، موقعیت‌های منو، اسکیمای تنظیمات و قالب‌های برگه در پوسته اختصاصی **عرفان صنعت اصفهان** است.
 
@@ -21,9 +21,9 @@
 
 | پوشه / ماژول | کلاس‌ها | مسئولیت کلیدی |
 | :--- | :--- | :--- |
-| `inc/Helpers.php` | توابع گلوبال | `es_opt()`، `es_option()`، `es_is_on()`، `es_rows()`، `es_clean_phone()`، `es_fa_num()`، `es_asset()`، `es_maybe_migrate_options()` |
+| `inc/Helpers.php` | توابع گلوبال | `es_opt()`، `es_option()`، `es_is_on()`، `es_rows()`، `es_clean_phone()`، `es_fa_num()`، `es_asset()`، `es_get_client_ip()`، `es_render_image()`، `es_maybe_migrate_options()` |
 | `inc/Core/` | `Autoloader`, `Theme`, `AssetManager`, `DeBloat`, `FontManager` | بوت‌استرپ قالب، ثبت هوک‌ها، Enqueue شرطی، مدیریت متمرکز و قابل‌حمل فونت‌ها، Preload هوشمند و حذف سربار وردپرس |
-| `inc/Admin/` | `ThemeOptions`, `OptionsSchema`, `FieldRenderer`, `SectionManager`, `ProductMetaboxes`, `ProjectMetaboxes`, `TaxonomyMetaboxes`, `SubmissionsManager` | پنل تنظیمات (۱۴ تب / ۵۰۰ فیلد)، مدیریت ۲۵ سکشن ماژولار و کنترل سکشن‌های برگه‌ها، متاباکس‌ها و مدیریت فرم‌های ارسالی |
+| `inc/Admin/` | `ThemeOptions`, `OptionsSchema`, `FieldRenderer`, `SectionManager`, `ProductMetaboxes`, `ProjectMetaboxes`, `TaxonomyMetaboxes`, `SubmissionsManager` | پنل تنظیمات (۱۵ تب / ۷۸ پنل / ۵۱۲ فیلد سطح بالا / ۵۵۹ کلید قابل ذخیره در `getFieldMap()` / ۵۹۲ مورد با ۸۰ زیرفیلد ریپیتر)، مدیریت ۲۹ سکشن ماژولار و کنترل سکشن‌های برگه‌ها، متاباکس‌ها و مدیریت فرم‌های ارسالی |
 | `inc/Ajax/` | `CartHandler`, `FilterHandler`, `SearchHandler` | همگام‌سازی لحظه‌ای سبد خرید، فیلتر هوشمند ایجکس محصولات/پروژه‌ها و جستجوی زنده ایمن |
 | `inc/Forms/` | `FormHandler` | پردازش ایمن فرم‌های تماس، استعلام قیمت و استخدام همراه با ذخیره در دیتابیس و اعلان ایمیل |
 | `inc/Integrations/` | `Elementor` | سازگاری کامل با Elementor Free & Pro Theme Builder، ایزوله‌سازی CSS، ثبت فونت `Vazirmatn` و محافظت از صفحات بوم/تمام‌عرض |
@@ -98,3 +98,10 @@
 - `page-about.php` (به‌علاوه `page-about.php` در ریشه برای اسلاگ `/about/`)
 - `page-licenses.php` (به‌علاوه `page-licenses-and-honors.php` در ریشه برای اسلاگ `/licenses-and-honors/`)
 - `page-faq.php` (به‌علاوه `page-faq.php` در ریشه برای اسلاگ `/faq/`)، `page-services.php`، `page-warranty.php`، `page-recruitment.php`، `page-landing-arya.php`
+
+---
+
+## ۷. امنیت، تشخیص IP پشت Proxy/Cloudflare و کارایی
+
+- **تشخیص امن IP کلاینت (`es_get_client_ip()`):** نرخ‌محدودیت فرم‌ها (`FormHandler`)، جستجو (`SearchHandler`) و فیلتر ایجکس (`FilterHandler`) از `es_get_client_ip()` استفاده می‌کنند. در حالت پیش‌فرض، هدرهای پروکسی (`CF-Connecting-IP`، `X-Real-IP`، `X-Forwarded-For`) فقط زمانی پذیرفته می‌شوند که `REMOTE_ADDR` در شبکه خصوصی/پروکسی محلی باشد. برای محیط‌های پشت Cloudflare یا Reverse Proxy با IP عمومی، تعریف `define('ES_TRUST_PROXY_HEADERS', true);` در `wp-config.php` یا استفاده از فیلتر `es_trust_proxy_headers` الزامی است.
+- **ابطال کش فیلتر محصولات (`FilterHandler`):** علاوه بر هوک‌های ذخیره/حذف محصول و تغییر تنظیمات، هوک‌های موجودی ووکامرس (`woocommerce_product_set_stock`، `woocommerce_variation_set_stock`، `woocommerce_product_set_stock_status`، `woocommerce_variation_set_stock_status`) نیز ترنزینت `es_prod_flt_idx_v1` را ابطال می‌کنند.

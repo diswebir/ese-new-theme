@@ -10,45 +10,70 @@
 
 defined('ABSPATH') || exit;
 
-$productId = get_the_ID();
-$product   = function_exists('wc_get_product') ? wc_get_product($productId) : null;
+$productId    = get_the_ID();
+$product      = function_exists('wc_get_product') ? wc_get_product($productId) : null;
+$productTitle = get_the_title($productId);
 
-// Fetch WooCommerce rating data
-$ratingCount   = $product ? $product->get_rating_count() : 0;
-$averageRating = $product ? (float) $product->get_average_rating() : 0.0;
-$hasRatings    = $ratingCount > 0 && $averageRating > 0;
-
-$ratingDisplay   = $hasRatings ? number_format($averageRating, 1) : '-';
-$ratingDisplayFa = ($hasRatings && function_exists('es_fa_num')) ? es_fa_num($ratingDisplay) : ($hasRatings ? $ratingDisplay : '-');
-$reviewsCountDisplayFa = function_exists('es_fa_num') ? es_fa_num($ratingCount) : (string) $ratingCount;
-
-// Fetch approved comments
+// Fetch approved product reviews (fallback to all approved comments for compatibility)
 $comments = get_comments([
     'post_id' => $productId,
     'status'  => 'approve',
     'type'    => 'review',
+    'orderby' => 'comment_date_gmt',
+    'order'   => 'DESC',
 ]);
 
-// If WooCommerce reviews are empty, check all approved comments
 if (empty($comments)) {
     $comments = get_comments([
         'post_id' => $productId,
         'status'  => 'approve',
+        'orderby' => 'comment_date_gmt',
+        'order'   => 'DESC',
     ]);
 }
+
+// Compute rated reviews accurately so visible counts & Schema.org JSON-LD stay 100% in sync
+$ratedSum      = 0;
+$ratedCountRaw = 0;
+if (!empty($comments)) {
+    foreach ($comments as $cItem) {
+        $cRate = (int) get_comment_meta((int) $cItem->comment_ID, 'rating', true);
+        if ($cRate >= 1 && $cRate <= 5) {
+            $ratedSum += $cRate;
+            $ratedCountRaw++;
+        }
+    }
+}
+
+$wcRatingCount = $product ? (int) $product->get_rating_count() : 0;
+$wcAvgRating   = $product ? (float) $product->get_average_rating() : 0.0;
+
+$ratingCount   = $wcRatingCount > 0 ? $wcRatingCount : $ratedCountRaw;
+$averageRating = ($wcRatingCount > 0 && $wcAvgRating > 0)
+    ? $wcAvgRating
+    : ($ratedCountRaw > 0 ? ($ratedSum / $ratedCountRaw) : 0.0);
+$hasRatings    = $ratingCount > 0 && $averageRating > 0;
+
+$totalVisibleComments  = !empty($comments) ? count($comments) : $ratingCount;
+$ratingDisplay         = $hasRatings ? number_format($averageRating, 1) : '-';
+$ratingDisplayFa       = ($hasRatings && function_exists('es_fa_num')) ? es_fa_num($ratingDisplay) : ($hasRatings ? $ratingDisplay : '-');
+$reviewsCountDisplayFa = function_exists('es_fa_num') ? es_fa_num((string) max($ratingCount, $totalVisibleComments)) : (string) max($ratingCount, $totalVisibleComments);
 ?>
 
-<div class="grid items-start gap-8 lg:grid-cols-12">
+<section aria-labelledby="es-reviews-section-title" class="grid items-start gap-8 lg:grid-cols-12">
     <!-- Right Column: Rating Summary & Reviews List -->
     <div class="space-y-5 lg:col-span-7">
         <!-- Rating Header Card -->
-        <div class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 sm:px-5">
+        <header class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 sm:px-5">
             <div class="flex items-center gap-3.5">
-                <div class="grid h-13 w-13 place-items-center rounded-2xl bg-emerald-700 text-lg font-black text-white tabular-nums">
+                <div class="grid h-13 w-13 place-items-center rounded-2xl bg-emerald-700 text-lg font-black text-white tabular-nums" aria-hidden="true">
                     <?php echo esc_html($ratingDisplayFa); ?>
                 </div>
                 <div>
-                    <div class="flex items-center gap-1" aria-label="<?php echo $hasRatings ? ('میانگین امتیاز ' . esc_attr($ratingDisplayFa) . ' از ۵') : 'بدون امتیاز ثبت‌شده'; ?>">
+                    <h2 id="es-reviews-section-title" class="text-sm font-black text-slate-900">
+                        <?php echo esc_html(sprintf('دیدگاه‌ها و امتیاز خریداران %s', $productTitle)); ?>
+                    </h2>
+                    <div class="mt-1 flex items-center gap-1" aria-label="<?php echo $hasRatings ? esc_attr('میانگین امتیاز ' . $ratingDisplayFa . ' از ۵') : esc_attr('بدون امتیاز ثبت‌شده'); ?>">
                         <?php
                         $roundedScore = $hasRatings ? (int) round($averageRating) : 0;
                         for ($s = 1; $s <= 5; $s++) :
@@ -59,62 +84,66 @@ if (empty($comments)) {
                             </svg>
                         <?php endfor; ?>
                     </div>
-                    <div class="mt-1 text-xs font-bold text-slate-600">
+                    <p class="mt-1 text-xs font-bold text-slate-600">
                         <?php if ($hasRatings) : ?>
-                            میانگین امتیاز خریداران برای <?php the_title(); ?>
+                            <?php echo esc_html(sprintf('میانگین %s از ۵ بر اساس دیدگاه‌های ثبت‌شده خریداران', $ratingDisplayFa)); ?>
                         <?php else : ?>
-                            هنوز امتیازی برای این محصول ثبت نشده است.
+                            نخستین امتیاز کیفی این محصول هنوز ثبت نشده است.
                         <?php endif; ?>
-                    </div>
+                    </p>
                 </div>
             </div>
             <span class="rounded-xl border border-emerald-200 bg-white px-3 py-1.5 text-xs font-extrabold text-emerald-800 tabular-nums">
                 <?php echo esc_html($reviewsCountDisplayFa . ' دیدگاه ثبت‌شده'); ?>
             </span>
-        </div>
+        </header>
 
         <!-- Reviews List -->
         <div class="space-y-3.5">
             <?php if (!empty($comments)) : ?>
                 <?php foreach ($comments as $comment) :
-                    $commentRating = (int) get_comment_meta($comment->comment_ID, 'rating', true);
-                    $commentOrg = get_comment_meta($comment->comment_ID, 'comment_org', true);
-                    $commentDate = get_comment_date('Y/m/d', $comment);
+                    $commentRating   = (int) get_comment_meta($comment->comment_ID, 'rating', true);
+                    $commentRatingFa = ($commentRating >= 1 && function_exists('es_fa_num')) ? es_fa_num((string) $commentRating) : (string) $commentRating;
+                    $commentOrg      = get_comment_meta($comment->comment_ID, 'comment_org', true);
+                    $commentDate     = get_comment_date('Y/m/d', $comment);
+                    $commentIsoDate  = get_comment_date('c', $comment);
                 ?>
-                    <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs">
-                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <article id="review-<?php echo (int) $comment->comment_ID; ?>" class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs">
+                        <header class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                             <div>
                                 <div class="text-sm font-black text-slate-900"><?php echo esc_html($comment->comment_author); ?></div>
                                 <div class="mt-0.5 text-[11px] font-bold text-emerald-700">
-                                    <?php echo esc_html(!empty($commentOrg) ? $commentOrg : 'خریدار تأیید شده / پروژه شهری'); ?>
+                                    <?php echo esc_html(!empty($commentOrg) ? $commentOrg : 'خریدار تأییدشده / پروژه شهری'); ?>
                                 </div>
                             </div>
                             <div class="flex items-center gap-3">
-                                <div class="flex items-center gap-0.5" aria-label="امتیاز <?php echo esc_attr($commentRating); ?> از ۵">
-                                    <?php for ($star = 1; $star <= 5; $star++) : ?>
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 <?php echo ($star <= $commentRating) ? 'fill-amber-400 text-amber-400' : 'text-slate-200'; ?>" aria-hidden="true">
-                                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-                                        </svg>
-                                    <?php endfor; ?>
-                                </div>
-                                <span class="rounded-lg bg-slate-100 px-2.5 py-1 text-[10.5px] font-bold text-slate-500 tabular-nums">
+                                <?php if ($commentRating >= 1 && $commentRating <= 5) : ?>
+                                    <div class="flex items-center gap-0.5" aria-label="<?php echo esc_attr(sprintf('امتیاز %s از ۵', $commentRatingFa)); ?>">
+                                        <?php for ($star = 1; $star <= 5; $star++) : ?>
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 <?php echo ($star <= $commentRating) ? 'fill-amber-400 text-amber-400' : 'text-slate-200'; ?>" aria-hidden="true">
+                                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                                            </svg>
+                                        <?php endfor; ?>
+                                    </div>
+                                <?php endif; ?>
+                                <time datetime="<?php echo esc_attr($commentIsoDate); ?>" class="rounded-lg bg-slate-100 px-2.5 py-1 text-[10.5px] font-bold text-slate-500 tabular-nums">
                                     <?php echo esc_html($commentDate); ?>
-                                </span>
+                                </time>
                             </div>
+                        </header>
+                        <div class="mt-3 text-[13px] font-medium leading-7 text-slate-600">
+                            <p><?php echo esc_html($comment->comment_content); ?></p>
                         </div>
-                        <p class="mt-3 text-[13px] font-medium leading-7 text-slate-600">
-                            <?php echo esc_html($comment->comment_content); ?>
-                        </p>
-                    </div>
+                    </article>
                 <?php endforeach; ?>
             <?php else : ?>
                 <div class="rounded-2xl border border-dashed border-slate-200 bg-white p-8 text-center shadow-2xs">
                     <div class="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-emerald-50 text-emerald-700 mb-3">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
                     </div>
-                    <h3 class="text-sm font-black text-slate-900">هنوز دیدگاهی ثبت نشده است</h3>
-                    <p class="mt-1 text-xs text-slate-500 leading-relaxed max-w-sm mx-auto">
-                        هنوز دیدگاهی برای این کالا ثبت نشده است. اولین نفری باشید که تجربه خود را با سایر خریداران به اشتراک می‌گذارد.
+                    <h3 class="text-sm font-black text-slate-900">اولین نظر درباره <?php echo esc_html($productTitle); ?> را ثبت کنید</h3>
+                    <p class="mt-1.5 text-xs text-slate-500 leading-relaxed max-w-md mx-auto">
+                        تجربه نصب، کیفیت روشنایی و عملکرد این محصول در پروژه خود را بنویسید تا پیمانکاران و خریداران دیگر از دیدگاه شما بهره‌مند شوند.
                     </p>
                 </div>
             <?php endif; ?>
@@ -135,7 +164,7 @@ if (empty($comments)) {
                         <span>ثبت نظر و امتیاز شما</span>
                     </h3>
                     <p class="mt-1 text-xs font-medium text-slate-500">
-                        تجربه یا دیدگاه خود درباره این محصول را با سایر خریداران به اشتراک بگذارید
+                        دیدگاه و ارزیابی فنی خود درباره <?php echo esc_html($productTitle); ?> را ثبت کنید
                     </p>
                 </div>
 
@@ -158,7 +187,7 @@ if (empty($comments)) {
                         for ($r = 1; $r <= 5; $r++) :
                             $rFa = function_exists('es_fa_num') ? es_fa_num($r) : (string) $r;
                         ?>
-                            <button type="button" class="group/star flex flex-col items-center gap-1 rounded-xl border border-amber-300 bg-amber-50/60 px-2.5 py-2 transition-all hover:border-amber-300 hover:bg-amber-50/60 cursor-pointer es-review-star-btn" data-star-value="<?php echo $r; ?>" data-star-label="<?php echo esc_attr($ratingLabels[$r]); ?>" aria-label="<?php echo esc_attr($ratingLabels[$r]); ?>">
+                            <button type="button" role="radio" aria-checked="<?php echo ($r === 5) ? 'true' : 'false'; ?>" class="group/star flex flex-col items-center gap-1 rounded-xl border border-amber-300 bg-amber-50/60 px-2.5 py-2 transition-all hover:border-amber-300 hover:bg-amber-50/60 cursor-pointer es-review-star-btn" data-star-value="<?php echo $r; ?>" data-star-label="<?php echo esc_attr($ratingLabels[$r]); ?>" aria-label="<?php echo esc_attr($ratingLabels[$r]); ?>">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 transition-transform group-hover/star:scale-110 fill-amber-400 text-amber-400 es-star-icon" aria-hidden="true">
                                     <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
                                 </svg>
@@ -172,17 +201,17 @@ if (empty($comments)) {
                     <?php if (!is_user_logged_in()) : ?>
                         <div>
                             <label class="mb-1 block text-xs font-extrabold text-slate-700" for="author">نام و نام خانوادگی *</label>
-                            <input type="text" id="author" name="author" required placeholder="مثلاً: مهندس رضا محمدی" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none" />
+                            <input type="text" id="author" name="author" required autocomplete="name" placeholder="مثلاً: مهندس رضا محمدی" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none" />
                         </div>
                         <div>
-                            <label class="mb-1 block text-xs font-extrabold text-slate-700" for="email">ایمیل یا شماره تماس *</label>
-                            <input type="text" id="email" name="email" required placeholder="برای پیگیری دیدگاه و پاسخ کارشناسان" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none" />
+                            <label class="mb-1 block text-xs font-extrabold text-slate-700" for="email">ایمیل (جهت اطلاع‌رسانی پاسخ) *</label>
+                            <input type="email" id="email" name="email" required autocomplete="email" dir="ltr" placeholder="name@example.com" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 text-left placeholder:text-right placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none" />
                         </div>
                     <?php endif; ?>
 
                     <div>
                         <label class="mb-1 block text-xs font-extrabold text-slate-700" for="comment_org">مجموعه یا شهر (اختیاری)</label>
-                        <input type="text" id="comment_org" name="comment_org" placeholder="مثلاً: شهرداری اصفهان / پیمانکار پروژه" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none" />
+                        <input type="text" id="comment_org" name="comment_org" autocomplete="organization" placeholder="مثلاً: شهرداری اصفهان / پیمانکار پروژه" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none" />
                     </div>
 
                     <div>
@@ -202,4 +231,4 @@ if (empty($comments)) {
             </div>
         <?php endif; ?>
     </div>
-</div>
+</section>

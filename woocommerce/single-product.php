@@ -29,6 +29,7 @@ while (have_posts()) :
     $product      = function_exists('wc_get_product') ? wc_get_product($productId) : null;
     $englishTitle = get_post_meta($productId, 'english_titl', true);
     $subtitle     = get_post_meta($productId, 'zireonvan', true);
+    $heroLead     = get_post_meta($productId, 'hero_lead', true);
     $beforeSale   = get_post_meta($productId, 'before-sale-c', true);
     $catalogFile  = get_post_meta($productId, 'product-catalog-file', true);
     $installFile  = get_post_meta($productId, 'product-install-guide', true);
@@ -134,46 +135,121 @@ while (have_posts()) :
 
 <main id="main-content" class="min-h-screen bg-slate-50/50">
 
-    <!-- Section 1: Hero Banner & Breadcrumbs -->
-    <section class="relative overflow-hidden border-b border-emerald-100 bg-[#f6f8f7] pb-10 pt-28 lg:pb-12 lg:pt-36">
-        <div aria-hidden="true" class="pointer-events-none absolute inset-0">
-            <div class="absolute inset-0" style="background-image:radial-gradient(900px 420px at 80% 0%, rgba(0,177,64,0.09), transparent 62%)"></div>
-            <div class="light-dot-grid absolute inset-0 opacity-45"></div>
-            <div class="absolute -left-24 top-10 h-64 w-64 rounded-full bg-emerald-200/40 blur-[100px]"></div>
-        </div>
+    <!-- Section 1: Architectural Hero Banner & Breadcrumbs -->
+    <?php
+    $heroLeadText = trim((string) $heroLead);
+    if ($heroLeadText === '') {
+        $heroLeadText = trim((string) $subtitle);
+    }
+    if ($heroLeadText === '' && $product && $product->get_short_description()) {
+        $heroLeadText = wp_trim_words(wp_strip_all_tags($product->get_short_description()), 24, '...');
+    }
+    $productSku = $product ? trim((string) $product->get_sku()) : '';
+    $isInStock  = $product ? $product->is_in_stock() : true;
+    $catLinkUrl = ($primaryCat && !is_wp_error(get_term_link($primaryCat))) ? get_term_link($primaryCat) : '';
+    ?>
+    <section class="es-prod-hero">
+        <div aria-hidden="true" class="es-shop-hero__mesh-grid"></div>
+        <div aria-hidden="true" class="es-shop-hero__glow"></div>
 
-        <div class="relative z-10 mx-auto max-w-[1300px] px-5 lg:px-8">
-            <!-- Breadcrumbs -->
-            <?php
-            $shopUrl = function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/');
-            $bcItems = [
-                ['label' => 'فروشگاه محصولات', 'url' => $shopUrl],
-            ];
-            if ($primaryCat) {
-                $catLink = get_term_link($primaryCat);
-                if (!is_wp_error($catLink)) {
-                    $bcItems[] = ['label' => $primaryCat->name, 'url' => $catLink];
-                }
-            }
-            $bcItems[] = ['label' => get_the_title()];
-            get_template_part('template-parts/common/breadcrumb', null, ['items' => $bcItems]);
-            ?>
+        <div class="es-prod-hero__container">
+            <!-- Top Row: Breadcrumbs + SKU / Availability Status -->
+            <div class="es-prod-hero__topbar">
+                <div class="es-prod-hero__bc">
+                    <?php
+                    $shopUrl = function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/');
+                    $bcItems = [
+                        ['label' => 'فروشگاه محصولات', 'url' => $shopUrl],
+                    ];
+                    if ($primaryCat && !empty($catLinkUrl)) {
+                        $bcItems[] = ['label' => $primaryCat->name, 'url' => $catLinkUrl];
+                    }
+                    $bcItems[] = ['label' => get_the_title()];
+                    get_template_part('template-parts/common/breadcrumb', null, ['items' => $bcItems]);
+                    ?>
+                </div>
 
-            <div class="pt-6">
-                <?php if ($primaryCat) : ?>
-                    <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-4 py-1.5 text-[12px] font-extrabold text-emerald-800 shadow-2xs">
-                        <span class="h-2 w-2 rounded-full bg-emerald-600"></span>
-                        <span><?php echo esc_html($primaryCat->name); ?></span>
+                <div class="es-prod-hero__status<?php echo $isInStock ? '' : ' is-order'; ?>">
+                    <span class="es-prod-hero__status-dot" aria-hidden="true"></span>
+                    <?php if (!empty($productSku)) : ?>
+                        <span>کد کالا:</span>
+                        <strong dir="ltr" class="font-mono"><?php echo esc_html($productSku); ?></strong>
+                        <span class="es-prod-hero__status-sep" aria-hidden="true">·</span>
+                    <?php endif; ?>
+                    <span><?php echo esc_html($isInStock ? 'تولید مستقیم · آماده ارسال' : 'ساخت سفارشی در خط تولید'); ?></span>
+                </div>
+            </div>
+
+            <!-- Main Two-Column Architectural Split -->
+            <div class="es-prod-hero__split">
+                <!-- Right Column: Category Kicker + H1 + English Title + Custom Hero Lead -->
+                <div class="es-prod-hero__identity">
+                    <?php if ($primaryCat) : ?>
+                        <?php if (!empty($catLinkUrl)) : ?>
+                            <a href="<?php echo esc_url($catLinkUrl); ?>" class="es-hero-back-pill" title="<?php echo esc_attr(sprintf(__('بازگشت به دسته‌بندی %s', 'erfansanat'), $primaryCat->name)); ?>">
+                                <span class="es-hero-back-pill__ico" aria-hidden="true">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+                                </span>
+                                <span class="es-hero-back-pill__prefix"><?php esc_html_e('بازگشت به دسته:', 'erfansanat'); ?></span>
+                                <span class="es-hero-back-pill__target"><?php echo esc_html($primaryCat->name); ?></span>
+                            </a>
+                        <?php else : ?>
+                            <div class="es-prod-hero__kicker">
+                                <span class="es-prod-hero__kicker-line" aria-hidden="true"></span>
+                                <span><?php echo esc_html($primaryCat->name); ?></span>
+                            </div>
+                        <?php endif; ?>
+                    <?php endif; ?>
+
+                    <h1 class="es-prod-hero__title"><?php the_title(); ?></h1>
+
+                    <?php if (!empty($englishTitle)) : ?>
+                        <div class="es-prod-hero__en-row">
+                            <span class="es-prod-hero__en-badge" dir="ltr"><?php echo esc_html($englishTitle); ?></span>
+                        </div>
+                    <?php endif; ?>
+
+                    <?php if (!empty($heroLeadText)) : ?>
+                        <p class="es-prod-hero__lead"><?php echo esc_html($heroLeadText); ?></p>
+                    <?php endif; ?>
+                </div>
+
+                <!-- Left Column: Elevated Engineering & Factory Highlights Card -->
+                <div class="es-prod-hero__card">
+                    <div class="es-prod-hero__card-head">
+                        <span class="es-prod-hero__card-title">
+                            <span class="es-prod-hero__card-pulse" aria-hidden="true"></span>
+                            مشخصات و استانداردهای خط تولید
+                        </span>
+                        <span class="es-prod-hero__card-iso" dir="ltr">ISO 9001:2015</span>
                     </div>
-                <?php endif; ?>
-                <h1 class="text-[2rem] font-black leading-[1.3] tracking-[-0.015em] text-slate-950 sm:text-[2.5rem] lg:text-[2.9rem] lg:leading-[1.24]">
-                    <?php the_title(); ?>
-                </h1>
-                <?php if (!empty($subtitle)) : ?>
-                    <p class="mt-4 max-w-3xl border-r-2 border-emerald-500/60 pr-4 text-[14.5px] font-medium leading-8 text-slate-600 lg:text-[15.5px]">
-                        <?php echo esc_html($subtitle); ?>
-                    </p>
-                <?php endif; ?>
+
+                    <div class="es-prod-hero__specs">
+                        <div class="es-prod-hero__spec">
+                            <span class="es-prod-hero__spec-ico" aria-hidden="true">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+                            </span>
+                            <span class="es-prod-hero__spec-label">استاندارد عایق</span>
+                            <strong class="es-prod-hero__spec-val">IP68 واقعی</strong>
+                        </div>
+
+                        <div class="es-prod-hero__spec">
+                            <span class="es-prod-hero__spec-ico" aria-hidden="true">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+                            </span>
+                            <span class="es-prod-hero__spec-label">ضمانت کارخانه</span>
+                            <strong class="es-prod-hero__spec-val">۲۴ ماه تعویض</strong>
+                        </div>
+
+                        <div class="es-prod-hero__spec">
+                            <span class="es-prod-hero__spec-ico" aria-hidden="true">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+                            </span>
+                            <span class="es-prod-hero__spec-label">تأمین و ارسال</span>
+                            <strong class="es-prod-hero__spec-val">سراسر کشور</strong>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
@@ -182,8 +258,8 @@ while (have_posts()) :
     <section class="mx-auto max-w-[1300px] px-5 py-8 sm:py-10 lg:px-8 lg:py-12">
         <?php do_action('woocommerce_before_single_product'); ?>
         <?php do_action('woocommerce_before_single_product_summary'); ?>
-        <div class="grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
-            <div class="lg:col-span-7">
+        <div class="es-prod-main-grid grid gap-6 lg:grid-cols-12">
+            <div class="es-prod-gallery-col lg:col-span-7">
                 <?php get_template_part('template-parts/product/gallery'); ?>
             </div>
             <?php get_template_part('template-parts/product/summary'); ?>
@@ -588,6 +664,12 @@ while (have_posts()) :
     ?>
 
     <?php do_action('woocommerce_after_single_product'); ?>
+
+    <?php
+    if (is_user_logged_in()) {
+        get_template_part('template-parts/product/inquiry-modal');
+    }
+    ?>
 
 </main>
 

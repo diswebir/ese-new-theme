@@ -34,14 +34,24 @@ HARD_EXCLUDED_DIRS = {
     "tests",
     "scripts",
     "__pycache__",
+    "assets/css/src",
 }
 
 HARD_EXCLUDED_FILES = {
     ".gitignore",
     ".distignore",
+    ".editorconfig",
     "agent.md",
     "README.md",
     "CHANGELOG.md",
+    "package.json",
+    "package-lock.json",
+    "composer.json",
+    "composer.lock",
+    "phpcs.xml.dist",
+    "phpstan.neon.dist",
+    "phpstan-baseline.neon",
+    "phpstan-bootstrap.php",
 }
 
 HARD_EXCLUDED_GLOBS = ("*.zip", "*.log", "*.pyc", "*.tmp", "*.bak", "*.swp")
@@ -142,6 +152,9 @@ def load_distignore() -> tuple[set[str], list[str]]:
 def is_excluded(rel_posix: str, parts: tuple[str, ...], dirs: set[str], globs: list[str]) -> bool:
     for part in parts:
         if part in dirs:
+            return True
+    for d in dirs:
+        if "/" in d and (rel_posix == d or rel_posix.startswith(d + "/")):
             return True
     if rel_posix in HARD_EXCLUDED_FILES or parts[-1] in HARD_EXCLUDED_FILES:
         return True

@@ -1843,3 +1843,86 @@ if (!function_exists('es_get_product_cat_image_url')) {
         return $fallback;
     }
 }
+
+if (!function_exists('es_get_client_ip')) {
+    /**
+     * Resolve client IP address safely with optional trusted proxy / Cloudflare header support.
+     *
+     * By default, proxy headers (CF-Connecting-IP, X-Real-IP, X-Forwarded-For) are only read
+     * when REMOTE_ADDR is a private/reserved proxy address or ES_TRUST_PROXY_HEADERS / the
+     * `es_trust_proxy_headers` filter is enabled, preventing header-spoofing rate-limit bypasses.
+     */
+    function es_get_client_ip(): string {
+        $rawRemote  = isset($_SERVER['REMOTE_ADDR']) ? trim((string) wp_unslash($_SERVER['REMOTE_ADDR'])) : '';
+        $remoteIp   = filter_var($rawRemote, FILTER_VALIDATE_IP) ? $rawRemote : '';
+        $isPrivProx = ($remoteIp === '')
+            || (filter_var($remoteIp, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false);
+
+        $defaultTrust = $isPrivProx || (defined('ES_TRUST_PROXY_HEADERS') && ES_TRUST_PROXY_HEADERS);
+        $trustProxy   = function_exists('apply_filters')
+            ? (bool) apply_filters('es_trust_proxy_headers', $defaultTrust, $remoteIp)
+            : $defaultTrust;
+
+        if ($trustProxy) {
+            foreach (['HTTP_CF_CONNECTING_IP', 'HTTP_X_REAL_IP', 'HTTP_X_FORWARDED_FOR'] as $header) {
+                if (empty($_SERVER[$header])) {
+                    continue;
+                }
+                $rawVal = (string) wp_unslash($_SERVER[$header]);
+                $parts  = explode(',', $rawVal);
+                foreach ($parts as $candidate) {
+                    $candidate = trim($candidate);
+                    if (filter_var($candidate, FILTER_VALIDATE_IP)) {
+                        return $candidate;
+                    }
+                }
+            }
+        }
+
+        return $remoteIp;
+    }
+}
+
+if (!function_exists('es_render_image')) {
+    /**
+     * Render a responsive WordPress attachment image (with srcset, sizes, width/height, lazy)
+     * when backed by an attachment ID, falling back cleanly to a URL-based <img> tag.
+     *
+     * @param int                  $attachmentId WordPress attachment post ID (0 when URL-only).
+     * @param string               $fallbackUrl  Fallback image URL.
+     * @param string               $size         Registered image size.
+     * @param array<string,mixed>  $attrs        HTML attributes (class, alt, loading, decoding, fetchpriority).
+     */
+    function es_render_image(int $attachmentId, string $fallbackUrl, string $size = 'medium_large', array $attrs = []): string {
+        $defaults = [
+            'loading'  => 'lazy',
+            'decoding' => 'async',
+        ];
+        $merged = array_merge($defaults, $attrs);
+
+        if ($attachmentId > 0 && function_exists('wp_get_attachment_image')) {
+            $html = (string) wp_get_attachment_image($attachmentId, $size, false, $merged);
+            if ($html !== '') {
+                return $html;
+            }
+        }
+
+        if ($fallbackUrl === '') {
+            return '';
+        }
+
+        $attrStr = '';
+        foreach ($merged as $k => $v) {
+            if ($v === '' || $v === null || $v === false) {
+                continue;
+            }
+            $attrName = preg_replace('/[^a-z0-9_-]/i', '', (string) $k);
+            if ($attrName === '') {
+                continue;
+            }
+            $attrStr .= ' ' . strtolower($attrName) . '="' . esc_attr((string) $v) . '"';
+        }
+
+        return '<img src="' . esc_url($fallbackUrl) . '"' . $attrStr . ' />';
+    }
+}

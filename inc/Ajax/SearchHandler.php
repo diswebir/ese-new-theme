@@ -112,7 +112,9 @@ class SearchHandler {
             wp_send_json_error(['message' => __('نشست امنیتی نامعتبر است.', 'erfansanat')], 403);
         }
 
-        $ip = sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? ''));
+        $ip = function_exists('es_get_client_ip')
+            ? es_get_client_ip()
+            : sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? ''));
         $rateKey = 'es_src_rl_' . md5($ip);
         $hits = (int) get_transient($rateKey);
         if ($hits >= 60) {

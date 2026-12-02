@@ -1366,11 +1366,17 @@ class OptionsSchema {
                     [
                         'title' => '۸. محتوای کاتالوگ جامع محصولات (Products Catalog)',
                         'fields' => [
-                            'catalog_kicker'  => ['type' => 'text', 'label' => 'برچسب کاتالوگ', 'default' => 'دانلود مستندات فنی'],
-                            'catalog_title'   => ['type' => 'text', 'label' => 'تیتر بخش کاتالوگ', 'default' => 'کاتالوگ جامع محصولات و تجهیزات نورپردازی'],
-                            'catalog_desc'    => ['type' => 'textarea', 'label' => 'توضیحات کاتالوگ', 'default' => 'شامل جدول مشخصات فنی، نقشه‌های شبیه‌سازی فوتومتریک و کد سفارش کلیه ادوات نوری.'],
-                            'catalog_file_url'=> ['type' => 'text', 'label' => 'لینک دانلود فایل کاتالوگ (PDF)', 'default' => '', 'width' => 'half'],
-                            'catalog_btn_text'=> ['type' => 'text', 'label' => 'متن دکمه دریافت کاتالوگ', 'default' => 'دانلود فایل کاتالوگ جامع (PDF)', 'width' => 'half'],
+                            'catalog_kicker'          => ['type' => 'text', 'label' => 'برچسب کاتالوگ', 'default' => 'دانلود مستندات فنی · کدهای سامانه ستاد و GS1', 'width' => 'half'],
+                            'catalog_title'           => ['type' => 'text', 'label' => 'تیتر بخش کاتالوگ', 'default' => 'کاتالوگ جامع محصولات و تجهیزات نورپردازی', 'width' => 'half'],
+                            'catalog_desc'            => ['type' => 'textarea', 'label' => 'توضیحات کاتالوگ', 'default' => 'شامل جدول مشخصات فنی، نقشه‌های شبیه‌سازی فوتومتریک و کد سفارش کلیه ادوات نوری برای پیمانکاران و پروژه‌های کلان شهری.'],
+                            'catalog_btn_text'        => ['type' => 'text', 'label' => 'متن دکمه دریافت کاتالوگ', 'default' => 'دانلود فایل کاتالوگ جامع (PDF)', 'width' => 'half'],
+                            'catalog_file_url'        => ['type' => 'text', 'label' => 'لینک دانلود فایل کاتالوگ (PDF)', 'default' => '', 'dir' => 'ltr', 'placeholder' => 'https://example.com/catalog.pdf', 'width' => 'half'],
+                            'catalog_note_text'       => ['type' => 'text', 'label' => 'متن توضیحی کنار دکمه دانلود', 'default' => 'شامل +۱۲۵ محصول تخصصی · آماده ارائه به شهرداری‌ها', 'width' => 'half'],
+                            'catalog_card_image'      => ['type' => 'image', 'label' => 'تصویر جلد کارت کاتالوگ', 'default' => '', 'width' => 'half'],
+                            'catalog_card_notch_text' => ['type' => 'text', 'label' => 'متن ناچ خم‌دار روی تصویر کاتالوگ', 'default' => 'نسخه ۱۴۰۴ · ESE', 'width' => 'half'],
+                            'catalog_card_title'      => ['type' => 'text', 'label' => 'عنوان کارت کاتالوگ', 'default' => 'کاتالوگ فنی و اجرایی', 'width' => 'half'],
+                            'catalog_card_subtitle'   => ['type' => 'text', 'label' => 'زیرعنوان کارت کاتالوگ', 'default' => 'محصولات نورپردازی شهری', 'width' => 'half'],
+                            'catalog_card_url'        => ['type' => 'text', 'label' => 'لینک کارت کاتالوگ (در صورت خالی ماندن، صفحه فروشگاه)', 'default' => '', 'dir' => 'ltr', 'width' => 'half'],
                         ],
                     ],
                     [

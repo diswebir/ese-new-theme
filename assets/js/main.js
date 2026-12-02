@@ -3171,6 +3171,17 @@
         tabBtns[tb].addEventListener("click", function () {
           var target = this.getAttribute("data-account-tab-btn") || "overview";
           activateDashboardTab(target);
+          if (window.history && window.history.replaceState) {
+            try {
+              var nextUrl = new URL(window.location.href);
+              if (target === "overview") {
+                nextUrl.searchParams.delete("tab");
+              } else {
+                nextUrl.searchParams.set("tab", target);
+              }
+              window.history.replaceState({}, "", nextUrl.toString());
+            } catch (err) {}
+          }
         });
       }
 
@@ -3178,8 +3189,43 @@
         jumpBtns[jb].addEventListener("click", function () {
           var target = this.getAttribute("data-account-jump-tab") || "overview";
           activateDashboardTab(target);
+          if (window.history && window.history.replaceState) {
+            try {
+              var nextUrl = new URL(window.location.href);
+              if (target === "overview") {
+                nextUrl.searchParams.delete("tab");
+              } else {
+                nextUrl.searchParams.set("tab", target);
+              }
+              window.history.replaceState({}, "", nextUrl.toString());
+            } catch (err) {}
+          }
           window.scrollTo({ top: 0, behavior: "smooth" });
         });
+      }
+
+      var inqFilterBtns = accountDash.querySelectorAll("[data-inq-filter]");
+      var inqCards      = accountDash.querySelectorAll("[data-inq-card-bucket]");
+      if (inqFilterBtns.length && inqCards.length) {
+        for (var fb = 0; fb < inqFilterBtns.length; fb++) {
+          inqFilterBtns[fb].addEventListener("click", function () {
+            var bucket = this.getAttribute("data-inq-filter") || "all";
+            for (var x = 0; x < inqFilterBtns.length; x++) {
+              var isSel = inqFilterBtns[x] === this;
+              inqFilterBtns[x].classList.toggle("bg-emerald-700", isSel);
+              inqFilterBtns[x].classList.toggle("text-white", isSel);
+              inqFilterBtns[x].classList.toggle("border", !isSel);
+              inqFilterBtns[x].classList.toggle("border-slate-200", !isSel);
+              inqFilterBtns[x].classList.toggle("bg-slate-50", !isSel);
+              inqFilterBtns[x].classList.toggle("text-slate-600", !isSel);
+            }
+            for (var c = 0; c < inqCards.length; c++) {
+              var cardBucket = inqCards[c].getAttribute("data-inq-card-bucket") || "pending";
+              var showCard = (bucket === "all" || cardBucket === bucket);
+              inqCards[c].style.display = showCard ? "" : "none";
+            }
+          });
+        }
       }
 
       var dashQuery = window.location.search || "";

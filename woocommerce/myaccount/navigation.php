@@ -15,6 +15,10 @@ do_action('woocommerce_before_account_navigation');
 
 $currentUserId = get_current_user_id();
 $orderCount    = ($currentUserId > 0 && function_exists('wc_get_customer_order_count')) ? (int) wc_get_customer_order_count($currentUserId) : 0;
+$inquiryCount  = 0;
+if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Admin\SubmissionsManager')) {
+    $inquiryCount = count(\ErfanSanat\Theme\Admin\SubmissionsManager::getUserInquiries($currentUserId, 50));
+}
 $accountUrl    = function_exists('es_wc_account_url') ? es_wc_account_url() : home_url('/my-account/');
 $isAccountPage = function_exists('is_account_page') ? is_account_page() : false;
 $hasEndpoint   = function_exists('is_wc_endpoint_url') ? is_wc_endpoint_url() : false;
@@ -58,7 +62,7 @@ $navItems = [
         'url'      => add_query_arg('tab', 'inquiries', $accountUrl),
         'active'   => ($isDashboard && $activeTabQ === 'inquiries'),
         'is_tab'   => $isDashboard,
-        'badge'    => null,
+        'badge'    => $inquiryCount > 0 ? $faNum($inquiryCount) : null,
         'icon'     => '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text h-4 w-4 shrink-0" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>',
     ],
     [

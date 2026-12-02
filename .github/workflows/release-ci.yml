@@ -127,6 +127,11 @@ jobs:
         with:
           node-version: "20"
 
+      - name: Install Node dependencies & verify Tailwind CSS build
+        run: |
+          npm ci --ignore-scripts
+          npm run check:css
+
       - name: Verify version sync & CSS brace balance
         run: python3 scripts/build-release-zip.py --version "${{ needs.detect-version.outputs.current_version }}" --verify-sync --check-only
 

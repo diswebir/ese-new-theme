@@ -1,10 +1,134 @@
 <?php
 /**
- * Home Section: section-products-catalog
+ * Home Section: Products Comprehensive Catalog Banner (Emerald Editorial + S-Curve Museum Card).
  *
  * @package ErfanSanat\Theme
  */
 
 defined('ABSPATH') || exit;
+
+$shopPageUrl = function_exists('es_get_page_url') ? es_get_page_url('shop') : home_url('/shop/');
+
+$catalogKicker    = (string) (function_exists('es_opt') ? es_opt('catalog_kicker', '') : '');
+$catalogTitle     = (string) (function_exists('es_opt') ? es_opt('catalog_title', '') : '');
+$catalogDesc      = (string) (function_exists('es_opt') ? es_opt('catalog_desc', '') : '');
+$catalogBtnText   = (string) (function_exists('es_opt') ? es_opt('catalog_btn_text', '') : '');
+$catalogRawUrl    = (string) (function_exists('es_opt') ? es_opt('catalog_file_url', '') : '');
+$catalogNoteText  = (string) (function_exists('es_opt') ? es_opt('catalog_note_text', '') : '');
+$catalogCardImg   = (string) (function_exists('es_opt') ? es_opt('catalog_card_image', '') : '');
+$catalogNotchText = (string) (function_exists('es_opt') ? es_opt('catalog_card_notch_text', '') : '');
+$catalogCardTitle = (string) (function_exists('es_opt') ? es_opt('catalog_card_title', '') : '');
+$catalogCardSub   = (string) (function_exists('es_opt') ? es_opt('catalog_card_subtitle', '') : '');
+$catalogCardUrl   = (string) (function_exists('es_opt') ? es_opt('catalog_card_url', '') : '');
+
+$catalogKicker    = trim($catalogKicker) !== '' ? $catalogKicker : __('دانلود مستندات فنی · کدهای سامانه ستاد و GS1', 'erfansanat');
+$catalogTitle     = trim($catalogTitle) !== '' ? $catalogTitle : __('کاتالوگ جامع محصولات و تجهیزات نورپردازی', 'erfansanat');
+$catalogDesc      = trim($catalogDesc) !== '' ? $catalogDesc : __('شامل جدول مشخصات فنی، نقشه‌های شبیه‌سازی فوتومتریک و کد سفارش کلیه ادوات نوری برای پیمانکاران و پروژه‌های کلان شهری.', 'erfansanat');
+$catalogBtnText   = trim($catalogBtnText) !== '' ? $catalogBtnText : __('دانلود فایل کاتالوگ جامع (PDF)', 'erfansanat');
+$catalogNoteText  = trim($catalogNoteText) !== '' ? $catalogNoteText : __('شامل +۱۲۵ محصول تخصصی · آماده ارائه به شهرداری‌ها', 'erfansanat');
+$catalogNotchText = trim($catalogNotchText) !== '' ? $catalogNotchText : __('نسخه ۱۴۰۴ · ESE', 'erfansanat');
+$catalogCardTitle = trim($catalogCardTitle) !== '' ? $catalogCardTitle : __('کاتالوگ فنی و اجرایی', 'erfansanat');
+$catalogCardSub   = trim($catalogCardSub) !== '' ? $catalogCardSub : __('محصولات نورپردازی شهری', 'erfansanat');
+
+$resolvedFileUrl = '';
+if (trim($catalogRawUrl) !== '') {
+    $resolvedFileUrl = function_exists('es_resolve_url') ? es_resolve_url($catalogRawUrl, '') : trim($catalogRawUrl);
+}
+$hasCatalogFile = ($resolvedFileUrl !== '');
+$downloadHref   = $hasCatalogFile ? $resolvedFileUrl : $shopPageUrl;
+
+$resolvedCardUrl = '';
+if (trim($catalogCardUrl) !== '') {
+    $resolvedCardUrl = function_exists('es_resolve_url') ? es_resolve_url($catalogCardUrl, '') : trim($catalogCardUrl);
+}
+$cardHref = $resolvedCardUrl !== '' ? $resolvedCardUrl : $shopPageUrl;
+
+$cardImgUrl = '';
+if (trim($catalogCardImg) !== '') {
+    if (is_numeric($catalogCardImg)) {
+        $cardImgUrl = (string) wp_get_attachment_image_url((int) $catalogCardImg, 'large');
+    } else {
+        $cardImgUrl = function_exists('es_resolve_url') ? es_resolve_url($catalogCardImg, '') : trim($catalogCardImg);
+    }
+}
+if ($cardImgUrl === '') {
+    $cardImgUrl = function_exists('es_asset') ? es_asset('images/light-tree.jpg') : '';
+}
 ?>
-<section aria-label="دانلود کاتالوگ جامع محصولات عرفان صنعت" class="mx-auto max-w-[1300px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8"><div class="relative overflow-hidden rounded-3xl border-0 bg-gradient-to-l from-[#064e3b] via-[#065f46] to-[#047857] text-white shadow-[0_20px_50px_-22px_rgba(4,120,87,0.32)]"><img src="<?php echo esc_url(es_asset('images/light-tunnel.jpg')); ?>" alt="کاتالوگ جامع محصولات عرفان صنعت" class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-15"/><div class="pointer-events-none absolute inset-0 bg-gradient-to-l from-[#064e3b]/95 via-[#065f46]/90 to-[#047857]/85"></div><div class="relative z-10 grid items-center gap-6 px-6 py-8 sm:px-10 sm:py-10 lg:grid-cols-12 lg:px-12"><div class="text-right lg:col-span-8"><div class="inline-flex items-center gap-2 text-xs font-extrabold text-emerald-200"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check h-4 w-4 text-emerald-300" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg><span><?php echo esc_html(function_exists('es_opt') ? es_opt('catalog_kicker', 'مرجع مشخصات فنی · کدهای سامانه ستاد · کد ملی کالا GS1') : 'مرجع مشخصات فنی · کدهای سامانه ستاد · کد ملی کالا GS1'); ?></span></div><h3 class="mt-2.5 text-xl font-black text-white sm:text-2xl"><?php echo esc_html(function_exists('es_opt') ? es_opt('catalog_title', 'کاتالوگ جامع محصولات عرفان صنعت اصفهان (ویرایش ۱۴۰۴)') : 'کاتالوگ جامع محصولات عرفان صنعت اصفهان (ویرایش ۱۴۰۴)'); ?></h3><p class="mt-2.5 max-w-2xl text-right text-xs leading-7 font-medium text-emerald-50/90 sm:text-[13.5px] sm:leading-7"><?php echo esc_html(function_exists('es_opt') ? es_opt('catalog_desc', 'مشخصات فنی کامل، ابعاد سازه، توان مصرفی، درجه حفاظت IP68 و راهنمای نصب بیش از ۱۲۵ محصول تخصصی نورپردازی شهری در کاتالوگ رسمی کارخانه گردآوری شده است.') : 'مشخصات فنی کامل، ابعاد سازه، توان مصرفی، درجه حفاظت IP68 و راهنمای نصب بیش از ۱۲۵ محصول تخصصی نورپردازی شهری در کاتالوگ رسمی کارخانه گردآوری شده است.'); ?></p><div class="mt-6 flex flex-wrap items-center gap-4"><a href="<?php echo esc_url((function_exists('es_opt') ? es_opt('catalog_file_url', '') : '') ?: es_get_page_url('shop')); ?>" class="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-xs font-black text-emerald-900 transition-colors hover:bg-emerald-50 sm:text-sm"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download h-4 w-4 text-emerald-700" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg><span><?php echo esc_html(function_exists('es_opt') ? es_opt('catalog_btn_text', 'مشاهده و دریافت کاتالوگ محصولات') : 'مشاهده و دریافت کاتالوگ محصولات'); ?></span></a><span class="text-xs font-bold text-emerald-100 tabular-nums">شامل +۱۲۵ محصول تخصصی · آماده ارائه به شهرداری‌ها</span></div></div><div class="flex justify-center lg:col-span-4 lg:justify-end"><a href="<?php echo esc_url(es_get_page_url('shop')); ?>" class="group relative block h-44 w-64 overflow-hidden rounded-2xl bg-slate-900 p-5 shadow-xl transition-transform duration-300 hover:-translate-y-1"><img src="<?php echo esc_url(es_asset('images/light-tree.jpg')); ?>" alt="جلد کاتالوگ محصولات ESE" class="absolute inset-0 h-full w-full object-cover opacity-55 transition-transform duration-500 group-hover:scale-105"/><div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/55 to-transparent"></div><div class="relative z-10 flex h-full flex-col justify-between text-right"><div class="flex items-center justify-between"><span class="rounded-lg bg-emerald-500 px-2.5 py-0.5 text-[10px] font-black text-slate-950 tabular-nums">نسخه ۱۴۰۴</span><span class="font-mono text-xs font-black text-white/80">ESE</span></div><div><div class="text-[11px] font-bold text-emerald-300">کاتالوگ فنی و اجرایی</div><div class="mt-0.5 flex items-center justify-between text-sm font-black text-white"><span>محصولات نورپردازی شهری</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-left h-4 w-4 text-emerald-300" aria-hidden="true"><path d="M7 17V7h10"></path><path d="M17 17 7 7"></path></svg></div></div></div></a></div></div></div></section>
+<section aria-label="<?php esc_attr_e('دانلود کاتالوگ جامع محصولات عرفان صنعت', 'erfansanat'); ?>" class="mx-auto max-w-[1300px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+    <div class="es-home-catalog-banner">
+        <div class="es-home-catalog-banner__grid" aria-hidden="true"></div>
+        <div class="es-home-catalog-banner__glow" aria-hidden="true"></div>
+
+        <div class="es-home-catalog-banner__inner">
+            <div class="es-home-catalog-banner__content">
+                <div class="es-home-catalog-banner__kicker">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+                    <span><?php echo esc_html($catalogKicker); ?></span>
+                </div>
+
+                <h3 class="es-home-catalog-banner__title">
+                    <?php echo esc_html($catalogTitle); ?>
+                </h3>
+
+                <p class="es-home-catalog-banner__desc">
+                    <?php echo esc_html($catalogDesc); ?>
+                </p>
+
+                <div class="es-home-catalog-banner__actions">
+                    <a
+                        href="<?php echo esc_url($downloadHref); ?>"
+                        class="es-home-catalog-banner__btn"
+                        <?php echo $hasCatalogFile ? 'target="_blank" rel="noopener noreferrer" download' : ''; ?>
+                    >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
+                        <span><?php echo esc_html($catalogBtnText); ?></span>
+                    </a>
+
+                    <?php if ($catalogNoteText !== '') : ?>
+                        <span class="es-home-catalog-banner__note">
+                            <?php echo esc_html($catalogNoteText); ?>
+                        </span>
+                    <?php endif; ?>
+                </div>
+            </div>
+
+            <div class="es-home-catalog-banner__visual">
+                <a href="<?php echo esc_url($cardHref); ?>" class="es-home-catalog-card">
+                    <div class="es-home-catalog-card__viewport">
+                        <img
+                            src="<?php echo esc_url($cardImgUrl); ?>"
+                            alt="<?php echo esc_attr($catalogCardTitle); ?>"
+                            loading="lazy"
+                            decoding="async"
+                        />
+
+                        <?php if ($catalogNotchText !== '') : ?>
+                            <div class="es-home-catalog-card__notch-dock">
+                                <div class="es-home-catalog-card__notch-pill">
+                                    <svg viewBox="0 0 36 26" preserveAspectRatio="none" aria-hidden="true" class="es-home-catalog-card__fillet es-home-catalog-card__fillet--left">
+                                        <path fill="#ffffff" d="M 36 0 C 18.72 0, 17.28 26, 0 26 L 36 26 Z"></path>
+                                    </svg>
+                                    <svg viewBox="0 0 36 26" preserveAspectRatio="none" aria-hidden="true" class="es-home-catalog-card__fillet es-home-catalog-card__fillet--right">
+                                        <path fill="#ffffff" d="M 0 0 C 17.28 0, 18.72 26, 36 26 L 0 26 Z"></path>
+                                    </svg>
+                                    <span><?php echo esc_html($catalogNotchText); ?></span>
+                                </div>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+
+                    <div class="es-home-catalog-card__cap">
+                        <div>
+                            <strong class="es-home-catalog-card__cap-title"><?php echo esc_html($catalogCardTitle); ?></strong>
+                            <span class="es-home-catalog-card__cap-sub"><?php echo esc_html($catalogCardSub); ?></span>
+                        </div>
+                        <span class="es-home-catalog-card__cap-go" aria-hidden="true">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17V7h10"/><path d="M17 17 7 7"/></svg>
+                        </span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>

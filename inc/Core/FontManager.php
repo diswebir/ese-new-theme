@@ -21,7 +21,7 @@ class FontManager {
     /**
      * Allowed static font weights.
      *
-     * @var array<string, string>
+     * @var array<int|string, string>
      */
     public const STATIC_WEIGHTS = [
         '100' => '100 (Thin)',
@@ -398,9 +398,10 @@ class FontManager {
             }
         } else {
             foreach (array_keys(self::STATIC_WEIGHTS) as $weight) {
-                $savedGroup = self::processUploadedWeightGroup($weight, $files, $fontDir, $slug, $errors);
+                $weightKey  = (string) $weight;
+                $savedGroup = self::processUploadedWeightGroup($weightKey, $files, $fontDir, $slug, $errors);
                 if (!empty($savedGroup)) {
-                    $savedFiles[$weight] = $savedGroup;
+                    $savedFiles[$weightKey] = $savedGroup;
                 }
             }
         }

@@ -73,7 +73,7 @@ class MenuRegistry {
     /**
      * Supported panel widths.
      *
-     * @return array<string, string>
+     * @return array<int|string, string>
      */
     public static function getWidths(): array {
         return [

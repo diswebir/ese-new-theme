@@ -73,9 +73,10 @@ if (!is_array($items) || empty($items)) {
     <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         <?php foreach (array_values($items) as $idx => $item) :
             $imgRaw = $item['image'] ?? '';
+            $imgId  = (is_numeric($imgRaw) && (int) $imgRaw > 0) ? (int) $imgRaw : 0;
             $imgUrl = '';
-            if (is_numeric($imgRaw) && (int) $imgRaw > 0) {
-                $imgUrl = (string) wp_get_attachment_image_url((int) $imgRaw, 'large');
+            if ($imgId > 0) {
+                $imgUrl = (string) wp_get_attachment_image_url($imgId, 'large');
             } elseif (is_string($imgRaw) && trim($imgRaw) !== '') {
                 $imgUrl = trim($imgRaw);
             }
@@ -98,7 +99,18 @@ if (!is_array($items) || empty($items)) {
                                     class="group relative mb-5 block w-full overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-50/70 p-2 text-right transition-all hover:border-emerald-300 hover:shadow-md cursor-pointer"
                                     aria-label="<?php echo esc_attr(sprintf(__('بزرگ‌نمایی تصویر %s', 'erfansanat'), $title)); ?>">
                                 <div class="relative overflow-hidden rounded-xl bg-white">
-                                    <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" class="h-52 w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]" loading="lazy"/>
+                                    <?php
+                                    if (function_exists('es_render_image')) {
+                                        echo es_render_image($imgId, $imgUrl, 'large', [
+                                            'alt'      => $title,
+                                            'class'    => 'h-52 w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]',
+                                            'loading'  => 'lazy',
+                                            'decoding' => 'async',
+                                        ]);
+                                    } else {
+                                    ?>
+                                        <img src="<?php echo esc_url($imgUrl); ?>" alt="<?php echo esc_attr($title); ?>" class="h-52 w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]" loading="lazy" decoding="async"/>
+                                    <?php } ?>
                                     <span class="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded-lg bg-slate-950/75 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-xs opacity-90 group-hover:bg-emerald-700 transition-colors">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path><path d="M11 8v6"></path><path d="M8 11h6"></path></svg>
                                         <span><?php esc_html_e('بزرگ‌نمایی', 'erfansanat'); ?></span>

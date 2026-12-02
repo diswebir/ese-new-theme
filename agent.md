@@ -10,7 +10,7 @@
 | :--- | :--- |
 | **نام قالب (Theme Name)** | `Erfan Sanat` |
 | **اسلاگ / پوشه قالب** | `ese-new-theme` |
-| **نسخه فعلی (Version)** | `2.6.1` (`ERFAN_SANAT_VERSION`) |
+| **نسخه فعلی (Version)** | `2.6.2` (`ERFAN_SANAT_VERSION`) |
 | **نوع قالب** | Classic Custom Theme (Zero-Bloat / Non-Block / بدون صفحه‌ساز) |
 | **نیم‌اسپیس PSR-4** | `ErfanSanat\Theme\` (مپ‌شده به پوشه `inc/`) |
 | **Text Domain** | `erfansanat` (فایل ترجمه: `languages/erfansanat.pot`) |
@@ -37,6 +37,7 @@ ese-new-theme/
 │   ├── home/                  # ۱۵ سکشن صفحه اصلی
 │   ├── about/                 # ۵ سکشن برگه درباره ما
 │   ├── licenses/              # ۵ سکشن برگه مجوزها و افتخارات
+│   ├── faq/                   # ۴ سکشن برگه سوالات متداول
 │   ├── product/               # قطعات صفحه تک‌محصول (gallery, summary, specs-table, faq, reviews)
 │   ├── cards/                 # کارت‌های مشترک (card-product, card-project, card-post)
 │   ├── header/ & footer/      # هدر، مگامنو، مودال سبد خرید، مودال احراز هویت و فوتر
@@ -45,7 +46,7 @@ ese-new-theme/
 ├── inc/                       # هسته شیءگرا (PSR-4: ErfanSanat\Theme\)
 │   ├── Helpers.php            # توابع سراسری: es_opt(), es_option(), es_is_on(), es_rows(), es_clean_phone(), es_fa_num()
 │   ├── Core/                  # Autoloader, Theme, AssetManager, DeBloat, FontManager
-│   ├── Admin/                 # ThemeOptions, OptionsSchema (14 tabs / 500 fields), FieldRenderer, SectionManager, Metaboxes, SubmissionsManager
+│   ├── Admin/                 # ThemeOptions, OptionsSchema (15 tabs / 78 panels / 512 fields / 559 fieldMap / 592 w/ subfields), FieldRenderer, SectionManager (29 sections), Metaboxes, SubmissionsManager
 │   ├── Ajax/                  # CartHandler, FilterHandler, SearchHandler
 │   ├── Forms/                 # FormHandler (فرم‌های تماس، استعلام و استخدام)
 │   ├── Integrations/          # Elementor (سازگاری کامل با Elementor Free & Pro Theme Builder)
@@ -56,7 +57,7 @@ ese-new-theme/
 │   └── WooCommerce/           # ShopManager
 ├── assets/                    # CSS, JS, Fonts (Vazirmatn WOFF2), Images
 ├── languages/                 # فایل POT ترجمه (erfansanat.pot)
-├── tests/                     # ۵۵ سوئیت تست خودکار PHP + اجراکننده (tests/run-all.php) + E2E (tests/e2e/run_e2e.py)
+├── tests/                     # ۶۹ سوئیت تست خودکار PHP + اجراکننده (tests/run-all.php) + E2E (tests/e2e/run_e2e.py)
 ├── docs/                      # مستندات معماری، نقشه راه، گزارش ممیزی و پلن‌ها (docs/plans/)
 ├── agent.md                   # همین فایل دستورالعمل مهندسی
 ├── README.md / CHANGELOG.md / readme.txt

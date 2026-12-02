@@ -88,7 +88,7 @@ class Theme {
      */
     protected function defineConstants(): void {
         if (!defined('ERFAN_SANAT_VERSION')) {
-            define('ERFAN_SANAT_VERSION', '2.6.1');
+            define('ERFAN_SANAT_VERSION', '2.6.2');
         }
         if (!defined('ERFAN_SANAT_DIR')) {
             define('ERFAN_SANAT_DIR', get_template_directory());
@@ -126,6 +126,7 @@ class Theme {
         add_action('wp', [$this, 'unhookSingleProductSummary']);
 
         // Save custom comment/review meta (organization/city & star rating)
+        add_filter('preprocess_comment', [$this, 'normalizeProductCommentType']);
         add_action('comment_post', [$this, 'saveCommentCustomMeta']);
         add_filter('comment_form_default_fields', [$this, 'removeCommentWebsiteField']);
         add_filter('get_comment_author_link', [$this, 'stripCommentAuthorUrl'], 10, 2);
@@ -173,6 +174,20 @@ class Theme {
     }
 
     /**
+     * Ensure comments submitted on WooCommerce products are stored as 'review' type.
+     *
+     * @param array<string, mixed> $commentdata
+     * @return array<string, mixed>
+     */
+    public function normalizeProductCommentType(array $commentdata): array {
+        $postId = isset($commentdata['comment_post_ID']) ? (int) $commentdata['comment_post_ID'] : 0;
+        if ($postId > 0 && get_post_type($postId) === 'product' && empty($commentdata['comment_parent'])) {
+            $commentdata['comment_type'] = 'review';
+        }
+        return $commentdata;
+    }
+
+    /**
      * Save custom comment/review meta fields (rating for posts/products/projects, comment_org for products).
      *
      * @param int $commentId
@@ -182,7 +197,8 @@ class Theme {
         if (!$comment) {
             return;
         }
-        $postType = get_post_type((int) $comment->comment_post_ID);
+        $postId   = (int) $comment->comment_post_ID;
+        $postType = get_post_type($postId);
         if (!in_array($postType, ['product', 'post', 'projects'], true)) {
             return;
         }
@@ -196,6 +212,14 @@ class Theme {
             $rating = (int) $_POST['rating'];
             if ($rating >= 1 && $rating <= 5) {
                 update_comment_meta($commentId, 'rating', $rating);
+                if ($postType === 'product') {
+                    if (class_exists('\WC_Comments') && method_exists('\WC_Comments', 'clear_transients')) {
+                        \WC_Comments::clear_transients($postId);
+                    }
+                    if (function_exists('wc_delete_product_transients')) {
+                        wc_delete_product_transients($postId);
+                    }
+                }
             }
         }
     }

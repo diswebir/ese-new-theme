@@ -4,7 +4,7 @@ Tags: rtl-language-support, custom-colors, custom-menu, featured-images, threade
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 2.6.1
+Stable tag: 2.6.2
 License: GNU General Public License v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,7 +21,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 * جستجوی زنده ایمن و فیلترهای هوشمند ایجکس با جاوااسکریپت بومی و بدون خطر XSS.
 * سیستم داده‌های ساختاریافته Google Schema (JSON-LD) یکپارچه با پشتیبانی از @graph.
 * مدیریت پیشرفته متاهای سئو، OpenGraph و کارت‌های توییتر بدون تداخل با افزونه‌های سئو.
-* پنل تنظیمات پیشرفته با ۱۴ تب، ۵۰۰ فیلد داینامیک، کلیدهای میانبر (Ctrl+S) و درون‌ریزی/برون‌بری JSON.
+* پنل تنظیمات پیشرفته با ۱۵ تب، ۷۸ پنل، ۵۱۲ فیلد سطح بالا (۵۵۹ کلید قابل ذخیره و ۵۹۲ مورد با احتساب زیرفیلدهای ریپیتر)، کلیدهای میانبر (Ctrl+S) و درون‌ریزی/برون‌بری JSON.
 * پشتیبانی کامل از زبان‌های راست‌به‌چپ (RTL) و اعداد فارسی.
 * سازگاری کامل اختیاری با افزونه Elementor و Elementor Pro Theme Builder (بدون هیچ‌گونه وابستگی اجباری).
 
@@ -41,6 +41,12 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 پوسته از هندلر اختصاصی AJAX (CartHandler) همراه با فیلتر woocommerce_add_to_cart_fragments استفاده می‌کند تا تغییرات سبد خرید، مودال و نشان‌ها را بدون نیاز به رفرش صفحه به‌روزرسانی کند.
 
 == Changelog ==
+
+= 2.6.2 =
+* راه‌اندازی خط تولید قابل بازتولید Tailwind CSS v4 (`npm run build:css` / `check:css`) و هم‌ترازی تمپلیت‌های سبد خرید و ویرایش حساب با WooCommerce 11.3.
+* پیاده‌سازی `es_render_image()` با خروجی `srcset`/`sizes` در کارت‌ها، گالری محصول، هیرو و صفحات داخلی؛ افزودن هوک‌های ابطال کش موجودی به `FilterHandler`.
+* سخت‌سازی تشخیص IP کلاینت (`es_get_client_ip`) با پشتیبانی از Cloudflare/Reverse Proxy (`ES_TRUST_PROXY_HEADERS`)، حذف `extract()` در `SectionManager` و افزودن `<main id="main-content">` به `front-page.php`.
+* تکمیل زنجیره ابزارهای QA (`phpstan`، `phpcs` و تست‌های رفتاری `AuditHardeningTest`) به همراه اسلایدر جدید خدمات، برگه ماژولار سوالات متداول و کارت CTA محصولات ویژه.
 
 = Unreleased =
 * بازطراحی کامل سکشن خدمات صفحه اصلی به اسلایدر تعاملی «لایت پریمیوم» (تب‌های خدمات + پیش‌نمایش تصویری با اسلاید خودکار و توقف با هاور) با کنترل کامل محتوا از پنل ادمین: فیلد تکرارشونده خدمات (عنوان، آیکون، توضیح، تصویر)، کلید اسلاید خودکار و سرعت آن.

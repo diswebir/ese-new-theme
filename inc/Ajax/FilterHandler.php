@@ -11,8 +11,10 @@ defined('ABSPATH') || exit;
 
 class FilterHandler {
 
+    private const PRODUCT_INDEX_TRANSIENT = 'es_prod_flt_idx_v1';
+
     /**
-     * Initialize AJAX filter hooks.
+     * Initialize AJAX filter hooks and index invalidation listeners.
      */
     public static function init(): void {
         $instance = new self();
@@ -21,6 +23,37 @@ class FilterHandler {
 
         add_action('wp_ajax_es_filter_projects', [$instance, 'filterProjects']);
         add_action('wp_ajax_nopriv_es_filter_projects', [$instance, 'filterProjects']);
+
+        add_action('save_post_product', [self::class, 'invalidateProductIndex']);
+        add_action('woocommerce_update_product', [self::class, 'invalidateProductIndex']);
+        add_action('woocommerce_delete_product', [self::class, 'invalidateProductIndex']);
+        add_action('woocommerce_product_set_stock', [self::class, 'invalidateProductIndex']);
+        add_action('woocommerce_variation_set_stock', [self::class, 'invalidateProductIndex']);
+        add_action('woocommerce_product_set_stock_status', [self::class, 'invalidateProductIndex']);
+        add_action('woocommerce_variation_set_stock_status', [self::class, 'invalidateProductIndex']);
+        add_action('deleted_post', [self::class, 'invalidateProductIndexOnPostChange']);
+        add_action('trashed_post', [self::class, 'invalidateProductIndexOnPostChange']);
+        add_action('untrashed_post', [self::class, 'invalidateProductIndexOnPostChange']);
+        add_action('edited_product_cat', [self::class, 'invalidateProductIndex']);
+        add_action('update_option_ese_theme_options', [self::class, 'invalidateProductIndex']);
+    }
+
+    /**
+     * Clear cached product filter index.
+     */
+    public static function invalidateProductIndex(mixed ...$unused): void {
+        if (function_exists('delete_transient')) {
+            delete_transient(self::PRODUCT_INDEX_TRANSIENT);
+        }
+    }
+
+    /**
+     * Invalidate index only when a product post is deleted/trashed/untrashed.
+     */
+    public static function invalidateProductIndexOnPostChange(int $postId): void {
+        if ($postId > 0 && function_exists('get_post_type') && get_post_type($postId) === 'product') {
+            self::invalidateProductIndex();
+        }
     }
 
     /**
@@ -32,7 +65,9 @@ class FilterHandler {
             wp_send_json_error(['message' => __('نشست امنیتی نامعتبر است. لطفاً صفحه را نوسازی کنید.', 'erfansanat')], 403);
         }
 
-        $ip = sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? ''));
+        $ip = function_exists('es_get_client_ip')
+            ? es_get_client_ip()
+            : sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? ''));
         $rateKey = 'es_flt_rl_' . md5($ip);
         $hits = (int) get_transient($rateKey);
         if ($hits >= 60) {
@@ -120,15 +155,63 @@ class FilterHandler {
         );
 
         return [
-            'id'          => $productId,
-            'purchasable' => $isPurchasable,
-            'price'       => $numericPrice,
-            'ip'          => strtoupper($cleanIp),
-            'voltage'     => strtoupper($cleanVoltage),
-            'rating'      => $avgRating,
-            'views'       => $views,
-            'search_text' => mb_strtolower($searchText, 'UTF-8'),
+            'id'              => $productId,
+            'purchasable_raw' => $isPurchasable,
+            'purchasable'     => $isPurchasable,
+            'price'           => $numericPrice,
+            'ip'              => strtoupper($cleanIp),
+            'voltage'         => strtoupper($cleanVoltage),
+            'rating'          => $avgRating,
+            'views'           => $views,
+            'search_text'     => mb_strtolower($searchText, 'UTF-8'),
         ];
+    }
+
+    /**
+     * Load or build lightweight product filter index with batched cache priming.
+     *
+     * @param array<int, int|string> $candidateIds
+     * @param bool                   $isCatalogMode
+     * @return array<int, array<string, mixed>>
+     */
+    protected function getIndexedProductsMeta(array $candidateIds, bool $isCatalogMode): array {
+        $cached = function_exists('get_transient') ? get_transient(self::PRODUCT_INDEX_TRANSIENT) : false;
+        $index  = is_array($cached) ? $cached : [];
+
+        $missingIds = [];
+        foreach ($candidateIds as $rawId) {
+            $pid = (int) $rawId;
+            if ($pid > 0 && !isset($index[$pid])) {
+                $missingIds[] = $pid;
+            }
+        }
+
+        if (!empty($missingIds)) {
+            if (function_exists('_prime_post_caches')) {
+                _prime_post_caches($missingIds, true, true);
+            }
+            foreach ($missingIds as $pid) {
+                // Build raw record independent of catalog mode so one cache serves all modes.
+                $index[$pid] = $this->extractProductFilterMeta($pid, false);
+            }
+            if (function_exists('set_transient')) {
+                set_transient(self::PRODUCT_INDEX_TRANSIENT, $index, 12 * HOUR_IN_SECONDS);
+            }
+        }
+
+        $resolved = [];
+        foreach ($candidateIds as $rawId) {
+            $pid = (int) $rawId;
+            if ($pid <= 0 || !isset($index[$pid])) {
+                continue;
+            }
+            $row                = $index[$pid];
+            $rawPurchasable     = (bool) ($row['purchasable_raw'] ?? $row['purchasable'] ?? false);
+            $row['purchasable'] = !$isCatalogMode && $rawPurchasable;
+            $resolved[]         = $row;
+        }
+
+        return $resolved;
     }
 
     /**
@@ -256,61 +339,93 @@ class FilterHandler {
             $queryArgs['meta_query'] = $metaQuery;
         }
 
-        $candidateIds = get_posts($queryArgs);
         $isCatalogMode = function_exists('es_is_on') ? es_is_on('shop_catalog_mode', false) : false;
         $searchLower   = $search !== '' ? mb_strtolower($search, 'UTF-8') : '';
+        $hasPhpFilters = ($purchaseMode !== 'all'
+            || $maxPrice > 0
+            || ($ipFilter !== '' && $ipFilter !== 'ALL')
+            || ($voltageFilter !== '' && $voltageFilter !== 'ALL')
+            || $searchLower !== ''
+            || $sort !== 'default');
 
-        $matchedItems = [];
-        foreach ($candidateIds as $pid) {
-            $meta = $this->extractProductFilterMeta((int) $pid, $isCatalogMode);
+        // Fast path: pure SQL pagination when no attribute/search/price/sort filtering is active
+        if (!$hasPhpFilters) {
+            $pagedQueryArgs                   = $queryArgs;
+            $pagedQueryArgs['posts_per_page'] = $perPage;
+            $pagedQueryArgs['paged']          = $paged;
+            $pagedQueryArgs['no_found_rows']  = false;
+            $pagedQuery                       = new \WP_Query($pagedQueryArgs);
 
-            if ($purchaseMode === 'online' && !$meta['purchasable']) {
-                continue;
-            }
-            if ($purchaseMode === 'inquiry' && $meta['purchasable']) {
-                continue;
-            }
-            if ($maxPrice > 0 && (!$meta['purchasable'] || $meta['price'] > $maxPrice)) {
-                continue;
-            }
-            if ($ipFilter !== '' && $ipFilter !== 'ALL' && !str_contains($meta['ip'], $ipFilter)) {
-                continue;
-            }
-            if ($voltageFilter !== '' && $voltageFilter !== 'ALL' && !str_contains($meta['voltage'], $voltageFilter)) {
-                continue;
-            }
-            if ($searchLower !== '' && mb_strpos($meta['search_text'], $searchLower, 0, 'UTF-8') === false) {
-                continue;
+            $totalFound = (int) $pagedQuery->found_posts;
+            $maxPages   = (int) $pagedQuery->max_num_pages;
+            $safePage   = $maxPages > 0 ? min($paged, $maxPages) : 1;
+
+            if ($safePage !== $paged && $maxPages > 0) {
+                $pagedQueryArgs['paged'] = $safePage;
+                $pagedQuery              = new \WP_Query($pagedQueryArgs);
             }
 
-            $matchedItems[] = $meta;
+            $pageSlice = array_map(
+                static fn($pid): array => ['id' => (int) $pid],
+                (array) $pagedQuery->posts
+            );
+        } else {
+            $queryArgs['no_found_rows']          = true;
+            $queryArgs['update_post_meta_cache'] = false;
+            $queryArgs['update_post_term_cache'] = false;
+            $candidateIds                        = get_posts($queryArgs);
+            $indexedItems                        = $this->getIndexedProductsMeta((array) $candidateIds, $isCatalogMode);
+
+            $matchedItems = [];
+            foreach ($indexedItems as $meta) {
+                if ($purchaseMode === 'online' && !$meta['purchasable']) {
+                    continue;
+                }
+                if ($purchaseMode === 'inquiry' && $meta['purchasable']) {
+                    continue;
+                }
+                if ($maxPrice > 0 && (!$meta['purchasable'] || $meta['price'] > $maxPrice)) {
+                    continue;
+                }
+                if ($ipFilter !== '' && $ipFilter !== 'ALL' && !str_contains((string) $meta['ip'], $ipFilter)) {
+                    continue;
+                }
+                if ($voltageFilter !== '' && $voltageFilter !== 'ALL' && !str_contains((string) $meta['voltage'], $voltageFilter)) {
+                    continue;
+                }
+                if ($searchLower !== '' && mb_strpos((string) $meta['search_text'], $searchLower, 0, 'UTF-8') === false) {
+                    continue;
+                }
+
+                $matchedItems[] = $meta;
+            }
+
+            if ($sort !== 'default') {
+                usort($matchedItems, static function (array $a, array $b) use ($sort): int {
+                    if ($sort === 'price-asc') {
+                        $pA = $a['price'] > 0 ? $a['price'] : PHP_INT_MAX;
+                        $pB = $b['price'] > 0 ? $b['price'] : PHP_INT_MAX;
+                        return $pA <=> $pB;
+                    }
+                    if ($sort === 'price-desc') {
+                        return $b['price'] <=> $a['price'];
+                    }
+                    if ($sort === 'rating') {
+                        return $b['rating'] <=> $a['rating'];
+                    }
+                    if ($sort === 'popular') {
+                        return $b['views'] <=> $a['views'];
+                    }
+                    return 0;
+                });
+            }
+
+            $totalFound = count($matchedItems);
+            $maxPages   = $totalFound > 0 ? (int) ceil($totalFound / $perPage) : 0;
+            $safePage   = $maxPages > 0 ? min($paged, $maxPages) : 1;
+            $offset     = ($safePage - 1) * $perPage;
+            $pageSlice  = array_slice($matchedItems, $offset, $perPage);
         }
-
-        if ($sort !== 'default') {
-            usort($matchedItems, static function (array $a, array $b) use ($sort): int {
-                if ($sort === 'price-asc') {
-                    $pA = $a['price'] > 0 ? $a['price'] : PHP_INT_MAX;
-                    $pB = $b['price'] > 0 ? $b['price'] : PHP_INT_MAX;
-                    return $pA <=> $pB;
-                }
-                if ($sort === 'price-desc') {
-                    return $b['price'] <=> $a['price'];
-                }
-                if ($sort === 'rating') {
-                    return $b['rating'] <=> $a['rating'];
-                }
-                if ($sort === 'popular') {
-                    return $b['views'] <=> $a['views'];
-                }
-                return 0;
-            });
-        }
-
-        $totalFound = count($matchedItems);
-        $maxPages   = $totalFound > 0 ? (int) ceil($totalFound / $perPage) : 0;
-        $safePage   = $maxPages > 0 ? min($paged, $maxPages) : 1;
-        $offset     = ($safePage - 1) * $perPage;
-        $pageSlice  = array_slice($matchedItems, $offset, $perPage);
 
         $html = '';
         if (!empty($pageSlice)) {

@@ -243,7 +243,7 @@ while (have_posts()) :
 
         <?php if (!function_exists('es_is_on') || es_is_on('spr_stats_enabled', true)) : ?>
         <!-- 4-Column Metric Stat Strip below Hero -->
-        <div class="relative z-20 bg-white py-8">
+        <div class="relative z-20 py-8">
             <div class="mx-auto max-w-7xl px-5 lg:px-8">
                 <div class="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-emerald-100 bg-emerald-100 shadow-[0_24px_50px_-24px_rgba(0,80,40,0.25)] lg:grid-cols-4">
                     <!-- Stat 1: Location -->
@@ -352,7 +352,7 @@ while (have_posts()) :
                         <span class="h-7 w-1.5 rounded-full bg-gradient-to-b from-emerald-500 to-emerald-700"></span>
                         <?php esc_html_e('معرفی و شرح اجرای پروژه', 'erfansanat'); ?>
                     </h2>
-                    <div class="space-y-4 text-[15px] leading-9 text-slate-700 lg:text-[15.5px] lg:leading-[2.3]">
+                    <div class="ese-project-prose space-y-4 text-[15px] leading-9 text-slate-700 lg:text-[15.5px] lg:leading-[2.3]">
                         <?php
                         $content = get_the_content();
                         if (!empty(trim($content))) {
@@ -779,13 +779,13 @@ while (have_posts()) :
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-6 w-6"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
         <button type="button" class="absolute top-1/2 start-4 -translate-y-1/2 z-20 flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-emerald-600 cursor-pointer ese-lightbox-prev" aria-label="<?php esc_attr_e('قبلی', 'erfansanat'); ?>">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-6 w-6"><path d="m15 18-6-6 6-6"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6"><path d="m9 18 6-6-6-6"/></svg>
         </button>
         <button type="button" class="absolute top-1/2 end-4 -translate-y-1/2 z-20 flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-emerald-600 cursor-pointer ese-lightbox-next" aria-label="<?php esc_attr_e('بعدی', 'erfansanat'); ?>">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-6 w-6"><path d="m9 18 6-6-6-6"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6"><path d="m15 18-6-6 6-6"/></svg>
         </button>
         <div class="relative z-10 max-h-[85vh] max-w-[90vw] p-2">
-            <img id="ese-lightbox-img" src="" alt="<?php the_title_attribute(); ?>" class="max-h-[85vh] max-w-full rounded-2xl object-contain shadow-2xl transition-all duration-200" />
+            <img id="ese-lightbox-img" src="" alt="<?php the_title_attribute(); ?>" class="ese-lightbox-stage-img max-h-[85vh] max-w-full rounded-2xl object-contain shadow-2xl" />
         </div>
         <div class="absolute bottom-5 inset-x-0 z-20 text-center font-mono text-sm font-bold text-white/80 ese-lightbox-counter"></div>
     </div>
@@ -812,10 +812,44 @@ while (have_posts()) :
         const prevBtn = document.querySelector('.ese-lightbox-prev');
         const nextBtn = document.querySelector('.ese-lightbox-next');
 
-        function updateMainImage(index) {
+        function animateImageSwap(imgEl, nextSrc, dir) {
+            if (!imgEl || !nextSrc) return;
+            var shift = dir > 0 ? '-26px' : (dir < 0 ? '26px' : '0px');
+            var enterShift = dir > 0 ? '26px' : (dir < 0 ? '-26px' : '0px');
+            var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (reduceMotion) {
+                imgEl.src = nextSrc;
+                return;
+            }
+            imgEl.style.transition = 'opacity 170ms cubic-bezier(0.4, 0, 1, 1), transform 170ms cubic-bezier(0.4, 0, 1, 1), filter 170ms ease';
+            imgEl.style.opacity = '0';
+            imgEl.style.transform = 'translateX(' + shift + ') scale(0.96)';
+            imgEl.style.filter = 'blur(4px)';
+
+            clearTimeout(imgEl._esSwapTimer);
+            imgEl._esSwapTimer = setTimeout(function () {
+                imgEl.src = nextSrc;
+                imgEl.style.transition = 'none';
+                imgEl.style.transform = 'translateX(' + enterShift + ') scale(0.96)';
+                imgEl.style.filter = 'blur(4px)';
+                void imgEl.offsetWidth;
+                imgEl.style.transition = 'opacity 320ms cubic-bezier(0.22, 1, 0.36, 1), transform 340ms cubic-bezier(0.22, 1, 0.36, 1), filter 320ms ease';
+                imgEl.style.opacity = '1';
+                imgEl.style.transform = 'translateX(0) scale(1)';
+                imgEl.style.filter = 'blur(0px)';
+            }, 150);
+        }
+
+        function updateMainImage(index, dir) {
             if (!galleryUrls.length) return;
             currentIndex = (index + galleryUrls.length) % galleryUrls.length;
-            if (mainImg) mainImg.src = galleryUrls[currentIndex];
+            if (mainImg) {
+                if (typeof dir === 'number' && dir !== 0) {
+                    animateImageSwap(mainImg, galleryUrls[currentIndex], dir);
+                } else {
+                    mainImg.src = galleryUrls[currentIndex];
+                }
+            }
             if (sliderCounter) sliderCounter.textContent = (currentIndex + 1) + ' / ' + galleryUrls.length;
 
             thumbBtns.forEach((btn, idx) => {
@@ -829,17 +863,26 @@ while (have_posts()) :
             });
         }
 
-        function updateLightbox(index) {
+        function updateLightbox(index, dir) {
             if (!galleryUrls.length) return;
             currentIndex = (index + galleryUrls.length) % galleryUrls.length;
-            if (lightboxImg) lightboxImg.src = galleryUrls[currentIndex];
+            if (lightboxImg) {
+                if (typeof dir === 'number' && dir !== 0) {
+                    animateImageSwap(lightboxImg, galleryUrls[currentIndex], dir);
+                } else {
+                    lightboxImg.style.opacity = '1';
+                    lightboxImg.style.transform = 'translateX(0) scale(1)';
+                    lightboxImg.style.filter = 'blur(0px)';
+                    lightboxImg.src = galleryUrls[currentIndex];
+                }
+            }
             if (lightboxCounter) lightboxCounter.textContent = (currentIndex + 1) + ' از ' + galleryUrls.length;
-            updateMainImage(currentIndex);
+            updateMainImage(currentIndex, 0);
         }
 
         function openLightbox(index) {
             if (!lightbox) return;
-            updateLightbox(index);
+            updateLightbox(index, 0);
             lightbox.classList.remove('hidden');
             lightbox.classList.add('flex');
             document.body.style.overflow = 'hidden';
@@ -855,13 +898,13 @@ while (have_posts()) :
         if (sliderPrev) {
             sliderPrev.addEventListener('click', (e) => {
                 e.stopPropagation();
-                updateMainImage(currentIndex - 1);
+                updateMainImage(currentIndex - 1, -1);
             });
         }
         if (sliderNext) {
             sliderNext.addEventListener('click', (e) => {
                 e.stopPropagation();
-                updateMainImage(currentIndex + 1);
+                updateMainImage(currentIndex + 1, 1);
             });
         }
 
@@ -880,20 +923,21 @@ while (have_posts()) :
 
         thumbBtns.forEach((btn, idx) => {
             btn.addEventListener('click', function() {
-                updateMainImage(idx);
+                var dir = idx > currentIndex ? 1 : (idx < currentIndex ? -1 : 0);
+                updateMainImage(idx, dir);
             });
         });
 
         if (closeBtn) closeBtn.addEventListener('click', closeLightbox);
         if (overlay) overlay.addEventListener('click', closeLightbox);
-        if (prevBtn) prevBtn.addEventListener('click', () => updateLightbox(currentIndex - 1));
-        if (nextBtn) nextBtn.addEventListener('click', () => updateLightbox(currentIndex + 1));
+        if (prevBtn) prevBtn.addEventListener('click', () => updateLightbox(currentIndex - 1, -1));
+        if (nextBtn) nextBtn.addEventListener('click', () => updateLightbox(currentIndex + 1, 1));
 
         document.addEventListener('keydown', function(e) {
             if (!lightbox || lightbox.classList.contains('hidden')) return;
             if (e.key === 'Escape') closeLightbox();
-            if (e.key === 'ArrowRight' || e.key === 'ArrowUp') updateLightbox(currentIndex + 1);
-            if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') updateLightbox(currentIndex - 1);
+            if (e.key === 'ArrowRight' || e.key === 'ArrowUp') updateLightbox(currentIndex - 1, -1);
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') updateLightbox(currentIndex + 1, 1);
         });
 
         // Sidebar Single-Row Auto-Sliding Features (5 items)

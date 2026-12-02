@@ -72,6 +72,7 @@ $esIsCanvas = function_exists('is_page_template') && is_page_template('elementor
 ?>
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
+<a class="es-skip-link screen-reader-text" href="#main-content"><?php esc_html_e('پرش به محتوای اصلی', 'erfansanat'); ?></a>
 
 <div id="root">
     <div id="site-wrapper" class="relative min-h-screen overflow-x-clip selection:bg-emerald-600 selection:text-white">

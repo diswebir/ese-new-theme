@@ -351,9 +351,12 @@ class SchemaManager {
         $desc    = wp_strip_all_tags(strip_shortcodes($rawDesc));
         $desc    = trim(preg_replace('/\s+/', ' ', $desc));
 
+        $permalink = get_permalink($product->get_id());
         $schema = [
             '@type'       => 'Product',
-            '@id'         => get_permalink($product->get_id()) . '#product',
+            '@id'         => $permalink . '#product',
+            'url'         => $permalink,
+            'inLanguage'  => 'fa-IR',
             'name'        => $product->get_name(),
             'description' => $desc,
             'sku'         => $product->get_sku() ?: (string) $product->get_id(),
@@ -362,6 +365,11 @@ class SchemaManager {
                 'name'  => $orgName,
             ],
         ];
+
+        $catTerms = get_the_terms($product->get_id(), 'product_cat');
+        if (!empty($catTerms) && !is_wp_error($catTerms)) {
+            $schema['category'] = $catTerms[0]->name;
+        }
 
         if (!empty($image)) {
             $schema['image'] = [$image];
@@ -389,12 +397,14 @@ class SchemaManager {
                     $children = $product->get_children();
                     $schema['offers'] = [
                         '@type'         => 'AggregateOffer',
-                        'url'           => get_permalink($product->get_id()),
+                        'url'           => $permalink,
                         'priceCurrency' => $currency,
                         'lowPrice'      => (string) $minPrice,
                         'highPrice'     => (string) ($maxPrice ?: $minPrice),
                         'offerCount'    => count($children) ?: 1,
                         'availability'  => $product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+                        'itemCondition' => 'https://schema.org/NewCondition',
+                        'seller'        => ['@id' => home_url('/#organization')],
                     ];
                 }
             } else {
@@ -402,24 +412,93 @@ class SchemaManager {
                 if ($price !== '' && $price !== false && (float) $price > 0) {
                     $schema['offers'] = [
                         '@type'         => 'Offer',
-                        'url'           => get_permalink($product->get_id()),
+                        'url'           => $permalink,
                         'priceCurrency' => $currency,
                         'price'         => (string) $price,
                         'availability'  => $product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+                        'itemCondition' => 'https://schema.org/NewCondition',
+                        'seller'        => ['@id' => home_url('/#organization')],
                     ];
                 }
             }
         }
 
-        // Append aggregateRating only when genuine reviews exist
-        if ($product->get_rating_count() > 0) {
+        // Collect genuine approved comments/reviews so visible counts & JSON-LD match
+        $approvedComments = get_comments([
+            'post_id' => $product->get_id(),
+            'status'  => 'approve',
+            'number'  => 20,
+            'orderby' => 'comment_date_gmt',
+            'order'   => 'DESC',
+        ]);
+
+        $reviewNodes   = [];
+        $ratedSum      = 0;
+        $ratedCountRaw = 0;
+
+        if (!empty($approvedComments)) {
+            foreach ($approvedComments as $commentObj) {
+                $cRating = (int) get_comment_meta((int) $commentObj->comment_ID, 'rating', true);
+                if ($cRating >= 1 && $cRating <= 5) {
+                    $ratedSum += $cRating;
+                    $ratedCountRaw++;
+                }
+
+                $body = trim(preg_replace('/\s+/', ' ', wp_strip_all_tags((string) $commentObj->comment_content)));
+                if ($body === '') {
+                    continue;
+                }
+
+                $authorName = trim((string) $commentObj->comment_author) ?: 'خریدار محصول';
+                $reviewNode = [
+                    '@type'         => 'Review',
+                    '@id'           => $permalink . '#review-' . (int) $commentObj->comment_ID,
+                    'author'        => [
+                        '@type' => 'Person',
+                        'name'  => $authorName,
+                    ],
+                    'datePublished' => get_comment_date('c', $commentObj),
+                    'reviewBody'    => $body,
+                ];
+
+                if ($cRating >= 1 && $cRating <= 5) {
+                    $reviewNode['reviewRating'] = [
+                        '@type'       => 'Rating',
+                        'ratingValue' => (string) $cRating,
+                        'bestRating'  => '5',
+                        'worstRating' => '1',
+                    ];
+                }
+
+                $reviewNodes[] = $reviewNode;
+                if (count($reviewNodes) >= 10) {
+                    break;
+                }
+            }
+        }
+
+        $wcRatingCount = (int) $product->get_rating_count();
+        $wcAvgRating   = (float) $product->get_average_rating();
+
+        $finalRatingCount = $wcRatingCount > 0 ? $wcRatingCount : $ratedCountRaw;
+        $finalAvgRating   = $wcRatingCount > 0 && $wcAvgRating > 0
+            ? $wcAvgRating
+            : ($ratedCountRaw > 0 ? ($ratedSum / $ratedCountRaw) : 0.0);
+
+        // Append aggregateRating & review array only when genuine ratings/reviews exist
+        if ($finalRatingCount > 0 && $finalAvgRating > 0) {
             $schema['aggregateRating'] = [
                 '@type'       => 'AggregateRating',
-                'ratingValue' => number_format((float) $product->get_average_rating(), 1),
-                'reviewCount' => $product->get_rating_count(),
+                'ratingValue' => number_format($finalAvgRating, 1, '.', ''),
+                'ratingCount' => $finalRatingCount,
+                'reviewCount' => max($finalRatingCount, count($reviewNodes)),
                 'bestRating'  => '5',
                 'worstRating' => '1',
             ];
+        }
+
+        if (!empty($reviewNodes)) {
+            $schema['review'] = $reviewNodes;
         }
 
         return $schema;

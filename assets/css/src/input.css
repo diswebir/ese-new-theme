@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+@source "../../../*.php";
+@source "../../../inc/**/*.php";
+@source "../../../page-templates/**/*.php";
+@source "../../../template-parts/**/*.php";
+@source "../../../woocommerce/**/*.php";
+@source "../../../assets/js/**/*.js";
+
+@theme {
+    --font-sans: "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
+    --font-mono: "Vazirmatn", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --breakpoint-xs: 30rem;
+    --container-7xl: 1300px;
+    --animate-marquee: marquee 95s linear infinite;
+    --animate-marquee-reverse: marquee-reverse 95s linear infinite;
+    --animate-float: float 7s ease-in-out infinite;
+    --animate-spin-slow: spin 18s linear infinite;
+}

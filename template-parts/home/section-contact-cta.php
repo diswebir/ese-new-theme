@@ -20,9 +20,9 @@ $consultDesc    = es_opt('consult_desc', __('واحد مهندسی فروش عر
 $consultBtnText = es_opt('consult_btn_text', __('درخواست پیش‌فاکتور رسمی ستاد', 'erfansanat'));
 $consultBtnUrl  = es_opt('consult_btn_url', '') ?: es_get_page_url('contact');
 ?>
-<section id="contact" class="relative scroll-mt-24 px-4 pt-10 pb-6 sm:px-6 sm:pt-14 sm:pb-8 lg:px-8">
-    <div class="mx-auto max-w-[1300px] overflow-hidden rounded-3xl border border-slate-200/85 bg-white p-6 shadow-xs sm:p-10 lg:p-12">
-        <div class="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
+<section id="contact" class="relative scroll-mt-24 px-5 pt-8 pb-6 sm:pt-10 sm:pb-8 lg:px-8">
+    <div class="mx-auto max-w-7xl overflow-hidden rounded-3xl border border-slate-200/85 bg-white p-5 shadow-xs sm:p-7 lg:p-8">
+        <div class="grid items-center gap-6 lg:grid-cols-12 lg:gap-8">
             <!-- Col 7: Text Content & CTAs -->
             <div class="flex flex-col items-start gap-4 lg:col-span-7">
                 <div custom="0">

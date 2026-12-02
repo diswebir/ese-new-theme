@@ -457,7 +457,8 @@ class MegaMenuWalker extends \Walker_Nav_Menu {
     protected function renderFeaturedCardsPanel(string $panelKey, array $node, array $opts): string {
         $meta       = $node['meta'];
         $item       = $node['item'];
-        $widthClass = $this->getWidthClass($meta['width'] !== 'default' ? $meta['width'] : '740', $opts['default_width']);
+        $panelWidth = ($meta['width'] !== 'default' && $meta['width'] !== '740') ? $meta['width'] : '860';
+        $widthClass = $this->getWidthClass($panelWidth, $opts['default_width']);
         $animClass  = $this->getAnimClasses($opts['animation']);
 
         $promoBadge = $meta['promo_badge'] !== '' ? $meta['promo_badge'] : __('معرفی سازمان', 'erfansanat');
@@ -486,11 +487,11 @@ class MegaMenuWalker extends \Walker_Nav_Menu {
                 : MenuRegistry::renderIcon('file-check-2', 'h-4 w-4');
             $sub   = $cMeta['subtitle'] !== '' ? $cMeta['subtitle'] : (string) ($cItem->description ?? '');
             $subHtml = ($opts['show_descriptions'] && $sub !== '')
-                ? '<div class="mt-0.5 line-clamp-1 text-[10px] font-medium text-slate-500">' . esc_html($sub) . '</div>'
+                ? '<div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500">' . esc_html($sub) . '</div>'
                 : '';
 
             $cardsHtml .= sprintf(
-                '<a href="%s" class="group/corp flex items-start gap-2.5 rounded-2xl border p-2.5 transition-all border-slate-100 bg-slate-50/50 text-slate-800 hover:border-emerald-200 hover:bg-white hover:shadow-2xs"><span class="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl border border-emerald-100 bg-white text-emerald-700 transition-colors group-hover/corp:bg-emerald-700 group-hover/corp:text-white">%s</span><div class="min-w-0 flex-1"><div class="truncate text-xs font-extrabold text-slate-900 group-hover/corp:text-emerald-800">%s</div>%s</div></a>',
+                '<a href="%s" class="group/corp flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 px-3 py-2.5 text-slate-800 transition-all duration-150 hover:border-emerald-300/80 hover:bg-white hover:shadow-xs"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-emerald-200/70 bg-white text-emerald-700 shadow-2xs transition-colors duration-150 group-hover/corp:border-emerald-700 group-hover/corp:bg-emerald-700 group-hover/corp:text-white">%s</span><div class="min-w-0 flex-1 text-right"><div class="text-[12px] font-extrabold leading-5 text-slate-800 transition-colors group-hover/corp:text-emerald-800">%s</div>%s</div></a>',
                 esc_url((string) ($cItem->url ?? '#')),
                 $icon,
                 esc_html((string) ($cItem->title ?? '')),
@@ -502,7 +503,7 @@ class MegaMenuWalker extends \Walker_Nav_Menu {
         $panelMeta  = $meta['panel_meta'] !== '' ? '<span class="font-mono text-[10px] font-bold text-emerald-700">' . esc_html($meta['panel_meta']) . '</span>' : '';
 
         return sprintf(
-            '<div data-desktop-mega-panel="%s" class="absolute inset-x-4 top-full z-50 mx-auto %s pt-2.5 lg:inset-x-8 %s"><div class="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-[0_24px_60px_-18px_rgba(15,23,42,0.22)]"><div class="grid grid-cols-12"><div class="col-span-5 flex flex-col justify-between border-l border-slate-100 bg-gradient-to-b from-emerald-50/75 via-emerald-50/30 to-slate-50/60 p-5"><div><div class="inline-flex items-center gap-2 rounded-xl border border-emerald-200/80 bg-white px-3 py-1 text-[10.5px] font-black text-emerald-800 shadow-2xs"><span class="h-2 w-2 rounded-full bg-emerald-600"></span><span>%s</span></div><div class="mt-3.5 text-sm font-black text-slate-900">%s</div>%s%s</div><div class="mt-4 border-t border-emerald-100/80 pt-3"><a href="%s" class="inline-flex w-full items-center justify-between rounded-xl bg-emerald-700 px-3.5 py-2.5 text-xs font-extrabold text-white transition-colors hover:bg-emerald-800"><span>%s</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left h-3.5 w-3.5" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg></a></div></div><div class="col-span-7 p-4"><div class="mb-2.5 flex items-center justify-between border-b border-slate-100 px-1 pb-2"><span class="text-[11px] font-black text-slate-400">%s</span>%s</div><div class="grid grid-cols-2 gap-2">%s</div></div></div></div></div>',
+            '<div data-desktop-mega-panel="%s" class="absolute inset-x-4 top-full z-50 mx-auto %s pt-2.5 lg:inset-x-8 %s"><div class="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-[0_24px_60px_-18px_rgba(15,23,42,0.22)]"><div class="grid grid-cols-12"><div class="col-span-4 flex flex-col justify-between border-l border-slate-100 bg-gradient-to-b from-emerald-50/75 via-emerald-50/30 to-slate-50/60 p-4"><div><div class="inline-flex items-center gap-2 rounded-xl border border-emerald-200/80 bg-white px-2.5 py-1 text-[10.5px] font-black text-emerald-800 shadow-2xs"><span class="h-2 w-2 rounded-full bg-emerald-600"></span><span>%s</span></div><div class="mt-3.5 text-sm font-black text-slate-900">%s</div>%s%s</div><div class="mt-4 border-t border-emerald-100/80 pt-3"><a href="%s" class="inline-flex w-full items-center justify-between rounded-xl bg-emerald-700 px-3 py-2.5 text-xs font-extrabold text-white transition-colors hover:bg-emerald-800"><span>%s</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left h-3.5 w-3.5 shrink-0" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg></a></div></div><div class="col-span-8 flex flex-col justify-between p-5"><div><div class="mb-3 flex items-center justify-between border-b border-slate-100 px-1 pb-2.5"><span class="text-[11px] font-black text-slate-400">%s</span>%s</div><div class="grid grid-cols-2 gap-2.5">%s</div></div></div></div></div></div>',
             esc_attr($panelKey),
             esc_attr($widthClass),
             esc_attr($animClass),

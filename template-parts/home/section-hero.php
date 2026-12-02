@@ -191,15 +191,43 @@ $renderHeroIcon = static function(string $iconName): string {
         <!-- Background Scenes Images & Video -->
         <div class="pointer-events-none absolute inset-0 overflow-hidden rounded-[2.25rem] sm:rounded-[2.75rem]">
           <!-- Scene 0: Master Teaser Poster -->
-          <img src="<?php echo esc_url($resolveMedia($videoPoster, 'images/hero.jpg')); ?>" alt="<?php echo esc_attr($teaserTitle); ?>" fetchpriority="high" decoding="sync" data-home1-scene-img="0" class="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center transition-all duration-700 ease-out z-10 scale-105 opacity-100"/>
+          <?php
+          $posterId  = is_numeric($videoPoster) ? (int) $videoPoster : 0;
+          $posterUrl = $resolveMedia($videoPoster, 'images/hero.jpg');
+          $scene0Cls = 'pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center transition-all duration-700 ease-out z-10 scale-105 opacity-100';
+          if (function_exists('es_render_image')) {
+              echo es_render_image($posterId, $posterUrl, 'full', [
+                  'alt'                 => $teaserTitle,
+                  'loading'             => '',
+                  'fetchpriority'       => 'high',
+                  'decoding'            => 'sync',
+                  'data-home1-scene-img'=> '0',
+                  'class'               => $scene0Cls,
+              ]);
+          } else {
+              echo '<img src="' . esc_url($posterUrl) . '" alt="' . esc_attr($teaserTitle) . '" fetchpriority="high" decoding="sync" data-home1-scene-img="0" class="' . esc_attr($scene0Cls) . '"/>';
+          }
+          ?>
           
           <!-- Scene 1..N: Province & Project Backgrounds -->
           <?php foreach ($scenes as $sIdx => $scene): 
-              $sImg   = $resolveMedia($scene['image'] ?? '', 'images/hero.jpg');
-              $sTitle = $scene['title'] ?? '';
-          ?>
-            <img src="<?php echo esc_url($sImg); ?>" alt="<?php echo esc_attr($sTitle); ?>" loading="lazy" decoding="async" data-home1-scene-img="<?php echo esc_attr($sIdx + 1); ?>" class="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center transition-all duration-700 ease-out z-0 scale-100 opacity-0"/>
-          <?php endforeach; ?>
+              $rawSceneImg = (string) ($scene['image'] ?? '');
+              $sImgId      = is_numeric($rawSceneImg) ? (int) $rawSceneImg : 0;
+              $sImg        = $resolveMedia($rawSceneImg, 'images/hero.jpg');
+              $sTitle      = (string) ($scene['title'] ?? '');
+              $sceneNCls   = 'pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center transition-all duration-700 ease-out z-0 scale-100 opacity-0';
+              if (function_exists('es_render_image')) {
+                  echo es_render_image($sImgId, $sImg, 'full', [
+                      'alt'                  => $sTitle,
+                      'loading'              => 'lazy',
+                      'decoding'             => 'async',
+                      'data-home1-scene-img' => (string) ($sIdx + 1),
+                      'class'                => $sceneNCls,
+                  ]);
+              } else {
+                  echo '<img src="' . esc_url($sImg) . '" alt="' . esc_attr($sTitle) . '" loading="lazy" decoding="async" data-home1-scene-img="' . esc_attr((string) ($sIdx + 1)) . '" class="' . esc_attr($sceneNCls) . '"/>';
+              }
+          endforeach; ?>
 
           <!-- Inline Background Video -->
           <?php $resolvedHeroVideo = $resolveMedia($videoUrl, ''); ?>

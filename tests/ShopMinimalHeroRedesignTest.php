@@ -87,11 +87,13 @@ $check(
 );
 
 // 5. Preserves WooCommerce hooks & Theme Options bindings
+$helpersRawForCat = (string) file_get_contents($rootDir . '/inc/Helpers.php');
 $check(
     str_contains($heroBlock, "do_action('woocommerce_shop_loop_header')")
     && str_contains($archiveRaw, "es_opt('shop_archive_title'")
     && str_contains($archiveRaw, "es_opt('shop_archive_desc'")
-    && str_contains($archiveRaw, "get_term_meta(\$currentTermId, 'thumbnail_id', true)")
+    && str_contains($archiveRaw, 'es_get_product_cat_image_url($currentTermId')
+    && str_contains($helpersRawForCat, "get_term_meta(\$tid, 'thumbnail_id', true)")
     && str_contains($heroBlock, "es_is_on('shop_show_inquiry_btn'")
     && str_contains($heroBlock, "es_opt('shop_inquiry_btn_text'")
     && str_contains($heroBlock, "badge_ip68_text")
@@ -108,8 +110,7 @@ $check(
     && str_contains($wcCssRaw, '.es-shop-hero__img-wrap')
     && str_contains($wcCssRaw, '.es-shop-hero__img')
     && str_contains($wcCssRaw, '.es-shop-hero__cap')
-    && str_contains($wcCssRaw, 'aspect-ratio: 16 / 10')
-    && str_contains($wcCssRaw, 'border-inline-start: 2px solid'),
+    && str_contains($wcCssRaw, 'aspect-ratio: 1 / 1'),
     'HERO4-06',
     'Defines dedicated Design 4 responsive architectural styles in woocommerce-custom.css'
 );
@@ -168,9 +169,9 @@ $check(
     'Helpers provide es_extract_production_year (handling Jalali meta and Gregorian fallback) & es_get_recent_project_slides'
 );
 
-// 12. Hero renders 6-project slider viewport, left/right inside arrows, small bottom dots, synced title/year caption & admin catalog button
+// 12. Hero renders 6-category slider viewport, left/right inside arrows, small bottom dots, synced title/count caption & admin catalog button
 $check(
-    str_contains($heroBlock, 'es_get_recent_project_slides(6')
+    str_contains($heroBlock, "'taxonomy'   => 'product_cat'")
     && str_contains($heroBlock, 'data-es-shop-slider="true"')
     && str_contains($heroBlock, 'data-es-slider-prev="true"')
     && str_contains($heroBlock, 'data-es-slider-next="true"')
@@ -182,17 +183,19 @@ $check(
     && str_contains($heroBlock, 'shop_show_catalog_btn')
     && str_contains($heroBlock, 'es-shop-hero__catalog-btn'),
     'HERO4-12',
-    'Shop hero renders project slider, inside prev/next arrows, small indicator dots, synced title/year, and admin catalog button'
+    'Shop hero renders category slider, inside prev/next arrows, small indicator dots, synced title/count, and admin catalog button'
 );
 
-// 13. Autoplay uses 3000ms interval with hover/focus/hidden pause and reduced-motion guard
+// 13. Autoplay uses shop_hero_slider_speed (default 4000ms) with hover/focus/hidden pause and reduced-motion guard
 $check(
-    str_contains($archiveRaw, '3000')
+    str_contains($archiveRaw, 'shop_hero_slider_speed')
+    && str_contains($archiveRaw, 'data-autoplay-ms')
+    && str_contains($archiveRaw, '4000')
     && str_contains($archiveRaw, 'prefers-reduced-motion')
     && str_contains($archiveRaw, 'mouseenter')
     && str_contains($archiveRaw, 'focusin'),
     'HERO4-13',
-    'Shop hero slider auto-advances every 3000ms with smooth handling, hover/focus pause, and reduced-motion respect'
+    'Shop hero slider auto-advances using shop_hero_slider_speed (4000ms default) with hover/focus pause and reduced-motion respect'
 );
 
 // 14. Dedicated slider, arrows, dots, and smooth slide transition CSS exist in woocommerce-custom.css

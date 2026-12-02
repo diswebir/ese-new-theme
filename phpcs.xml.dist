@@ -1,0 +1,49 @@
+<?xml version="1.0"?>
+<ruleset name="ErfanSanatTheme">
+    <description>Coding standards baseline for ese-new-theme.</description>
+
+    <file>./inc</file>
+    <file>./template-parts</file>
+    <file>./page-templates</file>
+    <file>./woocommerce</file>
+    <file>./functions.php</file>
+
+    <exclude-pattern>*/vendor/*</exclude-pattern>
+    <exclude-pattern>*/node_modules/*</exclude-pattern>
+    <exclude-pattern>*/tests/*</exclude-pattern>
+    <exclude-pattern>*/static-mirror/*</exclude-pattern>
+    <exclude-pattern>*/dist/*</exclude-pattern>
+    <exclude-pattern>*/inc/Admin/OptionsSchema.php</exclude-pattern>
+
+    <arg name="extensions" value="php"/>
+    <arg name="colors"/>
+    <arg value="sp"/>
+    <arg name="warning-severity" value="0"/>
+
+    <config name="minimum_wp_version" value="6.5"/>
+    <config name="testVersion" value="8.2-"/>
+
+    <!-- Hard errors: disallowed PHP constructs and syntax hygiene -->
+    <rule ref="Generic.PHP.DisallowShortOpenTag"/>
+    <rule ref="Generic.PHP.DisallowAlternativePHPTags"/>
+    <rule ref="Squiz.PHP.Eval"/>
+
+    <!-- Security audit sniffs (reported as warnings for cross-method nonce & pre-escaped HTML wrappers) -->
+    <rule ref="WordPress.Security.EscapeOutput">
+        <type>warning</type>
+        <properties>
+            <property name="customEscapingFunctions" type="array">
+                <element value="es_render_image"/>
+                <element value="wc_price"/>
+                <element value="es_wc_cart_subtotal"/>
+                <element value="paginate_links"/>
+            </property>
+        </properties>
+    </rule>
+    <rule ref="WordPress.Security.NonceVerification">
+        <type>warning</type>
+    </rule>
+    <rule ref="WordPress.Security.ValidatedSanitizedInput">
+        <type>warning</type>
+    </rule>
+</ruleset>

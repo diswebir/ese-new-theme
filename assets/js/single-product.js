@@ -59,7 +59,10 @@ document.addEventListener('DOMContentLoaded', function() {
     const sliderNext    = document.getElementById('ese-prod-slider-next');
     const sliderCounter = document.getElementById('ese-prod-slider-counter');
     const thumbsTrack   = document.getElementById('ese-prod-thumbs-track');
+    const thumbsPrev    = document.getElementById('ese-prod-thumbs-prev');
+    const thumbsNext    = document.getElementById('ese-prod-thumbs-next');
     const thumbBtns     = document.querySelectorAll('.es-thumb-btn');
+    const galleryDots   = document.querySelectorAll('[data-es-gallery-dot]');
 
     const lightbox        = document.getElementById('ese-prod-lightbox');
     const lightboxImg     = document.getElementById('ese-prod-lightbox-img');
@@ -82,36 +85,127 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     let currentIndex = 0;
-    let slideFadeTimer = null;
+    const animTokens = new WeakMap();
 
     function toPersianDigits(n) {
         return String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
     }
 
-    function goToSlide(index, animate = true) {
-        if (!productImgs.length) return;
-        currentIndex = (index + productImgs.length) % productImgs.length;
+    function animateGalleryImage(imgEl, nextSrc, dir, animate) {
+        if (!imgEl || !nextSrc) return;
+        const token = (animTokens.get(imgEl) || 0) + 1;
+        animTokens.set(imgEl, token);
 
-        // 1. Update Main Slider Image with Subtle Fade
-        if (mainImg) {
-            if (slideFadeTimer) {
-                clearTimeout(slideFadeTimer);
-                slideFadeTimer = null;
+        if (!animate) {
+            imgEl.style.transition = 'none';
+            imgEl.src = nextSrc;
+            imgEl.removeAttribute('srcset');
+            imgEl.style.opacity = '1';
+            imgEl.style.transform = 'scale(1) translateX(0px)';
+            imgEl.style.filter = 'blur(0px)';
+            void imgEl.offsetWidth;
+            imgEl.style.transition = '';
+            return;
+        }
+
+        const isRtl   = document.documentElement.dir === 'rtl' || window.getComputedStyle(imgEl).direction === 'rtl';
+        const sign    = dir >= 0 ? 1 : -1;
+        const outShift = isRtl ? (sign * 14) : (-sign * 14);
+        const inShift  = -outShift;
+
+        // Preload target image cleanly while fading out current frame
+        let imgReady = false;
+        let outDone  = false;
+        const preloader = new Image();
+
+        const revealIncoming = function() {
+            if (!imgReady || !outDone) return;
+            if (animTokens.get(imgEl) !== token) return;
+
+            imgEl.style.transition = 'none';
+            imgEl.src = nextSrc;
+            imgEl.removeAttribute('srcset');
+            imgEl.style.opacity = '0';
+            imgEl.style.transform = 'scale(1.028) translateX(' + inShift + 'px)';
+            imgEl.style.filter = 'blur(5px)';
+            void imgEl.offsetWidth;
+
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    if (animTokens.get(imgEl) !== token) return;
+                    imgEl.style.transition = '';
+                    imgEl.style.opacity = '1';
+                    imgEl.style.transform = 'scale(1) translateX(0px)';
+                    imgEl.style.filter = 'blur(0px)';
+                });
+            });
+        };
+
+        preloader.onload = preloader.onerror = function() {
+            imgReady = true;
+            revealIncoming();
+        };
+        preloader.src = nextSrc;
+        if (preloader.complete) {
+            imgReady = true;
+        }
+
+        // Smooth exit animation
+        imgEl.style.transition = '';
+        imgEl.style.opacity = '0';
+        imgEl.style.transform = 'scale(0.965) translateX(' + outShift + 'px)';
+        imgEl.style.filter = 'blur(6px)';
+
+        setTimeout(() => {
+            outDone = true;
+            revealIncoming();
+        }, 175);
+
+        // Safety cap so slow network never stalls transition
+        setTimeout(() => {
+            if (!imgReady && animTokens.get(imgEl) === token) {
+                imgReady = true;
+                outDone = true;
+                revealIncoming();
             }
-            if (animate) {
-                mainImg.style.opacity = '0.35';
-                mainImg.style.transform = 'scale(0.98)';
-                slideFadeTimer = setTimeout(() => {
-                    mainImg.src = productImgs[currentIndex];
-                    mainImg.style.opacity = '1';
-                    mainImg.style.transform = 'scale(1)';
-                    slideFadeTimer = null;
-                }, 140);
+        }, 650);
+    }
+
+    function updateThumbsNavState() {
+        if (!thumbsTrack || !thumbBtns.length || (!thumbsPrev && !thumbsNext)) return;
+        const trackRect = thumbsTrack.getBoundingClientRect();
+        const firstRect = thumbBtns[0].getBoundingClientRect();
+        const lastRect  = thumbBtns[thumbBtns.length - 1].getBoundingClientRect();
+        const isRtl     = window.getComputedStyle(thumbsTrack).direction === 'rtl';
+
+        const canPrev = isRtl ? (firstRect.right > trackRect.right + 4) : (firstRect.left < trackRect.left - 4);
+        const canNext = isRtl ? (lastRect.left < trackRect.left - 4) : (lastRect.right > trackRect.right + 4);
+
+        if (thumbsPrev) thumbsPrev.disabled = !canPrev;
+        if (thumbsNext) thumbsNext.disabled = !canNext;
+    }
+
+    function goToSlide(index, animate = true, explicitDir = null) {
+        if (!productImgs.length) return;
+        const prevIndex = currentIndex;
+        const nextIndex = (index + productImgs.length) % productImgs.length;
+        if (animate && nextIndex === prevIndex) return;
+
+        let dir = explicitDir;
+        if (dir === null) {
+            if (prevIndex === productImgs.length - 1 && nextIndex === 0) {
+                dir = 1;
+            } else if (prevIndex === 0 && nextIndex === productImgs.length - 1) {
+                dir = -1;
             } else {
-                mainImg.src = productImgs[currentIndex];
-                mainImg.style.opacity = '1';
-                mainImg.style.transform = 'scale(1)';
+                dir = nextIndex >= prevIndex ? 1 : -1;
             }
+        }
+        currentIndex = nextIndex;
+
+        // 1. Update Main Slider Image with Smooth Preloaded Directional Blur+Scale+Fade
+        if (mainImg) {
+            animateGalleryImage(mainImg, productImgs[currentIndex], dir, animate);
         }
 
         // 2. Update Slider Counter Badge
@@ -119,34 +213,56 @@ document.addEventListener('DOMContentLoaded', function() {
             sliderCounter.textContent = toPersianDigits(currentIndex + 1) + ' / ' + toPersianDigits(productImgs.length);
         }
 
+        // 2.5 Sync S-Curve Dots
+        if (galleryDots.length) {
+            galleryDots.forEach(dot => {
+                const dIdx = parseInt(dot.dataset.esGalleryDot, 10);
+                const isCur = dIdx === currentIndex;
+                dot.classList.toggle('is-active', isCur);
+                dot.setAttribute('aria-selected', isCur ? 'true' : 'false');
+            });
+        }
+
         // 3. Update Thumbnail Highlight and Auto-scroll Horizontally Without Vertical Page Jump
         if (thumbBtns.length) {
             thumbBtns.forEach(btn => {
                 const btnIdx = parseInt(btn.dataset.index, 10);
-                if (btnIdx === currentIndex) {
-                    btn.classList.remove('border-transparent', 'opacity-70', 'border');
-                    btn.classList.add('border-emerald-500', 'border-2', 'shadow-md', 'shadow-emerald-500/20', 'opacity-100');
-                    if (thumbsTrack) {
-                        const targetLeft = btn.offsetLeft - (thumbsTrack.clientWidth / 2) + (btn.offsetWidth / 2);
-                        if (typeof thumbsTrack.scrollTo === 'function') {
-                            thumbsTrack.scrollTo({ left: targetLeft, behavior: 'smooth' });
+                const isCur = btnIdx === currentIndex;
+                btn.classList.toggle('is-active', isCur);
+                if (isCur && thumbsTrack) {
+                    const trackRect = thumbsTrack.getBoundingClientRect();
+                    const btnRect   = btn.getBoundingClientRect();
+                    const delta     = (btnRect.left + btnRect.width / 2) - (trackRect.left + trackRect.width / 2);
+                    if (Math.abs(delta) > 2) {
+                        if (typeof thumbsTrack.scrollBy === 'function') {
+                            thumbsTrack.scrollBy({ left: delta, behavior: 'smooth' });
                         } else {
-                            thumbsTrack.scrollLeft = targetLeft;
+                            thumbsTrack.scrollLeft += delta;
                         }
                     }
-                } else {
-                    btn.classList.remove('border-emerald-500', 'border-2', 'shadow-md', 'shadow-emerald-500/20', 'opacity-100');
-                    btn.classList.add('border-transparent', 'opacity-70');
                 }
             });
+            setTimeout(updateThumbsNavState, 220);
         }
     }
 
-    function updateLightbox(index) {
+    function updateLightbox(index, animate = true, explicitDir = null) {
         if (!productImgs.length) return;
-        currentIndex = (index + productImgs.length) % productImgs.length;
+        const prevIndex = currentIndex;
+        const nextIndex = (index + productImgs.length) % productImgs.length;
+        let dir = explicitDir;
+        if (dir === null) {
+            if (prevIndex === productImgs.length - 1 && nextIndex === 0) {
+                dir = 1;
+            } else if (prevIndex === 0 && nextIndex === productImgs.length - 1) {
+                dir = -1;
+            } else {
+                dir = nextIndex >= prevIndex ? 1 : -1;
+            }
+        }
+        currentIndex = nextIndex;
         if (lightboxImg) {
-            lightboxImg.src = productImgs[currentIndex];
+            animateGalleryImage(lightboxImg, productImgs[currentIndex], dir, animate);
         }
         if (lightboxCounter) {
             lightboxCounter.textContent = toPersianDigits(currentIndex + 1) + ' از ' + toPersianDigits(productImgs.length);
@@ -155,10 +271,22 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function openLightbox(index) {
         if (!lightbox) return;
-        updateLightbox(index);
+        updateLightbox(index, false);
         lightbox.classList.remove('hidden');
         lightbox.classList.add('flex');
         document.body.style.overflow = 'hidden';
+        if (lightboxImg) {
+            lightboxImg.style.opacity = '0';
+            lightboxImg.style.transform = 'scale(0.95)';
+            lightboxImg.style.filter = 'blur(4px)';
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    lightboxImg.style.opacity = '1';
+                    lightboxImg.style.transform = 'scale(1) translateX(0px)';
+                    lightboxImg.style.filter = 'blur(0px)';
+                });
+            });
+        }
     }
 
     function closeLightbox() {
@@ -188,14 +316,27 @@ document.addEventListener('DOMContentLoaded', function() {
     if (sliderPrev) {
         sliderPrev.addEventListener('click', function(e) {
             e.stopPropagation();
-            goToSlide(currentIndex - 1);
+            goToSlide(currentIndex - 1, true, -1);
         });
     }
 
     if (sliderNext) {
         sliderNext.addEventListener('click', function(e) {
             e.stopPropagation();
-            goToSlide(currentIndex + 1);
+            goToSlide(currentIndex + 1, true, 1);
+        });
+    }
+
+    // S-Curve Dots click
+    if (galleryDots.length) {
+        galleryDots.forEach(dot => {
+            dot.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const idx = parseInt(this.dataset.esGalleryDot, 10);
+                if (!isNaN(idx)) {
+                    goToSlide(idx, true);
+                }
+            });
         });
     }
 
@@ -206,10 +347,49 @@ document.addEventListener('DOMContentLoaded', function() {
                 e.stopPropagation();
                 const idx = parseInt(this.dataset.index, 10);
                 if (!isNaN(idx)) {
-                    goToSlide(idx);
+                    goToSlide(idx, true);
                 }
             });
         });
+    }
+
+    // Thumbnail Slider Prev / Next Controls (Exact Slot-Aligned Step + Boundary Disabled State)
+    if (thumbsTrack && (thumbsPrev || thumbsNext)) {
+        const getThumbSlotStep = function() {
+            if (!thumbBtns.length) return 100;
+            const cs  = window.getComputedStyle(thumbsTrack);
+            const gap = parseFloat(cs.columnGap || cs.gap || '8') || 8;
+            return Math.round(thumbBtns[0].getBoundingClientRect().width + gap);
+        };
+
+        const slideThumbs = function(dir) {
+            const isRtl = window.getComputedStyle(thumbsTrack).direction === 'rtl';
+            const step  = getThumbSlotStep();
+            const delta = isRtl ? (-dir * step) : (dir * step);
+            if (typeof thumbsTrack.scrollBy === 'function') {
+                thumbsTrack.scrollBy({ left: delta, behavior: 'smooth' });
+            } else {
+                thumbsTrack.scrollLeft += delta;
+            }
+            setTimeout(updateThumbsNavState, 220);
+        };
+
+        if (thumbsPrev) {
+            thumbsPrev.addEventListener('click', function(e) {
+                e.stopPropagation();
+                slideThumbs(-1);
+            });
+        }
+        if (thumbsNext) {
+            thumbsNext.addEventListener('click', function(e) {
+                e.stopPropagation();
+                slideThumbs(1);
+            });
+        }
+
+        thumbsTrack.addEventListener('scroll', updateThumbsNavState, { passive: true });
+        window.addEventListener('resize', updateThumbsNavState, { passive: true });
+        setTimeout(updateThumbsNavState, 80);
     }
 
     // Touch Swipe support on main image for mobile
@@ -226,9 +406,9 @@ document.addEventListener('DOMContentLoaded', function() {
             if (Math.abs(diff) > 40) {
                 // RTL: swipe left goes to next, swipe right goes to prev
                 if (diff < 0) {
-                    goToSlide(currentIndex + 1);
+                    goToSlide(currentIndex + 1, true, 1);
                 } else {
-                    goToSlide(currentIndex - 1);
+                    goToSlide(currentIndex - 1, true, -1);
                 }
             }
         }, { passive: true });
@@ -237,14 +417,14 @@ document.addEventListener('DOMContentLoaded', function() {
     // Lightbox Controls
     if (closeBtn) closeBtn.addEventListener('click', closeLightbox);
     if (overlay)  overlay.addEventListener('click', closeLightbox);
-    if (prevBtn)  prevBtn.addEventListener('click', () => updateLightbox(currentIndex - 1));
-    if (nextBtn)  nextBtn.addEventListener('click', () => updateLightbox(currentIndex + 1));
+    if (prevBtn)  prevBtn.addEventListener('click', () => updateLightbox(currentIndex - 1, true, -1));
+    if (nextBtn)  nextBtn.addEventListener('click', () => updateLightbox(currentIndex + 1, true, 1));
 
     document.addEventListener('keydown', function(e) {
         if (!lightbox || lightbox.classList.contains('hidden')) return;
         if (e.key === 'Escape') closeLightbox();
-        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') updateLightbox(currentIndex + 1);
-        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') updateLightbox(currentIndex - 1);
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') updateLightbox(currentIndex + 1, true, 1);
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') updateLightbox(currentIndex - 1, true, -1);
     });
 
     // =========================================================================
@@ -263,6 +443,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             starBtns.forEach(btn => {
                 const btnVal = parseInt(btn.dataset.starValue, 10);
+                btn.setAttribute('aria-checked', btnVal === val ? 'true' : 'false');
                 const svg = btn.querySelector('.es-star-icon');
                 if (btnVal <= val) {
                     btn.classList.add('border-amber-300', 'bg-amber-50/60');
@@ -381,4 +562,260 @@ document.addEventListener('DOMContentLoaded', function() {
             }, 1400);
         });
     });
+
+    // =========================================================================
+    // 6. Gated Inquiry CTA -> Existing Auth Modal (Guests) / 2-Step Modal (Logged In)
+    // =========================================================================
+    const PENDING_INQUIRY_KEY = 'ese_pending_inquiry_url';
+    const inquiryTrigger = document.querySelector('[data-ese-inquiry-trigger="true"]');
+    const inquiryModal   = document.getElementById('ese-prod-inquiry-modal');
+    const inquiryForm    = document.getElementById('ese-prod-inquiry-form');
+
+    function toAsciiDigits(val) {
+        const fa = '۰۱۲۳۴۵۶۷۸۹';
+        const ar = '٠١٢٣٤٥٦٧٨٩';
+        return String(val || '')
+            .replace(/[۰-۹]/g, ch => String(fa.indexOf(ch)))
+            .replace(/[٠-٩]/g, ch => String(ar.indexOf(ch)));
+    }
+
+    function openExistingAuthModalForInquiry() {
+        try {
+            sessionStorage.setItem(PENDING_INQUIRY_KEY, JSON.stringify({
+                path: window.location.pathname + window.location.search,
+                ts: Date.now()
+            }));
+        } catch (err) {}
+
+        const headerAuthBtn = document.querySelector('[data-auth-modal-open="true"], [data-account-action="modal_login"]');
+        const authModalEl   = document.getElementById('ese-auth-modal') || document.querySelector('[data-auth-modal="true"]');
+
+        if (headerAuthBtn) {
+            headerAuthBtn.click();
+            if (authModalEl && !authModalEl.classList.contains('hidden')) {
+                return;
+            }
+        }
+
+        if (authModalEl) {
+            authModalEl.classList.remove('hidden');
+            authModalEl.classList.add('flex');
+            authModalEl.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+            const userInput = document.getElementById('ese-modal-username');
+            if (userInput) {
+                setTimeout(() => userInput.focus(), 50);
+            }
+        } else {
+            const accountLink = document.querySelector('a[href*="my-account"], a[href*="myaccount"]');
+            if (accountLink) {
+                window.location.href = accountLink.href;
+            }
+        }
+    }
+
+    if (inquiryModal && inquiryForm) {
+        if (inquiryModal.parentElement !== document.body) {
+            document.body.appendChild(inquiryModal);
+        }
+
+        const stepPanes      = inquiryModal.querySelectorAll('[data-inquiry-step]');
+        const stepIndicators = inquiryModal.querySelectorAll('[data-step-indicator]');
+        const errorBox       = document.getElementById('ese-inquiry-error');
+        const successBox     = document.getElementById('ese-inquiry-success');
+        const successMsgEl   = document.getElementById('ese-inquiry-success-msg');
+        const trackingCodeEl = document.getElementById('ese-inquiry-tracking-code');
+        const nextBtn        = document.getElementById('ese-inquiry-next-step');
+        const prevBtnStep    = document.getElementById('ese-inquiry-prev-step');
+        const submitBtn      = document.getElementById('ese-inquiry-submit-btn');
+        const submitTextEl   = submitBtn ? submitBtn.querySelector('[data-inquiry-submit-text]') : null;
+        const closeEls       = inquiryModal.querySelectorAll('[data-inquiry-modal-close="true"], [data-inquiry-modal-backdrop="true"]');
+
+        const nameInput  = document.getElementById('ese-inq-name');
+        const phoneInput = document.getElementById('ese-inq-phone');
+        const cityInput  = document.getElementById('ese-inq-city');
+
+        function showError(msg) {
+            if (!errorBox) return;
+            errorBox.textContent = msg;
+            errorBox.classList.remove('hidden');
+        }
+
+        function clearError() {
+            if (errorBox) {
+                errorBox.textContent = '';
+                errorBox.classList.add('hidden');
+            }
+            inquiryForm.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+        }
+
+        function setStep(stepNum) {
+            clearError();
+            stepPanes.forEach(pane => {
+                const pStep = parseInt(pane.dataset.inquiryStep, 10);
+                pane.classList.toggle('hidden', pStep !== stepNum);
+            });
+            stepIndicators.forEach(ind => {
+                const iStep = parseInt(ind.dataset.stepIndicator, 10);
+                ind.classList.toggle('is-active', iStep === stepNum);
+                ind.classList.toggle('is-done', iStep < stepNum);
+            });
+            if (stepNum === 1 && nameInput) {
+                setTimeout(() => nameInput.focus(), 40);
+            } else if (stepNum === 2) {
+                const qtyInput = document.getElementById('ese-inq-qty');
+                if (qtyInput) setTimeout(() => qtyInput.focus(), 40);
+            }
+        }
+
+        function openInquiryModal() {
+            inquiryForm.classList.remove('hidden');
+            if (successBox) successBox.classList.add('hidden');
+            setStep(1);
+            inquiryModal.classList.remove('hidden');
+            inquiryModal.classList.add('flex', 'is-open');
+            inquiryModal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeInquiryModal() {
+            inquiryModal.classList.add('hidden');
+            inquiryModal.classList.remove('flex', 'is-open');
+            inquiryModal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        }
+
+        function validateStep1() {
+            clearError();
+            const nameVal  = nameInput ? nameInput.value.trim() : '';
+            const phoneRaw = phoneInput ? toAsciiDigits(phoneInput.value.trim()) : '';
+            const phoneDigits = phoneRaw.replace(/[^0-9]/g, '');
+            const cityVal  = cityInput ? cityInput.value.trim() : '';
+
+            if (nameVal.length < 2) {
+                if (nameInput) nameInput.classList.add('is-invalid');
+                showError('لطفاً نام و نام خانوادگی خود را وارد کنید.');
+                if (nameInput) nameInput.focus();
+                return false;
+            }
+            if (phoneDigits.length < 8 || phoneDigits.length > 15) {
+                if (phoneInput) phoneInput.classList.add('is-invalid');
+                showError('لطفاً یک شماره تماس یا موبایل معتبر وارد کنید.');
+                if (phoneInput) phoneInput.focus();
+                return false;
+            }
+            if (cityVal.length < 2) {
+                if (cityInput) cityInput.classList.add('is-invalid');
+                showError('لطفاً استان و شهر پروژه را وارد کنید.');
+                if (cityInput) cityInput.focus();
+                return false;
+            }
+            return true;
+        }
+
+        if (nextBtn) {
+            nextBtn.addEventListener('click', function() {
+                if (validateStep1()) {
+                    setStep(2);
+                }
+            });
+        }
+
+        if (prevBtnStep) {
+            prevBtnStep.addEventListener('click', function() {
+                setStep(1);
+            });
+        }
+
+        closeEls.forEach(el => el.addEventListener('click', closeInquiryModal));
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && !inquiryModal.classList.contains('hidden')) {
+                closeInquiryModal();
+            }
+        });
+
+        inquiryForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (!validateStep1()) {
+                setStep(1);
+                return;
+            }
+            if (typeof erfanSanatData === 'undefined' || !erfanSanatData.ajaxUrl) {
+                showError('تنظیمات ارتباط با سرور یافت نشد. لطفاً صفحه را تازه‌سازی کنید.');
+                return;
+            }
+
+            clearError();
+            if (submitBtn) submitBtn.disabled = true;
+            if (submitTextEl) submitTextEl.textContent = 'در حال ارسال...';
+
+            const formData = new FormData(inquiryForm);
+            formData.append('action', 'es_submit_inquiry');
+            formData.append('nonce', erfanSanatData.nonce || '');
+
+            fetch(erfanSanatData.ajaxUrl, {
+                method: 'POST',
+                credentials: 'same-origin',
+                body: formData
+            })
+            .then(resp => resp.json())
+            .then(data => {
+                if (data && data.success) {
+                    inquiryForm.classList.add('hidden');
+                    if (successBox) successBox.classList.remove('hidden');
+                    if (successMsgEl) {
+                        successMsgEl.textContent = (data.data && data.data.message)
+                            ? data.data.message
+                            : 'درخواست استعلام شما با موفقیت ثبت شد.';
+                    }
+                    if (trackingCodeEl) {
+                        trackingCodeEl.textContent = (data.data && data.data.tracking_code)
+                            ? data.data.tracking_code
+                            : 'ES-RFQ';
+                    }
+                } else {
+                    const errMsg = (data && data.data && data.data.message)
+                        ? data.data.message
+                        : 'خطا در ارسال اطلاعات. لطفاً دوباره تلاش کنید.';
+                    showError(errMsg);
+                }
+            })
+            .catch(() => {
+                showError('ارتباط با سرور برقرار نشد. لطفاً اتصال اینترنت خود را بررسی کنید.');
+            })
+            .finally(() => {
+                if (submitBtn) submitBtn.disabled = false;
+                if (submitTextEl) submitTextEl.textContent = 'ثبت و ارسال نهایی استعلام';
+            });
+        });
+
+        // Auto-resume inquiry modal right after logging in on this product page
+        try {
+            const rawPending = sessionStorage.getItem(PENDING_INQUIRY_KEY);
+            if (rawPending) {
+                const pending = JSON.parse(rawPending);
+                const curPath = window.location.pathname + window.location.search;
+                if (pending && pending.path === curPath && (Date.now() - Number(pending.ts || 0)) < 900000) {
+                    sessionStorage.removeItem(PENDING_INQUIRY_KEY);
+                    openInquiryModal();
+                } else {
+                    sessionStorage.removeItem(PENDING_INQUIRY_KEY);
+                }
+            }
+        } catch (err) {}
+
+        if (inquiryTrigger) {
+            inquiryTrigger.addEventListener('click', function() {
+                if (this.dataset.loggedIn === '1') {
+                    openInquiryModal();
+                } else {
+                    openExistingAuthModalForInquiry();
+                }
+            });
+        }
+    } else if (inquiryTrigger) {
+        inquiryTrigger.addEventListener('click', function() {
+            openExistingAuthModalForInquiry();
+        });
+    }
 });

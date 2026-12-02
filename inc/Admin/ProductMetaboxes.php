@@ -19,6 +19,7 @@ class ProductMetaboxes {
      */
     public const ALLOWED_SCALAR_KEYS = [
         'zireonvan',
+        'hero_lead',
         'factory_feature',
         'english_titl',
         'true_sale',
@@ -138,6 +139,7 @@ class ProductMetaboxes {
         $productId     = get_post_meta($post->ID, 'product_id', true);
 
         $zireonvan      = get_post_meta($post->ID, 'zireonvan', true);
+        $heroLead       = get_post_meta($post->ID, 'hero_lead', true);
         $englishTitl    = get_post_meta($post->ID, 'english_titl', true);
         $factoryFeature = get_post_meta($post->ID, 'factory_feature', true);
         $beforeSaleC    = get_post_meta($post->ID, 'before-sale-c', true);
@@ -185,6 +187,11 @@ class ProductMetaboxes {
                 <p>
                     <label style="display:block; font-weight:bold; margin-bottom:4px;">عنوان انگلیسی محصول (english_titl):</label>
                     <input type="text" name="es_meta[english_titl]" value="<?php echo esc_attr((string) $englishTitl); ?>" style="width: 100%; max-width: 600px; direction: ltr; text-align: left;">
+                </p>
+                <p>
+                    <label style="display:block; font-weight:bold; margin-bottom:4px;">متن معرفی بخش هیرو محصول (hero_lead):</label>
+                    <textarea name="es_meta[hero_lead]" rows="3" placeholder="مثال: تولید مستقیم کارخانه با رزین صنعتی، روشنایی یکنواخت RGB و مقاومت کامل در برابر رطوبت، باران و تابش مستقیم آفتاب." style="width: 100%; max-width: 600px;"><?php echo esc_textarea((string) $heroLead); ?></textarea>
+                    <span style="display:block; font-size:11px; color:#64748b; margin-top:4px;">در بخش بالای صفحه محصول (هیرو) نمایش داده می‌شود. در صورت خالی بودن، از زیرعنوان یا خلاصه محصول استفاده می‌شود.</span>
                 </p>
                 <p>
                     <label style="display:block; font-weight:bold; margin-bottom:4px;">وضعیت خرید آنلاین (true_sale):</label>
@@ -550,7 +557,7 @@ class ProductMetaboxes {
                 } elseif ($key === 'galerry_produ') {
                     $ids = array_values(array_filter(array_map('absint', explode(',', (string) $value))));
                     update_post_meta($postId, $key, implode(',', $ids));
-                } elseif ($key === 'before-sale-c') {
+                } elseif (in_array($key, ['before-sale-c', 'hero_lead'], true)) {
                     update_post_meta($postId, $key, sanitize_textarea_field((string) $value));
                 } elseif (in_array($key, ['product-catalog-file', 'product-install-guide'], true)) {
                     update_post_meta($postId, $key, esc_url_raw(trim((string) $value)));

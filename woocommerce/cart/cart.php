@@ -6,7 +6,7 @@
  *
  * @see     https://woocommerce.com/document/template-structure/
  * @package WooCommerce\Templates
- * @version 10.8.0
+ * @version 11.3.0
  */
 
 defined('ABSPATH') || exit;
@@ -69,8 +69,11 @@ do_action('woocommerce_before_cart');
                     foreach (WC()->cart->get_cart() as $cartItemKey => $cartItem) {
                         $_product   = apply_filters('woocommerce_cart_item_product', $cartItem['data'], $cartItem, $cartItemKey);
                         $product_id = apply_filters('woocommerce_cart_item_product_id', $cartItem['product_id'], $cartItem, $cartItemKey);
+                        $visible    = apply_filters('woocommerce_cart_item_visible', true, $cartItem, $cartItemKey);
 
-                        if ($_product && $_product->exists() && $cartItem['quantity'] > 0 && apply_filters('woocommerce_cart_item_visible', true, $cartItem, $cartItemKey)) {
+                        if ($_product instanceof WC_Product && $_product->exists() && $cartItem['quantity'] > 0 && $visible) {
+                            $cartItemName     = WC()->cart->get_item_product_name($cartItem, $_product);
+                            $productName      = apply_filters('woocommerce_cart_item_name', $cartItemName, $cartItem, $cartItemKey);
                             $productPermalink = apply_filters('woocommerce_cart_item_permalink', $_product->is_visible() ? $_product->get_permalink($cartItem) : '', $cartItem, $cartItemKey);
                             $thumbnail        = apply_filters('woocommerce_cart_item_thumbnail', $_product->get_image('thumbnail', ['class' => 'h-full w-full object-cover']), $cartItem, $cartItemKey);
                     ?>
@@ -88,13 +91,16 @@ do_action('woocommerce_before_cart');
                                 <div class="space-y-1">
                                     <h3 class="text-sm font-extrabold text-slate-900 hover:text-emerald-700 transition-colors">
                                         <?php if (!empty($productPermalink)) : ?>
-                                            <a href="<?php echo esc_url($productPermalink); ?>"><?php echo esc_html($_product->get_name()); ?></a>
+                                            <?php echo wp_kses_post(apply_filters('woocommerce_cart_item_name', sprintf('<a href="%s">%s</a>', esc_url($productPermalink), $cartItemName), $cartItem, $cartItemKey)); ?>
                                         <?php else : ?>
-                                            <?php echo esc_html($_product->get_name()); ?>
+                                            <?php echo wp_kses_post($productName); ?>
                                         <?php endif; ?>
                                     </h3>
                                     <?php do_action('woocommerce_after_cart_item_name', $cartItem, $cartItemKey); ?>
-                                    <?php echo wc_get_formatted_cart_item_data($cartItem); ?>
+                                    <?php echo wc_get_formatted_cart_item_data($cartItem, false, $cartItemName); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                                    <?php if ($_product->backorders_require_notification() && $_product->is_on_backorder($cartItem['quantity'])) : ?>
+                                        <?php echo wp_kses_post(apply_filters('woocommerce_cart_item_backorder_notification', '<p class="backorder_notification text-xs text-amber-700">' . esc_html__('Available on backorder', 'woocommerce') . '</p>', $product_id, $cartItem, $cartItemKey)); ?>
+                                    <?php endif; ?>
                                     <div class="text-xs font-bold text-emerald-800">
                                         <?php echo apply_filters('woocommerce_cart_item_price', WC()->cart->get_product_price($_product), $cartItem, $cartItemKey); ?>
                                     </div>
@@ -118,7 +124,7 @@ do_action('woocommerce_before_cart');
                                         'input_value'  => $cartItem['quantity'],
                                         'max_value'    => $max_quantity,
                                         'min_value'    => $min_quantity,
-                                        'product_name' => $_product->get_name(),
+                                        'product_name' => $productName,
                                         'classes'      => ['h-10 w-16 rounded-xl border border-slate-200 text-center font-bold text-slate-900 focus:border-emerald-500'],
                                     ], $_product, false);
 
@@ -132,9 +138,9 @@ do_action('woocommerce_before_cart');
 
                                 <?php
                                 echo apply_filters('woocommerce_cart_item_remove_link', sprintf(
-                                    '<a href="%s" class="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 bg-slate-50 text-slate-400 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 transition-colors" aria-label="%s" data-product_id="%s" data-product_sku="%s"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></a>',
+                                    '<a role="button" href="%s" class="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 bg-slate-50 text-slate-400 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 transition-colors" aria-label="%s" data-product_id="%s" data-product_sku="%s"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></a>',
                                     esc_url(wc_get_cart_remove_url($cartItemKey)),
-                                    esc_attr(sprintf(__('Remove %s from cart', 'woocommerce'), wp_strip_all_tags($_product->get_name()))),
+                                    esc_attr(sprintf(__('Remove %s from cart', 'woocommerce'), wp_strip_all_tags($productName))),
                                     esc_attr($product_id),
                                     esc_attr($_product->get_sku())
                                 ), $cartItemKey);

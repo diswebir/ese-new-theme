@@ -129,7 +129,7 @@ $allowReg     = $wcActive && ('yes' === get_option('woocommerce_enable_myaccount
                         <span><?php esc_html_e('ورود به حساب کاربری', 'erfansanat'); ?></span>
                     </button>
                 <?php else : ?>
-                    <input type="hidden" name="redirect_to" value="<?php echo esc_url(home_url('/')); ?>" />
+                    <input type="hidden" name="redirect_to" value="<?php echo esc_url(home_url(sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI'] ?? '/')))); ?>" />
                     <button
                         type="submit"
                         name="wp-submit"

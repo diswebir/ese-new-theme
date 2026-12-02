@@ -4,6 +4,22 @@
 
 ## [Unreleased]
 
+## [2.6.2] - 2026-12-01 (تثبیت خط تولید Tailwind v4، هم‌ترازی تمپلیت‌های ووکامرس، سخت‌سازی امنیتی و بهینه‌سازی فیلتر)
+
+### خط تولید CSS (Tailwind v4) و بهینه‌سازی تصاویر
+- بازیابی سورس قابل بازتولید Tailwind CSS v4 در `assets/css/src/input.css` و `assets/css/src/custom-theme.css` به همراه `package.json`، `scripts/build-css.mjs` و گیت CI (`npm run check:css`) برای تضمین کامپایل شدن تمامی کلاس‌های ابزاری (`max-h-[85vh]`، `max-h-[72vh]`، `aspect-[16/11]` و `xs:text-[84px]`).
+- پیاده‌سازی تابع `es_render_image()` در `inc/Helpers.php` و اتصال آن به کارت‌های محصول/پروژه/بلاگ، گالری تک‌محصول، بخش معرفی درباره ما، گرید مجوزها و پوستر/صحنه‌های هیرو با `wp_get_attachment_image()` (`srcset`/`sizes` و کنترل `loading`/`fetchpriority`).
+
+### هم‌ترازی تمپلیت‌های WooCommerce و بهینه‌سازی `FilterHandler`
+- هم‌ترازی تمپلیت‌های `woocommerce/cart/cart.php` (`@version 11.3.0`) و `woocommerce/myaccount/form-edit-account.php` (`@version 11.0.0`) با هسته WooCommerce 11.3 و افزودن تست خودکار `tests/WooCommerceTemplateDriftTest.php`.
+- افزودن مسیر سریع SQL-paginated در `inc/Ajax/FilterHandler.php` برای فیلترهای بدون ویژگی/مرتب‌سازی ویژه و افزودن هوک‌های ابطال کش موجودی ووکامرس (`woocommerce_product_set_stock`، `woocommerce_variation_set_stock`، `woocommerce_product_set_stock_status`، `woocommerce_variation_set_stock_status`).
+
+### سخت‌سازی امنیتی، دسترس‌پذیری و ابزار QA
+- افزودن `es_get_client_ip()` در `inc/Helpers.php` برای مقاومت نرخ‌محدودیت در برابر جعل هدر `X-Forwarded-For` در اتصالات مستقیم و پشتیبانی ایمن از پروکسی‌ها/Cloudflare با `ES_TRUST_PROXY_HEADERS` و فیلتر `es_trust_proxy_headers`.
+- حذف `extract($args)` در `inc/Admin/SectionManager.php` و جایگزینی با کلوژر ایزوله.
+- افزودن لینک پرش `.es-skip-link` در `header.php` و لندمارک `<main id="main-content">` در `front-page.php` و `page-templates/contact.php` همراه با ارتقای `tests/AuditHardeningTest.php` به تست‌های رفتاری رندر واقعی.
+- افزودن پکیج `dealerdirect/phpcodesniffer-composer-installer` به `composer.json`، تنظیم `phpstan-bootstrap.php` / `phpstan-baseline.neon` و `phpcs.xml.dist` و پاس کامل `composer run analyse` و `composer run lint:php`.
+
 ### بازطراحی کامل سکشن خدمات صفحه اصلی به اسلایدر تعاملی «لایت پریمیوم» با کنترل کامل از پنل ادمین (`section-services`)
 - بازنویسی `template-parts/home/section-services.php` از ساختار آکاردئونی قبلی به اسلایدر تعاملی تم روشن (طرح برگزیده از مکاگ ۳گانه): لیست تب‌های خدمات با نشانگر لبه، توضیح بسط‌شونده، نوار پیشرفت اسلاید خودکار، پیش‌نمایش تصویری با کراس‌فید و زوم نرم، کپشن شیشه‌ای، شمارنده فارسی، نقطه‌های همگام و توقف اسلاید خودکار با هاور؛ سازگار با `prefers-reduced-motion` (اسلاید خودکار غیرفعال می‌شود).
 - افزودن فایل اختصاصی `assets/css/home-services.css` (اسکوپ‌شده زیر `.es-svc`) با enqueue شرطی در `inc/Core/AssetManager.php` فقط برای صفحه اصلی و جایگزینی منطق آکاردئون با کنترلر اسلایدر (`initHomeServices`) در `assets/js/main.js`؛ سکشن بدون قاب کارت و با پس‌زمینه شفاف روی پس‌زمینه اصلی صفحه نشسته است.

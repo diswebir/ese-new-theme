@@ -50,7 +50,7 @@ $warrantyBadgeText   = function_exists('es_opt') ? (es_opt('badge_warranty_text'
 $cartUrl             = function_exists('wc_get_cart_url') ? wc_get_cart_url() : home_url('/cart/');
 ?>
 
-<div class="ese-pdp-bento-stack lg:col-span-5 lg:sticky lg:top-28 lg:w-full lg:max-w-[calc(100%-20px)] lg:ms-auto">
+<div class="ese-pdp-bento-stack lg:col-span-5 lg:sticky lg:top-28 lg:w-full">
     <!-- Card A: Core Pricing & Conversion Surface -->
     <div class="ese-pdp-bento-main">
         <div class="ese-pdp-halo" aria-hidden="true"></div>
@@ -171,13 +171,20 @@ $cartUrl             = function_exists('wc_get_cart_url') ? wc_get_cart_url() : 
                 </div>
             </div>
 
-            <a href="tel:<?php echo esc_attr($phoneClean); ?>" class="ese-pdp-cta">
+            <button
+                type="button"
+                id="ese-prod-inquiry-btn"
+                class="ese-pdp-cta"
+                data-ese-inquiry-trigger="true"
+                data-logged-in="<?php echo is_user_logged_in() ? '1' : '0'; ?>"
+                aria-haspopup="dialog"
+            >
                 <span class="ese-pdp-cta-badge">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2a9 9 0 0 1 9 9"></path><path d="M13 6a5 5 0 0 1 5 5"></path><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"></path></svg>
                 </span>
                 <span><?php echo esc_html(function_exists('es_opt') ? es_opt('btn_inquiry_text', 'استعلام قیمت و مشاوره مهندسی') : 'استعلام قیمت و مشاوره مهندسی'); ?></span>
                 <svg class="ese-pdp-cta-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-            </a>
+            </button>
         <?php endif; ?>
 
         <!-- Unified Split Utility Capsule -->
