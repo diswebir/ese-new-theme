@@ -209,7 +209,7 @@ foreach ($orderArr as $sectionSlug):
 
                     <div class="relative overflow-hidden rounded-[2.25rem] border border-emerald-100 bg-white p-2 shadow-[0_36px_80px_-32px_rgba(0,80,40,0.28)]">
                         <div class="relative overflow-hidden rounded-[1.85rem]">
-                            <img src="<?php echo esc_url($heroImg); ?>" alt="گوی نورانی عرفان صنعت در نورپردازی شهری" class="h-[21rem] w-full object-cover sm:h-[24rem] lg:h-[27rem]" />
+                            <img src="<?php echo esc_url($heroImg); ?>" alt="<?php echo esc_attr($heroTitle); ?>" width="720" height="540" fetchpriority="high" decoding="sync" class="h-[21rem] w-full object-cover sm:h-[24rem] lg:h-[27rem]" />
                             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent"></div>
                             <div class="absolute inset-x-4 bottom-4 flex items-center justify-between rounded-2xl border border-white/80 bg-white/95 px-4 py-3 shadow-lg backdrop-blur-md">
                                 <span class="text-[12.5px] font-bold text-slate-900">شرکت دانش‌بنیان عرفان صنعت اصفهان</span>
@@ -283,6 +283,7 @@ foreach ($orderArr as $sectionSlug):
 ?>
     <!-- Section: Contact Features & Guarantees -->
     <section class="mx-auto max-w-7xl px-5 pt-10 pb-2 lg:px-8 <?php echo esc_attr($firstSectionTopPad); ?>">
+        <h2 class="sr-only"><?php esc_html_e('مزایای تماس و مشاوره تخصصی', 'erfansanat'); ?></h2>
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <?php foreach ($contactFeatures as $cf): ?>
             <div class="card-light rounded-2xl p-5 flex items-start gap-3">
@@ -290,7 +291,7 @@ foreach ($orderArr as $sectionSlug):
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
                 </span>
                 <div>
-                    <div class="text-xs font-black text-slate-900"><?php echo esc_html((string) ($cf['title'] ?? '')); ?></div>
+                    <h3 class="text-xs font-black text-slate-900"><?php echo esc_html((string) ($cf['title'] ?? '')); ?></h3>
                     <div class="mt-1 text-[11px] font-medium text-slate-600"><?php echo esc_html((string) ($cf['desc'] ?? '')); ?></div>
                 </div>
             </div>
@@ -500,7 +501,7 @@ foreach ($orderArr as $sectionSlug):
             <div class="flex h-full flex-col gap-6">
                 <div class="relative flex-1 overflow-hidden rounded-[2rem] border border-emerald-100 bg-white p-2 shadow-lg">
                     <div class="relative h-72 w-full overflow-hidden rounded-[1.5rem] lg:h-full" style="min-height: 20rem;">
-                        <img src="<?php echo esc_url($factoryImg); ?>" alt="موقعیت کارخانه عرفان صنعت" class="h-full w-full object-cover" />
+                        <img src="<?php echo esc_url($factoryImg); ?>" alt="<?php echo esc_attr(sprintf(__('کارخانه و خط تولید عرفان صنعت اصفهان — %s', 'erfansanat'), $factoryShort)); ?>" width="960" height="640" loading="lazy" decoding="async" class="h-full w-full object-cover" />
                         <div class="absolute inset-0 bg-gradient-to-t from-emerald-950/90 via-emerald-950/25 to-transparent"></div>
                         <div class="absolute right-4 top-4 inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/95 px-3.5 py-1.5 text-[11.5px] font-extrabold text-emerald-800 shadow-sm backdrop-blur-md">
                             <span class="h-2 w-2 rounded-full bg-emerald-600"></span>
@@ -587,7 +588,8 @@ foreach ($orderArr as $sectionSlug):
                     <div class="flex items-center gap-4">
                         <div class="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-full border border-emerald-200 bg-emerald-50">
                             <?php if ($mAvatar !== ''): ?>
-                                <img src="<?php echo esc_url($resolveMedia($mAvatar, 'images/light-sphere.jpg')); ?>" alt="<?php echo esc_attr($mName); ?>" class="h-full w-full object-cover" style="object-position: center 20%;" />
+                                <?php $mAlt = trim($mName . ($mRole !== '' ? ' - ' . $mRole : '')); ?>
+                                <img src="<?php echo esc_url($resolveMedia($mAvatar, 'images/light-sphere.webp')); ?>" alt="<?php echo esc_attr($mAlt); ?>" width="140" height="140" loading="lazy" decoding="async" class="h-full w-full object-cover" style="object-position: center 20%;" />
                             <?php else: ?>
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user-round h-7 w-7 text-emerald-700" aria-hidden="true">
                                     <circle cx="12" cy="8" r="5"></circle>

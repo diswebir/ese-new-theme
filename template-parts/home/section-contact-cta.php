@@ -25,26 +25,26 @@ $consultBtnUrl  = es_opt('consult_btn_url', '') ?: es_get_page_url('contact');
         <div class="grid items-center gap-6 lg:grid-cols-12 lg:gap-8">
             <!-- Col 7: Text Content & CTAs -->
             <div class="flex flex-col items-start gap-4 lg:col-span-7">
-                <div custom="0">
+                <div data-custom="0">
                     <div class="inline-flex items-center gap-2 text-xs font-extrabold tracking-wide text-emerald-700 sm:text-[13px]">
                         <span aria-hidden="true" class="h-3.5 w-1 rounded-full bg-emerald-600"></span>
                         <span><?php echo esc_html($consultKicker); ?></span>
                     </div>
                 </div>
 
-                <div custom="0.06">
+                <div data-custom="0.06">
                     <h2 class="text-2xl font-black leading-[1.35] tracking-tight text-slate-900 [text-wrap:balance] sm:text-3xl lg:text-[2.25rem]">
                         <?php echo wp_kses_post($consultTitle); ?>
                     </h2>
                 </div>
 
-                <div custom="0.12">
+                <div data-custom="0.12">
                     <p class="max-w-xl text-sm leading-7 font-medium text-slate-600 sm:text-[15px] sm:leading-8">
                         <?php echo esc_html($consultDesc); ?>
                     </p>
                 </div>
 
-                <div class="flex w-full flex-col gap-3 pt-2 sm:w-auto sm:flex-row sm:items-center" custom="0.18">
+                <div class="flex w-full flex-col gap-3 pt-2 sm:w-auto sm:flex-row sm:items-center" data-custom="0.18">
                     <a href="tel:<?php echo esc_attr($phoneClean); ?>" class="group inline-flex items-center justify-center gap-2.5 rounded-xl bg-emerald-700 px-6 py-3.5 text-xs sm:text-sm font-black text-white transition-colors hover:bg-emerald-800">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-phone-call h-4 w-4" aria-hidden="true"><path d="M13 2a9 9 0 0 1 9 9"></path><path d="M13 6a5 5 0 0 1 5 5"></path><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"></path></svg>
                         <span><?php esc_html_e('تماس مستقیم با کارشناسان فروش', 'erfansanat'); ?></span>
@@ -61,7 +61,7 @@ $consultBtnUrl  = es_opt('consult_btn_url', '') ?: es_get_page_url('contact');
             <!-- Col 5: Contact Badges -->
             <div class="flex flex-col gap-3 lg:col-span-5">
                 <!-- Phone Support Card -->
-                <div custom="0.08">
+                <div data-custom="0.08">
                     <div class="flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-[#f6f8f7]/70 p-4 transition-colors hover:border-emerald-300 hover:bg-white">
                         <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-emerald-100 bg-white text-emerald-700 shadow-2xs">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-phone-call h-5 w-5" aria-hidden="true"><path d="M13 2a9 9 0 0 1 9 9"></path><path d="M13 6a5 5 0 0 1 5 5"></path><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"></path></svg>
@@ -77,7 +77,7 @@ $consultBtnUrl  = es_opt('consult_btn_url', '') ?: es_get_page_url('contact');
                 </div>
 
                 <!-- Email Support Card -->
-                <div custom="0.14">
+                <div data-custom="0.14">
                     <div class="flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-[#f6f8f7]/70 p-4 transition-colors hover:border-emerald-300 hover:bg-white">
                         <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-emerald-100 bg-white text-emerald-700 shadow-2xs">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-mail h-5 w-5" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"></path><rect x="2" y="4" width="20" height="16" rx="2"></rect></svg>
@@ -93,7 +93,7 @@ $consultBtnUrl  = es_opt('consult_btn_url', '') ?: es_get_page_url('contact');
                 </div>
 
                 <!-- Factory Hours Card -->
-                <div custom="0.2">
+                <div data-custom="0.2">
                     <div class="flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-[#f6f8f7]/70 p-4 transition-colors hover:border-emerald-300 hover:bg-white">
                         <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-emerald-100 bg-white text-emerald-700 shadow-2xs">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clock3 lucide-clock-3 h-5 w-5" aria-hidden="true"><path d="M12 6v6h4"></path><circle cx="12" cy="12" r="10"></circle></svg>

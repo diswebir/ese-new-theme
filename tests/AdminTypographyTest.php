@@ -7,6 +7,9 @@ if (!defined('ABSPATH')) {
     define('ABSPATH', __DIR__ . '/../');
 }
 
+putenv('ES_TESTS_FORCE_OFFLINE=1');
+require_once __DIR__ . '/bootstrap.php';
+
 $passed = 0;
 $failed = 0;
 
@@ -54,27 +57,48 @@ assertCondition(
     "Weight 800: " . ($hasWeight800 ? 'yes' : 'no') . ", Weight 900: " . ($hasWeight900 ? 'yes' : 'no')
 );
 
-// Test 4: Header title (.es-options-header__title h1) has explicit Vazirmatn font-family
-$hasHeaderTitleFont = (bool) preg_match('/\.es-options-header__title\s+h1\s*\{[^}]*font-family:\s*[\'"]?Vazirmatn/s', $cssContent);
+// Test 4: settings controls use the configurable admin font token.
+$hasAdminFontToken = str_contains($cssContent, 'var(--es-admin-font, \'Vazirmatn\')');
 assertCondition(
-    'Header title (.es-options-header__title h1) explicitly defines Vazirmatn font-family',
-    $hasHeaderTitleFont,
-    '.es-options-header__title h1 does not directly specify Vazirmatn'
+    'Theme Options typography follows the configurable admin font token',
+    $hasAdminFontToken
 );
 
-// Test 5: Panel titles (.es-panel__title) has explicit Vazirmatn font-family
-$hasPanelTitleFont = (bool) preg_match('/\.es-panel__title\s*\{[^}]*font-family:\s*[\'"]?Vazirmatn/s', $cssContent);
+// Test 5: only theme-owned wrappers are styled by the base admin stylesheet.
+$hasScopedSelectors = str_contains($cssContent, '#es-theme-options-wrap')
+    && str_contains($cssContent, '#es-visual-studio-wrap')
+    && !str_contains($cssContent, 'body.wp-admin,');
 assertCondition(
-    'Panel title (.es-panel__title) explicitly defines Vazirmatn font-family',
-    $hasPanelTitleFont,
-    '.es-panel__title does not directly specify Vazirmatn'
+    'Theme admin typography CSS is scoped to theme settings and studio wrappers',
+    $hasScopedSelectors
 );
 
-// Test 6: Global admin elements (adminmenu, admin bar, buttons, inputs) are styled
-$hasAdminMenuFont = str_contains($cssContent, '#adminmenu') && str_contains($cssContent, '#wpadminbar');
+// Test 6: the admin font and its scope control the generated runtime CSS.
+$themeOnlyCss = \ErfanSanat\Theme\Core\FontManager::buildAdminTypographyCss([
+    'admin_font_family' => 'Vazirmatn',
+    'admin_font_scope'  => 'theme_only',
+]);
+$allAdminCss = \ErfanSanat\Theme\Core\FontManager::buildAdminTypographyCss([
+    'admin_font_family' => 'Vazirmatn',
+    'admin_font_scope'  => 'all_admin',
+]);
+$disabledCss = \ErfanSanat\Theme\Core\FontManager::buildAdminTypographyCss([
+    'admin_font_family' => 'Vazirmatn',
+    'admin_font_scope'  => 'none',
+]);
 assertCondition(
-    'WordPress admin menu and admin bar are styled with Vazirmatn',
-    $hasAdminMenuFont
+    'theme_only limits admin font rules to theme-owned wrappers',
+    str_contains($themeOnlyCss, '#es-theme-options-wrap')
+        && !str_contains($themeOnlyCss, 'body.wp-admin')
+);
+assertCondition(
+    'all_admin applies admin font rules to WordPress screens',
+    str_contains($allAdminCss, 'body.wp-admin') && str_contains($allAdminCss, '#adminmenu')
+);
+assertCondition(
+    'none uses the system stack instead of forcing Vazirmatn',
+    str_contains($disabledCss, \ErfanSanat\Theme\Core\FontManager::SYSTEM_FONT_STACK)
+        && !str_contains($disabledCss, 'body.wp-admin')
 );
 
 // Test 7: Dashicons protection is preserved
@@ -82,6 +106,24 @@ $hasDashiconsProtected = str_contains($cssContent, 'font-family: dashicons !impo
 assertCondition(
     'Dashicons protection remains intact',
     $hasDashiconsProtected
+);
+
+// Test 8: admin options CSS is enqueued only on theme-owned admin screens.
+$themeOptions = new \ErfanSanat\Theme\Admin\ThemeOptions();
+$themeOptions->enqueueAdminAssets('woocommerce_page_product');
+$leakedOnWooCommerce = isset($GLOBALS['__es_styles']['es-admin-options']);
+$themeOptions->enqueueAdminAssets('toplevel_page_es-options');
+$loadedOnOptions = isset($GLOBALS['__es_styles']['es-admin-options']);
+assertCondition(
+    'admin-options.css is not enqueued on WooCommerce screens but is enqueued on Theme Options',
+    !$leakedOnWooCommerce && $loadedOnOptions
+);
+
+unset($GLOBALS['__es_styles']['es-admin-options']);
+$themeOptions->enqueueAdminAssets('toplevel_page_es-options-v2');
+assertCondition(
+    'admin-options.css is available as a base dependency on the Visual Studio screen',
+    isset($GLOBALS['__es_styles']['es-admin-options'])
 );
 
 echo "\nTotal Passed: {$passed}, Failed: {$failed}\n";

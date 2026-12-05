@@ -196,6 +196,56 @@ class OptionsSchema {
     }
 
     /**
+     * Default standard badges rendered in the footer company column.
+     *
+     * @return array<int, array{enabled: int, label: string}>
+     */
+    public static function getDefaultFooterBadges(): array {
+        return [
+            ['enabled' => 1, 'label' => 'ISO 9001:2015'],
+            ['enabled' => 1, 'label' => 'IP67 / IP68'],
+            ['enabled' => 1, 'label' => 'کد بین‌المللی GS1'],
+            ['enabled' => 1, 'label' => 'عرضه در سامانه ستاد'],
+        ];
+    }
+
+    /**
+     * Default quick access links rendered in the footer quick links column.
+     *
+     * @return array<int, array{enabled: int, title: string, url: string, new_tab: int}>
+     */
+    public static function getDefaultFooterQuickLinks(): array {
+        return [
+            ['enabled' => 1, 'title' => 'فروشگاه محصولات', 'url' => 'shop', 'new_tab' => 0],
+            ['enabled' => 1, 'title' => 'پروژه‌های اجراشده', 'url' => 'projects', 'new_tab' => 0],
+            ['enabled' => 1, 'title' => 'خدمات نورپردازی', 'url' => 'services', 'new_tab' => 0],
+            ['enabled' => 1, 'title' => 'مجوزها و افتخارات', 'url' => 'licenses', 'new_tab' => 0],
+            ['enabled' => 1, 'title' => 'سوالات متداول', 'url' => 'faq', 'new_tab' => 0],
+            ['enabled' => 1, 'title' => 'شرایط گارانتی محصولات', 'url' => 'warranty', 'new_tab' => 0],
+            ['enabled' => 1, 'title' => 'فرصت‌های شغلی و استخدام', 'url' => 'recruitment', 'new_tab' => 0],
+            ['enabled' => 1, 'title' => 'اخبار و مقالات', 'url' => 'blog', 'new_tab' => 0],
+        ];
+    }
+
+    /**
+     * Default product category links rendered in the footer categories column.
+     *
+     * @return array<int, array{enabled: int, title: string, url: string, new_tab: int}>
+     */
+    public static function getDefaultFooterCategories(): array {
+        return [
+            ['enabled' => 1, 'title' => 'پوینت لایت پیکسل LED (IP68)', 'url' => 'point-light', 'new_tab' => 0],
+            ['enabled' => 1, 'title' => 'ریسه و تزئینات نورپردازی شهری', 'url' => 'strings-and-lighting-decorations', 'new_tab' => 0],
+            ['enabled' => 1, 'title' => 'ریسه بلوطی LED هفت‌رنگ', 'url' => 'acorn-thread', 'new_tab' => 0],
+            ['enabled' => 1, 'title' => 'ریسه سوزنی شهری ضدآب (IP68)', 'url' => 'needle-thread', 'new_tab' => 0],
+            ['enabled' => 1, 'title' => 'درخت نوری هوشمند (دلسا و آرتام)', 'url' => 'light-tree', 'new_tab' => 0],
+            ['enabled' => 1, 'title' => 'المان‌های نورپردازی و خورشیدنما', 'url' => 'urban-lighting-elements', 'new_tab' => 0],
+            ['enabled' => 1, 'title' => 'لینیرلایت و والواشر نما', 'url' => 'wall-washer', 'new_tab' => 0],
+            ['enabled' => 1, 'title' => 'باکس کنترل هوشمند نورپردازی', 'url' => 'control-box', 'new_tab' => 0],
+        ];
+    }
+
+    /**
      * Build section typography fields with dynamic font choices.
      *
      * @return array<string, array<string, mixed>>
@@ -703,6 +753,12 @@ class OptionsSchema {
                                 'label'   => 'ترتیب و چیدمان دکمه‌های تعاملی هدر',
                                 'desc'    => 'با جابه‌جایی ردیف‌ها، ترتیب قرارگیری دکمه‌های سمت چپ هدر را تغییر دهید.',
                                 'default' => 'search,account,cart,cta,phone',
+                                'toggles' => [
+                                    'search'  => 'header_show_search_button',
+                                    'account' => 'header_show_account_button',
+                                    'cart'    => 'header_show_cart_button',
+                                    'cta'     => 'header_show_cta_button',
+                                ],
                                 'choices' => [
                                     'search'  => '🔍 کادر یا دکمه جستجوی زنده',
                                     'account' => '👤 دکمه ورود و حساب کاربری',
@@ -1536,7 +1592,7 @@ class OptionsSchema {
                             'branches_title'      => ['type' => 'text', 'label' => 'تیتر شعب و کارخانه‌ها', 'default' => 'نشانی کارخانه و دفتر مرکزی اصفهان'],
                             'branches_desc'       => ['type' => 'textarea', 'label' => 'توضیحات شعب', 'default' => 'محل استقرار کارخانه، خطوط مونتاژ و دفتر مرکزی فروش شرکت عرفان صنعت اصفهان.'],
                             'branches_address'    => ['type' => 'textarea', 'label' => 'نشانی کارخانه در سکشن صفحه اصلی', 'desc' => 'در صورت خالی بودن، از نشانی رسمی کارخانه (برگه تماس) استفاده می‌شود.', 'default' => ''],
-                            'postal_code_factory' => ['type' => 'text', 'label' => 'کد پستی کارخانه', 'default' => '۸۴۱۸۱۴۸۶۷۸', 'width' => 'half'],
+                            'postal_code_factory' => ['type' => 'text', 'label' => 'کد پستی کارخانه', 'default' => '8418148678', 'width' => 'half'],
                             'factory_map_url'     => ['type' => 'text', 'label' => 'لینک نقشه و مسیریابی کارخانه', 'default' => '/contact/', 'width' => 'half'],
                             'branches'            => [
                                 'type'         => 'repeater',
@@ -1746,7 +1802,7 @@ class OptionsSchema {
                         'fields' => [
                             'shop_archive_title' => ['type' => 'text', 'label' => 'تیتر بنر فروشگاه', 'default' => 'فروشگاه تجهیزات نورپردازی شهری و صنعتی'],
                             'shop_archive_desc'  => ['type' => 'textarea', 'label' => 'توضیحات بنر فروشگاه', 'default' => 'خرید آنلاین انواع ریسه ال‌ای‌دی، پوینت لایت، درختان نوری و کنترلرهای صنعتی با ارسال به سراسر کشور.'],
-                            'btn_buy_text'       => ['type' => 'text', 'label' => 'متن دکمه خرید آنلاین', 'default' => 'خرید آنلاین', 'width' => 'half'],
+                            'btn_buy_text'       => ['type' => 'text', 'label' => 'متن دکمه خرید آنلاین', 'default' => 'افزودن به سبد خرید و پیش‌فاکتور', 'width' => 'half'],
                             'btn_inquiry_text'   => ['type' => 'text', 'label' => 'متن دکمه استعلام قیمت و پیش‌فاکتور', 'default' => 'استعلام قیمت و مشاوره رسمی', 'width' => 'half'],
                             'badge_ip68_text'    => ['type' => 'text', 'label' => 'متن برچسب استاندارد ضدآب', 'default' => 'استاندارد عایق IP68', 'width' => 'half'],
                             'badge_warranty_text'=> ['type' => 'text', 'label' => 'متن برچسب گارانتی', 'default' => '۲۴ ماه گارانتی تعویض', 'width' => 'half'],
@@ -1824,7 +1880,7 @@ class OptionsSchema {
                             'shop_inquiry_btn_text' => [
                                 'type'    => 'text',
                                 'label'   => 'متن دکمه استعلام قیمت',
-                                'default' => 'استعلام قیمت پروژه',
+                                'default' => 'استعلام قیمت',
                                 'width'   => 'half',
                             ],
                             'shop_hero_enabled' => [
@@ -1832,6 +1888,13 @@ class OptionsSchema {
                                 'label'   => 'نمایش بخش هیرو و بنر بالای فروشگاه',
                                 'desc'    => 'در صورت غیرفعال کردن، بنر هدر بالای صفحه دسته‌بندی و فروشگاه نمایش داده نمی‌شود.',
                                 'default' => '1',
+                                'width'   => 'half',
+                            ],
+                            'shop_hero_show_status' => [
+                                'type'    => 'toggle',
+                                'label'   => 'نمایش نشان «محصول موجود و آماده تحویل» در هیرو فروشگاه',
+                                'desc'    => 'نمایش یا عدم نمایش برچسب تعداد محصولات موجود و آماده تحویل در بالای بخش هیرو فروشگاه و دسته‌بندی‌ها.',
+                                'default' => 0,
                                 'width'   => 'half',
                             ],
                             'shop_hero_image' => [
@@ -2465,7 +2528,7 @@ class OptionsSchema {
                             'arya_kicker'         => ['type' => 'text', 'label' => 'برچسب بالای لندینگ آریا', 'default' => 'نسل جدید درب‌بازکن‌های کارتی و ریموتی ESE'],
                             'arya_title'          => ['type' => 'text', 'label' => 'تیتر لندینگ آریا', 'default' => 'درب‌بازکن کارتی و ریموتی <span class="text-emerald-700">آریا</span>؛ نهایت امنیت و سهولت'],
                             'arya_desc'           => ['type' => 'textarea', 'label' => 'توضیحات لندینگ آریا', 'default' => 'بدون نیاز به تعویض قفل یا سیم‌کشی مجدد! درب ساختمان، مجتمع مسکونی یا دفتر کار خود را با کارت RFID، تگ جاسوئیچی یا ریموت کنترل باز کنید.'],
-                            'arya_image'          => ['type' => 'image', 'label' => 'تصویر شاخص محصول آریا', 'default' => 'images/arya-opener.jpg', 'width' => 'half'],
+                            'arya_image'          => ['type' => 'image', 'label' => 'تصویر شاخص محصول آریا', 'default' => 'images/light-sphere.jpg', 'width' => 'half'],
                             'arya_model_badge'    => ['type' => 'text', 'label' => 'برچسب مدل روی تصویر', 'default' => 'ARYA-RFID-PRO', 'width' => 'half'],
                             'arya_btn_primary'    => ['type' => 'text', 'label' => 'متن دکمه استعلام قیمت', 'default' => 'استعلام قیمت و خرید محصول', 'width' => 'half'],
                             'arya_btn_secondary'  => ['type' => 'text', 'label' => 'متن دکمه کاتالوگ', 'default' => 'مشاهده کاتالوگ فنی', 'width' => 'half'],
@@ -3034,18 +3097,83 @@ class OptionsSchema {
                             'footer_quick_links_enabled' => ['type' => 'toggle', 'label' => 'نمایش ستون دسترسی سریع', 'default' => 1, 'width' => 'half'],
                             'footer_cats_enabled'        => ['type' => 'toggle', 'label' => 'نمایش ستون دسته‌بندی محصولات', 'default' => 1, 'width' => 'half'],
                             'footer_contact_enabled'     => ['type' => 'toggle', 'label' => 'نمایش ستون اطلاعات تماس کارخانه', 'default' => 1, 'width' => 'half'],
+                            'footer_back_to_top_enabled' => ['type' => 'toggle', 'label' => 'نمایش دکمه بازگشت به بالا در فوتر', 'default' => 1, 'width' => 'half'],
                         ],
                     ],
                     [
-                        'title' => 'اطلاعات و متون فوتر',
+                        'title' => 'هویت برند، معرفی و نشان‌های فوتر',
                         'fields' => [
-                            'footer_about'      => ['type' => 'textarea', 'label' => 'متن معرفی شرکت در فوتر', 'default' => 'طراح و تولیدکننده تجهیزات نورپردازی پیشرفته، المان‌های نوری تزئینی، درختان نوری هوشمند، خورشیدنماها، ریسه‌های LED (بلوطی، فندقی، سوزنی IP68) و پوینت لایت پیکسل با ۲۴ ماه گارانتی تعویض و ۵ سال خدمات پس از فروش.'],
-                            'footer_copyright'  => ['type' => 'text', 'label' => 'متن کپی‌رایت انتهای فوتر', 'default' => '© تمامی حقوق این وب‌سایت متعلق به شرکت دانش‌بنیان عرفان صنعت اصفهان است.'],
-                            'sales_manager_name'=> ['type' => 'text', 'label' => 'نام مدیر فروش در فوتر', 'default' => 'آقای محمدعلی قربانی', 'width' => 'half'],
-                            'working_hours'     => ['type' => 'text', 'label' => 'ساعات کاری کارخانه و دفتر', 'default' => 'شنبه تا پنجشنبه — ۷ صبح تا ۴:۳۰ بعدازظهر', 'width' => 'half'],
-                            'social_telegram'   => ['type' => 'text', 'label' => 'لینک کانال تلگرام', 'default' => 'https://t.me/erfansanat'],
-                            'social_instagram'  => ['type' => 'text', 'label' => 'لینک پیج اینستاگرام', 'default' => 'https://instagram.com/erfansanat'],
-                            'social_aparat'     => ['type' => 'text', 'label' => 'لینک کانال آپارات', 'default' => 'https://aparat.com/erfansanat'],
+                            'footer_logo_image'    => ['type' => 'image', 'label' => 'لوگوی تصویری اختصاصی فوتر (اختیاری)', 'desc' => 'در صورت انتخاب تصویر، به‌جای باکس متنی لوگو در فوتر نمایش داده می‌شود.', 'default' => ''],
+                            'footer_logo_text'     => ['type' => 'text', 'label' => 'مخفف متنی لوگو در فوتر (اختیاری)', 'desc' => 'در صورت خالی بودن، از مخفف برند در تب عمومی استفاده می‌شود.', 'default' => '', 'placeholder' => 'ESE', 'width' => 'third'],
+                            'footer_brand_title'   => ['type' => 'text', 'label' => 'نام برند در فوتر (اختیاری)', 'desc' => 'در صورت خالی بودن، از نام رسمی شرکت در تب عمومی استفاده می‌شود.', 'default' => '', 'placeholder' => 'عرفان صنعت اصفهان', 'width' => 'third'],
+                            'footer_brand_tagline' => ['type' => 'text', 'label' => 'شعار برند در فوتر (اختیاری)', 'desc' => 'در صورت خالی بودن، از شعار سازمانی در تب عمومی استفاده می‌شود.', 'default' => '', 'placeholder' => 'شرکت دانش‌بنیان نورپردازی شهری و صنعتی', 'width' => 'third'],
+                            'footer_about'         => ['type' => 'textarea', 'label' => 'متن معرفی شرکت در فوتر', 'default' => 'طراح و تولیدکننده تجهیزات نورپردازی پیشرفته، المان‌های نوری تزئینی، درختان نوری هوشمند، خورشیدنماها، ریسه‌های LED (بلوطی، فندقی، سوزنی IP68) و پوینت لایت پیکسل با ۲۴ ماه گارانتی تعویض و ۵ سال خدمات پس از فروش.'],
+                            'footer_badges'        => [
+                                'type'         => 'repeater',
+                                'label'        => 'نشان‌ها و برچسب‌های استاندارد فوتر',
+                                'button_label' => 'افزودن نشان جدید',
+                                'default'      => self::getDefaultFooterBadges(),
+                                'fields'       => [
+                                    'enabled' => ['type' => 'toggle', 'label' => 'نمایش', 'default' => 1, 'width' => 'half'],
+                                    'label'   => ['type' => 'text', 'label' => 'متن نشان', 'default' => '', 'width' => 'half'],
+                                ],
+                            ],
+                        ],
+                    ],
+                    [
+                        'title' => 'ستون دسترسی سریع فوتر',
+                        'fields' => [
+                            'footer_quick_links_title' => ['type' => 'text', 'label' => 'عنوان ستون دسترسی سریع', 'default' => 'دسترسی سریع'],
+                            'footer_quick_links'       => [
+                                'type'         => 'repeater',
+                                'label'        => 'آیتم‌های ستون دسترسی سریع',
+                                'desc'         => 'در فیلد آدرس می‌توانید کلید برگه (مانند shop, projects, services, licenses, faq, warranty, recruitment, blog) یا آدرس دلخواه (/page/ یا https://...) وارد کنید.',
+                                'button_label' => 'افزودن لینک دسترسی سریع',
+                                'default'      => self::getDefaultFooterQuickLinks(),
+                                'fields'       => [
+                                    'enabled' => ['type' => 'toggle', 'label' => 'فعال', 'default' => 1, 'width' => 'half'],
+                                    'new_tab' => ['type' => 'toggle', 'label' => 'باز شدن در تب جدید', 'default' => 0, 'width' => 'half'],
+                                    'title'   => ['type' => 'text', 'label' => 'عنوان لینک', 'default' => '', 'width' => 'half'],
+                                    'url'     => ['type' => 'text', 'label' => 'آدرس لینک یا کلید برگه', 'default' => '', 'dir' => 'ltr', 'width' => 'half'],
+                                ],
+                            ],
+                        ],
+                    ],
+                    [
+                        'title' => 'ستون دسته‌بندی محصولات فوتر',
+                        'fields' => [
+                            'footer_cats_title' => ['type' => 'text', 'label' => 'عنوان ستون دسته‌بندی محصولات', 'default' => 'دسته‌بندی محصولات'],
+                            'footer_cats_links' => [
+                                'type'         => 'repeater',
+                                'label'        => 'آیتم‌های ستون دسته‌بندی محصولات',
+                                'desc'         => 'در فیلد لینک می‌توانید اسلاگ دسته‌بندی محصول (مانند point-light, light-tree) برای پیوند خودکار یا آدرس سفارشی وارد کنید.',
+                                'button_label' => 'افزودن دسته‌بندی به فوتر',
+                                'default'      => self::getDefaultFooterCategories(),
+                                'fields'       => [
+                                    'enabled' => ['type' => 'toggle', 'label' => 'فعال', 'default' => 1, 'width' => 'half'],
+                                    'new_tab' => ['type' => 'toggle', 'label' => 'باز شدن در تب جدید', 'default' => 0, 'width' => 'half'],
+                                    'title'   => ['type' => 'text', 'label' => 'عنوان نمایشی دسته‌بندی', 'default' => '', 'width' => 'half'],
+                                    'url'     => ['type' => 'text', 'label' => 'اسلاگ دسته‌بندی یا آدرس دلخواه', 'default' => '', 'dir' => 'ltr', 'width' => 'half'],
+                                ],
+                            ],
+                        ],
+                    ],
+                    [
+                        'title' => 'اطلاعات تماس، کپی‌رایت و شبکه‌های اجتماعی',
+                        'fields' => [
+                            'footer_contact_title'    => ['type' => 'text', 'label' => 'عنوان ستون اطلاعات تماس', 'default' => 'اطلاعات تماس کارخانه'],
+                            'footer_address'          => ['type' => 'textarea', 'label' => 'نشانی در فوتر (اختیاری)', 'desc' => 'در صورت خالی بودن، از نشانی کارخانه در برگه تماس با ما استفاده می‌شود.', 'default' => ''],
+                            'footer_phone_factory'    => ['type' => 'text', 'label' => 'تلفن ثابت کارخانه در فوتر (اختیاری)', 'desc' => 'در صورت خالی بودن، از شماره کارخانه در تب هدر استفاده می‌شود.', 'default' => '', 'width' => 'half'],
+                            'footer_email'            => ['type' => 'text', 'label' => 'ایمیل سازمانی در فوتر (اختیاری)', 'desc' => 'در صورت خالی بودن، از ایمیل تماس در برگه تماس با ما استفاده می‌شود.', 'default' => '', 'dir' => 'ltr', 'width' => 'half'],
+                            'footer_sales_label'      => ['type' => 'text', 'label' => 'عنوان سمت خط فروش در فوتر', 'default' => 'مدیر فروش', 'width' => 'third'],
+                            'sales_manager_name'      => ['type' => 'text', 'label' => 'نام مدیر فروش در فوتر', 'default' => 'آقای محمدعلی قربانی', 'width' => 'third'],
+                            'footer_phone_sales'      => ['type' => 'text', 'label' => 'شماره همراه فروش در فوتر (اختیاری)', 'desc' => 'در صورت خالی بودن، از شماره فروش در تب هدر استفاده می‌شود.', 'default' => '', 'width' => 'third'],
+                            'working_hours'           => ['type' => 'text', 'label' => 'ساعات کاری کارخانه و دفتر', 'default' => 'شنبه تا پنجشنبه — ۷ صبح تا ۴:۳۰ بعدازظهر', 'width' => 'half'],
+                            'footer_back_to_top_text' => ['type' => 'text', 'label' => 'متن دکمه بازگشت به بالا', 'default' => 'بازگشت به بالا', 'width' => 'half'],
+                            'footer_copyright'        => ['type' => 'text', 'label' => 'متن کپی‌رایت انتهای فوتر', 'default' => '© تمامی حقوق این وب‌سایت متعلق به شرکت دانش‌بنیان عرفان صنعت اصفهان است.'],
+                            'social_telegram'         => ['type' => 'text', 'label' => 'لینک کانال تلگرام', 'default' => 'https://t.me/erfansanat'],
+                            'social_instagram'        => ['type' => 'text', 'label' => 'لینک پیج اینستاگرام', 'default' => 'https://instagram.com/erfansanat'],
+                            'social_aparat'           => ['type' => 'text', 'label' => 'لینک کانال آپارات', 'default' => 'https://aparat.com/erfansanat'],
                         ],
                     ],
                 ],
@@ -3062,7 +3190,8 @@ class OptionsSchema {
                             'schema_enable'     => ['type' => 'toggle', 'label' => 'تزریق اتوماتیک اسکیماهای JSON-LD', 'default' => 1],
                             'schema_faq_enable' => ['type' => 'toggle', 'label' => 'تزریق اسکیمای سوالات متداول (FAQPage)', 'default' => 1],
                             'schema_org_name'   => ['type' => 'text', 'label' => 'نام سازمان در اسکیما', 'default' => 'شرکت دانش‌بنیان عرفان صنعت اصفهان'],
-                            'schema_price_curr' => ['type' => 'text', 'label' => 'واحد پول محصولات در اسکیما', 'default' => 'IRR', 'width' => 'half'],
+                            // Prices are always converted to IRR before output (SEO-15);
+                            // a free-text currency label only produced unit errors.
                         ],
                     ],
                     [

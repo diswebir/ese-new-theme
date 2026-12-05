@@ -63,9 +63,9 @@ if ($currentUser instanceof WP_User && $currentUser->ID > 0) {
                 </button>
             </div>
 
-            <h2 id="ese-inquiry-modal-title" class="es-inquiry-title">
+            <p id="ese-inquiry-modal-title" role="heading" aria-level="2" class="es-inquiry-title">
                 <?php esc_html_e('استعلام قیمت و مشاوره رسمی', 'erfansanat'); ?>
-            </h2>
+            </p>
             <p class="es-inquiry-subtitle">
                 <?php echo esc_html($productTitle); ?>
             </p>
@@ -241,7 +241,7 @@ if ($currentUser instanceof WP_User && $currentUser->ID > 0) {
                 <div class="es-inquiry-success-ico" aria-hidden="true">
                     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>
                 </div>
-                <h3 class="es-inquiry-success-title"><?php esc_html_e('استعلام شما با موفقیت ثبت شد', 'erfansanat'); ?></h3>
+                <p role="heading" aria-level="3" class="es-inquiry-success-title"><?php esc_html_e('استعلام شما با موفقیت ثبت شد', 'erfansanat'); ?></p>
                 <p id="ese-inquiry-success-msg" class="es-inquiry-success-desc"></p>
                 <div class="es-inquiry-receipt-chip">
                     <span><?php esc_html_e('کد پیگیری:', 'erfansanat'); ?></span>

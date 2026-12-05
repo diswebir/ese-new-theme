@@ -67,9 +67,9 @@ if ($cardImgUrl === '') {
                     <span><?php echo esc_html($catalogKicker); ?></span>
                 </div>
 
-                <h3 class="es-home-catalog-banner__title">
+                <h2 class="es-home-catalog-banner__title">
                     <?php echo esc_html($catalogTitle); ?>
-                </h3>
+                </h2>
 
                 <p class="es-home-catalog-banner__desc">
                     <?php echo esc_html($catalogDesc); ?>

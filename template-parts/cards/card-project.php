@@ -19,6 +19,8 @@ $allowedStyles = ['card-1', 'card-2', 'card-3', 'card-6', 'card-9', 'card-10'];
 if (!in_array($cardStyle, $allowedStyles, true)) {
     $cardStyle = 'card-1';
 }
+$rawHeadingTag  = (string) ($args['heading_tag'] ?? 'h3');
+$projHeadingTag = in_array($rawHeadingTag, ['h2', 'h3', 'h4'], true) ? $rawHeadingTag : 'h3';
 
 // City term
 $city = $args['city'] ?? '';
@@ -105,7 +107,7 @@ $renderProjImg = static function (string $extraClass = '') use ($thumbId, $imgUr
             <div class="ese-card--2__meta">
                 <span><?php echo esc_html($projectType); ?></span>
             </div>
-            <h4 class="ese-card--2__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></h4>
+            <<?php echo $projHeadingTag; ?> class="ese-card--2__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></<?php echo $projHeadingTag; ?>>
             <div class="ese-card--2__foot">
                 <span><?php echo esc_html($ctaLabel); ?></span>
                 <span class="ese-card--2__btn"><?php echo $arrowSvg; ?></span>
@@ -123,7 +125,7 @@ $renderProjImg = static function (string $extraClass = '') use ($thumbId, $imgUr
             <span class="ese-card--3__bottom-tab"><?php echo esc_html($dateLabel); ?></span>
         </div>
         <div class="ese-card--3__body">
-            <h4 class="ese-card--3__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></h4>
+            <<?php echo $projHeadingTag; ?> class="ese-card--3__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></<?php echo $projHeadingTag; ?>>
             <div class="ese-card--3__sub"><?php echo esc_html($projectType); ?></div>
             <div class="ese-card--3__cta">
                 <span class="ese-card--3__sub"><?php echo esc_html($projectCode); ?></span>
@@ -141,7 +143,7 @@ $renderProjImg = static function (string $extraClass = '') use ($thumbId, $imgUr
         <div class="ese-card--6__media">
             <?php echo $renderProjImg(); ?>
         </div>
-        <h4 class="ese-card--6__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></h4>
+        <<?php echo $projHeadingTag; ?> class="ese-card--6__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></<?php echo $projHeadingTag; ?>>
         <div class="ese-card--6__specs">
             <div class="ese-card--6__cell"><span><?php esc_html_e('شهر اجرا', 'erfansanat'); ?></span><strong><?php echo esc_html($city); ?></strong></div>
             <div class="ese-card--6__cell"><span><?php esc_html_e('تاریخ اتمام', 'erfansanat'); ?></span><strong><?php echo esc_html($dateLabel); ?></strong></div>
@@ -161,7 +163,7 @@ $renderProjImg = static function (string $extraClass = '') use ($thumbId, $imgUr
             <span class="ese-card--9__pill-top"><?php echo esc_html($city); ?></span>
         </div>
         <div class="ese-card--9__body">
-            <h4 class="ese-card--9__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></h4>
+            <<?php echo $projHeadingTag; ?> class="ese-card--9__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></<?php echo $projHeadingTag; ?>>
             <div class="ese-card--9__sub"><?php echo esc_html($projectType); ?> · <?php echo esc_html($dateLabel); ?></div>
             <div class="ese-card--9__foot">
                 <span class="ese-card--9__chip"><?php echo esc_html($ctaLabel); ?></span>
@@ -183,7 +185,7 @@ $renderProjImg = static function (string $extraClass = '') use ($thumbId, $imgUr
                 <span><?php echo esc_html($projectType); ?></span>
                 <span><?php echo esc_html($city); ?></span>
             </div>
-            <h4 class="ese-card--10__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></h4>
+            <<?php echo $projHeadingTag; ?> class="ese-card--10__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></<?php echo $projHeadingTag; ?>>
             <div class="ese-card--10__foot">
                 <span><?php esc_html_e('تاریخ اتمام', 'erfansanat'); ?></span>
                 <strong><?php echo esc_html($dateLabel); ?></strong>
@@ -193,21 +195,21 @@ $renderProjImg = static function (string $extraClass = '') use ($thumbId, $imgUr
 
 <?php else : ?>
     <!-- Style 1 (card-1): Architectural Clean -->
-    <a href="<?php echo esc_url($permalink); ?>" class="ese-card ese-card--1">
+    <article class="ese-card ese-card--1 relative">
         <div class="ese-card--1__media">
             <?php echo $renderProjImg(); ?>
             <span class="ese-card--1__badge-br"><?php echo esc_html($city); ?></span>
         </div>
         <div class="ese-card--1__body">
             <div class="ese-card--1__meta">
-                <span><?php echo esc_html($projectType); ?> · <?php echo esc_html($dateLabel); ?></span>
+                <span><?php echo esc_html($projectType); ?> · <time datetime="<?php echo esc_attr(get_the_date('c')); ?>"><?php echo esc_html($dateLabel); ?></time></span>
             </div>
-            <h4 class="ese-card--1__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></h4>
+            <<?php echo $projHeadingTag; ?> class="ese-card--1__title ese-card__line-clamp-2"><a href="<?php echo esc_url($permalink); ?>" class="after:absolute after:inset-0 after:z-10"><?php echo esc_html($title); ?></a></<?php echo $projHeadingTag; ?>>
             <p class="ese-card--1__desc ese-card__line-clamp-2"><?php echo esc_html($excerpt); ?></p>
             <div class="ese-card--1__foot">
                 <span><?php echo esc_html($ctaLabel); ?></span>
                 <?php echo $arrowSvg; ?>
             </div>
         </div>
-    </a>
+    </article>
 <?php endif; ?>

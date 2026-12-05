@@ -90,7 +90,7 @@ class SearchHandler {
             }
             $like = '%' . $wpdb->esc_like($v) . '%';
             $conditions[] = $wpdb->prepare("({$wpdb->posts}.post_title LIKE %s)", $like);
-            $conditions[] = $wpdb->prepare("({$wpdb->posts}.post_content LIKE %s)", $like);
+            $conditions[] = $wpdb->prepare("({$wpdb->posts}.post_excerpt LIKE %s)", $like);
         }
 
         if (empty($conditions)) {

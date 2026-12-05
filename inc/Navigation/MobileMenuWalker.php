@@ -153,9 +153,18 @@ class MobileMenuWalker extends \Walker_Nav_Menu {
                 : 'border-slate-200/80 bg-white text-slate-900 hover:bg-slate-50';
             $arrowCls = $isActive ? 'text-emerald-700' : 'text-slate-400';
 
+            $targetAttr = !empty($item->target) ? ' target="' . esc_attr((string) $item->target) . '"' : '';
+            $relParts   = !empty($item->xfn) ? preg_split('/\s+/', trim((string) $item->xfn)) : [];
+            if (!empty($item->target) && strtolower((string) $item->target) === '_blank') {
+                $relParts = array_unique(array_merge($relParts ?: [], ['noopener', 'noreferrer']));
+            }
+            $relAttr = !empty($relParts) ? ' rel="' . esc_attr(implode(' ', $relParts)) . '"' : '';
+
             return sprintf(
-                '<a href="%s" class="flex items-center justify-between rounded-xl border px-3.5 py-3 text-xs font-black transition-colors %s"><span class="inline-flex items-center gap-2">%s%s</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left h-3.5 w-3.5 %s" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg></a>',
+                '<a href="%s"%s%s class="flex items-center justify-between rounded-xl border px-3.5 py-3 text-xs font-black transition-colors %s"><span class="inline-flex items-center gap-2">%s%s</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left h-3.5 w-3.5 %s" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg></a>',
                 esc_url($url),
+                $targetAttr,
+                $relAttr,
                 esc_attr($activeClass),
                 esc_html($title),
                 $badgeHtml,

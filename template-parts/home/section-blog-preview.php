@@ -65,18 +65,18 @@ $layoutClasses = function_exists('es_blog_layout_classes')
          <?php endif; ?>>
     <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
         <div class="flex max-w-2xl flex-col gap-3 items-start text-right">
-            <div custom="0">
+            <div data-custom="0">
                 <div class="inline-flex items-center gap-2 text-xs font-extrabold tracking-wide text-emerald-700 sm:text-[13px]">
                     <span aria-hidden="true" class="h-3.5 w-1 rounded-full bg-emerald-600"></span>
                     <span><?php echo esc_html(function_exists('es_opt') ? es_opt('blog_kicker', 'دانشنامه و مجله فنی') : 'دانشنامه و مجله فنی'); ?></span>
                 </div>
             </div>
-            <div custom="0.06">
+            <div data-custom="0.06">
                 <h2 class="text-2xl font-black leading-[1.32] tracking-tight text-slate-900 [text-wrap:balance] sm:text-3xl lg:text-[2.25rem]">
                     <?php echo wp_kses_post(function_exists('es_opt') ? es_opt('blog_title', 'جدیدترین مقالات و <span class="text-emerald-700">راهنماهای تخصصی نورپردازی</span>') : 'جدیدترین مقالات و <span class="text-emerald-700">راهنماهای تخصصی نورپردازی</span>'); ?>
                 </h2>
             </div>
-            <div custom="0.12">
+            <div data-custom="0.12">
                 <p class="text-sm leading-7 font-medium text-slate-600 sm:text-[15px] sm:leading-8">
                     <?php echo esc_html(function_exists('es_opt') ? es_opt('blog_desc', 'بررسی فنی تجهیزات LED، استانداردهای حفاظتی IP68 و راهنمای خرید المان‌های نوری شهری') : 'بررسی فنی تجهیزات LED، استانداردهای حفاظتی IP68 و راهنمای خرید المان‌های نوری شهری'); ?>
                 </p>

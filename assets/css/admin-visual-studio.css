@@ -53,14 +53,37 @@
 
 /* Top Toolbar */
 .es-vs-topbar {
-    height: 54px;
+    min-height: 54px;
     background: var(--vs-surface);
     border-bottom: 1px solid var(--vs-border);
-    padding: 0 14px;
+    padding: 8px 14px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
+    /* ADM-36: wrap instead of clipping the ~10 nowrap controls on narrow screens. */
+    flex-wrap: wrap;
+    row-gap: 8px;
+}
+
+.es-vs-topbar__right,
+.es-vs-topbar__left {
+    flex-wrap: wrap;
+    row-gap: 6px;
+    min-width: 0;
+}
+
+@media (max-width: 1100px) {
+    .es-vs-topbar {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        scrollbar-width: thin;
+    }
+
+    .es-vs-topbar__right,
+    .es-vs-topbar__left {
+        flex-wrap: nowrap;
+    }
 }
 
 .es-vs-topbar__right,
@@ -69,6 +92,10 @@
     align-items: center;
     gap: 8px;
     min-width: 0;
+}
+
+.es-vs-topbar__left {
+    flex-shrink: 0;
 }
 
 .es-vs-brand {
@@ -212,7 +239,10 @@
 
 .es-vs-save-btn {
     height: 34px;
-    padding: 0 15px;
+    padding: 0 16px;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    line-height: 1;
     border-radius: 8px;
     border: none;
     background: var(--vs-accent);
@@ -926,11 +956,15 @@
     display: flex;
     flex-direction: column;
     transform: translateY(105%);
-    transition: transform 0.22s ease;
+    /* ADM-31: keep the closed sheet out of the tab order, not just off-screen. */
+    visibility: hidden;
+    transition: transform 0.22s ease, visibility 0s linear 0.22s;
 }
 
 .es-vs-sheet.is-open {
     transform: translateY(0);
+    visibility: visible;
+    transition: transform 0.22s ease, visibility 0s;
 }
 
 .es-vs-sheet__head {

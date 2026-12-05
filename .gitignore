@@ -4,12 +4,21 @@ vendor/
 
 # Local / Temporary Development Artifacts
 .ai-workspace/
+.superpowers/
+.pi/
+.zcode/
 scratch/
 temp/
 *.tmp
 *.bak
 *.swp
 *.orig
+
+# Internal audit reports (never shipped, never committed) — HKS-01/HKS-02
+*_bugs.md
+uibugs.md
+seobugs.md
+seobug-antigravity.md
 
 # Build & Packaging Outputs
 *.zip

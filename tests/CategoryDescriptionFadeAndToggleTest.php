@@ -24,6 +24,7 @@ echo "  TEST: CATEGORY DESCRIPTION FADE OVERLAY & SEAMLESS TOGGLE      \n";
 echo "=================================================================\n\n";
 
 $archiveProductPhp = file_get_contents(dirname(__DIR__) . '/woocommerce/archive-product.php');
+$archiveUiJs = file_exists(dirname(__DIR__) . '/assets/js/archive-ui.js') ? (string) file_get_contents(dirname(__DIR__) . '/assets/js/archive-ui.js') : '';
 $wcCustomCss = file_get_contents(dirname(__DIR__) . '/assets/css/woocommerce-custom.css');
 
 // 1. Check woocommerce-custom.css has explicit .es-cat-desc-fade rules with linear-gradient and explicit height
@@ -43,10 +44,10 @@ $hasBtnWrapCss = str_contains($wcCustomCss, '.es-cat-desc-btn-wrap')
     && str_contains($wcCustomCss, '.es-cat-desc-btn-wrap.is-expanded');
 assertTest('GATE-FADE-03', $hasBtnWrapCss, "assets/css/woocommerce-custom.css positions .es-cat-desc-btn-wrap into the gradient fade when collapsed and adjusts on .is-expanded");
 
-// 4. Check JS toggles .is-expanded class on btnWrap
-$hasJsClassToggle = str_contains($archiveProductPhp, "btnWrap.classList.add('is-expanded')")
-    || str_contains($archiveProductPhp, "btnWrap.classList.toggle('is-expanded'");
-assertTest('GATE-FADE-04', $hasJsClassToggle, "archive-product.php JS toggles .is-expanded on btnWrap during expand/collapse");
+// 4. Check JS toggles .is-expanded class on btnWrap (externalized to archive-ui.js)
+$hasJsClassToggle = str_contains($archiveUiJs, "btnWrap.classList.add('is-expanded')")
+    || str_contains($archiveUiJs, "btnWrap.classList.toggle('is-expanded'");
+assertTest('GATE-FADE-04', $hasJsClassToggle, "archive-ui.js JS toggles .is-expanded on btnWrap during expand/collapse");
 
 // 5. Check toggle button has prominent button affordance and emerald styling
 $hasButtonAffordance = str_contains($wcCustomCss, '.es-cat-desc-toggle')

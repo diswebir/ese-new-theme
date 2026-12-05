@@ -213,11 +213,13 @@ testGate('BUG-INT-11',
 
 // 12. BUG-INT-12
 $singlePrjCode = file_get_contents($rootDir . '/single-projects.php');
+$singlePrjJs   = file_exists($rootDir . '/assets/js/single-project.js') ? (file_get_contents($rootDir . '/assets/js/single-project.js') ?: '') : '';
 testGate('BUG-INT-12',
     str_contains($singlePrjCode, 'id="ese-lightbox"') &&
     str_contains($singlePrjCode, 'ese-lightbox-counter') &&
-    str_contains($singlePrjCode, "e.key === 'Escape'"),
-    "Interactive lightbox modal with escape/arrows keyboard navigation present in single-projects.php"
+    !str_contains($singlePrjCode, '<script') &&
+    str_contains($singlePrjJs, "e.key === 'Escape'"),
+    "Interactive lightbox modal with escape/arrows keyboard navigation present in single-projects.php and external single-project.js"
 );
 
 // 13. BUG-INT-13
@@ -396,17 +398,17 @@ $hasArabicSubset = str_contains($adminCssContent, 'vazirmatn-arabic.woff2');
 $hasLatinSubset  = str_contains($adminCssContent, 'vazirmatn-latin.woff2');
 $hasLatinExtSubset = str_contains($adminCssContent, 'vazirmatn-latin-ext.woff2');
 $hasUnicodeRanges = str_contains($adminCssContent, 'unicode-range: U+0600-06FF') && str_contains($adminCssContent, 'unicode-range: U+0000-00FF');
-$hasHeaderH1Font = (bool) preg_match('/\.es-options-header__title\s+h1\s*\{[^}]*font-family:\s*[\'"]?Vazirmatn/s', $adminCssContent);
-$hasPanelTitleFont = (bool) preg_match('/\.es-panel__title\s*\{[^}]*font-family:\s*[\'"]?Vazirmatn/s', $adminCssContent);
+// ADM-02: the admin font is a configurable token instead of a hard-coded
+// Vazirmatn !important override, so the Theme Options selection takes effect.
+$hasAdminFontToken = str_contains($adminCssContent, "var(--es-admin-font, 'Vazirmatn')");
 
 testGate('BUG-FONT-32',
     $hasArabicSubset &&
     $hasLatinSubset &&
     $hasLatinExtSubset &&
     $hasUnicodeRanges &&
-    $hasHeaderH1Font &&
-    $hasPanelTitleFont,
-    "Vazirmatn covers Arabic and Latin subsets with unicode-range, and header/panel titles explicitly styled"
+    $hasAdminFontToken,
+    "Vazirmatn covers Arabic and Latin subsets with unicode-range, and admin typography follows the settings token"
 );
 
 // 33. BUG-WOO-33: TaxonomyMetaboxes Fatal Error Prevention

@@ -29,7 +29,7 @@ if (!is_array($bullets) || empty($bullets)) {
     <div class="mx-auto grid max-w-7xl items-center gap-12 px-5 lg:grid-cols-2 lg:px-8">
         <div class="flex flex-col items-start gap-6">
             <?php if ($kicker !== '') : ?>
-                <div custom="0">
+                <div data-custom="0">
                     <span class="inline-flex items-center gap-2.5 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-1.5 text-[13px] font-bold text-emerald-800">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-award h-4 w-4" aria-hidden="true"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"></path><circle cx="12" cy="8" r="6"></circle></svg>
                         <?php echo esc_html($kicker); ?>
@@ -38,7 +38,7 @@ if (!is_array($bullets) || empty($bullets)) {
             <?php endif; ?>
 
             <?php if ($title !== '') : ?>
-                <div custom="0.08">
+                <div data-custom="0.08">
                     <h2 class="text-2xl font-extrabold leading-[1.4] text-slate-900 lg:text-3xl">
                         <?php echo wp_kses_post($title); ?>
                     </h2>
@@ -46,14 +46,14 @@ if (!is_array($bullets) || empty($bullets)) {
             <?php endif; ?>
 
             <?php if ($desc !== '') : ?>
-                <div custom="0.14">
+                <div data-custom="0.14">
                     <p class="text-[15px] leading-9 text-slate-600">
                         <?php echo esc_html($desc); ?>
                     </p>
                 </div>
             <?php endif; ?>
 
-            <div custom="0.2">
+            <div data-custom="0.2">
                 <ul class="flex flex-col gap-3.5">
                     <?php foreach ($bullets as $item) :
                         $text = (string) ($item['text'] ?? '');
@@ -70,7 +70,7 @@ if (!is_array($bullets) || empty($bullets)) {
             </div>
         </div>
 
-        <div custom="0.12">
+        <div data-custom="0.12">
             <div class="relative mx-auto max-w-md">
                 <div class="absolute -inset-4 rounded-[2rem] bg-emerald-100/60 blur-2xl"></div>
                 <div class="card-light relative flex flex-col items-center gap-5 rounded-[2rem] p-10 text-center">

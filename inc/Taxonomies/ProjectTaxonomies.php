@@ -56,7 +56,7 @@ class ProjectTaxonomies {
             'rewrite'           => [
                 'slug'         => 'project_type',
                 'with_front'   => false,
-                'hierarchical' => false,
+                'hierarchical' => true,
             ],
         ]);
 
@@ -85,7 +85,7 @@ class ProjectTaxonomies {
             'rewrite'           => [
                 'slug'         => 'city',
                 'with_front'   => false,
-                'hierarchical' => false,
+                'hierarchical' => true,
             ],
         ]);
     }

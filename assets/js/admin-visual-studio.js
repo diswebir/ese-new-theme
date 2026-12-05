@@ -135,6 +135,21 @@
             selectBlock($(this).data('vs-select'));
         });
 
+        // ADM-43: the same rows answer Enter and Space when focused.
+        $(document).on('keydown', '.es-vs-layer-row', function(e) {
+            if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+                e.preventDefault();
+                selectBlock($(this).data('vs-select'));
+            }
+        });
+
+        $(document).on('keydown', '.es-vs-canvas-block', function(e) {
+            if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+                e.preventDefault();
+                selectBlock($(this).data('vs-canvas-block'));
+            }
+        });
+
         $(document).on('click', '.es-vs-canvas-block', function(e) {
             if ($(e.target).closest('.es-vs-enable-block-btn').length) {
                 return;
@@ -274,7 +289,9 @@
                 return;
             }
             var name = $(this).attr('name') || '';
-            var m = name.match(/^es_options\[([^\[\]]+)\]$/);
+            // ADM-40: repeater sub-fields are named es_options[parent][0][sub];
+            // the root key is what the change counter should track.
+            var m = name.match(/^es_options\[([^\[\]]+)\]/);
             if (!m) {
                 markDirty('_nested');
                 return;
@@ -287,7 +304,18 @@
                 $('[data-vs-show-if="' + key + '"]').toggle(checked);
             } else {
                 var val = $(this).val();
-                $('[data-bind-text="' + key + '"]').text(val);
+                $('[data-bind-text="' + key + '"]').each(function() {
+                    var $el = $(this);
+                    // ADM-38: PHP shortened descriptions with wp_trim_words;
+                    // reuse the original word budget so blocks keep their size.
+                    var budget = parseInt($el.attr('data-bind-words') || '0', 10);
+                    if (!budget) {
+                        budget = String($el.text()).trim().split(/\s+/).filter(Boolean).length;
+                        $el.attr('data-bind-words', String(budget));
+                    }
+                    var words = String(val).trim().split(/\s+/).filter(Boolean);
+                    $el.text(words.length > budget ? words.slice(0, budget).join(' ') + '…' : val);
+                });
             }
 
             if (key === 'color_preset' || key === 'color_primary') {
@@ -298,8 +326,38 @@
         /* ------------------------------------------------------------------
          * 4. Design Tokens Sheet & Tools Modal
          * ------------------------------------------------------------------ */
+        /* Focus management for overlays (ADM-30, ADM-46) */
+        var lastFocused = null;
+
+        function rememberFocus() {
+            lastFocused = document.activeElement;
+        }
+
+        function focusFirstIn($container) {
+            var $focusable = $container.find('input, select, textarea, button, a[href], [tabindex]:not([tabindex="-1"])').filter(':visible').first();
+            if ($focusable.length) {
+                $focusable.trigger('focus');
+            }
+        }
+
+        function restoreFocus() {
+            if (lastFocused && typeof lastFocused.focus === 'function') {
+                lastFocused.focus();
+            }
+            lastFocused = null;
+        }
+
+        function closeOverlays() {
+            $('#es-vs-cmdk-modal, #es-vs-tools-modal, #es-vs-tokens-sheet')
+                .removeClass('is-open')
+                .attr('aria-hidden', 'true');
+            restoreFocus();
+        }
+
         function openSheet(tabKey) {
+            rememberFocus();
             $('#es-vs-tokens-sheet').addClass('is-open').attr('aria-hidden', 'false');
+            focusFirstIn($('#es-vs-tokens-sheet'));
             if (tabKey) {
                 $('[data-vs-sheet-tab]').removeClass('is-active');
                 $('[data-vs-sheet-tab="' + tabKey + '"]').addClass('is-active');
@@ -309,7 +367,9 @@
         }
 
         function openToolsModal(tabKey) {
+            rememberFocus();
             $('#es-vs-tools-modal').addClass('is-open').attr('aria-hidden', 'false');
+            focusFirstIn($('#es-vs-tools-modal'));
             if (tabKey) {
                 $('[data-vs-tool-tab]').removeClass('is-active');
                 $('[data-vs-tool-tab="' + tabKey + '"]').addClass('is-active');
@@ -319,12 +379,18 @@
         }
 
         $('#es-vs-tokens-btn').on('click', function() { openSheet('brand'); });
-        $('.es-vs-close-sheet').on('click', function() { $('#es-vs-tokens-sheet').removeClass('is-open').attr('aria-hidden', 'true'); });
+        $('.es-vs-close-sheet').on('click', function() {
+            $('#es-vs-tokens-sheet').removeClass('is-open').attr('aria-hidden', 'true');
+            restoreFocus();
+        });
         $('[data-open-sheet]').on('click', function() { openSheet($(this).data('open-sheet')); });
         $('[data-vs-sheet-tab]').on('click', function() { openSheet($(this).data('vs-sheet-tab')); });
 
         $('#es-vs-tools-btn').on('click', function() { openToolsModal('urls'); });
-        $('.es-vs-close-modal').on('click', function() { $('#es-vs-tools-modal').removeClass('is-open').attr('aria-hidden', 'true'); });
+        $('.es-vs-close-modal').on('click', function() {
+            $('#es-vs-tools-modal').removeClass('is-open').attr('aria-hidden', 'true');
+            restoreFocus();
+        });
         $('[data-open-tools]').on('click', function() { openToolsModal($(this).data('open-tools')); });
         $('[data-vs-tool-tab]').on('click', function() { openToolsModal($(this).data('vs-tool-tab')); });
 
@@ -388,7 +454,8 @@
                             var $layer = $('.es-vs-layer-row[data-vs-insp-target="' + it.target + '"]').first();
                             if ($layer.length) selectBlock($layer.data('vs-select'));
                         }
-                        it.el.closest('.es-vs-acc').removeClass('is-closed');
+                        var $acc = it.el.closest('.es-vs-acc');
+                        $acc.removeClass('is-closed').find('.es-vs-acc__head').attr('aria-expanded', 'true');
                         it.el.removeClass('is-cmdk-highlight');
                         setTimeout(function() {
                             if (it.el[0] && it.el[0].scrollIntoView) {
@@ -408,6 +475,7 @@
         }
 
         function openCmdk() {
+            rememberFocus();
             $('#es-vs-cmdk-modal').addClass('is-open').attr('aria-hidden', 'false');
             $('#es-vs-cmdk-input').val('').trigger('focus');
             renderCmdResults('');
@@ -425,8 +493,8 @@
 
         $(document).on('keydown', function(e) {
             if (e.key === 'Escape') {
-                $('#es-vs-cmdk-modal, #es-vs-tools-modal').removeClass('is-open');
-                $('#es-vs-tokens-sheet').removeClass('is-open');
+                // ADM-30: Escape must reset aria-hidden too, not only the class.
+                closeOverlays();
             }
             if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.keyCode === 75)) {
                 e.preventDefault();
@@ -746,7 +814,13 @@
                 if (res && res.success && res.data) {
                     if (res.data.html) $wrap.find('.es-page-url-status-wrap').html(res.data.html);
                     showToast(res.data.message || 'برگه ایجاد شد.');
-                } else { $btn.prop('disabled', false); }
+                } else {
+                    $btn.prop('disabled', false);
+                    showToast((res && res.data && res.data.message) || 'ایجاد برگه ناموفق بود.', 'error');
+                }
+            }).fail(function() {
+                $btn.prop('disabled', false);
+                showToast('خطای ارتباط با سرور در ایجاد برگه.', 'error');
             });
         });
 
@@ -763,7 +837,13 @@
                 if (res && res.success && res.data) {
                     if (res.data.html) $wrap.find('.es-page-url-status-wrap').html(res.data.html);
                     showToast(res.data.message || 'قالب متصل شد.');
-                } else { $btn.prop('disabled', false); }
+                } else {
+                    $btn.prop('disabled', false);
+                    showToast((res && res.data && res.data.message) || 'اتصال قالب ناموفق بود.', 'error');
+                }
+            }).fail(function() {
+                $btn.prop('disabled', false);
+                showToast('خطای ارتباط با سرور در اتصال قالب.', 'error');
             });
         });
 
@@ -775,7 +855,12 @@
                         isDirty = false;
                         showToast((res.data && res.data.message) || 'مگامنو همگام‌سازی شد.');
                         setTimeout(function() { window.location.reload(); }, 700);
+                    } else {
+                        showToast((res && res.data && res.data.message) || 'همگام‌سازی مگامنو ناموفق بود.', true);
                     }
+                })
+                .fail(function() {
+                    showToast('خطای ارتباط با سرور در همگام‌سازی مگامنو.', true);
                 });
         }
         $(document).on('click', '#es-btn-seed-menus', function(e) { e.preventDefault(); runMenuSeed('create_or_sync'); });
@@ -785,6 +870,46 @@
         });
 
         /* Custom Font Studio */
+        var fontSelectKeys = [
+            'font_family', 'heading_font_family', 'nav_font_family', 'button_font_family',
+            'shop_font_family', 'price_font_family', 'prose_font_family', 'footer_font_family',
+            'mono_font_family', 'admin_font_family'
+        ];
+
+        function registerFontFamily(family, label) {
+            if (!family) return;
+            var text = (label || family) + ' (فونت آپلودی)';
+            fontSelectKeys.forEach(function(key) {
+                var $sel = $('#es-options-' + key);
+                if ($sel.length && $sel.find('option[value="' + family + '"]').length === 0) {
+                    $sel.append($('<option></option>').val(family).text(text));
+                }
+            });
+            $('#es-repeater-custom_font_rules select[name$="[font_family]"]').each(function() {
+                var $s = $(this);
+                if ($s.find('option[value="' + family + '"]').length === 0) {
+                    $s.append($('<option></option>').val(family).text(text));
+                }
+            });
+        }
+
+        function removeFontFromSelects(family) {
+            if (!family) return;
+            fontSelectKeys.forEach(function(key) {
+                var $sel = $('#es-options-' + key);
+                if (!$sel.length) return;
+                if ($sel.val() === family) {
+                    $sel.val(key === 'font_family' || key === 'admin_font_family' ? 'Vazirmatn' : 'inherit');
+                }
+                $sel.find('option[value="' + family + '"]').remove();
+            });
+            $('#es-repeater-custom_font_rules select[name$="[font_family]"]').each(function() {
+                var $s = $(this);
+                if ($s.val() === family) $s.val('Vazirmatn');
+                $s.find('option[value="' + family + '"]').remove();
+            });
+        }
+
         $(document).on('change', 'input[name="es_font_upload_mode"]', function() {
             var isStatic = $(this).val() === 'static';
             $('.es-font-mode-panel--variable').toggle(!isStatic);
@@ -808,7 +933,23 @@
             $.ajax({ url: ajaxurl, type: 'POST', data: fd, processData: false, contentType: false })
                 .done(function(res) {
                     if (res && res.success && res.data) {
-                        if (res.data.card_html) $('.es-font-library-grid').append(res.data.card_html);
+                        if (res.data.card_html) {
+                            var $existing = $('.es-font-card[data-font-slug="' + res.data.font.slug + '"]');
+                            if ($existing.length) {
+                                $existing.replaceWith(res.data.card_html);
+                            } else {
+                                $('.es-font-library-grid').append(res.data.card_html);
+                            }
+                        }
+                        // ADM-32: inject @font-face and expose the new family in all selects.
+                        if (res.data.font_face_css) {
+                            $('#ese-admin-typography-dynamic').remove();
+                            $('head').append($('<style id="ese-admin-typography-dynamic"></style>').text(res.data.font_face_css));
+                        }
+                        registerFontFamily(res.data.font.family, res.data.font.label);
+                        $('#es-font-upload-label').val('');
+                        $('#es-font-upload-family').val('');
+                        $panel.find('input[type="file"]').val('');
                         showToast(res.data.message || 'فونت آپلود شد.');
                     } else {
                         showToast((res && res.data && res.data.message) || 'خطا در آپلود فونت.', true);
@@ -826,21 +967,37 @@
                 .done(function(res) {
                     if (res && res.success) {
                         $btn.closest('.es-font-card').remove();
+                        // ADM-33: drop the removed family from every font select.
+                        removeFontFromSelects($btn.data('family') || slug);
                         showToast(res.data.message || 'فونت حذف شد.');
+                    } else {
+                        showToast((res && res.data && res.data.message) || 'حذف فونت ناموفق بود.', true);
                     }
+                })
+                .fail(function() {
+                    showToast('خطای ارتباط با سرور در حذف فونت.', true);
                 });
         });
 
         /* Initialize */
         var initialPage = 'home';
+        var hasExplicitPage = false;
         if (window.location && window.location.search) {
             try {
                 var p = new URLSearchParams(window.location.search).get('vs_page');
-                if (p && studioData.pages && studioData.pages[p]) initialPage = p;
+                if (p && studioData.pages && studioData.pages[p]) {
+                    initialPage = p;
+                    hasExplicitPage = true;
+                }
             } catch (err) {}
-        } else if (window.localStorage) {
+        }
+        // ADM-29: the admin URL always carries ?page=es-options-v2, so the
+        // localStorage fallback must not depend on an empty query string.
+        if (!hasExplicitPage && window.localStorage) {
             var savedP = localStorage.getItem('es_vs_active_page');
-            if (savedP && studioData.pages && studioData.pages[savedP]) initialPage = savedP;
+            if (savedP && studioData.pages && studioData.pages[savedP]) {
+                initialPage = savedP;
+            }
         }
         switchPage(initialPage);
         syncAccentFromInputs();

@@ -58,9 +58,9 @@ $allowReg     = $wcActive && ('yes' === get_option('woocommerce_enable_myaccount
             </div>
 
             <div class="space-y-1.5 mb-6">
-                <h2 id="ese-auth-modal-title" class="text-lg font-black text-slate-900 sm:text-xl">
+                <p id="ese-auth-modal-title" role="heading" aria-level="2" class="text-lg font-black text-slate-900 sm:text-xl">
                     <?php esc_html_e('ورود به حساب کاربری', 'erfansanat'); ?>
-                </h2>
+                </p>
                 <p class="text-xs leading-relaxed text-slate-500">
                     <?php esc_html_e('جهت دسترسی به پنل کاربری و سفارش‌ها، مشخصات خود را وارد کنید.', 'erfansanat'); ?>
                 </p>

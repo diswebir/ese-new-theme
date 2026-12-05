@@ -160,7 +160,7 @@ if ($supportDesc === '') {
                             <?php echo $activeTab === 'login' ? '' : 'inert'; ?>
                             <?php echo $enableRegistration ? 'role="tabpanel" aria-labelledby="tab-btn-login"' : ''; ?>
                         >
-                            <h2 class="sr-only"><?php esc_html_e('Login', 'woocommerce'); ?></h2>
+                            <h2 class="sr-only"><?php esc_html_e('فرم ورود به حساب کاربری', 'erfansanat'); ?></h2>
 
                             <?php if ($enableRegistration) : ?>
                                 <div class="ese-auth-panel-head">
@@ -281,7 +281,7 @@ if ($supportDesc === '') {
                                 role="tabpanel"
                                 aria-labelledby="tab-btn-register"
                             >
-                                <h2 class="sr-only"><?php esc_html_e('Register', 'woocommerce'); ?></h2>
+                                <h2 class="sr-only"><?php esc_html_e('فرم ثبت‌نام در سایت', 'erfansanat'); ?></h2>
 
                                 <div class="ese-auth-panel-head">
                                     <h3 class="ese-auth-panel-title"><?php esc_html_e('ایجاد حساب کاربری جدید', 'erfansanat'); ?></h3>

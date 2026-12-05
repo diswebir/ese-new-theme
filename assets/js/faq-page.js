@@ -74,12 +74,10 @@
             btn.setAttribute('aria-expanded', open ? 'true' : 'false');
             if (open) {
                 item.classList.add('is-open');
-                body.classList.remove('hidden');
                 body.classList.add('is-open');
             } else {
                 item.classList.remove('is-open');
                 body.classList.remove('is-open');
-                body.classList.add('hidden');
             }
         }
 

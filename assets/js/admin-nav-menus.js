@@ -4,17 +4,10 @@
     function syncDepthVisibility($box, depth) {
         var $d0 = $box.find('.es-menu-depth-0');
         var $d1 = $box.find('.es-menu-depth-1');
+        var touched = $box.attr('data-es-touched') === '1';
 
-        if (depth === 0) {
-            $d0.show();
-            $d1.hide();
-        } else if (depth === 1) {
-            $d0.hide();
-            $d1.show();
-        } else {
-            $d0.hide();
-            $d1.hide();
-        }
+        $d0.toggle(depth === 0).find(':input').prop('disabled', !touched || depth !== 0);
+        $d1.toggle(depth === 1).find(':input').prop('disabled', !touched || depth !== 1);
     }
 
     function detectItemDepth($li) {
@@ -32,7 +25,7 @@
             return;
         }
         $box.attr('data-es-touched', '1');
-        setBoxInputsDisabled($box, false);
+        refreshBox($box.closest('.menu-item'), true);
     }
 
     function refreshBox($li, force) {

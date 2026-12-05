@@ -40,7 +40,7 @@ if (!is_array($stats) || empty($stats)) {
 ?>
 <section class="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-20">
     <div class="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
-        <div custom="0">
+        <div data-custom="0">
             <div class="relative">
                 <div class="relative overflow-hidden rounded-[1.75rem] border border-emerald-100 shadow-xl">
                     <?php
@@ -73,7 +73,7 @@ if (!is_array($stats) || empty($stats)) {
 
         <div class="flex flex-col items-start gap-6">
             <?php if ($kicker !== '') : ?>
-                <div custom="0">
+                <div data-custom="0">
                     <span class="inline-flex items-center gap-2.5 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-1.5 text-[13px] font-bold text-emerald-800">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shield-check h-4 w-4" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>
                         <?php echo esc_html($kicker); ?>
@@ -82,7 +82,7 @@ if (!is_array($stats) || empty($stats)) {
             <?php endif; ?>
 
             <?php if ($title !== '') : ?>
-                <div custom="0.08">
+                <div data-custom="0.08">
                     <h2 class="text-2xl font-extrabold leading-[1.4] text-slate-900 lg:text-3xl">
                         <?php echo wp_kses_post($title); ?>
                     </h2>
@@ -90,7 +90,7 @@ if (!is_array($stats) || empty($stats)) {
             <?php endif; ?>
 
             <?php if ($p1 !== '') : ?>
-                <div custom="0.14">
+                <div data-custom="0.14">
                     <p class="text-[15px] leading-9 text-slate-600 lg:leading-10">
                         <?php echo wp_kses_post($p1); ?>
                     </p>
@@ -98,7 +98,7 @@ if (!is_array($stats) || empty($stats)) {
             <?php endif; ?>
 
             <?php if ($p2 !== '') : ?>
-                <div custom="0.2">
+                <div data-custom="0.2">
                     <p class="text-[15px] leading-9 text-slate-600">
                         <?php echo wp_kses_post($p2); ?>
                     </p>
@@ -111,7 +111,7 @@ if (!is_array($stats) || empty($stats)) {
         <?php foreach (array_values($stats) as $idx => $stat) :
             $delay = 0.05 + ($idx * 0.07);
             ?>
-            <div custom="<?php echo esc_attr((string) $delay); ?>">
+            <div data-custom="<?php echo esc_attr((string) $delay); ?>">
                 <div class="card-light flex flex-col items-center gap-2 rounded-3xl p-7 text-center">
                     <span class="text-4xl font-black text-emerald-700"><?php echo esc_html((string) ($stat['value'] ?? '')); ?></span>
                     <span class="text-[13.5px] font-semibold text-slate-600"><?php echo esc_html((string) ($stat['label'] ?? '')); ?></span>

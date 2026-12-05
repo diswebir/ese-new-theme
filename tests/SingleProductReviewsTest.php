@@ -10,6 +10,7 @@ require_once __DIR__ . '/../inc/Helpers.php';
 
 function get_the_ID() { return 1001; }
 function the_title() { echo 'درخت نوری آرتام'; }
+function get_the_title($id = 0) { return 'درخت نوری آرتام'; }
 function esc_html($s) { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); }
 function esc_attr($s) { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); }
 function esc_url($s) { return $s; }

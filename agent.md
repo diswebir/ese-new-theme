@@ -10,7 +10,7 @@
 | :--- | :--- |
 | **نام قالب (Theme Name)** | `Erfan Sanat` |
 | **اسلاگ / پوشه قالب** | `ese-new-theme` |
-| **نسخه فعلی (Version)** | `2.6.2` (`ERFAN_SANAT_VERSION`) |
+| **نسخه فعلی (Version)** | `2.6.3` (`ERFAN_SANAT_VERSION`) |
 | **نوع قالب** | Classic Custom Theme (Zero-Bloat / Non-Block / بدون صفحه‌ساز) |
 | **نیم‌اسپیس PSR-4** | `ErfanSanat\Theme\` (مپ‌شده به پوشه `inc/`) |
 | **Text Domain** | `erfansanat` (فایل ترجمه: `languages/erfansanat.pot`) |
@@ -57,7 +57,7 @@ ese-new-theme/
 │   └── WooCommerce/           # ShopManager
 ├── assets/                    # CSS, JS, Fonts (Vazirmatn WOFF2), Images
 ├── languages/                 # فایل POT ترجمه (erfansanat.pot)
-├── tests/                     # ۶۹ سوئیت تست خودکار PHP + اجراکننده (tests/run-all.php) + E2E (tests/e2e/run_e2e.py)
+├── tests/                     # ۸۲ سوئیت تست خودکار PHP + اجراکننده (tests/run-all.php) + E2E (tests/e2e/run_e2e.py)
 ├── docs/                      # مستندات معماری، نقشه راه، گزارش ممیزی و پلن‌ها (docs/plans/)
 ├── agent.md                   # همین فایل دستورالعمل مهندسی
 ├── README.md / CHANGELOG.md / readme.txt
@@ -152,7 +152,7 @@ ese-new-theme/
 - `CHANGELOG.md` و `readme.txt` (ثبت تغییرات نسخه)
 - `docs/MASTER_PLAN.md` یا پلن مرتبط در `docs/plans/` (تیک زدن تسک‌های تکمیل‌شده)
 - `docs/ARCHITECTURE.md` (در صورت افزودن CPT، متا، تب تنظیمات یا تمپلیت جدید)
-- در صورت تغییر نسخه، همگام‌سازی همزمان در: `style.css`، `inc/Core/Theme.php` (`ERFAN_SANAT_VERSION`)، `readme.txt` و `languages/erfansanat.pot`.
+- در صورت تغییر نسخه، همگام‌سازی همزمان در: `style.css`، `inc/Core/Theme.php` (`ERFAN_SANAT_VERSION`)، `readme.txt`، `languages/erfansanat.pot` و `package.json` (قابل راستی‌آزمایی با `python scripts/build-release-zip.py --version <VER> --verify-sync --check-only`).
 
 #### گام ۵: بسته‌بندی انتشار (Release Packaging)
 برای ساخت فایل ZIP آماده نصب روی وردپرس پروداکشن، فایل‌های توسعه‌ای فهرست‌شده در `.distignore` (`docs/`, `tests/`, `agent.md`, `README.md`, `CHANGELOG.md`, `.git/`, `.gitignore`, `.distignore`) حذف می‌شوند و فقط فایل‌های اجرایی قالب درون پوشه ریشه `ese-new-theme/` فشرده می‌گردند. برای تحویل کامل مخزن توسعه (شامل مستندات، پلن‌ها و تست‌ها)، کل ساختار پاکسازی‌شده مخزن بدون فایل‌های موقت فشرده می‌شود.

@@ -93,8 +93,8 @@ assertSProj(
 
 // BUG-SPROJ-08: 4-Column Stat Strip wrapper has balanced vertical padding (py-8 or pt-8 + pb-8) for vertical centering
 assertSProj(
-    preg_match('/class="[^"]*relative\s+z-20\s+bg-white\s+py-8[^"]*"/u', $content) ||
-    (preg_match('/class="[^"]*relative\s+z-20\s+bg-white[^"]*pt-8[^"]*pb-8[^"]*"/u', $content)),
+    preg_match('/class="[^"]*relative\s+z-20(?:\s+bg-[^\s"]+)?\s+py-8[^"]*"/u', $content) ||
+    (preg_match('/class="[^"]*relative\s+z-20[^"]*pt-8[^"]*pb-8[^"]*"/u', $content)),
     'BUG-SPROJ-08: Stat strip container has balanced vertical padding to vertically center the metric boxes'
 );
 

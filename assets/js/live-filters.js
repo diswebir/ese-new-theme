@@ -10,13 +10,16 @@
     const ajaxUrl = window.es_ajax_object ? window.es_ajax_object.ajax_url : '/wp-admin/admin-ajax.php';
     const nonce   = window.es_ajax_object ? window.es_ajax_object.nonce : '';
 
-    let debounceTimer;
-
     function debounce(callback, delay) {
-        return function(...args) {
-            clearTimeout(debounceTimer);
-            debounceTimer = setTimeout(() => callback.apply(this, args), delay);
+        let timer;
+        const debounced = function(...args) {
+            clearTimeout(timer);
+            timer = setTimeout(() => callback.apply(this, args), delay);
         };
+        debounced.cancel = function() {
+            clearTimeout(timer);
+        };
+        return debounced;
     }
 
     function sanitizeAndParseNodes(htmlString) {
@@ -37,38 +40,7 @@
         return Array.from(doc.body.childNodes).map(node => document.importNode(node, true));
     }
 
-    // 1. Live Search Modal / Header Handling
-    function initLiveSearch() {
-        const searchInputs = document.querySelectorAll('input[type="text"][name="s"]');
-
-        searchInputs.forEach(input => {
-            input.addEventListener('input', debounce(function() {
-                const term = this.value.trim();
-                if (term.length < 3) return;
-
-                const formData = new FormData();
-                formData.append('action', 'es_live_search');
-                formData.append('term', term);
-                if (nonce) formData.append('nonce', nonce);
-
-                fetch(ajaxUrl, {
-                    method: 'POST',
-                    body: formData,
-                })
-                .then(res => res.json())
-                .then(data => {
-                    if (data.success && data.data) {
-                        // Render results dropdown or trigger custom event
-                        const event = new CustomEvent('es-search-results', { detail: data.data });
-                        window.dispatchEvent(event);
-                    }
-                })
-                .catch(err => console.error('Live search error:', err));
-            }, 300));
-        });
-    }
-
-    // 2. Archive Filters (Products — Full-Catalog AJAX + Server Pagination Preservation)
+    // 1. Archive Filters (Products — Full-Catalog AJAX + Server Pagination Preservation)
     function initProductFilters() {
         const archiveContainer = document.querySelector('[data-products-archive="true"]');
         if (!archiveContainer) return;
@@ -139,6 +111,9 @@
         }
 
         function restoreInitialServerState() {
+            if (typeof debouncedFetch !== 'undefined' && typeof debouncedFetch.cancel === 'function') {
+                debouncedFetch.cancel();
+            }
             requestSeq++;
             if (gridContainer) {
                 gridContainer.replaceChildren(...initialGridNodes.map(n => n.cloneNode(true)));
@@ -155,6 +130,13 @@
             countBadges.forEach(badge => {
                 badge.textContent = initialCountValue;
             });
+            if (window.history && window.history.replaceState) {
+                const cleanUrl = new URL(window.location.href);
+                cleanUrl.searchParams.delete('s');
+                cleanUrl.searchParams.delete('max_price');
+                cleanUrl.searchParams.delete('paged');
+                window.history.replaceState({}, '', cleanUrl.toString());
+            }
             syncClearButtonVisibility();
         }
 
@@ -212,6 +194,17 @@
                     const pagNodes = sanitizeAndParseNodes(pagHtml);
                     paginationContainer.replaceChildren(...pagNodes);
                     paginationContainer.classList.toggle('hidden', pagNodes.length === 0);
+                }
+
+                if (window.history && window.history.pushState) {
+                    const nextUrl = new URL(window.location.href);
+                    if (currentSearch.trim() !== '') nextUrl.searchParams.set('s', currentSearch.trim());
+                    else nextUrl.searchParams.delete('s');
+                    if (currentMaxPrice < sliderMax) nextUrl.searchParams.set('max_price', String(currentMaxPrice));
+                    else nextUrl.searchParams.delete('max_price');
+                    if (paged && paged > 1) nextUrl.searchParams.set('paged', String(paged));
+                    else nextUrl.searchParams.delete('paged');
+                    window.history.pushState({ paged: paged || 1 }, '', nextUrl.toString());
                 }
             })
             .catch(err => {
@@ -325,7 +318,7 @@
                 const link = e.target.closest('a.page-numbers');
                 if (!link) return;
                 const href = link.getAttribute('href') || '';
-                const match = href.match(/#page-(\d+)/);
+                const match = href.match(/[?&]paged=(\d+)/) || href.match(/\/page\/(\d+)\//);
                 if (match) {
                     e.preventDefault();
                     fetchFilteredProducts(parseInt(match[1], 10));
@@ -432,7 +425,6 @@
     }
 
     document.addEventListener('DOMContentLoaded', function() {
-        initLiveSearch();
         initProductFilters();
         initAjaxForms();
     });

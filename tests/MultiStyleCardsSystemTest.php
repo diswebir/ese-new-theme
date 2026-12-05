@@ -152,6 +152,7 @@ if (!function_exists('wc_get_product')) {
 }
 
 require_once __DIR__ . '/../inc/Admin/OptionsSchema.php';
+require_once __DIR__ . '/../inc/Admin/ProductMetaboxes.php';
 use ErfanSanat\Theme\Admin\OptionsSchema;
 
 class MultiStyleCardsSystemTest {

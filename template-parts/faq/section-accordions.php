@@ -116,27 +116,29 @@ $totalItemsFa      = function_exists('es_fa_num') ? es_fa_num((string) $totalIte
                                     data-faq-item-cat="<?php echo esc_attr($catKey); ?>"
                                     data-faq-search-text="<?php echo esc_attr($searchBlob); ?>"
                                 >
-                                    <button
-                                        type="button"
-                                        id="<?php echo esc_attr($btnId); ?>"
-                                        aria-expanded="<?php echo $isOpen ? 'true' : 'false'; ?>"
-                                        aria-controls="<?php echo esc_attr($panelId); ?>"
-                                        class="es-gen-faq-btn es-faq-trigger"
-                                    >
-                                        <span class="es-faq-q-wrap">
-                                            <span class="es-faq-q-num" aria-hidden="true"><?php echo esc_html($numFa); ?></span>
-                                            <span class="es-faq-q-text"><?php echo esc_html($item['q']); ?></span>
-                                        </span>
-                                        <span class="es-faq-icon" aria-hidden="true">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-                                        </span>
-                                    </button>
+                                    <h3 class="es-faq-q-heading">
+                                        <button
+                                            type="button"
+                                            id="<?php echo esc_attr($btnId); ?>"
+                                            aria-expanded="<?php echo $isOpen ? 'true' : 'false'; ?>"
+                                            aria-controls="<?php echo esc_attr($panelId); ?>"
+                                            class="es-gen-faq-btn es-faq-trigger"
+                                        >
+                                            <span class="es-faq-q-wrap">
+                                                <span class="es-faq-q-num" aria-hidden="true"><?php echo esc_html($numFa); ?></span>
+                                                <span class="es-faq-q-text"><?php echo esc_html($item['q']); ?></span>
+                                            </span>
+                                            <span class="es-faq-icon" aria-hidden="true">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                                            </span>
+                                        </button>
+                                    </h3>
 
                                     <div
                                         id="<?php echo esc_attr($panelId); ?>"
                                         role="region"
                                         aria-labelledby="<?php echo esc_attr($btnId); ?>"
-                                        class="es-gen-faq-body es-faq-panel<?php echo $isOpen ? ' is-open' : ' hidden'; ?>"
+                                        class="es-gen-faq-body es-faq-panel<?php echo $isOpen ? ' is-open' : ''; ?>"
                                     >
                                         <div class="es-faq-panel-inner">
                                             <div class="es-faq-answer">

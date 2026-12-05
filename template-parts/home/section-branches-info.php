@@ -32,7 +32,7 @@ $branchRows = function_exists('es_rows') ? es_rows('branches') : [];
         <div class="relative z-10 grid items-center gap-6 lg:grid-cols-12">
             <div class="rounded-2xl border border-emerald-900/20 bg-gradient-to-b from-[#06130d] to-[#0a1e14] p-6 text-white shadow-xl lg:col-span-5">
                 <div class="text-xs font-extrabold text-emerald-300"><?php echo esc_html($kicker); ?></div>
-                <h3 class="mt-1.5 text-lg font-black text-white"><?php echo esc_html($title); ?></h3>
+                <h2 class="mt-1.5 text-lg font-black text-white"><?php echo esc_html($title); ?></h2>
                 <?php if (!empty($branchesDesc)) : ?>
                 <p class="mt-1.5 text-xs leading-6 font-medium text-emerald-100/90"><?php echo esc_html($branchesDesc); ?></p>
                 <?php endif; ?>

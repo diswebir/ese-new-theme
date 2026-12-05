@@ -82,11 +82,14 @@ assertCondition(
     "BUG-INT-12: Lightbox modal markup and elements are present in single-projects.php"
 );
 
+// The lightbox keyboard handler now lives in the enqueued script.
+$prjJs = (string) file_get_contents($rootDir . '/assets/js/single-project.js');
+
 assertCondition(
-    str_contains($prjContent, "e.key === 'Escape'") &&
-    str_contains($prjContent, "ArrowRight") &&
-    str_contains($prjContent, "ArrowLeft"),
-    "BUG-INT-12: Keyboard navigation (Escape, Arrow keys) supported in single-projects.php"
+    str_contains($prjJs, "e.key === 'Escape'") &&
+    str_contains($prjJs, 'ArrowRight') &&
+    str_contains($prjJs, 'ArrowLeft'),
+    "BUG-INT-12: Keyboard navigation (Escape, Arrow keys) supported by the project lightbox script"
 );
 
 assertCondition(

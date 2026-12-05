@@ -71,8 +71,10 @@ assertCondition(
     'Toggle button or wrapper or fade element missing'
 );
 
-// Test 5: JS toggle handler exists in archive-product.php
-$hasJsToggle = str_contains($archiveContent, 'es-cat-desc-toggle') && str_contains($archiveContent, 'scrollHeight');
+// Test 5: the collapse/expand handler lives in the enqueued archive script.
+$archiveJs    = (string) @file_get_contents(__DIR__ . '/../assets/js/archive-ui.js');
+$hasJsToggle  = (str_contains($archiveContent, 'es-cat-desc-toggle') || str_contains($archiveContent, 'es-cat-desc-btn-wrap'))
+    && str_contains($archiveJs, 'scrollHeight');
 assertCondition(
     'JS toggle logic for read more/less exists',
     $hasJsToggle,

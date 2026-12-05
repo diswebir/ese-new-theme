@@ -54,6 +54,34 @@ final class VisualCanvasMap {
     }
 
     /**
+     * Permalink of the newest published product, used as the single-product preview.
+     */
+    protected static function firstPublishedProductUrl(): string {
+        if (!function_exists('get_posts') || !function_exists('get_permalink')) {
+            return '';
+        }
+
+        $products = get_posts([
+            'post_type'              => 'product',
+            'post_status'            => 'publish',
+            'numberposts'            => 1,
+            'orderby'                => 'date',
+            'order'                  => 'DESC',
+            'no_found_rows'          => true,
+            'update_post_meta_cache' => false,
+            'update_post_term_cache' => false,
+        ]);
+
+        if (!is_array($products) || $products === []) {
+            return '';
+        }
+
+        $permalink = get_permalink($products[0]);
+
+        return is_string($permalink) ? $permalink : '';
+    }
+
+    /**
      * Resolve live frontend preview URL for a given visual page key.
      */
     public static function resolvePagePreviewUrl(string $pageKey): string {
@@ -71,7 +99,9 @@ final class VisualCanvasMap {
             'recruitment'    => $opt('page_url_recruitment', '/recruitment/'),
             'arya'           => $opt('page_url_arya', '/arya/'),
             'p404'           => rtrim($home, '/') . '/404-preview-check/',
-            'shop', 'single-product' => $opt('page_url_shop', '/shop/'),
+            'shop'           => $opt('page_url_shop', '/shop/'),
+            // ADM-37: preview a real product, not the shop archive.
+            'single-product' => self::firstPublishedProductUrl() ?: $opt('page_url_shop', '/shop/'),
             'projects'       => $opt('page_url_projects', '/projects/'),
             'blog-account'   => $opt('page_url_blog', '/blog/'),
             default          => $home,

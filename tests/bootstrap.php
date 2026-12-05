@@ -352,6 +352,64 @@ if (!function_exists('update_post_meta')) {
         return true;
     }
 }
+if (!function_exists('delete_post_meta')) {
+    function delete_post_meta(int $postId, string $key, $value = ''): bool {
+        if (!isset($GLOBALS['__es_post_meta'][$postId][$key])) {
+            return false;
+        }
+        unset($GLOBALS['__es_post_meta'][$postId][$key]);
+        return true;
+    }
+}
+if (!function_exists('metadata_exists')) {
+    function metadata_exists(string $metaType, int $objectId, string $metaKey): bool {
+        if ($metaType !== 'post') {
+            return false;
+        }
+        return array_key_exists($metaKey, $GLOBALS['__es_post_meta'][$objectId] ?? []);
+    }
+}
+if (!function_exists('get_post_status')) {
+    function get_post_status($post = null): string {
+        if ($post instanceof WP_Post) {
+            return $post->post_status;
+        }
+        $id = (int) $post;
+        return (string) ($GLOBALS['__es_post_status'][$id] ?? 'publish');
+    }
+}
+if (!function_exists('term_exists')) {
+    function term_exists($term, string $taxonomy = '', $parentTerm = null): bool {
+        return in_array((int) $term, $GLOBALS['__es_terms'][$taxonomy] ?? [], true);
+    }
+}
+if (!function_exists('get_current_screen')) {
+    function get_current_screen() {
+        return $GLOBALS['__es_current_screen'] ?? null;
+    }
+}
+if (!function_exists('wp_doing_cron')) {
+    function wp_doing_cron(): bool { return false; }
+}
+if (!function_exists('wp_is_post_revision')) {
+    function wp_is_post_revision($post): bool { return false; }
+}
+if (!function_exists('wp_is_post_autosave')) {
+    function wp_is_post_autosave($post): bool { return false; }
+}
+if (!function_exists('get_post_type')) {
+    function get_post_type($post = null): string {
+        $id = $post instanceof WP_Post ? (int) $post->ID : (int) $post;
+        return (string) ($GLOBALS['__es_post_types'][$id] ?? 'product');
+    }
+}
+if (!function_exists('set_current_screen')) {
+    function set_current_screen($screen): void {
+        $GLOBALS['__es_current_screen'] = is_object($screen)
+            ? $screen
+            : (object) ['base' => (string) $screen, 'post_type' => ''];
+    }
+}
 if (!function_exists('get_user_meta')) {
     function get_user_meta(int $userId, string $key = '', bool $single = false) {
         if ($key === '') {
@@ -704,7 +762,7 @@ if (!function_exists('wp_logout_url')) {
 }
 if (!function_exists('wp_upload_dir')) {
     function wp_upload_dir(): array {
-        $base = dirname(__DIR__, 3) . DIRECTORY_SEPARATOR . 'uploads';
+        $base = rtrim(sys_get_temp_dir(), '/\\') . DIRECTORY_SEPARATOR . 'ese-theme-test-uploads';
         return [
             'basedir' => $base,
             'baseurl' => 'http://ese-new-theme.test/wp-content/uploads',
@@ -898,6 +956,26 @@ if (!function_exists('get_queried_object_id')) {
 if (!function_exists('get_the_ID')) {
     function get_the_ID(): int { return 0; }
 }
+if (!function_exists('wp_reset_postdata')) {
+    function wp_reset_postdata(): void {}
+}
+if (!function_exists('get_the_content')) {
+    function get_the_content($moreLinkText = null, $stripTeaser = false, $post = null) {
+        $postObj = is_object($post) ? $post : null;
+        return $postObj ? (string) ($postObj->post_content ?? '') : '';
+    }
+}
+if (!function_exists('get_the_date')) {
+    function get_the_date(string $format = '', $post = null): string {
+        $timestamp = function_exists('get_post_time') ? (int) get_post_time('U', false, $post) : time();
+        return date($format !== '' ? $format : 'Y-m-d', $timestamp ?: time());
+    }
+}
+if (!function_exists('get_the_modified_date')) {
+    function get_the_modified_date(string $format = '', $post = null): string {
+        return get_the_date($format, $post);
+    }
+}
 if (!function_exists('get_the_title')) {
     function get_the_title($post = 0): string { return 'عنوان نمونه'; }
 }
@@ -1055,7 +1133,7 @@ if (!function_exists('wp_get_theme')) {
     function wp_get_theme() {
         return new class {
             public function get(string $h): string {
-                return $h === 'Version' ? (defined('ERFAN_SANAT_VERSION') ? ERFAN_SANAT_VERSION : '2.6.0') : 'Erfan Sanat';
+                return $h === 'Version' ? (defined('ERFAN_SANAT_VERSION') ? ERFAN_SANAT_VERSION : '2.6.3') : 'Erfan Sanat';
             }
         };
     }

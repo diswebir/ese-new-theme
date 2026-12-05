@@ -39,7 +39,7 @@ $blogUrl    = function_exists('es_get_blog_url') ? es_get_blog_url() : home_url(
                 <h1 class="text-2xl font-black text-slate-900 sm:text-3xl lg:text-4xl">
                     <?php single_cat_title(); ?>
                 </h1>
-                <?php $catDesc = category_description(); if (!empty($catDesc)) : ?>
+                <?php $catDesc = category_description(); if (!empty($catDesc) && !is_paged()) : ?>
                     <div class="mt-3 max-w-3xl text-sm leading-7 text-slate-600 sm:text-base">
                         <?php echo wp_kses_post($catDesc); ?>
                     </div>
@@ -61,7 +61,7 @@ $blogUrl    = function_exists('es_get_blog_url') ? es_get_blog_url() : home_url(
                 <?php foreach ($categories as $cat) :
                     $isActive = ($currentCat && isset($currentCat->term_id) && (int) $currentCat->term_id === (int) $cat->term_id);
                 ?>
-                    <a href="<?php echo esc_url(get_category_link($cat)); ?>" class="flex shrink-0 items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-extrabold transition-all <?php echo $isActive ? 'bg-emerald-700 text-white shadow-sm' : 'border border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/50'; ?>">
+                    <a href="<?php echo esc_url(get_category_link($cat)); ?>" <?php echo $isActive ? 'aria-current="page"' : ''; ?> class="flex shrink-0 items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-extrabold transition-all <?php echo $isActive ? 'bg-emerald-700 text-white shadow-sm' : 'border border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/50'; ?>">
                         <span><?php echo esc_html($cat->name); ?></span>
                         <span class="rounded-md <?php echo $isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'; ?> px-1.5 py-0.5 text-[10px] font-bold tabular-nums"><?php echo esc_html(function_exists('es_fa_num') ? es_fa_num($cat->count) : (string) $cat->count); ?></span>
                     </a>

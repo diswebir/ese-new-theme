@@ -13,7 +13,16 @@ defined('ABSPATH') || exit;
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <?php
     $hreflangEnabled = function_exists('es_is_on') ? es_is_on('hreflang_enable', true) : true;
-    if ($hreflangEnabled && !is_404() && !is_search() && apply_filters('erfansanat_enable_hreflang', true)) {
+    $externalSeoActive = class_exists('\ErfanSanat\Theme\SEO\MetaManager')
+        && \ErfanSanat\Theme\SEO\MetaManager::isExternalSeoActive();
+    $isNoindexPage = (class_exists('\ErfanSanat\Theme\SEO\MetaManager') && method_exists('\ErfanSanat\Theme\SEO\MetaManager', 'isNoindexRequest') && \ErfanSanat\Theme\SEO\MetaManager::isNoindexRequest())
+        || is_404()
+        || is_search()
+        || (function_exists('is_cart') && is_cart())
+        || (function_exists('is_checkout') && is_checkout())
+        || (function_exists('is_account_page') && is_account_page());
+
+    if ($hreflangEnabled && !$externalSeoActive && !$isNoindexPage && apply_filters('erfansanat_enable_hreflang', true)) {
         $hrefFa = '';
         $hrefEn = '';
         $hrefAr = '';
@@ -54,14 +63,45 @@ defined('ABSPATH') || exit;
             $hrefFa = home_url($req ? '/' . $req . '/' : '/');
         }
 
-        if (!empty($hrefFa)) {
-            echo '<link rel="alternate" hreflang="fa" href="' . esc_url($hrefFa) . "\" />\n";
+        // Preserve pagination on non-singular archives so hreflang matches canonical
+        if (!is_singular() && $hrefFa !== '') {
+            $paged = max((int) get_query_var('paged'), (int) get_query_var('page'));
+            if ($paged > 1) {
+                $hrefFa = trailingslashit(strtok($hrefFa, '?')) . 'page/' . $paged . '/';
+            }
         }
-        if (!empty($hrefEn)) {
-            echo '<link rel="alternate" hreflang="en" href="' . esc_url($hrefEn) . "\" />\n";
-        }
-        if (!empty($hrefAr)) {
-            echo '<link rel="alternate" hreflang="ar" href="' . esc_url($hrefAr) . "\" />\n";
+
+        // SEO-01: only absolute http(s) URLs are valid hreflang targets, and a
+        // target that the theme itself marks noindex must not be advertised.
+        $filterAlternate = static function (string $url): string {
+            $url = trim($url);
+            if ($url === '' || !preg_match('#^https?://#i', $url)) {
+                return '';
+            }
+            $path = (string) parse_url($url, PHP_URL_PATH);
+            if (preg_match('#^/(en|ar)(/|$)#i', $path)) {
+                return '';
+            }
+
+            return $url;
+        };
+
+        $hrefFa = $filterAlternate($hrefFa);
+        $hrefEn = $filterAlternate($hrefEn);
+        $hrefAr = $filterAlternate($hrefAr);
+
+        // Only emit hreflang cluster when at least one alternate language URL exists
+        if (!empty($hrefEn) || !empty($hrefAr)) {
+            if (!empty($hrefFa)) {
+                echo '<link rel="alternate" hreflang="fa" href="' . esc_url($hrefFa) . "\" />\n";
+                echo '<link rel="alternate" hreflang="x-default" href="' . esc_url($hrefFa) . "\" />\n";
+            }
+            if (!empty($hrefEn)) {
+                echo '<link rel="alternate" hreflang="en" href="' . esc_url($hrefEn) . "\" />\n";
+            }
+            if (!empty($hrefAr)) {
+                echo '<link rel="alternate" hreflang="ar" href="' . esc_url($hrefAr) . "\" />\n";
+            }
         }
     }
     ?>
@@ -80,9 +120,9 @@ $esIsCanvas = function_exists('is_page_template') && is_page_template('elementor
         <!-- Background light grids & ambient gradient blur blobs -->
         <div class="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
             <?php if (!function_exists('es_is_on') || es_is_on('ambient_blobs', true)) : ?>
-            <div class="absolute -top-36 right-[5%] h-[36rem] w-[36rem] rounded-full bg-emerald-200/40 blur-[130px]"></div>
-            <div class="absolute top-[32%] -left-32 h-[32rem] w-[32rem] rounded-full bg-teal-100/50 blur-[130px]"></div>
-            <div class="absolute bottom-[10%] right-[18%] h-[34rem] w-[34rem] rounded-full bg-green-100/60 blur-[140px]"></div>
+            <div class="absolute -top-36 right-[5%] h-[36rem] w-[36rem] rounded-full bg-[radial-gradient(circle,rgba(167,243,208,0.38)_0%,transparent_70%)]"></div>
+            <div class="absolute top-[32%] -left-32 h-[32rem] w-[32rem] rounded-full bg-[radial-gradient(circle,rgba(204,251,241,0.45)_0%,transparent_70%)]"></div>
+            <div class="absolute bottom-[10%] right-[18%] h-[34rem] w-[34rem] rounded-full bg-[radial-gradient(circle,rgba(220,252,231,0.5)_0%,transparent_70%)]"></div>
             <?php endif; ?>
             <?php if (!function_exists('es_is_on') || es_is_on('grid_overlay', true)) : ?>
             <div class="light-dot-grid absolute inset-0 opacity-60"></div>

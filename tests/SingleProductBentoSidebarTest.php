@@ -37,9 +37,9 @@ eseAssert(
 );
 
 eseAssert(
-    str_contains($summaryContent, 'lg:max-w-[calc(100%-20px)]') &&
-    str_contains($summaryContent, 'lg:ms-auto'),
-    'Summary column reduces desktop width by 20px while staying flush with outer edge'
+    str_contains($summaryContent, 'lg:w-full') &&
+    str_contains($cssContent, '.es-prod-main-grid > .ese-pdp-bento-stack'),
+    'Summary column aligns flush at full column width inside .es-prod-main-grid'
 );
 
 // 2. Spec matrix (t2-spec-matrix equivalent) in inquiry mode

@@ -23,38 +23,28 @@ $totalPages   = max(1, (int) ($wp_query->max_num_pages ?? 1));
 $faCurPage    = function_exists('es_fa_num') ? es_fa_num($currentPage) : (string) $currentPage;
 $faTotalPages = function_exists('es_fa_num') ? es_fa_num($totalPages) : (string) $totalPages;
 
-// Collect up to 3 posts from the current archive (or fallback to latest 3 published posts) for the Hero Auto-Slider
-$heroSlides = [];
-if (!empty($wp_query->posts) && is_array($wp_query->posts)) {
+// Collect up to 3 featured slides strictly on page 1 when there are extra posts for the grid below
+$showBlogHero  = !function_exists('es_is_on') || es_is_on('blog_archive_hero_enabled', true);
+$heroSlides    = [];
+$heroSlideIds  = [];
+if ($showBlogHero && !is_paged() && !empty($wp_query->posts) && is_array($wp_query->posts)) {
     foreach ($wp_query->posts as $candidate) {
         if ($candidate instanceof WP_Post) {
-            $heroSlides[] = $candidate;
+            $heroSlides[]   = $candidate;
+            $heroSlideIds[] = (int) $candidate->ID;
             if (count($heroSlides) >= 3) {
                 break;
             }
         }
     }
 }
-if (count($heroSlides) < 3) {
-    $existingIds = array_map(static fn (WP_Post $p): int => (int) $p->ID, $heroSlides);
-    $extraPosts  = get_posts([
-        'post_type'      => 'post',
-        'post_status'    => 'publish',
-        'posts_per_page' => 3 - count($heroSlides),
-        'post__not_in'   => $existingIds,
-    ]);
-    foreach ($extraPosts as $extra) {
-        if ($extra instanceof WP_Post) {
-            $heroSlides[] = $extra;
-        }
-    }
-}
-$slideCount = count($heroSlides);
+$slideCount        = count($heroSlides);
+$skipSliderInGrid  = ($slideCount > 0 && $totalPosts > $slideCount && !is_paged());
 ?>
 
 <main id="main-content" class="min-h-screen bg-[#f8faf9]">
 
-    <?php if (!function_exists('es_is_on') || es_is_on('blog_archive_hero_enabled', true)) : ?>
+    <?php if ($showBlogHero && (!is_paged() || is_main_query())) : ?>
     <!-- Section 1: Hero Banner & 3-Post Auto-Slider -->
     <section class="relative overflow-hidden bg-[#f6f8f7] pt-28 lg:pt-36">
         <div aria-hidden="true" class="pointer-events-none absolute inset-0">
@@ -173,7 +163,7 @@ $slideCount = count($heroSlides);
                                        data-hero-slide="<?php echo esc_attr((string) $sIdx); ?>"
                                        aria-hidden="<?php echo $isActive ? 'false' : 'true'; ?>"
                                        class="group absolute inset-0 block h-full w-full transition-opacity duration-700 <?php echo $isActive ? 'opacity-100 z-10' : 'opacity-0 pointer-events-none z-0'; ?>">
-                                        <img src="<?php echo esc_url($fImg); ?>" alt="<?php echo esc_attr($fTitle); ?>" class="h-full w-full object-cover transition-transform duration-[1.4s] group-hover:scale-105" />
+                                        <img src="<?php echo esc_url($fImg); ?>" alt="<?php echo esc_attr($fTitle); ?>" class="h-full w-full object-cover transition-transform duration-[1.4s] group-hover:scale-105" loading="<?php echo $isActive ? 'eager' : 'lazy'; ?>" <?php echo $isActive ? 'fetchpriority="high"' : 'decoding="async"'; ?> <?php echo function_exists('es_image_size_attributes') ? es_image_size_attributes((string) $fImg) : ''; ?> />
                                         <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent"></div>
 
                                         <div class="absolute inset-x-0 bottom-0 p-6">
@@ -185,9 +175,9 @@ $slideCount = count($heroSlides);
                                                     <?php printf(esc_html__('%s دقیقه مطالعه', 'erfansanat'), esc_html($fFaMins)); ?>
                                                 </span>
                                             </div>
-                                            <h2 class="line-clamp-2 text-[19px] font-black leading-8 text-white [text-shadow:0_2px_14px_rgba(0,0,0,0.6)]">
+                                            <p class="line-clamp-2 text-[19px] font-black leading-8 text-white [text-shadow:0_2px_14px_rgba(0,0,0,0.6)]">
                                                 <?php echo esc_html($fTitle); ?>
-                                            </h2>
+                                            </p>
                                             <div class="mt-3 flex items-center justify-between gap-3">
                                                 <span class="inline-flex items-center gap-2 rounded-full bg-white/95 px-4 py-2 text-[12.5px] font-extrabold text-emerald-900 shadow-sm transition-colors group-hover:bg-emerald-600 group-hover:text-white">
                                                     <?php esc_html_e('مطالعه مقاله', 'erfansanat'); ?>
@@ -233,7 +223,7 @@ $slideCount = count($heroSlides);
                     </p>
                 </div>
 
-                <?php if ((!function_exists('es_is_on') || es_is_on('blog_archive_cats_enabled', true)) && !empty($categories) && !is_wp_error($categories)) : ?>
+                <?php if (!$showBlogHero && (!function_exists('es_is_on') || es_is_on('blog_archive_cats_enabled', true)) && !empty($categories) && !is_wp_error($categories)) : ?>
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="flex items-center gap-1.5 text-[12px] font-extrabold text-slate-600">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layers h-4 w-4 text-emerald-700" aria-hidden="true">
@@ -272,6 +262,9 @@ $slideCount = count($heroSlides);
                     $postIdx = 0;
                     while (have_posts()) :
                         the_post();
+                        if ($skipSliderInGrid && in_array((int) get_the_ID(), $heroSlideIds, true)) {
+                            continue;
+                        }
                         $isFeatured = ($blogArchiveLayout === 'magazine' && $postIdx === 0);
                         echo '<div class="ese-blog-item' . ($isFeatured ? ' ese-blog-item--featured' : '') . '">';
                         get_template_part('template-parts/cards/card-post', null, [
@@ -301,7 +294,7 @@ $slideCount = count($heroSlides);
                         <div class="flex flex-wrap items-center gap-1.5" data-pagination-buttons="true">
                             <!-- Prev Button -->
                             <?php if ($currentPage > 1) : ?>
-                                <a href="<?php echo esc_url(get_pagenum_link($currentPage - 1)); ?>" class="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[12px] font-bold text-slate-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50">
+                                <a href="<?php echo esc_url(get_pagenum_link($currentPage - 1)); ?>" rel="prev" class="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[12px] font-bold text-slate-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right h-4 w-4" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
                                     <span><?php esc_html_e('قبلی', 'erfansanat'); ?></span>
                                 </a>
@@ -343,7 +336,7 @@ $slideCount = count($heroSlides);
 
                             <!-- Next Button -->
                             <?php if ($currentPage < $totalPages) : ?>
-                                <a href="<?php echo esc_url(get_pagenum_link($currentPage + 1)); ?>" class="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[12px] font-bold text-slate-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50">
+                                <a href="<?php echo esc_url(get_pagenum_link($currentPage + 1)); ?>" rel="next" class="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[12px] font-bold text-slate-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50">
                                     <span><?php esc_html_e('بعدی', 'erfansanat'); ?></span>
                                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left h-4 w-4" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
                                 </a>
@@ -366,88 +359,6 @@ $slideCount = count($heroSlides);
     </section>
 
 </main>
-
-<?php if ($slideCount > 1) : ?>
-<script>
-(function () {
-    var root = document.querySelector('[data-blog-hero-slider="true"]');
-    if (!root) return;
-    var slides = root.querySelectorAll('[data-hero-slide]');
-    var dots   = root.querySelectorAll('[data-hero-dot]');
-    var btnPrev = root.querySelector('[data-hero-prev]');
-    var btnNext = root.querySelector('[data-hero-next]');
-    var total  = slides.length;
-    if (total <= 1) return;
-
-    var current = 0;
-    var timer   = null;
-
-    function goTo(index) {
-        current = (index + total) % total;
-        for (var i = 0; i < total; i++) {
-            var active = (i === current);
-            slides[i].classList.toggle('opacity-100', active);
-            slides[i].classList.toggle('z-10', active);
-            slides[i].classList.toggle('opacity-0', !active);
-            slides[i].classList.toggle('pointer-events-none', !active);
-            slides[i].classList.toggle('z-0', !active);
-            slides[i].setAttribute('aria-hidden', active ? 'false' : 'true');
-            if (dots[i]) {
-                dots[i].classList.toggle('w-7', active);
-                dots[i].classList.toggle('bg-emerald-400', active);
-                dots[i].classList.toggle('w-2', !active);
-                dots[i].classList.toggle('bg-white/50', !active);
-            }
-        }
-    }
-
-    function startAuto() {
-        stopAuto();
-        timer = setInterval(function () {
-            goTo(current + 1);
-        }, 4500);
-    }
-
-    function stopAuto() {
-        if (timer) {
-            clearInterval(timer);
-            timer = null;
-        }
-    }
-
-    if (btnNext) {
-        btnNext.addEventListener('click', function (e) {
-            e.preventDefault();
-            goTo(current + 1);
-            startAuto();
-        });
-    }
-    if (btnPrev) {
-        btnPrev.addEventListener('click', function (e) {
-            e.preventDefault();
-            goTo(current - 1);
-            startAuto();
-        });
-    }
-    for (var d = 0; d < dots.length; d++) {
-        (function (idx) {
-            dots[idx].addEventListener('click', function (e) {
-                e.preventDefault();
-                goTo(idx);
-                startAuto();
-            });
-        })(d);
-    }
-
-    root.addEventListener('mouseenter', stopAuto);
-    root.addEventListener('mouseleave', startAuto);
-    root.addEventListener('focusin', stopAuto);
-    root.addEventListener('focusout', startAuto);
-
-    startAuto();
-})();
-</script>
-<?php endif; ?>
 
 <?php
 endif;

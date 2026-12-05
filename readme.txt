@@ -4,7 +4,7 @@ Tags: rtl-language-support, custom-colors, custom-menu, featured-images, threade
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 2.6.2
+Stable tag: 2.6.3
 License: GNU General Public License v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -42,15 +42,17 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 == Changelog ==
 
+= 2.6.3 =
+* ممیزی جامع ۵ موجی سئو، داده‌های ساختاریافته JSON-LD (تبدیل خودکار IRT به IRR، زنجیره کامل BreadcrumbList و گارد عدم تداخل افزونه‌های سئو)، کنونیکال، قواعد ایندکسینگ و سایت‌مپ.
+* حذف ۱۰۰٪ استایل‌ها و اسکریپت‌های درون‌خطی تمپلیت‌ها، استخراج نقشه ایران به فایل SVG مجزا، بهینه‌سازی تصاویر WebP و راه‌اندازی پایپ‌لاین مینیفای دارایی‌ها (`npm run build:assets`) با نسخه‌گذاری هش محتوا (`es_asset_version`).
+* افزودن کنترل کامل بخش‌های فوتر در پنل ادمین، سوییچر نمایش وضعیت موجودی هیروی فروشگاه، چیدمان تک‌خطی دکمه‌ها و تولبار موبایل آرشیو محصولات و بازطراحی رابط کاربری متاباکس محصول.
+* اصلاح گردش‌کار انتشار خودکار GitHub Actions CI/CD و گسترش پوشش تست‌های خودکار به ۸۲ سوئیت تست PHP.
+
 = 2.6.2 =
 * راه‌اندازی خط تولید قابل بازتولید Tailwind CSS v4 (`npm run build:css` / `check:css`) و هم‌ترازی تمپلیت‌های سبد خرید و ویرایش حساب با WooCommerce 11.3.
 * پیاده‌سازی `es_render_image()` با خروجی `srcset`/`sizes` در کارت‌ها، گالری محصول، هیرو و صفحات داخلی؛ افزودن هوک‌های ابطال کش موجودی به `FilterHandler`.
 * سخت‌سازی تشخیص IP کلاینت (`es_get_client_ip`) با پشتیبانی از Cloudflare/Reverse Proxy (`ES_TRUST_PROXY_HEADERS`)، حذف `extract()` در `SectionManager` و افزودن `<main id="main-content">` به `front-page.php`.
 * تکمیل زنجیره ابزارهای QA (`phpstan`، `phpcs` و تست‌های رفتاری `AuditHardeningTest`) به همراه اسلایدر جدید خدمات، برگه ماژولار سوالات متداول و کارت CTA محصولات ویژه.
-
-= Unreleased =
-* بازطراحی کامل سکشن خدمات صفحه اصلی به اسلایدر تعاملی «لایت پریمیوم» (تب‌های خدمات + پیش‌نمایش تصویری با اسلاید خودکار و توقف با هاور) با کنترل کامل محتوا از پنل ادمین: فیلد تکرارشونده خدمات (عنوان، آیکون، توضیح، تصویر)، کلید اسلاید خودکار و سرعت آن.
-* بازطراحی بصری کارت CTA «طراحی و ساخت المان اختصاصی» در سکشن محصولات ویژه صفحه اصلی به سبک ادیتوریال روشن با بنتوی نامتقارن و دکمهٔ کپسولی (فقط CSS، بدون تغییر ساختار HTML).
 
 = 2.6.0 =
 * سازگاری کامل با Elementor و Elementor Pro Theme Builder (`es_elementor_do_location`، `elementor-compat.css` و محافظ شمارنده بازدید).

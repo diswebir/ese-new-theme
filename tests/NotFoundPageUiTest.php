@@ -42,11 +42,12 @@ $check(
     'Contains status indicator pill (خارج از مدار / سیگنال ۴۰۴)'
 );
 
-// 4. Animated element & keyframe styles for smooth float / pulse
+// 4. Animated element & keyframe styles for smooth float / pulse (externalized to page-404.css)
+$css404 = file_exists(__DIR__ . '/../assets/css/page-404.css') ? (file_get_contents(__DIR__ . '/../assets/css/page-404.css') ?: '') : '';
 $check(
-    str_contains($content, 'ese-404-hero') && str_contains($content, '@keyframes eseFloatSlow'),
+    str_contains($content, 'ese-404-hero') && str_contains($css404, '@keyframes eseFloatSlow') && !str_contains($content, '<style'),
     'GATE-4',
-    'Contains dedicated animation styling for 404 visual centerpiece'
+    'Contains dedicated animation styling for 404 visual centerpiece in external page-404.css'
 );
 
 // 5. Verify search form is removed

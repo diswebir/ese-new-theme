@@ -88,7 +88,7 @@ class Theme {
      */
     protected function defineConstants(): void {
         if (!defined('ERFAN_SANAT_VERSION')) {
-            define('ERFAN_SANAT_VERSION', '2.6.2');
+            define('ERFAN_SANAT_VERSION', '2.6.3');
         }
         if (!defined('ERFAN_SANAT_DIR')) {
             define('ERFAN_SANAT_DIR', get_template_directory());
@@ -105,10 +105,15 @@ class Theme {
      * Register core WordPress hooks.
      */
     protected function initHooks(): void {
-        add_action('after_setup_theme', [$this, 'setupTheme']);
+        add_action('after_setup_theme', [$this, 'setupTheme'], 1);
         add_action('after_switch_theme', [$this, 'handleThemeSwitch']);
         add_action('init', [$this, 'runDeferredMigrations'], 5);
         add_filter('navigation_markup_template', [$this, 'filterPaginationMarkup'], 10, 2);
+        add_filter('paginate_links_output', [$this, 'addPaginationRelLinks'], 10, 2);
+        add_filter('previous_comments_link_attributes', static fn (string $attrs): string => trim($attrs . ' rel="prev"'));
+        add_filter('next_comments_link_attributes', static fn (string $attrs): string => trim($attrs . ' rel="next"'));
+        add_filter('get_the_archive_title_prefix', '__return_empty_string');
+        add_filter('the_content', [$this, 'demoteContentH1'], 20);
 
         // WooCommerce account localization & Persian fallback filters (only under Persian locales)
         $isPersianLocale = str_starts_with(function_exists('determine_locale') ? determine_locale() : get_locale(), 'fa');
@@ -131,6 +136,18 @@ class Theme {
         add_filter('comment_form_default_fields', [$this, 'removeCommentWebsiteField']);
         add_filter('get_comment_author_link', [$this, 'stripCommentAuthorUrl'], 10, 2);
         add_filter('comment_text', [$this, 'prependCommentStarRating'], 10, 2);
+    }
+
+    /**
+     * Demote any accidental <h1> inside post/product content to <h2> so each page keeps a single <h1>.
+     */
+    public function demoteContentH1(string $content): string {
+        if ($content === '' || stripos($content, '<h1') === false) {
+            return $content;
+        }
+        $content = (string) preg_replace('/<h1(\b[^>]*)>/i', '<h2$1>', $content);
+        $content = (string) preg_replace('/<\/h1>/i', '</h2>', $content);
+        return $content;
     }
 
     /**
@@ -454,6 +471,22 @@ class Theme {
     }
 
     /**
+     * Inject rel="prev" and rel="next" on WordPress pagination links.
+     *
+     * @param string               $output Rendered pagination HTML.
+     * @param array<string, mixed> $args   Paginate links args.
+     * @return string
+     */
+    public function addPaginationRelLinks(string $output, array $args = []): string {
+        if ($output === '') {
+            return $output;
+        }
+        $output = (string) preg_replace('/<a\b(?![^>]*\brel=)([^>]*\bclass="[^"]*\bprev\b[^"]*"[^>]*)>/i', '<a rel="prev"$1>', $output);
+        $output = (string) preg_replace('/<a\b(?![^>]*\brel=)([^>]*\bclass="[^"]*\bnext\b[^"]*"[^>]*)>/i', '<a rel="next"$1>', $output);
+        return $output;
+    }
+
+    /**
      * Configure theme supports and navigation.
      */
     public function setupTheme(): void {
@@ -466,6 +499,10 @@ class Theme {
         // Enable feature images / post thumbnails
         add_theme_support('post-thumbnails');
         add_image_size('es-hero-square', 640, 640, ['center', 'center']);
+        add_image_size('es-hero', 1600, 900, ['center', 'center']);
+        add_image_size('es-card', 640, 400, ['center', 'center']);
+        add_image_size('es-thumb', 320, 320, ['center', 'center']);
+        add_theme_support('responsive-embeds');
 
         // Enable HTML5 markup support
         add_theme_support('html5', [

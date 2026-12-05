@@ -34,7 +34,7 @@ if (!is_array($bullets) || empty($bullets)) {
 }
 ?>
 <section class="mx-auto max-w-[1300px] px-5 pt-12 pb-6 lg:px-8" style="padding-top:3.5rem;">
-    <div custom="0.12">
+    <div data-custom="0.12">
         <div class="rounded-[2rem] border border-emerald-200/80 bg-gradient-to-br from-emerald-50/90 via-white to-emerald-50/40 p-7 sm:p-10">
             <div class="grid items-center gap-8 lg:grid-cols-12">
                 <div class="space-y-4 lg:col-span-8">

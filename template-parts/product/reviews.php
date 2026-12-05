@@ -113,7 +113,13 @@ $reviewsCountDisplayFa = function_exists('es_fa_num') ? es_fa_num((string) max($
                             <div>
                                 <div class="text-sm font-black text-slate-900"><?php echo esc_html($comment->comment_author); ?></div>
                                 <div class="mt-0.5 text-[11px] font-bold text-emerald-700">
-                                    <?php echo esc_html(!empty($commentOrg) ? $commentOrg : 'خریدار تأییدشده / پروژه شهری'); ?>
+                                    <?php
+                                    $isVerifiedOwner = function_exists('wc_review_is_from_verified_owner') && wc_review_is_from_verified_owner((int) $comment->comment_ID);
+                                    $authorLabel = !empty($commentOrg)
+                                        ? $commentOrg
+                                        : ($isVerifiedOwner ? 'خریدار تأییدشده' : 'دیدگاه کاربر');
+                                    echo esc_html($authorLabel);
+                                    ?>
                                 </div>
                             </div>
                             <div class="flex items-center gap-3">
@@ -172,9 +178,9 @@ $reviewsCountDisplayFa = function_exists('es_fa_num') ? es_fa_num((string) max($
                 <div class="mb-4 rounded-2xl border border-emerald-200/70 bg-white p-3.5">
                     <div class="flex items-center justify-between text-xs">
                         <span class="font-extrabold text-slate-700">امتیاز شما:</span>
-                        <span id="es-review-rating-label" class="font-extrabold text-amber-600 tabular-nums">۵ از ۵ ستاره (عالی و درجه یک)</span>
+                        <span id="es-review-rating-label" class="font-bold text-slate-500 tabular-nums">اختیاری (انتخاب ستاره)</span>
                     </div>
-                    <input type="hidden" id="es-review-rating-input" name="rating" value="5" />
+                    <input type="hidden" id="es-review-rating-input" name="rating" value="" />
                     <div class="mt-2.5 flex items-center justify-center gap-2" role="radiogroup" aria-label="انتخاب تعداد ستاره از ۱ تا ۵">
                         <?php
                         $ratingLabels = [
@@ -187,8 +193,8 @@ $reviewsCountDisplayFa = function_exists('es_fa_num') ? es_fa_num((string) max($
                         for ($r = 1; $r <= 5; $r++) :
                             $rFa = function_exists('es_fa_num') ? es_fa_num($r) : (string) $r;
                         ?>
-                            <button type="button" role="radio" aria-checked="<?php echo ($r === 5) ? 'true' : 'false'; ?>" class="group/star flex flex-col items-center gap-1 rounded-xl border border-amber-300 bg-amber-50/60 px-2.5 py-2 transition-all hover:border-amber-300 hover:bg-amber-50/60 cursor-pointer es-review-star-btn" data-star-value="<?php echo $r; ?>" data-star-label="<?php echo esc_attr($ratingLabels[$r]); ?>" aria-label="<?php echo esc_attr($ratingLabels[$r]); ?>">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 transition-transform group-hover/star:scale-110 fill-amber-400 text-amber-400 es-star-icon" aria-hidden="true">
+                            <button type="button" role="radio" aria-checked="false" class="group/star flex flex-col items-center gap-1 rounded-xl border border-slate-200 bg-slate-50/60 px-2.5 py-2 transition-all hover:border-amber-300 hover:bg-amber-50/60 cursor-pointer es-review-star-btn" data-star-value="<?php echo $r; ?>" data-star-label="<?php echo esc_attr($ratingLabels[$r]); ?>" aria-label="<?php echo esc_attr($ratingLabels[$r]); ?>">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 transition-transform group-hover/star:scale-110 text-slate-300 es-star-icon" aria-hidden="true">
                                     <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
                                 </svg>
                                 <span class="text-[10px] font-black text-slate-600 tabular-nums"><?php echo esc_html($rFa); ?></span>

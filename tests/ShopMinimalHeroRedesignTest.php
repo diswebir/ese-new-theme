@@ -34,11 +34,13 @@ $check = function (bool $cond, string $id, string $desc) use (&$pass, &$fail): v
 };
 
 $rootDir     = dirname(__DIR__);
-$archivePath = $rootDir . '/woocommerce/archive-product.php';
-$wcCssPath   = $rootDir . '/assets/css/woocommerce-custom.css';
+$archivePath   = $rootDir . '/woocommerce/archive-product.php';
+$archiveUiPath = $rootDir . '/assets/js/archive-ui.js';
+$wcCssPath     = $rootDir . '/assets/css/woocommerce-custom.css';
 
-$archiveRaw = (string) file_get_contents($archivePath);
-$wcCssRaw   = (string) file_get_contents($wcCssPath);
+$archiveRaw   = (string) file_get_contents($archivePath);
+$archiveUiRaw = file_exists($archiveUiPath) ? (string) file_get_contents($archiveUiPath) : '';
+$wcCssRaw     = (string) file_get_contents($wcCssPath);
 
 // Isolate only the Hero Section block (between Section 1 comment / shop_hero_enabled and Section 2 #archive)
 $heroStart = strpos($archiveRaw, "es_is_on('shop_hero_enabled'");
@@ -191,9 +193,9 @@ $check(
     str_contains($archiveRaw, 'shop_hero_slider_speed')
     && str_contains($archiveRaw, 'data-autoplay-ms')
     && str_contains($archiveRaw, '4000')
-    && str_contains($archiveRaw, 'prefers-reduced-motion')
-    && str_contains($archiveRaw, 'mouseenter')
-    && str_contains($archiveRaw, 'focusin'),
+    && str_contains($archiveUiRaw, 'prefers-reduced-motion')
+    && str_contains($archiveUiRaw, 'mouseenter')
+    && str_contains($archiveUiRaw, 'focusin'),
     'HERO4-13',
     'Shop hero slider auto-advances using shop_hero_slider_speed (4000ms default) with hover/focus pause and reduced-motion respect'
 );
@@ -209,6 +211,34 @@ $check(
     && str_contains($wcCssRaw, '.es-shop-hero__catalog-btn'),
     'HERO4-14',
     'Defines smooth slider fade/scale, inside-image arrows, bottom indicator dots, and catalog button CSS in woocommerce-custom.css'
+);
+
+// 15. Hero status badge ("محصول موجود و آماده تحویل") is controlled by shop_hero_show_status toggle (default off)
+$statusField = $optionsSchema['shop_hero_show_status'] ?? null;
+$statusGuardPos = strpos($heroBlock, "es_is_on('shop_hero_show_status', false)");
+$statusElemPos  = strpos($heroBlock, 'es-shop-hero__status');
+$check(
+    is_array($statusField)
+    && ($statusField['type'] ?? '') === 'toggle'
+    && empty($statusField['default'])
+    && $statusGuardPos !== false
+    && $statusElemPos !== false
+    && $statusGuardPos < $statusElemPos,
+    'HERO4-15',
+    'Hero status badge is gated behind shop_hero_show_status toggle in OptionsSchema with default off'
+);
+
+// 16. Hero CTA buttons use concise labels and single-row mobile layout
+$inquiryField = $optionsSchema['shop_inquiry_btn_text'] ?? null;
+$check(
+    str_contains($heroBlock, 'مشاهده محصولات')
+    && !str_contains($heroBlock, 'مرور محصولات فروشگاه')
+    && str_contains($archiveRaw, "?: __('استعلام قیمت', 'erfansanat')")
+    && is_array($inquiryField)
+    && ($inquiryField['default'] ?? '') === 'استعلام قیمت'
+    && (bool) preg_match('/@media\s*\(\s*max-width:\s*639px\s*\)\s*\{[\s\S]*?\.es-shop-hero__actions\s*\{[^}]*flex-wrap:\s*nowrap/u', $wcCssRaw),
+    'HERO4-16',
+    'Hero CTA buttons use concise labels and stay on a single line on mobile viewports'
 );
 
 echo "\n=================================================================\n";

@@ -3,6 +3,7 @@
 
 .git/
 .github/
+.pi/
 .gitignore
 .distignore
 .ai-workspace/
@@ -29,6 +30,11 @@ tests/
 agent.md
 README.md
 CHANGELOG.md
+# Audit reports must never ship inside the production package (HKS-01)
+*bugs*.md
+uibugs.md
+seobug-antigravity.md
+seobugs.md
 
 # Packaging, Cache, Logs & OS Metadata
 *.zip

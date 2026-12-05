@@ -72,7 +72,7 @@ class Projects {
             'label'                 => __('پروژه‌ها', 'erfansanat'),
             'description'           => __('پروژه‌های نورپردازی شهری و سازه‌های نوری اجرا شده', 'erfansanat'),
             'labels'                => $labels,
-            'supports'              => ['title', 'editor', 'thumbnail', 'comments', 'custom-fields', 'revisions'],
+            'supports'              => ['title', 'editor', 'excerpt', 'thumbnail', 'comments', 'custom-fields', 'revisions'],
             'taxonomies'            => ['project_type', 'city'],
             'hierarchical'          => false,
             'public'                => true,

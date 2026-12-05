@@ -1,6 +1,15 @@
+---
+id: architecture
+type: architecture-design
+status: draft
+title: معماری، ساختار داده و مرزهای ماژول‌های قالب عرفان صنعت
+parent: goal
+tags: [architecture, cpt, taxonomy, meta-keys, options-schema]
+---
+
 # ARCHITECTURE.md — مستند جامع معماری و ساختار داده‌های قالب عرفان صنعت (`ese-new-theme`)
 
-> **نسخه قالب:** `2.6.2` | **آخرین به‌روزرسانی:** 2026-12-01
+> **نسخه قالب:** `2.6.3` | **آخرین به‌روزرسانی:** 2026-12-05
 
 این سند مرجع فنی معماری نرم‌افزاری، پست‌تایپ‌ها، تکسونومی‌ها، کلیدهای متای دیتابیس، موقعیت‌های منو، اسکیمای تنظیمات و قالب‌های برگه در پوسته اختصاصی **عرفان صنعت اصفهان** است.
 
@@ -21,8 +30,8 @@
 
 | پوشه / ماژول | کلاس‌ها | مسئولیت کلیدی |
 | :--- | :--- | :--- |
-| `inc/Helpers.php` | توابع گلوبال | `es_opt()`، `es_option()`، `es_is_on()`، `es_rows()`، `es_clean_phone()`، `es_fa_num()`، `es_asset()`، `es_get_client_ip()`، `es_render_image()`، `es_maybe_migrate_options()` |
-| `inc/Core/` | `Autoloader`, `Theme`, `AssetManager`, `DeBloat`, `FontManager` | بوت‌استرپ قالب، ثبت هوک‌ها، Enqueue شرطی، مدیریت متمرکز و قابل‌حمل فونت‌ها، Preload هوشمند و حذف سربار وردپرس |
+| `inc/Helpers.php` | توابع گلوبال | `es_opt()`، `es_option()`، `es_is_on()`، `es_rows()`، `es_clean_phone()`، `es_fa_num()`، `es_asset()`، `es_asset_version()`، `es_get_client_ip()`، `es_render_image()`، `es_maybe_migrate_options()` |
+| `inc/Core/` | `Autoloader`, `Theme`, `AssetManager`, `DeBloat`, `FontManager` | بوت‌استرپ قالب، ثبت هوک‌ها، Enqueue شرطی فایل‌های مینیفای‌شده (`.min.css`/`.min.js`)، مدیریت متمرکز و قابل‌حمل فونت‌ها، Preload هوشمند و حذف سربار وردپرس |
 | `inc/Admin/` | `ThemeOptions`, `OptionsSchema`, `FieldRenderer`, `SectionManager`, `ProductMetaboxes`, `ProjectMetaboxes`, `TaxonomyMetaboxes`, `SubmissionsManager` | پنل تنظیمات (۱۵ تب / ۷۸ پنل / ۵۱۲ فیلد سطح بالا / ۵۵۹ کلید قابل ذخیره در `getFieldMap()` / ۵۹۲ مورد با ۸۰ زیرفیلد ریپیتر)، مدیریت ۲۹ سکشن ماژولار و کنترل سکشن‌های برگه‌ها، متاباکس‌ها و مدیریت فرم‌های ارسالی |
 | `inc/Ajax/` | `CartHandler`, `FilterHandler`, `SearchHandler` | همگام‌سازی لحظه‌ای سبد خرید، فیلتر هوشمند ایجکس محصولات/پروژه‌ها و جستجوی زنده ایمن |
 | `inc/Forms/` | `FormHandler` | پردازش ایمن فرم‌های تماس، استعلام قیمت و استخدام همراه با ذخیره در دیتابیس و اعلان ایمیل |

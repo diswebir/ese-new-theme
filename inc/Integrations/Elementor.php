@@ -219,7 +219,9 @@ class Elementor {
             return;
         }
 
-        $fontsCssVer = (string) filemtime($fontsCssFile);
+        $fontsCssVer = function_exists('es_asset_version')
+            ? es_asset_version($fontsCssFile)
+            : (substr((string) @md5_file($fontsCssFile), 0, 10) ?: ERFAN_SANAT_VERSION);
         wp_enqueue_style(
             'erfansanat-fonts',
             get_theme_file_uri('assets/css/fonts.css'),
@@ -567,7 +569,17 @@ class Elementor {
             return;
         }
 
-        $diag    = self::getLegacyDbDiagnostics();
+        // ADM-03: two JOIN scans over posts×postmeta ran on every admin page.
+        // Results are cached for ten minutes per user request cycle.
+        $cacheKey = 'es_elementor_legacy_diag_v1';
+        $diag     = function_exists('get_transient') ? get_transient($cacheKey) : false;
+        if (!is_array($diag) || !isset($diag['summary'])) {
+            $diag = self::getLegacyDbDiagnostics();
+            if (function_exists('set_transient')) {
+                set_transient($cacheKey, $diag, 10 * MINUTE_IN_SECONDS);
+            }
+        }
+
         $summary = $diag['summary'];
         if (empty($summary['has_conflicts'])) {
             return;

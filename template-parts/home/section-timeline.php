@@ -1,7 +1,7 @@
 <?php
 /**
  * Home Section: section-timeline
- * Interactive Sticky Scrollytelling History Timeline (1380 - 1405)
+ * Interactive Sticky Scrollytelling History Timeline (1378 - 1405)
  *
  * @package ErfanSanat\Theme
  */
@@ -9,12 +9,12 @@
 defined('ABSPATH') || exit;
 
 $timelineKicker = function_exists('es_opt') ? es_opt('timeline_kicker', 'مسیر رشد و تکامل صنعتی') : 'مسیر رشد و تکامل صنعتی';
-$timelineTitle  = function_exists('es_opt') ? es_opt('timeline_title', 'تاریخچه و دستاوردهای <span class="text-emerald-700">عرفان صنعت اصفهان (۱۳۸۰ تا ۱۴۰۵)</span>') : 'تاریخچه و دستاوردهای <span class="text-emerald-700">عرفان صنعت اصفهان (۱۳۸۰ تا ۱۴۰۵)</span>';
-$timelineDesc   = function_exists('es_opt') ? es_opt('timeline_desc', 'بیش از دو دهه مهندسی و بومی‌سازی؛ از تاسیس کارخانه در سال ۱۳۸۰ تا عبور از ۸۵۰ پروژه شهری و ورود به صنعت نیروگاه‌های خورشیدی با برند «سانیرما» در سال ۱۴۰۵') : 'بیش از دو دهه مهندسی و بومی‌سازی؛ از تاسیس کارخانه در سال ۱۳۸۰ تا عبور از ۸۵۰ پروژه شهری و ورود به صنعت نیروگاه‌های خورشیدی با برند «سانیرما» در سال ۱۴۰۵';
+$timelineTitle  = function_exists('es_opt') ? es_opt('timeline_title', 'تاریخچه و دستاوردهای <span class="text-emerald-700">عرفان صنعت اصفهان (۱۳۷۸ تا ۱۴۰۵)</span>') : 'تاریخچه و دستاوردهای <span class="text-emerald-700">عرفان صنعت اصفهان (۱۳۷۸ تا ۱۴۰۵)</span>';
+$timelineDesc   = function_exists('es_opt') ? es_opt('timeline_desc', 'بیش از دو دهه مهندسی و بومی‌سازی؛ از تاسیس کارخانه در سال ۱۳۷۸ تا عبور از ۸۵۰ پروژه شهری و ورود به صنعت نیروگاه‌های خورشیدی با برند «سانیرما» در سال ۱۴۰۵') : 'بیش از دو دهه مهندسی و بومی‌سازی؛ از تاسیس کارخانه در سال ۱۳۷۸ تا عبور از ۸۵۰ پروژه شهری و ورود به صنعت نیروگاه‌های خورشیدی با برند «سانیرما» در سال ۱۴۰۵';
 
 $milestones = [
     [
-        'year'       => '۱۳۸۰',
+        'year'       => '۱۳۷۸',
         'step'       => '۱',
         'badge'      => 'فاز تاسیس صنعتی',
         'title'      => 'تاسیس مجموعه و آغاز تولید صنعتی',
@@ -28,7 +28,7 @@ $milestones = [
         'img_main'   => 'images/hero.jpg',
         'img_top'    => 'images/light-tunnel.jpg',
         'img_bottom' => 'images/light-tree.jpg',
-        'caption'    => 'دستاوردهای اجرایی سال ۱۳۸۰',
+        'caption'    => 'دستاوردهای اجرایی سال ۱۳۷۸',
         'icon'       => 'award',
         'theme'      => 'emerald',
     ],
@@ -94,12 +94,12 @@ $milestones = [
         'step'       => '۵',
         'badge'      => '+۸۵۰ پروژه شهری',
         'title'      => 'عبور از مرز ۸۵۰ پروژه موفق در ایران و عراق',
-        'subtitle'   => 'توسعه سبد محصولات به بیش از ۱۲۵ تجهیز تخصصی نوری',
+        'subtitle'   => 'توسعه سبد محصولات به بیش از ۹۰ تجهیز تخصصی نوری',
         'desc'       => 'عرفان صنعت اصفهان به عنوان مرجع نخست طراحی و تولید المان‌های نوری شهری، علاوه بر پوشش کامل کلان‌شهرهای ایران، اجرای پروژه‌های شاخص نورپردازی در شهرهای مذهبی و تجاری عراق را نیز در کارنامه خود ثبت کرد.',
         'kpi1_label' => 'پروژه‌های اجرا شده',
         'kpi1_value' => '+۸۵۰ پروژه شهری',
         'kpi2_label' => 'تنوع محصولات',
-        'kpi2_value' => '+۱۲۵ محصول تخصصی',
+        'kpi2_value' => '+۹۰ محصول تخصصی',
         'footer'     => 'با اسکرول به پایین سال بعد را ببینید',
         'img_main'   => 'images/light-tunnel.jpg',
         'img_top'    => 'images/light-tree.jpg',
@@ -156,7 +156,7 @@ $assetFn         = function_exists('es_asset') ? 'es_asset' : static fn(string $
                         <span class="es-tl-pulse-dot" aria-hidden="true"></span>
                         <span>مسیر تکامل صنعتی شرکت</span>
                         <span class="text-slate-300" aria-hidden="true">·</span>
-                        <span data-history-step-label="true" class="font-black text-emerald-700 tabular-nums">گام ۱ از ۶ (سال ۱۳۸۰)</span>
+                        <span data-history-step-label="true" class="font-black text-emerald-700 tabular-nums">گام ۱ از ۶ (سال ۱۳۷۸)</span>
                     </div>
                     <div class="flex items-center gap-3">
                         <span class="hidden text-[11px] font-bold text-slate-400 sm:inline">با اسکرول یا کلیک بین سال‌ها حرکت کنید</span>
@@ -210,7 +210,6 @@ $assetFn         = function_exists('es_asset') ? 'es_asset' : static fn(string $
                 <div
                     data-home2-history-panel="<?php echo esc_attr((string) $idx); ?>"
                     data-history-theme="<?php echo esc_attr($m['theme']); ?>"
-                    aria-hidden="<?php echo $isFirst ? 'false' : 'true'; ?>"
                     class="<?php echo esc_attr($panelClass); ?>"
                 >
                     <span class="es-tl-watermark tabular-nums" aria-hidden="true"><?php echo esc_html($m['year']); ?></span>
@@ -272,16 +271,16 @@ $assetFn         = function_exists('es_asset') ? 'es_asset' : static fn(string $
                     <div class="relative z-10 lg:col-span-6">
                         <div class="es-tl-gallery grid grid-cols-12 gap-3.5">
                             <div class="es-tl-img-main relative col-span-7 h-60 overflow-hidden rounded-2xl bg-slate-900 sm:h-72">
-                                <img src="<?php echo esc_url($assetFn($m['img_main'])); ?>" alt="<?php echo esc_attr($m['title']); ?>" class="h-full w-full object-cover" loading="lazy" />
+                                <img src="<?php echo esc_url($assetFn($m['img_main'])); ?>" alt="<?php echo esc_attr($m['title']); ?>" width="640" height="420" class="h-full w-full object-cover" loading="lazy" decoding="async" />
                                 <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/15 to-transparent"></div>
                                 <div class="es-tl-caption absolute right-3 bottom-3 rounded-xl px-3 py-1.5 text-[11px] font-bold text-white"><?php echo esc_html($m['caption']); ?></div>
                             </div>
                             <div class="col-span-5 flex flex-col gap-3.5">
                                 <div class="es-tl-img-sub h-[113px] overflow-hidden rounded-2xl bg-slate-900 sm:h-[137px]">
-                                    <img src="<?php echo esc_url($assetFn($m['img_top'])); ?>" alt="<?php echo esc_attr($m['title']); ?>" class="h-full w-full object-cover" loading="lazy" />
+                                    <img src="<?php echo esc_url($assetFn($m['img_top'])); ?>" alt="<?php echo esc_attr($m['title'] . ' - ' . $m['caption']); ?>" width="320" height="240" class="h-full w-full object-cover" loading="lazy" decoding="async" />
                                 </div>
                                 <div class="es-tl-img-sub h-[113px] overflow-hidden rounded-2xl bg-slate-900 sm:h-[137px]">
-                                    <img src="<?php echo esc_url($assetFn($m['img_bottom'])); ?>" alt="<?php echo esc_attr($m['title']); ?>" class="h-full w-full object-cover" loading="lazy" />
+                                    <img src="<?php echo esc_url($assetFn($m['img_bottom'])); ?>" alt="<?php echo esc_attr($m['title'] . ' - ' . $m['subtitle']); ?>" width="320" height="240" class="h-full w-full object-cover" loading="lazy" decoding="async" />
                                 </div>
                             </div>
                         </div>

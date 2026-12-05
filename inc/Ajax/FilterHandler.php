@@ -97,7 +97,7 @@ class FilterHandler {
             }
         }
         if ($cleanIp === '') {
-            $cleanIp = function_exists('es_opt') ? (string) (es_opt('badge_ip68_text', '') ?: 'IP68') : 'IP68';
+            $cleanIp = function_exists('es_opt') ? (string) (es_opt('badge_ip68_text', '') ?: 'استاندارد عایق IP68') : 'استاندارد عایق IP68';
         }
 
         $cleanVoltage = '';
@@ -116,9 +116,8 @@ class FilterHandler {
         $avgRating     = 0.0;
 
         if ($product) {
-            $trueSale      = get_post_meta($productId, 'true_sale', true);
             $isPurchasable = !$isCatalogMode
-                && ($trueSale === '1' || $trueSale === 1 || $trueSale === 'yes' || (method_exists($product, 'is_purchasable') && $product->is_purchasable()))
+                && \ErfanSanat\Theme\Admin\ProductMetaboxes::isSaleEnabled($productId)
                 && (method_exists($product, 'get_price') && $product->get_price() !== '');
             if (method_exists($product, 'is_in_stock') && !$product->is_in_stock()) {
                 $isPurchasable = false;
@@ -127,14 +126,10 @@ class FilterHandler {
             $avgRating    = method_exists($product, 'get_average_rating') ? (float) $product->get_average_rating() : 0.0;
         }
         if ($avgRating <= 0.0) {
-            $kksr      = (float) get_post_meta($productId, '_kksr_avg', true);
-            $avgRating = $kksr > 0 ? $kksr : 4.9;
+            $avgRating = (float) get_post_meta($productId, '_kksr_avg', true);
         }
 
         $views = (int) (get_post_meta($productId, 'total_views', true) ?: get_post_meta($productId, 'number-viewc', true) ?: get_post_meta($productId, 'total_sales', true));
-        if ($views <= 0) {
-            $views = 1500 + (($productId * 37) % 3500);
-        }
 
         $sku = ($product && method_exists($product, 'get_sku')) ? (string) $product->get_sku() : '';
         if ($sku === '') {
@@ -223,7 +218,7 @@ class FilterHandler {
         }
 
         $links = paginate_links([
-            'base'      => '#page-%#%',
+            'base'      => esc_url(add_query_arg('paged', '%#%')),
             'format'    => '',
             'total'     => $totalPages,
             'current'   => $currentPage,
@@ -277,7 +272,7 @@ class FilterHandler {
             'post_type'      => 'product',
             'post_status'    => 'publish',
             'has_password'   => false,
-            'posts_per_page' => -1,
+            'posts_per_page' => 200,
             'fields'         => 'ids',
             'orderby'        => ($defaultOrderby === 'date') ? 'date' : 'menu_order title',
             'order'          => ($defaultOrderby === 'date') ? 'DESC' : 'ASC',
@@ -311,15 +306,13 @@ class FilterHandler {
             $queryArgs['tax_query'] = $taxQuery;
         }
 
-        // Meta Query: true_sale & stock status
-        $metaQuery = [];
-        if (in_array($trueSale, ['1', 'yes', 'true'], true)) {
-            $metaQuery[] = [
-                'key'     => 'true_sale',
-                'value'   => ['1', 'yes'],
-                'compare' => 'IN',
-            ];
+        // Apply the legacy purchase filter through the same WooCommerce-aware
+        // matcher as the current purchase_mode parameter.
+        if (in_array($trueSale, ['1', 'yes', 'true', 'on'], true)) {
+            $purchaseMode = 'online';
         }
+
+        $metaQuery = [];
         if (in_array($inStock, ['1', 'yes', 'true'], true)) {
             $metaQuery[] = [
                 'key'   => '_stock_status',
@@ -430,8 +423,8 @@ class FilterHandler {
         $html = '';
         if (!empty($pageSlice)) {
             $ajaxProdStyle = function_exists('es_resolve_card_style')
-                ? es_resolve_card_style('shop_archive_product_card_style', 'product_card_style', 'shop')
-                : 'shop';
+                ? es_resolve_card_style('shop_archive_product_card_style', 'product_card_style', 'style-1')
+                : 'style-1';
 
             ob_start();
             global $post;
@@ -528,7 +521,7 @@ class FilterHandler {
         wp_reset_postdata();
 
         $pagination = paginate_links([
-            'base'    => '#page-%#%',
+            'base'    => esc_url(add_query_arg('paged', '%#%')),
             'format'  => '',
             'total'   => $query->max_num_pages,
             'current' => $paged,

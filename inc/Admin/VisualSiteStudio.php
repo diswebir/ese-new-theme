@@ -193,6 +193,13 @@ class VisualSiteStudio extends ThemeOptions {
      */
     protected function resolvePreviewImg(array $stored, string $imgKey, string $fallbackRel = ''): string {
         $raw = $imgKey !== '' ? (string) $this->optVal($stored, $imgKey, '') : '';
+        $raw = trim($raw);
+        if ($raw !== '' && !preg_match('#^(https?:)?//#i', $raw) && !str_starts_with($raw, '/') && defined('ERFAN_SANAT_DIR')) {
+            $rel = str_starts_with(ltrim($raw, '/'), 'assets/') ? substr(ltrim($raw, '/'), 7) : ltrim($raw, '/');
+            if (!is_file(ERFAN_SANAT_DIR . '/assets/' . $rel)) {
+                $raw = '';
+            }
+        }
         if ($raw === '') {
             $raw = $fallbackRel;
         }
@@ -278,6 +285,8 @@ class VisualSiteStudio extends ThemeOptions {
         $layout    = (string) ($block['layout'] ?? 'cards-3');
         ?>
         <div
+            role="button"
+            tabindex="0"
             class="es-vs-canvas-block<?php echo $isEnabled ? '' : ' is-block-disabled'; ?>"
             data-vs-canvas-block="page:<?php echo esc_attr($blockId); ?>"
             data-vs-insp-target="<?php echo esc_attr($inspId); ?>"
@@ -413,6 +422,20 @@ class VisualSiteStudio extends ThemeOptions {
         $pages      = VisualCanvasMap::getPagesMap($schema);
         $zones      = VisualCanvasMap::getGlobalZonesMap($schema);
         $nonce      = wp_create_nonce(self::NONCE_ACTION);
+
+        // ADM-28: counter labels are derived from the schema, not hard-coded.
+        $fieldMap          = OptionsSchema::getFieldMap();
+        $schemaFieldCount  = count($fieldMap);
+        $schemaPanelCount  = 0;
+        foreach ($schema as $tabData) {
+            $schemaPanelCount += isset($tabData['panels']) && is_array($tabData['panels']) ? count($tabData['panels']) : 0;
+        }
+        $headerFieldCount  = 0;
+        if (isset($zones['global:header']['fields']) && is_array($zones['global:header']['fields'])) {
+            $headerFieldCount = count($zones['global:header']['fields']);
+        } elseif (isset($zones['header']['fields']) && is_array($zones['header']['fields'])) {
+            $headerFieldCount = count($zones['header']['fields']);
+        }
         $activePage = isset($_GET['vs_page']) ? sanitize_key(wp_unslash($_GET['vs_page'])) : 'home';
         if (!isset($pages[$activePage])) {
             $activePage = 'home';
@@ -445,7 +468,7 @@ class VisualSiteStudio extends ThemeOptions {
                     <div class="es-vs-topbar__right">
                         <div class="es-vs-brand">
                             <img src="<?php echo esc_url(function_exists('es_asset') ? es_asset('images/ese-logo.svg') : ''); ?>" alt="ESE" class="es-vs-brand__logo" />
-                            <span class="es-vs-brand__ver">v<?php echo esc_html(defined('ERFAN_SANAT_VERSION') ? ERFAN_SANAT_VERSION : '2.6.0'); ?></span>
+                            <span class="es-vs-brand__ver">v<?php echo esc_html(defined('ERFAN_SANAT_VERSION') ? ERFAN_SANAT_VERSION : '2.6.3'); ?></span>
                         </div>
                         <span class="es-vs-sep"></span>
                         <select id="es-vs-page-switcher" class="es-vs-page-sel" aria-label="<?php esc_attr_e('انتخاب صفحه برای ویرایش بصری', 'erfansanat'); ?>">
@@ -516,10 +539,10 @@ class VisualSiteStudio extends ThemeOptions {
                         </div>
 
                         <div class="es-vs-layers__scroll">
-                            <div class="es-vs-layer-row es-vs-layer-row--pinned" data-vs-select="global:header" data-vs-insp-target="global:header">
+                            <div class="es-vs-layer-row es-vs-layer-row--pinned" role="button" tabindex="0" data-vs-select="global:header" data-vs-insp-target="global:header">
                                 <span class="es-vs-layer-row__title">
                                     <svg class="es-vs-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg>
-                                    <span><?php esc_html_e('هدر و ناوبری سراسری (۴۱)', 'erfansanat'); ?></span>
+                                    <span><?php echo esc_html(sprintf(__('هدر و ناوبری سراسری (%s)', 'erfansanat'), number_format_i18n($headerFieldCount))); ?></span>
                                 </span>
                             </div>
 
@@ -540,6 +563,9 @@ class VisualSiteStudio extends ThemeOptions {
                                             $isDefault = ($isCurrentPage && $bIdx === 0);
                                         ?>
                                             <div
+                                                role="button"
+                                                tabindex="0"
+                                                aria-pressed="<?php echo $isDefault ? 'true' : 'false'; ?>"
                                                 class="es-vs-layer-row<?php echo $isDefault ? ' is-selected' : ''; ?><?php echo $isOn ? '' : ' is-layer-disabled'; ?>"
                                                 data-vs-select="page:<?php echo esc_attr($pKey . ':' . $block['id']); ?>"
                                                 data-vs-insp-target="<?php echo esc_attr($block['insp_id']); ?>"
@@ -600,7 +626,7 @@ class VisualSiteStudio extends ThemeOptions {
                     <main class="es-vs-canvas-viewport">
                         <div class="es-vs-canvas is-desktop" id="es-vs-canvas">
                             <!-- Global Header Wireframe -->
-                            <div class="es-vs-canvas-block es-vs-canvas-block--global" data-vs-canvas-block="global:header" data-vs-insp-target="global:header">
+                            <div role="button" tabindex="0" class="es-vs-canvas-block es-vs-canvas-block--global" data-vs-canvas-block="global:header" data-vs-insp-target="global:header">
                                 <span class="es-vs-block__chip"><?php esc_html_e('هدر و مگامنو (سراسری)', 'erfansanat'); ?></span>
                                 <div class="es-vs-wire-topbar" data-vs-show-if="topbar_enable" <?php echo $this->isToggleOn($storedOptions, 'topbar_enable') ? '' : 'style="display:none"'; ?>>
                                     <span data-bind-text="topbar_text"><?php echo esc_html((string) $this->optVal($storedOptions, 'topbar_text', 'تولیدکننده تخصصی المان‌های روشنایی شهری')); ?></span>
@@ -630,7 +656,7 @@ class VisualSiteStudio extends ThemeOptions {
                             <?php endforeach; ?>
 
                             <!-- Global Footer Wireframe -->
-                            <div class="es-vs-canvas-block es-vs-canvas-block--global" data-vs-canvas-block="global:footer" data-vs-insp-target="global:footer">
+                            <div role="button" tabindex="0" class="es-vs-canvas-block es-vs-canvas-block--global" data-vs-canvas-block="global:footer" data-vs-insp-target="global:footer">
                                 <span class="es-vs-block__chip"><?php esc_html_e('فوتر سازمانی (سراسری)', 'erfansanat'); ?></span>
                                 <div class="es-vs-wire-footer">
                                     <div>
@@ -788,7 +814,7 @@ class VisualSiteStudio extends ThemeOptions {
                     <div class="es-vs-cmdk__box">
                         <div class="es-vs-cmdk__input-wrap">
                             <svg class="es-vs-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                            <input type="search" id="es-vs-cmdk-input" placeholder="<?php esc_attr_e('جستجو در ۵۴۵ تنظیم، ۶۵ پنل و ۱۴ صفحه...', 'erfansanat'); ?>" autocomplete="off" />
+                            <input type="search" id="es-vs-cmdk-input" placeholder="<?php echo esc_attr(sprintf(__('جستجو در %1$s تنظیم، %2$s پنل و %3$s صفحه...', 'erfansanat'), number_format_i18n($schemaFieldCount), number_format_i18n($schemaPanelCount), number_format_i18n(count($pages)))); ?>" autocomplete="off" />
                             <kbd class="es-vs-kbd">ESC</kbd>
                         </div>
                         <div class="es-vs-cmdk__results" id="es-vs-cmdk-results"></div>

@@ -1,7 +1,7 @@
 <?php
 /**
  * Asset Manager Module.
- * Enqueues styles and scripts with filemtime versioning, conditional filtering,
+ * Enqueues styles and scripts with content-hash versioning, conditional filtering,
  * and outputs high-priority font/LCP preload hints.
  *
  * @package ErfanSanat\Theme
@@ -33,44 +33,80 @@ class AssetManager {
     }
 
     /**
+     * Resolve theme-relative asset path/URI/version, preferring prebuilt .min siblings unless SCRIPT_DEBUG is true.
+     *
+     * @param string $relativePath Relative path from theme root (e.g. 'assets/css/styles.css').
+     * @return array{path: string, uri: string, ver: string, exists: bool}
+     */
+    protected function resolveAsset(string $relativePath): array {
+        $rel = ltrim($relativePath, '/');
+        $useMin = !defined('SCRIPT_DEBUG') || !SCRIPT_DEBUG;
+
+        if ($useMin && preg_match('/^(.+)\.(css|js)$/i', $rel, $m) && !str_ends_with(strtolower($m[1]), '.min')) {
+            $minRel  = $m[1] . '.min.' . $m[2];
+            $minPath = ERFAN_SANAT_DIR . '/' . $minRel;
+            if (is_file($minPath) && filesize($minPath) > 0) {
+                $ver = function_exists('es_asset_version')
+                    ? es_asset_version($minPath)
+                    : (substr((string) @md5_file($minPath), 0, 10) ?: ERFAN_SANAT_VERSION);
+                return [
+                    'path'   => $minPath,
+                    'uri'    => ERFAN_SANAT_URI . '/' . $minRel,
+                    'ver'    => $ver,
+                    'exists' => true,
+                ];
+            }
+        }
+
+        $rawPath = ERFAN_SANAT_DIR . '/' . $rel;
+        $exists  = file_exists($rawPath);
+        $ver     = ERFAN_SANAT_VERSION;
+        if ($exists) {
+            $ver = function_exists('es_asset_version')
+                ? es_asset_version($rawPath)
+                : (substr((string) @md5_file($rawPath), 0, 10) ?: ERFAN_SANAT_VERSION);
+        }
+        return [
+            'path'   => $rawPath,
+            'uri'    => ERFAN_SANAT_URI . '/' . $rel,
+            'ver'    => $ver,
+            'exists' => $exists,
+        ];
+    }
+
+    /**
      * Enqueue stylesheets and scripts for the frontend.
      */
     public function enqueueFrontendAssets(): void {
         $styleDeps = [];
 
         if (FontManager::isVazirmatnUsed()) {
-            $fontsCssFile = get_theme_file_path('assets/css/fonts.css');
-            $fontsCssVer  = file_exists($fontsCssFile) ? (string) filemtime($fontsCssFile) : ERFAN_SANAT_VERSION;
-
+            $fontsAsset = $this->resolveAsset('assets/css/fonts.css');
             wp_enqueue_style(
                 'erfansanat-fonts',
-                get_theme_file_uri('assets/css/fonts.css'),
+                $fontsAsset['uri'],
                 [],
-                $fontsCssVer
+                $fontsAsset['ver']
             );
             $styleDeps[] = 'erfansanat-fonts';
         }
 
         // Enqueue compiled main stylesheet
-        $cssFile    = ERFAN_SANAT_DIR . '/assets/css/styles.css';
-        $cssVersion = file_exists($cssFile) ? (string) filemtime($cssFile) : ERFAN_SANAT_VERSION;
-
+        $stylesAsset = $this->resolveAsset('assets/css/styles.css');
         wp_enqueue_style(
             'erfansanat-styles',
-            ERFAN_SANAT_ASSETS . '/css/styles.css',
+            $stylesAsset['uri'],
             $styleDeps,
-            $cssVersion
+            $stylesAsset['ver']
         );
 
         // Enqueue theme interactive JavaScript
-        $jsFile    = ERFAN_SANAT_DIR . '/assets/js/main.js';
-        $jsVersion = file_exists($jsFile) ? (string) filemtime($jsFile) : ERFAN_SANAT_VERSION;
-
+        $mainJsAsset = $this->resolveAsset('assets/js/main.js');
         wp_enqueue_script(
             'erfansanat-main',
-            ERFAN_SANAT_ASSETS . '/js/main.js',
+            $mainJsAsset['uri'],
             [],
-            $jsVersion,
+            $mainJsAsset['ver'],
             [
                 'strategy'  => 'defer',
                 'in_footer' => true,
@@ -89,14 +125,12 @@ class AssetManager {
             || is_page_template('page-templates/page-recruitment.php');
 
         if ($needsFilters) {
-            $filtersJsFile = ERFAN_SANAT_DIR . '/assets/js/live-filters.js';
-            $filtersJsVer  = file_exists($filtersJsFile) ? (string) filemtime($filtersJsFile) : ERFAN_SANAT_VERSION;
-
+            $filtersJsAsset = $this->resolveAsset('assets/js/live-filters.js');
             wp_enqueue_script(
                 'erfansanat-live-filters',
-                ERFAN_SANAT_ASSETS . '/js/live-filters.js',
+                $filtersJsAsset['uri'],
                 ['erfansanat-main'],
-                $filtersJsVer,
+                $filtersJsAsset['ver'],
                 [
                     'strategy'  => 'defer',
                     'in_footer' => true,
@@ -120,14 +154,12 @@ class AssetManager {
 
         // Enqueue single product script conditionally
         if (function_exists('is_product') && is_product()) {
-            $singleProdJsFile = ERFAN_SANAT_DIR . '/assets/js/single-product.js';
-            $singleProdJsVer  = file_exists($singleProdJsFile) ? (string) filemtime($singleProdJsFile) : ERFAN_SANAT_VERSION;
-
+            $singleProdAsset = $this->resolveAsset('assets/js/single-product.js');
             wp_enqueue_script(
                 'erfansanat-single-product',
-                ERFAN_SANAT_ASSETS . '/js/single-product.js',
+                $singleProdAsset['uri'],
                 ['erfansanat-main'],
-                $singleProdJsVer,
+                $singleProdAsset['ver'],
                 [
                     'strategy'  => 'defer',
                     'in_footer' => true,
@@ -135,7 +167,7 @@ class AssetManager {
             );
         }
 
-        // Enqueue custom WooCommerce / Projects styles & homepage theme customizations
+        // Enqueue custom WooCommerce / Projects styles & homepage theme customizations (scoped off blog/search)
         $isProjects = is_post_type_archive('projects') || is_tax('project_type') || is_tax('city') || is_singular('projects');
         $isWc = (function_exists('is_woocommerce') && is_woocommerce())
              || (function_exists('is_product') && is_product())
@@ -143,15 +175,10 @@ class AssetManager {
              || (function_exists('is_checkout') && is_checkout())
              || (function_exists('is_account_page') && is_account_page())
              || $isProjects
-             || is_front_page()
-             || is_home()
-             || is_singular('post')
-             || is_search()
-             || is_archive();
+             || is_front_page();
 
         if ($isWc) {
-            $wcCssFile = ERFAN_SANAT_DIR . '/assets/css/woocommerce-custom.css';
-            $wcCssVer  = file_exists($wcCssFile) ? (string) filemtime($wcCssFile) : ERFAN_SANAT_VERSION;
+            $wcCssAsset = $this->resolveAsset('assets/css/woocommerce-custom.css');
 
             $wcStyleDeps = ['erfansanat-styles'];
             foreach (['woocommerce-layout', 'woocommerce-smallscreen', 'woocommerce-general'] as $wcHandle) {
@@ -162,21 +189,21 @@ class AssetManager {
 
             wp_enqueue_style(
                 'erfansanat-woocommerce-custom',
-                ERFAN_SANAT_ASSETS . '/css/woocommerce-custom.css',
+                $wcCssAsset['uri'],
                 $wcStyleDeps,
-                $wcCssVer
+                $wcCssAsset['ver']
             );
         }
 
         // Enqueue dedicated guest My Account auth script conditionally
         if (function_exists('is_account_page') && is_account_page()) {
-            $accountAuthJsFile = ERFAN_SANAT_DIR . '/assets/js/account-auth.js';
-            if (file_exists($accountAuthJsFile)) {
+            $accountAuthAsset = $this->resolveAsset('assets/js/account-auth.js');
+            if ($accountAuthAsset['exists']) {
                 wp_enqueue_script(
                     'erfansanat-account-auth',
-                    ERFAN_SANAT_ASSETS . '/js/account-auth.js',
+                    $accountAuthAsset['uri'],
                     [],
-                    (string) filemtime($accountAuthJsFile),
+                    $accountAuthAsset['ver'],
                     [
                         'strategy'  => 'defer',
                         'in_footer' => true,
@@ -190,23 +217,23 @@ class AssetManager {
             || (function_exists('is_page_template') && is_page_template('page-templates/page-faq.php'));
 
         if ($isFaqPage) {
-            $faqCssFile = ERFAN_SANAT_DIR . '/assets/css/faq-page.css';
-            if (file_exists($faqCssFile)) {
+            $faqCssAsset = $this->resolveAsset('assets/css/faq-page.css');
+            if ($faqCssAsset['exists']) {
                 wp_enqueue_style(
                     'erfansanat-faq-page',
-                    ERFAN_SANAT_ASSETS . '/css/faq-page.css',
+                    $faqCssAsset['uri'],
                     ['erfansanat-styles'],
-                    (string) filemtime($faqCssFile)
+                    $faqCssAsset['ver']
                 );
             }
 
-            $faqJsFile = ERFAN_SANAT_DIR . '/assets/js/faq-page.js';
-            if (file_exists($faqJsFile)) {
+            $faqJsAsset = $this->resolveAsset('assets/js/faq-page.js');
+            if ($faqJsAsset['exists']) {
                 wp_enqueue_script(
                     'erfansanat-faq-page',
-                    ERFAN_SANAT_ASSETS . '/js/faq-page.js',
+                    $faqJsAsset['uri'],
                     [],
-                    (string) filemtime($faqJsFile),
+                    $faqJsAsset['ver'],
                     [
                         'strategy'  => 'defer',
                         'in_footer' => true,
@@ -217,13 +244,86 @@ class AssetManager {
 
         // Enqueue dedicated home services slider styles on the front page
         if (function_exists('is_front_page') && is_front_page()) {
-            $homeServicesCssFile = ERFAN_SANAT_DIR . '/assets/css/home-services.css';
-            if (file_exists($homeServicesCssFile)) {
+            $homeServicesAsset = $this->resolveAsset('assets/css/home-services.css');
+            if ($homeServicesAsset['exists']) {
                 wp_enqueue_style(
                     'erfansanat-home-services',
-                    ERFAN_SANAT_ASSETS . '/css/home-services.css',
+                    $homeServicesAsset['uri'],
                     ['erfansanat-styles'],
-                    (string) filemtime($homeServicesCssFile)
+                    $homeServicesAsset['ver']
+                );
+            }
+        }
+
+        // Enqueue 404 animation stylesheet conditionally
+        if (is_404()) {
+            $page404Asset = $this->resolveAsset('assets/css/page-404.css');
+            if ($page404Asset['exists']) {
+                wp_enqueue_style(
+                    'erfansanat-page-404',
+                    $page404Asset['uri'],
+                    ['erfansanat-styles'],
+                    $page404Asset['ver']
+                );
+            }
+        }
+
+        // Enqueue lightweight blog, archive & search card styles on non-WC views
+        $isBlogView = is_home()
+            || is_singular('post')
+            || is_category()
+            || is_tag()
+            || is_author()
+            || is_date()
+            || (!$isWc && (is_search() || is_archive()));
+        if ($isBlogView) {
+            $cardsBlogAsset = $this->resolveAsset('assets/css/cards-blog.css');
+            if ($cardsBlogAsset['exists']) {
+                wp_enqueue_style(
+                    'erfansanat-cards-blog',
+                    $cardsBlogAsset['uri'],
+                    ['erfansanat-styles'],
+                    $cardsBlogAsset['ver']
+                );
+            }
+        }
+
+        // Enqueue single project gallery & sidebar script conditionally
+        if (is_singular('projects')) {
+            $singleProjAsset = $this->resolveAsset('assets/js/single-project.js');
+            if ($singleProjAsset['exists']) {
+                wp_enqueue_script(
+                    'erfansanat-single-project',
+                    $singleProjAsset['uri'],
+                    ['erfansanat-main'],
+                    $singleProjAsset['ver'],
+                    [
+                        'strategy'  => 'defer',
+                        'in_footer' => true,
+                    ]
+                );
+            }
+        }
+
+        // Enqueue unified shop & projects archive UI script conditionally
+        $isArchiveUi = (function_exists('is_shop') && is_shop())
+            || (function_exists('is_product_taxonomy') && is_product_taxonomy())
+            || is_post_type_archive('projects')
+            || is_tax('project_type')
+            || is_tax('city')
+            || is_search();
+        if ($isArchiveUi) {
+            $archiveUiAsset = $this->resolveAsset('assets/js/archive-ui.js');
+            if ($archiveUiAsset['exists']) {
+                wp_enqueue_script(
+                    'erfansanat-archive-ui',
+                    $archiveUiAsset['uri'],
+                    ['erfansanat-main'],
+                    $archiveUiAsset['ver'],
+                    [
+                        'strategy'  => 'defer',
+                        'in_footer' => true,
+                    ]
                 );
             }
         }
@@ -243,8 +343,8 @@ class AssetManager {
             return;
         }
 
-        $compatFile = ERFAN_SANAT_DIR . '/assets/css/elementor-compat.css';
-        if (!file_exists($compatFile)) {
+        $compatAsset = $this->resolveAsset('assets/css/elementor-compat.css');
+        if (!$compatAsset['exists']) {
             return;
         }
 
@@ -277,12 +377,11 @@ class AssetManager {
             }
         }
 
-        $compatVer = (string) filemtime($compatFile);
         wp_enqueue_style(
             'erfansanat-elementor-compat',
-            ERFAN_SANAT_ASSETS . '/css/elementor-compat.css',
+            $compatAsset['uri'],
             array_values(array_unique($deps)),
-            $compatVer
+            $compatAsset['ver']
         );
     }
 
@@ -296,13 +395,13 @@ class AssetManager {
 
         $styleDeps = [];
         if (FontManager::isVazirmatnUsed() && !wp_style_is('erfansanat-fonts', 'enqueued')) {
-            $fontsCssFile = get_theme_file_path('assets/css/fonts.css');
-            if (file_exists($fontsCssFile)) {
+            $fontsAsset = $this->resolveAsset('assets/css/fonts.css');
+            if ($fontsAsset['exists']) {
                 wp_enqueue_style(
                     'erfansanat-fonts',
-                    get_theme_file_uri('assets/css/fonts.css'),
+                    $fontsAsset['uri'],
                     [],
-                    (string) filemtime($fontsCssFile)
+                    $fontsAsset['ver']
                 );
                 $styleDeps[] = 'erfansanat-fonts';
             }
@@ -311,13 +410,12 @@ class AssetManager {
         }
 
         if (!wp_style_is('erfansanat-styles', 'enqueued')) {
-            $cssFile    = ERFAN_SANAT_DIR . '/assets/css/styles.css';
-            $cssVersion = file_exists($cssFile) ? (string) filemtime($cssFile) : ERFAN_SANAT_VERSION;
+            $stylesAsset = $this->resolveAsset('assets/css/styles.css');
             wp_enqueue_style(
                 'erfansanat-styles',
-                ERFAN_SANAT_ASSETS . '/css/styles.css',
+                $stylesAsset['uri'],
                 $styleDeps,
-                $cssVersion
+                $stylesAsset['ver']
             );
         }
 
@@ -338,19 +436,40 @@ class AssetManager {
 
         // Preload LCP hero poster image on front page
         $preloadLcp = function_exists('es_is_on') ? es_is_on('perf_preload_lcp', true) : true;
-        if ($preloadLcp && is_front_page()) {
-            $videoPoster = function_exists('es_opt') ? (string) es_opt('hero_video_poster', 'images/hero.jpg') : 'images/hero.jpg';
+        $heroShown  = !function_exists('es_is_on') || es_is_on('hero_enabled', true);
+        if ($preloadLcp && $heroShown && is_front_page()) {
+            $videoPoster = function_exists('es_opt') ? (string) es_opt('hero_video_poster', 'images/hero.webp') : 'images/hero.webp';
             if (empty($videoPoster)) {
-                $videoPoster = 'images/hero.jpg';
+                $videoPoster = 'images/hero.webp';
             }
             $posterUrl = '';
+            $posterSrcset = '';
+            $posterSizes  = '';
             if (str_starts_with($videoPoster, 'http://') || str_starts_with($videoPoster, 'https://') || str_starts_with($videoPoster, '//') || str_starts_with($videoPoster, '/')) {
-                $posterUrl = function_exists('es_resolve_url') ? es_resolve_url($videoPoster, 'images/hero.jpg') : $videoPoster;
+                $posterUrl = function_exists('es_resolve_url') ? es_resolve_url($videoPoster, 'images/hero.webp') : $videoPoster;
+                if (function_exists('attachment_url_to_postid') && $posterUrl !== '') {
+                    $posterId = (int) attachment_url_to_postid($posterUrl);
+                    if ($posterId > 0 && function_exists('wp_get_attachment_image_srcset')) {
+                        $srcset = wp_get_attachment_image_srcset($posterId, '1536x1536');
+                        if (is_string($srcset) && $srcset !== '') {
+                            $posterSrcset = $srcset;
+                            $posterSizes  = '100vw';
+                        }
+                        $largeUrl = wp_get_attachment_image_url($posterId, '1536x1536');
+                        if (is_string($largeUrl) && $largeUrl !== '') {
+                            $posterUrl = $largeUrl;
+                        }
+                    }
+                }
             } elseif (function_exists('es_asset')) {
                 $posterUrl = es_asset($videoPoster);
             }
             if ($posterUrl !== '') {
-                echo '<link rel="preload" as="image" href="' . esc_url($posterUrl) . '" fetchpriority="high">' . "\n";
+                $attrs = 'rel="preload" as="image" href="' . esc_url($posterUrl) . '" fetchpriority="high"';
+                if ($posterSrcset !== '') {
+                    $attrs .= ' imagesrcset="' . esc_attr($posterSrcset) . '" imagesizes="' . esc_attr($posterSizes) . '"';
+                }
+                echo '<link ' . $attrs . '>' . "\n";
             }
         }
     }

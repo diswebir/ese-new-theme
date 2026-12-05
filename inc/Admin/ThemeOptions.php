@@ -418,7 +418,22 @@ class ThemeOptions {
             $css .= "[data-es-ambient-blobs=\"true\"] { display: none !important; }\n";
         }
 
-        echo "\n<style id=\"ese-theme-tokens\">\n" . $css . "</style>\n";
+        // #70 + ADM-04: one fixed cache key, invalidated on save. A content-hash
+        // key created a new transient on every change, never cleaned the old
+        // ones, and still paid the generation cost on every request.
+        $minifiedCss = trim((string) preg_replace('/\s+/', ' ', str_replace(["\r", "\n"], ' ', $css)));
+
+        if (function_exists('get_transient') && function_exists('set_transient')) {
+            $cacheKey = 'es_theme_tokens_css_v2';
+            $cached   = get_transient($cacheKey);
+            if (is_string($cached) && $cached !== '') {
+                $minifiedCss = $cached;
+            } else {
+                set_transient($cacheKey, $minifiedCss, DAY_IN_SECONDS);
+            }
+        }
+
+        echo "\n<style id=\"ese-theme-tokens\">" . $minifiedCss . "</style>\n";
     }
 
     /**
@@ -517,6 +532,16 @@ class ThemeOptions {
      * Enqueue media uploader, sortable, and custom Vazirmatn admin assets.
      */
     public function enqueueAdminAssets(string $hook): void {
+        $isThemeOptions = str_contains($hook, self::MENU_SLUG)
+            || str_contains($hook, 'erfansanat-dashboard');
+        $isVisualStudio = str_contains($hook, 'es-options-v2');
+
+        // CSS used to load on every wp-admin screen and override WooCommerce,
+        // Elementor and other plugins. Keep it to this theme's own screens.
+        if (!$isThemeOptions && !$isVisualStudio) {
+            return;
+        }
+
         wp_enqueue_style('dashicons');
 
         $cssRel  = 'assets/css/admin-options.css';
@@ -529,7 +554,7 @@ class ThemeOptions {
             $cssVer
         );
 
-        if (!str_contains($hook, self::MENU_SLUG) && !str_contains($hook, 'erfansanat-dashboard')) {
+        if (!$isThemeOptions) {
             return;
         }
 
@@ -970,7 +995,7 @@ class ThemeOptions {
         if (!empty($urlHost) && !empty($homeHost) && strcasecmp($urlHost, $homeHost) !== 0) {
             return [
                 'state'   => 'slate',
-                'message' => sprintf(__('پیوند خارجی به دامنه %s (بدون نیاز به برگه داخلی).', 'erfansanat'), esc_html($urlHost)),
+                'message' => sprintf(__('پیوند خارجی به دامنه %s (بدون نیاز به برگه داخلی).', 'erfansanat'), $urlHost),
             ];
         }
 
@@ -999,7 +1024,7 @@ class ThemeOptions {
                 if ($collidingPage) {
                     return [
                         'state'   => 'yellow',
-                        'message' => sprintf(__('یک برگه وردپرس با نامک «%s» ساخته شده است که ممکن است با صفحه آرشیو تداخل کند.', 'erfansanat'), esc_html($collidingPage->post_title)),
+                        'message' => sprintf(__('یک برگه وردپرس با نامک «%s» ساخته شده است که ممکن است با صفحه آرشیو تداخل کند.', 'erfansanat'), $collidingPage->post_title),
                         'page_id' => (int) $collidingPage->ID,
                         'slug'    => $rawSlug,
                     ];
@@ -1063,7 +1088,7 @@ class ThemeOptions {
                 'state'      => 'red',
                 'message'    => sprintf(
                     __('هشدار تداخل: برگه «%s» (شناسه: %d) با همین نامک در سطل زباله قرار دارد. برای جلوگیری از تداخل نامک و ایجاد پسوند عددی (-2)، سطل زباله را خالی یا این برگه را کاملاً پاک کنید.', 'erfansanat'),
-                    esc_html($trashed->post_title ?: $rawSlug),
+                    $trashed->post_title ?: $rawSlug,
                     (int) $trashed->ID
                 ),
                 'page_id'    => (int) $trashed->ID,
@@ -1072,11 +1097,25 @@ class ThemeOptions {
         }
 
         // 5. Active Pages Check
+        // ADM-09: an administrator may have renamed the page (e.g. about-us), so
+        // the declared fallback slugs are accepted as valid matches too.
+        $candidateSlugs = [$rawSlug, $sanSlug];
+        foreach ($fallbackSlugs as $fallbackSlug) {
+            $fallbackSlug = trim((string) $fallbackSlug);
+            if ($fallbackSlug === '') {
+                continue;
+            }
+            $candidateSlugs[] = urldecode($fallbackSlug);
+            $candidateSlugs[] = function_exists('sanitize_title') ? sanitize_title($fallbackSlug) : $fallbackSlug;
+        }
+        $candidateSlugs = array_values(array_unique(array_filter($candidateSlugs)));
+
+        $slugPlaceholders = implode(', ', array_fill(0, count($candidateSlugs), '%s'));
         $active = $wpdb->get_row($wpdb->prepare(
             "SELECT ID, post_title, post_name, post_status FROM {$wpdb->posts}
-             WHERE post_type = 'page' AND post_status IN ('publish', 'draft', 'pending', 'private') AND (post_name = %s OR post_name = %s)
+             WHERE post_type = 'page' AND post_status IN ('publish', 'draft', 'pending', 'private') AND post_name IN ({$slugPlaceholders})
              ORDER BY CASE WHEN post_status = 'publish' THEN 1 ELSE 2 END, ID DESC LIMIT 1",
-            $rawSlug, $sanSlug
+            ...$candidateSlugs
         ));
 
         if ($active) {
@@ -1102,7 +1141,7 @@ class ThemeOptions {
             if ($isMatch) {
                 return [
                     'state'           => 'green',
-                    'message'         => sprintf(__('برگه «%s» (شناسه: %d) فعال است و قالب هدف به درستی متصل است.', 'erfansanat'), esc_html($active->post_title), (int) $active->ID),
+                    'message'         => sprintf(__('برگه «%s» (شناسه: %d) فعال است و قالب هدف به درستی متصل است.', 'erfansanat'), $active->post_title, (int) $active->ID),
                     'page_id'         => (int) $active->ID,
                     'slug'            => $rawSlug,
                     'target_template' => $targetTemplate,
@@ -1113,10 +1152,10 @@ class ThemeOptions {
                 'state'            => 'yellow',
                 'message'          => sprintf(
                     __('برگه «%s» (شناسه: %d) یافت شد، اما قالب آن روی «%s» تنظیم است (قالب موردنیاز: «%s»).', 'erfansanat'),
-                    esc_html($active->post_title),
+                    $active->post_title,
                     (int) $active->ID,
-                    esc_html($currentLabel),
-                    esc_html($targetLabel)
+                    $currentLabel,
+                    $targetLabel
                 ),
                 'page_id'          => (int) $active->ID,
                 'slug'             => $rawSlug,
@@ -1129,7 +1168,7 @@ class ThemeOptions {
         // 6. Not Found (Blue State: 1-click auto create)
         return [
             'state'           => 'blue',
-            'message'         => sprintf(__('هیچ برگه‌ای با نامک «%s» در سایت یافت نشد. می‌توانید با دکمه زیر برگه را به طور خودکار ایجاد نمایید.', 'erfansanat'), esc_html($rawSlug)),
+            'message'         => sprintf(__('هیچ برگه‌ای با نامک «%s» در سایت یافت نشد. می‌توانید با دکمه زیر برگه را به طور خودکار ایجاد نمایید.', 'erfansanat'), $rawSlug),
             'slug'            => $rawSlug,
             'target_template' => $targetTemplate,
             'page_title'      => $targetTitle ?: $rawSlug,
@@ -1159,7 +1198,15 @@ class ThemeOptions {
         $targetType     = isset($_POST['target_type']) ? sanitize_key(wp_unslash($_POST['target_type'])) : 'template';
         $targetTitle    = isset($_POST['target_title']) ? sanitize_text_field(wp_unslash($_POST['target_title'])) : '';
 
-        $status = self::getPageSlugStatus($url, $targetTemplate, $targetType, $targetTitle);
+        $fallbackSlugs  = [];
+        if (isset($_POST['fallback_slugs'])) {
+            $decodedFallback = json_decode((string) wp_unslash($_POST['fallback_slugs']), true);
+            if (is_array($decodedFallback)) {
+                $fallbackSlugs = array_map('sanitize_title', array_filter(array_map('strval', $decodedFallback)));
+            }
+        }
+
+        $status = self::getPageSlugStatus($url, $targetTemplate, $targetType, $targetTitle, $fallbackSlugs);
         $html   = FieldRenderer::renderPageStatusBadge($status);
 
         wp_send_json_success([
@@ -1224,7 +1271,7 @@ class ThemeOptions {
             'page_id' => (int) $postId,
             'status'  => $newStatus,
             'html'    => $html,
-            'message' => sprintf(__('برگه «%s» با موفقیت ایجاد و قالب مربوطه تنظیم شد.', 'erfansanat'), esc_html($targetTitle)),
+            'message' => sprintf(__('برگه «%s» با موفقیت ایجاد و قالب مربوطه تنظیم شد.', 'erfansanat'), $targetTitle),
         ]);
     }
 
@@ -1312,7 +1359,7 @@ class ThemeOptions {
                         <div>
                             <div style="display: flex; align-items: center; gap: 8px;">
                                 <h1><?php esc_html_e('پیشخوان مدیریت و تنظیمات قالب عرفان صنعت', 'erfansanat'); ?></h1>
-                                <span class="es-options-header__badge"><?php esc_html_e('نسخه ۲.۵ | ESE Core', 'erfansanat'); ?></span>
+                                <span class="es-options-header__badge"><?php echo esc_html(sprintf(__('نسخه %s | ESE Core', 'erfansanat'), defined('ERFAN_SANAT_VERSION') ? ERFAN_SANAT_VERSION : '')); ?></span>
                             </div>
                             <div class="es-options-header__tagline"><?php esc_html_e('سیستم جامع کنترل و ویرایش داینامیک تمامی تنظیمات، سکشن‌ها و عناصر وب‌سایت', 'erfansanat'); ?></div>
                         </div>
@@ -1320,6 +1367,7 @@ class ThemeOptions {
 
                     <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
                         <div class="es-options-header__search">
+                            <label for="es-options-search-input" class="screen-reader-text"><?php esc_html_e('جست‌وجو در تنظیمات قالب', 'erfansanat'); ?></label>
                             <input type="search" id="es-options-search-input" placeholder="<?php esc_attr_e('جستجوی سریع بین گزینه‌ها و تنظیمات...', 'erfansanat'); ?>" autocomplete="off" />
                             <span class="dashicons dashicons-search"></span>
                         </div>
@@ -1346,6 +1394,7 @@ class ThemeOptions {
                                         role="tab"
                                         aria-selected="<?php echo $isActive ? 'true' : 'false'; ?>"
                                         aria-controls="es-tab-<?php echo esc_attr($tabKey); ?>"
+                                        tabindex="<?php echo $isActive ? '0' : '-1'; ?>"
                                         class="es-options-tab-link <?php echo $isActive ? 'is-active' : ''; ?>"
                                         data-tab="<?php echo esc_attr($tabKey); ?>"
                                     >
@@ -1409,6 +1458,8 @@ class ThemeOptions {
                                                 <?php if ($depToggle !== ''): ?>data-depends-toggle="<?php echo esc_attr($depToggle); ?>"<?php endif; ?>
                                                 role="tab"
                                                 aria-selected="<?php echo $isPillActive ? 'true' : 'false'; ?>"
+                                                aria-controls="panel-<?php echo esc_attr($pId); ?>"
+                                                tabindex="<?php echo $isPillActive ? '0' : '-1'; ?>"
                                             >
                                                 <span class="dashicons <?php echo esc_attr($pIcon); ?>"></span>
                                                 <span><?php echo esc_html($pTitle); ?></span>
@@ -1442,6 +1493,8 @@ class ThemeOptions {
                                         $isSubActive    = $isPanelEnabled && ($panelCount <= 1 || $pIndex === $firstEnabledPanelIndex);
                                     ?>
                                         <div
+                                            id="panel-<?php echo esc_attr($pId); ?>"
+                                            role="tabpanel"
                                             class="es-panel es-subpanel <?php echo $isSubActive ? 'is-active' : 'is-hidden'; ?><?php echo !$isPanelEnabled ? ' is-section-disabled' : ''; ?>"
                                             data-subpanel-id="<?php echo esc_attr($pId); ?>"
                                             <?php if ($depToggle !== ''): ?>data-depends-toggle="<?php echo esc_attr($depToggle); ?>"<?php endif; ?>
@@ -1510,7 +1563,10 @@ class ThemeOptions {
      * Render the "More Settings" (تنظیمات بیشتر) tab with backup, import/export, and system tools.
      */
     protected function renderMoreSettingsTab(array $panels, array $storedOptions): void {
-        $totalOptionsCount = count($storedOptions);
+        // ADM-06: a fresh install stores nothing yet, so count the schema defaults
+        // instead of showing "0 options" while 560 keys are in effect.
+        $schemaDefaults    = \ErfanSanat\Theme\Admin\OptionsSchema::getDefaults();
+        $totalOptionsCount = count($storedOptions) > 0 ? count($storedOptions) : count($schemaDefaults);
         $phpVersion        = PHP_VERSION;
         $wpVersion         = get_bloginfo('version');
         $uploadMax         = size_format(wp_max_upload_size());
@@ -1562,7 +1618,7 @@ class ThemeOptions {
                         </p>
                         <div class="es-tool-card__note">
                             <span class="dashicons dashicons-info"></span>
-                            <span><?php esc_html_e('نکته: درون‌ریزی تنظیمات، مقادیر جاری را جایگزین خواهد کرد. در صورت نیاز ابتدا نسخه پشتیبان تهیه کنید.', 'erfansanat'); ?></span>
+                            <span><?php esc_html_e('نکته: درون‌ریزی تنظیمات، فقط کلیدهای موجود در فایل را با مقادیر جاری ادغام و به‌روزرسانی می‌کند و سایر تنظیمات دست‌نخورده می‌مانند. در صورت نیاز ابتدا نسخه پشتیبان تهیه کنید.', 'erfansanat'); ?></span>
                         </div>
                         <div class="es-tool-card__action">
                             <button type="button" id="es-btn-import-options" class="button es-tool-btn es-tool-btn--blue">
@@ -1596,7 +1652,7 @@ class ThemeOptions {
                             </div>
                         </div>
                         <p class="es-tool-card__desc">
-                            <?php esc_html_e('تمامی مقادیر، رنگ‌ها، سکشن‌ها و کدهای سفارشی این پیشخوان به تنظیمات اولیه و استاندارد نسخه ۲.۵ قالب عرفان صنعت بازگردانده می‌شوند. این عملیات برگشت‌پذیر نیست.', 'erfansanat'); ?>
+                            <?php echo esc_html(sprintf(__('تمامی مقادیر، رنگ‌ها، سکشن‌ها و کدهای سفارشی این پیشخوان به تنظیمات اولیه و استاندارد نسخه %s قالب عرفان صنعت بازگردانده می‌شوند. این عملیات برگشت‌پذیر نیست.', 'erfansanat'), defined('ERFAN_SANAT_VERSION') ? ERFAN_SANAT_VERSION : '')); ?>
                         </p>
                         <div class="es-tool-card__action">
                             <button type="button" class="button es-tool-btn es-tool-btn--danger es-btn-reset-trigger">
@@ -1614,13 +1670,13 @@ class ThemeOptions {
                             </div>
                             <div>
                                 <h4 class="es-tool-card__title"><?php esc_html_e('اطلاعات محیط فنی و سیستم', 'erfansanat'); ?></h4>
-                                <span class="es-tool-card__badge es-tool-card__badge--slate"><?php esc_html_e('ESE Core v2.5', 'erfansanat'); ?></span>
+                                <span class="es-tool-card__badge es-tool-card__badge--slate"><?php echo esc_html('ESE Core v' . (defined('ERFAN_SANAT_VERSION') ? ERFAN_SANAT_VERSION : '')); ?></span>
                             </div>
                         </div>
                         <div class="es-sys-info-list">
                             <div class="es-sys-info-item">
                                 <span class="es-sys-info-item__label"><?php esc_html_e('نسخه قالب:', 'erfansanat'); ?></span>
-                                <span class="es-sys-info-item__val"><?php esc_html_e('نسخه ۲.۵ (ESE Core)', 'erfansanat'); ?></span>
+                                <span class="es-sys-info-item__val"><?php echo esc_html(sprintf(__('نسخه %s (ESE Core)', 'erfansanat'), defined('ERFAN_SANAT_VERSION') ? ERFAN_SANAT_VERSION : '')); ?></span>
                             </div>
                             <div class="es-sys-info-item">
                                 <span class="es-sys-info-item__label"><?php esc_html_e('نسخه وردپرس:', 'erfansanat'); ?></span>
@@ -2151,7 +2207,7 @@ class ThemeOptions {
                     <?php esc_html_e('افزودن و آپلود فونت جدید در پوشه قالب (assets/fonts/custom/)', 'erfansanat'); ?>
                 </h4>
                 <p class="es-panel__desc" style="margin:0;">
-                    <?php esc_html_e('فایل‌های فونت با فرمت‌های استاندارد WOFF2 (پیشنهادی)، WOFF یا TTF مستقیماً درون پوشه قالب ذخیره می‌شوند تا با انتقال قالب روی هر هاست یا دامنه‌ای بدون نیاز به تنظیمات مجدد کار کنند.', 'erfansanat'); ?>
+                    <?php esc_html_e('فایل‌های فونت با فرمت‌های استاندارد WOFF2 (پیشنهادی)، WOFF، TTF یا OTF مستقیماً درون پوشه قالب ذخیره می‌شوند تا با انتقال قالب روی هر هاست یا دامنه‌ای بدون نیاز به تنظیمات مجدد کار کنند.', 'erfansanat'); ?>
                 </p>
 
                 <div class="es-font-upload-row">
@@ -2187,16 +2243,20 @@ class ThemeOptions {
                     <div class="es-font-weight-slot">
                         <div class="es-font-weight-slot__title"><?php esc_html_e('فایل فونت متغیر (100–900)', 'erfansanat'); ?></div>
                         <div class="es-font-file-input-row">
-                            <label>WOFF2</label>
-                            <input type="file" name="font_files[variable][woff2]" accept=".woff2" />
+                            <label for="es-font-variable-woff2">WOFF2</label>
+                            <input type="file" id="es-font-variable-woff2" name="font_files[variable][woff2]" accept=".woff2" />
                         </div>
                         <div class="es-font-file-input-row">
-                            <label>WOFF</label>
-                            <input type="file" name="font_files[variable][woff]" accept=".woff" />
+                            <label for="es-font-variable-woff">WOFF</label>
+                            <input type="file" id="es-font-variable-woff" name="font_files[variable][woff]" accept=".woff" />
                         </div>
                         <div class="es-font-file-input-row">
-                            <label>TTF</label>
-                            <input type="file" name="font_files[variable][ttf]" accept=".ttf" />
+                            <label for="es-font-variable-ttf">TTF</label>
+                            <input type="file" id="es-font-variable-ttf" name="font_files[variable][ttf]" accept=".ttf" />
+                        </div>
+                        <div class="es-font-file-input-row">
+                            <label for="es-font-variable-otf">OTF</label>
+                            <input type="file" id="es-font-variable-otf" name="font_files[variable][otf]" accept=".otf" />
                         </div>
                     </div>
                 </div>
@@ -2207,16 +2267,20 @@ class ThemeOptions {
                             <div class="es-font-weight-slot">
                                 <div class="es-font-weight-slot__title"><?php echo esc_html($wLabel); ?></div>
                                 <div class="es-font-file-input-row">
-                                    <label>WOFF2</label>
-                                    <input type="file" name="font_files[<?php echo esc_attr($wKey); ?>][woff2]" accept=".woff2" />
+                                    <label for="es-font-<?php echo esc_attr($wKey); ?>-woff2">WOFF2</label>
+                                    <input type="file" id="es-font-<?php echo esc_attr($wKey); ?>-woff2" name="font_files[<?php echo esc_attr($wKey); ?>][woff2]" accept=".woff2" />
                                 </div>
                                 <div class="es-font-file-input-row">
-                                    <label>WOFF</label>
-                                    <input type="file" name="font_files[<?php echo esc_attr($wKey); ?>][woff]" accept=".woff" />
+                                    <label for="es-font-<?php echo esc_attr($wKey); ?>-woff">WOFF</label>
+                                    <input type="file" id="es-font-<?php echo esc_attr($wKey); ?>-woff" name="font_files[<?php echo esc_attr($wKey); ?>][woff]" accept=".woff" />
                                 </div>
                                 <div class="es-font-file-input-row">
-                                    <label>TTF</label>
-                                    <input type="file" name="font_files[<?php echo esc_attr($wKey); ?>][ttf]" accept=".ttf" />
+                                    <label for="es-font-<?php echo esc_attr($wKey); ?>-ttf">TTF</label>
+                                    <input type="file" id="es-font-<?php echo esc_attr($wKey); ?>-ttf" name="font_files[<?php echo esc_attr($wKey); ?>][ttf]" accept=".ttf" />
+                                </div>
+                                <div class="es-font-file-input-row">
+                                    <label for="es-font-<?php echo esc_attr($wKey); ?>-otf">OTF</label>
+                                    <input type="file" id="es-font-<?php echo esc_attr($wKey); ?>-otf" name="font_files[<?php echo esc_attr($wKey); ?>][otf]" accept=".otf" />
                                 </div>
                             </div>
                         <?php endforeach; ?>

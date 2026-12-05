@@ -60,9 +60,16 @@ class ProjectMetaboxes {
             return;
         }
         $screen = function_exists('get_current_screen') ? get_current_screen() : null;
-        if ($screen && $screen->post_type === 'projects') {
-            wp_enqueue_media();
+        if (!$screen || $screen->post_type !== 'projects') {
+            return;
         }
+
+        wp_enqueue_media();
+
+        $jsRel  = 'assets/js/admin-project-metabox.js';
+        $jsFile = get_theme_file_path($jsRel);
+        $jsVer  = file_exists($jsFile) ? (string) filemtime($jsFile) : (defined('ERFAN_SANAT_VERSION') ? ERFAN_SANAT_VERSION : '2.6.3');
+        wp_enqueue_script('es-admin-project-metabox', get_theme_file_uri($jsRel), [], $jsVer, true);
     }
 
     /**
@@ -120,7 +127,7 @@ class ProjectMetaboxes {
         }
         ?>
 
-        <div class="es-project-metabox" style="direction: rtl; font-family: Tahoma, sans-serif;">
+        <div class="es-project-metabox" style="direction: rtl;">
             <h4 style="border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 15px;">گالری تصاویر پروژه (۵ تصویر اختصاصی)</h4>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 25px;">
                 <?php foreach ($galleryKeys as $key => $label) :
@@ -148,114 +155,55 @@ class ProjectMetaboxes {
             <h4 style="border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 15px;">مشخصات فنی، کارفرما و ویدیوی پروژه</h4>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
                 <div>
-                    <label style="display: block; font-weight: bold; margin-bottom: 5px;">نام کارفرما (project_client):</label>
-                    <input type="text" name="es_project_meta[project_client]" value="<?php echo esc_attr((string) $projectClient); ?>" placeholder="مثال: سازمان زیباسازی شهرداری" style="width: 100%;">
+                    <label for="es-project-meta-project_client" style="display: block; font-weight: bold; margin-bottom: 5px;">نام کارفرما (project_client):</label>
+                    <input id="es-project-meta-project_client" type="text" name="es_project_meta[project_client]" value="<?php echo esc_attr((string) $projectClient); ?>" placeholder="مثال: سازمان زیباسازی شهرداری" style="width: 100%;">
                 </div>
                 <div>
-                    <label style="display: block; font-weight: bold; margin-bottom: 5px;">مدت زمان اجرا (project_duration):</label>
-                    <input type="text" name="es_project_meta[project_duration]" value="<?php echo esc_attr((string) $projectDuration); ?>" placeholder="مثال: ۲ الی ۳ هفته" style="width: 100%;">
+                    <label for="es-project-meta-project_duration" style="display: block; font-weight: bold; margin-bottom: 5px;">مدت زمان اجرا (project_duration):</label>
+                    <input id="es-project-meta-project_duration" type="text" name="es_project_meta[project_duration]" value="<?php echo esc_attr((string) $projectDuration); ?>" placeholder="مثال: ۲ الی ۳ هفته" style="width: 100%;">
                 </div>
             </div>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
                 <div>
-                    <label style="display: block; font-weight: bold; margin-bottom: 5px;">تاریخ تکمیل پروژه (finish-pro-time):</label>
-                    <input type="text" name="es_project_meta[finish-pro-time]" value="<?php echo esc_attr((string) $finishProTime); ?>" placeholder="مثال: ۱۴۰۴/۰۱/۰۱" style="width: 100%;">
+                    <label for="es-project-meta-finish-pro-time" style="display: block; font-weight: bold; margin-bottom: 5px;">تاریخ تکمیل پروژه (finish-pro-time):</label>
+                    <input id="es-project-meta-finish-pro-time" type="text" name="es_project_meta[finish-pro-time]" value="<?php echo esc_attr((string) $finishProTime); ?>" placeholder="مثال: ۱۴۰۴/۰۱/۰۱" style="width: 100%;">
                 </div>
                 <div>
-                    <label style="display: block; font-weight: bold; margin-bottom: 5px;">محصولات مرتبط استفاده‌شده (mortabet_mahsole_2):</label>
-                    <input type="text" name="es_project_meta[mortabet_mahsole_2]" value="<?php echo esc_attr((string) $relatedProducts); ?>" placeholder="آیدی محصولات با کاما (مثلاً 8540,8542)" style="width: 100%; direction: ltr;">
+                    <label for="es-project-meta-mortabet_mahsole_2" style="display: block; font-weight: bold; margin-bottom: 5px;">محصولات مرتبط استفاده‌شده (mortabet_mahsole_2):</label>
+                    <input id="es-project-meta-mortabet_mahsole_2" type="text" name="es_project_meta[mortabet_mahsole_2]" value="<?php echo esc_attr((string) $relatedProducts); ?>" placeholder="آیدی محصولات با کاما (مثلاً 8540,8542)" style="width: 100%; direction: ltr;">
                 </div>
             </div>
             <div style="margin-bottom: 25px;">
-                <label style="display: block; font-weight: bold; margin-bottom: 5px;">آدرس یا کد ویدیوی پروژه (project_video):</label>
-                <textarea name="es_project_meta[project_video]" rows="3" placeholder="لینک ویدیو آپارات (aparat.com/v/...)، یوتیوب، فایل MP4، یا کد iframe" style="width: 100%; direction: ltr;"><?php echo esc_textarea((string) $projectVideo); ?></textarea>
+                <label for="es-project-meta-project_video" style="display: block; font-weight: bold; margin-bottom: 5px;">آدرس یا کد ویدیوی پروژه (project_video):</label>
+                <textarea id="es-project-meta-project_video" name="es_project_meta[project_video]" rows="3" placeholder="لینک ویدیو آپارات (aparat.com/v/...)، یوتیوب، فایل MP4، یا کد iframe" style="width: 100%; direction: ltr;"><?php echo esc_textarea((string) $projectVideo); ?></textarea>
                 <p style="margin: 4px 0 0; font-size: 11px; color: #64748b;">پشتیبانی از لینک‌های مستقیم آپارات، یوتیوب، فایل مستقیم ویدیویی (MP4, WebM) و آی‌فریم‌های استاندارد امن.</p>
             </div>
 
             <h4 style="border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 15px;">تنظیمات سئو چندزبانه (Hreflang) و بازدید</h4>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
                 <div>
-                    <label style="display: block; font-weight: bold; margin-bottom: 5px;">کلید مشترک گروه‌بندی (same_key_hrefl):</label>
-                    <input type="text" name="es_project_meta[same_key_hrefl]" value="<?php echo esc_attr((string) $sameKeyHrefl); ?>" style="width: 100%; direction: ltr;">
+                    <label for="es-project-meta-same_key_hrefl" style="display: block; font-weight: bold; margin-bottom: 5px;">کلید مشترک گروه‌بندی (same_key_hrefl):</label>
+                    <input id="es-project-meta-same_key_hrefl" type="text" name="es_project_meta[same_key_hrefl]" value="<?php echo esc_attr((string) $sameKeyHrefl); ?>" style="width: 100%; direction: ltr;">
                 </div>
                 <div>
-                    <label style="display: block; font-weight: bold; margin-bottom: 5px;">تعداد کل بازدیدها (number2-viewc):</label>
-                    <input type="number" min="0" name="es_project_meta[number2-viewc]" value="<?php echo esc_attr((string) $views); ?>" style="width: 100%; direction: ltr;">
+                    <label for="es-project-meta-number2-viewc" style="display: block; font-weight: bold; margin-bottom: 5px;">تعداد کل بازدیدها (number2-viewc):</label>
+                    <input id="es-project-meta-number2-viewc" type="number" min="0" name="es_project_meta[number2-viewc]" value="<?php echo esc_attr((string) $views); ?>" style="width: 100%; direction: ltr;">
                 </div>
                 <div>
-                    <label style="display: block; font-weight: bold; margin-bottom: 5px;">لینک نسخه انگلیسی (hrefmeta_en):</label>
-                    <input type="url" name="es_project_meta[hrefmeta_en]" value="<?php echo esc_attr((string) $hrefEn); ?>" style="width: 100%; direction: ltr;">
+                    <label for="es-project-meta-hrefmeta_en" style="display: block; font-weight: bold; margin-bottom: 5px;">لینک نسخه انگلیسی (hrefmeta_en):</label>
+                    <input id="es-project-meta-hrefmeta_en" type="url" name="es_project_meta[hrefmeta_en]" value="<?php echo esc_attr((string) $hrefEn); ?>" style="width: 100%; direction: ltr;">
                 </div>
                 <div>
-                    <label style="display: block; font-weight: bold; margin-bottom: 5px;">لینک نسخه عربی (hrefmeta_ar):</label>
-                    <input type="url" name="es_project_meta[hrefmeta_ar]" value="<?php echo esc_attr((string) $hrefAr); ?>" style="width: 100%; direction: ltr;">
+                    <label for="es-project-meta-hrefmeta_ar" style="display: block; font-weight: bold; margin-bottom: 5px;">لینک نسخه عربی (hrefmeta_ar):</label>
+                    <input id="es-project-meta-hrefmeta_ar" type="url" name="es_project_meta[hrefmeta_ar]" value="<?php echo esc_attr((string) $hrefAr); ?>" style="width: 100%; direction: ltr;">
                 </div>
                 <div>
-                    <label style="display: block; font-weight: bold; margin-bottom: 5px;">لینک نسخه فارسی (hrefmeta_fa):</label>
-                    <input type="url" name="es_project_meta[hrefmeta_fa]" value="<?php echo esc_attr((string) $hrefFa); ?>" style="width: 100%; direction: ltr;">
+                    <label for="es-project-meta-hrefmeta_fa" style="display: block; font-weight: bold; margin-bottom: 5px;">لینک نسخه فارسی (hrefmeta_fa):</label>
+                    <input id="es-project-meta-hrefmeta_fa" type="url" name="es_project_meta[hrefmeta_fa]" value="<?php echo esc_attr((string) $hrefFa); ?>" style="width: 100%; direction: ltr;">
                 </div>
             </div>
         </div>
 
-        <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const box = document.querySelector('.es-project-metabox');
-            if (!box) return;
-
-            box.querySelectorAll('.es-select-img').forEach(btn => {
-                btn.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    const key = this.dataset.key;
-                    const input = document.getElementById('input-' + key);
-                    const previewBox = document.getElementById('preview-box-' + key);
-                    const remBtn = this.closest('.es-project-img-card')?.querySelector('.es-remove-img');
-
-                    if (typeof wp !== 'undefined' && wp.media) {
-                        const frame = wp.media({
-                            title: 'انتخاب تصویر گالری',
-                            library: { type: 'image' },
-                            button: { text: 'انتخاب' },
-                            multiple: false
-                        });
-
-                        frame.on('select', function() {
-                            const attachment = frame.state().get('selection').first().toJSON();
-                            if (input) input.value = attachment.id || '';
-                            if (previewBox && attachment.url) {
-                                previewBox.innerHTML = '';
-                                const img = document.createElement('img');
-                                img.src = attachment.url;
-                                img.alt = '';
-                                img.style.cssText = 'width:100%; height:100%; object-fit:cover;';
-                                previewBox.appendChild(img);
-                            }
-                            if (remBtn) remBtn.style.display = 'inline-block';
-                        });
-
-                        frame.open();
-                    }
-                });
-            });
-
-            box.querySelectorAll('.es-remove-img').forEach(btn => {
-                btn.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    const key = this.dataset.key;
-                    const input = document.getElementById('input-' + key);
-                    const previewBox = document.getElementById('preview-box-' + key);
-                    if (input) input.value = '';
-                    if (previewBox) {
-                        previewBox.innerHTML = '';
-                        const sp = document.createElement('span');
-                        sp.style.cssText = 'color:#94a3b8; font-size:12px;';
-                        sp.textContent = 'بدون تصویر';
-                        previewBox.appendChild(sp);
-                    }
-                    this.style.display = 'none';
-                });
-            });
-        });
-        </script>
         <?php
     }
 
@@ -333,14 +281,22 @@ class ProjectMetaboxes {
             $value = (string) $rawMeta[$key];
 
             if ($key === 'mortabet_mahsole_2') {
-                $ids = array_values(array_filter(array_map('absint', explode(',', $value))));
+                // IDs typed on a Persian keyboard must survive absint() (MBX-02).
+                $normalized = function_exists('es_ascii_digits') ? es_ascii_digits($value) : $value;
+                $ids = array_values(array_filter(array_map('absint', explode(',', $normalized))));
                 update_post_meta($postId, $key, array_map('strval', $ids));
             } elseif ($key === 'number2-viewc') {
                 $val = absint($value);
                 update_post_meta($postId, $key, $val);
                 update_post_meta($postId, 'number-viewc', $val);
             } elseif (in_array($key, ['hrefmeta_en', 'hrefmeta_ar', 'hrefmeta_fa'], true)) {
-                update_post_meta($postId, $key, esc_url_raw(trim($value)));
+                // Empty contract matches the product metabox: empty means delete (MBX-04).
+                $cleanHref = esc_url_raw(trim($value));
+                if ($cleanHref !== '') {
+                    update_post_meta($postId, $key, $cleanHref);
+                } elseif (metadata_exists('post', $postId, $key)) {
+                    delete_post_meta($postId, $key);
+                }
             } elseif (in_array($key, ['second-image', 'three-image', 'foure-image', 'five-image', 'six-image'], true)) {
                 $imgId = absint($value);
                 if ($imgId > 0) {

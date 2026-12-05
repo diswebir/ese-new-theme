@@ -7,7 +7,7 @@
 
 defined('ABSPATH') || exit;
 ?>
-<section aria-label="مشتریان و سازمان‌های همکار عرفان صنعت" class="mx-auto max-w-[1300px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8"><div class="flex max-w-2xl flex-col gap-3 items-center text-center mx-auto"><div custom="0"><div class="inline-flex items-center gap-2 text-xs font-extrabold tracking-wide text-emerald-700 sm:text-[13px]"><span aria-hidden="true" class="h-3.5 w-1 rounded-full bg-emerald-600"></span><span><?php echo esc_html(function_exists('es_opt') ? es_opt('clients_kicker', 'شبکه گسترده کارفرمایان') : 'شبکه گسترده کارفرمایان'); ?></span></div></div><div custom="0.06"><h2 class="text-2xl font-black leading-[1.32] tracking-tight text-slate-900 [text-wrap:balance] sm:text-3xl lg:text-[2.25rem]"><?php echo wp_kses_post(function_exists('es_opt') ? es_opt('clients_title', 'مشتریان و سازمان‌های <span class="text-emerald-700">همکار عرفان صنعت</span>') : 'مشتریان و سازمان‌های <span class="text-emerald-700">همکار عرفان صنعت</span>'); ?></h2></div><div custom="0.12"><p class="text-sm leading-7 font-medium text-slate-600 sm:text-[15px] sm:leading-8"><?php echo esc_html(function_exists('es_opt') ? es_opt('clients_desc', 'افتخار همراهی با بیش از ۱۸۰ شهرداری، سازمان زیباسازی و پیمانکار عمرانی در سراسر کشور') : 'افتخار همراهی با بیش از ۱۸۰ شهرداری، سازمان زیباسازی و پیمانکار عمرانی در سراسر کشور'); ?></p></div></div><div class="mt-8 sm:mt-10 grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6">        <!-- 01: Isfahan -->
+<section aria-label="مشتریان و سازمان‌های همکار عرفان صنعت" class="mx-auto max-w-[1300px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8"><div class="flex max-w-2xl flex-col gap-3 items-center text-center mx-auto"><div data-custom="0"><div class="inline-flex items-center gap-2 text-xs font-extrabold tracking-wide text-emerald-700 sm:text-[13px]"><span aria-hidden="true" class="h-3.5 w-1 rounded-full bg-emerald-600"></span><span><?php echo esc_html(function_exists('es_opt') ? es_opt('clients_kicker', 'شبکه گسترده کارفرمایان') : 'شبکه گسترده کارفرمایان'); ?></span></div></div><div data-custom="0.06"><h2 class="text-2xl font-black leading-[1.32] tracking-tight text-slate-900 [text-wrap:balance] sm:text-3xl lg:text-[2.25rem]"><?php echo wp_kses_post(function_exists('es_opt') ? es_opt('clients_title', 'مشتریان و سازمان‌های <span class="text-emerald-700">همکار عرفان صنعت</span>') : 'مشتریان و سازمان‌های <span class="text-emerald-700">همکار عرفان صنعت</span>'); ?></h2></div><div data-custom="0.12"><p class="text-sm leading-7 font-medium text-slate-600 sm:text-[15px] sm:leading-8"><?php echo esc_html(function_exists('es_opt') ? es_opt('clients_desc', 'افتخار همراهی با بیش از ۱۸۰ شهرداری، سازمان زیباسازی و پیمانکار عمرانی در سراسر کشور') : 'افتخار همراهی با بیش از ۱۸۰ شهرداری، سازمان زیباسازی و پیمانکار عمرانی در سراسر کشور'); ?></p></div></div><div class="mt-8 sm:mt-10 grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6">        <!-- 01: Isfahan -->
         <div class="card-light flex flex-col items-start justify-between rounded-2xl p-4 text-right transition-all hover:border-emerald-300">
             <div class="flex w-full items-center justify-between">
                 <span class="grid h-9 w-9 place-items-center rounded-xl border border-emerald-100 bg-emerald-50/70 text-emerald-700">
@@ -16,7 +16,7 @@ defined('ABSPATH') || exit;
                 <span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums">۰۱</span>
             </div>
             <div class="mt-3">
-                <div class="text-xs sm:text-[13px] font-extrabold text-slate-900">شهرداری اصفهان</div>
+                <h3 class="text-xs sm:text-[13px] font-extrabold text-slate-900">شهرداری اصفهان</h3>
                 <div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500">پروژه‌های تونل و المان نوری</div>
             </div>
         </div>
@@ -30,7 +30,7 @@ defined('ABSPATH') || exit;
                 <span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums">۰۲</span>
             </div>
             <div class="mt-3">
-                <div class="text-xs sm:text-[13px] font-extrabold text-slate-900">شهرداری شیراز</div>
+                <h3 class="text-xs sm:text-[13px] font-extrabold text-slate-900">شهرداری شیراز</h3>
                 <div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500">نورپردازی بلوار و بوستان‌ها</div>
             </div>
         </div>
@@ -44,7 +44,7 @@ defined('ABSPATH') || exit;
                 <span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums">۰۳</span>
             </div>
             <div class="mt-3">
-                <div class="text-xs sm:text-[13px] font-extrabold text-slate-900">شهرداری مشهد</div>
+                <h3 class="text-xs sm:text-[13px] font-extrabold text-slate-900">شهرداری مشهد</h3>
                 <div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500">درختان نوری و ریسه IP68</div>
             </div>
         </div>
@@ -58,7 +58,7 @@ defined('ABSPATH') || exit;
                 <span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums">۰۴</span>
             </div>
             <div class="mt-3">
-                <div class="text-xs sm:text-[13px] font-extrabold text-slate-900">شهرداری کرج</div>
+                <h3 class="text-xs sm:text-[13px] font-extrabold text-slate-900">شهرداری کرج</h3>
                 <div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500">تامین تجهیزات روشنایی</div>
             </div>
         </div>
@@ -72,7 +72,7 @@ defined('ABSPATH') || exit;
                 <span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums">۰۵</span>
             </div>
             <div class="mt-3">
-                <div class="text-xs sm:text-[13px] font-extrabold text-slate-900">شهرداری اهواز</div>
+                <h3 class="text-xs sm:text-[13px] font-extrabold text-slate-900">شهرداری اهواز</h3>
                 <div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500">پروژه‌های ساحلی و پل‌ها</div>
             </div>
         </div>
@@ -86,7 +86,7 @@ defined('ABSPATH') || exit;
                 <span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums">۰۶</span>
             </div>
             <div class="mt-3">
-                <div class="text-xs sm:text-[13px] font-extrabold text-slate-900">شهرداری یزد</div>
+                <h3 class="text-xs sm:text-[13px] font-extrabold text-slate-900">شهرداری یزد</h3>
                 <div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500">المان‌های نوری بافت تاریخی</div>
             </div>
         </div>
@@ -100,7 +100,7 @@ defined('ABSPATH') || exit;
                 <span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums">۰۷</span>
             </div>
             <div class="mt-3">
-                <div class="text-xs sm:text-[13px] font-extrabold text-slate-900">شهرداری تبریز</div>
+                <h3 class="text-xs sm:text-[13px] font-extrabold text-slate-900">شهرداری تبریز</h3>
                 <div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500">سازه‌های نوری مقاوم به سرما</div>
             </div>
         </div>
@@ -114,7 +114,7 @@ defined('ABSPATH') || exit;
                 <span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums">۰۸</span>
             </div>
             <div class="mt-3">
-                <div class="text-xs sm:text-[13px] font-extrabold text-slate-900">سامانه ستاد دولت</div>
+                <h3 class="text-xs sm:text-[13px] font-extrabold text-slate-900">سامانه ستاد دولت</h3>
                 <div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500">تامین‌کننده رسمی ثبت‌شده</div>
             </div>
         </div>
@@ -128,7 +128,7 @@ defined('ABSPATH') || exit;
                 <span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums">۰۹</span>
             </div>
             <div class="mt-3">
-                <div class="text-xs sm:text-[13px] font-extrabold text-slate-900">مرکز ملی ایران‌کد</div>
+                <h3 class="text-xs sm:text-[13px] font-extrabold text-slate-900">مرکز ملی ایران‌کد</h3>
                 <div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500">دارای کد ملی کالا GS1</div>
             </div>
         </div>
@@ -142,7 +142,7 @@ defined('ABSPATH') || exit;
                 <span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums">۱۰</span>
             </div>
             <div class="mt-3">
-                <div class="text-xs sm:text-[13px] font-extrabold text-slate-900">شهرداری ورامین</div>
+                <h3 class="text-xs sm:text-[13px] font-extrabold text-slate-900">شهرداری ورامین</h3>
                 <div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500">لوسترهای ستون و بلوار</div>
             </div>
         </div>
@@ -156,7 +156,7 @@ defined('ABSPATH') || exit;
                 <span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums">۱۱</span>
             </div>
             <div class="mt-3">
-                <div class="text-xs sm:text-[13px] font-extrabold text-slate-900">شهرداری ارومیه</div>
+                <h3 class="text-xs sm:text-[13px] font-extrabold text-slate-900">شهرداری ارومیه</h3>
                 <div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500">نورپردازی پارک‌ها و معابر</div>
             </div>
         </div>
@@ -170,7 +170,7 @@ defined('ABSPATH') || exit;
                 <span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums">۱۲</span>
             </div>
             <div class="mt-3">
-                <div class="text-xs sm:text-[13px] font-extrabold text-slate-900">سازمان زیباسازی</div>
+                <h3 class="text-xs sm:text-[13px] font-extrabold text-slate-900">سازمان زیباسازی</h3>
                 <div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500">طراحی و ساخت المان حجمی</div>
             </div>
         </div></div></section>

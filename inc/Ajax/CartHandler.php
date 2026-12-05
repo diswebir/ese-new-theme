@@ -180,10 +180,8 @@ class CartHandler {
      * Verify AJAX security nonce.
      */
     protected function verifyNonce(): bool {
+        // AJX-01: a nonce in the query string leaks through logs and Referer headers.
         $nonce = isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
-        if ($nonce === '' && isset($_GET['nonce'])) {
-            $nonce = sanitize_text_field(wp_unslash($_GET['nonce']));
-        }
         if ($nonce === '' && isset($_SERVER['HTTP_X_WP_NONCE'])) {
             $nonce = sanitize_text_field(wp_unslash($_SERVER['HTTP_X_WP_NONCE']));
         }

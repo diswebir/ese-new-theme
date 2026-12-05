@@ -19,6 +19,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
                 // Deactivate all buttons
                 tabBtns.forEach(b => {
+                    b.setAttribute('aria-selected', 'false');
                     b.classList.remove('bg-emerald-800', 'text-white', 'shadow-sm');
                     b.classList.add('text-slate-600', 'hover:bg-emerald-100/60', 'hover:text-emerald-900');
                     const icon = b.querySelector('[data-prod-tab-icon]');
@@ -28,6 +29,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                 });
                 // Activate clicked button
+                this.setAttribute('aria-selected', 'true');
                 this.classList.add('bg-emerald-800', 'text-white', 'shadow-sm');
                 this.classList.remove('text-slate-600', 'hover:bg-emerald-100/60', 'hover:text-emerald-900');
                 const activeIcon = this.querySelector('[data-prod-tab-icon]');

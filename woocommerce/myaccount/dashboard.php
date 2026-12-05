@@ -567,21 +567,3 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
         </div>
     </div>
 </div>
-
-<script>
-(function() {
-    var wForm = document.getElementById('es-warranty-register-form');
-    var wFeedback = document.getElementById('es-warranty-feedback');
-    if (wForm && wFeedback) {
-        wForm.addEventListener('submit', function(e) {
-            e.preventDefault();
-            var serial = document.getElementById('es_warranty_serial');
-            var sVal = serial ? serial.value.trim() : '';
-            if (!sVal) return;
-            wFeedback.textContent = 'درخواست ثبت سریال ' + sVal + ' با موفقیت در صف تایید واحد گارانتی کارخانه ثبت شد.';
-            wFeedback.classList.remove('hidden');
-            wForm.reset();
-        });
-    }
-})();
-</script>

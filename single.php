@@ -16,12 +16,8 @@ while (have_posts()) :
 
     $postId = get_the_ID();
 
-    // Increment view counter: number2-viewc (skip preview/admin)
+    // Read view counter without synchronous DB write on GET (preserves TTFB & page cache)
     $currentViews = (int) get_post_meta($postId, 'number2-viewc', true);
-    if (!is_admin() && !is_preview()) {
-        $currentViews++;
-        update_post_meta($postId, 'number2-viewc', $currentViews);
-    }
 
     if (function_exists('es_is_built_with_elementor') && es_is_built_with_elementor((int) $postId)) :
         $esTopClearance = (!function_exists('is_page_template') || (!is_page_template('elementor_header_footer') && !is_page_template('elementor_canvas')))
@@ -74,94 +70,6 @@ while (have_posts()) :
 
 <main id="main-content" class="min-h-screen bg-slate-50/50">
 
-    <style>
-        .ese-single-hero-desktop-only { display: none; }
-        @media (min-width: 1024px) {
-            .ese-single-hero {
-                background-color: #ffffff !important;
-                border-bottom: 1px solid rgba(226, 232, 240, 0.75);
-                padding-top: 7.5rem !important;
-                padding-bottom: 4rem !important;
-            }
-            .ese-single-hero-mobile-only { display: none !important; }
-            .ese-single-hero-desktop-only { display: block; }
-            .ese-single-hero-container {
-                max-width: 1300px !important;
-                padding-left: 2rem !important;
-                padding-right: 2rem !important;
-            }
-            .ese-single-hero-grid {
-                display: grid !important;
-                grid-template-columns: repeat(12, minmax(0, 1fr));
-                align-items: center;
-                gap: 3rem;
-                margin-top: 1.75rem !important;
-            }
-            .ese-single-hero-content { grid-column: span 7 / span 7; }
-            .ese-single-hero-content.is-full { grid-column: span 10 / span 10; }
-            .ese-single-hero-media { grid-column: span 5 / span 5; margin-top: 0 !important; }
-            .ese-single-hero-title {
-                font-size: 2.35rem !important;
-                line-height: 1.34 !important;
-                letter-spacing: -0.015em;
-                color: #020617 !important;
-                margin-top: 1rem;
-            }
-            .ese-single-hero-excerpt {
-                display: block !important;
-                margin-top: 1rem;
-                max-width: 36rem;
-                font-size: 15px;
-                line-height: 2;
-                font-weight: 500;
-                color: #64748b;
-            }
-            .ese-single-hero-meta-desktop {
-                display: flex !important;
-                flex-wrap: wrap;
-                align-items: center;
-                gap: 1.25rem;
-                margin-top: 1.75rem;
-                padding-top: 1.25rem;
-                border-top: 1px solid rgba(226, 232, 240, 0.85);
-                font-size: 0.75rem;
-                font-weight: 700;
-                color: #64748b;
-            }
-            .ese-single-hero-img-frame {
-                border-radius: 1rem !important;
-                border: 1px solid rgba(226, 232, 240, 0.9) !important;
-                background: rgba(255, 255, 255, 0.88);
-                padding: 0.375rem;
-                box-shadow: 0 24px 55px -28px rgba(15, 23, 42, 0.22) !important;
-            }
-            .ese-single-hero-img-frame img {
-                aspect-ratio: 16 / 11;
-                max-height: none !important;
-                width: 100%;
-                height: auto;
-                object-fit: cover;
-                border-radius: 0.75rem;
-            }
-            .ese-single-body-grid {
-                display: grid !important;
-                grid-template-columns: minmax(0, 1fr) 22.5rem;
-                gap: 2rem !important;
-            }
-            .ese-single-body-grid > article,
-            .ese-single-body-grid > aside {
-                grid-column: auto !important;
-            }
-            .ese-single-body-grid .es-single-cta-card {
-                width: 100% !important;
-                margin-inline-start: 0 !important;
-            }
-            .ese-single-body-grid .ese-prose {
-                font-size: 1.03125rem;
-                line-height: 2.2;
-            }
-        }
-    </style>
 
     <!-- Section 1: Article Header & Breadcrumbs -->
     <section class="ese-single-hero relative overflow-hidden bg-[#f6f8f7] pt-20 pb-10">
@@ -207,9 +115,14 @@ while (have_posts()) :
 
                     <!-- Desktop Clean Single-Row Meta Bar -->
                     <div class="ese-single-hero-desktop-only ese-single-hero-meta-desktop">
+                        <?php /* SEO-18: a visible byline supports the Person author in Article schema. */ ?>
+                        <span class="inline-flex items-center gap-1.5">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                            <span><?php echo esc_html(get_the_author_meta('display_name', (int) get_post_field('post_author', $postId)) ?: __('تیم محتوای عرفان صنعت', 'erfansanat')); ?></span>
+                        </span>
                         <span class="inline-flex items-center gap-1.5">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                            <span><?php echo esc_html($postDate); ?></span>
+                            <time datetime="<?php echo esc_attr(get_the_date('c', $postId)); ?>"><?php echo esc_html($postDate); ?></time>
                         </span>
                         <span class="inline-flex items-center gap-1.5">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
@@ -226,7 +139,22 @@ while (have_posts()) :
                 <?php if (has_post_thumbnail()) : ?>
                     <div class="ese-single-hero-media mt-7">
                         <div class="ese-single-hero-img-frame overflow-hidden rounded-3xl border border-slate-200/80 shadow-md">
-                            <?php the_post_thumbnail('full', ['class' => 'w-full object-cover max-h-[480px]']); ?>
+                            <?php
+                            // SEO-21: the featured image is the LCP candidate; a full-size
+                            // lazy image delays it, so use a sized responsive image that
+                            // loads eagerly with high priority.
+                            echo wp_get_attachment_image(
+                                (int) get_post_thumbnail_id(),
+                                'large',
+                                false,
+                                [
+                                    'class'         => 'w-full object-cover max-h-[480px]',
+                                    'loading'       => 'eager',
+                                    'fetchpriority' => 'high',
+                                    'decoding'      => 'sync',
+                                ]
+                            );
+                            ?>
                         </div>
                     </div>
                 <?php endif; ?>
@@ -242,7 +170,7 @@ while (have_posts()) :
 
                 <span class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 text-[11.5px] font-bold text-slate-600 sm:text-xs">
                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                    <span class="truncate"><?php echo esc_html($postDate); ?></span>
+                    <time datetime="<?php echo esc_attr(get_the_date('c', $postId)); ?>" class="truncate"><?php echo esc_html($postDate); ?></time>
                 </span>
 
                 <span class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 text-[11.5px] font-bold text-slate-600 sm:text-xs">
@@ -433,17 +361,20 @@ while (have_posts()) :
 
     <!-- Section 3: Related Posts -->
     <?php
-    $catIds = wp_get_post_categories($postId);
-    $relPosts = new \WP_Query([
-        'category__in'        => $catIds,
-        'post__not_in'        => [$postId],
-        'posts_per_page'      => 3,
-        'post_status'         => 'publish',
-        'ignore_sticky_posts' => true,
-        'no_found_rows'       => true,
-    ]);
+    // SEO-29: do not run the query at all when the related section is disabled.
+    $relatedEnabled = !function_exists('es_is_on') || es_is_on('single_related_enabled', true);
+    $relPosts       = $relatedEnabled
+        ? new \WP_Query([
+            'category__in'        => wp_get_post_categories($postId),
+            'post__not_in'        => [$postId],
+            'posts_per_page'      => 3,
+            'post_status'         => 'publish',
+            'ignore_sticky_posts' => true,
+            'no_found_rows'       => true,
+        ])
+        : null;
 
-    if ((!function_exists('es_is_on') || es_is_on('single_related_enabled', true)) && $relPosts->have_posts()) :
+    if ($relatedEnabled && $relPosts instanceof \WP_Query && $relPosts->have_posts()) :
     ?>
         <section class="border-t border-emerald-100 bg-white py-14 lg:py-16">
             <div class="mx-auto max-w-7xl px-5 lg:px-8">
@@ -467,52 +398,6 @@ while (have_posts()) :
     <?php endif; ?>
 
 </main>
-
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    document.querySelectorAll('button[data-copy-url]').forEach(function(btn) {
-        btn.addEventListener('click', function() {
-            var url = btn.getAttribute('data-copy-url') || window.location.href;
-            var label = btn.querySelector('[data-copy-label="true"]');
-            var copiedText = btn.getAttribute('data-copied-label') || 'کپی شد!';
-            var origText = label ? label.textContent : '';
-
-            function showFeedback() {
-                if (!label) return;
-                label.textContent = copiedText;
-                btn.classList.add('border-emerald-400', 'text-emerald-700');
-                setTimeout(function() {
-                    label.textContent = origText;
-                    btn.classList.remove('border-emerald-400', 'text-emerald-700');
-                }, 2000);
-            }
-
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(url).then(showFeedback).catch(function() {
-                    fallbackCopy(url);
-                });
-            } else {
-                fallbackCopy(url);
-            }
-
-            function fallbackCopy(text) {
-                var ta = document.createElement('textarea');
-                ta.value = text;
-                ta.setAttribute('readonly', '');
-                ta.style.position = 'fixed';
-                ta.style.opacity = '0';
-                document.body.appendChild(ta);
-                ta.select();
-                try {
-                    document.execCommand('copy');
-                    showFeedback();
-                } catch (e) {}
-                document.body.removeChild(ta);
-            }
-        });
-    });
-});
-</script>
 
 <?php
 endwhile;

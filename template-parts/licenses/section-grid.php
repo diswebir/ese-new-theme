@@ -89,7 +89,7 @@ if (!is_array($items) || empty($items)) {
             $year     = (string) ($item['year'] ?? '');
             $delay    = 0.04 + (($idx % 3) * 0.06);
             ?>
-            <div custom="<?php echo esc_attr((string) $delay); ?>">
+            <div data-custom="<?php echo esc_attr((string) $delay); ?>">
                 <article class="card-light flex h-full flex-col justify-between rounded-[1.75rem] border border-slate-200/80 bg-white p-6 transition-all hover:border-emerald-300">
                     <div>
                         <?php if ($imgUrl !== '') : ?>
@@ -165,37 +165,7 @@ if (!is_array($items) || empty($items)) {
             <button type="button" id="ese-license-lightbox-close" class="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-rose-700 cursor-pointer" aria-label="<?php esc_attr_e('بستن', 'erfansanat'); ?>">✕</button>
         </div>
         <div class="flex max-h-[80vh] items-center justify-center bg-slate-50 p-4">
-            <img id="ese-license-lightbox-img" src="" alt="" class="max-h-[72vh] w-auto rounded-xl object-contain shadow-sm"/>
+            <img id="ese-license-lightbox-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" class="max-h-[72vh] w-auto rounded-xl object-contain shadow-sm"/>
         </div>
     </div>
 </div>
-<script>
-(function(){
-    var modal = document.getElementById('ese-license-lightbox');
-    if (!modal) return;
-    var imgEl = document.getElementById('ese-license-lightbox-img');
-    var titleEl = document.getElementById('ese-license-lightbox-title');
-    var closeBtn = document.getElementById('ese-license-lightbox-close');
-
-    function closeModal() {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-        imgEl.src = '';
-    }
-
-    document.querySelectorAll('[data-license-zoom]').forEach(function(btn){
-        btn.addEventListener('click', function(){
-            imgEl.src = btn.getAttribute('data-license-zoom') || '';
-            var t = btn.getAttribute('data-license-title') || '';
-            imgEl.alt = t;
-            titleEl.textContent = t;
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        });
-    });
-
-    if (closeBtn) closeBtn.addEventListener('click', closeModal);
-    modal.addEventListener('click', function(e){ if (e.target === modal) closeModal(); });
-    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal(); });
-})();
-</script>

@@ -133,6 +133,13 @@ class TaxonomyMetaboxes {
             $faqList = [];
         }
         $qCounter = 0;
+        // Legacy rows may use sparse numeric keys (e.g. [0, 2]); using the row
+        // count as the next index would collide with an existing row (MBX-05).
+        $nextFaqIdx = 0;
+        if ($faqList !== []) {
+            $numericKeys = array_filter(array_keys($faqList), static fn($k): bool => is_numeric($k));
+            $nextFaqIdx = $numericKeys === [] ? count($faqList) : (max(array_map('intval', $numericKeys)) + 1);
+        }
         ?>
         <tr class="form-field term-thumbnail-wrap">
             <th scope="row">
@@ -175,18 +182,18 @@ class TaxonomyMetaboxes {
                                     <button type="button" class="button button-link-delete es-remove-faq-btn" style="color: #ef4444;"><?php esc_html_e('حذف', 'erfansanat'); ?></button>
                                 </div>
                                 <div style="margin-bottom: 8px;">
-                                    <label style="display: block; font-size: 12px; margin-bottom: 4px;"><?php esc_html_e('عنوان پرسش (name_question):', 'erfansanat'); ?></label>
-                                    <input type="text" name="es_tax_faq[<?php echo esc_attr((string) $idx); ?>][name_question]" value="<?php echo esc_attr((string) $q); ?>" style="width: 100%;">
+                                    <label for="es-tax-faq-<?php echo esc_attr((string) $idx); ?>-q" style="display: block; font-size: 12px; margin-bottom: 4px;"><?php esc_html_e('عنوان پرسش (name_question):', 'erfansanat'); ?></label>
+                                    <input id="es-tax-faq-<?php echo esc_attr((string) $idx); ?>-q" type="text" name="es_tax_faq[<?php echo esc_attr((string) $idx); ?>][name_question]" value="<?php echo esc_attr((string) $q); ?>" style="width: 100%;">
                                 </div>
                                 <div style="margin-bottom: 8px;">
-                                    <label style="display: block; font-size: 12px; margin-bottom: 4px;"><?php esc_html_e('پاسخ کامل (answer_question):', 'erfansanat'); ?></label>
-                                    <textarea name="es_tax_faq[<?php echo esc_attr((string) $idx); ?>][answer_question]" rows="3" style="width: 100%;"><?php echo esc_textarea((string) $a); ?></textarea>
+                                    <label for="es-tax-faq-<?php echo esc_attr((string) $idx); ?>-a" style="display: block; font-size: 12px; margin-bottom: 4px;"><?php esc_html_e('پاسخ کامل (answer_question):', 'erfansanat'); ?></label>
+                                    <textarea id="es-tax-faq-<?php echo esc_attr((string) $idx); ?>-a" name="es_tax_faq[<?php echo esc_attr((string) $idx); ?>][answer_question]" rows="3" style="width: 100%;"><?php echo esc_textarea((string) $a); ?></textarea>
                                 </div>
                             </div>
                         <?php endforeach; ?>
                     <?php endif; ?>
                 </div>
-                <button type="button" class="button es-add-faq-btn" data-next-idx="<?php echo $qCounter; ?>"><?php esc_html_e('+ افزودن سوال جدید', 'erfansanat'); ?></button>
+                <button type="button" class="button es-add-faq-btn" data-next-idx="<?php echo (int) $nextFaqIdx; ?>"><?php esc_html_e('+ افزودن سوال جدید', 'erfansanat'); ?></button>
                 <p class="description"><?php esc_html_e('لیست سوالات متداول با زیرفیلدهای name_question و answer_question که در انتهای صفحه دسته‌بندی نمایش داده می‌شود.', 'erfansanat'); ?></p>
             </td>
         </tr>
@@ -294,6 +301,8 @@ class TaxonomyMetaboxes {
                     qLabel.textContent = '<?php echo esc_js(__('عنوان پرسش (name_question):', 'erfansanat')); ?>';
                     const qInput = document.createElement('input');
                     qInput.type = 'text';
+                    qInput.id = 'es-tax-faq-' + index + '-q';
+                    qLabel.htmlFor = qInput.id;
                     qInput.name = 'es_tax_faq[' + index + '][name_question]';
                     qInput.style.width = '100%';
                     qWrap.append(qLabel, qInput);
@@ -303,6 +312,8 @@ class TaxonomyMetaboxes {
                     aLabel.style.cssText = 'display:block; font-size:12px; margin-bottom:4px;';
                     aLabel.textContent = '<?php echo esc_js(__('پاسخ کامل (answer_question):', 'erfansanat')); ?>';
                     const aInput = document.createElement('textarea');
+                    aInput.id = 'es-tax-faq-' + index + '-a';
+                    aLabel.htmlFor = aInput.id;
                     aInput.name = 'es_tax_faq[' + index + '][answer_question]';
                     aInput.rows = 3;
                     aInput.style.width = '100%';

@@ -53,13 +53,13 @@ do_action('woocommerce_before_cart');
             <!-- Cart Items (Col 8) -->
             <div class="space-y-4 lg:col-span-8">
                 <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200/80 bg-white px-5 py-3.5 shadow-2xs">
-                    <div class="flex items-center gap-2 text-sm font-black text-slate-900">
+                    <h2 class="flex items-center gap-2 text-sm font-black text-slate-900">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4.5 w-4.5 text-emerald-700" aria-hidden="true"><path d="M16 10a4 4 0 0 1-8 0"></path><path d="M3.103 6.034h17.794"></path><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"></path></svg>
                         <span>اقلام موجود در سبد سفارش شما</span>
                         <span class="rounded-lg bg-emerald-50 px-2.5 py-0.5 text-xs font-extrabold text-emerald-800">
                             <?php echo esc_html(WC()->cart->get_cart_contents_count()); ?> کالا
                         </span>
-                    </div>
+                    </h2>
                 </div>
 
                 <div class="space-y-4">

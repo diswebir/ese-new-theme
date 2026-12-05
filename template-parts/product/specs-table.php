@@ -65,29 +65,33 @@ if (!empty($rawFeatures2)) {
     }
 }
 
-// Fallback specs if none present
-if (empty($specs)) {
-    $specs = [
-        ['label' => 'بدنه و متریال', 'value' => 'پلی‌کربنات ضدضربه Anti-UV و آلومینیوم آنودایز'],
-        ['label' => 'طیف رنگی', 'value' => '۱۶ میلیون رنگ (فول‌کالر RGB) و تک‌رنگ'],
-        ['label' => 'پروتکل کنترل', 'value' => 'باکس کنترل مرکزی ESE / ریموت کنترل / نرم‌افزار هوشمند'],
-        ['label' => 'درجه حفاظت محیطی (IP)', 'value' => 'IP67 / IP68 مقاوم در برابر نفوذ آب و گرد و غبار'],
-        ['label' => 'طول عمر مفید', 'value' => 'حداقل ۵۰,۰۰۰ ساعت کاری پیوسته'],
-        ['label' => 'گارانتی و خدمات', 'value' => '۲۴ ماه گارانتی تعویض + ۵ سال تامین قطعات و خدمات فنی'],
-    ];
-}
-
-// Official legal identifiers
+// Official legal identifiers (genuine per-product meta only — never fabricate GTIN/IranCode)
+$cleanMeta = static function (string $key) use ($productId): string {
+    $val = trim((string) get_post_meta($productId, $key, true));
+    if ($val === '' || in_array(strtolower($val), ['0', '-', '—', 'null', 'none', 'ن', 'ندارد'], true)) {
+        return '';
+    }
+    return $val;
+};
 $sku          = $product ? $product->get_sku() : '';
-$officialId   = get_post_meta($productId, 'product_id', true) ?: ($sku ?: 'ESE-' . $productId);
-$gs1Id        = get_post_meta($productId, 'gs1_id', true) ?: '6260491807090';
-$nationalCode = get_post_meta($productId, 'national_code', true) ?: '2901140800203';
-$hsId         = get_post_meta($productId, 'hs_id', true) ?: '94053100';
-$isicId       = get_post_meta($productId, 'isic_id', true) ?: '2740';
-$cpcId        = get_post_meta($productId, 'cpc_id', true) ?: '46531';
+$officialId   = $cleanMeta('product_id') ?: ($sku ?: 'ESE-' . $productId);
+$gs1Id        = $cleanMeta('gs1_id');
+$nationalCode = $cleanMeta('national_code');
+$hsId         = $cleanMeta('hs_id');
+$isicId       = $cleanMeta('isic_id');
+$cpcId        = $cleanMeta('cpc_id');
+$identifierRows = array_filter([
+    ['label' => 'شناسه فنی محصول در کارخانه', 'value' => $officialId, 'accent' => false],
+    ['label' => 'کد بین‌الملل GS1 (GTIN)', 'value' => $gs1Id, 'accent' => true],
+    ['label' => 'کد ملی کالا (ایران‌کد)', 'value' => $nationalCode, 'accent' => false],
+    ['label' => 'کد تعرفه هماهنگ گمرکی (HS Code)', 'value' => $hsId, 'accent' => false],
+    ['label' => 'کد آیسیک صنعتی (ISIC)', 'value' => $isicId, 'accent' => false],
+    ['label' => 'کد طبقه‌بندی مرکزی محصول (CPC)', 'value' => $cpcId, 'accent' => false],
+], static fn(array $r): bool => $r['value'] !== '');
 ?>
 
 <div class="space-y-8">
+    <?php if (!empty($specs)) : ?>
     <!-- Specifications Table -->
     <div>
         <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
@@ -102,17 +106,23 @@ $cpcId        = get_post_meta($productId, 'cpc_id', true) ?: '46531';
         </div>
 
         <div class="overflow-hidden rounded-2xl border border-slate-200">
-            <?php foreach ($specs as $index => $row) :
-                $bgClass = ($index % 2 === 0) ? 'bg-slate-50/70' : 'bg-white';
-            ?>
-                <div class="grid grid-cols-1 gap-1 px-5 py-4 sm:grid-cols-3 sm:gap-4 <?php echo esc_attr($bgClass); ?> border-b border-slate-100 last:border-b-0">
-                    <div class="text-xs font-bold text-slate-500"><?php echo esc_html($row['label']); ?></div>
-                    <div class="text-sm font-extrabold text-slate-900 sm:col-span-2"><?php echo esc_html($row['value']); ?></div>
-                </div>
-            <?php endforeach; ?>
+            <table class="w-full border-collapse text-right">
+                <tbody class="divide-y divide-slate-100">
+                    <?php foreach ($specs as $index => $row) :
+                        $bgClass = ($index % 2 === 0) ? 'bg-slate-50/70' : 'bg-white';
+                    ?>
+                        <tr class="<?php echo esc_attr($bgClass); ?>">
+                            <th scope="row" class="w-1/3 px-5 py-4 text-xs font-bold text-slate-500 align-top"><?php echo esc_html($row['label']); ?></th>
+                            <td class="px-5 py-4 text-sm font-extrabold text-slate-900 align-top"><?php echo esc_html($row['value']); ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
         </div>
     </div>
+    <?php endif; ?>
 
+    <?php if (!empty($identifierRows)) : ?>
     <!-- Official Identifiers (سامانه ستاد، تدارکات دولتی و ایران‌کد) -->
     <div class="rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-6">
         <div class="mb-4">
@@ -126,30 +136,13 @@ $cpcId        = get_post_meta($productId, 'cpc_id', true) ?: '46531';
         </div>
 
         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <div class="rounded-xl border border-emerald-100 bg-white p-3.5">
-                <span class="block text-[11px] font-bold text-slate-500">شناسه فنی محصول در کارخانه</span>
-                <span dir="ltr" class="mt-1 block font-mono text-sm font-black text-slate-900 tabular-nums"><?php echo esc_html($officialId); ?></span>
-            </div>
-            <div class="rounded-xl border border-emerald-100 bg-white p-3.5">
-                <span class="block text-[11px] font-bold text-slate-500">کد بین‌الملل GS1 (GTIN)</span>
-                <span dir="ltr" class="mt-1 block font-mono text-sm font-black text-emerald-800 tabular-nums"><?php echo esc_html($gs1Id); ?></span>
-            </div>
-            <div class="rounded-xl border border-emerald-100 bg-white p-3.5">
-                <span class="block text-[11px] font-bold text-slate-500">کد ملی کالا (ایران‌کد)</span>
-                <span dir="ltr" class="mt-1 block font-mono text-sm font-black text-slate-900 tabular-nums"><?php echo esc_html($nationalCode); ?></span>
-            </div>
-            <div class="rounded-xl border border-emerald-100 bg-white p-3.5">
-                <span class="block text-[11px] font-bold text-slate-500">کد تعرفه هماهنگ گمرکی (HS Code)</span>
-                <span dir="ltr" class="mt-1 block font-mono text-sm font-black text-slate-900 tabular-nums"><?php echo esc_html($hsId); ?></span>
-            </div>
-            <div class="rounded-xl border border-emerald-100 bg-white p-3.5">
-                <span class="block text-[11px] font-bold text-slate-500">کد آیسیک صنعتی (ISIC)</span>
-                <span dir="ltr" class="mt-1 block font-mono text-sm font-black text-slate-900 tabular-nums"><?php echo esc_html($isicId); ?></span>
-            </div>
-            <div class="rounded-xl border border-emerald-100 bg-white p-3.5">
-                <span class="block text-[11px] font-bold text-slate-500">کد طبقه‌بندی مرکزی محصول (CPC)</span>
-                <span dir="ltr" class="mt-1 block font-mono text-sm font-black text-slate-900 tabular-nums"><?php echo esc_html($cpcId); ?></span>
-            </div>
+            <?php foreach ($identifierRows as $idRow) : ?>
+                <div class="rounded-xl border border-emerald-100 bg-white p-3.5">
+                    <span class="block text-[11px] font-bold text-slate-500"><?php echo esc_html($idRow['label']); ?></span>
+                    <span dir="ltr" class="mt-1 block font-mono text-sm font-black <?php echo $idRow['accent'] ? 'text-emerald-800' : 'text-slate-900'; ?> tabular-nums"><?php echo esc_html($idRow['value']); ?></span>
+                </div>
+            <?php endforeach; ?>
         </div>
     </div>
+    <?php endif; ?>
 </div>

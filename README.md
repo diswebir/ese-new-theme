@@ -2,7 +2,7 @@
 
 پوسته کاملاً بومی، ماژولار، فوق‌سریع و بدون صفحه‌ساز (**Zero-Bloat Native Classic Theme**) طراحی و مهندسی‌شده برای وب‌سایت رسمی و فروشگاه آنلاین شرکت دانش‌بنیان **عرفان صنعت اصفهان**.
 
-- **نسخه فعلی:** `2.6.2`
+- **نسخه فعلی:** `2.6.3`
 - **نیازمندی‌ها:** WordPress `6.5+` (تست‌شده تا `7.1`) | PHP `8.2+` | WooCommerce `8.0+`
 - **زبان و جهت:** فارسی (`RTL`) با فونت محلی `Vazirmatn` (WOFF2) و Text Domain `erfansanat`
 - **مجوز:** GNU General Public License v2 or later
@@ -33,7 +33,7 @@ ese-new-theme/
 ├── languages/        # فایل قالب ترجمه (erfansanat.pot)
 ├── page-templates/   # قالب‌های برگه اختصاصی (تماس، درباره ما، مجوزها، سوالات متداول، خدمات، گارانتی، استخدام، لندینگ)
 ├── template-parts/   # قطعات ماژولار صفحه اصلی، صفحات داخلی، کارت‌ها، هدر و فوتر
-├── tests/            # ۶۹ سوئیت تست خودکار PHP + اجرای یکپارچه (tests/run-all.php) + تست‌های E2E (tests/e2e/)
+├── tests/            # ۸۲ سوئیت تست خودکار PHP + اجرای یکپارچه (tests/run-all.php) + تست‌های E2E (tests/e2e/)
 ├── woocommerce/      # تمپلیت‌های سفارشی‌شده ووکامرس
 ├── agent.md          # دستورالعمل جامع مهندسی و مسیر کار توسعه‌دهندگان و ایجنت‌ها
 ├── CHANGELOG.md      # تاریخچه کامل تغییرات نسخه‌ها
@@ -76,8 +76,11 @@ find . -name "*.php" -exec php -l {} \;
 # بررسی سینتکس تمام فایل‌های JavaScript
 for f in assets/js/*.js; do node --check "$f"; done
 
-# اجرای یکپارچه تمام ۶۹ سوئیت تست خودکار
+# اجرای یکپارچه تمام ۸۲ سوئیت تست خودکار
 php tests/run-all.php
+
+# بیلد و مینیفای کامل فایل‌های CSS و JS فرانت‌اند/ادمین
+npm run build:assets
 
 # بررسی همگام‌سازی خط تولید CSS (Tailwind v4)
 npm run check:css

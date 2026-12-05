@@ -357,7 +357,7 @@ class MenuRegistry {
 
         $args = [
             'taxonomy'   => $source,
-            'hide_empty' => false,
+            'hide_empty' => true,
             'orderby'    => 'name',
             'order'      => 'ASC',
         ];
@@ -433,7 +433,7 @@ class MenuRegistry {
         if ($layout === 'taxonomy_products' && taxonomy_exists('product_cat')) {
             $topCats = get_terms([
                 'taxonomy'   => 'product_cat',
-                'hide_empty' => false,
+                'hide_empty' => true,
                 'parent'     => 0,
                 'orderby'    => 'menu_order',
                 'order'      => 'ASC',

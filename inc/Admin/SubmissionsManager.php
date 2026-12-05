@@ -19,6 +19,7 @@ class SubmissionsManager {
      * Menu slug.
      */
     public const MENU_SLUG = 'es-submissions';
+    public const UNREAD_COUNT_TRANSIENT = 'es_submissions_unread_count_v1';
 
     /**
      * Nonce action base.
@@ -75,6 +76,10 @@ class SubmissionsManager {
         add_action('admin_init', [$this, 'handleAdminActions']);
         add_action('admin_post_es_download_resume', [$this, 'handleDownloadResume']);
         add_action('wp_ajax_es_save_inquiry_result', [$this, 'handleAjaxSaveInquiryResult']);
+        add_action('save_post_' . FormHandler::POST_TYPE, [$this, 'invalidateUnreadCount']);
+        add_action('added_post_meta', [$this, 'invalidateUnreadCountOnMeta'], 10, 4);
+        add_action('updated_post_meta', [$this, 'invalidateUnreadCountOnMeta'], 10, 4);
+        add_action('deleted_post_meta', [$this, 'invalidateUnreadCountOnMeta'], 10, 4);
     }
 
     /**
@@ -181,16 +186,81 @@ class SubmissionsManager {
     }
 
     /**
+     * Build a return URL that preserves the submissions tab and pagination.
+     */
+    protected function getActionReturnUrl(string $notice = 'updated'): string {
+        $type = isset($_POST['return_type']) ? sanitize_key(wp_unslash($_POST['return_type'])) : '';
+        if (!in_array($type, ['contact', 'recruitment', 'inquiry'], true)) {
+            $type = '';
+        }
+        $paged = isset($_POST['return_paged']) ? max(1, (int) $_POST['return_paged']) : 1;
+        $args  = [];
+        if ($type !== '') {
+            $args['type'] = $type;
+        }
+        if ($paged > 1) {
+            $args['paged'] = $paged;
+        }
+        if ($notice !== '') {
+            $args[$notice] = 1;
+        }
+
+        $url = admin_url('admin.php?page=' . self::MENU_SLUG);
+        return $args !== [] ? add_query_arg($args, $url) : $url;
+    }
+
+    /**
+     * Format a Unix timestamp with a Jalali date and localized time.
+     */
+    protected function formatPersianDateTime(int $timestamp): string {
+        if ($timestamp <= 0) {
+            return '';
+        }
+
+        $date = function_exists('es_persian_date') ? es_persian_date($timestamp) : gmdate('Y/m/d', $timestamp);
+        $time = function_exists('wp_date') ? wp_date('H:i', $timestamp) : gmdate('H:i', $timestamp);
+        if (function_exists('es_fa_num')) {
+            $time = es_fa_num($time);
+        }
+
+        return $date . ' · ' . $time;
+    }
+
+    /**
+     * Invalidate the unread badge when a submission is created or its state changes.
+     */
+    public function invalidateUnreadCount(...$args): void {
+        delete_transient(self::UNREAD_COUNT_TRANSIENT);
+    }
+
+    /**
+     * Invalidate only when the unread/read status on a submission changes.
+     */
+    public function invalidateUnreadCountOnMeta($metaId, int $objectId, string $metaKey, $metaValue = null): void {
+        if ($metaKey === '_es_status' && get_post_type($objectId) === FormHandler::POST_TYPE) {
+            $this->invalidateUnreadCount();
+        }
+    }
+
+    /**
      * Get count of unread submissions.
      */
     protected function getUnreadCount(): int {
-        return $this->countSubmissions([
+        $cached = get_transient(self::UNREAD_COUNT_TRANSIENT);
+        if ($cached !== false) {
+            return max(0, (int) $cached);
+        }
+
+        $count = $this->countSubmissions([
             [
                 'key'     => '_es_status',
                 'value'   => 'unread',
                 'compare' => '=',
             ],
         ]);
+        set_transient(self::UNREAD_COUNT_TRANSIENT, $count, MINUTE_IN_SECONDS);
+
+        return $count;
     }
 
     /**
@@ -289,19 +359,19 @@ class SubmissionsManager {
                     @unlink($safeResumePath);
                 }
                 wp_delete_post($id, true);
-                wp_safe_redirect(admin_url('admin.php?page=' . self::MENU_SLUG . '&deleted=1'));
+                wp_safe_redirect($this->getActionReturnUrl('deleted'));
                 exit;
             }
 
             if ($action === 'mark_read') {
                 update_post_meta($id, '_es_status', 'read');
-                wp_safe_redirect(admin_url('admin.php?page=' . self::MENU_SLUG . '&updated=1'));
+                wp_safe_redirect($this->getActionReturnUrl());
                 exit;
             }
 
             if ($action === 'mark_unread') {
                 update_post_meta($id, '_es_status', 'unread');
-                wp_safe_redirect(admin_url('admin.php?page=' . self::MENU_SLUG . '&updated=1'));
+                wp_safe_redirect($this->getActionReturnUrl());
                 exit;
             }
 
@@ -316,16 +386,7 @@ class SubmissionsManager {
                     $this->sendCustomerOutcomeEmail($id, $result['status_key'], $result['admin_note']);
                 }
 
-                $returnType  = isset($_POST['return_type']) ? sanitize_key(wp_unslash($_POST['return_type'])) : '';
-                $returnPaged = isset($_POST['return_paged']) ? max(1, (int) $_POST['return_paged']) : 1;
-                $redirectUrl = admin_url('admin.php?page=' . self::MENU_SLUG . '&updated=1');
-                if (in_array($returnType, ['contact', 'recruitment', 'inquiry'], true)) {
-                    $redirectUrl = add_query_arg('type', $returnType, $redirectUrl);
-                }
-                if ($returnPaged > 1) {
-                    $redirectUrl = add_query_arg('paged', $returnPaged, $redirectUrl);
-                }
-                wp_safe_redirect($redirectUrl);
+                wp_safe_redirect($this->getActionReturnUrl());
                 exit;
             }
 
@@ -602,7 +663,7 @@ class SubmissionsManager {
 
             fputcsv($out, [
                 $this->sanitizeCsvCell($post->ID),
-                $this->sanitizeCsvCell(get_the_date('Y/m/d H:i', $post)),
+                $this->sanitizeCsvCell($this->formatPersianDateTime((int) get_post_time('U', true, $post))),
                 $this->sanitizeCsvCell($formType),
                 $this->sanitizeCsvCell($name),
                 $this->sanitizeCsvCell($organization),
@@ -754,7 +815,9 @@ class SubmissionsManager {
                             }
                             $inqStatusMeta = $inquiryStatuses[$inqStatusKey];
                             $adminNote     = (string) get_post_meta($id, '_es_admin_note', true);
-                            $respondedAt   = (string) get_post_meta($id, '_es_responded_at', true);
+                            $respondedAtRaw = (string) get_post_meta($id, '_es_responded_at', true);
+                            $respondedAtTs  = $respondedAtRaw !== '' ? strtotime($respondedAtRaw) : false;
+                            $respondedAt    = $respondedAtTs !== false ? $this->formatPersianDateTime($respondedAtTs) : '';
                             $phone         = get_post_meta($id, '_es_phone', true) ?: '—';
                             $email         = $this->resolveCustomerEmail($id);
                             $subject       = get_post_meta($id, '_es_subject', true) ?: '—';
@@ -776,7 +839,7 @@ class SubmissionsManager {
                             $inquiryPayload = ($formType === 'inquiry') ? [
                                 'id'            => $id,
                                 'tracking_code' => 'ES-RFQ-' . $id,
-                                'date'          => get_the_date('Y/m/d · H:i'),
+                                'date'          => $this->formatPersianDateTime((int) get_post_time('U', true)),
                                 'name'          => (string) $name,
                                 'phone'         => (string) $phone,
                                 'email'         => (string) $email,
@@ -872,11 +935,13 @@ class SubmissionsManager {
                                         </div>
                                     <?php endif; ?>
                                 </td>
-                                <td style="text-align: center; font-size: 11px; color: #64748b;"><?php echo esc_html(get_the_date('Y/m/d H:i')); ?></td>
+                                <td style="text-align: center; font-size: 11px; color: #64748b;"><?php echo esc_html($this->formatPersianDateTime((int) get_post_time('U', true))); ?></td>
                                 <td style="text-align: center;" data-es-read-badge><?php echo $statusBadge; ?></td>
                                 <td style="text-align: center;">
                                     <form method="post" action="<?php echo esc_url(admin_url('admin.php?page=' . self::MENU_SLUG)); ?>" style="display:inline-block;margin:0 2px;">
                                         <?php wp_nonce_field('es_sub_action_' . $id, '_wpnonce', false); ?>
+                                        <input type="hidden" name="return_type" value="<?php echo esc_attr($currentTab); ?>" />
+                                        <input type="hidden" name="return_paged" value="<?php echo esc_attr((string) $paged); ?>" />
                                         <input type="hidden" name="id" value="<?php echo esc_attr((string) $id); ?>" />
                                         <input type="hidden" name="es_sub_action" value="<?php echo $status === 'unread' ? 'mark_read' : 'mark_unread'; ?>" />
                                         <button type="submit" title="<?php echo $status === 'unread' ? esc_attr__('علامت به عنوان خوانده شده', 'erfansanat') : esc_attr__('علامت به عنوان جدید', 'erfansanat'); ?>" style="background:none;border:0;padding:0;cursor:pointer;color:<?php echo $status === 'unread' ? '#059669' : '#94a3b8'; ?>;">
@@ -885,6 +950,8 @@ class SubmissionsManager {
                                     </form>
                                     <form method="post" action="<?php echo esc_url(admin_url('admin.php?page=' . self::MENU_SLUG)); ?>" onsubmit="return confirm('<?php echo esc_js(__('آیا از حذف این پیام اطمینان دارید؟', 'erfansanat')); ?>');" style="display:inline-block;margin:0 2px;">
                                         <?php wp_nonce_field('es_sub_action_' . $id, '_wpnonce', false); ?>
+                                        <input type="hidden" name="return_type" value="<?php echo esc_attr($currentTab); ?>" />
+                                        <input type="hidden" name="return_paged" value="<?php echo esc_attr((string) $paged); ?>" />
                                         <input type="hidden" name="id" value="<?php echo esc_attr((string) $id); ?>" />
                                         <input type="hidden" name="es_sub_action" value="delete" />
                                         <button type="submit" title="<?php esc_attr_e('حذف', 'erfansanat'); ?>" style="background:none;border:0;padding:0;cursor:pointer;color:#dc2626;">
@@ -925,11 +992,11 @@ class SubmissionsManager {
         <!-- Spacious Two-Column Admin Inquiry Editor Modal (Instant AJAX Save) -->
         <div id="es-admin-inquiry-modal" style="display:none; position:fixed; inset:0; z-index:100100; align-items:center; justify-content:center; padding:20px; direction:rtl;">
             <div data-es-admin-modal-close style="position:fixed; inset:0; background:rgba(15,23,42,0.62); backdrop-filter:blur(3px);"></div>
-            <div role="dialog" aria-modal="true" style="position:relative; z-index:2; width:100%; max-width:820px; max-height:92vh; display:flex; flex-direction:column; background:#fff; border-radius:14px; border:1px solid #cbd5e1; box-shadow:0 28px 70px -20px rgba(15,23,42,0.45); overflow:hidden;">
+            <div role="dialog" aria-modal="true" aria-labelledby="es-am-dialog-title" style="position:relative; z-index:2; width:100%; max-width:820px; max-height:92vh; display:flex; flex-direction:column; background:#fff; border-radius:14px; border:1px solid #cbd5e1; box-shadow:0 28px 70px -20px rgba(15,23,42,0.45); overflow:hidden;">
                 <div style="display:flex; align-items:center; justify-content:space-between; padding:16px 22px; border-bottom:1px solid #e2e8f0; background:linear-gradient(135deg,#f4fbf7 0%,#fff 100%);">
                     <div>
                         <div style="display:flex; align-items:center; gap:8px;">
-                            <span style="font-size:16px; font-weight:800; color:#0f172a;"><?php esc_html_e('مدیریت استعلام و ثبت نتیجه کارشناس', 'erfansanat'); ?></span>
+                            <span id="es-am-dialog-title" style="font-size:16px; font-weight:800; color:#0f172a;"><?php esc_html_e('مدیریت استعلام و ثبت نتیجه کارشناس', 'erfansanat'); ?></span>
                             <span id="es-am-tracking" style="font-family:monospace; background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; padding:2px 8px; border-radius:9999px; font-size:11.5px; font-weight:800;"></span>
                         </div>
                         <div id="es-am-date" style="font-size:11.5px; color:#64748b; margin-top:3px;"></div>
@@ -1070,7 +1137,7 @@ class SubmissionsManager {
                 noteInput.value = payload.admin_note || '';
 
                 notifyCb.disabled = !payload.has_email;
-                notifyCb.checked  = !!payload.has_email;
+                notifyCb.checked  = false;
                 notifyLbl.textContent = payload.has_email
                     ? 'ارسال ایمیل اطلاع‌رسانی به مشتری'
                     : 'کاربر ایمیل ثبت‌شده ندارد';
@@ -1082,6 +1149,30 @@ class SubmissionsManager {
 
             function closeModal() {
                 modal.style.display = 'none';
+                // SUB-03: return focus to the button that opened the dialog.
+                if (activeRowBtn && typeof activeRowBtn.focus === 'function') {
+                    activeRowBtn.focus();
+                }
+            }
+
+            // Keep Tab inside the dialog while it is open.
+            function trapFocus(event) {
+                if (modal.style.display !== 'flex' || event.key !== 'Tab') {
+                    return;
+                }
+                const focusable = modal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])');
+                if (!focusable.length) {
+                    return;
+                }
+                const first = focusable[0];
+                const last  = focusable[focusable.length - 1];
+                if (event.shiftKey && document.activeElement === first) {
+                    event.preventDefault();
+                    last.focus();
+                } else if (!event.shiftKey && document.activeElement === last) {
+                    event.preventDefault();
+                    first.focus();
+                }
             }
 
             document.querySelectorAll('.es-open-inquiry-modal').forEach(btn => {
@@ -1101,6 +1192,7 @@ class SubmissionsManager {
                 if (e.key === 'Escape' && modal.style.display === 'flex') {
                     closeModal();
                 }
+                trapFocus(e);
             });
 
             modal.querySelectorAll('.es-am-tpl').forEach(tplBtn => {

@@ -286,7 +286,7 @@ $dateReadMeta = implode(' · ', array_filter([
 
 <?php else : ?>
     <!-- Classic Style (default): Reference Light Blog Card -->
-    <a href="<?php echo esc_url($permalink); ?>" data-post-card-style="classic" class="card-light group flex h-full flex-col overflow-hidden rounded-[1.5rem]<?php echo esc_attr($featuredClass); ?>">
+    <article data-post-card-style="classic" class="card-light group relative flex h-full flex-col overflow-hidden rounded-[1.5rem]<?php echo esc_attr($featuredClass); ?>">
         <div class="relative h-52 overflow-hidden bg-slate-900">
             <?php echo $renderImg('h-full w-full object-cover transition-transform duration-[1.1s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110'); ?>
             <?php if ($showCategory) : ?>
@@ -317,7 +317,7 @@ $dateReadMeta = implode(' · ', array_filter([
                                 <path d="M12 18h.01"></path>
                                 <path d="M16 18h.01"></path>
                             </svg>
-                            <?php echo esc_html($date); ?>
+                            <time datetime="<?php echo esc_attr(get_the_date('c')); ?>"><?php echo esc_html($date); ?></time>
                         </span>
                     <?php endif; ?>
                     <?php if ($showReadTime) : ?>
@@ -333,7 +333,7 @@ $dateReadMeta = implode(' · ', array_filter([
             <?php endif; ?>
 
             <h3 class="line-clamp-2 text-right text-[16.5px] font-extrabold leading-8 text-slate-900 transition-colors group-hover:text-emerald-700">
-                <?php echo esc_html($title); ?>
+                <a href="<?php echo esc_url($permalink); ?>" class="after:absolute after:inset-0 after:z-10"><?php echo esc_html($title); ?></a>
             </h3>
 
             <?php if ($showExcerpt && !empty($excerpt)) : ?>
@@ -360,5 +360,5 @@ $dateReadMeta = implode(' · ', array_filter([
                 </span>
             </div>
         </div>
-    </a>
+    </article>
 <?php endif; ?>

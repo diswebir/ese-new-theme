@@ -156,7 +156,9 @@ body:where(.es-preserve-theme-styles)[class*="e-wc-"]:not(.elementor-template-ca
 /* ==========================================================================
    4. F2: Sticky Positioning, Icon Font Protection & .ese-prose Isolation
    ========================================================================== */
-body {
+/* PLG-02: applied only where Elementor actually renders, so layouts that rely
+   on horizontal overlays are never clipped on non-Elementor pages. */
+body:has(.elementor) {
     overflow-x: clip;
 }
 
@@ -178,11 +180,11 @@ body {
 
 .fa,
 .fas {
-    font-family: "Font Awesome 5 Free", "FontAwesome";
+    font-family: "Font Awesome 6 Free", "Font Awesome 5 Free", "FontAwesome";
 }
 
 .far {
-    font-family: "Font Awesome 5 Free";
+    font-family: "Font Awesome 6 Free", "Font Awesome 5 Free";
 }
 
 .fab {

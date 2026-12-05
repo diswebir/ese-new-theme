@@ -42,15 +42,19 @@ if (is_string($quickTags)) {
     $quickTags = json_decode($quickTags, true) ?: [];
 }
 if (empty($quickTags) || !is_array($quickTags)) {
+    $heroTermUrl = static function (string $taxonomy, string $slug, string $fallback = '/shop/'): string {
+        $link = function_exists('get_term_link') ? get_term_link($slug, $taxonomy) : '';
+        return (!is_wp_error($link) && is_string($link) && $link !== '') ? $link : home_url($fallback);
+    };
     $quickTags = [
-        ['label' => 'نورپردازی شهری', 'url' => '/projects/'],
-        ['label' => 'تونل نوری', 'url' => '/project_type/light-tunnel/'],
-        ['label' => 'درخت نوری', 'url' => '/product_cat/light-tree/'],
-        ['label' => 'المان میادین', 'url' => '/product_cat/urban-lighting-elements/'],
-        ['label' => 'ریسه ضدآب IP68', 'url' => '/product_cat/needle-thread/'],
-        ['label' => 'پوینت لایت پیکسل', 'url' => '/product_cat/point-light/'],
-        ['label' => 'والواشر خطی', 'url' => '/product_cat/wall-washer/'],
-        ['label' => 'فول‌کالر هوشمند', 'url' => '/product_cat/hazelnut-thread/'],
+        ['label' => 'نورپردازی شهری', 'url' => get_post_type_archive_link('projects') ?: home_url('/projects/')],
+        ['label' => 'تونل نوری', 'url' => $heroTermUrl('project_type', 'light-tunnel', '/projects/')],
+        ['label' => 'درخت نوری', 'url' => $heroTermUrl('product_cat', 'light-tree')],
+        ['label' => 'المان میادین', 'url' => $heroTermUrl('product_cat', 'urban-lighting-elements')],
+        ['label' => 'ریسه ضدآب IP68', 'url' => $heroTermUrl('product_cat', 'needle-thread')],
+        ['label' => 'پوینت لایت پیکسل', 'url' => $heroTermUrl('product_cat', 'point-light')],
+        ['label' => 'والواشر خطی', 'url' => $heroTermUrl('product_cat', 'wall-washer')],
+        ['label' => 'فول‌کالر هوشمند', 'url' => $heroTermUrl('product_cat', 'hazelnut-thread')],
     ];
 }
 $tagChunks = array_chunk($quickTags, (int) max(1, ceil(count($quickTags) / 2)));
@@ -113,55 +117,59 @@ if (is_string($categoryCards)) {
     $categoryCards = json_decode($categoryCards, true) ?: [];
 }
 if (empty($categoryCards) || !is_array($categoryCards)) {
+    $heroCatUrl = static function (string $slug): string {
+        $link = function_exists('get_term_link') ? get_term_link($slug, 'product_cat') : '';
+        return (!is_wp_error($link) && is_string($link) && $link !== '') ? $link : (function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/'));
+    };
     $categoryCards = [
         [
             'icon'     => 'cpu',
             'title'    => 'پوینت لایت پیکسل',
             'subtitle' => '۴ و ۶ سانتی پلی‌کربنات',
             'badge'    => '۱۲ مدل',
-            'url'      => '/product_cat/point-light/',
+            'url'      => $heroCatUrl('point-light'),
         ],
         [
             'icon'     => 'sparkles',
             'title'    => 'ریسه سوزنی IP68',
             'subtitle' => 'تزریق مستقیم ضدآب',
             'badge'    => '۸ رنگ',
-            'url'      => '/product_cat/needle-thread/',
+            'url'      => $heroCatUrl('needle-thread'),
         ],
         [
             'icon'     => 'trees',
             'title'    => 'درخت نوری هوشمند',
             'subtitle' => 'مدل‌های دلسا و آرتام',
             'badge'    => '۱۰ مدل',
-            'url'      => '/product_cat/light-tree/',
+            'url'      => $heroCatUrl('light-tree'),
         ],
         [
             'icon'     => 'lightbulb',
             'title'    => 'ریسه بلوطی و فندقی',
             'subtitle' => 'هفت‌رنگ و فول‌کالر',
             'badge'    => '۱۴ مدل',
-            'url'      => '/product_cat/acorn-thread/',
+            'url'      => $heroCatUrl('acorn-thread'),
         ],
         [
             'icon'     => 'waves',
             'title'    => 'والواشر و لینیرلایت',
             'subtitle' => 'نورپردازی نمای ساختمان و پل',
             'badge'    => '۱۸ مدل',
-            'url'      => '/product_cat/wall-washer/',
+            'url'      => $heroCatUrl('wall-washer'),
         ],
         [
             'icon'     => 'sun',
             'title'    => 'المان خورشیدنما',
             'subtitle' => '۳۲ و ۴۸ پره فول‌کالر',
             'badge'    => '۶ مدل',
-            'url'      => '/product_cat/sun-light-elements/',
+            'url'      => $heroCatUrl('sun-light-elements'),
         ],
         [
             'icon'     => 'flame',
             'title'    => 'لوستر و المان شهری',
             'subtitle' => 'آذین‌بندی بلوار و میادین',
             'badge'    => '۱۵ مدل',
-            'url'      => '/product_cat/light-chandelier/',
+            'url'      => $heroCatUrl('light-chandelier'),
         ],
     ];
 }
@@ -196,11 +204,12 @@ $renderHeroIcon = static function(string $iconName): string {
           $posterUrl = $resolveMedia($videoPoster, 'images/hero.jpg');
           $scene0Cls = 'pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center transition-all duration-700 ease-out z-10 scale-105 opacity-100';
           if (function_exists('es_render_image')) {
-              echo es_render_image($posterId, $posterUrl, 'full', [
+              echo es_render_image($posterId, $posterUrl, '1536x1536', [
                   'alt'                 => $teaserTitle,
                   'loading'             => '',
                   'fetchpriority'       => 'high',
                   'decoding'            => 'sync',
+                  'sizes'               => '100vw',
                   'data-home1-scene-img'=> '0',
                   'class'               => $scene0Cls,
               ]);
@@ -216,22 +225,24 @@ $renderHeroIcon = static function(string $iconName): string {
               $sImg        = $resolveMedia($rawSceneImg, 'images/hero.jpg');
               $sTitle      = (string) ($scene['title'] ?? '');
               $sceneNCls   = 'pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center transition-all duration-700 ease-out z-0 scale-100 opacity-0';
-              if (function_exists('es_render_image')) {
-                  echo es_render_image($sImgId, $sImg, 'full', [
-                      'alt'                  => $sTitle,
-                      'loading'              => 'lazy',
-                      'decoding'             => 'async',
-                      'data-home1-scene-img' => (string) ($sIdx + 1),
-                      'class'                => $sceneNCls,
-                  ]);
-              } else {
-                  echo '<img src="' . esc_url($sImg) . '" alt="' . esc_attr($sTitle) . '" loading="lazy" decoding="async" data-home1-scene-img="' . esc_attr((string) ($sIdx + 1)) . '" class="' . esc_attr($sceneNCls) . '"/>';
-              }
+              $transparentPx = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+              echo '<img src="' . $transparentPx . '" data-scene-src="' . esc_url($sImg) . '" alt="' . esc_attr($sTitle) . '" decoding="async" width="1600" height="900" data-home1-scene-img="' . esc_attr((string) ($sIdx + 1)) . '" class="' . esc_attr($sceneNCls) . '"/>';
           endforeach; ?>
 
           <!-- Inline Background Video -->
-          <?php $resolvedHeroVideo = $resolveMedia($videoUrl, ''); ?>
-<video <?php if ($resolvedHeroVideo !== '') : ?>src="<?php echo esc_url($resolvedHeroVideo); ?>"<?php endif; ?> poster="<?php echo esc_url($resolveMedia($videoPoster, 'images/hero.jpg')); ?>" autoPlay="" muted="" loop="" playsInline="" preload="metadata" data-home1-inline-video="true" data-default-video="<?php echo esc_url($resolvedHeroVideo); ?>" class="absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-500 ease-out z-10 <?php echo $resolvedHeroVideo !== '' ? 'opacity-100' : 'opacity-0 pointer-events-none'; ?>"></video>
+          <?php
+          $resolvedHeroVideo = $resolveMedia($videoUrl, '');
+          $hasSceneVideo = false;
+          foreach ($scenes as $sceneCheck) {
+              if (!empty($sceneCheck['video'])) {
+                  $hasSceneVideo = true;
+                  break;
+              }
+          }
+          if ($resolvedHeroVideo !== '' || $hasSceneVideo) :
+          ?>
+<video <?php if ($resolvedHeroVideo !== '') : ?>src="<?php echo esc_url($resolvedHeroVideo); ?>"<?php endif; ?> poster="<?php echo esc_url($resolveMedia($videoPoster, 'images/hero.webp')); ?>" autoplay muted loop playsinline preload="metadata" data-home1-inline-video="true" data-default-video="<?php echo esc_url($resolvedHeroVideo); ?>" class="absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-500 ease-out z-10 <?php echo $resolvedHeroVideo !== '' ? 'opacity-100' : 'opacity-0 pointer-events-none'; ?>"></video>
+          <?php endif; ?>
         </div>
 
         <!-- Atmospheric Glow & Vignette -->
@@ -334,10 +345,10 @@ $renderHeroIcon = static function(string $iconName): string {
         <!-- Bottom-Left Scene Switcher Tabs (Mobile & Desktop) -->
         <div data-home1-overlay-item="true" class="absolute inset-x-2 bottom-12 z-20 flex items-center justify-start sm:justify-center gap-1 overflow-x-auto no-scrollbar rounded-2xl border border-white/25 bg-slate-950/70 p-1.5 backdrop-blur-xl transition-all duration-500 lg:inset-x-auto lg:bottom-16 lg:left-5 lg:justify-start lg:gap-1.5 translate-y-0 opacity-100" role="tablist" aria-label="<?php esc_attr_e('انتخاب تیزر معرفی شرکت یا پروژه‌های استانی', 'erfansanat'); ?>">
           <!-- Button 0: Master Company Teaser -->
-          <button type="button" role="tab" aria-selected="true" data-home1-scene-btn="0" data-scene-title="<?php echo esc_attr($teaserTitle); ?>" data-scene-href="<?php echo esc_url($resolvedTeaserBtnUrl); ?>" data-scene-cta="<?php echo esc_attr($teaserBtnText); ?>" data-scene-video="<?php echo esc_url($resolvedHeroVideo); ?>" data-scene-poster="<?php echo esc_url($resolveMedia($videoPoster, 'images/hero.jpg')); ?>" data-scene-is-video="<?php echo $resolvedHeroVideo !== '' ? 'true' : 'false'; ?>" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold transition-all cursor-pointer whitespace-nowrap bg-emerald-500 text-slate-950 shadow-xs">
+          <a href="<?php echo esc_url($resolvedTeaserBtnUrl); ?>" role="tab" aria-selected="true" data-home1-scene-btn="0" data-scene-title="<?php echo esc_attr($teaserTitle); ?>" data-scene-href="<?php echo esc_url($resolvedTeaserBtnUrl); ?>" data-scene-cta="<?php echo esc_attr($teaserBtnText); ?>" data-scene-video="<?php echo esc_url($resolvedHeroVideo); ?>" data-scene-poster="<?php echo esc_url($resolveMedia($videoPoster, 'images/hero.webp')); ?>" data-scene-is-video="<?php echo $resolvedHeroVideo !== '' ? 'true' : 'false'; ?>" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold no-underline transition-all cursor-pointer whitespace-nowrap bg-emerald-500 text-slate-950 shadow-xs">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-play h-3 w-3 fill-current" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"></path></svg>
             <span><?php esc_html_e('معرفی شرکت', 'erfansanat'); ?></span>
-          </button>
+          </a>
 
           <!-- Buttons 1..N: Province & Project Scenes -->
           <?php foreach ($scenes as $sIdx => $scene): 
@@ -348,11 +359,11 @@ $renderHeroIcon = static function(string $iconName): string {
               $sCta     = !empty($scene['cta_text']) ? $scene['cta_text'] : __('مشاهده پروژه', 'erfansanat');
               $sUrl     = function_exists('es_resolve_url') ? es_resolve_url((string) ($scene['url'] ?? '#'), '#') : ($scene['url'] ?? '#');
               $sVid     = $resolveMedia($scene['video'] ?? '', '');
-              $sPoster  = $resolveMedia($scene['image'] ?? '', 'images/hero.jpg');
+              $sPoster  = $resolveMedia($scene['image'] ?? '', 'images/hero.webp');
           ?>
-            <button type="button" role="tab" aria-selected="false" data-home1-scene-btn="<?php echo esc_attr($sIdx + 1); ?>" data-scene-title="<?php echo esc_attr($sTitle); ?>" data-scene-href="<?php echo esc_url($sUrl); ?>" data-scene-cta="<?php echo esc_attr($sCta); ?>" data-scene-video="<?php echo esc_url($sVid); ?>" data-scene-poster="<?php echo esc_url($sPoster); ?>" data-scene-is-video="<?php echo $sVid !== '' ? 'true' : 'false'; ?>" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold transition-all cursor-pointer whitespace-nowrap text-white/85 hover:bg-white/10 hover:text-white">
+            <a href="<?php echo esc_url($sUrl); ?>" role="tab" aria-selected="false" data-home1-scene-btn="<?php echo esc_attr($sIdx + 1); ?>" data-scene-title="<?php echo esc_attr($sTitle); ?>" data-scene-href="<?php echo esc_url($sUrl); ?>" data-scene-cta="<?php echo esc_attr($sCta); ?>" data-scene-video="<?php echo esc_url($sVid); ?>" data-scene-poster="<?php echo esc_url($sPoster); ?>" data-scene-is-video="<?php echo $sVid !== '' ? 'true' : 'false'; ?>" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold no-underline transition-all cursor-pointer whitespace-nowrap text-white/85 hover:bg-white/10 hover:text-white">
               <span><?php echo esc_html($tabLabel); ?></span>
-            </button>
+            </a>
           <?php endforeach; ?>
         </div>
 
@@ -389,9 +400,9 @@ $renderHeroIcon = static function(string $iconName): string {
               <?php echo $renderHeroIcon($cIcon); ?>
             </div>
             <div class="mt-3.5">
-              <div class="text-[12.5px] font-extrabold text-slate-900 transition-colors group-hover:text-emerald-700">
+              <h3 class="text-[12.5px] font-extrabold text-slate-900 transition-colors group-hover:text-emerald-700">
                 <?php echo esc_html($cTitle); ?>
-              </div>
+              </h3>
               <?php if (!empty($cSubtitle)): ?>
                 <div class="mt-1 text-[10.5px] font-medium text-slate-500">
                   <?php echo esc_html($cSubtitle); ?>

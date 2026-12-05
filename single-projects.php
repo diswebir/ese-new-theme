@@ -17,13 +17,13 @@ while (have_posts()) :
 
     $projectId = get_the_ID();
 
-    // Increment view counter (skip Elementor edit/preview/admin)
-    $currentViews = (int) get_post_meta($projectId, 'number2-viewc', true);
-    if ($currentViews === 0) {
-        $currentViews = (int) get_post_meta($projectId, 'number-viewc', true);
-    }
-    if (!is_admin() && !is_preview() && (!function_exists('es_is_elementor_edit_or_preview') || !es_is_elementor_edit_or_preview())) {
-        update_post_meta($projectId, 'number2-viewc', $currentViews + 1);
+    // Read view counter without synchronous DB write on GET (preserves TTFB & page cache)
+    $currentViews = 0;
+    if (!is_admin() && !is_preview()) {
+        $currentViews = (int) get_post_meta($projectId, 'number2-viewc', true);
+        if ($currentViews === 0) {
+            $currentViews = (int) get_post_meta($projectId, 'number-viewc', true);
+        }
     }
 
     if (function_exists('es_is_built_with_elementor') && es_is_built_with_elementor((int) $projectId)) :
@@ -43,11 +43,11 @@ while (have_posts()) :
     // Taxonomies
     $cityTerms = get_the_terms($projectId, 'city');
     $cityObj   = (!empty($cityTerms) && !is_wp_error($cityTerms)) ? $cityTerms[0] : null;
-    $cityName  = $cityObj ? $cityObj->name : 'اصفهان';
+    $cityName  = $cityObj ? $cityObj->name : __('پروژه سراسری', 'erfansanat');
 
     $typeTerms = get_the_terms($projectId, 'project_type');
     $typeObj   = (!empty($typeTerms) && !is_wp_error($typeTerms)) ? $typeTerms[0] : null;
-    $typeName  = $typeObj ? $typeObj->name : 'المان نوری';
+    $typeName  = $typeObj ? $typeObj->name : __('پروژه نورپردازی شهری', 'erfansanat');
 
     // Metadata
     $finishYear = get_post_meta($projectId, 'finish-pro-time', true);
@@ -57,56 +57,97 @@ while (have_posts()) :
 
     $client = get_post_meta($projectId, 'project_client', true);
     if (empty($client)) {
-        $client = get_post_meta($projectId, 'client', true) ?: 'سازمان زیباسازی و شهرداری';
+        $client = get_post_meta($projectId, 'client', true) ?: '—';
     }
 
     $duration = get_post_meta($projectId, 'project_duration', true);
     if (empty($duration)) {
-        $duration = get_post_meta($projectId, 'duration', true) ?: '۲ الی ۳ هفته';
+        $duration = get_post_meta($projectId, 'duration', true) ?: '—';
     }
 
-    // Lead excerpt
+    $projectIpRating = trim((string) get_post_meta($projectId, 'project_ip_rating', true));
+    if ($projectIpRating === '') {
+        $projectIpRating = __('استاندارد محیطی کارخانه', 'erfansanat');
+    }
+
+    $projectControlSys = trim((string) get_post_meta($projectId, 'project_control_system', true));
+    if ($projectControlSys === '') {
+        $projectControlSys = __('کنترلر سناریومحور متناسب با پروژه', 'erfansanat');
+    }
+
+    // Lead excerpt (genuine excerpt or content summary only — avoid duplicate boilerplate)
     $leadText = trim((string) get_the_excerpt());
     if (empty($leadText)) {
         $leadText = wp_trim_words(strip_shortcodes(get_the_content()), 32, '...');
     }
     if (empty($leadText)) {
-        $leadText = sprintf(
-            __('پروژه نورپردازی و طراحی المان اختصاصی %s در %s توسط تیم مهندسی شرکت دانش‌بنیان عرفان صنعت اصفهان با بالاترین استانداردهای صنعتی و کیفی به اجرا درآمد.', 'erfansanat'),
-            get_the_title(),
-            $cityName
-        );
+        $leadText = $cityObj
+            ? sprintf(__('%1$s — %2$s در %3$s', 'erfansanat'), get_the_title(), $typeName, $cityName)
+            : sprintf(__('%1$s — %2$s', 'erfansanat'), get_the_title(), $typeName);
     }
 
-    // Collect gallery images
-    $galleryUrls = [];
-    $thumbId = get_post_thumbnail_id($projectId);
-    if ($thumbId) {
-        $thumbUrl = wp_get_attachment_image_url($thumbId, 'full');
-        if ($thumbUrl) {
-            $galleryUrls[] = $thumbUrl;
+    // Collect gallery images (medium for thumbs, large for main stage — never unbounded 'full')
+    $galleryItems = [];
+    $galleryUrls  = [];
+    $baseProjTitle = (string) get_the_title($projectId);
+
+    $addGalleryAttachment = static function (int $attId, string $fallbackLabel) use (&$galleryItems, &$galleryUrls): void {
+        if ($attId <= 0) {
+            return;
         }
+        $stageUrl = (string) (wp_get_attachment_image_url($attId, 'large') ?: wp_get_attachment_image_url($attId, 'full'));
+        if ($stageUrl === '' || in_array($stageUrl, $galleryUrls, true)) {
+            return;
+        }
+        $thumbUrl = (string) (wp_get_attachment_image_url($attId, 'medium') ?: $stageUrl);
+        $rawAlt   = trim((string) get_post_meta($attId, '_wp_attachment_image_alt', true));
+        $galleryItems[] = [
+            'id'    => $attId,
+            'url'   => $stageUrl,
+            'thumb' => $thumbUrl,
+            'alt'   => $rawAlt !== '' ? $rawAlt : $fallbackLabel,
+        ];
+        $galleryUrls[] = $stageUrl;
+    };
+
+    $thumbId = (int) get_post_thumbnail_id($projectId);
+    if ($thumbId > 0) {
+        $addGalleryAttachment($thumbId, $baseProjTitle);
     }
 
     $galleryKeys = ['second-image', 'three-image', 'foure-image', 'five-image', 'six-image'];
-    foreach ($galleryKeys as $key) {
+    foreach ($galleryKeys as $idxKey => $key) {
         $val = get_post_meta($projectId, $key, true);
         if (!empty($val)) {
+            $fallbackAlt = $baseProjTitle . ' - ' . sprintf(__('نمای %d', 'erfansanat'), $idxKey + 2);
             if (is_numeric($val)) {
-                $url = wp_get_attachment_image_url((int) $val, 'full');
-                if ($url && !in_array($url, $galleryUrls, true)) {
-                    $galleryUrls[] = $url;
-                }
+                $addGalleryAttachment((int) $val, $fallbackAlt);
             } elseif (is_string($val) && filter_var($val, FILTER_VALIDATE_URL) && !in_array($val, $galleryUrls, true)) {
+                $galleryItems[] = [
+                    'id'    => 0,
+                    'url'   => $val,
+                    'thumb' => $val,
+                    'alt'   => $fallbackAlt,
+                ];
                 $galleryUrls[] = $val;
             }
         }
     }
 
     if (empty($galleryUrls)) {
-        $galleryUrls[] = es_asset('images/project-banner.jpg');
+        $fallbackProjUrl = es_asset('images/light-tunnel.webp');
+        $galleryItems[]  = [
+            'id'    => 0,
+            'url'   => $fallbackProjUrl,
+            'thumb' => $fallbackProjUrl,
+            'alt'   => $baseProjTitle,
+        ];
+        $galleryUrls[] = $fallbackProjUrl;
     }
-    $mainImgUrl = $galleryUrls[0];
+    $mainImgItem = $galleryItems[0];
+    $mainImgUrl  = $mainImgItem['url'];
+    $mainImgId   = (int) $mainImgItem['id'];
+    $mainImgAlt  = (string) $mainImgItem['alt'];
 
     // Used Products (mortabet_mahsole_2)
     $rawUsedProds = get_post_meta($projectId, 'mortabet_mahsole_2', true);
@@ -182,7 +223,7 @@ while (have_posts()) :
                 <!-- Col 1: Project Info & CTAs -->
                 <div>
                     <div>
-                        <a href="<?php echo $typeObj ? esc_url(get_term_link($typeObj)) : '#'; ?>" class="inline-flex items-center gap-2 rounded-full bg-emerald-700 px-4 py-1.5 text-[12.5px] font-black text-white shadow-[0_0_28px_rgba(0,125,45,0.35)] transition-transform hover:scale-105" title="<?php echo esc_attr($typeName); ?>">
+                        <a href="<?php echo $typeObj && !is_wp_error(get_term_link($typeObj)) ? esc_url(get_term_link($typeObj)) : esc_url(get_post_type_archive_link('projects') ?: home_url('/projects/')); ?>" class="inline-flex items-center gap-2 rounded-full bg-emerald-700 px-4 py-1.5 text-[12.5px] font-black text-white shadow-[0_0_28px_rgba(0,125,45,0.35)] transition-transform hover:scale-105" title="<?php echo esc_attr($typeName); ?>">
                             <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-200"></span>
                             <?php echo esc_html($typeName); ?>
                         </a>
@@ -204,7 +245,21 @@ while (have_posts()) :
 
                         <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1 font-mono text-[11.5px] font-bold text-slate-500 shadow-2xs">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3 text-slate-400"><rect width="18" height="18" x="3" y="4" rx="2"></rect><line x1="16" x2="16" y1="2" y2="6"></line><line x1="8" x2="8" y1="2" y2="6"></line><line x1="3" x2="21" y1="10" y2="10"></line></svg>
-                            <span>سال <?php echo esc_html($finishYear); ?></span>
+                            <?php
+                            // SEO-35: the machine-readable date must describe the visible
+                            // "year of operation", not the post creation date.
+                            $finishYearLatin = function_exists('es_ascii_digits') ? trim(es_ascii_digits((string) $finishYear)) : trim((string) $finishYear);
+                            if (preg_match('/(1[34]\d{2})/', $finishYearLatin, $ym)) {
+                                // Jalali year -> approximate Gregorian ISO date.
+                                $jy            = (int) $ym[1];
+                                $finishYearIso = ($jy + 621) . '-01-01';
+                            } elseif (preg_match('/(19|20)\d{2}/', $finishYearLatin, $gm)) {
+                                $finishYearIso = $gm[0] . '-01-01';
+                            } else {
+                                $finishYearIso = (string) get_the_date('Y-01-01', $projectId);
+                            }
+                            ?>
+                            <time datetime="<?php echo esc_attr($finishYearIso); ?>">سال <?php echo esc_html($finishYear); ?></time>
                         </span>
 
                         <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1 font-mono text-[11.5px] font-bold text-slate-500 shadow-2xs">
@@ -230,7 +285,20 @@ while (have_posts()) :
                 <div>
                     <div class="group relative overflow-hidden rounded-[2rem] border border-emerald-100/90 bg-slate-900 shadow-[0_20px_50px_-20px_rgba(5,150,105,0.3)]">
                         <div class="aspect-[16/11] w-full overflow-hidden">
-                            <img src="<?php echo esc_url($mainImgUrl); ?>" alt="<?php the_title_attribute(); ?>" class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
+                            <?php
+                            echo es_render_image(
+                                $mainImgId,
+                                $mainImgUrl,
+                                'large',
+                                [
+                                    'alt'           => $mainImgAlt,
+                                    'loading'       => 'eager',
+                                    'fetchpriority' => 'high',
+                                    'decoding'      => 'async',
+                                    'class'         => 'h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105',
+                                ]
+                            );
+                            ?>
                         </div>
                         <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent"></div>
                         <span class="absolute bottom-4 right-4 rounded-full bg-white/95 px-4 py-1.5 text-[11px] font-black text-emerald-800 shadow-md backdrop-blur">
@@ -304,9 +372,22 @@ while (have_posts()) :
 
                 <?php if (!function_exists('es_is_on') || es_is_on('spr_gallery_enabled', true)) : ?>
                 <!-- 1. Gallery Slider with Expand & Thumbnails (#gallery) -->
-                <div id="gallery" class="scroll-mt-28">
+                <div id="gallery" class="scroll-mt-28" data-gallery-urls="<?php echo esc_attr(wp_json_encode(array_values($galleryUrls))); ?>">
                     <div class="group relative overflow-hidden rounded-[1.75rem] border border-emerald-100 shadow-lg bg-slate-900">
-                        <img id="es-proj-main-img" src="<?php echo esc_url($mainImgUrl); ?>" alt="<?php the_title_attribute(); ?>" class="h-72 w-full cursor-zoom-in object-cover sm:h-96 lg:h-[28rem] transition-transform duration-500 hover:scale-105" />
+                        <?php
+                        echo es_render_image(
+                            $mainImgId,
+                            $mainImgUrl,
+                            'large',
+                            [
+                                'id'       => 'es-proj-main-img',
+                                'alt'      => $mainImgAlt,
+                                'loading'  => 'lazy',
+                                'decoding' => 'async',
+                                'class'    => 'h-72 w-full cursor-zoom-in object-cover sm:h-96 lg:h-[28rem] transition-transform duration-500 hover:scale-105',
+                            ]
+                        );
+                        ?>
                         
                         <span class="pointer-events-none absolute right-5 top-5 rounded-full bg-emerald-950/80 px-4 py-2 text-[12px] font-bold text-emerald-100 backdrop-blur-md">
                             <?php echo esc_html($typeName); ?>
@@ -331,11 +412,22 @@ while (have_posts()) :
                         </span>
                     </div>
 
-                    <?php if (count($galleryUrls) > 1) : ?>
+                    <?php if (count($galleryItems) > 1) : ?>
                         <div class="mt-4 grid grid-cols-4 gap-3 sm:grid-cols-5 lg:grid-cols-6">
-                            <?php foreach ($galleryUrls as $idx => $gUrl) : ?>
-                                <button type="button" class="relative h-16 sm:h-20 overflow-hidden rounded-xl border-2 transition-all duration-300 cursor-pointer es-proj-thumb-btn <?php echo ($idx === 0) ? 'border-emerald-500 shadow-[0_4px_16px_-4px_rgba(5,150,105,.45)]' : 'border-transparent opacity-65 hover:opacity-100'; ?>" data-img-url="<?php echo esc_url($gUrl); ?>" data-index="<?php echo (int) $idx; ?>" aria-label="تصویر <?php echo ($idx + 1); ?>">
-                                    <img src="<?php echo esc_url($gUrl); ?>" alt="<?php the_title_attribute(); ?>" class="h-full w-full object-cover" loading="lazy" />
+                            <?php foreach ($galleryItems as $idx => $gItem) : ?>
+                                <button type="button" class="relative h-16 sm:h-20 overflow-hidden rounded-xl border-2 transition-all duration-300 cursor-pointer es-proj-thumb-btn <?php echo ($idx === 0) ? 'border-emerald-500 shadow-[0_4px_16px_-4px_rgba(5,150,105,.45)]' : 'border-transparent opacity-65 hover:opacity-100'; ?>" data-img-url="<?php echo esc_url($gItem['url']); ?>" data-index="<?php echo (int) $idx; ?>" aria-label="تصویر <?php echo ($idx + 1); ?>">
+                                    <?php
+                                    echo es_render_image(
+                                        (int) $gItem['id'],
+                                        $gItem['thumb'],
+                                        'medium',
+                                        [
+                                            'alt'     => $gItem['alt'],
+                                            'loading' => 'lazy',
+                                            'class'   => 'h-full w-full object-cover',
+                                        ]
+                                    );
+                                    ?>
                                     <?php if ($idx === 0) : ?>
                                         <span class="absolute inset-0 ring-1 ring-inset ring-emerald-400/50"></span>
                                     <?php endif; ?>
@@ -357,13 +449,8 @@ while (have_posts()) :
                         $content = get_the_content();
                         if (!empty(trim($content))) {
                             the_content();
-                        } else {
-                            echo '<p>' . sprintf(
-                                esc_html__('پروژه %s با استفاده از مدرن‌ترین تجهیزات نورپردازی پیکسلی و استانداردهای عایق‌بندی تزریق مستقیم در %s نصب و راه‌اندازی شد. کلیه مراحل از طراحی کانسپت سه‌بعدی تا محاسبات سازه، برنامه‌نویسی افکت‌ها و تحویل نهایی توسط متخصصین شرکت عرفان صنعت اصفهان به انجام رسیده است.', 'erfansanat'),
-                                esc_html(get_the_title()),
-                                esc_html($cityName)
-                            ) . '</p>';
-                            echo '<p>' . esc_html__('این سازه با کنترل هوشمند آنلاین، قابلیت اجرای ده‌ها سناریوی حرکتی فول‌کالر، هماهنگی با موسیقی و تقویم مناسبتی را دارا بوده و به یکی از نمادهای درخشان شهری بدل شده است.', 'erfansanat') . '</p>';
+                        } elseif ($leadText !== '') {
+                            echo '<p>' . esc_html($leadText) . '</p>';
                         }
                         ?>
                     </div>
@@ -373,10 +460,10 @@ while (have_posts()) :
                 <!-- 3. Technical Specifications Card -->
                 <div class="overflow-hidden rounded-3xl border border-emerald-100 bg-white shadow-xs">
                     <div class="border-b border-emerald-100 bg-emerald-50/70 px-7 py-5">
-                        <h3 class="flex items-center gap-2.5 text-lg font-extrabold text-slate-900">
+                        <h2 class="flex items-center gap-2.5 text-lg font-extrabold text-slate-900">
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-emerald-700"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="m9 15 2 2 4-4"></path></svg>
                             <span><?php echo esc_html($specsTableTitle); ?></span>
-                        </h3>
+                        </h2>
                         <p class="mt-1 text-[12.5px] text-slate-500">
                             <?php esc_html_e('اطلاعات ثبتی، مشخصات اجرایی و استانداردهای فنی پیاده‌سازی‌شده', 'erfansanat'); ?>
                         </p>
@@ -432,7 +519,7 @@ while (have_posts()) :
                                 </span>
                                 <div>
                                     <span class="block text-[11.5px] font-bold text-slate-400"><?php esc_html_e('استاندارد محافظت فیزیکی', 'erfansanat'); ?></span>
-                                    <span class="font-mono text-[13.5px] font-extrabold text-emerald-800">IP68 (مقاوم در برابر آب و گردوغبار)</span>
+                                    <span class="font-mono text-[13.5px] font-extrabold text-emerald-800"><?php echo esc_html($projectIpRating); ?></span>
                                 </div>
                             </div>
 
@@ -452,7 +539,7 @@ while (have_posts()) :
                                 </span>
                                 <div>
                                     <span class="block text-[11.5px] font-bold text-slate-400"><?php esc_html_e('سیستم کنترل و پردازش', 'erfansanat'); ?></span>
-                                    <span class="text-[13.5px] font-extrabold text-slate-800">کنترل آنلاین سناریومحور با نرم‌افزار اختصاصی</span>
+                                    <span class="text-[13.5px] font-extrabold text-slate-800"><?php echo esc_html($projectControlSys); ?></span>
                                 </div>
                             </div>
 
@@ -473,10 +560,10 @@ while (have_posts()) :
                 <?php if (!function_exists('es_is_on') || es_is_on('spr_highlights_enabled', true)) : ?>
                 <!-- 4. Key Highlights & Achievements Card -->
                 <div class="rounded-3xl border border-emerald-100 bg-emerald-50/50 p-7 lg:p-8">
-                    <h3 class="mb-5 flex items-center gap-2.5 text-lg font-extrabold text-slate-900">
+                    <h2 class="mb-5 flex items-center gap-2.5 text-lg font-extrabold text-slate-900">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-emerald-600"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"></path></svg>
                         <span><?php esc_html_e('ویژگی‌های برجسته و دستاوردهای پروژه', 'erfansanat'); ?></span>
-                    </h3>
+                    </h2>
                     <ul class="grid gap-3.5 sm:grid-cols-2">
                         <li class="flex items-start gap-3 rounded-xl bg-white p-4 shadow-2xs">
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mt-1 h-5 w-5 shrink-0 text-emerald-600"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>
@@ -538,10 +625,10 @@ while (have_posts()) :
                 ?>
                     <div id="used-products" class="scroll-mt-28 space-y-6">
                         <div class="flex items-center justify-between">
-                            <h3 class="flex items-center gap-2.5 text-xl font-extrabold text-slate-900">
+                            <h2 class="flex items-center gap-2.5 text-xl font-extrabold text-slate-900">
                                 <span class="h-6 w-1 rounded-full bg-emerald-600"></span>
                                 <?php echo esc_html($usedProductsTitle); ?>
-                            </h3>
+                            </h2>
                             <span class="text-xs font-bold text-slate-400"><?php printf(esc_html__('%d محصول برگزیده', 'erfansanat'), $usedProdCount); ?></span>
                         </div>
 
@@ -584,9 +671,9 @@ while (have_posts()) :
                             <span class="grid h-8 w-8 place-items-center rounded-xl border border-emerald-200/60 bg-emerald-50 text-emerald-700">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" x2="8" y1="13" y2="13"></line><line x1="16" x2="8" y1="17" y2="17"></line><line x1="10" x2="8" y1="9" y2="9"></line></svg>
                             </span>
-                            <h4 class="text-[15.5px] font-black text-slate-900">
+                            <h2 class="text-[15.5px] font-black text-slate-900">
                                 <?php esc_html_e('خلاصه پروژه', 'erfansanat'); ?>
-                            </h4>
+                            </h2>
                         </div>
                         <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold text-emerald-700 ring-1 ring-inset ring-emerald-500/20">
                             <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
@@ -648,9 +735,9 @@ while (have_posts()) :
                         <span><?php esc_html_e('مشاوره و طراحی رایگان', 'erfansanat'); ?></span>
                     </div>
 
-                    <h4 class="relative text-lg font-black tracking-tight text-white">
+                    <h2 class="relative text-lg font-black tracking-tight text-white">
                         <?php esc_html_e('پروژه مشابهی در ذهن دارید؟', 'erfansanat'); ?>
-                    </h4>
+                    </h2>
                     <p class="relative mt-2 text-[13px] leading-6 text-white/80">
                         <?php esc_html_e('کارشناسان فنی عرفان صنعت آماده مشاوره رایگان، بازدید از محل پروژه و ارائه طرح سه‌بعدی اختصاصی هستند.', 'erfansanat'); ?>
                     </p>
@@ -745,9 +832,9 @@ while (have_posts()) :
         ?>
             <div class="mt-20 border-t border-slate-200/80 pt-16">
                 <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
-                    <h3 class="text-2xl font-extrabold text-slate-900">
+                    <h2 class="text-2xl font-extrabold text-slate-900">
                         <?php esc_html_e('پروژه‌های مرتبط دیگر', 'erfansanat'); ?>
-                    </h3>
+                    </h2>
                     <a href="<?php echo esc_url(es_get_page_url('projects')); ?>" class="group flex items-center gap-2 text-sm font-bold text-emerald-700 hover:text-emerald-800">
                         <span><?php esc_html_e('مشاهده آرشیو کامل پروژه‌ها', 'erfansanat'); ?></span>
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 transition-transform group-hover:-translate-x-1"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
@@ -785,223 +872,11 @@ while (have_posts()) :
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6"><path d="m15 18-6-6 6-6"/></svg>
         </button>
         <div class="relative z-10 max-h-[85vh] max-w-[90vw] p-2">
-            <img id="ese-lightbox-img" src="" alt="<?php the_title_attribute(); ?>" class="ese-lightbox-stage-img max-h-[85vh] max-w-full rounded-2xl object-contain shadow-2xl" />
+            <img id="ese-lightbox-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="<?php echo esc_attr($mainImgAlt); ?>" class="ese-lightbox-stage-img max-h-[85vh] max-w-full rounded-2xl object-contain shadow-2xl" />
         </div>
         <div class="absolute bottom-5 inset-x-0 z-20 text-center font-mono text-sm font-bold text-white/80 ese-lightbox-counter"></div>
     </div>
     <?php endif; ?>
-
-    <!-- Gallery & Slider Script -->
-    <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const galleryUrls = <?php echo json_encode(array_values($galleryUrls)); ?>;
-        let currentIndex = 0;
-
-        const mainImg = document.getElementById('es-proj-main-img');
-        const sliderCounter = document.getElementById('ese-slider-counter');
-        const sliderPrev = document.getElementById('ese-slider-prev');
-        const sliderNext = document.getElementById('ese-slider-next');
-        const expandBtn = document.getElementById('ese-open-lightbox-btn');
-        const thumbBtns = document.querySelectorAll('.es-proj-thumb-btn');
-
-        const lightbox = document.getElementById('ese-lightbox');
-        const lightboxImg = document.getElementById('ese-lightbox-img');
-        const lightboxCounter = document.querySelector('.ese-lightbox-counter');
-        const closeBtn = document.querySelector('.ese-lightbox-close');
-        const overlay = document.querySelector('.ese-lightbox-overlay');
-        const prevBtn = document.querySelector('.ese-lightbox-prev');
-        const nextBtn = document.querySelector('.ese-lightbox-next');
-
-        function animateImageSwap(imgEl, nextSrc, dir) {
-            if (!imgEl || !nextSrc) return;
-            var shift = dir > 0 ? '-26px' : (dir < 0 ? '26px' : '0px');
-            var enterShift = dir > 0 ? '26px' : (dir < 0 ? '-26px' : '0px');
-            var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            if (reduceMotion) {
-                imgEl.src = nextSrc;
-                return;
-            }
-            imgEl.style.transition = 'opacity 170ms cubic-bezier(0.4, 0, 1, 1), transform 170ms cubic-bezier(0.4, 0, 1, 1), filter 170ms ease';
-            imgEl.style.opacity = '0';
-            imgEl.style.transform = 'translateX(' + shift + ') scale(0.96)';
-            imgEl.style.filter = 'blur(4px)';
-
-            clearTimeout(imgEl._esSwapTimer);
-            imgEl._esSwapTimer = setTimeout(function () {
-                imgEl.src = nextSrc;
-                imgEl.style.transition = 'none';
-                imgEl.style.transform = 'translateX(' + enterShift + ') scale(0.96)';
-                imgEl.style.filter = 'blur(4px)';
-                void imgEl.offsetWidth;
-                imgEl.style.transition = 'opacity 320ms cubic-bezier(0.22, 1, 0.36, 1), transform 340ms cubic-bezier(0.22, 1, 0.36, 1), filter 320ms ease';
-                imgEl.style.opacity = '1';
-                imgEl.style.transform = 'translateX(0) scale(1)';
-                imgEl.style.filter = 'blur(0px)';
-            }, 150);
-        }
-
-        function updateMainImage(index, dir) {
-            if (!galleryUrls.length) return;
-            currentIndex = (index + galleryUrls.length) % galleryUrls.length;
-            if (mainImg) {
-                if (typeof dir === 'number' && dir !== 0) {
-                    animateImageSwap(mainImg, galleryUrls[currentIndex], dir);
-                } else {
-                    mainImg.src = galleryUrls[currentIndex];
-                }
-            }
-            if (sliderCounter) sliderCounter.textContent = (currentIndex + 1) + ' / ' + galleryUrls.length;
-
-            thumbBtns.forEach((btn, idx) => {
-                if (idx === currentIndex) {
-                    btn.classList.add('border-emerald-500', 'shadow-[0_4px_16px_-4px_rgba(5,150,105,.45)]');
-                    btn.classList.remove('border-transparent', 'opacity-65');
-                } else {
-                    btn.classList.remove('border-emerald-500', 'shadow-[0_4px_16px_-4px_rgba(5,150,105,.45)]');
-                    btn.classList.add('border-transparent', 'opacity-65');
-                }
-            });
-        }
-
-        function updateLightbox(index, dir) {
-            if (!galleryUrls.length) return;
-            currentIndex = (index + galleryUrls.length) % galleryUrls.length;
-            if (lightboxImg) {
-                if (typeof dir === 'number' && dir !== 0) {
-                    animateImageSwap(lightboxImg, galleryUrls[currentIndex], dir);
-                } else {
-                    lightboxImg.style.opacity = '1';
-                    lightboxImg.style.transform = 'translateX(0) scale(1)';
-                    lightboxImg.style.filter = 'blur(0px)';
-                    lightboxImg.src = galleryUrls[currentIndex];
-                }
-            }
-            if (lightboxCounter) lightboxCounter.textContent = (currentIndex + 1) + ' از ' + galleryUrls.length;
-            updateMainImage(currentIndex, 0);
-        }
-
-        function openLightbox(index) {
-            if (!lightbox) return;
-            updateLightbox(index, 0);
-            lightbox.classList.remove('hidden');
-            lightbox.classList.add('flex');
-            document.body.style.overflow = 'hidden';
-        }
-
-        function closeLightbox() {
-            if (!lightbox) return;
-            lightbox.classList.remove('flex');
-            lightbox.classList.add('hidden');
-            document.body.style.overflow = '';
-        }
-
-        if (sliderPrev) {
-            sliderPrev.addEventListener('click', (e) => {
-                e.stopPropagation();
-                updateMainImage(currentIndex - 1, -1);
-            });
-        }
-        if (sliderNext) {
-            sliderNext.addEventListener('click', (e) => {
-                e.stopPropagation();
-                updateMainImage(currentIndex + 1, 1);
-            });
-        }
-
-        if (mainImg) {
-            mainImg.addEventListener('click', function() {
-                openLightbox(currentIndex);
-            });
-        }
-
-        if (expandBtn) {
-            expandBtn.addEventListener('click', function(e) {
-                e.stopPropagation();
-                openLightbox(currentIndex);
-            });
-        }
-
-        thumbBtns.forEach((btn, idx) => {
-            btn.addEventListener('click', function() {
-                var dir = idx > currentIndex ? 1 : (idx < currentIndex ? -1 : 0);
-                updateMainImage(idx, dir);
-            });
-        });
-
-        if (closeBtn) closeBtn.addEventListener('click', closeLightbox);
-        if (overlay) overlay.addEventListener('click', closeLightbox);
-        if (prevBtn) prevBtn.addEventListener('click', () => updateLightbox(currentIndex - 1, -1));
-        if (nextBtn) nextBtn.addEventListener('click', () => updateLightbox(currentIndex + 1, 1));
-
-        document.addEventListener('keydown', function(e) {
-            if (!lightbox || lightbox.classList.contains('hidden')) return;
-            if (e.key === 'Escape') closeLightbox();
-            if (e.key === 'ArrowRight' || e.key === 'ArrowUp') updateLightbox(currentIndex - 1, -1);
-            if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') updateLightbox(currentIndex + 1, 1);
-        });
-
-        // Sidebar Single-Row Auto-Sliding Features (5 items)
-        const featureSlider = document.getElementById('ese-sidebar-feature-slider');
-        if (featureSlider) {
-            const featureSlides = featureSlider.querySelectorAll('.ese-feature-slide');
-            const featureDots = featureSlider.querySelectorAll('.ese-feature-dot');
-            let currentFeatureIdx = 0;
-            let featureTimer = null;
-
-            function showFeatureSlide(idx) {
-                if (!featureSlides.length) return;
-                currentFeatureIdx = (idx + featureSlides.length) % featureSlides.length;
-
-                featureSlides.forEach((slide, i) => {
-                    if (i === currentFeatureIdx) {
-                        slide.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none', 'z-0');
-                        slide.classList.add('opacity-100', 'translate-y-0', 'z-10');
-                    } else {
-                        slide.classList.remove('opacity-100', 'translate-y-0', 'z-10');
-                        slide.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none', 'z-0');
-                    }
-                });
-
-                featureDots.forEach((dot, i) => {
-                    if (i === currentFeatureIdx) {
-                        dot.classList.remove('w-1.5', 'bg-slate-300');
-                        dot.classList.add('w-4', 'bg-emerald-600');
-                    } else {
-                        dot.classList.remove('w-4', 'bg-emerald-600');
-                        dot.classList.add('w-1.5', 'bg-slate-300');
-                    }
-                });
-            }
-
-            function startFeatureAutoSlide() {
-                stopFeatureAutoSlide();
-                featureTimer = setInterval(() => {
-                    showFeatureSlide(currentFeatureIdx + 1);
-                }, 3500);
-            }
-
-            function stopFeatureAutoSlide() {
-                if (featureTimer) {
-                    clearInterval(featureTimer);
-                    featureTimer = null;
-                }
-            }
-
-            featureDots.forEach((dot) => {
-                dot.addEventListener('click', function() {
-                    const targetIdx = parseInt(this.getAttribute('data-target-index') || '0', 10);
-                    showFeatureSlide(targetIdx);
-                    startFeatureAutoSlide();
-                });
-            });
-
-            featureSlider.addEventListener('mouseenter', stopFeatureAutoSlide);
-            featureSlider.addEventListener('mouseleave', startFeatureAutoSlide);
-
-            startFeatureAutoSlide();
-        }
-    });
-    </script>
 
 </main>
 

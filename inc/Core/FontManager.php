@@ -193,7 +193,7 @@ class FontManager {
 
     /**
      * Resolve a portable font path (or legacy theme font URL) into a valid runtime URL
-     * with filemtime cache-busting when local file exists.
+     * with deterministic content-hash cache-busting when local file exists.
      */
     public static function resolveFontUrl(string $storedPath): string {
         $portable = self::toPortableFontPath($storedPath);
@@ -215,7 +215,9 @@ class FontManager {
                 : (defined('ERFAN_SANAT_URI') ? ERFAN_SANAT_URI . '/' . $portable : $portable);
 
             if ($fullPath !== '' && file_exists($fullPath)) {
-                $ver = (string) filemtime($fullPath);
+                $ver = function_exists('es_asset_version')
+                    ? es_asset_version($fullPath)
+                    : (substr((string) @md5_file($fullPath), 0, 10) ?: '1');
                 return function_exists('add_query_arg') ? add_query_arg('v', $ver, $url) : ($url . '?v=' . $ver);
             }
             return $url;
@@ -229,7 +231,9 @@ class FontManager {
             $fullPath  = $baseDir . '/' . $rel;
             $url       = $baseUrl . '/' . $rel;
             if ($baseDir !== '' && file_exists($fullPath)) {
-                $ver = (string) filemtime($fullPath);
+                $ver = function_exists('es_asset_version')
+                    ? es_asset_version($fullPath)
+                    : (substr((string) @md5_file($fullPath), 0, 10) ?: '1');
                 return function_exists('add_query_arg') ? add_query_arg('v', $ver, $url) : ($url . '?v=' . $ver);
             }
             return $url;
@@ -313,16 +317,27 @@ class FontManager {
     }
 
     /**
-     * Ensure custom fonts base directory and security files exist.
+     * Ensure custom fonts live outside the theme directory so theme updates
+     * cannot remove them. The dedicated directory stays protected from PHP
+     * execution, and only validated font files are stored there.
      */
     public static function ensureCustomFontsDirectory(): string {
-        $baseDir = (defined('ERFAN_SANAT_DIR') ? ERFAN_SANAT_DIR : dirname(__DIR__, 2)) . '/assets/fonts/custom';
+        $uploadDir = function_exists('wp_upload_dir') ? wp_upload_dir() : [];
+        $baseDir   = rtrim((string) ($uploadDir['basedir'] ?? ''), '/\\') . '/ese-fonts';
+        if ($baseDir === '/ese-fonts' || $baseDir === 'ese-fonts') {
+            return '';
+        }
+
         if (!is_dir($baseDir)) {
             if (function_exists('wp_mkdir_p')) {
                 wp_mkdir_p($baseDir);
             } else {
                 @mkdir($baseDir, 0755, true);
             }
+        }
+
+        if (!is_dir($baseDir) || !is_writable($baseDir)) {
+            return '';
         }
 
         $indexFile = $baseDir . '/index.php';
@@ -379,6 +394,12 @@ class FontManager {
         }
 
         $baseDir = self::ensureCustomFontsDirectory();
+        if ($baseDir === '') {
+            return [
+                'success' => false,
+                'message' => 'پوشه پایدار فونت‌ها در uploads در دسترس نیست.',
+            ];
+        }
         $fontDir = $baseDir . '/' . $slug;
         if (!is_dir($fontDir)) {
             if (function_exists('wp_mkdir_p')) {
@@ -407,6 +428,22 @@ class FontManager {
         }
 
         if (!empty($errors)) {
+            // Roll back every file moved by this upload request; a partially
+            // failed multi-format upload must not leave orphaned files (FNT-02).
+            foreach ($savedFiles as $formats) {
+                foreach ((array) $formats as $relativePath) {
+                    $portable = self::toPortableFontPath((string) $relativePath);
+                    if (str_starts_with($portable, 'uploads/ese-fonts/' . $slug . '/')) {
+                        $uploadDir = wp_upload_dir();
+                        $root      = realpath(rtrim((string) ($uploadDir['basedir'] ?? ''), '/\\') . '/ese-fonts');
+                        $target    = $root !== false ? realpath($root . '/' . $slug . '/' . basename($portable)) : false;
+                        if ($target !== false && str_starts_with($target, $root . DIRECTORY_SEPARATOR) && is_file($target)) {
+                            @unlink($target);
+                        }
+                    }
+                }
+            }
+
             return [
                 'success' => false,
                 'message' => implode(' ', $errors),
@@ -472,7 +509,7 @@ class FontManager {
 
         return [
             'success' => true,
-            'message' => sprintf('فونت «%s» با موفقیت در پوشه قالب ذخیره و فعال شد.', $label),
+            'message' => sprintf('فونت «%s» با موفقیت در uploads ذخیره و فعال شد.', $label),
             'font'    => $savedEntry,
         ];
     }
@@ -536,7 +573,7 @@ class FontManager {
                 continue;
             }
 
-            $saved[$ext] = 'assets/fonts/custom/' . $slug . '/' . $destFilename;
+            $saved[$ext] = 'uploads/ese-fonts/' . $slug . '/' . $destFilename;
         }
 
         return $saved;
@@ -569,22 +606,37 @@ class FontManager {
             return ['success' => false, 'message' => 'فونت مورد نظر یافت نشد.'];
         }
 
-        // Delete files inside assets/fonts/custom/{slug} safely using realpath containment check
-        $baseDir = realpath((defined('ERFAN_SANAT_DIR') ? ERFAN_SANAT_DIR : dirname(__DIR__, 2)) . '/assets/fonts/custom');
-        if ($baseDir !== false) {
-            $targetDir = realpath($baseDir . '/' . $cleanSlug);
-            if ($targetDir !== false && str_starts_with($targetDir, $baseDir . DIRECTORY_SEPARATOR)) {
-                $entries = glob($targetDir . '/*') ?: [];
-                foreach ($entries as $entry) {
-                    if (is_file($entry)) {
-                        @unlink($entry);
-                    }
-                }
-                @rmdir($targetDir);
+        // Delete only the dedicated slug folder, with canonical containment checks,
+        // from both the durable uploads location and the legacy theme path (FNT-04).
+        $fontRoots = [];
+        if (function_exists('wp_upload_dir')) {
+            $uploadDir = wp_upload_dir();
+            $fontRoots[] = rtrim((string) ($uploadDir['basedir'] ?? ''), '/\\') . '/ese-fonts';
+        }
+        $fontRoots[] = (defined('ERFAN_SANAT_DIR') ? ERFAN_SANAT_DIR : dirname(__DIR__, 2)) . '/assets/fonts/custom';
+
+        foreach ($fontRoots as $fontRoot) {
+            $baseDir = realpath($fontRoot);
+            if ($baseDir === false) {
+                continue;
             }
+
+            $targetDir = realpath($baseDir . '/' . $cleanSlug);
+            if ($targetDir === false || !str_starts_with($targetDir, $baseDir . DIRECTORY_SEPARATOR)) {
+                continue;
+            }
+
+            $entries = glob($targetDir . '/*') ?: [];
+            foreach ($entries as $entry) {
+                if (is_file($entry) && !is_link($entry)) {
+                    @unlink($entry);
+                }
+            }
+            @rmdir($targetDir);
         }
 
         self::persistCustomFonts($remaining);
+        self::resetDeletedFontReferences($existing, $cleanSlug);
 
         return [
             'success' => true,
@@ -593,7 +645,46 @@ class FontManager {
     }
 
     /**
-     * Persist custom fonts list into ese_theme_options and flush caches.
+     * Reset stored typography references to a removed custom family (FNT-04).
+     *
+     * The runtime sanitizer already falls back safely; updating these values
+     * also prevents the options UI from pointing at a font that no longer exists.
+     *
+     * @param array<int, array<string, mixed>> $fonts
+     */
+    protected static function resetDeletedFontReferences(array $fonts, string $slug): void {
+        if (!function_exists('es_opt') || !function_exists('es_set_option') || !class_exists('\\ErfanSanat\\Theme\\Admin\\OptionsSchema')) {
+            return;
+        }
+
+        $deletedFamilies = [];
+        foreach ($fonts as $font) {
+            if (($font['slug'] ?? '') === $slug) {
+                $deletedFamilies[] = strtolower((string) ($font['family'] ?? ''));
+                break;
+            }
+        }
+        if ($deletedFamilies === []) {
+            return;
+        }
+
+        $defaults = \ErfanSanat\Theme\Admin\OptionsSchema::getDefaults();
+        foreach ($defaults as $key => $default) {
+            if (!str_ends_with((string) $key, '_font_family')) {
+                continue;
+            }
+
+            $current = (string) es_opt((string) $key, '');
+            if (!in_array(strtolower($current), $deletedFamilies, true)) {
+                continue;
+            }
+
+            es_set_option((string) $key, (string) $default);
+        }
+    }
+
+    /**
+     * Persist custom_fonts list into ese_theme_options and flush caches.
      *
      * @param array<int, array<string, mixed>> $fonts
      */
@@ -799,11 +890,36 @@ class FontManager {
                 $css .= "  font-weight: {$weightCss};\n";
                 $css .= "  font-style: normal;\n";
                 $css .= "  font-display: {$display};\n";
+                // FNT-03: an optional unicode-range avoids downloading a large
+                // uploaded family for glyphs it does not contain.
+                $range = self::sanitizeUnicodeRange((string) ($font['unicode_range'] ?? ''));
+                if ($range !== '') {
+                    $css .= "  unicode-range: {$range};\n";
+                }
                 $css .= "}\n";
             }
         }
 
         return $css;
+    }
+
+    /**
+     * Validate an optional CSS unicode-range value (FNT-03).
+     */
+    public static function sanitizeUnicodeRange(string $range): string {
+        $range = trim($range);
+        if ($range === '' || strlen($range) > 512) {
+            return '';
+        }
+
+        $parts = array_map('trim', explode(',', $range));
+        foreach ($parts as $part) {
+            if (!preg_match('/^(U\+[0-9A-Fa-f?]{1,6}(-[0-9A-Fa-f]{1,6})?)$/i', $part)) {
+                return '';
+            }
+        }
+
+        return implode(', ', $parts);
     }
 
     /**
@@ -1022,20 +1138,22 @@ class FontManager {
     public static function buildAdminTypographyCss(?array $options = null): string {
         $adminScope = (string) self::opt('admin_font_scope', 'all_admin', $options);
         $adminFont  = self::sanitizeFontFamilyValue((string) self::opt('admin_font_family', 'Vazirmatn', $options), false, $options);
+        $css        = self::buildCustomFontFacesCss($options);
 
-        $css = self::buildCustomFontFacesCss($options);
-
-        if ($adminFont !== 'Vazirmatn' && $adminScope !== 'none') {
-            $stack = self::resolveFontStack($adminFont);
-            $css  .= ":root { --es-admin-font: {$stack}; }\n";
-
-            if ($adminScope === 'all_admin') {
-                $css .= "body.wp-admin, body.wp-admin #wpwrap, body.wp-admin #adminmenu, body.wp-admin #adminmenu a, body.wp-admin #wpadminbar, #es-theme-options-wrap, #es-theme-options-wrap h1, #es-theme-options-wrap h2, #es-theme-options-wrap h3, .es-options-header__title h1, .es-panel__title { font-family: {$stack}; }\n";
-            } else {
-                $css .= "#es-theme-options-wrap, #es-theme-options-wrap h1, #es-theme-options-wrap h2, #es-theme-options-wrap h3, .es-options-header__title h1, .es-panel__title { font-family: {$stack}; }\n";
-            }
-            $css .= ".dashicons, .dashicons-before::before { font-family: dashicons !important; }\n";
+        if (!in_array($adminScope, ['all_admin', 'theme_only', 'none'], true)) {
+            $adminScope = 'all_admin';
         }
+
+        $stack = $adminScope === 'none'
+            ? self::SYSTEM_FONT_STACK
+            : self::resolveFontStack($adminFont);
+
+        if ($adminScope === 'all_admin') {
+            $css .= "body.wp-admin, body.wp-admin #wpwrap, body.wp-admin #adminmenu, body.wp-admin #adminmenu a, body.wp-admin #adminmenu .wp-submenu a, body.wp-admin #wpadminbar, #es-theme-options-wrap, #es-visual-studio-wrap { --es-admin-font: {$stack}; font-family: {$stack} !important; }\n";
+        } else {
+            $css .= "#es-theme-options-wrap, #es-visual-studio-wrap { --es-admin-font: {$stack}; font-family: {$stack} !important; }\n";
+        }
+        $css .= ".dashicons, .dashicons-before::before { font-family: dashicons !important; }\n";
 
         return $css;
     }
@@ -1126,9 +1244,12 @@ class FontManager {
             $font = $available[$fontKey];
 
             if ($fontKey === 'Vazirmatn') {
-                $urls[] = self::resolveFontUrl('assets/fonts/vazirmatn-arabic.woff2');
+                $baseUri = function_exists('get_theme_file_uri')
+                    ? get_theme_file_uri('assets/fonts/')
+                    : (defined('ERFAN_SANAT_URI') ? rtrim(ERFAN_SANAT_URI, '/') . '/assets/fonts/' : 'assets/fonts/');
+                $urls[] = rtrim($baseUri, '/') . '/vazirmatn-arabic.woff2';
                 if ($preloadLatin) {
-                    $urls[] = self::resolveFontUrl('assets/fonts/vazirmatn-latin.woff2');
+                    $urls[] = rtrim($baseUri, '/') . '/vazirmatn-latin.woff2';
                 }
                 continue;
             }

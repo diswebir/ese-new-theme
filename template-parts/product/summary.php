@@ -14,19 +14,18 @@ $product   = function_exists('wc_get_product') ? wc_get_product($productId) : nu
 
 $englishTitle = get_post_meta($productId, 'english_titl', true);
 $subtitle     = get_post_meta($productId, 'zireonvan', true);
-$trueSale     = get_post_meta($productId, 'true_sale', true);
-// Admin saves 'true'/'false'; legacy data may store '1'/'0'; treat both as truthy.
-if ($trueSale === '') {
-    $trueSale = 'true';
-}
-$isTrueSale = ($trueSale === 'true' || $trueSale === '1');
+$trueSale     = (string) get_post_meta($productId, 'true_sale', true);
+// Single source of truth: explicit on/off, otherwise WooCommerce purchasability.
+$isTrueSale = class_exists(\ErfanSanat\Theme\Admin\ProductMetaboxes::class)
+    ? \ErfanSanat\Theme\Admin\ProductMetaboxes::isSaleEnabled($productId)
+    : ($trueSale === '' || $trueSale === 'true' || $trueSale === '1');
 $beforeSale   = get_post_meta($productId, 'before-sale-c', true);
 $featuresTitle = function_exists('es_opt') ? es_opt('spd_features', 'ویژگی‌های کلیدی و مزیت‌های رقابتی') : 'ویژگی‌های کلیدی و مزیت‌های رقابتی';
 
 $sku        = $product ? $product->get_sku() : '';
 $officialId = get_post_meta($productId, 'product_id', true) ?: ($sku ?: 'ESE-' . $productId);
 
-$phoneSales = function_exists('es_option') ? es_option('phone_sales', '031-91091011') : '031-91091011';
+$phoneSales = function_exists('es_option') ? es_option('phone_sales', '۰۹۱۳۷۹۷۶۹۱۵') : '۰۹۱۳۷۹۷۶۹۱۵';
 $phoneClean = function_exists('es_clean_phone') ? es_clean_phone($phoneSales) : preg_replace('/[^0-9+]/', '', $phoneSales);
 
 // Real WooCommerce rating data
@@ -80,7 +79,7 @@ $cartUrl             = function_exists('wc_get_cart_url') ? wc_get_cart_url() : 
         </div>
 
         <!-- Open Spotlight Price Stage -->
-        <?php if ($product && $product->get_price_html()) : ?>
+        <?php if ($product && !$hidePrices && $isOnlinePurchasable && $product->get_price_html()) : ?>
             <div class="ese-pdp-price-stage">
                 <div class="ese-pdp-price-meta">
                     <?php if ($discountDisplay !== '') : ?>
@@ -89,16 +88,24 @@ $cartUrl             = function_exists('wc_get_cart_url') ? wc_get_cart_url() : 
                         <span class="ese-pdp-price-kicker">قیمت و شرایط فروش</span>
                     <?php endif; ?>
 
-                    <?php if (!$hidePrices) : ?>
-                        <span class="ese-pdp-factory-seal">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
-                            <span>قیمت مصوب کارخانه</span>
-                        </span>
-                    <?php endif; ?>
+                    <span class="ese-pdp-factory-seal">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+                        <span>قیمت مصوب کارخانه</span>
+                    </span>
                 </div>
 
                 <div class="ese-pdp-hero-price">
                     <?php echo $product->get_price_html(); ?>
+                </div>
+            </div>
+        <?php elseif ($product && !$hidePrices && !$isOnlinePurchasable) : ?>
+            <?php /* SEO-06: an inquiry product must not show a price the schema cannot back. */ ?>
+            <div class="ese-pdp-price-stage ese-pdp-price-stage--inquiry">
+                <div class="ese-pdp-price-meta">
+                    <span class="ese-pdp-price-kicker">شرایط فروش</span>
+                </div>
+                <div class="ese-pdp-hero-price ese-pdp-inquiry-price">
+                    <span>قیمت این محصول پس از استعلام اعلام می‌شود</span>
                 </div>
             </div>
         <?php endif; ?>

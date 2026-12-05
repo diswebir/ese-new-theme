@@ -1,7 +1,7 @@
 <?php
 /**
  * SEO & Schema Manager Module.
- * Generates lightweight, compliant JSON-LD structured data for Google & SEOPress.
+ * Generates lightweight, Google-compliant JSON-LD structured data when no external SEO plugin is active.
  *
  * @package ErfanSanat\Theme\SEO
  */
@@ -53,13 +53,17 @@ class SchemaManager {
             return;
         }
 
-        // Never emit JSON-LD schemas on 404 or search pages
-        if (is_404() || is_search()) {
+        // Never emit JSON-LD schemas on 404, search, or WooCommerce transactional pages
+        if (is_404()
+            || is_search()
+            || (function_exists('is_cart') && is_cart())
+            || (function_exists('is_checkout') && is_checkout())
+            || (function_exists('is_account_page') && is_account_page())) {
             return;
         }
 
-        // Prevent duplicate Product JSON-LD with WooCommerce core WC_Structured_Data
-        if (function_exists('is_product') && is_product()) {
+        // Prevent duplicate WooCommerce WC_Structured_Data on all WooCommerce pages (shop, category, product)
+        if (function_exists('is_woocommerce') && is_woocommerce()) {
             if (function_exists('WC') && WC() && isset(WC()->structured_data)) {
                 remove_action('wp_footer', [WC()->structured_data, 'output_structured_data'], 10);
             }
@@ -73,12 +77,10 @@ class SchemaManager {
             $graph[] = $orgSchema;
         }
 
-        // 2. Website & SearchAction Schema (homepage only)
-        if (is_front_page()) {
-            $webSchema = $this->getWebsiteSchema();
-            if ($webSchema) {
-                $graph[] = $webSchema;
-            }
+        // 2. Website & SearchAction Schema (all indexable pages so #website @id references always resolve)
+        $webSchema = $this->getWebsiteSchema();
+        if ($webSchema) {
+            $graph[] = $webSchema;
         }
 
         // 3. BreadcrumbList Schema on all pages except front page
@@ -97,15 +99,11 @@ class SchemaManager {
             }
         }
 
-        // 5. Article Schema & Google-compliant AggregateRating (CreativeWorkSeries) on Single Post
+        // 5. Article Schema on Single Post (no CreativeWorkSeries rating spam)
         if (is_singular('post')) {
             $articleSchema = $this->getArticleSchema();
             if ($articleSchema) {
                 $graph[] = $articleSchema;
-            }
-            $postRatingSchema = $this->getPostRatingSchema();
-            if ($postRatingSchema) {
-                $graph[] = $postRatingSchema;
             }
         }
 
@@ -126,6 +124,33 @@ class SchemaManager {
         // 8. ContactPage Schema on Contact template
         if (is_page_template(['page-templates/contact.php', 'page-templates/page-contact.php']) || is_page('contact')) {
             $graph[] = $this->getContactPageSchema();
+        }
+
+        // 9. AboutPage Schema on About template
+        if (is_page_template('page-templates/page-about.php') || is_page('about')) {
+            $graph[] = $this->getAboutPageSchema();
+        }
+
+        // 10. JobPosting Schemas on Recruitment template (only with a visible jobs list)
+        if ((is_page_template('page-templates/page-recruitment.php') || is_page('recruitment'))
+            && (!function_exists('es_is_on') || es_is_on('recruit_jobs_enabled', true))) {
+            foreach ($this->getJobPostingSchemas() as $jobNode) {
+                $graph[] = $jobNode;
+            }
+        }
+
+        // 11. CollectionPage Schema on Archives (Shop, Categories, Projects, Blog)
+        if (!is_front_page() && (
+            (function_exists('is_shop') && is_shop())
+            || is_post_type_archive()
+            || is_tax()
+            || is_category()
+            || is_home()
+        )) {
+            $collectionSchema = $this->getCollectionPageSchema();
+            if ($collectionSchema) {
+                $graph[] = $collectionSchema;
+            }
         }
 
         if (empty($graph)) {
@@ -149,7 +174,7 @@ class SchemaManager {
     }
 
     /**
-     * Get Organization Schema.
+     * Get Organization Schema (with raster logo + GEO entity signals).
      *
      * @return array<string, mixed>
      */
@@ -170,16 +195,43 @@ class SchemaManager {
 
         $email   = function_exists('es_option') ? (string) es_option('email_contact', 'info@erfansanat.com') : 'info@erfansanat.com';
         $address = function_exists('es_option') ? (string) es_option('address_factory', 'اصفهان، شهرک صنعتی برق و الکترونیک') : 'اصفهان، شهرک صنعتی برق و الکترونیک';
+        $desc    = function_exists('es_option') ? (string) es_option('site_tagline', '') : '';
+        if ($desc === '') {
+            $desc = 'شرکت دانش‌بنیان عرفان صنعت اصفهان؛ طراح و تولیدکننده تجهیزات نورپردازی شهری، درخت نوری هوشمند، پوینت لایت و ریسه‌های صنعتی IP68 از سال ۱۳۷۸.';
+        }
 
-        // Logo fallback: replace non-existent logo.png with ese-logo.svg or fallback image
-        $logo = function_exists('es_option') ? (string) es_option('logo_image', '') : '';
-        if ($logo === '' || str_contains($logo, 'logo.png')) {
-            $logo = function_exists('es_asset') ? es_asset('images/ese-logo.svg') : home_url('/assets/images/ese-logo.svg');
-        } elseif (!preg_match('#^https?://#i', $logo)) {
+        // Raster logo required by Google Search Central (SVG is rejected for Organization.logo)
+        $logo = function_exists('es_option') ? (string) es_option('seo_default_og_image', '') : '';
+        $logoWidth  = 1200;
+        $logoHeight = 630;
+
+        if ($logo !== '' && is_numeric($logo)) {
+            $src = wp_get_attachment_image_src((int) $logo, 'full');
+            if (is_array($src) && !empty($src[0])) {
+                $logo       = (string) $src[0];
+                $logoWidth  = max(112, (int) ($src[1] ?? 1200));
+                $logoHeight = max(112, (int) ($src[2] ?? 630));
+            } else {
+                $logo = '';
+            }
+        }
+
+        if ($logo === '') {
+            $optLogo = function_exists('es_option') ? (string) es_option('logo_image', '') : '';
+            if ($optLogo !== '' && !str_contains($optLogo, 'logo.png') && !str_ends_with(strtolower($optLogo), '.svg')) {
+                $logo = $optLogo;
+            }
+        }
+
+        if ($logo !== '' && str_ends_with(strtolower((string) strtok($logo, '?')), '.svg')) {
+            // Google rejects SVG logos; drop the node rather than substituting a photo.
+            $logo = '';
+        }
+
+        if ($logo !== '' && !preg_match('#^https?://#i', $logo)) {
             $logo = home_url('/' . ltrim($logo, '/'));
         }
 
-        // Social links (sameAs)
         $sameAs = [];
         $telegram  = function_exists('es_option') ? (string) es_option('social_telegram', '') : '';
         $instagram = function_exists('es_option') ? (string) es_option('social_instagram', '') : '';
@@ -196,18 +248,35 @@ class SchemaManager {
         }
 
         $schema = [
-            '@type' => 'Organization',
-            '@id'   => home_url('/#organization'),
-            'name'  => $name,
-            'url'   => home_url('/'),
-            'logo'  => [
+            '@type'        => 'Organization',
+            '@id'          => home_url('/#organization'),
+            'name'         => $name,
+            'url'          => home_url('/'),
+            'description'  => wp_strip_all_tags($desc),
+            'foundingDate' => '1999', // 1378 SH
+            'areaServed'   => 'IR',
+            'knowsAbout'   => [
+                'نورپردازی شهری',
+                'المان‌های نوری',
+                'درخت نوری هوشمند',
+                'پوینت لایت پیکسل',
+                'ریسه LED ضدآب IP68',
+                'والواشر نمای ساختمان',
+            ],
+        ];
+
+        // Only a genuine raster logo is published (SEO-08); no photo stand-in.
+        if ($logo !== '') {
+            $schema['logo'] = [
                 '@type'   => 'ImageObject',
                 '@id'     => home_url('/#logo'),
                 'url'     => $logo,
+                'width'   => $logoWidth,
+                'height'  => $logoHeight,
                 'caption' => $name,
-            ],
-            'image' => $logo,
-        ];
+            ];
+            $schema['image'] = $logo;
+        }
 
         if (!empty($phone)) {
             $schema['contactPoint'] = [
@@ -225,6 +294,9 @@ class SchemaManager {
 
         if (!empty($address)) {
             $postalCode = function_exists('es_option') ? trim((string) es_option('postal_code_factory', '')) : '';
+            if ($postalCode !== '' && function_exists('es_ascii_digits')) {
+                $postalCode = preg_replace('/\s+/', '', es_ascii_digits($postalCode));
+            }
             $addressNode = [
                 '@type'           => 'PostalAddress',
                 'streetAddress'   => $address,
@@ -275,6 +347,141 @@ class SchemaManager {
     }
 
     /**
+     * Get AboutPage Schema for the About Us template.
+     *
+     * @return array<string, mixed>
+     */
+    public function getAboutPageSchema(): array {
+        $url = is_singular() ? (get_permalink() ?: home_url('/about/')) : home_url('/about/');
+        $name = function_exists('es_option')
+            ? ((string) es_option('about_hero_title', '') ?: 'درباره شرکت دانش‌بنیان عرفان صنعت اصفهان')
+            : 'درباره شرکت دانش‌بنیان عرفان صنعت اصفهان';
+        $desc = function_exists('es_option')
+            ? (string) es_option('about_hero_desc', '')
+            : '';
+
+        $node = [
+            '@type'      => 'AboutPage',
+            '@id'        => trailingslashit($url) . '#webpage',
+            'url'        => $url,
+            'name'       => wp_strip_all_tags($name),
+            'isPartOf'   => ['@id' => home_url('/#website')],
+            'about'      => ['@id' => home_url('/#organization')],
+            'inLanguage' => 'fa-IR',
+        ];
+        if ($desc !== '') {
+            $node['description'] = wp_strip_all_tags($desc);
+        }
+
+        return $node;
+    }
+
+    /**
+     * Get CollectionPage Schema for Archive / Taxonomy / Shop pages.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function getCollectionPageSchema(): ?array {
+        $url = home_url('/');
+        $name = '';
+
+        if (function_exists('is_shop') && is_shop()) {
+            $shopId = function_exists('wc_get_page_id') ? wc_get_page_id('shop') : 0;
+            $url    = $shopId > 0 ? (get_permalink($shopId) ?: home_url('/shop/')) : home_url('/shop/');
+            $name   = 'فروشگاه تجهیزات نورپردازی شهری و صنعتی';
+        } elseif (is_post_type_archive('projects')) {
+            $url  = get_post_type_archive_link('projects') ?: home_url('/projects/');
+            $name = 'پروژه‌های نورپردازی شهری و صنعتی';
+        } elseif (is_tax() || is_category()) {
+            $term = get_queried_object();
+            if ($term && !is_wp_error($term)) {
+                $tLink = get_term_link($term);
+                if (!is_wp_error($tLink)) {
+                    $url = $tLink;
+                }
+                $name = $term->name;
+            }
+        } elseif (is_home()) {
+            $url  = function_exists('es_get_blog_url') ? es_get_blog_url() : home_url('/blog/');
+            $name = 'وبلاگ و مقالات تخصصی عرفان صنعت';
+        }
+
+        if ($name === '') {
+            return null;
+        }
+
+        return [
+            '@type'      => 'CollectionPage',
+            '@id'        => trailingslashit($url) . '#collection',
+            'url'        => $url,
+            'name'       => wp_strip_all_tags($name),
+            'isPartOf'   => ['@id' => home_url('/#website')],
+            'inLanguage' => 'fa-IR',
+        ];
+    }
+
+    /**
+     * Get JobPosting Schemas for the Recruitment template.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getJobPostingSchemas(): array {
+        $jobs = function_exists('es_rows') ? es_rows('recruit_jobs') : [];
+        if (empty($jobs)) {
+            $jobs = [
+                [
+                    'title' => 'مهندس الکترونیک و میکروکنترلر (R&D)',
+                    'desc'  => 'تسلط بر طراحی مدارهای دیجیتال، برنامه‌نویسی STM32 / ARM و پروتکل‌های نوری DMX512 و SPI.',
+                ],
+                [
+                    'title' => 'کارشناس فروش سازمانی و مناقصات',
+                    'desc'  => 'آشنا با سامانه تدارکات الکترونیکی دولت (ستاد)، فرآیندهای مناقصات شهرداری‌ها و روابط عمومی قوی.',
+                ],
+                [
+                    'title' => 'تکنسین مونتاژ و کنترل کیفیت (QC)',
+                    'desc'  => 'آشنا با مونتاژ بردهای الکترونیکی، آزمون‌های تست عایق IP68 و استانداردسازی صنعتی.',
+                ],
+            ];
+        }
+
+        $postedDate = is_singular() ? get_the_date('Y-m-d') : gmdate('Y-m-d');
+        $out = [];
+        foreach ($jobs as $job) {
+            $title = trim((string) ($job['title'] ?? ''));
+            $desc  = trim((string) ($job['desc'] ?? ''));
+            if ($title === '' || $desc === '') {
+                continue;
+            }
+            $out[] = [
+                '@type'              => 'JobPosting',
+                'title'              => wp_strip_all_tags($title),
+                'description'        => wp_strip_all_tags($desc),
+                'datePosted'         => $postedDate,
+                // SEO-13: Google expects validThrough on JobPosting; keep a rolling window.
+                'validThrough'       => gmdate('Y-m-d', strtotime('+90 days')),
+                'employmentType'     => 'FULL_TIME',
+                'identifier'         => [
+                    '@type' => 'PropertyValue',
+                    'name'  => 'ErfanSanat',
+                    'value' => md5($title . $postedDate),
+                ],
+                'hiringOrganization' => ['@id' => home_url('/#organization')],
+                'jobLocation'        => [
+                    '@type'   => 'Place',
+                    'address' => [
+                        '@type'           => 'PostalAddress',
+                        'addressLocality' => 'Isfahan',
+                        'addressRegion'   => 'Isfahan',
+                        'addressCountry'  => 'IR',
+                    ],
+                ],
+            ];
+        }
+
+        return $out;
+    }
+
+    /**
      * Get WebSite Schema with Sitelinks Searchbox.
      *
      * @return array<string, mixed>
@@ -296,15 +503,16 @@ class SchemaManager {
             'publisher'  => [
                 '@id' => home_url('/#organization'),
             ],
-            'potentialAction' => [
-                '@type'       => 'SearchAction',
-                'target'      => [
-                    '@type'       => 'EntryPoint',
-                    'urlTemplate' => home_url('/?s={search_term_string}'),
-                ],
-                'query-input' => 'required name=search_term_string',
-            ],
         ];
+    }
+
+    /**
+     * Normalize WooCommerce Toman (IRT) price into ISO 4217 Iranian Rial (IRR) when needed.
+     */
+    protected function normalizePriceToIrr(float $rawPrice): string {
+        $wcCurrency = function_exists('get_woocommerce_currency') ? strtoupper((string) get_woocommerce_currency()) : 'IRT';
+        $normalized = ($wcCurrency === 'IRT') ? ($rawPrice * 10) : $rawPrice;
+        return (string) round($normalized);
     }
 
     /**
@@ -331,106 +539,149 @@ class SchemaManager {
             return null;
         }
 
-        $currency = function_exists('es_option') ? (es_option('schema_price_curr', 'IRR') ?: 'IRR') : 'IRR';
+        $currency = 'IRR';
         $orgName  = function_exists('es_option')
             ? (es_option('schema_org_name') ?: es_option('site_title', 'عرفان صنعت اصفهان'))
             : 'عرفان صنعت اصفهان';
 
-        // Image resolution: omit empty array [] if no image
-        $image = '';
+        // Collect primary + gallery images
+        $images = [];
         $imgId = $product->get_image_id();
         if ($imgId) {
-            $image = wp_get_attachment_image_url($imgId, 'full') ?: '';
+            $primaryUrl = wp_get_attachment_image_url($imgId, 'full');
+            if ($primaryUrl) {
+                $images[] = $primaryUrl;
+            }
         }
-        if (empty($image) && function_exists('es_fallback_image')) {
-            $image = es_fallback_image();
+        if (method_exists($product, 'get_gallery_image_ids')) {
+            foreach ((array) $product->get_gallery_image_ids() as $gId) {
+                $gUrl = wp_get_attachment_image_url((int) $gId, 'full');
+                if ($gUrl && !in_array($gUrl, $images, true)) {
+                    $images[] = $gUrl;
+                }
+            }
+        }
+        if (empty($images) && function_exists('es_fallback_image')) {
+            $fallback = es_fallback_image();
+            if ($fallback !== '') {
+                $images[] = $fallback;
+            }
         }
 
         // Clean description
         $rawDesc = $product->get_short_description() ?: $product->get_description();
-        $desc    = wp_strip_all_tags(strip_shortcodes($rawDesc));
-        $desc    = trim(preg_replace('/\s+/', ' ', $desc));
+        $desc    = trim((string) preg_replace('/\s+/', ' ', wp_strip_all_tags(strip_shortcodes((string) $rawDesc))));
 
         $permalink = get_permalink($product->get_id());
+
+        // SEO-12: prefer the product's real brand term; the organization name is
+        // only a fallback for products without a brand taxonomy value.
+        $brandName   = $orgName;
+        $brandTerms  = get_the_terms($product->get_id(), 'product_brand');
+        if (!empty($brandTerms) && !is_wp_error($brandTerms) && isset($brandTerms[0]->name)) {
+            $brandTermName = trim((string) $brandTerms[0]->name);
+            if ($brandTermName !== '') {
+                $brandName = $brandTermName;
+            }
+        }
+
         $schema = [
-            '@type'       => 'Product',
-            '@id'         => $permalink . '#product',
-            'url'         => $permalink,
-            'inLanguage'  => 'fa-IR',
-            'name'        => $product->get_name(),
-            'description' => $desc,
-            'sku'         => $product->get_sku() ?: (string) $product->get_id(),
-            'brand'       => [
+            '@type'      => 'Product',
+            '@id'        => $permalink . '#product',
+            'url'        => $permalink,
+            'inLanguage' => 'fa-IR',
+            'name'       => $product->get_name(),
+            'sku'        => $product->get_sku() ?: (string) $product->get_id(),
+            'brand'      => [
                 '@type' => 'Brand',
-                'name'  => $orgName,
+                'name'  => $brandName,
             ],
         ];
+
+        if ($desc !== '') {
+            $schema['description'] = $desc;
+        }
 
         $catTerms = get_the_terms($product->get_id(), 'product_cat');
         if (!empty($catTerms) && !is_wp_error($catTerms)) {
             $schema['category'] = $catTerms[0]->name;
         }
 
-        if (!empty($image)) {
-            $schema['image'] = [$image];
+        if (!empty($images)) {
+            $schema['image'] = $images;
         }
 
-        // GS1 ID / GTIN / MPN
-        $gs1Id = get_post_meta($product->get_id(), 'gs1_id', true);
-        if (!empty($gs1Id)) {
-            $schema['gtin'] = (string) $gs1Id;
+        // GS1 ID / GTIN / MPN (only when genuine non-placeholder meta exists)
+        $gs1Raw = trim((string) get_post_meta($product->get_id(), 'gs1_id', true));
+        if ($gs1Raw !== '' && !in_array(strtolower($gs1Raw), ['0', '-', '—', 'null', 'none'], true)) {
+            // Invalid or Persian-digit GTINs break Rich Results, so the value is
+            // normalized and length/check-digit validated before publishing.
+            $gtin = function_exists('es_normalize_gtin')
+                ? es_normalize_gtin($gs1Raw)
+                : $gs1Raw;
+            if ($gtin !== '') {
+                $schema['gtin'] = $gtin;
+            }
         }
-        $productId = get_post_meta($product->get_id(), 'product_id', true);
-        if (!empty($productId)) {
-            $schema['mpn'] = (string) $productId;
+        $productId = trim((string) get_post_meta($product->get_id(), 'product_id', true));
+        if ($productId !== '' && !in_array(strtolower($productId), ['0', '-', '—', 'null', 'none'], true)) {
+            $schema['mpn'] = $productId;
         }
 
-        // Check if product is inquiry-only (true_sale === 'false')
-        $trueSale = get_post_meta($product->get_id(), 'true_sale', true);
-        $isInquiryOnly = ($trueSale === 'false' || $trueSale === '0');
+        // Respect global hide-prices, catalog mode, and inquiry-only flags
+        $hidePrices    = function_exists('es_is_on') && es_is_on('shop_hide_prices', false);
+        $catalogMode   = function_exists('es_is_on') && es_is_on('shop_catalog_mode', false);
+        $productId     = (int) $product->get_id();
+        $isInquiryOnly = !\ErfanSanat\Theme\Admin\ProductMetaboxes::isSaleEnabled($productId, $product);
+        $priceValidUntil = gmdate('Y-m-d', strtotime('+1 year'));
+        // SEO-15: prices are always converted to IRR, so the label is fixed.
+        // A configurable currency without a conversion rate produced 10x/unit errors.
+        $currency = 'IRR';
 
-        if (!$isInquiryOnly) {
+        if (!$hidePrices && !$catalogMode && !$isInquiryOnly) {
             if ($product->is_type('variable')) {
                 $minPrice = $product->get_variation_price('min');
                 $maxPrice = $product->get_variation_price('max');
                 if ($minPrice !== '' && $minPrice !== false && (float) $minPrice > 0) {
                     $children = $product->get_children();
                     $schema['offers'] = [
-                        '@type'         => 'AggregateOffer',
-                        'url'           => $permalink,
-                        'priceCurrency' => $currency,
-                        'lowPrice'      => (string) $minPrice,
-                        'highPrice'     => (string) ($maxPrice ?: $minPrice),
-                        'offerCount'    => count($children) ?: 1,
-                        'availability'  => $product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-                        'itemCondition' => 'https://schema.org/NewCondition',
-                        'seller'        => ['@id' => home_url('/#organization')],
+                        '@type'           => 'AggregateOffer',
+                        'url'             => $permalink,
+                        'priceCurrency'   => $currency,
+                        'lowPrice'        => $this->normalizePriceToIrr((float) $minPrice),
+                        'highPrice'       => $this->normalizePriceToIrr((float) ($maxPrice ?: $minPrice)),
+                        'priceValidUntil' => $priceValidUntil,
+                        'offerCount'      => count($children) ?: 1,
+                        'availability'    => $product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+                        'itemCondition'   => 'https://schema.org/NewCondition',
+                        'seller'          => ['@id' => home_url('/#organization')],
                     ];
                 }
             } else {
                 $price = $product->get_price();
                 if ($price !== '' && $price !== false && (float) $price > 0) {
                     $schema['offers'] = [
-                        '@type'         => 'Offer',
-                        'url'           => $permalink,
-                        'priceCurrency' => $currency,
-                        'price'         => (string) $price,
-                        'availability'  => $product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-                        'itemCondition' => 'https://schema.org/NewCondition',
-                        'seller'        => ['@id' => home_url('/#organization')],
+                        '@type'           => 'Offer',
+                        'url'             => $permalink,
+                        'priceCurrency'   => $currency,
+                        'price'           => $this->normalizePriceToIrr((float) $price),
+                        'priceValidUntil' => $priceValidUntil,
+                        'availability'    => $product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+                        'itemCondition'   => 'https://schema.org/NewCondition',
+                        'seller'          => ['@id' => home_url('/#organization')],
                     ];
                 }
             }
         }
 
-        // Collect genuine approved comments/reviews so visible counts & JSON-LD match
-        $approvedComments = get_comments([
+        // Collect genuine approved comments/reviews
+        $approvedComments = $product->get_id() > 0 ? get_comments([
             'post_id' => $product->get_id(),
             'status'  => 'approve',
             'number'  => 20,
             'orderby' => 'comment_date_gmt',
             'order'   => 'DESC',
-        ]);
+        ]) : [];
 
         $reviewNodes   = [];
         $ratedSum      = 0;
@@ -444,7 +695,7 @@ class SchemaManager {
                     $ratedCountRaw++;
                 }
 
-                $body = trim(preg_replace('/\s+/', ' ', wp_strip_all_tags((string) $commentObj->comment_content)));
+                $body = trim((string) preg_replace('/\s+/', ' ', wp_strip_all_tags((string) $commentObj->comment_content)));
                 if ($body === '') {
                     continue;
                 }
@@ -485,21 +736,28 @@ class SchemaManager {
             ? $wcAvgRating
             : ($ratedCountRaw > 0 ? ($ratedSum / $ratedCountRaw) : 0.0);
 
-        // Append aggregateRating & review array only when genuine ratings/reviews exist
         if ($finalRatingCount > 0 && $finalAvgRating > 0) {
             $schema['aggregateRating'] = [
                 '@type'       => 'AggregateRating',
                 'ratingValue' => number_format($finalAvgRating, 1, '.', ''),
                 'ratingCount' => $finalRatingCount,
-                'reviewCount' => max($finalRatingCount, count($reviewNodes)),
                 'bestRating'  => '5',
                 'worstRating' => '1',
             ];
+            // reviewCount must equal the number of reviews that actually carry
+            // text; inflating it with star-only ratings is inaccurate data (SEO-07).
+            if (count($reviewNodes) > 0) {
+                $schema['aggregateRating']['reviewCount'] = count($reviewNodes);
+            }
         }
 
         if (!empty($reviewNodes)) {
             $schema['review'] = $reviewNodes;
         }
+
+        // An inquiry-only product legitimately has no offer. The bare Product node
+        // still tells Google and AI engines name/brand/gtin/image, while a
+        // fabricated offer would be a structured-data violation (SEO-06).
 
         return $schema;
     }
@@ -519,20 +777,33 @@ class SchemaManager {
             return null;
         }
 
-        $title = wp_strip_all_tags(html_entity_decode(get_the_title($post), ENT_QUOTES, 'UTF-8'));
-        $rawDesc = has_excerpt($post) ? get_the_excerpt($post) : wp_strip_all_tags(strip_shortcodes($post->post_content));
-        $desc    = mb_substr(trim(preg_replace('/\s+/', ' ', $rawDesc)), 0, 200);
+        $permalink = get_permalink($post);
+        $title     = wp_strip_all_tags(html_entity_decode(get_the_title($post), ENT_QUOTES, 'UTF-8'));
+        $rawDesc   = has_excerpt($post) ? get_the_excerpt($post) : wp_strip_all_tags(strip_shortcodes($post->post_content));
+        $desc      = mb_substr(trim((string) preg_replace('/\s+/', ' ', $rawDesc)), 0, 200);
+        $wordCount = count(preg_split('/\s+/u', trim(wp_strip_all_tags(strip_shortcodes($post->post_content))), -1, PREG_SPLIT_NO_EMPTY) ?: []);
 
         $thumbId = get_post_thumbnail_id($post);
         $image   = $thumbId ? wp_get_attachment_image_url($thumbId, 'full') : '';
+        if (empty($image) && function_exists('es_fallback_image')) {
+            $image = es_fallback_image();
+        }
+
+        $authorId   = (int) $post->post_author;
+        $authorName = get_the_author_meta('display_name', $authorId) ?: 'عرفان صنعت اصفهان';
+        // SEO-16: author archives are noindex, so the entity links to the About page.
+        $authorUrl  = function_exists('es_get_page_url') ? es_get_page_url('about') : home_url('/about/');
 
         $schema = [
             '@type'            => 'Article',
-            '@id'              => get_permalink($post) . '#article',
+            '@id'              => $permalink . '#article',
             'headline'         => $title,
             'description'      => $desc,
             'inLanguage'       => 'fa-IR',
-            'mainEntityOfPage' => get_permalink($post),
+            'mainEntityOfPage' => [
+                '@type' => 'WebPage',
+                '@id'   => $permalink,
+            ],
             'datePublished'    => get_the_date('c', $post),
             'dateModified'     => get_the_modified_date('c', $post),
             'publisher'        => [
@@ -540,9 +811,19 @@ class SchemaManager {
             ],
             'author'           => [
                 '@type' => 'Person',
-                'name'  => get_the_author_meta('display_name', (int) $post->post_author) ?: 'عرفان صنعت اصفهان',
+                'name'  => $authorName,
+                'url'   => $authorUrl ?: home_url('/about/'),
             ],
         ];
+
+        if ($wordCount > 0) {
+            $schema['wordCount'] = $wordCount;
+        }
+
+        $cats = get_the_category($post->ID);
+        if (!empty($cats) && !is_wp_error($cats)) {
+            $schema['articleSection'] = $cats[0]->name;
+        }
 
         if (!empty($image)) {
             $schema['image'] = [$image];
@@ -554,46 +835,6 @@ class SchemaManager {
         }
 
         return $schema;
-    }
-
-    /**
-     * Get Google-compliant AggregateRating Schema (CreativeWorkSeries) for rated blog posts.
-     * Google Search Central does not support aggregateRating directly on Article;
-     * CreativeWorkSeries is an officially supported Review Snippet item type.
-     *
-     * @param \WP_Post|null $post
-     * @return array<string, mixed>|null
-     */
-    public function getPostRatingSchema(?\WP_Post $post = null): ?array {
-        if (!$post) {
-            $post = get_post();
-        }
-
-        if (!$post || $post->post_type !== 'post' || !function_exists('es_get_post_rating_stats')) {
-            return null;
-        }
-
-        $ratingStats = es_get_post_rating_stats((int) $post->ID);
-        if ($ratingStats['count'] <= 0 || $ratingStats['average'] <= 0) {
-            return null;
-        }
-
-        $title = wp_strip_all_tags(html_entity_decode(get_the_title($post), ENT_QUOTES, 'UTF-8'));
-        $url   = get_permalink($post);
-
-        return [
-            '@type'           => 'CreativeWorkSeries',
-            '@id'             => $url . '#rating',
-            'name'            => $title,
-            'url'             => $url,
-            'aggregateRating' => [
-                '@type'       => 'AggregateRating',
-                'ratingValue' => number_format((float) $ratingStats['average'], 1, '.', ''),
-                'ratingCount' => (int) $ratingStats['count'],
-                'bestRating'  => '5',
-                'worstRating' => '1',
-            ],
-        ];
     }
 
     /**
@@ -613,7 +854,7 @@ class SchemaManager {
 
         $title = wp_strip_all_tags(html_entity_decode(get_the_title($post), ENT_QUOTES, 'UTF-8'));
         $rawDesc = has_excerpt($post) ? get_the_excerpt($post) : wp_strip_all_tags(strip_shortcodes($post->post_content));
-        $desc    = mb_substr(trim(preg_replace('/\s+/', ' ', $rawDesc)), 0, 200);
+        $desc    = mb_substr(trim((string) preg_replace('/\s+/', ' ', $rawDesc)), 0, 200);
 
         $thumbId = get_post_thumbnail_id($post);
         $image   = $thumbId ? wp_get_attachment_image_url($thumbId, 'full') : '';
@@ -627,6 +868,7 @@ class SchemaManager {
             'inLanguage'    => 'fa-IR',
             'url'           => get_permalink($post),
             'datePublished' => get_the_date('c', $post),
+            'dateModified'  => get_the_modified_date('c', $post),
             'creator'       => [
                 '@id' => home_url('/#organization'),
             ],
@@ -636,7 +878,6 @@ class SchemaManager {
             $schema['image'] = [$image];
         }
 
-        // Add location if city taxonomy exists
         $cities = get_the_terms($post->ID, 'city');
         if (!empty($cities) && !is_wp_error($cities)) {
             $city = reset($cities);
@@ -679,6 +920,11 @@ class SchemaManager {
         }
 
         if ($isFaqPage) {
+            // Never emit FAQPage JSON-LD if visible FAQ accordions are disabled
+            if (function_exists('es_is_on') && !es_is_on('faq_page_accordions_enabled', true)) {
+                return null;
+            }
+
             if (function_exists('es_get_faq_page_data')) {
                 $faqData = es_get_faq_page_data();
                 if (!empty($faqData['flat_items'])) {
@@ -711,6 +957,10 @@ class SchemaManager {
                 ];
             }
         } elseif (is_tax('product_cat')) {
+            // SEO-10: the archive renders its FAQ block on page 1 only.
+            if (function_exists('is_paged') && is_paged()) {
+                return null;
+            }
             $termId = get_queried_object_id();
             if ($termId) {
                 $catFaq = get_term_meta($termId, 'faq', true);
@@ -719,6 +969,10 @@ class SchemaManager {
                 }
             }
         } elseif (function_exists('is_product') && is_product()) {
+            // SEO-10: never emit FAQPage for a FAQ block the template does not render.
+            if (function_exists('es_is_on') && !es_is_on('spd_faq_enabled', true)) {
+                return null;
+            }
             $prodFaq = get_post_meta($postId, 'faq', true);
             if (is_array($prodFaq) && !empty($prodFaq)) {
                 $rawFaq = $prodFaq;
@@ -761,15 +1015,53 @@ class SchemaManager {
         }
 
         $currentUrl = is_singular() ? get_permalink() : (is_tax() ? get_term_link(get_queried_object_id()) : home_url());
-        if (is_wp_error($currentUrl)) {
+        if (is_wp_error($currentUrl) || !$currentUrl) {
             $currentUrl = home_url();
         }
 
         return [
             '@type'      => 'FAQPage',
-            '@id'        => trailingslashit($currentUrl) . '#faq',
+            '@id'        => trailingslashit((string) $currentUrl) . '#faq',
             'mainEntity' => $questions,
         ];
+    }
+
+    /**
+     * Append a taxonomy term and its ancestors safely to a BreadcrumbList.
+     *
+     * @param array<int, array<string, mixed>> $itemList
+     */
+    protected function appendTermHierarchyToBreadcrumb(array &$itemList, int &$pos, object $term, string $taxonomy): void {
+        if (isset($term->term_id)) {
+            $ancestors = get_ancestors((int) $term->term_id, $taxonomy, 'taxonomy');
+            if (!empty($ancestors)) {
+                $ancestors = array_reverse($ancestors);
+                foreach ($ancestors as $ancestorId) {
+                    $anc = get_term($ancestorId, $taxonomy);
+                    if ($anc && !is_wp_error($anc)) {
+                        $termLink = get_term_link($anc);
+                        if (!is_wp_error($termLink)) {
+                            $itemList[] = [
+                                '@type'    => 'ListItem',
+                                'position' => $pos++,
+                                'name'     => $anc->name,
+                                'item'     => $termLink,
+                            ];
+                        }
+                    }
+                }
+            }
+        }
+
+        $termLink = get_term_link($term);
+        if (!is_wp_error($termLink)) {
+            $itemList[] = [
+                '@type'    => 'ListItem',
+                'position' => $pos++,
+                'name'     => $term->name,
+                'item'     => $termLink,
+            ];
+        }
     }
 
     /**
@@ -787,7 +1079,8 @@ class SchemaManager {
             ],
         ];
 
-        $pos = 2;
+        $pos        = 2;
+        $currentUrl = '';
 
         if (function_exists('is_product') && is_product()) {
             $shopId  = function_exists('wc_get_page_id') ? wc_get_page_id('shop') : 0;
@@ -795,90 +1088,51 @@ class SchemaManager {
             $itemList[] = [
                 '@type'    => 'ListItem',
                 'position' => $pos++,
-                'name'     => 'فروشگاه',
+                'name'     => 'فروشگاه محصولات',
                 'item'     => $shopUrl,
             ];
 
             $terms = get_the_terms(get_the_ID(), 'product_cat');
             if (!empty($terms) && !is_wp_error($terms)) {
                 $mainTerm = reset($terms);
-                if ($mainTerm && isset($mainTerm->term_id)) {
-                    $ancestors = get_ancestors($mainTerm->term_id, 'product_cat', 'taxonomy');
-                    if (!empty($ancestors)) {
-                        $ancestors = array_reverse($ancestors);
-                        foreach ($ancestors as $ancestorId) {
-                            $anc = get_term($ancestorId, 'product_cat');
-                            if ($anc && !is_wp_error($anc)) {
-                                $itemList[] = [
-                                    '@type'    => 'ListItem',
-                                    'position' => $pos++,
-                                    'name'     => $anc->name,
-                                    'item'     => get_term_link($anc),
-                                ];
-                            }
-                        }
-                    }
-
-                    $termLink = get_term_link($mainTerm);
-                    if (!is_wp_error($termLink)) {
-                        $itemList[] = [
-                            '@type'    => 'ListItem',
-                            'position' => $pos++,
-                            'name'     => $mainTerm->name,
-                            'item'     => $termLink,
-                        ];
-                    }
+                if ($mainTerm) {
+                    $this->appendTermHierarchyToBreadcrumb($itemList, $pos, $mainTerm, 'product_cat');
                 }
             }
 
+            $currentUrl = (string) get_permalink();
             $itemList[] = [
                 '@type'    => 'ListItem',
                 'position' => $pos,
                 'name'     => wp_strip_all_tags(html_entity_decode(get_the_title(), ENT_QUOTES, 'UTF-8')),
-                'item'     => get_permalink(),
+                'item'     => $currentUrl,
             ];
         } elseif (is_singular('projects')) {
+            $projArcUrl = get_post_type_archive_link('projects') ?: home_url('/projects/');
             $itemList[] = [
                 '@type'    => 'ListItem',
                 'position' => $pos++,
                 'name'     => 'پروژه‌ها',
-                'item'     => get_post_type_archive_link('projects') ?: home_url('/projects/'),
+                'item'     => $projArcUrl,
             ];
 
             $ptTerms = get_the_terms(get_the_ID(), 'project_type');
             if (!empty($ptTerms) && !is_wp_error($ptTerms)) {
                 $pt = reset($ptTerms);
-                if ($pt && !is_wp_error(get_term_link($pt))) {
-                    $itemList[] = [
-                        '@type'    => 'ListItem',
-                        'position' => $pos++,
-                        'name'     => $pt->name,
-                        'item'     => get_term_link($pt),
-                    ];
+                if ($pt) {
+                    $this->appendTermHierarchyToBreadcrumb($itemList, $pos, $pt, 'project_type');
                 }
             }
 
-            $cityTerms = get_the_terms(get_the_ID(), 'city');
-            if (!empty($cityTerms) && !is_wp_error($cityTerms)) {
-                $ct = reset($cityTerms);
-                if ($ct && !is_wp_error(get_term_link($ct))) {
-                    $itemList[] = [
-                        '@type'    => 'ListItem',
-                        'position' => $pos++,
-                        'name'     => $ct->name,
-                        'item'     => get_term_link($ct),
-                    ];
-                }
-            }
-
+            $currentUrl = (string) get_permalink();
             $itemList[] = [
                 '@type'    => 'ListItem',
                 'position' => $pos,
                 'name'     => wp_strip_all_tags(html_entity_decode(get_the_title(), ENT_QUOTES, 'UTF-8')),
-                'item'     => get_permalink(),
+                'item'     => $currentUrl,
             ];
         } elseif (is_singular('post')) {
-            $blogUrl = function_exists('es_get_blog_url') ? es_get_blog_url() : home_url('/');
+            $blogUrl = function_exists('es_get_blog_url') ? es_get_blog_url() : home_url('/blog/');
             $itemList[] = [
                 '@type'    => 'ListItem',
                 'position' => $pos++,
@@ -889,40 +1143,17 @@ class SchemaManager {
             $cats = get_the_category(get_the_ID());
             if (!empty($cats) && !is_wp_error($cats)) {
                 $mainCat = reset($cats);
-                if ($mainCat && isset($mainCat->term_id)) {
-                    $ancestors = get_ancestors($mainCat->term_id, 'category', 'taxonomy');
-                    if (!empty($ancestors)) {
-                        $ancestors = array_reverse($ancestors);
-                        foreach ($ancestors as $ancestorId) {
-                            $anc = get_term($ancestorId, 'category');
-                            if ($anc && !is_wp_error($anc)) {
-                                $itemList[] = [
-                                    '@type'    => 'ListItem',
-                                    'position' => $pos++,
-                                    'name'     => $anc->name,
-                                    'item'     => get_term_link($anc),
-                                ];
-                            }
-                        }
-                    }
-
-                    $catLink = get_term_link($mainCat);
-                    if (!is_wp_error($catLink)) {
-                        $itemList[] = [
-                            '@type'    => 'ListItem',
-                            'position' => $pos++,
-                            'name'     => $mainCat->name,
-                            'item'     => $catLink,
-                        ];
-                    }
+                if ($mainCat) {
+                    $this->appendTermHierarchyToBreadcrumb($itemList, $pos, $mainCat, 'category');
                 }
             }
 
+            $currentUrl = (string) get_permalink();
             $itemList[] = [
                 '@type'    => 'ListItem',
                 'position' => $pos,
                 'name'     => wp_strip_all_tags(html_entity_decode(get_the_title(), ENT_QUOTES, 'UTF-8')),
-                'item'     => get_permalink(),
+                'item'     => $currentUrl,
             ];
         } elseif (is_page()) {
             $ancestors = get_post_ancestors(get_the_ID());
@@ -938,20 +1169,21 @@ class SchemaManager {
                 }
             }
 
+            $currentUrl = (string) get_permalink();
             $itemList[] = [
                 '@type'    => 'ListItem',
                 'position' => $pos,
                 'name'     => wp_strip_all_tags(html_entity_decode(get_the_title(), ENT_QUOTES, 'UTF-8')),
-                'item'     => get_permalink(),
+                'item'     => $currentUrl,
             ];
         } elseif (function_exists('is_shop') && is_shop()) {
-            $shopId  = function_exists('wc_get_page_id') ? wc_get_page_id('shop') : 0;
-            $shopUrl = $shopId > 0 ? get_permalink($shopId) : home_url('/shop/');
+            $shopId     = function_exists('wc_get_page_id') ? wc_get_page_id('shop') : 0;
+            $currentUrl = $shopId > 0 ? (string) get_permalink($shopId) : home_url('/shop/');
             $itemList[] = [
                 '@type'    => 'ListItem',
                 'position' => $pos,
-                'name'     => 'فروشگاه',
-                'item'     => $shopUrl,
+                'name'     => 'فروشگاه محصولات',
+                'item'     => $currentUrl,
             ];
         } elseif (is_tax('product_cat')) {
             $shopId  = function_exists('wc_get_page_id') ? wc_get_page_id('shop') : 0;
@@ -959,67 +1191,49 @@ class SchemaManager {
             $itemList[] = [
                 '@type'    => 'ListItem',
                 'position' => $pos++,
-                'name'     => 'فروشگاه',
+                'name'     => 'فروشگاه محصولات',
                 'item'     => $shopUrl,
             ];
 
             $term = get_queried_object();
-            if ($term && !is_wp_error($term) && isset($term->term_id)) {
-                $ancestors = get_ancestors($term->term_id, 'product_cat', 'taxonomy');
-                if (!empty($ancestors)) {
-                    $ancestors = array_reverse($ancestors);
-                    foreach ($ancestors as $ancestorId) {
-                        $anc = get_term($ancestorId, 'product_cat');
-                        if ($anc && !is_wp_error($anc)) {
-                            $itemList[] = [
-                                '@type'    => 'ListItem',
-                                'position' => $pos++,
-                                'name'     => $anc->name,
-                                'item'     => get_term_link($anc),
-                            ];
-                        }
-                    }
-                }
-                $itemList[] = [
-                    '@type'    => 'ListItem',
-                    'position' => $pos,
-                    'name'     => $term->name,
-                    'item'     => get_term_link($term),
-                ];
+            if ($term && !is_wp_error($term)) {
+                $this->appendTermHierarchyToBreadcrumb($itemList, $pos, $term, 'product_cat');
+                $tLink = get_term_link($term);
+                $currentUrl = !is_wp_error($tLink) ? (string) $tLink : $shopUrl;
             }
         } elseif (is_post_type_archive('projects')) {
+            $currentUrl = get_post_type_archive_link('projects') ?: home_url('/projects/');
             $itemList[] = [
                 '@type'    => 'ListItem',
                 'position' => $pos,
                 'name'     => 'پروژه‌ها',
-                'item'     => get_post_type_archive_link('projects') ?: home_url('/projects/'),
+                'item'     => $currentUrl,
             ];
         } elseif (is_tax('project_type') || is_tax('city')) {
+            $projUrl = get_post_type_archive_link('projects') ?: home_url('/projects/');
             $itemList[] = [
                 '@type'    => 'ListItem',
                 'position' => $pos++,
                 'name'     => 'پروژه‌ها',
-                'item'     => get_post_type_archive_link('projects') ?: home_url('/projects/'),
+                'item'     => $projUrl,
             ];
             $term = get_queried_object();
             if ($term && !is_wp_error($term)) {
-                $itemList[] = [
-                    '@type'    => 'ListItem',
-                    'position' => $pos,
-                    'name'     => $term->name,
-                    'item'     => get_term_link($term),
-                ];
+                $taxName = is_tax('project_type') ? 'project_type' : 'city';
+                $this->appendTermHierarchyToBreadcrumb($itemList, $pos, $term, $taxName);
+                $tLink = get_term_link($term);
+                $currentUrl = !is_wp_error($tLink) ? (string) $tLink : $projUrl;
             }
         } elseif (is_home() && !is_front_page()) {
-            $blogUrl = function_exists('es_get_blog_url') ? es_get_blog_url() : home_url('/');
+            $currentUrl = function_exists('es_get_blog_url') ? es_get_blog_url() : home_url('/blog/');
             $itemList[] = [
                 '@type'    => 'ListItem',
                 'position' => $pos,
                 'name'     => 'وبلاگ',
-                'item'     => $blogUrl,
+                'item'     => $currentUrl,
             ];
         } elseif (is_category()) {
-            $blogUrl = function_exists('es_get_blog_url') ? es_get_blog_url() : home_url('/');
+            $blogUrl = function_exists('es_get_blog_url') ? es_get_blog_url() : home_url('/blog/');
             $itemList[] = [
                 '@type'    => 'ListItem',
                 'position' => $pos++,
@@ -1028,31 +1242,13 @@ class SchemaManager {
             ];
 
             $term = get_queried_object();
-            if ($term && !is_wp_error($term) && isset($term->term_id)) {
-                $ancestors = get_ancestors($term->term_id, 'category', 'taxonomy');
-                if (!empty($ancestors)) {
-                    $ancestors = array_reverse($ancestors);
-                    foreach ($ancestors as $ancestorId) {
-                        $anc = get_term($ancestorId, 'category');
-                        if ($anc && !is_wp_error($anc)) {
-                            $itemList[] = [
-                                '@type'    => 'ListItem',
-                                'position' => $pos++,
-                                'name'     => $anc->name,
-                                'item'     => get_term_link($anc),
-                            ];
-                        }
-                    }
-                }
-                $itemList[] = [
-                    '@type'    => 'ListItem',
-                    'position' => $pos,
-                    'name'     => $term->name,
-                    'item'     => get_term_link($term),
-                ];
+            if ($term && !is_wp_error($term)) {
+                $this->appendTermHierarchyToBreadcrumb($itemList, $pos, $term, 'category');
+                $tLink = get_term_link($term);
+                $currentUrl = !is_wp_error($tLink) ? (string) $tLink : $blogUrl;
             }
         } elseif (is_tag()) {
-            $blogUrl = function_exists('es_get_blog_url') ? es_get_blog_url() : home_url('/');
+            $blogUrl = function_exists('es_get_blog_url') ? es_get_blog_url() : home_url('/blog/');
             $itemList[] = [
                 '@type'    => 'ListItem',
                 'position' => $pos++,
@@ -1061,19 +1257,25 @@ class SchemaManager {
             ];
             $term = get_queried_object();
             if ($term && !is_wp_error($term)) {
-                $itemList[] = [
-                    '@type'    => 'ListItem',
-                    'position' => $pos,
-                    'name'     => $term->name,
-                    'item'     => get_term_link($term),
-                ];
+                $termLink = get_term_link($term);
+                if (!is_wp_error($termLink)) {
+                    $currentUrl = (string) $termLink;
+                    $itemList[] = [
+                        '@type'    => 'ListItem',
+                        'position' => $pos,
+                        'name'     => $term->name,
+                        'item'     => $currentUrl,
+                    ];
+                }
             }
         } elseif (is_archive()) {
+            $req = isset($GLOBALS['wp']->request) ? trim((string) $GLOBALS['wp']->request, '/') : '';
+            $currentUrl = home_url($req !== '' ? '/' . $req . '/' : '/');
             $itemList[] = [
                 '@type'    => 'ListItem',
                 'position' => $pos,
                 'name'     => wp_strip_all_tags(get_the_archive_title()),
-                'item'     => home_url(add_query_arg([], $GLOBALS['wp']->request ? '/' . $GLOBALS['wp']->request . '/' : '/')),
+                'item'     => $currentUrl,
             ];
         }
 
@@ -1081,9 +1283,21 @@ class SchemaManager {
             return null;
         }
 
-        $currentUrl = is_singular() ? get_permalink() : (is_tax() || is_category() || is_tag() ? get_term_link(get_queried_object_id()) : home_url());
-        if (is_wp_error($currentUrl)) {
-            $currentUrl = home_url();
+        if ($currentUrl === '') {
+            $currentUrl = home_url('/');
+        }
+
+        // SEO-05: on paged archives the canonical is /page/N/, so the breadcrumb
+        // @id and its last item must point at the same paged URL.
+        if (!is_singular() && function_exists('is_paged') && is_paged()) {
+            $paged = max((int) get_query_var('paged'), (int) get_query_var('page'));
+            if ($paged > 1) {
+                $currentUrl = trailingslashit(strtok($currentUrl, '?')) . 'page/' . $paged . '/';
+                $lastIndex  = count($itemList) - 1;
+                if ($lastIndex >= 0 && isset($itemList[$lastIndex]['item'])) {
+                    $itemList[$lastIndex]['item'] = $currentUrl;
+                }
+            }
         }
 
         return [

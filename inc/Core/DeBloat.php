@@ -69,6 +69,65 @@ class DeBloat {
     }
 
     /**
+     * True when another enqueued/registered style or script depends on dashicons,
+     * so removing it would break a plugin's icons (PLG-03).
+     */
+    protected function dashiconsInUse(): bool {
+        if (!function_exists('wp_styles') || !function_exists('wp_scripts')) {
+            return false;
+        }
+
+        $styles = wp_styles();
+        foreach ((array) ($styles->registered ?? []) as $handle => $style) {
+            if ($handle === 'dashicons') {
+                continue;
+            }
+            if (in_array('dashicons', (array) ($style->deps ?? []), true)) {
+                return true;
+            }
+        }
+
+        $scripts = wp_scripts();
+        foreach ((array) ($scripts->registered ?? []) as $handle => $script) {
+            if ($handle === 'dashicons') {
+                continue;
+            }
+            if (in_array('dashicons', (array) ($script->deps ?? []), true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * True when Elementor Theme Builder renders any part of the current page
+     * (header, footer, single or archive), even without per-post builder meta (PLG-01).
+     */
+    protected function hasElementorThemeBuilderParts(): bool {
+        if (!class_exists('\Elementor\Plugin') || !function_exists('is_singular')) {
+            return false;
+        }
+
+        $plugin = \Elementor\Plugin::instance();
+        if (!is_object($plugin) || !isset($plugin->documents) || !is_object($plugin->documents)) {
+            return false;
+        }
+
+        foreach (['header', 'footer', 'single', 'archive'] as $location) {
+            if (!method_exists($plugin->documents, 'get_documents_for_location')) {
+                return false;
+            }
+            $documents = $plugin->documents->get_documents_for_location($location);
+            if (!empty($documents)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Conditionally dequeue unused block styles on non-block pages.
      */
     public function removeBlockStyles(): void {
@@ -104,6 +163,21 @@ class DeBloat {
         if (!$hasElementorWc) {
             wp_dequeue_style('wc-blocks-style');
             wp_dequeue_style('wc-blocks-vendors-style');
+        }
+
+        // PLG-03: only drop dashicons when nothing else on the page depends on it.
+        if ((!function_exists('is_user_logged_in') || !is_user_logged_in()) && !$this->dashiconsInUse()) {
+            wp_dequeue_style('dashicons');
+        }
+
+        // #41: Dequeue unused Elementor frontend CSS on non-Elementor pages
+        $isElementorPage = is_singular() && get_post_meta(get_queried_object_id(), '_elementor_edit_mode', true) === 'builder';
+        if (!$isElementorPage && $this->hasElementorThemeBuilderParts()) {
+            $isElementorPage = true;
+        }
+        if (!$isElementorPage) {
+            wp_dequeue_style('elementor-frontend');
+            wp_dequeue_style('elementor-icons');
         }
     }
 
@@ -190,9 +264,10 @@ class DeBloat {
             remove_action('wp_enqueue_scripts', 'wp_enqueue_emoji_styles');
             remove_action('admin_enqueue_scripts', 'wp_enqueue_emoji_styles');
             remove_action('enqueue_embed_scripts', 'wp_enqueue_emoji_styles');
+        } else {
+            remove_action('wp_print_styles', 'print_emoji_styles');
+            remove_action('admin_print_styles', 'print_emoji_styles');
         }
-        remove_action('wp_print_styles', 'print_emoji_styles');
-        remove_action('admin_print_styles', 'print_emoji_styles');
 
         remove_filter('the_content_feed', 'wp_staticize_emoji');
         remove_filter('comment_text_rss', 'wp_staticize_emoji');
@@ -204,8 +279,14 @@ class DeBloat {
     /**
      * Filter function to remove the tinymce emoji plugin cleanly regardless of input type.
      */
-    public function disableEmojisTinymce(mixed $plugins): array {
-        return is_array($plugins) ? array_values(array_diff($plugins, ['wpemoji'])) : [];
+    public function disableEmojisTinymce(mixed $plugins): mixed {
+        // PLG-04: a non-array payload must pass through untouched; returning an
+        // empty list would silently remove every editor plugin.
+        if (!is_array($plugins)) {
+            return $plugins;
+        }
+
+        return array_values(array_diff($plugins, ['wpemoji']));
     }
 
     /**
@@ -231,5 +312,7 @@ class DeBloat {
         remove_action('template_redirect', 'rest_output_link_header', 11);
         remove_action('wp_head', 'wp_oembed_add_discovery_links', 10);
         remove_action('wp_head', 'adjacent_posts_rel_link_wp_head', 10, 0);
+        remove_action('wp_head', 'feed_links_extra', 3);
+        remove_action('template_redirect', 'wp_shortlink_header', 11);
     }
 }

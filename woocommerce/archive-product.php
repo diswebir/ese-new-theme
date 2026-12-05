@@ -29,9 +29,9 @@ if (!function_exists('es_elementor_do_location') || !es_elementor_do_location('a
 do_action('woocommerce_before_main_content');
 
 // Determine current archive context
-$isTaxCategory = is_tax('product_cat');
+$isTaxCategory = is_tax('product_cat') || (function_exists('is_product_tag') && is_product_tag()) || (function_exists('is_product_taxonomy') && is_product_taxonomy());
 $currentTerm   = $isTaxCategory ? get_queried_object() : null;
-$currentTermId = $currentTerm ? $currentTerm->term_id : 0;
+$currentTermId = ($currentTerm && isset($currentTerm->term_id)) ? (int) $currentTerm->term_id : 0;
 
 // Shop / Archive Titles
 $customTitle = function_exists('es_opt') ? es_opt('shop_archive_title', '') : '';
@@ -96,7 +96,8 @@ if ($isTaxCategory && $currentTermId) {
     }
 }
 if (empty($heroImgUrl)) {
-    $heroImgUrl = function_exists('es_asset') ? es_asset('images/light-tree.jpg') : '';
+    // SEO-23: the WebP variant is a fraction of the 506KB JPEG fallback.
+    $heroImgUrl = function_exists('es_asset') ? es_asset('images/light-tree.webp') : '';
 }
 
 // Child categories for category ribbon
@@ -117,10 +118,10 @@ if ($isTaxCategory && $currentTerm) {
     $productCount = (int) ($GLOBALS['wp_query']->found_posts ?? 0);
 }
 
-// Contact Info
-$contactPhone      = function_exists('es_opt') ? (es_opt('general_contact_phone') ?: es_opt('footer_contact_phone', '031-91091011')) : '031-91091011';
+// Contact Info (WIR-02: wired to the real schema keys, not non-existent ones)
+$contactPhone      = function_exists('es_opt') ? (es_opt('phone_factory', '') ?: '۰۳۱-۹۱۰۹۱۰۱۱') : '۰۳۱-۹۱۰۹۱۰۱۱';
 $contactPhoneClean = preg_replace('/[^0-9+]/', '', $contactPhone);
-$contactEmail      = function_exists('es_opt') ? es_opt('general_contact_email', 'info@erfansanat.com') : 'info@erfansanat.com';
+$contactEmail      = function_exists('es_opt') ? (es_opt('email_contact', '') ?: 'info@erfansanat.com') : 'info@erfansanat.com';
 $showSubcats       = function_exists('es_opt') ? (es_opt('shop_show_subcategories', '1') !== '0') : true;
 
 // Excerpt for Hero Header (word-boundary clean trim, never cuts mid-word)
@@ -165,17 +166,22 @@ $allCategories = get_terms([
     'order'      => 'DESC',
 ]);
 
-// Dynamic max price from published products for price slider
-global $wpdb;
-$rawMaxPrice = (int) $wpdb->get_var("
-    SELECT MAX(CAST(pm.meta_value AS UNSIGNED))
-    FROM {$wpdb->postmeta} pm
-    INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
-    WHERE pm.meta_key = '_price'
-      AND p.post_type = 'product'
-      AND p.post_status = 'publish'
-      AND pm.meta_value != ''
-");
+// Dynamic max price from published products for price slider (cached in transient)
+$rawMaxPrice = get_transient('es_shop_max_price_v1');
+if ($rawMaxPrice === false) {
+    global $wpdb;
+    $rawMaxPrice = (int) $wpdb->get_var("
+        SELECT MAX(CAST(pm.meta_value AS UNSIGNED))
+        FROM {$wpdb->postmeta} pm
+        INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
+        WHERE pm.meta_key = '_price'
+          AND p.post_type = 'product'
+          AND p.post_status = 'publish'
+          AND pm.meta_value != ''
+    ");
+    set_transient('es_shop_max_price_v1', $rawMaxPrice, 12 * HOUR_IN_SECONDS);
+}
+$rawMaxPrice = (int) $rawMaxPrice;
 $sliderMinPrice  = 500000;
 $sliderStepPrice = 500000;
 $sliderMaxPrice  = $rawMaxPrice > $sliderMinPrice ? (int) (ceil($rawMaxPrice / $sliderStepPrice) * $sliderStepPrice) : 15000000;
@@ -222,9 +228,9 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
             $heroBackTarget = __('فروشگاه محصولات', 'erfansanat');
         }
     }
-    $ipSpecText     = (function_exists('es_opt') ? trim((string) es_opt('badge_ip68_text', '')) : '') ?: __('تأییدیه IP67 / IP68', 'erfansanat');
+    $ipSpecText     = (function_exists('es_opt') ? trim((string) es_opt('badge_ip68_text', '')) : '') ?: __('استاندارد عایق IP68', 'erfansanat');
     $warrantySpec   = (function_exists('es_opt') ? trim((string) es_opt('badge_warranty_text', '')) : '') ?: __('۲۴ ماه گارانتی تعویض', 'erfansanat');
-    $inquiryBtnText = (function_exists('es_opt') ? trim((string) es_opt('shop_inquiry_btn_text', '')) : '') ?: __('استعلام قیمت پروژه', 'erfansanat');
+    $inquiryBtnText = (function_exists('es_opt') ? trim((string) es_opt('shop_inquiry_btn_text', '')) : '') ?: __('استعلام قیمت', 'erfansanat');
     $frameCaption   = $isTaxCategory ? ('مجموعه محصولات ' . $pageTitle) : __('تجهیزات نصب‌شده در پروژه‌های شهری', 'erfansanat');
 
     // Catalog Download Button Options (Admin Theme Options)
@@ -412,10 +418,12 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
             <div class="es-shop-hero__topbar">
                 <?php get_template_part('template-parts/common/breadcrumb', null, ['items' => $bcItems]); ?>
 
-                <div class="es-shop-hero__status">
-                    <span class="es-shop-hero__status-dot" aria-hidden="true"></span>
-                    <span><strong><?php echo esc_html($productCountFa); ?></strong> <?php esc_html_e('محصول موجود و آماده تحویل', 'erfansanat'); ?></span>
-                </div>
+                <?php if (function_exists('es_is_on') && es_is_on('shop_hero_show_status', false)) : ?>
+                    <div class="es-shop-hero__status">
+                        <span class="es-shop-hero__status-dot" aria-hidden="true"></span>
+                        <span><strong><?php echo esc_html($productCountFa); ?></strong> <?php esc_html_e('محصول موجود و آماده تحویل', 'erfansanat'); ?></span>
+                    </div>
+                <?php endif; ?>
             </div>
 
             <div class="es-shop-hero__split">
@@ -461,7 +469,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
 
                     <div class="es-shop-hero__actions">
                         <a href="#archive" class="es-shop-hero__btn-primary">
-                            <span><?php esc_html_e('مرور محصولات فروشگاه', 'erfansanat'); ?></span>
+                            <span><?php esc_html_e('مشاهده محصولات', 'erfansanat'); ?></span>
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
                         </a>
                         <?php if (!function_exists('es_is_on') || es_is_on('shop_show_inquiry_btn', true)) : ?>
@@ -493,22 +501,20 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                             </div>
 
                             <?php if ($hasSubcatMarquee) : ?>
-                                <div class="ese-cat-subcat-marquee" dir="ltr">
+                                <div class="ese-cat-subcat-marquee" dir="ltr" data-es-marquee-repeat="<?php echo (int) $repeatTimes; ?>">
                                     <div class="ese-cat-subcat-marquee-track" style="--es-marquee-duration: <?php echo (int) $marqueeDuration; ?>s;">
-                                        <?php for ($loopPass = 0; $loopPass < 2; $loopPass++) : ?>
-                                            <div class="ese-cat-subcat-marquee-group"<?php echo $loopPass === 1 ? ' aria-hidden="true"' : ''; ?>>
-                                                <?php foreach ($marqueeHalfItems as $childCat) :
-                                                    $childCountFa = function_exists('es_fa_num') ? es_fa_num((string) (int) $childCat->count) : (string) (int) $childCat->count;
-                                                ?>
-                                                    <a href="<?php echo esc_url(get_term_link($childCat)); ?>" class="ese-cat-subcat-chip" dir="rtl"<?php echo $loopPass === 1 ? ' tabindex="-1"' : ''; ?>>
-                                                        <span><?php echo esc_html($childCat->name); ?></span>
-                                                        <?php if ($childCat->count > 0) : ?>
-                                                            <span class="ese-cat-subcat-badge"><?php echo esc_html($childCountFa); ?></span>
-                                                        <?php endif; ?>
-                                                    </a>
-                                                <?php endforeach; ?>
-                                            </div>
-                                        <?php endfor; ?>
+                                        <div class="ese-cat-subcat-marquee-group" data-es-marquee-source="true">
+                                            <?php foreach ($subcatList as $childCat) :
+                                                $childCountFa = function_exists('es_fa_num') ? es_fa_num((string) (int) $childCat->count) : (string) (int) $childCat->count;
+                                            ?>
+                                                <a href="<?php echo esc_url(get_term_link($childCat)); ?>" class="ese-cat-subcat-chip" dir="rtl">
+                                                    <span><?php echo esc_html($childCat->name); ?></span>
+                                                    <?php if ($childCat->count > 0) : ?>
+                                                        <span class="ese-cat-subcat-badge"><?php echo esc_html($childCountFa); ?></span>
+                                                    <?php endif; ?>
+                                                </a>
+                                            <?php endforeach; ?>
+                                        </div>
                                     </div>
                                 </div>
                             <?php else : ?>
@@ -550,7 +556,9 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                                         alt="<?php echo esc_attr($slide['title']); ?>"
                                         class="es-shop-hero__img es-shop-slider__img"
                                         loading="<?php echo $isActiveSlide ? 'eager' : 'lazy'; ?>"
-                                        decoding="async"
+                                        <?php echo $isActiveSlide ? 'fetchpriority="high"' : ''; ?>
+                                        decoding="<?php echo $isActiveSlide ? 'sync' : 'async'; ?>"
+                                        <?php echo function_exists('es_image_size_attributes') ? es_image_size_attributes((string) $slide['image']) : ''; ?>
                                     />
                                 </a>
                             <?php endforeach; ?>
@@ -612,150 +620,6 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                         </div>
                     </div>
 
-                    <?php if ($slideCount > 1) : ?>
-                    <script>
-                    (function () {
-                        var root = document.querySelector('[data-es-shop-slider="true"]');
-                        if (!root) return;
-                        var slides = Array.prototype.slice.call(root.querySelectorAll('[data-es-slider-slide]'));
-                        if (slides.length < 2) return;
-
-                        var dots = Array.prototype.slice.call(root.querySelectorAll('[data-es-slider-dot]'));
-                        var prevBtn = root.querySelector('[data-es-slider-prev="true"]');
-                        var nextBtn = root.querySelector('[data-es-slider-next="true"]');
-                        var capInfo = root.querySelector('[data-es-slider-cap-info="true"]');
-                        var titleEl = root.querySelector('[data-es-slider-title="true"]');
-                        var yearEl = root.querySelector('[data-es-slider-year="true"]');
-                        var ctaEl = root.querySelector('[data-es-slider-cta="true"]');
-                        var intervalMs = parseInt(root.getAttribute('data-autoplay-ms') || '4000', 10) || 4000;
-                        var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                        var current = 0;
-                        var timerId = null;
-                        var swapTimer = null;
-                        var paused = false;
-
-                        function updateCaption(slide) {
-                            if (!titleEl || !yearEl) return;
-                            var nextTitle = slide.getAttribute('data-slide-title') || '';
-                            var nextYear  = slide.getAttribute('data-slide-year') || '';
-                            var nextUrl   = slide.getAttribute('data-slide-url') || '#archive';
-
-                            if (ctaEl) {
-                                ctaEl.setAttribute('href', nextUrl);
-                            }
-
-                            if (reduceMotion || !capInfo) {
-                                titleEl.textContent = nextTitle;
-                                titleEl.setAttribute('href', nextUrl);
-                                yearEl.textContent = nextYear;
-                                return;
-                            }
-
-                            clearTimeout(swapTimer);
-                            capInfo.classList.add('is-swapping');
-                            swapTimer = setTimeout(function () {
-                                titleEl.textContent = nextTitle;
-                                titleEl.setAttribute('href', nextUrl);
-                                yearEl.textContent = nextYear;
-                                capInfo.classList.remove('is-swapping');
-                            }, 160);
-                        }
-
-                        function goTo(index) {
-                            var nextIdx = (index + slides.length) % slides.length;
-                            if (nextIdx === current) return;
-
-                            slides[current].classList.remove('is-active');
-                            slides[current].setAttribute('aria-hidden', 'true');
-                            slides[current].setAttribute('tabindex', '-1');
-                            if (dots[current]) {
-                                dots[current].classList.remove('is-active');
-                                dots[current].setAttribute('aria-selected', 'false');
-                            }
-
-                            current = nextIdx;
-                            slides[current].classList.add('is-active');
-                            slides[current].removeAttribute('aria-hidden');
-                            slides[current].removeAttribute('tabindex');
-                            if (dots[current]) {
-                                dots[current].classList.add('is-active');
-                                dots[current].setAttribute('aria-selected', 'true');
-                            }
-
-                            updateCaption(slides[current]);
-                        }
-
-                        function stopAutoplay() {
-                            if (timerId) {
-                                clearInterval(timerId);
-                                timerId = null;
-                            }
-                        }
-
-                        function startAutoplay() {
-                            stopAutoplay();
-                            if (reduceMotion || paused || document.hidden) return;
-                            timerId = setInterval(function () {
-                                goTo(current + 1);
-                            }, intervalMs);
-                        }
-
-                        if (prevBtn) {
-                            prevBtn.addEventListener('click', function () {
-                                goTo(current - 1);
-                                startAutoplay();
-                            });
-                        }
-                        if (nextBtn) {
-                            nextBtn.addEventListener('click', function () {
-                                goTo(current + 1);
-                                startAutoplay();
-                            });
-                        }
-                        dots.forEach(function (dot, i) {
-                            dot.addEventListener('click', function () {
-                                goTo(i);
-                                startAutoplay();
-                            });
-                        });
-
-                        root.addEventListener('mouseenter', function () { paused = true; stopAutoplay(); });
-                        root.addEventListener('mouseleave', function () { paused = false; startAutoplay(); });
-                        root.addEventListener('focusin', function () { paused = true; stopAutoplay(); });
-                        root.addEventListener('focusout', function (e) {
-                            if (!root.contains(e.relatedTarget)) {
-                                paused = false;
-                                startAutoplay();
-                            }
-                        });
-                        document.addEventListener('visibilitychange', function () {
-                            if (document.hidden) stopAutoplay();
-                            else startAutoplay();
-                        });
-
-                        var touchStartX = null;
-                        var viewport = root.querySelector('.es-shop-slider__viewport');
-                        if (viewport) {
-                            viewport.addEventListener('touchstart', function (e) {
-                                if (e.touches && e.touches.length === 1) {
-                                    touchStartX = e.touches[0].clientX;
-                                }
-                            }, { passive: true });
-                            viewport.addEventListener('touchend', function (e) {
-                                if (touchStartX === null || !e.changedTouches || !e.changedTouches.length) return;
-                                var dx = e.changedTouches[0].clientX - touchStartX;
-                                touchStartX = null;
-                                if (Math.abs(dx) > 40) {
-                                    goTo(dx > 0 ? current - 1 : current + 1);
-                                    startAutoplay();
-                                }
-                            }, { passive: true });
-                        }
-
-                        startAutoplay();
-                    })();
-                    </script>
-                    <?php endif; ?>
                 </div>
             </div>
         </div>
@@ -868,7 +732,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                                 <span>دسته‌بندی محصولات</span>
                                 <a href="<?php echo esc_url(function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/')); ?>" class="text-[11px] font-bold text-emerald-700 hover:underline">مشاهده همه</a>
                             </div>
-                            <nav aria-label="دسته‌بندی‌های محصولات" class="space-y-1">
+                            <nav aria-label="دسته‌بندی‌های محصولات" class="space-y-1" data-es-mirror-source="shop-cats">
                                 <a href="<?php echo esc_url(function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/')); ?>" class="flex items-center justify-between rounded-xl px-3.5 py-2 text-[12.5px] font-bold transition-all <?php echo (!$isTaxCategory) ? 'bg-emerald-50 text-emerald-900 border border-emerald-200/80 shadow-2xs font-extrabold' : 'text-slate-700 hover:bg-emerald-50/70 hover:text-emerald-800'; ?>">
                                     <span class="flex items-center gap-2">
                                         <span class="h-2 w-2 shrink-0 rounded-full <?php echo (!$isTaxCategory) ? 'bg-emerald-600' : 'bg-emerald-500/70'; ?>"></span>
@@ -942,11 +806,11 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                         </span>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-2">
-                        <div class="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5">
-                            <svg class="h-3.5 w-3.5 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
-                            <label for="product-sort-select" class="text-[11.5px] font-bold text-slate-500">مرتب‌سازی:</label>
-                            <select id="product-sort-select" data-product-sort="true" class="bg-transparent text-[12px] font-extrabold text-slate-800 focus:outline-none cursor-pointer">
+                    <div class="flex w-full flex-nowrap items-center justify-between gap-2 sm:w-auto">
+                        <div class="flex min-w-0 flex-1 items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 sm:flex-initial sm:px-3">
+                            <svg class="h-3.5 w-3.5 shrink-0 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+                            <label for="product-sort-select" class="sr-only shrink-0 text-[11.5px] font-bold text-slate-500 sm:not-sr-only">مرتب‌سازی:</label>
+                            <select id="product-sort-select" data-product-sort="true" class="min-w-0 flex-1 bg-transparent text-[11.5px] font-extrabold text-slate-800 focus:outline-none sm:flex-initial sm:text-[12px] cursor-pointer">
                                 <option value="default" selected>پیش‌فرض کارخانه</option>
                                 <option value="popular">پربازدیدترین</option>
                                 <option value="rating">بالاترین امتیاز</option>
@@ -956,9 +820,10 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                         </div>
 
                         <!-- Mobile Filter Button Trigger -->
-                        <button type="button" data-archive-drawer-open="true" class="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-3.5 py-2 text-[12px] font-extrabold text-white shadow-xs transition-colors hover:bg-emerald-800 lg:hidden cursor-pointer">
-                            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
-                            <span>فیلتر و دسته‌بندی</span>
+                        <button type="button" data-archive-drawer-open="true" class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-emerald-700 px-3 py-1.5 text-[11.5px] font-extrabold text-white shadow-xs transition-colors hover:bg-emerald-800 sm:gap-2 sm:px-3.5 sm:py-2 sm:text-[12px] lg:hidden cursor-pointer">
+                            <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+                            <span class="sm:hidden">فیلترها</span>
+                            <span class="hidden sm:inline">فیلتر و دسته‌بندی</span>
                         </button>
                     </div>
                 </div>
@@ -971,11 +836,12 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                 ?>
 
                 <?php if (have_posts()) : ?>
+                    <h2 class="sr-only"><?php esc_html_e('فهرست محصولات فروشگاه', 'erfansanat'); ?></h2>
                     <!-- Product Grid (card-light) -->
                     <div class="grid gap-6 <?php echo esc_attr($gridColsClass); ?>" data-product-grid="true">
                         <?php
                         $shopCardStyle = function_exists('es_resolve_card_style')
-                            ? es_resolve_card_style('shop_archive_product_card_style', 'product_card_style', 'shop')
+                            ? es_resolve_card_style('shop_archive_product_card_style', 'product_card_style', 'style-1')
                             : 'shop';
                         $cardIndex = 0;
                         while (have_posts()) :
@@ -1081,7 +947,8 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
             </div>
         </div>
 
-        <!-- Section 2 Bottom: SEO Guide Article & FAQs (Reference Exact Design or Category SEO) -->
+        <!-- Section 2 Bottom: SEO Guide Article & FAQs (only on page 1 to avoid paginated duplicate content) -->
+        <?php if (!is_paged()) : ?>
         <div class="mt-16 lg:mt-20">
             <?php if ($isTaxCategory && !empty($pageDesc)) : ?>
                 <!-- Category SEO Technical Guide (Collapsible & SEO-Friendly) -->
@@ -1140,21 +1007,8 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                         }
                     }
                 }
-                if (empty($catFaqItems)) {
-                    $catFaqItems = [
-                        [
-                            'q' => 'آیا امکان سفارش در تیراژ بالا برای شهرداری‌ها و سازمان‌ها وجود دارد؟',
-                            'a' => 'بله؛ شرکت عرفان صنعت اصفهان به عنوان تولیدکننده مستقیم، آمادگی تامین پروژه‌های کلان شهری، میادین و بلوارها را با فاکتور رسمی و تخفیف تیراژ دارد.',
-                        ],
-                        [
-                            'q' => 'استاندارد مقاومت محیطی و گارانتی این محصولات چگونه است؟',
-                            'a' => 'کلیه محصولات دارای درجه حفاظت IP67 یا IP68 و مقاوم در برابر سرما، گرما، باران و اشعه خورشید بوده و دارای ۲۴ ماه ضمانت تعویض ESE می‌باشند.',
-                        ],
-                    ];
-                }
-                ?>
-
-                <?php $catFaqCountFa = function_exists('es_fa_num') ? es_fa_num((string) count($catFaqItems)) : (string) count($catFaqItems); ?>
+                if (!empty($catFaqItems)) :
+                    $catFaqCountFa = function_exists('es_fa_num') ? es_fa_num((string) count($catFaqItems)) : (string) count($catFaqItems); ?>
                 <div class="mt-8 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs sm:p-8 lg:p-10">
                     <!-- Section Header with badge and count -->
                     <div class="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-6">
@@ -1211,6 +1065,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                         <?php endforeach; ?>
                     </div>
                 </div>
+                <?php endif; ?>
 
             <?php elseif ($showSeoGuide) : ?>
                 <!-- Section 2 Bottom: SEO Guide Article & FAQs (Reference Exact Design for Shop) -->
@@ -1272,21 +1127,6 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                         </div>
                     </div>
 
-                    <!-- Quick Categories Links -->
-                    <?php if (!empty($allCategories) && !is_wp_error($allCategories)) : ?>
-                        <div class="mt-10 border-t border-slate-100 pt-8">
-                            <h3 class="mb-4 text-[14px] font-extrabold text-slate-900">دسترسی سریع به آرشیو دسته‌بندی‌های محصولات:</h3>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <?php foreach ($allCategories as $catItem) : ?>
-                                    <a href="<?php echo esc_url(get_term_link($catItem)); ?>" class="group inline-flex items-center gap-1.5 rounded-xl border border-slate-200/90 bg-slate-50/80 px-3 py-1.5 text-xs font-bold text-slate-700 shadow-2xs transition-all hover:bg-emerald-600 hover:text-white hover:border-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-1">
-                                        <span><?php echo esc_html($catItem->name); ?></span>
-                                        <svg class="h-3 w-3 text-slate-400 group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-                                    </a>
-                                <?php endforeach; ?>
-                            </div>
-                        </div>
-                    <?php endif; ?>
-
                     <!-- Technical FAQs Accordion -->
                     <div class="mt-10 border-t border-slate-100 pt-8">
                         <h3 class="mb-6 flex items-center gap-2 text-base font-extrabold text-slate-900">
@@ -1346,7 +1186,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                 </article>
             <?php endif; ?>
         </div>
-        </div>
+        <?php endif; ?>
 
         <!-- Mobile Floating Action Button (FAB) inside #archive -->
         <div data-archive-fab="true" class="fixed bottom-5 left-1/2 z-40 -translate-x-1/2 lg:hidden transition-all duration-300">
@@ -1371,7 +1211,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                             <svg class="h-4.5 w-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
                         </span>
                         <div>
-                            <h3 class="text-[15px] font-black text-slate-900">فیلتر و دسته‌بندی محصولات</h3>
+                            <p class="text-[15px] font-black text-slate-900">فیلتر و دسته‌بندی محصولات</p>
                             <p class="text-[11.5px] font-semibold text-slate-500">انتخاب دسته‌بندی تخصصی، استاندارد IP یا وضعیت خرید</p>
                         </div>
                     </div>
@@ -1446,20 +1286,11 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                     <?php if (!empty($allCategories) && !is_wp_error($allCategories)) : ?>
                         <div class="border-t border-slate-100 pt-4">
                             <span class="mb-2 block text-[12px] font-extrabold text-slate-700">دسته‌بندی‌ها</span>
-                            <div class="space-y-1 max-h-60 overflow-y-auto pr-1">
+                            <div class="space-y-1 max-h-60 overflow-y-auto pr-1" data-es-mirror-target="shop-cats">
                                 <a href="<?php echo esc_url(function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/')); ?>" class="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-bold transition-colors <?php echo (!$isTaxCategory) ? 'border border-emerald-600 bg-emerald-50 text-emerald-800 font-extrabold' : 'text-slate-600 hover:bg-slate-50'; ?>">
                                     <span>همه محصولات</span>
                                     <span class="text-[11px] text-slate-400"><?php echo (int) (wp_count_posts('product')->publish ?? 0); ?></span>
                                 </a>
-                                <?php foreach ($allCategories as $cat) :
-                                    $isActive = ($isTaxCategory && $currentTermId === $cat->term_id);
-                                    $catLink  = get_term_link($cat);
-                                ?>
-                                    <a href="<?php echo esc_url($catLink); ?>" class="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-bold transition-colors <?php echo $isActive ? 'border border-emerald-600 bg-emerald-50 text-emerald-800 font-extrabold' : 'text-slate-600 hover:bg-slate-50'; ?>">
-                                        <span><?php echo esc_html($cat->name); ?></span>
-                                        <span class="text-[11px] text-slate-400"><?php echo esc_html($cat->count); ?></span>
-                                    </a>
-                                <?php endforeach; ?>
                             </div>
                         </div>
                     <?php endif; ?>
@@ -1573,208 +1404,6 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
     <?php endif; ?>
 
 </main>
-
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    // 0. Category Description Expand / Collapse Toggle
-    const descCard = document.querySelector('.es-cat-description-card');
-    if (descCard) {
-        const content = descCard.querySelector('.es-cat-desc-content');
-        const wrapper = descCard.querySelector('.es-cat-desc-wrapper');
-        const fade = descCard.querySelector('.es-cat-desc-fade');
-        const toggleBtn = descCard.querySelector('.es-cat-desc-toggle');
-        const toggleText = descCard.querySelector('.es-cat-desc-toggle-text');
-        const toggleIcon = descCard.querySelector('.es-cat-desc-icon');
-        const btnWrap = descCard.querySelector('.es-cat-desc-btn-wrap');
-
-        const COLLAPSED_HEIGHT = 240;
-
-        if (content && wrapper && toggleBtn) {
-            // Check if scrollHeight is actually bigger than collapsed height
-            if (content.scrollHeight <= COLLAPSED_HEIGHT + 40) {
-                wrapper.style.maxHeight = 'none';
-                if (fade) fade.style.display = 'none';
-                if (btnWrap) btnWrap.style.display = 'none';
-            } else {
-                let isExpanded = false;
-                toggleBtn.addEventListener('click', function() {
-                    isExpanded = !isExpanded;
-                    if (isExpanded) {
-                        wrapper.style.maxHeight = (content.scrollHeight + 80) + 'px';
-                        if (fade) fade.style.opacity = '0';
-                        if (btnWrap) btnWrap.classList.add('is-expanded');
-                        if (toggleText) toggleText.textContent = 'بستن و نمایش کمتر';
-                        if (toggleIcon) toggleIcon.classList.add('rotate-180');
-                        toggleBtn.setAttribute('aria-expanded', 'true');
-                    } else {
-                        wrapper.style.maxHeight = COLLAPSED_HEIGHT + 'px';
-                        if (fade) fade.style.opacity = '1';
-                        if (btnWrap) btnWrap.classList.remove('is-expanded');
-                        if (toggleText) toggleText.textContent = 'مشاهده بیشتر و مطالعه راهنما';
-                        if (toggleIcon) toggleIcon.classList.remove('rotate-180');
-                        toggleBtn.setAttribute('aria-expanded', 'false');
-                        descCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                    }
-                });
-            }
-        }
-    }
-
-    // 1. FAQ Accordion Handler in SEO Section
-    const faqCards = document.querySelectorAll('.es-shop-faq-card');
-    faqCards.forEach(function(card) {
-        const btn = card.querySelector('.es-shop-faq-btn');
-        const body = card.querySelector('.es-shop-faq-body');
-        const iconWrap = btn ? btn.querySelector('span:last-child') : null;
-        if (!btn || !body) return;
-
-        // If initially expanded, set maxHeight to its natural scrollHeight
-        if (btn.getAttribute('aria-expanded') === 'true') {
-            body.style.maxHeight = body.scrollHeight + 'px';
-        }
-
-        btn.addEventListener('click', function() {
-            const isExpanded = btn.getAttribute('aria-expanded') === 'true';
-            if (!isExpanded) {
-                // Smooth Expand
-                btn.setAttribute('aria-expanded', 'true');
-                body.classList.remove('max-h-0', 'opacity-0');
-                body.classList.add('opacity-100');
-                body.style.maxHeight = body.scrollHeight + 'px';
-                if (iconWrap) {
-                    iconWrap.classList.remove('bg-emerald-100', 'text-emerald-800', 'group-hover:bg-emerald-200');
-                    iconWrap.classList.add('bg-emerald-700', 'text-white', 'rotate-45', 'shadow-2xs');
-                }
-            } else {
-                // Smooth Collapse
-                btn.setAttribute('aria-expanded', 'false');
-                body.style.maxHeight = body.scrollHeight + 'px';
-                body.offsetHeight; // trigger reflow
-                body.style.maxHeight = '0px';
-                body.classList.remove('opacity-100');
-                body.classList.add('max-h-0', 'opacity-0');
-                if (iconWrap) {
-                    iconWrap.classList.add('bg-emerald-100', 'text-emerald-800', 'group-hover:bg-emerald-200');
-                    iconWrap.classList.remove('bg-emerald-700', 'text-white', 'rotate-45', 'shadow-2xs');
-                }
-            }
-        });
-    });
-
-    // 2. Full-catalog AJAX filtering & pagination is handled cleanly by assets/js/live-filters.js.
-
-    // 3. Mobile Drawer Open / Close / Backdrop with Smooth Transition
-    const openBtns = document.querySelectorAll('[data-archive-drawer-open="true"]');
-    const closeBtns = document.querySelectorAll('[data-archive-drawer-close="true"]');
-    const drawer = document.querySelector('[data-archive-drawer="true"]');
-    const backdrop = document.querySelector('[data-archive-drawer-backdrop="true"]');
-    const panel = document.querySelector('[data-archive-drawer-panel="true"]');
-
-    if (drawer) {
-        drawer.setAttribute('data-drawer-ready', 'true');
-    }
-
-    let isDrawerClosing = false;
-
-    function openDrawer() {
-        if (!drawer) return;
-        isDrawerClosing = false;
-        drawer.classList.remove('hidden');
-        drawer.classList.add('flex');
-        document.body.classList.add('overflow-hidden');
-
-        // Trigger transition next animation frame
-        requestAnimationFrame(function() {
-            if (backdrop) {
-                backdrop.classList.remove('opacity-0');
-                backdrop.classList.add('opacity-100');
-            }
-            if (panel) {
-                panel.classList.remove('translate-y-full', 'sm:translate-y-6', 'sm:scale-95');
-                panel.classList.add('translate-y-0', 'sm:translate-y-0', 'sm:scale-100');
-            }
-        });
-    }
-
-    function closeDrawer() {
-        if (!drawer || isDrawerClosing) return;
-        isDrawerClosing = true;
-
-        if (backdrop) {
-            backdrop.classList.remove('opacity-100');
-            backdrop.classList.add('opacity-0');
-        }
-        if (panel) {
-            panel.classList.remove('translate-y-0', 'sm:translate-y-0', 'sm:scale-100');
-            panel.classList.add('translate-y-full', 'sm:translate-y-6', 'sm:scale-95');
-        }
-
-        setTimeout(function() {
-            if (isDrawerClosing) {
-                drawer.classList.add('hidden');
-                drawer.classList.remove('flex');
-                document.body.classList.remove('overflow-hidden');
-                isDrawerClosing = false;
-            }
-        }, 300);
-    }
-
-    openBtns.forEach(function(btn) {
-        btn.addEventListener('click', openDrawer);
-    });
-
-    closeBtns.forEach(function(btn) {
-        btn.addEventListener('click', closeDrawer);
-    });
-
-    if (backdrop) {
-        backdrop.addEventListener('click', closeDrawer);
-    }
-
-    document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape' && drawer && !drawer.classList.contains('hidden')) {
-            closeDrawer();
-        }
-    });
-
-    // 4. Sidebar Extra Categories Toggle
-    const toggleCatsBtn = document.querySelector('[data-toggle-extra-cats="true"]');
-    if (toggleCatsBtn) {
-        toggleCatsBtn.addEventListener('click', function() {
-            const extraCats = document.querySelectorAll('[data-extra-cat="true"]');
-            const isExpanded = toggleCatsBtn.getAttribute('data-expanded') === 'true';
-            extraCats.forEach(function(el) {
-                el.classList.toggle('hidden', isExpanded);
-            });
-            toggleCatsBtn.setAttribute('data-expanded', isExpanded ? 'false' : 'true');
-            const span = toggleCatsBtn.querySelector('span');
-            const svg = toggleCatsBtn.querySelector('svg');
-            if (span) span.textContent = isExpanded ? 'نمایش همه دسته‌بندی‌ها (' + (extraCats.length + 8) + ')' : 'نمایش کمتر';
-            if (svg) svg.classList.toggle('rotate-180', !isExpanded);
-        });
-    }
-
-    // 5. Auto-hide Mobile FAB when #contact or footer is visible
-    const mobileFab = document.querySelector('[data-archive-fab="true"]');
-    if (mobileFab && 'IntersectionObserver' in window) {
-        const targets = [document.getElementById('contact'), document.querySelector('footer')].filter(Boolean);
-        if (targets.length) {
-            const visibleSet = new Set();
-            const observer = new IntersectionObserver(function(entries) {
-                entries.forEach(function(entry) {
-                    if (entry.isIntersecting) visibleSet.add(entry.target);
-                    else visibleSet.delete(entry.target);
-                });
-                const shouldHide = visibleSet.size > 0;
-                mobileFab.classList.toggle('opacity-0', shouldHide);
-                mobileFab.classList.toggle('pointer-events-none', shouldHide);
-                mobileFab.classList.toggle('translate-y-4', shouldHide);
-            }, { threshold: 0.05 });
-            targets.forEach(function(t) { observer.observe(t); });
-        }
-    }
-});
-</script>
 
 <?php
 /**

@@ -11,8 +11,8 @@ defined('ABSPATH') || exit;
 
 class NavMenuMetaBox {
 
-    public const NONCE_ACTION = 'es_save_nav_menu_meta';
-    public const NONCE_FIELD  = 'es_menu_meta_nonce';
+    public const NONCE_ACTION = 'update-nav_menu';
+    public const NONCE_FIELD  = 'update-nav-menu-nonce';
 
     /**
      * Boot hooks for nav-menus.php.
@@ -34,12 +34,12 @@ class NavMenuMetaBox {
 
         $cssRel  = 'assets/css/admin-nav-menus.css';
         $cssFile = get_theme_file_path($cssRel);
-        $cssVer  = file_exists($cssFile) ? (string) filemtime($cssFile) : (defined('ERFAN_SANAT_VERSION') ? ERFAN_SANAT_VERSION : '2.6.1');
+        $cssVer  = file_exists($cssFile) ? (string) filemtime($cssFile) : (defined('ERFAN_SANAT_VERSION') ? ERFAN_SANAT_VERSION : '2.6.3');
         wp_enqueue_style('es-admin-nav-menus', get_theme_file_uri($cssRel), [], $cssVer);
 
         $jsRel  = 'assets/js/admin-nav-menus.js';
         $jsFile = get_theme_file_path($jsRel);
-        $jsVer  = file_exists($jsFile) ? (string) filemtime($jsFile) : (defined('ERFAN_SANAT_VERSION') ? ERFAN_SANAT_VERSION : '2.6.1');
+        $jsVer  = file_exists($jsFile) ? (string) filemtime($jsFile) : (defined('ERFAN_SANAT_VERSION') ? ERFAN_SANAT_VERSION : '2.6.3');
         wp_enqueue_script('es-admin-nav-menus', get_theme_file_uri($jsRel), ['jquery'], $jsVer, true);
     }
 
@@ -60,12 +60,6 @@ class NavMenuMetaBox {
         $widths       = MenuRegistry::getWidths();
         $ratios       = MenuRegistry::getSidebarRatios();
         $autoSources  = MenuRegistry::getAutoSources();
-
-        static $noncePrinted = false;
-        if (!$noncePrinted && function_exists('wp_nonce_field')) {
-            wp_nonce_field(self::NONCE_ACTION, self::NONCE_FIELD);
-            $noncePrinted = true;
-        }
 
         $hasMegaActive = ($meta['layout'] !== 'auto' && $meta['layout'] !== '') || $meta['badge'] !== '' || $meta['icon'] !== 'none';
         $isFeatured    = ($meta['layout'] === 'featured_cards');

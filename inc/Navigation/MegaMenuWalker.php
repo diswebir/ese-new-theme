@@ -207,7 +207,11 @@ class MegaMenuWalker extends \Walker_Nav_Menu {
                 : 'text-slate-700 hover:bg-slate-50 hover:text-emerald-700';
 
             $targetAttr = !empty($item->target) ? ' target="' . esc_attr((string) $item->target) . '"' : '';
-            $relAttr    = !empty($item->xfn) ? ' rel="' . esc_attr((string) $item->xfn) . '"' : '';
+            $relParts   = !empty($item->xfn) ? preg_split('/\s+/', trim((string) $item->xfn)) : [];
+            if (!empty($item->target) && strtolower((string) $item->target) === '_blank') {
+                $relParts = array_unique(array_merge($relParts ?: [], ['noopener', 'noreferrer']));
+            }
+            $relAttr = !empty($relParts) ? ' rel="' . esc_attr(implode(' ', $relParts)) . '"' : '';
 
             return sprintf(
                 '<a href="%s"%s%s class="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[13px] font-extrabold transition-colors whitespace-nowrap %s">%s<span>%s</span>%s</a>',

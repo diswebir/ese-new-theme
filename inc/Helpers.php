@@ -17,6 +17,11 @@ if (!function_exists('es_clear_options_cache')) {
      */
     function es_clear_options_cache(): void {
         es_option('__CLEAR_CACHE__');
+        // ADM-04: generated theme-token CSS is cached under one fixed key and
+        // must be dropped whenever the options change.
+        if (function_exists('delete_transient')) {
+            delete_transient('es_theme_tokens_css_v2');
+        }
     }
 }
 
@@ -326,6 +331,65 @@ if (!function_exists('es_to_persian_digits')) {
     }
 }
 
+if (!function_exists('es_ascii_digits')) {
+    /**
+     * Normalize Persian/Arabic-Indic digits to ASCII digits.
+     *
+     * Used wherever a machine-readable value (GTIN, postal code, national code,
+     * post IDs) must round-trip through JSON-LD, URLs or API calls. Everything
+     * that is not a digit is preserved untouched, and leading zeros survive.
+     */
+    function es_ascii_digits(string|int|float $input): string {
+        $persian = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+        $arabic  = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+        $latin   = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+
+        return str_replace($arabic, $latin, str_replace($persian, $latin, (string) $input));
+    }
+}
+
+if (!function_exists('es_is_valid_gtin')) {
+    /**
+     * Validate a GTIN (GTIN-8/12/13/14) length and GS1 mod-10 check digit.
+     *
+     * Input is digit-normalized first so Persian keyboards do not break a
+     * perfectly good barcode value.
+     */
+    function es_is_valid_gtin(string|int $input): bool {
+        $digits = trim(es_ascii_digits($input));
+
+        if (!preg_match('/^\d{8}$|^\d{12}$|^\d{13}$|^\d{14}$/', $digits)) {
+            return false;
+        }
+
+        $check  = (int) $digits[strlen($digits) - 1];
+        $body   = substr($digits, 0, -1);
+        $sum    = 0;
+        $weight = 3;
+
+        for ($i = strlen($body) - 1; $i >= 0; $i--) {
+            $sum += ((int) $body[$i]) * $weight;
+            $weight = $weight === 3 ? 1 : 3;
+        }
+
+        return ((10 - ($sum % 10)) % 10) === $check;
+    }
+}
+
+if (!function_exists('es_normalize_gtin')) {
+    /**
+     * Return the ASCII GTIN when it is valid, an empty string otherwise.
+     *
+     * Invalid values are dropped instead of being published in JSON-LD, because
+     * a broken `gtin` fails Google's Rich Results validation.
+     */
+    function es_normalize_gtin(string|int $input): string {
+        $digits = trim(es_ascii_digits($input));
+
+        return es_is_valid_gtin($digits) ? $digits : '';
+    }
+}
+
 if (!function_exists('es_is_wc_active')) {
     /**
      * Check if WooCommerce is active and loaded.
@@ -550,21 +614,53 @@ if (!function_exists('es_persian_date')) {
     }
 }
 
+if (!function_exists('es_asset_version')) {
+    /**
+     * Return a deterministic short content hash for a local asset file (#61)
+     * so unchanged files keep identical immutable ?v= URLs across servers/deploys.
+     */
+    function es_asset_version(string $filePath): string {
+        static $hashes = [];
+        if (isset($hashes[$filePath])) {
+            return $hashes[$filePath];
+        }
+        if ($filePath !== '' && is_file($filePath)) {
+            $hash = @md5_file($filePath);
+            if (is_string($hash)) {
+                return $hashes[$filePath] = substr($hash, 0, 10);
+            }
+        }
+        $fallback = defined('ERFAN_SANAT_VERSION') ? (string) ERFAN_SANAT_VERSION : '2.6.2';
+        return $hashes[$filePath] = $fallback;
+    }
+}
+
 if (!function_exists('es_asset')) {
     /**
-     * Return asset URL with mtime cache-busting, supporting child theme overrides.
+     * Return asset URL with deterministic content-hash cache-busting, supporting child theme overrides.
      */
     function es_asset(string $path): string {
         $cleanPath = ltrim($path, '/');
         if (str_starts_with($cleanPath, 'assets/')) {
             $cleanPath = substr($cleanPath, 7);
         }
+
+        // Prefer optimized .webp asset sibling automatically when requesting theme JPG/PNG under images/
+        if (preg_match('/^images\/.*\.(jpe?g|png)$/i', $cleanPath)) {
+            $webpCandidate = (string) preg_replace('/\.(jpe?g|png)$/i', '.webp', $cleanPath);
+            $webpRelPath   = 'assets/' . $webpCandidate;
+            $webpFullPath  = function_exists('get_theme_file_path') ? get_theme_file_path($webpRelPath) : (ERFAN_SANAT_DIR . '/' . $webpRelPath);
+            if (is_file($webpFullPath)) {
+                $cleanPath = $webpCandidate;
+            }
+        }
+
         $relPath  = 'assets/' . $cleanPath;
         $fullPath = function_exists('get_theme_file_path') ? get_theme_file_path($relPath) : (ERFAN_SANAT_DIR . '/' . $relPath);
         $url      = function_exists('get_theme_file_uri') ? get_theme_file_uri($relPath) : (ERFAN_SANAT_ASSETS . '/' . $cleanPath);
 
         if (file_exists($fullPath)) {
-            $version = (string) filemtime($fullPath);
+            $version = es_asset_version($fullPath);
             return add_query_arg('v', $version, $url);
         }
 
@@ -642,7 +738,7 @@ if (!function_exists('es_fallback_image')) {
                 return $resolved;
             }
         }
-        return es_asset('images/hero.jpg');
+        return es_asset('images/hero.webp');
     }
 }
 
@@ -1080,37 +1176,37 @@ if (!function_exists('es_get_page_url')) {
                 'default'   => 'contact',
             ],
             'about' => [
-                'templates' => ['page-templates/page-about.php', 'page-templates/about.php'],
+                'templates' => ['page-templates/page-about.php'],
                 'slugs'     => ['about', 'about-us', 'درباره-ما'],
                 'default'   => 'about',
             ],
             'services' => [
-                'templates' => ['page-templates/page-services.php', 'page-templates/services.php'],
+                'templates' => ['page-templates/page-services.php'],
                 'slugs'     => ['services', 'our-services', 'خدمات'],
                 'default'   => 'services',
             ],
             'warranty' => [
-                'templates' => ['page-templates/page-warranty.php', 'page-templates/warranty.php'],
+                'templates' => ['page-templates/page-warranty.php'],
                 'slugs'     => ['refund_returns', 'warranty', 'guarantee', 'گارانتی'],
                 'default'   => 'refund_returns',
             ],
             'recruitment' => [
-                'templates' => ['page-templates/page-recruitment.php', 'page-templates/recruitment.php'],
+                'templates' => ['page-templates/page-recruitment.php'],
                 'slugs'     => ['recruitment', 'jobs', 'careers', 'استخدام'],
                 'default'   => 'recruitment',
             ],
             'faq' => [
-                'templates' => ['page-templates/page-faq.php', 'page-templates/faq.php'],
+                'templates' => ['page-templates/page-faq.php'],
                 'slugs'     => ['faq', 'questions', 'سوالات-متداول'],
                 'default'   => 'faq',
             ],
             'licenses' => [
-                'templates' => ['page-templates/page-licenses.php', 'page-templates/licenses.php'],
+                'templates' => ['page-templates/page-licenses.php'],
                 'slugs'     => ['licenses-and-honors', 'licenses', 'honors', 'مجوزها-و-افتخارات'],
                 'default'   => 'licenses-and-honors',
             ],
             'arya' => [
-                'templates' => ['page-templates/page-landing-arya.php', 'page-templates/arya.php'],
+                'templates' => ['page-templates/page-landing-arya.php'],
                 'slugs'     => ['arya', 'landing-arya', 'آریا'],
                 'default'   => 'arya',
             ],
@@ -1883,6 +1979,61 @@ if (!function_exists('es_get_client_ip')) {
     }
 }
 
+if (!function_exists('es_image_size_attributes')) {
+    /**
+     * Return ` width="..." height="..."` for an image whose intrinsic size is known.
+     *
+     * Hand-written <img> tags (hero sliders, posters) used to ship without
+     * dimensions, which costs CLS. This resolves theme assets (and media library
+     * URLs) without inventing numbers for remote images. Returns an empty string
+     * when the size cannot be determined.
+     */
+    function es_image_size_attributes(string $url): string {
+        $url = trim($url);
+        if ($url === '') {
+            return '';
+        }
+
+        $clean = (string) strtok($url, '?#');
+        if ($clean === '') {
+            return '';
+        }
+
+        $width  = 0;
+        $height = 0;
+
+        if (defined('ERFAN_SANAT_URI') && defined('ERFAN_SANAT_DIR')) {
+            $baseUri = rtrim((string) ERFAN_SANAT_URI, '/');
+            if (str_starts_with($clean, $baseUri . '/')) {
+                $relPath   = substr($clean, strlen($baseUri));
+                $localFile = ERFAN_SANAT_DIR . str_replace('/', DIRECTORY_SEPARATOR, $relPath);
+                if (is_file($localFile)) {
+                    $info = @getimagesize($localFile);
+                    if (is_array($info)) {
+                        $width  = (int) ($info[0] ?? 0);
+                        $height = (int) ($info[1] ?? 0);
+                    }
+                }
+            }
+        }
+
+        if ($width < 1 && function_exists('attachment_url_to_postid')) {
+            $attachmentId = (int) attachment_url_to_postid($clean);
+            if ($attachmentId > 0 && function_exists('wp_get_attachment_image_src')) {
+                $src = wp_get_attachment_image_src($attachmentId, 'full');
+                if (is_array($src)) {
+                    $width  = (int) ($src[1] ?? 0);
+                    $height = (int) ($src[2] ?? 0);
+                }
+            }
+        }
+
+        return ($width > 0 && $height > 0)
+            ? ' width="' . $width . '" height="' . $height . '"'
+            : '';
+    }
+}
+
 if (!function_exists('es_render_image')) {
     /**
      * Render a responsive WordPress attachment image (with srcset, sizes, width/height, lazy)
@@ -1901,6 +2052,12 @@ if (!function_exists('es_render_image')) {
         $merged = array_merge($defaults, $attrs);
 
         if ($attachmentId > 0 && function_exists('wp_get_attachment_image')) {
+            if (function_exists('get_post_meta')) {
+                $realAlt = trim((string) get_post_meta($attachmentId, '_wp_attachment_image_alt', true));
+                if ($realAlt !== '') {
+                    $merged['alt'] = $realAlt;
+                }
+            }
             $html = (string) wp_get_attachment_image($attachmentId, $size, false, $merged);
             if ($html !== '') {
                 return $html;
@@ -1909,6 +2066,22 @@ if (!function_exists('es_render_image')) {
 
         if ($fallbackUrl === '') {
             return '';
+        }
+
+        if ((!isset($merged['width']) || !isset($merged['height'])) && defined('ERFAN_SANAT_URI') && defined('ERFAN_SANAT_DIR')) {
+            $cleanUrl = strtok($fallbackUrl, '?#');
+            $baseUri  = rtrim((string) ERFAN_SANAT_URI, '/');
+            if ($cleanUrl !== false && str_starts_with($cleanUrl, $baseUri . '/')) {
+                $relPath   = substr($cleanUrl, strlen($baseUri));
+                $localFile = ERFAN_SANAT_DIR . str_replace('/', DIRECTORY_SEPARATOR, $relPath);
+                if (is_file($localFile)) {
+                    $imgInfo = @getimagesize($localFile);
+                    if (is_array($imgInfo) && !empty($imgInfo[0]) && !empty($imgInfo[1])) {
+                        $merged['width']  = (string) (int) $imgInfo[0];
+                        $merged['height'] = (string) (int) $imgInfo[1];
+                    }
+                }
+            }
         }
 
         $attrStr = '';

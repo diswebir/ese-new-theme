@@ -1,11 +1,12 @@
 {
   "name": "ese-new-theme",
-  "version": "2.6.2",
+  "version": "2.6.3",
   "private": true,
   "description": "Erfan Sanat Isfahan WordPress Theme build tooling",
   "scripts": {
     "build:css": "node scripts/build-css.mjs",
-    "check:css": "node scripts/build-css.mjs --check"
+    "check:css": "node scripts/build-css.mjs --check",
+    "build:assets": "node scripts/build-assets.mjs"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.5",

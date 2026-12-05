@@ -24,6 +24,7 @@ DISTIGNORE_PATH = THEME_ROOT / ".distignore"
 HARD_EXCLUDED_DIRS = {
     ".git",
     ".github",
+    ".pi",
     ".ai-workspace",
     ".superpowers",
     "static-mirror",
@@ -44,6 +45,9 @@ HARD_EXCLUDED_FILES = {
     "agent.md",
     "README.md",
     "CHANGELOG.md",
+    "seobug-antigravity.md",
+    "seobugs.md",
+    "uibugs.md",
     "package.json",
     "package-lock.json",
     "composer.json",
@@ -54,7 +58,8 @@ HARD_EXCLUDED_FILES = {
     "phpstan-bootstrap.php",
 }
 
-HARD_EXCLUDED_GLOBS = ("*.zip", "*.log", "*.pyc", "*.tmp", "*.bak", "*.swp")
+# HKS-01: internal audit reports (*bugs*.md, uibugs.md) never ship in the ZIP.
+HARD_EXCLUDED_GLOBS = ("*.zip", "*.log", "*.pyc", "*.tmp", "*.bak", "*.swp", "*bugs*.md")
 
 
 def read_style_version() -> str:
@@ -267,6 +272,7 @@ def verify_zip(zip_path: Path, version: str) -> None:
             "ese-new-theme/scripts/",
             "ese-new-theme/static-mirror/",
             "ese-new-theme/.superpowers/",
+            "ese-new-theme/.pi/",
             "ese-new-theme/dist/",
             "ese-new-theme/__pycache__/",
         )
@@ -274,6 +280,8 @@ def verify_zip(zip_path: Path, version: str) -> None:
             "ese-new-theme/agent.md",
             "ese-new-theme/README.md",
             "ese-new-theme/CHANGELOG.md",
+            "ese-new-theme/seobug-antigravity.md",
+            "ese-new-theme/seobugs.md",
             "ese-new-theme/.gitignore",
             "ese-new-theme/.distignore",
         }

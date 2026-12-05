@@ -106,6 +106,15 @@ if (empty($services)) {
         </div>
         <?php endif; ?>
 
+        <?php
+        $editorContent = trim((string) get_the_content());
+        if ($editorContent !== '') :
+        ?>
+        <div class="prose prose-slate max-w-none rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-2xs">
+            <?php the_content(); ?>
+        </div>
+        <?php endif; ?>
+
         <?php if ($showCta) : ?>
         <!-- Consultation Banner -->
         <div class="rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-800 to-emerald-950 p-6 sm:p-10 text-white shadow-md flex flex-col justify-between gap-6 sm:flex-row sm:items-center">

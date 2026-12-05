@@ -1,3 +1,12 @@
+---
+id: design-patterns
+type: module-design
+status: draft
+title: حافظه الگوهای طراحی UI تأییدشده قالب
+parent: architecture
+tags: [ui, css, design-memory]
+---
+
 # DESIGN_PATTERNS.md — حافظه الگوهای طراحی رابط کاربری قالب عرفان صنعت (`ese-new-theme`)
 
 این سند الگوهای بصری تأییدشده‌ی پروژه را با توکن‌ها، ساختار HTML/SVG و CSS دقیق ثبت می‌کند تا در بخش‌های جدید یا بازطراحی‌ها عیناً بازاستفاده شوند.

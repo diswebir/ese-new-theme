@@ -1,20 +1,26 @@
 # MASTER_PLAN.md — نقشه راه جامع و وضعیت پروژه قالب عرفان صنعت (`ese-new-theme`)
 
-> **آخرین به‌روزرسانی:** 2026-12-01 | **نسخه قالب:** `2.6.2` | **وضعیت کلی:** ✅ **تکمیل‌شده و آماده انتشار (100%)**
+> **آخرین به‌روزرسانی:** 2026-12-05 | **نسخه قالب:** `2.6.3` | **وضعیت کلی:** ✅ **تکمیل‌شده و آماده انتشار (100%)**
 
 ---
 
 ## خلاصه وضعیت پیشرفت (Progress Overview)
 
-- **فازهای تکمیل‌شده:** ۱۰ از ۱۰ فاز (`100%`)
-- **سوئیت تست‌های خودکار PHP:** ۶۹ فایل تست در `tests/` همراه با `tests/bootstrap.php` مقاوم در برابر حالت آفلاین و اجرای یکپارچه `tests/run-all.php`
+- **فازهای تکمیل‌شده:** ۱۱ از ۱۱ فاز (`100%`)
+- **سوئیت تست‌های خودکار PHP:** ۸۲ فایل تست در `tests/` همراه با `tests/bootstrap.php` مقاوم در برابر حالت آفلاین و اجرای یکپارچه `tests/run-all.php`
 - **تست‌های مرورگر E2E:** ۹۵ تست Playwright در `tests/e2e/run_e2e.py` (۴ تیِر: Baseline، Elementor Free و Elementor Pro)
-- **پنل تنظیمات و سکشن‌ها:** ۱۵ تب مدیریتی، ۷۸ پنل، ۵۱۲ فیلد سطح بالا (۵۵۹ کلید قابل ذخیره و ۵۹۲ مورد با احتساب ۸۰ زیرفیلد ریپیتر) و ۲۹ سکشن ماژولار (`home`: ۱۵، `about`: ۵، `licenses`: ۵، `faq`: ۴).
-- **خط تولید و CI/CD:** خط تولید Tailwind CSS v4 (`npm run build:css` / `check:css`) و گردش‌کار خودکار `.github/workflows/release-ci.yml` فعال است.
+- **پنل تنظیمات و سکشن‌ها:** ۱۵ تب مدیریتی، ۷۸+ پنل، ۵۱۲+ فیلد سطح بالا (همراه با کنترل کامل سکشن‌ها، فوتر و هیروی فروشگاه) و ۲۹ سکشن ماژولار (`home`: ۱۵، `about`: ۵، `licenses`: ۵، `faq`: ۴).
+- **خط تولید و CI/CD:** خط تولید Tailwind CSS v4 و مینیفای دارایی‌ها (`npm run build:assets` / `check:css`) و گردش‌کار خودکار `.github/workflows/release-ci.yml` برای تست و انتشار خودکار بسته نصبی cPanel/WordPress فعال است.
 
 ---
 
 ## فازهای تکمیل‌شده
+
+### Phase 11 (v2.6.2 → v2.6.3): ممیزی جامع سئو و CWV، مینیفای دارایی‌ها و انتشار خودکار CI — `✅ PASSED`
+- [x] **Task 11.1 (5-Wave SEO & Schema Overhaul):** بازمهندسی `SchemaManager` (`IRT` → `IRR × 10`، `@id` پایدار، `BreadcrumbList` کامل) و `MetaManager` (قواعد `canonical`، `robots`، سایت‌مپ و گارد افزونه‌های سئو) همراه با ساختار معنایی HTML و لینک‌های قابل‌خزش.
+- [x] **Task 11.2 (Zero Inline Assets & Minification Pipeline):** حذف ۱۰۰٪ تگ‌های `<style>` و `<script>` درون‌خطی تمپلیت‌ها، استخراج `iran-map-ese.svg`، بهینه‌سازی تصاویر `WebP`، راه‌اندازی `scripts/build-assets.mjs` (`*.min.css` / `*.min.js`) و نسخه‌گذاری هش محتوا (`es_asset_version()`).
+- [x] **Task 11.3 (Shop Hero, Mobile UX & Full Admin Footer):** افزودن سوییچر `shop_hero_show_status`، چیدمان تک‌خطی دکمه‌ها و تولبار موبایل آرشیو، کنترل کامل فوتر از پنل ادمین و بازطراحی متاباکس محصول.
+- [x] **Task 11.4 (CI/CD Release Pipeline & 82 Test Suites):** سخت‌سازی `.github/workflows/release-ci.yml` برای اجرای کامل گیت‌های کیفیت و انتشار خودکار `erfansanat-theme-2.6.3.zip` در GitHub Releases و ارتقای سوئیت تست‌ها به ۸۲ فایل تست PHP.
 
 ### Phase 10 (v2.5.1 → v2.6.0): مدیریت متمرکز فونت، تطبیق کامل المنتور و کنترل ۱۰۰٪ ادمین — `✅ PASSED`
 - [x] **Task 10.1 (`FontManager`):** مدیریت متمرکز و قابل‌حمل فونت `Vazirmatn` و فونت‌های سفارشی در `inc/Core/FontManager.php` و `assets/css/fonts.css` همراه با تب مستقل `typography`.

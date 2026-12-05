@@ -115,16 +115,9 @@
     unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* Force Vazirmatn font on entire Theme Options screen, Admin Menu and Admin Bar while preserving icon fonts */
-body.wp-admin,
-body.wp-admin #wpwrap,
-body.wp-admin #adminmenu,
-body.wp-admin #adminmenu a,
-body.wp-admin #adminmenu .wp-submenu a,
-body.wp-admin #wpadminbar,
-.toplevel_page_es-options,
-.toplevel_page_erfansanat-dashboard,
+/* Theme Options and Visual Studio typography, icon fonts stay separate */
 #es-theme-options-wrap,
+#es-visual-studio-wrap,
 .es-options-wrap,
 .es-options-header,
 .es-options-header__title,
@@ -161,7 +154,7 @@ body.wp-admin #wpadminbar,
 #es-theme-options-wrap button:not(.dashicons),
 #es-theme-options-wrap strong,
 #es-theme-options-wrap b {
-    font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    font-family: var(--es-admin-font, 'Vazirmatn'), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     box-sizing: border-box;
 }
 
@@ -250,7 +243,7 @@ body.wp-admin #wpadminbar,
 }
 
 .es-options-header__title h1 {
-    font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    font-family: var(--es-admin-font, 'Vazirmatn'), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     color: #ffffff !important;
     font-size: 19px !important;
     font-weight: 900 !important;
@@ -296,7 +289,7 @@ body.wp-admin #wpadminbar,
     border-radius: 12px !important;
     padding: 0 40px 0 16px !important;
     font-size: 13px !important;
-    font-family: 'Vazirmatn', sans-serif !important;
+    font-family: var(--es-admin-font, 'Vazirmatn'), sans-serif;
     transition: all 0.2s ease;
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
@@ -504,7 +497,7 @@ body.wp-admin #wpadminbar,
 }
 
 .es-panel__title {
-    font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    font-family: var(--es-admin-font, 'Vazirmatn'), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     margin: 0;
     font-size: 15px;
     font-weight: 800;
@@ -513,7 +506,7 @@ body.wp-admin #wpadminbar,
 }
 
 .es-panel__desc {
-    font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    font-family: var(--es-admin-font, 'Vazirmatn'), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     margin: 6px 0 0;
     font-size: 12.5px;
     color: #64748b;
@@ -543,11 +536,40 @@ body.wp-admin #wpadminbar,
     width: calc(33.333% - 14px);
 }
 
+/* ADM-26: keep the desktop sidebar visible while scrolling long panels. */
+@media (min-width: 901px) {
+    .es-options-sidebar {
+        position: sticky;
+        top: 46px;
+        align-self: flex-start;
+        max-height: calc(100vh - 60px);
+        overflow-y: auto;
+    }
+}
+
 @media (max-width: 900px) {
     .es-field--half,
     .es-field--third { width: 100%; }
     .es-options-body { flex-direction: column; }
-    .es-options-sidebar { width: 100%; border-left: none; border-bottom: 1px solid #e2e8f0; }
+    .es-options-sidebar {
+        width: 100%;
+        border-left: none;
+        border-bottom: 1px solid #e2e8f0;
+        padding-bottom: 4px;
+    }
+    /* The 15+ vertical tabs used to push the whole form below the fold. */
+    .es-options-tabs {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        padding: 0 12px 8px;
+        scrollbar-width: thin;
+        -webkit-overflow-scrolling: touch;
+    }
+    .es-options-tab-link {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
 }
 
 .es-field__label {
@@ -595,7 +617,7 @@ body.wp-admin #wpadminbar,
 
 .es-input::placeholder,
 .es-textarea::placeholder {
-    color: #94a3b8 !important;
+    color: #64748b !important;
     font-weight: 400 !important;
 }
 
@@ -719,6 +741,11 @@ body.wp-admin #wpadminbar,
     box-shadow: 0 1px 3px rgba(0,0,0,0.15);
 }
 
+.es-switch__input:focus-visible + .es-switch__track {
+    outline: 3px solid #064e3b;
+    outline-offset: 3px;
+}
+
 .es-switch__input:checked + .es-switch__track {
     background: #047857;
 }
@@ -763,6 +790,11 @@ body.wp-admin #wpadminbar,
 .es-color:focus-within {
     border-color: #047857;
     box-shadow: 0 0 0 3.5px rgba(4, 120, 87, 0.14);
+}
+
+.es-color__text.is-invalid {
+    border-color: #dc2626 !important;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12) !important;
 }
 
 .es-color__picker {
@@ -914,7 +946,7 @@ body.wp-admin #wpadminbar,
     width: 26px !important;
     height: 26px !important;
     line-height: 26px !important;
-    color: #94a3b8 !important;
+    color: #64748b !important;
     margin: 0 auto !important;
     display: flex !important;
     align-items: center !important;
@@ -1027,6 +1059,39 @@ body.wp-admin #wpadminbar,
 }
 
 /* Sortable List */
+.es-sortable__placeholder,
+.es-repeater__placeholder {
+    /* ADM-22: jQuery UI inserts this element while dragging; give it a visible slot. */
+    min-height: 46px;
+    border: 2px dashed #a7f3d0;
+    border-radius: 12px;
+    background: #ecfdf5;
+    margin-bottom: 8px;
+}
+
+.es-sortable__move {
+    /* ADM-44: compact keyboard reorder controls inside each sortable row. */
+    inline-size: 22px;
+    block-size: 22px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #475569;
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.es-sortable__move:hover {
+    border-color: #047857;
+    color: #047857;
+}
+
+.es-sortable__move:focus-visible {
+    outline: 3px solid #064e3b;
+    outline-offset: 2px;
+}
+
 .es-sortable__list {
     list-style: none;
     margin: 0;
@@ -1254,6 +1319,8 @@ body.wp-admin #wpadminbar,
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
     box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.05);
     z-index: 100;
 }
@@ -1271,7 +1338,24 @@ body.wp-admin #wpadminbar,
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    white-space: nowrap;
+    flex-shrink: 0;
     transition: all 0.2s ease;
+}
+
+@media (max-width: 1180px) {
+    .es-save-bar {
+        padding: 12px 18px;
+        min-height: 64px;
+    }
+    .es-save-bar__status {
+        height: 38px;
+        padding: 0 12px;
+        font-size: 12px;
+    }
+    .es-save-bar__shortcut {
+        display: none;
+    }
 }
 
 .es-save-bar__status .dashicons {
@@ -1339,7 +1423,7 @@ body.wp-admin #wpadminbar,
 }
 
 .es-save-btn {
-    font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    font-family: var(--es-admin-font, 'Vazirmatn'), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     height: 46px !important;
     line-height: 46px !important;
     box-sizing: border-box !important;
@@ -1419,6 +1503,10 @@ body.wp-admin #wpadminbar,
 /* ==========================================================================
    Sticky Segmented Sub-Tabs Bar (Option 1 Architecture)
    ========================================================================== */
+.es-segmented-bar.is-hidden {
+    display: none !important;
+}
+
 .es-segmented-bar {
     position: relative;
     z-index: 10;
@@ -1435,7 +1523,7 @@ body.wp-admin #wpadminbar,
 }
 
 .es-pill-btn {
-    font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    font-family: var(--es-admin-font, 'Vazirmatn'), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 10px;
@@ -1661,7 +1749,7 @@ body.wp-admin #wpadminbar,
    ========================================================================== */
 .es-tools-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
     gap: 22px;
     margin-top: 6px;
 }
@@ -1815,7 +1903,7 @@ body.wp-admin #wpadminbar,
     border-radius: 12px !important;
     font-size: 13.5px !important;
     font-weight: 800 !important;
-    font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    font-family: var(--es-admin-font, 'Vazirmatn'), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -1905,7 +1993,8 @@ body.wp-admin #wpadminbar,
 .es-sys-info-item__val {
     color: #0f172a;
     font-weight: 800;
-    direction: ltr;
+    /* ADM-08: plaintext keeps Latin values LTR and Persian values RTL. */
+    unicode-bidi: plaintext;
 }
 
 /* ==========================================================================
@@ -2238,7 +2327,7 @@ body.wp-admin #wpadminbar,
 
 .es-font-library-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
     gap: 14px;
 }
 
@@ -2422,7 +2511,7 @@ body.wp-admin #wpadminbar,
 
 .es-font-weight-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
     gap: 10px;
 }
 

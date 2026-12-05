@@ -263,7 +263,9 @@
 .es-svc__prog i {
 	display: block;
 	height: 100%;
-	width: 0;
+	width: 100%;
+	transform: scaleX(0);
+	transform-origin: right center;
 	background: linear-gradient(90deg, var(--es-svc-em), var(--es-svc-em2));
 }
 
@@ -281,10 +283,10 @@
 
 @keyframes esSvcFill {
 	from {
-		width: 0;
+		transform: scaleX(0);
 	}
 	to {
-		width: 100%;
+		transform: scaleX(1);
 	}
 }
 

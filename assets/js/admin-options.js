@@ -56,6 +56,11 @@
             if ($(this).is('#es-options-search-input') || $(this).is('#es-import-file-input')) {
                 return;
             }
+            // ADM-20: the font-upload widgets are separate AJAX actions, not
+            // unsaved option changes, so typing there must not dirty the form.
+            if ($(this).closest('.es-font-studio, #es-font-upload-form, .es-font-upload-panel').length) {
+                return;
+            }
             markDirty();
         });
 
@@ -140,8 +145,8 @@
             e.preventDefault();
             var targetTab = $(this).data('tab');
 
-            $('.es-options-tab-link').removeClass('is-active').attr('aria-selected', 'false');
-            $(this).addClass('is-active').attr('aria-selected', 'true');
+            $('.es-options-tab-link').removeClass('is-active').attr('aria-selected', 'false').attr('tabindex', '-1');
+            $(this).addClass('is-active').attr('aria-selected', 'true').attr('tabindex', '0');
             $('#es-active-tab-input').val(targetTab);
 
             $('.es-tab-pane').removeClass('is-active');
@@ -158,6 +163,46 @@
             if (window.localStorage) {
                 localStorage.setItem('es_active_admin_tab', targetTab);
             }
+        });
+
+        // ADM-42: arrow keys move between tabs (RTL: Right = previous, Left = next).
+        function moveTabFocus($links, $current, delta) {
+            var index = $links.index($current);
+            if (index < 0) {
+                return;
+            }
+            var next = (index + delta + $links.length) % $links.length;
+            var $next = $links.eq(next);
+            $next.trigger('focus').trigger('click');
+        }
+
+        $('.es-options-tabs').on('keydown', '.es-options-tab-link', function(e) {
+            var isRtl = $('html').attr('dir') === 'rtl';
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                e.preventDefault();
+                var forward = e.key === 'ArrowRight' ? -1 : 1;
+                moveTabFocus($('.es-options-tab-link'), $(this), isRtl ? forward : -forward);
+            } else if (e.key === 'Home' || e.key === 'End') {
+                e.preventDefault();
+                var $links = $('.es-options-tab-link');
+                $links.eq(e.key === 'Home' ? 0 : $links.length - 1).trigger('focus').trigger('click');
+            }
+        });
+
+        $(document).on('keydown', '.es-segmented-bar .es-pill-btn', function(e) {
+            if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') {
+                return;
+            }
+            e.preventDefault();
+            var $bar = $(this).closest('.es-segmented-bar');
+            var $pills = $bar.find('.es-pill-btn:not(.is-section-disabled)');
+            var index = $pills.index(this);
+            if (index < 0) {
+                return;
+            }
+            var step = e.key === 'ArrowLeft' ? 1 : -1;
+            var $next = $pills.eq((index + step + $pills.length) % $pills.length);
+            $next.trigger('focus').trigger('click');
         });
 
         $(document).on('click', '.es-jump-tab-btn', function(e) {
@@ -179,8 +224,8 @@
             var $bar = $btn.closest('.es-segmented-bar');
             var $tabPane = $btn.closest('.es-tab-pane');
 
-            $bar.find('.es-pill-btn').removeClass('is-active').attr('aria-selected', 'false');
-            $btn.addClass('is-active').attr('aria-selected', 'true');
+            $bar.find('.es-pill-btn').removeClass('is-active').attr('aria-selected', 'false').attr('tabindex', '-1');
+            $btn.addClass('is-active').attr('aria-selected', 'true').attr('tabindex', '0');
 
             $tabPane.find('.es-subpanel').removeClass('is-active').addClass('is-hidden');
             $tabPane.find('.es-subpanel[data-subpanel-id="' + targetSubId + '"]').not('.is-section-disabled').removeClass('is-hidden').addClass('is-active');
@@ -286,6 +331,31 @@
         });
 
         // 3. Sortable Sections
+        function syncSortableOrder($list) {
+            var $wrapper = $list.closest('.es-sortable');
+            var order = [];
+            $list.find('.es-sortable__item').each(function() {
+                order.push($(this).data('slug'));
+            });
+            $wrapper.find('.es-sortable__input').val(order.join(','));
+            markDirty();
+        }
+
+        // ADM-44: a keyboard path for reordering (drag was mouse-only).
+        $(document).on('click', '.es-sortable__move', function(e) {
+            e.preventDefault();
+            var $btn = $(this);
+            var $item = $btn.closest('.es-sortable__item');
+            var $list = $item.parent();
+            if ($btn.hasClass('es-sortable__move--up')) {
+                $item.prev('.es-sortable__item').before($item);
+            } else {
+                $item.next('.es-sortable__item').after($item);
+            }
+            syncSortableOrder($list);
+            $btn.trigger('focus');
+        });
+
         if ($.fn.sortable) {
             $('.es-sortable__list').sortable({
                 handle: '.es-sortable__handle',
@@ -321,11 +391,36 @@
             markDirty();
         });
 
-        $(document).on('input change', '.es-color__text', function() {
-            var val = $(this).val();
-            if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
-                $(this).siblings('.es-color__picker').val(val);
+        // ADM-13: accept 3-digit hex too, and show invalid input instead of
+        // letting the server silently fall back to the default colour.
+        function expandHex(val) {
+            var short = /^#([0-9A-Fa-f])([0-9A-Fa-f])([0-9A-Fa-f])$/.exec(val);
+            if (!short) {
+                return '';
             }
+            return ('#' + short[1] + short[1] + short[2] + short[2] + short[3] + short[3]).toLowerCase();
+        }
+
+        $(document).on('input change', '.es-color__text', function() {
+            var $input = $(this);
+            var val = String($input.val()).trim();
+
+            if (/^#?[0-9A-Fa-f]{6}$/.test(val)) {
+                if (val.charAt(0) !== '#') {
+                    val = '#' + val;
+                    $input.val(val);
+                }
+                $input.siblings('.es-color__picker').val(val.toLowerCase());
+                $input.removeClass('is-invalid').removeAttr('aria-invalid');
+            } else if (expandHex(val) !== '') {
+                $input.siblings('.es-color__picker').val(expandHex(val));
+                $input.removeClass('is-invalid').removeAttr('aria-invalid');
+            } else if (val !== '') {
+                $input.addClass('is-invalid').attr('aria-invalid', 'true');
+            } else {
+                $input.removeClass('is-invalid').removeAttr('aria-invalid');
+            }
+
             markDirty();
         });
 
@@ -423,7 +518,7 @@
         });
 
         var sharedVideoFrame = null;
-        $(document).on('click', '.es-video__pick, .es-video__empty', function(e) {
+        $(document).on('click', '.es-video__pick, .es-video__empty, .es-video__preview', function(e) {
             e.preventDefault();
             if (typeof wp === 'undefined' || !wp.media) {
                 return;
@@ -570,9 +665,15 @@
             return JSON.stringify(root);
         }
 
-        // 9. AJAX Form Save
+        // 9. AJAX Form Save (ADM-18: one request at a time)
+        var isSaving = false;
         $form.on('submit', function(e) {
             e.preventDefault();
+
+            if (isSaving) {
+                return;
+            }
+            isSaving = true;
 
             var $btn = $('.es-save-btn');
             $btn.prop('disabled', true);
@@ -606,6 +707,7 @@
                     setStatus('error', errMsg);
                 })
                 .always(function() {
+                    isSaving = false;
                     $btn.prop('disabled', false);
                 });
         });
@@ -650,6 +752,9 @@
                     } else {
                         setStatus('error', (res && res.data && res.data.message) || 'خطا در برون‌ریزی.');
                     }
+                })
+                .fail(function() {
+                    setStatus('error', 'خطای ارتباط با سرور در برون‌ریزی تنظیمات.');
                 });
         });
 
@@ -687,6 +792,7 @@
 
         // 11. Smart Page URL Status Validator & 1-Click Resolvers
         var pageUrlCheckTimers = {};
+        var pageUrlCheckSeq = {};
 
         function checkPageUrlStatus($input) {
             var key = $input.data('key');
@@ -694,6 +800,7 @@
             var targetTemplate = $input.data('target-template') || '';
             var targetType = $input.data('target-type') || 'template';
             var targetTitle = $input.data('target-title') || '';
+            var fallbackSlugs = $input.data('fallback-slugs') || [];
             var $wrap = $input.closest('.es-page-url-field');
             var $spinner = $wrap.find('.es-page-url-field__spinner');
             var $statusWrap = $wrap.find('.es-page-url-status-wrap');
@@ -704,6 +811,10 @@
             }
 
             pageUrlCheckTimers[key] = setTimeout(function() {
+                // ADM-21: a stale response must not overwrite a newer one.
+                var seq = (pageUrlCheckSeq[key] || 0) + 1;
+                pageUrlCheckSeq[key] = seq;
+
                 $spinner.show().css('visibility', 'visible');
                 $.post(ajaxurl, {
                     action: 'es_check_page_status',
@@ -712,15 +823,26 @@
                     target_template: targetTemplate,
                     target_type: targetType,
                     target_title: targetTitle,
+                    fallback_slugs: JSON.stringify(fallbackSlugs),
                     field_key: key
                 })
                 .done(function(res) {
+                    if (pageUrlCheckSeq[key] !== seq) {
+                        return;
+                    }
                     if (res && res.success && res.data && res.data.html) {
                         $statusWrap.html(res.data.html);
                     }
                 })
+                .fail(function() {
+                    if (pageUrlCheckSeq[key] === seq) {
+                        $statusWrap.html('<div class="es-page-status es-page-status--red"><div class="es-page-status__header"><span class="es-page-status__message">خطای ارتباط با سرور در بررسی آدرس برگه.</span></div></div>');
+                    }
+                })
                 .always(function() {
-                    $spinner.hide();
+                    if (pageUrlCheckSeq[key] === seq) {
+                        $spinner.hide();
+                    }
                 });
             }, 450);
         }

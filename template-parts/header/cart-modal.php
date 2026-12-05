@@ -35,7 +35,7 @@ $shopUrl = es_get_page_url('shop');
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
-                        <h2 class="text-sm font-black text-slate-900 sm:text-base"><?php esc_html_e('سبد خرید و لیست پیش‌فاکتور', 'erfansanat'); ?></h2>
+                        <p class="text-sm font-black text-slate-900 sm:text-base"><?php esc_html_e('سبد خرید و لیست پیش‌فاکتور', 'erfansanat'); ?></p>
                         <span data-cart-modal-count="true" class="rounded-lg bg-emerald-100 px-2 py-0.5 text-[11px] font-black text-emerald-900 tabular-nums">
                             <?php echo function_exists('es_to_persian_digits') ? es_to_persian_digits($cartCount) : $cartCount; ?> کالا
                         </span>

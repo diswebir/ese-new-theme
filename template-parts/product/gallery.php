@@ -19,25 +19,6 @@ if ($product) {
     }
 }
 
-// Fallback to legacy galerry_produ meta key (supports arrays, JSON/serialized, or comma-separated IDs)
-if (empty($galleryIds)) {
-    $rawGal = get_post_meta($productId, 'galerry_produ', true);
-    if (!empty($rawGal)) {
-        $decoded = \ErfanSanat\Theme\Admin\ProductMetaboxes::decodeMeta($rawGal);
-        if (is_string($decoded)) {
-            $decoded = array_filter(array_map('trim', explode(',', (string) $rawGal)));
-        }
-        if (is_array($decoded)) {
-            foreach ($decoded as $item) {
-                if (is_numeric($item) && (int) $item > 0) {
-                    $galleryIds[] = (int) $item;
-                } elseif (is_array($item) && isset($item['id']) && (int) $item['id'] > 0) {
-                    $galleryIds[] = (int) $item['id'];
-                }
-            }
-        }
-    }
-}
 
 $mainImgId  = get_post_thumbnail_id($productId);
 $mainImgUrl = $mainImgId ? wp_get_attachment_image_url($mainImgId, 'full') : es_asset('images/light-tree.jpg');
@@ -78,39 +59,6 @@ if (!empty($rawFeatures)) {
             }
         }
     }
-}
-if (empty($features)) {
-    $features = [
-        'مصرف برق بسیار پایین و بازده نوری بالا',
-        'نصب آسان و اتصال مستقیم به برق ۲۲۰ ولت',
-        'جوش التراسونیک و عایق‌بندی کامل صنعتی (IP67)',
-        'مقاوم در برابر اشعه UV خورشید و تغییرات جوی',
-    ];
-}
-
-// Fetch project categories / types for links
-$projectTypes = [];
-if (taxonomy_exists('project_type')) {
-    $terms = get_terms([
-        'taxonomy'   => 'project_type',
-        'hide_empty' => false,
-        'number'     => 4,
-    ]);
-    if (!empty($terms) && !is_wp_error($terms)) {
-        foreach ($terms as $t) {
-            $projectTypes[] = [
-                'name' => 'پروژه‌های ' . $t->name,
-                'link' => get_term_link($t),
-            ];
-        }
-    }
-}
-if (empty($projectTypes)) {
-    $projectTypes = [
-        ['name' => 'پروژه‌های نورپردازی پل', 'link' => home_url('/project_type/bridge-lighting/')],
-        ['name' => 'پروژه‌های نورپردازی شهری', 'link' => home_url('/project_type/urban-lighting/')],
-        ['name' => 'پروژه‌های تونل نوری', 'link' => home_url('/project_type/light-tunnel/')],
-    ];
 }
 ?>
 
@@ -195,34 +143,35 @@ if (empty($projectTypes)) {
                         <?php
                         if (function_exists('es_render_image')) {
                             echo es_render_image((int) $mainImgId, (string) $mainImgUrl, 'medium', [
-                                'alt'      => $mainTitleAttr,
+                                'alt'      => $mainTitleAttr . ' - ' . __('تصویر ۱', 'erfansanat'),
                                 'class'    => 'h-full w-full object-cover',
                                 'loading'  => 'lazy',
                                 'decoding' => 'async',
                             ]);
                         } else {
                         ?>
-                            <img src="<?php echo esc_url($mainImgUrl); ?>" alt="<?php the_title_attribute(); ?>" class="h-full w-full object-cover" loading="lazy" decoding="async">
+                            <img src="<?php echo esc_url($mainImgUrl); ?>" alt="<?php echo esc_attr($mainTitleAttr . ' - ' . __('تصویر ۱', 'erfansanat')); ?>" class="h-full w-full object-cover" loading="lazy" decoding="async">
                         <?php } ?>
                     </button>
                     <?php foreach ($galleryIds as $i => $gId) :
                         $thumbUrl = wp_get_attachment_image_url($gId, 'medium') ?: wp_get_attachment_image_url($gId, 'thumbnail');
-                        $fullUrl  = wp_get_attachment_image_url($gId, 'full');
+                        $fullUrl  = wp_get_attachment_image_url($gId, 'large') ?: wp_get_attachment_image_url($gId, 'full');
                         if (!$thumbUrl) continue;
                         $tNumFa = function_exists('es_fa_num') ? es_fa_num((string) ($i + 2)) : (string) ($i + 2);
+                        $tAlt   = $mainTitleAttr . ' - ' . sprintf(__('تصویر %s', 'erfansanat'), $tNumFa);
                     ?>
                         <button type="button" class="es-thumb-btn es-prod-gallery-thumb" data-img-url="<?php echo esc_url($fullUrl); ?>" data-index="<?php echo (int) ($i + 1); ?>" aria-label="<?php echo esc_attr(sprintf(__('تصویر %s', 'erfansanat'), $tNumFa)); ?>">
                             <?php
                             if (function_exists('es_render_image')) {
                                 echo es_render_image((int) $gId, (string) $thumbUrl, 'medium', [
-                                    'alt'      => $mainTitleAttr,
+                                    'alt'      => $tAlt,
                                     'class'    => 'h-full w-full object-cover',
                                     'loading'  => 'lazy',
                                     'decoding' => 'async',
                                 ]);
                             } else {
                             ?>
-                                <img src="<?php echo esc_url($thumbUrl); ?>" alt="<?php the_title_attribute(); ?>" class="h-full w-full object-cover" loading="lazy" decoding="async">
+                                <img src="<?php echo esc_url($thumbUrl); ?>" alt="<?php echo esc_attr($tAlt); ?>" class="h-full w-full object-cover" loading="lazy" decoding="async">
                             <?php } ?>
                         </button>
                     <?php endforeach; ?>
@@ -236,6 +185,7 @@ if (empty($projectTypes)) {
         <?php endif; ?>
     </div>
 
+    <?php if (!empty($features)) : ?>
     <!-- Card 2: Advantages & Features Grid -->
     <div class="es-prod-features-card rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -264,6 +214,7 @@ if (empty($projectTypes)) {
             <?php endforeach; ?>
         </div>
     </div>
+    <?php endif; ?>
 </div>
 
 <!-- Product Lightbox Modal -->
@@ -281,7 +232,7 @@ if (empty($projectTypes)) {
         </button>
     <?php endif; ?>
     <div class="relative z-10 max-h-[85vh] max-w-[90vw] p-2">
-        <img id="ese-prod-lightbox-img" src="" alt="<?php the_title_attribute(); ?>" class="es-prod-lightbox-img max-h-[85vh] max-w-full rounded-2xl object-contain shadow-2xl" />
+        <img id="ese-prod-lightbox-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="<?php the_title_attribute(); ?>" class="es-prod-lightbox-img max-h-[85vh] max-w-full rounded-2xl object-contain shadow-2xl" />
     </div>
     <div class="absolute bottom-5 inset-x-0 z-20 text-center font-mono text-sm font-bold text-white/80 ese-prod-lightbox-counter"></div>
 </div>

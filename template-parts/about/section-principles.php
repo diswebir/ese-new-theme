@@ -37,7 +37,7 @@ $iconsMap = [
 ?>
 <section class="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-20">
     <?php if ($title !== '') : ?>
-        <div custom="0">
+        <div data-custom="0">
             <h2 class="mb-12 text-center text-2xl font-extrabold text-slate-900 lg:text-3xl">
                 <?php echo wp_kses_post($title); ?>
             </h2>
@@ -50,7 +50,7 @@ $iconsMap = [
             $iconSvg = $iconsMap[$iconKey] ?? $iconsMap['badge-check'];
             $delay   = 0.05 + ($idx * 0.07);
             ?>
-            <div custom="<?php echo esc_attr((string) $delay); ?>">
+            <div data-custom="<?php echo esc_attr((string) $delay); ?>">
                 <div class="card-light flex h-full flex-col gap-4 rounded-3xl p-7">
                     <span class="grid h-12 w-12 place-items-center rounded-2xl border border-emerald-200 bg-emerald-50">
                         <?php echo $iconSvg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
@@ -63,7 +63,7 @@ $iconsMap = [
     </div>
 
     <?php if ($bannerTitle !== '' || $bannerDesc !== '') : ?>
-        <div custom="0.15">
+        <div data-custom="0.15">
             <div class="mt-16 grid items-center gap-8 rounded-[2rem] border border-emerald-100 bg-emerald-50/60 p-8 lg:grid-cols-[auto_1fr_auto] lg:p-12">
                 <span class="mx-auto grid h-20 w-20 place-items-center rounded-3xl bg-white shadow-md">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-earth h-10 w-10 text-emerald-600" aria-hidden="true"><path d="M21.54 15H17a2 2 0 0 0-2 2v4.54"></path><path d="M7 3.34V5a3 3 0 0 0 3 3a2 2 0 0 1 2 2c0 1.1.9 2 2 2a2 2 0 0 0 2-2c0-1.1.9-2 2-2h3.17"></path><path d="M11 21.95V18a2 2 0 0 0-2-2a2 2 0 0 1-2-2v-1a2 2 0 0 0-2-2H2.05"></path><circle cx="12" cy="12" r="10"></circle></svg>

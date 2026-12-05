@@ -58,174 +58,11 @@ $totalProjectsCount = (int) $GLOBALS['wp_query']->found_posts;
 $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query()));
 ?>
 
-<style>
-/* Scoped styles for smart filter dropdowns */
-.ese-filter-dropdown-wrapper {
-    position: relative;
-}
-.ese-filter-dropdown-panel {
-    display: none;
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: calc(100% + 6px);
-    z-index: 50;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 1rem;
-    box-shadow: 0 15px 35px -5px rgba(15, 23, 42, 0.12), 0 5px 15px -3px rgba(15, 23, 42, 0.06);
-    padding: 0.625rem;
-}
-.ese-filter-dropdown-panel.is-open {
-    display: block;
-    animation: eseFilterFadeDown 0.15s cubic-bezier(0.16, 1, 0.3, 1);
-}
-@keyframes eseFilterFadeDown {
-    from { opacity: 0; transform: translateY(-4px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-.ese-filter-scrollbar::-webkit-scrollbar {
-    width: 4px;
-}
-.ese-filter-scrollbar::-webkit-scrollbar-track {
-    background: #f8fafc;
-    border-radius: 4px;
-}
-.ese-filter-scrollbar::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
-    border-radius: 4px;
-}
-.ese-filter-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: #94a3b8;
-}
-.ese-filter-btn-arrow {
-    transition: transform 0.2s ease;
-}
-.ese-filter-btn.is-active .ese-filter-btn-arrow {
-    transform: rotate(180deg);
-}
-[data-archive-drawer="true"] .ese-filter-dropdown-panel {
-    position: relative;
-    top: 0;
-    box-shadow: none;
-    border: 1px solid #e2e8f0;
-    background: #f8fafc;
-    margin-top: 0.5rem;
-}
-
-/* Category SEO Description Expandable Card & Fade Overlay */
-.es-cat-description-card {
-    position: relative;
-    overflow: hidden;
-}
-.es-cat-desc-wrapper {
-    position: relative;
-    overflow: hidden;
-    transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.es-cat-desc-fade {
-    position: absolute !important;
-    bottom: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    height: 140px !important;
-    background: linear-gradient(
-        to bottom,
-        rgba(255, 255, 255, 0) 0%,
-        rgba(255, 255, 255, 0.45) 25%,
-        rgba(255, 255, 255, 0.85) 60%,
-        rgba(255, 255, 255, 0.98) 85%,
-        #ffffff 100%
-    ) !important;
-    pointer-events: none !important;
-    z-index: 10 !important;
-    transition: opacity 0.35s ease-in-out !important;
-}
-.es-cat-desc-btn-wrap {
-    position: relative !important;
-    z-index: 20 !important;
-    text-align: center !important;
-    margin-top: -36px !important;
-    padding-top: 0 !important;
-    padding-bottom: 4px !important;
-    transition: all 0.35s ease-in-out !important;
-}
-.es-cat-desc-btn-wrap.is-expanded {
-    margin-top: 1.5rem !important;
-    padding-top: 1.25rem !important;
-    border-top: 1px dashed #e2e8f0 !important;
-}
-.es-cat-desc-toggle {
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 0.5rem !important;
-    padding: 0.625rem 1.5rem !important;
-    font-size: 0.8125rem !important;
-    font-weight: 800 !important;
-    color: #065f46 !important;
-    background: #ffffff !important;
-    border: 1.5px solid #a7f3d0 !important;
-    border-radius: 9999px !important;
-    box-shadow: 0 4px 16px -2px rgba(5, 150, 105, 0.18), 0 2px 4px -1px rgba(0, 0, 0, 0.05) !important;
-    cursor: pointer !important;
-    backdrop-filter: blur(8px) !important;
-    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
-}
-.es-cat-desc-toggle:hover {
-    background: #ecfdf5 !important;
-    border-color: #34d399 !important;
-    color: #047857 !important;
-    transform: translateY(-2px) !important;
-    box-shadow: 0 8px 24px -4px rgba(5, 150, 105, 0.28) !important;
-}
-.es-cat-desc-toggle:active {
-    transform: translateY(0) scale(0.98) !important;
-}
-.es-cat-desc-btn-wrap.is-expanded .es-cat-desc-toggle {
-    background: #f8fafc !important;
-    border-color: #cbd5e1 !important;
-    color: #475569 !important;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04) !important;
-}
-.es-cat-desc-btn-wrap.is-expanded .es-cat-desc-toggle:hover {
-    background: #f1f5f9 !important;
-    border-color: #94a3b8 !important;
-    color: #1e293b !important;
-}
-.es-cat-desc-content h1, .es-cat-desc-content h2, .es-cat-desc-content h3 {
-    color: #0f172a;
-    font-weight: 900;
-    margin-top: 1.5rem;
-    margin-bottom: 0.75rem;
-}
-.es-cat-desc-content h1 { font-size: 1.25rem; }
-.es-cat-desc-content h2 { font-size: 1.125rem; }
-.es-cat-desc-content h3 { font-size: 1rem; }
-.es-cat-desc-content p {
-    margin-bottom: 1rem;
-    line-height: 2;
-}
-.es-cat-desc-content a {
-    color: #059669;
-    font-weight: 700;
-    text-decoration: underline;
-}
-.es-cat-desc-content a:hover {
-    color: #047857;
-}
-.es-cat-desc-content ul {
-    list-style-type: disc;
-    margin-right: 1.25rem;
-    margin-bottom: 1rem;
-    line-height: 1.9;
-}
-</style>
-
 <main id="main-content" class="min-h-screen bg-slate-50/50">
 
     <?php if (!function_exists('es_is_on') || es_is_on('arc_prj_hero_enabled', true)) :
         $prjCountFa        = function_exists('es_fa_num') ? es_fa_num((string) (int) $totalProjectsCount) : (string) (int) $totalProjectsCount;
-        $prjContactPhone   = function_exists('es_opt') ? (es_opt('general_contact_phone') ?: es_opt('footer_contact_phone', '031-91091011')) : '031-91091011';
+        $prjContactPhone   = function_exists('es_opt') ? (es_opt('phone_factory', '') ?: '031-91091011') : '031-91091011';
         $prjPhoneClean     = preg_replace('/[^0-9+]/', '', $prjContactPhone);
         $prjPhoneDisplay   = function_exists('es_fa_num') ? es_fa_num($prjContactPhone) : $prjContactPhone;
         $prjHeroKicker     = !empty($pageEyebrow) ? $pageEyebrow : __('کارنامه مهندسی و اجرایی عرفان صنعت', 'erfansanat');
@@ -411,22 +248,20 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query()));
                             </div>
 
                             <?php if ($hasPrjMarquee) : ?>
-                                <div class="ese-cat-subcat-marquee" dir="ltr">
+                                <div class="ese-cat-subcat-marquee" dir="ltr" data-es-marquee-repeat="<?php echo (int) $prjRepeat; ?>">
                                     <div class="ese-cat-subcat-marquee-track" style="--es-marquee-duration: <?php echo (int) $prjMarqueeDur; ?>s;">
-                                        <?php for ($loopPass = 0; $loopPass < 2; $loopPass++) : ?>
-                                            <div class="ese-cat-subcat-marquee-group"<?php echo $loopPass === 1 ? ' aria-hidden="true"' : ''; ?>>
-                                                <?php foreach ($prjHalfItems as $pt) :
-                                                    $ptCountFa = function_exists('es_fa_num') ? es_fa_num((string) (int) $pt->count) : (string) (int) $pt->count;
-                                                ?>
-                                                    <a href="<?php echo esc_url(get_term_link($pt)); ?>" class="ese-cat-subcat-chip" dir="rtl"<?php echo $loopPass === 1 ? ' tabindex="-1"' : ''; ?>>
-                                                        <span><?php echo esc_html($pt->name); ?></span>
-                                                        <?php if ($pt->count > 0) : ?>
-                                                            <span class="ese-cat-subcat-badge"><?php echo esc_html($ptCountFa); ?></span>
-                                                        <?php endif; ?>
-                                                    </a>
-                                                <?php endforeach; ?>
-                                            </div>
-                                        <?php endfor; ?>
+                                        <div class="ese-cat-subcat-marquee-group" data-es-marquee-source="true">
+                                            <?php foreach ($prjRibbonTerms as $pt) :
+                                                $ptCountFa = function_exists('es_fa_num') ? es_fa_num((string) (int) $pt->count) : (string) (int) $pt->count;
+                                            ?>
+                                                <a href="<?php echo esc_url(get_term_link($pt)); ?>" class="ese-cat-subcat-chip" dir="rtl">
+                                                    <span><?php echo esc_html($pt->name); ?></span>
+                                                    <?php if ($pt->count > 0) : ?>
+                                                        <span class="ese-cat-subcat-badge"><?php echo esc_html($ptCountFa); ?></span>
+                                                    <?php endif; ?>
+                                                </a>
+                                            <?php endforeach; ?>
+                                        </div>
                                     </div>
                                 </div>
                             <?php else : ?>
@@ -468,7 +303,9 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query()));
                                         alt="<?php echo esc_attr($slide['title']); ?>"
                                         class="es-shop-hero__img es-shop-slider__img"
                                         loading="<?php echo $isActiveSlide ? 'eager' : 'lazy'; ?>"
-                                        decoding="async"
+                                        <?php echo $isActiveSlide ? 'fetchpriority="high"' : ''; ?>
+                                        decoding="<?php echo $isActiveSlide ? 'sync' : 'async'; ?>"
+                                        <?php echo function_exists('es_image_size_attributes') ? es_image_size_attributes((string) $slide['image']) : ''; ?>
                                     />
                                 </a>
                             <?php endforeach; ?>
@@ -530,150 +367,6 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query()));
                         </div>
                     </div>
 
-                    <?php if ($prjSlideCount > 1) : ?>
-                    <script>
-                    (function () {
-                        var root = document.querySelector('[data-es-shop-slider="true"]');
-                        if (!root) return;
-                        var slides = Array.prototype.slice.call(root.querySelectorAll('[data-es-slider-slide]'));
-                        if (slides.length < 2) return;
-
-                        var dots = Array.prototype.slice.call(root.querySelectorAll('[data-es-slider-dot]'));
-                        var prevBtn = root.querySelector('[data-es-slider-prev="true"]');
-                        var nextBtn = root.querySelector('[data-es-slider-next="true"]');
-                        var capInfo = root.querySelector('[data-es-slider-cap-info="true"]');
-                        var titleEl = root.querySelector('[data-es-slider-title="true"]');
-                        var yearEl = root.querySelector('[data-es-slider-year="true"]');
-                        var ctaEl = root.querySelector('[data-es-slider-cta="true"]');
-                        var intervalMs = parseInt(root.getAttribute('data-autoplay-ms') || '4000', 10) || 4000;
-                        var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                        var current = 0;
-                        var timerId = null;
-                        var swapTimer = null;
-                        var paused = false;
-
-                        function updateCaption(slide) {
-                            if (!titleEl || !yearEl) return;
-                            var nextTitle = slide.getAttribute('data-slide-title') || '';
-                            var nextYear  = slide.getAttribute('data-slide-year') || '';
-                            var nextUrl   = slide.getAttribute('data-slide-url') || '#archive';
-
-                            if (ctaEl) {
-                                ctaEl.setAttribute('href', nextUrl);
-                            }
-
-                            if (reduceMotion || !capInfo) {
-                                titleEl.textContent = nextTitle;
-                                titleEl.setAttribute('href', nextUrl);
-                                yearEl.textContent = nextYear;
-                                return;
-                            }
-
-                            clearTimeout(swapTimer);
-                            capInfo.classList.add('is-swapping');
-                            swapTimer = setTimeout(function () {
-                                titleEl.textContent = nextTitle;
-                                titleEl.setAttribute('href', nextUrl);
-                                yearEl.textContent = nextYear;
-                                capInfo.classList.remove('is-swapping');
-                            }, 160);
-                        }
-
-                        function goTo(index) {
-                            var nextIdx = (index + slides.length) % slides.length;
-                            if (nextIdx === current) return;
-
-                            slides[current].classList.remove('is-active');
-                            slides[current].setAttribute('aria-hidden', 'true');
-                            slides[current].setAttribute('tabindex', '-1');
-                            if (dots[current]) {
-                                dots[current].classList.remove('is-active');
-                                dots[current].setAttribute('aria-selected', 'false');
-                            }
-
-                            current = nextIdx;
-                            slides[current].classList.add('is-active');
-                            slides[current].removeAttribute('aria-hidden');
-                            slides[current].removeAttribute('tabindex');
-                            if (dots[current]) {
-                                dots[current].classList.add('is-active');
-                                dots[current].setAttribute('aria-selected', 'true');
-                            }
-
-                            updateCaption(slides[current]);
-                        }
-
-                        function stopAutoplay() {
-                            if (timerId) {
-                                clearInterval(timerId);
-                                timerId = null;
-                            }
-                        }
-
-                        function startAutoplay() {
-                            stopAutoplay();
-                            if (reduceMotion || paused || document.hidden) return;
-                            timerId = setInterval(function () {
-                                goTo(current + 1);
-                            }, intervalMs);
-                        }
-
-                        if (prevBtn) {
-                            prevBtn.addEventListener('click', function () {
-                                goTo(current - 1);
-                                startAutoplay();
-                            });
-                        }
-                        if (nextBtn) {
-                            nextBtn.addEventListener('click', function () {
-                                goTo(current + 1);
-                                startAutoplay();
-                            });
-                        }
-                        dots.forEach(function (dot, i) {
-                            dot.addEventListener('click', function () {
-                                goTo(i);
-                                startAutoplay();
-                            });
-                        });
-
-                        root.addEventListener('mouseenter', function () { paused = true; stopAutoplay(); });
-                        root.addEventListener('mouseleave', function () { paused = false; startAutoplay(); });
-                        root.addEventListener('focusin', function () { paused = true; stopAutoplay(); });
-                        root.addEventListener('focusout', function (e) {
-                            if (!root.contains(e.relatedTarget)) {
-                                paused = false;
-                                startAutoplay();
-                            }
-                        });
-                        document.addEventListener('visibilitychange', function () {
-                            if (document.hidden) stopAutoplay();
-                            else startAutoplay();
-                        });
-
-                        var touchStartX = null;
-                        var viewport = root.querySelector('.es-shop-slider__viewport');
-                        if (viewport) {
-                            viewport.addEventListener('touchstart', function (e) {
-                                if (e.touches && e.touches.length === 1) {
-                                    touchStartX = e.touches[0].clientX;
-                                }
-                            }, { passive: true });
-                            viewport.addEventListener('touchend', function (e) {
-                                if (touchStartX === null || !e.changedTouches || !e.changedTouches.length) return;
-                                var dx = e.changedTouches[0].clientX - touchStartX;
-                                touchStartX = null;
-                                if (Math.abs(dx) > 40) {
-                                    goTo(dx > 0 ? current - 1 : current + 1);
-                                    startAutoplay();
-                                }
-                            }, { passive: true });
-                        }
-
-                        startAutoplay();
-                    })();
-                    </script>
-                    <?php endif; ?>
                 </div>
             </div>
         </div>
@@ -760,7 +453,7 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query()));
                                     <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                                 </div>
 
-                                <div class="ese-filter-scrollbar max-h-52 overflow-y-auto space-y-0.5 pr-0.5">
+                                <div class="ese-filter-scrollbar max-h-52 overflow-y-auto space-y-0.5 pr-0.5" data-es-mirror-source="proj-types">
                                     <a href="<?php echo esc_url(get_post_type_archive_link('projects')); ?>" class="flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold transition-colors <?php echo (!$isTypeTax && !$isCityTax) ? 'bg-emerald-50 text-emerald-800 font-extrabold border border-emerald-200' : 'text-slate-700 hover:bg-slate-50'; ?>">
                                         <span>همه موضوعات پروژه‌ها</span>
                                         <span class="text-[11px] font-mono text-slate-400"><?php echo wp_count_posts('projects')->publish; ?></span>
@@ -778,7 +471,7 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query()));
 
                             <!-- Quick Chips for top categories -->
                             <?php if (!empty($topProjectTypes)) : ?>
-                                <div class="mt-2.5 flex flex-wrap gap-1.5">
+                                <div class="mt-2.5 flex flex-wrap gap-1.5" data-es-mirror-source="proj-top-types">
                                     <?php foreach ($topProjectTypes as $topP) :
                                         $isTopActive = ($isTypeTax && $currentTerm && $currentTerm->term_id === $topP->term_id);
                                     ?>
@@ -827,7 +520,7 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query()));
                                     <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                                 </div>
 
-                                <div class="ese-filter-scrollbar max-h-52 overflow-y-auto space-y-0.5 pr-0.5">
+                                <div class="ese-filter-scrollbar max-h-52 overflow-y-auto space-y-0.5 pr-0.5" data-es-mirror-source="proj-cities">
                                     <a href="<?php echo esc_url(get_post_type_archive_link('projects')); ?>" class="flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold transition-colors <?php echo (!$isTypeTax && !$isCityTax) ? 'bg-emerald-50 text-emerald-800 font-extrabold border border-emerald-200' : 'text-slate-700 hover:bg-slate-50'; ?>">
                                         <span>همه استان‌ها و شهرها</span>
                                         <span class="text-[11px] font-mono text-slate-400"><?php echo count($cities); ?> شهر</span>
@@ -845,7 +538,7 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query()));
 
                             <!-- Quick Chips for top cities -->
                             <?php if (!empty($topCities)) : ?>
-                                <div class="mt-2.5 flex flex-wrap gap-1.5">
+                                <div class="mt-2.5 flex flex-wrap gap-1.5" data-es-mirror-source="proj-top-cities">
                                     <?php foreach ($topCities as $topC) :
                                         $isTopCityActive = ($isCityTax && $currentTerm && $currentTerm->term_id === $topC->term_id);
                                     ?>
@@ -903,6 +596,7 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query()));
 
                 <!-- Projects Grid -->
                 <?php if (have_posts()) : ?>
+                    <h2 class="sr-only"><?php esc_html_e('فهرست پروژه‌های اجراشده', 'erfansanat'); ?></h2>
                     <div class="grid gap-6 sm:grid-cols-2 <?php echo esc_attr($gridColsClass); ?>">
                         <?php
                         $projArchiveStyle = function_exists('es_resolve_card_style')
@@ -1038,7 +732,7 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query()));
                 <?php endif; ?>
 
                 <!-- Taxonomy Description & SEO Technical Guide (Collapsible Card replacing old city box) -->
-                <?php if ($currentTerm && !empty($termDescription)) : ?>
+                <?php if ($currentTerm && !empty($termDescription) && !is_paged()) : ?>
                     <div class="mt-12 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs sm:p-8 es-cat-description-card" data-category-desc="true">
                         <div class="mb-6 flex flex-col gap-4 border-b border-slate-100 pb-5 sm:flex-row sm:items-center sm:justify-between">
                             <div class="flex items-center gap-3">
@@ -1058,7 +752,10 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query()));
                         <div class="relative">
                             <div class="es-cat-desc-wrapper relative overflow-hidden transition-[max-height] duration-500 ease-in-out" style="max-height: 240px;">
                                 <div class="es-cat-desc-content space-y-4 text-sm leading-8 text-slate-700 sm:text-[15px] sm:leading-8">
-                                    <?php echo wp_kses_post($termDescription); ?>
+                                    <?php
+                                    $safeTermDesc = \ErfanSanat\Theme\Core\Theme::instance()->demoteContentH1((string) $termDescription);
+                                    echo wp_kses_post($safeTermDesc);
+                                    ?>
                                 </div>
                                 <!-- Bottom fade out overlay for collapsed preview -->
                                 <div class="es-cat-desc-fade pointer-events-none absolute bottom-0 inset-x-0 transition-opacity duration-300"></div>
@@ -1101,7 +798,7 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query()));
                             <svg class="h-4.5 w-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
                         </span>
                         <div>
-                            <h3 class="text-[15px] font-black text-slate-900">فیلتر و دسته‌بندی پروژه‌ها</h3>
+                            <p class="text-[15px] font-black text-slate-900">فیلتر و دسته‌بندی پروژه‌ها</p>
                             <p class="text-[11.5px] font-semibold text-slate-500">انتخاب دسته‌بندی موضوعی یا شهر و استان اجرا</p>
                         </div>
                     </div>
@@ -1161,32 +858,16 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query()));
                                     <input type="text" placeholder="جستجوی موضوع..." class="ese-filter-search-box w-full rounded-lg border border-slate-200 bg-white py-1.5 pr-7 pl-2 text-xs font-bold text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:outline-none" />
                                     <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                                 </div>
-                                <div class="ese-filter-scrollbar max-h-48 overflow-y-auto space-y-0.5">
+                                <div class="ese-filter-scrollbar max-h-48 overflow-y-auto space-y-0.5" data-es-mirror-target="proj-types">
                                     <a href="<?php echo esc_url(get_post_type_archive_link('projects')); ?>" class="flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold <?php echo (!$isTypeTax && !$isCityTax) ? 'bg-emerald-50 text-emerald-800 font-extrabold' : 'text-slate-700 hover:bg-white'; ?>">
                                         <span>همه موضوعات</span>
                                         <span class="text-[11px] font-mono text-slate-400"><?php echo (int) (wp_count_posts('projects')->publish ?? 0); ?></span>
                                     </a>
-                                    <?php foreach ($projectTypes as $pType) :
-                                        $isActive = ($isTypeTax && $currentTerm && $currentTerm->term_id === $pType->term_id);
-                                    ?>
-                                        <a href="<?php echo esc_url(get_term_link($pType)); ?>" class="ese-filter-item flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold <?php echo $isActive ? 'bg-emerald-50 text-emerald-800 font-extrabold' : 'text-slate-700 hover:bg-white'; ?>" data-label="<?php echo esc_attr(mb_strtolower($pType->name)); ?>">
-                                            <span class="truncate"><?php echo esc_html($pType->name); ?></span>
-                                            <span class="text-[11px] font-mono rounded bg-white px-1.5 py-0.5 text-slate-500 shrink-0 mr-1.5"><?php echo esc_html($pType->count); ?></span>
-                                        </a>
-                                    <?php endforeach; ?>
                                 </div>
                             </div>
 
                             <?php if (!empty($topProjectTypes)) : ?>
-                                <div class="mt-2.5 flex flex-wrap gap-1.5">
-                                    <?php foreach ($topProjectTypes as $topP) :
-                                        $isTopActive = ($isTypeTax && $currentTerm && $currentTerm->term_id === $topP->term_id);
-                                    ?>
-                                        <a href="<?php echo esc_url(get_term_link($topP)); ?>" class="rounded-lg px-2.5 py-1 text-[11px] font-bold transition-all <?php echo $isTopActive ? 'bg-emerald-700 text-white font-extrabold' : 'bg-slate-100 text-slate-600 border border-slate-200/60 hover:bg-emerald-50 hover:text-emerald-800'; ?>">
-                                            <?php echo esc_html($topP->name); ?>
-                                        </a>
-                                    <?php endforeach; ?>
-                                </div>
+                                <div class="mt-2.5 flex flex-wrap gap-1.5" data-es-mirror-target="proj-top-types"></div>
                             <?php endif; ?>
                         </div>
                     <?php endif; ?>
@@ -1223,32 +904,16 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query()));
                                     <input type="text" placeholder="جستجوی شهر..." class="ese-filter-search-box w-full rounded-lg border border-slate-200 bg-white py-1.5 pr-7 pl-2 text-xs font-bold text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:outline-none" />
                                     <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                                 </div>
-                                <div class="ese-filter-scrollbar max-h-48 overflow-y-auto space-y-0.5">
+                                <div class="ese-filter-scrollbar max-h-48 overflow-y-auto space-y-0.5" data-es-mirror-target="proj-cities">
                                     <a href="<?php echo esc_url(get_post_type_archive_link('projects')); ?>" class="flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold <?php echo (!$isTypeTax && !$isCityTax) ? 'bg-emerald-50 text-emerald-800 font-extrabold' : 'text-slate-700 hover:bg-white'; ?>">
                                         <span>همه شهرها</span>
                                         <span class="text-[11px] font-mono text-slate-400"><?php echo count($cities); ?> شهر</span>
                                     </a>
-                                    <?php foreach ($cities as $c) :
-                                        $isCityActive = ($isCityTax && $currentTerm && $currentTerm->term_id === $c->term_id);
-                                    ?>
-                                        <a href="<?php echo esc_url(get_term_link($c)); ?>" class="ese-filter-item flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold <?php echo $isCityActive ? 'bg-emerald-50 text-emerald-800 font-extrabold' : 'text-slate-700 hover:bg-white'; ?>" data-label="<?php echo esc_attr(mb_strtolower($c->name)); ?>">
-                                            <span class="truncate">پروژه‌های <?php echo esc_html($c->name); ?></span>
-                                            <span class="text-[11px] font-mono rounded bg-white px-1.5 py-0.5 text-slate-500 shrink-0 mr-1.5"><?php echo esc_html($c->count); ?></span>
-                                        </a>
-                                    <?php endforeach; ?>
                                 </div>
                             </div>
 
                             <?php if (!empty($topCities)) : ?>
-                                <div class="mt-2.5 flex flex-wrap gap-1.5">
-                                    <?php foreach ($topCities as $topC) :
-                                        $isTopCityActive = ($isCityTax && $currentTerm && $currentTerm->term_id === $topC->term_id);
-                                    ?>
-                                        <a href="<?php echo esc_url(get_term_link($topC)); ?>" class="rounded-lg px-2.5 py-1 text-[11px] font-bold transition-all <?php echo $isTopCityActive ? 'bg-emerald-700 text-white font-extrabold' : 'bg-slate-100 text-slate-600 border border-slate-200/60 hover:bg-emerald-50 hover:text-emerald-800'; ?>">
-                                            <?php echo esc_html($topC->name); ?>
-                                        </a>
-                                    <?php endforeach; ?>
-                                </div>
+                                <div class="mt-2.5 flex flex-wrap gap-1.5" data-es-mirror-target="proj-top-cities"></div>
                             <?php endif; ?>
                         </div>
                     <?php endif; ?>
@@ -1274,131 +939,6 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query()));
     <?php endif; ?>
 
 </main>
-
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    // 1. Smart Dropdowns (Desktop Sidebar)
-    const dropdownBtns = document.querySelectorAll('.ese-filter-btn');
-    const dropdownPanels = document.querySelectorAll('.ese-filter-dropdown-panel');
-
-    function closeAllDropdowns() {
-        dropdownPanels.forEach(panel => panel.classList.remove('is-open'));
-        dropdownBtns.forEach(btn => {
-            btn.classList.remove('is-active');
-            btn.setAttribute('aria-expanded', 'false');
-        });
-    }
-
-    dropdownBtns.forEach(btn => {
-        btn.addEventListener('click', function(e) {
-            e.stopPropagation();
-            const targetId = this.getAttribute('data-dropdown-id');
-            const targetPanel = document.getElementById(targetId);
-            if (!targetPanel) return;
-
-            const isOpen = targetPanel.classList.contains('is-open');
-            closeAllDropdowns();
-
-            if (!isOpen) {
-                targetPanel.classList.add('is-open');
-                this.classList.add('is-active');
-                this.setAttribute('aria-expanded', 'true');
-                
-                // Focus search box automatically
-                const searchInput = targetPanel.querySelector('.ese-filter-search-box');
-                if (searchInput) {
-                    setTimeout(() => searchInput.focus(), 60);
-                }
-            }
-        });
-    });
-
-    // Close on outside click
-    document.addEventListener('click', function(e) {
-        if (!e.target.closest('.ese-filter-dropdown-wrapper')) {
-            closeAllDropdowns();
-        }
-    });
-
-    // Escape closes dropdowns
-    document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') {
-            closeAllDropdowns();
-        }
-    });
-
-    // Prevent clicks inside panel from closing panel
-    dropdownPanels.forEach(panel => {
-        panel.addEventListener('click', function(e) {
-            e.stopPropagation();
-        });
-    });
-
-    // 2. Live search inside each dropdown and mobile drawer filter group
-    const searchInputs = document.querySelectorAll('.ese-filter-search-box');
-    searchInputs.forEach(input => {
-        input.addEventListener('input', function() {
-            const query = this.value.trim().toLowerCase();
-            const container = this.closest('.ese-filter-dropdown-panel, .ese-drawer-filter-group');
-            if (!container) return;
-
-            const items = container.querySelectorAll('.ese-filter-item');
-            items.forEach(item => {
-                const label = item.getAttribute('data-label') || item.textContent.toLowerCase();
-                if (!query || label.includes(query)) {
-                    item.style.display = 'flex';
-                } else {
-                    item.style.display = 'none';
-                }
-            });
-        });
-    });
-
-    // 4. Taxonomy SEO Technical Guide Expand / Collapse Toggle
-    const descCard = document.querySelector('.es-cat-description-card');
-    if (descCard) {
-        const content = descCard.querySelector('.es-cat-desc-content');
-        const wrapper = descCard.querySelector('.es-cat-desc-wrapper');
-        const fade = descCard.querySelector('.es-cat-desc-fade');
-        const toggleBtn = descCard.querySelector('.es-cat-desc-toggle');
-        const toggleText = descCard.querySelector('.es-cat-desc-toggle-text');
-        const toggleIcon = descCard.querySelector('.es-cat-desc-icon');
-        const btnWrap = descCard.querySelector('.es-cat-desc-btn-wrap');
-
-        const COLLAPSED_HEIGHT = 240;
-
-        if (content && wrapper && toggleBtn) {
-            // Check if scrollHeight is actually bigger than collapsed height
-            if (content.scrollHeight <= COLLAPSED_HEIGHT + 40) {
-                wrapper.style.maxHeight = 'none';
-                if (fade) fade.style.display = 'none';
-                if (btnWrap) btnWrap.style.display = 'none';
-            } else {
-                let isExpanded = false;
-                toggleBtn.addEventListener('click', function() {
-                    isExpanded = !isExpanded;
-                    if (isExpanded) {
-                        wrapper.style.maxHeight = (content.scrollHeight + 80) + 'px';
-                        if (fade) fade.style.opacity = '0';
-                        if (btnWrap) btnWrap.classList.add('is-expanded');
-                        if (toggleText) toggleText.textContent = 'بستن و نمایش کمتر';
-                        if (toggleIcon) toggleIcon.classList.add('rotate-180');
-                        toggleBtn.setAttribute('aria-expanded', 'true');
-                    } else {
-                        wrapper.style.maxHeight = COLLAPSED_HEIGHT + 'px';
-                        if (fade) fade.style.opacity = '1';
-                        if (btnWrap) btnWrap.classList.remove('is-expanded');
-                        if (toggleText) toggleText.textContent = 'مشاهده بیشتر و مطالعه راهنما';
-                        if (toggleIcon) toggleIcon.classList.remove('rotate-180');
-                        toggleBtn.setAttribute('aria-expanded', 'false');
-                        descCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                    }
-                });
-            }
-        }
-    }
-});
-</script>
 
 <?php
 endif;

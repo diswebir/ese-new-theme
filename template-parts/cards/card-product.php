@@ -28,9 +28,11 @@ $renderProdImg = static function (string $extraClass = '') use ($thumbId, $imgUr
 };
 
 // Card style configuration
-$cardStyle = $args['style'] ?? (function_exists('es_opt') ? es_opt('product_card_style', 'style-1') : 'style-1');
+$cardStyle  = $args['style'] ?? (function_exists('es_opt') ? es_opt('product_card_style', 'style-1') : 'style-1');
 $isShopCard = in_array($cardStyle, ['shop', 'card-light', 'style-shop', 'style-light', 'light'], true);
 $isStyle2   = ($cardStyle === 'style-2');
+$rawProdHeadingTag = (string) ($args['heading_tag'] ?? 'h3');
+$prodHeadingTag    = in_array($rawProdHeadingTag, ['h2', 'h3', 'h4'], true) ? $rawProdHeadingTag : 'h3';
 
 // Meta keys
 $subtitle  = $args['subtitle'] ?? get_post_meta($productId, 'zireonvan', true);
@@ -49,7 +51,7 @@ if (empty($cleanIp) && $product) {
     }
 }
 if (empty($cleanIp)) {
-    $cleanIp = function_exists('es_opt') ? (es_opt('badge_ip68_text', '') ?: 'IP68') : 'IP68';
+    $cleanIp = function_exists('es_opt') ? (es_opt('badge_ip68_text', '') ?: 'استاندارد عایق IP68') : 'استاندارد عایق IP68';
 }
 
 // Voltage attribute or meta
@@ -87,20 +89,22 @@ $regularPrice  = 0;
 $salePrice     = 0;
 
 if ($product) {
-    $trueSale      = get_post_meta($productId, 'true_sale', true);
-    $isPurchasable = !$isCatalogMode && ($trueSale === '1' || $trueSale === 1 || $trueSale === 'yes' || (method_exists($product, 'is_purchasable') && $product->is_purchasable())) && (method_exists($product, 'get_price') && $product->get_price() !== '');
+    $trueSale      = (string) get_post_meta($productId, 'true_sale', true);
+    $isPurchasable = !$isCatalogMode && \ErfanSanat\Theme\Admin\ProductMetaboxes::isSaleEnabled($productId) && (method_exists($product, 'get_price') && $product->get_price() !== '');
     $isOutOfStock  = method_exists($product, 'is_in_stock') && !$product->is_in_stock();
     if ($isOutOfStock) {
         $isPurchasable = false;
     }
-    $numericPrice  = method_exists($product, 'get_price') ? (int) $product->get_price() : 0;
-    $regularPrice  = method_exists($product, 'get_regular_price') ? (int) $product->get_regular_price() : 0;
-    $salePrice     = method_exists($product, 'get_sale_price') ? (int) $product->get_sale_price() : 0;
-    if ($numericPrice > 0 && method_exists($product, 'get_price_html')) {
-        $priceHtml = $product->get_price_html();
-    }
-    if ($showDiscountBadge && !$isOutOfStock && class_exists('\ErfanSanat\Theme\WooCommerce\ShopManager')) {
-        $discountPct = \ErfanSanat\Theme\WooCommerce\ShopManager::getDiscountPercent($product);
+    if ($isPurchasable && !$hidePrices) {
+        $numericPrice = (int) $product->get_price();
+        $regularPrice = method_exists($product, 'get_regular_price') ? (int) $product->get_regular_price() : 0;
+        $salePrice    = method_exists($product, 'get_sale_price') ? (int) $product->get_sale_price() : 0;
+        if ($numericPrice > 0 && method_exists($product, 'get_price_html')) {
+            $priceHtml = $product->get_price_html();
+        }
+        if ($showDiscountBadge && class_exists('\ErfanSanat\Theme\WooCommerce\ShopManager')) {
+            $discountPct = \ErfanSanat\Theme\WooCommerce\ShopManager::getDiscountPercent($product);
+        }
     }
 }
 
@@ -110,19 +114,19 @@ if (empty($sku)) {
     $sku = get_post_meta($productId, 'gs1_id', true) ?: get_post_meta($productId, 'product_id', true) ?: ('ESE-' . str_pad((string)$productId, 4, '0', STR_PAD_LEFT));
 }
 
-// Rating & Reviews/Views
+// Rating & Reviews/Views (genuine data only — never fabricate 4.9 or synthetic views)
 $avgRating = ($product && method_exists($product, 'get_average_rating')) ? (float) $product->get_average_rating() : 0.0;
 if ($avgRating <= 0.0) {
-    $kksr = (float) get_post_meta($productId, '_kksr_avg', true);
-    $avgRating = $kksr > 0 ? $kksr : 4.9;
+    $avgRating = (float) get_post_meta($productId, '_kksr_avg', true);
 }
-$ratingFormatted = function_exists('number_format_i18n') ? number_format_i18n($avgRating, 2) : number_format($avgRating, 2);
+$ratingFormatted = $avgRating > 0
+    ? (function_exists('number_format_i18n') ? number_format_i18n($avgRating, 2) : number_format($avgRating, 2))
+    : '';
 
 $views = (int) (get_post_meta($productId, 'total_views', true) ?: get_post_meta($productId, 'number-viewc', true) ?: get_post_meta($productId, 'total_sales', true));
-if ($views <= 0) {
-    $views = 1500 + (($productId * 37) % 3500);
-}
-$viewsFormatted = function_exists('number_format_i18n') ? number_format_i18n($views) : (string) $views;
+$viewsFormatted = $views > 0
+    ? (function_exists('number_format_i18n') ? number_format_i18n($views) : (string) $views)
+    : '';
 
 // Categories
 $terms = function_exists('wp_get_post_terms') ? wp_get_post_terms($productId, 'product_cat') : [];
@@ -184,7 +188,7 @@ if ($hidePrices) {
          data-product-category="<?php echo esc_attr($primaryCatName); ?>"
          data-product-categories="<?php echo esc_attr(implode(' ', $catNames)); ?>"
          data-product-search-text="<?php echo esc_attr($searchText); ?>"
-         custom="<?php echo esc_attr($customDelay); ?>">
+         data-custom="<?php echo esc_attr($customDelay); ?>">
 
         <?php if ($cardStyle === 'card-2') : ?>
             <a href="<?php echo esc_url($permalink); ?>" class="ese-card ese-card--2">
@@ -203,7 +207,7 @@ if ($hidePrices) {
                             <span dir="ltr"><?php echo esc_html($sku); ?></span>
                         <?php endif; ?>
                     </div>
-                    <h3 class="ese-card--2__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></h3>
+                    <<?php echo $prodHeadingTag; ?> class="ese-card--2__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></<?php echo $prodHeadingTag; ?>>
                     <div class="ese-card--2__foot">
                         <span><?php echo esc_html($prodPriceText); ?></span>
                         <span class="ese-card--2__btn"><?php echo $prodArrowSvg; ?></span>
@@ -227,7 +231,7 @@ if ($hidePrices) {
                     <?php endif; ?>
                 </div>
                 <div class="ese-card--3__body">
-                    <h3 class="ese-card--3__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></h3>
+                    <<?php echo $prodHeadingTag; ?> class="ese-card--3__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></<?php echo $prodHeadingTag; ?>>
                     <div class="ese-card--3__sub"><?php echo esc_html($prodCatLabel); ?><?php echo $cardShowMoq ? esc_html(' · ' . $footerBadgeText) : ''; ?></div>
                     <div class="ese-card--3__cta">
                         <strong class="ese-card--3__price"><?php echo esc_html($prodPriceText); ?></strong>
@@ -247,7 +251,7 @@ if ($hidePrices) {
                 <div class="ese-card--6__media">
                     <?php echo $renderProdImg(); ?>
                 </div>
-                <h3 class="ese-card--6__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></h3>
+                <<?php echo $prodHeadingTag; ?> class="ese-card--6__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></<?php echo $prodHeadingTag; ?>>
                 <div class="ese-card--6__specs">
                     <div class="ese-card--6__cell"><span><?php esc_html_e('حفاظت محیطی', 'erfansanat'); ?></span><strong dir="ltr"><?php echo esc_html($cleanIp); ?></strong></div>
                     <div class="ese-card--6__cell"><span><?php esc_html_e('شرایط سفارش', 'erfansanat'); ?></span><strong><?php echo esc_html($footerBadgeText); ?></strong></div>
@@ -267,7 +271,7 @@ if ($hidePrices) {
                     <span class="ese-card--9__pill-top"><?php echo esc_html($prodStatusLabel); ?><?php echo ($cardShowIp && !empty($cleanIp)) ? esc_html(' · ' . $cleanIp) : ''; ?></span>
                 </div>
                 <div class="ese-card--9__body">
-                    <h3 class="ese-card--9__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></h3>
+                    <<?php echo $prodHeadingTag; ?> class="ese-card--9__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></<?php echo $prodHeadingTag; ?>>
                     <div class="ese-card--9__sub"><?php echo esc_html($prodCatLabel); ?></div>
                     <div class="ese-card--9__foot">
                         <span class="ese-card--9__chip"><?php echo esc_html($prodPriceText); ?></span>
@@ -291,7 +295,7 @@ if ($hidePrices) {
                             <span dir="ltr"><?php echo esc_html($cleanIp); ?></span>
                         <?php endif; ?>
                     </div>
-                    <h3 class="ese-card--10__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></h3>
+                    <<?php echo $prodHeadingTag; ?> class="ese-card--10__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></<?php echo $prodHeadingTag; ?>>
                     <div class="ese-card--10__foot">
                         <span><?php echo $cardShowSku ? esc_html($sku) : esc_html($footerBadgeText); ?></span>
                         <strong><?php echo esc_html($prodPriceText); ?></strong>
@@ -315,11 +319,11 @@ if ($hidePrices) {
                 <div class="ese-card--1__body">
                     <div class="ese-card--1__meta">
                         <span><?php echo $cardShowSku ? esc_html($sku) : esc_html($prodCatLabel); ?></span>
-                        <?php if ($cardShowRating) : ?>
+                        <?php if ($cardShowRating && $ratingFormatted !== '') : ?>
                             <span>★ <?php echo esc_html($ratingFormatted); ?></span>
                         <?php endif; ?>
                     </div>
-                    <h3 class="ese-card--1__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></h3>
+                    <<?php echo $prodHeadingTag; ?> class="ese-card--1__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></<?php echo $prodHeadingTag; ?>>
                     <?php if ($cardShowExcerpt) : ?>
                         <p class="ese-card--1__desc ese-card__line-clamp-2"><?php echo esc_html($excerpt); ?></p>
                     <?php endif; ?>
@@ -345,7 +349,7 @@ if ($hidePrices) {
          data-product-category="<?php echo esc_attr($primaryCatName); ?>"
          data-product-categories="<?php echo esc_attr(implode(' ', $catNames)); ?>"
          data-product-search-text="<?php echo esc_attr($searchText); ?>"
-         custom="<?php echo esc_attr($customDelay); ?>">
+         data-custom="<?php echo esc_attr($customDelay); ?>">
         
         <a href="<?php echo esc_url($permalink); ?>" class="card-light group flex h-full flex-col overflow-hidden rounded-[1.5rem] hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
             <div class="relative h-52 overflow-hidden bg-slate-100">
@@ -399,13 +403,13 @@ if ($hidePrices) {
                             <span></span>
                         <?php endif; ?>
                         <span class="flex items-center gap-2.5">
-                            <?php if ($cardShowRating) : ?>
+                            <?php if ($cardShowRating && $ratingFormatted !== '') : ?>
                                 <span class="flex items-center gap-1 text-amber-600">
                                     <svg class="lucide lucide-star h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
                                     <span class="tabular-nums font-semibold"><?php echo esc_html($ratingFormatted); ?></span>
                                 </span>
                             <?php endif; ?>
-                            <?php if ($cardShowViews) : ?>
+                            <?php if ($cardShowViews && $viewsFormatted !== '') : ?>
                                 <span class="flex items-center gap-1">
                                     <svg class="lucide lucide-eye h-3.5 w-3.5 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path><circle cx="12" cy="12" r="3"></circle></svg>
                                     <span class="tabular-nums font-semibold"><?php echo esc_html($viewsFormatted); ?></span>
@@ -416,9 +420,9 @@ if ($hidePrices) {
                 <?php endif; ?>
 
                 <div class="flex items-start justify-between gap-2">
-                    <h2 class="line-clamp-2 min-h-[3.5rem] text-[15.5px] leading-7 font-extrabold text-slate-900 group-hover:text-emerald-700 transition-colors">
+                    <<?php echo $prodHeadingTag; ?> class="line-clamp-2 min-h-[3.5rem] text-[15.5px] leading-7 font-extrabold text-slate-900 group-hover:text-emerald-700 transition-colors">
                         <?php echo esc_html($title); ?>
-                    </h2>
+                    </<?php echo $prodHeadingTag; ?>>
                     <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700 transition-all duration-400 group-hover:rotate-45 group-hover:bg-emerald-600 group-hover:text-white">
                         <svg class="lucide lucide-arrow-up-left h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 17V7h10M17 17 7 7"></path></svg>
                     </span>
@@ -468,7 +472,7 @@ if ($hidePrices) {
 
 <?php elseif ($isStyle2) : ?>
     <!-- Style 2: Modern Minimal Glass Layout -->
-    <div class="<?php echo esc_attr($colSpan); ?>" custom="<?php echo esc_attr($customDelay); ?>">
+    <div class="<?php echo esc_attr($colSpan); ?>" data-custom="<?php echo esc_attr($customDelay); ?>">
         <a href="<?php echo esc_url($permalink); ?>" class="card-glow group relative flex h-full min-h-[260px] sm:min-h-[295px] flex-col justify-between overflow-hidden rounded-3xl border border-slate-200/80 bg-slate-950 p-3.5 sm:p-4 card-product--style-2 <?php echo $colSpan ? 'min-h-[320px] sm:min-h-[380px]' : ''; ?>">
             <?php echo $renderProdImg('absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105'); ?>
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent"></div>
@@ -490,9 +494,9 @@ if ($hidePrices) {
                                 <span class="font-extrabold text-emerald-300 text-xs tabular-nums"><?php echo wp_kses_post($priceHtml); ?></span>
                             <?php endif; ?>
                         </div>
-                        <h3 class="mt-0.5 text-base font-black tracking-tight text-white sm:text-lg truncate block whitespace-nowrap overflow-hidden text-ellipsis" title="<?php echo esc_attr($title); ?>">
+                        <<?php echo $prodHeadingTag; ?> class="mt-0.5 text-base font-black tracking-tight text-white sm:text-lg truncate block whitespace-nowrap overflow-hidden text-ellipsis" title="<?php echo esc_attr($title); ?>">
                             <?php echo esc_html($title); ?>
-                        </h3>
+                        </<?php echo $prodHeadingTag; ?>>
                     </div>
                     <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-white/20 bg-white/10 text-white backdrop-blur-md transition-all duration-300 group-hover:scale-105 group-hover:border-emerald-400 group-hover:bg-emerald-600">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-left h-4 w-4" aria-hidden="true"><path d="M7 17V7h10"></path><path d="M17 17 7 7"></path></svg>
@@ -504,7 +508,7 @@ if ($hidePrices) {
 
 <?php else : ?>
     <!-- Style 1: Industrial Dark Card Layout -->
-    <div class="<?php echo esc_attr($colSpan); ?>" custom="<?php echo esc_attr($customDelay); ?>">
+    <div class="<?php echo esc_attr($colSpan); ?>" data-custom="<?php echo esc_attr($customDelay); ?>">
         <a href="<?php echo esc_url($permalink); ?>" class="card-glow group relative flex h-full min-h-[260px] sm:min-h-[295px] flex-col justify-between overflow-hidden rounded-3xl border border-slate-200/80 bg-slate-950 p-5 sm:p-6 card-product--style-1 <?php echo $colSpan ? 'min-h-[320px] sm:min-h-[380px]' : ''; ?>">
             <?php echo $renderProdImg('absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105'); ?>
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/45 to-slate-950/20"></div>
@@ -523,11 +527,20 @@ if ($hidePrices) {
                 </div>
             </div>
 
+            <?php
+            $cardDesc = isset($args['desc']) ? trim((string) $args['desc']) : '';
+            if ($cardDesc === '' && $productId) {
+                $cardDesc = trim((string) get_post_meta($productId, 'factory_feature', true));
+            }
+            if ($cardDesc === '') {
+                $cardDesc = __('تولید کارخانه با عایق‌بندی تزریق مستقیم پلیمری', 'erfansanat');
+            }
+            ?>
             <div class="relative z-10 mt-auto pt-12">
                 <div class="text-[11.5px] font-bold text-emerald-300"><?php echo esc_html($subtitle); ?></div>
-                <h3 class="mt-1 text-lg font-black tracking-tight text-white sm:text-xl"><?php echo esc_html($title); ?></h3>
+                <<?php echo $prodHeadingTag; ?> class="mt-1 text-lg font-black tracking-tight text-white sm:text-xl"><?php echo esc_html($title); ?></<?php echo $prodHeadingTag; ?>>
                 <div class="mt-2.5 flex items-center justify-between gap-2 border-t border-white/15 pt-2.5 text-[11.5px] font-medium text-slate-300">
-                    <span class="truncate" title="<?php echo esc_attr($args['desc'] ?? __('تولید کارخانه با عایق‌بندی تزریق مستقیم پلیمری', 'erfansanat')); ?>"><?php echo esc_html($args['desc'] ?? __('تولید کارخانه با عایق‌بندی تزریق مستقیم پلیمری', 'erfansanat')); ?></span>
+                    <span class="truncate" title="<?php echo esc_attr($cardDesc); ?>"><?php echo esc_html($cardDesc); ?></span>
                     <?php if ($priceHtml) : ?>
                         <span class="shrink-0 font-extrabold text-emerald-300 tabular-nums"><?php echo wp_kses_post($priceHtml); ?></span>
                     <?php endif; ?>

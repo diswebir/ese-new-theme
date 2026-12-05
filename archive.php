@@ -39,7 +39,7 @@ $archiveDesc  = get_the_archive_description();
                 <h1 class="text-2xl font-black text-slate-900 sm:text-3xl lg:text-4xl">
                     <?php the_archive_title(); ?>
                 </h1>
-                <?php if (!empty($archiveDesc)) : ?>
+                <?php if (!empty($archiveDesc) && !is_paged()) : ?>
                     <div class="mt-3 max-w-3xl text-sm leading-7 text-slate-600 sm:text-base">
                         <?php echo wp_kses_post($archiveDesc); ?>
                     </div>

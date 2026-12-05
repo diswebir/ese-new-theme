@@ -552,6 +552,12 @@
     color: #ffffff;
 }
 
+.es-faq-q-heading {
+    margin: 0;
+    font-size: inherit;
+    font-weight: inherit;
+}
+
 /* Smooth Grid-Row Accordion Panel */
 .es-faq-panel {
     display: grid;
@@ -559,18 +565,19 @@
     transition: grid-template-rows 0.26s ease;
 }
 
-.es-faq-panel.hidden {
-    display: none;
-}
-
 .es-faq-panel.is-open {
-    display: grid;
     grid-template-rows: 1fr;
 }
 
 .es-faq-panel-inner {
+    min-height: 0;
     overflow: hidden;
-    padding: 0 1.25rem 1.2rem;
+    padding: 0 1.25rem 0;
+    transition: padding-bottom 0.22s ease;
+}
+
+.es-faq-panel.is-open .es-faq-panel-inner {
+    padding-bottom: 1.2rem;
 }
 
 .es-faq-answer {
