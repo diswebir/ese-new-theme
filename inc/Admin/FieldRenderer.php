@@ -48,6 +48,13 @@ class FieldRenderer {
      * @param string $prefix Input name prefix.
      */
     /**
+     * Translate a control label when the i18n layer is loaded.
+     */
+    protected static function tr(string $text): string {
+        return function_exists('__') ? (string) __($text, 'erfansanat') : $text;
+    }
+
+    /**
      * Canonical DOM id for a field control (ADM-11).
      *
      * Every renderer must use this helper: the label's `for` and the control's
@@ -207,13 +214,14 @@ class FieldRenderer {
                 $step = $field['step'] ?? 1;
                 $unit = $field['unit'] ?? '';
                 printf(
-                    '<div class="es-range"><input type="range" id="%s" name="%s" value="%s" min="%s" max="%s" step="%s" class="es-range__slider" /><span class="es-range__val">%s<small>%s</small></span></div>',
+                    '<div class="es-range"><input type="range" id="%s" name="%s" value="%s" min="%s" max="%s" step="%s" class="es-range__slider" aria-labelledby="%s-label" /><span class="es-range__val">%s<small>%s</small></span></div>',
                     esc_attr($id),
                     esc_attr($name),
                     esc_attr((string) $value),
                     esc_attr((string) $min),
                     esc_attr((string) $max),
                     esc_attr((string) $step),
+                    esc_attr($id),
                     esc_html((string) $value),
                     esc_html($unit)
                 );
@@ -235,11 +243,13 @@ class FieldRenderer {
                 $rawColor  = trim((string) $value);
                 $pickerVal = preg_match('/^#[0-9a-f]{6}$/i', $rawColor) ? $rawColor : ($field['default'] ?? '#047857');
                 printf(
-                    '<div class="es-color"><input type="color" value="%s" class="es-color__picker" /><input type="text" id="%s" name="%s" value="%s" class="es-color__text" dir="ltr" placeholder="#047857" /><button type="button" class="es-color__reset" data-default="%s" title="بازنشانی">↺</button></div>',
+                    '<div class="es-color"><input type="color" value="%s" class="es-color__picker" aria-labelledby="%s-label" /><input type="text" id="%s" name="%s" value="%s" class="es-color__text" dir="ltr" placeholder="#047857" aria-labelledby="%s-label" /><button type="button" class="es-color__reset" data-default="%s" title="' . esc_attr( self::tr( 'بازنشانی' ) ) . '">↺</button></div>',
                     esc_attr($pickerVal),
+                    esc_attr($id),
                     esc_attr($id),
                     esc_attr($name),
                     esc_attr($rawColor),
+                    esc_attr($id),
                     esc_attr($field['default'] ?? '#047857')
                 );
                 break;
@@ -309,7 +319,7 @@ class FieldRenderer {
         if (!empty($previewUrl)) {
             echo '<img src="' . esc_url($previewUrl) . '" alt="" class="es-image__img" />';
         } else {
-            echo '<div class="es-image__empty"><span class="dashicons dashicons-cloud-upload"></span><span class="es-image__placeholder">انتخاب تصویر</span></div>';
+            echo '<div class="es-image__empty"><span class="dashicons dashicons-cloud-upload"></span><span class="es-image__placeholder">' . esc_html(self::tr('انتخاب تصویر')) . '</span></div>';
         }
         echo '</div>';
 
@@ -319,12 +329,12 @@ class FieldRenderer {
             esc_attr($id),
             esc_attr($name),
             esc_attr($rawUrl),
-            'آدرس تصویر یا انتخاب از رسانه...',
+            esc_attr(self::tr('آدرس تصویر یا انتخاب از رسانه...')),
             esc_attr($id)
         );
         echo '<div class="es-image__btns">';
-        echo '<button type="button" class="button button-secondary es-image__pick"><span class="dashicons dashicons-format-image"></span> انتخاب از گالری رسانه</button>';
-        echo '<button type="button" class="button es-image__remove" title="حذف تصویر"><span class="dashicons dashicons-trash"></span></button>';
+        echo '<button type="button" class="button button-secondary es-image__pick"><span class="dashicons dashicons-format-image"></span>' . esc_html(self::tr(' انتخاب از گالری رسانه')) . '</button>';
+        echo '<button type="button" class="button es-image__remove" title="' . esc_attr( self::tr( 'حذف تصویر' ) ) . '"><span class="dashicons dashicons-trash"></span></button>';
         echo '</div></div></div>';
     }
 
@@ -342,7 +352,7 @@ class FieldRenderer {
         if (!empty($previewUrl)) {
             echo '<video src="' . esc_url($previewUrl) . '" muted playsinline preload="metadata" class="es-video__player"></video>';
         } else {
-            echo '<div class="es-video__empty"><span class="dashicons dashicons-video-alt3"></span><span class="es-video__placeholder">انتخاب ویدیو</span></div>';
+            echo '<div class="es-video__empty"><span class="dashicons dashicons-video-alt3"></span><span class="es-video__placeholder">' . esc_html(self::tr('انتخاب ویدیو')) . '</span></div>';
         }
         echo '</div>';
 
@@ -355,8 +365,8 @@ class FieldRenderer {
             esc_attr($id)
         );
         echo '<div class="es-video__btns">';
-        echo '<button type="button" class="button button-secondary es-video__pick"><span class="dashicons dashicons-video-alt3"></span> انتخاب ویدیو از رسانه</button>';
-        echo '<button type="button" class="button es-video__remove" title="حذف ویدیو"><span class="dashicons dashicons-trash"></span></button>';
+        echo '<button type="button" class="button button-secondary es-video__pick"><span class="dashicons dashicons-video-alt3"></span>' . esc_html(self::tr(' انتخاب ویدیو از رسانه')) . '</button>';
+        echo '<button type="button" class="button es-video__remove" title="' . esc_attr( self::tr( 'حذف ویدیو' ) ) . '"><span class="dashicons dashicons-trash"></span></button>';
         echo '</div></div></div>';
     }
 
@@ -400,17 +410,17 @@ class FieldRenderer {
             );
 
             echo '<div class="es-sortable__left">';
-            echo '<span class="dashicons dashicons-menu es-sortable__handle" title="جابه‌جایی برای تغییر اولویت"></span>';
+            echo '<span class="dashicons dashicons-menu es-sortable__handle" title="' . esc_attr( self::tr( 'جابه‌جایی برای تغییر اولویت' ) ) . '"></span>';
             echo '<span class="es-sortable__label">' . esc_html($choices[$slug]) . '</span>';
             echo '</div>';
 
             if ($toggleKey) {
                 $toggleName = $prefix . '[' . $toggleKey . ']';
                 echo '<div class="es-sortable__right">';
-                echo '<button type="button" class="es-sortable__move es-sortable__move--up" aria-label="' . esc_attr__('انتقال به بالا', 'erfansanat') . '" title="' . esc_attr__('انتقال به بالا', 'erfansanat') . '">↑</button>';
-                echo '<button type="button" class="es-sortable__move es-sortable__move--down" aria-label="' . esc_attr__('انتقال به پایین', 'erfansanat') . '" title="' . esc_attr__('انتقال به پایین', 'erfansanat') . '">↓</button>';
+                echo '<button type="button" class="es-sortable__move es-sortable__move--up" aria-label="' . esc_attr(self::tr('انتقال به بالا')) . '" title="' . esc_attr(self::tr('انتقال به بالا')) . '">↑</button>';
+                echo '<button type="button" class="es-sortable__move es-sortable__move--down" aria-label="' . esc_attr(self::tr('انتقال به پایین')) . '" title="' . esc_attr(self::tr('انتقال به پایین')) . '">↓</button>';
                 printf(
-                    '<label class="es-switch es-switch--sm" title="فعال یا غیرفعال کردن سکشن"><input type="hidden" name="%s" value="0" /><input type="checkbox" name="%s" value="1" %s class="es-switch__input es-sortable__toggle" data-toggle-key="%s" /><span class="es-switch__track"><span class="es-switch__dot"></span></span></label>',
+                    '<label class="es-switch es-switch--sm" title="' . esc_attr( self::tr( 'فعال یا غیرفعال کردن سکشن' ) ) . '"><input type="hidden" name="%s" value="0" /><input type="checkbox" name="%s" value="1" %s class="es-switch__input es-sortable__toggle" data-toggle-key="%s" /><span class="es-switch__track"><span class="es-switch__dot"></span></span></label>',
                     esc_attr($toggleName),
                     esc_attr($toggleName),
                     $enabled ? 'checked="checked"' : '',
@@ -437,7 +447,7 @@ class FieldRenderer {
         $rows        = is_array($value) ? array_values($value) : [];
         $subFields   = $field['fields'] ?? [];
         $repeaterId  = 'es-repeater-' . $key;
-        $buttonLabel = !empty($field['button_label']) ? (string) $field['button_label'] : 'افزودن ردیف جدید';
+        $buttonLabel = !empty($field['button_label']) ? (string) $field['button_label'] : self::tr('افزودن ردیف جدید');
 
         printf('<div class="es-repeater" id="%s" data-key="%s" data-next-index="%d">', esc_attr($repeaterId), esc_attr($key), count($rows));
         printf('<input type="hidden" name="%s[%s]" value="" />', esc_attr($prefix), esc_attr($key));
@@ -447,8 +457,8 @@ class FieldRenderer {
             echo '<div class="es-repeater__row" data-index="' . esc_attr((string) $index) . '">';
             echo '<div class="es-repeater__header">';
             echo '<span class="dashicons dashicons-menu es-repeater__handle"></span>';
-            echo '<span class="es-repeater__row-title">ردیف #' . esc_html((string) ($index + 1)) . '</span>';
-            echo '<button type="button" class="es-repeater__delete" title="حذف ردیف" aria-label="حذف ردیف"><span class="dashicons dashicons-trash" aria-hidden="true"></span></button>';
+            echo '<span class="es-repeater__row-title">' . esc_html(sprintf(self::tr('ردیف #%d'), $index + 1)) . '</span>';
+            echo '<button type="button" class="es-repeater__delete" title="' . esc_attr( self::tr( 'حذف ردیف' ) ) . '" aria-label="' . esc_attr( self::tr( 'حذف ردیف' ) ) . '"><span class="dashicons dashicons-trash" aria-hidden="true"></span></button>';
             echo '</div>';
 
             echo '<div class="es-repeater__content">';
@@ -468,7 +478,7 @@ class FieldRenderer {
 
         echo '<template class="es-repeater__template" data-key="' . esc_attr($key) . '">';
         echo '<div class="es-repeater__row" data-index="__INDEX__">';
-        echo '<div class="es-repeater__header"><span class="dashicons dashicons-menu es-repeater__handle"></span><span class="es-repeater__row-title">ردیف جدید</span><button type="button" class="es-repeater__delete" title="حذف ردیف" aria-label="حذف ردیف"><span class="dashicons dashicons-trash" aria-hidden="true"></span></button></div>';
+        echo '<div class="es-repeater__header"><span class="dashicons dashicons-menu es-repeater__handle"></span><span class="es-repeater__row-title">' . esc_html( self::tr( 'ردیف جدید' ) ) . '</span><button type="button" class="es-repeater__delete" title="' . esc_attr( self::tr( 'حذف ردیف' ) ) . '" aria-label="' . esc_attr( self::tr( 'حذف ردیف' ) ) . '"><span class="dashicons dashicons-trash" aria-hidden="true"></span></button></div>';
         echo '<div class="es-repeater__content">';
         foreach ($subFields as $subKey => $subDef) {
             $subVal        = $subDef['default'] ?? '';

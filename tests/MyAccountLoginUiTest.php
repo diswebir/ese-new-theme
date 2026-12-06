@@ -6,6 +6,7 @@
  */
 
 require_once __DIR__ . '/bootstrap.php';
+require_once __DIR__ . '/css-fixtures.php';
 
 echo "\n=================================================================\n";
 echo "  AUDIT: MY ACCOUNT GUEST LOGIN/REGISTER UI & CSS ISOLATION      \n";
@@ -26,12 +27,12 @@ $check = function (bool $cond, string $tag, string $desc) use (&$pass, &$fail): 
 
 $rootDir      = dirname(__DIR__);
 $loginTplPath = $rootDir . '/woocommerce/myaccount/form-login.php';
-$wcCssPath    = $rootDir . '/assets/css/woocommerce-custom.css';
+$wcCssPath    = es_test_storefront_css();
 $authJsPath   = $rootDir . '/assets/js/account-auth.js';
 $assetMgrPath = $rootDir . '/inc/Core/AssetManager.php';
 
 $loginTpl = file_exists($loginTplPath) ? (string) file_get_contents($loginTplPath) : '';
-$wcCss    = file_exists($wcCssPath) ? (string) file_get_contents($wcCssPath) : '';
+$wcCss    = $wcCssPath;
 $authJs   = file_exists($authJsPath) ? (string) file_get_contents($authJsPath) : '';
 $assetMgr = file_exists($assetMgrPath) ? (string) file_get_contents($assetMgrPath) : '';
 

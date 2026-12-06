@@ -14,14 +14,15 @@ $titleMain   = (string) es_opt('about_hero_title', __('عرفان صنعت اص�
 $desc        = (string) es_opt('about_hero_desc', __('«درخشان‌تر از همیشه، آینده‌ای روشن را برای ایران می‌سازیم» — پیشگام طراحی، تولید و اجرای پروژه‌های نورپردازی شهری و صنعتی در ایران', 'erfansanat'));
 
 $heroImageRaw = es_opt('about_hero_image', '');
+$heroImageId  = is_numeric($heroImageRaw) && (int) $heroImageRaw > 0 ? (int) $heroImageRaw : 0;
 $heroImageUrl = '';
-if (is_numeric($heroImageRaw) && (int) $heroImageRaw > 0) {
-    $heroImageUrl = (string) wp_get_attachment_image_url((int) $heroImageRaw, 'large');
+if ($heroImageId > 0) {
+    $heroImageUrl = (string) wp_get_attachment_image_url($heroImageId, 'large');
 } elseif (is_string($heroImageRaw) && trim($heroImageRaw) !== '') {
     $heroImageUrl = trim($heroImageRaw);
 }
 if ($heroImageUrl === '') {
-    $heroImageUrl = get_theme_file_uri('assets/images/factory.jpg');
+    $heroImageUrl = function_exists('es_asset') ? es_asset('images/factory.jpg') : get_theme_file_uri('assets/images/factory.jpg');
 }
 
 $imgCaption  = (string) es_opt('about_hero_image_caption', __('شرکت دانش‌بنیان عرفان صنعت اصفهان', 'erfansanat'));
@@ -89,7 +90,20 @@ if (!is_array($stats) || empty($stats)) {
 
                 <div class="relative overflow-hidden rounded-[2.25rem] border border-emerald-100 bg-white p-2 shadow-[0_36px_80px_-32px_rgba(0,80,40,0.28)]">
                     <div class="relative overflow-hidden rounded-[1.85rem]">
-                        <img src="<?php echo esc_url($heroImageUrl); ?>" alt="<?php echo esc_attr($imgCaption); ?>" class="h-[21rem] w-full object-cover sm:h-[24rem] lg:h-[27rem]"/>
+                        <?php
+                        if (function_exists('es_render_image')) {
+                            echo es_render_image($heroImageId, $heroImageUrl, 'large', [
+                                'alt'           => $imgCaption,
+                                'loading'       => '',
+                                'fetchpriority' => 'high',
+                                'decoding'      => 'sync',
+                                'sizes'         => '(max-width: 1024px) 100vw, 512px',
+                                'class'         => 'h-[21rem] w-full object-cover sm:h-[24rem] lg:h-[27rem]',
+                            ]);
+                        } else {
+                            echo '<img src="' . esc_url($heroImageUrl) . '" alt="' . esc_attr($imgCaption) . '" fetchpriority="high" decoding="sync" class="h-[21rem] w-full object-cover sm:h-[24rem] lg:h-[27rem]"/>';
+                        }
+                        ?>
                         <div class="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent"></div>
                         <div class="absolute inset-x-4 bottom-4 flex items-center justify-between rounded-2xl border border-white/80 bg-white/95 px-4 py-3 shadow-lg backdrop-blur-md">
                             <span class="text-[12.5px] font-bold text-slate-900"><?php echo esc_html($imgCaption); ?></span>

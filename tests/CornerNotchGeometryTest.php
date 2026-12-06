@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/css-fixtures.php';
 /**
  * Test: Smooth Cubic Bezier S-Curve Wings & Halo-Free Corner Notches (TDD)
  *
@@ -17,12 +18,12 @@ $themeDir     = dirname(__DIR__);
 $featuresPath = $themeDir . '/template-parts/home/section-features.php';
 $warrantyPath = $themeDir . '/template-parts/home/section-warranty-support.php';
 $heroPath     = $themeDir . '/template-parts/home/section-hero.php';
-$cssPath      = $themeDir . '/assets/css/woocommerce-custom.css';
+$cssPath      = es_test_storefront_css();
 
 $featuresHtml = file_get_contents($featuresPath);
 $warrantyHtml = file_get_contents($warrantyPath);
 $heroHtml     = file_get_contents($heroPath);
-$cssContent   = file_get_contents($cssPath);
+$cssContent   = $cssPath;
 
 $passed = 0;
 $total  = 5;

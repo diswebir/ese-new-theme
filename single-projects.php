@@ -179,11 +179,11 @@ while (have_posts()) :
     $videoTitle   = function_exists('es_opt') ? es_opt('spr_video_title', 'مستند ویدیویی اجرای پروژه در شب') : 'مستند ویدیویی اجرای پروژه در شب';
 
     // Phone & Consultation
-    $phoneSales        = function_exists('es_opt') ? es_opt('phone_sales', '031-91091011') : '031-91091011';
+    $phoneSales        = function_exists('es_opt') ? es_opt('phone_sales', '۰۹۱۳۷۹۷۶۹۱۵') : '۰۹۱۳۷۹۷۶۹۱۵';
     $phoneClean        = function_exists('es_clean_phone') ? es_clean_phone($phoneSales) : preg_replace('/[^0-9+]/', '', $phoneSales);
     $inquiryBtnText    = function_exists('es_opt') ? (es_opt('spr_btn', '') ?: es_opt('project_inquiry_cta', 'مشاوره و استعلام پروژه مشابه')) : 'مشاوره و استعلام پروژه مشابه';
     $specsTableTitle   = function_exists('es_opt') ? es_opt('spr_specs', 'شناسنامه و مشخصات فنی پروژه') : 'شناسنامه و مشخصات فنی پروژه';
-    $usedProductsTitle = function_exists('es_opt') ? es_opt('used_products_title', 'محصولات استفاده‌شده در این پروژه') : 'محصولات استفاده‌شده در این پروژه';
+    $usedProductsTitle = function_exists('es_opt') ? es_opt('used_products_title') : 'تجهیزات و محصولات استفاده شده در این پروژه';
 ?>
 
 <main id="main-content" class="min-h-screen bg-[#f6f8f7] text-slate-800">

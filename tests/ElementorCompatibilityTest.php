@@ -6,6 +6,7 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/css-fixtures.php';
 
 if (PHP_SAPI !== 'cli') {
     http_response_code(403);
@@ -133,7 +134,7 @@ $stylesCss = file_get_contents($themeRoot . '/assets/css/styles.css') ?: '';
 assertTrue(!preg_match('/body\s*\{[^}]*overflow-x\s*:\s*hidden/', $stylesCss) && preg_match('/overflow-x\s*:\s*clip/', $stylesCss), 'styles.css should use overflow-x: clip on body');
 assertTrue(str_contains($stylesCss, '.ese-prose') && str_contains($stylesCss, ':not(.elementor'), 'styles.css .ese-prose should exclude .elementor descendants');
 
-$wcCss = file_get_contents($themeRoot . '/assets/css/woocommerce-custom.css') ?: '';
+$wcCss = es_test_storefront_css() ?: '';
 assertTrue(str_contains($wcCss, '.ese-product-prose') && str_contains($wcCss, ':not(.elementor'), 'woocommerce-custom.css .ese-product-prose should exclude .elementor descendants');
 
 // 4. Core Theme, AssetManager, DeBloat & ThemeOptions Integration

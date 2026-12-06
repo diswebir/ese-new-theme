@@ -15,7 +15,7 @@ $currentUser   = wp_get_current_user();
 $currentUserId = (int) ($currentUser->ID ?? 0);
 $displayName   = trim((string) ($currentUser->display_name ?: $currentUser->user_login ?: 'کاربر گرامی'));
 $billingOrg    = $currentUserId > 0 ? trim((string) get_user_meta($currentUserId, 'billing_company', true)) : '';
-$orgLabel      = $billingOrg !== '' ? $billingOrg : (function_exists('es_opt') ? es_opt('myaccount_title', 'پرتال مشتریان و سازمان‌ها') : 'پرتال مشتریان و سازمان‌ها');
+$orgLabel      = $billingOrg !== '' ? $billingOrg : (function_exists('es_opt') ? es_opt('myaccount_title') : 'میز کار مهندسی و مدیریت سفارشات');
 $customerCode  = 'ESE-C-' . ($currentUserId > 0 ? (4000 + $currentUserId) : 4000);
 
 // Initials (first character of first & second word if available)
@@ -71,7 +71,7 @@ $isEndpoint = function_exists('is_wc_endpoint_url') ? is_wc_endpoint_url() : fal
                             <?php echo esc_html($displayName); ?>
                         </h1>
                         <?php
-                        $myaccountDesc = function_exists('es_opt') ? es_opt('myaccount_desc', '') : '';
+                        $myaccountDesc = function_exists('es_opt') ? es_opt('myaccount_desc') : 'پیگیری برخط سفارشات، پیش‌فاکتورها، استعلام‌های فنی و اسناد مهندسی';
                         if ($myaccountDesc !== '') :
                         ?>
                             <p class="mt-1 text-xs font-medium text-slate-500"><?php echo esc_html($myaccountDesc); ?></p>

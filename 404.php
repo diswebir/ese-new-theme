@@ -103,6 +103,12 @@ $blogUrl     = function_exists('es_get_page_url') ? es_get_page_url('blog') : (f
         </div>
 
         <?php if (!function_exists('es_is_on') || es_is_on('p404_actions_enabled', true)) : ?>
+        <form role="search" method="get" action="<?php echo esc_url(home_url('/')); ?>" class="mx-auto flex w-full max-w-md items-center gap-2">
+            <label for="ese-404-search" class="sr-only"><?php esc_html_e('جست‌وجو در سایت', 'erfansanat'); ?></label>
+            <input id="ese-404-search" type="search" name="s" required class="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+            <button type="submit" class="rounded-xl bg-emerald-700 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-800"><?php esc_html_e('جست‌وجو', 'erfansanat'); ?></button>
+        </form>
+
         <!-- Primary & Secondary Action Buttons -->
         <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
             <a href="<?php echo esc_url(home_url('/')); ?>" class="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-l from-emerald-700 via-emerald-600 to-emerald-700 px-6 py-3.5 text-xs sm:text-sm font-black text-white shadow-md shadow-emerald-700/20 transition-all hover:from-emerald-800 hover:to-emerald-800 hover:shadow-lg hover:shadow-emerald-700/25 hover:-translate-y-0.5 active:translate-y-0">

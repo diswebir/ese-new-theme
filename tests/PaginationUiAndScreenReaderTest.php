@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/css-fixtures.php';
 /**
  * Test Suite for Pagination UI and Screen Reader Text
  * (BUG-PAG-01 to BUG-PAG-05)
@@ -49,7 +50,7 @@ class PaginationUiAndScreenReaderTest {
      */
     protected function testBugPag01ScreenReaderTextVisuallyHidden(): void {
         $stylesCss = file_get_contents(__DIR__ . '/../assets/css/styles.css');
-        $wcCss     = file_get_contents(__DIR__ . '/../assets/css/woocommerce-custom.css');
+        $wcCss     = es_test_storefront_css();
         $allCss    = $stylesCss . "\n" . $wcCss;
 
         $hasScreenReaderRule = strpos($allCss, '.screen-reader-text') !== false
@@ -69,7 +70,7 @@ class PaginationUiAndScreenReaderTest {
      */
     protected function testBugPag02NavLinksAndUlPageNumbersContainer(): void {
         $stylesCss = file_get_contents(__DIR__ . '/../assets/css/styles.css');
-        $wcCss     = file_get_contents(__DIR__ . '/../assets/css/woocommerce-custom.css');
+        $wcCss     = es_test_storefront_css();
         $allCss    = $stylesCss . "\n" . $wcCss;
 
         $hasNavLinksStyle = strpos($allCss, '.nav-links') !== false
@@ -89,7 +90,7 @@ class PaginationUiAndScreenReaderTest {
      */
     protected function testBugPag03PageNumbersAndCurrentActiveState(): void {
         $stylesCss = file_get_contents(__DIR__ . '/../assets/css/styles.css');
-        $wcCss     = file_get_contents(__DIR__ . '/../assets/css/woocommerce-custom.css');
+        $wcCss     = es_test_storefront_css();
         $allCss    = $stylesCss . "\n" . $wcCss;
 
         $hasCurrentStyle = strpos($allCss, '.page-numbers.current') !== false
@@ -108,7 +109,7 @@ class PaginationUiAndScreenReaderTest {
      */
     protected function testBugPag04PrevNextButtonsAndIcons(): void {
         $stylesCss = file_get_contents(__DIR__ . '/../assets/css/styles.css');
-        $wcCss     = file_get_contents(__DIR__ . '/../assets/css/woocommerce-custom.css');
+        $wcCss     = es_test_storefront_css();
         $allCss    = $stylesCss . "\n" . $wcCss;
 
         $hasPrevNext = (strpos($allCss, '.next.page-numbers') !== false || strpos($allCss, '.page-numbers.next') !== false)

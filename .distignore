@@ -4,6 +4,7 @@
 .git/
 .github/
 .pi/
+.zcode/
 .gitignore
 .distignore
 .ai-workspace/

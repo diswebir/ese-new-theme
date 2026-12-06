@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/css-fixtures.php';
 /**
  * Test Suite for Customer Account Panel (WooCommerce My Account)
  *
@@ -189,8 +190,8 @@ class CustomerAccountPanelTest {
      * Task 7: assets/css/woocommerce-custom.css has dedicated account styles.
      */
     protected function testTask7CustomAccountStyles(): void {
-        $cssPath = __DIR__ . '/../assets/css/woocommerce-custom.css';
-        $css = file_get_contents($cssPath);
+        $cssPath = es_test_storefront_css();
+        $css = $cssPath;
 
         $hasAccountStyles = str_contains($css, 'es-account-') || str_contains($css, 'woocommerce-MyAccount');
         $hasTimelineStyles = str_contains($css, 'es-order-timeline');

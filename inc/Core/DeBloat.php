@@ -37,6 +37,11 @@ class DeBloat {
             add_action('wp_enqueue_scripts', [$this, 'removeWooCommerceAssets'], 100);
         }
 
+        // SEO-28: defer jQuery and its dependents on WooCommerce pages only.
+        if ($this->isOn('perf_defer_wc_jquery', true)) {
+            add_action('wp_enqueue_scripts', [$this, 'deferStorefrontJquery'], 200, 0);
+        }
+
         // WP-Embed disabling
         if ($this->isOn('perf_no_embeds', true)) {
             $this->disableEmbeds();
@@ -55,6 +60,98 @@ class DeBloat {
         // Clean head tags
         if ($this->isOn('perf_clean_head', true)) {
             $this->cleanupHead();
+        }
+    }
+
+    /**
+     * Collect a script handle plus every registered handle that depends on it,
+     * directly or transitively.
+     *
+     * @param array<string, array<int, string>> $dependencies handle => deps
+     * @param array<int, string>                $roots
+     * @return array<int, string>
+     */
+    public static function collectScriptDependents(array $dependencies, array $roots): array {
+        $found   = array_values(array_unique($roots));
+        $changed = true;
+
+        while ($changed) {
+            $changed = false;
+            foreach ($dependencies as $handle => $deps) {
+                if (in_array($handle, $found, true)) {
+                    continue;
+                }
+                foreach ((array) $deps as $dep) {
+                    if (in_array($dep, $found, true)) {
+                        $found[]  = (string) $handle;
+                        $changed  = true;
+                        break;
+                    }
+                }
+            }
+        }
+
+        return $found;
+    }
+
+    /**
+     * Defer jQuery and all of its dependents on WooCommerce pages (SEO-28).
+     */
+    public function deferStorefrontJquery(?object $scripts = null): void {
+        if (is_admin()) {
+            return;
+        }
+        if (function_exists('es_is_elementor_preview') && es_is_elementor_preview()) {
+            return;
+        }
+
+        if ((function_exists('is_cart') && is_cart()) || (function_exists('is_checkout') && is_checkout())) {
+            return;
+        }
+
+        $isWc = (function_exists('is_woocommerce') && is_woocommerce())
+            || (function_exists('is_product') && is_product())
+            || (function_exists('is_cart') && is_cart())
+            || (function_exists('is_checkout') && is_checkout())
+            || (function_exists('is_account_page') && is_account_page());
+        $isWc = (bool) apply_filters('es_defer_jquery_is_storefront', $isWc);
+        if (!$isWc) {
+            return;
+        }
+
+        if ($scripts === null) {
+            if (!function_exists('wp_scripts')) {
+                return;
+            }
+            $scripts = wp_scripts();
+        }
+        if (!is_object($scripts) || !isset($scripts->registered) || !is_array($scripts->registered)) {
+            return;
+        }
+
+        $dependencies = [];
+        foreach ($scripts->registered as $handle => $script) {
+            $dependencies[(string) $handle] = array_map('strval', (array) ($script->deps ?? []));
+        }
+
+        $roots = array_values(array_filter(['jquery', 'jquery-core', 'jquery-migrate'], static function (string $handle) use ($dependencies): bool {
+            return isset($dependencies[$handle]);
+        }));
+        if ($roots === []) {
+            return;
+        }
+
+        foreach (self::collectScriptDependents($dependencies, $roots) as $handle) {
+            // Aliases belong to the dependency graph but have no script tag to defer.
+            if (empty($scripts->registered[$handle]->src)) {
+                continue;
+            }
+            // Never downgrade an async script to defer.
+            $current = (string) $scripts->get_data($handle, 'strategy');
+            if ($current === 'async') {
+                continue;
+            }
+            $scripts->add_data($handle, 'strategy', 'defer');
         }
     }
 
@@ -254,26 +351,40 @@ class DeBloat {
     }
 
     /**
-     * Disable WordPress emojis without calling deprecated WP <6.4 hooks.
+     * Disable WordPress emojis cleanly on WP 6.4+ and legacy versions.
+     *
+     * WordPress 6.4+ still registers `print_emoji_styles` on `wp_print_styles`
+     * and `admin_print_styles` for backward compatibility, expecting
+     * `wp_enqueue_emoji_styles()` to unhook it. When unhooking
+     * `wp_enqueue_emoji_styles`, we must also unhook `print_emoji_styles`
+     * (and re-run on `admin_init` after `admin-filters.php` loads) so WordPress
+     * never invokes the deprecated callback.
      */
     public function disableEmojis(): void {
-        remove_action('wp_head', 'print_emoji_detection_script', 7);
-        remove_action('admin_print_scripts', 'print_emoji_detection_script');
-
-        if (function_exists('wp_enqueue_emoji_styles')) {
-            remove_action('wp_enqueue_scripts', 'wp_enqueue_emoji_styles');
-            remove_action('admin_enqueue_scripts', 'wp_enqueue_emoji_styles');
-            remove_action('enqueue_embed_scripts', 'wp_enqueue_emoji_styles');
-        } else {
-            remove_action('wp_print_styles', 'print_emoji_styles');
-            remove_action('admin_print_styles', 'print_emoji_styles');
-        }
+        $this->unhookEmojiHooks();
+        add_action('admin_init', [$this, 'unhookEmojiHooks'], 1);
 
         remove_filter('the_content_feed', 'wp_staticize_emoji');
         remove_filter('comment_text_rss', 'wp_staticize_emoji');
         remove_filter('wp_mail', 'wp_staticize_emoji_for_email');
         add_filter('tiny_mce_plugins', [$this, 'disableEmojisTinymce']);
         add_filter('wp_resource_hints', [$this, 'disableEmojisDnsPrefetch'], 10, 2);
+    }
+
+    /**
+     * Remove both modern and legacy emoji script/style callbacks.
+     */
+    public function unhookEmojiHooks(): void {
+        remove_action('wp_head', 'print_emoji_detection_script', 7);
+        remove_action('embed_head', 'print_emoji_detection_script');
+        remove_action('admin_print_scripts', 'print_emoji_detection_script');
+
+        remove_action('wp_enqueue_scripts', 'wp_enqueue_emoji_styles');
+        remove_action('admin_enqueue_scripts', 'wp_enqueue_emoji_styles');
+        remove_action('enqueue_embed_scripts', 'wp_enqueue_emoji_styles');
+
+        remove_action('wp_print_styles', 'print_emoji_styles');
+        remove_action('admin_print_styles', 'print_emoji_styles');
     }
 
     /**

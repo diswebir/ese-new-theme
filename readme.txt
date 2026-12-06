@@ -4,7 +4,7 @@ Tags: rtl-language-support, custom-colors, custom-menu, featured-images, threade
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 2.6.3
+Stable tag: 2.6.4
 License: GNU General Public License v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,11 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 پوسته از هندلر اختصاصی AJAX (CartHandler) همراه با فیلتر woocommerce_add_to_cart_fragments استفاده می‌کند تا تغییرات سبد خرید، مودال و نشان‌ها را بدون نیاز به رفرش صفحه به‌روزرسانی کند.
 
 == Changelog ==
+
+= 2.6.4 =
+* تکمیل ممیزی جامع ۱۳۶ موردی UI، ادمین، سئو و دسترس‌پذیری (`uibugs.md`): تفکیک CSS اختصاصی فروشگاه از اجزای مشترک (`theme-components.min.css`)، افزودن فرم فیلتر GET قابل‌خزش در فروشگاه و فرم جستجو در ۴۰۴، بهینه‌سازی `defer` روی jQuery و تولید نسخه‌های چندسایزه WebP هیرو با همگام‌سازی `imagesrcset`.
+* ارتقای کامل دسترسی‌پذیری پنل ادمین و ویژوال استودیو: `aria-labelledby` برای تمام کنترل‌های گروهی (سوییچ، رنگ، اسلایدر، تصویر و ویدیو)، چرخه کامل فوکوس (Focus Trap) در مودال‌ها و شیت‌های استودیو، و خارج‌سازی کامل استایل متاباکس پروژه‌ها به `admin-project-metabox.min.css`.
+* همسان‌سازی کامل fallbackهای پیش‌فرض و شماره‌های تماس با `OptionsSchema`، رفع ۱۳ خطای تحلیل استاتیک `PHPStan` (پاس کامل ۳۰/۳۰)، افزودن گزینه `--clean-old` به اسکریپت انتشار ZIP، و ارتقای سوئیت تست‌ها به ۸۸ فایل تست خودکار (۸۸/۸۸ پاس روی دیتابیس زنده).
 
 = 2.6.3 =
 * ممیزی جامع ۵ موجی سئو، داده‌های ساختاریافته JSON-LD (تبدیل خودکار IRT به IRR، زنجیره کامل BreadcrumbList و گارد عدم تداخل افزونه‌های سئو)، کنونیکال، قواعد ایندکسینگ و سایت‌مپ.

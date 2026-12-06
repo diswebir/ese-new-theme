@@ -33,6 +33,7 @@ class MetaManager {
         add_filter('document_title_separator', [$this, 'filterDocumentTitleSeparator'], 20, 1);
         add_filter('wp_sitemaps_add_provider', [$this, 'filterSitemapsProvider'], 20, 2);
         add_filter('wp_sitemaps_taxonomies', [$this, 'filterSitemapsTaxonomies'], 20, 1);
+        add_filter('wp_sitemaps_taxonomies_query_args', [$this, 'filterSitemapTermArgs'], 20, 2);
         add_filter('wp_sitemaps_posts_query_args', [$this, 'filterSitemapsPostsArgs'], 20, 2);
         add_filter('robots_txt', [$this, 'filterRobotsTxt'], 20, 2);
         add_filter('rest_endpoints', [$this, 'filterRestUserEndpoints'], 20, 1);
@@ -104,6 +105,13 @@ class MetaManager {
             return true;
         }
 
+        if (is_tax(['city', 'project_type', 'product_cat'])) {
+            $term = get_queried_object();
+            if ($term instanceof \WP_Term && !self::hasIndexableTermContent($term)) {
+                return true;
+            }
+        }
+
         // #77: Mark untranslated /en/ and /ar/ prefix URLs as noindex until real multilingual routing exists
         $requestPath = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH);
         if (preg_match('#^/(en|ar)(/|$)#i', $requestPath)) {
@@ -123,6 +131,12 @@ class MetaManager {
             'product_cat',
             'rating_filter',
             'add-to-cart',
+            // SEO-30: the shop filter form writes these parameters.
+            'ip',
+            'voltage',
+            'purchase_mode',
+            'es_sort',
+            'es_q',
         ];
 
         foreach ($filterKeys as $key) {
@@ -276,7 +290,7 @@ class MetaManager {
                 $termName = single_term_title('', false);
                 $desc = $termName !== ''
                     ? sprintf('خرید و استعلام قیمت مستقیم %s با استاندارد IP68 و گارانتی ۲۴ ماهه تعویض از کارخانه عرفان صنعت اصفهان.', $termName)
-                    : (function_exists('es_opt') ? (string) es_opt('shop_archive_desc', '') : '');
+                    : (function_exists('es_opt') ? (string) es_opt('shop_archive_desc') : 'خرید آنلاین انواع ریسه ال‌ای‌دی، پوینت لایت، درختان نوری و کنترلرهای صنعتی با ارسال به سراسر کشور.');
             }
         } elseif (is_tax('city')) {
             $desc = term_description();
@@ -312,7 +326,7 @@ class MetaManager {
             }
         } elseif (function_exists('is_shop') && is_shop()) {
             if (function_exists('es_opt')) {
-                $desc = (string) es_opt('shop_archive_desc', '');
+                $desc = (string) es_opt('shop_archive_desc');
             }
             if (empty($desc)) {
                 $desc = get_the_archive_description();
@@ -340,7 +354,7 @@ class MetaManager {
                 }
             }
             if (empty($desc) && function_exists('es_opt')) {
-                $desc = (string) es_opt('blog_archive_desc', '');
+                $desc = (string) es_opt('blog_archive_desc');
             }
             if (empty($desc)) {
                 $desc = 'مقالات تخصصی، راهنماهای خرید، اخبار و دانش فنی صنعت روشنایی شهری و صنعتی شرکت دانش‌بنیان عرفان صنعت اصفهان.';
@@ -698,6 +712,35 @@ class MetaManager {
         }
         unset($taxonomies['post_tag'], $taxonomies['product_tag']);
         return $taxonomies;
+    }
+
+    /**
+     * Use the live term count; adding or publishing an item restores eligibility.
+     */
+    public static function hasIndexableTermContent(\WP_Term $term): bool {
+        $description = html_entity_decode(wp_strip_all_tags($term->description, true), ENT_QUOTES, 'UTF-8');
+        return (int) $term->count > 0 || preg_match('/[^\s\p{Z}\p{Cf}]/u', $description) === 1;
+    }
+
+    public function filterSitemapTermArgs(array $args, string $taxonomy): array {
+        if (!$this->isMetaEnabled() || !in_array($taxonomy, ['city', 'project_type', 'product_cat'], true)) {
+            return $args;
+        }
+
+        $terms = get_terms(['taxonomy' => $taxonomy, 'hide_empty' => false, 'update_term_meta_cache' => false]);
+        if (is_wp_error($terms)) {
+            return $args;
+        }
+        $exclude = (array) ($args['exclude'] ?? []);
+        foreach ($terms as $term) {
+            if ($term instanceof \WP_Term && !self::hasIndexableTermContent($term)) {
+                $exclude[] = $term->term_id;
+            }
+        }
+
+        $args['hide_empty'] = false;
+        $args['exclude'] = array_values(array_unique($exclude));
+        return $args;
     }
 
     /**

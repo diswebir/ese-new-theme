@@ -42,11 +42,11 @@ document.addEventListener('DOMContentLoaded', function () {
                     var img = document.createElement('img');
                     img.src = attachment.url;
                     img.alt = '';
-                    img.style.cssText = 'width:100%; height:100%; object-fit:cover;';
+                    img.className = 'es-project-img-card__img';
                     previewBox.appendChild(img);
                 }
                 if (remBtn) {
-                    remBtn.style.display = 'inline-block';
+                    remBtn.classList.remove('is-hidden');
                 }
             });
 
@@ -67,11 +67,11 @@ document.addEventListener('DOMContentLoaded', function () {
             if (previewBox) {
                 previewBox.innerHTML = '';
                 var sp = document.createElement('span');
-                sp.style.cssText = 'color:#94a3b8; font-size:12px;';
+                sp.className = 'es-project-img-card__empty';
                 sp.textContent = 'بدون تصویر';
                 previewBox.appendChild(sp);
             }
-            this.style.display = 'none';
+            this.classList.add('is-hidden');
         });
     });
 });

@@ -41,6 +41,41 @@ class ShopManager {
         // Out-of-stock visibility & sorting
         add_filter('woocommerce_product_query_meta_query', [__CLASS__, 'filterOutOfStockMetaQuery'], 20, 2);
         add_filter('posts_clauses', [__CLASS__, 'filterOutOfStockLast'], 20, 2);
+
+        add_action('woocommerce_product_query', [__CLASS__, 'applyArchiveFilterQuery'], 20);
+    }
+
+    /** Keep the archive and AJAX on the same matcher, including legacy product metadata. */
+    public static function applyArchiveFilterQuery($query): void {
+        if (!is_object($query) || !method_exists($query, 'is_main_query') || !$query->is_main_query() || is_admin()) {
+            return;
+        }
+        $isProductQuery = (string) $query->get('post_type') === 'product'
+            || (function_exists('is_shop') && (is_shop() || is_product_taxonomy()));
+        if (!$isProductQuery) {
+            return;
+        }
+
+        $filters = array_filter(array_intersect_key($_GET, array_flip(['es_q', 'purchase_mode', 'max_price', 'ip', 'voltage', 'es_sort'])), 'is_scalar');
+        foreach (['purchase_mode', 'ip', 'voltage', 'es_sort'] as $key) {
+            if (in_array(strtolower((string) ($filters[$key] ?? '')), ['', 'all', 'default'], true)) {
+                unset($filters[$key]);
+            }
+        }
+        if ($filters === []) {
+            return;
+        }
+        $filters['s'] = $filters['es_q'] ?? '';
+        $filters['sort'] = $filters['es_sort'] ?? 'default';
+        $filters['category'] = $query->get('product_cat');
+        [$matches] = (new \ErfanSanat\Theme\Ajax\FilterHandler())->queryProducts($filters, true);
+        $ids = array_column($matches, 'id');
+        $original = (array) $query->get('post__in');
+        if ($original !== []) {
+            $ids = array_values(array_intersect($ids, $original));
+        }
+        $query->set('post__in', $ids ?: [0]);
+        $query->set('orderby', 'post__in');
     }
 
     /**

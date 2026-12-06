@@ -51,7 +51,7 @@ if (empty($cleanIp) && $product) {
     }
 }
 if (empty($cleanIp)) {
-    $cleanIp = function_exists('es_opt') ? (es_opt('badge_ip68_text', '') ?: 'استاندارد عایق IP68') : 'استاندارد عایق IP68';
+    $cleanIp = function_exists('es_opt') ? (es_opt('badge_ip68_text') ?: 'استاندارد عایق IP68') : 'استاندارد عایق IP68';
 }
 
 // Voltage attribute or meta

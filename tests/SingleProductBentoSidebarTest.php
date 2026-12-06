@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/css-fixtures.php';
 /**
  * TDD Test Suite: Single Product Luminous Bento Sidebar (Template 3 + t2-spec-matrix + -20px width)
  */
@@ -19,11 +20,11 @@ function eseAssert(bool $cond, string $name): void {
 
 $rootDir = dirname(__DIR__);
 $summaryFile = $rootDir . '/template-parts/product/summary.php';
-$cssFile     = $rootDir . '/assets/css/woocommerce-custom.css';
+$cssFile     = es_test_storefront_css();
 $jsFile      = $rootDir . '/assets/js/single-product.js';
 
 $summaryContent = file_exists($summaryFile) ? file_get_contents($summaryFile) : '';
-$cssContent     = file_exists($cssFile) ? file_get_contents($cssFile) : '';
+$cssContent     = $cssFile;
 $jsContent      = file_exists($jsFile) ? file_get_contents($jsFile) : '';
 
 echo "=== Running Single Product Bento Sidebar Tests ===\n\n";

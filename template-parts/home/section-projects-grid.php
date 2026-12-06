@@ -103,12 +103,12 @@ foreach ($portfolioItems as $pItem) {
         <div>
             <div class="inline-flex items-center gap-2 text-xs font-extrabold text-emerald-700">
                 <span aria-hidden="true" class="h-3 w-1 rounded-full bg-emerald-600"></span>
-                <span><?php echo esc_html(function_exists('es_opt') ? es_opt('urban_kicker', 'آرشیو تفکیکی پروژه‌های اجرایی') : 'آرشیو تفکیکی پروژه‌های اجرایی'); ?></span>
+                <span><?php echo esc_html(function_exists('es_opt') ? es_opt('urban_kicker') : 'المان‌های نمادین میادین'); ?></span>
             </div>
             <h2 class="mt-1 text-lg font-black text-slate-900 sm:text-xl">
-                <?php echo wp_kses_post(function_exists('es_opt') ? es_opt('urban_title', 'نمونه‌کارهای اجراشده در <span class="text-emerald-700">کلان‌شهرهای کشور</span>') : 'نمونه‌کارهای اجراشده در <span class="text-emerald-700">کلان‌شهرهای کشور</span>'); ?>
+                <?php echo wp_kses_post(function_exists('es_opt') ? es_opt('urban_title') : 'طراحی و ساخت المان‌های نوری حجمی، خورشیدنما و درختان نوری هوشمند'); ?>
             </h2>
-            <?php $urbanDesc = function_exists('es_opt') ? es_opt('urban_desc', '') : ''; if (!empty($urbanDesc)) : ?>
+            <?php $urbanDesc = function_exists('es_opt') ? es_opt('urban_desc') : 'المان‌های نوری عرفان صنعت با مقاومت در برابر شرایط سخت اقلیمی، باد شدید و بارندگی با رنگ پودری الکترواستاتیک کوره ساخته می‌شوند.'; if (!empty($urbanDesc)) : ?>
             <p class="mt-1 text-xs font-medium text-slate-600"><?php echo esc_html($urbanDesc); ?></p>
             <?php endif; ?>
         </div>

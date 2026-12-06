@@ -4,6 +4,7 @@
  */
 
 require_once __DIR__ . '/bootstrap.php';
+require_once __DIR__ . '/css-fixtures.php';
 
 $passed = 0;
 $failed = 0;
@@ -25,7 +26,7 @@ echo "=================================================================\n\n";
 
 $archiveProductPhp = file_get_contents(dirname(__DIR__) . '/woocommerce/archive-product.php');
 $archiveUiJs = file_exists(dirname(__DIR__) . '/assets/js/archive-ui.js') ? (string) file_get_contents(dirname(__DIR__) . '/assets/js/archive-ui.js') : '';
-$wcCustomCss = file_get_contents(dirname(__DIR__) . '/assets/css/woocommerce-custom.css');
+$wcCustomCss = es_test_storefront_css();
 
 // 1. Check woocommerce-custom.css has explicit .es-cat-desc-fade rules with linear-gradient and explicit height
 $hasFadeCss = str_contains($wcCustomCss, '.es-cat-desc-fade')

@@ -3211,9 +3211,13 @@
           var sCta = btnEl.getAttribute("data-scene-cta");
           var sHref = btnEl.getAttribute("data-scene-href");
           if (h1TitleEl && sTitle) h1TitleEl.textContent = sTitle;
-          if (h1CtaEl && sCta) h1CtaEl.textContent = sCta;
-          if (h1LinkEl && sHref) {
-            h1LinkEl.setAttribute("href", sHref);
+          if (h1CtaEl) h1CtaEl.textContent = sHref ? (sCta || "") : "";
+          if (h1LinkEl) {
+            if (sHref) h1LinkEl.setAttribute("href", sHref);
+            else h1LinkEl.removeAttribute("href");
+            h1LinkEl.querySelectorAll("[data-home1-link-decoration]").forEach(function (part) {
+              part.style.display = sHref ? "" : "none";
+            });
           }
         }
       };

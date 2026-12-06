@@ -7,6 +7,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
+require_once __DIR__ . '/css-fixtures.php';
 
 $passed = 0;
 $failed = 0;
@@ -182,7 +183,7 @@ sr_assert(
 
 // #37 & #69 Dead JS pruned, CSS deduped, blog styles scoped, and .min assets resolved
 $liveFiltersJs = (string) file_get_contents($themeDir . '/assets/js/live-filters.js');
-$wcCss         = (string) file_get_contents($themeDir . '/assets/css/woocommerce-custom.css');
+$wcCss         = (string) es_test_storefront_css();
 $cardsBlogCss  = $themeDir . '/assets/css/cards-blog.min.css';
 $mainMinJs     = $themeDir . '/assets/js/main.min.js';
 $isWcAssign    = preg_match('/\$isWc\s*=[^;]+;/', $amPhp, $wcMatch) === 1 ? $wcMatch[0] : '';

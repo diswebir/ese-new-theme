@@ -6,6 +6,7 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/css-fixtures.php';
 
 require_once __DIR__ . '/bootstrap.php';
 
@@ -54,9 +55,14 @@ if (class_exists('\ErfanSanat\Theme\Core\FontManager')) {
 
 // #37: AssetManager scopes woocommerce-custom.css off blog home
 $assetManagerSrc = (string) file_get_contents($themeDir . '/inc/Core/AssetManager.php');
+// The shared component stylesheet may load on the blog, but the WooCommerce-only
+// file must not: it is enqueued inside the $isWc branch (SEO-26).
+$customPos = strpos($assetManagerSrc, 'erfansanat-woocommerce-custom');
+$branchPos = $customPos !== false ? strrpos(substr($assetManagerSrc, 0, $customPos), 'if ($isWc) {') : false;
+$insideIsWc = $branchPos !== false && !str_contains(substr($assetManagerSrc, $branchPos, $customPos - $branchPos), '}');
 w3_assert(
-    !preg_match('/\|\|\s*is_home\(\)/', $assetManagerSrc),
-    '#37 AssetManager scopes woocommerce-custom.css off blog home'
+    $insideIsWc,
+    '#37 AssetManager gates the WooCommerce-only stylesheet behind isWc'
 );
 
 // #38: header.php replaces full-screen blur-[130px]/blur-[140px] with radial gradients

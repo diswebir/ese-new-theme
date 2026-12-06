@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/css-fixtures.php';
 /**
  * Test Suite for Category Banner Image Sizing and Theme Options Hidden Bugs
  * (BUG-UI-42 to BUG-OPT-47)
@@ -92,8 +93,8 @@ class ThemeOptionsAndCategoryBannerTest {
         $archivePath = __DIR__ . '/../woocommerce/archive-product.php';
         $archiveContent = file_get_contents($archivePath);
 
-        $wcCssPath = __DIR__ . '/../assets/css/woocommerce-custom.css';
-        $wcCssContent = file_get_contents($wcCssPath);
+        $wcCssPath = es_test_storefront_css();
+        $wcCssContent = $wcCssPath;
         $helpersContent = (string) file_get_contents(__DIR__ . '/../inc/Helpers.php');
 
         $hasExplicitClass = strpos($archiveContent, 'ese-cat-hero-card') !== false;

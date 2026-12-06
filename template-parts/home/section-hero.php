@@ -36,19 +36,42 @@ $resolveMedia = static function(string $path, string $fallback = ''): string {
     return es_asset($target);
 };
 
+// Resolve known project and taxonomy routes against published site content.
+$resolveHeroLink = static function (string $url): string {
+    $url = trim($url);
+    if ($url === '' || $url === '#') {
+        return '';
+    }
+    $host = wp_parse_url($url, PHP_URL_HOST);
+    if ($host && strcasecmp($host, (string) wp_parse_url(home_url('/'), PHP_URL_HOST)) !== 0) {
+        return esc_url_raw($url);
+    }
+    $path = trim((string) wp_parse_url($url, PHP_URL_PATH), '/');
+    $homePath = trim((string) wp_parse_url(home_url('/'), PHP_URL_PATH), '/');
+    if ($homePath !== '' && str_starts_with($path, $homePath . '/')) {
+        $path = substr($path, strlen($homePath) + 1);
+    }
+    if (preg_match('~^(project_type|product_cat)/([^/]+)$~D', $path, $match)) {
+        $link = get_term_link(rawurldecode($match[2]), $match[1]);
+        return is_string($link) ? $link : '';
+    }
+    if (preg_match('~^projects/(.+)$~D', $path, $match)) {
+        $project = get_page_by_path($match[1], OBJECT, 'projects');
+        return $project && $project->post_status === 'publish' ? (string) get_permalink($project) : '';
+    }
+    return es_resolve_url($url);
+};
+
 // 3. Quick Tags (Top-Left of Hero)
 $quickTags = es_opt('hero_quick_tags', []);
 if (is_string($quickTags)) {
     $quickTags = json_decode($quickTags, true) ?: [];
 }
 if (empty($quickTags) || !is_array($quickTags)) {
-    $heroTermUrl = static function (string $taxonomy, string $slug, string $fallback = '/shop/'): string {
-        $link = function_exists('get_term_link') ? get_term_link($slug, $taxonomy) : '';
-        return (!is_wp_error($link) && is_string($link) && $link !== '') ? $link : home_url($fallback);
-    };
+    $heroTermUrl = static fn(string $taxonomy, string $slug): string => '/' . $taxonomy . '/' . $slug . '/';
     $quickTags = [
         ['label' => 'نورپردازی شهری', 'url' => get_post_type_archive_link('projects') ?: home_url('/projects/')],
-        ['label' => 'تونل نوری', 'url' => $heroTermUrl('project_type', 'light-tunnel', '/projects/')],
+        ['label' => 'تونل نوری', 'url' => $heroTermUrl('project_type', 'light-tunnel')],
         ['label' => 'درخت نوری', 'url' => $heroTermUrl('product_cat', 'light-tree')],
         ['label' => 'المان میادین', 'url' => $heroTermUrl('product_cat', 'urban-lighting-elements')],
         ['label' => 'ریسه ضدآب IP68', 'url' => $heroTermUrl('product_cat', 'needle-thread')],
@@ -203,16 +226,31 @@ $renderHeroIcon = static function(string $iconName): string {
           $posterId  = is_numeric($videoPoster) ? (int) $videoPoster : 0;
           $posterUrl = $resolveMedia($videoPoster, 'images/hero.jpg');
           $scene0Cls = 'pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center transition-all duration-700 ease-out z-10 scale-105 opacity-100';
+          $scene0Attrs = [
+              'alt'                  => $teaserTitle,
+              'loading'              => '',
+              'fetchpriority'        => 'high',
+              'decoding'             => 'sync',
+              'sizes'                => '100vw',
+              'data-home1-scene-img' => '0',
+              'class'                => $scene0Cls,
+          ];
+          if ($posterId === 0 && function_exists('es_asset') && defined('ERFAN_SANAT_DIR')) {
+              $normalizedPoster = ltrim(preg_replace('#^assets/#', '', trim((string) $videoPoster)) ?? '', '/');
+              if ($normalizedPoster === '' || in_array($normalizedPoster, ['images/hero.webp', 'images/hero.jpg'], true)) {
+                  $heroVariants = [];
+                  foreach ([640 => 'images/hero-640w.webp', 960 => 'images/hero.webp', 1280 => 'images/hero-1280w.webp'] as $w => $rel) {
+                      if (is_file(ERFAN_SANAT_DIR . '/assets/' . $rel)) {
+                          $heroVariants[] = es_asset($rel) . ' ' . $w . 'w';
+                      }
+                  }
+                  if (count($heroVariants) >= 2) {
+                      $scene0Attrs['srcset'] = implode(', ', $heroVariants);
+                  }
+              }
+          }
           if (function_exists('es_render_image')) {
-              echo es_render_image($posterId, $posterUrl, '1536x1536', [
-                  'alt'                 => $teaserTitle,
-                  'loading'             => '',
-                  'fetchpriority'       => 'high',
-                  'decoding'            => 'sync',
-                  'sizes'               => '100vw',
-                  'data-home1-scene-img'=> '0',
-                  'class'               => $scene0Cls,
-              ]);
+              echo es_render_image($posterId, $posterUrl, '1536x1536', $scene0Attrs);
           } else {
               echo '<img src="' . esc_url($posterUrl) . '" alt="' . esc_attr($teaserTitle) . '" fetchpriority="high" decoding="sync" data-home1-scene-img="0" class="' . esc_attr($scene0Cls) . '"/>';
           }
@@ -301,12 +339,13 @@ $renderHeroIcon = static function(string $iconName): string {
               <div class="flex flex-wrap items-center justify-end gap-1.5">
                 <?php foreach ($chunk as $tag): 
                     $tLabel = $tag['label'] ?? '';
-                    $tUrl   = function_exists('es_resolve_url') ? es_resolve_url((string) ($tag['url'] ?? '#'), '#') : ($tag['url'] ?? '#');
+                    $tUrl = $resolveHeroLink((string) ($tag['url'] ?? ''));
                     if (empty($tLabel)) continue;
                 ?>
-                  <a href="<?php echo esc_url($tUrl); ?>" class="rounded-xl border border-white/30 bg-slate-950/35 px-3.5 py-1.5 text-[11.5px] font-bold text-white backdrop-blur-md transition-all duration-200 hover:border-white hover:bg-white hover:text-slate-950">
+                  <?php $tagElement = $tUrl !== '' ? 'a' : 'span'; ?>
+                  <<?php echo $tagElement; ?><?php if ($tUrl !== '') : ?> href="<?php echo esc_url($tUrl); ?>"<?php endif; ?> class="rounded-xl border border-white/30 bg-slate-950/35 px-3.5 py-1.5 text-[11.5px] font-bold text-white backdrop-blur-md transition-all duration-200 hover:border-white hover:bg-white hover:text-slate-950">
                     <?php echo esc_html($tLabel); ?>
-                  </a>
+                  </<?php echo $tagElement; ?>>
                 <?php endforeach; ?>
               </div>
             <?php endforeach; ?>
@@ -336,9 +375,9 @@ $renderHeroIcon = static function(string $iconName): string {
           <a href="<?php echo esc_url($resolvedTeaserBtnUrl); ?>" data-home1-scene-link="true" class="inline-flex items-center gap-2 rounded-2xl border border-white/25 bg-slate-950/65 px-3.5 py-2 text-xs font-extrabold text-white backdrop-blur-xl transition-colors hover:border-emerald-400 hover:bg-slate-950/85">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-map-pin h-3.5 w-3.5 text-emerald-400" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path><circle cx="12" cy="10" r="3"></circle></svg>
             <span data-home1-scene-title="true"><?php echo esc_html($teaserTitle); ?></span>
-            <span class="text-white/40">·</span>
+            <span class="text-white/40" data-home1-link-decoration>·</span>
             <span data-home1-scene-cta="true" class="text-emerald-300"><?php echo esc_html($teaserBtnText); ?></span>
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-left h-3.5 w-3.5 text-emerald-300" aria-hidden="true"><path d="M7 17V7h10"></path><path d="M17 17 7 7"></path></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-left h-3.5 w-3.5 text-emerald-300" data-home1-link-decoration aria-hidden="true"><path d="M7 17V7h10"></path><path d="M17 17 7 7"></path></svg>
           </a>
         </div>
 
@@ -357,13 +396,13 @@ $renderHeroIcon = static function(string $iconName): string {
                   : sprintf(__('صحنه %s', 'erfansanat'), function_exists('es_fa_num') ? es_fa_num($sIdx + 1) : ($sIdx + 1));
               $sTitle   = $scene['title'] ?? '';
               $sCta     = !empty($scene['cta_text']) ? $scene['cta_text'] : __('مشاهده پروژه', 'erfansanat');
-              $sUrl     = function_exists('es_resolve_url') ? es_resolve_url((string) ($scene['url'] ?? '#'), '#') : ($scene['url'] ?? '#');
+              $sUrl = $resolveHeroLink((string) ($scene['url'] ?? ''));
               $sVid     = $resolveMedia($scene['video'] ?? '', '');
               $sPoster  = $resolveMedia($scene['image'] ?? '', 'images/hero.webp');
           ?>
-            <a href="<?php echo esc_url($sUrl); ?>" role="tab" aria-selected="false" data-home1-scene-btn="<?php echo esc_attr($sIdx + 1); ?>" data-scene-title="<?php echo esc_attr($sTitle); ?>" data-scene-href="<?php echo esc_url($sUrl); ?>" data-scene-cta="<?php echo esc_attr($sCta); ?>" data-scene-video="<?php echo esc_url($sVid); ?>" data-scene-poster="<?php echo esc_url($sPoster); ?>" data-scene-is-video="<?php echo $sVid !== '' ? 'true' : 'false'; ?>" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold no-underline transition-all cursor-pointer whitespace-nowrap text-white/85 hover:bg-white/10 hover:text-white">
+            <button type="button" role="tab" aria-selected="false" data-home1-scene-btn="<?php echo esc_attr($sIdx + 1); ?>" data-scene-title="<?php echo esc_attr($sTitle); ?>" data-scene-href="<?php echo esc_url($sUrl); ?>" data-scene-cta="<?php echo esc_attr($sCta); ?>" data-scene-video="<?php echo esc_url($sVid); ?>" data-scene-poster="<?php echo esc_url($sPoster); ?>" data-scene-is-video="<?php echo $sVid !== '' ? 'true' : 'false'; ?>" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold no-underline transition-all cursor-pointer whitespace-nowrap text-white/85 hover:bg-white/10 hover:text-white">
               <span><?php echo esc_html($tabLabel); ?></span>
-            </a>
+            </button>
           <?php endforeach; ?>
         </div>
 

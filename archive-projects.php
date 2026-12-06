@@ -25,8 +25,8 @@ if ($currentTerm) {
     $rawTermTitle    = single_term_title('', false);
     $pageTitle       = $isCityTax ? "پروژه‌های {$rawTermTitle}" : $rawTermTitle;
     $pageEyebrow     = $isCityTax ? 'تفکیک استانی و شهری پروژه‌ها' : 'دسته‌بندی موضوعی پروژه‌ها';
-    $pageDesc        = "کارنامه، تصاویر و مشخصات فنی پروژه‌های اجرا شده در حوزه {$rawTermTitle} توسط شرکت مهندسی عرفان صنعت اصفهان در سراسر کشور.";
     $termDescription = term_description();
+    $pageDesc        = $termDescription;
 }
 
 // Fetch all project_type terms ordered by count DESC

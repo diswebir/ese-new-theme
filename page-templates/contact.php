@@ -34,7 +34,9 @@ $resolveMedia = static function (string $value, string $fallbackAsset): string {
 $heroBadge  = es_opt('contact_hero_badge', 'مشاوره و استعلام قیمت رایگان');
 $heroTitle  = es_opt('contact_hero_title', 'تماس با ما؛ پاسخگوی شما هستیم');
 $heroDesc   = es_opt('contact_hero_desc', 'راه‌های ارتباط و ثبت سفارش در شرکت دانش‌بنیان عرفان صنعت اصفهان؛ مشاوره رایگان، استعلام قیمت روز و راهنمایی کامل نصب و اجرا');
-$heroImg    = $resolveMedia((string) es_opt('contact_hero_image', 'images/light-sphere.jpg'), 'images/light-sphere.jpg');
+$heroImgRaw = (string) es_opt('contact_hero_image', 'images/light-sphere.jpg');
+$heroImgId  = ctype_digit(trim($heroImgRaw)) ? (int) trim($heroImgRaw) : 0;
+$heroImg    = $resolveMedia($heroImgRaw, 'images/light-sphere.jpg');
 $factoryImg = $resolveMedia((string) es_opt('contact_factory_image', 'images/factory.jpg'), 'images/factory.jpg');
 
 // Split H1 cleanly around "؛" to preserve reference gradient second line
@@ -46,7 +48,7 @@ $heroTitleSub   = $heroTitleParts[1] ?? '';
 $phoneOffice      = es_opt('contact_phone_sales', es_opt('phone_support', '۰۳۱-۹۱۰۹۱۰۱۱'));
 $phoneOfficeClean = es_clean_phone((string) $phoneOffice);
 $phoneFactory     = es_opt('contact_phone_factory', $phoneOffice);
-$phoneSupport     = es_opt('contact_phone_support', es_opt('phone_support', '۰۹۱۳۰۵۵۹۰۲۶'));
+$phoneSupport     = es_opt('contact_phone_support', es_opt('phone_support', '۰۳۱-۹۱۰۹۱۰۱۱'));
 $phoneMobile      = es_opt('phone_sales', '۰۹۱۳۷۹۷۶۹۱۵');
 $phoneMobileClean = es_clean_phone((string) $phoneMobile);
 $email            = sanitize_email((string) es_opt('email_contact', 'info@erfansanat.com')) ?: 'info@erfansanat.com';
@@ -209,7 +211,20 @@ foreach ($orderArr as $sectionSlug):
 
                     <div class="relative overflow-hidden rounded-[2.25rem] border border-emerald-100 bg-white p-2 shadow-[0_36px_80px_-32px_rgba(0,80,40,0.28)]">
                         <div class="relative overflow-hidden rounded-[1.85rem]">
-                            <img src="<?php echo esc_url($heroImg); ?>" alt="<?php echo esc_attr($heroTitle); ?>" width="720" height="540" fetchpriority="high" decoding="sync" class="h-[21rem] w-full object-cover sm:h-[24rem] lg:h-[27rem]" />
+                            <?php
+                            if (function_exists('es_render_image')) {
+                                echo es_render_image($heroImgId, $heroImg, 'large', [
+                                    'alt'           => $heroTitle,
+                                    'loading'       => '',
+                                    'fetchpriority' => 'high',
+                                    'decoding'      => 'sync',
+                                    'sizes'         => '(max-width: 1024px) 100vw, 512px',
+                                    'class'         => 'h-[21rem] w-full object-cover sm:h-[24rem] lg:h-[27rem]',
+                                ]);
+                            } else {
+                                echo '<img src="' . esc_url($heroImg) . '" alt="' . esc_attr($heroTitle) . '" width="720" height="540" fetchpriority="high" decoding="sync" class="h-[21rem] w-full object-cover sm:h-[24rem] lg:h-[27rem]" />';
+                            }
+                            ?>
                             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent"></div>
                             <div class="absolute inset-x-4 bottom-4 flex items-center justify-between rounded-2xl border border-white/80 bg-white/95 px-4 py-3 shadow-lg backdrop-blur-md">
                                 <span class="text-[12.5px] font-bold text-slate-900">شرکت دانش‌بنیان عرفان صنعت اصفهان</span>

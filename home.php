@@ -74,7 +74,7 @@ $skipSliderInGrid  = ($slideCount > 0 && $totalPosts > $slideCount && !is_paged(
                         </span>
                         <span class="text-[13px] font-extrabold text-emerald-800">
                             <?php
-                            $blogKicker = function_exists('es_opt') ? es_opt('blog_archive_kicker', '') : '';
+                            $blogKicker = function_exists('es_opt') ? es_opt('blog_archive_kicker') : 'مجله تخصصی روشنایی و نورپردازی شهری';
                             echo $blogKicker !== '' ? esc_html($blogKicker) : sprintf(esc_html__('مجله فنی و آموزشی عرفان صنعت · %s مقاله', 'erfansanat'), esc_html($faTotalPosts));
                             ?>
                         </span>
@@ -82,7 +82,7 @@ $skipSliderInGrid  = ($slideCount > 0 && $totalPosts > $slideCount && !is_paged(
 
                     <h1 class="text-[2.5rem] font-black leading-[1.25] tracking-[-0.015em] text-slate-950 sm:text-[3.3rem] lg:text-[3.8rem] lg:leading-[1.18]">
                         <?php
-                        $blogTitle = function_exists('es_opt') ? es_opt('blog_archive_title', '') : '';
+                        $blogTitle = function_exists('es_opt') ? es_opt('blog_archive_title') : 'وبلاگ و مقالات تخصصی عرفان صنعت';
                         if ($blogTitle !== '') :
                             echo wp_kses_post($blogTitle);
                         else :
@@ -93,7 +93,7 @@ $skipSliderInGrid  = ($slideCount > 0 && $totalPosts > $slideCount && !is_paged(
                     </h1>
 
                     <p class="mt-6 max-w-[34rem] text-[15.5px] font-medium leading-9 text-slate-600">
-                        <?php echo esc_html(function_exists('es_opt') ? (es_opt('blog_archive_desc', '') ?: __('مقالات تخصصی، راهنماهای خرید، اخبار و رویدادها و دانش فنی صنعت روشنایی شهری و صنعتی؛ نوشته‌شده توسط کارشناسان فنی شرکت دانش‌بنیان عرفان صنعت اصفهان', 'erfansanat')) : __('مقالات تخصصی، راهنماهای خرید، اخبار و رویدادها و دانش فنی صنعت روشنایی شهری و صنعتی؛ نوشته‌شده توسط کارشناسان فنی شرکت دانش‌بنیان عرفان صنعت اصفهان', 'erfansanat')); ?>
+                        <?php echo esc_html(function_exists('es_opt') ? (es_opt('blog_archive_desc') ?: __('مقالات تخصصی، راهنماهای خرید، اخبار و رویدادها و دانش فنی صنعت روشنایی شهری و صنعتی؛ نوشته‌شده توسط کارشناسان فنی شرکت دانش‌بنیان عرفان صنعت اصفهان', 'erfansanat')) : __('مقالات تخصصی، راهنماهای خرید، اخبار و رویدادها و دانش فنی صنعت روشنایی شهری و صنعتی؛ نوشته‌شده توسط کارشناسان فنی شرکت دانش‌بنیان عرفان صنعت اصفهان', 'erfansanat')); ?>
                     </p>
 
                     <!-- Blog Search -->

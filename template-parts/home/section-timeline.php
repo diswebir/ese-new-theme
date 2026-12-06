@@ -8,9 +8,9 @@
 
 defined('ABSPATH') || exit;
 
-$timelineKicker = function_exists('es_opt') ? es_opt('timeline_kicker', 'مسیر رشد و تکامل صنعتی') : 'مسیر رشد و تکامل صنعتی';
-$timelineTitle  = function_exists('es_opt') ? es_opt('timeline_title', 'تاریخچه و دستاوردهای <span class="text-emerald-700">عرفان صنعت اصفهان (۱۳۷۸ تا ۱۴۰۵)</span>') : 'تاریخچه و دستاوردهای <span class="text-emerald-700">عرفان صنعت اصفهان (۱۳۷۸ تا ۱۴۰۵)</span>';
-$timelineDesc   = function_exists('es_opt') ? es_opt('timeline_desc', 'بیش از دو دهه مهندسی و بومی‌سازی؛ از تاسیس کارخانه در سال ۱۳۷۸ تا عبور از ۸۵۰ پروژه شهری و ورود به صنعت نیروگاه‌های خورشیدی با برند «سانیرما» در سال ۱۴۰۵') : 'بیش از دو دهه مهندسی و بومی‌سازی؛ از تاسیس کارخانه در سال ۱۳۷۸ تا عبور از ۸۵۰ پروژه شهری و ورود به صنعت نیروگاه‌های خورشیدی با برند «سانیرما» در سال ۱۴۰۵';
+$timelineKicker = function_exists('es_opt') ? es_opt('timeline_kicker') : 'مسیر رشد و بالندگی';
+$timelineTitle  = function_exists('es_opt') ? es_opt('timeline_title') : 'دو دهه افتخار و پیشگامی در روشنایی شهری';
+$timelineDesc   = function_exists('es_opt') ? es_opt('timeline_desc') : 'مروری بر مهم‌ترین ایستگاه‌های رشد، توسعه کارخانه و بومی‌سازی تجهیزات در کشور.';
 
 $milestones = [
     [

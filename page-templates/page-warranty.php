@@ -9,7 +9,7 @@ defined('ABSPATH') || exit;
 
 get_header();
 
-$phoneSupport  = function_exists('es_option') ? (string) es_option('phone_support', '031-91091011') : '031-91091011';
+$phoneSupport  = function_exists('es_option') ? (string) es_option('phone_support', '۰۳۱-۹۱۰۹۱۰۱۱') : '۰۳۱-۹۱۰۹۱۰۱۱';
 $phoneClean    = function_exists('es_clean_phone') ? es_clean_phone($phoneSupport) : '03191091011';
 $warrantyTerms = trim((string) es_opt('warranty_terms', __('کلیه محصولات تولیدی عرفان صنعت دارای ۲۴ ماه گارانتی تعویض بدون قید و شرط در برابر نفوذ آب، گرد و غبار و سوختگی ال‌ای‌دی می‌باشند.', 'erfansanat')));
 $showHero      = !function_exists('es_is_on') || es_is_on('warranty_page_hero_enabled', true);

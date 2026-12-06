@@ -15,6 +15,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
+require_once __DIR__ . '/css-fixtures.php';
 
 echo "\n=================================================================\n";
 echo "  SHOP HERO DESIGN 4 (ARCHITECTURAL SPLIT) — TDD SUITE           \n";
@@ -36,11 +37,11 @@ $check = function (bool $cond, string $id, string $desc) use (&$pass, &$fail): v
 $rootDir     = dirname(__DIR__);
 $archivePath   = $rootDir . '/woocommerce/archive-product.php';
 $archiveUiPath = $rootDir . '/assets/js/archive-ui.js';
-$wcCssPath     = $rootDir . '/assets/css/woocommerce-custom.css';
+$wcCssPath     = es_test_storefront_css();
 
 $archiveRaw   = (string) file_get_contents($archivePath);
 $archiveUiRaw = file_exists($archiveUiPath) ? (string) file_get_contents($archiveUiPath) : '';
-$wcCssRaw     = (string) file_get_contents($wcCssPath);
+$wcCssRaw     = (string) $wcCssPath;
 
 // Isolate only the Hero Section block (between Section 1 comment / shop_hero_enabled and Section 2 #archive)
 $heroStart = strpos($archiveRaw, "es_is_on('shop_hero_enabled'");

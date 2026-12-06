@@ -2,6 +2,21 @@
 
 تمامی تغییرات مهم و نسخه‌های منتشرشده قالب اختصاصی `ese-new-theme` در این فایل مستند می‌شوند.
 
+## [2.6.4] - 2026-12-06 (تکمیل ممیزی ۱۳۶ موردی UI/ادمین/سئو، رفع کامل خطاهای PHPStan و ۸۸ سوئیت تست زنده)
+
+### ۱. سئو، عملکرد، تصاویر چندسایزه و فیلترهای قابل‌خزش
+- **تصاویر هیرو و Preload هماهنگ (`AssetManager`, `section-hero.php`, `contact.php`, `about/section-hero.php`):** تولید نسخه‌های WebP چندسایزه (`hero-640w.webp`، `hero.webp`، `hero-1280w.webp`) و هم‌ترازی کامل `srcset`/`sizes` با `imagesrcset`/`imagesizes` پیش‌بارگذاری؛ اتصال تصاویر هیروی برگه تماس و درباره ما به `es_render_image()` با `fetchpriority="high"` و ابعاد ذاتی.
+- **تفکیک CSS و بهینه‌سازی بارگذاری (`theme-components.min.css`, `DeBloat`):** جداسازی اجزای مشترک از `woocommerce-custom.css`، افزودن فیلتر GET قابل‌خزش برای فروشگاه و دسته محصولات (`ShopCrawlableFiltersTest`)، افزودن فرم جستجوی GET به صفحه ۴۰۴ و تعویق ایمن `jquery-core`/`jquery-migrate` در صفحات فروشگاه بدون تداخل با سبد و تسویه.
+- **اسکیما و سیاست ایندکس (`MetaManager`, `SchemaManager`):** اعتبارسنجی دقیق `hreflang`، نرمال‌سازی ارقام کد پستی و GTIN به ASCII، افزودن مختصات و ساعت کاری در اسکیمای سازمان، محدودسازی مسیر REST کاربران برای مهمانان و هم‌راستایی کامل وضعیت محصولات استعلامی.
+
+### ۲. پنل ادمین، ویژوال استودیو، متاباکس‌ها و همسان‌سازی وایرینگ
+- **دسترس‌پذیری و UX پنل و استودیو (`FieldRenderer`, `admin-visual-studio.js`, `ThemeOptions`):** افزودن `aria-labelledby` به تمام کنترل‌های گروهی (سوییچ، رنگ، اسلایدر، تصویر و ویدیو)، پیاده‌سازی چرخه کامل فوکوس (Focus Trap) و همگامی `aria-hidden` در شیت‌ها و مودال‌های استودیو، اسکوپ دقیق CSS پنل تنظیمات و تکمیل i18n پنل مدیریت (`AdminI18nTest`).
+- **متاباکس پروژه‌ها و محصولات (`ProjectMetaboxes`, `ProductMetaboxes`):** انتقال کامل استایل‌های inline متاباکس پروژه به فایل اسکوپ‌شده `assets/css/admin-project-metabox.css` (و `.min.css`)، نرمال‌سازی ارقام کدهای صنعتی و همسان‌سازی کامل fallbackهای `phone_sales` و `phone_support` با `OptionsSchema` در تمامی قالب‌ها.
+
+### ۳. تحلیل استاتیک، تست‌های زنده و بسته‌بندی انتشار
+- **رفع ۱۳ خطای `PHPStan`:** پاک‌سازی مقایسه‌های زائد و کد غیرقابل‌دسترس در `inc/Ajax/FilterHandler.php` و تکمیل استاب‌های `WP_Term` و `is_product_taxonomy()` در `tests/bootstrap.php` (نتیجه: `30/30 [OK] No errors`).
+- **سخت‌سازی انتشار و پوشش تست (`build-release-zip.py`, `88` سوئیت):** افزودن گزینه `--clean-old` برای پاک‌سازی امن ZIPهای قدیمی در `dist/`، افزودن `.zcode/` به `.distignore` و گیت بسته‌بندی، و پاس کامل **۸۸ از ۸۸ سوئیت تست PHP** روی دیتابیس زنده (`0 skipped, 0 failed`).
+
 ## [2.6.3] - 2026-12-05 (ممیزی جامع سئو و Core Web Vitals، پایپ‌لاین مینیفای دارایی‌ها، ارتقای UI/ادمین و اصلاح CI انتشار)
 
 ### ۱. ممیزی ۵ موجی سئو، داده‌های ساختاریافته و Core Web Vitals (`MetaManager`, `SchemaManager`, تمپلیت‌ها)

@@ -97,7 +97,7 @@ class FilterHandler {
             }
         }
         if ($cleanIp === '') {
-            $cleanIp = function_exists('es_opt') ? (string) (es_opt('badge_ip68_text', '') ?: 'استاندارد عایق IP68') : 'استاندارد عایق IP68';
+            $cleanIp = function_exists('es_opt') ? (string) (es_opt('badge_ip68_text') ?: 'استاندارد عایق IP68') : 'استاندارد عایق IP68';
         }
 
         $cleanVoltage = '';
@@ -254,18 +254,65 @@ class FilterHandler {
             return;
         }
 
+        [$pageSlice, $totalFound, $maxPages, $safePage] = $this->queryProducts($_POST);
+
+        $html = '';
+        if (!empty($pageSlice)) {
+            $ajaxProdStyle = function_exists('es_resolve_card_style')
+                ? es_resolve_card_style('shop_archive_product_card_style', 'product_card_style', 'style-1')
+                : 'style-1';
+
+            ob_start();
+            global $post;
+            $origPost = $post ?? null;
+            foreach ($pageSlice as $idx => $item) {
+                $postObj = get_post((int) $item['id']);
+                if (!$postObj) {
+                    continue;
+                }
+                $post = $postObj;
+                setup_postdata($post);
+                $delay = sprintf('%.2f', 0.02 + ((($idx + 1) % 6) * 0.03));
+                get_template_part('template-parts/cards/card-product', null, [
+                    'style' => $ajaxProdStyle,
+                    'delay' => $delay,
+                ]);
+            }
+            $post = $origPost;
+            wp_reset_postdata();
+            $html = (string) ob_get_clean();
+        }
+
+        $pagination = $this->buildThemePaginationHtml($maxPages, $safePage, __('صفحه‌بندی محصولات', 'erfansanat'));
+
+        wp_send_json_success([
+            'html'       => $html,
+            'count'      => $totalFound,
+            'max_pages'  => $maxPages,
+            'page'       => $safePage,
+            'pagination' => $pagination,
+        ]);
+    }
+
+    /** Resolve product IDs for both AJAX and normal archive requests. */
+    public function queryProducts(array $request, bool $allMatches = false): array {
+        $request = array_filter($request, 'is_scalar');
         $defaultPerPage = function_exists('es_opt') ? max(3, min(48, (int) es_opt('shop_per_page', 9))) : 9;
-        $perPage        = isset($_POST['per_page']) ? max(3, min(48, (int) $_POST['per_page'])) : $defaultPerPage;
-        $paged          = isset($_POST['paged']) ? max(1, (int) $_POST['paged']) : 1;
-        $category       = isset($_POST['category']) ? sanitize_text_field(wp_unslash($_POST['category'])) : '';
-        $search         = isset($_POST['s']) ? trim(sanitize_text_field(wp_unslash($_POST['s']))) : '';
-        $inStock        = isset($_POST['in_stock']) ? sanitize_text_field(wp_unslash($_POST['in_stock'])) : '';
-        $trueSale       = isset($_POST['true_sale']) ? sanitize_text_field(wp_unslash($_POST['true_sale'])) : '';
-        $purchaseMode   = isset($_POST['purchase_mode']) ? sanitize_text_field(wp_unslash($_POST['purchase_mode'])) : 'all';
-        $maxPrice       = isset($_POST['max_price']) ? max(0, (int) $_POST['max_price']) : 0;
-        $ipFilter       = isset($_POST['ip']) ? strtoupper(sanitize_text_field(wp_unslash($_POST['ip']))) : 'ALL';
-        $voltageFilter  = isset($_POST['voltage']) ? strtoupper(sanitize_text_field(wp_unslash($_POST['voltage']))) : 'ALL';
-        $sort           = isset($_POST['sort']) ? sanitize_text_field(wp_unslash($_POST['sort'])) : 'default';
+        $perPage        = isset($request['per_page']) ? max(3, min(48, (int) $request['per_page'])) : $defaultPerPage;
+        $paged          = isset($request['paged']) ? max(1, (int) $request['paged']) : 1;
+        $category       = isset($request['category']) ? sanitize_text_field(wp_unslash($request['category'])) : '';
+        $search         = isset($request['s']) ? trim(sanitize_text_field(wp_unslash($request['s']))) : '';
+        $inStock        = isset($request['in_stock']) ? sanitize_text_field(wp_unslash($request['in_stock'])) : '';
+        $trueSale       = isset($request['true_sale']) ? sanitize_text_field(wp_unslash($request['true_sale'])) : '';
+        $purchaseMode   = isset($request['purchase_mode']) ? sanitize_text_field(wp_unslash($request['purchase_mode'])) : 'all';
+        $maxPrice       = isset($request['max_price']) ? max(0, (int) $request['max_price']) : 0;
+        $ipFilter       = isset($request['ip']) ? strtoupper(sanitize_text_field(wp_unslash($request['ip']))) : 'ALL';
+        $voltageFilter  = isset($request['voltage']) ? strtoupper(sanitize_text_field(wp_unslash($request['voltage']))) : 'ALL';
+        $sort           = isset($request['sort']) ? sanitize_text_field(wp_unslash($request['sort'])) : 'default';
+        $sort           = in_array($sort, ['price-asc', 'price-desc', 'rating', 'popular'], true) ? $sort : 'default';
+        $purchaseMode   = in_array($purchaseMode, ['online', 'inquiry'], true) ? $purchaseMode : 'all';
+        $ipFilter       = preg_match('/^IP[0-9]{2}$/D', $ipFilter) ? $ipFilter : 'ALL';
+        $voltageFilter  = preg_match('/^[0-9]{2,3}V$/D', $voltageFilter) ? $voltageFilter : 'ALL';
 
         $defaultOrderby = function_exists('es_opt') ? (string) es_opt('shop_default_orderby', 'menu_order') : 'menu_order';
         $queryArgs = [
@@ -274,7 +321,7 @@ class FilterHandler {
             'has_password'   => false,
             'posts_per_page' => 200,
             'fields'         => 'ids',
-            'orderby'        => ($defaultOrderby === 'date') ? 'date' : 'menu_order title',
+            'orderby'        => ($defaultOrderby === 'date') ? 'date ID' : 'menu_order title ID',
             'order'          => ($defaultOrderby === 'date') ? 'DESC' : 'ASC',
         ];
 
@@ -336,13 +383,13 @@ class FilterHandler {
         $searchLower   = $search !== '' ? mb_strtolower($search, 'UTF-8') : '';
         $hasPhpFilters = ($purchaseMode !== 'all'
             || $maxPrice > 0
-            || ($ipFilter !== '' && $ipFilter !== 'ALL')
-            || ($voltageFilter !== '' && $voltageFilter !== 'ALL')
+            || $ipFilter !== 'ALL'
+            || $voltageFilter !== 'ALL'
             || $searchLower !== ''
             || $sort !== 'default');
 
         // Fast path: pure SQL pagination when no attribute/search/price/sort filtering is active
-        if (!$hasPhpFilters) {
+        if (!$hasPhpFilters && !$allMatches) {
             $pagedQueryArgs                   = $queryArgs;
             $pagedQueryArgs['posts_per_page'] = $perPage;
             $pagedQueryArgs['paged']          = $paged;
@@ -366,7 +413,15 @@ class FilterHandler {
             $queryArgs['no_found_rows']          = true;
             $queryArgs['update_post_meta_cache'] = false;
             $queryArgs['update_post_term_cache'] = false;
-            $candidateIds                        = get_posts($queryArgs);
+            $candidateIds = [];
+            for ($candidatePage = 1; ; $candidatePage++) {
+                $queryArgs['paged'] = $candidatePage;
+                $batch = get_posts($queryArgs);
+                $candidateIds = array_merge($candidateIds, $batch);
+                if (count($batch) < $queryArgs['posts_per_page']) {
+                    break;
+                }
+            }
             $indexedItems                        = $this->getIndexedProductsMeta((array) $candidateIds, $isCatalogMode);
 
             $matchedItems = [];
@@ -380,10 +435,10 @@ class FilterHandler {
                 if ($maxPrice > 0 && (!$meta['purchasable'] || $meta['price'] > $maxPrice)) {
                     continue;
                 }
-                if ($ipFilter !== '' && $ipFilter !== 'ALL' && !str_contains((string) $meta['ip'], $ipFilter)) {
+                if ($ipFilter !== 'ALL' && !str_contains((string) $meta['ip'], $ipFilter)) {
                     continue;
                 }
-                if ($voltageFilter !== '' && $voltageFilter !== 'ALL' && !str_contains((string) $meta['voltage'], $voltageFilter)) {
+                if ($voltageFilter !== 'ALL' && !str_contains((string) $meta['voltage'], $voltageFilter)) {
                     continue;
                 }
                 if ($searchLower !== '' && mb_strpos((string) $meta['search_text'], $searchLower, 0, 'UTF-8') === false) {
@@ -406,10 +461,7 @@ class FilterHandler {
                     if ($sort === 'rating') {
                         return $b['rating'] <=> $a['rating'];
                     }
-                    if ($sort === 'popular') {
-                        return $b['views'] <=> $a['views'];
-                    }
-                    return 0;
+                    return $b['views'] <=> $a['views'];
                 });
             }
 
@@ -420,42 +472,7 @@ class FilterHandler {
             $pageSlice  = array_slice($matchedItems, $offset, $perPage);
         }
 
-        $html = '';
-        if (!empty($pageSlice)) {
-            $ajaxProdStyle = function_exists('es_resolve_card_style')
-                ? es_resolve_card_style('shop_archive_product_card_style', 'product_card_style', 'style-1')
-                : 'style-1';
-
-            ob_start();
-            global $post;
-            $origPost = $post ?? null;
-            foreach ($pageSlice as $idx => $item) {
-                $postObj = get_post((int) $item['id']);
-                if (!$postObj) {
-                    continue;
-                }
-                $post = $postObj;
-                setup_postdata($post);
-                $delay = sprintf('%.2f', 0.02 + ((($idx + 1) % 6) * 0.03));
-                get_template_part('template-parts/cards/card-product', null, [
-                    'style' => $ajaxProdStyle,
-                    'delay' => $delay,
-                ]);
-            }
-            $post = $origPost;
-            wp_reset_postdata();
-            $html = (string) ob_get_clean();
-        }
-
-        $pagination = $this->buildThemePaginationHtml($maxPages, $safePage, __('صفحه‌بندی محصولات', 'erfansanat'));
-
-        wp_send_json_success([
-            'html'       => $html,
-            'count'      => $totalFound,
-            'max_pages'  => $maxPages,
-            'page'       => $safePage,
-            'pagination' => $pagination,
-        ]);
+        return [$allMatches ? $matchedItems : $pageSlice, $totalFound, $maxPages, $safePage];
     }
 
     /**

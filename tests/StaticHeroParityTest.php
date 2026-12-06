@@ -10,6 +10,7 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/css-fixtures.php';
 
 $passCount = 0;
 $failCount = 0;
@@ -31,11 +32,11 @@ echo "=================================================================\n\n";
 
 $themeDir = dirname(__DIR__);
 $heroFile = $themeDir . '/template-parts/home/section-hero.php';
-$wcCss    = $themeDir . '/assets/css/woocommerce-custom.css';
+$wcCss    = es_test_storefront_css();
 $mainCss  = $themeDir . '/assets/css/styles.css';
 
 $heroSrc = file_get_contents($heroFile);
-$wcSrc   = file_get_contents($wcCss);
+$wcSrc   = $wcCss;
 $cssClean = preg_replace('/\\\\(.)/', '$1', file_get_contents($mainCss));
 
 // 1. Frame & outer container parity

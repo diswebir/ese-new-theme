@@ -2,7 +2,7 @@
 # This file is distributed under the GNU General Public License v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Erfan Sanat 2.6.3\n"
+"Project-Id-Version: Erfan Sanat 2.6.4\n"
 "Report-Msgid-Bugs-To: https://erfansanat.com\n"
 "Last-Translator: Erfan Sanat <info@erfansanat.com>\n"
 "Language-Team: Persian <info@erfansanat.com>\n"
@@ -11,7 +11,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-12-05 10:35+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: Erfan Sanat POT Generator 2.6.3\n"
+"X-Generator: Erfan Sanat POT Generator 2.6.4\n"
 "X-Domain: erfansanat\n"
 
 #: inc/Integrations/Elementor.php:581
@@ -3394,4 +3394,4640 @@ msgstr ""
 
 #: single-projects.php:687
 msgid "۵ سال خدمات"
+msgstr ""
+
+#: inc/Admin/FieldRenderer.php:333
+msgid " انتخاب از گالری رسانه"
+msgstr ""
+
+#: inc/Admin/FieldRenderer.php:365
+msgid " انتخاب ویدیو از رسانه"
+msgstr ""
+
+#: woocommerce/archive-product.php:376
+msgid "%s محصول در این دسته‌بندی"
+msgstr ""
+
+#: woocommerce/archive-product.php:289
+msgid "%s محصول در این زیردسته"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:582
+msgid "100 — نازک (Thin)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:594
+msgid "18px یا 1.25rem"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:583
+msgid "200 — فوق‌سبک (ExtraLight)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:584
+msgid "300 — سبک (Light)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:299
+msgid "300 — سبک"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:585
+msgid "400 — معمولی (Regular)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:300
+msgid "400 — معمولی (پیشنهادی)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:586
+msgid "500 — متوسط (Medium)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:301
+msgid "500 — متوسط"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:587
+msgid "600 — نیمه‌ضخیم (SemiBold)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:302
+msgid "600 — نیمه‌ضخیم"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:588
+msgid "700 — ضخیم (Bold)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:303
+msgid "700 — ضخیم"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:589
+msgid "800 — فوق‌ضخیم (ExtraBold)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:590
+msgid "900 — سیاه (Black)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:615
+msgid "block — انتظار کوتاه برای لود کامل فونت"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:614
+msgid "fallback — تعادل بین swap و جلوگیری از پرش"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:613
+msgid "optional — اولویت سرعت حداکثری در شبکه‌های کند"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:612
+msgid "swap — نمایش فوری متن و جایگزینی فونت (پیشنهادی)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1560
+msgid "آخرین بروزرسانی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2186
+msgid "آدرس آرشیو پروژه‌ها (Projects Archive)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2160
+msgid "آدرس برگه تماس با ما (Contact Us)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2223
+msgid "آدرس برگه خدمات و راهکارها (Services)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2173
+msgid "آدرس برگه درباره ما (About Us)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2262
+msgid "آدرس برگه سوالات متداول (FAQ)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2236
+msgid "آدرس برگه شرایط گارانتی (Warranty)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2249
+msgid "آدرس برگه فرصت‌های شغلی و استخدام (Recruitment)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2275
+msgid "آدرس برگه مجوزها و افتخارات (Licenses & Honors)"
+msgstr ""
+
+#: inc/Admin/FieldRenderer.php:329
+msgid "آدرس تصویر یا انتخاب از رسانه..."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2199
+msgid "آدرس فروشگاه و محصولات (Shop)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2288
+msgid "آدرس لندینگ درب‌بازکن آریا (Arya Landing)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1210
+msgid "آدرس لینک برچسب"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1234
+msgid "آدرس لینک تیزر کارخانه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1310
+msgid "آدرس لینک دسته‌بندی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1245
+msgid "آدرس لینک پروژه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:688
+msgid "آدرس لینک یا کلید برگه (مثل licenses, warranty, myaccount, /blog/)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3150
+msgid "آدرس لینک یا کلید برگه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2211
+msgid "آدرس وبلاگ و مقالات (Blog)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1617
+msgid "آدرس کامل"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1259
+msgid "آذین‌بندی نوری میدان و بلوار شهدا اصفهان"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1484
+msgid "آذین‌بندی و روشنایی یکنواخت مسیرهای شهری با لوسترهای ستون و ریسه‌های IP68"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2187
+msgid "آرشیو پست‌تایپ پروژه‌های نورپردازی شهری و صنعتی (projects)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2477
+msgid "آشنایی با لحیم‌کاری قطعات الکترونیکی، تست و عایق‌کاری ریسه‌ها و باکس‌های کنترل LED."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2680
+msgid "آمارهای نوار پایین هیرو"
+msgstr ""
+
+#: inc/Admin/FieldRenderer.php:635
+msgid "آموزش گام‌به‌گام برطرف کردن:"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:535
+msgid "آپلود فونت‌های سفارشی (متغیر تک‌فایلی یا چندوزنی مجزا با فرمت‌های WOFF2 / WOFF / TTF) و ذخیره مستقیم در پوشه قالب با مسیر ۱۰۰٪ قابل‌حمل."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3142
+msgid "آیتم‌های ستون دسترسی سریع"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3161
+msgid "آیتم‌های ستون دسته‌بندی محصولات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2833
+msgid "آیتم‌های نوار تاییدیه کلیدی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2756
+msgid "آیکون (badge-check | target | leaf | heart-handshake)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:788
+msgid "آیکون + متن «ورود / ثبت‌نام»"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1466
+msgid "آیکون خدمت"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1291
+msgid "آیکون نمادین کارت"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:696
+msgid "ابعاد، رفتار و ظاهر هدر (Layout & Behavior)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2597
+msgid "اجرا، نصب و پشتیبانی سراسری"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2871
+msgid "احراز صلاحیت دانش‌بنیان در زمینه طراحی و تولید سیستم‌های کنترل هوشمند نورپردازی شهری، پوینت لایت‌های پیکسلی قابل آدرس‌دهی و المان‌های نوری مالتی‌مدیا."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:555
+msgid "اختصاص فونت، وزن و اندازه دلخواه به کلاس‌ها یا شناسه‌های خاص CSS (مانند .hero-title یا #custom-banner h2) بدون نیاز به کدنویسی دستی."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:581
+msgid "ارث‌بری (پیش‌فرض)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2031 woocommerce/archive-product.php:668
+msgid "ارزان‌ترین"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2358
+msgid "ارسال سریع به سراسر کشور"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:717
+msgid "استاندارد (۱۳۰۰ پیکسل)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1047
+msgid "استاندارد (۷۸۰ پیکسل)"
+msgstr ""
+
+#: woocommerce/archive-product.php:231
+msgid "استاندارد عایق IP68"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:728
+msgid "استاندارد و متعادل"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:812
+msgid "استایل دکمه مشاوره مهندسی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:784
+msgid "استایل دکمه ورود / حساب کاربری"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3252
+msgid "استایل‌های سفارشی (Custom CSS)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:681
+msgid "استخدام"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:608
+msgid "استراتژی نمایش فونت (font-display)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2518
+msgid "استعلام و ثبت درخواست سریع"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1004
+msgid "استفاده از جایگاه مجزای فهرست موبایل (mobile-menu)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1123
+msgid "استفاده از فهرست وردپرس (جایگاه Top Bar) برای لینک‌های سریع نوار بالایی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2880
+msgid "استقرار کامل استانداردهای کنترل کیفیت در خطوط تولید ریسه‌های LED، تزریق رزین، جوش التراسونیک و مونتاژ تابلوهای فرمان صنعتی."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3169
+msgid "اسلاگ دسته‌بندی یا آدرس دلخواه"
+msgstr ""
+
+#: woocommerce/archive-product.php:594
+msgid "اسلاید %s: %s"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1456
+msgid "اسلاید خودکار سکشن خدمات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1068
+msgid "اسلاید نرم + محو شدن (پیش‌فرض)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1238
+msgid "اسلایدها و تب‌های پروژه‌های استانی هیرو (سوئیچ صحنه)"
+msgstr ""
+
+#: woocommerce/archive-product.php:399
+msgid "اسلایدهای دسته‌بندی‌های محصولات"
+msgstr ""
+
+#: woocommerce/archive-product.php:399
+msgid "اسلایدهای محصولات دسته‌بندی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1530
+msgid "اسکرول افقی / کاروسل"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:489
+msgid "اسکرول نرم در کل سایت"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3254
+msgid "اسکریپت‌های فوتر (قبل از </body>)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3253
+msgid "اسکریپت‌های هدر (<head>)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3175
+msgid "اطلاعات تماس، کپی‌رایت و شبکه‌های اجتماعی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:564
+msgid "اعمال اولویت (!important)"
+msgstr ""
+
+#: woocommerce/archive-product.php:675
+msgid "اعمال فیلترها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2335 inc/Admin/OptionsSchema.php:2681
+msgid "افزودن آمار جدید"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1240
+msgid "افزودن اسلاید / استان جدید"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2754
+msgid "افزودن اصل جدید"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1207
+msgid "افزودن برچسب جدید"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2834
+msgid "افزودن تاییدیه جدید"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1461 inc/Admin/OptionsSchema.php:2588
+msgid "افزودن خدمت جدید"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3163
+msgid "افزودن دسته‌بندی به فوتر"
+msgstr ""
+
+#: inc/Admin/FieldRenderer.php:447
+msgid "افزودن ردیف جدید"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3213
+msgid "افزودن روز کاری"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3075
+msgid "افزودن سوال جدید"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1612
+msgid "افزودن شعبه / مرکز جدید"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:560
+msgid "افزودن قانون فونت برای کلاس / سلکتور جدید"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:677
+msgid "افزودن لینک جدید به نوار بالایی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3144
+msgid "افزودن لینک دسترسی سریع"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2855
+msgid "افزودن مجوز / افتخار جدید"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2933
+msgid "افزودن مزیت جدید"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2731
+msgid "افزودن مورد جدید"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2469
+msgid "افزودن موقعیت شغلی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3127
+msgid "افزودن نشان جدید"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2551
+msgid "افزودن ویژگی جدید"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2708
+msgid "افزودن کارت آمار"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1287
+msgid "افزودن کارت دسته‌بندی جدید"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2510
+msgid "افزودن کارت راهنما"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2350
+msgid "افزودن کارت مزیت جدید"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3021
+msgid "افزودن کارت موضوعی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2368
+msgid "افزودن کارشناس فروش جدید"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1064
+msgid "افکت باز شدن پنل مگامنو"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1273
+msgid "المان حجمی و نیم‌هرم نوری اهواز"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1350
+msgid "المان خورشیدنما"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1216
+msgid "المان میادین"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:242
+msgid "المان‌های نورپردازی و خورشیدنما"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2161
+msgid "الگوی اختصاصی: Contact Page (page-templates/contact.php)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2224
+msgid "الگوی اختصاصی: برگه خدمات و راهکارها (page-templates/page-services.php)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2174
+msgid "الگوی اختصاصی: برگه درباره ما (page-templates/page-about.php)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2263
+msgid "الگوی اختصاصی: برگه سوالات متداول (page-templates/page-faq.php)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2237
+msgid "الگوی اختصاصی: برگه شرایط گارانتی (page-templates/page-warranty.php)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2250
+msgid "الگوی اختصاصی: برگه فرصت‌های شغلی و استخدام (page-templates/page-recruitment.php)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2276
+msgid "الگوی اختصاصی: برگه مجوزها و افتخارات (page-templates/page-licenses.php)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2289
+msgid "الگوی اختصاصی: لندینگ درب‌بازکن آریا (page-templates/page-landing-arya.php)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:761
+msgid "امکان جابه‌جایی و درگ‌ان‌دراپ دکمه‌های سمت چپ هدر (مانند تغییر جای حساب کاربری با جستجو یا سبد خرید) و تنظیمات هر دکمه."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1427
+msgid "انتخاب سبک نمایش کارت محصولات در ویترین محصولات صفحه اصلی."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1383
+msgid "انتخاب سبک نمایش کارت پروژه‌ها در بخش گالری پروژه‌های صفحه اصلی."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1827
+msgid "انتخاب سبک پیش‌فرض و سبک اختصاصی کارت‌های محصول و پروژه در فروشگاه، صفحه اصلی، آرشیوها و جستجو."
+msgstr ""
+
+#: inc/Admin/FieldRenderer.php:352
+msgid "انتخاب ویدیو"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:499
+msgid "انتخاب پالت آماده یا سفارشی‌سازی کامل رنگ‌های اصلی سازمانی، هاورها، کارت‌ها و کنتراست متن سراسر وب‌سایت."
+msgstr ""
+
+#: inc/Admin/FieldRenderer.php:417 inc/Admin/FieldRenderer.php:417
+msgid "انتقال به بالا"
+msgstr ""
+
+#: inc/Admin/FieldRenderer.php:418 inc/Admin/FieldRenderer.php:418
+msgid "انتقال به پایین"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2046
+msgid "انتقال خودکار محصولات ناموجود به انتهای لیست"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:594
+msgid "اندازه فونت (اختیاری)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:388
+msgid "اندازه متن مقالات (پیکسل)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:286
+msgid "اندازه پایه متون (پیکسل)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2479
+msgid "اپراتور تولید و قالب‌سازی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3180
+msgid "ایمیل سازمانی در فوتر (اختیاری)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:766
+msgid "با جابه‌جایی ردیف‌ها، ترتیب قرارگیری دکمه‌های سمت چپ هدر را تغییر دهید."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1145
+msgid "با درگ‌ان‌دراپ ردیف‌ها ترتیب سکشن‌های صفحه اصلی را تغییر دهید یا با سوئیچ هر کدام را خاموش کنید."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3208
+msgid "با کد کشور وارد کنید؛ در صورت خالی بودن از شمارهٔ فروش استفاده می‌شود."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3240
+msgid "بارگذاری با تأخیر jQuery در صفحات فروشگاه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3067
+msgid "باز بودن اولین سوال به‌صورت پیش‌فرض"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:961
+msgid "باز شدن از سمت راست (استاندارد RTL)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:962
+msgid "باز شدن از سمت چپ (LTR)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:689 inc/Admin/OptionsSchema.php:3148 inc/Admin/OptionsSchema.php:3167
+msgid "باز شدن در تب جدید"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:800
+msgid "باز شدن مودال ورود سریع"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1023
+msgid "باز و بسته کردن پنل مگامنو"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3274
+msgid "بازنشانی مقادیر به پیش‌فرض‌های اولیه کارخانه و مشخصات فنی سرور و هاستینگ."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3272
+msgid "بازنشانی و نگهداری سیستم"
+msgstr ""
+
+#: inc/Admin/FieldRenderer.php:245
+msgid "بازنشانی"
+msgstr ""
+
+#: woocommerce/archive-product.php:220
+msgid "بازگشت به دسته:"
+msgstr ""
+
+#: woocommerce/archive-product.php:227
+msgid "بازگشت به:"
+msgstr ""
+
+#: woocommerce/archive-product.php:668
+msgid "بالاترین امتیاز"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2617
+msgid "باکس مشاوره سایدبار مقالات تکی (Single Post CTA)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:244
+msgid "باکس کنترل هوشمند نورپردازی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2998
+msgid "بخش رنگی تیتر (اختیاری)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1070
+msgid "بدون انیمیشن (فوری)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:504
+msgid "برای استفاده از رنگ‌های اختصاصی زیر، گزینه «پالت دلخواه» را انتخاب کنید."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3212
+msgid "برای هر روز کاری یک ردیف اضافه کنید و ساعت‌ها را به شکل 07:00 و 16:30 وارد کنید. روزهای تعطیل را وارد نکنید."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2854
+msgid "برای هر مجوز می‌توانید تصویر اسکن‌شده گواهینامه یا لوح را انتخاب کنید تا در کارت نمایش داده شود و با کلیک بزرگ‌نمایی شود."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1476
+msgid "برق و انرژی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:657
+msgid "برچسب / نشان اعلان"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1495
+msgid "برچسب استانداردها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2620 inc/Admin/OptionsSchema.php:2927
+msgid "برچسب بالای باکس"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1199
+msgid "برچسب بالای تیتر (نوتچ گوشه هیرو)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3088
+msgid "برچسب بالای تیتر فراخوان"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1369 inc/Admin/OptionsSchema.php:2667 inc/Admin/OptionsSchema.php:2701 inc/Admin/OptionsSchema.php:2725 inc/Admin/OptionsSchema.php:2776 inc/Admin/OptionsSchema.php:2823 inc/Admin/OptionsSchema.php:2953 inc/Admin/OptionsSchema.php:2995
+msgid "برچسب بالای تیتر"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2541
+msgid "برچسب بالای لندینگ آریا"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1710
+msgid "برچسب بالای هدر آرشیو پروژه‌ها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2582
+msgid "برچسب بالای هدر خدمات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1742
+msgid "برچسب بالای هیرو وبلاگ"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1377
+msgid "برچسب بخش المان‌ها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1411
+msgid "برچسب تایم‌لاین"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1453
+msgid "برچسب خدمات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1393
+msgid "برچسب داستان"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2673
+msgid "برچسب سال روی تصویر"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1603
+msgid "برچسب شعب"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1419
+msgid "برچسب محصولات پرچمدار"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2545
+msgid "برچسب مدل روی تصویر"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1403
+msgid "برچسب مزایا"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1592
+msgid "برچسب مشاوره"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1512
+msgid "برچسب مشتریان"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:924
+msgid "برچسب نوری چشمک‌زن روی لینک‌های خاص منو (در صورت عدم تمایل خالی بگذارید)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1520
+msgid "برچسب وبلاگ"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2742
+msgid "برچسب پایین کارت"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1437
+msgid "برچسب کاتالوگ"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1503
+msgid "برچسب گارانتی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1814
+msgid "برچسب‌ها و دکمه‌های فروشگاهی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1205
+msgid "برچسب‌های سریع و لینک‌های بالای هیرو (سمت چپ)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1206
+msgid "برچسب‌های میانبر دسته‌بندی‌ها و پروژه‌ها در گوشه بالا سمت چپ فریم هیرو."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2200
+msgid "برگه اصلی فروشگاه ووکامرس (محصولات و تجهیزات روشنایی)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2302
+msgid "برگه تماس با ما (Contact Us)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2565
+msgid "برگه خدمات نورپردازی و مهندسی (Services)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2605
+msgid "برگه خطای ۴۰۴ (404 Not Found)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2635
+msgid "برگه درباره ما"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2966
+msgid "برگه سوالات متداول"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2444
+msgid "برگه فرصت‌های شغلی و استخدام (Recruitment)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2212
+msgid "برگه مقالات و نوشته‌های وردپرس (page_for_posts)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2485
+msgid "برگه گارانتی و خدمات پس از فروش (Warranty)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2149
+msgid "برگه‌های داخلی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1069
+msgid "بزرگنمایی لطیف (Scale)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1302
+msgid "بنا و المان معماری (Landmark)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1470
+msgid "بنای تاریخی — مناسب میادین"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1964
+msgid "به جای نمایش بازه «کمترین تا بیشترین» قیمت، فقط کمترین قیمت محصول متغیر نمایش داده شود."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:602
+msgid "بهینه‌سازی، ارقام و پیش‌بارگذاری"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3234
+msgid "بهینه‌سازی، سرعت و بارگذاری (Performance & DeBloat)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2889
+msgid "تأییدیه مقاومت کامل پوینت لایت‌های پیکسلی و ریسه‌های سوزنی و بلوطی عرفان صنعت در برابر غوطه‌وری در آب، نفوذ ریزگردها و شوک حرارتی."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2517
+msgid "تامین قطعات یدکی، پاورها و کنترلرهای اصلی برای پروژه‌های شهرداری‌ها و سازمان‌ها."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:528
+msgid "تایپوگرافی و فونت‌ها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3062
+msgid "تب‌های افقی دسته‌بندی بالای لیست (متمرکز)"
+msgstr ""
+
+#: woocommerce/archive-product.php:234
+msgid "تجهیزات نصب‌شده در پروژه‌های شهری"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2358
+msgid "تحویل باربری و اکسپرس پروژه‌ای"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:724
+msgid "تراکم و پدینگ هدر (Density)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1556
+msgid "ترتیب نمایش مقالات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1144
+msgid "ترتیب نمایش و فعال/غیرفعال‌سازی ۱۵ سکشن صفحه اصلی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2643
+msgid "ترتیب و نمایش سکشن‌های برگه درباره ما"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2800
+msgid "ترتیب و نمایش سکشن‌های برگه مجوزها و افتخارات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:765
+msgid "ترتیب و چیدمان دکمه‌های تعاملی هدر"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3203
+msgid "تزریق اتوماتیک اسکیماهای JSON-LD"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3204
+msgid "تزریق اسکیمای سوالات متداول (FAQPage)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2671
+msgid "تصویر اصلی کارخانه در هیرو"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1231
+msgid "تصویر اولیه پیش از بارگذاری کامل ویدیو."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:479
+msgid "تصویر با ابعاد ۵۱۲×۵۱۲ پیکسل پیشنهاد می‌شود."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1397
+msgid "تصویر بخش داستان برند"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2698
+msgid "تصویر بخش معرفی کارخانه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1443
+msgid "تصویر جلد کارت کاتالوگ"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1480
+msgid "تصویر خدمت (اسلاید پیش‌نمایش)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2544
+msgid "تصویر شاخص محصول آریا"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2328
+msgid "تصویر شاخص هیرو تماس"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2373
+msgid "تصویر پرسنلی / آواتار"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1246
+msgid "تصویر پس‌زمینه / پوستر اسلاید"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1713
+msgid "تصویر پس‌زمینه هدر آرشیو پروژه‌ها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1231
+msgid "تصویر پوستر ویدیو (Poster)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3230
+msgid "تصویر پیش‌فرض اشتراک‌گذاری شبکه‌های اجتماعی (OG Image)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1915
+msgid "تصویر پیش‌فرض بنر هدر فروشگاه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:492
+msgid "تصویر پیش‌فرض مطالب و پروژه‌ها بدون عکس"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2329
+msgid "تصویر کارت کارخانه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2857
+msgid "تصویر گواهینامه / مجوز"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2516
+msgid "تضمین تعویض قطعات معیوب ناشی از نقص تولید یا نفوذ رطوبت در تمامی محصولات دارای استاندارد IP68."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2559
+msgid "تضمین کیفیت برد الکترونیکی و آنتن‌دهی بالا با خدمات مستقیم کارخانه عرفان صنعت."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1538
+msgid "تعداد ستون در دسکتاپ"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1054
+msgid "تعداد ستون پیش‌فرض لینک‌های مگامنو"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1773
+msgid "تعداد ستون‌های دسکتاپ در آرشیو وبلاگ"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2068
+msgid "تعداد ستون‌های گرید محصولات در دسکتاپ"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1714
+msgid "تعداد ستون‌های گرید پروژه‌ها در دسکتاپ"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2012
+msgid "تعداد محصولات در هر صفحه فروشگاه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1523
+msgid "تعداد مقالات نمایشی در صفحه اصلی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2907
+msgid "تقدیر به‌پاس طراحی، ساخت و اجرای به موقع بیش از ۸۵۰ پروژه شاخص میدانگاهی، تونل نوری و نورپردازی پل در استان‌های اصفهان، البرز، خوزستان، خراسان و قم."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1616
+msgid "تلفن تماس"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:849 inc/Admin/OptionsSchema.php:853
+msgid "تلفن ثابت کارخانه (۱۰ خط)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3179
+msgid "تلفن ثابت کارخانه در فوتر (اختیاری)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2427
+msgid "تلفن ثابت کارخانه و دفتر"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2426
+msgid "تلفن دفتر فروش (۱۰ خط ویژه)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3208
+msgid "تلفن کارخانه برای اسکیما"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:719
+msgid "تمام‌عرض با حاشیه جانبی (Full-width Boxed)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2154
+msgid "تنظیم آدرس صفحات داخلی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:548
+msgid "تنظیم دقیق فونت، وزن و فاصله خطوط برای کل بدنه سایت، تیترها، منو، دکمه‌ها، فروشگاه، مقالات، فوتر و پیشخوان مدیریت."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2156
+msgid "تنظیم و سفارشی‌سازی آدرس (نامک یا پیوند یکتا) تمامی صفحات اصلی، برگه‌های الگو و آرشیوهای سایت. وضعیت اتصال قالب و انتشار هر برگه به صورت خودکار بررسی و اعتبارسنجی می‌شود."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1038
+msgid "تنظیمات ابعاد پیش‌فرض پنل‌های مگامنو، انیمیشن باز شدن، پس‌زمینه محو و نمایش آیکون‌ها و توضیحات."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:486
+msgid "تنظیمات اسکرول، بافت‌های شبکه‌ای، هاله‌های نوری و تصاویر پیش‌فرض."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1790
+msgid "تنظیمات بخش‌های مقالات تکی (Single Post Sections)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1726
+msgid "تنظیمات برگه حساب کاربری (My Account)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1738
+msgid "تنظیمات برگه وبلاگ و آرشیو مقالات (Blog Archive)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3260
+msgid "تنظیمات بیشتر"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2008
+msgid "تنظیمات تعداد کالا در هر صفحه، مرتب‌سازی پیش‌فرض و مدیریت نمایش کالاهای ناموجود."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1706
+msgid "تنظیمات صفحه آرشیو پروژه‌ها (Projects Archive)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1641
+msgid "تنظیمات صفحه تک‌محصول (Single Product)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1675
+msgid "تنظیمات صفحه تک‌پروژه (Single Project)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:471
+msgid "تنظیمات نام، نشان، لوگوی تصویری و فاوآیکون وب‌سایت عرفان صنعت اصفهان."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1877
+msgid "تنظیمات نمایش نوار زیردسته‌ها و دکمه‌های هدر بالای صفحه دسته‌بندی."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:698
+msgid "تنظیمات چسبان بودن هدر هنگام اسکرول، افکت شیشه‌ای بلور، تراکم ارتفاع و عرض کانتینر."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2505
+msgid "توضیح بالای برگه گارانتی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3092
+msgid "توضیح باکس تماس سوالات متداول"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2522
+msgid "توضیح باکس تماس گارانتی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2601
+msgid "توضیح باکس فراخوان خدمات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2670
+msgid "توضیح زیر تیتر هیرو"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2825
+msgid "توضیح زیر تیتر"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1744
+msgid "توضیح زیر عنوان وبلاگ"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2554
+msgid "توضیح ویژگی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3071
+msgid "توضیح پیام نبود نتیجه در جستجو"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2945
+msgid "توضیح کارت دریافت مستندات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2700
+msgid "توضیح کارت پایین تصویر"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2513 inc/Admin/OptionsSchema.php:2758
+msgid "توضیح کارت"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2331
+msgid "توضیح کوتاه بخش راه‌های ارتباطی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3025
+msgid "توضیح کوتاه کارت"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2837
+msgid "توضیح کوتاه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1497
+msgid "توضیحات استانداردها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2462
+msgid "توضیحات استخدام"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1379
+msgid "توضیحات المان‌ها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2584
+msgid "توضیحات بالای برگه خدمات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2622
+msgid "توضیحات باکس مشاوره"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2929
+msgid "توضیحات باکس مناقصات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2364
+msgid "توضیحات بخش کارشناسان فروش"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1817
+msgid "توضیحات بنر فروشگاه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1413
+msgid "توضیحات تایم‌لاین"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1455
+msgid "توضیحات خدمات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1479 inc/Admin/OptionsSchema.php:2592
+msgid "توضیحات خدمت"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2999
+msgid "توضیحات زیر تیتر هیرو"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1730
+msgid "توضیحات زیر سربرگ حساب کاربری"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1605
+msgid "توضیحات شعب"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2613
+msgid "توضیحات صفحه ۴۰۴"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2778 inc/Admin/OptionsSchema.php:2955
+msgid "توضیحات فراخوان"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2423
+msgid "توضیحات فرم"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1371
+msgid "توضیحات فیلتر پروژه‌ها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2543
+msgid "توضیحات لندینگ آریا"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1594
+msgid "توضیحات مشاوره"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1514
+msgid "توضیحات مشتریان"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1522
+msgid "توضیحات وبلاگ"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1439
+msgid "توضیحات کاتالوگ"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2353
+msgid "توضیحات کوتاه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1505
+msgid "توضیحات گارانتی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2727
+msgid "توضیحات گواهینامه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2861
+msgid "توضیحات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3229
+msgid "تولید اتوماتیک تگ‌های زبان (Hreflang)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2596
+msgid "تولید انبوه و استاندارد تجهیزات نوری"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3228
+msgid "تولید متاتگ‌های OpenGraph و Twitter Cards"
+msgstr ""
+
+#: woocommerce/archive-product.php:208
+msgid "تولید مستقیم کارخانه · بدون واسطه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1252
+msgid "تونل نوری نیم‌آرک پارک جهان‌نما"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1214
+msgid "تونل نوری"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1107
+msgid "تک‌بازشونده (بستن خودکار آکاردئون‌های دیگر)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2824
+msgid "تیتر اصلی (HTML مجاز)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2621
+msgid "تیتر اصلی باکس مشاوره"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2583
+msgid "تیتر اصلی برگه خدمات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2997
+msgid "تیتر اصلی برگه سوالات متداول"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2612
+msgid "تیتر اصلی صفحه ۴۰۴"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1200
+msgid "تیتر اول نوتچ (نام برند)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2326
+msgid "تیتر بالای صفحه تماس"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3090
+msgid "تیتر باکس تماس سوالات متداول"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2521
+msgid "تیتر باکس تماس گارانتی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2600
+msgid "تیتر باکس فراخوان خدمات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2928
+msgid "تیتر باکس مناقصات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1496
+msgid "تیتر بخش استانداردها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2750
+msgid "تیتر بخش اصول بنیادین (HTML مجاز)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1378
+msgid "تیتر بخش المان‌های شهری"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1404
+msgid "تیتر بخش مزایا"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2702
+msgid "تیتر بخش معرفی (HTML مجاز)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1438
+msgid "تیتر بخش کاتالوگ"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2363
+msgid "تیتر بخش کارشناسان فروش"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2726
+msgid "تیتر بخش گواهینامه (HTML مجاز)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2461
+msgid "تیتر برگه استخدام"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2504
+msgid "تیتر برگه شرایط گارانتی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1816
+msgid "تیتر بنر فروشگاه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2767
+msgid "تیتر بنر پایین اصول بنیادین"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1412
+msgid "تیتر تایم‌لاین افتخارات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1593
+msgid "تیتر جعبه مشاوره"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1454
+msgid "تیتر خدمات نورپردازی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1394
+msgid "تیتر داستان برند"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1201
+msgid "تیتر دوم نوتچ (زمینه فعالیت)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1729
+msgid "تیتر سربرگ خوش‌آمدگویی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1604
+msgid "تیتر شعب و کارخانه‌ها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2777 inc/Admin/OptionsSchema.php:2954
+msgid "تیتر فراخوان (HTML مجاز)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2422
+msgid "تیتر فرم مشاوره و استعلام"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2542
+msgid "تیتر لندینگ آریا"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1420
+msgid "تیتر محصولات پرچمدار"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1513
+msgid "تیتر مشتریان و سازمان‌ها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1521
+msgid "تیتر وبلاگ"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3070
+msgid "تیتر پیام نبود نتیجه در جستجو"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2944
+msgid "تیتر کارت دریافت مستندات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2674
+msgid "تیتر کارت شناور اول (راست)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2676
+msgid "تیتر کارت شناور دوم (چپ)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2699
+msgid "تیتر کارت پایین تصویر"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1504
+msgid "تیتر گارانتی و پشتیبانی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1370
+msgid "تیتر گالری پروژه‌ها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:818
+msgid "تیره متالیک مدرن"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2597
+msgid "تیم‌های اجرایی مجرب برای نصب ایمن در سراسر کشور به همراه ۵ سال پشتیبانی فنی کارخانه."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:708
+msgid "ثابت غیرچسبان (Static)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2898
+msgid "ثبت رسمی تمامی محصولات تولیدی با کدهای بین‌المللی GTIN، کد ملی کالا، HS و ISIC جهت عرضه در سامانه تدارکات الکترونیکی دولت (ستاد) و صادرات."
+msgstr ""
+
+#: inc/Admin/FieldRenderer.php:410
+msgid "جابه‌جایی برای تغییر اولویت"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:730
+msgid "جادار و باز (ارتفاع بیشتر)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2030
+msgid "جدیدترین محصولات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1559
+msgid "جدیدترین مقالات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1473
+msgid "جرقه نور — مناسب المان‌های شهری"
+msgstr ""
+
+#: woocommerce/archive-product.php:657
+msgid "جست‌وجوی محصول"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:735
+msgid "جلوه پس‌زمینه هدر (Backdrop Surface)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3216
+msgid "جمعه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:957
+msgid "جهت باز شدن کشوی موبایل"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:746
+msgid "حاشیه و سایه پایینی هدر"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1103
+msgid "حالت باز شدن آکاردئون‌های منوی موبایل"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3068
+msgid "حالت تک‌آکاردئون (با باز شدن هر سوال، بقیه بسته شوند)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3010
+msgid "حالت ساخت کارت‌های موضوعی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1977
+msgid "حالت کاتالوگ (غیرفعال‌سازی خرید آنلاین)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3241
+msgid "حذف استایل و اسکریپت ووکامرس در صفحات غیرفروشگاهی (WC Asset Trimming)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3239
+msgid "حذف استایل‌های بلوک در صفحات غیربلوکی (Block Styles DeBloat)"
+msgstr ""
+
+#: inc/Admin/FieldRenderer.php:458 inc/Admin/FieldRenderer.php:458 inc/Admin/FieldRenderer.php:478 inc/Admin/FieldRenderer.php:478
+msgid "حذف ردیف"
+msgstr ""
+
+#: inc/Admin/FieldRenderer.php:366
+msgid "حذف ویدیو"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3039
+msgid "خدمات فنی و پشتیبانی محصولات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:750
+msgid "خط تفکیک مرزی باریک (Border-bottom)"
+msgstr ""
+
+#: woocommerce/archive-product.php:390
+msgid "خط تولید صنعتی اصفهان · تأسیس ۱۳۷۸"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2341
+msgid "خط ویژه پاسخگویی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:819
+msgid "خط‌دور زمردی با پس‌زمینه شفاف"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1483
+msgid "خلق نقطه کانونی بصری در قلب شهر با المان‌های حجمی و سازه‌های نوری شاخص"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1300
+msgid "خورشید / المان خورشیدنما (Sun)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1475
+msgid "خورشید — مناسب نور طبیعی و پایدار"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3201
+msgid "داده‌های ساختاریافته Google Schema"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2478
+msgid "دارای روابط عمومی بالا، تجربه پیگیری مناقصات سامانه ستاد و پاسخگویی به مشتریان پروژه‌ای."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:427
+msgid "دامنه اعمال فونت در پیشخوان"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:875
+msgid "دامنه پیش‌فرض جستجوی زنده"
+msgstr ""
+
+#: woocommerce/archive-product.php:238
+msgid "دانلود کاتالوگ"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3020
+msgid "در حالت «خودکار»، عنوان هر دسته از لیست سوالات خوانده می‌شود و توضیح متناظر از این بخش (بر اساس نام دسته‌بندی هدف یا ترتیب) نمایش داده می‌شود."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1654
+msgid "در حالت خاموش، مسیر تماس تلفنی در دسترس می‌ماند."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:999
+msgid "در حالت همگام‌سازی، هر تغییری که در فهرست دسکتاپ بدهید بلافاصله در موبایل هم با همان مگامنوها اعمال می‌شود."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3119
+msgid "در صورت انتخاب تصویر، به‌جای باکس متنی لوگو در فوتر نمایش داده می‌شود."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1247
+msgid "در صورت تنظیم، هنگام انتخاب این تب به‌جای تصویر ثابت پخش می‌شود."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3180
+msgid "در صورت خالی بودن، از ایمیل تماس در برگه تماس با ما استفاده می‌شود."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3122
+msgid "در صورت خالی بودن، از شعار سازمانی در تب عمومی استفاده می‌شود."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3183
+msgid "در صورت خالی بودن، از شماره فروش در تب هدر استفاده می‌شود."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3179
+msgid "در صورت خالی بودن، از شماره کارخانه در تب هدر استفاده می‌شود."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3120
+msgid "در صورت خالی بودن، از مخفف برند در تب عمومی استفاده می‌شود."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3121
+msgid "در صورت خالی بودن، از نام رسمی شرکت در تب عمومی استفاده می‌شود."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1606
+msgid "در صورت خالی بودن، از نشانی رسمی کارخانه (برگه تماس) استفاده می‌شود."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3178
+msgid "در صورت خالی بودن، از نشانی کارخانه در برگه تماس با ما استفاده می‌شود."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1586
+msgid "در صورت خالی بودن، لینک صفحه وبلاگ به‌صورت خودکار استفاده می‌شود."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1902
+msgid "در صورت غیرفعال کردن، بنر هدر بالای صفحه دسته‌بندی و فروشگاه نمایش داده نمی‌شود."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1916
+msgid "در صورتی که دسته‌بندی تصویر اختصاصی نداشته باشد، این تصویر نمایش داده می‌شود."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1882
+msgid "در صورتی که دسته‌بندی دارای زیرشاخه باشد، نوار زیردسته‌ها با تعداد کالاها نمایش داده شود."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3143
+msgid "در فیلد آدرس می‌توانید کلید برگه (مانند shop, projects, services, licenses, faq, warranty, recruitment, blog) یا آدرس دلخواه (/page/ یا https://...) وارد کنید."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3162
+msgid "در فیلد لینک می‌توانید اسلاگ دسته‌بندی محصول (مانند point-light, light-tree) برای پیوند خودکار یا آدرس سفارشی وارد کنید."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3044
+msgid "درباره شرکت و پروژه‌های اجرایی"
+msgstr ""
+
+#: woocommerce/archive-product.php:659
+msgid "درجه حفاظت"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:241
+msgid "درخت نوری هوشمند (دلسا و آرتام)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1329
+msgid "درخت نوری هوشمند"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1215
+msgid "درخت نوری"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1297
+msgid "درختان نوری هوشمند (Trees)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1266
+msgid "درختان نوری هوشمند آرتام مشهد"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1998
+msgid "درصد تخفیف واقعی محصولات ساده و متغیر به‌صورت خودکار محاسبه و روی کارت نمایش داده می‌شود."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3267
+msgid "دریافت نسخه پشتیبان (JSON)، بازگردانی تنظیمات و انتقال امن داده‌ها بین سایت‌ها."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2858
+msgid "دسته‌بندی / برچسب"
+msgstr ""
+
+#: woocommerce/archive-product.php:377
+msgid "دسته‌بندی اصلی محصولات"
+msgstr ""
+
+#: woocommerce/archive-product.php:398
+msgid "دسته‌بندی بعدی"
+msgstr ""
+
+#: woocommerce/archive-product.php:397
+msgid "دسته‌بندی قبلی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3077
+msgid "دسته‌بندی"
+msgstr ""
+
+#: woocommerce/archive-product.php:396
+msgid "دسته‌بندی‌های اصلی محصولات عرفان صنعت"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1714
+msgid "دو ستونه (بزرگ)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3216
+msgid "دوشنبه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:869
+msgid "دکمه آیکونی با باز شدن مودال تمام‌صفحه شیشه‌ای"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:488
+msgid "دکمه بازگشت به بالا"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:790
+msgid "دکمه کپسولی برجسته"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1239
+msgid "دکمه‌های انتخاب پروژه‌ها و استان‌ها در پایین سمت چپ هیرو همراه با تصویر، ویدیو و اطلاعات هر پروژه."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1978
+msgid "دکمه‌های خرید و افزودن به سبد خرید در کل فروشگاه غیرفعال شده و همه محصولات به حالت استعلام پروژه تبدیل می‌شوند."
+msgstr ""
+
+#: inc/Admin/FieldRenderer.php:646
+msgid "راهنمای آموزشی"
+msgstr ""
+
+#: inc/Admin/FieldRenderer.php:645
+msgid "راهنمای آموزشی: %s"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3029
+msgid "راهنمای ثبت سفارش برای مشتریان"
+msgstr ""
+
+#: woocommerce/archive-product.php:1063
+msgid "راهنمای خریداران و کارفرمایان"
+msgstr ""
+
+#: inc/Admin/FieldRenderer.php:457
+msgid "ردیف #%d"
+msgstr ""
+
+#: inc/Admin/FieldRenderer.php:478
+msgid "ردیف جدید"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1099
+msgid "رفتار آکاردئون‌ها و تب‌های مگامنو در کشوی موبایل و کنترل لینک‌های سریع نوار اعلان بالایی."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:702
+msgid "رفتار اسکرول هدر (Sticky Mode)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:484
+msgid "رفتار عمومی صفحات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1019
+msgid "رفتار کلیک روی آیتم والد دارای مگامنو"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:795
+msgid "رفتار کلیک روی حساب کاربری"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:513
+msgid "رنگ اصلی برند (Primary)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:516
+msgid "رنگ تاکیدی طلایی (نشان‌ها و رتبه‌ها)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:514
+msgid "رنگ تیره برند / هاور (Primary Dark)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:515
+msgid "رنگ روشن برند / تاکید (Primary Light)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:820
+msgid "رنگ سفارشی دلخواه (تنظیم پالت رنگ زیر)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:519
+msgid "رنگ متن اصلی (کنتراست بالا)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:520
+msgid "رنگ متن ثانویه و توضیحات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:497
+msgid "رنگ‌ها و پالت هویت برند"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3216
+msgid "روز هفته"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2435
+msgid "روزهای کاری و پشتیبانی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1487
+msgid "روشنایی معماری نمای ساختمان‌های اداری، تاریخی و مراکز عمومی شهر"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3031
+msgid "روش‌های خرید، اطلاعات مورد نیاز سفارش، صدور پیش‌فاکتور و پیگیری"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2054
+msgid "روی کالاهای بدون موجودی نشان «ناموجود» نمایش داده شده و تصویر کارت کمی کمرنگ می‌شود."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:239
+msgid "ریسه بلوطی LED هفت‌رنگ"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1336
+msgid "ریسه بلوطی و فندقی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1322
+msgid "ریسه سوزنی IP68"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:240
+msgid "ریسه سوزنی شهری ضدآب (IP68)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1217
+msgid "ریسه ضدآب IP68"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:238
+msgid "ریسه و تزئینات نورپردازی شهری"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1929
+msgid "زمان تغییر خودکار اسلایدر هیرو فروشگاه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:651
+msgid "زمردی ملایم (پیش‌فرض برند)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2744
+msgid "زیرتیتر انگلیسی کارت"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2743
+msgid "زیرتیتر فارسی کارت"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2675
+msgid "زیرتیتر کارت شناور اول"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2677
+msgid "زیرتیتر کارت شناور دوم"
+msgstr ""
+
+#: woocommerce/archive-product.php:499
+msgid "زیردسته‌ها:"
+msgstr ""
+
+#: woocommerce/archive-product.php:396
+msgid "زیردسته‌های این دسته‌بندی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1308
+msgid "زیرعنوان / مشخصه فنی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1446
+msgid "زیرعنوان کارت کاتالوگ"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2783
+msgid "زیرنویس کارت ایمیل"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2782
+msgid "زیرنویس کارت تماس"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2784
+msgid "زیرنویس کارت ساعات کاری"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3197
+msgid "سئو و کدهای سفارشی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1486
+msgid "ساخت تونل‌های نوری و درختان هوشمند با هویت بصری اختصاصی برای هر شهر"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3013
+msgid "ساخت خودکار از دسته‌بندی‌های سوالات متداول (پیشنهادی)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2596
+msgid "ساخت ریسه‌های LED ضدآب IP68، درختان نوری و المان‌های نوری شهری با ماشین‌آلات پیشرفته."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1130
+msgid "ساخت و همگام‌سازی خودکار"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1132
+msgid "ساخت یک‌کلیکی فهرست مگامنوی پیش‌فرض در بخش فهرست‌های وردپرس و بررسی وضعیت جایگاه‌ها."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1474
+msgid "ساختمان — مناسب نورپردازی نما"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2558
+msgid "سازگار با تمامی قفل‌های برقی و زنجیری موجود در بازار بدون نیاز به تغییر سیم‌کشی."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2434
+msgid "ساعات کاری رسمی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3184
+msgid "ساعات کاری کارخانه و دفتر"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3211
+msgid "ساعت کاری کارخانه برای اسکیما"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2863
+msgid "سال / وضعیت اعتبار"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3061
+msgid "سایدبار دسته‌بندی چسبان + لیست سوالات (دو ستونه)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:751
+msgid "سایه شناور ملایم بدون خط (Drop Shadow)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:652
+msgid "سبز تیره صنعتی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:816
+msgid "سبز مینیمال نرم (هماهنگ با هدر)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:686
+msgid "سبک برجسته (پررنگ)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1549
+msgid "سبک طراحی کارت مقالات در صفحه اصلی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1832
+msgid "سبک پایه کارت‌های محصول در بخش‌هایی که روی «ارث‌بری» تنظیم شده‌اند."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1748
+msgid "سبک پایه کارت‌های مقاله در بخش‌هایی که روی «ارث‌بری» تنظیم شده‌اند."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1840
+msgid "سبک پایه کارت‌های پروژه در بخش‌هایی که روی «ارث‌بری» تنظیم شده‌اند."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1831
+msgid "سبک پیش‌فرض کارت محصول (سراسری)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1747
+msgid "سبک پیش‌فرض کارت مقاله (سراسری)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1839
+msgid "سبک پیش‌فرض کارت پروژه (سراسری)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1526
+msgid "سبک چیدمان بخش وبلاگ در صفحه اصلی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1854
+msgid "سبک کارت محصول در آرشیو عمومی و نتایج جستجو"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1847
+msgid "سبک کارت محصول در آرشیو فروشگاه و دسته‌بندی‌ها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1691
+msgid "سبک کارت محصولات استفاده‌شده در صفحه پروژه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1426
+msgid "سبک کارت محصولات صفحه اصلی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1660
+msgid "سبک کارت محصولات مشابه در صفحه محصول"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1798
+msgid "سبک کارت مقالات مرتبط در صفحه تک‌نوشته"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1868
+msgid "سبک کارت مقاله در آرشیو عمومی و نتایج جستجو"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1755
+msgid "سبک کارت مقاله در آرشیو وبلاگ و دسته‌بندی‌ها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1861
+msgid "سبک کارت پروژه در آرشیو عمومی و نتایج جستجو"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1718
+msgid "سبک کارت پروژه‌ها در آرشیو پروژه‌ها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1382
+msgid "سبک کارت پروژه‌های صفحه اصلی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1667
+msgid "سبک کارت پروژه‌های مرتبط در صفحه محصول"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1698
+msgid "سبک کارت پروژه‌های مرتبط در صفحه پروژه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1296
+msgid "ستاره و جرقه / ریسه سوزنی (Sparkles)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3137
+msgid "ستون دسترسی سریع فوتر"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3156
+msgid "ستون دسته‌بندی محصولات فوتر"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1457
+msgid "سرعت اسلاید خودکار"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3240
+msgid "سرعت رندر صفحات ووکامرس را بهتر می‌کند. اگر افزونه‌ای به بارگذاری فوری jQuery وابسته بود، خاموشش کنید."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2668
+msgid "سطر اول تیتر اصلی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2669
+msgid "سطر دوم تیتر اصلی (رنگی)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:943
+msgid "سفارشی‌سازی کامل محتوای سایدبار ریسپانسیو در گوشی و تبلت."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:654
+msgid "سفید با خط مرزی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:740
+msgid "سفید خالص ۱۰۰٪ مات"
+msgstr ""
+
+#: woocommerce/archive-product.php:658
+msgid "سقف قیمت"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2371
+msgid "سمت شغلی / سازمانی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1714
+msgid "سه ستونه (استاندارد)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3216
+msgid "سه‌شنبه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3046
+msgid "سوابق پروژه‌های شهری، همکاری با شهرداری‌ها و حضور در نمایشگاه‌ها"
+msgstr ""
+
+#: woocommerce/archive-product.php:1073
+msgid "سوال پاسخ داده شده"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2644 inc/Admin/OptionsSchema.php:2975
+msgid "سکشن‌ها را با کشیدن و رها کردن (Drag & Drop) جابه‌جا کنید و نمایش هر سکشن را با کلید کنار آن فعال یا غیرفعال نمایید."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2801
+msgid "سکشن‌ها را با کشیدن و رها کردن (Drag & Drop) جابه‌جا کنید و نمایش هر سکشن را فعال یا غیرفعال نمایید."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2327
+msgid "شرح صفحه تماس"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1421
+msgid "شرح محصولات پرچمدار"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1405
+msgid "شرح مزایا"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2474
+msgid "شرح وظایف و شرایط"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3217
+msgid "شروع"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3122
+msgid "شرکت دانش‌بنیان نورپردازی شهری و صنعتی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3122
+msgid "شعار برند در فوتر (اختیاری)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:474
+msgid "شعار سازمانی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:741
+msgid "شفاف بدون پس‌زمینه روی بنر صفحه اصلی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1309
+msgid "شمارنده / تنوع مدل‌ها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3091
+msgid "شماره تماس اختصاصی (خالی = تلفن پیش‌فرض قالب)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:844
+msgid "شماره تماس سریع متصل به دکمه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2624
+msgid "شماره تماس مستقیم (خالی = تلفن پیش‌فرض کارخانه)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2372
+msgid "شماره تماس مستقیم (موبایل)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1506
+msgid "شماره تماس پشتیبانی گارانتی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1595
+msgid "شماره تماس کارشناس مشاوره"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3183
+msgid "شماره همراه فروش در فوتر (اختیاری)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:848 inc/Admin/OptionsSchema.php:852
+msgid "شماره همراه مدیر فروش"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1731
+msgid "شماره پشتیبانی سفارشات حساب کاربری"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2428
+msgid "شماره پشتیبانی گارانتی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2374
+msgid "شماره یا لینک پیام‌رسان (اختیاری)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3216
+msgid "شنبه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1615
+msgid "شهر و منطقه صنعتی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:739
+msgid "شیشه‌ای نیمه‌شفاف با بلور (Glassmorphism)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1303
+msgid "صاعقه و تجهیزات برقی (Zap)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1637
+msgid "صفحات تکی و برچسب‌ها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1304
+msgid "ضدآب و حفاظتی IP68 (Shield)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2357
+msgid "ضمانت تعویض و خدمات رسمی کارخانه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2916
+msgid "طراحی انحصاری ریل و قاب نگهدارنده PLT جهت نصب سریع، منظم و ضدسرقت پوینت لایت‌های پیکسلی در تونل‌های نوری و نماهای شهری."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:947
+msgid "طراحی هدر بالای منوی کشویی موبایل"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1826
+msgid "طراحی و استایل کارت‌های محصول و پروژه (Product & Project Cards)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1486
+msgid "طراحی و ساخت المان‌های شهری"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2595
+msgid "طراحی و شبیه‌سازی سه‌بعدی پروژه‌ها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3207
+msgid "طول جغرافیایی کارخانه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1036
+msgid "ظاهر و رفتار مگامنو"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2557
+msgid "ظرفیت ثبت بیش از ۱۰۰۰ کارت و تگ با قابلیت حذف و اضافه آسان بدون نیاز به نصاب."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3207
+msgid "عدد اعشاری از ‎−۱۸۰ تا ۱۸۰."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3206
+msgid "عدد اعشاری از ‎−۹۰ تا ۹۰؛ بدون مقدار، مختصات منتشر نمی‌شود."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2683 inc/Admin/OptionsSchema.php:2710
+msgid "عدد/مقدار"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3206
+msgid "عرض جغرافیایی کارخانه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:478
+msgid "عرض لوگو در هدر (پیکسل)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1042
+msgid "عرض پیش‌فرض پنل مگامنو"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:713
+msgid "عرض کانتینر هدر"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:208
+msgid "عرضه در سامانه ستاد"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:718
+msgid "عریض (۱۴۴۰ پیکسل)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:464
+msgid "عمومی و برندینگ"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2684
+msgid "عنوان آمار"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1711
+msgid "عنوان اصلی صفحه آرشیو پروژه‌ها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1743
+msgid "عنوان اصلی صفحه وبلاگ"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2424
+msgid "عنوان باکس راهنمای طراحی روشنایی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1646
+msgid "عنوان بخش توضیحات محصول"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:892
+msgid "عنوان بخش جستجوهای پرطرفدار"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2330
+msgid "عنوان بخش راه‌های ارتباطی (۴ کارت)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1688
+msgid "عنوان بخش محصولات استفاده شده"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1648
+msgid "عنوان بخش محصولات مرتبط و مشابه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1795
+msgid "عنوان بخش مقالات مرتبط"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1687
+msgid "عنوان بخش ویدیوی پروژه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1209
+msgid "عنوان برچسب"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1242
+msgid "عنوان تب دکمه (مثلاً البرز)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1644
+msgid "عنوان تب مشخصات فنی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1281
+msgid "عنوان تب پیوند دسته‌بندی‌ها در پایین هیرو"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1678
+msgid "عنوان جدول مشخصات پروژه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1463 inc/Admin/OptionsSchema.php:2590
+msgid "عنوان خدمت"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1307
+msgid "عنوان دسته‌بندی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:565
+msgid "عنوان راهنما (مثلاً تیتر بنر کمپین)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2338
+msgid "عنوان زیر عدد"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3177
+msgid "عنوان ستون اطلاعات تماس"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3139
+msgid "عنوان ستون دسترسی سریع"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3158
+msgid "عنوان ستون دسته‌بندی محصولات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3181
+msgid "عنوان سمت خط فروش در فوتر"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2471
+msgid "عنوان شغل"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:687 inc/Admin/OptionsSchema.php:3149
+msgid "عنوان لینک"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2860
+msgid "عنوان مجوز یا افتخار"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2352
+msgid "عنوان مزیت"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3168
+msgid "عنوان نمایشی دسته‌بندی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1232
+msgid "عنوان نوار تیزر کارخانه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2553
+msgid "عنوان ویژگی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1647
+msgid "عنوان ویژگی‌های محصول"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1445
+msgid "عنوان کارت کاتالوگ"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2741
+msgid "عنوان کارت گواهینامه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2512 inc/Admin/OptionsSchema.php:2757 inc/Admin/OptionsSchema.php:3023
+msgid "عنوان کارت"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1243
+msgid "عنوان کامل پروژه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2625
+msgid "عنوان کنار شماره تماس"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2711 inc/Admin/OptionsSchema.php:2836
+msgid "عنوان"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:432
+msgid "غیرفعال (استفاده از فونت پیش‌فرض وردپرس)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3242
+msgid "غیرفعال‌سازی اسکریپت‌های توکار وردپرس (Disable WP Embed)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3238
+msgid "غیرفعال‌سازی ایموجی‌های وردپرس (Disable Emojis)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3243
+msgid "غیرفعال‌سازی کامل پروتکل XML-RPC و پینگ‌بک"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:595
+msgid "فاصله خطوط (اختیاری)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:331
+msgid "فاصله خطوط تیترها (اختیاری)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:309
+msgid "فاصله خطوط متن بدنه (Line Height)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:398
+msgid "فاصله خطوط مقالات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:479
+msgid "فاوآیکون مرورگر"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1810
+msgid "فروشگاه و محصولات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1679
+msgid "فعال بودن مدال لایت‌باکس بزرگنمایی تصاویر"
+msgstr ""
+
+#: inc/Admin/FieldRenderer.php:420
+msgid "فعال یا غیرفعال کردن سکشن"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:887
+msgid "فعال یا غیرفعال‌سازی نمایش عبارت‌های پیشنهادی پیش از شروع تایپ کاربر"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:563
+msgid "فعال‌سازی قانون"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:929
+msgid "فعال‌سازی مگامنوی اختصاصی محصولات (۱۵ گروه تولیدات)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:934
+msgid "فعال‌سازی مگامنوی اختصاصی پروژه‌های شهری و سازه‌ها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:789
+msgid "فقط آیکون کاربر"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1014
+msgid "فقط با کلیک کاربر"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:952
+msgid "فقط دکمه بستن و عنوان کوتاه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:880
+msgid "فقط محصولات ووکامرس"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:881
+msgid "فقط پروژه‌های شهری"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:431
+msgid "فقط پنل تنظیمات قالب عرفان صنعت"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1460
+msgid "فهرست خدمات (عنوان، آیکون، توضیح و تصویر اسلاید)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:917
+msgid "فهرست سفارشی وردپرس (فهرست اولیه Primary)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1611
+msgid "فهرست شعب و مراکز استقرار"
+msgstr ""
+
+#: woocommerce/archive-product.php:877
+msgid "فهرست محصولات فروشگاه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:671
+msgid "فهرست وردپرس (جایگاه Top Bar)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2587
+msgid "فهرست کارت‌های خدمات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2367
+msgid "فهرست کارشناسان و نیروهای فروش (کارت‌های پرسنلی)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3103
+msgid "فوتر سازمانی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1220
+msgid "فول‌کالر هوشمند"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:569
+msgid "فونت اختصاصی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:546
+msgid "فونت بخش‌های مختلف سایت"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:317
+msgid "فونت تیترها و عناوین (H1 تا H6)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:353
+msgid "فونت دکمه‌ها و فراخوان‌ها (Buttons & CTA)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:367
+msgid "فونت فروشگاه و کارت‌های محصول"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:406
+msgid "فونت فوتر سازمانی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:374
+msgid "فونت قیمت‌ها و مبالغ مالی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:381
+msgid "فونت متن مقالات و برگه‌ها (.ese-prose)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:339
+msgid "فونت هدر، نوار بالا و مگامنو"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:420
+msgid "فونت پیشخوان مدیریت وردپرس"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:279
+msgid "فونت پیش‌فرض و پایه کل سایت (Body)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:413
+msgid "فونت کدهای فنی و شناسه‌ها (Mono / Code)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:553
+msgid "فونت کلاس‌ها و سلکتورهای خاص CSS"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:539
+msgid "فونت‌های سفارشی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1568
+msgid "فیلتر دسته‌بندی مقالات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:559
+msgid "قوانین فونت برای کلاس‌ها و سلکتورهای سفارشی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1985
+msgid "قیمت تمام کالاها مخفی شده و متن جایگزین زیر نمایش داده می‌شود."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1957
+msgid "قیمت‌گذاری، تخفیف و حالت کاتالوگ"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1298
+msgid "لامپ / ریسه بلوطی و فندقی (Lightbulb)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2526
+msgid "لندینگ درب‌بازکن آریا (Arya Landing)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2906
+msgid "لوح تقدیر مجری برتر پروژه‌های زیباسازی و نورپردازی شهری"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1357
+msgid "لوستر و المان شهری"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1301
+msgid "لوستر و مشعل نوری شهری (Flame)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:476
+msgid "لوگوی اصلی دسکتاپ"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3119
+msgid "لوگوی تصویری اختصاصی فوتر (اختیاری)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:951
+msgid "لوگوی تصویری و نام رسمی شرکت"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:477
+msgid "لوگوی نسخه موبایل"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2853
+msgid "لیست مجوزها، گواهینامه‌ها و افتخارات (همراه با تصویر)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3074
+msgid "لیست پرسش و پاسخ‌ها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1441
+msgid "لینک دانلود فایل کاتالوگ (PDF)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1946
+msgid "لینک دانلود فایل کاتالوگ فروشگاه (PDF)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1734
+msgid "لینک دانلود کاتالوگ جامع در پنل"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1586
+msgid "لینک دلخواه دکمه آرشیو مقالات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1597
+msgid "لینک دکمه استعلام"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:662
+msgid "لینک دکمه اقدام"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2770
+msgid "لینک دکمه بنر"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1733
+msgid "لینک دکمه ثبت استعلام جدید"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2627 inc/Admin/OptionsSchema.php:2781 inc/Admin/OptionsSchema.php:2958 inc/Admin/OptionsSchema.php:3095
+msgid "لینک دکمه دوم"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2947
+msgid "لینک دکمه فروشگاه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:809
+msgid "لینک دکمه مشاوره مهندسی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1423
+msgid "لینک دکمه ویترین"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2591
+msgid "لینک دکمه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1947
+msgid "لینک مستقیم فایل PDF کاتالوگ. در صورت خالی ماندن، لینک کاتالوگ صفحه اصلی استفاده می‌شود."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1608
+msgid "لینک نقشه و مسیریابی کارخانه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1618
+msgid "لینک نقشه و مسیریابی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3188
+msgid "لینک پیج اینستاگرام"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1447
+msgid "لینک کارت کاتالوگ (در صورت خالی ماندن، صفحه فروشگاه)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3189
+msgid "لینک کانال آپارات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3187
+msgid "لینک کانال تلگرام"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:670
+msgid "لینک‌های سفارشی همین پنل"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:243
+msgid "لینیرلایت و والواشر نما"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1531 inc/Admin/OptionsSchema.php:1766
+msgid "ماسونری (Masonry)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2343
+msgid "ماه گارانتی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3226
+msgid "متادیتا، شبکه‌های اجتماعی و زبان‌ها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:653
+msgid "متالیک تیره مدرن"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2425
+msgid "متن باکس راهنمای طراحی روشنایی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1820
+msgid "متن برچسب استاندارد ضدآب"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1821
+msgid "متن برچسب گارانتی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2768
+msgid "متن بنر پایین اصول بنیادین"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1712
+msgid "متن توضیحی سربرگ آرشیو پروژه‌ها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1442
+msgid "متن توضیحی کنار دکمه دانلود"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1991
+msgid "متن جایگزین هنگام مخفی بودن قیمت"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1585
+msgid "متن دکمه آرشیو مقالات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1819
+msgid "متن دکمه استعلام قیمت و پیش‌فاکتور"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1895 inc/Admin/OptionsSchema.php:2546
+msgid "متن دکمه استعلام قیمت"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1677
+msgid "متن دکمه استعلام پروژه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2779 inc/Admin/OptionsSchema.php:2956 inc/Admin/OptionsSchema.php:3093
+msgid "متن دکمه اصلی (تماس)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:661
+msgid "متن دکمه اقدام"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3185
+msgid "متن دکمه بازگشت به بالا"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2769
+msgid "متن دکمه بنر"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1596
+msgid "متن دکمه ثبت درخواست"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1818
+msgid "متن دکمه خرید آنلاین"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1643
+msgid "متن دکمه خرید و استعلام محصول"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1940
+msgid "متن دکمه دانلود کاتالوگ فروشگاه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1822
+msgid "متن دکمه دانلود کاتالوگ محصول"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1440
+msgid "متن دکمه دریافت کاتالوگ"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2626
+msgid "متن دکمه دوم (فرم مشاوره / استعلام)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2780 inc/Admin/OptionsSchema.php:2957 inc/Admin/OptionsSchema.php:3094
+msgid "متن دکمه دوم"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2946
+msgid "متن دکمه فروشگاه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1244
+msgid "متن دکمه مشاهده"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:808
+msgid "متن دکمه مشاوره مهندسی (CTA)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1422
+msgid "متن دکمه ویترین"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2547
+msgid "متن دکمه کاتالوگ"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3002
+msgid "متن راهنمای داخل کادر جستجو (Placeholder)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:872
+msgid "متن راهنمای فیلد جستجو (Placeholder)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1732
+msgid "متن راهنمای پشتیبانی در سایدبار"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3078
+msgid "متن سوال"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2506
+msgid "متن ضوابط تعویض قطعات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1233
+msgid "متن لینک تیزر کارخانه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2935
+msgid "متن مزیت"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3123
+msgid "متن معرفی شرکت در فوتر"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2733
+msgid "متن مورد"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1444
+msgid "متن ناچ خم‌دار روی تصویر کاتالوگ"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2611
+msgid "متن نشان بالای صفحه ۴۰۴"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:922
+msgid "متن نشان متحرک روی منو (Badge)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3131
+msgid "متن نشان"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2666
+msgid "متن واترمارک پس‌زمینه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:658
+msgid "متن پیام اعلان"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2672
+msgid "متن کادر پایین تصویر"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3186
+msgid "متن کپی‌رایت انتهای فوتر"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1971
+msgid "مثلاً «از » یا «شروع قیمت از » (فقط هنگام فعال بودن گزینه کوتاه کردن قیمت استفاده می‌شود)."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1532 inc/Admin/OptionsSchema.php:1767
+msgid "مجله‌ای (مقاله اول شاخص + بقیه)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2360
+msgid "محاسبه لوکس نوری و بهینه‌سازی بودجه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1193
+msgid "محتوای سکشن‌های خانه"
+msgstr ""
+
+#: woocommerce/archive-product.php:398
+msgid "محصول بعدی"
+msgstr ""
+
+#: woocommerce/archive-product.php:397
+msgid "محصول قبلی"
+msgstr ""
+
+#: woocommerce/archive-product.php:424
+msgid "محصول موجود و آماده تحویل"
+msgstr ""
+
+#: woocommerce/archive-product.php:395
+msgid "محصولات این دسته‌بندی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3034
+msgid "محصولات و تولیدات شرکت"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:475
+msgid "مخفف متنی برند"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3120
+msgid "مخفف متنی لوگو در فوتر (اختیاری)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2084
+msgid "مخفی (تمام عرض بدون سایدبار)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2090
+msgid "مخفی کردن دسته‌بندی‌های خالی در سایدبار"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1984
+msgid "مخفی کردن قیمت همه محصولات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2039
+msgid "مخفی کردن محصولات ناموجود"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:805
+msgid "مخفی‌سازی خودکار سبد خرید در صورت خالی بودن"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1930
+msgid "مدت زمان مکث روی هر اسلاید بر حسب میلی‌ثانیه (مثلاً ۴۰۰۰ یعنی ۴ ثانیه)."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:994
+msgid "مدیریت اتصال فهرست‌های وردپرس به دسکتاپ و موبایل، نحوه باز شدن مگامنو و رفتار کلیک روی سرمنوها."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1727
+msgid "مدیریت تیتراژ، توضیحات پروفایل، دسترسی‌های سریع و پشتیبانی در میز کار مشتریان."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:676
+msgid "مدیریت لینک‌های سریع نوار بالایی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:860
+msgid "مدیریت نحوه نمایش، عبارت‌های پیشنهادی پرطرفدار و دامنه جستجوی زنده هدر."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1959
+msgid "مدیریت نمایش قیمت محصولات متغیر، حالت کاتالوگ (بدون خرید آنلاین)، مخفی‌سازی قیمت و نشان تخفیف."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3235
+msgid "مدیریت و غیرفعال‌سازی اسکریپت‌ها، استایل‌ها و درخواست‌های غیرضروری برای افزایش سرعت بارگذاری."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2026
+msgid "مرتب‌سازی پیش‌فرض محصولات فروشگاه"
+msgstr ""
+
+#: woocommerce/archive-product.php:667
+msgid "مرتب‌سازی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2862
+msgid "مرجع صادرکننده"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2623
+msgid "مزایا و نکات کلیدی داخل باکس (هر خط یک مورد)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2932
+msgid "مزایای قراردادهای رسمی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2463
+msgid "مزیت شغلی ۱"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2464
+msgid "مزیت شغلی ۲"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2465
+msgid "مزیت شغلی ۳"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2479
+msgid "مسلط به کار با دستگاه‌های تزریق پلاستیک و مونتاژ سازه‌های فلزی المان‌های شهری."
+msgstr ""
+
+#: inc/Admin/FieldRenderer.php:579
+msgid "مشاهده برگه"
+msgstr ""
+
+#: woocommerce/archive-product.php:295
+msgid "مشاهده محصول"
+msgstr ""
+
+#: woocommerce/archive-product.php:258 woocommerce/archive-product.php:384 woocommerce/archive-product.php:472
+msgid "مشاهده محصولات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2359
+msgid "مشاوره تخصصی روشنایی و طراحی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2344
+msgid "مشاوره تخصصی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2360
+msgid "مشاوره رایگان پیش از خرید"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3036
+msgid "معرفی تجهیزات نورپردازی شهری، استاندارد IP68 و کنترل هوشمند"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2337
+msgid "مقدار / عدد"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:666
+msgid "منبع لینک‌های سریع نوار بالایی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:998
+msgid "منبع منوی کشویی موبایل"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:912
+msgid "منبع نوار ناوبری اصلی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:992
+msgid "منبع و جایگاه فهرست‌ها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:987
+msgid "منوها و مگامنو"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1097
+msgid "منوی موبایل و نوار بالایی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:941
+msgid "منوی کشویی موبایل (Mobile Drawer)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2730
+msgid "موارد کلیدی گواهینامه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:858
+msgid "موتور جستجوی پیشرفته هدر (Live Search)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1299
+msgid "موج / والواشر و لاینرلایت (Waves)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2006
+msgid "موجودی، کوئری و مرتب‌سازی فروشگاه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2079
+msgid "موقعیت و نمایش سایدبار فیلترها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2468
+msgid "موقعیت‌های شغلی باز"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:916
+msgid "مگامنوی هوشمند کاتالوگ و پروژه‌ها (پیش‌فرض تم)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3121
+msgid "نام برند در فوتر (اختیاری)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3024
+msgid "نام دسته‌بندی هدف برای فیلتر"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:473
+msgid "نام رسمی شرکت"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3205
+msgid "نام سازمان در اسکیما"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3182
+msgid "نام مدیر فروش در فوتر"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1614
+msgid "نام مرکز / شعبه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2354
+msgid "نام یا کلاس آیکون"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:906
+msgid "ناوبری، منوی اصلی و مگامنو (Navigation & Mega)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1009
+msgid "نحوه باز شدن پنل مگامنو در دسکتاپ"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:864
+msgid "نحوه نمایش فیلد جستجو در هدر"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2325
+msgid "نشان بالای تیتر هیرو"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2421
+msgid "نشان بالای فرم"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1471
+msgid "نشان راه — مناسب خیابان و بلوار"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2996
+msgid "نشان وضعیت پاسخگویی در نوار آمار"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3178
+msgid "نشانی در فوتر (اختیاری)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2431
+msgid "نشانی دفتر مرکزی (سازگاری)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2430
+msgid "نشانی دفتر مرکزی و بازرگانی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2433
+msgid "نشانی کارخانه (سازگاری)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1606
+msgid "نشانی کارخانه در سکشن صفحه اصلی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2432
+msgid "نشانی کارخانه و خط تولید"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3126
+msgid "نشان‌ها و برچسب‌های استاندارد فوتر"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2558
+msgid "نصب سریع روی انواع قفل‌ها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1485
+msgid "نمای نورانی پل‌های سواره و پیاده با پوینت‌لایت‌های پیکسلی و والواشرهای خطی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1080
+msgid "نمایش آیکون‌های Lucide در تب‌ها و کارت‌های مگامنو"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:977
+msgid "نمایش آیکون‌های شبکه‌های اجتماعی در پایین منوی موبایل"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2114
+msgid "نمایش امتیاز ستاره‌ای روی کارت"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:490
+msgid "نمایش بافت شبکه‌ای پس‌زمینه (Grid Glow)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3000
+msgid "نمایش باکس جستجوی زنده فوری در هیرو"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1684
+msgid "نمایش باکس دستاوردها و ویژگی‌های پروژه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2619
+msgid "نمایش باکس مشاوره در سایدبار مقالات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2102
+msgid "نمایش باکس مشاوره و تماس مستقیم کارخانه در انتهای فروشگاه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:886
+msgid "نمایش بخش جستجوهای پرطرفدار"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1655
+msgid "نمایش بخش سوالات متداول در تک‌محصول"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1685
+msgid "نمایش بخش محصولات استفاده‌شده در پروژه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1656
+msgid "نمایش بخش محصولات مشابه در تک‌محصول"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1794
+msgid "نمایش بخش مقالات مرتبط و پیشنهادی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1901
+msgid "نمایش بخش هیرو و بنر بالای فروشگاه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1653
+msgid "نمایش بخش پروژه‌های مرتبط در تک‌محصول"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1686
+msgid "نمایش بخش پروژه‌های مرتبط"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2138
+msgid "نمایش برچسب حداقل سفارش (MOQ) روی کارت"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1997
+msgid "نمایش برچسب درصد تخفیف روی کارت محصول"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1782
+msgid "نمایش برچسب دسته‌بندی روی کارت مقاله"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1708
+msgid "نمایش بنر هیرو آرشیو پروژه‌ها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1740
+msgid "نمایش بنر هیرو و اسلایدر وبلاگ"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1783
+msgid "نمایش تاریخ انتشار روی کارت مقاله"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1645
+msgid "نمایش تب توضیحات تکمیلی محصول"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1652
+msgid "نمایش تب دیدگاه‌ها و نظرات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1651
+msgid "نمایش تب فایل‌ها و کاتالوگ"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1649
+msgid "نمایش تب مشخصات فنی محصول"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1650
+msgid "نمایش تب نصب و نگهداری"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1113
+msgid "نمایش تب‌های داخلی مگامنو در منوی موبایل (مشابه محصولات و پروژه‌ها)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1562
+msgid "نمایش تصادفی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2120
+msgid "نمایش تعداد بازدید روی کارت"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1090
+msgid "نمایش تعداد زیرآیتم‌ها در کنار عنوان هر تب"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2126
+msgid "نمایش توضیحات کوتاه روی کارت"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1683
+msgid "نمایش جدول مشخصات فنی پروژه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1785
+msgid "نمایش خلاصه متن روی کارت مقاله"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2082
+msgid "نمایش در سمت راست (پیش‌فرض)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2083
+msgid "نمایش در سمت چپ"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3066
+msgid "نمایش دکمه «باز / بستن همه»"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1118
+msgid "نمایش دکمه «مشاهده همه» در پایین هر آکاردئون موبایل"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3069
+msgid "نمایش دکمه «کپی لینک مستقیم» برای هر سوال"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1888
+msgid "نمایش دکمه استعلام قیمت پروژه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:659
+msgid "نمایش دکمه اقدام در نوار بالایی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3113
+msgid "نمایش دکمه بازگشت به بالا در فوتر"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:841
+msgid "نمایش دکمه تماس سریع تلفنی در هدر"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1889
+msgid "نمایش دکمه تماس و استعلام سریع قیمت پروژه‌ای در کارت هدر."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1922
+msgid "نمایش دکمه دانلود کاتالوگ در کارت هیرو فروشگاه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1923
+msgid "نمایش دکمه دریافت فایل PDF کاتالوگ در پایین اسلایدر هدر فروشگاه."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1581
+msgid "نمایش دکمه مشاهده آرشیو مقالات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1793
+msgid "نمایش دکمه‌های اشتراک‌گذاری مقاله"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2609
+msgid "نمایش دکمه‌های بازگشت و جستجو"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:972
+msgid "نمایش دکمه‌های مستقیم تماس تلفنی در انتهای منوی موبایل"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1085
+msgid "نمایش زیرعنوان و توضیحات کوتاه کارت‌های مگامنو"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3112
+msgid "نمایش ستون اطلاعات تماس کارخانه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3110
+msgid "نمایش ستون دسترسی سریع"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3111
+msgid "نمایش ستون دسته‌بندی محصولات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1715
+msgid "نمایش سکشن فراخوان اقدام (CTA) در انتهای آرشیو پروژه‌ها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1792
+msgid "نمایش فهرست سرفصل‌های مقاله (TOC)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3065
+msgid "نمایش فیلتر دسته‌بندی‌ها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2610
+msgid "نمایش لینک‌های دسترسی سریع"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:663
+msgid "نمایش لینک‌های سریع سمت چپ (دسکتاپ)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1784
+msgid "نمایش مدت زمان مطالعه روی کارت مقاله"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2096
+msgid "نمایش مقاله راهنمای خرید و سوالات متداول پایین فروشگاه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1029
+msgid "نمایش منوی پیش‌فرض قالب در صورت خالی بودن فهرست وردپرس"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1654
+msgid "نمایش مودال استعلام محصول"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1786
+msgid "نمایش نام نویسنده روی کارت مقاله"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1908
+msgid "نمایش نشان «محصول موجود و آماده تحویل» در هیرو فروشگاه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2053
+msgid "نمایش نشان «ناموجود» و کمرنگ کردن کارت"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2132
+msgid "نمایش نشان درجه حفاظت (IP) روی کارت"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2607
+msgid "نمایش نشان وضعیت خطای ۴۰۴"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3109
+msgid "نمایش نشان‌های استاندارد (ISO/GS1/ستاد)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3001
+msgid "نمایش نوار آمار (تعداد سوالات و دسته‌ها)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1681
+msgid "نمایش نوار آمار ۴ ستونه پروژه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:644
+msgid "نمایش نوار اعلان بالای سایت"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:660
+msgid "نمایش نوار اعلان در صفحات کوچک موبایل"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1741
+msgid "نمایش نوار دسته‌بندی‌های وبلاگ"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1881
+msgid "نمایش نوار زیردسته‌ها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1709
+msgid "نمایش نوار فیلترها و جستجوی پروژه‌ها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:491
+msgid "نمایش هاله‌های نوری شناور (Ambient Glow Blobs)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3107
+msgid "نمایش و چیدمان بخش‌های فوتر"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1680
+msgid "نمایش ویدیوی مستند پروژه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1075
+msgid "نمایش پس‌زمینه تیره نیمه‌شفاف پشت مگامنو هنگام باز شدن"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:967
+msgid "نمایش کادر جستجو در بالای کشوی موبایل"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1657
+msgid "نمایش کارت تضمین‌ها (Bento Dock) در سایدبار محصول"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2108
+msgid "نمایش کد محصول (SKU) روی کارت"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1682
+msgid "نمایش گالری تصاویر پروژه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2608
+msgid "نمایش گرافیک و عدد ۴۰۴"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1909
+msgid "نمایش یا عدم نمایش برچسب تعداد محصولات موجود و آماده تحویل در بالای بخش هیرو فروشگاه و دسته‌بندی‌ها."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3089
+msgid "نمایش ۳ کارت اطلاعات تماس (تلفن، ایمیل، ساعات کاری)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3130
+msgid "نمایش"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2334
+msgid "نوار آمار پایین هیرو (۴ ستون)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:640
+msgid "نوار اعلان بالایی (Top Bar)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1484
+msgid "نورپردازی خیابان و بلوار"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1483
+msgid "نورپردازی میادین شهری"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1487
+msgid "نورپردازی نمای ابنیه و ساختمان"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1485
+msgid "نورپردازی پل و تقاطع‌ها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2473
+msgid "نوع همکاری"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1013
+msgid "هاور موس + کلیک (پیش‌فرض)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:799
+msgid "هدایت به برگه حساب کاربری (/my-account/)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1024
+msgid "هدایت به لینک صفحه والد (مگامنو با هاور باز شود)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1876
+msgid "هدر و بنر بالای دسته‌بندی محصولات (Category Header)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:635
+msgid "هدر و ناوبری"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1003
+msgid "همگام‌سازی خودکار با منوی اصلی دسکتاپ (پیشنهادی)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:620
+msgid "هم‌عرض‌سازی اعداد در قیمت‌ها، جداول و آمارها (tabular-nums)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:469
+msgid "هویت برند و لوگو"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3117
+msgid "هویت برند، معرفی و نشان‌های فوتر"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2472
+msgid "واحد سازمانی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1219
+msgid "والواشر خطی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1343
+msgid "والواشر و لینیرلایت"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:324
+msgid "وزن تیترها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:578
+msgid "وزن قلم (Weight)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:360
+msgid "وزن متن دکمه‌ها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:346
+msgid "وزن منوی ناوبری"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:296
+msgid "وزن پیش‌فرض متن بدنه"
+msgstr ""
+
+#: woocommerce/archive-product.php:670
+msgid "وضعیت خرید"
+msgstr ""
+
+#: woocommerce/archive-product.php:663
+msgid "ولتاژ"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1226
+msgid "ویدیو تیزر اصلی هیرو (MP4 / WebM)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1247
+msgid "ویدیوی اختصاصی این صحنه (اختیاری - MP4/WebM)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1227
+msgid "ویدیوی اصلی پس‌زمینه هیرو را از کتابخانه رسانه انتخاب کنید یا آدرس مستقیم وارد نمایید."
+msgstr ""
+
+#: inc/Admin/FieldRenderer.php:583 inc/Admin/FieldRenderer.php:594
+msgid "ویرایش در وردپرس"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1395
+msgid "پاراگراف اول داستان"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2703
+msgid "پاراگراف اول معرفی (HTML مجاز)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1396
+msgid "پاراگراف دوم داستان"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2704
+msgid "پاراگراف دوم معرفی"
+msgstr ""
+
+#: woocommerce/archive-product.php:1068
+msgid "پاسخ به پرتکرارترین پرسش‌های فنی، شرایط استعلام و ضمانت کارخانه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3079
+msgid "پاسخ کامل"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:510
+msgid "پالت دلخواه (اعمال رنگ‌های انتخابی زیر)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:507
+msgid "پالت رسمی عرفان صنعت (سبز زمردی + طلایی)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:503
+msgid "پالت رنگی آماده هویت برند"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:647
+msgid "پالت رنگی نوار اعلان"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:509
+msgid "پالت فیروزه‌ای دانش‌بنیان (Teal + کهربایی)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:508
+msgid "پالت مهندسی سرمه‌ای صنعتی (Navy + طلایی)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:837
+msgid "پالت: رنگ آیکن تلفن دکمه CTA"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:831
+msgid "پالت: رنگ متن دکمه CTA"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:825
+msgid "پالت: رنگ پس‌زمینه دکمه CTA"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3237
+msgid "پاکسازی تگ‌های غیرضروری هدر (Clean Head)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3218
+msgid "پایان"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1575
+msgid "پخش خودکار در حالت اسکرول افقی / کاروسل"
+msgstr ""
+
+#: woocommerce/archive-product.php:668
+msgid "پربازدیدترین"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1561
+msgid "پربحث‌ترین مقالات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2033
+msgid "پرفروش‌ترین"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2429
+msgid "پست الکترونیکی سازمانی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:517
+msgid "پس‌زمینه اصلی سایت (Surface)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:518
+msgid "پس‌زمینه کارت‌ها و باکس‌ها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2359
+msgid "پشتیبانی فنی و مهندسی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3265
+msgid "پشتیبان‌گیری و انتقال تنظیمات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3216
+msgid "پنجشنبه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:682
+msgid "پنل کاربری و سفارشات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1295
+msgid "پوینت لایت و پردازنده (CPU)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:237
+msgid "پوینت لایت پیکسل LED (IP68)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1218 inc/Admin/OptionsSchema.php:1315
+msgid "پوینت لایت پیکسل"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1970
+msgid "پیشوند قیمت کوتاه‌شده محصولات متغیر"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3245
+msgid "پیش‌بارگذاری تصویر بنر صفحه اصلی (Preload LCP Hero)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3244
+msgid "پیش‌بارگذاری فونت‌های اصلی وزیرمتن (Preload WOFF2)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:625
+msgid "پیش‌بارگذاری هم‌زمان زیرمجموعه لاتین و اعداد (در صورت فعال بودن Preload)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2029
+msgid "پیش‌فرض کارخانه"
+msgstr ""
+
+#: woocommerce/archive-product.php:668
+msgid "پیش‌فرض"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2595
+msgid "پیش‌نمایش دقیق نورپردازی ساختمان‌ها، بلوارها و میادین پیش از اجرا با نرم‌افزارهای تخصصی مهندسی نور."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2518
+msgid "پیگیری فوری و صدور مجوز تعویض با ارائه شماره فاکتور رسمی یا کد رهگیری کالا."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:706
+msgid "چسبان دائمی در بالای صفحه (Fixed)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:707
+msgid "چسبان هوشمند (پنهان با اسکرول پایین، ظاهر با اسکرول بالا)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1108
+msgid "چندبازشونده همزمان"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1714
+msgid "چهار ستونه (متراکم)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3216
+msgid "چهارشنبه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2062
+msgid "چیدمان آرشیو، سایدبار و اجزای کارت محصول"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3057
+msgid "چیدمان بخش پرسش و پاسخ‌ها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1140
+msgid "چیدمان سکشن‌ها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1762
+msgid "چیدمان نمایش مقالات در آرشیو وبلاگ و دسته‌بندی‌ها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1149
+msgid "چیدمان و اولویت سکشن‌های صفحه اصلی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:759
+msgid "چیدمان و دکمه‌های اکشن هدر (Actions & Buttons)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2448
+msgid "چیدمان، ترتیب نمایش و فعال/غیرفعال‌سازی سکشن‌های برگه استخدام"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2306
+msgid "چیدمان، ترتیب نمایش و فعال/غیرفعال‌سازی سکشن‌های برگه تماس با ما"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2569
+msgid "چیدمان، ترتیب نمایش و فعال/غیرفعال‌سازی سکشن‌های برگه خدمات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2974
+msgid "چیدمان، ترتیب نمایش و فعال/غیرفعال‌سازی سکشن‌های برگه سوالات متداول"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2489
+msgid "چیدمان، ترتیب نمایش و فعال/غیرفعال‌سازی سکشن‌های برگه گارانتی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2530
+msgid "چیدمان، ترتیب نمایش و فعال/غیرفعال‌سازی سکشن‌های لندینگ آریا"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2639
+msgid "چینش، ترتیب و نمایش سکشن‌های درباره ما"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2970
+msgid "چینش، ترتیب و نمایش سکشن‌های سوالات متداول"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2796
+msgid "چینش، ترتیب و نمایش سکشن‌های مجوزها و افتخارات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:868
+msgid "کادر باز درون هدر (Inline Expandable Input)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2557
+msgid "کارت RFID و ریموت کدینگ"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2707
+msgid "کارت‌های آمار زیر بخش معرفی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2753
+msgid "کارت‌های اصول بنیادین"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1285
+msgid "کارت‌های دسته‌بندی محصولات زیر هیرو (ویترین ۷‌گانه)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2509
+msgid "کارت‌های راهنمای گارانتی و خدمات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3014
+msgid "کارت‌های سفارشی زیر"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2349
+msgid "کارت‌های مزایا و تضمین‌های بالای صفحه تماس"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3019
+msgid "کارت‌های موضوعی دسترسی سریع"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1286
+msgid "کارت‌های میانبر دسته‌بندی‌های شاخص محصولات در زیر اسلایدر هیرو."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2550
+msgid "کارت‌های ویژگی‌های فنی آریا"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2478
+msgid "کارشناس فروش و ارتباط با شهرداری‌ها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2477
+msgid "کارشناس فنی و مونتاژ الکترونیک"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2047
+msgid "کالاهای موجود همیشه بالاتر از محصولات ناموجود نمایش داده می‌شوند."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2040
+msgid "کالاهای ناموجود به‌طور خودکار از لیست صفحه فروشگاه و دسته‌بندی‌ها حذف می‌شوند."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:752
+msgid "کاملاً بدون خط و بدون سایه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:729
+msgid "کامپکت و فشرده (ارتفاع کمتر)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:533
+msgid "کتابخانه و آپلود فونت‌ها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2859
+msgid "کد / شماره گواهی"
+msgstr ""
+
+#: woocommerce/archive-product.php:462
+msgid "کد GS1 و سامانه ستاد"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2438
+msgid "کد آی‌فریم نقشه تعاملی (گوگل مپ / نشان / بلد)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:207
+msgid "کد بین‌المللی GS1"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1607
+msgid "کد پستی کارخانه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3249
+msgid "کدهای سفارشی CSS و جاوااسکریپت"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3250
+msgid "کدهای مورد نیاز برای گوگل آنالیتیکس، تگ منیجر یا استایل‌های اختصاصی."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:879
+msgid "کل وب‌سایت (محصولات + پروژه‌ها + مقالات)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:430
+msgid "کل پیشخوان وردپرس (منوها، نوار بالا و تنظیمات)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:566
+msgid "کلاس یا سلکتور CSS (مثلاً .my-title, #box h2)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:899
+msgid "کلمات را در هر سطر جداگانه یا با کاما (، یا ,) وارد کنید. با کلیک کاربر روی هر کلمه، جستجوی آن به صورت زنده انجام می‌شود."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:898
+msgid "کلمات کلیدی جستجوهای پرطرفدار"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2064
+msgid "کنترل تعداد ستون‌ها، موقعیت سایدبار، نمایش اجزای کارت محصول و بخش‌های پایینی فروشگاه."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:908
+msgid "کنترل مگامنوی کاتالوگ محصولات، مگامنوی تفکیک پروژه‌ها و نشان‌های متحرک منو."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:604
+msgid "کنترل نحوه نمایش حروف هنگام لود صفحه (FOUT/FOIT)، هم‌عرض‌سازی اعداد و پیش‌بارگذاری هوشمند فونت‌های فعال."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:642
+msgid "کنترل کامل نوار اطلاع‌رسانی بالای هدر، بج برجسته، پیوندهای اقدام و سازمانی."
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1963
+msgid "کوتاه کردن قیمت بازه‌ای محصولات متغیر"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3041
+msgid "گارانتی تعمیر و تعویض، مشاوره پیش از نصب و آموزش کاربری"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2357
+msgid "گارانتی ۲۴ ماهه طلایی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:680
+msgid "گارانتی ۲۴ ماهه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:817
+msgid "گرادیانت سبز زمردی برجسته"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2032 woocommerce/archive-product.php:668
+msgid "گران‌ترین"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1472
+msgid "گره‌های شبکه — مناسب پل و تقاطع"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1529 inc/Admin/OptionsSchema.php:1765
+msgid "گرید کارت‌ها (استاندارد)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2888
+msgid "گواهی آزمون درجه حفاظت نفوذپذیری IP67 و IP68"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2915
+msgid "گواهی ثبت طرح صنعتی قاب نگهدارنده ضدسرقت پیکسل (PLT)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2870
+msgid "گواهی شرکت دانش‌بنیان (معاونت علمی و فناوری ریاست جمهوری)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2897
+msgid "گواهی عضویت و کدگذاری بین‌المللی کالا (GS1 / ایران‌کد)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2879
+msgid "گواهینامه بین‌المللی سیستم مدیریت کیفیت ISO 9001:2015"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3216
+msgid "یکشنبه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1152
+msgid "۱. اسلایدر و بنر هیرو اصلی معرفی برند"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2533
+msgid "۱. بخش هیرو، تصویر محصول و دکمه‌های سفارش"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2309
+msgid "۱. بخش هیرو، دکمه‌های تماس و نوار آمار"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2804
+msgid "۱. بنر هیرو و تیتر صفحه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2978
+msgid "۱. بنر هیرو، آمار و جستجوی زنده"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2647
+msgid "۱. بنر هیرو، تصویر کارخانه و آمارهای کلیدی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2821
+msgid "۱. سکشن هیرو صفحه مجوزها (Hero)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2664
+msgid "۱. سکشن هیرو و آمارهای کلیدی (Hero)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2993
+msgid "۱. سکشن هیرو و جستجوی زنده (Hero)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1197
+msgid "۱. محتوای سکشن هیرو (Hero)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2492
+msgid "۱. هدر و عنوان شرایط گارانتی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2451
+msgid "۱. هدر و مزایای همکاری"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2572
+msgid "۱. هدر و معرفی خدمات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1161
+msgid "۱۰. استانداردهای کیفیت و آب‌بندی IP68"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1493
+msgid "۱۰. محتوای استانداردهای کیفیت و آب‌بندی (Standards)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1501
+msgid "۱۱. محتوای گارانتی و شبکه خدمات سراسری (Warranty & Support)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1162
+msgid "۱۱. پشتیبانی فنی و گارانتی تعویض ۲۴ ماهه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2017
+msgid "۱۲ محصول"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1510
+msgid "۱۲. محتوای مشتریان و کارفرمایان (Clients)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1163
+msgid "۱۲. مشتریان، شهرداری‌ها و سازمان‌های همکار"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1518
+msgid "۱۳. محتوای پیش‌نمایش وبلاگ (Blog Preview)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1164
+msgid "۱۳. مقالات تخصصی و اخبار نورپردازی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1165
+msgid "۱۴. بنر فراخوان اقدام و فرم استعلام سریع"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1590
+msgid "۱۴. محتوای فراخوان اقدام و استعلام سریع (Contact CTA)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2018
+msgid "۱۵ محصول"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1601
+msgid "۱۵. محتوای اطلاعات تماس و شعب (Branches Info)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1166
+msgid "۱۵. نشانی کارخانه، دفتر مرکزی و اطلاعات تماس"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2019
+msgid "۱۸ محصول"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1541 inc/Admin/OptionsSchema.php:1776
+msgid "۲ ستون"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1058
+msgid "۲ ستونه (استاندارد)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2071
+msgid "۲ ستونه (بزرگ)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2493
+msgid "۲. باکس ضوابط رسمی گارانتی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1153
+msgid "۲. تب‌های فیلتر پروژه‌های نوری"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2696
+msgid "۲. سکشن معرفی، تاریخچه و آمار کارخانه (Overview)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2452
+msgid "۲. فهرست موقعیت‌های شغلی باز"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1367
+msgid "۲. محتوای فیلتر و گالری پروژه‌ها (Projects Filter)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2648
+msgid "۲. معرفی، تاریخچه و کارت‌های آمار کارخانه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3006
+msgid "۲. نوار کارت‌های موضوعی و دسترسی سریع (Highlights)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2979
+msgid "۲. نوار کارت‌های موضوعی و دسترسی سریع"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2829
+msgid "۲. نوار ۴ تاییدیه کلیدی (Highlights)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2805
+msgid "۲. نوار ۴ تاییدیه کلیدی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2573
+msgid "۲. کارت‌های خدمات مهندسی و اجرایی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2310
+msgid "۲. کارت‌های مزایا و تضمین‌های بالای صفحه تماس"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2534
+msgid "۲. کارت‌های ویژگی‌های فنی درب‌بازکن آریا"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2516 inc/Admin/OptionsSchema.php:2559
+msgid "۲۴ ماه گارانتی تعویض طلایی"
+msgstr ""
+
+#: woocommerce/archive-product.php:232
+msgid "۲۴ ماه گارانتی تعویض"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2020
+msgid "۲۴ محصول"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1542 inc/Admin/OptionsSchema.php:1777
+msgid "۳ ستون"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2072
+msgid "۳ ستونه (استاندارد)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1059
+msgid "۳ ستونه (متراکم)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2574
+msgid "۳. باکس فراخوان مشاوره مهندسی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2723
+msgid "۳. سکشن گواهینامه ISO 9001:2015 (ISO)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2453
+msgid "۳. فرم ارسال رزومه و درخواست همکاری"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2980
+msgid "۳. فهرست پرسش و پاسخ‌ها و فیلتر دسته‌بندی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3053
+msgid "۳. فهرست پرسش و پاسخ‌ها و فیلترها (Accordions)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1375
+msgid "۳. محتوای المان‌های شهری و خورشیدنما (Projects Grid)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2849
+msgid "۳. کارت‌ها و تصاویر مجوزها و افتخارات (Grid)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2494
+msgid "۳. کارت‌های شرایط تعویض و پشتیبانی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1154
+msgid "۳. گرید پروژه‌های شاخص اجراشده در کلان‌شهرها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2806
+msgid "۳. گرید کارت‌ها و تصاویر مجوزها و افتخارات"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2649
+msgid "۳. گواهینامه بین‌المللی ISO 9001:2015"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2311
+msgid "۳. ۴ کارت راه‌های ارتباطی (تلفن، ایمیل، ساعات کاری، آدرس)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1543 inc/Admin/OptionsSchema.php:1778
+msgid "۴ ستون"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2073
+msgid "۴ ستونه (متراکم)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2650
+msgid "۴. اصول بنیادین عرفان صنعت و بنر پروژه‌ها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2981
+msgid "۴. باکس فراخوان مشاوره و اطلاعات تماس"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:3086
+msgid "۴. باکس فراخوان مشاوره و تماس (CTA)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2495
+msgid "۴. باکس فراخوان و تماس واحد گارانتی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2925
+msgid "۴. باکس ویژه مناقصات و سامانه ستاد (Tenders)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2807
+msgid "۴. باکس ویژه مناقصات و سامانه ستاد"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2748
+msgid "۴. سکشن اصول بنیادین و بنر پروژه‌ها (Principles)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2312
+msgid "۴. فرم مشاوره رایگان، تصویر کارخانه و باکس طراحی روشنایی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1391
+msgid "۴. محتوای داستان برند و کارخانه (About Intro)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1155
+msgid "۴. معرفی ۲۵ سال سابقه و کارخانه عرفان صنعت"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2517
+msgid "۵ سال خدمات پس از فروش"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2774 inc/Admin/OptionsSchema.php:2951
+msgid "۵. سکشن فراخوان مشاوره و تماس (CTA)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2808
+msgid "۵. فراخوان مشاوره و اطلاعات تماس"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2651
+msgid "۵. فراخوان مشاوره، استعلام و اطلاعات تماس"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1401
+msgid "۵. محتوای ویژگی‌ها و مزایای رقابتی (Features)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1156
+msgid "۵. ویژگی‌های متمایز و استانداردهای بومی‌سازی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2313
+msgid "۵. کارشناسان و تیم مهندسی فروش (کارت‌های پرسنلی)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2015
+msgid "۶ محصول"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1157
+msgid "۶. تایم‌لاین دستاوردها و تاریخچه صنعتی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1409
+msgid "۶. محتوای تاریخچه و تایم‌لاین دستاوردها (Timeline)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2314
+msgid "۶. نقشه تعاملی موقعیت کارخانه"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1417
+msgid "۷. محتوای ویترین محصولات پرچمدار (Featured Products)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1158
+msgid "۷. ویترین منتخب محصولات پرچمدار"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1435
+msgid "۸. محتوای کاتالوگ جامع محصولات (Products Catalog)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1159
+msgid "۸. کاتالوگ جامع محصولات و دسته‌بندی‌ها"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:2016
+msgid "۹ محصول (پیشنهادی)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1160
+msgid "۹. خدمات تخصصی نورپردازی معابر و میادین"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:1451
+msgid "۹. محتوای خدمات تخصصی نورپردازی (Services)"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:779
+msgid "☎ دکمه تماس مستقیم تلفنی"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:776
+msgid "👤 دکمه ورود و حساب کاربری"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:778
+msgid "📞 دکمه مشاوره مهندسی و استعلام"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:775
+msgid "🔍 کادر یا دکمه جستجوی زنده"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:777
+msgid "🛒 آیکون سبد خرید و نشانگر اقلام"
 msgstr ""

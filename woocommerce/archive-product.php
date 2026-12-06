@@ -34,8 +34,8 @@ $currentTerm   = $isTaxCategory ? get_queried_object() : null;
 $currentTermId = ($currentTerm && isset($currentTerm->term_id)) ? (int) $currentTerm->term_id : 0;
 
 // Shop / Archive Titles
-$customTitle = function_exists('es_opt') ? es_opt('shop_archive_title', '') : '';
-$customDesc  = function_exists('es_opt') ? es_opt('shop_archive_desc', '') : '';
+$customTitle = function_exists('es_opt') ? es_opt('shop_archive_title') : 'فروشگاه تجهیزات نورپردازی شهری و صنعتی';
+$customDesc  = function_exists('es_opt') ? es_opt('shop_archive_desc') : 'خرید آنلاین انواع ریسه ال‌ای‌دی، پوینت لایت، درختان نوری و کنترلرهای صنعتی با ارسال به سراسر کشور.';
 
 $pageTitle = '';
 $pageDesc  = '';
@@ -54,7 +54,7 @@ if ($isTaxCategory && $currentTerm) {
 if (empty($pageTitle)) {
     $pageTitle = 'فروشگاه محصولات';
 }
-if (empty($pageDesc)) {
+if (empty($pageDesc) && !$isTaxCategory) {
     $pageDesc = 'مجموعه‌ای کامل از تجهیزات نورپردازی پیشرفته؛ از پوینت لایت پیکسل، ریسه‌های بلوطی، فندقی و سوزنی IP68 تا درختان نوری هوشمند، خورشیدنماها و باکس کنترل مرکزی';
 }
 
@@ -110,13 +110,8 @@ if ($isTaxCategory && $currentTermId) {
     ]);
 }
 
-// Product count
-$productCount = 0;
-if ($isTaxCategory && $currentTerm) {
-    $productCount = (int) $currentTerm->count;
-} else {
-    $productCount = (int) ($GLOBALS['wp_query']->found_posts ?? 0);
-}
+// Use the result count so filtered category pages show the matching total.
+$productCount = (int) ($GLOBALS['wp_query']->found_posts ?? 0);
 
 // Contact Info (WIR-02: wired to the real schema keys, not non-existent ones)
 $contactPhone      = function_exists('es_opt') ? (es_opt('phone_factory', '') ?: '۰۳۱-۹۱۰۹۱۰۱۱') : '۰۳۱-۹۱۰۹۱۰۱۱';
@@ -228,14 +223,14 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
             $heroBackTarget = __('فروشگاه محصولات', 'erfansanat');
         }
     }
-    $ipSpecText     = (function_exists('es_opt') ? trim((string) es_opt('badge_ip68_text', '')) : '') ?: __('استاندارد عایق IP68', 'erfansanat');
-    $warrantySpec   = (function_exists('es_opt') ? trim((string) es_opt('badge_warranty_text', '')) : '') ?: __('۲۴ ماه گارانتی تعویض', 'erfansanat');
-    $inquiryBtnText = (function_exists('es_opt') ? trim((string) es_opt('shop_inquiry_btn_text', '')) : '') ?: __('استعلام قیمت', 'erfansanat');
+    $ipSpecText     = (function_exists('es_opt') ? trim((string) es_opt('badge_ip68_text')) : '') ?: __('استاندارد عایق IP68', 'erfansanat');
+    $warrantySpec   = (function_exists('es_opt') ? trim((string) es_opt('badge_warranty_text')) : '') ?: __('۲۴ ماه گارانتی تعویض', 'erfansanat');
+    $inquiryBtnText = (function_exists('es_opt') ? trim((string) es_opt('shop_inquiry_btn_text')) : '') ?: __('استعلام قیمت', 'erfansanat');
     $frameCaption   = $isTaxCategory ? ('مجموعه محصولات ' . $pageTitle) : __('تجهیزات نصب‌شده در پروژه‌های شهری', 'erfansanat');
 
     // Catalog Download Button Options (Admin Theme Options)
     $showCatalogBtn = !function_exists('es_is_on') || es_is_on('shop_show_catalog_btn', true);
-    $catalogBtnText = (function_exists('es_opt') ? trim((string) es_opt('shop_catalog_btn_text', '')) : '') ?: __('دانلود کاتالوگ', 'erfansanat');
+    $catalogBtnText = (function_exists('es_opt') ? trim((string) es_opt('shop_catalog_btn_text')) : '') ?: __('دانلود کاتالوگ', 'erfansanat');
     $catalogRawUrl  = function_exists('es_opt') ? trim((string) es_opt('shop_catalog_file_url', '')) : '';
     if ($catalogRawUrl === '' && function_exists('es_opt')) {
         $catalogRawUrl = trim((string) es_opt('catalog_file_url', ''));
@@ -635,10 +630,48 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
         data-products-archive="true"
         data-filters-ready="true"
         data-archive-category="<?php echo ($isTaxCategory && $currentTerm) ? esc_attr((string) $currentTerm->slug) : ''; ?>"
+        data-shop-filter-url="<?php echo esc_url($isTaxCategory && $currentTerm && !is_wp_error(get_term_link($currentTerm)) ? get_term_link($currentTerm) : wc_get_page_permalink('shop')); ?>"
         data-per-page="<?php echo (int) $shopPerPage; ?>"
         data-slider-max="<?php echo (int) $sliderMaxPrice; ?>"
         data-total-count="<?php echo (int) $productCount; ?>"
     >
+        <?php
+        $shopFilterUrl = $isTaxCategory && $currentTerm ? get_term_link($currentTerm) : wc_get_page_permalink('shop');
+        $shopFilterUrl = is_wp_error($shopFilterUrl) ? wc_get_page_permalink('shop') : $shopFilterUrl;
+        $shopFilterValue = static fn(string $key, string $default = ''): string => isset($_GET[$key]) && is_scalar($_GET[$key]) ? sanitize_text_field(wp_unslash((string) $_GET[$key])) : $default;
+        ?>
+        <?php if ($isTaxCategory || is_shop()) : ?>
+        <noscript>
+            <form id="es-shop-filter-form" method="get" data-shop-filter-form action="<?php echo esc_url($shopFilterUrl); ?>#archive" class="mb-5 flex flex-wrap items-end gap-3">
+                <?php foreach ((array) wp_parse_url($shopFilterUrl, PHP_URL_QUERY) as $queryString) : ?>
+                    <?php parse_str($queryString, $routingArgs); ?>
+                    <?php foreach ($routingArgs as $key => $value) : ?>
+                        <?php if (is_scalar($value)) : ?><input type="hidden" name="<?php echo esc_attr($key); ?>" value="<?php echo esc_attr((string) $value); ?>" /><?php endif; ?>
+                    <?php endforeach; ?>
+                <?php endforeach; ?>
+                <label><?php esc_html_e('جست‌وجوی محصول', 'erfansanat'); ?> <input type="search" name="es_q" value="<?php echo esc_attr($shopFilterValue('es_q')); ?>" /></label>
+                <label><?php esc_html_e('سقف قیمت', 'erfansanat'); ?> <input type="number" min="0" name="max_price" value="<?php echo esc_attr($shopFilterValue('max_price')); ?>" /></label>
+                <label><?php esc_html_e('درجه حفاظت', 'erfansanat'); ?> <select name="ip">
+                    <option value=""><?php esc_html_e('همه', 'erfansanat'); ?></option>
+                    <?php foreach (['IP68', 'IP67', 'IP65', 'IP44'] as $value) : ?><option value="<?php echo esc_attr($value); ?>" <?php selected(strtoupper($shopFilterValue('ip')), $value); ?>><?php echo esc_html($value); ?></option><?php endforeach; ?>
+                </select></label>
+                <label><?php esc_html_e('ولتاژ', 'erfansanat'); ?> <select name="voltage">
+                    <option value=""><?php esc_html_e('همه', 'erfansanat'); ?></option>
+                    <?php foreach (['24V', '12V', '220V'] as $value) : ?><option value="<?php echo esc_attr($value); ?>" <?php selected(strtoupper($shopFilterValue('voltage')), $value); ?>><?php echo esc_html($value); ?></option><?php endforeach; ?>
+                </select></label>
+                <label><?php esc_html_e('مرتب‌سازی', 'erfansanat'); ?> <select name="es_sort">
+                    <?php foreach (['' => __('پیش‌فرض', 'erfansanat'), 'popular' => __('پربازدیدترین', 'erfansanat'), 'rating' => __('بالاترین امتیاز', 'erfansanat'), 'price-asc' => __('ارزان‌ترین', 'erfansanat'), 'price-desc' => __('گران‌ترین', 'erfansanat')] as $value => $label) : ?><option value="<?php echo esc_attr($value); ?>" <?php selected($shopFilterValue('es_sort'), $value); ?>><?php echo esc_html($label); ?></option><?php endforeach; ?>
+                </select></label>
+                <label><?php esc_html_e('وضعیت خرید', 'erfansanat'); ?> <select name="purchase_mode">
+                    <option value=""><?php esc_html_e('همه', 'erfansanat'); ?></option>
+                    <option value="online" <?php selected($shopFilterValue('purchase_mode'), 'online'); ?>><?php esc_html_e('خرید آنلاین', 'erfansanat'); ?></option>
+                    <option value="inquiry" <?php selected($shopFilterValue('purchase_mode'), 'inquiry'); ?>><?php esc_html_e('استعلامی', 'erfansanat'); ?></option>
+                </select></label>
+                <button type="submit" class="rounded-lg bg-emerald-700 px-3 py-1.5 text-white"><?php esc_html_e('اعمال فیلترها', 'erfansanat'); ?></button>
+            </form>
+        </noscript>
+        <?php endif; ?>
+
         <div class="grid items-start gap-8 lg:grid-cols-12">
 
             <?php if ($shopSidebarMode !== 'hidden') : ?>
@@ -909,7 +942,9 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                     ?>
 
                 <?php else : ?>
-                    <div class="py-6 sm:py-10">
+                    <div class="hidden grid gap-6 <?php echo esc_attr($gridColsClass); ?>" data-product-grid="true"></div>
+                    <div class="hidden mt-12 flex justify-center" data-products-pagination="true" data-per-page="<?php echo (int) $shopPerPage; ?>"></div>
+                    <div class="py-6 sm:py-10" data-product-empty="true">
                         <div class="mx-auto max-w-xl rounded-3xl border border-slate-200/90 bg-white p-8 text-center shadow-xs sm:p-12 relative overflow-hidden">
                             <?php
                             /**
@@ -950,7 +985,8 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
         <!-- Section 2 Bottom: SEO Guide Article & FAQs (only on page 1 to avoid paginated duplicate content) -->
         <?php if (!is_paged()) : ?>
         <div class="mt-16 lg:mt-20">
-            <?php if ($isTaxCategory && !empty($pageDesc)) : ?>
+            <?php if ($isTaxCategory) : ?>
+                <?php if (!empty($pageDesc)) : ?>
                 <!-- Category SEO Technical Guide (Collapsible & SEO-Friendly) -->
                 <div class="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs sm:p-8 es-cat-description-card" data-category-desc="true">
                     <div class="mb-6 flex flex-col gap-4 border-b border-slate-100 pb-5 sm:flex-row sm:items-center sm:justify-between">
@@ -986,6 +1022,8 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                         </div>
                     </div>
                 </div>
+
+                <?php endif; ?>
 
                 <!-- Category FAQ Accordion from Term Meta -->
                 <?php

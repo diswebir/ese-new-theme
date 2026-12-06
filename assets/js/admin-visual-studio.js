@@ -326,55 +326,91 @@
         /* ------------------------------------------------------------------
          * 4. Design Tokens Sheet & Tools Modal
          * ------------------------------------------------------------------ */
-        /* Focus management for overlays (ADM-30, ADM-46) */
+        /* Focus management & focus trap for overlays (ADM-30, ADM-46) */
         var lastFocused = null;
+        var OVERLAY_SELECTOR = '#es-vs-cmdk-modal, #es-vs-tools-modal, #es-vs-tokens-sheet';
+        var FOCUSABLE_SELECTOR = 'input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
+
+        function getActiveOverlay() {
+            var $open = $(OVERLAY_SELECTOR).filter('.is-open');
+            return $open.length ? $open.last() : $();
+        }
+
+        function getFocusableIn($container) {
+            return $container.find(FOCUSABLE_SELECTOR).filter(function() {
+                var el = this;
+                if (el.disabled || el.getAttribute('aria-hidden') === 'true') {
+                    return false;
+                }
+                if ($(el).closest('[aria-hidden="true"], .is-hidden, .es-repeater__template').length) {
+                    return false;
+                }
+                return $(el).is(':visible');
+            });
+        }
 
         function rememberFocus() {
-            lastFocused = document.activeElement;
+            if (getActiveOverlay().length) {
+                return;
+            }
+            if (document.activeElement && document.activeElement !== document.body) {
+                lastFocused = document.activeElement;
+            }
         }
 
         function focusFirstIn($container) {
-            var $focusable = $container.find('input, select, textarea, button, a[href], [tabindex]:not([tabindex="-1"])').filter(':visible').first();
+            var $focusable = getFocusableIn($container).first();
             if ($focusable.length) {
                 $focusable.trigger('focus');
             }
         }
 
         function restoreFocus() {
-            if (lastFocused && typeof lastFocused.focus === 'function') {
+            if (lastFocused && document.contains(lastFocused) && typeof lastFocused.focus === 'function') {
                 lastFocused.focus();
             }
             lastFocused = null;
         }
 
-        function closeOverlays() {
-            $('#es-vs-cmdk-modal, #es-vs-tools-modal, #es-vs-tokens-sheet')
+        function closeOverlays(shouldRestoreFocus) {
+            var restore = shouldRestoreFocus !== false;
+            $(OVERLAY_SELECTOR)
                 .removeClass('is-open')
                 .attr('aria-hidden', 'true');
-            restoreFocus();
+            if (restore) {
+                restoreFocus();
+            }
         }
 
         function openSheet(tabKey) {
             rememberFocus();
+            var wasOpen = $('#es-vs-tokens-sheet').hasClass('is-open');
+            $('#es-vs-cmdk-modal, #es-vs-tools-modal').removeClass('is-open').attr('aria-hidden', 'true');
             $('#es-vs-tokens-sheet').addClass('is-open').attr('aria-hidden', 'false');
-            focusFirstIn($('#es-vs-tokens-sheet'));
             if (tabKey) {
                 $('[data-vs-sheet-tab]').removeClass('is-active');
                 $('[data-vs-sheet-tab="' + tabKey + '"]').addClass('is-active');
                 $('[data-vs-sheet-pane]').removeClass('is-active');
                 $('[data-vs-sheet-pane="' + tabKey + '"]').addClass('is-active');
             }
+            if (!wasOpen) {
+                focusFirstIn($('#es-vs-tokens-sheet'));
+            }
         }
 
         function openToolsModal(tabKey) {
             rememberFocus();
+            var wasOpen = $('#es-vs-tools-modal').hasClass('is-open');
+            $('#es-vs-cmdk-modal, #es-vs-tokens-sheet').removeClass('is-open').attr('aria-hidden', 'true');
             $('#es-vs-tools-modal').addClass('is-open').attr('aria-hidden', 'false');
-            focusFirstIn($('#es-vs-tools-modal'));
             if (tabKey) {
                 $('[data-vs-tool-tab]').removeClass('is-active');
                 $('[data-vs-tool-tab="' + tabKey + '"]').addClass('is-active');
                 $('[data-vs-tool-pane]').removeClass('is-active');
                 $('[data-vs-tool-pane="' + tabKey + '"]').addClass('is-active');
+            }
+            if (!wasOpen) {
+                focusFirstIn($('#es-vs-tools-modal'));
             }
         }
 
@@ -441,12 +477,13 @@
                 $btn.append($('<span class="es-vs-cmdk-item__meta"></span>').text(item.meta));
                 (function(it) {
                     $btn.on('click', function() {
-                        $('#es-vs-cmdk-modal').removeClass('is-open');
+                        $('#es-vs-cmdk-modal').removeClass('is-open').attr('aria-hidden', 'true');
                         if (it.ctx === 'sheet') {
                             openSheet(it.target);
                         } else if (it.ctx === 'modal') {
                             openToolsModal(it.target);
                         } else if (it.target) {
+                            lastFocused = null;
                             var parts = String(it.target).split(':');
                             if (parts[0] === 'page' && parts[1]) {
                                 switchPage(parts[1]);
@@ -492,9 +529,33 @@
         });
 
         $(document).on('keydown', function(e) {
+            if (e.key === 'Tab') {
+                var $activeOverlay = getActiveOverlay();
+                if ($activeOverlay.length) {
+                    var $focusables = getFocusableIn($activeOverlay);
+                    if ($focusables.length) {
+                        var firstEl = $focusables.get(0);
+                        var lastEl = $focusables.get($focusables.length - 1);
+                        var activeEl = document.activeElement;
+                        if (e.shiftKey) {
+                            if (activeEl === firstEl || !$activeOverlay[0].contains(activeEl)) {
+                                e.preventDefault();
+                                lastEl.focus();
+                            }
+                        } else if (activeEl === lastEl || !$activeOverlay[0].contains(activeEl)) {
+                            e.preventDefault();
+                            firstEl.focus();
+                        }
+                    } else {
+                        e.preventDefault();
+                    }
+                }
+            }
             if (e.key === 'Escape') {
                 // ADM-30: Escape must reset aria-hidden too, not only the class.
-                closeOverlays();
+                if (getActiveOverlay().length) {
+                    closeOverlays(true);
+                }
             }
             if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.keyCode === 75)) {
                 e.preventDefault();

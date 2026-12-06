@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/css-fixtures.php';
 /**
  * Test: Mobile Hero Redesign & Stability (TDD)
  *
@@ -14,11 +15,11 @@
 
 $headerPath = dirname(__DIR__) . '/header.php';
 $heroPath   = dirname(__DIR__) . '/template-parts/home/section-hero.php';
-$cssPath    = dirname(__DIR__) . '/assets/css/woocommerce-custom.css';
+$cssPath    = es_test_storefront_css();
 
 $headerHtml = file_get_contents($headerPath);
 $heroHtml   = file_get_contents($heroPath);
-$cssContent = file_get_contents($cssPath);
+$cssContent = $cssPath;
 
 $passed = 0;
 $total = 6;

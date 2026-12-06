@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/css-fixtures.php';
 /**
  * Test: Product FAQ Answer Box Styling
  *
@@ -9,10 +10,10 @@
  */
 
 $templatePath = dirname(__DIR__) . '/template-parts/product/faq.php';
-$cssPath      = dirname(__DIR__) . '/assets/css/woocommerce-custom.css';
+$cssPath      = es_test_storefront_css();
 
 $templateContent = file_get_contents($templatePath);
-$cssContent      = file_get_contents($cssPath);
+$cssContent      = $cssPath;
 
 $passed = 0;
 $total = 4;

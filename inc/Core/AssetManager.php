@@ -167,32 +167,28 @@ class AssetManager {
             );
         }
 
-        // Enqueue custom WooCommerce / Projects styles & homepage theme customizations (scoped off blog/search)
+        // Keep WooCommerce-only styles off pages that only use shared components.
         $isProjects = is_post_type_archive('projects') || is_tax('project_type') || is_tax('city') || is_singular('projects');
         $isWc = (function_exists('is_woocommerce') && is_woocommerce())
              || (function_exists('is_product') && is_product())
              || (function_exists('is_cart') && is_cart())
              || (function_exists('is_checkout') && is_checkout())
-             || (function_exists('is_account_page') && is_account_page())
-             || $isProjects
-             || is_front_page();
-
+             || (function_exists('is_account_page') && is_account_page());
+        $styleDeps = ['erfansanat-styles'];
         if ($isWc) {
-            $wcCssAsset = $this->resolveAsset('assets/css/woocommerce-custom.css');
-
-            $wcStyleDeps = ['erfansanat-styles'];
-            foreach (['woocommerce-layout', 'woocommerce-smallscreen', 'woocommerce-general'] as $wcHandle) {
-                if (wp_style_is($wcHandle, 'enqueued') || wp_style_is($wcHandle, 'registered')) {
-                    $wcStyleDeps[] = $wcHandle;
+            foreach (['woocommerce-layout', 'woocommerce-smallscreen', 'woocommerce-general'] as $handle) {
+                if (wp_style_is($handle, 'enqueued') || wp_style_is($handle, 'registered')) {
+                    $styleDeps[] = $handle;
                 }
             }
-
-            wp_enqueue_style(
-                'erfansanat-woocommerce-custom',
-                $wcCssAsset['uri'],
-                $wcStyleDeps,
-                $wcCssAsset['ver']
-            );
+        }
+        if ($isWc || $isProjects || is_front_page() || is_home() || is_search() || is_archive() || is_singular('post')) {
+            $components = $this->resolveAsset('assets/css/theme-components.css');
+            wp_enqueue_style('erfansanat-components', $components['uri'], $styleDeps, $components['ver']);
+        }
+        if ($isWc) {
+            $wcCssAsset = $this->resolveAsset('assets/css/woocommerce-custom.css');
+            wp_enqueue_style('erfansanat-woocommerce-custom', $wcCssAsset['uri'], ['erfansanat-components'], $wcCssAsset['ver']);
         }
 
         // Enqueue dedicated guest My Account auth script conditionally
@@ -463,6 +459,19 @@ class AssetManager {
                 }
             } elseif (function_exists('es_asset')) {
                 $posterUrl = es_asset($videoPoster);
+                $normalizedPoster = ltrim(preg_replace('#^assets/#', '', trim($videoPoster)) ?? '', '/');
+                if (in_array($normalizedPoster, ['images/hero.webp', 'images/hero.jpg'], true)) {
+                    $variants = [];
+                    foreach ([640 => 'images/hero-640w.webp', 960 => 'images/hero.webp', 1280 => 'images/hero-1280w.webp'] as $w => $rel) {
+                        if (defined('ERFAN_SANAT_DIR') && is_file(ERFAN_SANAT_DIR . '/assets/' . $rel)) {
+                            $variants[] = es_asset($rel) . ' ' . $w . 'w';
+                        }
+                    }
+                    if (count($variants) >= 2) {
+                        $posterSrcset = implode(', ', $variants);
+                        $posterSizes  = '100vw';
+                    }
+                }
             }
             if ($posterUrl !== '') {
                 $attrs = 'rel="preload" as="image" href="' . esc_url($posterUrl) . '" fetchpriority="high"';

@@ -50,11 +50,11 @@ $check(
     'Contains dedicated animation styling for 404 visual centerpiece in external page-404.css'
 );
 
-// 5. Verify search form is removed
+// 5. Verify the recovery search works without JavaScript
 $check(
-    !str_contains($content, 'role="search"') && !str_contains($content, 'name="s"'),
+    str_contains($content, 'role="search"') && str_contains($content, 'method="get"') && str_contains($content, 'name="s"'),
     'GATE-5',
-    'Search form is completely removed from 404 page'
+    '404 provides a native GET search form'
 );
 
 // 6. Action buttons (Home + Catalog)

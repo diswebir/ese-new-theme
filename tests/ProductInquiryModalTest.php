@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/css-fixtures.php';
 /**
  * TDD Test Suite: Single Product Gated 2-Step Inquiry Modal Flow.
  */
@@ -27,7 +28,7 @@ $authModalContent   = file_get_contents($rootDir . '/template-parts/header/auth-
 $formHandlerContent = file_get_contents($rootDir . '/inc/Forms/FormHandler.php') ?: '';
 $subMgrContent      = file_get_contents($rootDir . '/inc/Admin/SubmissionsManager.php') ?: '';
 $jsContent          = file_get_contents($rootDir . '/assets/js/single-product.js') ?: '';
-$cssContent         = file_get_contents($rootDir . '/assets/css/woocommerce-custom.css') ?: '';
+$cssContent         = es_test_storefront_css() ?: '';
 
 echo "=== Running Product Inquiry Modal Tests ===\n\n";
 

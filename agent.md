@@ -10,7 +10,7 @@
 | :--- | :--- |
 | **نام قالب (Theme Name)** | `Erfan Sanat` |
 | **اسلاگ / پوشه قالب** | `ese-new-theme` |
-| **نسخه فعلی (Version)** | `2.6.3` (`ERFAN_SANAT_VERSION`) |
+| **نسخه فعلی (Version)** | `2.6.4` (`ERFAN_SANAT_VERSION`) |
 | **نوع قالب** | Classic Custom Theme (Zero-Bloat / Non-Block / بدون صفحه‌ساز) |
 | **نیم‌اسپیس PSR-4** | `ErfanSanat\Theme\` (مپ‌شده به پوشه `inc/`) |
 | **Text Domain** | `erfansanat` (فایل ترجمه: `languages/erfansanat.pot`) |

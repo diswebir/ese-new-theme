@@ -278,7 +278,7 @@ while (have_posts()) :
                 <?php if ($showContentTab) : ?>
                 <button type="button" role="tab" aria-selected="true" aria-controls="tab-panel-desc" data-prod-tab-btn="desc" class="es-pdp-tab-btn flex shrink-0 items-center gap-2 rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-[13px] font-extrabold transition-all cursor-pointer whitespace-nowrap bg-emerald-800 text-white shadow-sm" data-tab-target="desc">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-prod-tab-icon="true" class="h-4 w-4 text-white" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path><path d="M20 2v4"></path><path d="M22 4h-4"></path><circle cx="4" cy="20" r="2"></circle></svg>
-                    <span><?php echo esc_html(function_exists('es_opt') ? es_opt('spd_content_title', 'معرفی و کاربردها') : 'معرفی و کاربردها'); ?></span>
+                    <span><?php echo esc_html(function_exists('es_opt') ? es_opt('spd_content_title') : 'توضیحات و کاربردهای محصول'); ?></span>
                 </button>
                 <?php endif; ?>
 
@@ -500,7 +500,7 @@ while (have_posts()) :
                                 </div>
                                 <div class="mt-5 flex items-center gap-1.5 text-xs font-extrabold text-emerald-700">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>
-                                    <span><?php echo esc_html(function_exists('es_opt') ? (es_opt('pdf_catalog_text', '') ?: 'دریافت فایل کاتالوگ') : 'دریافت فایل کاتالوگ'); ?></span>
+                                    <span><?php echo esc_html(function_exists('es_opt') ? (es_opt('pdf_catalog_text') ?: 'دریافت فایل کاتالوگ') : 'دریافت فایل کاتالوگ'); ?></span>
                                 </div>
                             </a>
 
@@ -645,7 +645,7 @@ while (have_posts()) :
             <div class="mx-auto max-w-[1300px] px-5 lg:px-8">
                 <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
                     <div>
-                        <h2 class="text-xl font-extrabold text-slate-900 sm:text-2xl"><?php echo esc_html(function_exists('es_opt') ? es_opt('sp_related_title', 'محصولات مشابه و مکمل') : 'محصولات مشابه و مکمل'); ?></h2>
+                        <h2 class="text-xl font-extrabold text-slate-900 sm:text-2xl"><?php echo esc_html(function_exists('es_opt') ? es_opt('sp_related_title') : 'محصولات مرتبط و مشابه'); ?></h2>
                         <p class="mt-1 text-xs text-slate-500">پیشنهادات فنی مهندسی متناسب با پروژه شما</p>
                     </div>
                 </div>
@@ -672,7 +672,7 @@ while (have_posts()) :
     <?php do_action('woocommerce_after_single_product'); ?>
 
     <?php
-    if (is_user_logged_in()) {
+    if (is_user_logged_in() && (!function_exists('es_is_on') || es_is_on('spd_inquiry_modal_enabled', true))) {
         get_template_part('template-parts/product/inquiry-modal');
     }
     ?>

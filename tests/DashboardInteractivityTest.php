@@ -6,6 +6,7 @@
  */
 
 require_once __DIR__ . '/bootstrap.php';
+require_once __DIR__ . '/css-fixtures.php';
 
 echo "\n=================================================================\n";
 echo "  AUDIT: DASHBOARD METRIC INTERACTIVITY & CLEAN HOVER STYLING    \n";
@@ -26,8 +27,8 @@ $check = function(bool $cond, string $tag, string $desc) use (&$pass, &$fail) {
 
 $dashboardPath = dirname(__DIR__) . '/woocommerce/myaccount/dashboard.php';
 $content = file_exists($dashboardPath) ? file_get_contents($dashboardPath) : '';
-$wcCssPath = dirname(__DIR__) . '/assets/css/woocommerce-custom.css';
-$wcCss = file_exists($wcCssPath) ? file_get_contents($wcCssPath) : '';
+$wcCssPath = es_test_storefront_css();
+$wcCss = $wcCssPath;
 
 // 1. Metric card 1 (Orders) is a clickable link
 $m1Clickable = (bool) preg_match('/<a[^>]+ordersUrl[^>]+>.*?سفارش‌های خرید آنلاین/su', $content);

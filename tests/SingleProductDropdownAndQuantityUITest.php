@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/css-fixtures.php';
 /**
  * Test Suite: Single Product Attribute Dropdowns & Tactile Quantity Stepper UI
  */
@@ -23,12 +24,12 @@ echo "=================================================================\n\n";
 
 $themeDir = dirname(__DIR__);
 $qtyTemplateFile = $themeDir . '/woocommerce/global/quantity-input.php';
-$wooCssFile = $themeDir . '/assets/css/woocommerce-custom.css';
+$wooCssFile = es_test_storefront_css();
 $singleProductJsFile = $themeDir . '/assets/js/single-product.js';
 $themeOptionsFile = $themeDir . '/inc/Admin/ThemeOptions.php';
 $adminCssFile = $themeDir . '/assets/css/admin-options.css';
 
-$wooCssContent = file_exists($wooCssFile) ? file_get_contents($wooCssFile) : '';
+$wooCssContent = $wooCssFile;
 $singleProductJsContent = file_exists($singleProductJsFile) ? file_get_contents($singleProductJsFile) : '';
 $themeOptionsContent = file_exists($themeOptionsFile) ? file_get_contents($themeOptionsFile) : '';
 $adminCssContent = file_exists($adminCssFile) ? file_get_contents($adminCssFile) : '';

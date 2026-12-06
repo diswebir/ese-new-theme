@@ -21,8 +21,8 @@
 **Files:**
 - Create: `tests/ProductInquiryModalTest.php`
 
-- [ ] Write assertions checking `summary.php`, `inquiry-modal.php`, `single-product.php`, `site-header.php`, `auth-modal.php`, `FormHandler.php`, `SubmissionsManager.php`, `single-product.js`, and `woocommerce-custom.css`.
-- [ ] Run `php tests/ProductInquiryModalTest.php` and confirm it fails before implementation.
+- [x] Write assertions checking `summary.php`, `inquiry-modal.php`, `single-product.php`, `site-header.php`, `auth-modal.php`, `FormHandler.php`, `SubmissionsManager.php`, `single-product.js`, and `woocommerce-custom.css`.
+- [x] Run `php tests/ProductInquiryModalTest.php` and confirm it fails before implementation.
 
 ### Task 2: Inquiry Trigger & Auth Gate Wiring
 **Files:**
@@ -31,9 +31,9 @@
 - Modify: `template-parts/header/auth-modal.php`
 - Modify: `woocommerce/single-product.php`
 
-- [ ] Update inquiry CTA in `summary.php` to `<button type="button" data-ese-inquiry-trigger="true">` with login state and prefill data attributes.
-- [ ] Ensure `site-header.php` always renders `auth-modal.php` on single product pages for guests; preserve `_wp_http_referer` / `redirect_to` back to the product URL.
-- [ ] Render `template-parts/product/inquiry-modal.php` in `woocommerce/single-product.php` when `is_user_logged_in()`.
+- [x] Update inquiry CTA in `summary.php` to `<button type="button" data-ese-inquiry-trigger="true">` with login state and prefill data attributes.
+- [x] Ensure `site-header.php` always renders `auth-modal.php` on single product pages for guests; preserve `_wp_http_referer` / `redirect_to` back to the product URL.
+- [x] Render `template-parts/product/inquiry-modal.php` in `woocommerce/single-product.php` when `is_user_logged_in()`.
 
 ### Task 3: Two-Step Inquiry Modal UI, CSS, & JS State Machine
 **Files:**
@@ -41,18 +41,18 @@
 - Modify: `assets/css/woocommerce-custom.css`
 - Modify: `assets/js/single-product.js`
 
-- [ ] Build accessible RTL two-step modal markup with step progress indicator, Step 1 (name, phone, city, organization), Step 2 (page URL summary, inquiry type, quantity, notes), error banner, and success receipt card.
-- [ ] Style modal, stepper, validation errors, and transitions in `assets/css/woocommerce-custom.css`.
-- [ ] Wire open/close, Escape/backdrop handling, guest auth modal trigger + `sessionStorage` resume, Step 1 validation, Step 2 submit via `fetch` to `erfanSanatData.ajaxUrl` (`action=es_submit_inquiry`).
+- [x] Build accessible RTL two-step modal markup with step progress indicator, Step 1 (name, phone, city, organization), Step 2 (page URL summary, inquiry type, quantity, notes), error banner, and success receipt card.
+- [x] Style modal, stepper, validation errors, and transitions in `assets/css/woocommerce-custom.css`.
+- [x] Wire open/close, Escape/backdrop handling, guest auth modal trigger + `sessionStorage` resume, Step 1 validation, Step 2 submit via `fetch` to `erfanSanatData.ajaxUrl` (`action=es_submit_inquiry`).
 
 ### Task 4: Backend Inquiry Persistence, Security & Admin Display
 **Files:**
 - Modify: `inc/Forms/FormHandler.php`
 - Modify: `inc/Admin/SubmissionsManager.php`
 
-- [ ] Extend `FormHandler::handleInquirySubmit()` to enforce `is_user_logged_in()` when `inquiry_source === 'product_modal'`, sanitize `city`, `organization`, `quantity`, `inquiry_type`, `page_url`, `product_id`, persist `_es_*` meta, return tracking code, and include full details in notification email.
-- [ ] Update `SubmissionsManager.php` table row rendering to show city, inquiry type, and clickable page URL badge for product inquiries.
+- [x] Extend `FormHandler::handleInquirySubmit()` to enforce `is_user_logged_in()` when `inquiry_source === 'product_modal'`, sanitize `city`, `organization`, `quantity`, `inquiry_type`, `page_url`, `product_id`, persist `_es_*` meta, return tracking code, and include full details in notification email.
+- [x] Update `SubmissionsManager.php` table row rendering to show city, inquiry type, and clickable page URL badge for product inquiries.
 
 ### Task 5: Full Verification (TDD Green Phase & Syntax Checks)
-- [ ] Run `php -l` on all touched PHP files and `node --check assets/js/single-product.js`.
-- [ ] Run `php tests/ProductInquiryModalTest.php` and verify 100% pass.
+- [x] Run `php -l` on all touched PHP files and `node --check assets/js/single-product.js`.
+- [x] Run `php tests/ProductInquiryModalTest.php` and verify 100% pass.

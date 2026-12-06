@@ -31,7 +31,7 @@
 
 ---
 
-- [ ] **Step 1: کد فعلی empty state را شناسایی کن**
+- [x] **Step 1: کد فعلی empty state را شناسایی کن**
 
   در `archive-projects.php` خطوط ۵۱۷ تا ۵۵۵ را پیدا کن:
   ```php
@@ -41,7 +41,7 @@
   ```
   این کادر با `max-w-xl` و `mx-auto` فضا را پر نمی‌کند.
 
-- [ ] **Step 2: بلوک empty state جدید را بنویس**
+- [x] **Step 2: بلوک empty state جدید را بنویس**
 
   کد زیر را جایگزین کن — یک layout full-width با چند بخش:
 
@@ -152,11 +152,11 @@
   <?php endif; ?>
   ```
 
-- [ ] **Step 3: کد فعلی را پیدا و جایگزین کن**
+- [x] **Step 3: کد فعلی را پیدا و جایگزین کن**
 
   در `archive-projects.php` بلوک `else` فعلی از `<?php else : ?>` تا `<?php endif; ?>` (خطوط ۵۱۷–۵۵۵) را با کد Step 2 جایگزین کن.
 
-- [ ] **Step 4: بررسی بصری**
+- [x] **Step 4: بررسی بصری**
 
   مرورگر را باز کن و `http://ese-new-theme.test/project_type/light-tunnel/` را چک کن. تأیید کن که:
   - empty state کل عرض ستون محتوا را پر می‌کند
@@ -164,7 +164,7 @@
   - بخش شهرها نمایش دارد
   - دکمه‌ها کار می‌کنند (لینک به آرشیو کامل)
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
   ```bash
   git add archive-projects.php

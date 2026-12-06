@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/css-fixtures.php';
 /**
  * Master Verification Suite: All 28 Bugs Regression Test
  * Validates BUG-SEC-01 through BUG-UI-28 against strict acceptance criteria.
@@ -506,7 +507,7 @@ testGate(
 );
 
 // 42. BUG-UI-42: Category Hero Banner Dedicated CSS Card
-$wcCustomCssContent = file_get_contents($rootDir . '/assets/css/woocommerce-custom.css');
+$wcCustomCssContent = es_test_storefront_css();
 testGate('BUG-UI-42',
     str_contains($wcCustomCssContent, '.ese-cat-hero-card') &&
     str_contains($archiveCode, 'ese-cat-hero-card'),

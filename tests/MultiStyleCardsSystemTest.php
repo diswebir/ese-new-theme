@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/css-fixtures.php';
 /**
  * Test Suite: Multi-Style Product & Project Cards System
  *
@@ -307,7 +308,7 @@ class MultiStyleCardsSystemTest {
     }
 
     protected function testMsc04CssDefinesAll6CardStyles(): void {
-        $css = file_get_contents(dirname(__DIR__) . '/assets/css/woocommerce-custom.css');
+        $css = es_test_storefront_css();
         $ok = true;
         foreach (['1', '2', '3', '6', '9', '10'] as $num) {
             if (strpos($css, ".ese-card--{$num}") === false) {

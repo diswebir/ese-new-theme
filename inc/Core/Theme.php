@@ -88,7 +88,7 @@ class Theme {
      */
     protected function defineConstants(): void {
         if (!defined('ERFAN_SANAT_VERSION')) {
-            define('ERFAN_SANAT_VERSION', '2.6.3');
+            define('ERFAN_SANAT_VERSION', '2.6.4');
         }
         if (!defined('ERFAN_SANAT_DIR')) {
             define('ERFAN_SANAT_DIR', get_template_directory());
@@ -492,6 +492,7 @@ class Theme {
     public function setupTheme(): void {
         // Load text domain for translations
         load_theme_textdomain('erfansanat', ERFAN_SANAT_DIR . '/languages');
+        \ErfanSanat\Theme\Admin\OptionsSchema::clearCache();
 
         // Let WordPress manage document title tag
         add_theme_support('title-tag');

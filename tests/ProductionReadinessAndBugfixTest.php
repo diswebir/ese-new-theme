@@ -17,6 +17,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
+require_once __DIR__ . '/css-fixtures.php';
 
 $passed = 0;
 $failed = 0;
@@ -58,7 +59,7 @@ pr_assert(
 );
 
 // Task 3: woocommerce-custom.css fixes RTL alert icon overlap
-$wcCssSrc = (string) file_get_contents($themeDir . '/assets/css/woocommerce-custom.css');
+$wcCssSrc = (string) es_test_storefront_css();
 pr_assert(
     str_contains($wcCssSrc, 'padding-inline-start: 3rem') && str_contains($wcCssSrc, '.woocommerce-error:not(.elementor-widget-woocommerce-notices *)::before'),
     'Task 3: woocommerce-custom.css adds padding-inline-start and ::before positioning for RTL alert notices'
@@ -90,10 +91,11 @@ pr_assert(
 
 // Task 6: FieldRenderer aria-label on delete buttons + Admin CSS layout guards
 $fieldRendererSrc = (string) file_get_contents($themeDir . '/inc/Admin/FieldRenderer.php');
+// The label is translated now, so assert the translated call appears twice.
 pr_assert(
-    substr_count($fieldRendererSrc, 'aria-label="حذف ردیف"') >= 2,
-    'Task 6a: FieldRenderer.php includes aria-label="حذف ردیف" in both server rows and <template> rows',
-    'count=' . substr_count($fieldRendererSrc, 'aria-label="حذف ردیف"')
+    substr_count($fieldRendererSrc, "self::tr( 'حذف ردیف' )") >= 2,
+    'Task 6a: FieldRenderer.php labels both server and template row delete buttons',
+    'count=' . substr_count($fieldRendererSrc, "self::tr( 'حذف ردیف' )")
 );
 if (class_exists('\ErfanSanat\Theme\Admin\FieldRenderer')) {
     $refPrev = new ReflectionMethod(\ErfanSanat\Theme\Admin\FieldRenderer::class, 'resolvePreviewUrl');
@@ -127,15 +129,35 @@ pr_assert(
     'Task 6c: admin-visual-studio.css adds flex-shrink: 0 and box-sizing: border-box to .es-vs-save-btn'
 );
 
-// Task 7: sidebar.php, DeBloat.php WP 6.4+ emoji guard, Theme.php early textdomain priority 1
+// Task 7: sidebar.php, DeBloat.php WP 6.4+ emoji unhook (modern + legacy + admin_init), Theme.php priority 1
 pr_assert(
     is_file($themeDir . '/sidebar.php') && str_contains((string) file_get_contents($themeDir . '/sidebar.php'), 'ABSPATH'),
     'Task 7a: root sidebar.php template exists to prevent WP _deprecated_file notices'
 );
 $debloatSrc = (string) file_get_contents($themeDir . '/inc/Core/DeBloat.php');
 pr_assert(
-    preg_match('/if\s*\(\s*function_exists\s*\(\s*\'wp_enqueue_emoji_styles\'\s*\)\s*\)\s*\{[^}]*\}\s*else\s*\{[^}]*print_emoji_styles/s', $debloatSrc) === 1,
-    'Task 7b: DeBloat.php only removes legacy print_emoji_styles when wp_enqueue_emoji_styles is unavailable'
+    str_contains($debloatSrc, "remove_action('wp_enqueue_scripts', 'wp_enqueue_emoji_styles')")
+    && str_contains($debloatSrc, "remove_action('wp_print_styles', 'print_emoji_styles')")
+    && str_contains($debloatSrc, "remove_action('admin_print_styles', 'print_emoji_styles')")
+    && str_contains($debloatSrc, "add_action('admin_init', [\$this, 'unhookEmojiHooks']"),
+    'Task 7b: DeBloat.php unhooks both wp_enqueue_emoji_styles and legacy print_emoji_styles on frontend and admin_init'
+);
+add_action('wp_enqueue_scripts', 'wp_enqueue_emoji_styles');
+add_action('wp_print_styles', 'print_emoji_styles');
+$debloat = new \ErfanSanat\Theme\Core\DeBloat();
+$debloat->disableEmojis();
+$frontendCleared = has_action('wp_enqueue_scripts', 'wp_enqueue_emoji_styles') === false
+    && has_action('wp_print_styles', 'print_emoji_styles') === false
+    && has_action('admin_init', [$debloat, 'unhookEmojiHooks']) !== false;
+add_action('admin_enqueue_scripts', 'wp_enqueue_emoji_styles');
+add_action('admin_print_styles', 'print_emoji_styles');
+$debloat->unhookEmojiHooks();
+remove_action('admin_init', [$debloat, 'unhookEmojiHooks'], 1);
+pr_assert(
+    $frontendCleared
+    && has_action('admin_enqueue_scripts', 'wp_enqueue_emoji_styles') === false
+    && has_action('admin_print_styles', 'print_emoji_styles') === false,
+    'Task 7b-runtime: DeBloat::disableEmojis() clears both modern and legacy emoji style hooks on frontend and admin'
 );
 $themePhpSrc = (string) file_get_contents($themeDir . '/inc/Core/Theme.php');
 pr_assert(

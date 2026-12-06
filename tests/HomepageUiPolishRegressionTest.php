@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/css-fixtures.php';
 /**
  * Test: Homepage UI & RTL Precision Polish Regression Test (TDD)
  *
@@ -35,7 +36,7 @@ $cardProjPath = $themeDir . '/template-parts/cards/card-project.php';
 $warrPath     = $themeDir . '/template-parts/home/section-warranty-support.php';
 $blogPath     = $themeDir . '/template-parts/home/section-blog-preview.php';
 $contactPath  = $themeDir . '/template-parts/home/section-contact-cta.php';
-$cssPath      = $themeDir . '/assets/css/woocommerce-custom.css';
+$cssPath      = es_test_storefront_css();
 
 $aboutHtml    = file_get_contents($aboutPath);
 $featHtml     = file_get_contents($featPath);
@@ -46,7 +47,7 @@ $cardProjHtml = file_get_contents($cardProjPath);
 $warrHtml     = file_get_contents($warrPath);
 $blogHtml     = file_get_contents($blogPath);
 $contactHtml  = file_get_contents($contactPath);
-$cssContent   = file_get_contents($cssPath);
+$cssContent   = $cssPath;
 
 $passed = 0;
 $total = 8;

@@ -25,6 +25,7 @@ HARD_EXCLUDED_DIRS = {
     ".git",
     ".github",
     ".pi",
+    ".zcode",
     ".ai-workspace",
     ".superpowers",
     "static-mirror",
@@ -273,6 +274,7 @@ def verify_zip(zip_path: Path, version: str) -> None:
             "ese-new-theme/static-mirror/",
             "ese-new-theme/.superpowers/",
             "ese-new-theme/.pi/",
+            "ese-new-theme/.zcode/",
             "ese-new-theme/dist/",
             "ese-new-theme/__pycache__/",
         )
@@ -296,11 +298,40 @@ def verify_zip(zip_path: Path, version: str) -> None:
             raise RuntimeError(f"Excluded files leaked into ZIP: {leaked[:10]}")
 
 
+OLD_RELEASE_PATTERN = re.compile(
+    r"^(?:erfansanat-theme|ese-new-theme)-[0-9]+(?:\.[0-9]+)*\.zip(?:\.sha256)?$"
+)
+
+
+def clean_old_zips(dist_dir: Path, keep_version: str) -> list[str]:
+    """Remove older versioned release ZIPs and checksums from dist_dir (HKS-03).
+
+    Never deletes the current version, unknown filenames, directories, or symlinks.
+    """
+    if not dist_dir.is_dir():
+        return []
+    keep_names = {
+        f"erfansanat-theme-{keep_version}.zip",
+        f"erfansanat-theme-{keep_version}.zip.sha256",
+    }
+    removed: list[str] = []
+    for entry in sorted(dist_dir.iterdir()):
+        if entry.is_symlink() or not entry.is_file():
+            continue
+        if entry.name in keep_names:
+            continue
+        if OLD_RELEASE_PATTERN.match(entry.name):
+            entry.unlink()
+            removed.append(entry.name)
+    return removed
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Verify & package Erfan Sanat WordPress theme for cPanel.")
     parser.add_argument("--version", default="", help="Expected theme version (defaults to style.css)")
     parser.add_argument("--verify-sync", action="store_true", help="Verify version sync across theme files")
     parser.add_argument("--check-only", action="store_true", help="Run checks without building ZIP")
+    parser.add_argument("--clean-old", action="store_true", help="Remove older versioned theme ZIPs in dist/ after a verified build")
     parser.add_argument("--extract-notes", default="", help="Write release notes for this version to path")
     args = parser.parse_args()
 
@@ -316,7 +347,10 @@ def main() -> int:
         print(f"CHECK_OK version={version}")
         return 0
 
-    build_zip(version)
+    out_zip = build_zip(version)
+    if args.clean_old:
+        removed = clean_old_zips(out_zip.parent, version)
+        print(f"CLEANED_OLD_ZIPS={len(removed)}")
     return 0
 
 

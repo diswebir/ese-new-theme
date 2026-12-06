@@ -140,6 +140,23 @@ if (!class_exists('WP_Post')) {
     }
 }
 
+if (!class_exists('WP_Term')) {
+    class WP_Term {
+        public int $term_id = 0;
+        public string $name = '';
+        public string $slug = '';
+        public string $taxonomy = '';
+        public string $description = '';
+        public int $parent = 0;
+        public int $count = 0;
+        public function __construct(array $props = []) {
+            foreach ($props as $k => $v) {
+                $this->$k = $v;
+            }
+        }
+    }
+}
+
 if (!class_exists('WP_User')) {
     class WP_User {
         public int $ID = 1;
@@ -833,7 +850,7 @@ if (!function_exists('post_type_exists')) {
     function post_type_exists(string $postType): bool { return in_array($postType, ['post', 'page', 'projects'], true); }
 }
 if (!function_exists('taxonomy_exists')) {
-    function taxonomy_exists(string $taxonomy): bool { return in_array($taxonomy, ['category', 'post_tag', 'city', 'project_type', 'product_cat'], true); }
+    function taxonomy_exists(string $taxonomy): bool { return in_array($taxonomy, ['category', 'post_tag', 'city', 'project_type', 'product_cat', 'pa_ip-rating', 'pa_voltage'], true); }
 }
 if (!function_exists('is_admin')) {
     function is_admin(): bool { return (bool) $GLOBALS['__es_is_admin']; }
@@ -1013,6 +1030,12 @@ if (!function_exists('get_edit_post_link')) {
 if (!function_exists('get_categories')) {
     function get_categories(array $args = []): array { return []; }
 }
+if (!function_exists('get_term_link')) {
+    function get_term_link($term, string $taxonomy = ''): WP_Error|string {
+        $key = is_object($term) ? ($term->term_id ?? 0) : $term;
+        return $GLOBALS['__es_term_links'][$taxonomy][$key] ?? new WP_Error('invalid_term');
+    }
+}
 if (!function_exists('get_terms')) {
     function get_terms($args = []): array { return []; }
 }
@@ -1128,6 +1151,9 @@ if (!function_exists('wp_body_open')) {
 }
 if (!function_exists('wp_footer')) {
     function wp_footer(): void { do_action('wp_footer'); }
+}
+if (!function_exists('is_product_taxonomy')) {
+    function is_product_taxonomy(): bool { return false; }
 }
 if (!function_exists('wp_get_theme')) {
     function wp_get_theme() {

@@ -9,7 +9,7 @@ defined('ABSPATH') || exit;
 
 get_header();
 
-$phoneSales  = function_exists('es_option') ? (string) es_option('phone_sales', '031-91091011') : '031-91091011';
+$phoneSales  = function_exists('es_option') ? (string) es_option('phone_sales', '۰۹۱۳۷۹۷۶۹۱۵') : '۰۹۱۳۷۹۷۶۹۱۵';
 $phoneClean  = function_exists('es_clean_phone') ? es_clean_phone($phoneSales) : '03191091011';
 $projectsUrl = get_post_type_archive_link('projects') ?: home_url('/projects/');
 

@@ -6,6 +6,7 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/css-fixtures.php';
 
 if (!defined('ABSPATH')) {
     define('ABSPATH', true);
@@ -521,7 +522,7 @@ class BlogPreviewAndPostCardStylesTest {
 
     protected function testBpc07CssJsAndAssetManagerWiring(): void {
         $themeDir = dirname(__DIR__);
-        $css = file_get_contents($themeDir . '/assets/css/woocommerce-custom.css') ?: '';
+        $css = es_test_storefront_css() ?: '';
         $js  = file_get_contents($themeDir . '/assets/js/main.js') ?: '';
         $am  = file_get_contents($themeDir . '/inc/Core/AssetManager.php') ?: '';
 
@@ -587,7 +588,7 @@ class BlogPreviewAndPostCardStylesTest {
 
     protected function testBpc10CssLayoutsAndCarouselPrevWrap(): void {
         $themeDir = dirname(__DIR__);
-        $css = file_get_contents($themeDir . '/assets/css/woocommerce-custom.css') ?: '';
+        $css = es_test_storefront_css() ?: '';
         $js  = file_get_contents($themeDir . '/assets/js/main.js') ?: '';
 
         $ok = str_contains($css, '.ese-card--6__specs--single')

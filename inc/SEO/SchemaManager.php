@@ -186,11 +186,14 @@ class SchemaManager {
             $name = 'شرکت دانش‌بنیان عرفان صنعت اصفهان';
         }
 
-        $phone = function_exists('es_option') ? (string) es_option('phone_sales', '09137976915') : '09137976915';
-        if (function_exists('es_clean_phone')) {
-            $phone = es_clean_phone($phone);
-        } else {
-            $phone = preg_replace('/[^0-9+]/', '', $phone);
+        $phone = es_clean_phone((string) (es_opt('schema_factory_phone') ?: es_opt('phone_sales')));
+        if (str_starts_with($phone, '00')) {
+            $phone = '+' . substr($phone, 2);
+        } elseif (preg_match('/^0[1-9][0-9]{9}$/D', $phone)) {
+            $phone = '+98' . substr($phone, 1);
+        }
+        if (!preg_match('/^\+[1-9][0-9]{6,14}$/D', $phone)) {
+            $phone = '';
         }
 
         $email   = function_exists('es_option') ? (string) es_option('email_contact', 'info@erfansanat.com') : 'info@erfansanat.com';
@@ -307,6 +310,37 @@ class SchemaManager {
                 $addressNode['postalCode'] = $postalCode;
             }
             $schema['address'] = $addressNode;
+        }
+
+        $location = ['@type' => 'Place'];
+        $lat = trim(es_ascii_digits((string) es_opt('schema_factory_latitude')));
+        $lng = trim(es_ascii_digits((string) es_opt('schema_factory_longitude')));
+        if (is_numeric($lat) && is_numeric($lng) && abs((float) $lat) <= 90 && abs((float) $lng) <= 180) {
+            $location['geo'] = ['@type' => 'GeoCoordinates', 'latitude' => (float) $lat, 'longitude' => (float) $lng];
+        }
+        $days = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+        foreach (es_rows('schema_factory_hours') as $slot) {
+            if (!is_array($slot)) {
+                continue;
+            }
+            $day = $slot['day'] ?? '';
+            $opens = trim(es_ascii_digits((string) ($slot['opens'] ?? '')));
+            $closes = trim(es_ascii_digits((string) ($slot['closes'] ?? '')));
+            if (!in_array($day, $days, true) || !preg_match('/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/D', $opens) || !preg_match('/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/D', $closes) || $opens === $closes) {
+                continue;
+            }
+            $location['openingHoursSpecification'][] = [
+                '@type' => 'OpeningHoursSpecification',
+                'dayOfWeek' => 'https://schema.org/' . $day,
+                'opens' => $opens,
+                'closes' => $closes,
+            ];
+        }
+        if (count($location) > 1) {
+            if (isset($schema['address'])) {
+                $location['address'] = $schema['address'];
+            }
+            $schema['location'] = $location;
         }
 
         if (!empty($sameAs)) {

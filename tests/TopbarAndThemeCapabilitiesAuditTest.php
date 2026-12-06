@@ -6,6 +6,7 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/css-fixtures.php';
 
 if (!defined('ABSPATH')) {
     define('ABSPATH', true);
@@ -227,7 +228,7 @@ class TopbarAndThemeCapabilitiesAuditTest {
 
     protected function testTca02GlobalMissingUtilitiesAndNoBrokenHiddenCombos(): void {
         $stylesCss = file_get_contents($this->themeDir . '/assets/css/styles.css') ?: '';
-        $wcCss     = file_get_contents($this->themeDir . '/assets/css/woocommerce-custom.css') ?: '';
+        $wcCss     = es_test_storefront_css();
         $allCss    = $stylesCss . "\n" . $wcCss;
 
         $requiredSelectors = [

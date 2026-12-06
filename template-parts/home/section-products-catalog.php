@@ -9,16 +9,16 @@ defined('ABSPATH') || exit;
 
 $shopPageUrl = function_exists('es_get_page_url') ? es_get_page_url('shop') : home_url('/shop/');
 
-$catalogKicker    = (string) (function_exists('es_opt') ? es_opt('catalog_kicker', '') : '');
-$catalogTitle     = (string) (function_exists('es_opt') ? es_opt('catalog_title', '') : '');
-$catalogDesc      = (string) (function_exists('es_opt') ? es_opt('catalog_desc', '') : '');
-$catalogBtnText   = (string) (function_exists('es_opt') ? es_opt('catalog_btn_text', '') : '');
+$catalogKicker    = (string) (function_exists('es_opt') ? es_opt('catalog_kicker') : 'دانلود مستندات فنی · کدهای سامانه ستاد و GS1');
+$catalogTitle     = (string) (function_exists('es_opt') ? es_opt('catalog_title') : 'کاتالوگ جامع محصولات و تجهیزات نورپردازی');
+$catalogDesc      = (string) (function_exists('es_opt') ? es_opt('catalog_desc') : 'شامل جدول مشخصات فنی، نقشه‌های شبیه‌سازی فوتومتریک و کد سفارش کلیه ادوات نوری برای پیمانکاران و پروژه‌های کلان شهری.');
+$catalogBtnText   = (string) (function_exists('es_opt') ? es_opt('catalog_btn_text') : 'دانلود فایل کاتالوگ جامع (PDF)');
 $catalogRawUrl    = (string) (function_exists('es_opt') ? es_opt('catalog_file_url', '') : '');
-$catalogNoteText  = (string) (function_exists('es_opt') ? es_opt('catalog_note_text', '') : '');
+$catalogNoteText  = (string) (function_exists('es_opt') ? es_opt('catalog_note_text') : 'شامل +۱۲۵ محصول تخصصی · آماده ارائه به شهرداری‌ها');
 $catalogCardImg   = (string) (function_exists('es_opt') ? es_opt('catalog_card_image', '') : '');
-$catalogNotchText = (string) (function_exists('es_opt') ? es_opt('catalog_card_notch_text', '') : '');
-$catalogCardTitle = (string) (function_exists('es_opt') ? es_opt('catalog_card_title', '') : '');
-$catalogCardSub   = (string) (function_exists('es_opt') ? es_opt('catalog_card_subtitle', '') : '');
+$catalogNotchText = (string) (function_exists('es_opt') ? es_opt('catalog_card_notch_text') : 'نسخه ۱۴۰۴ · ESE');
+$catalogCardTitle = (string) (function_exists('es_opt') ? es_opt('catalog_card_title') : 'کاتالوگ فنی و اجرایی');
+$catalogCardSub   = (string) (function_exists('es_opt') ? es_opt('catalog_card_subtitle') : 'محصولات نورپردازی شهری');
 $catalogCardUrl   = (string) (function_exists('es_opt') ? es_opt('catalog_card_url', '') : '');
 
 $catalogKicker    = trim($catalogKicker) !== '' ? $catalogKicker : __('دانلود مستندات فنی · کدهای سامانه ستاد و GS1', 'erfansanat');
