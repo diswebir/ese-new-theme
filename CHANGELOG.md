@@ -2,6 +2,21 @@
 
 تمامی تغییرات مهم و نسخه‌های منتشرشده قالب اختصاصی `ese-new-theme` در این فایل مستند می‌شوند.
 
+## [2.6.5] - 2026-12-07 (حذف کامل ویرایشگر بصری آزمایشی و رفع ۱۹ باگ ووکامرس، سئو، فرم‌ها و جاوااسکریپت)
+
+### ۱. حذف کامل بخش آزمایشی ویرایشگر بصری (Visual Site Studio)
+- حذف فایل‌ها و کلاس‌های `VisualSiteStudio`، `VisualCanvasMap`، `admin-visual-studio.js/.css` (و `.min`)، تست `VisualSiteStudioTest` و پاک‌سازی کامل منوها و وایرینگ‌های مرتبط در `ThemeOptions` و `styles.css`.
+
+### ۲. رفع باگ‌های ووکامرس، فرم‌ها، جاوااسکریپت و قالب برگه‌ها
+- **سبد خرید و محصول (`cart.php`, `quantity-input.php`, `single-product.js`, `CartHandler`):** فعال‌سازی استپر `+`/`-` در صفحه سبد خرید، پنهان‌سازی دکمه‌ها در ورودی `hidden` (`sold_individually`)، بررسی خطای موجودی در `CartHandler::handleUpdateCartQuantity()` و انتخاب خودکار اولین تب فعال در `single-product.php`.
+- **حساب کاربری و پنل پیام‌ها (`dashboard.php`, `SubmissionsManager`):** حذف فرم نمایشی ثبت سریال گارانتی، اصلاح لینک‌های `tel:` با ارقام فارسی/خالی و حفظ فیلتر `inq_status` در اکشن‌ها و خروجی CSV.
+- **قالب‌ها و جاوااسکریپت (`page-landing-arya.php`, `page-recruitment.php`, `page-services.php`, `page-warranty.php`, `main.js`, `live-filters.js`):** پشتیبانی از ترتیب سکشن‌ها (`*_sections_order`)، پشتیبانی ID رسانه در `arya_image` و `section-hero.php`، اصلاح شرط نمایش ویدیو در سوییچر صحنه‌های هیرو، بستن تمیز منوی موبایل هنگام باز کردن جستجو/ورود و همگام‌سازی دکمه پاکسازی با مرتب‌سازی.
+
+### ۳. سئو، فیلترهای جستجو، ابعاد تصاویر و تست‌ها
+- **جستجوی زنده و قیمت‌ها (`SearchHandler`, `FilterHandler`, `ShopManager`, `archive-product.php`):** رعایت `shop_hide_prices`، `shop_catalog_mode`، `true_sale` و `shop_hide_out_of_stock`؛ ابطال کش امتیاز با تغییرات دیدگاه؛ گارد پارامترهای خالی GET در `ShopManager`.
+- **متا، اسکیما و ابعاد تصاویر (`MetaManager`, `SchemaManager`, `Helpers`, `Theme`, `AssetManager`, `FontManager`):** جلوگیری از حذف `<h1>` در `/my-account/` و صفحات المنتور، اصلاح `robots.txt` و `noindex` + `rel=prev/next`، اعتبارسنجی GTIN، همگامی اسکیما/بردکرامب، اصلاح Preload کلید `section_hero_enabled` و ابعاد تصاویر `es-square-cache`.
+- **تضمین کیفیت:** پاس کامل **۹۸ از ۹۸ سوئیت تست PHP** (`0 skipped, 0 failed`) و **۰ خطای PHPStan و PHPCS**.
+
 ## [2.6.4] - 2026-12-06 (تکمیل ممیزی ۱۳۶ موردی UI/ادمین/سئو، رفع کامل خطاهای PHPStan و ۸۸ سوئیت تست زنده)
 
 ### ۱. سئو، عملکرد، تصاویر چندسایزه و فیلترهای قابل‌خزش
