@@ -74,7 +74,6 @@ class Theme {
         // Boot admin modules if in WP Admin
         if (is_admin()) {
             \ErfanSanat\Theme\Admin\ThemeOptions::init();
-            \ErfanSanat\Theme\Admin\VisualSiteStudio::init();
             \ErfanSanat\Theme\Admin\SubmissionsManager::init();
             \ErfanSanat\Theme\Admin\ProductMetaboxes::init();
             \ErfanSanat\Theme\Admin\ProjectMetaboxes::init();
@@ -139,15 +138,135 @@ class Theme {
     }
 
     /**
-     * Demote any accidental <h1> inside post/product content to <h2> so each page keeps a single <h1>.
+     * Normalize <h1> tags inside filtered content so every page keeps a single semantic <h1>.
+     *
+     * Templates with their own outer <h1> demote all content <h1> tags to <h2>.
+     * Templates that delegate the primary <h1> to the_content() (My Account and
+     * Elementor singular templates without an outer <h1>) preserve their first <h1>,
+     * demote any duplicate <h1> tags, and emit an accessible title <h1> if none exists.
      */
     public function demoteContentH1(string $content): string {
+        $preserveFirst = $this->shouldPreserveFirstContentH1();
+
         if ($content === '' || stripos($content, '<h1') === false) {
+            if ($preserveFirst && $this->shouldInjectMissingContentH1Fallback()) {
+                $postId = function_exists('get_the_ID') ? (int) get_the_ID() : 0;
+                $title  = function_exists('get_the_title') ? trim(wp_strip_all_tags((string) get_the_title($postId))) : '';
+                if ($title !== '') {
+                    $heading = '<h1 class="screen-reader-text sr-only">' . esc_html($title) . '</h1>';
+                    return $content !== '' ? $heading . "\n" . $content : $heading;
+                }
+            }
             return $content;
         }
-        $content = (string) preg_replace('/<h1(\b[^>]*)>/i', '<h2$1>', $content);
-        $content = (string) preg_replace('/<\/h1>/i', '</h2>', $content);
-        return $content;
+
+        if (!$preserveFirst) {
+            $content = (string) preg_replace('/<h1(\b[^>]*)>/i', '<h2$1>', $content);
+            $content = (string) preg_replace('/<\/h1>/i', '</h2>', $content);
+            return $content;
+        }
+
+        $seenFirstOpen = false;
+        $insideKeptH1  = false;
+
+        return (string) preg_replace_callback(
+            '/<(\/?)h1(\b[^>]*)?>/i',
+            static function (array $matches) use (&$seenFirstOpen, &$insideKeptH1): string {
+                $isClose = ($matches[1] === '/');
+                $attrs   = $matches[2] ?? '';
+
+                if (!$isClose) {
+                    if (!$seenFirstOpen) {
+                        $seenFirstOpen = true;
+                        $insideKeptH1  = true;
+                        return $matches[0];
+                    }
+                    return '<h2' . $attrs . '>';
+                }
+
+                if ($insideKeptH1) {
+                    $insideKeptH1 = false;
+                    return $matches[0];
+                }
+
+                return '</h2>';
+            },
+            $content
+        );
+    }
+
+    /**
+     * Determine whether the current the_content filter pass owns the page's sole <h1>.
+     */
+    protected function shouldPreserveFirstContentH1(): bool {
+        if (!function_exists('doing_filter') || !doing_filter('the_content')) {
+            return false;
+        }
+        if (function_exists('is_admin') && is_admin()) {
+            return false;
+        }
+        if (function_exists('is_feed') && is_feed()) {
+            return false;
+        }
+        if (!function_exists('in_the_loop') || !in_the_loop()) {
+            return false;
+        }
+        if (!function_exists('is_main_query') || !is_main_query()) {
+            return false;
+        }
+
+        $postId    = function_exists('get_the_ID') ? (int) get_the_ID() : 0;
+        $queriedId = function_exists('get_queried_object_id') ? (int) get_queried_object_id() : 0;
+        if ($postId <= 0 || $queriedId <= 0 || $postId !== $queriedId) {
+            return false;
+        }
+
+        // Custom theme page templates (e.g. page-templates/page-services.php) render an outer <h1>.
+        $tplSlug = function_exists('get_page_template_slug') ? (string) get_page_template_slug($postId) : '';
+        if ($tplSlug !== '' && $tplSlug !== 'default' && !str_starts_with($tplSlug, 'elementor_')) {
+            return false;
+        }
+
+        if (function_exists('is_account_page') && is_account_page()) {
+            return true;
+        }
+
+        $isElementorTemplate = function_exists('is_page_template')
+            && (is_page_template('elementor_canvas') || is_page_template('elementor_header_footer'));
+        if ($isElementorTemplate) {
+            return true;
+        }
+
+        if (
+            (function_exists('is_front_page') && is_front_page())
+            || (function_exists('is_product') && is_product())
+            || (function_exists('is_cart') && is_cart())
+            || (function_exists('is_checkout') && is_checkout())
+        ) {
+            return false;
+        }
+
+        if (function_exists('es_elementor_has_location') && es_elementor_has_location('single')) {
+            return false;
+        }
+
+        return function_exists('is_singular')
+            && is_singular()
+            && function_exists('es_is_built_with_elementor')
+            && es_is_built_with_elementor($postId);
+    }
+
+    /**
+     * Guard fallback <h1> injection so it never emits inside <head> or Elementor editor previews.
+     */
+    protected function shouldInjectMissingContentH1Fallback(): bool {
+        if (function_exists('doing_action') && doing_action('wp_head')) {
+            return false;
+        }
+        if (function_exists('es_is_elementor_preview') && es_is_elementor_preview()) {
+            return false;
+        }
+        return true;
     }
 
     /**

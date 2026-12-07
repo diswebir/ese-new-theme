@@ -217,7 +217,8 @@ $skipSliderInGrid  = ($slideCount > 0 && $totalPosts > $slideCount && !is_paged(
         <div class="mx-auto max-w-7xl scroll-mt-24 px-5 lg:px-8">
             <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <h2 class="text-2xl font-extrabold text-slate-900"><?php esc_html_e('آخرین مقالات و اخبار', 'erfansanat'); ?></h2>
+                    <?php $articlesHeadingTag = (!$showBlogHero || (is_paged() && !is_main_query())) ? 'h1' : 'h2'; ?>
+                    <<?php echo $articlesHeadingTag; ?> class="text-2xl font-extrabold text-slate-900"><?php esc_html_e('آخرین مقالات و اخبار', 'erfansanat'); ?></<?php echo $articlesHeadingTag; ?>>
                     <p class="mt-2 text-[13.5px] font-medium text-slate-500">
                         <span><?php echo esc_html($faTotalPosts); ?></span> <?php esc_html_e('مقاله', 'erfansanat'); ?>
                     </p>

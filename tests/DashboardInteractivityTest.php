@@ -47,11 +47,11 @@ $check(
 );
 
 // 3. Metric card 3 (Warranty) is a clickable tab jump button
-$m3Clickable = (bool) preg_match('/<button[^>]+data-account-jump-tab="warranty"[^>]*>.*?ضمانت‌نامه و سریال/su', $content);
+$m3Clickable = (bool) preg_match('/<button[^>]+data-account-jump-tab="warranty"[^>]*>.*?ضمانت‌نامه ۲۴ ماهه/su', $content);
 $check(
     $m3Clickable,
     'GATE-3',
-    "Metric Card 3 (ضمانت‌نامه و سریال) is an interactive tab jump button"
+    "Metric Card 3 (ضمانت‌نامه ۲۴ ماهه) is an interactive tab jump button"
 );
 
 // 4. Metric card 4 (Shipping Destination) is a clickable link

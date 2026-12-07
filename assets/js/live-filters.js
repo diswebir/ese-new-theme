@@ -76,13 +76,17 @@
             orderby: initialParams.get('es_sort') || 'default',
         };
         const initialMaxPrice = parseInt(initialParams.get('max_price') || '', 10);
+        const hasPriceSlider  = priceSliders.length > 0;
+        const isAllowedSort   = val => sortSelect
+            ? Array.from(sortSelect.options).some(opt => opt.value === val)
+            : ['default', 'popular', 'rating', 'price-asc', 'price-desc'].includes(val);
 
         let currentSearch       = params.s;
         let currentPurchaseMode = params.purchase_mode;
-        let currentMaxPrice     = (initialMaxPrice > 0 && initialMaxPrice < sliderMax) ? initialMaxPrice : sliderMax;
+        let currentMaxPrice     = (hasPriceSlider && initialMaxPrice > 0 && initialMaxPrice < sliderMax) ? initialMaxPrice : sliderMax;
         let currentIp           = params.ip;
         let currentVoltage      = params.voltage;
-        let currentSort         = params.orderby;
+        let currentSort         = isAllowedSort(params.orderby) ? params.orderby : 'default';
         let requestSeq          = 0;
 
         const baseUrl = archiveContainer.getAttribute('data-shop-filter-url');
@@ -160,7 +164,7 @@
                 else nextUrl.searchParams.delete(key);
             };
             setParam('es_q', currentSearch.trim(), false);
-            setParam('max_price', String(currentMaxPrice), currentMaxPrice >= sliderMax);
+            setParam('max_price', String(currentMaxPrice), !hasPriceSlider || currentMaxPrice >= sliderMax);
             setParam('ip', currentIp, currentIp === 'all');
             setParam('voltage', currentVoltage, currentVoltage === 'all');
             setParam('es_sort', currentSort, currentSort === 'default');
@@ -187,7 +191,7 @@
             if (archiveCategory) formData.append('category', archiveCategory);
             if (currentSearch.trim() !== '') formData.append('s', currentSearch.trim());
             formData.append('purchase_mode', currentPurchaseMode);
-            if (currentMaxPrice < sliderMax) formData.append('max_price', String(currentMaxPrice));
+            if (hasPriceSlider && currentMaxPrice < sliderMax) formData.append('max_price', String(currentMaxPrice));
             if (currentIp !== 'all') formData.append('ip', currentIp);
             if (currentVoltage !== 'all') formData.append('voltage', currentVoltage);
             formData.append('sort', currentSort);

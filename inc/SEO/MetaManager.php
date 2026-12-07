@@ -192,8 +192,8 @@ class MetaManager {
             echo '<meta name="description" content="' . esc_attr($description) . "\" />\n";
         }
 
-        // 2. Canonical Tag for non-singular pages (WP core handles singular via rel_canonical)
-        if (!is_singular() && !is_search()) {
+        // 2. Canonical Tag for non-singular indexable pages (WP core handles singular via rel_canonical)
+        if (!is_singular() && !is_search() && !self::isNoindexRequest()) {
             $canonicalUrl = $this->getCanonicalUrl();
             if ($canonicalUrl) {
                 echo '<link rel="canonical" href="' . esc_url($canonicalUrl) . "\" />\n";
@@ -211,7 +211,7 @@ class MetaManager {
      * Output rel="prev" and rel="next" link tags on paginated archives.
      */
     public function outputRelPrevNext(): void {
-        if (!$this->isMetaEnabled() || is_singular() || is_404() || is_search()) {
+        if (!$this->isMetaEnabled() || is_singular() || is_404() || is_search() || self::isNoindexRequest()) {
             return;
         }
 
@@ -397,8 +397,11 @@ class MetaManager {
         } elseif (is_post_type_archive('projects')) {
             $url = get_post_type_archive_link('projects') ?: home_url('/projects/');
         } elseif (is_post_type_archive()) {
-            $pt  = get_query_var('post_type');
-            $url = get_post_type_archive_link($pt) ?: home_url('/');
+            $pt = get_query_var('post_type');
+            if (is_array($pt)) {
+                $pt = reset($pt);
+            }
+            $url = (is_string($pt) && $pt !== '') ? (get_post_type_archive_link($pt) ?: home_url('/')) : home_url('/');
         } elseif (is_tax() || is_category() || is_tag()) {
             $term = get_queried_object();
             if ($term && !is_wp_error($term)) {
@@ -599,10 +602,10 @@ class MetaManager {
             if ($product && !$hidePrices && !$catalogMode && !$isInquiry) {
                 $price = $product->get_price();
                 if ($price !== '' && (float) $price > 0) {
-                    $wcCurr = function_exists('get_woocommerce_currency') ? get_woocommerce_currency() : 'IRT';
-                    $amount = ($wcCurr === 'IRT') ? ((float) $price * 10) : (float) $price;
-                    echo '<meta property="product:price:amount" content="' . esc_attr((string) $amount) . "\" />\n";
-                    echo '<meta property="product:price:currency" content="IRR" />' . "\n";
+                    $wcCurr  = function_exists('get_woocommerce_currency') ? (string) get_woocommerce_currency() : 'IRT';
+                    $ogPrice = self::normalizeProductOgPrice((float) $price, $wcCurr);
+                    echo '<meta property="product:price:amount" content="' . esc_attr($ogPrice['amount']) . "\" />\n";
+                    echo '<meta property="product:price:currency" content="' . esc_attr($ogPrice['currency']) . "\" />\n";
                 }
             }
         }
@@ -770,6 +773,42 @@ class MetaManager {
     }
 
     /**
+     * Normalize WooCommerce product price and currency code for OpenGraph tags.
+     *
+     * @return array{amount: string, currency: string}
+     */
+    public static function normalizeProductOgPrice(float $price, string $wcCurrency): array {
+        $curr = strtoupper(trim($wcCurrency));
+        if ($curr === '') {
+            $curr = 'IRT';
+        }
+
+        switch ($curr) {
+            case 'IRT':
+                $amount   = $price * 10;
+                $currency = 'IRR';
+                break;
+            case 'IRHT':
+                $amount   = $price * 10000;
+                $currency = 'IRR';
+                break;
+            case 'IRHR':
+                $amount   = $price * 1000;
+                $currency = 'IRR';
+                break;
+            default:
+                $amount   = $price;
+                $currency = $curr;
+                break;
+        }
+
+        return [
+            'amount'   => (string) $amount,
+            'currency' => $currency,
+        ];
+    }
+
+    /**
      * Append crawl-budget protection rules to virtual robots.txt when theme SEO is active.
      */
     public function filterRobotsTxt(string $output, bool $public): string {
@@ -780,23 +819,36 @@ class MetaManager {
         // SEO-02: transaction pages are handled with a noindex meta tag. Disallowing
         // them here prevents crawlers from ever seeing that tag (robots/noindex
         // conflict) and hard-coded English slugs break localized stores.
-        // Only genuinely infinite parameter spaces stay disallowed, with a
-        // pattern that matches the parameter anywhere in the query string.
-        $rules = [
-            'Disallow: /*&s=',
-            'Disallow: /*&orderby=',
-            'Disallow: /*&min_price=',
-            'Disallow: /*&max_price=',
-            'Disallow: /*&purchasable=',
-            'Disallow: /*&filter_',
-        ];
+        // Only genuinely infinite parameter spaces stay disallowed, matching both
+        // first (?param=) and subsequent (&param=) query parameters.
+        $params = ['s=', 'orderby=', 'min_price=', 'max_price=', 'purchasable=', 'filter_'];
+        $rules  = [];
+        foreach ($params as $param) {
+            $rules[] = 'Disallow: /*?' . $param;
+            $rules[] = 'Disallow: /*&' . $param;
+        }
 
+        $missing = [];
         foreach ($rules as $rule) {
             if (!str_contains($output, $rule)) {
-                $output .= $rule . "\n";
+                $missing[] = $rule;
             }
         }
 
-        return $output;
+        if (empty($missing)) {
+            return $output;
+        }
+
+        $block = implode("\n", $missing) . "\n";
+
+        if (preg_match('/^Sitemap:/mi', $output, $match, PREG_OFFSET_CAPTURE)) {
+            $offset = (int) $match[0][1];
+            $before = rtrim(substr($output, 0, $offset), "\r\n");
+            $after  = ltrim(substr($output, $offset), "\r\n");
+            return ($before !== '' ? $before . "\n" : '') . $block . "\n" . $after;
+        }
+
+        $output = rtrim($output, "\r\n");
+        return ($output !== '' ? $output . "\n" : '') . $block;
     }
 }

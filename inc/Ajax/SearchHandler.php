@@ -101,6 +101,68 @@ class SearchHandler {
     }
 
     /**
+     * Build WP_Query arguments for live product search, honoring visibility and out-of-stock settings.
+     *
+     * @param array<int, string> $variants Bounded Persian search variants.
+     * @return array<string, mixed>
+     */
+    public static function buildProductQueryArgs(array $variants): array {
+        $prodArgs = [
+            'post_type'          => 'product',
+            'post_status'        => 'publish',
+            'has_password'       => false,
+            'posts_per_page'     => 6,
+            'no_found_rows'      => true,
+            'es_search_variants' => $variants,
+            'suppress_filters'   => false,
+        ];
+
+        if (function_exists('wc_get_product_visibility_term_ids')) {
+            $visIds = wc_get_product_visibility_term_ids();
+            $hiddenTerms = array_values(array_filter([
+                $visIds['exclude-from-search'] ?? 0,
+                $visIds['exclude-from-catalog'] ?? 0,
+            ]));
+            if (!empty($hiddenTerms)) {
+                $prodArgs['tax_query'] = [[
+                    'taxonomy' => 'product_visibility',
+                    'field'    => 'term_taxonomy_id',
+                    'terms'    => array_map('intval', $hiddenTerms),
+                    'operator' => 'NOT IN',
+                ]];
+            }
+        }
+
+        if (function_exists('es_is_on') && es_is_on('shop_hide_out_of_stock', false)) {
+            $prodArgs['meta_query'] = [[
+                'key'     => '_stock_status',
+                'value'   => 'outofstock',
+                'compare' => '!=',
+            ]];
+        }
+
+        return $prodArgs;
+    }
+
+    /**
+     * Format product price label for live search results without leaking hidden or inquiry prices.
+     *
+     * @param int         $productId Product ID.
+     * @param object|null $product   Optional product instance.
+     */
+    public static function formatProductSearchPrice(int $productId, ?object $product): string {
+        if (class_exists('\ErfanSanat\Theme\WooCommerce\ShopManager')) {
+            return \ErfanSanat\Theme\WooCommerce\ShopManager::formatCompactProductPrice(
+                $productId,
+                $product,
+                __('استعلامی', 'erfansanat')
+            );
+        }
+
+        return __('استعلامی', 'erfansanat');
+    }
+
+    /**
      * Handle incoming AJAX live search request.
      */
     public function handleLiveSearch(): void {
@@ -160,50 +222,15 @@ class SearchHandler {
 
         // 1. Query Products
         if ($includeProducts && post_type_exists('product')) {
-            $prodArgs = [
-                'post_type'          => 'product',
-                'post_status'        => 'publish',
-                'has_password'       => false,
-                'posts_per_page'     => 6,
-                'no_found_rows'      => true,
-                'es_search_variants' => $variants,
-                'suppress_filters'   => false,
-            ];
-
-            if (function_exists('wc_get_product_visibility_term_ids')) {
-                $visIds = wc_get_product_visibility_term_ids();
-                $hiddenTerms = array_values(array_filter([
-                    $visIds['exclude-from-search'] ?? 0,
-                    $visIds['exclude-from-catalog'] ?? 0,
-                ]));
-                if (!empty($hiddenTerms)) {
-                    $prodArgs['tax_query'] = [[
-                        'taxonomy' => 'product_visibility',
-                        'field'    => 'term_taxonomy_id',
-                        'terms'    => array_map('intval', $hiddenTerms),
-                        'operator' => 'NOT IN',
-                    ]];
-                }
-            }
-
+            $prodArgs  = self::buildProductQueryArgs($variants);
             $prodQuery = new \WP_Query($prodArgs);
 
             if ($prodQuery->have_posts()) {
                 while ($prodQuery->have_posts()) {
                     $prodQuery->the_post();
-                    $pId     = get_the_ID();
-                    $product = function_exists('wc_get_product') ? wc_get_product($pId) : null;
-
-                    $priceHtml = __('استعلامی', 'erfansanat');
-                    if ($product) {
-                        $rawPrice = $product->get_price();
-                        if ($rawPrice !== '' && is_numeric($rawPrice)) {
-                            $formattedPrice = number_format_i18n((float) $rawPrice);
-                            $priceHtml = (function_exists('es_fa_num') ? es_fa_num($formattedPrice) : $formattedPrice) . ' ' . __('تومان', 'erfansanat');
-                        } else {
-                            $priceHtml = wp_strip_all_tags($product->get_price_html()) ?: __('استعلامی', 'erfansanat');
-                        }
-                    }
+                    $pId       = (int) get_the_ID();
+                    $product   = function_exists('wc_get_product') ? wc_get_product($pId) : null;
+                    $priceHtml = self::formatProductSearchPrice($pId, is_object($product) ? $product : null);
 
                     $cats    = get_the_terms($pId, 'product_cat');
                     $catName = (!empty($cats) && !is_wp_error($cats)) ? $cats[0]->name : __('تجهیزات روشنایی', 'erfansanat');

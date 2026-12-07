@@ -432,7 +432,7 @@ class AssetManager {
 
         // Preload LCP hero poster image on front page
         $preloadLcp = function_exists('es_is_on') ? es_is_on('perf_preload_lcp', true) : true;
-        $heroShown  = !function_exists('es_is_on') || es_is_on('hero_enabled', true);
+        $heroShown  = !function_exists('es_is_on') || es_is_on('section_hero_enabled', true);
         if ($preloadLcp && $heroShown && is_front_page()) {
             $videoPoster = function_exists('es_opt') ? (string) es_opt('hero_video_poster', 'images/hero.webp') : 'images/hero.webp';
             if (empty($videoPoster)) {
@@ -441,7 +441,22 @@ class AssetManager {
             $posterUrl = '';
             $posterSrcset = '';
             $posterSizes  = '';
-            if (str_starts_with($videoPoster, 'http://') || str_starts_with($videoPoster, 'https://') || str_starts_with($videoPoster, '//') || str_starts_with($videoPoster, '/')) {
+            if (ctype_digit(trim($videoPoster)) && (int) $videoPoster > 0) {
+                $posterId = (int) $videoPoster;
+                if (function_exists('wp_get_attachment_image_srcset')) {
+                    $srcset = wp_get_attachment_image_srcset($posterId, '1536x1536');
+                    if (is_string($srcset) && $srcset !== '') {
+                        $posterSrcset = $srcset;
+                        $posterSizes  = '100vw';
+                    }
+                }
+                if (function_exists('wp_get_attachment_image_url')) {
+                    $largeUrl = (string) (wp_get_attachment_image_url($posterId, '1536x1536') ?: wp_get_attachment_image_url($posterId, 'full') ?: '');
+                    if ($largeUrl !== '') {
+                        $posterUrl = $largeUrl;
+                    }
+                }
+            } elseif (str_starts_with($videoPoster, 'http://') || str_starts_with($videoPoster, 'https://') || str_starts_with($videoPoster, '//') || str_starts_with($videoPoster, '/')) {
                 $posterUrl = function_exists('es_resolve_url') ? es_resolve_url($videoPoster, 'images/hero.webp') : $videoPoster;
                 if (function_exists('attachment_url_to_postid') && $posterUrl !== '') {
                     $posterId = (int) attachment_url_to_postid($posterUrl);

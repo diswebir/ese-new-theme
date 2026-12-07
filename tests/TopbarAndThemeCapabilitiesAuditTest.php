@@ -342,8 +342,6 @@ class TopbarAndThemeCapabilitiesAuditTest {
             if (
                 str_starts_with($rel, 'tests/')
                 || str_starts_with($rel, 'inc/Admin/OptionsSchema')
-                || $rel === 'inc/Admin/VisualCanvasMap.php'
-                || $rel === 'inc/Admin/VisualSiteStudio.php'
             ) {
                 continue;
             }

@@ -177,7 +177,7 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
 
         <button type="button" data-account-jump-tab="warranty" class="group flex flex-col justify-between rounded-3xl border border-slate-200/80 bg-white p-6 text-right shadow-2xs transition-all hover:border-emerald-300 cursor-pointer">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-500">ضمانت‌نامه و سریال</span>
+                <span class="text-xs font-bold text-slate-500">ضمانت‌نامه ۲۴ ماهه</span>
                 <div class="grid h-10 w-10 place-items-center rounded-2xl bg-emerald-50 text-emerald-700 transition-colors group-hover:bg-emerald-700 group-hover:text-white">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>
                 </div>
@@ -512,44 +512,8 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
     </div>
 </div>
 
-<!-- PANEL 3: WARRANTY & SERIAL REGISTRATION -->
+<!-- PANEL 3: WARRANTY & SUPPORT -->
 <div data-account-panel="warranty" class="space-y-6 <?php echo $activeTab === 'warranty' ? 'block' : 'hidden'; ?>">
-    <div class="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 lg:p-9 shadow-2xs">
-        <h2 class="text-lg font-black text-slate-950">ثبت سریال تجهیز جدید در سامانه گارانتی ۲۴ ماهه تعویض</h2>
-        <p class="mt-2 max-w-2xl text-xs leading-relaxed text-slate-500">
-            شماره سریال درج‌شده روی بدنه محصول یا تابلو فرمان را وارد کنید تا گارانتی ۲۴ ماهه تعویض بی‌قید و شرط و ۶۰ ماه خدمات پس از فروش برای پروژه شما ثبت و فعال شود.
-        </p>
-
-        <form id="es-warranty-register-form" class="mt-6 grid gap-5 sm:grid-cols-12">
-            <div class="sm:col-span-4">
-                <label for="es_warranty_serial" class="mb-2 block text-xs font-bold text-slate-700">شماره سریال محصول / کد پروژه *</label>
-                <input id="es_warranty_serial" type="text" dir="ltr" required placeholder="ESE-SN-404..." class="w-full rounded-2xl border border-slate-200 bg-[#f8faf9] px-4 py-3 font-mono text-xs font-bold text-slate-900 outline-none transition-colors focus:border-emerald-600 focus:bg-white" />
-            </div>
-            <div class="sm:col-span-4">
-                <label for="es_warranty_product" class="mb-2 block text-xs font-bold text-slate-700">نوع محصول نصب‌شده</label>
-                <select id="es_warranty_product" class="w-full rounded-2xl border border-slate-200 bg-[#f8faf9] px-4 py-3 text-xs font-bold text-slate-800 outline-none transition-colors focus:border-emerald-600 focus:bg-white">
-                    <option value="point-light-pixel">پوینت لایت پیکسل ۴ سانتی فول‌کالر</option>
-                    <option value="point-light-pixel-6cm">پوینت لایت پیکسل ۶ سانتی پرقدرت</option>
-                    <option value="needle-string-lights">ریسه سوزنی شهری ضد آب (IP68)</option>
-                    <option value="baloti-string">ریسه بلوطی هفت رنگ و تک‌رنگ (IP67)</option>
-                    <option value="fandoghi-string">ریسه فندقی فول‌کالر هوشمند</option>
-                    <option value="artam-light-tree">درخت نوری آرتام دو طبقه هوشمند</option>
-                    <option value="sun-light-48">خورشیدنما ۴۸ پره فول‌کالر (NRF)</option>
-                    <option value="wall-washer">والواشر RGB و تک‌رنگ صنعتی (IP68)</option>
-                    <option value="smart-control-box">باکس کنترل هوشمند مرکزی (NRF / WiFi)</option>
-                </select>
-            </div>
-            <div class="sm:col-span-4">
-                <label for="es_warranty_location" class="mb-2 block text-xs font-bold text-slate-700">شهر و محل نصب پروژه</label>
-                <div class="flex gap-2.5">
-                    <input id="es_warranty_location" type="text" placeholder="مثال: اصفهان — میدان امام" class="w-full rounded-2xl border border-slate-200 bg-[#f8faf9] px-4 py-3 text-xs font-medium text-slate-900 outline-none transition-colors focus:border-emerald-600 focus:bg-white" />
-                    <button type="submit" class="shrink-0 rounded-2xl bg-emerald-700 px-5 py-3 text-xs font-extrabold text-white transition-colors hover:bg-emerald-800 cursor-pointer whitespace-nowrap">ثبت سریال</button>
-                </div>
-            </div>
-        </form>
-        <div id="es-warranty-feedback" class="hidden mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800"></div>
-    </div>
-
     <div class="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 lg:p-9 shadow-2xs">
         <div class="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <h3 class="text-base font-black text-slate-950">ضوابط گارانتی ۲۴ ماهه و کدهای GS1</h3>

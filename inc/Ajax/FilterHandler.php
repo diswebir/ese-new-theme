@@ -21,9 +21,6 @@ class FilterHandler {
         add_action('wp_ajax_es_filter_products', [$instance, 'filterProducts']);
         add_action('wp_ajax_nopriv_es_filter_products', [$instance, 'filterProducts']);
 
-        add_action('wp_ajax_es_filter_projects', [$instance, 'filterProjects']);
-        add_action('wp_ajax_nopriv_es_filter_projects', [$instance, 'filterProjects']);
-
         add_action('save_post_product', [self::class, 'invalidateProductIndex']);
         add_action('woocommerce_update_product', [self::class, 'invalidateProductIndex']);
         add_action('woocommerce_delete_product', [self::class, 'invalidateProductIndex']);
@@ -34,6 +31,10 @@ class FilterHandler {
         add_action('deleted_post', [self::class, 'invalidateProductIndexOnPostChange']);
         add_action('trashed_post', [self::class, 'invalidateProductIndexOnPostChange']);
         add_action('untrashed_post', [self::class, 'invalidateProductIndexOnPostChange']);
+        add_action('comment_post', [self::class, 'invalidateProductIndexOnCommentChange'], 10, 3);
+        add_action('wp_set_comment_status', [self::class, 'invalidateProductIndexOnCommentChange'], 10, 2);
+        add_action('edit_comment', [self::class, 'invalidateProductIndexOnCommentChange'], 10, 2);
+        add_action('deleted_comment', [self::class, 'invalidateProductIndexOnCommentChange'], 10, 2);
         add_action('edited_product_cat', [self::class, 'invalidateProductIndex']);
         add_action('update_option_ese_theme_options', [self::class, 'invalidateProductIndex']);
     }
@@ -52,6 +53,41 @@ class FilterHandler {
      */
     public static function invalidateProductIndexOnPostChange(int $postId): void {
         if ($postId > 0 && function_exists('get_post_type') && get_post_type($postId) === 'product') {
+            self::invalidateProductIndex();
+        }
+    }
+
+    /**
+     * Invalidate index when a product review/comment is added, updated, moderated, or deleted.
+     */
+    public static function invalidateProductIndexOnCommentChange(int $commentId, mixed ...$args): void {
+        $postId = 0;
+        foreach ($args as $arg) {
+            if (is_object($arg) && isset($arg->comment_post_ID)) {
+                $postId = (int) $arg->comment_post_ID;
+                break;
+            }
+            if (is_array($arg) && isset($arg['comment_post_ID'])) {
+                $postId = (int) $arg['comment_post_ID'];
+                break;
+            }
+        }
+
+        if ($postId <= 0 && $commentId > 0 && function_exists('get_comment')) {
+            $comment = get_comment($commentId);
+            if (is_object($comment) && isset($comment->comment_post_ID)) {
+                $postId = (int) $comment->comment_post_ID;
+            }
+        }
+
+        if ($postId > 0 && function_exists('get_post_type')) {
+            if (get_post_type($postId) === 'product') {
+                self::invalidateProductIndex();
+            }
+            return;
+        }
+
+        if ($commentId > 0) {
             self::invalidateProductIndex();
         }
     }
@@ -129,7 +165,12 @@ class FilterHandler {
             $avgRating = (float) get_post_meta($productId, '_kksr_avg', true);
         }
 
-        $views = (int) (get_post_meta($productId, 'total_views', true) ?: get_post_meta($productId, 'number-viewc', true) ?: get_post_meta($productId, 'total_sales', true));
+        $views = (int) (
+            get_post_meta($productId, 'total_views', true)
+            ?: get_post_meta($productId, 'number-viewc', true)
+            ?: get_post_meta($productId, 'number2-viewc', true)
+            ?: get_post_meta($productId, 'total_sales', true)
+        );
 
         $sku = ($product && method_exists($product, 'get_sku')) ? (string) $product->get_sku() : '';
         if ($sku === '') {
@@ -210,15 +251,44 @@ class FilterHandler {
     }
 
     /**
+     * Resolve the clean archive base URL for AJAX pagination links (shop or product_cat).
+     *
+     * @param array<string, mixed> $request
+     */
+    public static function resolvePaginationBaseUrl(array $request = []): string {
+        $category = isset($request['category']) && is_scalar($request['category'])
+            ? sanitize_text_field(wp_unslash((string) $request['category']))
+            : '';
+
+        if ($category !== '' && $category !== 'all' && function_exists('get_term_link')) {
+            $termArg  = is_numeric($category) ? (int) $category : $category;
+            $termLink = get_term_link($termArg, 'product_cat');
+            if (!is_wp_error($termLink) && is_string($termLink) && $termLink !== '') {
+                return $termLink;
+            }
+        }
+
+        if (function_exists('wc_get_page_permalink')) {
+            $shopUrl = (string) wc_get_page_permalink('shop');
+            if ($shopUrl !== '') {
+                return $shopUrl;
+            }
+        }
+
+        return function_exists('home_url') ? home_url('/shop/') : '/shop/';
+    }
+
+    /**
      * Build standard theme pagination markup (<nav class="navigation pagination"><div class="nav-links">...</div></nav>).
      */
-    protected function buildThemePaginationHtml(int $totalPages, int $currentPage, string $screenReaderLabel): string {
+    protected function buildThemePaginationHtml(int $totalPages, int $currentPage, string $screenReaderLabel, string $baseUrl = ''): string {
         if ($totalPages <= 1) {
             return '';
         }
 
+        $targetBase = $baseUrl !== '' ? $baseUrl : self::resolvePaginationBaseUrl([]);
         $links = paginate_links([
-            'base'      => esc_url(add_query_arg('paged', '%#%')),
+            'base'      => esc_url(add_query_arg('paged', '%#%', $targetBase)),
             'format'    => '',
             'total'     => $totalPages,
             'current'   => $currentPage,
@@ -283,7 +353,8 @@ class FilterHandler {
             $html = (string) ob_get_clean();
         }
 
-        $pagination = $this->buildThemePaginationHtml($maxPages, $safePage, __('صفحه‌بندی محصولات', 'erfansanat'));
+        $paginationBase = self::resolvePaginationBaseUrl($_POST);
+        $pagination     = $this->buildThemePaginationHtml($maxPages, $safePage, __('صفحه‌بندی محصولات', 'erfansanat'), $paginationBase);
 
         wp_send_json_success([
             'html'       => $html,
@@ -292,6 +363,28 @@ class FilterHandler {
             'page'       => $safePage,
             'pagination' => $pagination,
         ]);
+    }
+
+    /**
+     * Suppress price-based filtering and price sorting when global store options hide prices or enable catalog mode.
+     *
+     * @return array{max_price: int, sort: string}
+     */
+    public static function sanitizeEffectivePriceFilters(int $maxPrice, string $sort): array {
+        $priceDisabled = function_exists('es_is_on')
+            && (es_is_on('shop_hide_prices', false) || es_is_on('shop_catalog_mode', false));
+
+        if ($priceDisabled) {
+            $maxPrice = 0;
+            if (in_array($sort, ['price-asc', 'price-desc'], true)) {
+                $sort = 'default';
+            }
+        }
+
+        return [
+            'max_price' => max(0, $maxPrice),
+            'sort'      => $sort,
+        ];
     }
 
     /** Resolve product IDs for both AJAX and normal archive requests. */
@@ -310,6 +403,9 @@ class FilterHandler {
         $voltageFilter  = isset($request['voltage']) ? strtoupper(sanitize_text_field(wp_unslash($request['voltage']))) : 'ALL';
         $sort           = isset($request['sort']) ? sanitize_text_field(wp_unslash($request['sort'])) : 'default';
         $sort           = in_array($sort, ['price-asc', 'price-desc', 'rating', 'popular'], true) ? $sort : 'default';
+        $priceFilters   = self::sanitizeEffectivePriceFilters($maxPrice, $sort);
+        $maxPrice       = $priceFilters['max_price'];
+        $sort           = $priceFilters['sort'];
         $purchaseMode   = in_array($purchaseMode, ['online', 'inquiry'], true) ? $purchaseMode : 'all';
         $ipFilter       = preg_match('/^IP[0-9]{2}$/D', $ipFilter) ? $ipFilter : 'ALL';
         $voltageFilter  = preg_match('/^[0-9]{2,3}V$/D', $voltageFilter) ? $voltageFilter : 'ALL';
@@ -473,83 +569,5 @@ class FilterHandler {
         }
 
         return [$allMatches ? $matchedItems : $pageSlice, $totalFound, $maxPages, $safePage];
-    }
-
-    /**
-     * Filter Projects via AJAX.
-     */
-    public function filterProjects(): void {
-        $this->verifyRequest();
-
-        $paged       = isset($_POST['paged']) ? max(1, (int) $_POST['paged']) : 1;
-        $projectType = isset($_POST['project_type']) ? sanitize_text_field(wp_unslash($_POST['project_type'])) : '';
-        $city        = isset($_POST['city']) ? sanitize_text_field(wp_unslash($_POST['city'])) : '';
-        $search      = isset($_POST['s']) ? sanitize_text_field(wp_unslash($_POST['s'])) : '';
-
-        $queryArgs = [
-            'post_type'      => 'projects',
-            'post_status'    => 'publish',
-            'has_password'   => false,
-            'posts_per_page' => 9,
-            'paged'          => $paged,
-        ];
-
-        if (!empty($search)) {
-            $queryArgs['s'] = $search;
-        }
-
-        $taxQuery = [];
-        if (!empty($projectType) && $projectType !== 'all') {
-            $taxQuery[] = [
-                'taxonomy' => 'project_type',
-                'field'    => is_numeric($projectType) ? 'term_id' : 'slug',
-                'terms'    => $projectType,
-            ];
-        }
-        if (!empty($city) && $city !== 'all') {
-            $taxQuery[] = [
-                'taxonomy' => 'city',
-                'field'    => is_numeric($city) ? 'term_id' : 'slug',
-                'terms'    => $city,
-            ];
-        }
-        if (!empty($taxQuery)) {
-            if (count($taxQuery) > 1) {
-                $taxQuery['relation'] = 'AND';
-            }
-            $queryArgs['tax_query'] = $taxQuery;
-        }
-
-        $query = new \WP_Query($queryArgs);
-
-        ob_start();
-        if ($query->have_posts()) {
-            $ajaxProjStyle = function_exists('es_resolve_card_style')
-                ? es_resolve_card_style('projects_archive_card_style', 'project_card_style', 'card-1')
-                : 'card-1';
-            while ($query->have_posts()) {
-                $query->the_post();
-                get_template_part('template-parts/cards/card-project', null, ['style' => $ajaxProjStyle]);
-            }
-        } else {
-            echo '<div class="col-span-full py-12 text-center text-xs font-bold text-slate-500">' . esc_html__('پروژه‌ای با این مشخصات یافت نشد.', 'erfansanat') . '</div>';
-        }
-        $html = ob_get_clean();
-        wp_reset_postdata();
-
-        $pagination = paginate_links([
-            'base'    => esc_url(add_query_arg('paged', '%#%')),
-            'format'  => '',
-            'total'   => $query->max_num_pages,
-            'current' => $paged,
-            'type'    => 'list',
-        ]);
-
-        wp_send_json_success([
-            'html'       => $html,
-            'count'      => $query->found_posts,
-            'max_pages'  => $query->max_num_pages,
-            'pagination' => $pagination ?: '',
-        ]);
     }
 }

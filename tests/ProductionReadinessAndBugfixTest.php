@@ -9,7 +9,7 @@
  * 4. specs-table.php and SchemaManager.php reject literal '0' / placeholder identifier meta
  * 5. single-product.js and main.js sync aria-selected on product tabs
  * 6. FieldRenderer.php adds aria-label="حذف ردیف" to both existing and <template> repeater delete buttons;
- *    admin-options.css & admin-visual-studio.css guard narrow status bar and save pill overflow
+ *    admin-options.css guards narrow status bar wrapping
  * 7. sidebar.php exists, DeBloat.php guards legacy print_emoji_styles on WP 6.4+, Theme.php sets priority 1 on after_setup_theme
  * 8. .distignore & scripts/build-release-zip.py exclude .pi/, seobug-antigravity.md, and seobugs.md
  */
@@ -119,14 +119,9 @@ if (class_exists('\ErfanSanat\Theme\Admin\FieldRenderer')) {
     );
 }
 $adminOptsCss = (string) file_get_contents($themeDir . '/assets/css/admin-options.css');
-$adminVsCss   = (string) file_get_contents($themeDir . '/assets/css/admin-visual-studio.css');
 pr_assert(
     str_contains($adminOptsCss, 'white-space: nowrap;') && preg_match('/\.es-save-bar__status\s*\{[^}]*white-space:\s*nowrap/s', $adminOptsCss) === 1,
     'Task 6b: admin-options.css prevents vertical wrapping on .es-save-bar__status'
-);
-pr_assert(
-    preg_match('/\.es-vs-save-btn\s*\{[^}]*flex-shrink:\s*0/s', $adminVsCss) === 1 && preg_match('/\.es-vs-save-btn\s*\{[^}]*box-sizing:\s*border-box/s', $adminVsCss) === 1,
-    'Task 6c: admin-visual-studio.css adds flex-shrink: 0 and box-sizing: border-box to .es-vs-save-btn'
 );
 
 // Task 7: sidebar.php, DeBloat.php WP 6.4+ emoji unhook (modern + legacy + admin_init), Theme.php priority 1

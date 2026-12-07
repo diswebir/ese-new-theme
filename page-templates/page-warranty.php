@@ -16,10 +16,10 @@ $showHero      = !function_exists('es_is_on') || es_is_on('warranty_page_hero_en
 $showTerms     = !function_exists('es_is_on') || es_is_on('warranty_page_terms_enabled', true);
 $showCards     = !function_exists('es_is_on') || es_is_on('warranty_page_cards_enabled', true);
 $showCta       = !function_exists('es_is_on') || es_is_on('warranty_page_cta_enabled', true);
-$sectionOrder  = array_filter(array_map('sanitize_key', explode(',', (string) es_opt('warranty_page_sections_order', 'hero,terms,cards,cta'))));
-if (empty($sectionOrder)) {
-    $sectionOrder = ['hero', 'terms', 'cards', 'cta'];
-}
+$defaultSectionOrder = ['hero', 'terms', 'cards', 'cta'];
+$sectionOrder = function_exists('es_resolve_section_order')
+    ? es_resolve_section_order('warranty_page_sections_order', $defaultSectionOrder)
+    : $defaultSectionOrder;
 $warrantyCards = function_exists('es_rows') ? es_rows('warranty_page_cards') : [];
 if (empty($warrantyCards)) {
     $warrantyCards = [
@@ -32,7 +32,26 @@ if (empty($warrantyCards)) {
 
 <main id="main-content" class="min-h-screen bg-slate-50/50">
 
-    <?php if ($showHero) : ?>
+<?php
+$inContainer   = false;
+$openContainer = static function () use (&$inContainer): void {
+    if (!$inContainer) {
+        echo '<section class="mx-auto max-w-7xl px-5 py-12 lg:px-8 lg:py-16 space-y-12">';
+        $inContainer = true;
+    }
+};
+$closeContainer = static function () use (&$inContainer): void {
+    if ($inContainer) {
+        echo '</section>';
+        $inContainer = false;
+    }
+};
+
+foreach ($sectionOrder as $sectionSlug) :
+    switch ($sectionSlug) :
+        case 'hero':
+            $closeContainer();
+            if ($showHero) : ?>
     <!-- Hero Banner -->
     <section class="relative overflow-hidden bg-[#f6f8f7] pt-28 pb-12 lg:pt-36 lg:pb-16">
         <div aria-hidden="true" class="pointer-events-none absolute inset-0">
@@ -53,20 +72,24 @@ if (empty($warrantyCards)) {
             </div>
         </div>
     </section>
-    <?php endif; ?>
+            <?php endif;
+            break;
 
-    <!-- Warranty Terms & Support -->
-    <section class="mx-auto max-w-7xl px-5 py-12 lg:px-8 lg:py-16 space-y-12">
-        <?php if ($showTerms && $warrantyTerms !== '') : ?>
+        case 'terms':
+            if ($showTerms && $warrantyTerms !== '') :
+                $openContainer(); ?>
             <div class="rounded-3xl border border-emerald-200/80 bg-white p-6 sm:p-8 shadow-xs space-y-3">
                 <h2 class="text-base font-black text-emerald-900"><?php esc_html_e('ضوابط رسمی گارانتی و تعویض قطعات', 'erfansanat'); ?></h2>
                 <div class="text-sm leading-8 text-slate-700">
                     <?php echo wp_kses_post(wpautop($warrantyTerms)); ?>
                 </div>
             </div>
-        <?php endif; ?>
+            <?php endif;
+            break;
 
-        <?php if ($showCards && !empty($warrantyCards)) : ?>
+        case 'cards':
+            if ($showCards && !empty($warrantyCards)) :
+                $openContainer(); ?>
         <div class="grid gap-6 sm:grid-cols-3">
             <?php foreach ($warrantyCards as $wCard) : ?>
             <div class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs space-y-3">
@@ -78,9 +101,12 @@ if (empty($warrantyCards)) {
             </div>
             <?php endforeach; ?>
         </div>
-        <?php endif; ?>
+            <?php endif;
+            break;
 
-        <?php if ($showCta) : ?>
+        case 'cta':
+            if ($showCta) :
+                $openContainer(); ?>
         <div class="rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-800 to-emerald-950 p-6 sm:p-10 text-white shadow-md flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
             <div class="space-y-2 max-w-xl">
                 <h2 class="text-lg font-black sm:text-xl"><?php echo esc_html(es_opt('warranty_page_cta_title', __('نیاز به فعال‌سازی یا استعلام سریال گارانتی دارید؟', 'erfansanat'))); ?></h2>
@@ -91,8 +117,12 @@ if (empty($warrantyCards)) {
                 <span dir="ltr"><?php echo esc_html(function_exists('es_fa_num') ? es_fa_num($phoneSupport) : $phoneSupport); ?></span>
             </a>
         </div>
-        <?php endif; ?>
-    </section>
+            <?php endif;
+            break;
+    endswitch;
+endforeach;
+$closeContainer();
+?>
 
 </main>
 

@@ -3,7 +3,7 @@
  * Admin Form Controls UI Regression Test (TDD).
  *
  * Verifies modern RTL SaaS styling for dropdowns, inputs, textareas, code boxes,
- * image & video pickers, color pickers, range sliders, repeaters, and Visual Site Studio controls.
+ * image & video pickers, color pickers, range sliders, and repeaters.
  */
 
 if (!defined('ABSPATH')) {
@@ -24,11 +24,9 @@ function assertFormControl(string $id, string $description, bool $condition, str
     }
 }
 
-$adminCssPath  = __DIR__ . '/../assets/css/admin-options.css';
-$studioCssPath = __DIR__ . '/../assets/css/admin-visual-studio.css';
+$adminCssPath = __DIR__ . '/../assets/css/admin-options.css';
 
-$adminCss  = file_exists($adminCssPath) ? (string) file_get_contents($adminCssPath) : '';
-$studioCss = file_exists($studioCssPath) ? (string) file_get_contents($studioCssPath) : '';
+$adminCss = file_exists($adminCssPath) ? (string) file_get_contents($adminCssPath) : '';
 
 echo "Running Admin Form Controls UI Tests...\n";
 
@@ -84,20 +82,6 @@ assertFormControl(
     '.es-color:focus-within, .es-range__val pill, and .es-repeater__add button are styled',
     $hasColorFocus && $hasRangePill && $hasRepeaterAdd,
     'Missing .es-color:focus-within, .es-range__val pill, or .es-repeater__add styles'
-);
-
-// AFC-06: Visual Site Studio .es-vs-page-sel SVG chevron and narrow-inspector overrides
-$hasStudioPageSel = (bool) preg_match('/\.es-vs-page-sel\s*\{[^}]*appearance:\s*none\s*!important/s', $studioCss)
-    && (bool) preg_match('/\.es-vs-page-sel\s*\{[^}]*background-image:\s*url\("data:image\/svg\+xml/s', $studioCss);
-$hasStudioOverrides = str_contains($studioCss, '.es-vs-inspector .es-select')
-    && str_contains($studioCss, '.es-vs-inspector .es-input')
-    && str_contains($studioCss, '.es-vs-inspector .es-image')
-    && str_contains($studioCss, '.es-vs-inspector .es-video');
-assertFormControl(
-    'AFC-06',
-    'admin-visual-studio.css adds SVG chevron to .es-vs-page-sel and compact inspector overrides',
-    $hasStudioPageSel && $hasStudioOverrides,
-    'Missing .es-vs-page-sel chevron or .es-vs-inspector overrides'
 );
 
 echo "\nTotal Passed: {$passed}, Failed: {$failed}\n";

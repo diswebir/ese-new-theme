@@ -532,13 +532,14 @@ class ThemeOptions {
      * Enqueue media uploader, sortable, and custom Vazirmatn admin assets.
      */
     public function enqueueAdminAssets(string $hook): void {
-        $isThemeOptions = str_contains($hook, self::MENU_SLUG)
-            || str_contains($hook, 'erfansanat-dashboard');
-        $isVisualStudio = str_contains($hook, 'es-options-v2');
+        $isThemeOptions = preg_match(
+            '/(?:^|_)(?:' . preg_quote(self::MENU_SLUG, '/') . '|erfansanat-dashboard)$/',
+            $hook
+        ) === 1;
 
         // CSS used to load on every wp-admin screen and override WooCommerce,
         // Elementor and other plugins. Keep it to this theme's own screens.
-        if (!$isThemeOptions && !$isVisualStudio) {
+        if (!$isThemeOptions) {
             return;
         }
 
@@ -553,10 +554,6 @@ class ThemeOptions {
             ['dashicons'],
             $cssVer
         );
-
-        if (!$isThemeOptions) {
-            return;
-        }
 
         wp_enqueue_media();
         wp_enqueue_script('jquery-ui-sortable');

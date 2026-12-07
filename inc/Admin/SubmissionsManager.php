@@ -186,17 +186,51 @@ class SubmissionsManager {
     }
 
     /**
-     * Build a return URL that preserves the submissions tab and pagination.
+     * Build WP_Query meta_query clauses for submissions table and CSV export.
+     *
+     * @return array<int|string, mixed>
+     */
+    protected function buildSubmissionsMetaQuery(string $type, string $inqStatus = ''): array {
+        $metaQuery = [];
+        if ($type !== '' && $type !== 'all' && in_array($type, ['contact', 'recruitment', 'inquiry'], true)) {
+            $metaQuery[] = [
+                'key'     => '_es_form_type',
+                'value'   => $type,
+                'compare' => '=',
+            ];
+        }
+
+        if ($type === 'inquiry' && $inqStatus !== '' && array_key_exists($inqStatus, self::getInquiryStatuses())) {
+            $metaQuery['relation'] = 'AND';
+            $metaQuery[] = [
+                'key'     => '_es_inquiry_status',
+                'value'   => $inqStatus,
+                'compare' => '=',
+            ];
+        }
+
+        return $metaQuery;
+    }
+
+    /**
+     * Build a return URL that preserves the submissions tab, inquiry status filter, and pagination.
      */
     protected function getActionReturnUrl(string $notice = 'updated'): string {
         $type = isset($_POST['return_type']) ? sanitize_key(wp_unslash($_POST['return_type'])) : '';
         if (!in_array($type, ['contact', 'recruitment', 'inquiry'], true)) {
             $type = '';
         }
+        $inqStatus = isset($_POST['return_inq_status']) ? sanitize_key(wp_unslash($_POST['return_inq_status'])) : '';
+        if ($type !== 'inquiry' || !array_key_exists($inqStatus, self::getInquiryStatuses())) {
+            $inqStatus = '';
+        }
         $paged = isset($_POST['return_paged']) ? max(1, (int) $_POST['return_paged']) : 1;
         $args  = [];
         if ($type !== '') {
             $args['type'] = $type;
+        }
+        if ($inqStatus !== '') {
+            $args['inq_status'] = $inqStatus;
         }
         if ($paged > 1) {
             $args['paged'] = $paged;
@@ -612,15 +646,9 @@ class SubmissionsManager {
             wp_die(__('دسترسی غیرمجاز.', 'erfansanat'), '', ['response' => 403]);
         }
 
-        $type = isset($_GET['type']) ? sanitize_key(wp_unslash($_GET['type'])) : '';
-        $metaQuery = [];
-        if ($type !== '' && in_array($type, ['contact', 'recruitment', 'inquiry'], true)) {
-            $metaQuery[] = [
-                'key'     => '_es_form_type',
-                'value'   => $type,
-                'compare' => '=',
-            ];
-        }
+        $type      = isset($_GET['type']) ? sanitize_key(wp_unslash($_GET['type'])) : '';
+        $inqStatus = isset($_GET['inq_status']) ? sanitize_key(wp_unslash($_GET['inq_status'])) : '';
+        $metaQuery = $this->buildSubmissionsMetaQuery($type, $inqStatus);
 
         $submissions = get_posts([
             'post_type'      => FormHandler::POST_TYPE,
@@ -702,22 +730,7 @@ class SubmissionsManager {
         $paged   = max(1, (int) ($_GET['paged'] ?? 1));
         $perPage = 20;
 
-        $metaQuery = [];
-        if ($currentTab !== 'all') {
-            $metaQuery[] = [
-                'key'     => '_es_form_type',
-                'value'   => $currentTab,
-                'compare' => '=',
-            ];
-        }
-        if ($currentTab === 'inquiry' && $inqFilter !== '') {
-            $metaQuery['relation'] = 'AND';
-            $metaQuery[] = [
-                'key'     => '_es_inquiry_status',
-                'value'   => $inqFilter,
-                'compare' => '=',
-            ];
-        }
+        $metaQuery = $this->buildSubmissionsMetaQuery($currentTab, $inqFilter);
 
         $query = new \WP_Query([
             'post_type'      => FormHandler::POST_TYPE,
@@ -745,7 +758,7 @@ class SubmissionsManager {
                     <?php esc_html_e('پیام‌ها و فرم‌های دریافتی', 'erfansanat'); ?>
                 </h1>
                 <div>
-                    <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=' . self::MENU_SLUG . '&action=export_csv' . ($currentTab !== 'all' ? '&type=' . $currentTab : '')), self::NONCE_ACTION . '_export_csv')); ?>" class="button button-secondary" style="display: inline-flex; align-items: center; gap: 4px; border-color: #059669; color: #047857; font-weight: bold;">
+                    <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=' . self::MENU_SLUG . '&action=export_csv' . ($currentTab !== 'all' ? '&type=' . $currentTab : '') . ($currentTab === 'inquiry' && $inqFilter !== '' ? '&inq_status=' . $inqFilter : '')), self::NONCE_ACTION . '_export_csv')); ?>" class="button button-secondary" style="display: inline-flex; align-items: center; gap: 4px; border-color: #059669; color: #047857; font-weight: bold;">
                         <span class="dashicons dashicons-download" style="line-height: 1.4;"></span>
                         <?php esc_html_e('خروجی اکسل (CSV)', 'erfansanat'); ?>
                     </a>
@@ -871,9 +884,20 @@ class SubmissionsManager {
                                     <?php endif; ?>
                                 </td>
                                 <td>
-                                    <a href="tel:<?php echo esc_attr(function_exists('es_clean_phone') ? es_clean_phone((string) $phone) : preg_replace('/[^0-9+]/', '', (string) $phone)); ?>" style="font-family: monospace; font-weight: bold; color: #047857; direction: ltr; display: inline-block;">
-                                        <?php echo esc_html((string) $phone); ?>
-                                    </a>
+                                    <?php
+                                    $phoneClean = function_exists('es_clean_phone')
+                                        ? es_clean_phone((string) $phone)
+                                        : (string) preg_replace('/[^0-9+]/', '', (string) $phone);
+                                    if ($phoneClean !== '') :
+                                    ?>
+                                        <a href="tel:<?php echo esc_attr($phoneClean); ?>" style="font-family: monospace; font-weight: bold; color: #047857; direction: ltr; display: inline-block;">
+                                            <?php echo esc_html((string) $phone); ?>
+                                        </a>
+                                    <?php else : ?>
+                                        <span style="font-family: monospace; font-weight: bold; color: #64748b; direction: ltr; display: inline-block;">
+                                            <?php echo esc_html((string) $phone); ?>
+                                        </span>
+                                    <?php endif; ?>
                                 </td>
                                 <td style="text-align: center;"><?php echo $typeBadge; ?></td>
                                 <td>
@@ -941,6 +965,9 @@ class SubmissionsManager {
                                     <form method="post" action="<?php echo esc_url(admin_url('admin.php?page=' . self::MENU_SLUG)); ?>" style="display:inline-block;margin:0 2px;">
                                         <?php wp_nonce_field('es_sub_action_' . $id, '_wpnonce', false); ?>
                                         <input type="hidden" name="return_type" value="<?php echo esc_attr($currentTab); ?>" />
+                                        <?php if ($currentTab === 'inquiry' && $inqFilter !== ''): ?>
+                                            <input type="hidden" name="return_inq_status" value="<?php echo esc_attr($inqFilter); ?>" />
+                                        <?php endif; ?>
                                         <input type="hidden" name="return_paged" value="<?php echo esc_attr((string) $paged); ?>" />
                                         <input type="hidden" name="id" value="<?php echo esc_attr((string) $id); ?>" />
                                         <input type="hidden" name="es_sub_action" value="<?php echo $status === 'unread' ? 'mark_read' : 'mark_unread'; ?>" />
@@ -951,6 +978,9 @@ class SubmissionsManager {
                                     <form method="post" action="<?php echo esc_url(admin_url('admin.php?page=' . self::MENU_SLUG)); ?>" onsubmit="return confirm('<?php echo esc_js(__('آیا از حذف این پیام اطمینان دارید؟', 'erfansanat')); ?>');" style="display:inline-block;margin:0 2px;">
                                         <?php wp_nonce_field('es_sub_action_' . $id, '_wpnonce', false); ?>
                                         <input type="hidden" name="return_type" value="<?php echo esc_attr($currentTab); ?>" />
+                                        <?php if ($currentTab === 'inquiry' && $inqFilter !== ''): ?>
+                                            <input type="hidden" name="return_inq_status" value="<?php echo esc_attr($inqFilter); ?>" />
+                                        <?php endif; ?>
                                         <input type="hidden" name="return_paged" value="<?php echo esc_attr((string) $paged); ?>" />
                                         <input type="hidden" name="id" value="<?php echo esc_attr((string) $id); ?>" />
                                         <input type="hidden" name="es_sub_action" value="delete" />
@@ -1114,7 +1144,17 @@ class SubmissionsManager {
 
                 const phoneEl = document.getElementById('es-am-phone');
                 phoneEl.textContent = payload.phone || '—';
-                phoneEl.href = payload.phone ? ('tel:' + payload.phone.replace(/[^0-9+]/g, '')) : '#';
+                const cleanPhone = String(payload.phone || '')
+                    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+                    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+                    .replace(/[^0-9+]/g, '');
+                if (cleanPhone) {
+                    phoneEl.href = 'tel:' + cleanPhone;
+                    phoneEl.style.pointerEvents = '';
+                } else {
+                    phoneEl.removeAttribute('href');
+                    phoneEl.style.pointerEvents = 'none';
+                }
 
                 document.getElementById('es-am-city').textContent    = payload.city || '—';
                 document.getElementById('es-am-org').textContent     = payload.organization || '—';

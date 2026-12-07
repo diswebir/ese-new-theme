@@ -301,36 +301,6 @@ parameters:
 			path: inc/Admin/ThemeOptions.php
 
 		-
-			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: inc/Admin/VisualCanvasMap.php
-
-		-
-			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: inc/Admin/VisualCanvasMap.php
-
-		-
-			message: '#^Function add_submenu_page not found\.$#'
-			identifier: function.notFound
-			count: 1
-			path: inc/Admin/VisualSiteStudio.php
-
-		-
-			message: '#^Function wp_die not found\.$#'
-			identifier: function.notFound
-			count: 3
-			path: inc/Admin/VisualSiteStudio.php
-
-		-
-			message: '#^Function wp_safe_redirect not found\.$#'
-			identifier: function.notFound
-			count: 1
-			path: inc/Admin/VisualSiteStudio.php
-
-		-
 			message: '#^Function get_the_terms not found\.$#'
 			identifier: function.notFound
 			count: 1

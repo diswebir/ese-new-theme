@@ -203,6 +203,18 @@ while (have_posts()) :
                 ['label' => __('پروژه‌ها', 'erfansanat'), 'url' => es_get_page_url('projects')],
             ];
             if ($typeObj) {
+                $typeAncestors = function_exists('get_ancestors')
+                    ? array_reverse(get_ancestors((int) $typeObj->term_id, 'project_type', 'taxonomy'))
+                    : [];
+                foreach ($typeAncestors as $ancestorId) {
+                    $ancTerm = get_term((int) $ancestorId, 'project_type');
+                    if ($ancTerm && !is_wp_error($ancTerm)) {
+                        $ancLink = get_term_link($ancTerm);
+                        if (!is_wp_error($ancLink)) {
+                            $bcItems[] = ['label' => $ancTerm->name, 'url' => $ancLink];
+                        }
+                    }
+                }
                 $tLink = get_term_link($typeObj);
                 if (!is_wp_error($tLink)) {
                     $bcItems[] = ['label' => $typeObj->name, 'url' => $tLink];

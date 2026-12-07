@@ -25,6 +25,21 @@ $classList = array_merge(
     (array) ($classes ?? []),
     ['ese-qty-input', 'w-12', 'text-center', 'text-sm', 'font-black', 'text-slate-800', 'bg-transparent', 'outline-none', 'border-none', 'p-0', 'focus:ring-0']
 );
+
+if ($type === 'hidden') :
+    ?>
+    <div class="quantity hidden">
+        <input
+            type="hidden"
+            id="<?php echo esc_attr($input_id); ?>"
+            class="<?php echo esc_attr(join(' ', array_unique($classList))); ?>"
+            name="<?php echo esc_attr($input_name); ?>"
+            value="<?php echo esc_attr($input_value); ?>"
+        />
+    </div>
+    <?php
+    return;
+endif;
 ?>
 <div class="quantity ese-quantity-stepper flex items-center rounded-xl border border-slate-200 bg-slate-50 p-1 shadow-2xs transition-colors hover:border-slate-300">
     <?php

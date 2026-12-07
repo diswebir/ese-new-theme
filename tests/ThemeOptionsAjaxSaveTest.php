@@ -5,7 +5,7 @@
  * Verifies:
  * 1. ThemeOptions::handleAjaxSave() supports `es_options_json` payload.
  * 2. Saving a full schema payload (>1000 fields) via `es_options_json` persists without truncation.
- * 3. assets/js/admin-options.js and assets/js/admin-visual-studio.js serialize form options
+ * 3. assets/js/admin-options.js serializes form options
  *    into `es_options_json` so PHP `max_input_vars` is never exceeded.
  */
 
@@ -14,9 +14,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 
 $themeDir     = dirname(__DIR__);
-$themeOptPhp  = (string) file_get_contents($themeDir . '/inc/Admin/ThemeOptions.php');
-$adminOptJs   = (string) file_get_contents($themeDir . '/assets/js/admin-options.js');
-$studioOptJs  = (string) file_get_contents($themeDir . '/assets/js/admin-visual-studio.js');
+$themeOptPhp = (string) file_get_contents($themeDir . '/inc/Admin/ThemeOptions.php');
+$adminOptJs  = (string) file_get_contents($themeDir . '/assets/js/admin-options.js');
 
 $passed = 0;
 $failed = 0;
@@ -48,14 +47,7 @@ assertSaveTest(
     str_contains($adminOptJs, "es_options_json") && str_contains($adminOptJs, "JSON.stringify")
 );
 
-// 3. admin-visual-studio.js sends es_options_json instead of raw $.param(payload) of 1100+ vars
-assertSaveTest(
-    'SAVE-03',
-    'assets/js/admin-visual-studio.js serializes es_options into es_options_json',
-    str_contains($studioOptJs, "es_options_json") && str_contains($studioOptJs, "JSON.stringify")
-);
-
-// 4. Live/shim functional check of handleAjaxSave with es_options_json
+// 3. Live/shim functional check of handleAjaxSave with es_options_json
 $themeOptions = new \ErfanSanat\Theme\Admin\ThemeOptions();
 $defaults     = \ErfanSanat\Theme\Admin\OptionsSchema::getDefaults();
 $testPayload  = $defaults;

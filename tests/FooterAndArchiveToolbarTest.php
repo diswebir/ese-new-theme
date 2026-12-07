@@ -11,7 +11,6 @@ require_once __DIR__ . '/bootstrap.php';
 
 use ErfanSanat\Theme\Admin\OptionsSchema;
 use ErfanSanat\Theme\Admin\ThemeOptions;
-use ErfanSanat\Theme\Admin\VisualCanvasMap;
 
 $passed = 0;
 $failed = 0;
@@ -100,13 +99,6 @@ assertFat(
     empty($missingFooterKeys),
     'FAT-SCH-01',
     'All expected footer keys exist in OptionsSchema (missing: ' . implode(', ', $missingFooterKeys) . ')'
-);
-
-$coverage = VisualCanvasMap::validateSchemaCoverage($schema);
-assertFat(
-    empty($coverage['missing']) && empty($coverage['duplicates']),
-    'FAT-SCH-02',
-    'VisualCanvasMap covers 100% of footer & theme panels without duplicates'
 );
 
 // -----------------------------------------------------------------------------

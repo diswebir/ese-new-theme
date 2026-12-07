@@ -39,5 +39,59 @@ img_assert(
 );
 img_assert(es_image_size_attributes('') === '', 'SEO-20 an empty URL produces no attributes');
 
+// Cached square images under wp_upload_dir()/es-square-cache/ must resolve intrinsic dimensions.
+$uploads = wp_upload_dir();
+$cacheDir = rtrim((string) $uploads['basedir'], '/\\') . DIRECTORY_SEPARATOR . 'es-square-cache';
+$cacheFile = $cacheDir . DIRECTORY_SEPARATOR . 'sq-999-640.png';
+$cacheUrl = rtrim((string) $uploads['baseurl'], '/') . '/es-square-cache/sq-999-640.png';
+$createdCacheDir = !is_dir($cacheDir);
+wp_mkdir_p($cacheDir);
+
+if (function_exists('imagecreatetruecolor') && function_exists('imagepng')) {
+    $im = imagecreatetruecolor(640, 640);
+    imagepng($im, $cacheFile);
+    imagedestroy($im);
+} else {
+    // Minimal valid 1x1 PNG fallback when GD is unavailable.
+    file_put_contents(
+        $cacheFile,
+        base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=')
+    );
+}
+
+try {
+    $expectedDims = function_exists('imagecreatetruecolor') ? '640' : '1';
+    $cacheAttrs = es_image_size_attributes($cacheUrl);
+    img_assert(
+        str_contains($cacheAttrs, 'width="' . $expectedDims . '"') && str_contains($cacheAttrs, 'height="' . $expectedDims . '"'),
+        'es-square-cache URL under wp_upload_dir() reports intrinsic width/height'
+    );
+
+    $cacheAttrsQuery = es_image_size_attributes($cacheUrl . '?v=999');
+    img_assert(
+        $cacheAttrsQuery === $cacheAttrs,
+        'es-square-cache URL with query string reports identical dimensions'
+    );
+
+    $renderedFallback = es_render_image(0, $cacheUrl, 'medium_large', ['alt' => 'Cached square']);
+    img_assert(
+        str_contains($renderedFallback, 'width="' . $expectedDims . '"') && str_contains($renderedFallback, 'height="' . $expectedDims . '"'),
+        'es_render_image() fallback includes width/height for es-square-cache URLs'
+    );
+
+    $traversalUrl = rtrim((string) $uploads['baseurl'], '/') . '/es-square-cache/../../assets/images/hero.jpg';
+    img_assert(
+        es_image_size_attributes($traversalUrl) === '',
+        'Path traversal segments under uploads URL are rejected'
+    );
+} finally {
+    if (is_file($cacheFile)) {
+        @unlink($cacheFile);
+    }
+    if ($createdCacheDir && is_dir($cacheDir)) {
+        @rmdir($cacheDir);
+    }
+}
+
 echo "\n---\nTotal Passed: {$passed}, Failed: {$failed}\n";
 exit($failed === 0 ? 0 : 1);

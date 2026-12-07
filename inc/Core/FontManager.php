@@ -1149,9 +1149,9 @@ class FontManager {
             : self::resolveFontStack($adminFont);
 
         if ($adminScope === 'all_admin') {
-            $css .= "body.wp-admin, body.wp-admin #wpwrap, body.wp-admin #adminmenu, body.wp-admin #adminmenu a, body.wp-admin #adminmenu .wp-submenu a, body.wp-admin #wpadminbar, #es-theme-options-wrap, #es-visual-studio-wrap { --es-admin-font: {$stack}; font-family: {$stack} !important; }\n";
+            $css .= "body.wp-admin, body.wp-admin #wpwrap, body.wp-admin #adminmenu, body.wp-admin #adminmenu a, body.wp-admin #adminmenu .wp-submenu a, body.wp-admin #wpadminbar, #es-theme-options-wrap { --es-admin-font: {$stack}; font-family: {$stack} !important; }\n";
         } else {
-            $css .= "#es-theme-options-wrap, #es-visual-studio-wrap { --es-admin-font: {$stack}; font-family: {$stack} !important; }\n";
+            $css .= "#es-theme-options-wrap { --es-admin-font: {$stack}; font-family: {$stack} !important; }\n";
         }
         $css .= ".dashicons, .dashicons-before::before { font-family: dashicons !important; }\n";
 

@@ -161,5 +161,101 @@ assertSec(
     'site-footer.php honors column, badges, and back_to_top toggles'
 );
 
+// 3. Runtime section ordering tests (*_sections_order)
+$assertOrder = static function (string $html, array $markers, string $gate, string $msg): void {
+    $lastPos = -1;
+    $ok      = true;
+    foreach ($markers as $marker) {
+        $pos = strpos($html, $marker);
+        if ($pos === false || $pos <= $lastPos) {
+            $ok = false;
+            break;
+        }
+        $lastPos = $pos;
+    }
+    assertSec($ok, $gate, $msg);
+};
+
+// Services custom order: cta before grid before hero
+$srvOrdered = $renderWith('page-templates/page-services.php', [
+    'services_page_sections_order' => 'cta,grid,hero',
+    'services_page_items'          => [['title' => 'خدمت ترتیب تست', 'desc' => 'توضیح', 'url' => '/projects/']],
+    'services_page_cta_title'      => 'بنر مشاوره ترتیب تست',
+]);
+$assertOrder(
+    $srvOrdered,
+    ['بنر مشاوره ترتیب تست', 'خدمت ترتیب تست', '<h1'],
+    'GATE-PAGE-09',
+    'page-services.php renders sections in custom services_page_sections_order (cta,grid,hero)'
+);
+
+// Warranty custom order: cards before hero before cta before terms
+$warOrdered = $renderWith('page-templates/page-warranty.php', [
+    'warranty_page_sections_order' => 'cards,hero,cta,terms',
+    'warranty_page_cards'          => [['title' => 'کارت ترتیب گارانتی', 'desc' => 'توضیح']],
+    'warranty_page_cta_title'      => 'فراخوان ترتیب گارانتی',
+    'warranty_terms'               => 'متن ضوابط ترتیب گارانتی',
+]);
+$assertOrder(
+    $warOrdered,
+    ['کارت ترتیب گارانتی', '<h1', 'فراخوان ترتیب گارانتی', 'متن ضوابط ترتیب گارانتی'],
+    'GATE-PAGE-10',
+    'page-warranty.php renders sections in custom warranty_page_sections_order (cards,hero,cta,terms)'
+);
+
+// Recruitment custom order: form before jobs before hero (plus split grid test: jobs,hero,form)
+$recOrdered = $renderWith('page-templates/page-recruitment.php', [
+    'recruit_sections_order' => 'form,jobs,hero',
+    'recruit_jobs'           => [['title' => 'شغل ترتیب استخدام', 'dept' => 'فنی', 'type' => 'تمام وقت', 'desc' => 'توضیح']],
+]);
+$assertOrder(
+    $recOrdered,
+    ['id="recruitment-form"', 'شغل ترتیب استخدام', '<h1'],
+    'GATE-PAGE-11',
+    'page-recruitment.php renders sections in custom recruit_sections_order (form,jobs,hero)'
+);
+
+$recSplit = $renderWith('page-templates/page-recruitment.php', [
+    'recruit_sections_order' => 'jobs,hero,form',
+    'recruit_jobs'           => [['title' => 'شغل جداشده', 'dept' => 'فنی', 'type' => 'تمام وقت', 'desc' => 'توضیح']],
+]);
+$assertOrder(
+    $recSplit,
+    ['شغل جداشده', '<h1', 'id="recruitment-form"'],
+    'GATE-PAGE-12',
+    'page-recruitment.php handles hero separating jobs and form (jobs,hero,form) without breaking markup'
+);
+
+// Arya Landing custom order: features before hero
+$aryaOrdered = $renderWith('page-templates/page-landing-arya.php', [
+    'arya_sections_order' => 'features,hero',
+    'arya_features'       => [['title' => 'ویژگی ترتیب آریا', 'desc' => 'توضیح']],
+]);
+$assertOrder(
+    $aryaOrdered,
+    ['ویژگی ترتیب آریا', '<h1'],
+    'GATE-PAGE-13',
+    'page-landing-arya.php renders sections in custom arya_sections_order (features,hero)'
+);
+
+// Helper edge cases: invalid slugs, duplicates, partial list, array input
+remove_all_filters('pre_option_ese_theme_options');
+add_filter('pre_option_ese_theme_options', static fn(): array => [
+    'warranty_page_sections_order' => 'cta,invalid_slug,cta,terms',
+]);
+if (function_exists('es_clear_options_cache')) {
+    es_clear_options_cache();
+}
+$resolved = es_resolve_section_order('warranty_page_sections_order', ['hero', 'terms', 'cards', 'cta']);
+remove_all_filters('pre_option_ese_theme_options');
+if (function_exists('es_clear_options_cache')) {
+    es_clear_options_cache();
+}
+assertSec(
+    $resolved === ['cta', 'terms', 'hero', 'cards'],
+    'GATE-PAGE-14',
+    'es_resolve_section_order filters invalid/duplicate slugs and appends missing defaults'
+);
+
 echo "\nSummary: {$passed} Passed, {$failed} Failed.\n";
 exit($failed > 0 ? 1 : 0);

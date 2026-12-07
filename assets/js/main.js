@@ -2542,8 +2542,30 @@
       bindCartModalRowEvents();
     }
 
+    function setCartModalError(message) {
+      var modal = document.querySelector('[data-cart-modal="true"]');
+      if (!modal) return;
+      var itemsList = modal.querySelector('[data-cart-modal-items-list="true"]');
+      if (!itemsList || !itemsList.parentNode) return;
+      var alertEl = modal.querySelector('[data-cart-modal-error="true"]');
+      if (!message) {
+        if (alertEl) alertEl.classList.add("hidden");
+        return;
+      }
+      if (!alertEl) {
+        alertEl = document.createElement("div");
+        alertEl.setAttribute("data-cart-modal-error", "true");
+        alertEl.setAttribute("role", "alert");
+        alertEl.className = "rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-bold text-rose-700";
+        itemsList.parentNode.insertBefore(alertEl, itemsList);
+      }
+      alertEl.textContent = message;
+      alertEl.classList.remove("hidden");
+    }
+
     function updateCartItemQuantity(cartItemKey, newQty, row) {
       if (!cartItemKey) return;
+      setCartModalError("");
       if (row) row.classList.add("opacity-50", "pointer-events-none");
 
       var formData = new FormData();
@@ -2563,6 +2585,13 @@
             applyCartFragments(data.data.fragments);
             if (window.jQuery) {
               window.jQuery(document.body).trigger("wc_fragment_refresh");
+            }
+          } else if (data && !data.success) {
+            if (data.data && data.data.fragments) {
+              applyCartFragments(data.data.fragments);
+            }
+            if (data.data && data.data.message) {
+              setCartModalError(data.data.message);
             }
           }
         })
@@ -3039,7 +3068,7 @@
     }
 
     function syncH1VideoUI() {
-      var showVid = Boolean(h1ActiveVideoUrl) && (h1ActiveScene === "0" || h1IsFullVideo || Boolean(h1ActiveVideoUrl));
+      var showVid = Boolean(h1ActiveVideoUrl) && (h1ActiveScene === "0" || h1IsFullVideo);
       if (h1Video) {
         if (showVid) {
           h1Video.classList.remove("opacity-0", "z-0", "pointer-events-none");
@@ -3892,21 +3921,50 @@
         starGroup.addEventListener('mouseleave', function () { paintStars(selectedVal, selectedLabel); });
       }
     }
+  }
 
-    // My Account serial warranty registration form
-    var wForm = document.getElementById('es-warranty-register-form');
-    var wFeedback = document.getElementById('es-warranty-feedback');
-    if (wForm && wFeedback) {
-      wForm.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var serial = document.getElementById('es_warranty_serial');
-        var sVal = serial ? serial.value.trim() : '';
-        if (!sVal) return;
-        wFeedback.textContent = 'درخواست ثبت سریال ' + sVal + ' با موفقیت در صف تایید واحد گارانتی کارخانه ثبت شد.';
-        wFeedback.classList.remove('hidden');
-        wForm.reset();
-      });
-    }
+  function initQuantitySteppers() {
+    document.addEventListener("click", function (e) {
+      var plusBtn = e.target.closest(".ese-qty-plus");
+      var minusBtn = e.target.closest(".ese-qty-minus");
+      if (!plusBtn && !minusBtn) return;
+
+      e.preventDefault();
+      var stepper = (plusBtn || minusBtn).closest(".ese-quantity-stepper") || (plusBtn || minusBtn).closest(".quantity");
+      if (!stepper) return;
+
+      var input = stepper.querySelector('input.qty, input[type="number"], .ese-qty-input');
+      if (!input || input.disabled || input.readOnly) return;
+
+      var parsed = parseFloat(input.value);
+      var currentVal = isNaN(parsed) ? 1 : parsed;
+      var stepParsed = parseFloat(input.getAttribute("step"));
+      var step = isNaN(stepParsed) || stepParsed <= 0 ? 1 : stepParsed;
+      var minParsed = parseFloat(input.getAttribute("min"));
+      var min = isNaN(minParsed) ? 1 : minParsed;
+      var maxParsed = parseFloat(input.getAttribute("max"));
+
+      var newVal = currentVal;
+      if (plusBtn) {
+        newVal = currentVal + step;
+        if (!isNaN(maxParsed) && newVal > maxParsed) {
+          newVal = maxParsed;
+        }
+      } else if (minusBtn) {
+        newVal = currentVal - step;
+        if (newVal < min) {
+          newVal = min;
+        }
+      }
+
+      input.value = newVal;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+
+      if (window.jQuery) {
+        window.jQuery(input).trigger("change");
+      }
+    });
   }
 
   function initAll() {
@@ -3922,6 +3980,7 @@
     initProductsArchive();
     initProductDetailAndFaqs();
     initPurchaseJourney();
+    initQuantitySteppers();
     initBlogArchive();
     initBlogCarousels();
     initRecruitmentTabs();

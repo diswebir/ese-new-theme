@@ -136,12 +136,16 @@ if (!empty($pageDesc)) {
 }
 
 // Shop layout & behavior Theme Options
-$hideEmptyCats   = function_exists('es_is_on') ? es_is_on('shop_hide_empty_cats', true) : true;
-$shopGridCols    = function_exists('es_opt') ? (string) es_opt('shop_grid_cols', '3') : '3';
-$shopSidebarMode = function_exists('es_opt') ? (string) es_opt('shop_sidebar_mode', 'right') : 'right';
-$shopPerPage     = function_exists('es_opt') ? max(3, min(48, (int) es_opt('shop_per_page', 9))) : 9;
-$showSeoGuide    = function_exists('es_is_on') ? es_is_on('shop_show_seo_guide', true) : true;
-$showContactCta  = function_exists('es_is_on') ? es_is_on('shop_show_contact_cta', true) : true;
+$hideEmptyCats     = function_exists('es_is_on') ? es_is_on('shop_hide_empty_cats', true) : true;
+$hidePrices        = function_exists('es_is_on') && es_is_on('shop_hide_prices', false);
+$isCatalogMode     = function_exists('es_is_on') && es_is_on('shop_catalog_mode', false);
+$hideOutOfStock    = function_exists('es_is_on') && es_is_on('shop_hide_out_of_stock', false);
+$hidePriceControls = ($hidePrices || $isCatalogMode);
+$shopGridCols      = function_exists('es_opt') ? (string) es_opt('shop_grid_cols', '3') : '3';
+$shopSidebarMode   = function_exists('es_opt') ? (string) es_opt('shop_sidebar_mode', 'right') : 'right';
+$shopPerPage       = function_exists('es_opt') ? max(3, min(48, (int) es_opt('shop_per_page', 9))) : 9;
+$showSeoGuide      = function_exists('es_is_on') ? es_is_on('shop_show_seo_guide', true) : true;
+$showContactCta    = function_exists('es_is_on') ? es_is_on('shop_show_contact_cta', true) : true;
 
 $gridColsClass = match ($shopGridCols) {
     '2'     => 'sm:grid-cols-2',
@@ -162,21 +166,24 @@ $allCategories = get_terms([
 ]);
 
 // Dynamic max price from published products for price slider (cached in transient)
-$rawMaxPrice = get_transient('es_shop_max_price_v1');
-if ($rawMaxPrice === false) {
-    global $wpdb;
-    $rawMaxPrice = (int) $wpdb->get_var("
-        SELECT MAX(CAST(pm.meta_value AS UNSIGNED))
-        FROM {$wpdb->postmeta} pm
-        INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
-        WHERE pm.meta_key = '_price'
-          AND p.post_type = 'product'
-          AND p.post_status = 'publish'
-          AND pm.meta_value != ''
-    ");
-    set_transient('es_shop_max_price_v1', $rawMaxPrice, 12 * HOUR_IN_SECONDS);
+$rawMaxPrice = 0;
+if (!$hidePriceControls) {
+    $rawMaxPrice = get_transient('es_shop_max_price_v1');
+    if ($rawMaxPrice === false) {
+        global $wpdb;
+        $rawMaxPrice = (int) $wpdb->get_var("
+            SELECT MAX(CAST(pm.meta_value AS UNSIGNED))
+            FROM {$wpdb->postmeta} pm
+            INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
+            WHERE pm.meta_key = '_price'
+              AND p.post_type = 'product'
+              AND p.post_status = 'publish'
+              AND pm.meta_value != ''
+        ");
+        set_transient('es_shop_max_price_v1', $rawMaxPrice, 12 * HOUR_IN_SECONDS);
+    }
+    $rawMaxPrice = (int) $rawMaxPrice;
 }
-$rawMaxPrice = (int) $rawMaxPrice;
 $sliderMinPrice  = 500000;
 $sliderStepPrice = 500000;
 $sliderMaxPrice  = $rawMaxPrice > $sliderMinPrice ? (int) (ceil($rawMaxPrice / $sliderStepPrice) * $sliderStepPrice) : 15000000;
@@ -289,20 +296,41 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
             $sliderMode    = 'products';
             $sliderCtaText = __('مشاهده محصول', 'erfansanat');
 
-            $catProducts = get_posts([
+            $catProdTaxQuery = [[
+                'taxonomy'         => 'product_cat',
+                'field'            => 'term_id',
+                'terms'            => [$currentTermId],
+                'include_children' => true,
+            ]];
+            if (function_exists('wc_get_product_visibility_term_ids')) {
+                $visIds = wc_get_product_visibility_term_ids();
+                if (!empty($visIds['exclude-from-catalog'])) {
+                    $catProdTaxQuery['relation'] = 'AND';
+                    $catProdTaxQuery[]           = [
+                        'taxonomy' => 'product_visibility',
+                        'field'    => 'term_taxonomy_id',
+                        'terms'    => [(int) $visIds['exclude-from-catalog']],
+                        'operator' => 'NOT IN',
+                    ];
+                }
+            }
+            $catProdArgs = [
                 'post_type'              => 'product',
                 'post_status'            => 'publish',
                 'posts_per_page'         => 6,
                 'no_found_rows'          => true,
                 'ignore_sticky_posts'    => true,
                 'update_post_term_cache' => false,
-                'tax_query'              => [[
-                    'taxonomy'         => 'product_cat',
-                    'field'            => 'term_id',
-                    'terms'            => [$currentTermId],
-                    'include_children' => true,
-                ]],
-            ]);
+                'tax_query'              => $catProdTaxQuery,
+            ];
+            if ($hideOutOfStock) {
+                $catProdArgs['meta_query'] = [[
+                    'key'     => '_stock_status',
+                    'value'   => 'outofstock',
+                    'compare' => '!=',
+                ]];
+            }
+            $catProducts = get_posts($catProdArgs);
 
             if (!empty($catProducts)) {
                 foreach ($catProducts as $catProd) {
@@ -319,14 +347,16 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                     }
 
                     $pSubLabel = $currentTerm->name;
-                    if (function_exists('wc_get_product')) {
+                    if (!$hidePriceControls && function_exists('wc_get_product')) {
                         $wcProd = wc_get_product($pid);
-                        if ($wcProd) {
-                            $rawPrice = $wcProd->get_price();
-                            if ($rawPrice !== '' && is_numeric($rawPrice) && (float) $rawPrice > 0) {
-                                $formattedPrice = number_format((float) $rawPrice, 0, '.', ',');
-                                $pSubLabel = (function_exists('es_fa_num') ? es_fa_num($formattedPrice) : $formattedPrice) . ' ' . __('تومان', 'erfansanat');
-                            }
+                        if ($wcProd && class_exists('\ErfanSanat\Theme\WooCommerce\ShopManager')
+                            && \ErfanSanat\Theme\WooCommerce\ShopManager::shouldExposeProductPrice($pid, $wcProd)
+                        ) {
+                            $pSubLabel = \ErfanSanat\Theme\WooCommerce\ShopManager::formatCompactProductPrice(
+                                $pid,
+                                $wcProd,
+                                $currentTerm->name
+                            );
                         }
                     }
 
@@ -635,6 +665,9 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
         data-slider-max="<?php echo (int) $sliderMaxPrice; ?>"
         data-total-count="<?php echo (int) $productCount; ?>"
     >
+        <?php if (function_exists('es_is_on') && !es_is_on('shop_hero_enabled', true)) : ?>
+            <h1 class="sr-only"><?php echo esc_html($pageTitle); ?></h1>
+        <?php endif; ?>
         <?php
         $shopFilterUrl = $isTaxCategory && $currentTerm ? get_term_link($currentTerm) : wc_get_page_permalink('shop');
         $shopFilterUrl = is_wp_error($shopFilterUrl) ? wc_get_page_permalink('shop') : $shopFilterUrl;
@@ -650,7 +683,9 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                     <?php endforeach; ?>
                 <?php endforeach; ?>
                 <label><?php esc_html_e('جست‌وجوی محصول', 'erfansanat'); ?> <input type="search" name="es_q" value="<?php echo esc_attr($shopFilterValue('es_q')); ?>" /></label>
+                <?php if (!$hidePriceControls) : ?>
                 <label><?php esc_html_e('سقف قیمت', 'erfansanat'); ?> <input type="number" min="0" name="max_price" value="<?php echo esc_attr($shopFilterValue('max_price')); ?>" /></label>
+                <?php endif; ?>
                 <label><?php esc_html_e('درجه حفاظت', 'erfansanat'); ?> <select name="ip">
                     <option value=""><?php esc_html_e('همه', 'erfansanat'); ?></option>
                     <?php foreach (['IP68', 'IP67', 'IP65', 'IP44'] as $value) : ?><option value="<?php echo esc_attr($value); ?>" <?php selected(strtoupper($shopFilterValue('ip')), $value); ?>><?php echo esc_html($value); ?></option><?php endforeach; ?>
@@ -659,8 +694,19 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                     <option value=""><?php esc_html_e('همه', 'erfansanat'); ?></option>
                     <?php foreach (['24V', '12V', '220V'] as $value) : ?><option value="<?php echo esc_attr($value); ?>" <?php selected(strtoupper($shopFilterValue('voltage')), $value); ?>><?php echo esc_html($value); ?></option><?php endforeach; ?>
                 </select></label>
+                <?php
+                $noJsSortChoices = [
+                    ''        => __('پیش‌فرض', 'erfansanat'),
+                    'popular' => __('پربازدیدترین', 'erfansanat'),
+                    'rating'  => __('بالاترین امتیاز', 'erfansanat'),
+                ];
+                if (!$hidePriceControls) {
+                    $noJsSortChoices['price-asc']  = __('ارزان‌ترین', 'erfansanat');
+                    $noJsSortChoices['price-desc'] = __('گران‌ترین', 'erfansanat');
+                }
+                ?>
                 <label><?php esc_html_e('مرتب‌سازی', 'erfansanat'); ?> <select name="es_sort">
-                    <?php foreach (['' => __('پیش‌فرض', 'erfansanat'), 'popular' => __('پربازدیدترین', 'erfansanat'), 'rating' => __('بالاترین امتیاز', 'erfansanat'), 'price-asc' => __('ارزان‌ترین', 'erfansanat'), 'price-desc' => __('گران‌ترین', 'erfansanat')] as $value => $label) : ?><option value="<?php echo esc_attr($value); ?>" <?php selected($shopFilterValue('es_sort'), $value); ?>><?php echo esc_html($label); ?></option><?php endforeach; ?>
+                    <?php foreach ($noJsSortChoices as $value => $label) : ?><option value="<?php echo esc_attr($value); ?>" <?php selected($shopFilterValue('es_sort'), $value); ?>><?php echo esc_html($label); ?></option><?php endforeach; ?>
                 </select></label>
                 <label><?php esc_html_e('وضعیت خرید', 'erfansanat'); ?> <select name="purchase_mode">
                     <option value=""><?php esc_html_e('همه', 'erfansanat'); ?></option>
@@ -722,6 +768,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                         </div>
                     </div>
 
+                    <?php if (!$hidePriceControls) : ?>
                     <!-- Price Slider -->
                     <div class="border-t border-slate-100 pt-4">
                         <div class="mb-2 flex items-center justify-between text-[12px] font-extrabold text-slate-800">
@@ -734,6 +781,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                             <span><?php echo esc_html($sliderMaxLabel); ?></span>
                         </div>
                     </div>
+                    <?php endif; ?>
 
                     <!-- IP and Voltage Filters (2 Columns) -->
                     <div class="grid grid-cols-2 gap-2.5 border-t border-slate-100 pt-4">
@@ -847,8 +895,10 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                                 <option value="default" selected>پیش‌فرض کارخانه</option>
                                 <option value="popular">پربازدیدترین</option>
                                 <option value="rating">بالاترین امتیاز</option>
+                                <?php if (!$hidePriceControls) : ?>
                                 <option value="price-asc">ارزان‌ترین</option>
                                 <option value="price-desc">گران‌ترین</option>
+                                <?php endif; ?>
                             </select>
                         </div>
 
@@ -1059,9 +1109,9 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                                     <span class="inline-block h-2 w-2 rounded-full bg-emerald-600"></span>
                                     <span class="text-xs font-black tracking-wide text-emerald-800"><?php esc_html_e('راهنمای خریداران و کارفرمایان', 'erfansanat'); ?></span>
                                 </div>
-                                <h3 class="mt-1 text-xl font-black text-slate-900 sm:text-2xl">
+                                <h2 class="mt-1 text-xl font-black text-slate-900 sm:text-2xl">
                                     سوالات متداول درباره <?php echo esc_html($pageTitle); ?>
-                                </h3>
+                                </h2>
                                 <p class="mt-1 text-xs text-slate-500 sm:text-[13px]"><?php esc_html_e('پاسخ به پرتکرارترین پرسش‌های فنی، شرایط استعلام و ضمانت کارخانه', 'erfansanat'); ?></p>
                             </div>
                         </div>
@@ -1284,6 +1334,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                         </div>
                     </div>
 
+                    <?php if (!$hidePriceControls) : ?>
                     <!-- Price Slider -->
                     <div>
                         <div class="mb-2 flex items-center justify-between text-[12px] font-extrabold text-slate-700">
@@ -1296,6 +1347,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                             <span><?php echo esc_html($sliderMaxLabel); ?></span>
                         </div>
                     </div>
+                    <?php endif; ?>
 
                     <!-- IP and Voltage Filters -->
                     <div class="grid grid-cols-2 gap-2.5">

@@ -195,6 +195,49 @@ class CartHandler {
     }
 
     /**
+     * Collect and clear WooCommerce error notices into a single plain-text message.
+     */
+    protected static function consumeWooCommerceErrorNotices(string $fallback = ''): string {
+        if (!function_exists('wc_get_notices')) {
+            return $fallback;
+        }
+
+        $notices = wc_get_notices('error');
+        $messages = [];
+        if (is_array($notices)) {
+            foreach ($notices as $notice) {
+                $raw = is_array($notice) ? ($notice['notice'] ?? '') : (is_string($notice) ? $notice : '');
+                $clean = trim(wp_strip_all_tags((string) $raw));
+                if ($clean !== '') {
+                    $messages[] = $clean;
+                }
+            }
+        }
+
+        if ($messages !== []) {
+            if (function_exists('wc_clear_notices')) {
+                wc_clear_notices();
+            }
+            return implode(' ', $messages);
+        }
+
+        return $fallback;
+    }
+
+    /**
+     * Send a JSON error response, optionally with refreshed cart fragments so the UI stays in sync.
+     */
+    protected static function sendCartErrorResponse(string $message, int $status = 400, bool $withFragments = true): void {
+        $payload = ['message' => $message];
+        if ($withFragments && function_exists('WC') && WC()->cart) {
+            WC()->cart->calculate_totals();
+            $payload['fragments'] = self::getCartFragments();
+            $payload['cart_hash'] = WC()->cart->get_cart_hash();
+        }
+        wp_send_json_error($payload, $status);
+    }
+
+    /**
      * AJAX handler to update item quantity in WooCommerce cart.
      */
     public function handleUpdateCartQuantity(): void {
@@ -212,14 +255,62 @@ class CartHandler {
         $quantity    = isset($_POST['quantity']) ? (int) $_POST['quantity'] : 1;
 
         if ($cartItemKey === '') {
-            wp_send_json_error(['message' => __('شناسه کالا ارسال نشده است.', 'erfansanat')], 400);
+            self::sendCartErrorResponse(__('شناسه کالا ارسال نشده است.', 'erfansanat'), 400, false);
+            return;
+        }
+
+        $cartContents = WC()->cart->get_cart();
+        if (!is_array($cartContents) || !isset($cartContents[$cartItemKey])) {
+            self::sendCartErrorResponse(__('آیتم موردنظر در سبد خرید یافت نشد.', 'erfansanat'), 404, false);
             return;
         }
 
         if ($quantity <= 0) {
-            WC()->cart->remove_cart_item($cartItemKey);
+            $removed = WC()->cart->remove_cart_item($cartItemKey);
+            $errorMsg = self::consumeWooCommerceErrorNotices('');
+            if ($removed === false || $errorMsg !== '') {
+                self::sendCartErrorResponse(
+                    $errorMsg !== '' ? $errorMsg : __('امکان حذف کالا از سبد خرید وجود ندارد.', 'erfansanat'),
+                    400
+                );
+                return;
+            }
         } else {
-            WC()->cart->set_quantity($cartItemKey, $quantity, true);
+            $cartItem = $cartContents[$cartItemKey];
+            $product  = is_array($cartItem) ? ($cartItem['data'] ?? null) : null;
+
+            if ($product && method_exists($product, 'is_sold_individually') && $product->is_sold_individually() && $quantity > 1) {
+                self::sendCartErrorResponse(__('از این محصول فقط ۱ عدد در هر سفارش قابل خرید است.', 'erfansanat'), 400);
+                return;
+            }
+
+            if ($product && method_exists($product, 'has_enough_stock') && !$product->has_enough_stock($quantity)) {
+                $stockQty = method_exists($product, 'get_stock_quantity') ? (int) $product->get_stock_quantity() : 0;
+                $stockMsg = $stockQty > 0
+                    ? sprintf(__('حداکثر موجودی قابل سفارش برای این کالا %d عدد است.', 'erfansanat'), $stockQty)
+                    : __('موجودی انبار برای تعداد درخواستی کافی نیست.', 'erfansanat');
+                self::sendCartErrorResponse($stockMsg, 400);
+                return;
+            }
+
+            $passedValidation = function_exists('apply_filters')
+                ? (bool) apply_filters('woocommerce_update_cart_validation', true, $cartItemKey, $cartItem, $quantity)
+                : true;
+            if (!$passedValidation) {
+                $errorMsg = self::consumeWooCommerceErrorNotices(__('تغییر تعداد این کالا مجاز نیست.', 'erfansanat'));
+                self::sendCartErrorResponse($errorMsg, 400);
+                return;
+            }
+
+            $updated  = WC()->cart->set_quantity($cartItemKey, $quantity, true);
+            $errorMsg = self::consumeWooCommerceErrorNotices('');
+            if ($updated === false || $errorMsg !== '') {
+                self::sendCartErrorResponse(
+                    $errorMsg !== '' ? $errorMsg : __('امکان به‌روزرسانی تعداد این کالا وجود ندارد.', 'erfansanat'),
+                    400
+                );
+                return;
+            }
         }
 
         WC()->cart->calculate_totals();

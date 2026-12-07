@@ -66,10 +66,10 @@ assertCondition(
 
 // Test 5: only theme-owned wrappers are styled by the base admin stylesheet.
 $hasScopedSelectors = str_contains($cssContent, '#es-theme-options-wrap')
-    && str_contains($cssContent, '#es-visual-studio-wrap')
+    && !str_contains($cssContent, '#es-visual-studio-wrap')
     && !str_contains($cssContent, 'body.wp-admin,');
 assertCondition(
-    'Theme admin typography CSS is scoped to theme settings and studio wrappers',
+    'Theme admin typography CSS is scoped exclusively to theme settings wrapper',
     $hasScopedSelectors
 );
 
@@ -122,8 +122,8 @@ assertCondition(
 unset($GLOBALS['__es_styles']['es-admin-options']);
 $themeOptions->enqueueAdminAssets('toplevel_page_es-options-v2');
 assertCondition(
-    'admin-options.css is available as a base dependency on the Visual Studio screen',
-    isset($GLOBALS['__es_styles']['es-admin-options'])
+    'Removed Visual Studio screen (es-options-v2) no longer enqueues admin-options.css',
+    !isset($GLOBALS['__es_styles']['es-admin-options'])
 );
 
 echo "\nTotal Passed: {$passed}, Failed: {$failed}\n";

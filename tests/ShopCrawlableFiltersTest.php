@@ -76,6 +76,29 @@ $secondary = new ShopQueryFixture(['post_type' => 'product'], false);
 ShopManager::applyArchiveFilterQuery($secondary);
 shop_assert(!isset($secondary->query_vars['post__in']), 'SEO-30 secondary queries are never modified');
 
+// Empty / default GET filter params must not override WooCommerce archive sorting.
+$emptyCases = [
+    'empty es_q and max_price' => ['es_q' => '', 'max_price' => '', 'orderby' => 'price'],
+    'whitespace es_q and zero/negative max_price' => ['es_q' => '   ', 'max_price' => '0'],
+    'negative max_price with default selects' => [
+        'es_q'          => '',
+        'max_price'     => '-500',
+        'purchase_mode' => 'all',
+        'ip'            => 'ALL',
+        'voltage'       => 'all',
+        'es_sort'       => 'default',
+    ],
+];
+foreach ($emptyCases as $label => $getParams) {
+    $_GET = $getParams;
+    $unfiltered = new ShopQueryFixture(['post_type' => 'product', 'orderby' => 'price']);
+    ShopManager::applyArchiveFilterQuery($unfiltered);
+    shop_assert(
+        ($unfiltered->query_vars['orderby'] ?? '') === 'price' && !array_key_exists('post__in', $unfiltered->query_vars),
+        'SEO-30 ' . $label . ' preserves native WooCommerce orderby without setting post__in'
+    );
+}
+
 $filtered = ['ip' => 'IP68', 'voltage' => '24V', 'orderby' => 'price-asc', 'purchase_mode' => 'online'];
 foreach ($filtered as $key => $value) {
     $_GET = [$key => $value];

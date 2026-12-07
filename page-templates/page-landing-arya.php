@@ -14,12 +14,40 @@ $phoneClean   = function_exists('es_clean_phone') ? es_clean_phone($phoneSales) 
 $shopUrl      = function_exists('es_wc_page_url') ? es_wc_page_url('shop', home_url('/shop/')) : home_url('/shop/');
 $showHero     = !function_exists('es_is_on') || es_is_on('arya_hero_enabled', true);
 $showFeatures = !function_exists('es_is_on') || es_is_on('arya_features_enabled', true);
-$sectionOrder = array_filter(array_map('sanitize_key', explode(',', (string) es_opt('arya_sections_order', 'hero,features'))));
-if (empty($sectionOrder)) {
-    $sectionOrder = ['hero', 'features'];
+$defaultSectionOrder = ['hero', 'features'];
+$sectionOrder = function_exists('es_resolve_section_order')
+    ? es_resolve_section_order('arya_sections_order', $defaultSectionOrder)
+    : $defaultSectionOrder;
+$aryaFallbackImg = function_exists('es_asset') ? es_asset('images/light-sphere.jpg') : '';
+$aryaImgOpt      = trim((string) es_opt('arya_image', ''));
+$aryaImgId       = 0;
+$aryaImage       = $aryaFallbackImg;
+
+if ($aryaImgOpt !== '') {
+    if (is_numeric($aryaImgOpt) && (int) $aryaImgOpt > 0) {
+        $candidateId = (int) $aryaImgOpt;
+        $resolvedAtt = function_exists('wp_get_attachment_image_url')
+            ? (string) wp_get_attachment_image_url($candidateId, 'large')
+            : '';
+        if ($resolvedAtt !== '') {
+            $aryaImgId = $candidateId;
+            $aryaImage = $resolvedAtt;
+        }
+    } else {
+        $resolvedUrl = function_exists('es_resolve_url')
+            ? es_resolve_url($aryaImgOpt, $aryaFallbackImg)
+            : $aryaImgOpt;
+        if ($resolvedUrl !== '') {
+            $aryaImage = $resolvedUrl;
+            if (function_exists('attachment_url_to_postid')) {
+                $matchedId = (int) attachment_url_to_postid((string) strtok($resolvedUrl, '?#'));
+                if ($matchedId > 0) {
+                    $aryaImgId = $matchedId;
+                }
+            }
+        }
+    }
 }
-$aryaImgOpt   = es_opt('arya_image', '');
-$aryaImage    = ($aryaImgOpt && filter_var($aryaImgOpt, FILTER_VALIDATE_URL)) ? $aryaImgOpt : es_asset('images/light-sphere.jpg');
 $aryaBadge    = es_opt('arya_model_badge', __('مدل Arya-1000', 'erfansanat'));
 $aryaFeatures = function_exists('es_rows') ? es_rows('arya_features') : [];
 if (empty($aryaFeatures)) {
@@ -34,7 +62,11 @@ if (empty($aryaFeatures)) {
 
 <main id="main-content" class="min-h-screen bg-slate-50/50">
 
-    <?php if ($showHero) : ?>
+<?php
+foreach ($sectionOrder as $sectionSlug) :
+    switch ($sectionSlug) :
+        case 'hero':
+            if ($showHero) : ?>
     <!-- Hero Banner -->
     <section class="relative overflow-hidden bg-[#f6f8f7] pt-28 pb-16 lg:pt-36 lg:pb-20 border-b border-emerald-100">
         <div aria-hidden="true" class="pointer-events-none absolute inset-0">
@@ -75,7 +107,20 @@ if (empty($aryaFeatures)) {
 
                 <div class="lg:col-span-5">
                     <div class="relative mx-auto aspect-square max-w-md overflow-hidden rounded-3xl border border-emerald-100 bg-white p-6 shadow-xl flex items-center justify-center">
-                        <img src="<?php echo esc_url($aryaImage); ?>" alt="<?php esc_attr_e('درب بازکن کارتی آریا', 'erfansanat'); ?>" class="h-full w-full object-contain" />
+                        <?php
+                        $aryaAlt = __('درب بازکن کارتی آریا', 'erfansanat');
+                        if (function_exists('es_render_image')) {
+                            echo es_render_image($aryaImgId, (string) $aryaImage, 'large', [
+                                'alt'      => $aryaAlt,
+                                'class'    => 'h-full w-full object-contain',
+                                'loading'  => 'eager',
+                                'decoding' => 'async',
+                            ]);
+                        } else {
+                            $aryaSizeAttrs = function_exists('es_image_size_attributes') ? es_image_size_attributes((string) $aryaImage) : '';
+                            echo '<img src="' . esc_url((string) $aryaImage) . '" alt="' . esc_attr($aryaAlt) . '" class="h-full w-full object-contain"' . $aryaSizeAttrs . ' />';
+                        }
+                        ?>
                         <span class="absolute top-4 right-4 rounded-xl bg-emerald-800 px-3 py-1 font-mono text-[11px] font-bold text-white shadow-xs">
                             <?php echo esc_html($aryaBadge); ?>
                         </span>
@@ -84,9 +129,11 @@ if (empty($aryaFeatures)) {
             </div>
         </div>
     </section>
-    <?php endif; ?>
+            <?php endif;
+            break;
 
-    <?php if ($showFeatures && !empty($aryaFeatures)) : ?>
+        case 'features':
+            if ($showFeatures && !empty($aryaFeatures)) : ?>
     <!-- Key Features -->
     <section class="mx-auto max-w-7xl px-5 py-16 lg:px-8 space-y-12">
         <div class="text-center max-w-2xl mx-auto space-y-2">
@@ -104,7 +151,11 @@ if (empty($aryaFeatures)) {
             <?php endforeach; ?>
         </div>
     </section>
-    <?php endif; ?>
+            <?php endif;
+            break;
+    endswitch;
+endforeach;
+?>
 
 </main>
 

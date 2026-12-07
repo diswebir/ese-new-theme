@@ -142,6 +142,7 @@ class AdminMenuSubmenuTest {
         $this->testBugMenu01NoEmptyTitleSubmenuUnderThemeMenu();
         $this->testBugMenu02LegacyDashboardSlugNotParentedToEsOptions();
         $this->testBugMenu03LegacyDashboardRedirectsToCanonicalEsOptions();
+        $this->testBugMenu04NoExperimentalVisualStudioSubmenu();
 
         echo "\n=================================================================\n";
         printf("  TOTAL: %d PASSED / %d FAILED\n", $this->passed, $this->failed);
@@ -227,6 +228,30 @@ class AdminMenuSubmenuTest {
             $hasExpectedRedirect,
             'BUG-MENU-03',
             'Legacy erfansanat-dashboard slug cleanly 301-redirects to page=es-options preserving tab parameter'
+        );
+    }
+
+    /**
+     * BUG-MENU-04: Ensure experimental Visual Site Studio (es-options-v2) is completely removed.
+     */
+    protected function testBugMenu04NoExperimentalVisualStudioSubmenu(): void {
+        global $mock_admin_submenus;
+
+        $studioItems = array_filter($mock_admin_submenus, static function (array $item): bool {
+            return ($item['menu_slug'] ?? '') === 'es-options-v2';
+        });
+
+        $themePhp = (string) file_get_contents(__DIR__ . '/../inc/Core/Theme.php');
+        $classesAbsent = !class_exists('\ErfanSanat\Theme\Admin\VisualSiteStudio')
+            && !class_exists('\ErfanSanat\Theme\Admin\VisualCanvasMap')
+            && !file_exists(__DIR__ . '/../inc/Admin/VisualSiteStudio.php')
+            && !file_exists(__DIR__ . '/../inc/Admin/VisualCanvasMap.php')
+            && !str_contains($themePhp, 'VisualSiteStudio');
+
+        $this->assert(
+            empty($studioItems) && $classesAbsent,
+            'BUG-MENU-04',
+            'Experimental Visual Site Studio (es-options-v2) is removed from menus and core boot'
         );
     }
 }

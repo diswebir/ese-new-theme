@@ -62,6 +62,18 @@ class ShopManager {
                 unset($filters[$key]);
             }
         }
+        if (isset($filters['es_q']) && trim((string) $filters['es_q']) === '') {
+            unset($filters['es_q']);
+        }
+        if (isset($filters['max_price']) && (int) $filters['max_price'] <= 0) {
+            unset($filters['max_price']);
+        }
+        if (self::isPriceFilteringDisabled()) {
+            unset($filters['max_price']);
+            if (in_array((string) ($filters['es_sort'] ?? ''), ['price-asc', 'price-desc'], true)) {
+                unset($filters['es_sort']);
+            }
+        }
         if ($filters === []) {
             return;
         }
@@ -76,6 +88,121 @@ class ShopManager {
         }
         $query->set('post__in', $ids ?: [0]);
         $query->set('orderby', 'post__in');
+    }
+
+    /**
+     * Resolve the configured replacement label used when store prices are hidden.
+     */
+    public static function getHiddenPriceText(): string {
+        $hideText = function_exists('es_opt') ? (string) es_opt('shop_hide_price_text', 'تماس برای قیمت') : 'تماس برای قیمت';
+        $hideText = trim($hideText);
+        return $hideText !== '' ? $hideText : __('تماس برای قیمت', 'erfansanat');
+    }
+
+    /**
+     * Check whether global shop settings disable exposing/filtering prices.
+     */
+    public static function isPriceFilteringDisabled(): bool {
+        if (!function_exists('es_is_on')) {
+            return false;
+        }
+        return es_is_on('shop_hide_prices', false) || es_is_on('shop_catalog_mode', false);
+    }
+
+    /**
+     * Determine whether a product's numeric price can be displayed publicly.
+     *
+     * Respects global hide-prices / catalog-mode flags, stock availability, and per-product `true_sale`.
+     *
+     * @param int         $productId Product post ID.
+     * @param object|null $product   Optional product instance.
+     */
+    public static function shouldExposeProductPrice(int $productId, ?object $product = null): bool {
+        if (self::isPriceFilteringDisabled()) {
+            return false;
+        }
+
+        if ($product === null && function_exists('wc_get_product') && $productId > 0) {
+            $loaded = wc_get_product($productId);
+            if (is_object($loaded)) {
+                $product = $loaded;
+            }
+        }
+
+        if (!is_object($product)) {
+            return false;
+        }
+
+        if (method_exists($product, 'is_in_stock') && !$product->is_in_stock()) {
+            return false;
+        }
+
+        if (class_exists('\ErfanSanat\Theme\Admin\ProductMetaboxes')) {
+            return \ErfanSanat\Theme\Admin\ProductMetaboxes::isSaleEnabled($productId, $product);
+        }
+
+        return !method_exists($product, 'is_purchasable') || (bool) $product->is_purchasable();
+    }
+
+    /**
+     * Format a compact plain-text price (e.g. "۱,۵۰۰,۰۰۰ تومان" or "از ۱,۲۰۰,۰۰۰ تومان")
+     * for live search items and hero sliders, while strictly hiding restricted prices.
+     *
+     * @param int         $productId       Product post ID.
+     * @param object|null $product         Optional product instance.
+     * @param string|null $inquiryFallback Label to display for non-purchasable / inquiry items.
+     */
+    public static function formatCompactProductPrice(int $productId, ?object $product = null, ?string $inquiryFallback = null): string {
+        if (function_exists('es_is_on') && es_is_on('shop_hide_prices', false)) {
+            return self::getHiddenPriceText();
+        }
+
+        $fallback = $inquiryFallback ?? __('استعلامی', 'erfansanat');
+        if (!self::shouldExposeProductPrice($productId, $product)) {
+            return $fallback;
+        }
+
+        if ($product === null && function_exists('wc_get_product') && $productId > 0) {
+            $loaded = wc_get_product($productId);
+            if (is_object($loaded)) {
+                $product = $loaded;
+            }
+        }
+        if (!is_object($product)) {
+            return $fallback;
+        }
+
+        $formatAmount = static function (float $amount): string {
+            $formatted = function_exists('number_format_i18n')
+                ? number_format_i18n($amount)
+                : number_format($amount, 0, '.', ',');
+            $numText   = function_exists('es_fa_num') ? es_fa_num($formatted) : $formatted;
+            return $numText . ' ' . __('تومان', 'erfansanat');
+        };
+
+        if (method_exists($product, 'is_type') && $product->is_type('variable') && method_exists($product, 'get_variation_price')) {
+            $minPrice = (float) $product->get_variation_price('min', true);
+            $maxPrice = (float) $product->get_variation_price('max', true);
+            if ($minPrice <= 0) {
+                return $fallback;
+            }
+            $formattedMin = $formatAmount($minPrice);
+            if ($maxPrice > $minPrice) {
+                $prefix = function_exists('es_opt') ? (string) es_opt('shop_variable_price_prefix', 'از ') : 'از ';
+                if ($prefix === '') {
+                    $prefix = 'از ';
+                }
+                return $prefix . $formattedMin;
+            }
+            return $formattedMin;
+        }
+
+        $rawPrice = method_exists($product, 'get_price') ? $product->get_price() : '';
+        if ($rawPrice === '' || !is_numeric($rawPrice) || (float) $rawPrice <= 0) {
+            return $fallback;
+        }
+
+        return $formatAmount((float) $rawPrice);
     }
 
     /**
@@ -99,9 +226,7 @@ class ShopManager {
      */
     public static function filterVariablePriceHtml(string $priceHtml, $product): string {
         if (function_exists('es_is_on') && es_is_on('shop_hide_prices', false)) {
-            $hideText = function_exists('es_opt') ? (string) es_opt('shop_hide_price_text', 'تماس برای قیمت') : 'تماس برای قیمت';
-            $hideText = trim($hideText) !== '' ? $hideText : 'تماس برای قیمت';
-            return '<span class="es-hidden-price-label">' . esc_html($hideText) . '</span>';
+            return '<span class="es-hidden-price-label">' . esc_html(self::getHiddenPriceText()) . '</span>';
         }
 
         if (!function_exists('es_is_on') || !es_is_on('shop_short_variable_price', false)) {
@@ -136,9 +261,7 @@ class ShopManager {
      */
     public static function filterGeneralPriceHtml(string $priceHtml, $product): string {
         if (function_exists('es_is_on') && es_is_on('shop_hide_prices', false)) {
-            $hideText = function_exists('es_opt') ? (string) es_opt('shop_hide_price_text', 'تماس برای قیمت') : 'تماس برای قیمت';
-            $hideText = trim($hideText) !== '' ? $hideText : 'تماس برای قیمت';
-            return '<span class="es-hidden-price-label">' . esc_html($hideText) . '</span>';
+            return '<span class="es-hidden-price-label">' . esc_html(self::getHiddenPriceText()) . '</span>';
         }
 
         return $priceHtml;

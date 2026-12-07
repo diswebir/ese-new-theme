@@ -26,11 +26,13 @@ $themeDir = dirname(__DIR__);
 $qtyTemplateFile = $themeDir . '/woocommerce/global/quantity-input.php';
 $wooCssFile = es_test_storefront_css();
 $singleProductJsFile = $themeDir . '/assets/js/single-product.js';
+$mainJsFile = $themeDir . '/assets/js/main.js';
 $themeOptionsFile = $themeDir . '/inc/Admin/ThemeOptions.php';
 $adminCssFile = $themeDir . '/assets/css/admin-options.css';
 
 $wooCssContent = $wooCssFile;
 $singleProductJsContent = file_exists($singleProductJsFile) ? file_get_contents($singleProductJsFile) : '';
+$mainJsContent = file_exists($mainJsFile) ? file_get_contents($mainJsFile) : '';
 $themeOptionsContent = file_exists($themeOptionsFile) ? file_get_contents($themeOptionsFile) : '';
 $adminCssContent = file_exists($adminCssFile) ? file_get_contents($adminCssFile) : '';
 
@@ -62,13 +64,13 @@ assertCondition(
     'Step 3: woocommerce-custom.css hides default number spin buttons and styles .ese-quantity-stepper'
 );
 
-// 4. single-product.js handles plus and minus clicks with bounds and events
+// 4. main.js handles plus and minus clicks globally (for PDP & /cart/) with bounds and events
 assertCondition(
-    str_contains($singleProductJsContent, 'ese-qty-plus') &&
-    str_contains($singleProductJsContent, 'ese-qty-minus') &&
-    str_contains($singleProductJsContent, 'trigger') &&
-    str_contains($singleProductJsContent, 'change'),
-    'Step 4: single-product.js implements quantity stepper increment/decrement logic'
+    str_contains($mainJsContent, 'ese-qty-plus') &&
+    str_contains($mainJsContent, 'ese-qty-minus') &&
+    str_contains($mainJsContent, 'trigger') &&
+    str_contains($mainJsContent, 'change'),
+    'Step 4: main.js implements shared quantity stepper increment/decrement logic'
 );
 
 // 5. Admin ThemeOptions has search icon placed AFTER input and eliminates "تیتراژها" typo

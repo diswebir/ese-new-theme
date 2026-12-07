@@ -474,52 +474,8 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // =========================================================================
-    // 4. Quantity Stepper Controls (+ / -)
-    // =========================================================================
-    document.addEventListener('click', function(e) {
-        const plusBtn = e.target.closest('.ese-qty-plus');
-        const minusBtn = e.target.closest('.ese-qty-minus');
-
-        if (!plusBtn && !minusBtn) return;
-
-        e.preventDefault();
-        const stepper = (plusBtn || minusBtn).closest('.ese-quantity-stepper') || (plusBtn || minusBtn).closest('.quantity');
-        if (!stepper) return;
-
-        const input = stepper.querySelector('input.qty, input[type="number"], .ese-qty-input');
-        if (!input || input.disabled) return;
-
-        const currentVal = parseFloat(input.value) || 1;
-        const step = parseFloat(input.getAttribute('step')) || 1;
-        let min = parseFloat(input.getAttribute('min'));
-        const max = parseFloat(input.getAttribute('max'));
-
-        if (isNaN(min)) min = 1;
-
-        let newVal = currentVal;
-        if (plusBtn) {
-            newVal = currentVal + step;
-            if (!isNaN(max) && newVal > max) {
-                newVal = max;
-            }
-        } else if (minusBtn) {
-            newVal = currentVal - step;
-            if (newVal < min) {
-                newVal = min;
-            }
-        }
-
-        input.value = newVal;
-
-        // Dispatch input and change events for WooCommerce reactivity
-        input.dispatchEvent(new Event('input', { bubbles: true }));
-        input.dispatchEvent(new Event('change', { bubbles: true }));
-
-        if (window.jQuery) {
-            window.jQuery(input).trigger('change');
-        }
-    });
+    // Quantity stepper (+ / -) is registered globally in assets/js/main.js
+    // so both single-product pages and /cart/ share one handler.
 
     // =========================================================================
     // 5. Click-to-Copy Product SKU Micro-Interaction

@@ -1,7 +1,7 @@
 <?php
 /**
- * Regression tests for the final 8 partial items in uibugs.md:
- * SEO-20, SEO-22, ADM-12, ADM-46, MBX-03, WIR-09, HKS-03 + .zcode exclusion.
+ * Regression tests for the remaining items in uibugs.md:
+ * SEO-20, SEO-22, ADM-12, MBX-03, WIR-09, HKS-03 + .zcode exclusion.
  *
  * @package ErfanSanat\Theme\Tests
  */
@@ -41,12 +41,7 @@ $assert(preg_match('/class="es-range__slider"[^>]*aria-labelledby="%s-label"/', 
 $assert(preg_match('/class="es-color__picker"[^>]*aria-labelledby="%s-label"/', $fieldRendererSrc) === 1, 'ADM-12: color picker must have aria-labelledby');
 $assert(preg_match('/class="es-color__text"[^>]*aria-labelledby="%s-label"/', $fieldRendererSrc) === 1, 'ADM-12: color text input must have aria-labelledby');
 
-// 4. ADM-46: Visual Studio overlay focus trap & aria-hidden sync
-$vsJsSrc = (string) file_get_contents($root . '/assets/js/admin-visual-studio.js');
-$assert(str_contains($vsJsSrc, 'getActiveOverlay') && str_contains($vsJsSrc, "e.key === 'Tab'"), 'ADM-46: admin-visual-studio.js must implement Tab focus trap for active overlay');
-$assert(str_contains($vsJsSrc, 'document.contains(lastFocused)'), 'ADM-46: restoreFocus must validate lastFocused is still in DOM');
-
-// 5. MBX-03: ProjectMetaboxes CSS externalized & zero inline styles
+// 4. MBX-03: ProjectMetaboxes CSS externalized & zero inline styles
 $projMbxPhp = (string) file_get_contents($root . '/inc/Admin/ProjectMetaboxes.php');
 $projMbxJs  = (string) file_get_contents($root . '/assets/js/admin-project-metabox.js');
 $assert(is_file($root . '/assets/css/admin-project-metabox.css'), 'MBX-03: assets/css/admin-project-metabox.css must exist');

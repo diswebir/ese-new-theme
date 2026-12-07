@@ -444,6 +444,12 @@ class SchemaManager {
             return null;
         }
 
+        $paged = max((int) get_query_var('paged'), (int) get_query_var('page'));
+        if ($paged > 1 && $url !== '') {
+            $cleanUrl = strtok((string) $url, '?');
+            $url      = trailingslashit($cleanUrl !== false ? $cleanUrl : (string) $url) . 'page/' . $paged . '/';
+        }
+
         return [
             '@type'      => 'CollectionPage',
             '@id'        => trailingslashit($url) . '#collection',
@@ -625,7 +631,7 @@ class SchemaManager {
             'url'        => $permalink,
             'inLanguage' => 'fa-IR',
             'name'       => $product->get_name(),
-            'sku'        => $product->get_sku() ?: (string) $product->get_id(),
+            'sku'        => $product->get_sku() ?: ('ESE-' . $product->get_id()),
             'brand'      => [
                 '@type' => 'Brand',
                 'name'  => $brandName,

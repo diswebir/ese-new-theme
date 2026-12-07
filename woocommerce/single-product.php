@@ -130,7 +130,32 @@ while (have_posts()) :
         }
     }
 
-    $showContentTab = function_exists('es_is_on') ? es_is_on('spd_content', true) : true;
+    $showContentTab = !function_exists('es_is_on') || es_is_on('spd_content', true);
+    $showSpecsTab   = !function_exists('es_is_on') || es_is_on('spd_specs_tab_enabled', true);
+    $showInstallTab = !function_exists('es_is_on') || es_is_on('spd_install_tab_enabled', true);
+    $showDocsTab    = !function_exists('es_is_on') || es_is_on('spd_docs_tab_enabled', true);
+    $showReviewsTab = !function_exists('es_is_on') || es_is_on('spd_reviews_tab_enabled', true);
+
+    $enabledTabs = array_keys(array_filter([
+        'desc'    => $showContentTab,
+        'specs'   => $showSpecsTab,
+        'install' => $showInstallTab,
+        'docs'    => $showDocsTab,
+        'reviews' => $showReviewsTab,
+    ]));
+    $firstActiveTab = $enabledTabs[0] ?? '';
+
+    $tabUi = static function (string $tabKey) use ($firstActiveTab): array {
+        $isActive = ($firstActiveTab === $tabKey);
+        return [
+            'selected'    => $isActive ? 'true' : 'false',
+            'btn_class'   => $isActive
+                ? 'bg-emerald-800 text-white shadow-sm'
+                : 'text-slate-600 hover:bg-emerald-100/60 hover:text-emerald-900',
+            'icon_class'  => $isActive ? 'text-white' : 'text-emerald-700',
+            'panel_class' => $isActive ? 'block' : 'hidden',
+        ];
+    };
 
     do_action('woocommerce_before_main_content');
 ?>
@@ -163,8 +188,22 @@ while (have_posts()) :
                     $bcItems = [
                         ['label' => 'فروشگاه محصولات', 'url' => $shopUrl],
                     ];
-                    if ($primaryCat && !empty($catLinkUrl)) {
-                        $bcItems[] = ['label' => $primaryCat->name, 'url' => $catLinkUrl];
+                    if ($primaryCat) {
+                        $catAncestors = function_exists('get_ancestors')
+                            ? array_reverse(get_ancestors((int) $primaryCat->term_id, 'product_cat', 'taxonomy'))
+                            : [];
+                        foreach ($catAncestors as $ancestorId) {
+                            $ancTerm = get_term((int) $ancestorId, 'product_cat');
+                            if ($ancTerm && !is_wp_error($ancTerm)) {
+                                $ancLink = get_term_link($ancTerm);
+                                if (!is_wp_error($ancLink)) {
+                                    $bcItems[] = ['label' => $ancTerm->name, 'url' => $ancLink];
+                                }
+                            }
+                        }
+                        if (!empty($catLinkUrl)) {
+                            $bcItems[] = ['label' => $primaryCat->name, 'url' => $catLinkUrl];
+                        }
                     }
                     $bcItems[] = ['label' => get_the_title()];
                     get_template_part('template-parts/common/breadcrumb', null, ['items' => $bcItems]);
@@ -270,46 +309,47 @@ while (have_posts()) :
     </section>
 
     <!-- Section 3: Product Details & Specifications Tabs -->
+    <?php if ($firstActiveTab !== '') : ?>
     <section id="product-details" data-prod-tabs-container="true" class="mx-auto max-w-[1300px] scroll-mt-28 px-5 pb-14 lg:px-8">
         <div class="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-xs">
             <!-- Tabs Navigation -->
             <div role="tablist" aria-label="<?php esc_attr_e('جزئیات محصول', 'erfansanat'); ?>" class="flex gap-2 overflow-x-auto no-scrollbar border-b border-slate-100 bg-slate-50/70 p-3 sm:flex-wrap sm:px-6">
                 <!-- Tab 1: معرفی و کاربردها -->
-                <?php if ($showContentTab) : ?>
-                <button type="button" role="tab" aria-selected="true" aria-controls="tab-panel-desc" data-prod-tab-btn="desc" class="es-pdp-tab-btn flex shrink-0 items-center gap-2 rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-[13px] font-extrabold transition-all cursor-pointer whitespace-nowrap bg-emerald-800 text-white shadow-sm" data-tab-target="desc">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-prod-tab-icon="true" class="h-4 w-4 text-white" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path><path d="M20 2v4"></path><path d="M22 4h-4"></path><circle cx="4" cy="20" r="2"></circle></svg>
+                <?php if ($showContentTab) : $ui = $tabUi('desc'); ?>
+                <button type="button" role="tab" aria-selected="<?php echo esc_attr($ui['selected']); ?>" aria-controls="tab-panel-desc" data-prod-tab-btn="desc" class="es-pdp-tab-btn flex shrink-0 items-center gap-2 rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-[13px] font-extrabold transition-all cursor-pointer whitespace-nowrap <?php echo esc_attr($ui['btn_class']); ?>" data-tab-target="desc">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-prod-tab-icon="true" class="h-4 w-4 <?php echo esc_attr($ui['icon_class']); ?>" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path><path d="M20 2v4"></path><path d="M22 4h-4"></path><circle cx="4" cy="20" r="2"></circle></svg>
                     <span><?php echo esc_html(function_exists('es_opt') ? es_opt('spd_content_title') : 'توضیحات و کاربردهای محصول'); ?></span>
                 </button>
                 <?php endif; ?>
 
                 <!-- Tab 2: مشخصات فنی و شناسه‌ها -->
-                <?php if (!function_exists('es_is_on') || es_is_on('spd_specs_tab_enabled', true)) : ?>
-                <button type="button" role="tab" aria-selected="<?php echo $showContentTab ? 'false' : 'true'; ?>" aria-controls="tab-panel-specs" data-prod-tab-btn="specs" class="es-pdp-tab-btn flex shrink-0 items-center gap-2 rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-[13px] font-extrabold transition-all cursor-pointer whitespace-nowrap <?php echo $showContentTab ? 'text-slate-600 hover:bg-emerald-100/60 hover:text-emerald-900' : 'bg-emerald-800 text-white shadow-sm'; ?>" data-tab-target="specs">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-prod-tab-icon="true" class="h-4 w-4 <?php echo $showContentTab ? 'text-emerald-700' : 'text-white'; ?>" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="M12 11h4"></path><path d="M12 16h4"></path><path d="M8 11h.01"></path><path d="M8 16h.01"></path></svg>
+                <?php if ($showSpecsTab) : $ui = $tabUi('specs'); ?>
+                <button type="button" role="tab" aria-selected="<?php echo esc_attr($ui['selected']); ?>" aria-controls="tab-panel-specs" data-prod-tab-btn="specs" class="es-pdp-tab-btn flex shrink-0 items-center gap-2 rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-[13px] font-extrabold transition-all cursor-pointer whitespace-nowrap <?php echo esc_attr($ui['btn_class']); ?>" data-tab-target="specs">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-prod-tab-icon="true" class="h-4 w-4 <?php echo esc_attr($ui['icon_class']); ?>" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="M12 11h4"></path><path d="M12 16h4"></path><path d="M8 11h.01"></path><path d="M8 16h.01"></path></svg>
                     <span><?php echo esc_html(function_exists('es_opt') ? (es_opt('spd_specs', '') ?: es_opt('specs_tab_title', 'مشخصات فنی و شناسه‌ها')) : 'مشخصات فنی و شناسه‌ها'); ?></span>
                 </button>
                 <?php endif; ?>
 
                 <!-- Tab 3: نصب و نگهداری -->
-                <?php if (!function_exists('es_is_on') || es_is_on('spd_install_tab_enabled', true)) : ?>
-                <button type="button" role="tab" aria-selected="false" aria-controls="tab-panel-install" data-prod-tab-btn="install" class="es-pdp-tab-btn flex shrink-0 items-center gap-2 rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-[13px] font-extrabold transition-all cursor-pointer whitespace-nowrap text-slate-600 hover:bg-emerald-100/60 hover:text-emerald-900" data-tab-target="install">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-prod-tab-icon="true" class="h-4 w-4 text-emerald-700" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"></path></svg>
+                <?php if ($showInstallTab) : $ui = $tabUi('install'); ?>
+                <button type="button" role="tab" aria-selected="<?php echo esc_attr($ui['selected']); ?>" aria-controls="tab-panel-install" data-prod-tab-btn="install" class="es-pdp-tab-btn flex shrink-0 items-center gap-2 rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-[13px] font-extrabold transition-all cursor-pointer whitespace-nowrap <?php echo esc_attr($ui['btn_class']); ?>" data-tab-target="install">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-prod-tab-icon="true" class="h-4 w-4 <?php echo esc_attr($ui['icon_class']); ?>" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"></path></svg>
                     <span>نصب و نگهداری</span>
                 </button>
                 <?php endif; ?>
 
                 <!-- Tab 4: کاتالوگ و فایل‌ها -->
-                <?php if (!function_exists('es_is_on') || es_is_on('spd_docs_tab_enabled', true)) : ?>
-                <button type="button" role="tab" aria-selected="false" aria-controls="tab-panel-docs" data-prod-tab-btn="docs" class="es-pdp-tab-btn flex shrink-0 items-center gap-2 rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-[13px] font-extrabold transition-all cursor-pointer whitespace-nowrap text-slate-600 hover:bg-emerald-100/60 hover:text-emerald-900" data-tab-target="docs">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-prod-tab-icon="true" class="h-4 w-4 text-emerald-700" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>
+                <?php if ($showDocsTab) : $ui = $tabUi('docs'); ?>
+                <button type="button" role="tab" aria-selected="<?php echo esc_attr($ui['selected']); ?>" aria-controls="tab-panel-docs" data-prod-tab-btn="docs" class="es-pdp-tab-btn flex shrink-0 items-center gap-2 rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-[13px] font-extrabold transition-all cursor-pointer whitespace-nowrap <?php echo esc_attr($ui['btn_class']); ?>" data-tab-target="docs">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-prod-tab-icon="true" class="h-4 w-4 <?php echo esc_attr($ui['icon_class']); ?>" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>
                     <span>کاتالوگ و فایل‌ها</span>
                 </button>
                 <?php endif; ?>
 
                 <!-- Tab 5: نظرات کاربران -->
-                <?php if (!function_exists('es_is_on') || es_is_on('spd_reviews_tab_enabled', true)) : ?>
-                <button type="button" role="tab" aria-selected="false" aria-controls="tab-panel-reviews" data-prod-tab-btn="reviews" class="es-pdp-tab-btn flex shrink-0 items-center gap-2 rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-[13px] font-extrabold transition-all cursor-pointer whitespace-nowrap text-slate-600 hover:bg-emerald-100/60 hover:text-emerald-900" data-tab-target="reviews">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-prod-tab-icon="true" class="h-4 w-4 text-emerald-700" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path></svg>
+                <?php if ($showReviewsTab) : $ui = $tabUi('reviews'); ?>
+                <button type="button" role="tab" aria-selected="<?php echo esc_attr($ui['selected']); ?>" aria-controls="tab-panel-reviews" data-prod-tab-btn="reviews" class="es-pdp-tab-btn flex shrink-0 items-center gap-2 rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-[13px] font-extrabold transition-all cursor-pointer whitespace-nowrap <?php echo esc_attr($ui['btn_class']); ?>" data-tab-target="reviews">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-prod-tab-icon="true" class="h-4 w-4 <?php echo esc_attr($ui['icon_class']); ?>" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path></svg>
                     <span>نظرات کاربران</span>
                 </button>
                 <?php endif; ?>
@@ -318,7 +358,8 @@ while (have_posts()) :
             <!-- Tabs Panels -->
             <div class="p-6 sm:p-8 lg:p-10">
                 <!-- Panel 1: Description & Usages -->
-                <div id="tab-panel-desc" data-prod-tab-panel="desc" class="es-tab-panel <?php echo $showContentTab ? 'block' : 'hidden'; ?>">
+                <?php if ($showContentTab) : ?>
+                <div id="tab-panel-desc" data-prod-tab-panel="desc" class="es-tab-panel <?php echo esc_attr($tabUi('desc')['panel_class']); ?>">
                     <div class="space-y-8">
                         <!-- 1. Full-Width Product Description -->
                         <div class="space-y-6">
@@ -396,17 +437,18 @@ while (have_posts()) :
                         <?php endif; ?>
                     </div>
                 </div>
+                <?php endif; ?>
 
                 <!-- Panel 2: Specifications Table -->
-                <?php if (!function_exists('es_is_on') || es_is_on('spd_specs_tab_enabled', true)) : ?>
-                <div id="tab-panel-specs" data-prod-tab-panel="specs" class="es-tab-panel <?php echo $showContentTab ? 'hidden' : 'block'; ?>">
+                <?php if ($showSpecsTab) : ?>
+                <div id="tab-panel-specs" data-prod-tab-panel="specs" class="es-tab-panel <?php echo esc_attr($tabUi('specs')['panel_class']); ?>">
                     <?php get_template_part('template-parts/product/specs-table'); ?>
                 </div>
                 <?php endif; ?>
 
                 <!-- Panel 3: Installation & Maintenance -->
-                <?php if (!function_exists('es_is_on') || es_is_on('spd_install_tab_enabled', true)) : ?>
-                <div id="tab-panel-install" data-prod-tab-panel="install" class="es-tab-panel hidden">
+                <?php if ($showInstallTab) : ?>
+                <div id="tab-panel-install" data-prod-tab-panel="install" class="es-tab-panel <?php echo esc_attr($tabUi('install')['panel_class']); ?>">
                     <div class="space-y-8">
                         <div>
                             <h2 class="mb-4 flex items-center gap-2 text-lg font-extrabold text-slate-900">
@@ -481,8 +523,8 @@ while (have_posts()) :
                 <?php endif; ?>
 
                 <!-- Panel 4: Catalog & Technical Downloads -->
-                <?php if (!function_exists('es_is_on') || es_is_on('spd_docs_tab_enabled', true)) : ?>
-                <div id="tab-panel-docs" data-prod-tab-panel="docs" class="es-tab-panel hidden">
+                <?php if ($showDocsTab) : ?>
+                <div id="tab-panel-docs" data-prod-tab-panel="docs" class="es-tab-panel <?php echo esc_attr($tabUi('docs')['panel_class']); ?>">
                     <div>
                         <h2 class="mb-5 text-lg font-extrabold text-slate-900">فایل‌های فنی، کاتالوگ و نقشه‌های اجرایی</h2>
                         <div class="grid gap-4 md:grid-cols-3">
@@ -545,14 +587,15 @@ while (have_posts()) :
                 <?php endif; ?>
 
                 <!-- Panel 5: Reviews -->
-                <?php if (!function_exists('es_is_on') || es_is_on('spd_reviews_tab_enabled', true)) : ?>
-                <div id="tab-panel-reviews" data-prod-tab-panel="reviews" class="es-tab-panel hidden">
+                <?php if ($showReviewsTab) : ?>
+                <div id="tab-panel-reviews" data-prod-tab-panel="reviews" class="es-tab-panel <?php echo esc_attr($tabUi('reviews')['panel_class']); ?>">
                     <?php get_template_part('template-parts/product/reviews'); ?>
                 </div>
                 <?php endif; ?>
             </div>
         </div>
     </section>
+    <?php endif; ?>
 
     <!-- Section 4: Related Projects -->
     <?php

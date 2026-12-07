@@ -362,6 +362,10 @@ if (!function_exists('es_is_valid_gtin')) {
             return false;
         }
 
+        if (preg_match('/^0+$/', $digits)) {
+            return false;
+        }
+
         $check  = (int) $digits[strlen($digits) - 1];
         $body   = substr($digits, 0, -1);
         $sum    = 0;
@@ -1979,14 +1983,75 @@ if (!function_exists('es_get_client_ip')) {
     }
 }
 
+if (!function_exists('es_read_local_image_dimensions')) {
+    /**
+     * Resolve intrinsic pixel dimensions for a local theme asset or uploads file URL.
+     *
+     * @return array{width:int,height:int}
+     */
+    function es_read_local_image_dimensions(string $url): array {
+        $clean = (string) strtok(trim($url), '?#');
+        if ($clean === '') {
+            return ['width' => 0, 'height' => 0];
+        }
+
+        $roots = [];
+        if (defined('ERFAN_SANAT_URI') && defined('ERFAN_SANAT_DIR')) {
+            $roots[] = [
+                'uri' => rtrim((string) ERFAN_SANAT_URI, '/'),
+                'dir' => rtrim((string) ERFAN_SANAT_DIR, '/\\'),
+            ];
+        }
+        if (function_exists('wp_upload_dir')) {
+            $uploads = wp_upload_dir();
+            if (empty($uploads['error']) && !empty($uploads['baseurl']) && !empty($uploads['basedir'])) {
+                $roots[] = [
+                    'uri' => rtrim((string) $uploads['baseurl'], '/'),
+                    'dir' => rtrim((string) $uploads['basedir'], '/\\'),
+                ];
+            }
+        }
+
+        foreach ($roots as $root) {
+            if ($root['uri'] === '' || $root['dir'] === '' || !str_starts_with($clean, $root['uri'] . '/')) {
+                continue;
+            }
+            $relPath = substr($clean, strlen($root['uri']));
+            if ($relPath === '' || str_contains($relPath, '..') || str_contains($relPath, "\0")) {
+                return ['width' => 0, 'height' => 0];
+            }
+            $localFile = $root['dir'] . str_replace('/', DIRECTORY_SEPARATOR, $relPath);
+            $realRoot  = realpath($root['dir']);
+            $realFile  = realpath($localFile);
+            if ($realRoot !== false && $realFile !== false) {
+                $normRoot = rtrim($realRoot, '/\\') . DIRECTORY_SEPARATOR;
+                if (!str_starts_with($realFile, $normRoot)) {
+                    return ['width' => 0, 'height' => 0];
+                }
+            }
+            if (is_file($localFile)) {
+                $info = @getimagesize($localFile);
+                if (is_array($info) && !empty($info[0]) && !empty($info[1])) {
+                    return [
+                        'width'  => (int) $info[0],
+                        'height' => (int) $info[1],
+                    ];
+                }
+            }
+        }
+
+        return ['width' => 0, 'height' => 0];
+    }
+}
+
 if (!function_exists('es_image_size_attributes')) {
     /**
      * Return ` width="..." height="..."` for an image whose intrinsic size is known.
      *
      * Hand-written <img> tags (hero sliders, posters) used to ship without
-     * dimensions, which costs CLS. This resolves theme assets (and media library
-     * URLs) without inventing numbers for remote images. Returns an empty string
-     * when the size cannot be determined.
+     * dimensions, which costs CLS. This resolves theme assets, cached uploads
+     * (such as es-square-cache), and media library URLs without inventing numbers
+     * for remote images. Returns an empty string when the size cannot be determined.
      */
     function es_image_size_attributes(string $url): string {
         $url = trim($url);
@@ -1999,23 +2064,9 @@ if (!function_exists('es_image_size_attributes')) {
             return '';
         }
 
-        $width  = 0;
-        $height = 0;
-
-        if (defined('ERFAN_SANAT_URI') && defined('ERFAN_SANAT_DIR')) {
-            $baseUri = rtrim((string) ERFAN_SANAT_URI, '/');
-            if (str_starts_with($clean, $baseUri . '/')) {
-                $relPath   = substr($clean, strlen($baseUri));
-                $localFile = ERFAN_SANAT_DIR . str_replace('/', DIRECTORY_SEPARATOR, $relPath);
-                if (is_file($localFile)) {
-                    $info = @getimagesize($localFile);
-                    if (is_array($info)) {
-                        $width  = (int) ($info[0] ?? 0);
-                        $height = (int) ($info[1] ?? 0);
-                    }
-                }
-            }
-        }
+        $dims   = es_read_local_image_dimensions($clean);
+        $width  = $dims['width'];
+        $height = $dims['height'];
 
         if ($width < 1 && function_exists('attachment_url_to_postid')) {
             $attachmentId = (int) attachment_url_to_postid($clean);
@@ -2068,19 +2119,11 @@ if (!function_exists('es_render_image')) {
             return '';
         }
 
-        if ((!isset($merged['width']) || !isset($merged['height'])) && defined('ERFAN_SANAT_URI') && defined('ERFAN_SANAT_DIR')) {
-            $cleanUrl = strtok($fallbackUrl, '?#');
-            $baseUri  = rtrim((string) ERFAN_SANAT_URI, '/');
-            if ($cleanUrl !== false && str_starts_with($cleanUrl, $baseUri . '/')) {
-                $relPath   = substr($cleanUrl, strlen($baseUri));
-                $localFile = ERFAN_SANAT_DIR . str_replace('/', DIRECTORY_SEPARATOR, $relPath);
-                if (is_file($localFile)) {
-                    $imgInfo = @getimagesize($localFile);
-                    if (is_array($imgInfo) && !empty($imgInfo[0]) && !empty($imgInfo[1])) {
-                        $merged['width']  = (string) (int) $imgInfo[0];
-                        $merged['height'] = (string) (int) $imgInfo[1];
-                    }
-                }
+        if (!isset($merged['width']) || !isset($merged['height'])) {
+            $dims = es_read_local_image_dimensions($fallbackUrl);
+            if ($dims['width'] > 0 && $dims['height'] > 0) {
+                $merged['width']  = (string) $dims['width'];
+                $merged['height'] = (string) $dims['height'];
             }
         }
 
@@ -2097,5 +2140,44 @@ if (!function_exists('es_render_image')) {
         }
 
         return '<img src="' . esc_url($fallbackUrl) . '"' . $attrStr . ' />';
+    }
+}
+
+if (!function_exists('es_resolve_section_order')) {
+    /**
+     * Resolve and normalize a comma-separated or array section order option against allowed defaults.
+     *
+     * @param string            $optionKey    Theme option key (e.g. 'services_page_sections_order').
+     * @param array<int,string> $defaultOrder Ordered list of valid section slugs.
+     * @return array<int,string>
+     */
+    function es_resolve_section_order(string $optionKey, array $defaultOrder): array {
+        $rawOrder = function_exists('es_opt')
+            ? es_opt($optionKey, implode(',', $defaultOrder))
+            : implode(',', $defaultOrder);
+
+        $rawItems = is_array($rawOrder)
+            ? $rawOrder
+            : explode(',', (string) $rawOrder);
+
+        $sanitize = static function ($item): string {
+            if (function_exists('sanitize_key')) {
+                return sanitize_key((string) $item);
+            }
+            return strtolower((string) preg_replace('/[^a-z0-9_-]/i', '', (string) $item));
+        };
+
+        $orderArr = array_values(array_intersect(
+            array_unique(array_filter(array_map($sanitize, $rawItems))),
+            $defaultOrder
+        ));
+
+        foreach ($defaultOrder as $defaultSlug) {
+            if (!in_array($defaultSlug, $orderArr, true)) {
+                $orderArr[] = $defaultSlug;
+            }
+        }
+
+        return $orderArr;
     }
 }

@@ -12,10 +12,10 @@ get_header();
 $showHero     = !function_exists('es_is_on') || es_is_on('recruit_hero_enabled', true);
 $showJobs     = !function_exists('es_is_on') || es_is_on('recruit_jobs_enabled', true);
 $showForm     = !function_exists('es_is_on') || es_is_on('recruit_form_enabled', true);
-$sectionOrder = array_filter(array_map('sanitize_key', explode(',', (string) es_opt('recruit_sections_order', 'hero,jobs,form'))));
-if (empty($sectionOrder)) {
-    $sectionOrder = ['hero', 'jobs', 'form'];
-}
+$defaultSectionOrder = ['hero', 'jobs', 'form'];
+$sectionOrder = function_exists('es_resolve_section_order')
+    ? es_resolve_section_order('recruit_sections_order', $defaultSectionOrder)
+    : $defaultSectionOrder;
 
 $recruitPerks = array_values(array_filter([
     trim((string) es_opt('recruit_perk1', __('بیمه تامین اجتماعی، بیمه تکمیلی و مزایای رفاهی', 'erfansanat'))),
@@ -50,7 +50,30 @@ if (empty($openJobs)) {
 
 <main id="main-content" class="min-h-screen bg-slate-50/50">
 
-    <?php if ($showHero) : ?>
+<?php
+$jobsPos             = array_search('jobs', $sectionOrder, true);
+$formPos             = array_search('form', $sectionOrder, true);
+$jobsAndFormGrouped  = $showJobs && $showForm && $jobsPos !== false && $formPos !== false && abs((int) $jobsPos - (int) $formPos) === 1;
+$colSpanClass        = $jobsAndFormGrouped ? 'lg:col-span-6' : 'lg:col-span-12';
+$inGrid              = false;
+$openGrid            = static function () use (&$inGrid): void {
+    if (!$inGrid) {
+        echo '<section class="mx-auto max-w-7xl px-5 py-12 lg:px-8 lg:py-16"><div class="grid gap-10 lg:grid-cols-12">';
+        $inGrid = true;
+    }
+};
+$closeGrid = static function () use (&$inGrid): void {
+    if ($inGrid) {
+        echo '</div></section>';
+        $inGrid = false;
+    }
+};
+
+foreach ($sectionOrder as $sectionSlug) :
+    switch ($sectionSlug) :
+        case 'hero':
+            $closeGrid();
+            if ($showHero) : ?>
     <!-- Hero Banner -->
     <section class="relative overflow-hidden bg-[#f6f8f7] pt-28 pb-12 lg:pt-36 lg:pb-16">
         <div aria-hidden="true" class="pointer-events-none absolute inset-0">
@@ -82,16 +105,14 @@ if (empty($openJobs)) {
             </div>
         </div>
     </section>
-    <?php endif; ?>
+            <?php endif;
+            break;
 
-    <?php if ($showJobs || $showForm) : ?>
-    <!-- Jobs List & Application Form -->
-    <section class="mx-auto max-w-7xl px-5 py-12 lg:px-8 lg:py-16">
-        <div class="grid gap-10 lg:grid-cols-12">
-
-            <?php if ($showJobs) : ?>
-            <!-- Jobs List (Col 6) -->
-            <div class="space-y-4 <?php echo $showForm ? 'lg:col-span-6' : 'lg:col-span-12'; ?>">
+        case 'jobs':
+            if ($showJobs) :
+                $openGrid(); ?>
+            <!-- Jobs List -->
+            <div class="space-y-4 <?php echo esc_attr($colSpanClass); ?>">
                 <h2 class="text-lg font-black text-slate-900 mb-4"><?php esc_html_e('موقعیت‌های شغلی فعال', 'erfansanat'); ?></h2>
                 <?php foreach ($openJobs as $job) : ?>
                     <div class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs space-y-3 hover:border-emerald-300 transition-all">
@@ -104,11 +125,14 @@ if (empty($openJobs)) {
                     </div>
                 <?php endforeach; ?>
             </div>
-            <?php endif; ?>
+            <?php endif;
+            break;
 
-            <?php if ($showForm) : ?>
-            <!-- Application Form (Col 6) -->
-            <div class="<?php echo $showJobs ? 'lg:col-span-6' : 'lg:col-span-12'; ?>">
+        case 'form':
+            if ($showForm) :
+                $openGrid(); ?>
+            <!-- Application Form -->
+            <div class="<?php echo esc_attr($colSpanClass); ?>">
                 <div class="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-xs space-y-5">
                     <h2 class="text-lg font-black text-slate-900 border-b border-slate-100 pb-3"><?php esc_html_e('ارسال رزومه و درخواست همکاری', 'erfansanat'); ?></h2>
 
@@ -159,11 +183,12 @@ if (empty($openJobs)) {
                     </form>
                 </div>
             </div>
-            <?php endif; ?>
-
-        </div>
-    </section>
-    <?php endif; ?>
+            <?php endif;
+            break;
+    endswitch;
+endforeach;
+$closeGrid();
+?>
 
 </main>
 

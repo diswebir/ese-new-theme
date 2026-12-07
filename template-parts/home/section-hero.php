@@ -30,6 +30,22 @@ $resolveMedia = static function(string $path, string $fallback = ''): string {
     if (preg_match('/^(javascript|vbscript|data):/i', $target)) {
         return '';
     }
+    if (ctype_digit($target) && (int) $target > 0) {
+        $attId  = (int) $target;
+        $attUrl = function_exists('wp_get_attachment_image_url')
+            ? (string) wp_get_attachment_image_url($attId, 'full')
+            : '';
+        if ($attUrl === '' && function_exists('wp_get_attachment_url')) {
+            $attUrl = (string) wp_get_attachment_url($attId);
+        }
+        if ($attUrl !== '') {
+            return $attUrl;
+        }
+        $target = $fallback;
+        if ($target === '' || ctype_digit($target)) {
+            return '';
+        }
+    }
     if (str_starts_with($target, 'http://') || str_starts_with($target, 'https://') || str_starts_with($target, '//') || str_starts_with($target, '/')) {
         return function_exists('es_resolve_url') ? es_resolve_url($target, $fallback) : $target;
     }
