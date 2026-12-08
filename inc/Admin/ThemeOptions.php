@@ -1683,6 +1683,9 @@ class ThemeOptions {
                                             $depToggle      = (string) ($panel['depends_on_toggle'] ?? '');
                                             $isPanelEnabled = $panelStates[$pIndex] ?? true;
                                             $isPillActive   = ($isPanelEnabled && $pIndex === $firstEnabledPanelIndex);
+                                            $ariaControlsId = ($tabKey === 'more_settings' && $pId === 'panel-elementor-compat')
+                                                ? 'es-elementor-diagnostics'
+                                                : 'panel-' . $tabKey . '-' . $pId;
                                         ?>
                                             <button
                                                 type="button"
@@ -1691,7 +1694,7 @@ class ThemeOptions {
                                                 <?php if ($depToggle !== ''): ?>data-depends-toggle="<?php echo esc_attr($depToggle); ?>"<?php endif; ?>
                                                 role="tab"
                                                 aria-selected="<?php echo $isPillActive ? 'true' : 'false'; ?>"
-                                                aria-controls="panel-<?php echo esc_attr($pId); ?>"
+                                                aria-controls="<?php echo esc_attr($ariaControlsId); ?>"
                                                 tabindex="<?php echo $isPillActive ? '0' : '-1'; ?>"
                                             >
                                                 <span class="dashicons <?php echo esc_attr($pIcon); ?>"></span>
@@ -1726,7 +1729,7 @@ class ThemeOptions {
                                         $isSubActive    = $isPanelEnabled && ($panelCount <= 1 || $pIndex === $firstEnabledPanelIndex);
                                     ?>
                                         <div
-                                            id="panel-<?php echo esc_attr($pId); ?>"
+                                            id="panel-<?php echo esc_attr($tabKey . '-' . $pId); ?>"
                                             role="tabpanel"
                                             class="es-panel es-subpanel <?php echo $isSubActive ? 'is-active' : 'is-hidden'; ?><?php echo !$isPanelEnabled ? ' is-section-disabled' : ''; ?>"
                                             data-subpanel-id="<?php echo esc_attr($pId); ?>"
@@ -1806,7 +1809,7 @@ class ThemeOptions {
         $memoryLimit       = defined('WP_MEMORY_LIMIT') ? WP_MEMORY_LIMIT : 'N/A';
         ?>
         <!-- Subpanel 1: Backup & Migration -->
-        <div class="es-panel es-subpanel is-active" data-subpanel-id="panel-backup-restore">
+        <div id="panel-more_settings-panel-backup-restore" role="tabpanel" class="es-panel es-subpanel is-active" data-subpanel-id="panel-backup-restore">
             <div class="es-panel__header">
                 <h3 class="es-panel__title"><?php esc_html_e('پشتیبان‌گیری و انتقال تنظیمات قالب', 'erfansanat'); ?></h3>
                 <p class="es-panel__desc"><?php esc_html_e('ابزارهای رسمی دریافت نسخه پشتیبان، برون‌ریزی و درون‌ریزی تمامی تنظیمات، گزینه‌ها و پیکربندی‌های قالب با فرمت استاندارد JSON.', 'erfansanat'); ?></p>
@@ -1866,7 +1869,7 @@ class ThemeOptions {
         </div>
 
         <!-- Subpanel 2: Reset & Maintenance -->
-        <div class="es-panel es-subpanel is-hidden" data-subpanel-id="panel-reset-maintenance">
+        <div id="panel-more_settings-panel-reset-maintenance" role="tabpanel" class="es-panel es-subpanel is-hidden" data-subpanel-id="panel-reset-maintenance">
             <div class="es-panel__header">
                 <h3 class="es-panel__title"><?php esc_html_e('بازنشانی تنظیمات، به‌روزرسانی و نگهداری سیستم', 'erfansanat'); ?></h3>
                 <p class="es-panel__desc"><?php esc_html_e('بررسی و نصب خودکار نسخه‌های جدید قالب از GitHub Releases، بازگردانی تنظیمات به پیش‌فرض کارخانه و مشخصات فنی سرور.', 'erfansanat'); ?></p>
@@ -2025,7 +2028,7 @@ class ThemeOptions {
         ];
         ?>
         <!-- Subpanel 3: Elementor Compatibility & Legacy DB Diagnostics -->
-        <div id="es-elementor-diagnostics" class="es-panel es-subpanel is-hidden" data-subpanel-id="panel-elementor-compat">
+        <div id="es-elementor-diagnostics" role="tabpanel" class="es-panel es-subpanel is-hidden" data-subpanel-id="panel-elementor-compat">
             <div class="es-panel__header">
                 <h3 class="es-panel__title"><?php esc_html_e('سازگاری با المنتور و عیب‌یابی غیرتخریبی دیتابیس', 'erfansanat'); ?></h3>
                 <p class="es-panel__desc"><?php esc_html_e('کنترل جداسازی CSS، محافظت غیرتخریبی از برگه‌های اختصاصی قالب، گزارش زنده وضعیت متادیتای المنتور و اصلاح خودکار تک‌به‌تک هر مورد (همراه با پشتیبان‌گیری و دکمه بازگردانی بدون حذف _elementor_data).', 'erfansanat'); ?></p>

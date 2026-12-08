@@ -170,6 +170,33 @@ $assert(
     'ADM-10: outputFrontendThemeVars() returns cached transient CSS early without rebuilding tokens'
 );
 
+// ---------------------------------------------------------------------------
+// ADM-11: ThemeOptions renders unique panel IDs and role="tabpanel" in more_settings
+// ---------------------------------------------------------------------------
+if (function_exists('wp_set_current_user') && function_exists('get_users')) {
+    $admins = get_users(['role' => 'administrator', 'number' => 1, 'fields' => 'ID']);
+    if (!empty($admins)) {
+        wp_set_current_user((int) $admins[0]);
+    }
+}
+ob_start();
+$themeOpts->renderDashboardView();
+$adminHtml = (string) ob_get_clean();
+
+preg_match_all('/\sid="(panel-[^"]+|es-elementor-diagnostics)"/', $adminHtml, $panelIdMatches);
+$panelIdsAll = $panelIdMatches[1] ?? [];
+$panelIdDups = array_filter(array_count_values($panelIdsAll), static fn(int $c): bool => $c > 1);
+$assert(
+    count($panelIdsAll) > 0 && empty($panelIdDups),
+    'ADM-11: All rendered subpanel DOM IDs are unique (dups: ' . implode(', ', array_keys($panelIdDups)) . ')'
+);
+$assert(
+    str_contains($adminHtml, 'id="panel-more_settings-panel-backup-restore" role="tabpanel"')
+    && str_contains($adminHtml, 'id="panel-more_settings-panel-reset-maintenance" role="tabpanel"')
+    && str_contains($adminHtml, 'id="es-elementor-diagnostics" role="tabpanel"'),
+    'ADM-11: more_settings subpanels have matching id and role="tabpanel"'
+);
+
 echo "\nTotal: {$passed} passed, " . count($failures) . " failed.\n";
 if (!empty($failures)) {
     exit(1);
