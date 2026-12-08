@@ -58,5 +58,16 @@ woo_bug_assert(
     'WOO-02: cart.php guards get_item_product_name() with method_exists() fallback'
 );
 
+// ---------------------------------------------------------------------------
+// WOO-04: view-order.php reads WP_Comment fields (comment_content, comment_date)
+// ---------------------------------------------------------------------------
+$viewOrderPhp = file_get_contents($themeDir . '/woocommerce/myaccount/view-order.php') ?: '';
+woo_bug_assert(
+    str_contains($viewOrderPhp, '$note->comment_content')
+        && str_contains($viewOrderPhp, '$note->comment_date')
+        && str_contains($viewOrderPhp, 'date_i18n('),
+    'WOO-04: view-order.php reads WP_Comment->comment_content and comment_date with date_i18n()'
+);
+
 echo "\n=== Result: {$passed} passed, {$failed} failed ===\n";
 exit($failed > 0 ? 1 : 0);

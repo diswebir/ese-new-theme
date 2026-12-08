@@ -179,14 +179,27 @@ if (in_array($statusSlug, ['on-hold', 'pending'], true)) {
         <div class="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-xs">
             <h3 class="mb-4 text-xs font-black text-slate-400 tracking-wider">یادداشت‌ها و تاریخچه پیگیری سفارش</h3>
             <ol class="woocommerce-OrderUpdate commentlist notes divide-y divide-slate-100">
-                <?php foreach ($notes as $note) : ?>
+                <?php
+                foreach ($notes as $note) :
+                    $noteContent   = isset($note->comment_content) ? (string) $note->comment_content : (isset($note->content) ? (string) $note->content : '');
+                    $noteDateRaw   = isset($note->comment_date) ? (string) $note->comment_date : '';
+                    $noteTimestamp = $noteDateRaw !== '' ? strtotime($noteDateRaw) : false;
+                    $noteDateText  = '';
+                    if ($noteTimestamp !== false) {
+                        $noteDateText = (string) date_i18n((string) get_option('date_format', 'Y/m/d'), $noteTimestamp);
+                    } elseif (isset($note->date_created) && function_exists('wc_format_datetime')) {
+                        $noteDateText = (string) wc_format_datetime($note->date_created);
+                    }
+                    ?>
                     <li class="woocommerce-OrderUpdate comment note py-3 first:pt-0 last:pb-0">
                         <div class="woocommerce-OrderUpdate-description description text-xs leading-6 text-slate-700">
-                            <?php echo wp_kses_post(wpautop(wptexturize($note->content))); ?>
+                            <?php echo wp_kses_post(wpautop(wptexturize($noteContent))); ?>
                         </div>
-                        <time class="woocommerce-OrderUpdate-date date text-[11px] text-slate-400 mt-1 block">
-                            <?php echo esc_html(function_exists('wc_format_datetime') ? wc_format_datetime($note->date_created) : (is_object($note->date_created) && method_exists($note->date_created, 'date_i18n') ? $note->date_created->date_i18n(get_option('date_format')) : '')); ?>
-                        </time>
+                        <?php if ($noteDateText !== '') : ?>
+                            <time class="woocommerce-OrderUpdate-date date text-[11px] text-slate-400 mt-1 block">
+                                <?php echo esc_html($noteDateText); ?>
+                            </time>
+                        <?php endif; ?>
                     </li>
                 <?php endforeach; ?>
             </ol>
