@@ -311,7 +311,7 @@ class FilterHandler {
 
         $targetBase = $baseUrl !== '' ? $baseUrl : self::resolvePaginationBaseUrl([]);
         $links = paginate_links([
-            'base'      => esc_url(add_query_arg('paged', '%#%', $targetBase)),
+            'base'      => esc_url_raw(add_query_arg('paged', '%#%', $targetBase)),
             'format'    => '',
             'total'     => $totalPages,
             'current'   => $currentPage,

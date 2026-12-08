@@ -313,5 +313,15 @@ $assertCore(
     'DeBloat::disableEmojisDnsPrefetch() filters string and array emoji hints without PHP 8.2 Array to string conversion warnings'
 );
 
+// -----------------------------------------------------------------------------
+// CORE-20: FilterHandler::buildThemePaginationHtml() uses esc_url_raw() for paginate_links base
+// -----------------------------------------------------------------------------
+$filterHandlerSrc = file_get_contents($rootDir . '/inc/Ajax/FilterHandler.php') ?: '';
+$assertCore(
+    str_contains($filterHandlerSrc, "'base'      => esc_url_raw(add_query_arg('paged', '%#%', \$targetBase))"),
+    'CORE-20',
+    'FilterHandler::buildThemePaginationHtml() uses esc_url_raw() instead of esc_url() for paginate_links base'
+);
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);
