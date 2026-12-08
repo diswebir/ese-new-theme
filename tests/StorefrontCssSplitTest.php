@@ -24,8 +24,37 @@ sort($original);
 $current = $split;
 sort($current);
 
-$missing = array_diff_assoc(array_count_values($original), array_count_values($current));
-$added   = array_diff_assoc(array_count_values($current), array_count_values($original));
+// Intentional selector count deltas introduced after e0fe05d by documented bug fixes
+// (WOO-05 scoped view-order print rule, WOO-12 removed forced MyAccount 640px padding, FE-05 reduced-motion rules).
+$intentionalDelta = [
+    '.es-view-order-card'                                    => -2,
+    '.es-view-order-card *'                                  => -1,
+    'body *'                                                 => -1,
+    'body.woocommerce-view-order *'                          => +1,
+    'body.woocommerce-view-order .es-view-order'             => +2,
+    'body.woocommerce-view-order .es-view-order *'           => +1,
+    '.woocommerce .woocommerce-MyAccount-content'            => -1,
+    '.woocommerce-account .woocommerce-MyAccount-content'    => -1,
+    'media (min-width: 640px)'                               => -1,
+    '.ese-hero-glass-title'                                  => +1,
+    '.es-order-timeline-step'                                => +1,
+    '.es-order-timeline-step.active .relative > span.relative' => +1,
+    'media (prefers-reduced-motion: reduce)'                 => +2,
+];
+
+$expectedCounts = array_count_values($original);
+foreach ($intentionalDelta as $selector => $delta) {
+    $next = ($expectedCounts[$selector] ?? 0) + $delta;
+    if ($next > 0) {
+        $expectedCounts[$selector] = $next;
+    } else {
+        unset($expectedCounts[$selector]);
+    }
+}
+$currentCounts = array_count_values($current);
+
+$missing = array_diff_assoc($expectedCounts, $currentCounts);
+$added   = array_diff_assoc($currentCounts, $expectedCounts);
 
 echo ($missing === [] && $added === [] ? '[PASS]' : '[FAIL]')
     . ' SEO-26 split preserves every selector (missing: ' . count($missing) . ', unexpected: ' . count($added) . ")\n";
