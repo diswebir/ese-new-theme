@@ -2,7 +2,7 @@
 /**
  * Regression Tests for Second Bugs — Lane C (WooCommerce / Storefront)
  *
- * Covers WOO-01 through WOO-25 (except deferred / needs-user items) and FE-05 CSS.
+ * Covers all 25 WOO bugs (WOO-01 through WOO-25) and FE-05 CSS.
  *
  * @package ErfanSanat\Theme
  */
@@ -154,6 +154,27 @@ woo_bug_assert(
 );
 
 // ---------------------------------------------------------------------------
+// WOO-13: downloads.php suppresses duplicate WC downloads table and keeps before/after hooks symmetric
+// ---------------------------------------------------------------------------
+$downloadsPhp = file_get_contents($themeDir . '/woocommerce/myaccount/downloads.php') ?: '';
+$dlIfPos      = strpos($downloadsPhp, '<?php if ($has_downloads) : ?>');
+$dlBeforePos  = strpos($downloadsPhp, "do_action('woocommerce_before_available_downloads')");
+$dlAfterPos   = strpos($downloadsPhp, "do_action('woocommerce_after_available_downloads')");
+$dlElsePos    = strpos($downloadsPhp, '<?php else : ?>');
+woo_bug_assert(
+    str_contains($downloadsPhp, "remove_action('woocommerce_available_downloads', 'woocommerce_order_downloads_table'")
+        && str_contains($downloadsPhp, "add_action('woocommerce_available_downloads', 'woocommerce_order_downloads_table'")
+        && $dlIfPos !== false
+        && $dlBeforePos !== false
+        && $dlAfterPos !== false
+        && $dlElsePos !== false
+        && $dlBeforePos > $dlIfPos
+        && $dlAfterPos > $dlBeforePos
+        && $dlAfterPos < $dlElsePos,
+    'WOO-13: downloads.php unhooks default WC table for card rendering and balances before/after available_downloads hooks'
+);
+
+// ---------------------------------------------------------------------------
 // WOO-14: form-edit-address.php renders edit header only inside else branch
 // ---------------------------------------------------------------------------
 $editAddrPhp = file_get_contents($themeDir . '/woocommerce/myaccount/form-edit-address.php') ?: '';
@@ -284,6 +305,101 @@ woo_bug_assert(
     !str_contains($authModalPhp, 'novalidate')
         && str_contains($authModalPhp, "do_action('woocommerce_login_form')"),
     'WOO-25: auth-modal.php omits novalidate and triggers woocommerce_login_form hook'
+);
+
+// ---------------------------------------------------------------------------
+// WOO-10: reviews.php follows wc_review_ratings_required(), checks login/verified-owner, and single-product.js validates rating
+// ---------------------------------------------------------------------------
+$reviewsPhp = file_get_contents($themeDir . '/template-parts/product/reviews.php') ?: '';
+$singleProdJs = file_get_contents($themeDir . '/assets/js/single-product.js') ?: '';
+woo_bug_assert(
+    str_contains($reviewsPhp, 'wc_review_ratings_required')
+        && str_contains($reviewsPhp, 'woocommerce_review_rating_verification_required')
+        && str_contains($reviewsPhp, 'comment_registration')
+        && str_contains($reviewsPhp, 'data-rating-required')
+        && str_contains($reviewsPhp, 'الزامی (انتخاب ستاره)'),
+    'WOO-10: reviews.php enforces WooCommerce rating-required, comment_registration, and verified-owner checks'
+);
+woo_bug_assert(
+    str_contains($singleProdJs, "reviewForm.dataset.ratingRequired === 'true'")
+        && str_contains($singleProdJs, 'es-review-rating-error'),
+    'WOO-10: single-product.js validates required star rating before review form submit'
+);
+
+// ---------------------------------------------------------------------------
+// WOO-16: summary.php handles out-of-stock status/inquiry CTA, qty label binding, and sold_individually row hiding
+// ---------------------------------------------------------------------------
+$summaryPhp   = file_get_contents($themeDir . '/template-parts/product/summary.php') ?: '';
+$wooCustomCss = file_get_contents($themeDir . '/assets/css/woocommerce-custom.css') ?: '';
+woo_bug_assert(
+    str_contains($summaryPhp, '$product->is_in_stock()')
+        && str_contains($summaryPhp, '$isOutOfStock')
+        && str_contains($summaryPhp, '$isOnlinePurchasable')
+        && str_contains($summaryPhp, 'ese-pdp-status-pill--oos')
+        && str_contains($summaryPhp, 'ناموجود')
+        && str_contains($summaryPhp, 'وضعیت موجودی')
+        && str_contains($summaryPhp, 'این محصول در حال حاضر ناموجود است'),
+    'WOO-16: summary.php disables online buy UI and displays out-of-stock status pill and price notice for !is_in_stock()'
+);
+woo_bug_assert(
+    str_contains($summaryPhp, 'ese-prod-inquiry-btn')
+        && str_contains($summaryPhp, 'استعلام موجودی و زمان تحویل')
+        && str_contains($summaryPhp, 'نیازمند استعلام از خط تولید است'),
+    'WOO-16: summary.php renders production-line inquiry notice and #ese-prod-inquiry-btn stock inquiry CTA when out of stock'
+);
+woo_bug_assert(
+    str_contains($summaryPhp, "\$qtyInputId = 'ese-pdp-qty-' . (int) \$product->get_id()")
+        && str_contains($summaryPhp, 'for="<?php echo esc_attr($qtyInputId); ?>"')
+        && preg_match("/'input_id'\\s*=>\\s*\\\$qtyInputId/", $summaryPhp) === 1
+        && str_contains($summaryPhp, '$hideQtyRow = $product->is_sold_individually()')
+        && str_contains($summaryPhp, 'if ($hideQtyRow)'),
+    'WOO-16: summary.php binds quantity label to input_id and hides .ese-pdp-qty-row when sold_individually or fixed qty'
+);
+woo_bug_assert(
+    str_contains($wooCustomCss, '.ese-pdp-status-pill--oos')
+        && str_contains($wooCustomCss, '.ese-pdp-status-pill--oos i'),
+    'WOO-16: woocommerce-custom.css styles the out-of-stock status pill variant'
+);
+
+// ---------------------------------------------------------------------------
+// WOO-03: cart.php renders .cart_totals once in .es-cart-sidebar outside <form> and deduplicates bottom collaterals
+// ---------------------------------------------------------------------------
+$cartTotalsFile = $themeDir . '/woocommerce/cart/cart-totals.php';
+$checkoutBtnFile = $themeDir . '/woocommerce/cart/proceed-to-checkout-button.php';
+$formClosePos = strpos($cartPhp, '</form>');
+$sidebarPos = strpos($cartPhp, 'es-cart-sidebar');
+woo_bug_assert(
+    $formClosePos !== false
+        && $sidebarPos !== false
+        && $sidebarPos > $formClosePos
+        && str_contains($cartPhp, 'woocommerce_cart_totals()')
+        && str_contains($cartPhp, "remove_action('woocommerce_cart_collaterals', 'woocommerce_cart_totals', 10)"),
+    'WOO-03: cart.php renders woocommerce_cart_totals() inside .es-cart-sidebar after </form> and avoids duplicate bottom cart_totals'
+);
+woo_bug_assert(
+    file_exists($cartTotalsFile)
+        && file_exists($checkoutBtnFile)
+        && str_contains((string) file_get_contents($cartTotalsFile), 'cart_totals'),
+    'WOO-03: cart-totals.php and proceed-to-checkout-button.php WooCommerce overrides exist with .cart_totals markup'
+);
+
+// ---------------------------------------------------------------------------
+// WOO-18: card-product.php strips .screen-reader-text / formats compact price cleanly while preserving minimal style-1 & style-2
+// ---------------------------------------------------------------------------
+$cardProductPhp = file_get_contents($themeDir . '/template-parts/cards/card-product.php') ?: '';
+$designPatternsMd = file_get_contents($themeDir . '/docs/DESIGN_PATTERNS.md') ?: '';
+$agentMd = file_get_contents($themeDir . '/agent.md') ?: '';
+woo_bug_assert(
+    str_contains($cardProductPhp, 'ShopManager::formatCompactProductPrice')
+        && str_contains($cardProductPhp, 'screen-reader-text'),
+    'WOO-18: card-product.php formats compact price via ShopManager and strips screen-reader-text spans'
+);
+woo_bug_assert(
+    str_contains($designPatternsMd, 'WOO-18')
+        && str_contains($designPatternsMd, 'style-1')
+        && str_contains($designPatternsMd, 'style-2')
+        && str_contains($agentMd, 'WOO-18'),
+    'WOO-18: intentional minimal design for style-1 and style-2 is documented in docs/DESIGN_PATTERNS.md and agent.md'
 );
 
 echo "\n=== Result: {$passed} passed, {$failed} failed ===\n";

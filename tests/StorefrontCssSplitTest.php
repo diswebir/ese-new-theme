@@ -25,7 +25,8 @@ $current = $split;
 sort($current);
 
 // Intentional selector count deltas introduced after e0fe05d by documented bug fixes
-// (WOO-05 scoped view-order print rule, WOO-12 removed forced MyAccount 640px padding, FE-05 reduced-motion rules).
+// (WOO-05 scoped view-order print rule, WOO-12 removed forced MyAccount 640px padding, FE-05 reduced-motion rules,
+// WOO-03 cart totals sidebar styles, WOO-16 out-of-stock status pill).
 $intentionalDelta = [
     '.es-view-order-card'                                    => -2,
     '.es-view-order-card *'                                  => -1,
@@ -40,6 +41,22 @@ $intentionalDelta = [
     '.es-order-timeline-step'                                => +1,
     '.es-order-timeline-step.active .relative > span.relative' => +1,
     'media (prefers-reduced-motion: reduce)'                 => +2,
+    '.ese-pdp-status-pill--oos'                              => +1,
+    '.ese-pdp-status-pill--oos i'                            => +1,
+    '.woocommerce .es-cart-sidebar .cart-collaterals .cart_totals' => +1,
+    '.woocommerce-page .es-cart-sidebar .cart-collaterals .cart_totals' => +1,
+    '.woocommerce .es-cart-sidebar .cart_totals table.shop_table' => +1,
+    '.woocommerce .es-cart-sidebar .cart_totals table.shop_table th' => +2,
+    '.woocommerce .es-cart-sidebar .cart_totals table.shop_table td' => +2,
+    '.woocommerce .es-cart-sidebar .cart_totals table.shop_table tr.cart-discount td' => +1,
+    '.woocommerce .es-cart-sidebar .cart_totals table.shop_table tr.order-total th' => +2,
+    '.woocommerce .es-cart-sidebar .cart_totals table.shop_table tr.order-total td' => +2,
+    '.woocommerce .es-cart-sidebar .cart_totals table.shop_table tr.order-total td strong' => +1,
+    '.woocommerce .es-cart-sidebar .cart_totals .woocommerce-shipping-methods' => +1,
+    '.woocommerce .es-cart-sidebar .cart_totals .shipping-calculator-button' => +1,
+    '.woocommerce .es-cart-sidebar .wc-proceed-to-checkout' => +1,
+    '.woocommerce .es-cart-sidebar .wc-proceed-to-checkout a.checkout-button' => +1,
+    '.woocommerce .es-cart-sidebar .wc-proceed-to-checkout a.checkout-button:hover' => +1,
 ];
 
 $expectedCounts = array_count_values($original);

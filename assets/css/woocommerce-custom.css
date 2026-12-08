@@ -1092,6 +1092,16 @@ input[type="number"] {
     display: inline-block;
 }
 
+.ese-pdp-status-pill--oos {
+    background: #fffbeb;
+    border-color: rgba(217, 119, 6, 0.28);
+    color: #92400e;
+}
+
+.ese-pdp-status-pill--oos i {
+    background: #d97706;
+}
+
 .ese-pdp-rating-chip {
     display: inline-flex;
     align-items: center;
@@ -3259,9 +3269,104 @@ input[type="number"] {
     line-height: 1.9;
 }
 
+/* ==========================================================================
+   Cart Totals Sidebar Card (WOO-03)
+   ========================================================================== */
+.woocommerce .es-cart-sidebar .cart-collaterals .cart_totals,
+.woocommerce-page .es-cart-sidebar .cart-collaterals .cart_totals {
+    float: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+}
 
+.woocommerce .es-cart-sidebar .cart_totals table.shop_table {
+    border: none !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+}
 
+.woocommerce .es-cart-sidebar .cart_totals table.shop_table th,
+.woocommerce .es-cart-sidebar .cart_totals table.shop_table td {
+    border: none !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+    padding: 0.65rem 0 !important;
+    background: transparent !important;
+    vertical-align: top !important;
+    font-size: 0.78rem !important;
+}
 
+.woocommerce .es-cart-sidebar .cart_totals table.shop_table th {
+    color: #475569 !important;
+    font-weight: 600 !important;
+    text-align: right !important;
+    width: 40% !important;
+}
 
+.woocommerce .es-cart-sidebar .cart_totals table.shop_table td {
+    color: #0f172a !important;
+    font-weight: 800 !important;
+    text-align: left !important;
+}
 
+.woocommerce .es-cart-sidebar .cart_totals table.shop_table tr.cart-discount td {
+    color: #047857 !important;
+}
+
+.woocommerce .es-cart-sidebar .cart_totals table.shop_table tr.order-total th,
+.woocommerce .es-cart-sidebar .cart_totals table.shop_table tr.order-total td {
+    border-bottom: none !important;
+    border-top: 1px solid #e2e8f0 !important;
+    padding-top: 0.85rem !important;
+    padding-bottom: 0.25rem !important;
+    font-size: 0.9rem !important;
+    font-weight: 900 !important;
+}
+
+.woocommerce .es-cart-sidebar .cart_totals table.shop_table tr.order-total th {
+    color: #020617 !important;
+}
+
+.woocommerce .es-cart-sidebar .cart_totals table.shop_table tr.order-total td,
+.woocommerce .es-cart-sidebar .cart_totals table.shop_table tr.order-total td strong {
+    color: #065f46 !important;
+}
+
+.woocommerce .es-cart-sidebar .cart_totals .woocommerce-shipping-methods {
+    list-style: none !important;
+    margin: 0 0 0.45rem !important;
+    padding: 0 !important;
+}
+
+.woocommerce .es-cart-sidebar .cart_totals .shipping-calculator-button {
+    color: #047857 !important;
+    font-weight: 800 !important;
+    text-decoration: underline !important;
+}
+
+.woocommerce .es-cart-sidebar .wc-proceed-to-checkout {
+    padding: 0.25rem 0 0 !important;
+}
+
+.woocommerce .es-cart-sidebar .wc-proceed-to-checkout a.checkout-button {
+    display: inline-flex !important;
+    width: 100% !important;
+    margin: 0 !important;
+    background: linear-gradient(to left, #047857, #059669, #047857) !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 1rem !important;
+    padding: 1rem 1.25rem !important;
+    font-size: 0.875rem !important;
+    font-weight: 900 !important;
+    line-height: 1.4 !important;
+    text-decoration: none !important;
+    box-shadow: 0 4px 10px -2px rgba(4, 120, 87, 0.25) !important;
+}
+
+.woocommerce .es-cart-sidebar .wc-proceed-to-checkout a.checkout-button:hover {
+    background: #065f46 !important;
+    color: #ffffff !important;
+}
 
