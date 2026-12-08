@@ -121,7 +121,6 @@ class SearchHandler {
             $visIds = wc_get_product_visibility_term_ids();
             $hiddenTerms = array_values(array_filter([
                 $visIds['exclude-from-search'] ?? 0,
-                $visIds['exclude-from-catalog'] ?? 0,
             ]));
             if (!empty($hiddenTerms)) {
                 $prodArgs['tax_query'] = [[

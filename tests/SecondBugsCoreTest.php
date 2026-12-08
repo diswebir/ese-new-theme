@@ -323,5 +323,16 @@ $assertCore(
     'FilterHandler::buildThemePaginationHtml() uses esc_url_raw() instead of esc_url() for paginate_links base'
 );
 
+// -----------------------------------------------------------------------------
+// CORE-21: SearchHandler::buildProductQueryArgs() only excludes exclude-from-search
+// -----------------------------------------------------------------------------
+$searchHandlerSrc = file_get_contents($rootDir . '/inc/Ajax/SearchHandler.php') ?: '';
+$assertCore(
+    str_contains($searchHandlerSrc, "\$visIds['exclude-from-search']")
+    && !str_contains($searchHandlerSrc, "\$visIds['exclude-from-catalog']"),
+    'CORE-21',
+    'SearchHandler::buildProductQueryArgs() only filters exclude-from-search so search-only products remain visible'
+);
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);
