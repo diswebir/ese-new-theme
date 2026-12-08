@@ -57,6 +57,7 @@
 
 ### CORE-01 — دور زدن الزام ورود و فیلد شهر در استعلام محصول از طریق `inquiry_source`
 - **شدت:** High
+- **وضعیت:** ✅ رفع شد — کامیت `b66e5f1` — الزام ورود و فیلد `city` برای هر درخواست استعلام با `$productId > 0 || $inquirySource === 'product_modal'` اجباری شد.
 - **وضعیت:** ❓ نیاز به سوال از کاربر — آیا اکشن es_submit_inquiry کلاً فقط برای کاربران واردشده محدود شود یا صرفاً برای product_id > 0 / product_modal اجباری گردد؟
 - **مسیر:** [FormHandler.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Forms/FormHandler.php#L64-L65) و [lines 452-489](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Forms/FormHandler.php#L452-L489)
 - **شواهد:**
@@ -78,6 +79,7 @@
 
 ### CORE-02 — دور زدن Rate-Limit و جعل IP در `es_get_client_ip()`
 - **شدت:** High
+- **وضعیت:** ✅ رفع شد — کامیت `cda6d40` — در نبود `REMOTE_ADDR` معتبر fail-closed عمل شد، `X-Forwarded-For` راست‌به‌چپ خوانده و اعتماد به `HTTP_CF_CONNECTING_IP` به `ES_TRUST_PROXY_HEADERS` یا فیلتر `es_trust_cloudflare_header` محدود گردید.
 - **وضعیت:** ❓ نیاز به سوال از کاربر — آیا سرور پروداکشن واقعاً پشت Cloudflare است؟ (در تست AuditHardeningTest اعتماد به CF-Connecting-IP پشت پروکسی محلی تست شده؛ بدون Cloudflare ریسک جعل IP دارد)
 - **مسیر:** [Helpers.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Helpers.php#L1955-L1983)
 - **شواهد:**
@@ -104,6 +106,7 @@
 
 ### CORE-03 — اعتبارسنجی Fail-Open چک‌سام SHA-256 و عدم تطابق نسخه در `ThemeUpdater`
 - **شدت:** High
+- **وضعیت:** ✅ رفع شد — کامیت `6394ad7` — تطابق `$expectedPackage === $package` بررسی و اعتبارسنجی SHA-256 به‌صورت Fail-Closed (حذف فایل موقت و `WP_Error`) اعمال شد.
 - **وضعیت:** 🔄 در صف رفع فوری (موج فعلی)
 - **مسیر:** [ThemeUpdater.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Core/ThemeUpdater.php#L540-L558)
 - **شواهد:**
@@ -133,6 +136,7 @@
 
 ### CORE-04 — شکست آپدیت خودکار در شبکه وردپرس (Multisite) در `ThemeUpdater`
 - **شدت:** High
+- **وضعیت:** ✅ رفع شد — کامیت `e14a23b` — هلپرهای آگاه از Multisite (`*_site_option`، `*_site_transient` و `network_admin_url()`) در `ThemeUpdater` اضافه شدند.
 - **وضعیت:** 🔄 در صف رفع فوری (موج فعلی)
 - **مسیر:** [ThemeUpdater.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Core/ThemeUpdater.php#L75-L118)، [138-142](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Core/ThemeUpdater.php#L138-L142)، [301-303](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Core/ThemeUpdater.php#L301-L303)، [659-662](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Core/ThemeUpdater.php#L659-L662)، [893-897](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Core/ThemeUpdater.php#L893-L897)
 - **شواهد:** ذخیره توکن و کش ریلیز با `get_option` / `update_option` / `get_transient` / `set_transient` تک‌سایته و ساخت لینک ارتقا با `self_admin_url('update.php?action=upgrade-theme...')`.
@@ -143,6 +147,7 @@
 
 ### CORE-05 — فراخوانی متد ناموجود در `DeBloat::hasElementorThemeBuilderParts()` و حذف استایل‌های Elementor Pro
 - **شدت:** High
+- **وضعیت:** ✅ رفع شد — کامیت `c734461` — فراخوانی ناموجود `get_documents_for_location()` با تابع `es_elementor_has_location()` جایگزین شد.
 - **وضعیت:** 🔄 در صف رفع فوری (موج فعلی)
 - **مسیر:** [DeBloat.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Core/DeBloat.php#L204-L225) و [lines 271-278](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Core/DeBloat.php#L271-L278)
 - **شواهد:**
@@ -159,6 +164,7 @@
 
 ### CORE-06 — خطای HTTP 415 در Fallback Zipball مخزن خصوصی، ریدایرکت اعتبارسنجی‌نشده و `file_put_contents` بدون چک
 - **شدت:** High
+- **وضعیت:** ✅ رفع شد — کامیت `a7bf2a1` — هدر `Accept` برای `/zipball/` اصلاح، اعتبارسنجی ریدایرکت با `wp_http_validate_url()`/`wp_safe_remote_get()` و کنترل خروجی `file_put_contents()` اضافه شد.
 - **وضعیت:** 🔄 در صف رفع فوری (موج فعلی)
 - **مسیر:** [ThemeUpdater.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Core/ThemeUpdater.php#L783-L815) و [835-859](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Core/ThemeUpdater.php#L835-L859)
 - **شواهد:**
@@ -186,6 +192,7 @@
 
 ### CORE-07 — خطای Fatal `TypeError` در PHP 8.2+ با ارسال آرایه به `$_POST['email']` در `FormHandler`
 - **شدت:** Medium
+- **وضعیت:** ✅ رفع شد — کامیت `f169985` — گارد `is_string()` برای تمام ورودی‌های `$_POST` در `FormHandler` (از جمله ایمیل، URL و نانس) اضافه شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [FormHandler.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Forms/FormHandler.php#L264)، [332](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Forms/FormHandler.php#L332)، [477](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Forms/FormHandler.php#L477)
 - **شواهد:** `$email = isset($_POST['email']) ? sanitize_email(wp_unslash($_POST['email'])) : '';` و کست مستقیم `(string) wp_unslash($_POST['page_url'])`.
@@ -196,6 +203,7 @@
 
 ### CORE-08 — خطای Fatal `TypeError` در فیلترهای `ThemeUpdater` هنگام دریافت `null` یا `WP_Error`
 - **شدت:** Medium
+- **وضعیت:** ✅ رفع شد — کامیت `c68cdde` — تایپ‌های `mixed $package` و `string|\WP_Error $source` همراه با گاردهای ابتدایی در `ThemeUpdater` اصلاح شدند.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [ThemeUpdater.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Core/ThemeUpdater.php#L527) و [572](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Core/ThemeUpdater.php#L572)
 - **شواهد:** `handlePrivatePackageDownload(mixed $reply, string $package, object $upgrader)` و `normalizeSourceDirectory(string $source, ...)`.
@@ -206,6 +214,7 @@
 
 ### CORE-09 — بررسی `$styles->registered` به جای صف فعال در `DeBloat::dashiconsInUse()`
 - **شدت:** Medium
+- **وضعیت:** ✅ رفع شد — کامیت `ce5dcd6` — بررسی از `$registered` به پیمایش صف فعال (`queue`) و وابستگی‌های بازگشتی آن‌ها منتقل شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [DeBloat.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Core/DeBloat.php#L172-L198) و [266-268](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Core/DeBloat.php#L266-L268)
 - **شواهد:** پیمایش روی `$styles->registered` و `$scripts->registered` و بررسی وابستگی `'dashicons'`.
@@ -216,6 +225,7 @@
 
 ### CORE-10 — حذف `unicode_range` فونت‌های سفارشی در `FontManager`
 - **شدت:** Medium
+- **وضعیت:** ✅ رفع شد — کامیت `53b3b0f` — خواندن، پاک‌سازی و نگه‌داری `unicode_range` در `handleFontUpload()` و `sanitizeCustomFonts()` اضافه شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [FontManager.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Core/FontManager.php#L478-L497)، [761-767](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Core/FontManager.php#L761-L767)، [849](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Core/FontManager.php#L849)، [895-898](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Core/FontManager.php#L895-L898)
 - **شواهد:** `buildCustomFontFacesCss()` فیلد `unicode_range` را از خروجی `getCustomFonts()` می‌خواند، ولی `sanitizeCustomFonts()` (خط `761-767`) و `handleFontUpload()` (خط `478-497`) کلید `unicode_range` را ذخیره و برنمی‌گردانند.
@@ -226,6 +236,7 @@
 
 ### CORE-11 — جاافتادن کلید فونت اصلی بدنه (`font_family`) در `FontManager::resetDeletedFontReferences()`
 - **شدت:** Medium
+- **وضعیت:** ✅ رفع شد — کامیت `72640fb` — کلید ریشه‌ای `font_family` نیز به `resetDeletedFontReferences()` اضافه شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [FontManager.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Core/FontManager.php#L671-L683)
 - **شواهد:** شرط `if (!str_ends_with((string) $key, '_font_family')) { continue; }`.
@@ -236,6 +247,7 @@
 
 ### CORE-12 — پاک شدن فایل فونت زنده روی دیسک هنگام شکست آپلود وزن جدید در `FontManager`
 - **شدت:** Medium
+- **وضعیت:** ✅ رفع شد — کامیت `f3a4a17` — فایل‌های آپلودی ابتدا در فایل‌های `.tmp` مرحله‌بندی و پس از تایید همه وزن‌ها `rename()` می‌شوند.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [FontManager.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Core/FontManager.php#L415-L451) و [564-576](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Core/FontManager.php#L564-L576)
 - **شواهد:** `processUploadedWeightGroup()` فایل جدید را مستقیماً روی `{slug}-{weight}.{ext}` جایگزین می‌کند و اگر وزن بعدی خطای اعتبارسنجی بدهد، بلاک `if (!empty($errors))` خطوط `430-445` فایل ذخیره شده را `@unlink()` می‌کند.
@@ -246,6 +258,7 @@
 
 ### CORE-13 — خطای اختلاف زمانی +۳:۳۰ دوگانه در `es_persian_date('now')`
 - **شدت:** Medium
+- **وضعیت:** ✅ رفع شد — کامیت `d044c35` — از `current_time('timestamp', true)` (UTC) برای تغذیه `wp_date()` استفاده شد تا افست دوگانه اعمال نشود.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [Helpers.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Helpers.php#L580-L597)
 - **شواهد:**
@@ -263,6 +276,7 @@
 
 ### CORE-14 — افشای قیمت مخفی محصولات استعلامی در مرتب‌سازی `price-asc` و `price-desc`
 - **شدت:** Medium
+- **وضعیت:** ✅ رفع شد — کامیت `1b89d73` — محصولات غیرقابل‌خرید آنلاین از مرتب‌سازی قیمت در `FilterHandler` کنار گذاشته و به انتهای لیست منتقل شدند.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [FilterHandler.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Ajax/FilterHandler.php#L154-L162) و [547-556](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Ajax/FilterHandler.php#L547-L556)
 - **شواهد:** در خط `549-555` مرتب‌سازی مستقیماً روی `$a['price']` و `$b['price']` انجام می‌شود بدون چک `$a['purchasable']`.
@@ -273,6 +287,7 @@
 
 ### CORE-15 — شکاف در پاک‌سازی کش شاخص فیلتر محصولات (`es_prod_flt_idx_v1`, TTL 12h)
 - **شدت:** Medium
+- **وضعیت:** ✅ رفع شد — کامیت `b430f6b` — هوک `invalidateProductIndex` به تغییر متغیرها، فروش ثبت‌شده، حذف/ویرایش ترم‌ها و `set_object_terms` متصل شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [FilterHandler.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Ajax/FilterHandler.php#L24-L40)، [128-181](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Ajax/FilterHandler.php#L128-L181)، [234](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Ajax/FilterHandler.php#L234)
 - **شواهد:** کش ۱۲ ساعته فقط روی `save_post_product`، `woocommerce_update_product` و `edited_product_cat` پاک می‌شود.
@@ -283,6 +298,7 @@
 
 ### CORE-16 — پذیرش nonce مشترک از طریق `$_GET['nonce']` در `SearchHandler::handleLiveSearch()`
 - **شدت:** Medium
+- **وضعیت:** ✅ رفع شد — کامیت `a3bc3ea` — پشتیبانی از `$_GET['nonce']` در جستجوی زنده حذف و به `$_POST['nonce']` / هدر HTTP محدود شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [SearchHandler.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Ajax/SearchHandler.php#L169-L175)
 - **شواهد:** خواندن `$_GET['nonce']` در نبود `$_POST['nonce']` برای نانس مشترک `erfansanat_nonce` / `es_ajax_nonce`.
@@ -293,6 +309,7 @@
 
 ### CORE-17 — اولویت ثابت فریز شده `ERFAN_SANAT_VERSION` و حذف اسلاگ در `ThemeUpdater::getCurrentThemeVersion()`
 - **شدت:** Low
+- **وضعیت:** ✅ رفع شد — کامیت `7e42a0b` — اولویت خواندن نسخه به `$checkedMap[$slug]`، سپس `wp_get_theme($slug)` و در نهایت ثابت تغییر یافت.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [ThemeUpdater.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Core/ThemeUpdater.php#L917-L934)
 - **شواهد:** ثابت `ERFAN_SANAT_VERSION` پیش از `$checkedMap[$slug]` بررسی می‌شود و `wp_get_theme()` بدون آرگومان `$slug` فراخوانی می‌گردد.
@@ -303,6 +320,7 @@
 
 ### CORE-18 — ناتوانی `FontManager::isVazirmatnUsed()` در خواندن قوانین JSON و قوانین غیرفعال
 - **شدت:** Low
+- **وضعیت:** ✅ رفع شد — کامیت `ae56ea3` — دیکد قوانین JSON و بررسی پرچم `enabled` در `isVazirmatnUsed()` اضافه شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [FontManager.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Core/FontManager.php#L1198-L1205)
 - **شواهد:** اگر `custom_font_rules` رشته JSON باشد بررسی نمی‌شود و فلگ `enabled` قوانین نادیده گرفته می‌شود.
@@ -312,6 +330,7 @@
 
 ### CORE-19 — اخطار PHP 8.2+ در `DeBloat::disableEmojisDnsPrefetch()` روی سرنخ‌های آرایه‌ای و URL قدیمی ایموجی
 - **شدت:** Low
+- **وضعیت:** ✅ رفع شد — کامیت `ab5dd73` — پیمایش ایمن با `array_filter()` برای رشته/آرایه و تطبیق مسیر `s.w.org/images/core/emoji/` جایگزین `array_diff()` شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [DeBloat.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Core/DeBloat.php#L406-L412)
 - **شواهد:** `array_diff($urls, [$emojiSvgUrl])` و URL قدیمی `.../emoji/2/svg/`.
@@ -322,6 +341,7 @@
 
 ### CORE-20 — استفاده از `esc_url()` به جای `esc_url_raw()` در پارامتر `base` مربوط به `paginate_links()`
 - **شدت:** Low
+- **وضعیت:** ✅ رفع شد — کامیت `18f6094` — مقدار `base` در `FilterHandler::buildThemePaginationHtml()` به `esc_url_raw()` تغییر یافت.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [FilterHandler.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Ajax/FilterHandler.php#L290-L291)
 - **شواهد:** `'base' => esc_url(add_query_arg('paged', '%#%', $targetBase))`.
@@ -332,6 +352,7 @@
 
 ### CORE-21 — پنهان شدن محصولات «فقط در نتایج جستجو» در جستجوی زنده `SearchHandler`
 - **شدت:** Low
+- **وضعیت:** ✅ رفع شد — کامیت `c5bd0d3` — فیلتر `exclude-from-catalog` از جستجوی زنده حذف شد تا محصولات مخصوص جستجو نمایش داده شوند.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [SearchHandler.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Ajax/SearchHandler.php#L120-L134)
 - **شواهد:** حذف هم‌زمان `exclude-from-search` و `exclude-from-catalog` از نتایج جستجو.
@@ -342,6 +363,7 @@
 
 ### CORE-22 — نمایش نیافتن نام دسته‌بندی برای محصولات متغیر در رندر ایجکسی سبد خرید
 - **شدت:** Low (هم‌خانواده با بخش اول `WOO-25` در `cart-modal.php:70`)
+- **وضعیت:** ✅ رفع شد — کامیت `6f001d4` — شناسه والد محصول متغیر برای خواندن `product_cat` در `CartHandler::renderCartItemsList()` استفاده شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [CartHandler.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Ajax/CartHandler.php#L122-L123)
 - **شواهد:** `$cats = get_the_terms($_product->get_id(), 'product_cat');` روی آیتم `WC_Product_Variation`.
