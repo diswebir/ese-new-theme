@@ -291,5 +291,27 @@ $assertCore(
     'FontManager::isVazirmatnUsed() parses JSON custom_font_rules and ignores disabled rules'
 );
 
+// -----------------------------------------------------------------------------
+// CORE-19: DeBloat::disableEmojisDnsPrefetch() handles array hints & modern emoji URLs
+// -----------------------------------------------------------------------------
+$debloatObj   = new \ErfanSanat\Theme\Core\DeBloat();
+$filteredUrls = $debloatObj->disableEmojisDnsPrefetch(
+    [
+        'https://fonts.example.test',
+        ['href' => 'https://cdn.example.test', 'crossorigin' => 'anonymous'],
+        'https://s.w.org/images/core/emoji/15.0.3/svg/',
+        ['href' => 'https://s.w.org/images/core/emoji/2/svg/'],
+    ],
+    'dns-prefetch'
+);
+$assertCore(
+    count($filteredUrls) === 2
+    && $filteredUrls[0] === 'https://fonts.example.test'
+    && is_array($filteredUrls[1])
+    && $filteredUrls[1]['href'] === 'https://cdn.example.test',
+    'CORE-19',
+    'DeBloat::disableEmojisDnsPrefetch() filters string and array emoji hints without PHP 8.2 Array to string conversion warnings'
+);
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);

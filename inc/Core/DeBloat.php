@@ -418,11 +418,29 @@ class DeBloat {
      * Remove emoji CDN hostname from DNS prefetching hints.
      */
     public function disableEmojisDnsPrefetch(array $urls, string $relationType): array {
-        if ('dns-prefetch' === $relationType) {
-            $emojiSvgUrl = apply_filters('emoji_svg_url', 'https://s.w.org/images/core/emoji/2/svg/');
-            $urls        = array_diff($urls, [$emojiSvgUrl]);
+        if ('dns-prefetch' !== $relationType) {
+            return $urls;
         }
-        return $urls;
+
+        $emojiSvgUrl = apply_filters('emoji_svg_url', 'https://s.w.org/images/core/emoji/2/svg/');
+        $emojiUrlStr = is_string($emojiSvgUrl) ? $emojiSvgUrl : '';
+
+        return array_values(array_filter(
+            $urls,
+            static function (mixed $url) use ($emojiUrlStr): bool {
+                $href = is_string($url)
+                    ? $url
+                    : (is_array($url) && isset($url['href']) && is_string($url['href']) ? $url['href'] : '');
+
+                if ($href === '') {
+                    return true;
+                }
+                if ($emojiUrlStr !== '' && $href === $emojiUrlStr) {
+                    return false;
+                }
+                return !str_contains($href, 's.w.org/images/core/emoji/');
+            }
+        ));
     }
 
     /**
