@@ -1049,19 +1049,25 @@ class ThemeUpdater {
      * @param array<string, mixed> $checkedMap
      */
     private static function getCurrentThemeVersion(array $checkedMap, string $slug): string {
+        if (isset($checkedMap[$slug]) && is_string($checkedMap[$slug])) {
+            $checkedVer = trim($checkedMap[$slug]);
+            if ($checkedVer !== '') {
+                return $checkedVer;
+            }
+        }
+        if (function_exists('wp_get_theme')) {
+            $theme = wp_get_theme($slug);
+            if (is_object($theme) && (!method_exists($theme, 'exists') || $theme->exists()) && method_exists($theme, 'get')) {
+                $themeVer = trim((string) $theme->get('Version'));
+                if ($themeVer !== '') {
+                    return $themeVer;
+                }
+            }
+        }
         if (defined('ERFAN_SANAT_VERSION')) {
             $ver = trim((string) constant('ERFAN_SANAT_VERSION'));
             if ($ver !== '') {
                 return $ver;
-            }
-        }
-        if (isset($checkedMap[$slug]) && is_string($checkedMap[$slug])) {
-            return $checkedMap[$slug];
-        }
-        if (function_exists('wp_get_theme')) {
-            $theme = wp_get_theme();
-            if (is_object($theme) && method_exists($theme, 'get')) {
-                return (string) $theme->get('Version');
             }
         }
         return '';

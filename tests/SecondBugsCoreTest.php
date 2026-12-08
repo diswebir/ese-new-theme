@@ -256,5 +256,18 @@ $assertCore(
     'SearchHandler::handleLiveSearch() reads nonce from POST/header only and no longer accepts $_GET[nonce]'
 );
 
+// -----------------------------------------------------------------------------
+// CORE-17: ThemeUpdater::getCurrentThemeVersion() prioritizes $checkedMap[$slug] and wp_get_theme($slug)
+// -----------------------------------------------------------------------------
+$verMethod = new \ReflectionMethod(\ErfanSanat\Theme\Core\ThemeUpdater::class, 'getCurrentThemeVersion');
+$verMethod->setAccessible(true);
+$checkedWins = $verMethod->invoke(null, ['ese-new-theme' => '9.9.9'], 'ese-new-theme');
+$updaterSrc  = file_get_contents($rootDir . '/inc/Core/ThemeUpdater.php') ?: '';
+$assertCore(
+    $checkedWins === '9.9.9' && str_contains($updaterSrc, 'wp_get_theme($slug)'),
+    'CORE-17',
+    'ThemeUpdater::getCurrentThemeVersion() checks $checkedMap[$slug] and wp_get_theme($slug) before ERFAN_SANAT_VERSION'
+);
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);
