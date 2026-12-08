@@ -810,11 +810,13 @@
     var archive = document.querySelector('[data-projects-archive="true"]');
     if (!archive) return;
 
+    var gridEl = archive.querySelector('[data-project-grid="true"]');
+    if (!gridEl) return;
+
     initArchiveDrawer(archive);
 
     var searchInputs = archive.querySelectorAll('[data-project-search="true"]');
     var sortSelect = archive.querySelector('[data-project-sort="true"]');
-    var gridEl = archive.querySelector('[data-project-grid="true"]');
     var countEls = archive.querySelectorAll('[data-project-count="true"]');
     var emptyEl = archive.querySelector('[data-project-empty="true"]');
     var paginationRoot = archive.querySelector('[data-pagination-root="true"]');
