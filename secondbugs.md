@@ -376,6 +376,7 @@
 
 ### ADM-01 — پاک شدن خودکار آیکون و بج آیتم‌های منو هنگام ذخیره در `nav-menus.php`
 - **شدت:** High
+- **وضعیت:** ✅ رفع شد — کامیت `9166cd3` — کلاس `es-menu-shared-fields` به کانتینر مشترک اضافه و در `admin-nav-menus.js` هنگام لمس‌شدن باکس فعال شد.
 - **وضعیت:** 🔄 در صف رفع فوری (موج فعلی)
 - **مسیر:** [admin-nav-menus.js](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/assets/js/admin-nav-menus.js#L4-L47) و [NavMenuMetaBox.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Navigation/NavMenuMetaBox.php#L214-L235) ([lines 348-385](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Navigation/NavMenuMetaBox.php#L348-L385))
 - **شواهد:** `admin-nav-menus.js` ابتدا تمام `:input`های داخل `.es-menu-meta-body` را غیرفعال (`disabled`) می‌کند، اما `syncDepthVisibility()` فقط ورودی‌های داخل `.es-menu-depth-0` و `.es-menu-depth-1` را مجدداً فعال می‌سازد؛ در حالی که سه فیلد مشترک `_es_menu_icon`، `_es_menu_badge` و `_es_menu_badge_color` در `<div class="es-menu-grid">` بیرون از این دو کانتینر هستند.
@@ -386,6 +387,7 @@
 
 ### ADM-02 — حذف بی‌صدای پروژه‌های مرتبط و خطای حذف چیپ هنگام فیلتر در متاباکس محصول
 - **شدت:** High
+- **وضعیت:** ✅ رفع شد — کامیت `9e3e184` — گزینه‌های جداشده پیش از submit به DOM بازگردانده و حذف چیپ‌ها با رفرنس مستقیم option انجام شد.
 - **وضعیت:** 🔄 در صف رفع فوری (موج فعلی)
 - **مسیر:** [admin-product-metabox.js](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/assets/js/admin-product-metabox.js#L434-L463) و [lines 827-885](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/assets/js/admin-product-metabox.js#L827-L885)
 - **شواهد:**
@@ -409,6 +411,7 @@
 
 ### ADM-03 — حذف تگ‌های `<span>` و `<strong>` از ۹ فیلد «(HTML مجاز)» در هر بار ذخیره تنظیمات قالب
 - **شدت:** High
+- **وضعیت:** ✅ رفع شد — کامیت `49adf67` — کلید `'allow_html' => true` به ۹ فیلد اضافه و با `wp_kses()` برای تگ‌های خطی مجاز پاک‌سازی شد.
 - **وضعیت:** 🔄 در صف رفع فوری (موج فعلی)
 - **مسیر:** [ThemeOptions.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Admin/ThemeOptions.php#L656-L660) و [lines 723-731](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Admin/ThemeOptions.php#L723-L731)؛ [OptionsSchema.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Admin/OptionsSchema.php#L2542)
 - **شواهد:** ۹ فیلد دارای برچسب `(HTML مجاز)` و پیش‌فرض‌های حاوی `<span class="text-emerald-700">` / `<strong class="text-slate-900">` (`arya_title`, `services_page_title`, `about_overview_title`, `about_overview_p1`, `about_iso_title`, `about_principles_title`, `about_cta_title`, `licenses_hero_title`, `licenses_cta_title`) با نوع `'text'` یا `'textarea'` تعریف شده‌اند و در `sanitizeFieldBySchema()` به `sanitize_text_field()` / `sanitize_textarea_field()` می‌روند.
@@ -419,6 +422,7 @@
 
 ### ADM-04 — حذف کلاس‌های محافظتی `es-has-fixed-header` و `es-preserve-theme-styles` روی برگه‌های مدیریت‌شده با متای Canvas
 - **شدت:** High
+- **وضعیت:** ✅ رفع شد — کامیت `61e0a3a` — در صورت محافظت از برگه مدیریت‌شده (`elementor_protect_managed_pages`) مقدار `$isCanvas` در `filterBodyClasses()` برابر `false` لحاظ شد.
 - **وضعیت:** 🔄 در صف رفع فوری (موج فعلی)
 - **مسیر:** [Elementor.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Integrations/Elementor.php#L122-L156) و [lines 829-861](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Integrations/Elementor.php#L829-L861)
 - **شواهد:** `restoreManagedPageTemplate()` قالب اختصاصی تم را بدون دست‌زدن به متای دیتابیس `_wp_page_template = 'elementor_canvas'` برمی‌گرداند، اما `filterBodyClasses()` در خط `123` مستقیماً `is_page_template('elementor_canvas')` را ملاک قرار می‌دهد.
@@ -429,6 +433,7 @@
 
 ### ADM-05 — جاافتادن نوع `'media'` از `sanitizeMediaValue()` در `ThemeOptions`
 - **شدت:** Medium
+- **وضعیت:** ✅ رفع شد — کامیت `f4ea894` — شاخه `case 'media':` به `sanitizeMediaValue()` هدایت شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [ThemeOptions.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Admin/ThemeOptions.php#L662-L664) و [OptionsSchema.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Admin/OptionsSchema.php#L2671)
 - **شواهد:** سه فیلد (`about_hero_image`, `about_overview_image`, `licenses_items[*]['image']`) از نوع `'media'` هستند در حالی که `sanitizeFieldBySchema()` فقط `case 'image': case 'video':` را به `sanitizeMediaValue()` می‌فرستد.
@@ -438,6 +443,7 @@
 
 ### ADM-06 — ارسال رشته unslashed به `wp_update_post()` و چک‌نکردن نتیجه خطا در `ElementorDiagnosticsFixer`
 - **شدت:** Medium
+- **وضعیت:** ✅ رفع شد — کامیت `ffe7d04` — محتوای `post_content` با `wp_slash()` اسلش‌گذاری و خروجی `wp_update_post` پیش از تغییر وضعیت و حذف متا بررسی شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [ElementorDiagnosticsFixer.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Admin/ElementorDiagnosticsFixer.php#L147-L152)، [311-317](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Admin/ElementorDiagnosticsFixer.php#L311-L317)، [360-366](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Admin/ElementorDiagnosticsFixer.php#L360-L366)
 - **شواهد:** `wp_update_post(['ID' => $postId, 'post_content' => $extracted])` بدون `wp_slash()` و بدون بررسی `is_wp_error()`.
@@ -448,6 +454,7 @@
 
 ### ADM-07 — خطای دوگانه منطقه زمانی (+۳:۳۰) و چاپ تاریخ میلادی خام پس از ذخیره استعلام در `SubmissionsManager`
 - **شدت:** Medium
+- **وضعیت:** ✅ رفع شد — کامیت `1da8c0b` — متد `parseLocalMysqlTimestamp()` با `wp_timezone()` اضافه و پاسخ AJAX با تاریخ شمسی فرمت‌شده برگردانده شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [SubmissionsManager.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Admin/SubmissionsManager.php#L450)، [499](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Admin/SubmissionsManager.php#L499)، [831-833](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Admin/SubmissionsManager.php#L831-L833)، [1292-1296](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Admin/SubmissionsManager.php#L1292-L1296)
 - **شواهد:** `_es_responded_at` با `current_time('mysql')` (ساعت محلی تهران) ذخیره می‌شود اما هنگام خواندن با `strtotime($respondedAtRaw)` (در PHP UTC) به `formatPersianDateTime()` داده می‌شود و افست دوباره اعمال می‌گردد؛ همچنین پاسخ AJAX ذخیره، تاریخ میلادی خام می‌فرستد.
@@ -457,6 +464,7 @@
 
 ### ADM-08 — برگشت خودکار مقادیر قدیمی ویدیو، کارفرما و مدت اجرا هنگام خالی‌کردن در `ProjectMetaboxes`
 - **شدت:** Medium
+- **وضعیت:** ✅ رفع شد — کامیت `39c5222` — کلیدهای متای قدیمی `video_embed`، `client` و `duration` هنگام ذخیره در `ProjectMetaboxes` حذف شدند.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [ProjectMetaboxes.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Admin/ProjectMetaboxes.php#L112-L123) و [312-321](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Admin/ProjectMetaboxes.php#L312-L321)
 - **شواهد:** نمایش از کلیدهای قدیمی `video_embed`، `client` و `duration` به‌عنوان fallback استفاده می‌کند، ولی `saveProjectMeta()` هنگام خالی شدن فیلدهای جدید، کلیدهای قدیمی را پاک نمی‌کند.
@@ -466,6 +474,7 @@
 
 ### ADM-09 — ناتوانی دکمه «حذف تصویر» دسته‌بندی محصول در `TaxonomyMetaboxes`
 - **شدت:** Medium
+- **وضعیت:** ✅ رفع شد — کامیت `b75fe1c` — ورودی `#product_cat_thumbnail_id` در JS همگام‌سازی و `thumbnail_id` هنگام `$isDirty && $thumbnailId === 0` حذف شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [TaxonomyMetaboxes.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Admin/TaxonomyMetaboxes.php#L124-L127)، [297-302](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Admin/TaxonomyMetaboxes.php#L297-L302)، [368-380](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Admin/TaxonomyMetaboxes.php#L368-L380)
 - **شواهد:** دکمه `.es-tax-remove-btn` فقط `#term_thumbnail` را خالی می‌کند اما ورودی بومی ووکامرس (`product_cat_thumbnail_id`) پر می‌ماند و شرط `empty($_POST['product_cat_thumbnail_id'])` مانع حذف `thumbnail_id` می‌شود.
@@ -475,6 +484,7 @@
 
 ### ADM-10 — باگ ترتیب کش ترانزیت CSS در `ThemeOptions::outputFrontendThemeVars()`
 - **شدت:** Medium
+- **وضعیت:** ✅ رفع شد — کامیت `1ec20c3` — ترانزیت کش با تفکیک وضعیت المنتور (`_el0`/`_el1`) در ابتدای متد بررسی و هنگام ذخیره/ریست/ایمپورت پاک‌سازی شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [ThemeOptions.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Admin/ThemeOptions.php#L303-L456)
 - **شواهد:** خطوط `304-443` کل CSS و `@font-face`ها را ساخته و مینی‌فای می‌کنند و فقط در خطوط `445-453` ترانزیت `es_theme_tokens_css_v2` خوانده و نتیجه جایگزین می‌شود؛ کلید کش هم وضعیت المنتور (خط `421`) را لحاظ نمی‌کند.
@@ -485,6 +495,7 @@
 
 ### ADM-11 — ۳۳ شناسه DOM تکراری پنل و نبود `role="tabpanel"` در تب `more_settings`
 - **شدت:** Medium
+- **وضعیت:** ✅ رفع شد — کامیت `fecc84a` — شناسه‌های ساب‌پنل با پیشوند `$tabKey` یکتاسازی و `id` و `role="tabpanel"` برای بخش‌های `more_settings` تنظیم شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [ThemeOptions.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Admin/ThemeOptions.php#L1639-L1694)، [1769](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Admin/ThemeOptions.php#L1769)، [1829](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Admin/ThemeOptions.php#L1829)، [1988](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Admin/ThemeOptions.php#L1988)؛ [OptionsSchema.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Admin/OptionsSchema.php#L3264-L3283)
 - **شواهد:** ساخت شناسه با الگوی `panel-{$pId}` بدون نام تب (`panel-panel-0`، `panel-hero`، `panel-cta` تکراری) و نبود `role="tabpanel"` و `id` منطبق با `aria-controls` در سه ساب‌پنل `renderMoreSettingsTab()`.
@@ -494,6 +505,7 @@
 
 ### ADM-12 — دکمه مرده مگامنو و آکاردئون خالی موبایل هنگام نبود گروه‌های دسته‌بندی
 - **شدت:** Medium
+- **وضعیت:** ✅ رفع شد — کامیت `d67f987` — در صورت خالی بودن خروجی پنل، چیدمان مگامنو و منوی موبایل به لینک استاندارد `<a>` برگردانده شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [MegaMenuWalker.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Navigation/MegaMenuWalker.php#L271-L286) و [MobileMenuWalker.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Navigation/MobileMenuWalker.php#L186-L198)
 - **شواهد:** وقتی چیدمان روی `taxonomy_products` یا `taxonomy_projects` باشد اما `getTaxonomyGroups()` آرایه خالی برگرداند، همچنان `<button type="button">` به جای `<a>` رندر می‌شود.
@@ -503,6 +515,7 @@
 
 ### ADM-13 — به‌روزرسانی‌نشدن شماره ردیف و وضعیت دکمه‌های جابه‌جایی پس از حذف ردیف Repeater
 - **شدت:** Low
+- **وضعیت:** ✅ رفع شد — کامیت `0638dbe` — در `MutationObserver` هنگام وجود `removedNodes` نیز `refreshRows(host)` فراخوانی شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [admin-product-metabox.js](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/assets/js/admin-product-metabox.js#L254-L258) و [750-797](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/assets/js/admin-product-metabox.js#L750-L797)
 - **شواهد:** `MutationObserver` در `initRows()` فقط `record.addedNodes` را گوش می‌دهد و `record.removedNodes` را نادیده می‌گیرد.
@@ -512,6 +525,7 @@
 
 ### ADM-14 — فعال‌نشدن علامت تغییرات ذخیره‌نشده پس از انتخاب یا پاک‌کردن فایل کاتالوگ/راهنما
 - **شدت:** Low
+- **وضعیت:** ✅ رفع شد — کامیت `cb10825` — رویداد `input` حباب‌دار هنگام انتخاب و پاک‌کردن رسانه ارسال شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [admin-product-metabox.js](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/assets/js/admin-product-metabox.js#L357-L385)
 - **شواهد:** مقدار `input.value` در انتخاب رسانه و پاک‌کردن بدون dispatch کردن رویداد `input` تغییر می‌کند.
@@ -521,6 +535,7 @@
 
 ### ADM-15 — پیش‌نمایش ۴۰۴ تصویر و ویدیو در `blur` فیلدهای مسیر نسبی در `admin-options.js`
 - **شدت:** Low
+- **وضعیت:** ✅ رفع شد — کامیت `edcd42c` — متغیر `esAdminOptionsData.themeUri` لوکالایز و از بازرندر مسیرهای بدون تغییر در `blur` جلوگیری شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [admin-options.js](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/assets/js/admin-options.js#L538-L541) و [584-587](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/assets/js/admin-options.js#L584-L587)
 - **شواهد:** رویداد `blur` مسیرهای نسبی قالب (مثل `images/hero.jpg`) را بدون پیشوند URI تم مستقیماً در `<img src>` قرار می‌دهد و در `/wp-admin/` خطای 404 می‌دهد.
@@ -530,6 +545,7 @@
 
 ### ADM-16 — نبود دکمه‌های کیبوردی جابه‌جایی برای آیتم `phone` در `header_actions_order`
 - **شدت:** Low
+- **وضعیت:** ✅ رفع شد — کامیت `4c38542` — دکمه‌های کیبوردی `↑`/`↓` بیرون از شرط `if ($toggleKey)` برای تمام آیتم‌های sortable رندر شدند.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [FieldRenderer.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Admin/FieldRenderer.php#L417-L430) و [OptionsSchema.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Admin/OptionsSchema.php#L763-L781)
 - **شواهد:** دکمه‌های `↑`/`↓` درون شرط `if ($toggleKey)` رندر می‌شوند و کلید `phone` تاگل هم‌نام ندارد.
@@ -539,6 +555,7 @@
 
 ### ADM-17 — نمایش آیکون پیش‌فرض در مگامنو `featured_cards` با وجود غیرفعال بودن `show_icons`
 - **شدت:** Low
+- **وضعیت:** ✅ رفع شد — کامیت `3aec691` — کل کانتینر آیکون در `renderFeaturedCardsPanel()` هنگام غیرفعال بودن `$opts['show_icons']` حذف شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [MegaMenuWalker.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Navigation/MegaMenuWalker.php#L489-L500)
 - **شواهد:** عملگر سه‌گانه در خط `489` با `false` بودن `$opts['show_icons']` وارد شاخه `:` شده و همچنان آیکون `file-check-2` را چاپ می‌کند.
@@ -548,6 +565,7 @@
 
 ### ADM-18 — لیبل یتیم (`<label for="es-pmb-usage_countr">`) روی fieldset چک‌باکس‌ها در `ProductMetaboxes`
 - **شدت:** Low
+- **وضعیت:** ✅ رفع شد — کامیت `0ac47a1` — برچسب `picker-terms` به `<span id="...-label">` با اتصال `aria-labelledby` روی `<fieldset>` تغییر یافت.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [ProductMetaboxes.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Admin/ProductMetaboxes.php#L959-L963) و [1126-1140](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Admin/ProductMetaboxes.php#L1126-L1140)
 - **شواهد:** نوع `picker-terms` در `renderField()` مثل `segmented` مستثنی نشده و به شناسه ناموجود اشاره می‌کند.
