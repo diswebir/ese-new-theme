@@ -776,10 +776,10 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                     <!-- Price Slider -->
                     <div class="border-t border-slate-100 pt-4">
                         <div class="mb-2 flex items-center justify-between text-[12px] font-extrabold text-slate-800">
-                            <span>سقف بودجه (فیلتر قیمت)</span>
+                            <label for="es-shop-price-range">سقف بودجه (فیلتر قیمت)</label>
                             <span data-product-price-label="true" class="text-[11.5px] font-bold text-emerald-700">همه قیمت‌ها</span>
                         </div>
-                        <input type="range" dir="ltr" min="<?php echo (int) $sliderMinPrice; ?>" max="<?php echo (int) $sliderMaxPrice; ?>" step="<?php echo (int) $sliderStepPrice; ?>" value="<?php echo (int) $sliderMaxPrice; ?>" data-product-price-range="true" class="h-2 w-full cursor-pointer appearance-none rounded-lg bg-emerald-100 accent-emerald-700" />
+                        <input id="es-shop-price-range" type="range" dir="ltr" min="<?php echo (int) $sliderMinPrice; ?>" max="<?php echo (int) $sliderMaxPrice; ?>" step="<?php echo (int) $sliderStepPrice; ?>" value="<?php echo (int) $sliderMaxPrice; ?>" data-product-price-range="true" aria-label="سقف بودجه (فیلتر قیمت)" class="h-2 w-full cursor-pointer appearance-none rounded-lg bg-emerald-100 accent-emerald-700" />
                         <div dir="ltr" class="mt-1 flex justify-between text-[10.5px] font-semibold text-slate-400">
                             <span>۵۰۰ هزار تومان</span>
                             <span><?php echo esc_html($sliderMaxLabel); ?></span>
@@ -790,8 +790,8 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                     <!-- IP and Voltage Filters (2 Columns) -->
                     <div class="grid grid-cols-2 gap-2.5 border-t border-slate-100 pt-4">
                         <div>
-                            <label class="mb-1.5 block text-[11.5px] font-extrabold text-slate-700">درجه حفاظت (IP)</label>
-                            <select data-product-ip-filter="true" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-[12px] font-bold text-slate-700 focus:border-emerald-500 focus:outline-none">
+                            <label for="es-shop-ip-filter" class="mb-1.5 block text-[11.5px] font-extrabold text-slate-700">درجه حفاظت (IP)</label>
+                            <select id="es-shop-ip-filter" data-product-ip-filter="true" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-[12px] font-bold text-slate-700 focus:border-emerald-500 focus:outline-none">
                                 <option value="all" selected>همه استانداردها</option>
                                 <option value="IP68">IP68 (ضد غوطه‌وری)</option>
                                 <option value="IP67">IP67 (ضدآب کامل)</option>
@@ -800,8 +800,8 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                             </select>
                         </div>
                         <div>
-                            <label class="mb-1.5 block text-[11.5px] font-extrabold text-slate-700">ولتاژ ورودی</label>
-                            <select data-product-voltage-filter="true" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-[12px] font-bold text-slate-700 focus:border-emerald-500 focus:outline-none">
+                            <label for="es-shop-voltage-filter" class="mb-1.5 block text-[11.5px] font-extrabold text-slate-700">ولتاژ ورودی</label>
+                            <select id="es-shop-voltage-filter" data-product-voltage-filter="true" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-[12px] font-bold text-slate-700 focus:border-emerald-500 focus:outline-none">
                                 <option value="all" selected>همه ولتاژها</option>
                                 <option value="24V">۲۴ ولت DC (ایمن)</option>
                                 <option value="12V">۱۲ ولت DC</option>
@@ -1342,10 +1342,10 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                     <!-- Price Slider -->
                     <div>
                         <div class="mb-2 flex items-center justify-between text-[12px] font-extrabold text-slate-700">
-                            <span>سقف بودجه</span>
+                            <label for="es-shop-mobile-price-range">سقف بودجه</label>
                             <span data-product-price-label="true" class="text-[11.5px] font-bold text-emerald-700">همه قیمت‌ها</span>
                         </div>
-                        <input type="range" dir="ltr" min="<?php echo (int) $sliderMinPrice; ?>" max="<?php echo (int) $sliderMaxPrice; ?>" step="<?php echo (int) $sliderStepPrice; ?>" value="<?php echo (int) $sliderMaxPrice; ?>" data-product-price-range="true" class="h-2 w-full cursor-pointer appearance-none rounded-lg bg-emerald-100 accent-emerald-700" />
+                        <input id="es-shop-mobile-price-range" type="range" dir="ltr" min="<?php echo (int) $sliderMinPrice; ?>" max="<?php echo (int) $sliderMaxPrice; ?>" step="<?php echo (int) $sliderStepPrice; ?>" value="<?php echo (int) $sliderMaxPrice; ?>" data-product-price-range="true" aria-label="سقف بودجه" class="h-2 w-full cursor-pointer appearance-none rounded-lg bg-emerald-100 accent-emerald-700" />
                         <div dir="ltr" class="mt-1 flex justify-between text-[10.5px] font-semibold text-slate-400">
                             <span>۵۰۰ هزار تومان</span>
                             <span><?php echo esc_html($sliderMaxLabel); ?></span>
@@ -1356,8 +1356,8 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                     <!-- IP and Voltage Filters -->
                     <div class="grid grid-cols-2 gap-2.5">
                         <div>
-                            <label class="mb-1.5 block text-[11.5px] font-extrabold text-slate-700">درجه حفاظت (IP)</label>
-                            <select data-product-ip-filter="true" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-[12px] font-bold text-slate-700 focus:border-emerald-500 focus:outline-none">
+                            <label for="es-shop-mobile-ip-filter" class="mb-1.5 block text-[11.5px] font-extrabold text-slate-700">درجه حفاظت (IP)</label>
+                            <select id="es-shop-mobile-ip-filter" data-product-ip-filter="true" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-[12px] font-bold text-slate-700 focus:border-emerald-500 focus:outline-none">
                                 <option value="all" selected>همه استانداردها</option>
                                 <option value="IP68">IP68 (ضد غوطه‌وری)</option>
                                 <option value="IP67">IP67 (ضدآب کامل)</option>
@@ -1366,8 +1366,8 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                             </select>
                         </div>
                         <div>
-                            <label class="mb-1.5 block text-[11.5px] font-extrabold text-slate-700">ولتاژ ورودی</label>
-                            <select data-product-voltage-filter="true" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-[12px] font-bold text-slate-700 focus:border-emerald-500 focus:outline-none">
+                            <label for="es-shop-mobile-voltage-filter" class="mb-1.5 block text-[11.5px] font-extrabold text-slate-700">ولتاژ ورودی</label>
+                            <select id="es-shop-mobile-voltage-filter" data-product-voltage-filter="true" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-[12px] font-bold text-slate-700 focus:border-emerald-500 focus:outline-none">
                                 <option value="all" selected>همه ولتاژها</option>
                                 <option value="24V">۲۴ ولت DC</option>
                                 <option value="12V">۱۲ ولت DC</option>

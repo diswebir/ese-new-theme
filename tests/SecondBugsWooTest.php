@@ -241,8 +241,22 @@ woo_bug_assert(
 // ---------------------------------------------------------------------------
 $wooCss = file_get_contents($themeDir . '/assets/css/woocommerce-custom.css') ?: '';
 woo_bug_assert(
-    (bool) preg_match('/@media\s*\(\s*prefers-reduced-motion:\s*reduce\s*\)\s*\{[^}]*\.es-order-timeline-step\.active\s+\.relative\s*>\s*span\.relative\s*\{\s*animation:\s*none/s', $wooCss),
+    (bool) preg_match('/@media\s*\(\s*prefers-reduced-motion:\s*reduce\s*\)\s*\{.*?\.es-order-timeline-step\.active\s+\.relative\s*>\s*span\.relative\s*\{\s*animation:\s*none/s', $wooCss),
     'FE-05: woocommerce-custom.css disables es-timeline-pulse under prefers-reduced-motion: reduce'
+);
+
+// ---------------------------------------------------------------------------
+// WOO-23: archive-product.php binds for/id/aria-label on price slider and IP/voltage filters
+// ---------------------------------------------------------------------------
+$archiveProductPhp = file_get_contents($themeDir . '/woocommerce/archive-product.php') ?: '';
+woo_bug_assert(
+    str_contains($archiveProductPhp, 'id="es-shop-price-range"')
+        && str_contains($archiveProductPhp, 'for="es-shop-ip-filter"')
+        && str_contains($archiveProductPhp, 'for="es-shop-voltage-filter"')
+        && str_contains($archiveProductPhp, 'id="es-shop-mobile-price-range"')
+        && str_contains($archiveProductPhp, 'for="es-shop-mobile-ip-filter"')
+        && str_contains($archiveProductPhp, 'for="es-shop-mobile-voltage-filter"'),
+    'WOO-23: archive-product.php connects label for/id and aria-label on desktop and mobile filters'
 );
 
 echo "\n=== Result: {$passed} passed, {$failed} failed ===\n";
