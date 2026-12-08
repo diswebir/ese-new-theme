@@ -154,3 +154,10 @@ tags: [ui, css, design-memory]
     - آیتم اول به‌صورت پیش‌فرض باز (`aria-expanded="true"`, `block`).
     - دکمه `+` (`h-8 w-8 rounded-xl`) در حالت بسته: `bg-emerald-50 text-emerald-700` و در حالت باز: `bg-emerald-800 text-white rotate-45 shadow-sm`.
     - باکس پاسخ (`.es-faq-ans-box`): `rounded-2xl bg-emerald-50/50 px-5 py-4 text-slate-700` با فونت `text-[14px] leading-8 sm:text-[15px]`.
+
+---
+
+## ۳. کارت‌های محصول `style-1` و `style-2` — طراحی عمداً مینیمال (`WOO-18`)
+
+- **مرجع:** `template-parts/cards/card-product.php` (خطوط `473–550`)
+- **تصمیم تاییدشده کاربر (۲۰۲۶-۱۲-۰۸):** سبک‌های **`style-1`** (تیره صنعتی) و **`style-2`** (شیشه‌ای مینیمال) به‌صورت **عمداً مینیمال** طراحی شده‌اند. نبود بج «ناموجود»، نبود بج «درصد تخفیف» و عدم جایگزینی متن مخفی قیمت (`shop_hide_price_text`) در این دو سبک **باگ نیست** و نباید با اضافه‌کردن بج‌های شلوغ تغییر داده شود (برخلاف سبک‌های کامل‌تر `card-1..10`).

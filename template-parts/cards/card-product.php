@@ -168,11 +168,18 @@ $prodArrowSvg    = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="1
 $prodPriceText = __('استعلام قیمت پروژه', 'erfansanat');
 if ($hidePrices) {
     $prodPriceText = $hidePriceText ?: __('تماس برای قیمت', 'erfansanat');
+} elseif ($isPurchasable && class_exists('\ErfanSanat\Theme\WooCommerce\ShopManager')) {
+    $prodPriceText = \ErfanSanat\Theme\WooCommerce\ShopManager::formatCompactProductPrice(
+        $productId,
+        $product,
+        $prodPriceText
+    );
 } elseif ($regularPrice > 0 && $salePrice > 0 && $regularPrice > $salePrice && function_exists('wc_price')) {
     $rawSalePrice = wc_price($salePrice);
     $prodPriceText = function_exists('wp_strip_all_tags') ? wp_strip_all_tags($rawSalePrice) : strip_tags($rawSalePrice);
 } elseif ($priceHtml) {
-    $prodPriceText = function_exists('wp_strip_all_tags') ? wp_strip_all_tags($priceHtml) : strip_tags($priceHtml);
+    $cleanPriceHtml = preg_replace('/<span\b[^>]*\bclass=(["\'])[^"\']*\bscreen-reader-text\b[^"\']*\1[^>]*>.*?<\/span>/is', '', (string) $priceHtml);
+    $prodPriceText = trim(function_exists('wp_strip_all_tags') ? wp_strip_all_tags((string) $cleanPriceHtml) : strip_tags((string) $cleanPriceHtml));
 }
 ?>
 
