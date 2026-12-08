@@ -372,10 +372,12 @@ class Elementor {
      * @return array{
      *     stale_pages: array<int, array<string, mixed>>,
      *     stale_products: array<int, array<string, mixed>>,
+     *     stale_content_posts: array<int, array<string, mixed>>,
      *     legacy_tb_conditions: array<string, array<int, array<string, mixed>>>,
      *     summary: array{
      *         stale_pages_count: int,
      *         stale_products_count: int,
+     *         stale_content_posts_count: int,
      *         tb_templates_count: int,
      *         has_conflicts: bool
      *     }
@@ -384,13 +386,14 @@ class Elementor {
     public static function getLegacyDbDiagnostics(): array {
         $stalePages         = [];
         $staleProducts      = [];
+        $staleContentPosts  = [];
         $legacyTbConditions = [];
         $tbTemplatesCount   = 0;
 
         global $wpdb;
         $hasDb = isset($wpdb) && is_object($wpdb) && isset($wpdb->posts, $wpdb->postmeta);
 
-        // 1. Inspect managed pages with stale _elementor_edit_mode = 'builder'
+        // 1. Inspect managed pages with stale _elementor_edit_mode = 'builder' or Elementor page template
         if ($hasDb && function_exists('get_option')) {
             $roleMap = [
                 'page_on_front'                => __('صفحه اصلی', 'erfansanat'),
@@ -409,23 +412,27 @@ class Elementor {
                 }
             }
 
-            // Also scan custom page-templates/* pages and slug-matched managed pages ('about', 'licenses-and-honors')
+            // Also scan custom page-templates/* pages and slug-matched managed pages ('about', 'licenses-and-honors', 'faq')
             $templatePagesSql = $wpdb->prepare(
-                "SELECT p.ID, p.post_title, p.post_name,
+                "SELECT DISTINCT p.ID, p.post_title, p.post_name,
                         pm_mode.meta_value AS edit_mode,
                         pm_tpl.meta_value AS page_template
                  FROM {$wpdb->posts} p
-                 INNER JOIN {$wpdb->postmeta} pm_mode
-                     ON pm_mode.post_id = p.ID AND pm_mode.meta_key = %s AND pm_mode.meta_value = %s
+                 LEFT JOIN {$wpdb->postmeta} pm_mode
+                     ON pm_mode.post_id = p.ID AND pm_mode.meta_key = %s
                  LEFT JOIN {$wpdb->postmeta} pm_tpl
                      ON pm_tpl.post_id = p.ID AND pm_tpl.meta_key = %s
                  WHERE p.post_type = %s
                    AND p.post_status IN ('publish', 'draft', 'pending', 'private')
+                   AND (
+                       pm_mode.meta_value = %s
+                       OR pm_tpl.meta_value IN ('elementor_header_footer', 'elementor_canvas')
+                   )
                  ORDER BY p.ID ASC",
                 '_elementor_edit_mode',
-                'builder',
                 '_wp_page_template',
-                'page'
+                'page',
+                'builder'
             );
 
             $pageRows = $wpdb->get_results($templatePagesSql, ARRAY_A);
@@ -499,9 +506,59 @@ class Elementor {
                     ];
                 }
             }
+
+            // 2b. Inspect regular pages, blog posts, and projects built with Elementor
+            $contentPostsSql = $wpdb->prepare(
+                "SELECT DISTINCT p.ID, p.post_title, p.post_name, p.post_type,
+                        pm_mode.meta_value AS edit_mode,
+                        pm_tpl.meta_value AS page_template
+                 FROM {$wpdb->posts} p
+                 LEFT JOIN {$wpdb->postmeta} pm_mode
+                     ON pm_mode.post_id = p.ID AND pm_mode.meta_key = %s
+                 LEFT JOIN {$wpdb->postmeta} pm_tpl
+                     ON pm_tpl.post_id = p.ID AND pm_tpl.meta_key = %s
+                 WHERE p.post_type IN ('page', 'post', 'projects')
+                   AND p.post_status IN ('publish', 'draft', 'pending', 'private')
+                   AND (
+                       pm_mode.meta_value = %s
+                       OR pm_tpl.meta_value IN ('elementor_header_footer', 'elementor_canvas')
+                   )
+                 ORDER BY p.ID ASC",
+                '_elementor_edit_mode',
+                '_wp_page_template',
+                'builder'
+            );
+
+            $contentRows = $wpdb->get_results($contentPostsSql, ARRAY_A);
+            if (is_array($contentRows)) {
+                $typeLabels = [
+                    'page'     => __('برگه', 'erfansanat'),
+                    'post'     => __('نوشته', 'erfansanat'),
+                    'projects' => __('پروژه', 'erfansanat'),
+                ];
+                foreach ($contentRows as $row) {
+                    $pid = (int) ($row['ID'] ?? 0);
+                    if ($pid <= 0 || isset($stalePages[$pid])) {
+                        continue;
+                    }
+                    $pt  = (string) ($row['post_type'] ?? 'page');
+                    $tpl = (string) ($row['page_template'] ?? '');
+                    $staleContentPosts[] = [
+                        'ID'              => $pid,
+                        'post_title'      => (string) ($row['post_title'] ?? ''),
+                        'post_name'       => (string) ($row['post_name'] ?? ''),
+                        'post_type'       => $pt,
+                        'post_type_label' => $typeLabels[$pt] ?? $pt,
+                        'template'        => $tpl !== '' ? $tpl : 'default',
+                        'edit_mode'       => (string) ($row['edit_mode'] ?? ''),
+                        'edit_url'        => function_exists('get_edit_post_link') ? (string) get_edit_post_link($pid, 'raw') : '',
+                    ];
+                }
+            }
         }
 
-        // 3. Inspect legacy Elementor Pro Theme Builder conditions
+        // 3. Inspect legacy Elementor Pro Theme Builder conditions & EHF/Jet header-footer templates
+        $seenTbIds = [];
         if (function_exists('get_option')) {
             $tbConditions = get_option('elementor_pro_theme_builder_conditions', []);
             if (is_array($tbConditions)) {
@@ -523,28 +580,67 @@ class Elementor {
                             'id'         => $tplId,
                             'title'      => (string) $post->post_title,
                             'conditions' => is_array($conditions) ? array_values(array_map('strval', $conditions)) : [],
+                            'source'     => 'theme_builder',
                             'edit_url'   => function_exists('get_edit_post_link') ? (string) get_edit_post_link($tplId, 'raw') : '',
                         ];
+                        $seenTbIds[$tplId] = true;
                         $tbTemplatesCount++;
                     }
                 }
             }
         }
 
-        $stalePagesList   = array_values($stalePages);
-        $stalePagesCount  = count($stalePagesList);
-        $staleProdsCount  = count($staleProducts);
-        $hasConflicts     = ($stalePagesCount > 0 || $staleProdsCount > 0 || $tbTemplatesCount > 0);
+        if ($hasDb) {
+            $ehfSql = $wpdb->prepare(
+                "SELECT p.ID, p.post_title, p.post_type, pm_type.meta_value AS ehf_type
+                 FROM {$wpdb->posts} p
+                 LEFT JOIN {$wpdb->postmeta} pm_type
+                     ON pm_type.post_id = p.ID AND pm_type.meta_key = %s
+                 WHERE p.post_type IN ('elementor-hf', 'jet-theme-core')
+                   AND p.post_status = %s
+                 ORDER BY p.ID ASC",
+                '_ehf_template_type',
+                'publish'
+            );
+            $ehfRows = $wpdb->get_results($ehfSql, ARRAY_A);
+            if (is_array($ehfRows)) {
+                foreach ($ehfRows as $row) {
+                    $tplId = (int) ($row['ID'] ?? 0);
+                    if ($tplId <= 0 || isset($seenTbIds[$tplId])) {
+                        continue;
+                    }
+                    $pt     = (string) ($row['post_type'] ?? 'elementor-hf');
+                    $locKey = !empty($row['ehf_type']) ? (string) $row['ehf_type'] : $pt;
+                    $legacyTbConditions[$locKey][] = [
+                        'id'         => $tplId,
+                        'title'      => (string) ($row['post_title'] ?? ''),
+                        'conditions' => [$pt],
+                        'source'     => 'post_type',
+                        'edit_url'   => function_exists('get_edit_post_link') ? (string) get_edit_post_link($tplId, 'raw') : '',
+                    ];
+                    $seenTbIds[$tplId] = true;
+                    $tbTemplatesCount++;
+                }
+            }
+        }
+
+        $stalePagesList        = array_values($stalePages);
+        $stalePagesCount       = count($stalePagesList);
+        $staleProdsCount       = count($staleProducts);
+        $staleContentPostsCount = count($staleContentPosts);
+        $hasConflicts          = ($stalePagesCount > 0 || $staleProdsCount > 0 || $staleContentPostsCount > 0 || $tbTemplatesCount > 0);
 
         return [
             'stale_pages'          => $stalePagesList,
             'stale_products'       => $staleProducts,
+            'stale_content_posts'  => $staleContentPosts,
             'legacy_tb_conditions' => $legacyTbConditions,
             'summary'              => [
-                'stale_pages_count'    => $stalePagesCount,
-                'stale_products_count' => $staleProdsCount,
-                'tb_templates_count'   => $tbTemplatesCount,
-                'has_conflicts'        => $hasConflicts,
+                'stale_pages_count'         => $stalePagesCount,
+                'stale_products_count'      => $staleProdsCount,
+                'stale_content_posts_count' => $staleContentPostsCount,
+                'tb_templates_count'        => $tbTemplatesCount,
+                'has_conflicts'             => $hasConflicts,
             ],
         ];
     }
@@ -594,6 +690,9 @@ class Elementor {
         }
         if ($summary['stale_products_count'] > 0) {
             $parts[] = sprintf(__('%d محصول با تنظیمات المنتور', 'erfansanat'), $summary['stale_products_count']);
+        }
+        if (!empty($summary['stale_content_posts_count'])) {
+            $parts[] = sprintf(__('%d برگه/نوشته/پروژه با محتوای المنتور', 'erfansanat'), (int) $summary['stale_content_posts_count']);
         }
         if ($summary['tb_templates_count'] > 0) {
             $parts[] = sprintf(__('%d شرط فعال Theme Builder', 'erfansanat'), $summary['tb_templates_count']);

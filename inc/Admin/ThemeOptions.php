@@ -167,6 +167,17 @@ class ThemeOptions {
                 ],
                 'note'        => 'حذف یا محدودکردن Display Conditions کاملاً برگشت‌پذیر است و محتوای خود قالب المنتور را پاک نمی‌کند.',
             ],
+            'diag_stale_content_posts' => [
+                'title'       => 'تبدیل برگه‌ها، نوشته‌ها و پروژه‌های ساخته‌شده با المنتور',
+                'summary'     => 'برگه‌های آزاد (غیر از برگه‌های سیستمی قالب)، نوشته‌های وبلاگ و پروژه‌هایی که با المنتور ساخته شده‌اند و محتوای آن‌ها در `_elementor_data` نگهداری می‌شود.',
+                'steps_title' => 'نحوه انتقال ایمن به قالب بومی:',
+                'steps'       => [
+                    'با کلیک روی دکمه **«تبدیل به قالب بومی»** کنار هر ردیف، متن، تیترها، تصاویر، لیست‌ها و آکاردئون‌ها از `_elementor_data` به HTML استاندارد وردپرس داخل `post_content` منتقل می‌شوند.',
+                    'قالب صفحه از `Canvas` / `Full Width` به حالت پیش‌فرض قالب برمی‌گردد و پرچم `_elementor_edit_mode` برداشته می‌شود.',
+                    'داده‌های خام `_elementor_data` در دیتابیس دست‌نخورده باقی می‌مانند و در هر لحظه می‌توانید با دکمه **«بازگردانی»** به حالت قبل برگردید.',
+                ],
+                'note'        => 'پس از تبدیل هر مورد، صفحه را در سایت بررسی کنید تا از ظاهر نهایی آن مطمئن شوید.',
+            ],
         ];
     }
 
@@ -228,6 +239,10 @@ class ThemeOptions {
         // Custom Font Library Upload & Delete
         add_action('wp_ajax_es_upload_custom_font', [$this, 'handleAjaxUploadCustomFont']);
         add_action('wp_ajax_es_delete_custom_font', [$this, 'handleAjaxDeleteCustomFont']);
+
+        // Elementor Diagnostics 1-by-1 Fix & Undo
+        add_action('wp_ajax_es_fix_elementor_diag_item', [$this, 'handleAjaxFixElementorItem']);
+        add_action('wp_ajax_es_undo_elementor_diag_item', [$this, 'handleAjaxUndoElementorItem']);
     }
 
     /**
@@ -1318,6 +1333,88 @@ class ThemeOptions {
     }
 
     /**
+     * AJAX handler: Fix a single Elementor diagnostic item safely with per-item backup.
+     */
+    public function handleAjaxFixElementorItem(): void {
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => __('دسترسی غیرمجاز.', 'erfansanat')], 403);
+            return;
+        }
+
+        $nonce = isset($_POST['es_nonce']) ? sanitize_text_field(wp_unslash($_POST['es_nonce'])) : '';
+        if (!wp_verify_nonce($nonce, self::NONCE_ACTION)) {
+            wp_send_json_error(['message' => __('اعتبارسنجی امنیتی نامعتبر است.', 'erfansanat')], 403);
+            return;
+        }
+
+        $itemType = isset($_POST['item_type']) ? sanitize_key(wp_unslash($_POST['item_type'])) : '';
+        $postId   = isset($_POST['post_id']) ? absint(wp_unslash($_POST['post_id'])) : 0;
+        $location = isset($_POST['location']) ? sanitize_key(wp_unslash($_POST['location'])) : '';
+        $source   = isset($_POST['source']) ? sanitize_key(wp_unslash($_POST['source'])) : 'theme_builder';
+
+        $result = ElementorDiagnosticsFixer::fixItem($itemType, $postId, [
+            'location' => $location,
+            'source'   => $source,
+        ]);
+
+        if (empty($result['success'])) {
+            wp_send_json_error([
+                'message' => (string) ($result['message'] ?? __('خطا در اصلاح آیتم.', 'erfansanat')),
+            ], 400);
+            return;
+        }
+
+        $diag = class_exists('\ErfanSanat\Theme\Integrations\Elementor')
+            ? \ErfanSanat\Theme\Integrations\Elementor::getLegacyDbDiagnostics()
+            : ['summary' => []];
+
+        wp_send_json_success([
+            'message'    => (string) $result['message'],
+            'changes'    => (array) ($result['changes'] ?? []),
+            'backup_key' => (string) ($result['backup_key'] ?? ''),
+            'summary'    => (array) ($diag['summary'] ?? []),
+        ]);
+    }
+
+    /**
+     * AJAX handler: Undo a previously fixed Elementor diagnostic item from its backup.
+     */
+    public function handleAjaxUndoElementorItem(): void {
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => __('دسترسی غیرمجاز.', 'erfansanat')], 403);
+            return;
+        }
+
+        $nonce = isset($_POST['es_nonce']) ? sanitize_text_field(wp_unslash($_POST['es_nonce'])) : '';
+        if (!wp_verify_nonce($nonce, self::NONCE_ACTION)) {
+            wp_send_json_error(['message' => __('اعتبارسنجی امنیتی نامعتبر است.', 'erfansanat')], 403);
+            return;
+        }
+
+        $itemType = isset($_POST['item_type']) ? sanitize_key(wp_unslash($_POST['item_type'])) : '';
+        $postId   = isset($_POST['post_id']) ? absint(wp_unslash($_POST['post_id'])) : 0;
+        $location = isset($_POST['location']) ? sanitize_key(wp_unslash($_POST['location'])) : '';
+
+        $result = ElementorDiagnosticsFixer::undoItem($itemType, $postId, $location);
+
+        if (empty($result['success'])) {
+            wp_send_json_error([
+                'message' => (string) ($result['message'] ?? __('خطا در بازگردانی آیتم.', 'erfansanat')),
+            ], 400);
+            return;
+        }
+
+        $diag = class_exists('\ErfanSanat\Theme\Integrations\Elementor')
+            ? \ErfanSanat\Theme\Integrations\Elementor::getLegacyDbDiagnostics()
+            : ['summary' => []];
+
+        wp_send_json_success([
+            'message' => (string) $result['message'],
+            'summary' => (array) ($diag['summary'] ?? []),
+        ]);
+    }
+
+    /**
      * Render the main dashboard view.
      */
     public function renderDashboardView(): void {
@@ -1712,12 +1809,14 @@ class ThemeOptions {
             : [
                 'stale_pages'          => [],
                 'stale_products'       => [],
+                'stale_content_posts'  => [],
                 'legacy_tb_conditions' => [],
                 'summary'              => [
-                    'stale_pages_count'    => 0,
-                    'stale_products_count' => 0,
-                    'tb_templates_count'   => 0,
-                    'has_conflicts'        => false,
+                    'stale_pages_count'         => 0,
+                    'stale_products_count'      => 0,
+                    'stale_content_posts_count' => 0,
+                    'tb_templates_count'        => 0,
+                    'has_conflicts'             => false,
                 ],
             ];
         $elSummary    = $elDiag['summary'];
@@ -1757,28 +1856,39 @@ class ThemeOptions {
         $elDbMetricRows = [
             [
                 'key'     => 'diag_stale_pages',
+                'metric'  => 'stale_pages',
                 'label'   => __('برگه‌های اختصاصی دارای _elementor_edit_mode:', 'erfansanat'),
                 'val'     => (string) $elSummary['stale_pages_count'],
                 'variant' => ((int) $elSummary['stale_pages_count'] > 0) ? 'warning' : 'info',
             ],
             [
                 'key'     => 'diag_stale_products',
+                'metric'  => 'stale_products',
                 'label'   => __('محصولات دارای _elementor_edit_mode / قالب المنتور:', 'erfansanat'),
                 'val'     => (string) $elSummary['stale_products_count'],
                 'variant' => ((int) $elSummary['stale_products_count'] > 0) ? 'warning' : 'info',
             ],
             [
+                'key'     => 'diag_stale_content_posts',
+                'metric'  => 'stale_content_posts',
+                'label'   => __('سایر برگه‌ها، نوشته‌ها و پروژه‌های المنتوری:', 'erfansanat'),
+                'val'     => (string) ($elSummary['stale_content_posts_count'] ?? 0),
+                'variant' => ((int) ($elSummary['stale_content_posts_count'] ?? 0) > 0) ? 'warning' : 'info',
+            ],
+            [
                 'key'     => 'diag_tb_conditions',
+                'metric'  => 'tb_templates',
                 'label'   => __('قالب‌های فعال Elementor Pro Theme Builder:', 'erfansanat'),
                 'val'     => (string) $elSummary['tb_templates_count'],
                 'variant' => ((int) $elSummary['tb_templates_count'] > 0) ? 'warning' : 'info',
             ],
         ];
         ?>
-        <div id="es-elementor-diagnostics" class="es-panel" style="margin-top: 20px;">
+        <!-- Subpanel 3: Elementor Compatibility & Legacy DB Diagnostics -->
+        <div id="es-elementor-diagnostics" class="es-panel es-subpanel is-hidden" data-subpanel-id="panel-elementor-compat">
             <div class="es-panel__header">
                 <h3 class="es-panel__title"><?php esc_html_e('سازگاری با المنتور و عیب‌یابی غیرتخریبی دیتابیس', 'erfansanat'); ?></h3>
-                <p class="es-panel__desc"><?php esc_html_e('کنترل جداسازی CSS، محافظت غیرتخریبی از برگه‌های اختصاصی قالب و گزارش زنده وضعیت متادیتای المنتور در دیتابیس (بدون هیچ‌گونه حذف یا تغییر خودکار در دیتابیس).', 'erfansanat'); ?></p>
+                <p class="es-panel__desc"><?php esc_html_e('کنترل جداسازی CSS، محافظت غیرتخریبی از برگه‌های اختصاصی قالب، گزارش زنده وضعیت متادیتای المنتور و اصلاح خودکار تک‌به‌تک هر مورد (همراه با پشتیبان‌گیری و دکمه بازگردانی بدون حذف _elementor_data).', 'erfansanat'); ?></p>
             </div>
             <div class="es-panel__body">
                 <div class="es-sys-info-list" style="margin-bottom: 18px;">
@@ -1814,12 +1924,12 @@ class ThemeOptions {
 
                 <div class="es-tool-card es-tool-card--info" style="margin-top: 18px;">
                     <div class="es-tool-card__header">
-                        <div class="es-tool-card__icon es-tool-card__icon--<?php echo !empty($elSummary['has_conflicts']) ? 'danger' : 'emerald'; ?>">
+                        <div id="es-diag-status-icon" class="es-tool-card__icon es-tool-card__icon--<?php echo !empty($elSummary['has_conflicts']) ? 'danger' : 'emerald'; ?>">
                             <span class="dashicons dashicons-<?php echo !empty($elSummary['has_conflicts']) ? 'warning' : 'yes-alt'; ?>"></span>
                         </div>
                         <div>
                             <h4 class="es-tool-card__title"><?php esc_html_e('گزارش خواندنی وضعیت دیتابیس المنتور', 'erfansanat'); ?></h4>
-                            <span class="es-tool-card__badge">
+                            <span id="es-diag-status-badge" class="es-tool-card__badge">
                                 <?php
                                 echo !empty($elSummary['has_conflicts'])
                                     ? esc_html__('تداخل بالقوه شناسایی شد (محافظت غیرتخریبی)', 'erfansanat')
@@ -1846,7 +1956,7 @@ class ThemeOptions {
                                     }
                                     ?>
                                 </span>
-                                <span class="es-sys-info-item__val"><?php echo esc_html($row['val']); ?></span>
+                                <span class="es-sys-info-item__val" data-diag-metric="<?php echo esc_attr((string) $row['metric']); ?>"><?php echo esc_html($row['val']); ?></span>
                             </div>
                         <?php endforeach; ?>
                     </div>
@@ -1871,11 +1981,20 @@ class ThemeOptions {
                                         <td><?php echo esc_html((string) $sp['role_label']); ?></td>
                                         <td><code><?php echo esc_html((string) $sp['template']); ?></code></td>
                                         <td>
-                                            <?php if (!empty($sp['edit_url'])): ?>
-                                                <a href="<?php echo esc_url((string) $sp['edit_url']); ?>"><?php esc_html_e('ویرایش', 'erfansanat'); ?></a>
-                                            <?php else: ?>
-                                                —
-                                            <?php endif; ?>
+                                            <div class="es-diag-actions">
+                                                <button
+                                                    type="button"
+                                                    class="button button-small es-diag-fix-btn"
+                                                    data-item-type="managed_page"
+                                                    data-post-id="<?php echo esc_attr((string) $sp['ID']); ?>"
+                                                    data-location=""
+                                                    data-source=""
+                                                ><?php esc_html_e('اصلاح خودکار', 'erfansanat'); ?></button>
+                                                <?php if (!empty($sp['edit_url'])): ?>
+                                                    <a class="es-diag-edit-link" href="<?php echo esc_url((string) $sp['edit_url']); ?>" target="_blank" rel="noopener"><?php esc_html_e('ویرایش', 'erfansanat'); ?></a>
+                                                <?php endif; ?>
+                                                <span class="es-diag-row-feedback" aria-live="polite"></span>
+                                            </div>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>
@@ -1901,11 +2020,61 @@ class ThemeOptions {
                                         <td><?php echo esc_html((string) $spr['post_title']); ?></td>
                                         <td><code><?php echo esc_html((string) $spr['template']); ?></code></td>
                                         <td>
-                                            <?php if (!empty($spr['edit_url'])): ?>
-                                                <a href="<?php echo esc_url((string) $spr['edit_url']); ?>"><?php esc_html_e('ویرایش', 'erfansanat'); ?></a>
-                                            <?php else: ?>
-                                                —
-                                            <?php endif; ?>
+                                            <div class="es-diag-actions">
+                                                <button
+                                                    type="button"
+                                                    class="button button-small es-diag-fix-btn"
+                                                    data-item-type="product"
+                                                    data-post-id="<?php echo esc_attr((string) $spr['ID']); ?>"
+                                                    data-location=""
+                                                    data-source=""
+                                                ><?php esc_html_e('اصلاح خودکار', 'erfansanat'); ?></button>
+                                                <?php if (!empty($spr['edit_url'])): ?>
+                                                    <a class="es-diag-edit-link" href="<?php echo esc_url((string) $spr['edit_url']); ?>" target="_blank" rel="noopener"><?php esc_html_e('ویرایش', 'erfansanat'); ?></a>
+                                                <?php endif; ?>
+                                                <span class="es-diag-row-feedback" aria-live="polite"></span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    <?php endif; ?>
+
+                    <?php if (!empty($elDiag['stale_content_posts'])): ?>
+                        <h5 style="margin: 14px 0 6px; font-size: 13px;"><?php esc_html_e('سایر برگه‌ها، نوشته‌ها و پروژه‌های ساخته‌شده با المنتور:', 'erfansanat'); ?></h5>
+                        <table class="widefat striped" style="margin-bottom: 10px;">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th><?php esc_html_e('عنوان', 'erfansanat'); ?></th>
+                                    <th><?php esc_html_e('نوع', 'erfansanat'); ?></th>
+                                    <th><?php esc_html_e('قالب برگه', 'erfansanat'); ?></th>
+                                    <th><?php esc_html_e('عملیات', 'erfansanat'); ?></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($elDiag['stale_content_posts'] as $scp): ?>
+                                    <tr>
+                                        <td><?php echo esc_html((string) $scp['ID']); ?></td>
+                                        <td><?php echo esc_html((string) $scp['post_title']); ?></td>
+                                        <td><?php echo esc_html((string) $scp['post_type_label']); ?></td>
+                                        <td><code><?php echo esc_html((string) $scp['template']); ?></code></td>
+                                        <td>
+                                            <div class="es-diag-actions">
+                                                <button
+                                                    type="button"
+                                                    class="button button-small es-diag-fix-btn"
+                                                    data-item-type="content_post"
+                                                    data-post-id="<?php echo esc_attr((string) $scp['ID']); ?>"
+                                                    data-location=""
+                                                    data-source=""
+                                                ><?php esc_html_e('تبدیل به قالب بومی', 'erfansanat'); ?></button>
+                                                <?php if (!empty($scp['edit_url'])): ?>
+                                                    <a class="es-diag-edit-link" href="<?php echo esc_url((string) $scp['edit_url']); ?>" target="_blank" rel="noopener"><?php esc_html_e('ویرایش', 'erfansanat'); ?></a>
+                                                <?php endif; ?>
+                                                <span class="es-diag-row-feedback" aria-live="polite"></span>
+                                            </div>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>
@@ -1934,11 +2103,20 @@ class ThemeOptions {
                                             <td><?php echo esc_html((string) $item['title']); ?></td>
                                             <td><code><?php echo esc_html(implode(', ', (array) ($item['conditions'] ?? []))); ?></code></td>
                                             <td>
-                                                <?php if (!empty($item['edit_url'])): ?>
-                                                    <a href="<?php echo esc_url((string) $item['edit_url']); ?>"><?php esc_html_e('ویرایش', 'erfansanat'); ?></a>
-                                                <?php else: ?>
-                                                    —
-                                                <?php endif; ?>
+                                                <div class="es-diag-actions">
+                                                    <button
+                                                        type="button"
+                                                        class="button button-small es-diag-fix-btn"
+                                                        data-item-type="tb_template"
+                                                        data-post-id="<?php echo esc_attr((string) $item['id']); ?>"
+                                                        data-location="<?php echo esc_attr((string) $loc); ?>"
+                                                        data-source="<?php echo esc_attr((string) ($item['source'] ?? 'theme_builder')); ?>"
+                                                    ><?php esc_html_e('انتقال به قالب بومی', 'erfansanat'); ?></button>
+                                                    <?php if (!empty($item['edit_url'])): ?>
+                                                        <a class="es-diag-edit-link" href="<?php echo esc_url((string) $item['edit_url']); ?>" target="_blank" rel="noopener"><?php esc_html_e('ویرایش', 'erfansanat'); ?></a>
+                                                    <?php endif; ?>
+                                                    <span class="es-diag-row-feedback" aria-live="polite"></span>
+                                                </div>
                                             </td>
                                         </tr>
                                     <?php endforeach; ?>

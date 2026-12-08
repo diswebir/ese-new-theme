@@ -2932,3 +2932,79 @@
         transform: translateX(-50%) translateY(0);
     }
 }
+
+/* ==================================================================
+   Elementor Diagnostics — One-by-One Fix & Undo Controls
+   ================================================================== */
+#es-elementor-diagnostics .es-diag-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+#es-elementor-diagnostics .es-diag-fix-btn {
+    background: #059669;
+    border-color: #047857;
+    color: #ffffff;
+    font-weight: 600;
+    border-radius: 6px;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+#es-elementor-diagnostics .es-diag-fix-btn:hover,
+#es-elementor-diagnostics .es-diag-fix-btn:focus {
+    background: #047857;
+    border-color: #065f46;
+    color: #ffffff;
+}
+
+#es-elementor-diagnostics .es-diag-fix-btn:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+
+#es-elementor-diagnostics .es-diag-edit-link {
+    font-size: 12px;
+    color: #475569;
+    text-decoration: none;
+}
+
+#es-elementor-diagnostics .es-diag-edit-link:hover {
+    color: #0f172a;
+    text-decoration: underline;
+}
+
+#es-elementor-diagnostics .es-diag-row-feedback {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+#es-elementor-diagnostics .es-diag-row--fixed {
+    background-color: #ecfdf5 !important;
+}
+
+#es-elementor-diagnostics .es-diag-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+#es-elementor-diagnostics .es-diag-badge--fixed {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+#es-elementor-diagnostics .es-diag-badge--error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+#es-elementor-diagnostics .es-diag-undo-btn {
+    border-radius: 6px;
+    color: #475569;
+}

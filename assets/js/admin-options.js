@@ -266,6 +266,29 @@
                 $('.es-options-tab-link[data-tab="' + savedTab + '"]').trigger('click');
             }
         }
+        if (window.location && window.location.hash && window.location.hash.length > 1) {
+            try {
+                var rawHash = window.location.hash.slice(1);
+                var hashEl = document.getElementById(rawHash);
+                if (hashEl) {
+                    var $hashEl = $(hashEl);
+                    var $hashPane = $hashEl.closest('.es-tab-pane');
+                    if ($hashPane.length) {
+                        var hashTabSlug = String($hashPane.attr('id') || '').replace('es-tab-', '');
+                        if (hashTabSlug) {
+                            $('.es-options-tab-link[data-tab="' + hashTabSlug + '"]').trigger('click');
+                        }
+                        var $hashSubpanel = $hashEl.hasClass('es-subpanel') ? $hashEl : $hashEl.closest('.es-subpanel');
+                        if ($hashSubpanel.length) {
+                            var hashSubId = $hashSubpanel.attr('data-subpanel-id');
+                            if (hashSubId) {
+                                $hashPane.find('.es-pill-btn[data-subpanel="' + hashSubId + '"]').not('.is-section-disabled').trigger('click');
+                            }
+                        }
+                    }
+                }
+            } catch (err) {}
+        }
 
         // 2. Real-time Search Filter
         $('#es-options-search-input').on('keydown', function(e) {
@@ -1245,6 +1268,135 @@
             if (e.key === 'Escape') {
                 closeAllHelpTooltips();
             }
+        });
+
+        /* ==================================================================
+           Elementor Diagnostics — One-by-One Automated Fix & Undo
+           ================================================================== */
+        function updateDiagSummaryCounters(summary) {
+            if (!summary || typeof summary !== 'object') {
+                return;
+            }
+            var metricMap = {
+                stale_pages: summary.stale_pages_count,
+                stale_products: summary.stale_products_count,
+                stale_content_posts: summary.stale_content_posts_count,
+                tb_templates: summary.tb_templates_count
+            };
+            Object.keys(metricMap).forEach(function(key) {
+                if (typeof metricMap[key] !== 'undefined') {
+                    $('#es-elementor-diagnostics [data-diag-metric="' + key + '"]').text(String(metricMap[key]));
+                }
+            });
+
+            var hasConflicts = Boolean(summary.has_conflicts);
+            var $icon = $('#es-diag-status-icon');
+            var $badge = $('#es-diag-status-badge');
+            if ($icon.length) {
+                $icon.toggleClass('es-tool-card__icon--danger', hasConflicts)
+                    .toggleClass('es-tool-card__icon--emerald', !hasConflicts);
+                $icon.find('.dashicons')
+                    .toggleClass('dashicons-warning', hasConflicts)
+                    .toggleClass('dashicons-yes-alt', !hasConflicts);
+            }
+            if ($badge.length) {
+                $badge.text(hasConflicts
+                    ? 'تداخل بالقوه شناسایی شد (محافظت غیرتخریبی)'
+                    : 'پاک و بدون تداخل'
+                );
+            }
+        }
+
+        $(document).on('click', '.es-diag-fix-btn', function(e) {
+            e.preventDefault();
+            var $fixBtn = $(this);
+            var $row = $fixBtn.closest('tr');
+            var $actions = $fixBtn.closest('.es-diag-actions');
+            var $feedback = $actions.find('.es-diag-row-feedback');
+            var origLabel = $fixBtn.data('orig-label') || $fixBtn.text();
+            $fixBtn.data('orig-label', origLabel);
+
+            var itemType = String($fixBtn.data('item-type') || '');
+            var postId = Number($fixBtn.data('post-id') || 0);
+            var location = String($fixBtn.data('location') || '');
+            var source = String($fixBtn.data('source') || '');
+            var nonce = $('input[name="es_nonce"]').val() || '';
+
+            $fixBtn.prop('disabled', true).text('در حال اصلاح...');
+            $feedback.empty();
+
+            $.post(ajaxurl, {
+                action: 'es_fix_elementor_diag_item',
+                es_nonce: nonce,
+                item_type: itemType,
+                post_id: postId,
+                location: location,
+                source: source
+            })
+            .done(function(res) {
+                if (res && res.success && res.data) {
+                    $row.addClass('es-diag-row--fixed');
+                    $fixBtn.hide().prop('disabled', false).text(origLabel);
+
+                    var $okBadge = $('<span class="es-diag-badge es-diag-badge--fixed">اصلاح شد ✓</span>');
+                    if (Array.isArray(res.data.changes) && res.data.changes.length) {
+                        $okBadge.attr('title', res.data.changes.join(' | '));
+                    }
+                    var $undoBtn = $('<button type="button" class="button button-small es-diag-undo-btn">بازگردانی</button>')
+                        .attr('data-item-type', itemType)
+                        .attr('data-post-id', String(postId))
+                        .attr('data-location', location);
+
+                    $feedback.empty().append($okBadge).append($undoBtn);
+                    updateDiagSummaryCounters(res.data.summary);
+                } else {
+                    var errMsg = (res && res.data && res.data.message) ? res.data.message : 'خطا در اصلاح آیتم.';
+                    $fixBtn.prop('disabled', false).text(origLabel);
+                    $feedback.empty().append($('<span class="es-diag-badge es-diag-badge--error"></span>').text(errMsg));
+                }
+            })
+            .fail(function() {
+                $fixBtn.prop('disabled', false).text(origLabel);
+                $feedback.empty().append($('<span class="es-diag-badge es-diag-badge--error"></span>').text('خطای ارتباط با سرور.'));
+            });
+        });
+
+        $(document).on('click', '.es-diag-undo-btn', function(e) {
+            e.preventDefault();
+            var $undo = $(this);
+            var $row = $undo.closest('tr');
+            var $actions = $undo.closest('.es-diag-actions');
+            var $fixBtn = $actions.find('.es-diag-fix-btn');
+            var $feedback = $actions.find('.es-diag-row-feedback');
+            var nonce = $('input[name="es_nonce"]').val() || '';
+
+            $undo.prop('disabled', true).text('در حال بازگردانی...');
+
+            $.post(ajaxurl, {
+                action: 'es_undo_elementor_diag_item',
+                es_nonce: nonce,
+                item_type: String($undo.attr('data-item-type') || ''),
+                post_id: Number($undo.attr('data-post-id') || 0),
+                location: String($undo.attr('data-location') || '')
+            })
+            .done(function(res) {
+                if (res && res.success) {
+                    $row.removeClass('es-diag-row--fixed');
+                    $feedback.empty();
+                    $fixBtn.show().prop('disabled', false);
+                    if (res.data && res.data.summary) {
+                        updateDiagSummaryCounters(res.data.summary);
+                    }
+                } else {
+                    var errMsg = (res && res.data && res.data.message) ? res.data.message : 'خطا در بازگردانی.';
+                    $undo.prop('disabled', false).text('بازگردانی');
+                    $feedback.append($('<span class="es-diag-badge es-diag-badge--error"></span>').text(errMsg));
+                }
+            })
+            .fail(function() {
+                $undo.prop('disabled', false).text('بازگردانی');
+                $feedback.append($('<span class="es-diag-badge es-diag-badge--error"></span>').text('خطای ارتباط با سرور.'));
+            });
         });
 
     });
