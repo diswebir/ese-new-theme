@@ -628,10 +628,13 @@ while (have_posts()) :
                 <?php if ((!function_exists('es_is_on') || es_is_on('spr_used_products_enabled', true)) && !empty($usedProdIds)) :
                     $usedProdsQuery = new \WP_Query([
                         'post_type'      => 'product',
+                        'post_status'    => 'publish',
                         'post__in'       => $usedProdIds,
                         'posts_per_page' => -1,
                         'orderby'        => 'post__in',
+                        'no_found_rows'  => true,
                     ]);
+                    $usedProdCount = (int) $usedProdsQuery->post_count;
 
                     if ($usedProdsQuery->have_posts()) :
                 ?>
@@ -833,14 +836,16 @@ while (have_posts()) :
 
         <!-- ================= Bottom: Other Related Projects ================= -->
         <?php
-        $otherProjsQuery = new \WP_Query([
-            'post_type'      => 'projects',
-            'posts_per_page' => 3,
-            'post__not_in'   => [$projectId],
-            'post_status'    => 'publish',
-        ]);
+        if (!function_exists('es_is_on') || es_is_on('spr_related_enabled', true)) :
+            $otherProjsQuery = new \WP_Query([
+                'post_type'      => 'projects',
+                'posts_per_page' => 3,
+                'post__not_in'   => [$projectId],
+                'post_status'    => 'publish',
+                'no_found_rows'  => true,
+            ]);
 
-        if ((!function_exists('es_is_on') || es_is_on('spr_related_enabled', true)) && $otherProjsQuery->have_posts()) :
+            if ($otherProjsQuery->have_posts()) :
         ?>
             <div class="mt-20 border-t border-slate-200/80 pt-16">
                 <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
@@ -866,7 +871,10 @@ while (have_posts()) :
                     ?>
                 </div>
             </div>
-        <?php endif; ?>
+        <?php
+            endif;
+        endif;
+        ?>
 
     </section>
 

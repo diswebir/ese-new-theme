@@ -264,5 +264,18 @@ sb_assert(
     'SEO-07: archive-projects.php renders a fallback <h1> when arc_prj_hero_enabled is disabled'
 );
 
+// ---------------------------------------------------------------------------
+// TPL-10: single-projects.php gates related query and uses published post_count
+// ---------------------------------------------------------------------------
+$singlePrjSrc = (string) file_get_contents($themeDir . '/single-projects.php');
+$relGuardPos  = strpos($singlePrjSrc, "es_is_on('spr_related_enabled', true)");
+$relQueryPos  = strpos($singlePrjSrc, '$otherProjsQuery = new \WP_Query(');
+sb_assert(
+    $relGuardPos !== false && $relQueryPos !== false && $relGuardPos < $relQueryPos
+        && str_contains($singlePrjSrc, "'no_found_rows'  => true")
+        && str_contains($singlePrjSrc, '$usedProdCount = (int) $usedProdsQuery->post_count;'),
+    'TPL-10: single-projects.php checks spr_related_enabled before querying and uses published post_count'
+);
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);
