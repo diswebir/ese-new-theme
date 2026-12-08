@@ -45,14 +45,13 @@ do_action('woocommerce_before_cart');
         </div>
     </div>
 
-    <form class="woocommerce-cart-form" action="<?php echo esc_url(function_exists('wc_get_cart_url') ? wc_get_cart_url() : home_url('/cart/')); ?>" method="post">
-        <?php do_action('woocommerce_before_cart_table'); ?>
+    <div class="grid items-start gap-8 lg:grid-cols-12">
 
-        <div class="grid items-start gap-8 lg:grid-cols-12">
+        <!-- Cart Form & Items (Col 8) -->
+        <form class="woocommerce-cart-form space-y-4 lg:col-span-8" action="<?php echo esc_url(function_exists('wc_get_cart_url') ? wc_get_cart_url() : home_url('/cart/')); ?>" method="post">
+            <?php do_action('woocommerce_before_cart_table'); ?>
 
-            <!-- Cart Items (Col 8) -->
-            <div class="space-y-4 lg:col-span-8">
-                <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200/80 bg-white px-5 py-3.5 shadow-2xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200/80 bg-white px-5 py-3.5 shadow-2xs">
                     <h2 class="flex items-center gap-2 text-sm font-black text-slate-900">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4.5 w-4.5 text-emerald-700" aria-hidden="true"><path d="M16 10a4 4 0 0 1-8 0"></path><path d="M3.103 6.034h17.794"></path><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"></path></svg>
                         <span>اقلام موجود در سبد سفارش شما</span>
@@ -179,63 +178,46 @@ do_action('woocommerce_before_cart');
                     <?php wp_nonce_field('woocommerce-cart', 'woocommerce-cart-nonce'); ?>
                 </div>
 
-                <?php do_action('woocommerce_after_cart_contents'); ?>
+            <?php do_action('woocommerce_after_cart_contents'); ?>
+            <?php do_action('woocommerce_after_cart_table'); ?>
+        </form>
+
+        <!-- Cart Totals & Checkout CTA Sidebar (Col 4, outside cart form so shipping-calculator <form> is never nested) -->
+        <div class="es-cart-sidebar space-y-5 lg:col-span-4 lg:sticky lg:top-28">
+            <div class="cart-collaterals">
+                <?php
+                if (function_exists('woocommerce_cart_totals')) {
+                    woocommerce_cart_totals();
+                }
+                ?>
             </div>
-
-            <!-- Cart Totals & Checkout CTA (Col 4) -->
-            <div class="space-y-5 lg:col-span-4">
-                <div class="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs space-y-4">
-                    <h2 class="text-base font-black text-slate-900 border-b border-slate-100 pb-3">
-                        خلاصه صورت‌حساب
-                    </h2>
-
-                    <div class="space-y-3 text-xs">
-                        <div class="flex items-center justify-between text-slate-600">
-                            <span>مجموع خرید:</span>
-                            <span class="font-extrabold text-slate-900"><?php wc_cart_totals_subtotal_html(); ?></span>
-                        </div>
-
-                        <?php foreach (WC()->cart->get_coupons() as $code => $coupon) : ?>
-                            <div class="flex items-center justify-between text-emerald-700">
-                                <span>تخفیف (<?php echo esc_html($code); ?>):</span>
-                                <span class="font-extrabold"><?php wc_cart_totals_coupon_html($coupon); ?></span>
-                            </div>
-                        <?php endforeach; ?>
-
-                        <div class="flex items-center justify-between border-t border-slate-100 pt-3 text-sm font-black text-slate-950">
-                            <span>مبلغ قابل پرداخت:</span>
-                            <span class="text-emerald-800"><?php wc_cart_totals_order_total_html(); ?></span>
-                        </div>
-                    </div>
-
-                    <a href="<?php echo esc_url(function_exists('wc_get_checkout_url') ? wc_get_checkout_url() : home_url('/checkout/')); ?>" class="group relative inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-l from-emerald-700 via-emerald-600 to-emerald-700 px-5 py-4 text-sm font-black text-white shadow-md transition-all hover:from-emerald-800 hover:to-emerald-800 cursor-pointer">
-                        <span>ثبت اطلاعات و ادامه تسویه‌حساب</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 transition-transform group-hover:-translate-x-1"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-                    </a>
-
-                    <div class="rounded-xl border border-emerald-100 bg-emerald-50/60 p-3 text-[11px] leading-5 text-emerald-950">
-                        ✓ ارسال مستقیم از درب کارخانه با باربری تخصصی و بارنامه رسمی بیمه‌شده به سراسر ایران
-                    </div>
-                </div>
-            </div>
-
         </div>
 
-        <?php do_action('woocommerce_after_cart_table'); ?>
-    </form>
+    </div>
 
     <?php do_action('woocommerce_before_cart_collaterals'); ?>
 
-    <div class="cart-collaterals mt-8">
-        <?php
-        /**
-         * Cart collaterals hook.
-         *
-         * @hooked woocommerce_cross_sell_display
-         */
-        do_action('woocommerce_cart_collaterals');
-        ?>
-    </div>
+    <?php
+    // WOO-03: woocommerce_cart_totals() already rendered above in .es-cart-sidebar;
+    // temporarily unhook it here so cross-sells/collaterals render below without duplicating .cart_totals.
+    $removedCartTotalsHook = remove_action('woocommerce_cart_collaterals', 'woocommerce_cart_totals', 10);
+    ob_start();
+    /**
+     * Cart collaterals hook.
+     *
+     * @hooked woocommerce_cross_sell_display
+     */
+    do_action('woocommerce_cart_collaterals');
+    $cartCollateralsHtml = trim((string) ob_get_clean());
+    if ($removedCartTotalsHook) {
+        add_action('woocommerce_cart_collaterals', 'woocommerce_cart_totals', 10);
+    }
+    if ($cartCollateralsHtml !== '') :
+    ?>
+        <div class="cart-collaterals mt-8">
+            <?php echo $cartCollateralsHtml; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+        </div>
+    <?php endif; ?>
 
 </div>
 
