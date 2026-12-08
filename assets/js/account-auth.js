@@ -61,64 +61,62 @@
 
     function initAuthInteractions() {
         var card = document.getElementById('customer_login');
-        if (!card) {
-            return;
-        }
+        if (card) {
+            // Tab buttons & footer quick-switch links
+            var tabButtons = card.querySelectorAll('[data-es-auth-tab]');
+            for (var i = 0; i < tabButtons.length; i++) {
+                tabButtons[i].addEventListener('click', function () {
+                    var tab = this.getAttribute('data-es-auth-tab');
+                    switchAuthTab(tab);
+                });
+            }
 
-        // Tab buttons & footer quick-switch links
-        var tabButtons = card.querySelectorAll('[data-es-auth-tab]');
-        for (var i = 0; i < tabButtons.length; i++) {
-            tabButtons[i].addEventListener('click', function () {
-                var tab = this.getAttribute('data-es-auth-tab');
-                switchAuthTab(tab);
-            });
-        }
+            var switchLinks = card.querySelectorAll('[data-es-auth-switch]');
+            for (var j = 0; j < switchLinks.length; j++) {
+                switchLinks[j].addEventListener('click', function (e) {
+                    e.preventDefault();
+                    var tab = this.getAttribute('data-es-auth-switch');
+                    switchAuthTab(tab, { focusTab: false });
+                });
+            }
 
-        var switchLinks = card.querySelectorAll('[data-es-auth-switch]');
-        for (var j = 0; j < switchLinks.length; j++) {
-            switchLinks[j].addEventListener('click', function (e) {
-                e.preventDefault();
-                var tab = this.getAttribute('data-es-auth-switch');
-                switchAuthTab(tab, { focusTab: false });
-            });
-        }
-
-        // Keyboard navigation on [role="tablist"]
-        var tablist = card.querySelector('[role="tablist"]');
-        if (tablist) {
-            tablist.addEventListener('keydown', function (e) {
-                var key = e.key;
-                if (key !== 'ArrowLeft' && key !== 'ArrowRight' && key !== 'Home' && key !== 'End') {
-                    return;
-                }
-                var tabs = tablist.querySelectorAll('[role="tab"]');
-                if (!tabs.length) {
-                    return;
-                }
-                e.preventDefault();
-                var currentIndex = 0;
-                for (var idx = 0; idx < tabs.length; idx++) {
-                    if (tabs[idx].getAttribute('aria-selected') === 'true') {
-                        currentIndex = idx;
-                        break;
+            // Keyboard navigation on [role="tablist"]
+            var tablist = card.querySelector('[role="tablist"]');
+            if (tablist) {
+                tablist.addEventListener('keydown', function (e) {
+                    var key = e.key;
+                    if (key !== 'ArrowLeft' && key !== 'ArrowRight' && key !== 'Home' && key !== 'End') {
+                        return;
                     }
-                }
-                var nextIndex = currentIndex;
-                if (key === 'Home') {
-                    nextIndex = 0;
-                } else if (key === 'End') {
-                    nextIndex = tabs.length - 1;
-                } else {
-                    // In RTL, ArrowLeft moves forward (next), ArrowRight moves backward (prev)
-                    nextIndex = (currentIndex + 1) % tabs.length;
-                }
-                var targetTab = tabs[nextIndex].getAttribute('data-es-auth-tab');
-                switchAuthTab(targetTab, { focusTab: true });
-            });
+                    var tabs = tablist.querySelectorAll('[role="tab"]');
+                    if (!tabs.length) {
+                        return;
+                    }
+                    e.preventDefault();
+                    var currentIndex = 0;
+                    for (var idx = 0; idx < tabs.length; idx++) {
+                        if (tabs[idx].getAttribute('aria-selected') === 'true') {
+                            currentIndex = idx;
+                            break;
+                        }
+                    }
+                    var nextIndex = currentIndex;
+                    if (key === 'Home') {
+                        nextIndex = 0;
+                    } else if (key === 'End') {
+                        nextIndex = tabs.length - 1;
+                    } else {
+                        // In RTL, ArrowLeft moves forward (next), ArrowRight moves backward (prev)
+                        nextIndex = (currentIndex + 1) % tabs.length;
+                    }
+                    var targetTab = tabs[nextIndex].getAttribute('data-es-auth-tab');
+                    switchAuthTab(targetTab, { focusTab: true });
+                });
+            }
         }
 
-        // Password visibility toggles
-        var toggles = card.querySelectorAll('[data-es-toggle-password]');
+        // Password visibility toggles (works on login/register AND reset-password .ese-auth-card)
+        var toggles = document.querySelectorAll('.ese-auth-card [data-es-toggle-password], #customer_login [data-es-toggle-password]');
         for (var k = 0; k < toggles.length; k++) {
             toggles[k].addEventListener('click', function () {
                 var targetId = this.getAttribute('data-es-toggle-password');

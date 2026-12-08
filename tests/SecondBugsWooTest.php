@@ -100,5 +100,16 @@ woo_bug_assert(
     'WOO-07: archive-product.php normalizes Persian digits in $contactPhoneClean via es_clean_phone()'
 );
 
+// ---------------------------------------------------------------------------
+// WOO-08: account-auth.js binds password toggles even when #customer_login is absent
+// ---------------------------------------------------------------------------
+$accountAuthJs = file_get_contents($themeDir . '/assets/js/account-auth.js') ?: '';
+woo_bug_assert(
+    !str_contains($accountAuthJs, "if (!card) {\n            return;\n        }")
+        && !str_contains($accountAuthJs, "if (!card) {\r\n            return;\r\n        }")
+        && str_contains($accountAuthJs, '.ese-auth-card [data-es-toggle-password]'),
+    'WOO-08: account-auth.js binds [data-es-toggle-password] on .ese-auth-card without #customer_login early return'
+);
+
 echo "\n=== Result: {$passed} passed, {$failed} failed ===\n";
 exit($failed > 0 ? 1 : 0);
