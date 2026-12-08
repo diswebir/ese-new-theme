@@ -334,5 +334,16 @@ $assertCore(
     'SearchHandler::buildProductQueryArgs() only filters exclude-from-search so search-only products remain visible'
 );
 
+// -----------------------------------------------------------------------------
+// CORE-22: CartHandler::renderCartItemsList() resolves parent ID for variation categories
+// -----------------------------------------------------------------------------
+$cartHandlerSrc = file_get_contents($rootDir . '/inc/Ajax/CartHandler.php') ?: '';
+$assertCore(
+    str_contains($cartHandlerSrc, "method_exists(\$_product, 'is_type') && \$_product->is_type('variation')")
+    && str_contains($cartHandlerSrc, '$_product->get_parent_id()'),
+    'CORE-22',
+    'CartHandler::renderCartItemsList() resolves parent product ID for variation product_cat terms'
+);
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);
