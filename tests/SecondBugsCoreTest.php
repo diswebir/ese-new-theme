@@ -217,5 +217,16 @@ $assertCore(
     "es_persian_date('now') uses UTC timestamp via current_time('timestamp', true) before wp_date()"
 );
 
+// -----------------------------------------------------------------------------
+// CORE-14: FilterHandler::queryMatchingProducts() ignores non-purchasable prices in price sort
+// -----------------------------------------------------------------------------
+$filterHandlerSrc = file_get_contents($rootDir . '/inc/Ajax/FilterHandler.php') ?: '';
+$assertCore(
+    str_contains($filterHandlerSrc, "(!empty(\$a['purchasable']) && \$a['price'] > 0) ? \$a['price'] : PHP_INT_MAX")
+    && str_contains($filterHandlerSrc, "(!empty(\$a['purchasable']) && \$a['price'] > 0) ? \$a['price'] : -1"),
+    'CORE-14',
+    'FilterHandler price-asc and price-desc sorting excludes non-purchasable items and places them at the end'
+);
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);

@@ -547,12 +547,14 @@ class FilterHandler {
             if ($sort !== 'default') {
                 usort($matchedItems, static function (array $a, array $b) use ($sort): int {
                     if ($sort === 'price-asc') {
-                        $pA = $a['price'] > 0 ? $a['price'] : PHP_INT_MAX;
-                        $pB = $b['price'] > 0 ? $b['price'] : PHP_INT_MAX;
+                        $pA = (!empty($a['purchasable']) && $a['price'] > 0) ? $a['price'] : PHP_INT_MAX;
+                        $pB = (!empty($b['purchasable']) && $b['price'] > 0) ? $b['price'] : PHP_INT_MAX;
                         return $pA <=> $pB;
                     }
                     if ($sort === 'price-desc') {
-                        return $b['price'] <=> $a['price'];
+                        $pA = (!empty($a['purchasable']) && $a['price'] > 0) ? $a['price'] : -1;
+                        $pB = (!empty($b['purchasable']) && $b['price'] > 0) ? $b['price'] : -1;
+                        return $pB <=> $pA;
                     }
                     if ($sort === 'rating') {
                         return $b['rating'] <=> $a['rating'];
