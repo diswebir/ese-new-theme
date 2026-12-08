@@ -366,9 +366,13 @@ class FontManager {
      * @return array{success: bool, message: string, font?: array<string, mixed>}
      */
     public static function handleFontUpload(array $post, array $files): array {
-        $label  = isset($post['font_label']) ? sanitize_text_field((string) $post['font_label']) : '';
-        $family = isset($post['font_family']) ? self::sanitizeFontFamilyIdentifier((string) $post['font_family']) : '';
-        $mode   = isset($post['font_mode']) && $post['font_mode'] === 'static' ? 'static' : 'variable';
+        $label        = isset($post['font_label']) ? sanitize_text_field((string) $post['font_label']) : '';
+        $family       = isset($post['font_family']) ? self::sanitizeFontFamilyIdentifier((string) $post['font_family']) : '';
+        $mode         = isset($post['font_mode']) && $post['font_mode'] === 'static' ? 'static' : 'variable';
+        $hasRangePost = array_key_exists('unicode_range', $post);
+        $unicodeRange = ($hasRangePost && is_string($post['unicode_range']))
+            ? self::sanitizeUnicodeRange($post['unicode_range'])
+            : '';
 
         if ($label === '' || $family === '') {
             return [
@@ -475,26 +479,36 @@ class FontManager {
                         }
                     }
                 }
-                $updated[] = [
+                $existingRange  = self::sanitizeUnicodeRange((string) ($item['unicode_range'] ?? ''));
+                $effectiveRange = $hasRangePost ? $unicodeRange : $existingRange;
+                $entry          = [
                     'slug'   => $slug,
                     'label'  => $label,
                     'family' => $family,
                     'mode'   => $mode,
                     'files'  => $mergedFiles,
                 ];
+                if ($effectiveRange !== '') {
+                    $entry['unicode_range'] = $effectiveRange;
+                }
+                $updated[] = $entry;
             } else {
                 $updated[] = $item;
             }
         }
 
         if (!$found) {
-            $updated[] = [
+            $entry = [
                 'slug'   => $slug,
                 'label'  => $label,
                 'family' => $family,
                 'mode'   => $mode,
                 'files'  => $mergedFiles,
             ];
+            if ($unicodeRange !== '') {
+                $entry['unicode_range'] = $unicodeRange;
+            }
+            $updated[] = $entry;
         }
 
         self::persistCustomFonts($updated);
@@ -758,13 +772,18 @@ class FontManager {
                 continue;
             }
 
-            $clean[] = [
+            $entry = [
                 'slug'   => strtolower($slug),
                 'label'  => $label !== '' ? $label : $family,
                 'family' => $family,
                 'mode'   => $mode,
                 'files'  => $filesClean,
             ];
+            $unicodeRange = self::sanitizeUnicodeRange((string) ($item['unicode_range'] ?? ''));
+            if ($unicodeRange !== '') {
+                $entry['unicode_range'] = $unicodeRange;
+            }
+            $clean[] = $entry;
         }
 
         return $clean;

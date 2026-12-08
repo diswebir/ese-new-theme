@@ -160,5 +160,29 @@ $assertCore(
     'DeBloat::dashiconsInUse() checks active queue handles and recursive dependencies instead of all registered styles/scripts'
 );
 
+// -----------------------------------------------------------------------------
+// CORE-10: FontManager::sanitizeCustomFonts() and handleFontUpload() preserve unicode_range
+// -----------------------------------------------------------------------------
+$sanitizedFonts = \ErfanSanat\Theme\Core\FontManager::sanitizeCustomFonts([
+    [
+        'slug'          => 'test-iran',
+        'label'         => 'تست ایران',
+        'family'        => 'TestIran',
+        'mode'          => 'variable',
+        'unicode_range' => 'U+0600-06FF, U+FB50-FDFF',
+        'files'         => [
+            'variable' => [
+                'woff2' => 'uploads/erfan-sanat-fonts/test-iran/test-iran-variable.woff2',
+            ],
+        ],
+    ],
+]);
+$assertCore(
+    count($sanitizedFonts) === 1
+    && ($sanitizedFonts[0]['unicode_range'] ?? '') === 'U+0600-06FF, U+FB50-FDFF',
+    'CORE-10',
+    'FontManager::sanitizeCustomFonts() preserves valid unicode_range for @font-face subsetting'
+);
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);
