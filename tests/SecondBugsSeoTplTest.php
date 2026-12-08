@@ -202,5 +202,14 @@ sb_assert(
     'TPL-06: home.php guards both hero and non-hero category pills with blog_archive_cats_enabled'
 );
 
+// ---------------------------------------------------------------------------
+// TPL-07 (PHP side): home.php adds tabindex="-1" to inactive hero slider links
+// ---------------------------------------------------------------------------
+$homePhpSrc = (string) file_get_contents($themeDir . '/home.php');
+sb_assert(
+    str_contains($homePhpSrc, 'tabindex="-1"') && str_contains($homePhpSrc, 'data-hero-slide='),
+    'TPL-07: home.php sets tabindex="-1" on inactive hero slider links'
+);
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);
