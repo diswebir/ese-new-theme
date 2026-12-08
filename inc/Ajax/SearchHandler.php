@@ -166,9 +166,11 @@ class SearchHandler {
      * Handle incoming AJAX live search request.
      */
     public function handleLiveSearch(): void {
-        $nonce = isset($_POST['nonce'])
+        $nonce = isset($_POST['nonce']) && is_string($_POST['nonce'])
             ? sanitize_text_field(wp_unslash($_POST['nonce']))
-            : (isset($_GET['nonce']) ? sanitize_text_field(wp_unslash($_GET['nonce'])) : '');
+            : (isset($_SERVER['HTTP_X_WP_NONCE']) && is_string($_SERVER['HTTP_X_WP_NONCE'])
+                ? sanitize_text_field(wp_unslash($_SERVER['HTTP_X_WP_NONCE']))
+                : '');
 
         if ($nonce === '' || (!wp_verify_nonce($nonce, 'es_ajax_nonce') && !wp_verify_nonce($nonce, 'erfansanat_nonce'))) {
             wp_send_json_error(['message' => __('نشست امنیتی نامعتبر است.', 'erfansanat')], 403);

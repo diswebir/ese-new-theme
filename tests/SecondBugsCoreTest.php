@@ -245,5 +245,16 @@ $assertCore(
     'FilterHandler::init() invalidates product filter cache on variations, term assignments/edits/deletes, and recorded sales'
 );
 
+// -----------------------------------------------------------------------------
+// CORE-16: SearchHandler::handleLiveSearch() rejects $_GET['nonce'] query string leakage
+// -----------------------------------------------------------------------------
+$searchHandlerSrc = file_get_contents($rootDir . '/inc/Ajax/SearchHandler.php') ?: '';
+$assertCore(
+    !str_contains($searchHandlerSrc, "\$_GET['nonce']")
+    && str_contains($searchHandlerSrc, "\$_POST['nonce']"),
+    'CORE-16',
+    'SearchHandler::handleLiveSearch() reads nonce from POST/header only and no longer accepts $_GET[nonce]'
+);
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);
