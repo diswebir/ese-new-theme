@@ -11,8 +11,9 @@
 - **خلاصه محصول و موجودی (`summary.php`, `woocommerce-custom.css`):** افزودن حالت صریح ناموجود (`.ese-pdp-status-pill--oos`)، دکمه استعلام موجودی `#ese-prod-inquiry-btn`، اتصال `for` لیبل به `input_id` اختصاصی و مخفی‌سازی ردیف تعداد در `sold_individually` (`WOO-16`).
 - **کارت‌های محصول و حافظه طراحی (`card-product.php`, `docs/DESIGN_PATTERNS.md`, `agent.md`):** رفع نشت متن پنهان `.screen-reader-text` قیمت در `$prodPriceText` از طریق `ShopManager::formatCompactProductPrice()` همراه با پاک‌سازی صریح تگ‌های اسکرین‌ریدر، و مستندسازی رسمی طراحی عمداً مینیمال `style-1` و `style-2` (`WOO-18`).
 
-### ۲. مستندسازی ممیزی و پوشش تست رگرسیون (`secondbugs.md`, `SecondBugsWooTest.php`)
+### ۲. مستندسازی ممیزی، سازگاری CI و پوشش تست رگرسیون (`secondbugs.md`, `SecondBugsWooTest.php`, `bootstrap.php`)
 - به‌روزرسانی جدول و وضعیت تمام **۹۰ مورد** در `secondbugs.md` به **۹۰/۹۰ رفع‌شده (`0 ⏳`, `0 ❓`)** و پاک‌سازی خطوط وضعیت تکراری قدیمی؛ تکمیل تست‌های رگرسیون `WOO-03`، `WOO-10`، `WOO-13`، `WOO-16` و `WOO-18` در `tests/SecondBugsWooTest.php` و همگام‌سازی استایل‌های `styles.css/.min.css` و `woocommerce-custom.css/.min.css`.
+- پشتیبانی از ورودی `array|object` در سازنده stubهای `WP_Post` و `WP_Term` درون `tests/bootstrap.php` برای هم‌ترازی کامل با هسته وردپرس در تست‌های آفلاین GitHub CI.
 
 ## [2.6.8] - 2026-12-08 (رفع ۸۵ باگ ممیزی ویرایش دوم در بخش‌های هسته، ادمین، ووکامرس، سئو، قالب‌ها و فرانت‌اند)
 

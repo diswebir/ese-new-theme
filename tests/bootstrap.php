@@ -132,8 +132,9 @@ if (!class_exists('WP_Post')) {
         public string $post_content = '';
         public string $post_type = 'post';
         public string $post_status = 'publish';
-        public function __construct(array $props = []) {
-            foreach ($props as $k => $v) {
+        public function __construct(array|object $props = []) {
+            $vars = is_object($props) ? get_object_vars($props) : $props;
+            foreach ($vars as $k => $v) {
                 $this->$k = $v;
             }
         }
@@ -149,8 +150,9 @@ if (!class_exists('WP_Term')) {
         public string $description = '';
         public int $parent = 0;
         public int $count = 0;
-        public function __construct(array $props = []) {
-            foreach ($props as $k => $v) {
+        public function __construct(array|object $props = []) {
+            $vars = is_object($props) ? get_object_vars($props) : $props;
+            foreach ($vars as $k => $v) {
                 $this->$k = $v;
             }
         }
