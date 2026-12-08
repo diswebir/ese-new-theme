@@ -811,6 +811,7 @@
 
 ### SEO-01 — خطای ضریب قیمت `IRHT`/`IRHR` و برچسب‌گذاری غلط ارز خارجی به عنوان `IRR` در اسکیمای محصول
 - **شدت:** High
+- **وضعیت:** ✅ رفع شد — کامیت `a6475c4` — نرمال‌سازی `IRT`/`IRHT`/`IRHR` و حفظ ارزهای خارجی از طریق `MetaManager::normalizeProductOgPrice()` انجام شد.
 - **وضعیت:** 🔄 در صف رفع فوری (موج فعلی)
 - **مسیر:** [SchemaManager.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/SEO/SchemaManager.php#L552-L556) و [lines 679-714](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/SEO/SchemaManager.php#L679-L714)
 - **شواهد:**
@@ -827,6 +828,7 @@
 
 ### SEO-02 — آلودگی Canonical با پارامتر `?lang=` بدون وجود افزونه چندزبانه
 - **شدت:** High
+- **وضعیت:** ✅ رفع شد — کامیت `c06a41f` — متد `MetaManager::isMultilingualActive()` اضافه شد تا `?lang=` فقط هنگام فعال‌بودن افزونه چندزبانه حفظ شود.
 - **وضعیت:** 🔄 در صف رفع فوری (موج فعلی)
 - **مسیر:** [MetaManager.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/SEO/MetaManager.php#L425-L448)
 - **شواهد:** `getCanonicalUrl()` پارامتر `$_GET['lang']` (`fa`/`en`/`ar`) را بدون چک کردن فعال‌بودن افزونه چندزبانه در URL کانونیکال و `og:url` حفظ می‌کند.
@@ -837,6 +839,7 @@
 
 ### SEO-03 — نشت اسکیمای `FAQPage` روی نوشته‌ها، محصولات و دسته‌بندی‌ها با اسلاگ `faq`
 - **شدت:** High
+- **وضعیت:** ✅ رفع شد — کامیت `41867d3` — تشخیص برگه FAQ به `post_type === 'page'` (و `is_page()` در نبود `$post` صریح) محدود شد.
 - **وضعیت:** 🔄 در صف رفع فوری (موج فعلی)
 - **مسیر:** [SchemaManager.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/SEO/SchemaManager.php#L946-L962) و [lines 999-1010](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/SEO/SchemaManager.php#L999-L1010)
 - **شواهد:**
@@ -853,6 +856,7 @@
 
 ### SEO-04 — انتشار JSON-LD روی برگه‌های مشخص‌شده به‌عنوان `noindex`
 - **شدت:** Medium
+- **وضعیت:** ✅ رفع شد — کامیت `4a1364a` — گارد `MetaManager::isNoindexRequest()` به ابتدای `outputJsonLdSchemas()` اضافه شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [SchemaManager.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/SEO/SchemaManager.php#L56-L63) (در مقایسه با [MetaManager.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/SEO/MetaManager.php#L88-L157))
 - **شواهد:** `outputJsonLdSchemas()` فقط `404`، جستجو، سبد، تسویه و حساب کاربری را رد می‌کند و `MetaManager::isNoindexRequest()` (شامل فیلترهای پارامتری، نویسنده، پیوست و ترم‌های خالی) را چک نمی‌کند.
@@ -862,6 +866,7 @@
 
 ### SEO-05 — شمارش پاسخ‌های ادمین به عنوان `Review` مستقل و برش شمارنده دیدگاه در عدد ۱۰
 - **شدت:** Medium
+- **وضعیت:** ✅ رفع شد — کامیت `1469d4b` — فیلترهای `'parent' => 0` و `'type' => 'review'` به `get_comments()` اضافه و شمارش `reviewCount` از سقف ۱۰ نود جدا شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [SchemaManager.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/SEO/SchemaManager.php#L718-L769) و [lines 789-791](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/SEO/SchemaManager.php#L789-L791)
 - **شواهد:** `get_comments()` بدون `'parent' => 0` و `'type' => 'review'` فراخوانی می‌شود و با رسیدن `count($reviewNodes)` به `10`، `break` حلقه باعث توقف شمارش و قفل شدن `aggregateRating.reviewCount` روی سقف `10` می‌شود.
@@ -871,6 +876,7 @@
 
 ### SEO-06 — ساخت لینک 404 برای `og:image` و `Organization.logo` با مسیرهای نسبی تم یا ID عددی لوگو
 - **شدت:** Medium
+- **وضعیت:** ✅ رفع شد — کامیت `37ee26c` — استفاده از `es_resolve_url()` برای مسیرهای نسبی و تبدیل شناسه‌های عددی `logo_image` در `getOrganizationSchema()` اعمال شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [MetaManager.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/SEO/MetaManager.php#L491-L519) و [SchemaManager.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/SEO/SchemaManager.php#L207-L236)
 - **شواهد:** مسیرهای نسبی (مثل `images/hero.jpg`) به جای `es_resolve_url()` مستقیماً با `home_url('/')` چسبانده می‌شوند و `SchemaManager` ID عددی `logo_image` را هم به آدرس پیوست تبدیل نمی‌کند.
@@ -880,6 +886,7 @@
 
 ### SEO-07 — نبود هیچ تگ `<h1>` روی آرشیو پروژه‌ها هنگام غیرفعال بودن `arc_prj_hero_enabled`
 - **شدت:** Low
+- **وضعیت:** ✅ رفع شد — کامیت `a09a1a0` — تگ `<h1>` جایگزین هنگام غیرفعال بودن هیروی آرشیو پروژه‌ها رندر شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [archive-projects.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/archive-projects.php#L63)، [191](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/archive-projects.php#L191)، [599](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/archive-projects.php#L599)
 - **شواهد:** تنها `<h1>` داخل بلوک هیرو است و خط `599` در `#archive` به صورت ثابت `<h2>` چاپ می‌کند.
@@ -889,6 +896,7 @@
 
 ### TPL-01 — متغیر تعریف‌نشده `$isLoggedIn` در `site-header.php` با غیرفعال‌سازی دکمه حساب کاربری
 - **شدت:** High
+- **وضعیت:** ✅ رفع شد — کامیت `a5413a4` — متغیر `$isLoggedIn = is_user_logged_in();` به‌صورت بی‌شرط در ابتدای `site-header.php` مقداردهی شد.
 - **وضعیت:** 🔄 در صف رفع فوری (موج فعلی)
 - **مسیر:** [site-header.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/template-parts/header/site-header.php#L292-L304)، [line 464](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/template-parts/header/site-header.php#L464)، [line 500](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/template-parts/header/site-header.php#L500)
 - **شواهد:** `$isLoggedIn = is_user_logged_in();` فقط درون شرط `$actionKey === 'account' && $showAccount` تعریف می‌شود؛ با غیرفعال بودن این دکمه، خطوط `464` و `500` اخطار `Undefined variable $isLoggedIn` می‌دهند و لینک پنل موبایل حتی برای کاربران واردشده مودال لاگین باز می‌کند.
@@ -898,6 +906,7 @@
 
 ### TPL-02 — ناپدیدشدن دکمه تماس تلفنی کارخانه در آرشیو پروژه‌ها با ارقام فارسی
 - **شدت:** High
+- **وضعیت:** ✅ رفع شد — کامیت `a1af089` — شماره تماس `$prjContactPhone` پس از حذف پرانتزها با `es_clean_phone()` نرمال‌سازی شد.
 - **وضعیت:** 🔄 در صف رفع فوری (موج فعلی)
 - **مسیر:** [archive-projects.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/archive-projects.php#L65-L66) و [lines 220-226](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/archive-projects.php#L220-L226)
 - **شواهد:** `$prjPhoneClean = preg_replace('/[^0-9+]/', '', $prjContactPhone);` روی پیش‌فرض ارقام فارسی باعث خالی شدن `$prjPhoneClean` و رد شدن شرط `if (!empty($prjPhoneClean))` خط `220` می‌شود.
@@ -907,6 +916,7 @@
 
 ### TPL-03 — شماره تلفن ۱۳ رقمی خراب (`tel:0319109101110`) در فوتر به علت «(۱۰ خط ویژه)»
 - **شدت:** High
+- **وضعیت:** ✅ رفع شد — کامیت `fba9c83` — یادداشت‌های داخل پرانتز از `$phoneFactory` و `$phoneSales` پیش از `es_clean_phone()` حذف شدند.
 - **وضعیت:** 🔄 در صف رفع فوری (موج فعلی)
 - **مسیر:** [site-footer.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/template-parts/footer/site-footer.php#L75) و [line 232](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/template-parts/footer/site-footer.php#L232)
 - **شواهد:**
@@ -922,6 +932,7 @@
 
 ### TPL-04 — اسکیپ دوگانه عبارت جستجو با `get_search_query()`
 - **شدت:** Medium
+- **وضعیت:** ✅ رفع شد — کامیت `a48a844` — در `search.php`، `home.php` و `archive-projects.php` پیش از `esc_html`/`esc_attr` از `get_search_query(false)` استفاده شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [search.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/search.php#L14)؛ [home.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/home.php#L107)؛ [archive-projects.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/archive-projects.php#L569) ([line 825](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/archive-projects.php#L825))
 - **شواهد:** `get_search_query()` بدون پارامتر `false` خروجی را از `esc_attr()` عبور می‌دهد و پاس دادن آن به `esc_html()` یا `esc_attr()` موجودیت‌هایی مثل `&quot;` را به شکل متنی چاپ می‌کند.
@@ -931,6 +942,7 @@
 
 ### TPL-05 — نمایش کنترل‌ها و کشوی خالی فیلتر موبایل در آرشیو پروژه‌ها با وجود خاموش‌بودن `arc_prj_filters_enabled`
 - **شدت:** Medium
+- **وضعیت:** ✅ رفع شد — کامیت `7c6b22e` — نوار فیلتر موبایل، FAB و کشوی موبایل نیز به شرط `$filtersEnabled` محدود شدند.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [archive-projects.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/archive-projects.php#L382-L578)، [583-595](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/archive-projects.php#L583-L595)، [778-932](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/archive-projects.php#L778-L932)
 - **شواهد:** شرط `arc_prj_filters_enabled` فقط روی `<aside>` دسکتاپ اعمال شده و نوار موبایل، FAB و کشوی موبایل بدون گارد رندر می‌شوند (در حالی که سورس‌های Mirror داخل `<aside>` حذف شده‌اند).
@@ -940,6 +952,7 @@
 
 ### TPL-06 — نادیده‌گرفتن تنظیم `blog_archive_cats_enabled` در بخش هیروی وبلاگ
 - **شدت:** Medium
+- **وضعیت:** ✅ رفع شد — کامیت `cdcc136` — بررسی `es_is_on('blog_archive_cats_enabled', true)` به دسته‌بندی‌های بخش هیرو نیز اضافه شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [home.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/home.php#L110-L122) و [line 227](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/home.php#L227)
 - **شواهد:** شرط `es_is_on('blog_archive_cats_enabled', true)` فقط در شاخه `!$showBlogHero` (خط `227`) آمده و در هیروی پیش‌فرض (خط `111`) بررسی نمی‌شود.
@@ -949,6 +962,7 @@
 
 ### TPL-07 — فوکوس‌پذیر ماندن لینک اسلایدهای پنهان در اسلایدر هیروی وبلاگ (`aria-hidden="true"` بدون `tabindex="-1"`)
 - **شدت:** Medium (هم‌خانواده با `FE-05`)
+- **وضعیت:** ✅ رفع شد — کامیت `7b48962` — صفت `tabindex="-1"` برای اسلایدهای غیرفعال در `home.php` اضافه شد (همگام‌سازی JS در `8320202` انجام شده است).
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [home.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/home.php#L162-L165)
 - **شواهد:** لینک‌های `<a>` اسلایدهای غیرفعال با `opacity-0 pointer-events-none` و `aria-hidden="true"` همچنان در چرخه Tab کیبورد باقی می‌مانند (برخلاف `archive-projects.php:299`).
@@ -958,6 +972,7 @@
 
 ### TPL-08 — تاریخ اشتباه سراسری و عدم تطابق `datetime` در کارت مقاله و کارت پروژه
 - **شدت:** Medium
+- **وضعیت:** ✅ رفع شد — کمیت‌های `d221a23` و `c810869` — ارسال `$postId` به `get_the_date('c', $postId)` در کارت مقاله و استخراج ISO `datetime` از `finish-pro-time` در کارت پروژه با حفظ `<time datetime=>` انجام شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [card-post.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/template-parts/cards/card-post.php#L320) و [card-project.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/template-parts/cards/card-project.php#L205)
 - **شواهد:** هر دو کارت `get_the_date('c')` را بدون پاس دادن `$postId` / `$projectId` صدا می‌زنند (در آیتم‌های خارج از لوپ یا fallback تاریخ صفحه اصلی چاپ می‌شود) و در کارت پروژه `datetime` تاریخ انتشار پست است در حالی که متن متای `finish-pro-time` است.
@@ -967,6 +982,7 @@
 
 ### TPL-09 — پردازش نادرست آدرس‌های نسبی و لینک‌های `tel:`/`mailto:` در بخش‌های داخلی و About/FAQ/Licenses
 - **شدت:** Medium
+- **وضعیت:** ✅ رفع شد — کامیت `e595fcc` — تمام بررسی‌های `FILTER_VALIDATE_URL` و `home_url()` در ۶ تمپلیت‌پارت به `es_resolve_url()` تبدیل شدند.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [section-about-intro.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/template-parts/home/section-about-intro.php#L10)؛ [section-principles.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/template-parts/about/section-principles.php#L27-L29)؛ [about/section-cta.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/template-parts/about/section-cta.php#L24-L26)؛ [faq/section-cta.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/template-parts/faq/section-cta.php#L25-L27)؛ [section-tenders.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/template-parts/licenses/section-tenders.php#L21-L23)؛ [licenses/section-cta.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/template-parts/licenses/section-cta.php#L24-L26)
 - **شواهد:** در `section-about-intro.php` تابع `FILTER_VALIDATE_URL` مسیرهای نسبی `images/...` را رد می‌کند و در ۵ بخش CTA دیگر هر لینک غیر-`http`/`#` (مثل `tel:` یا `mailto:`) به `home_url()` پاس داده شده و آدرس خراب `https://site.com/tel:...` می‌سازد.
@@ -976,6 +992,7 @@
 
 ### TPL-10 — کوئری اضافی پروژه‌های مشابه در حالت غیرفعال و مغایرت تعداد محصولات استفاده‌شده در `single-projects.php`
 - **شدت:** Low
+- **وضعیت:** ✅ رفع شد — کامیت `cf6188b` — کوئری `$otherProjsQuery` به `spr_related_enabled` مشروط، پارامترهای `no_found_rows`/`post_status` اضافه و شمارش از `$usedProdsQuery->post_count` خوانده شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [single-projects.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/single-projects.php#L628-L645)، [729-737](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/single-projects.php#L729-L737)، [836-843](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/single-projects.php#L836-L843)
 - **شواهد:** `$otherProjsQuery` حتی وقتی `spr_related_enabled` خاموش است بدون `no_found_rows` اجرا می‌شود و `$usedProdsQuery` به جای `post_count` واقعی منتشرشده‌ها، تعداد خام شناسه‌های متای `mortabet_mahsole_2` (شامل پیش‌نویس/حذف‌شده‌ها) را چاپ می‌کند.
@@ -985,6 +1002,7 @@
 
 ### TPL-11 — گرید خالی در صفحه اول وبلاگ با `posts_per_page <= 3` و ستون خالی در صفحات دوم به بعد
 - **شدت:** Low
+- **وضعیت:** ✅ رفع شد — کامیت `2300002` — هیروی وبلاگ در صفحات `is_paged()` پنهان و شرط `$skipSliderInGrid` با تعداد پست‌های صفحه جاری (`count($wp_query->posts)`) مقایسه شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [home.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/home.php#L27-L47) و [lines 264-277](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/home.php#L264-L277)
 - **شواهد:** شرط `(!is_paged() || is_main_query())` روی کوئری اصلی همیشه `true` است (چاپ ستون چپ خالی اسلایدر در `/page/2/`+)، و `$skipSliderInGrid` از `$totalPosts` (`found_posts`) استفاده می‌کند نه تعداد پست‌های صفحه جاری (`count($wp_query->posts)`) که با `posts_per_page <= 3` کل مقالات صفحه ۱ را رد می‌کند.
