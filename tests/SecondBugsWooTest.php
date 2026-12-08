@@ -164,5 +164,16 @@ woo_bug_assert(
     'WOO-14: form-edit-address.php renders edit header only inside the else (!$load_address) branch'
 );
 
+// ---------------------------------------------------------------------------
+// WOO-15: My Account templates use wc_get_page_permalink('shop') and es_fa_num()
+// ---------------------------------------------------------------------------
+foreach (['dashboard.php', 'form-login.php', 'my-account.php', 'navigation.php'] as $maFile) {
+    $maSrc = file_get_contents($themeDir . '/woocommerce/myaccount/' . $maFile) ?: '';
+    woo_bug_assert(
+        !str_contains($maSrc, 'es_wc_shop_url') && !str_contains($maSrc, 'es_persian_digits'),
+        "WOO-15: myaccount/{$maFile} does not reference undefined es_wc_shop_url() or es_persian_digits()"
+    );
+}
+
 echo "\n=== Result: {$passed} passed, {$failed} failed ===\n";
 exit($failed > 0 ? 1 : 0);

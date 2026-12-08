@@ -29,7 +29,7 @@ if (!in_array($activeTabQ, ['overview', 'inquiries', 'warranty'], true)) {
 }
 
 $faNum = static function (int $num): string {
-    return function_exists('es_persian_digits') ? es_persian_digits((string) $num) : (string) $num;
+    return function_exists('es_fa_num') ? es_fa_num((string) $num) : (function_exists('es_to_persian_digits') ? es_to_persian_digits((string) $num) : (string) $num);
 };
 
 $menuItems = function_exists('wc_get_account_menu_items') ? wc_get_account_menu_items() : [];

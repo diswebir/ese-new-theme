@@ -26,7 +26,7 @@ if (!empty($nameParts) && count($nameParts) >= 2) {
     $initials = mb_substr($displayName, 0, 1) ?: 'E';
 }
 
-$shopUrl           = function_exists('es_wc_shop_url') ? es_wc_shop_url() : home_url('/shop/');
+$shopUrl           = function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/');
 $inquiryUrl        = function_exists('es_opt') ? es_opt('myaccount_inquiry_url', home_url('/contact/')) : home_url('/contact/');
 $logoutUrl         = function_exists('wc_logout_url') ? wc_logout_url() : wp_logout_url(home_url('/'));
 $supportPhone      = function_exists('es_opt') ? (es_opt('myaccount_support_phone', '') ?: es_opt('phone_factory', '۰۳۱-۹۱۰۹۱۰۱۱')) : '۰۳۱-۹۱۰۹۱۰۱۱';

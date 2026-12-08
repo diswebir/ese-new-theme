@@ -18,7 +18,7 @@ $currentUser   = $current_user ?? wp_get_current_user();
 
 $faNum = static function ($value): string {
     $str = (string) $value;
-    return function_exists('es_persian_digits') ? es_persian_digits($str) : $str;
+    return function_exists('es_fa_num') ? es_fa_num($str) : (function_exists('es_to_persian_digits') ? es_to_persian_digits($str) : $str);
 };
 
 // Active tab from query param (?tab=inquiries | warranty)
@@ -311,7 +311,7 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
                     <?php else : ?>
                         <div class="py-8 text-center">
                             <p class="text-xs font-bold text-slate-500">هنوز سفارشی در حساب شما ثبت نشده است.</p>
-                            <a href="<?php echo esc_url(function_exists('es_wc_shop_url') ? es_wc_shop_url() : home_url('/shop/')); ?>" class="mt-4 inline-flex items-center gap-2 rounded-2xl bg-emerald-50 px-4 py-2.5 text-xs font-extrabold text-emerald-800 hover:bg-emerald-100">
+                            <a href="<?php echo esc_url(function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/')); ?>" class="mt-4 inline-flex items-center gap-2 rounded-2xl bg-emerald-50 px-4 py-2.5 text-xs font-extrabold text-emerald-800 hover:bg-emerald-100">
                                 <span>مشاهده فروشگاه تجهیزات نوری</span>
                             </a>
                         </div>

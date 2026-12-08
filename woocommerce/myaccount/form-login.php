@@ -15,7 +15,7 @@ $enableRegistration = ('yes' === get_option('woocommerce_enable_myaccount_regist
 $activeTab          = ($enableRegistration && isset($_POST['register'])) ? 'register' : 'login';
 $buttonClass        = function_exists('wc_wp_theme_get_element_class_name') ? wc_wp_theme_get_element_class_name('button') : '';
 $siteTitle          = get_bloginfo('name') ?: __('عرفان صنعت اصفهان', 'erfansanat');
-$shopUrl            = function_exists('es_wc_shop_url') ? es_wc_shop_url() : home_url('/shop/');
+$shopUrl            = function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/');
 $supportPhone       = function_exists('es_opt') ? (es_opt('myaccount_support_phone', '') ?: es_opt('phone_factory', '۰۳۱-۹۱۰۹۱۰۱۱')) : '۰۳۱-۹۱۰۹۱۰۱۱';
 $supportPhoneClean  = function_exists('es_clean_phone') ? es_clean_phone($supportPhone) : preg_replace('/[^0-9+]/', '', $supportPhone);
 $supportDesc        = function_exists('es_opt') ? trim((string) es_opt('myaccount_support_desc', '')) : '';
