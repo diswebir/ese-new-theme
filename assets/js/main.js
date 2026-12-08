@@ -2106,7 +2106,7 @@
           searchInput.focus();
         }, 50);
       }
-      enableModalFocusTrap(searchModal, { initialFocus: '[data-search-input="true"]' });
+      enableModalFocusTrap(searchModal, { initialFocus: '[data-global-search-input="true"]' });
     }
 
     function closeSearchModal() {
@@ -2170,7 +2170,9 @@
     });
 
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") closeSearchModal();
+      if (e.key === "Escape" && searchModal && !searchModal.classList.contains("hidden")) {
+        closeSearchModal();
+      }
     });
 
     // Quick suggestion tags click handler
