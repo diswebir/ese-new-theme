@@ -298,63 +298,62 @@ document.addEventListener('DOMContentLoaded', function () {
     var backdrop = document.querySelector('[data-archive-drawer-backdrop="true"]');
     var panel = document.querySelector('[data-archive-drawer-panel="true"]');
 
-    if (drawer) {
+    if (drawer && drawer.getAttribute('data-drawer-ready') !== 'true') {
         drawer.setAttribute('data-drawer-ready', 'true');
-    }
 
-    var isDrawerClosing = false;
+        var isDrawerClosing = false;
 
-    function openDrawer() {
-        if (!drawer) return;
-        isDrawerClosing = false;
-        drawer.classList.remove('hidden');
-        drawer.classList.add('flex');
-        document.body.classList.add('overflow-hidden');
+        function openDrawer() {
+            isDrawerClosing = false;
+            drawer.classList.remove('hidden');
+            drawer.classList.add('flex');
+            document.body.style.overflow = 'hidden';
 
-        requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+                if (backdrop) {
+                    backdrop.classList.remove('opacity-0');
+                    backdrop.classList.add('opacity-100');
+                }
+                if (panel) {
+                    panel.classList.remove('translate-y-full', 'sm:translate-y-6', 'sm:scale-95');
+                    panel.classList.add('translate-y-0', 'sm:translate-y-0', 'sm:scale-100');
+                }
+            });
+        }
+
+        function closeDrawer() {
+            if (isDrawerClosing) return;
+            isDrawerClosing = true;
+
             if (backdrop) {
-                backdrop.classList.remove('opacity-0');
-                backdrop.classList.add('opacity-100');
+                backdrop.classList.remove('opacity-100');
+                backdrop.classList.add('opacity-0');
             }
             if (panel) {
-                panel.classList.remove('translate-y-full', 'sm:translate-y-6', 'sm:scale-95');
-                panel.classList.add('translate-y-0', 'sm:translate-y-0', 'sm:scale-100');
+                panel.classList.remove('translate-y-0', 'sm:translate-y-0', 'sm:scale-100');
+                panel.classList.add('translate-y-full', 'sm:translate-y-6', 'sm:scale-95');
+            }
+            document.body.style.overflow = '';
+
+            setTimeout(function () {
+                if (isDrawerClosing) {
+                    drawer.classList.add('hidden');
+                    drawer.classList.remove('flex');
+                    isDrawerClosing = false;
+                }
+            }, 300);
+        }
+
+        openBtns.forEach(function (btn) { btn.addEventListener('click', openDrawer); });
+        closeBtns.forEach(function (btn) { btn.addEventListener('click', closeDrawer); });
+        if (backdrop) backdrop.addEventListener('click', closeDrawer);
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !drawer.classList.contains('hidden')) {
+                closeDrawer();
             }
         });
     }
-
-    function closeDrawer() {
-        if (!drawer || isDrawerClosing) return;
-        isDrawerClosing = true;
-
-        if (backdrop) {
-            backdrop.classList.remove('opacity-100');
-            backdrop.classList.add('opacity-0');
-        }
-        if (panel) {
-            panel.classList.remove('translate-y-0', 'sm:translate-y-0', 'sm:scale-100');
-            panel.classList.add('translate-y-full', 'sm:translate-y-6', 'sm:scale-95');
-        }
-
-        setTimeout(function () {
-            if (isDrawerClosing) {
-                drawer.classList.add('hidden');
-                drawer.classList.remove('flex');
-                document.body.classList.remove('overflow-hidden');
-                isDrawerClosing = false;
-            }
-        }, 300);
-    }
-
-    openBtns.forEach(function (btn) { btn.addEventListener('click', openDrawer); });
-    closeBtns.forEach(function (btn) { btn.addEventListener('click', closeDrawer); });
-    if (backdrop) backdrop.addEventListener('click', closeDrawer);
-
-    document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && drawer && !drawer.classList.contains('hidden')) {
-            closeDrawer();
-        }
-    });
 
     // 5. Sidebar Extra Categories Toggle
     var toggleCatsBtn = document.querySelector('[data-toggle-extra-cats="true"]');
