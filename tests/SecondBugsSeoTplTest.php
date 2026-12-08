@@ -211,5 +211,19 @@ sb_assert(
     'TPL-07: home.php sets tabindex="-1" on inactive hero slider links'
 );
 
+// ---------------------------------------------------------------------------
+// TPL-08: card-post.php & card-project.php pass post ID and derive project ISO datetime
+// ---------------------------------------------------------------------------
+$cardPostSrc = (string) file_get_contents($themeDir . '/template-parts/cards/card-post.php');
+$cardProjSrc = (string) file_get_contents($themeDir . '/template-parts/cards/card-project.php');
+sb_assert(
+    str_contains($cardPostSrc, "get_the_date('c', \$postId)")
+        && !str_contains($cardPostSrc, "get_the_date('c')")
+        && !str_contains($cardProjSrc, "get_the_date('c')")
+        && str_contains($cardProjSrc, 'datetime="')
+        && str_contains($cardProjSrc, '$dateIso'),
+    'TPL-08: card-post.php passes $postId to get_the_date() and card-project.php derives $dateIso from finish-pro-time'
+);
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);

@@ -59,18 +59,67 @@ $jalaliMonths = [
     9 => 'آذر', 10 => 'دی', 11 => 'بهمن', 12 => 'اسفند'
 ];
 
-$dateLabel = '';
-if (preg_match('/^(\d{4})\/(\d{1,2})(?:\/(\d{1,2}))?/', trim((string) $finishTimeRaw), $dm)) {
-    $y = $dm[1];
-    $m = (int) $dm[2];
+$dateLabel   = '';
+$dateIso     = '';
+$finishNorm  = strtr(trim((string) $finishTimeRaw), [
+    '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4',
+    '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
+    '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4',
+    '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
+    '-' => '/',
+]);
+if (preg_match('/^(\d{4})\/(\d{1,2})(?:\/(\d{1,2}))?/', $finishNorm, $dm)) {
+    $y         = $dm[1];
+    $m         = (int) $dm[2];
+    $d         = isset($dm[3]) ? (int) $dm[3] : 0;
     $monthName = $jalaliMonths[$m] ?? '';
     $dateLabel = $monthName ? ($monthName . ' ' . $toFa($y)) : sprintf(__('سال %s', 'erfansanat'), $toFa($y));
-} elseif (preg_match('/^(\d{4})$/', trim((string) $finishTimeRaw), $dm)) {
+    $yInt      = (int) $y;
+    if ($yInt > 0 && $yInt < 1700 && $m >= 1 && $m <= 12) {
+        $jy   = $yInt + 1595;
+        $jd   = max(1, min(31, $d > 0 ? $d : 1));
+        $days = -355668 + (365 * $jy) + ((int) ($jy / 33) * 8) + (int) ((($jy % 33) + 3) / 4) + $jd + (($m < 7) ? ($m - 1) * 31 : (($m - 7) * 30) + 186);
+        $gy   = 400 * (int) ($days / 146097);
+        $days %= 146097;
+        if ($days > 36524) {
+            $gy += 100 * (int) (--$days / 36524);
+            $days %= 36524;
+            if ($days >= 365) {
+                $days++;
+            }
+        }
+        $gy += 4 * (int) ($days / 1461);
+        $days %= 1461;
+        if ($days > 365) {
+            $gy += (int) (($days - 1) / 365);
+            $days = ($days - 1) % 365;
+        }
+        $gd   = $days + 1;
+        $salA = [0, 31, (($gy % 4 === 0 && $gy % 100 !== 0) || ($gy % 400 === 0)) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+        $gm   = 1;
+        while ($gm <= 12 && $gd > $salA[$gm]) {
+            $gd -= $salA[$gm];
+            $gm++;
+        }
+        $dateIso = $d > 0 ? sprintf('%04d-%02d-%02d', $gy, $gm, $gd) : sprintf('%04d-%02d', $gy, $gm);
+    } elseif ($yInt >= 1700 && $m >= 1 && $m <= 12) {
+        $dateIso = $d > 0 ? sprintf('%04d-%02d-%02d', $yInt, $m, $d) : sprintf('%04d-%02d', $yInt, $m);
+    }
+} elseif (preg_match('/^(\d{4})$/', $finishNorm, $dm)) {
     $dateLabel = sprintf(__('سال %s', 'erfansanat'), $toFa($dm[1]));
+    $yInt      = (int) $dm[1];
+    if ($yInt > 0 && $yInt < 1700) {
+        $dateIso = sprintf('%04d', $yInt + 621);
+    } elseif ($yInt >= 1700) {
+        $dateIso = sprintf('%04d', $yInt);
+    }
 } elseif (!empty($finishTimeRaw)) {
     $dateLabel = $toFa($finishTimeRaw);
 } else {
     $dateLabel = __('تکمیل‌شده', 'erfansanat');
+}
+if ($dateIso === '' && (int) $projectId > 0 && function_exists('get_the_date')) {
+    $dateIso = (string) get_the_date('c', (int) $projectId);
 }
 
 $excerpt = $args['desc'] ?? (function_exists('get_the_excerpt') && $projectId ? get_the_excerpt($projectId) : '');
@@ -202,7 +251,7 @@ $renderProjImg = static function (string $extraClass = '') use ($thumbId, $imgUr
         </div>
         <div class="ese-card--1__body">
             <div class="ese-card--1__meta">
-                <span><?php echo esc_html($projectType); ?> · <time datetime="<?php echo esc_attr(get_the_date('c')); ?>"><?php echo esc_html($dateLabel); ?></time></span>
+                <span><?php echo esc_html($projectType); ?> · <time<?php echo $dateIso !== '' ? ' datetime="' . esc_attr($dateIso) . '"' : ''; ?>><?php echo esc_html($dateLabel); ?></time></span>
             </div>
             <<?php echo $projHeadingTag; ?> class="ese-card--1__title ese-card__line-clamp-2"><a href="<?php echo esc_url($permalink); ?>" class="after:absolute after:inset-0 after:z-10"><?php echo esc_html($title); ?></a></<?php echo $projHeadingTag; ?>>
             <p class="ese-card--1__desc ese-card__line-clamp-2"><?php echo esc_html($excerpt); ?></p>
