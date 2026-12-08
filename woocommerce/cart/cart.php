@@ -72,7 +72,9 @@ do_action('woocommerce_before_cart');
                         $visible    = apply_filters('woocommerce_cart_item_visible', true, $cartItem, $cartItemKey);
 
                         if ($_product instanceof WC_Product && $_product->exists() && $cartItem['quantity'] > 0 && $visible) {
-                            $cartItemName     = WC()->cart->get_item_product_name($cartItem, $_product);
+                            $cartItemName     = method_exists(WC()->cart, 'get_item_product_name')
+                                ? WC()->cart->get_item_product_name($cartItem, $_product)
+                                : $_product->get_name();
                             $productName      = apply_filters('woocommerce_cart_item_name', $cartItemName, $cartItem, $cartItemKey);
                             $productPermalink = apply_filters('woocommerce_cart_item_permalink', $_product->is_visible() ? $_product->get_permalink($cartItem) : '', $cartItem, $cartItemKey);
                             $thumbnail        = apply_filters('woocommerce_cart_item_thumbnail', $_product->get_image('thumbnail', ['class' => 'h-full w-full object-cover']), $cartItem, $cartItemKey);

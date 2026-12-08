@@ -49,5 +49,14 @@ woo_bug_assert(
     'WOO-01: cart.php wraps remove link inside .product-remove'
 );
 
+// ---------------------------------------------------------------------------
+// WOO-02: Guard WC_Cart::get_item_product_name() with method_exists()
+// ---------------------------------------------------------------------------
+woo_bug_assert(
+    str_contains($cartPhp, "method_exists(WC()->cart, 'get_item_product_name')")
+        && str_contains($cartPhp, '$_product->get_name()'),
+    'WOO-02: cart.php guards get_item_product_name() with method_exists() fallback'
+);
+
 echo "\n=== Result: {$passed} passed, {$failed} failed ===\n";
 exit($failed > 0 ? 1 : 0);
