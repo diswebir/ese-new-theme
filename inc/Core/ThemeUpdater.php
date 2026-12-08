@@ -812,15 +812,18 @@ class ThemeUpdater {
             }
         }
 
-        $token = self::getToken();
-        $isApi = str_starts_with($assetUrl, 'https://api.github.com/');
+        $token  = self::getToken();
+        $isApi  = str_starts_with($assetUrl, 'https://api.github.com/');
+        $accept = str_contains($assetUrl, '/zipball/')
+            ? 'application/vnd.github+json'
+            : 'application/octet-stream';
 
         if ($isApi && $token !== '' && function_exists('wp_remote_get') && function_exists('wp_remote_retrieve_response_code')) {
             // Step 1: Ask GitHub API for the signed redirect URL without auto-following so Authorization is never sent to AWS S3
             $res = wp_remote_get($assetUrl, [
                 'timeout'     => 30,
                 'redirection' => 0,
-                'headers'     => self::buildApiHeaders($token, 'application/octet-stream'),
+                'headers'     => self::buildApiHeaders($token, $accept),
             ]);
 
             if (function_exists('is_wp_error') && is_wp_error($res)) {
@@ -829,7 +832,7 @@ class ThemeUpdater {
 
             $code = (int) wp_remote_retrieve_response_code($res);
             if ($code >= 300 && $code < 400 && function_exists('wp_remote_retrieve_header')) {
-                $location = (string) wp_remote_retrieve_header($res, 'location');
+                $location = self::normalizeHttpsRedirectUrl(wp_remote_retrieve_header($res, 'location'));
                 if ($location !== '' && function_exists('download_url')) {
                     return download_url($location, 300);
                 }
@@ -838,8 +841,11 @@ class ThemeUpdater {
             if ($code >= 200 && $code < 300 && function_exists('wp_tempnam') && function_exists('wp_remote_retrieve_body')) {
                 $tmp = wp_tempnam($assetUrl);
                 if (is_string($tmp) && $tmp !== '') {
-                    file_put_contents($tmp, (string) wp_remote_retrieve_body($res));
-                    return $tmp;
+                    $written = @file_put_contents($tmp, (string) wp_remote_retrieve_body($res));
+                    if ($written !== false) {
+                        return $tmp;
+                    }
+                    @unlink($tmp);
                 }
             }
 
@@ -860,7 +866,11 @@ class ThemeUpdater {
      * Fetch small text asset (such as .sha256) from GitHub Releases cleanly.
      */
     private static function fetchManagedAssetText(string $assetUrl): string {
-        if (!function_exists('wp_remote_get') || !function_exists('wp_remote_retrieve_response_code') || !function_exists('wp_remote_retrieve_body')) {
+        if (!function_exists('wp_remote_retrieve_response_code') || !function_exists('wp_remote_retrieve_body')) {
+            return '';
+        }
+        $httpGet = function_exists('wp_safe_remote_get') ? 'wp_safe_remote_get' : (function_exists('wp_remote_get') ? 'wp_remote_get' : '');
+        if ($httpGet === '') {
             return '';
         }
 
@@ -868,7 +878,7 @@ class ThemeUpdater {
         $isApi = str_starts_with($assetUrl, 'https://api.github.com/');
 
         if ($isApi && $token !== '') {
-            $res = wp_remote_get($assetUrl, [
+            $res = $httpGet($assetUrl, [
                 'timeout'     => 15,
                 'redirection' => 0,
                 'headers'     => self::buildApiHeaders($token, 'application/octet-stream'),
@@ -878,11 +888,11 @@ class ThemeUpdater {
             }
             $code = (int) wp_remote_retrieve_response_code($res);
             if ($code >= 300 && $code < 400 && function_exists('wp_remote_retrieve_header')) {
-                $location = (string) wp_remote_retrieve_header($res, 'location');
+                $location = self::normalizeHttpsRedirectUrl(wp_remote_retrieve_header($res, 'location'));
                 if ($location === '') {
                     return '';
                 }
-                $signedRes = wp_remote_get($location, ['timeout' => 15]);
+                $signedRes = $httpGet($location, ['timeout' => 15]);
                 if (function_exists('is_wp_error') && is_wp_error($signedRes)) {
                     return '';
                 }
@@ -893,13 +903,33 @@ class ThemeUpdater {
             return $code === 200 ? (string) wp_remote_retrieve_body($res) : '';
         }
 
-        $res = wp_remote_get($assetUrl, ['timeout' => 15]);
+        $res = $httpGet($assetUrl, ['timeout' => 15]);
         if (function_exists('is_wp_error') && is_wp_error($res)) {
             return '';
         }
         return (int) wp_remote_retrieve_response_code($res) === 200
             ? (string) wp_remote_retrieve_body($res)
             : '';
+    }
+
+    /**
+     * Normalize a Location response header (string or array) and enforce HTTPS + SSRF validation.
+     */
+    private static function normalizeHttpsRedirectUrl(mixed $rawLocation): string {
+        if (is_array($rawLocation)) {
+            $rawLocation = reset($rawLocation);
+        }
+        if (!is_string($rawLocation)) {
+            return '';
+        }
+        $location = trim($rawLocation);
+        if ($location === '' || !str_starts_with(strtolower($location), 'https://')) {
+            return '';
+        }
+        if (function_exists('wp_http_validate_url') && !wp_http_validate_url($location)) {
+            return '';
+        }
+        return $location;
     }
 
     /**

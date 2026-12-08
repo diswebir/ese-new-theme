@@ -110,5 +110,18 @@ $assertCore(
     'DeBloat::hasElementorThemeBuilderParts() delegates to es_elementor_has_location() instead of nonexistent Documents_Manager method'
 );
 
+// -----------------------------------------------------------------------------
+// CORE-06: ThemeUpdater zipball Accept header, HTTPS redirect validation, file_put_contents check
+// -----------------------------------------------------------------------------
+$updaterSrc = file_get_contents($rootDir . '/inc/Core/ThemeUpdater.php') ?: '';
+$assertCore(
+    str_contains($updaterSrc, "str_contains(\$assetUrl, '/zipball/')")
+    && str_contains($updaterSrc, 'normalizeHttpsRedirectUrl(')
+    && str_contains($updaterSrc, 'wp_safe_remote_get')
+    && str_contains($updaterSrc, '$written !== false'),
+    'CORE-06',
+    'ThemeUpdater handles zipball Accept header, normalizes/validates HTTPS redirects, uses wp_safe_remote_get, and checks file_put_contents'
+);
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);
