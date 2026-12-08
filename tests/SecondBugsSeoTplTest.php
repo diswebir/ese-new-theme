@@ -144,5 +144,17 @@ sb_assert(
     'SEO-04: SchemaManager::outputJsonLdSchemas() guards with MetaManager::isNoindexRequest()'
 );
 
+// ---------------------------------------------------------------------------
+// SEO-05: Reviews query filters parent=0 & type=review and counts beyond 10
+// ---------------------------------------------------------------------------
+$schemaSource = (string) file_get_contents($themeDir . '/inc/SEO/SchemaManager.php');
+sb_assert(
+    str_contains($schemaSource, "'parent'  => 0")
+        && str_contains($schemaSource, "'type'    => 'review'")
+        && str_contains($schemaSource, '$textReviewCount++')
+        && str_contains($schemaSource, "['reviewCount'] = \$textReviewCount"),
+    'SEO-05: SchemaManager filters parent=0, type=review, and counts text reviews independently of 10-node cap'
+);
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);

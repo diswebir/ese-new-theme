@@ -728,18 +728,20 @@ class SchemaManager {
             }
         }
 
-        // Collect genuine approved comments/reviews
+        // Collect genuine approved top-level reviews
         $approvedComments = $product->get_id() > 0 ? get_comments([
             'post_id' => $product->get_id(),
             'status'  => 'approve',
-            'number'  => 20,
+            'parent'  => 0,
+            'type'    => 'review',
             'orderby' => 'comment_date_gmt',
             'order'   => 'DESC',
         ]) : [];
 
-        $reviewNodes   = [];
-        $ratedSum      = 0;
-        $ratedCountRaw = 0;
+        $reviewNodes     = [];
+        $ratedSum        = 0;
+        $ratedCountRaw   = 0;
+        $textReviewCount = 0;
 
         if (!empty($approvedComments)) {
             foreach ($approvedComments as $commentObj) {
@@ -751,6 +753,11 @@ class SchemaManager {
 
                 $body = trim((string) preg_replace('/\s+/', ' ', wp_strip_all_tags((string) $commentObj->comment_content)));
                 if ($body === '') {
+                    continue;
+                }
+
+                $textReviewCount++;
+                if (count($reviewNodes) >= 10) {
                     continue;
                 }
 
@@ -776,9 +783,6 @@ class SchemaManager {
                 }
 
                 $reviewNodes[] = $reviewNode;
-                if (count($reviewNodes) >= 10) {
-                    break;
-                }
             }
         }
 
@@ -798,10 +802,10 @@ class SchemaManager {
                 'bestRating'  => '5',
                 'worstRating' => '1',
             ];
-            // reviewCount must equal the number of reviews that actually carry
+            // reviewCount must equal the number of top-level reviews that actually carry
             // text; inflating it with star-only ratings is inaccurate data (SEO-07).
-            if (count($reviewNodes) > 0) {
-                $schema['aggregateRating']['reviewCount'] = count($reviewNodes);
+            if ($textReviewCount > 0) {
+                $schema['aggregateRating']['reviewCount'] = $textReviewCount;
             }
         }
 
