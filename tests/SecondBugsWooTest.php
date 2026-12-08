@@ -90,5 +90,15 @@ woo_bug_assert(
     'WOO-06: ShopManager::filterIsPurchasable blocks inquiry-only products (true_sale = false)'
 );
 
+// ---------------------------------------------------------------------------
+// WOO-07: archive-product.php uses es_clean_phone() for $contactPhoneClean
+// ---------------------------------------------------------------------------
+$archiveProductPhp = file_get_contents($themeDir . '/woocommerce/archive-product.php') ?: '';
+woo_bug_assert(
+    str_contains($archiveProductPhp, 'es_clean_phone((string) $contactPhone)')
+        && !str_contains($archiveProductPhp, "\$contactPhoneClean = preg_replace('/[^0-9+]/', '', \$contactPhone);"),
+    'WOO-07: archive-product.php normalizes Persian digits in $contactPhoneClean via es_clean_phone()'
+);
+
 echo "\n=== Result: {$passed} passed, {$failed} failed ===\n";
 exit($failed > 0 ? 1 : 0);

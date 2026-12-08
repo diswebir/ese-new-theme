@@ -115,7 +115,9 @@ $productCount = (int) ($GLOBALS['wp_query']->found_posts ?? 0);
 
 // Contact Info (WIR-02: wired to the real schema keys, not non-existent ones)
 $contactPhone      = function_exists('es_opt') ? (es_opt('phone_factory', '') ?: '۰۳۱-۹۱۰۹۱۰۱۱') : '۰۳۱-۹۱۰۹۱۰۱۱';
-$contactPhoneClean = preg_replace('/[^0-9+]/', '', $contactPhone);
+$contactPhoneClean = function_exists('es_clean_phone')
+    ? es_clean_phone((string) $contactPhone)
+    : preg_replace('/[^0-9+]/', '', strtr((string) $contactPhone, ['۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4', '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9', '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9']));
 $contactEmail      = function_exists('es_opt') ? (es_opt('email_contact', '') ?: 'info@erfansanat.com') : 'info@erfansanat.com';
 $showSubcats       = function_exists('es_opt') ? (es_opt('shop_show_subcategories', '1') !== '0') : true;
 
