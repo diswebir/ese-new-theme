@@ -26,7 +26,7 @@ sort($current);
 
 // Intentional selector count deltas introduced after e0fe05d by documented bug fixes
 // (WOO-05 scoped view-order print rule, WOO-12 removed forced MyAccount 640px padding, FE-05 reduced-motion rules,
-// WOO-03 cart totals sidebar styles, WOO-16 out-of-stock status pill).
+// WOO-03 cart totals sidebar styles, WOO-16 out-of-stock status pill, projects archive Option B non-sticky inline filters).
 $intentionalDelta = [
     '.es-view-order-card'                                    => -2,
     '.es-view-order-card *'                                  => -1,
@@ -57,6 +57,37 @@ $intentionalDelta = [
     '.woocommerce .es-cart-sidebar .wc-proceed-to-checkout' => +1,
     '.woocommerce .es-cart-sidebar .wc-proceed-to-checkout a.checkout-button' => +1,
     '.woocommerce .es-cart-sidebar .wc-proceed-to-checkout a.checkout-button:hover' => +1,
+    'media (min-width: 1024px)'                              => -1,
+    'from'                                                   => -1,
+    'to'                                                     => -1,
+    '.es-archive-sticky-aside'                               => -1,
+    '.es-archive-sticky-aside__card'                         => -1,
+    '.ese-filter-dropdown-wrapper'                           => -1,
+    '.ese-filter-dropdown-panel'                             => -1,
+    '.ese-filter-dropdown-panel.is-open'                     => -1,
+    'keyframes eseFilterFadeDown'                            => -1,
+    '.ese-filter-btn-arrow'                                  => -1,
+    '.ese-filter-btn.is-active .ese-filter-btn-arrow'        => -1,
+    '[data-archive-drawer="true"] .ese-filter-dropdown-panel' => -1,
+    '.ese-filter-inline-card'                                => +1,
+    '.ese-filter-inline-card:focus-within'                   => +1,
+    '.ese-filter-inline-card__search'                        => +1,
+    '.ese-filter-search-wrap'                                => +1,
+    '.ese-filter-search-wrap:focus-within'                   => +1,
+    '.ese-filter-search-icon'                                => +1,
+    '.ese-filter-search-wrap:focus-within .ese-filter-search-icon' => +1,
+    '.ese-filter-search-box'                                 => +1,
+    '.ese-filter-search-box::placeholder'                    => +1,
+    '.ese-filter-search-clear'                               => +1,
+    '.ese-filter-search-clear.is-visible'                    => +1,
+    '.ese-filter-search-clear:hover'                         => +1,
+    '.ese-filter-inline-list'                                => +1,
+    '.ese-filter-inline-list--mobile'                        => +1,
+    '.ese-filter-item__count'                                => +1,
+    '.ese-filter-item.bg-emerald-50 .ese-filter-item__count' => +1,
+    '.ese-filter-empty'                                      => +1,
+    '.ese-filter-empty.is-visible'                           => +1,
+    '.ese-filter-scrollbar'                                  => +1,
 ];
 
 $expectedCounts = array_count_values($original);
