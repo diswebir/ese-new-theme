@@ -38,6 +38,18 @@ $assert(
     'ADM-01: admin-nav-menus.js re-enables shared fields when meta box is touched'
 );
 
+// ---------------------------------------------------------------------------
+// ADM-02: admin-product-metabox.js restores detached <option>s on submit & uses option ref
+// ---------------------------------------------------------------------------
+$pmbJs = (string) file_get_contents(__DIR__ . '/../assets/js/admin-product-metabox.js');
+$assert(
+    str_contains($pmbJs, '_esPmbOptions')
+    && str_contains($pmbJs, "form.addEventListener('submit'")
+    && str_contains($pmbJs, 'option.selected = false')
+    && !str_contains($pmbJs, 'list.options[i].selected = false'),
+    'ADM-02: admin-product-metabox.js restores detached options on form submit and deselects via option reference'
+);
+
 echo "\nTotal: {$passed} passed, " . count($failures) . " failed.\n";
 if (!empty($failures)) {
     exit(1);

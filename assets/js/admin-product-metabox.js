@@ -407,6 +407,21 @@
 				return;
 			}
 
+			if (list) {
+				list._esPmbOptions = items.map(function (item) {
+					return item.node;
+				});
+
+				var form = list.form || list.closest('form');
+				if (form) {
+					form.addEventListener('submit', function () {
+						items.forEach(function (item) {
+							host.appendChild(item.node);
+						});
+					});
+				}
+			}
+
 			var emptyNote = document.createElement('p');
 			emptyNote.className = 'es-pmb-picker__empty';
 			emptyNote.textContent = TEXT.emptyResult;
@@ -824,9 +839,13 @@
 			chips.className = 'es-pmb-picker__chips';
 			list.parentNode.insertBefore(chips, list);
 
+			function getAllOptions() {
+				return list._esPmbOptions ? list._esPmbOptions : Array.prototype.slice.call(list.options);
+			}
+
 			function renderChips() {
 				chips.textContent = '';
-				Array.prototype.forEach.call(list.options, function (option, i) {
+				getAllOptions().forEach(function (option) {
 					if (!option.selected) {
 						return;
 					}
@@ -840,7 +859,7 @@
 					x.setAttribute('aria-label', t('clear', 'حذف'));
 					x.textContent = '×';
 					x.addEventListener('click', function () {
-						list.options[i].selected = false;
+						option.selected = false;
 						list.dispatchEvent(new Event('change', { bubbles: true }));
 					});
 
@@ -875,7 +894,7 @@
 				clearBtn.className = 'es-pmb-picker__act';
 				clearBtn.textContent = t('clear', 'پاک کردن');
 				clearBtn.addEventListener('click', function () {
-					Array.prototype.forEach.call(list.options, function (option) {
+					getAllOptions().forEach(function (option) {
 						option.selected = false;
 					});
 					list.dispatchEvent(new Event('change', { bubbles: true }));
