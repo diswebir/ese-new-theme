@@ -135,5 +135,14 @@ sb_assert(
     'TPL-03: site-footer.php strips parenthetical text before tel: cleaning (03191091011)'
 );
 
+// ---------------------------------------------------------------------------
+// SEO-04: SchemaManager::outputJsonLdSchemas() skips noindex requests
+// ---------------------------------------------------------------------------
+$schemaSource = (string) file_get_contents($themeDir . '/inc/SEO/SchemaManager.php');
+sb_assert(
+    str_contains($schemaSource, 'MetaManager::isNoindexRequest()'),
+    'SEO-04: SchemaManager::outputJsonLdSchemas() guards with MetaManager::isNoindexRequest()'
+);
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);

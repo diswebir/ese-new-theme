@@ -53,12 +53,13 @@ class SchemaManager {
             return;
         }
 
-        // Never emit JSON-LD schemas on 404, search, or WooCommerce transactional pages
+        // Never emit JSON-LD schemas on 404, search, WooCommerce transactional pages, or noindex requests
         if (is_404()
             || is_search()
             || (function_exists('is_cart') && is_cart())
             || (function_exists('is_checkout') && is_checkout())
-            || (function_exists('is_account_page') && is_account_page())) {
+            || (function_exists('is_account_page') && is_account_page())
+            || MetaManager::isNoindexRequest()) {
             return;
         }
 
