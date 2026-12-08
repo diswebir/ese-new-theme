@@ -269,5 +269,27 @@ $assertCore(
     'ThemeUpdater::getCurrentThemeVersion() checks $checkedMap[$slug] and wp_get_theme($slug) before ERFAN_SANAT_VERSION'
 );
 
+// -----------------------------------------------------------------------------
+// CORE-18: FontManager::isVazirmatnUsed() decodes JSON rules and respects enabled flag
+// -----------------------------------------------------------------------------
+$jsonEnabled = json_encode([
+    ['enabled' => '1', 'selector' => '.hero-title', 'font_family' => 'Vazirmatn'],
+]);
+$jsonDisabled = json_encode([
+    ['enabled' => '0', 'selector' => '.hero-title', 'font_family' => 'Vazirmatn'],
+]);
+$assertCore(
+    \ErfanSanat\Theme\Core\FontManager::isVazirmatnUsed([
+        'font_family'       => 'system',
+        'custom_font_rules' => $jsonEnabled,
+    ]) === true
+    && \ErfanSanat\Theme\Core\FontManager::isVazirmatnUsed([
+        'font_family'       => 'system',
+        'custom_font_rules' => $jsonDisabled,
+    ]) === false,
+    'CORE-18',
+    'FontManager::isVazirmatnUsed() parses JSON custom_font_rules and ignores disabled rules'
+);
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);

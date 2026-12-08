@@ -1239,9 +1239,24 @@ class FontManager {
         }
 
         $rules = self::opt('custom_font_rules', [], $options);
+        if (is_string($rules)) {
+            $decoded = json_decode($rules, true);
+            $rules   = is_array($decoded) ? $decoded : [];
+        }
         if (is_array($rules)) {
             foreach ($rules as $rule) {
-                if (is_array($rule) && ($rule['font_family'] ?? '') === 'Vazirmatn') {
+                if (!is_array($rule)) {
+                    continue;
+                }
+                $enabled = $rule['enabled'] ?? '1';
+                if (is_bool($enabled)) {
+                    if (!$enabled) {
+                        continue;
+                    }
+                } elseif (in_array(strtolower(trim((string) $enabled)), ['0', 'false', 'off', 'no'], true)) {
+                    continue;
+                }
+                if (($rule['font_family'] ?? '') === 'Vazirmatn') {
                     return true;
                 }
             }
