@@ -971,6 +971,7 @@
 
 ### FE-01 — تداخل و دوباره‌بایندشدن کشوی فیلتر موبایل بین `main.js` و `archive-ui.js`
 - **شدت:** High
+- **وضعیت:** ✅ رفع شد — کامیت `5a99106` — گارد `data-drawer-ready !== 'true'` به `archive-ui.js` اضافه شد و قفل اسکرول با `document.body.style.overflow` یکپارچه گردید.
 - **وضعیت:** 🔄 در صف رفع فوری (موج فعلی)
 - **مسیر:** [main.js](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/assets/js/main.js#L598-L666) ([783-787](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/assets/js/main.js#L783-L787))، [archive-ui.js](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/assets/js/archive-ui.js#L295-L357)، [archive-projects.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/archive-projects.php#L379) ([line 790](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/archive-projects.php#L790))، [AssetManager.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/Core/AssetManager.php#L317)
 - **شواهد:**
@@ -991,6 +992,7 @@
 
 ### FE-02 — فراخوانی تابع تعریف‌نشده `closeMobileDrawer()` و به‌هم‌خوردن state منوی موبایل
 - **شدت:** High
+- **وضعیت:** ✅ رفع شد — کامیت `c3f2c5a` — تابع `closeMobileDrawer` از طریق `setMenuOpen(false)` در `initNavbar()` تعریف و پیش از بازشدن مودال‌های جستجو و احراز هویت فراخوانی شد.
 - **وضعیت:** 🔄 در صف رفع فوری (موج فعلی)
 - **مسیر:** [main.js](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/assets/js/main.js#L2130-L2141) و [lines 2723-2731](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/assets/js/main.js#L2723-L2731)
 - **شواهد:**
@@ -1008,6 +1010,7 @@
 
 ### FE-03 — سلکتور ناموجود در Focus-Trap مودال جستجو و شنونده بی‌شرط کلید `Escape`
 - **شدت:** High
+- **وضعیت:** ✅ رفع شد — کامیت `29dffbd` — سلکتور فوکوس به `[data-global-search-input="true"]` اصلاح و شنونده `Escape` به باز بودن مودال جستجو مقید شد.
 - **وضعیت:** 🔄 در صف رفع فوری (موج فعلی)
 - **مسیر:** [main.js](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/assets/js/main.js#L2096-L2101) و [lines 2167-2169](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/assets/js/main.js#L2167-L2169)؛ [site-header.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/template-parts/header/site-header.php#L338)
 - **شواهد:**
@@ -1027,6 +1030,7 @@
 
 ### FE-04 — نادیده‌گرفتن خطا در `removeCartItem()`، نبود چک `res.ok` و نقص `applyCartFragments()`
 - **شدت:** Medium
+- **وضعیت:** ✅ رفع شد — کامیت `0e91648` — هلپر `parseJsonResponse` (بررسی `res.ok` و نوع JSON)، نمایش خطا در `removeCartItem` و جایگزینی کامل نودهای فرگمنت با `DocumentFragment` اضافه شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [main.js](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/assets/js/main.js#L2527-L2543) ([2577-2650](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/assets/js/main.js#L2577-L2650)) و [live-filters.js](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/assets/js/live-filters.js#L202-L252) ([406-445](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/assets/js/live-filters.js#L406-L445))
 - **شواهد:**
@@ -1039,6 +1043,7 @@
 
 ### FE-05 — نادیده‌گرفتن `prefers-reduced-motion: reduce` در تایمرهای اسلایدر JS و دو انیمیشن بی‌نهایت CSS
 - **شدت:** Medium (هم‌خانواده با `TPL-07`)
+- **وضعیت:** ✅ رفع شد (بخش JS و `theme-components.css`) — کامیت `8320202` — رعایت `prefers-reduced-motion` و `visibilitychange` در اسلایدرها، همگام‌سازی `tabindex` در `bGoTo()` و توقف انیمیشن `.ese-hero-glass-title` اعمال شد (بخش `woocommerce-custom.css` در لاین C بررسی می‌شود).
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [main.js](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/assets/js/main.js#L2947-L3014) ([3728-3759](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/assets/js/main.js#L3728-L3759)، [3835-3885](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/assets/js/main.js#L3835-L3885))؛ [theme-components.css](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/assets/css/theme-components.css#L846-L879)؛ [woocommerce-custom.css](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/assets/css/woocommerce-custom.css#L362-L375)
 - **شواهد:**
@@ -1050,6 +1055,7 @@
 
 ### FE-06 — اجرای ناخواسته `initProjectsArchive()` روی `archive-projects.php` رغم نبود ساختار گرید قدیمی
 - **شدت:** Medium
+- **وضعیت:** ✅ رفع شد — کامیت `2e51287` — اجرای `initProjectsArchive()` به وجود `[data-project-grid="true"]` پیش از بایند کشو مشروط شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [main.js](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/assets/js/main.js#L783-L860) و [archive-projects.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/archive-projects.php#L379) ([598-610](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/archive-projects.php#L598-L610))
 - **شواهد:** بخش `<section id="archive" ... data-projects-archive="true">` باعث اجرای `initProjectsArchive()` در `main.js` می‌شود؛ با وجود رندر سرورمحور کارت‌ها (نبود `data-project-grid` / `data-project-item`), این تابع همچنان `initArchiveDrawer(archive)` را صدا زده و باعث ایجاد برخورد با `archive-ui.js` (`FE-01`) می‌شود و در هر قالبی بدون فیلتر سروری به پیش‌فرض‌های قدیمی کلاینتی سقوط می‌کند.
@@ -1059,6 +1065,7 @@
 
 ### FE-07 — `errorRecovery: true` در مینی‌فای CSS، نبود چک sync فایل‌های `.min.*` در CI و جاافتادن `*bugs*.md` در `verify_zip()`
 - **شدت:** Low
+- **وضعیت:** ✅ رفع شد — کامیت `0d5906d` — گزینه `errorRecovery: false` تنظیم، گام هم‌ترازی `.min.*` به `release-ci.yml` و بررسی `*bugs*.md` به `verify_zip()` اضافه شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [build-assets.mjs](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/scripts/build-assets.mjs#L233-L239)، [release-ci.yml](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/.github/workflows/release-ci.yml#L130-L156) و [build-release-zip.py](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/scripts/build-release-zip.py#L62-L63) ([281-298](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/scripts/build-release-zip.py#L281-L298))
 - **شواهد:**
