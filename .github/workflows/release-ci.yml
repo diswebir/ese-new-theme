@@ -132,6 +132,11 @@ jobs:
           npm ci --ignore-scripts
           npm run check:css
 
+      - name: Verify minified CSS/JS assets are in sync
+        run: |
+          node scripts/build-assets.mjs
+          git diff --exit-code -- assets/
+
       - name: Verify version sync & CSS brace balance
         run: python3 scripts/build-release-zip.py --version "${{ steps.ver.outputs.current_version }}" --verify-sync --check-only
 

@@ -234,7 +234,7 @@ for (const file of readdirSync(cssDir).sort()) {
     filename: file,
     code: raw,
     minify: true,
-    errorRecovery: true,
+    errorRecovery: false,
   });
   writeFileSync(minPath, res.code);
   const delta = raw.length - res.code.length;

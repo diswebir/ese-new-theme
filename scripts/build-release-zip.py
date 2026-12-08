@@ -293,6 +293,7 @@ def verify_zip(zip_path: Path, version: str) -> None:
             or n in forbidden_exact
             or "/__pycache__/" in n
             or n.endswith(".pyc")
+            or fnmatch.fnmatch(n.rsplit("/", 1)[-1].lower(), "*bugs*.md")
         ]
         if leaked:
             raise RuntimeError(f"Excluded files leaked into ZIP: {leaked[:10]}")
