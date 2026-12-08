@@ -318,7 +318,11 @@ $dateReadMeta = implode(' · ', array_filter([
                                 <path d="M16 18h.01"></path>
                             </svg>
                             <?php $postDateIso = ($postId > 0 && function_exists('get_the_date')) ? (string) get_the_date('c', $postId) : ''; ?>
-                            <time<?php echo $postDateIso !== '' ? ' datetime="' . esc_attr($postDateIso) . '"' : ''; ?>><?php echo esc_html($date); ?></time>
+                            <?php if ($postDateIso !== '') : ?>
+                                <time datetime="<?php echo esc_attr($postDateIso); ?>"><?php echo esc_html($date); ?></time>
+                            <?php else : ?>
+                                <span><?php echo esc_html($date); ?></span>
+                            <?php endif; ?>
                         </span>
                     <?php endif; ?>
                     <?php if ($showReadTime) : ?>

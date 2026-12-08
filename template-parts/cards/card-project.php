@@ -251,7 +251,7 @@ $renderProjImg = static function (string $extraClass = '') use ($thumbId, $imgUr
         </div>
         <div class="ese-card--1__body">
             <div class="ese-card--1__meta">
-                <span><?php echo esc_html($projectType); ?> · <time<?php echo $dateIso !== '' ? ' datetime="' . esc_attr($dateIso) . '"' : ''; ?>><?php echo esc_html($dateLabel); ?></time></span>
+                <span><?php echo esc_html($projectType); ?> · <?php if ($dateIso !== '') : ?><time datetime="<?php echo esc_attr($dateIso); ?>"><?php echo esc_html($dateLabel); ?></time><?php else : ?><?php echo esc_html($dateLabel); ?><?php endif; ?></span>
             </div>
             <<?php echo $projHeadingTag; ?> class="ese-card--1__title ese-card__line-clamp-2"><a href="<?php echo esc_url($permalink); ?>" class="after:absolute after:inset-0 after:z-10"><?php echo esc_html($title); ?></a></<?php echo $projHeadingTag; ?>>
             <p class="ese-card--1__desc ese-card__line-clamp-2"><?php echo esc_html($excerpt); ?></p>
