@@ -956,15 +956,17 @@ class SchemaManager {
             return null;
         }
 
+        $explicitPost = $post instanceof \WP_Post;
         if (!$post) {
             $post = get_post();
         }
-        $postId = $post ? (int) $post->ID : (int) get_the_ID();
+        $postId   = $post ? (int) $post->ID : (int) get_the_ID();
+        $postType = $post ? (string) $post->post_type : (string) get_post_type($postId);
 
         $rawFaq = null;
 
         $isFaqPage = false;
-        if ($postId > 0) {
+        if ($postId > 0 && $postType === 'page' && ($explicitPost || is_page())) {
             $tpl  = (string) get_post_meta($postId, '_wp_page_template', true);
             $slug = $post ? (string) $post->post_name : (string) get_post_field('post_name', $postId);
             if ($tpl === 'page-templates/page-faq.php' || $slug === 'faq' || (function_exists('is_page_template') && is_page_template('page-templates/page-faq.php'))) {

@@ -87,5 +87,21 @@ if (!ES_TESTS_WP_LIVE) {
     }
 }
 
+// ---------------------------------------------------------------------------
+// SEO-03: getFaqSchema() does not leak FAQPage onto non-page post types with slug "faq"
+// ---------------------------------------------------------------------------
+$blogFaqPost = new \WP_Post((object) [
+    'ID'         => 999901,
+    'post_type'  => 'post',
+    'post_name'  => 'faq',
+    'post_title' => 'FAQ Post',
+]);
+$schemaMgrForFaq = new \ErfanSanat\Theme\SEO\SchemaManager();
+$leakedFaqSchema = $schemaMgrForFaq->getFaqSchema($blogFaqPost);
+sb_assert(
+    $leakedFaqSchema === null,
+    'SEO-03: getFaqSchema() returns null for a blog post with post_name=faq'
+);
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);
