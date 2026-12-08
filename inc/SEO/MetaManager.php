@@ -380,6 +380,17 @@ class MetaManager {
     }
 
     /**
+     * Check whether a multilingual plugin (WPML, Polylang, TranslatePress) is active.
+     */
+    public static function isMultilingualActive(): bool {
+        return defined('ICL_SITEPRESS_VERSION')
+            || function_exists('icl_object_id')
+            || defined('POLYLANG_VERSION')
+            || function_exists('pll_current_language')
+            || function_exists('trp_get_languages');
+    }
+
+    /**
      * Resolve canonical URL for non-singular pages (language-aware).
      */
     public function getCanonicalUrl(): ?string {
@@ -422,9 +433,9 @@ class MetaManager {
             return null;
         }
 
-        // Preserve active language query parameter when multilingual plugin uses ?lang=
+        // Preserve active language query parameter only when a multilingual plugin is active
         $activeLang = '';
-        if (isset($_GET['lang']) && is_string($_GET['lang'])) {
+        if (self::isMultilingualActive() && isset($_GET['lang']) && is_string($_GET['lang'])) {
             $candidate = sanitize_key($_GET['lang']);
             if (in_array($candidate, ['fa', 'en', 'ar'], true)) {
                 $activeLang = $candidate;

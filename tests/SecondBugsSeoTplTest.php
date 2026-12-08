@@ -62,5 +62,30 @@ sb_assert(
     'SEO-01: IRHT (*10000 -> IRR), IRHR (*1000 -> IRR), USD (preserved)'
 );
 
+// ---------------------------------------------------------------------------
+// SEO-02: Canonical URL strips ?lang= unless a multilingual plugin is active
+// ---------------------------------------------------------------------------
+$metaSrc = (string) file_get_contents($themeDir . '/inc/SEO/MetaManager.php');
+sb_assert(
+    str_contains($metaSrc, 'self::isMultilingualActive()')
+        && !\ErfanSanat\Theme\SEO\MetaManager::isMultilingualActive(),
+    'SEO-02: MetaManager::isMultilingualActive() gates ?lang= preservation'
+);
+if (!ES_TESTS_WP_LIVE) {
+    $prevGetLang = $_GET['lang'] ?? null;
+    $_GET['lang'] = 'en';
+    $metaMgr = new \ErfanSanat\Theme\SEO\MetaManager();
+    $canonNoMultilingual = $metaMgr->getCanonicalUrl();
+    sb_assert(
+        is_string($canonNoMultilingual) && !str_contains($canonNoMultilingual, 'lang=en'),
+        'SEO-02: getCanonicalUrl() strips ?lang=en when no multilingual plugin is active'
+    );
+    if ($prevGetLang === null) {
+        unset($_GET['lang']);
+    } else {
+        $_GET['lang'] = $prevGetLang;
+    }
+}
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);
