@@ -168,5 +168,21 @@ sb_assert(
     'SEO-06: MetaManager and SchemaManager use es_resolve_url() and resolve numeric logo_image IDs'
 );
 
+// ---------------------------------------------------------------------------
+// TPL-04: Templates pass false to get_search_query(false) before esc_html/esc_attr
+// ---------------------------------------------------------------------------
+$searchPhpSrc = (string) file_get_contents($themeDir . '/search.php');
+$homePhpSrc   = (string) file_get_contents($themeDir . '/home.php');
+$archivePrjSrc = (string) file_get_contents($themeDir . '/archive-projects.php');
+sb_assert(
+    !str_contains($searchPhpSrc, 'get_search_query()')
+        && !str_contains($homePhpSrc, 'get_search_query()')
+        && !str_contains($archivePrjSrc, 'get_search_query()')
+        && str_contains($searchPhpSrc, 'get_search_query(false)')
+        && str_contains($homePhpSrc, 'get_search_query(false)')
+        && str_contains($archivePrjSrc, 'get_search_query(false)'),
+    'TPL-04: search.php, home.php, and archive-projects.php use get_search_query(false) to avoid double escaping'
+);
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);
