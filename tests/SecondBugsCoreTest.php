@@ -206,5 +206,16 @@ $assertCore(
     'FontManager stages uploaded font weights to .tmp and only promotes them on full validation success'
 );
 
+// -----------------------------------------------------------------------------
+// CORE-13: es_persian_date('now') uses UTC timestamp so wp_date() doesn't double-apply offset
+// -----------------------------------------------------------------------------
+$helpersSrc = file_get_contents($rootDir . '/inc/Helpers.php') ?: '';
+$assertCore(
+    str_contains($helpersSrc, "current_time('timestamp', true)")
+    && !str_contains($helpersSrc, "current_time('timestamp')"),
+    'CORE-13',
+    "es_persian_date('now') uses UTC timestamp via current_time('timestamp', true) before wp_date()"
+);
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);

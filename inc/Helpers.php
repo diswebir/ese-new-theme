@@ -579,7 +579,7 @@ if (!function_exists('es_persian_date')) {
      */
     function es_persian_date(int|string $timestamp = 'now', string $format = 'j F Y'): string {
         if ($timestamp === 'now' || $timestamp === '') {
-            $ts = function_exists('current_time') ? (int) current_time('timestamp') : time();
+            $ts = function_exists('current_time') ? (int) current_time('timestamp', true) : time();
         } elseif (is_string($timestamp) && !is_numeric($timestamp)) {
             $ts = strtotime($timestamp) ?: time();
         } else {
