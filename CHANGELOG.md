@@ -2,6 +2,18 @@
 
 تمامی تغییرات مهم و نسخه‌های منتشرشده قالب اختصاصی `ese-new-theme` در این فایل مستند می‌شوند.
 
+## [2.6.9] - 2026-12-08 (تکمیل صددرصدی ممیزی ۹۰ باگ و رفع نهایی موارد باقی‌مانده ووکامرس)
+
+### ۱. تکمیل باگ‌های ووکامرس (`WOO-03`, `WOO-10`, `WOO-13`, `WOO-16`, `WOO-18`)
+- **سبد خرید (`cart.php`, `cart-totals.php`, `proceed-to-checkout-button.php`):** انتقال بلوک استاندارد `.cart_totals` به ستون کناری `.es-cart-sidebar` خارج از `<form>` و حذف رندر تکراری `woocommerce_cart_totals` در بخش پایانی `woocommerce_cart_collaterals` (`WOO-03`).
+- **دیدگاه‌های محصول (`reviews.php`, `single-product.js`):** هم‌راستاسازی برچسب و اعتبارسنجی امتیاز ستاره‌ای با `wc_review_ratings_enabled()` و `wc_review_ratings_required()` و اعمال شروط `comment_registration` و `woocommerce_review_rating_verification_required` (`WOO-10`).
+- **دانلودهای حساب کاربری (`downloads.php`):** حذف موقت `woocommerce_order_downloads_table` برای نمایش انحصاری کارت‌های اختصاصی قالب و متقارن‌سازی هوک `woocommerce_after_available_downloads` درون شرط وجود دانلود (`WOO-13`).
+- **خلاصه محصول و موجودی (`summary.php`, `woocommerce-custom.css`):** افزودن حالت صریح ناموجود (`.ese-pdp-status-pill--oos`)، دکمه استعلام موجودی `#ese-prod-inquiry-btn`، اتصال `for` لیبل به `input_id` اختصاصی و مخفی‌سازی ردیف تعداد در `sold_individually` (`WOO-16`).
+- **کارت‌های محصول و حافظه طراحی (`card-product.php`, `docs/DESIGN_PATTERNS.md`, `agent.md`):** رفع نشت متن پنهان `.screen-reader-text` قیمت در `$prodPriceText` از طریق `ShopManager::formatCompactProductPrice()` همراه با پاک‌سازی صریح تگ‌های اسکرین‌ریدر، و مستندسازی رسمی طراحی عمداً مینیمال `style-1` و `style-2` (`WOO-18`).
+
+### ۲. مستندسازی ممیزی و پوشش تست رگرسیون (`secondbugs.md`, `SecondBugsWooTest.php`)
+- به‌روزرسانی جدول و وضعیت تمام **۹۰ مورد** در `secondbugs.md` به **۹۰/۹۰ رفع‌شده (`0 ⏳`, `0 ❓`)** و پاک‌سازی خطوط وضعیت تکراری قدیمی؛ تکمیل تست‌های رگرسیون `WOO-03`، `WOO-10`، `WOO-13`، `WOO-16` و `WOO-18` در `tests/SecondBugsWooTest.php` و همگام‌سازی استایل‌های `styles.css/.min.css` و `woocommerce-custom.css/.min.css`.
+
 ## [2.6.8] - 2026-12-08 (رفع ۸۵ باگ ممیزی ویرایش دوم در بخش‌های هسته، ادمین، ووکامرس، سئو، قالب‌ها و فرانت‌اند)
 
 ### ۱. امنیت هسته، آپدیتر، فونت‌ها و AJAX (`CORE-01` تا `CORE-22`)
