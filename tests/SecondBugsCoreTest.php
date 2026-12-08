@@ -135,5 +135,18 @@ $assertCore(
     'FormHandler guards $_POST text, textarea, email, and page_url fields with is_string() to prevent TypeError on array payloads'
 );
 
+// -----------------------------------------------------------------------------
+// CORE-08: ThemeUpdater accepts null $package and WP_Error $source without TypeError
+// -----------------------------------------------------------------------------
+$updaterObj = new \ErfanSanat\Theme\Core\ThemeUpdater();
+$dlNull     = $updaterObj->handlePrivatePackageDownload(false, null, new \stdClass());
+$errSource  = new \WP_Error('test_err', 'fail');
+$normErr    = $updaterObj->normalizeSourceDirectory($errSource, '', new \stdClass(), []);
+$assertCore(
+    $dlNull === false && $normErr === $errSource,
+    'CORE-08',
+    'ThemeUpdater::handlePrivatePackageDownload() and normalizeSourceDirectory() handle null $package and WP_Error $source without TypeError'
+);
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);

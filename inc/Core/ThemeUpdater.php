@@ -510,12 +510,12 @@ class ThemeUpdater {
      * and validates the accompanying .sha256 checksum before WordPress extracts the ZIP.
      *
      * @param mixed  $reply
-     * @param string $package
+     * @param mixed  $package
      * @param object $upgrader
      * @return mixed
      */
-    public function handlePrivatePackageDownload(mixed $reply, string $package, object $upgrader): mixed {
-        if ($reply !== false || $package === '' || !self::isManagedPackageUrl($package)) {
+    public function handlePrivatePackageDownload(mixed $reply, mixed $package, object $upgrader): mixed {
+        if ($reply !== false || !is_string($package) || $package === '' || !self::isManagedPackageUrl($package)) {
             return $reply;
         }
 
@@ -586,13 +586,17 @@ class ThemeUpdater {
     /**
      * Ensure extracted theme directory matches `ese-new-theme` (protects against source zipball folder names).
      *
-     * @param string               $source
+     * @param string|\WP_Error     $source
      * @param string               $remoteSource
      * @param object               $upgrader
      * @param array<string, mixed> $hookExtra
      * @return string|\WP_Error
      */
-    public function normalizeSourceDirectory(string $source, string $remoteSource, object $upgrader, array $hookExtra = []): string|\WP_Error {
+    public function normalizeSourceDirectory(string|\WP_Error $source, string $remoteSource, object $upgrader, array $hookExtra = []): string|\WP_Error {
+        if ((function_exists('is_wp_error') && is_wp_error($source)) || !is_string($source)) {
+            return $source;
+        }
+
         $targetTheme = isset($hookExtra['theme']) ? (string) $hookExtra['theme'] : '';
         $slug        = self::getActiveThemeSlug();
         if ($targetTheme !== $slug) {
