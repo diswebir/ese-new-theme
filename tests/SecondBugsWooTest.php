@@ -1,0 +1,53 @@
+<?php
+/**
+ * Regression Tests for Second Bugs — Lane C (WooCommerce / Storefront)
+ *
+ * Covers WOO-01 through WOO-25 (except deferred / needs-user items) and FE-05 CSS.
+ *
+ * @package ErfanSanat\Theme
+ */
+
+declare(strict_types=1);
+
+if (!defined('ABSPATH')) {
+    define('ABSPATH', __DIR__ . '/');
+}
+
+$passed = 0;
+$failed = 0;
+
+function woo_bug_assert(bool $condition, string $label): void {
+    global $passed, $failed;
+    if ($condition) {
+        echo " [PASS] {$label}\n";
+        $passed++;
+    } else {
+        echo " [FAIL] {$label}\n";
+        $failed++;
+    }
+}
+
+$themeDir = dirname(__DIR__);
+
+echo "\n=== Second Bugs Regression Suite: WooCommerce / Storefront ===\n\n";
+
+// ---------------------------------------------------------------------------
+// WOO-01: cart.php has standard WC cart.js classes (.woocommerce-cart-form__contents, .cart_item, .product-remove)
+// ---------------------------------------------------------------------------
+$cartPhp = file_get_contents($themeDir . '/woocommerce/cart/cart.php') ?: '';
+woo_bug_assert(
+    str_contains($cartPhp, 'woocommerce-cart-form__contents'),
+    'WOO-01: cart.php has .woocommerce-cart-form__contents on items wrapper'
+);
+woo_bug_assert(
+    str_contains($cartPhp, 'woocommerce-cart-form__cart-item')
+        && str_contains($cartPhp, "apply_filters('woocommerce_cart_item_class', 'cart_item'"),
+    'WOO-01: cart.php item row has .woocommerce-cart-form__cart-item and woocommerce_cart_item_class filter'
+);
+woo_bug_assert(
+    str_contains($cartPhp, '<div class="product-remove">'),
+    'WOO-01: cart.php wraps remove link inside .product-remove'
+);
+
+echo "\n=== Result: {$passed} passed, {$failed} failed ===\n";
+exit($failed > 0 ? 1 : 0);

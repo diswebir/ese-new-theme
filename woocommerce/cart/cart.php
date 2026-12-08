@@ -62,7 +62,7 @@ do_action('woocommerce_before_cart');
                     </h2>
                 </div>
 
-                <div class="space-y-4">
+                <div class="woocommerce-cart-form__contents space-y-4">
                     <?php
                     do_action('woocommerce_before_cart_contents');
 
@@ -77,7 +77,7 @@ do_action('woocommerce_before_cart');
                             $productPermalink = apply_filters('woocommerce_cart_item_permalink', $_product->is_visible() ? $_product->get_permalink($cartItem) : '', $cartItem, $cartItemKey);
                             $thumbnail        = apply_filters('woocommerce_cart_item_thumbnail', $_product->get_image('thumbnail', ['class' => 'h-full w-full object-cover']), $cartItem, $cartItemKey);
                     ?>
-                        <div class="flex flex-col justify-between gap-5 rounded-3xl border border-slate-200/80 bg-white p-5 shadow-xs transition-all hover:border-emerald-200 sm:flex-row sm:items-center">
+                        <div class="<?php echo esc_attr(apply_filters('woocommerce_cart_item_class', 'cart_item', $cartItem, $cartItemKey)); ?> woocommerce-cart-form__cart-item flex flex-col justify-between gap-5 rounded-3xl border border-slate-200/80 bg-white p-5 shadow-xs transition-all hover:border-emerald-200 sm:flex-row sm:items-center">
                             <div class="flex items-center gap-4">
                                 <div class="h-20 w-20 shrink-0 overflow-hidden rounded-2xl border border-slate-100 bg-slate-50">
                                     <?php if (!empty($productPermalink)) : ?>
@@ -136,15 +136,17 @@ do_action('woocommerce_before_cart');
                                     <?php echo apply_filters('woocommerce_cart_item_subtotal', WC()->cart->get_product_subtotal($_product, $cartItem['quantity']), $cartItem, $cartItemKey); ?>
                                 </div>
 
-                                <?php
-                                echo apply_filters('woocommerce_cart_item_remove_link', sprintf(
-                                    '<a role="button" href="%s" class="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 bg-slate-50 text-slate-400 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 transition-colors" aria-label="%s" data-product_id="%s" data-product_sku="%s"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></a>',
-                                    esc_url(wc_get_cart_remove_url($cartItemKey)),
-                                    esc_attr(sprintf(__('Remove %s from cart', 'woocommerce'), wp_strip_all_tags($productName))),
-                                    esc_attr($product_id),
-                                    esc_attr($_product->get_sku())
-                                ), $cartItemKey);
-                                ?>
+                                <div class="product-remove">
+                                    <?php
+                                    echo apply_filters('woocommerce_cart_item_remove_link', sprintf(
+                                        '<a role="button" href="%s" class="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 bg-slate-50 text-slate-400 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 transition-colors" aria-label="%s" data-product_id="%s" data-product_sku="%s"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></a>',
+                                        esc_url(wc_get_cart_remove_url($cartItemKey)),
+                                        esc_attr(sprintf(__('Remove %s from cart', 'woocommerce'), wp_strip_all_tags($productName))),
+                                        esc_attr($product_id),
+                                        esc_attr($_product->get_sku())
+                                    ), $cartItemKey);
+                                    ?>
+                                </div>
                             </div>
                         </div>
                     <?php
