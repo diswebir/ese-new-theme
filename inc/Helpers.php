@@ -21,6 +21,8 @@ if (!function_exists('es_clear_options_cache')) {
         // must be dropped whenever the options change.
         if (function_exists('delete_transient')) {
             delete_transient('es_theme_tokens_css_v2');
+            delete_transient('es_theme_tokens_css_v2_el0');
+            delete_transient('es_theme_tokens_css_v2_el1');
         }
     }
 }
