@@ -214,5 +214,16 @@ woo_bug_assert(
     'WOO-20: single-product.php related products excludes catalog-hidden and out-of-stock products'
 );
 
+// ---------------------------------------------------------------------------
+// WOO-21: dashboard.php handles cancelled/failed/refunded order status without showing step 2
+// ---------------------------------------------------------------------------
+$dashboardPhp = file_get_contents($themeDir . '/woocommerce/myaccount/dashboard.php') ?: '';
+woo_bug_assert(
+    str_contains($dashboardPhp, "in_array(\$latestOrderStatus, ['cancelled', 'failed', 'refunded'], true)")
+        && str_contains($dashboardPhp, '$activeStep = -1;')
+        && str_contains($dashboardPhp, 'if ($activeStep === -1)'),
+    'WOO-21: dashboard.php hides 4-step factory progress for cancelled/failed/refunded orders'
+);
+
 echo "\n=== Result: {$passed} passed, {$failed} failed ===\n";
 exit($failed > 0 ? 1 : 0);

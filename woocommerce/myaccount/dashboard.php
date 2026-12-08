@@ -55,7 +55,7 @@ $recentOrders = ($currentUserId > 0 && function_exists('wc_get_orders')) ? wc_ge
 $latestOrder = !empty($recentOrders) ? $recentOrders[0] : null;
 $latestOrderStatus = $latestOrder ? $latestOrder->get_status() : '';
 
-// Map order status to 4-step factory progress (1..4)
+// Map order status to 4-step factory progress (1..4, or -1 for cancelled/failed/refunded)
 $activeStep = 2;
 if ($latestOrder) {
     if (in_array($latestOrderStatus, ['pending', 'on-hold'], true)) {
@@ -64,6 +64,8 @@ if ($latestOrder) {
         $activeStep = 2;
     } elseif ($latestOrderStatus === 'completed') {
         $activeStep = 4;
+    } elseif (in_array($latestOrderStatus, ['cancelled', 'failed', 'refunded'], true)) {
+        $activeStep = -1;
     }
 }
 
@@ -225,6 +227,11 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
             </a>
         </div>
 
+        <?php if ($activeStep === -1) : ?>
+            <div class="mt-6 rounded-2xl border border-rose-200 bg-rose-50/70 p-4 text-xs font-bold text-rose-800">
+                وضعیت فعلی سفارش: <?php echo esc_html($statusLabels[$latestOrderStatus] ?? $latestOrderStatus); ?> — فرآیند تولید و ارسال برای این سفارش متوقف شده است.
+            </div>
+        <?php else : ?>
         <div class="mt-8 grid gap-5 sm:grid-cols-4 sm:gap-6">
             <?php
             $steps = [
@@ -274,6 +281,7 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
                 </div>
             <?php endforeach; ?>
         </div>
+        <?php endif; ?>
     </div>
 
     <!-- Bottom 2-Column Overview Grid -->
