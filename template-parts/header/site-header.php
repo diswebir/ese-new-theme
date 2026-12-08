@@ -7,7 +7,8 @@
 
 defined('ABSPATH') || exit;
 
-$cartCount = (function_exists('WC') && WC()->cart) ? WC()->cart->get_cart_contents_count() : 0;
+$cartCount  = (function_exists('WC') && WC()->cart) ? WC()->cart->get_cart_contents_count() : 0;
+$isLoggedIn = is_user_logged_in();
 
 // Header Options Configuration (Layout)
 $stickyMode    = function_exists('es_opt') ? es_opt('header_sticky_mode', 'fixed') : 'fixed';
@@ -296,7 +297,6 @@ foreach ($actionsOrder as $actionKey) :
         } elseif ($accountStyle === 'capsule') {
             $accountClasses = 'inline-flex h-9 w-9 items-center justify-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/80 text-xs font-black text-emerald-900 shadow-2xs hover:bg-emerald-100 sm:h-10 sm:w-auto sm:px-3.5';
         }
-        $isLoggedIn   = is_user_logged_in();
         $accountLabel = $isLoggedIn ? __('حساب من', 'erfansanat') : __('ورود / ثبت‌نام', 'erfansanat');
         $accountUrl   = es_get_page_url('myaccount');
 ?>

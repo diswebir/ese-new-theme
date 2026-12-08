@@ -103,5 +103,16 @@ sb_assert(
     'SEO-03: getFaqSchema() returns null for a blog post with post_name=faq'
 );
 
+// ---------------------------------------------------------------------------
+// TPL-01: $isLoggedIn is initialized unconditionally at the top of site-header.php
+// ---------------------------------------------------------------------------
+$siteHeaderSrc = (string) file_get_contents($themeDir . '/template-parts/header/site-header.php');
+$initPos       = strpos($siteHeaderSrc, '$isLoggedIn = is_user_logged_in();');
+$accountCond   = strpos($siteHeaderSrc, "\$actionKey === 'account' && \$showAccount");
+sb_assert(
+    $initPos !== false && $accountCond !== false && $initPos < $accountCond,
+    'TPL-01: $isLoggedIn is initialized before the account action branch in site-header.php'
+);
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);
