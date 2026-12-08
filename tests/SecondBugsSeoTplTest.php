@@ -184,5 +184,14 @@ sb_assert(
     'TPL-04: search.php, home.php, and archive-projects.php use get_search_query(false) to avoid double escaping'
 );
 
+// ---------------------------------------------------------------------------
+// TPL-05: archive-projects.php gates mobile filter bar, FAB, and drawer on $filtersEnabled
+// ---------------------------------------------------------------------------
+$archivePrjSrc = (string) file_get_contents($themeDir . '/archive-projects.php');
+sb_assert(
+    substr_count($archivePrjSrc, 'if ($filtersEnabled)') >= 3,
+    'TPL-05: archive-projects.php guards desktop sidebar, mobile trigger bar, and mobile FAB/drawer with $filtersEnabled'
+);
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);

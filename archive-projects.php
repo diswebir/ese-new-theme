@@ -379,10 +379,11 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
     <?php endif; ?>
 
     <!-- Section 2: Archive & Projects Grid with Smart Dropdown Sidebar (Design 2) -->
+    <?php $filtersEnabled = !function_exists('es_is_on') || es_is_on('arc_prj_filters_enabled', true); ?>
     <section id="archive" class="mx-auto max-w-7xl scroll-mt-24 px-5 py-12 lg:px-8 lg:py-16" data-projects-archive="true">
         <div class="grid items-start gap-8 lg:grid-cols-12">
 
-            <?php if (!function_exists('es_is_on') || es_is_on('arc_prj_filters_enabled', true)) : ?>
+            <?php if ($filtersEnabled) : ?>
             <!-- Sidebar Filters (Desktop - Design 2) -->
             <aside aria-label="فیلتر و دسته‌بندی پروژه‌ها" class="es-archive-sticky-aside hidden lg:sticky lg:top-28 lg:col-span-4 lg:block xl:col-span-3">
                 <div class="es-archive-sticky-aside__card space-y-5 rounded-[1.75rem] border border-slate-200/90 bg-white p-5 shadow-xs">
@@ -581,8 +582,9 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
             <?php endif; ?>
 
             <!-- Main Project Grid & Content -->
-            <div class="<?php echo (!function_exists('es_is_on') || es_is_on('arc_prj_filters_enabled', true)) ? 'lg:col-span-8 xl:col-span-9' : 'lg:col-span-12'; ?> space-y-8">
+            <div class="<?php echo $filtersEnabled ? 'lg:col-span-8 xl:col-span-9' : 'lg:col-span-12'; ?> space-y-8">
 
+                <?php if ($filtersEnabled) : ?>
                 <!-- Mobile Filter Trigger Bar (Visible only on mobile/tablet) -->
                 <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs lg:hidden">
                     <span class="text-xs font-semibold text-slate-500">
@@ -596,6 +598,7 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                         <?php endif; ?>
                     </button>
                 </div>
+                <?php endif; ?>
 
                 <!-- Projects Grid -->
                 <?php if (have_posts()) : ?>
@@ -778,6 +781,7 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
             </div>
         </div>
 
+        <?php if ($filtersEnabled) : ?>
         <!-- Mobile Floating Action Button (FAB) inside #archive -->
         <div class="fixed bottom-5 left-1/2 z-40 -translate-x-1/2 lg:hidden">
             <button type="button" data-archive-drawer-open="true" class="flex items-center gap-2.5 rounded-full border border-emerald-400/30 bg-slate-950/95 px-5 py-3.5 text-[13px] font-black text-white shadow-[0_18px_40px_-10px_rgba(0,0,0,0.55)] backdrop-blur-md transition-transform active:scale-95 cursor-pointer whitespace-nowrap">
@@ -933,6 +937,7 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                 </div>
             </div>
         </div>
+        <?php endif; ?>
 
     </section>
 
