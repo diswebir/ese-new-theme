@@ -193,5 +193,15 @@ woo_bug_assert(
     'WOO-17: inquiry-modal.php uses <ol> stepper and dashboard.php filter uses role="group" instead of invalid role="tablist"'
 );
 
+// ---------------------------------------------------------------------------
+// WOO-19: archive-product.php renders mobile drawer categories directly when shop_sidebar_mode === 'hidden'
+// ---------------------------------------------------------------------------
+$archiveProductPhp = file_get_contents($themeDir . '/woocommerce/archive-product.php') ?: '';
+woo_bug_assert(
+    str_contains($archiveProductPhp, "if (\$shopSidebarMode === 'hidden')")
+        && str_contains($archiveProductPhp, '$isActiveMobile = ($isProductCat && $currentTermId === $cat->term_id);'),
+    'WOO-19: archive-product.php renders mobile drawer categories directly when sidebar is hidden'
+);
+
 echo "\n=== Result: {$passed} passed, {$failed} failed ===\n";
 exit($failed > 0 ? 1 : 0);

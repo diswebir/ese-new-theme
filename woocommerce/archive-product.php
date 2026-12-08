@@ -1380,11 +1380,25 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                     <?php if (!empty($allCategories) && !is_wp_error($allCategories)) : ?>
                         <div class="border-t border-slate-100 pt-4">
                             <span class="mb-2 block text-[12px] font-extrabold text-slate-700">دسته‌بندی‌ها</span>
-                            <div class="space-y-1 max-h-60 overflow-y-auto pr-1" data-es-mirror-target="shop-cats">
+                            <div class="space-y-1 max-h-60 overflow-y-auto pr-1"<?php echo ($shopSidebarMode !== 'hidden') ? ' data-es-mirror-target="shop-cats"' : ''; ?>>
                                 <a href="<?php echo esc_url(function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/')); ?>" class="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-bold transition-colors <?php echo (!$isTaxCategory) ? 'border border-emerald-600 bg-emerald-50 text-emerald-800 font-extrabold' : 'text-slate-600 hover:bg-slate-50'; ?>">
                                     <span>همه محصولات</span>
                                     <span class="text-[11px] text-slate-400"><?php echo (int) (wp_count_posts('product')->publish ?? 0); ?></span>
                                 </a>
+                                <?php if ($shopSidebarMode === 'hidden') : ?>
+                                    <?php foreach ($allCategories as $cat) :
+                                        $isActiveMobile = ($isProductCat && $currentTermId === $cat->term_id);
+                                        $catLinkMobile  = get_term_link($cat);
+                                        if (is_wp_error($catLinkMobile)) {
+                                            continue;
+                                        }
+                                    ?>
+                                        <a href="<?php echo esc_url($catLinkMobile); ?>" class="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-bold transition-colors <?php echo $isActiveMobile ? 'border border-emerald-600 bg-emerald-50 text-emerald-800 font-extrabold' : 'text-slate-600 hover:bg-slate-50'; ?>">
+                                            <span><?php echo esc_html($cat->name); ?></span>
+                                            <span class="text-[11px] text-slate-400"><?php echo esc_html($cat->count); ?></span>
+                                        </a>
+                                    <?php endforeach; ?>
+                                <?php endif; ?>
                             </div>
                         </div>
                     <?php endif; ?>
