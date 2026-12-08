@@ -36,5 +36,39 @@ $assertCore(
     'FormHandler::handleInquirySubmit() enforces login and city whenever product_id > 0 or inquiry_source === product_modal'
 );
 
+// -----------------------------------------------------------------------------
+// CORE-02: es_get_client_ip() fail-closed on empty REMOTE_ADDR, right-to-left XFF, gated CF header
+// -----------------------------------------------------------------------------
+unset($_SERVER['REMOTE_ADDR'], $_SERVER['HTTP_CF_CONNECTING_IP'], $_SERVER['HTTP_X_REAL_IP'], $_SERVER['HTTP_X_FORWARDED_FOR']);
+$_SERVER['HTTP_X_FORWARDED_FOR']  = '198.51.100.77';
+$_SERVER['HTTP_CF_CONNECTING_IP'] = '198.51.100.88';
+$assertCore(
+    es_get_client_ip() === '',
+    'CORE-02a',
+    'es_get_client_ip() fails closed when REMOTE_ADDR is empty'
+);
+
+$_SERVER['REMOTE_ADDR']           = '127.0.0.1';
+$_SERVER['HTTP_CF_CONNECTING_IP'] = '198.51.100.88';
+$_SERVER['HTTP_X_FORWARDED_FOR']  = '203.0.113.1, 198.51.100.99, 10.0.0.2';
+$assertCore(
+    es_get_client_ip() === '198.51.100.99',
+    'CORE-02b',
+    'es_get_client_ip() ignores unverified CF-Connecting-IP and reads X-Forwarded-For right-to-left skipping private IPs'
+);
+
+$cfCb = static fn(): bool => true;
+add_filter('es_trust_cloudflare_header', $cfCb);
+$cfResolved = es_get_client_ip();
+if (function_exists('remove_filter')) {
+    remove_filter('es_trust_cloudflare_header', $cfCb);
+}
+$assertCore(
+    $cfResolved === '198.51.100.88',
+    'CORE-02c',
+    'es_get_client_ip() accepts CF-Connecting-IP when es_trust_cloudflare_header filter returns true'
+);
+unset($_SERVER['REMOTE_ADDR'], $_SERVER['HTTP_CF_CONNECTING_IP'], $_SERVER['HTTP_X_REAL_IP'], $_SERVER['HTTP_X_FORWARDED_FOR']);
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);

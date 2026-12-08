@@ -1953,26 +1953,50 @@ if (!function_exists('es_get_client_ip')) {
      * `es_trust_proxy_headers` filter is enabled, preventing header-spoofing rate-limit bypasses.
      */
     function es_get_client_ip(): string {
-        $rawRemote  = isset($_SERVER['REMOTE_ADDR']) ? trim((string) wp_unslash($_SERVER['REMOTE_ADDR'])) : '';
-        $remoteIp   = filter_var($rawRemote, FILTER_VALIDATE_IP) ? $rawRemote : '';
-        $isPrivProx = ($remoteIp === '')
-            || (filter_var($remoteIp, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false);
+        $rawRemote = isset($_SERVER['REMOTE_ADDR']) && is_string($_SERVER['REMOTE_ADDR'])
+            ? trim((string) wp_unslash($_SERVER['REMOTE_ADDR']))
+            : '';
+        $remoteIp  = filter_var($rawRemote, FILTER_VALIDATE_IP) ? $rawRemote : '';
 
-        $defaultTrust = $isPrivProx || (defined('ES_TRUST_PROXY_HEADERS') && ES_TRUST_PROXY_HEADERS);
-        $trustProxy   = function_exists('apply_filters')
+        // Fail closed when REMOTE_ADDR is missing or invalid; never trust proxy headers without a verified peer.
+        if ($remoteIp === '') {
+            return '';
+        }
+
+        $isPrivProx    = (filter_var($remoteIp, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false);
+        $explicitTrust = defined('ES_TRUST_PROXY_HEADERS') && ES_TRUST_PROXY_HEADERS;
+        $defaultTrust  = $isPrivProx || $explicitTrust;
+        $trustProxy    = function_exists('apply_filters')
             ? (bool) apply_filters('es_trust_proxy_headers', $defaultTrust, $remoteIp)
             : $defaultTrust;
 
         if ($trustProxy) {
-            foreach (['HTTP_CF_CONNECTING_IP', 'HTTP_X_REAL_IP', 'HTTP_X_FORWARDED_FOR'] as $header) {
-                if (empty($_SERVER[$header])) {
-                    continue;
+            $trustCloudflare = $explicitTrust || (function_exists('apply_filters')
+                ? (bool) apply_filters('es_trust_cloudflare_header', false, $remoteIp)
+                : false);
+
+            if ($trustCloudflare && !empty($_SERVER['HTTP_CF_CONNECTING_IP']) && is_string($_SERVER['HTTP_CF_CONNECTING_IP'])) {
+                $cfIp = trim((string) wp_unslash($_SERVER['HTTP_CF_CONNECTING_IP']));
+                if (filter_var($cfIp, FILTER_VALIDATE_IP)) {
+                    return $cfIp;
                 }
-                $rawVal = (string) wp_unslash($_SERVER[$header]);
-                $parts  = explode(',', $rawVal);
+            }
+
+            if (!empty($_SERVER['HTTP_X_REAL_IP']) && is_string($_SERVER['HTTP_X_REAL_IP'])) {
+                $realIp = trim((string) wp_unslash($_SERVER['HTTP_X_REAL_IP']));
+                if (filter_var($realIp, FILTER_VALIDATE_IP)) {
+                    return $realIp;
+                }
+            }
+
+            if (!empty($_SERVER['HTTP_X_FORWARDED_FOR']) && is_string($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+                $parts = array_reverse(explode(',', (string) wp_unslash($_SERVER['HTTP_X_FORWARDED_FOR'])));
                 foreach ($parts as $candidate) {
                     $candidate = trim($candidate);
-                    if (filter_var($candidate, FILTER_VALIDATE_IP)) {
+                    if (
+                        filter_var($candidate, FILTER_VALIDATE_IP)
+                        && filter_var($candidate, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false
+                    ) {
                         return $candidate;
                     }
                 }
