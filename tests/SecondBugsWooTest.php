@@ -236,5 +236,14 @@ woo_bug_assert(
     'WOO-22: gallery.php builds unified $galleryItems so thumbnail data-index matches $allProductImgs'
 );
 
+// ---------------------------------------------------------------------------
+// FE-05 (CSS part): woocommerce-custom.css disables es-timeline-pulse under prefers-reduced-motion
+// ---------------------------------------------------------------------------
+$wooCss = file_get_contents($themeDir . '/assets/css/woocommerce-custom.css') ?: '';
+woo_bug_assert(
+    (bool) preg_match('/@media\s*\(\s*prefers-reduced-motion:\s*reduce\s*\)\s*\{[^}]*\.es-order-timeline-step\.active\s+\.relative\s*>\s*span\.relative\s*\{\s*animation:\s*none/s', $wooCss),
+    'FE-05: woocommerce-custom.css disables es-timeline-pulse under prefers-reduced-motion: reduce'
+);
+
 echo "\n=== Result: {$passed} passed, {$failed} failed ===\n";
 exit($failed > 0 ? 1 : 0);

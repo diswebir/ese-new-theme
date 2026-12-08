@@ -374,6 +374,15 @@
     animation: es-timeline-pulse 2s infinite ease-in-out;
 }
 
+@media (prefers-reduced-motion: reduce) {
+    .es-order-timeline-step {
+        transition: none;
+    }
+    .es-order-timeline-step.active .relative > span.relative {
+        animation: none;
+    }
+}
+
 /* Status Badges */
 .es-order-status-badge {
     display: inline-flex;
