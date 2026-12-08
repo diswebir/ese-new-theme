@@ -525,8 +525,8 @@ class MetaManager {
             }
         }
 
-        if (!preg_match('#^https?://#i', $imgUrl)) {
-            $imgUrl = home_url('/' . ltrim($imgUrl, '/'));
+        if ($imgUrl !== '' && !preg_match('#^https?://#i', $imgUrl)) {
+            $imgUrl = function_exists('es_resolve_url') ? es_resolve_url($imgUrl) : home_url('/' . ltrim($imgUrl, '/'));
         }
 
         if ($alt === '') {

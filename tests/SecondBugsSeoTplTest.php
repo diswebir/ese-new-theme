@@ -156,5 +156,17 @@ sb_assert(
     'SEO-05: SchemaManager filters parent=0, type=review, and counts text reviews independently of 10-node cap'
 );
 
+// ---------------------------------------------------------------------------
+// SEO-06: MetaManager & SchemaManager resolve relative URLs and numeric logo_image IDs
+// ---------------------------------------------------------------------------
+$metaSrc = (string) file_get_contents($themeDir . '/inc/SEO/MetaManager.php');
+sb_assert(
+    str_contains($metaSrc, 'es_resolve_url($imgUrl)')
+        && str_contains($schemaSource, 'es_resolve_url($logo)')
+        && str_contains($schemaSource, "es_option('logo_image', '')")
+        && str_contains($schemaSource, 'is_numeric($optLogo)'),
+    'SEO-06: MetaManager and SchemaManager use es_resolve_url() and resolve numeric logo_image IDs'
+);
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);

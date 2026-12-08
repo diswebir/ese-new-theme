@@ -222,7 +222,17 @@ class SchemaManager {
 
         if ($logo === '') {
             $optLogo = function_exists('es_option') ? (string) es_option('logo_image', '') : '';
-            if ($optLogo !== '' && !str_contains($optLogo, 'logo.png') && !str_ends_with(strtolower($optLogo), '.svg')) {
+            if ($optLogo !== '' && is_numeric($optLogo)) {
+                $src = wp_get_attachment_image_src((int) $optLogo, 'full');
+                if (is_array($src) && !empty($src[0])) {
+                    $candidateLogo = (string) $src[0];
+                    if (!str_contains($candidateLogo, 'logo.png') && !str_ends_with(strtolower((string) strtok($candidateLogo, '?')), '.svg')) {
+                        $logo       = $candidateLogo;
+                        $logoWidth  = max(112, (int) ($src[1] ?? 1200));
+                        $logoHeight = max(112, (int) ($src[2] ?? 630));
+                    }
+                }
+            } elseif ($optLogo !== '' && !str_contains($optLogo, 'logo.png') && !str_ends_with(strtolower($optLogo), '.svg')) {
                 $logo = $optLogo;
             }
         }
@@ -233,7 +243,7 @@ class SchemaManager {
         }
 
         if ($logo !== '' && !preg_match('#^https?://#i', $logo)) {
-            $logo = home_url('/' . ltrim($logo, '/'));
+            $logo = function_exists('es_resolve_url') ? es_resolve_url($logo) : home_url('/' . ltrim($logo, '/'));
         }
 
         $sameAs = [];
