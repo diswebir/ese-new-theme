@@ -390,7 +390,7 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
 
         <?php if (!empty($userInquiries)) : ?>
             <div class="flex flex-wrap items-center justify-between gap-3">
-                <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="فیلتر وضعیت استعلام‌ها">
+                <div class="flex flex-wrap items-center gap-2" role="group" aria-label="فیلتر وضعیت استعلام‌ها">
                     <button type="button" data-inq-filter="all" class="rounded-full bg-emerald-700 px-3.5 py-1.5 text-xs font-extrabold text-white cursor-pointer transition-colors">
                         همه (<?php echo esc_html($faNum($inquiryTotalCount)); ?>)
                     </button>

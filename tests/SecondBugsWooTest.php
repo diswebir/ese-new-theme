@@ -175,5 +175,23 @@ foreach (['dashboard.php', 'form-login.php', 'my-account.php', 'navigation.php']
     );
 }
 
+// ---------------------------------------------------------------------------
+// WOO-17: single-product.js tracks currentStep on Enter, and inquiry-modal/dashboard avoid invalid role="tablist"
+// ---------------------------------------------------------------------------
+$singleProdJs = file_get_contents($themeDir . '/assets/js/single-product.js') ?: '';
+$inquiryModalPhp = file_get_contents($themeDir . '/template-parts/product/inquiry-modal.php') ?: '';
+$dashboardPhp = file_get_contents($themeDir . '/woocommerce/myaccount/dashboard.php') ?: '';
+woo_bug_assert(
+    str_contains($singleProdJs, 'let currentStep = 1;')
+        && str_contains($singleProdJs, 'if (currentStep === 1)'),
+    'WOO-17: single-product.js tracks currentStep and advances to step 2 on Enter in step 1'
+);
+woo_bug_assert(
+    !str_contains($inquiryModalPhp, 'role="tablist"')
+        && str_contains($inquiryModalPhp, '<ol class="es-inquiry-stepper')
+        && !str_contains($dashboardPhp, 'role="tablist"'),
+    'WOO-17: inquiry-modal.php uses <ol> stepper and dashboard.php filter uses role="group" instead of invalid role="tablist"'
+);
+
 echo "\n=== Result: {$passed} passed, {$failed} failed ===\n";
 exit($failed > 0 ? 1 : 0);

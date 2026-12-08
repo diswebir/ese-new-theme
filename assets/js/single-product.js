@@ -607,7 +607,10 @@ document.addEventListener('DOMContentLoaded', function() {
             inquiryForm.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
         }
 
+        let currentStep = 1;
+
         function setStep(stepNum) {
+            currentStep = stepNum;
             clearError();
             stepPanes.forEach(pane => {
                 const pStep = parseInt(pane.dataset.inquiryStep, 10);
@@ -694,8 +697,15 @@ document.addEventListener('DOMContentLoaded', function() {
 
         inquiryForm.addEventListener('submit', function(e) {
             e.preventDefault();
+            if (currentStep === 1) {
+                if (validateStep1()) {
+                    setStep(2);
+                }
+                return;
+            }
             if (!validateStep1()) {
                 setStep(1);
+                validateStep1();
                 return;
             }
             if (typeof erfanSanatData === 'undefined' || !erfanSanatData.ajaxUrl) {

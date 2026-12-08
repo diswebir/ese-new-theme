@@ -71,17 +71,17 @@ if ($currentUser instanceof WP_User && $currentUser->ID > 0) {
             </p>
 
             <!-- 2-Step Progress Bar -->
-            <div class="es-inquiry-stepper" role="tablist" aria-label="<?php esc_attr_e('مراحل ثبت استعلام', 'erfansanat'); ?>">
-                <div class="es-inquiry-step-pill is-active" data-step-indicator="1">
+            <ol class="es-inquiry-stepper list-none m-0 p-0" aria-label="<?php esc_attr_e('مراحل ثبت استعلام', 'erfansanat'); ?>">
+                <li class="es-inquiry-step-pill is-active" data-step-indicator="1">
                     <span class="es-inquiry-step-num">۱</span>
                     <span><?php esc_html_e('اطلاعات تماس و شهر', 'erfansanat'); ?></span>
-                </div>
-                <span class="es-inquiry-step-line" aria-hidden="true"></span>
-                <div class="es-inquiry-step-pill" data-step-indicator="2">
+                </li>
+                <li class="es-inquiry-step-line" aria-hidden="true"></li>
+                <li class="es-inquiry-step-pill" data-step-indicator="2">
                     <span class="es-inquiry-step-num">۲</span>
                     <span><?php esc_html_e('جزئیات پروژه و ارسال', 'erfansanat'); ?></span>
-                </div>
-            </div>
+                </li>
+            </ol>
         </div>
 
         <!-- Form Body -->
