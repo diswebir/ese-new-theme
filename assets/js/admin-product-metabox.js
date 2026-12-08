@@ -804,6 +804,9 @@
 							decorateRow(node);
 						}
 					});
+					if (record.removedNodes && record.removedNodes.length > 0) {
+						refreshRows(host);
+					}
 				});
 			});
 

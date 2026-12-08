@@ -213,6 +213,15 @@ $assert(
     'ADM-12: MobileMenuWalker falls back to standard link when mobile accordion body is empty'
 );
 
+// ---------------------------------------------------------------------------
+// ADM-13: admin-product-metabox.js refreshes row indices/buttons on removedNodes
+// ---------------------------------------------------------------------------
+$pmbJsLatest = (string) file_get_contents(__DIR__ . '/../assets/js/admin-product-metabox.js');
+$assert(
+    str_contains($pmbJsLatest, 'record.removedNodes') && str_contains($pmbJsLatest, 'refreshRows(host)'),
+    'ADM-13: admin-product-metabox.js calls refreshRows(host) when repeater rows are removed'
+);
+
 echo "\nTotal: {$passed} passed, " . count($failures) . " failed.\n";
 if (!empty($failures)) {
     exit(1);
