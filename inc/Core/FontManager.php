@@ -684,7 +684,7 @@ class FontManager {
 
         $defaults = \ErfanSanat\Theme\Admin\OptionsSchema::getDefaults();
         foreach ($defaults as $key => $default) {
-            if (!str_ends_with((string) $key, '_font_family')) {
+            if ($key !== 'font_family' && !str_ends_with((string) $key, '_font_family')) {
                 continue;
             }
 

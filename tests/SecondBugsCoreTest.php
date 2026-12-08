@@ -184,5 +184,15 @@ $assertCore(
     'FontManager::sanitizeCustomFonts() preserves valid unicode_range for @font-face subsetting'
 );
 
+// -----------------------------------------------------------------------------
+// CORE-11: FontManager::resetDeletedFontReferences() includes root font_family key
+// -----------------------------------------------------------------------------
+$fontManagerSrc = file_get_contents($rootDir . '/inc/Core/FontManager.php') ?: '';
+$assertCore(
+    str_contains($fontManagerSrc, "\$key !== 'font_family' && !str_ends_with((string) \$key, '_font_family')"),
+    'CORE-11',
+    'FontManager::resetDeletedFontReferences() resets primary font_family key in addition to *_font_family keys'
+);
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);
