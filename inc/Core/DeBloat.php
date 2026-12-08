@@ -166,31 +166,54 @@ class DeBloat {
     }
 
     /**
-     * True when another enqueued/registered style or script depends on dashicons,
-     * so removing it would break a plugin's icons (PLG-03).
+     * True when an actively enqueued style or script (or its recursive dependencies)
+     * depends on dashicons, so removing it would break a plugin's icons (PLG-03).
      */
     protected function dashiconsInUse(): bool {
-        if (!function_exists('wp_styles') || !function_exists('wp_scripts')) {
+        $styles  = function_exists('wp_styles') ? wp_styles() : null;
+        $scripts = function_exists('wp_scripts') ? wp_scripts() : null;
+
+        return $this->queueDependsOnDashicons(is_object($styles) ? $styles : null)
+            || $this->queueDependsOnDashicons(is_object($scripts) ? $scripts : null);
+    }
+
+    /**
+     * Traverse active queue handles and their recursive dependencies to detect dashicons usage.
+     */
+    private function queueDependsOnDashicons(?object $dependencies): bool {
+        if (!is_object($dependencies) || empty($dependencies->queue) || !is_array($dependencies->queue)) {
             return false;
         }
 
-        $styles = wp_styles();
-        foreach ((array) ($styles->registered ?? []) as $handle => $style) {
-            if ($handle === 'dashicons') {
-                continue;
-            }
-            if (in_array('dashicons', (array) ($style->deps ?? []), true)) {
-                return true;
+        $registered = is_array($dependencies->registered ?? null) ? $dependencies->registered : [];
+        $visited    = [];
+        $stack      = [];
+
+        foreach ($dependencies->queue as $queuedHandle) {
+            if (is_string($queuedHandle) && $queuedHandle !== '' && $queuedHandle !== 'dashicons') {
+                $stack[] = $queuedHandle;
             }
         }
 
-        $scripts = wp_scripts();
-        foreach ((array) ($scripts->registered ?? []) as $handle => $script) {
-            if ($handle === 'dashicons') {
+        while (!empty($stack)) {
+            $handle = array_pop($stack);
+            if (isset($visited[$handle])) {
                 continue;
             }
-            if (in_array('dashicons', (array) ($script->deps ?? []), true)) {
-                return true;
+            $visited[$handle] = true;
+
+            $item = $registered[$handle] ?? null;
+            if (!is_object($item) || empty($item->deps) || !is_array($item->deps)) {
+                continue;
+            }
+
+            foreach ($item->deps as $dep) {
+                if ($dep === 'dashicons') {
+                    return true;
+                }
+                if (is_string($dep) && $dep !== '' && !isset($visited[$dep])) {
+                    $stack[] = $dep;
+                }
             }
         }
 

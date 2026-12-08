@@ -148,5 +148,17 @@ $assertCore(
     'ThemeUpdater::handlePrivatePackageDownload() and normalizeSourceDirectory() handle null $package and WP_Error $source without TypeError'
 );
 
+// -----------------------------------------------------------------------------
+// CORE-09: DeBloat::dashiconsInUse() inspects active queue + recursive deps, not all registered
+// -----------------------------------------------------------------------------
+$debloatSrc = file_get_contents($rootDir . '/inc/Core/DeBloat.php') ?: '';
+$assertCore(
+    str_contains($debloatSrc, 'queueDependsOnDashicons(')
+    && str_contains($debloatSrc, '$dependencies->queue')
+    && !str_contains($debloatSrc, '$styles->registered ?? []'),
+    'CORE-09',
+    'DeBloat::dashiconsInUse() checks active queue handles and recursive dependencies instead of all registered styles/scripts'
+);
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);
