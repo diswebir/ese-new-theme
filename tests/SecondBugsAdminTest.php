@@ -88,6 +88,16 @@ $assert(
     'ADM-03: All 9 HTML-allowed fields preserve <span>/<strong> and strip <script>'
 );
 
+// ---------------------------------------------------------------------------
+// ADM-04: Elementor::filterBodyClasses ignores elementor_canvas on protected managed pages
+// ---------------------------------------------------------------------------
+$elementorPhp = (string) file_get_contents(__DIR__ . '/../inc/Integrations/Elementor.php');
+$assert(
+    str_contains($elementorPhp, "es_is_on('elementor_protect_managed_pages', true)")
+    && preg_match('/function\s+filterBodyClasses\b.*?getManagedPageContext\(\)/s', $elementorPhp) === 1,
+    'ADM-04: Elementor::filterBodyClasses checks getManagedPageContext() when elementor_protect_managed_pages is enabled'
+);
+
 echo "\nTotal: {$passed} passed, " . count($failures) . " failed.\n";
 if (!empty($failures)) {
     exit(1);

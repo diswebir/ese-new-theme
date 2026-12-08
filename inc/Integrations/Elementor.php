@@ -120,7 +120,13 @@ class Elementor {
      * @return array<int, string>
      */
     public function filterBodyClasses(array $classes): array {
-        $isCanvas    = function_exists('is_page_template') && is_page_template('elementor_canvas');
+        $isCanvas = function_exists('is_page_template') && is_page_template('elementor_canvas');
+        if ($isCanvas && (!function_exists('es_is_on') || es_is_on('elementor_protect_managed_pages', true))) {
+            $ctx = $this->getManagedPageContext();
+            if (!empty($ctx['managed'])) {
+                $isCanvas = false;
+            }
+        }
         $baseClasses = ['bg-[#f6f8f7]', 'text-[#1e293b]', 'antialiased'];
 
         if ($isCanvas) {
