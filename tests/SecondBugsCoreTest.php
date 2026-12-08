@@ -194,5 +194,17 @@ $assertCore(
     'FontManager::resetDeletedFontReferences() resets primary font_family key in addition to *_font_family keys'
 );
 
+// -----------------------------------------------------------------------------
+// CORE-12: FontManager stages uploaded font files to .tmp before replacing live files
+// -----------------------------------------------------------------------------
+$fontManagerSrc = file_get_contents($rootDir . '/inc/Core/FontManager.php') ?: '';
+$assertCore(
+    str_contains($fontManagerSrc, "\$stagePath    = \$destPath . '.tmp';")
+    && str_contains($fontManagerSrc, '@rename($stage, $dest)')
+    && str_contains($fontManagerSrc, '@unlink($stage)'),
+    'CORE-12',
+    'FontManager stages uploaded font weights to .tmp and only promotes them on full validation success'
+);
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);

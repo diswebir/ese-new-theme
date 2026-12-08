@@ -413,18 +413,19 @@ class FontManager {
             }
         }
 
-        $savedFiles = [];
-        $errors     = [];
+        $savedFiles  = [];
+        $stagedMoves = [];
+        $errors      = [];
 
         if ($mode === 'variable') {
-            $savedGroup = self::processUploadedWeightGroup('variable', $files, $fontDir, $slug, $errors);
+            $savedGroup = self::processUploadedWeightGroup('variable', $files, $fontDir, $slug, $errors, $stagedMoves);
             if (!empty($savedGroup)) {
                 $savedFiles['variable'] = $savedGroup;
             }
         } else {
             foreach (array_keys(self::STATIC_WEIGHTS) as $weight) {
                 $weightKey  = (string) $weight;
-                $savedGroup = self::processUploadedWeightGroup($weightKey, $files, $fontDir, $slug, $errors);
+                $savedGroup = self::processUploadedWeightGroup($weightKey, $files, $fontDir, $slug, $errors, $stagedMoves);
                 if (!empty($savedGroup)) {
                     $savedFiles[$weightKey] = $savedGroup;
                 }
@@ -432,19 +433,11 @@ class FontManager {
         }
 
         if (!empty($errors)) {
-            // Roll back every file moved by this upload request; a partially
-            // failed multi-format upload must not leave orphaned files (FNT-02).
-            foreach ($savedFiles as $formats) {
-                foreach ((array) $formats as $relativePath) {
-                    $portable = self::toPortableFontPath((string) $relativePath);
-                    if (str_starts_with($portable, 'uploads/ese-fonts/' . $slug . '/')) {
-                        $uploadDir = wp_upload_dir();
-                        $root      = realpath(rtrim((string) ($uploadDir['basedir'] ?? ''), '/\\') . '/ese-fonts');
-                        $target    = $root !== false ? realpath($root . '/' . $slug . '/' . basename($portable)) : false;
-                        if ($target !== false && str_starts_with($target, $root . DIRECTORY_SEPARATOR) && is_file($target)) {
-                            @unlink($target);
-                        }
-                    }
+            // Discard only staged .tmp files so existing live font files on disk remain intact.
+            foreach ($stagedMoves as $move) {
+                $stage = (string) ($move['stage'] ?? '');
+                if ($stage !== '' && is_file($stage)) {
+                    @unlink($stage);
                 }
             }
 
@@ -455,10 +448,34 @@ class FontManager {
         }
 
         if (empty($savedFiles)) {
+            foreach ($stagedMoves as $move) {
+                $stage = (string) ($move['stage'] ?? '');
+                if ($stage !== '' && is_file($stage)) {
+                    @unlink($stage);
+                }
+            }
+
             return [
                 'success' => false,
                 'message' => 'حداقل یک فایل فونت معتبر (woff2، woff یا ttf) انتخاب کنید.',
             ];
+        }
+
+        foreach ($stagedMoves as $move) {
+            $stage = (string) ($move['stage'] ?? '');
+            $dest  = (string) ($move['dest'] ?? '');
+            if ($stage === '' || $dest === '' || !@rename($stage, $dest)) {
+                foreach ($stagedMoves as $cleanupMove) {
+                    $cleanupStage = (string) ($cleanupMove['stage'] ?? '');
+                    if ($cleanupStage !== '' && is_file($cleanupStage)) {
+                        @unlink($cleanupStage);
+                    }
+                }
+                return [
+                    'success' => false,
+                    'message' => 'انتقال نهایی فایل فونت به پوشه مقصد ناموفق بود.',
+                ];
+            }
         }
 
         $existingFonts = self::getCustomFonts();
@@ -532,10 +549,11 @@ class FontManager {
      * Process uploaded font files for a single weight slot ('variable' or '100'..'900').
      *
      * @param string               $weightSlot
-     * @param array<string, mixed> $files
-     * @param string               $fontDir
-     * @param string               $slug
-     * @param array<int, string>   $errors
+     * @param array<string, mixed>              $files
+     * @param string                            $fontDir
+     * @param string                            $slug
+     * @param array<int, string>                $errors
+     * @param array<int, array<string, string>> $stagedMoves
      * @return array<string, string>
      */
     protected static function processUploadedWeightGroup(
@@ -543,7 +561,8 @@ class FontManager {
         array $files,
         string $fontDir,
         string $slug,
-        array &$errors
+        array &$errors,
+        array &$stagedMoves = []
     ): array {
         $saved = [];
 
@@ -577,17 +596,22 @@ class FontManager {
 
             $destFilename = $slug . '-' . $weightSlot . '.' . $ext;
             $destPath     = $fontDir . '/' . $destFilename;
+            $stagePath    = $destPath . '.tmp';
 
             $moved = is_uploaded_file($tmpName)
-                ? @move_uploaded_file($tmpName, $destPath)
-                : @copy($tmpName, $destPath);
+                ? @move_uploaded_file($tmpName, $stagePath)
+                : @copy($tmpName, $stagePath);
 
-            if (!$moved || !file_exists($destPath)) {
+            if (!$moved || !file_exists($stagePath)) {
                 $errors[] = sprintf('ذخیره فایل «%s» در پوشه قالب ناموفق بود.', esc_html($destFilename));
                 continue;
             }
 
-            $saved[$ext] = 'uploads/ese-fonts/' . $slug . '/' . $destFilename;
+            $stagedMoves[] = [
+                'stage' => $stagePath,
+                'dest'  => $destPath,
+            ];
+            $saved[$ext]   = 'uploads/ese-fonts/' . $slug . '/' . $destFilename;
         }
 
         return $saved;
