@@ -363,6 +363,7 @@
 
 						var data = attachment.toJSON();
 						input.value = data.url || '';
+						input.dispatchEvent(new Event('input', { bubbles: true }));
 						setStatus(input.value !== '');
 					});
 
@@ -374,6 +375,7 @@
 				clear.addEventListener('click', function (event) {
 					event.preventDefault();
 					input.value = '';
+					input.dispatchEvent(new Event('input', { bubbles: true }));
 					setStatus(false);
 					input.focus();
 				});

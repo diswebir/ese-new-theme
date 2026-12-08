@@ -222,6 +222,15 @@ $assert(
     'ADM-13: admin-product-metabox.js calls refreshRows(host) when repeater rows are removed'
 );
 
+// ---------------------------------------------------------------------------
+// ADM-14: admin-product-metabox.js dispatches input event on media select/clear
+// ---------------------------------------------------------------------------
+$pmbJs14 = (string) file_get_contents(__DIR__ . '/../assets/js/admin-product-metabox.js');
+$assert(
+    substr_count($pmbJs14, "input.dispatchEvent(new Event('input', { bubbles: true }))") >= 2,
+    'ADM-14: admin-product-metabox.js dispatches bubbling input event on media select and clear'
+);
+
 echo "\nTotal: {$passed} passed, " . count($failures) . " failed.\n";
 if (!empty($failures)) {
     exit(1);
