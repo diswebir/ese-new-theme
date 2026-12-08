@@ -109,6 +109,19 @@
     }
   }
 
+  function parseJsonResponse(res) {
+    if (!res.ok) {
+      throw new Error("HTTP " + res.status);
+    }
+    var ct = res.headers && typeof res.headers.get === "function"
+      ? (res.headers.get("content-type") || "")
+      : "";
+    if (ct && ct.toLowerCase().indexOf("json") === -1) {
+      throw new Error("Unexpected content-type: " + ct);
+    }
+    return res.json();
+  }
+
   var closeMobileDrawer = null;
 
   /* ───────────────────────────────────────────────
@@ -2439,9 +2452,7 @@
         body: params.toString(),
         signal: searchAbortCtrl ? searchAbortCtrl.signal : undefined
       })
-      .then(function (res) {
-        return res.json();
-      })
+      .then(parseJsonResponse)
       .then(function (data) {
         if (data && data.success && data.data) {
           renderLiveSearchResults(data.data, queryTerm);
@@ -2536,13 +2547,18 @@
       for (var selector in fragments) {
         if (!Object.prototype.hasOwnProperty.call(fragments, selector)) continue;
         var html = fragments[selector];
+        if (typeof html !== "string") continue;
         var targets = document.querySelectorAll(selector);
         for (var t = 0; t < targets.length; t++) {
           var el = targets[t];
           var temp = document.createElement("div");
           temp.innerHTML = html;
-          if (temp.firstElementChild) {
-            el.replaceWith(temp.firstElementChild);
+          if (temp.children.length > 0) {
+            var frag = document.createDocumentFragment();
+            while (temp.firstChild) {
+              frag.appendChild(temp.firstChild);
+            }
+            el.replaceWith(frag);
           }
         }
       }
@@ -2586,7 +2602,7 @@
         body: formData,
         credentials: "same-origin",
       })
-        .then(function (res) { return res.json(); })
+        .then(parseJsonResponse)
         .then(function (data) {
           if (data && data.success && data.data && data.data.fragments) {
             applyCartFragments(data.data.fragments);
@@ -2604,6 +2620,7 @@
         })
         .catch(function (err) {
           console.error("Cart quantity update error:", err);
+          setCartModalError("خطا در به‌روزرسانی تعداد محصول. لطفاً دوباره تلاش کنید.");
         })
         .finally(function () {
           if (row) row.classList.remove("opacity-50", "pointer-events-none");
@@ -2612,6 +2629,7 @@
 
     function removeCartItem(cartItemKey, row) {
       if (!cartItemKey) return;
+      setCartModalError("");
       if (row) row.classList.add("opacity-50", "pointer-events-none");
 
       var formData = new FormData();
@@ -2624,17 +2642,25 @@
         body: formData,
         credentials: "same-origin",
       })
-        .then(function (res) { return res.json(); })
+        .then(parseJsonResponse)
         .then(function (data) {
           if (data && data.success && data.data && data.data.fragments) {
             applyCartFragments(data.data.fragments);
             if (window.jQuery) {
               window.jQuery(document.body).trigger("wc_fragment_refresh");
             }
+          } else if (data && !data.success) {
+            if (data.data && data.data.fragments) {
+              applyCartFragments(data.data.fragments);
+            }
+            setCartModalError(
+              (data.data && data.data.message) || "خطا در حذف محصول از سبد خرید."
+            );
           }
         })
         .catch(function (err) {
           console.error("Cart item remove error:", err);
+          setCartModalError("خطا در حذف محصول از سبد خرید. لطفاً دوباره تلاش کنید.");
         })
         .finally(function () {
           if (row) row.classList.remove("opacity-50", "pointer-events-none");
@@ -2651,7 +2677,7 @@
         body: formData,
         credentials: "same-origin",
       })
-        .then(function (res) { return res.json(); })
+        .then(parseJsonResponse)
         .then(function (data) {
           if (data && data.success && data.data && data.data.fragments) {
             applyCartFragments(data.data.fragments);
