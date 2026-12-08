@@ -301,6 +301,17 @@ class ThemeOptions {
      * Output dynamic CSS design tokens, typography, and smooth scroll rules in frontend <head>.
      */
     public function outputFrontendThemeVars(): void {
+        $elementorActive = function_exists('es_is_elementor_active') && es_is_elementor_active();
+        $cacheKey        = 'es_theme_tokens_css_v2_' . ($elementorActive ? 'el1' : 'el0');
+
+        if (function_exists('get_transient')) {
+            $cached = get_transient($cacheKey);
+            if (is_string($cached) && $cached !== '') {
+                echo "\n<style id=\"ese-theme-tokens\">" . $cached . "</style>\n";
+                return;
+            }
+        }
+
         $preset = (string) es_opt('color_preset', 'erfan-emerald');
         $presets = [
             'erfan-emerald' => [
@@ -418,7 +429,6 @@ class ThemeOptions {
             $css .= \ErfanSanat\Theme\Core\FontManager::buildFrontendTypographyCss();
         }
 
-        $elementorActive     = function_exists('es_is_elementor_active') && es_is_elementor_active();
         $preserveThemeStyles = function_exists('es_is_on') ? es_is_on('elementor_preserve_theme_styles', true) : true;
         if ($elementorActive && !$preserveThemeStyles) {
             $css .= "body:not(.elementor-template-canvas):not([class*=\"elementor-kit-\"]) { color: {$textPrimary}; background-color: {$bodyBg}; }\n";
@@ -437,22 +447,25 @@ class ThemeOptions {
             $css .= "[data-es-ambient-blobs=\"true\"] { display: none !important; }\n";
         }
 
-        // #70 + ADM-04: one fixed cache key, invalidated on save. A content-hash
-        // key created a new transient on every change, never cleaned the old
-        // ones, and still paid the generation cost on every request.
+        // #70 + ADM-10: one fixed cache key per Elementor state, checked before CSS build and invalidated on save.
         $minifiedCss = trim((string) preg_replace('/\s+/', ' ', str_replace(["\r", "\n"], ' ', $css)));
 
-        if (function_exists('get_transient') && function_exists('set_transient')) {
-            $cacheKey = 'es_theme_tokens_css_v2';
-            $cached   = get_transient($cacheKey);
-            if (is_string($cached) && $cached !== '') {
-                $minifiedCss = $cached;
-            } else {
-                set_transient($cacheKey, $minifiedCss, DAY_IN_SECONDS);
-            }
+        if (function_exists('set_transient')) {
+            set_transient($cacheKey, $minifiedCss, DAY_IN_SECONDS);
         }
 
         echo "\n<style id=\"ese-theme-tokens\">" . $minifiedCss . "</style>\n";
+    }
+
+    /**
+     * Invalidate cached frontend theme tokens CSS transients.
+     */
+    private static function clearThemeTokensCache(): void {
+        if (function_exists('delete_transient')) {
+            delete_transient('es_theme_tokens_css_v2');
+            delete_transient('es_theme_tokens_css_v2_el0');
+            delete_transient('es_theme_tokens_css_v2_el1');
+        }
     }
 
     /**
@@ -810,6 +823,7 @@ class ThemeOptions {
         $cleanOptions = $this->sanitizeOptionsBySchema($rawOptions, $existing);
         $merged       = array_merge($existing, $cleanOptions);
         update_option(self::OPTION_NAME, $merged);
+        self::clearThemeTokensCache();
 
         if (function_exists('es_clear_options_cache')) {
             es_clear_options_cache();
@@ -911,6 +925,7 @@ class ThemeOptions {
 
         $defaults = array_merge(OptionsSchema::getDefaults(), self::getElementorCompatDefaults());
         update_option(self::OPTION_NAME, $defaults);
+        self::clearThemeTokensCache();
 
         if (function_exists('es_clear_options_cache')) {
             es_clear_options_cache();
@@ -993,6 +1008,7 @@ class ThemeOptions {
 
         $merged = array_merge($existing, $sanitized);
         update_option(self::OPTION_NAME, $merged);
+        self::clearThemeTokensCache();
 
         if (function_exists('es_clear_options_cache')) {
             es_clear_options_cache();

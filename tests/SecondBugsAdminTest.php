@@ -155,6 +155,21 @@ $assert(
     'ADM-09: TaxonomyMetaboxes syncs #product_cat_thumbnail_id in JS and deletes thumbnail_id when dirty'
 );
 
+// ---------------------------------------------------------------------------
+// ADM-10: ThemeOptions::outputFrontendThemeVars() checks transient first & keys by Elementor state
+// ---------------------------------------------------------------------------
+set_transient('es_theme_tokens_css_v2_el0', '.cached-el0{color:red}', DAY_IN_SECONDS);
+ob_start();
+$themeOpts->outputFrontendThemeVars();
+$cachedOut = (string) ob_get_clean();
+delete_transient('es_theme_tokens_css_v2_el0');
+
+$assert(
+    str_contains($cachedOut, '.cached-el0{color:red}')
+    && !str_contains($cachedOut, ':root'),
+    'ADM-10: outputFrontendThemeVars() returns cached transient CSS early without rebuilding tokens'
+);
+
 echo "\nTotal: {$passed} passed, " . count($failures) . " failed.\n";
 if (!empty($failures)) {
     exit(1);
