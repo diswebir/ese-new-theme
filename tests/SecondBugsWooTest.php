@@ -153,5 +153,16 @@ woo_bug_assert(
     'WOO-12: .woocommerce-MyAccount-content CSS does not force padding !important'
 );
 
+// ---------------------------------------------------------------------------
+// WOO-14: form-edit-address.php renders edit header only inside else branch
+// ---------------------------------------------------------------------------
+$editAddrPhp = file_get_contents($themeDir . '/woocommerce/myaccount/form-edit-address.php') ?: '';
+$elsePos = strpos($editAddrPhp, '<?php else : ?>');
+$titlePos = strpos($editAddrPhp, '<?php echo esc_html($page_title); ?>');
+woo_bug_assert(
+    $elsePos !== false && $titlePos !== false && $titlePos > $elsePos,
+    'WOO-14: form-edit-address.php renders edit header only inside the else (!$load_address) branch'
+);
+
 echo "\n=== Result: {$passed} passed, {$failed} failed ===\n";
 exit($failed > 0 ? 1 : 0);
