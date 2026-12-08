@@ -275,8 +275,19 @@ class ShopManager {
      * @return bool
      */
     public static function filterIsPurchasable(bool $purchasable, $product): bool {
+        if (!$purchasable) {
+            return false;
+        }
         if (function_exists('es_is_on') && es_is_on('shop_catalog_mode', false)) {
             return false;
+        }
+        if (is_object($product) && class_exists('\ErfanSanat\Theme\Admin\ProductMetaboxes')) {
+            $productId = (method_exists($product, 'get_parent_id') && (int) $product->get_parent_id() > 0)
+                ? (int) $product->get_parent_id()
+                : (method_exists($product, 'get_id') ? (int) $product->get_id() : 0);
+            if ($productId > 0 && \ErfanSanat\Theme\Admin\ProductMetaboxes::saleMode($productId) === 'false') {
+                return false;
+            }
         }
         return $purchasable;
     }

@@ -80,5 +80,15 @@ woo_bug_assert(
     'WOO-05: woocommerce-custom.css @media print targets body.woocommerce-view-order and .es-view-order'
 );
 
+// ---------------------------------------------------------------------------
+// WOO-06: ShopManager::filterIsPurchasable checks ProductMetaboxes::saleMode() === 'false'
+// ---------------------------------------------------------------------------
+$shopMgrPhp = file_get_contents($themeDir . '/inc/WooCommerce/ShopManager.php') ?: '';
+woo_bug_assert(
+    str_contains($shopMgrPhp, "ProductMetaboxes::saleMode(")
+        && str_contains($shopMgrPhp, "=== 'false'"),
+    'WOO-06: ShopManager::filterIsPurchasable blocks inquiry-only products (true_sale = false)'
+);
+
 echo "\n=== Result: {$passed} passed, {$failed} failed ===\n";
 exit($failed > 0 ? 1 : 0);
