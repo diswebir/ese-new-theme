@@ -414,11 +414,12 @@ class FieldRenderer {
             echo '<span class="es-sortable__label">' . esc_html($choices[$slug]) . '</span>';
             echo '</div>';
 
+            echo '<div class="es-sortable__right">';
+            echo '<button type="button" class="es-sortable__move es-sortable__move--up" aria-label="' . esc_attr(self::tr('انتقال به بالا')) . '" title="' . esc_attr(self::tr('انتقال به بالا')) . '">↑</button>';
+            echo '<button type="button" class="es-sortable__move es-sortable__move--down" aria-label="' . esc_attr(self::tr('انتقال به پایین')) . '" title="' . esc_attr(self::tr('انتقال به پایین')) . '">↓</button>';
+
             if ($toggleKey) {
                 $toggleName = $prefix . '[' . $toggleKey . ']';
-                echo '<div class="es-sortable__right">';
-                echo '<button type="button" class="es-sortable__move es-sortable__move--up" aria-label="' . esc_attr(self::tr('انتقال به بالا')) . '" title="' . esc_attr(self::tr('انتقال به بالا')) . '">↑</button>';
-                echo '<button type="button" class="es-sortable__move es-sortable__move--down" aria-label="' . esc_attr(self::tr('انتقال به پایین')) . '" title="' . esc_attr(self::tr('انتقال به پایین')) . '">↓</button>';
                 printf(
                     '<label class="es-switch es-switch--sm" title="' . esc_attr( self::tr( 'فعال یا غیرفعال کردن سکشن' ) ) . '"><input type="hidden" name="%s" value="0" /><input type="checkbox" name="%s" value="1" %s class="es-switch__input es-sortable__toggle" data-toggle-key="%s" /><span class="es-switch__track"><span class="es-switch__dot"></span></span></label>',
                     esc_attr($toggleName),
@@ -426,8 +427,9 @@ class FieldRenderer {
                     $enabled ? 'checked="checked"' : '',
                     esc_attr($toggleKey)
                 );
-                echo '</div>';
             }
+
+            echo '</div>';
 
             echo '</li>';
         }

@@ -243,6 +243,18 @@ $assert(
     'ADM-15: admin-options.js resolves relative theme paths via esAdminOptionsData.themeUri and skips unchanged blur'
 );
 
+// ---------------------------------------------------------------------------
+// ADM-16: FieldRenderer renders keyboard move buttons for sortable items without a toggle
+// ---------------------------------------------------------------------------
+$headerOrderDef = $schemaFlat['header_actions_order'] ?? [];
+ob_start();
+\ErfanSanat\Theme\Admin\FieldRenderer::renderSortable('header_actions_order', $headerOrderDef, 'phone,cart,search,account,cta');
+$sortableHtml = (string) ob_get_clean();
+$assert(
+    preg_match('/<li[^>]*data-slug="phone"[^>]*>.*?es-sortable__move--up.*?es-sortable__move--down.*?<\/li>/s', $sortableHtml) === 1,
+    'ADM-16: FieldRenderer renders up/down keyboard move buttons for phone item in header_actions_order'
+);
+
 echo "\nTotal: {$passed} passed, " . count($failures) . " failed.\n";
 if (!empty($failures)) {
     exit(1);
