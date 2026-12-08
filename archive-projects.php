@@ -60,7 +60,8 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
 
 <main id="main-content" class="min-h-screen bg-slate-50/50">
 
-    <?php if (!function_exists('es_is_on') || es_is_on('arc_prj_hero_enabled', true)) :
+    <?php $showPrjHero = !function_exists('es_is_on') || es_is_on('arc_prj_hero_enabled', true); ?>
+    <?php if ($showPrjHero) :
         $prjCountFa        = function_exists('es_fa_num') ? es_fa_num((string) (int) $totalProjectsCount) : (string) (int) $totalProjectsCount;
         $prjContactPhone   = function_exists('es_opt') ? (es_opt('phone_factory', '') ?: '031-91091011') : '031-91091011';
         $prjPhoneForTel    = preg_replace('/\([^)]*\)/u', '', (string) $prjContactPhone);
@@ -600,9 +601,15 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                 </div>
                 <?php endif; ?>
 
+                <?php if (!$showPrjHero) : ?>
+                    <h1 class="mb-6 text-2xl font-extrabold text-slate-900"><?php echo esc_html($pageTitle); ?></h1>
+                <?php endif; ?>
+
                 <!-- Projects Grid -->
                 <?php if (have_posts()) : ?>
-                    <h2 class="sr-only"><?php esc_html_e('فهرست پروژه‌های اجراشده', 'erfansanat'); ?></h2>
+                    <?php if ($showPrjHero) : ?>
+                        <h2 class="sr-only"><?php esc_html_e('فهرست پروژه‌های اجراشده', 'erfansanat'); ?></h2>
+                    <?php endif; ?>
                     <div class="grid gap-6 sm:grid-cols-2 <?php echo esc_attr($gridColsClass); ?>">
                         <?php
                         $projArchiveStyle = function_exists('es_resolve_card_style')

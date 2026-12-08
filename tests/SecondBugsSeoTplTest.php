@@ -253,5 +253,16 @@ sb_assert(
     'TPL-09: Home/About/FAQ/Licenses sections use es_resolve_url() preserving tel:/mailto: and relative assets'
 );
 
+// ---------------------------------------------------------------------------
+// SEO-07: archive-projects.php renders fallback <h1> when hero is disabled
+// ---------------------------------------------------------------------------
+$archivePrjSrc = (string) file_get_contents($themeDir . '/archive-projects.php');
+sb_assert(
+    str_contains($archivePrjSrc, '$showPrjHero')
+        && str_contains($archivePrjSrc, 'if (!$showPrjHero)')
+        && str_contains($archivePrjSrc, '<h1 '),
+    'SEO-07: archive-projects.php renders a fallback <h1> when arc_prj_hero_enabled is disabled'
+);
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);
