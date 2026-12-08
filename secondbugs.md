@@ -537,6 +537,7 @@
 
 ### WOO-01 — ازکارافتادن دکمه «بروزرسانی سبد خرید» و حذف ایجکسی آیتم در `/cart/`
 - **شدت:** Critical
+- **وضعیت:** ✅ رفع شد — کامیت `4f9b10b` — کلاس‌های استاندارد `woocommerce-cart-form__contents`، `woocommerce-cart-form__cart-item` + فیلتر `woocommerce_cart_item_class` و رپر `.product-remove` به `cart.php` اضافه شدند.
 - **وضعیت:** 🔄 در صف رفع فوری (موج فعلی)
 - **مسیر:** [cart.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/cart/cart.php#L65-L149) و [line 170](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/cart/cart.php#L170)
 - **شواهد:**
@@ -550,6 +551,7 @@
 
 ### WOO-02 — خطای Fatal روی ووکامرس زیر ۱۱.۲ به علت فراخوانی بدون گارد `get_item_product_name()`
 - **شدت:** Critical
+- **وضعیت:** ✅ رفع شد — کامیت `08e0450` — فراخوانی `WC()->cart->get_item_product_name()` با `method_exists()` و fallback به `$_product->get_name()` محافظت شد.
 - **وضعیت:** 🔄 در صف رفع فوری (موج فعلی)
 - **مسیر:** [cart.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/cart/cart.php#L75)
 - **شواهد:** `$cartItemName = WC()->cart->get_item_product_name($cartItem, $_product);` بدون بررسی `method_exists()`.
@@ -560,6 +562,7 @@
 
 ### WOO-03 — رندر دوگانه و ناهمگام‌شدن خلاصه صورت‌حساب در `/cart/`
 - **شدت:** High
+- **وضعیت:** ❓ نیاز به تصمیم کاربر — کارت خلاصه سفارشی کناری حفظ شود (و بلوک استاندارد `.cart_totals` حذف/جایگزین شود) یا بلوک استاندارد ووکامرس جایگزین کارت سفارشی شود؟
 - **وضعیت:** 🔄 در صف رفع فوری (موج فعلی)
 - **مسیر:** [cart.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/cart/cart.php#L182-L234)
 - **شواهد:** خطوط `182-216` کارت خلاصه سفارشی (بدون حمل‌ونقل، مالیات و کارمزد) را چاپ می‌کنند و خط `232` دوباره `do_action('woocommerce_cart_collaterals')` (شامل `.cart_totals`) را صدا می‌زند.
@@ -570,6 +573,7 @@
 
 ### WOO-04 — نمایش‌نیافتن یادداشت‌های مشتری و تاریخ آن‌ها در جزئیات سفارش (`view-order.php`)
 - **شدت:** High
+- **وضعیت:** ✅ رفع شد — کامیت `575c176` — خواندن ویژگی‌های `WP_Comment` (`comment_content` و `comment_date` با فرمت `date_i18n`) اصلاح شد.
 - **وضعیت:** 🔄 در صف رفع فوری (موج فعلی)
 - **مسیر:** [view-order.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/myaccount/view-order.php#L41) و [lines 182-191](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/myaccount/view-order.php#L182-L191)
 - **شواهد:** دسترسی به `$note->content` و `$note->date_created` روی خروجی `$order->get_customer_order_notes()`.
@@ -580,6 +584,7 @@
 
 ### WOO-05 — صفحه سفید کامل هنگام چاپ فاکتور یا هر صفحه ووکامرس (`@media print`)
 - **شدت:** High
+- **وضعیت:** ✅ رفع شد — کامیت `b6def04` — قوانین `@media print` به `body.woocommerce-view-order` و کانتینر `.es-view-order` محدود و اصلاح شدند.
 - **وضعیت:** 🔄 در صف رفع فوری (موج فعلی)
 - **مسیر:** [woocommerce-custom.css](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/assets/css/woocommerce-custom.css#L505-L524) و [view-order.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/myaccount/view-order.php#L57) ([line 92](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/myaccount/view-order.php#L92))
 - **شواهد:** در `woocommerce-custom.css:506-507` `body * { visibility: hidden; }` و فقط `.es-view-order-card, .es-view-order-card *` مرئی شده، در حالی که کلاس واقعی کانتینر در `view-order.php:57` برابر `.es-view-order` است و هیچ `.es-view-order-card`ی در قالب وجود ندارد.
@@ -590,6 +595,7 @@
 
 ### WOO-06 — امکان افزودن مستقیم محصولات استعلامی به سبد خرید با `?add-to-cart`
 - **شدت:** High
+- **وضعیت:** ✅ رفع شد — کامیت `551aaa1` — محصولات استعلامی (`ProductMetaboxes::saleMode($productId) === 'false'`) در `ShopManager::filterIsPurchasable()` مسدود شدند.
 - **وضعیت:** 🔄 در صف رفع فوری (موج فعلی)
 - **مسیر:** [ShopManager.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/inc/WooCommerce/ShopManager.php#L277-L282)
 - **شواهد:** `filterIsPurchasable()` فقط `shop_catalog_mode` سراسری را چک می‌کند و وضعیت `true_sale = 'false'` محصول را بررسی نمی‌کند.
@@ -600,6 +606,7 @@
 
 ### WOO-07 — پاک شدن کل ارقام فارسی شماره کارخانه در لینک‌های `tel:` آرشیو محصولات
 - **شدت:** High
+- **وضعیت:** ✅ رفع شد — کامیت `8b16a0f` — شماره کارخانه پیش از ساخت لینک `tel:` با `es_clean_phone()` نرمال‌سازی شد.
 - **وضعیت:** 🔄 در صف رفع فوری (موج فعلی)
 - **مسیر:** [archive-product.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/archive-product.php#L117-L118)، [501](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/archive-product.php#L501)، [867](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/archive-product.php#L867)، [1433](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/archive-product.php#L1433)، [1454](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/archive-product.php#L1454)
 - **شواهد:** `$contactPhoneClean = preg_replace('/[^0-9+]/', '', $contactPhone);` روی مقدار پیش‌فرض فارسی `'۰۳۱-۹۱۰۹۱۰۱۱'`.
@@ -610,6 +617,7 @@
 
 ### WOO-08 — کار نکردن دکمه‌های نمایش/مخفی رمز عبور در صفحه بازنشانی رمز (`account-auth.js`)
 - **شدت:** High
+- **وضعیت:** ✅ رفع شد — کامیت `3e98b1e` — رویداد `[data-es-toggle-password]` روی `.ese-auth-card` بیرون از شرط `#customer_login` متصل شد.
 - **وضعیت:** 🔄 در صف رفع فوری (موج فعلی)
 - **مسیر:** [account-auth.js](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/assets/js/account-auth.js#L62-L66) و [form-reset-password.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/myaccount/form-reset-password.php#L82) ([lines 116-158](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/myaccount/form-reset-password.php#L116-L158))
 - **شواهد:** `initAuthInteractions()` با نبود `#customer_login` در ابتدای تابع `return` می‌کند؛ در فرم reset password المان `#customer_login` وجود ندارد و آیکون بومی ووکامرس هم با CSS پنهان شده است.
@@ -619,6 +627,7 @@
 
 ### WOO-09 — خرابی فیلتر و اسلایدر هیرو در آرشیو برچسب و ویژگی‌های محصول (`product_tag` / `pa_*`)
 - **شدت:** High
+- **وضعیت:** ✅ رفع شد — کامیت `41eda00` — `$isProductCat` از سایر تکسونومی‌ها تفکیک و از `$currentTerm->taxonomy` در کوئری اسلایدر استفاده شد.
 - **وضعیت:** 🔄 در صف رفع فوری (موج فعلی)
 - **مسیر:** [archive-product.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/archive-product.php#L32-L34)، [105-111](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/archive-product.php#L105-L111)، [299-304](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/archive-product.php#L299-L304)، [662](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/archive-product.php#L662)، [828](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/archive-product.php#L828)
 - **شواهد:** متغیر `$isTaxCategory` هم برای `product_tag` و `is_product_taxonomy()` فعال شده و اسلاگ آن‌ها به عنوان `data-archive-category` (فیلتر `product_cat`) به AJAX و کوئری‌های `product_cat` پاس داده می‌شود.
@@ -629,6 +638,7 @@
 
 ### WOO-10 — تضاد برچسب «اختیاری» امتیاز با `wp_die()` ووکامرس و نبود گارد ورود/خریدار تاییدشده
 - **شدت:** High
+- **وضعیت:** ❓ نیاز به تصمیم کاربر — آیا فرم دیدگاه محصول باید از تنظیم «الزامی بودن امتیاز» در ووکامرس پیروی کند یا ثبت دیدگاه متنی بدون ستاره همیشه مجاز باشد؟
 - **وضعیت:** ❓ نیاز به سوال از کاربر — آیا فرم دیدگاه محصول باید از تنظیم «الزامی بودن امتیاز» در ووکامرس پیروی کند یا ثبت دیدگاه متنی بدون ستاره همیشه مجاز باشد؟
 - **مسیر:** [reviews.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/template-parts/product/reviews.php#L161-L184) و [lines 207-216](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/template-parts/product/reviews.php#L207-L216)
 - **شواهد:** برچسب `اختیاری (انتخاب ستاره)` و ورودی خالی `name="rating" value=""` در حالی که تنظیم پیش‌فرض ووکامرس (`woocommerce_review_rating_required`) امتیاز را اجباری می‌داند؛ همچنین گزینه‌های `comment_registration` و `woocommerce_review_rating_verification_required` چک نمی‌شوند.
@@ -639,6 +649,7 @@
 
 ### WOO-11 — خطای Fatal روی تاریخ `null` سفارش و نبود دکمه‌های پرداخت/لغو در موبایل در لیست سفارش‌ها
 - **شدت:** High
+- **وضعیت:** ✅ رفع شد — کامیت `99048cd` — گارد تاریخ `null` سفارش اضافه و دکمه‌های `wc_get_account_orders_actions($order)` در کارت‌های موبایل رندر شدند.
 - **وضعیت:** 🔄 در صف رفع فوری (موج فعلی)
 - **مسیر:** [orders.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/myaccount/orders.php#L98-L99) و [lines 167-230](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/myaccount/orders.php#L167-L230)
 - **شواهد:** فراخوانی مستقیم `$order->get_date_created()->date('c')` (خط `98`) و `->date_i18n(...)` (خط `99, 214`) بدون گارد `null`، و نبود حلقه `wc_get_account_orders_actions($order)` در کارت‌های موبایل (`sm:hidden`).
@@ -649,6 +660,7 @@
 
 ### WOO-12 — تخریب چیدمان Flex ناوبری حساب کاربری و Padding اجباری کانتینر در `woocommerce-custom.css`
 - **شدت:** High
+- **وضعیت:** ✅ رفع شد — کامیت `8e57532` — قوانین `display: block !important` و `padding: ... !important` از ناوبری و محتوای حساب کاربری حذف شدند.
 - **وضعیت:** 🔄 در صف رفع فوری (موج فعلی)
 - **مسیر:** [woocommerce-custom.css](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/assets/css/woocommerce-custom.css#L422-L432) ([462-478](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/assets/css/woocommerce-custom.css#L462-L478)) و [navigation.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/myaccount/navigation.php#L111)
 - **شواهد:** `display: block !important;` روی `.woocommerce-MyAccount-navigation` کلاس‌های Tailwind (`flex gap-2 overflow-x-auto lg:flex-col lg:gap-1.5`) را باطل می‌کند و `.woocommerce-MyAccount-content` دارای `padding: ... !important;` است.
@@ -658,6 +670,7 @@
 
 ### WOO-13 — رندر دوبرابر لیست دانلودها و هوک نامتقارن در `downloads.php`
 - **شدت:** Medium
+- **وضعیت:** ❓ نیاز به تصمیم کاربر — در صفحه دانلودها جدول پیش‌فرض ووکامرس حذف شود تا فقط کارت‌های اختصاصی قالب نمایش داده شوند؟
 - **وضعیت:** ❓ نیاز به سوال از کاربر — در صفحه دانلودها جدول پیش‌فرض ووکامرس حذف شود تا فقط کارت‌های اختصاصی قالب نمایش داده شوند؟
 - **مسیر:** [downloads.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/myaccount/downloads.php#L40-L84) و [line 104](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/myaccount/downloads.php#L104)
 - **شواهد:** هم `do_action('woocommerce_available_downloads', $downloads)` (که جدول پیش‌فرض ووکامرس را چاپ می‌کند) و هم حلقه کارت سفارشی رندر می‌شوند و `woocommerce_after_available_downloads` بیرون از `if ($has_downloads)` قرار دارد.
@@ -667,6 +680,7 @@
 
 ### WOO-14 — نمایش هدر «ویرایش نشانی» در نمای کلی آدرس‌ها (`form-edit-address.php`)
 - **شدت:** Medium
+- **وضعیت:** ✅ رفع شد — کامیت `293916f` — هدر و دکمه بازگشت ویرایش نشانی به داخل شاخه `else` منتقل شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [form-edit-address.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/myaccount/form-edit-address.php#L14) و [lines 22-36](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/myaccount/form-edit-address.php#L22-L36)
 - **شواهد:** بلوک هدر و دکمه بازگشت قبل از `<?php if (!$load_address) : ?>` رندر می‌شود.
@@ -676,6 +690,7 @@
 
 ### WOO-15 — فراخوانی توابع ناموجود `es_wc_shop_url()` و `es_persian_digits()` در فایل‌های My Account
 - **شدت:** Medium
+- **وضعیت:** ✅ رفع شد — کامیت `a539084` — توابع ناموجود با `wc_get_page_permalink('shop')` و `es_fa_num()` / `es_to_persian_digits()` جایگزین شدند.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [my-account.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/myaccount/my-account.php#L29)، [dashboard.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/myaccount/dashboard.php#L21) ([line 314](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/myaccount/dashboard.php#L314))، [navigation.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/myaccount/navigation.php#L32)، [form-login.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/myaccount/form-login.php#L18)
 - **شواهد:** هر دو تابع تعریف نشده‌اند (نام واقعی در تم `es_to_persian_digits()` / `es_fa_num()` و `wc_get_page_permalink('shop')` است).
@@ -685,6 +700,7 @@
 
 ### WOO-16 — برچسب نادرست برای کالای ناموجود، لیبل یتیم `for="quantity"` و باکس خالی در `sold_individually`
 - **شدت:** Medium
+- **وضعیت:** ❓ نیاز به تصمیم کاربر — برای کالای تمام‌شده (`!is_in_stock()`) فقط وضعیت «ناموجود» نمایش داده شود یا دکمه «استعلام موجودی» هم جایگزین گردد؟
 - **وضعیت:** ❓ نیاز به سوال از کاربر — برای کالای تمام‌شده (!is_in_stock()) فقط وضعیت «ناموجود» نمایش داده شود یا دکمه «استعلام موجودی» هم جایگزین گردد؟
 - **مسیر:** [summary.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/template-parts/product/summary.php#L47)، [61](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/template-parts/product/summary.php#L61)، [82](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/template-parts/product/summary.php#L82)، [137-147](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/template-parts/product/summary.php#L137-L147)، [160](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/template-parts/product/summary.php#L160)
 - **شواهد:**
@@ -696,6 +712,7 @@
 
 ### WOO-17 — باگ کلید Enter در مرحله اول مودال استعلام (`single-product.js`) و الگوی نادرست `role="tablist"`
 - **شدت:** Medium
+- **وضعیت:** ✅ رفع شد — کامیت `cb0df36` — ردیابی `currentStep` برای انتقال مرحله روی Enter بدون پاک‌شدن خطاها اضافه و `role="tablist"` با `<ol>` و `role="group"` اصلاح شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [single-product.js](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/assets/js/single-product.js#L610-L627) ([695-700](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/assets/js/single-product.js#L695-L700)) و [inquiry-modal.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/template-parts/product/inquiry-modal.php#L74-L84)
 - **شواهد:**
@@ -712,6 +729,7 @@
 
 ### WOO-18 — چاپ متن اسکرین‌ریدر قیمت حراج و نادیده‌گرفتن تنظیمات قیمت/موجودی/تخفیف در کارت پیش‌فرض (`card-product.php`)
 - **شدت:** Medium
+- **وضعیت:** ❓ نیاز به تصمیم کاربر — آیا نبود بج ناموجود/تخفیف و متن مخفی قیمت در کارت‌های `style-1` و `style-2` (`card-product.php`) باید هم‌تراز بقیه استایل‌ها تکمیل شود یا طراحی عمدی مینیمال بوده است؟
 - **وضعیت:** ❓ نیاز به سوال از کاربر — آیا نبود بج ناموجود/تخفیف و متن مخفی قیمت در کارت‌های style-1 و style-2 (card-product.php) باید هم‌تراز بقیه استایل‌ها تکمیل شود یا طراحی عمدی مینیمال بوده است؟
 - **مسیر:** [card-product.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/template-parts/cards/card-product.php#L98-L108)، [168-176](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/template-parts/cards/card-product.php#L168-L176)، [473-550](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/template-parts/cards/card-product.php#L473-L550)
 - **شواهد:** در محصولات متغیر `wp_strip_all_tags($priceHtml)` متن پنهان `Original price was: ... Current price is: ...` ووکامرس را به صورت متن قابل‌مشاهده در کارت چاپ می‌کند و حالت‌های `style-1` و `style-2` از `$hidePriceText`، `$isOutOfStock` و `$discountPct` پشتیبانی نمی‌کنند.
@@ -721,6 +739,7 @@
 
 ### WOO-19 — خالی ماندن لیست دسته‌بندی‌های کشوی موبایل فروشگاه با مخفی‌سازی سایدبار (`shop_sidebar_mode = hidden`)
 - **شدت:** Medium
+- **وضعیت:** ✅ رفع شد — کامیت `25a7c9f` — لیست دسته‌بندی‌ها در حالت `$shopSidebarMode === 'hidden'` مستقیماً در کشوی موبایل رندر شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [archive-product.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/archive-product.php#L723)، [816](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/archive-product.php#L816)، [1375-1386](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/archive-product.php#L1375-L1386)
 - **شواهد:** کشوی موبایل برای لیست دسته‌ها روی Mirroring از `data-es-mirror-source="shop-cats"` تکیه دارد که با `shop_sidebar_mode === 'hidden'` اصلاً رندر نمی‌شود.
@@ -730,6 +749,7 @@
 
 ### WOO-20 — نادیده‌گرفتن محصولات مخفی کاتالوگ و شرط مخفی‌سازی ناموجودها در محصولات مرتبط
 - **شدت:** Medium
+- **وضعیت:** ✅ رفع شد — کامیت `98818c1` — فیلتر `exclude-from-catalog` و `outofstock` (در صورت فعال‌بودن مخفی‌سازی ناموجودها) به کوئری محصولات مرتبط اضافه شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [single-product.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/single-product.php#L667-L684)
 - **شواهد:** `$relArgs` فاقد `tax_query` مربوط به `exclude-from-catalog` و `shop_hide_out_of_stock` است.
@@ -739,6 +759,7 @@
 
 ### WOO-21 — نمایش وضعیت نادرست «تایید مالی و در حال تست آب‌بندی» برای سفارش‌های لغو/ناموفق/مسترد در داشبورد
 - **شدت:** Medium
+- **وضعیت:** ✅ رفع شد — کامیت `24264e7` — برای سفارش‌های `cancelled`، `failed` و `refunded` مقدار `$activeStep = -1` تنظیم و گرید ۴ مرحله‌ای مخفی شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [dashboard.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/myaccount/dashboard.php#L59-L68)
 - **شواهد:** مقدار پیش‌فرض `$activeStep = 2;` بدون شاخه‌ای برای وضعیت‌های `cancelled`، `failed` و `refunded` باقی می‌ماند.
@@ -748,6 +769,7 @@
 
 ### WOO-22 — جابه‌جایی اندیس تامبنیل‌های گالری محصول با وجود تصویر حذف‌شده یا تکراری در گالری
 - **شدت:** Medium
+- **وضعیت:** ✅ رفع شد — کامیت `b6c75a9` — لیست واحد `$galleryItems` ساخته شد تا اندیس `data-index` تامبنیل‌ها دقیقاً با `$allProductImgs` منطبق بماند.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [gallery.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/template-parts/product/gallery.php#L34-L40) و [156-163](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/template-parts/product/gallery.php#L156-L163)
 - **شواهد:** `$allProductImgs` تکراری‌ها/ناموجودها را رد می‌کند ولی دکمه‌های تامبنیل بر اساس آرایه خام `$galleryIds` صفت `data-index` را یکی بیشتر می‌گیرند.
@@ -757,6 +779,7 @@
 
 ### WOO-23 — نبود برچسب دسترس‌پذیری (`for`/`aria-label`) روی اسلایدر قیمت و فیلترهای IP/ولتاژ فروشگاه
 - **شدت:** Low
+- **وضعیت:** ✅ رفع شد — کامیت `929d07c` — شناسه یکتا و صفت‌های `for`/`aria-label` به اسلایدر قیمت و فیلترهای IP و ولتاژ اضافه شد.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [archive-product.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/archive-product.php#L778-L806) و [1344-1372](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/archive-product.php#L1344-L1372)
 - **شواهد:** ورودی `range` بدون برچسب/شناسه و تگ‌های `<label>` فاقد صفت `for` متصل به `<select>`ها.
@@ -766,6 +789,7 @@
 
 ### WOO-24 — ویژگی‌های نامعتبر HTML5 و دکمه‌های `+`/`-` فعال در `quantity-input.php` برای حالت `readonly`
 - **شدت:** Low
+- **وضعیت:** ✅ رفع شد — کامیت `763efef` — حذف `size="4"` روی `type="number"` و `max=""` خالی، و مخفی‌کردن دکمه‌های `+`/`-` در حالت `$readonly`.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [quantity-input.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/woocommerce/global/quantity-input.php#L54-L77)
 - **شواهد:** چاپ `size="4"` روی `type="number"`، چاپ `max=""` خالی و فعال‌ماندن دکمه‌های `+`/`-` در حالت `$readonly === true`.
@@ -775,6 +799,7 @@
 
 ### WOO-25 — نبود نام دسته روی variation در `cart-modal.php`، و `novalidate` / نبود هوک ورود ووکامرس در `auth-modal.php`
 - **شدت:** Low
+- **وضعیت:** ✅ رفع شد — کامیت `e80145e` — خواندن دسته‌بندی از محصول والد در `cart-modal.php` و حذف `novalidate` + افزودن `do_action('woocommerce_login_form')` در `auth-modal.php`.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [cart-modal.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/template-parts/header/cart-modal.php#L70) و [auth-modal.php](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/template-parts/header/auth-modal.php#L69) ([lines 120-130](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/template-parts/header/auth-modal.php#L120-L130))
 - **شواهد:** در `cart-modal.php:70` شناسه variation به `get_the_terms()` داده می‌شود (مرتبط با `CORE-22`)؛ در `auth-modal.php` صفت `novalidate` بدون اعتبارسنجی JS مانع چک فیلدهای خالی شده و `do_action('woocommerce_login_form')` فراخوانی نمی‌شود (حذف فیلدهای کپچا/احراز هویت افزونه‌ها).
@@ -1043,7 +1068,7 @@
 
 ### FE-05 — نادیده‌گرفتن `prefers-reduced-motion: reduce` در تایمرهای اسلایدر JS و دو انیمیشن بی‌نهایت CSS
 - **شدت:** Medium (هم‌خانواده با `TPL-07`)
-- **وضعیت:** ✅ رفع شد (بخش JS و `theme-components.css`) — کامیت `8320202` — رعایت `prefers-reduced-motion` و `visibilitychange` در اسلایدرها، همگام‌سازی `tabindex` در `bGoTo()` و توقف انیمیشن `.ese-hero-glass-title` اعمال شد (بخش `woocommerce-custom.css` در لاین C بررسی می‌شود).
+- **وضعیت:** ✅ رفع شد (کامل: JS و `theme-components.css` + `woocommerce-custom.css`) — کمیت‌های `8320202` و `589f25e` — رعایت `prefers-reduced-motion` و `visibilitychange` در اسلایدرها، همگام‌سازی `tabindex` در `bGoTo()` و توقف انیمیشن‌های `.ese-hero-glass-title` و `es-timeline-pulse`.
 - **وضعیت:** ⏳ بعداً اصلاح شود
 - **مسیر:** [main.js](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/assets/js/main.js#L2947-L3014) ([3728-3759](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/assets/js/main.js#L3728-L3759)، [3835-3885](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/assets/js/main.js#L3835-L3885))؛ [theme-components.css](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/assets/css/theme-components.css#L846-L879)؛ [woocommerce-custom.css](file:///c:/laragon/www/ese-new-theme/wp-content/themes/ese-new-theme/assets/css/woocommerce-custom.css#L362-L375)
 - **شواهد:**
