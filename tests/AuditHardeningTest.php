@@ -33,12 +33,21 @@ $assertAudit(
 );
 
 $_SERVER['REMOTE_ADDR']           = '127.0.0.1';
+unset($_SERVER['HTTP_X_FORWARDED_FOR']);
 $_SERVER['HTTP_CF_CONNECTING_IP'] = '198.51.100.88';
-$proxyIp                          = es_get_client_ip();
+$localUntrustedCf                 = es_get_client_ip();
+$trustCfCb                        = static fn(): bool => true;
+if (function_exists('add_filter')) {
+    add_filter('es_trust_cloudflare_header', $trustCfCb);
+}
+$proxyIp = es_get_client_ip();
+if (function_exists('remove_filter')) {
+    remove_filter('es_trust_cloudflare_header', $trustCfCb);
+}
 $assertAudit(
-    $proxyIp === '198.51.100.88',
+    $localUntrustedCf === '127.0.0.1' && $proxyIp === '198.51.100.88',
     'AUD-IP-02',
-    'es_get_client_ip() resolves CF-Connecting-IP when behind trusted local proxy'
+    'es_get_client_ip() ignores CF-Connecting-IP without Cloudflare opt-in and resolves it when es_trust_cloudflare_header is true'
 );
 
 $_SERVER['HTTP_CF_CONNECTING_IP'] = 'not-an-ip';
@@ -54,14 +63,16 @@ $_SERVER['REMOTE_ADDR']           = '104.16.132.229'; // Public reverse-proxy/CD
 $_SERVER['HTTP_CF_CONNECTING_IP'] = '198.51.100.55';
 $trustProxyCb = static fn(): bool => true;
 add_filter('es_trust_proxy_headers', $trustProxyCb);
+add_filter('es_trust_cloudflare_header', $trustCfCb);
 $trustedProxyIp = es_get_client_ip();
 if (function_exists('remove_filter')) {
     remove_filter('es_trust_proxy_headers', $trustProxyCb);
+    remove_filter('es_trust_cloudflare_header', $trustCfCb);
 }
 $assertAudit(
     $trustedProxyIp === '198.51.100.55',
     'AUD-IP-04',
-    'es_get_client_ip() honors es_trust_proxy_headers filter for reverse-proxy / Cloudflare edges'
+    'es_get_client_ip() honors es_trust_proxy_headers + es_trust_cloudflare_header filters for reverse-proxy / Cloudflare edges'
 );
 unset($_SERVER['REMOTE_ADDR'], $_SERVER['HTTP_CF_CONNECTING_IP'], $_SERVER['HTTP_X_FORWARDED_FOR']);
 
