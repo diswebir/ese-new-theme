@@ -259,5 +259,16 @@ woo_bug_assert(
     'WOO-23: archive-product.php connects label for/id and aria-label on desktop and mobile filters'
 );
 
+// ---------------------------------------------------------------------------
+// WOO-24: quantity-input.php omits invalid HTML5 attributes (size on number, empty max) and hides +/- on readonly
+// ---------------------------------------------------------------------------
+$qtyInputPhp = file_get_contents($themeDir . '/woocommerce/global/quantity-input.php') ?: '';
+woo_bug_assert(
+    str_contains($qtyInputPhp, "if (in_array(\$type, ['text', 'search', 'tel', 'url', 'email', 'password'], true))")
+        && str_contains($qtyInputPhp, 'if (0 < $max_value)')
+        && substr_count($qtyInputPhp, 'if (!$readonly)') >= 3,
+    'WOO-24: quantity-input.php guards size/max attributes and omits +/- buttons when readonly'
+);
+
 echo "\n=== Result: {$passed} passed, {$failed} failed ===\n";
 exit($failed > 0 ? 1 : 0);
