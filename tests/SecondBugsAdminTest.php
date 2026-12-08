@@ -265,6 +265,16 @@ $assert(
     'ADM-17: MegaMenuWalker omits featured_cards icon box when show_icons is false'
 );
 
+// ---------------------------------------------------------------------------
+// ADM-18: ProductMetaboxes uses span+aria-labelledby instead of orphan label on picker-terms
+// ---------------------------------------------------------------------------
+$pmbPhp = (string) file_get_contents(__DIR__ . '/../inc/Admin/ProductMetaboxes.php');
+$assert(
+    str_contains($pmbPhp, "in_array(\$control, ['segmented', 'picker-terms'], true)")
+    && str_contains($pmbPhp, '<fieldset class="es-pmb-checkgrid" aria-labelledby="%s-label">'),
+    'ADM-18: ProductMetaboxes renders span label and aria-labelledby on picker-terms fieldset'
+);
+
 echo "\nTotal: {$passed} passed, " . count($failures) . " failed.\n";
 if (!empty($failures)) {
     exit(1);

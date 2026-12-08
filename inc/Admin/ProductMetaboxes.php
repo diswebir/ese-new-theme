@@ -956,7 +956,7 @@ class ProductMetaboxes {
         );
 
         echo '<div class="es-pmb-field__head">';
-        if ($control === 'segmented') {
+        if (in_array($control, ['segmented', 'picker-terms'], true)) {
             printf('<span class="es-pmb-field__label" id="%s-label">%s</span>', esc_attr($id), esc_html((string) $args['label']));
         } else {
             printf('<label class="es-pmb-field__label" for="%s">%s</label>', esc_attr($id), esc_html((string) $args['label']));
@@ -1123,7 +1123,7 @@ class ProductMetaboxes {
 
             printf('<input type="hidden" name="es_meta_picker_present[%s]" value="1">', esc_attr($key));
 
-            echo '<fieldset class="es-pmb-checkgrid">';
+            printf('<fieldset class="es-pmb-checkgrid" aria-labelledby="%s-label">', esc_attr($id));
             printf('<legend class="screen-reader-text">%s</legend>', esc_html((string) ($args['label'] ?? '')));
             foreach ($terms as $term) {
                 if (!$term instanceof \WP_Term) {
