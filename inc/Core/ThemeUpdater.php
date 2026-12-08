@@ -76,10 +76,7 @@ class ThemeUpdater {
         if (self::isTokenConstantDefined()) {
             return trim((string) constant('ES_GITHUB_UPDATE_TOKEN'));
         }
-        if (!function_exists('get_option')) {
-            return '';
-        }
-        $raw = get_option(self::TOKEN_OPTION, '');
+        $raw = self::getThemeOption(self::TOKEN_OPTION, '');
         return is_string($raw) ? trim($raw) : '';
     }
 
@@ -98,10 +95,7 @@ class ThemeUpdater {
         if ($clean === '') {
             return self::deleteToken();
         }
-        if (!function_exists('update_option')) {
-            return false;
-        }
-        $saved = (bool) update_option(self::TOKEN_OPTION, $clean, false);
+        $saved = self::updateThemeOption(self::TOKEN_OPTION, $clean, false);
         self::clearCache();
         return $saved;
     }
@@ -110,9 +104,7 @@ class ThemeUpdater {
      * Delete stored GitHub token and clear cached release data.
      */
     public static function deleteToken(): bool {
-        if (function_exists('delete_option')) {
-            delete_option(self::TOKEN_OPTION);
-        }
+        self::deleteThemeOption(self::TOKEN_OPTION);
         self::clearCache();
         return true;
     }
@@ -136,9 +128,7 @@ class ThemeUpdater {
      * Clear cached GitHub release metadata.
      */
     public static function clearCache(): void {
-        if (function_exists('delete_transient')) {
-            delete_transient(self::CACHE_TRANSIENT);
-        }
+        self::deleteThemeTransient(self::CACHE_TRANSIENT);
     }
 
     /**
@@ -298,8 +288,8 @@ class ThemeUpdater {
      * }
      */
     public static function getLatestRelease(bool $forceRefresh = false): array {
-        if (!$forceRefresh && function_exists('get_transient')) {
-            $cached = get_transient(self::CACHE_TRANSIENT);
+        if (!$forceRefresh) {
+            $cached = self::getThemeTransient(self::CACHE_TRANSIENT);
             if (is_array($cached) && array_key_exists('ok', $cached)) {
                 $cached['from_cache'] = true;
                 return [
@@ -689,9 +679,21 @@ class ThemeUpdater {
         $updateAvailable = ($check['ok'] && $latestVersion !== '' && $currentVersion !== '' && version_compare($latestVersion, $currentVersion, '>'));
 
         $upgradeUrl = '';
-        if ($updateAvailable && function_exists('self_admin_url') && function_exists('wp_nonce_url')) {
-            $rawUpgradeUrl = self_admin_url('update.php?action=upgrade-theme&theme=' . rawurlencode($slug));
-            $upgradeUrl    = (string) wp_nonce_url($rawUpgradeUrl, 'upgrade-theme_' . $slug);
+        if ($updateAvailable && function_exists('wp_nonce_url')) {
+            $canUpdate = !function_exists('current_user_can') || current_user_can('update_themes');
+            if ($canUpdate) {
+                $upgradePath = 'update.php?action=upgrade-theme&theme=' . rawurlencode($slug);
+                if (self::isMultisite() && function_exists('network_admin_url')) {
+                    $rawUpgradeUrl = network_admin_url($upgradePath);
+                } elseif (function_exists('self_admin_url')) {
+                    $rawUpgradeUrl = self_admin_url($upgradePath);
+                } else {
+                    $rawUpgradeUrl = '';
+                }
+                if ($rawUpgradeUrl !== '') {
+                    $upgradeUrl = (string) wp_nonce_url($rawUpgradeUrl, 'upgrade-theme_' . $slug);
+                }
+            }
         }
 
         $publishedAt = is_array($release) ? (string) ($release['published_at'] ?? '') : '';
@@ -924,9 +926,74 @@ class ThemeUpdater {
      * @param array<string, mixed> $result
      */
     private static function storeCache(array $result, int $ttl): void {
-        if (function_exists('set_transient')) {
-            set_transient(self::CACHE_TRANSIENT, $result, $ttl);
+        self::setThemeTransient(self::CACHE_TRANSIENT, $result, $ttl);
+    }
+
+    /**
+     * Whether WordPress is running in Multisite mode.
+     */
+    private static function isMultisite(): bool {
+        return function_exists('is_multisite') && is_multisite();
+    }
+
+    /**
+     * Read option using network-wide site option in Multisite, or single-site option otherwise.
+     */
+    private static function getThemeOption(string $option, mixed $default = false): mixed {
+        if (self::isMultisite() && function_exists('get_site_option')) {
+            return get_site_option($option, $default);
         }
+        return function_exists('get_option') ? get_option($option, $default) : $default;
+    }
+
+    /**
+     * Update option using network-wide site option in Multisite, or single-site option otherwise.
+     */
+    private static function updateThemeOption(string $option, mixed $value, bool $autoload = false): bool {
+        if (self::isMultisite() && function_exists('update_site_option')) {
+            return (bool) update_site_option($option, $value);
+        }
+        return function_exists('update_option') ? (bool) update_option($option, $value, $autoload) : false;
+    }
+
+    /**
+     * Delete option using network-wide site option in Multisite, or single-site option otherwise.
+     */
+    private static function deleteThemeOption(string $option): bool {
+        if (self::isMultisite() && function_exists('delete_site_option')) {
+            return (bool) delete_site_option($option);
+        }
+        return function_exists('delete_option') ? (bool) delete_option($option) : false;
+    }
+
+    /**
+     * Read transient using network-wide site transient in Multisite, or single-site transient otherwise.
+     */
+    private static function getThemeTransient(string $transient): mixed {
+        if (self::isMultisite() && function_exists('get_site_transient')) {
+            return get_site_transient($transient);
+        }
+        return function_exists('get_transient') ? get_transient($transient) : false;
+    }
+
+    /**
+     * Write transient using network-wide site transient in Multisite, or single-site transient otherwise.
+     */
+    private static function setThemeTransient(string $transient, mixed $value, int $expiration = 0): bool {
+        if (self::isMultisite() && function_exists('set_site_transient')) {
+            return (bool) set_site_transient($transient, $value, $expiration);
+        }
+        return function_exists('set_transient') ? (bool) set_transient($transient, $value, $expiration) : false;
+    }
+
+    /**
+     * Delete transient using network-wide site transient in Multisite, or single-site transient otherwise.
+     */
+    private static function deleteThemeTransient(string $transient): bool {
+        if (self::isMultisite() && function_exists('delete_site_transient')) {
+            return (bool) delete_site_transient($transient);
+        }
+        return function_exists('delete_transient') ? (bool) delete_transient($transient) : false;
     }
 
     /**

@@ -82,5 +82,21 @@ $assertCore(
     'ThemeUpdater::handlePrivatePackageDownload() fails closed on package mismatch, checksum fetch failure, and invalid checksum'
 );
 
+// -----------------------------------------------------------------------------
+// CORE-04: ThemeUpdater Multisite-aware options, transients, and upgrade URL
+// -----------------------------------------------------------------------------
+$assertCore(
+    str_contains($updaterSrc, 'get_site_option(')
+    && str_contains($updaterSrc, 'update_site_option(')
+    && str_contains($updaterSrc, 'delete_site_option(')
+    && str_contains($updaterSrc, 'get_site_transient(')
+    && str_contains($updaterSrc, 'set_site_transient(')
+    && str_contains($updaterSrc, 'delete_site_transient($transient)')
+    && str_contains($updaterSrc, 'network_admin_url(')
+    && str_contains($updaterSrc, "current_user_can('update_themes')"),
+    'CORE-04',
+    'ThemeUpdater uses site options/transients and network_admin_url with update_themes capability check in Multisite'
+);
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);
