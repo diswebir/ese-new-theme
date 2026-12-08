@@ -109,6 +109,8 @@
     }
   }
 
+  var closeMobileDrawer = null;
+
   /* ───────────────────────────────────────────────
      1. Navbar Scroll Effect & Mobile Menu Drawer
      ─────────────────────────────────────────────── */
@@ -224,6 +226,12 @@
           if (iconOpen) iconOpen.classList.remove("hidden");
           if (iconClose) iconClose.classList.add("hidden");
           disableModalFocusTrap(mobileMenu);
+        }
+      };
+
+      closeMobileDrawer = function () {
+        if (isOpen) {
+          setMenuOpen(false);
         }
       };
 
@@ -2128,11 +2136,8 @@
         e.preventDefault();
         e.stopPropagation();
         if (this.closest && this.closest('[data-mobile-sidebar="true"]')) {
-          var mobileMenu = document.querySelector('[data-mobile-menu="true"]');
-          if (mobileMenu) {
-            mobileMenu.classList.add("hidden");
-            mobileMenu.classList.remove("block");
-            document.body.style.overflow = "";
+          if (typeof closeMobileDrawer === "function") {
+            closeMobileDrawer();
           }
           openSearchModal();
         } else {
