@@ -30,13 +30,27 @@ if ($mainImgId) {
     }));
 }
 
-// Build unified array of all full image URLs for lightbox
+// Build unified gallery items so lightbox URLs and thumbnail indices always stay in sync
 $allProductImgs = [$mainImgUrl];
+$galleryItems   = [];
 foreach ($galleryIds as $gId) {
-    $fullUrl = wp_get_attachment_image_url((int) $gId, 'full');
-    if ($fullUrl && !in_array($fullUrl, $allProductImgs, true)) {
-        $allProductImgs[] = $fullUrl;
+    $gId     = (int) $gId;
+    $fullUrl = wp_get_attachment_image_url($gId, 'full');
+    if (!$fullUrl || in_array($fullUrl, $allProductImgs, true)) {
+        continue;
     }
+    $thumbUrl = wp_get_attachment_image_url($gId, 'medium') ?: wp_get_attachment_image_url($gId, 'thumbnail');
+    if (!$thumbUrl) {
+        continue;
+    }
+    $displayUrl       = wp_get_attachment_image_url($gId, 'large') ?: $fullUrl;
+    $allProductImgs[] = $fullUrl;
+    $galleryItems[]   = [
+        'id'          => $gId,
+        'index'       => count($allProductImgs) - 1,
+        'thumb_url'   => $thumbUrl,
+        'display_url' => $displayUrl,
+    ];
 }
 
 // English title and Subtitle
@@ -153,17 +167,15 @@ if (!empty($rawFeatures)) {
                             <img src="<?php echo esc_url($mainImgUrl); ?>" alt="<?php echo esc_attr($mainTitleAttr . ' - ' . __('تصویر ۱', 'erfansanat')); ?>" class="h-full w-full object-cover" loading="lazy" decoding="async">
                         <?php } ?>
                     </button>
-                    <?php foreach ($galleryIds as $i => $gId) :
-                        $thumbUrl = wp_get_attachment_image_url($gId, 'medium') ?: wp_get_attachment_image_url($gId, 'thumbnail');
-                        $fullUrl  = wp_get_attachment_image_url($gId, 'large') ?: wp_get_attachment_image_url($gId, 'full');
-                        if (!$thumbUrl) continue;
-                        $tNumFa = function_exists('es_fa_num') ? es_fa_num((string) ($i + 2)) : (string) ($i + 2);
+                    <?php foreach ($galleryItems as $item) :
+                        $tIdx   = (int) $item['index'];
+                        $tNumFa = function_exists('es_fa_num') ? es_fa_num((string) ($tIdx + 1)) : (string) ($tIdx + 1);
                         $tAlt   = $mainTitleAttr . ' - ' . sprintf(__('تصویر %s', 'erfansanat'), $tNumFa);
                     ?>
-                        <button type="button" class="es-thumb-btn es-prod-gallery-thumb" data-img-url="<?php echo esc_url($fullUrl); ?>" data-index="<?php echo (int) ($i + 1); ?>" aria-label="<?php echo esc_attr(sprintf(__('تصویر %s', 'erfansanat'), $tNumFa)); ?>">
+                        <button type="button" class="es-thumb-btn es-prod-gallery-thumb" data-img-url="<?php echo esc_url($item['display_url']); ?>" data-index="<?php echo $tIdx; ?>" aria-label="<?php echo esc_attr(sprintf(__('تصویر %s', 'erfansanat'), $tNumFa)); ?>">
                             <?php
                             if (function_exists('es_render_image')) {
-                                echo es_render_image((int) $gId, (string) $thumbUrl, 'medium', [
+                                echo es_render_image((int) $item['id'], (string) $item['thumb_url'], 'medium', [
                                     'alt'      => $tAlt,
                                     'class'    => 'h-full w-full object-cover',
                                     'loading'  => 'lazy',
@@ -171,7 +183,7 @@ if (!empty($rawFeatures)) {
                                 ]);
                             } else {
                             ?>
-                                <img src="<?php echo esc_url($thumbUrl); ?>" alt="<?php echo esc_attr($tAlt); ?>" class="h-full w-full object-cover" loading="lazy" decoding="async">
+                                <img src="<?php echo esc_url($item['thumb_url']); ?>" alt="<?php echo esc_attr($tAlt); ?>" class="h-full w-full object-cover" loading="lazy" decoding="async">
                             <?php } ?>
                         </button>
                     <?php endforeach; ?>

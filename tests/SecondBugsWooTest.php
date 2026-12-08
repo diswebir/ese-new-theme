@@ -225,5 +225,16 @@ woo_bug_assert(
     'WOO-21: dashboard.php hides 4-step factory progress for cancelled/failed/refunded orders'
 );
 
+// ---------------------------------------------------------------------------
+// WOO-22: gallery.php uses unified $galleryItems for sequential thumbnail indices
+// ---------------------------------------------------------------------------
+$galleryPhp = file_get_contents($themeDir . '/template-parts/product/gallery.php') ?: '';
+woo_bug_assert(
+    str_contains($galleryPhp, '$galleryItems   = [];')
+        && str_contains($galleryPhp, 'foreach ($galleryItems as $item)')
+        && !str_contains($galleryPhp, 'foreach ($galleryIds as $i => $gId)'),
+    'WOO-22: gallery.php builds unified $galleryItems so thumbnail data-index matches $allProductImgs'
+);
+
 echo "\n=== Result: {$passed} passed, {$failed} failed ===\n";
 exit($failed > 0 ? 1 : 0);
