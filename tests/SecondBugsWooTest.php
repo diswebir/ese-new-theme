@@ -203,5 +203,16 @@ woo_bug_assert(
     'WOO-19: archive-product.php renders mobile drawer categories directly when sidebar is hidden'
 );
 
+// ---------------------------------------------------------------------------
+// WOO-20: single-product.php related products query respects exclude-from-catalog and shop_hide_out_of_stock
+// ---------------------------------------------------------------------------
+$singleProductPhp = file_get_contents($themeDir . '/woocommerce/single-product.php') ?: '';
+woo_bug_assert(
+    str_contains($singleProductPhp, "visIds['exclude-from-catalog']")
+        && str_contains($singleProductPhp, 'shop_hide_out_of_stock')
+        && str_contains($singleProductPhp, "visIds['outofstock']"),
+    'WOO-20: single-product.php related products excludes catalog-hidden and out-of-stock products'
+);
+
 echo "\n=== Result: {$passed} passed, {$failed} failed ===\n";
 exit($failed > 0 ? 1 : 0);

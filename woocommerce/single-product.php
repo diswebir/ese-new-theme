@@ -671,14 +671,40 @@ while (have_posts()) :
         'post__not_in'   => [$productId],
         'post_status'    => 'publish',
     ];
+    $relTaxQuery = [];
     if (!empty($relCatIds) && !is_wp_error($relCatIds)) {
-        $relArgs['tax_query'] = [
-            [
-                'taxonomy' => 'product_cat',
-                'field'    => 'term_id',
-                'terms'    => $relCatIds,
-            ],
+        $relTaxQuery[] = [
+            'taxonomy' => 'product_cat',
+            'field'    => 'term_id',
+            'terms'    => $relCatIds,
         ];
+    }
+    if (function_exists('wc_get_product_visibility_term_ids')) {
+        $visIds = wc_get_product_visibility_term_ids();
+        if (!empty($visIds['exclude-from-catalog'])) {
+            $relTaxQuery[] = [
+                'taxonomy' => 'product_visibility',
+                'field'    => 'term_taxonomy_id',
+                'terms'    => [(int) $visIds['exclude-from-catalog']],
+                'operator' => 'NOT IN',
+            ];
+        }
+        $hideOutOfStock = (function_exists('es_is_on') && es_is_on('shop_hide_out_of_stock', false))
+            || ('yes' === get_option('woocommerce_hide_out_of_stock_items'));
+        if ($hideOutOfStock && !empty($visIds['outofstock'])) {
+            $relTaxQuery[] = [
+                'taxonomy' => 'product_visibility',
+                'field'    => 'term_taxonomy_id',
+                'terms'    => [(int) $visIds['outofstock']],
+                'operator' => 'NOT IN',
+            ];
+        }
+    }
+    if (!empty($relTaxQuery)) {
+        if (count($relTaxQuery) > 1) {
+            $relTaxQuery['relation'] = 'AND';
+        }
+        $relArgs['tax_query'] = $relTaxQuery;
     }
     $relatedProductsQuery = new \WP_Query($relArgs);
 
