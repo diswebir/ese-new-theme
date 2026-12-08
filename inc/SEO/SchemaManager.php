@@ -550,9 +550,22 @@ class SchemaManager {
      * Normalize WooCommerce Toman (IRT) price into ISO 4217 Iranian Rial (IRR) when needed.
      */
     protected function normalizePriceToIrr(float $rawPrice): string {
+        $normalized = $this->normalizeOfferPrice($rawPrice);
+        return $normalized['amount'];
+    }
+
+    /**
+     * Normalize WooCommerce price and currency via MetaManager::normalizeProductOgPrice().
+     *
+     * @return array{amount: string, currency: string}
+     */
+    protected function normalizeOfferPrice(float $rawPrice): array {
         $wcCurrency = function_exists('get_woocommerce_currency') ? strtoupper((string) get_woocommerce_currency()) : 'IRT';
-        $normalized = ($wcCurrency === 'IRT') ? ($rawPrice * 10) : $rawPrice;
-        return (string) round($normalized);
+        $normalized = MetaManager::normalizeProductOgPrice($rawPrice, $wcCurrency);
+        if ($normalized['currency'] === 'IRR') {
+            $normalized['amount'] = (string) round((float) $normalized['amount']);
+        }
+        return $normalized;
     }
 
     /**
@@ -674,9 +687,6 @@ class SchemaManager {
         $productId     = (int) $product->get_id();
         $isInquiryOnly = !\ErfanSanat\Theme\Admin\ProductMetaboxes::isSaleEnabled($productId, $product);
         $priceValidUntil = gmdate('Y-m-d', strtotime('+1 year'));
-        // SEO-15: prices are always converted to IRR, so the label is fixed.
-        // A configurable currency without a conversion rate produced 10x/unit errors.
-        $currency = 'IRR';
 
         if (!$hidePrices && !$catalogMode && !$isInquiryOnly) {
             if ($product->is_type('variable')) {
@@ -684,12 +694,14 @@ class SchemaManager {
                 $maxPrice = $product->get_variation_price('max');
                 if ($minPrice !== '' && $minPrice !== false && (float) $minPrice > 0) {
                     $children = $product->get_children();
+                    $lowOffer  = $this->normalizeOfferPrice((float) $minPrice);
+                    $highOffer = $this->normalizeOfferPrice((float) ($maxPrice ?: $minPrice));
                     $schema['offers'] = [
                         '@type'           => 'AggregateOffer',
                         'url'             => $permalink,
-                        'priceCurrency'   => $currency,
-                        'lowPrice'        => $this->normalizePriceToIrr((float) $minPrice),
-                        'highPrice'       => $this->normalizePriceToIrr((float) ($maxPrice ?: $minPrice)),
+                        'priceCurrency'   => $lowOffer['currency'],
+                        'lowPrice'        => $lowOffer['amount'],
+                        'highPrice'       => $highOffer['amount'],
                         'priceValidUntil' => $priceValidUntil,
                         'offerCount'      => count($children) ?: 1,
                         'availability'    => $product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
@@ -700,11 +712,12 @@ class SchemaManager {
             } else {
                 $price = $product->get_price();
                 if ($price !== '' && $price !== false && (float) $price > 0) {
+                    $offer = $this->normalizeOfferPrice((float) $price);
                     $schema['offers'] = [
                         '@type'           => 'Offer',
                         'url'             => $permalink,
-                        'priceCurrency'   => $currency,
-                        'price'           => $this->normalizePriceToIrr((float) $price),
+                        'priceCurrency'   => $offer['currency'],
+                        'price'           => $offer['amount'],
                         'priceValidUntil' => $priceValidUntil,
                         'availability'    => $product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
                         'itemCondition'   => 'https://schema.org/NewCondition',

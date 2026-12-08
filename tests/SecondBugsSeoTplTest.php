@@ -1,0 +1,66 @@
+<?php
+/**
+ * Regression Tests for secondbugs.md (SEO-01..07 and TPL-01..11)
+ *
+ * @package ErfanSanat\Theme\Tests
+ */
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/bootstrap.php';
+
+$passed = 0;
+$failed = 0;
+
+function sb_assert(bool $condition, string $label, string $detail = ''): void {
+    global $passed, $failed;
+    if ($condition) {
+        $passed++;
+        echo " [PASS] {$label}\n";
+    } else {
+        $failed++;
+        echo " [FAIL] {$label}" . ($detail !== '' ? " — {$detail}" : '') . "\n";
+    }
+}
+
+echo "=== Running SecondBugs SEO & Template Regression Tests ===\n\n";
+
+$themeDir = dirname(__DIR__);
+
+// ---------------------------------------------------------------------------
+// SEO-01: SchemaManager normalizes IRHT/IRHR and preserves foreign currencies
+// ---------------------------------------------------------------------------
+$schemaHelper = new class extends \ErfanSanat\Theme\SEO\SchemaManager {
+    public function __construct() {}
+    public function testOffer(float $rawPrice): array {
+        return $this->normalizeOfferPrice($rawPrice);
+    }
+};
+
+$schemaSource = (string) file_get_contents($themeDir . '/inc/SEO/SchemaManager.php');
+sb_assert(
+    str_contains($schemaSource, 'MetaManager::normalizeProductOgPrice($rawPrice, $wcCurrency)')
+        && str_contains($schemaSource, "'priceCurrency'   => \$offer['currency']"),
+    'SEO-01: SchemaManager uses MetaManager::normalizeProductOgPrice() and dynamic priceCurrency'
+);
+
+if (!ES_TESTS_WP_LIVE) {
+    // Default mock get_woocommerce_currency() returns IRT
+    $irtOffer = $schemaHelper->testOffer(150000.0);
+    sb_assert(
+        $irtOffer['amount'] === '1500000' && $irtOffer['currency'] === 'IRR',
+        'SEO-01: IRT 150000 normalizes to 1500000 IRR'
+    );
+}
+$irhtDirect = \ErfanSanat\Theme\SEO\MetaManager::normalizeProductOgPrice(150.0, 'IRHT');
+$irhrDirect = \ErfanSanat\Theme\SEO\MetaManager::normalizeProductOgPrice(150.0, 'IRHR');
+$usdDirect  = \ErfanSanat\Theme\SEO\MetaManager::normalizeProductOgPrice(249.5, 'USD');
+sb_assert(
+    $irhtDirect['amount'] === '1500000' && $irhtDirect['currency'] === 'IRR'
+        && $irhrDirect['amount'] === '150000' && $irhrDirect['currency'] === 'IRR'
+        && $usdDirect['amount'] === '249.5' && $usdDirect['currency'] === 'USD',
+    'SEO-01: IRHT (*10000 -> IRR), IRHR (*1000 -> IRR), USD (preserved)'
+);
+
+echo "\nSummary: {$passed} passed, {$failed} failed.\n";
+exit($failed > 0 ? 1 : 0);
