@@ -69,5 +69,16 @@ woo_bug_assert(
     'WOO-04: view-order.php reads WP_Comment->comment_content and comment_date with date_i18n()'
 );
 
+// ---------------------------------------------------------------------------
+// WOO-05: @media print scopes visibility to body.woocommerce-view-order and targets .es-view-order
+// ---------------------------------------------------------------------------
+$wooCss = file_get_contents($themeDir . '/assets/css/woocommerce-custom.css') ?: '';
+woo_bug_assert(
+    str_contains($wooCss, 'body.woocommerce-view-order *')
+        && str_contains($wooCss, 'body.woocommerce-view-order .es-view-order')
+        && !str_contains($wooCss, '.es-view-order-card'),
+    'WOO-05: woocommerce-custom.css @media print targets body.woocommerce-view-order and .es-view-order'
+);
+
 echo "\n=== Result: {$passed} passed, {$failed} failed ===\n";
 exit($failed > 0 ? 1 : 0);

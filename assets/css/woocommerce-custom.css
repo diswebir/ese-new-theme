@@ -503,14 +503,14 @@
 
 /* Print Invoice Styling */
 @media print {
-    body * {
+    body.woocommerce-view-order * {
         visibility: hidden;
     }
-    .es-view-order-card,
-    .es-view-order-card * {
+    body.woocommerce-view-order .es-view-order,
+    body.woocommerce-view-order .es-view-order * {
         visibility: visible;
     }
-    .es-view-order-card {
+    body.woocommerce-view-order .es-view-order {
         position: absolute;
         right: 0;
         top: 0;
