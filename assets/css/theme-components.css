@@ -890,6 +890,13 @@ section#home {
     }
 }
 
+@media (prefers-reduced-motion: reduce) {
+    .ese-hero-glass-title {
+        animation: none;
+        background-position: 0 center;
+    }
+}
+
 .ese-hero-glass-pill {
     position: relative;
     display: flex;

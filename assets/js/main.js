@@ -109,6 +109,11 @@
     }
   }
 
+  function prefersReducedMotion() {
+    return typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
   function parseJsonResponse(res) {
     if (!res.ok) {
       throw new Error("HTTP " + res.status);
@@ -3040,10 +3045,31 @@
           });
         })(s);
       }
-      window.setInterval(function () {
-        if (modal && !modal.classList.contains("hidden")) return;
-        setHeroSlide(activeIdx + 1);
-      }, 12000);
+      if (!prefersReducedMotion()) {
+        var heroTimer = null;
+        var startHeroAuto = function () {
+          if (heroTimer || document.hidden) return;
+          heroTimer = window.setInterval(function () {
+            if (document.hidden) return;
+            if (modal && !modal.classList.contains("hidden")) return;
+            setHeroSlide(activeIdx + 1);
+          }, 12000);
+        };
+        var stopHeroAuto = function () {
+          if (heroTimer) {
+            clearInterval(heroTimer);
+            heroTimer = null;
+          }
+        };
+        document.addEventListener("visibilitychange", function () {
+          if (document.hidden) {
+            stopHeroAuto();
+          } else {
+            startHeroAuto();
+          }
+        });
+        startHeroAuto();
+      }
     }
 
     function openVideoModal() {
@@ -3759,9 +3785,10 @@
         }
 
         function startAuto() {
-          if (!autoplay) return;
+          if (!autoplay || prefersReducedMotion() || document.hidden) return;
           stopAuto();
           timer = setInterval(function () {
+            if (document.hidden) return;
             stepNext(true);
           }, 5000);
         }
@@ -3782,12 +3809,19 @@
           });
         }
 
-        if (autoplay) {
+        if (autoplay && !prefersReducedMotion()) {
           root.addEventListener("mouseenter", stopAuto);
           root.addEventListener("mouseleave", startAuto);
           root.addEventListener("focusin", stopAuto);
           root.addEventListener("focusout", startAuto);
           root.addEventListener("touchstart", stopAuto, { passive: true });
+          document.addEventListener("visibilitychange", function () {
+            if (document.hidden) {
+              stopAuto();
+            } else {
+              startAuto();
+            }
+          });
           startAuto();
         }
       })(carousels[i]);
@@ -3885,6 +3919,11 @@
             bSlides[i].classList.toggle('pointer-events-none', !active);
             bSlides[i].classList.toggle('z-0', !active);
             bSlides[i].setAttribute('aria-hidden', active ? 'false' : 'true');
+            if (active) {
+              bSlides[i].removeAttribute('tabindex');
+            } else {
+              bSlides[i].setAttribute('tabindex', '-1');
+            }
             if (bDots[i]) {
               bDots[i].classList.toggle('w-7', active);
               bDots[i].classList.toggle('bg-emerald-400', active);
@@ -3900,8 +3939,12 @@
           }
         };
         var bStartAuto = function () {
+          if (prefersReducedMotion() || document.hidden) return;
           bStopAuto();
-          bTimer = setInterval(function () { bGoTo(bCurr + 1); }, 4500);
+          bTimer = setInterval(function () {
+            if (document.hidden) return;
+            bGoTo(bCurr + 1);
+          }, 4500);
         };
         if (bNext) bNext.addEventListener('click', function (e) { e.preventDefault(); bGoTo(bCurr + 1); bStartAuto(); });
         if (bPrev) bPrev.addEventListener('click', function (e) { e.preventDefault(); bGoTo(bCurr - 1); bStartAuto(); });
@@ -3910,11 +3953,20 @@
             bDots[idx].addEventListener('click', function (e) { e.preventDefault(); bGoTo(idx); bStartAuto(); });
           })(bd);
         }
-        blogSlider.addEventListener('mouseenter', bStopAuto);
-        blogSlider.addEventListener('mouseleave', bStartAuto);
-        blogSlider.addEventListener('focusin', bStopAuto);
-        blogSlider.addEventListener('focusout', bStartAuto);
-        bStartAuto();
+        if (!prefersReducedMotion()) {
+          blogSlider.addEventListener('mouseenter', bStopAuto);
+          blogSlider.addEventListener('mouseleave', bStartAuto);
+          blogSlider.addEventListener('focusin', bStopAuto);
+          blogSlider.addEventListener('focusout', bStartAuto);
+          document.addEventListener('visibilitychange', function () {
+            if (document.hidden) {
+              bStopAuto();
+            } else {
+              bStartAuto();
+            }
+          });
+          bStartAuto();
+        }
       }
     }
 
