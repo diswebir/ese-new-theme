@@ -29,7 +29,8 @@ if (!function_exists('es_elementor_do_location') || !es_elementor_do_location('a
 do_action('woocommerce_before_main_content');
 
 // Determine current archive context
-$isTaxCategory = is_tax('product_cat') || (function_exists('is_product_tag') && is_product_tag()) || (function_exists('is_product_taxonomy') && is_product_taxonomy());
+$isProductCat  = is_tax('product_cat');
+$isTaxCategory = $isProductCat || (function_exists('is_product_tag') && is_product_tag()) || (function_exists('is_product_taxonomy') && is_product_taxonomy());
 $currentTerm   = $isTaxCategory ? get_queried_object() : null;
 $currentTermId = ($currentTerm && isset($currentTerm->term_id)) ? (int) $currentTerm->term_id : 0;
 
@@ -102,7 +103,7 @@ if (empty($heroImgUrl)) {
 
 // Child categories for category ribbon
 $childCategories = [];
-if ($isTaxCategory && $currentTermId) {
+if ($isProductCat && $currentTermId) {
     $childCategories = get_terms([
         'taxonomy'   => 'product_cat',
         'parent'     => $currentTermId,
@@ -215,7 +216,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
     $heroBackTarget = '';
     if ($isTaxCategory && $currentTerm) {
         $shopFallbackUrl = function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/');
-        if (!empty($currentTerm->parent)) {
+        if ($isProductCat && !empty($currentTerm->parent)) {
             $parentCat = get_term((int) $currentTerm->parent, 'product_cat');
             if ($parentCat instanceof WP_Term && !is_wp_error($parentCat)) {
                 $parentCatLink = get_term_link($parentCat);
@@ -298,11 +299,12 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
             $sliderMode    = 'products';
             $sliderCtaText = __('مشاهده محصول', 'erfansanat');
 
+            $heroTaxonomy    = ($currentTerm && !empty($currentTerm->taxonomy)) ? (string) $currentTerm->taxonomy : 'product_cat';
             $catProdTaxQuery = [[
-                'taxonomy'         => 'product_cat',
+                'taxonomy'         => $heroTaxonomy,
                 'field'            => 'term_id',
                 'terms'            => [$currentTermId],
-                'include_children' => true,
+                'include_children' => ($heroTaxonomy === 'product_cat'),
             ]];
             if (function_exists('wc_get_product_visibility_term_ids')) {
                 $visIds = wc_get_product_visibility_term_ids();
@@ -661,7 +663,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
         class="mx-auto max-w-7xl scroll-mt-24 px-5 py-12 lg:px-8 lg:py-16"
         data-products-archive="true"
         data-filters-ready="true"
-        data-archive-category="<?php echo ($isTaxCategory && $currentTerm) ? esc_attr((string) $currentTerm->slug) : ''; ?>"
+        data-archive-category="<?php echo ($isProductCat && $currentTerm) ? esc_attr((string) $currentTerm->slug) : ''; ?>"
         data-shop-filter-url="<?php echo esc_url($isTaxCategory && $currentTerm && !is_wp_error(get_term_link($currentTerm)) ? get_term_link($currentTerm) : wc_get_page_permalink('shop')); ?>"
         data-per-page="<?php echo (int) $shopPerPage; ?>"
         data-slider-max="<?php echo (int) $sliderMaxPrice; ?>"
@@ -827,7 +829,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                                 $catIdx = 0;
                                 foreach ($allCategories as $cat) :
                                     $catIdx++;
-                                    $isActive = ($isTaxCategory && $currentTermId === $cat->term_id);
+                                    $isActive = ($isProductCat && $currentTermId === $cat->term_id);
                                     $catLink  = get_term_link($cat);
                                     $isExtra  = ($catIdx > 8 && !$isActive);
                                 ?>

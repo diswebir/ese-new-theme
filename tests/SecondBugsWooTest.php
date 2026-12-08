@@ -101,6 +101,17 @@ woo_bug_assert(
 );
 
 // ---------------------------------------------------------------------------
+// WOO-09: archive-product.php separates $isProductCat from other product taxonomies
+// ---------------------------------------------------------------------------
+$archiveProductPhp = file_get_contents($themeDir . '/woocommerce/archive-product.php') ?: '';
+woo_bug_assert(
+    str_contains($archiveProductPhp, "\$isProductCat  = is_tax('product_cat');")
+        && str_contains($archiveProductPhp, 'data-archive-category="<?php echo ($isProductCat && $currentTerm)')
+        && str_contains($archiveProductPhp, '$heroTaxonomy    = ($currentTerm && !empty($currentTerm->taxonomy))'),
+    'WOO-09: archive-product.php separates $isProductCat for data-archive-category and uses $currentTerm->taxonomy in hero slider'
+);
+
+// ---------------------------------------------------------------------------
 // WOO-08: account-auth.js binds password toggles even when #customer_login is absent
 // ---------------------------------------------------------------------------
 $accountAuthJs = file_get_contents($themeDir . '/assets/js/account-auth.js') ?: '';
