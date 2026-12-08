@@ -98,5 +98,17 @@ $assertCore(
     'ThemeUpdater uses site options/transients and network_admin_url with update_themes capability check in Multisite'
 );
 
+// -----------------------------------------------------------------------------
+// CORE-05: DeBloat::hasElementorThemeBuilderParts() uses es_elementor_has_location()
+// -----------------------------------------------------------------------------
+$debloatSrc = file_get_contents($rootDir . '/inc/Core/DeBloat.php') ?: '';
+$assertCore(
+    str_contains($debloatSrc, "function_exists('es_elementor_has_location')")
+    && str_contains($debloatSrc, 'es_elementor_has_location($location)')
+    && !str_contains($debloatSrc, 'get_documents_for_location'),
+    'CORE-05',
+    'DeBloat::hasElementorThemeBuilderParts() delegates to es_elementor_has_location() instead of nonexistent Documents_Manager method'
+);
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);

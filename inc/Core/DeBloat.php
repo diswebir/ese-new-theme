@@ -202,21 +202,12 @@ class DeBloat {
      * (header, footer, single or archive), even without per-post builder meta (PLG-01).
      */
     protected function hasElementorThemeBuilderParts(): bool {
-        if (!class_exists('\Elementor\Plugin') || !function_exists('is_singular')) {
-            return false;
-        }
-
-        $plugin = \Elementor\Plugin::instance();
-        if (!is_object($plugin) || !isset($plugin->documents) || !is_object($plugin->documents)) {
+        if (!function_exists('es_elementor_has_location')) {
             return false;
         }
 
         foreach (['header', 'footer', 'single', 'archive'] as $location) {
-            if (!method_exists($plugin->documents, 'get_documents_for_location')) {
-                return false;
-            }
-            $documents = $plugin->documents->get_documents_for_location($location);
-            if (!empty($documents)) {
+            if (es_elementor_has_location($location)) {
                 return true;
             }
         }
