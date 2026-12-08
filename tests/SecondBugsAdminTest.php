@@ -144,6 +144,17 @@ $assert(
     'ADM-08: ProjectMetaboxes removes legacy video_embed, client, and duration keys on save'
 );
 
+// ---------------------------------------------------------------------------
+// ADM-09: TaxonomyMetaboxes syncs #product_cat_thumbnail_id & deletes thumbnail_id when dirty
+// ---------------------------------------------------------------------------
+$taxMbxPhp = (string) file_get_contents(__DIR__ . '/../inc/Admin/TaxonomyMetaboxes.php');
+$assert(
+    str_contains($taxMbxPhp, "document.getElementById('product_cat_thumbnail_id')")
+    && str_contains($taxMbxPhp, "delete_term_meta(\$termId, 'thumbnail_id');")
+    && !str_contains($taxMbxPhp, "if (empty(\$_POST['product_cat_thumbnail_id']))"),
+    'ADM-09: TaxonomyMetaboxes syncs #product_cat_thumbnail_id in JS and deletes thumbnail_id when dirty'
+);
+
 echo "\nTotal: {$passed} passed, " . count($failures) . " failed.\n";
 if (!empty($failures)) {
     exit(1);

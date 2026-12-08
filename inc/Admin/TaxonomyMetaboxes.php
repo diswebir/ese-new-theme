@@ -243,7 +243,9 @@ class TaxonomyMetaboxes {
                         });
                         frame.on('select', function() {
                             const attachment = frame.state().get('selection').first().toJSON();
+                            const wcThumbInput = document.getElementById('product_cat_thumbnail_id');
                             if (thumbInput) thumbInput.value = attachment.id || '';
+                            if (wcThumbInput) wcThumbInput.value = attachment.id || '';
                             if (dirtyInput) dirtyInput.value = '1';
                             if (previewEl && attachment.url) {
                                 previewEl.innerHTML = '';
@@ -263,7 +265,9 @@ class TaxonomyMetaboxes {
             if (removeBtn) {
                 removeBtn.addEventListener('click', function(e) {
                     e.preventDefault();
+                    const wcThumbInput = document.getElementById('product_cat_thumbnail_id');
                     if (thumbInput) thumbInput.value = '';
+                    if (wcThumbInput) wcThumbInput.value = '';
                     if (dirtyInput) dirtyInput.value = '1';
                     setThumbEmpty();
                 });
@@ -373,9 +377,7 @@ class TaxonomyMetaboxes {
                 update_term_meta($termId, 'thumbnail_id', $thumbnailId);
             } else {
                 delete_term_meta($termId, 'thumbnail');
-                if (empty($_POST['product_cat_thumbnail_id'])) {
-                    delete_term_meta($termId, 'thumbnail_id');
-                }
+                delete_term_meta($termId, 'thumbnail_id');
             }
         }
 
