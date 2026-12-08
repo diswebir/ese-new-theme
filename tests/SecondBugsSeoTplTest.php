@@ -193,5 +193,14 @@ sb_assert(
     'TPL-05: archive-projects.php guards desktop sidebar, mobile trigger bar, and mobile FAB/drawer with $filtersEnabled'
 );
 
+// ---------------------------------------------------------------------------
+// TPL-06: home.php checks blog_archive_cats_enabled in hero category pills too
+// ---------------------------------------------------------------------------
+$homePhpSrc = (string) file_get_contents($themeDir . '/home.php');
+sb_assert(
+    substr_count($homePhpSrc, "es_is_on('blog_archive_cats_enabled', true)") >= 2,
+    'TPL-06: home.php guards both hero and non-hero category pills with blog_archive_cats_enabled'
+);
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);

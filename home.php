@@ -108,7 +108,7 @@ $skipSliderInGrid  = ($slideCount > 0 && $totalPosts > $slideCount && !is_paged(
                     </form>
 
                     <!-- Hero Category Pills -->
-                    <?php if (!empty($categories) && !is_wp_error($categories)) : ?>
+                    <?php if ((!function_exists('es_is_on') || es_is_on('blog_archive_cats_enabled', true)) && !empty($categories) && !is_wp_error($categories)) : ?>
                         <div class="mt-5 flex flex-wrap gap-2">
                             <a href="<?php echo esc_url($blogUrl); ?>" class="rounded-xl px-4 py-2.5 text-[12.5px] font-bold transition-all bg-emerald-700 text-white shadow-md shadow-emerald-700/25">
                                 <?php esc_html_e('همه', 'erfansanat'); ?>
