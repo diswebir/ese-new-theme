@@ -492,18 +492,22 @@ class MegaMenuWalker extends \Walker_Nav_Menu {
         foreach ($node['children'] as $childNode) {
             $cItem = $childNode['item'];
             $cMeta = $childNode['meta'];
-            $icon  = ($opts['show_icons'] && ($cMeta['icon'] ?? 'none') !== 'none')
-                ? MenuRegistry::renderIcon($cMeta['icon'], 'h-4 w-4')
-                : MenuRegistry::renderIcon('file-check-2', 'h-4 w-4');
+            $iconBoxHtml = '';
+            if (!empty($opts['show_icons'])) {
+                $icon = ($cMeta['icon'] ?? 'none') !== 'none'
+                    ? MenuRegistry::renderIcon($cMeta['icon'], 'h-4 w-4')
+                    : MenuRegistry::renderIcon('file-check-2', 'h-4 w-4');
+                $iconBoxHtml = '<span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-emerald-200/70 bg-white text-emerald-700 shadow-2xs transition-colors duration-150 group-hover/corp:border-emerald-700 group-hover/corp:bg-emerald-700 group-hover/corp:text-white">' . $icon . '</span>';
+            }
             $sub   = $cMeta['subtitle'] !== '' ? $cMeta['subtitle'] : (string) ($cItem->description ?? '');
             $subHtml = ($opts['show_descriptions'] && $sub !== '')
                 ? '<div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500">' . esc_html($sub) . '</div>'
                 : '';
 
             $cardsHtml .= sprintf(
-                '<a href="%s" class="group/corp flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 px-3 py-2.5 text-slate-800 transition-all duration-150 hover:border-emerald-300/80 hover:bg-white hover:shadow-xs"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-emerald-200/70 bg-white text-emerald-700 shadow-2xs transition-colors duration-150 group-hover/corp:border-emerald-700 group-hover/corp:bg-emerald-700 group-hover/corp:text-white">%s</span><div class="min-w-0 flex-1 text-right"><div class="text-[12px] font-extrabold leading-5 text-slate-800 transition-colors group-hover/corp:text-emerald-800">%s</div>%s</div></a>',
+                '<a href="%s" class="group/corp flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 px-3 py-2.5 text-slate-800 transition-all duration-150 hover:border-emerald-300/80 hover:bg-white hover:shadow-xs">%s<div class="min-w-0 flex-1 text-right"><div class="text-[12px] font-extrabold leading-5 text-slate-800 transition-colors group-hover/corp:text-emerald-800">%s</div>%s</div></a>',
                 esc_url((string) ($cItem->url ?? '#')),
-                $icon,
+                $iconBoxHtml,
                 esc_html((string) ($cItem->title ?? '')),
                 $subHtml
             );

@@ -255,6 +255,16 @@ $assert(
     'ADM-16: FieldRenderer renders up/down keyboard move buttons for phone item in header_actions_order'
 );
 
+// ---------------------------------------------------------------------------
+// ADM-17: MegaMenuWalker::renderFeaturedCardsPanel omits icon box when show_icons is false
+// ---------------------------------------------------------------------------
+$megaWalkerPhp17 = (string) file_get_contents(__DIR__ . '/../inc/Navigation/MegaMenuWalker.php');
+$assert(
+    str_contains($megaWalkerPhp17, "if (!empty(\$opts['show_icons'])) {")
+    && str_contains($megaWalkerPhp17, '$iconBoxHtml'),
+    'ADM-17: MegaMenuWalker omits featured_cards icon box when show_icons is false'
+);
+
 echo "\nTotal: {$passed} passed, " . count($failures) . " failed.\n";
 if (!empty($failures)) {
     exit(1);
