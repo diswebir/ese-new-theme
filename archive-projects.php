@@ -63,7 +63,10 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query()));
     <?php if (!function_exists('es_is_on') || es_is_on('arc_prj_hero_enabled', true)) :
         $prjCountFa        = function_exists('es_fa_num') ? es_fa_num((string) (int) $totalProjectsCount) : (string) (int) $totalProjectsCount;
         $prjContactPhone   = function_exists('es_opt') ? (es_opt('phone_factory', '') ?: '031-91091011') : '031-91091011';
-        $prjPhoneClean     = preg_replace('/[^0-9+]/', '', $prjContactPhone);
+        $prjPhoneForTel    = preg_replace('/\([^)]*\)/u', '', (string) $prjContactPhone);
+        $prjPhoneClean     = function_exists('es_clean_phone')
+            ? es_clean_phone((string) $prjPhoneForTel)
+            : (string) preg_replace('/[^0-9+]/', '', (string) $prjPhoneForTel);
         $prjPhoneDisplay   = function_exists('es_fa_num') ? es_fa_num($prjContactPhone) : $prjContactPhone;
         $prjHeroKicker     = !empty($pageEyebrow) ? $pageEyebrow : __('کارنامه مهندسی و اجرایی عرفان صنعت', 'erfansanat');
         $prjSliderSpeedMs  = function_exists('es_opt') ? max(1500, min(15000, (int) es_opt('shop_hero_slider_speed', 4000))) : 4000;

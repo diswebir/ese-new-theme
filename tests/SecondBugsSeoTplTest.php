@@ -114,5 +114,15 @@ sb_assert(
     'TPL-01: $isLoggedIn is initialized before the account action branch in site-header.php'
 );
 
+// ---------------------------------------------------------------------------
+// TPL-02: archive-projects.php uses es_clean_phone() for Persian digits
+// ---------------------------------------------------------------------------
+$archivePrjSrc = (string) file_get_contents($themeDir . '/archive-projects.php');
+sb_assert(
+    str_contains($archivePrjSrc, 'es_clean_phone((string) $prjPhoneForTel)')
+        && (!function_exists('es_clean_phone') || es_clean_phone('۰۳۱-۹۱۰۹۱۰۱۱') === '03191091011'),
+    'TPL-02: archive-projects.php normalizes Persian phone digits via es_clean_phone()'
+);
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);
