@@ -460,8 +460,15 @@ class FormHandler {
             return;
         }
 
-        $inquirySource = isset($_POST['inquiry_source']) ? sanitize_key(wp_unslash($_POST['inquiry_source'])) : '';
-        if ($inquirySource === 'product_modal' && !is_user_logged_in()) {
+        $inquirySource = isset($_POST['inquiry_source']) && is_string($_POST['inquiry_source'])
+            ? sanitize_key(wp_unslash($_POST['inquiry_source']))
+            : '';
+        $productId = isset($_POST['product_id']) && is_scalar($_POST['product_id'])
+            ? absint(wp_unslash($_POST['product_id']))
+            : 0;
+        $requiresAuthAndCity = ($productId > 0 || $inquirySource === 'product_modal');
+
+        if ($requiresAuthAndCity && !is_user_logged_in()) {
             wp_send_json_error(['message' => __('برای ثبت استعلام رسمی محصول ابتدا وارد حساب کاربری خود شوید.', 'erfansanat')], 401);
             return;
         }
@@ -473,7 +480,6 @@ class FormHandler {
         $quantity     = isset($_POST['quantity']) ? sanitize_text_field(wp_unslash($_POST['quantity'])) : '';
         $inquiryType  = isset($_POST['inquiry_type']) ? sanitize_text_field(wp_unslash($_POST['inquiry_type'])) : '';
         $product      = isset($_POST['product']) ? sanitize_text_field(wp_unslash($_POST['product'])) : __('استعلام قیمت', 'erfansanat');
-        $productId    = isset($_POST['product_id']) ? absint(wp_unslash($_POST['product_id'])) : 0;
         $rawPageUrl   = isset($_POST['page_url']) ? esc_url_raw(trim((string) wp_unslash($_POST['page_url']))) : '';
         $pageUrl      = ($rawPageUrl !== '') ? $rawPageUrl : ($productId > 0 ? (string) get_permalink($productId) : '');
         $message      = isset($_POST['message']) ? sanitize_textarea_field(wp_unslash($_POST['message'])) : '';
@@ -483,7 +489,7 @@ class FormHandler {
             return;
         }
 
-        if ($inquirySource === 'product_modal' && empty($city)) {
+        if ($requiresAuthAndCity && empty($city)) {
             wp_send_json_error(['message' => __('لطفاً استان و شهر پروژه را وارد فرمایید.', 'erfansanat')], 400);
             return;
         }
