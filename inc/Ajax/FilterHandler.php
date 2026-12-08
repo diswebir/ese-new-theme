@@ -36,6 +36,17 @@ class FilterHandler {
         add_action('edit_comment', [self::class, 'invalidateProductIndexOnCommentChange'], 10, 2);
         add_action('deleted_comment', [self::class, 'invalidateProductIndexOnCommentChange'], 10, 2);
         add_action('edited_product_cat', [self::class, 'invalidateProductIndex']);
+        add_action('delete_product_cat', [self::class, 'invalidateProductIndex']);
+        add_action('edited_pa_ip', [self::class, 'invalidateProductIndex']);
+        add_action('delete_pa_ip', [self::class, 'invalidateProductIndex']);
+        add_action('edited_pa_ip-rating', [self::class, 'invalidateProductIndex']);
+        add_action('delete_pa_ip-rating', [self::class, 'invalidateProductIndex']);
+        add_action('edited_pa_voltage', [self::class, 'invalidateProductIndex']);
+        add_action('delete_pa_voltage', [self::class, 'invalidateProductIndex']);
+        add_action('set_object_terms', [self::class, 'invalidateProductIndexOnTermAssign'], 10, 4);
+        add_action('woocommerce_save_product_variation', [self::class, 'invalidateProductIndex']);
+        add_action('woocommerce_delete_product_variation', [self::class, 'invalidateProductIndex']);
+        add_action('woocommerce_recorded_sales', [self::class, 'invalidateProductIndex']);
         add_action('update_option_ese_theme_options', [self::class, 'invalidateProductIndex']);
     }
 
@@ -45,6 +56,18 @@ class FilterHandler {
     public static function invalidateProductIndex(mixed ...$unused): void {
         if (function_exists('delete_transient')) {
             delete_transient(self::PRODUCT_INDEX_TRANSIENT);
+        }
+    }
+
+    /**
+     * Invalidate index when product categories or filter attributes are assigned via quick-edit or API.
+     *
+     * @param array<int, mixed> $terms
+     * @param array<int, mixed> $ttIds
+     */
+    public static function invalidateProductIndexOnTermAssign(int $objectId, array $terms, array $ttIds, string $taxonomy): void {
+        if (in_array($taxonomy, ['product_cat', 'pa_ip', 'pa_ip-rating', 'pa_voltage'], true)) {
+            self::invalidateProductIndex();
         }
     }
 

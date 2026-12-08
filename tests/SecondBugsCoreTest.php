@@ -228,5 +228,22 @@ $assertCore(
     'FilterHandler price-asc and price-desc sorting excludes non-purchasable items and places them at the end'
 );
 
+// -----------------------------------------------------------------------------
+// CORE-15: FilterHandler::init() hooks variation, term, and sales events for cache invalidation
+// -----------------------------------------------------------------------------
+$filterHandlerSrc = file_get_contents($rootDir . '/inc/Ajax/FilterHandler.php') ?: '';
+$assertCore(
+    str_contains($filterHandlerSrc, 'woocommerce_save_product_variation')
+    && str_contains($filterHandlerSrc, 'woocommerce_delete_product_variation')
+    && str_contains($filterHandlerSrc, 'woocommerce_recorded_sales')
+    && str_contains($filterHandlerSrc, 'delete_product_cat')
+    && str_contains($filterHandlerSrc, 'set_object_terms')
+    && str_contains($filterHandlerSrc, 'edited_pa_ip')
+    && str_contains($filterHandlerSrc, 'edited_pa_ip-rating')
+    && str_contains($filterHandlerSrc, 'edited_pa_voltage'),
+    'CORE-15',
+    'FilterHandler::init() invalidates product filter cache on variations, term assignments/edits/deletes, and recorded sales'
+);
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);
