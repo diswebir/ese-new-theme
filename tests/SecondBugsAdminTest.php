@@ -50,6 +50,44 @@ $assert(
     'ADM-02: admin-product-metabox.js restores detached options on form submit and deselects via option reference'
 );
 
+// ---------------------------------------------------------------------------
+// ADM-03: ThemeOptions preserves <span>/<strong> in allow_html fields
+// ---------------------------------------------------------------------------
+$schemaFlat = \ErfanSanat\Theme\Admin\OptionsSchema::getFieldMap();
+$themeOpts  = new \ErfanSanat\Theme\Admin\ThemeOptions();
+$sanMethod  = new ReflectionMethod($themeOpts, 'sanitizeFieldBySchema');
+$sanMethod->setAccessible(true);
+
+$htmlFields = [
+    'arya_title',
+    'services_page_title',
+    'about_overview_title',
+    'about_overview_p1',
+    'about_iso_title',
+    'about_principles_title',
+    'about_cta_title',
+    'licenses_hero_title',
+    'licenses_cta_title',
+];
+$allPreserved = true;
+foreach ($htmlFields as $hk) {
+    $def = $schemaFlat[$hk] ?? null;
+    if (!is_array($def) || empty($def['allow_html'])) {
+        $allPreserved = false;
+        break;
+    }
+    $sample = 'متن <span class="text-emerald-700">تست</span> و <strong class="text-slate-900">مهم</strong><script>alert(1)</script>';
+    $clean  = $sanMethod->invoke($themeOpts, $hk, $sample, $def, []);
+    if (!is_string($clean) || !str_contains($clean, '<span') || !str_contains($clean, '<strong') || str_contains($clean, '<script')) {
+        $allPreserved = false;
+        break;
+    }
+}
+$assert(
+    $allPreserved,
+    'ADM-03: All 9 HTML-allowed fields preserve <span>/<strong> and strip <script>'
+);
+
 echo "\nTotal: {$passed} passed, " . count($failures) . " failed.\n";
 if (!empty($failures)) {
     exit(1);

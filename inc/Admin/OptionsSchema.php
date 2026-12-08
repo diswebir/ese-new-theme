@@ -2539,7 +2539,7 @@ class OptionsSchema {
                                 ],
                             ],
                             'arya_kicker'         => ['type' => 'text', 'label' => self::t('برچسب بالای لندینگ آریا'), 'default' => 'نسل جدید درب‌بازکن‌های کارتی و ریموتی ESE'],
-                            'arya_title'          => ['type' => 'text', 'label' => self::t('تیتر لندینگ آریا'), 'default' => 'درب‌بازکن کارتی و ریموتی <span class="text-emerald-700">آریا</span>؛ نهایت امنیت و سهولت'],
+                            'arya_title'          => ['type' => 'text', 'label' => self::t('تیتر لندینگ آریا'), 'allow_html' => true, 'default' => 'درب‌بازکن کارتی و ریموتی <span class="text-emerald-700">آریا</span>؛ نهایت امنیت و سهولت'],
                             'arya_desc'           => ['type' => 'textarea', 'label' => self::t('توضیحات لندینگ آریا'), 'default' => 'بدون نیاز به تعویض قفل یا سیم‌کشی مجدد! درب ساختمان، مجتمع مسکونی یا دفتر کار خود را با کارت RFID، تگ جاسوئیچی یا ریموت کنترل باز کنید.'],
                             'arya_image'          => ['type' => 'image', 'label' => self::t('تصویر شاخص محصول آریا'), 'default' => 'images/light-sphere.jpg', 'width' => 'half'],
                             'arya_model_badge'    => ['type' => 'text', 'label' => self::t('برچسب مدل روی تصویر'), 'default' => 'ARYA-RFID-PRO', 'width' => 'half'],
@@ -2580,7 +2580,7 @@ class OptionsSchema {
                                 ],
                             ],
                             'services_page_kicker'    => ['type' => 'text', 'label' => self::t('برچسب بالای هدر خدمات'), 'default' => 'خدمات تخصصی و مهندسی نورپردازی', 'width' => 'half'],
-                            'services_page_title'     => ['type' => 'text', 'label' => self::t('تیتر اصلی برگه خدمات'), 'default' => 'توانمندی‌ها و خدمات فنی <span class="text-emerald-700">عرفان صنعت اصفهان</span>', 'width' => 'half'],
+                            'services_page_title'     => ['type' => 'text', 'label' => self::t('تیتر اصلی برگه خدمات'), 'allow_html' => true, 'default' => 'توانمندی‌ها و خدمات فنی <span class="text-emerald-700">عرفان صنعت اصفهان</span>', 'width' => 'half'],
                             'services_page_desc'      => ['type' => 'textarea', 'label' => self::t('توضیحات بالای برگه خدمات'), 'default' => 'از طراحی سه‌بعدی و محاسبات نوری تا تولید صنعتی، اجرای میدانی و پشتیبانی بلندمدت پروژه‌های شهری و تجاری.'],
                             'services_page_items'     => [
                                 'type'         => 'repeater',
@@ -2699,8 +2699,8 @@ class OptionsSchema {
                             'about_overview_badge_title' => ['type' => 'text', 'label' => self::t('تیتر کارت پایین تصویر'), 'default' => 'تأسیس ۱۳۷۸', 'width' => 'half'],
                             'about_overview_badge_sub'   => ['type' => 'text', 'label' => self::t('توضیح کارت پایین تصویر'), 'default' => 'اولین تولیدکننده ریسه و تزئینات شهری در ایران', 'width' => 'half'],
                             'about_overview_kicker'      => ['type' => 'text', 'label' => self::t('برچسب بالای تیتر'), 'default' => 'شرکت دانش‌بنیان', 'width' => 'half'],
-                            'about_overview_title'       => ['type' => 'text', 'label' => self::t('تیتر بخش معرفی (HTML مجاز)'), 'default' => 'بیش از دو دهه پیشگامی در <span class="text-emerald-700">صنعت روشنایی ایران</span>', 'width' => 'half'],
-                            'about_overview_p1'          => ['type' => 'textarea', 'label' => self::t('پاراگراف اول معرفی (HTML مجاز)'), 'default' => '<strong class="text-slate-900">شرکت دانش‌بنیان عرفان صنعت اصفهان</strong> با بیش از دو دهه سابقه فعالیت، یکی از شرکت‌های پیشرو در حوزه طراحی، تولید و اجرای پروژه‌های نورپردازی شهری و المان‌های نوری در کشور به‌شمار می‌رود. ما با تکیه بر دانش فنی نیروهای متخصص، بهره‌گیری از فناوری‌های نوین و استفاده از متریال باکیفیت، در مسیر ارتقاء کیفیت بصری فضاهای شهری و ایجاد محیط‌هایی جذاب، ایمن و ماندگار گام برداشته‌ایم.'],
+                            'about_overview_title'       => ['type' => 'text', 'label' => self::t('تیتر بخش معرفی (HTML مجاز)'), 'allow_html' => true, 'default' => 'بیش از دو دهه پیشگامی در <span class="text-emerald-700">صنعت روشنایی ایران</span>', 'width' => 'half'],
+                            'about_overview_p1'          => ['type' => 'textarea', 'label' => self::t('پاراگراف اول معرفی (HTML مجاز)'), 'allow_html' => true, 'default' => '<strong class="text-slate-900">شرکت دانش‌بنیان عرفان صنعت اصفهان</strong> با بیش از دو دهه سابقه فعالیت، یکی از شرکت‌های پیشرو در حوزه طراحی، تولید و اجرای پروژه‌های نورپردازی شهری و المان‌های نوری در کشور به‌شمار می‌رود. ما با تکیه بر دانش فنی نیروهای متخصص، بهره‌گیری از فناوری‌های نوین و استفاده از متریال باکیفیت، در مسیر ارتقاء کیفیت بصری فضاهای شهری و ایجاد محیط‌هایی جذاب، ایمن و ماندگار گام برداشته‌ایم.'],
                             'about_overview_p2'          => ['type' => 'textarea', 'label' => self::t('پاراگراف دوم معرفی'), 'default' => 'حوزه فعالیت عرفان صنعت شامل طراحی و ساخت المان‌های نوری تزئینی، اجرای پروژه‌های نورپردازی محوطه‌ای، پارکی، خیابانی و میدانی، تولید تجهیزات تعاملی نوری و ارائه راهکارهای خلاقانه برای زیباسازی محیط‌های عمومی است.'],
                             'about_overview_stats'       => [
                                 'type'         => 'repeater',
@@ -2723,7 +2723,7 @@ class OptionsSchema {
                         'title' => self::t('۳. سکشن گواهینامه ISO 9001:2015 (ISO)'),
                         'fields' => [
                             'about_iso_kicker'      => ['type' => 'text', 'label' => self::t('برچسب بالای تیتر'), 'default' => 'گواهینامه بین‌المللی', 'width' => 'half'],
-                            'about_iso_title'       => ['type' => 'text', 'label' => self::t('تیتر بخش گواهینامه (HTML مجاز)'), 'default' => 'گواهینامه ISO 9001:2015؛ <span class="text-emerald-700">نشانه تعهد ما به کیفیت</span>', 'width' => 'half'],
+                            'about_iso_title'       => ['type' => 'text', 'label' => self::t('تیتر بخش گواهینامه (HTML مجاز)'), 'allow_html' => true, 'default' => 'گواهینامه ISO 9001:2015؛ <span class="text-emerald-700">نشانه تعهد ما به کیفیت</span>', 'width' => 'half'],
                             'about_iso_desc'        => ['type' => 'textarea', 'label' => self::t('توضیحات گواهینامه'), 'default' => 'شرکت ما با افتخار موفق به اخذ گواهینامه ISO 9001:2015 شده است. این گواهینامه بین‌المللی، مهر تأییدی است بر سیستم مدیریت کیفیت پیاده‌سازی‌شده در تمامی فرآیندهای سازمان ما؛ از طراحی و تولید تا ارائه خدمات پس از فروش، با رویکردی مشتری‌مدار و تمرکز بر بهبود مستمر.'],
                             'about_iso_bullets'     => [
                                 'type'         => 'repeater',
@@ -2747,7 +2747,7 @@ class OptionsSchema {
                     [
                         'title' => self::t('۴. سکشن اصول بنیادین و بنر پروژه‌ها (Principles)'),
                         'fields' => [
-                            'about_principles_title' => ['type' => 'text', 'label' => self::t('تیتر بخش اصول بنیادین (HTML مجاز)'), 'default' => 'اصول بنیادین <span class="text-emerald-700">عرفان صنعت</span>'],
+                            'about_principles_title' => ['type' => 'text', 'label' => self::t('تیتر بخش اصول بنیادین (HTML مجاز)'), 'allow_html' => true, 'default' => 'اصول بنیادین <span class="text-emerald-700">عرفان صنعت</span>'],
                             'about_principles_items' => [
                                 'type'         => 'repeater',
                                 'label'        => self::t('کارت‌های اصول بنیادین'),
@@ -2774,7 +2774,7 @@ class OptionsSchema {
                         'title' => self::t('۵. سکشن فراخوان مشاوره و تماس (CTA)'),
                         'fields' => [
                             'about_cta_kicker'         => ['type' => 'text', 'label' => self::t('برچسب بالای تیتر'), 'default' => 'مشاوره مهندسی و استعلام قیمت مستقیم از کارخانه'],
-                            'about_cta_title'          => ['type' => 'text', 'label' => self::t('تیتر فراخوان (HTML مجاز)'), 'default' => 'روشنایی و هویت بصری متمایز را به <span class="text-emerald-700">شهر خود</span> دعوت کنید'],
+                            'about_cta_title'          => ['type' => 'text', 'label' => self::t('تیتر فراخوان (HTML مجاز)'), 'allow_html' => true, 'default' => 'روشنایی و هویت بصری متمایز را به <span class="text-emerald-700">شهر خود</span> دعوت کنید'],
                             'about_cta_desc'           => ['type' => 'textarea', 'label' => self::t('توضیحات فراخوان'), 'default' => 'واحد مهندسی فروش عرفان صنعت اصفهان آماده ارائه مشاوره تخصصی، طراحی سه‌بعدی المان‌های نوری، صدور پیش‌فاکتور رسمی سامانه تدارکات الکترونیکی دولت (ستاد) و ارسال مستقیم به سراسر کشور است.'],
                             'about_cta_primary_text'   => ['type' => 'text', 'label' => self::t('متن دکمه اصلی (تماس)'), 'default' => 'تماس مستقیم با کارشناسان فروش', 'width' => 'half'],
                             'about_cta_secondary_text' => ['type' => 'text', 'label' => self::t('متن دکمه دوم'), 'default' => 'درخواست پیش‌فاکتور رسمی ستاد', 'width' => 'half'],
@@ -2821,7 +2821,7 @@ class OptionsSchema {
                         'title' => self::t('۱. سکشن هیرو صفحه مجوزها (Hero)'),
                         'fields' => [
                             'licenses_hero_badge' => ['type' => 'text', 'label' => self::t('برچسب بالای تیتر'), 'default' => 'گواهینامه‌ها، استانداردها و تاییدیه‌های رسمی'],
-                            'licenses_hero_title' => ['type' => 'text', 'label' => self::t('تیتر اصلی (HTML مجاز)'), 'default' => 'مجوزها و افتخارات <span class="text-emerald-700">شرکت دانش‌بنیان عرفان صنعت اصفهان</span>'],
+                            'licenses_hero_title' => ['type' => 'text', 'label' => self::t('تیتر اصلی (HTML مجاز)'), 'allow_html' => true, 'default' => 'مجوزها و افتخارات <span class="text-emerald-700">شرکت دانش‌بنیان عرفان صنعت اصفهان</span>'],
                             'licenses_hero_desc'  => ['type' => 'textarea', 'label' => self::t('توضیح زیر تیتر'), 'default' => 'پشتوانه بیش از دو دهه تولید صنعتی؛ از گواهی دانش‌بنیان معاونت علمی ریاست جمهوری و استاندارد مدیریت کیفیت ISO 9001:2015 تا گواهی‌های آزمایشگاهی IP67 / IP68 و کدهای بین‌المللی GS1'],
                         ],
                     ],
@@ -2951,7 +2951,7 @@ class OptionsSchema {
                         'title' => self::t('۵. سکشن فراخوان مشاوره و تماس (CTA)'),
                         'fields' => [
                             'licenses_cta_kicker'         => ['type' => 'text', 'label' => self::t('برچسب بالای تیتر'), 'default' => 'مشاوره مهندسی و استعلام قیمت مستقیم از کارخانه'],
-                            'licenses_cta_title'          => ['type' => 'text', 'label' => self::t('تیتر فراخوان (HTML مجاز)'), 'default' => 'روشنایی و هویت بصری متمایز را به <span class="text-emerald-700">شهر خود</span> دعوت کنید'],
+                            'licenses_cta_title'          => ['type' => 'text', 'label' => self::t('تیتر فراخوان (HTML مجاز)'), 'allow_html' => true, 'default' => 'روشنایی و هویت بصری متمایز را به <span class="text-emerald-700">شهر خود</span> دعوت کنید'],
                             'licenses_cta_desc'           => ['type' => 'textarea', 'label' => self::t('توضیحات فراخوان'), 'default' => 'واحد مهندسی فروش عرفان صنعت اصفهان آماده ارائه مشاوره تخصصی، طراحی سه‌بعدی المان‌های نوری، صدور پیش‌فاکتور رسمی سامانه تدارکات الکترونیکی دولت (ستاد) و ارسال مستقیم به سراسر کشور است.'],
                             'licenses_cta_primary_text'   => ['type' => 'text', 'label' => self::t('متن دکمه اصلی (تماس)'), 'default' => 'تماس مستقیم با کارشناسان فروش', 'width' => 'half'],
                             'licenses_cta_secondary_text' => ['type' => 'text', 'label' => self::t('متن دکمه دوم'), 'default' => 'درخواست پیش‌فاکتور رسمی ستاد', 'width' => 'half'],

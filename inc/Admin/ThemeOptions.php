@@ -657,6 +657,9 @@ class ThemeOptions {
                 if ($key === 'contact_map_iframe') {
                     return self::sanitizeMapIframe((string) $val);
                 }
+                if (!empty($field['allow_html'])) {
+                    return trim(wp_kses((string) $val, self::allowedInlineHtmlTags()));
+                }
                 return sanitize_textarea_field((string) $val);
 
             case 'image':
@@ -727,8 +730,28 @@ class ThemeOptions {
                 if (in_array($key, ['font_size', 'line_height', 'body_line_height', 'heading_line_height', 'prose_line_height'], true) && class_exists('\ErfanSanat\Theme\Core\FontManager')) {
                     return \ErfanSanat\Theme\Core\FontManager::sanitizeCssDimension((string) $val);
                 }
+                if (!empty($field['allow_html'])) {
+                    return trim(wp_kses((string) $val, self::allowedInlineHtmlTags()));
+                }
                 return sanitize_text_field((string) $val);
         }
+    }
+
+    /**
+     * Allowlist of safe inline HTML tags for fields marked with allow_html.
+     *
+     * @return array<string, array<string, bool>>
+     */
+    private static function allowedInlineHtmlTags(): array {
+        $attrs = ['class' => true];
+        return [
+            'span'   => $attrs,
+            'strong' => $attrs,
+            'em'     => $attrs,
+            'b'      => $attrs,
+            'i'      => $attrs,
+            'br'     => [],
+        ];
     }
 
     /**
