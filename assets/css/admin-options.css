@@ -3008,3 +3008,175 @@
     border-radius: 6px;
     color: #475569;
 }
+
+/* ==================================================================
+   GitHub Releases Theme Auto-Updater Card & Header Pill
+   ================================================================== */
+.es-header-update-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #ecfdf5;
+    border: 1px solid #6ee7b7;
+    color: #047857 !important;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none !important;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.es-header-update-pill:hover {
+    background: #d1fae5;
+    border-color: #10b981;
+    color: #065f46 !important;
+}
+
+.es-header-update-pill .dashicons {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+    line-height: 14px;
+}
+
+.es-updater-card {
+    border-color: #cbd5e1;
+}
+
+.es-updater-card--available {
+    border-color: #6ee7b7;
+    background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 35%);
+}
+
+.es-updater-card--error {
+    border-color: #fecaca;
+}
+
+.es-updater-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 8px 18px;
+    margin-top: 12px;
+}
+
+.es-updater-alert {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.es-updater-alert.is-error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+}
+
+.es-updater-alert.is-success {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+}
+
+.es-updater-alert.is-hidden,
+.es-updater-notes.is-hidden,
+.es-updater-actions .is-hidden,
+.es-updater-token-box .is-hidden {
+    display: none !important;
+}
+
+.es-updater-notes {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+}
+
+.es-updater-notes__title {
+    font-size: 12px;
+    font-weight: 800;
+    color: #334155;
+    margin-bottom: 8px;
+}
+
+.es-updater-notes__body {
+    max-height: 190px;
+    overflow-y: auto;
+    font-size: 12px;
+    line-height: 1.75;
+    color: #475569;
+}
+
+.es-updater-notes__body h5 {
+    margin: 8px 0 4px;
+    font-size: 12.5px;
+    color: #0f172a;
+}
+
+.es-updater-notes__body ul {
+    margin: 4px 0 8px;
+    padding-inline-start: 18px;
+    list-style: disc;
+}
+
+.es-updater-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.es-updater-token-box {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px dashed #cbd5e1;
+}
+
+.es-updater-token-box__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.es-updater-token-status {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+}
+
+.es-updater-token-status.is-set {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.es-updater-token-status.is-empty {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.es-updater-token-box__desc {
+    margin: 0 0 10px;
+    font-size: 12px;
+    color: #64748b;
+    line-height: 1.7;
+}
+
+.es-updater-token-box__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.es-updater-token-box__controls input[type="password"] {
+    min-width: 260px;
+    max-width: 360px;
+}

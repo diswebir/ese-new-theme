@@ -58,7 +58,7 @@
             }
             // ADM-20: the font-upload widgets are separate AJAX actions, not
             // unsaved option changes, so typing there must not dirty the form.
-            if ($(this).closest('.es-font-studio, #es-font-upload-form, .es-font-upload-panel').length) {
+            if ($(this).closest('.es-font-studio, #es-font-upload-form, .es-font-upload-panel, #es-theme-updater').length) {
                 return;
             }
             markDirty();
@@ -1396,6 +1396,202 @@
             .fail(function() {
                 $undo.prop('disabled', false).text('بازگردانی');
                 $feedback.append($('<span class="es-diag-badge es-diag-badge--error"></span>').text('خطای ارتباط با سرور.'));
+            });
+        });
+
+        /* ==================================================================
+           GitHub Releases Theme Auto-Updater — Check & Token Management
+           ================================================================== */
+        function renderThemeUpdaterState(summary, message, isError) {
+            if (!summary || typeof summary !== 'object') {
+                return;
+            }
+            var $card = $('#es-theme-updater');
+            var $icon = $('#es-updater-icon');
+            var $badge = $('#es-updater-badge');
+            var $msg = $('#es-updater-message');
+            var $upgradeLink = $('#es-btn-upgrade-theme');
+            var $upgradeLabel = $('#es-btn-upgrade-theme-label');
+            var $notesWrap = $('#es-updater-notes-wrap');
+            var $notesBody = $('#es-updater-notes-body');
+            var $tokStatus = $('#es-updater-token-status');
+            var $tokInput = $('#es-github-token-input');
+            var $delTokBtn = $('#es-btn-delete-github-token');
+
+            var hasUpdate = Boolean(summary.update_available);
+            var hasErr = Boolean(isError || summary.error);
+
+            $card.toggleClass('es-updater-card--available', hasUpdate)
+                .toggleClass('es-updater-card--error', !hasUpdate && hasErr)
+                .toggleClass('es-updater-card--uptodate', !hasUpdate && !hasErr);
+
+            $icon.removeClass('es-tool-card__icon--emerald es-tool-card__icon--danger es-tool-card__icon--blue')
+                .addClass(hasUpdate ? 'es-tool-card__icon--emerald' : (hasErr ? 'es-tool-card__icon--danger' : 'es-tool-card__icon--blue'));
+            $icon.find('.dashicons')
+                .removeClass('dashicons-update dashicons-warning dashicons-yes-alt')
+                .addClass(hasUpdate ? 'dashicons-update' : (hasErr ? 'dashicons-warning' : 'dashicons-yes-alt'));
+
+            $badge.removeClass('es-tool-card__badge--danger es-tool-card__badge--blue');
+            if (hasUpdate) {
+                $badge.text('نسخه جدید ' + summary.latest_version + ' آماده نصب است');
+            } else if (hasErr) {
+                $badge.addClass('es-tool-card__badge--danger').text('نیازمند بررسی اتصال / توکن');
+            } else {
+                $badge.addClass('es-tool-card__badge--blue').text('قالب به‌روز است');
+            }
+
+            if (summary.current_version) {
+                $('#es-updater-current-ver').text(String(summary.current_version));
+            }
+            $('#es-updater-latest-ver').text(summary.latest_version ? ('v' + String(summary.latest_version)) : '—');
+            $('#es-updater-published-at').text(summary.published_fa ? String(summary.published_fa) : '—');
+            if (summary.release_url) {
+                $('#es-updater-release-link').attr('href', String(summary.release_url));
+            }
+
+            if (hasUpdate && summary.upgrade_url && $upgradeLink.length) {
+                $upgradeLink.attr('href', String(summary.upgrade_url)).removeClass('is-hidden');
+                $upgradeLabel.text('به‌روزرسانی خودکار به نسخه ' + String(summary.latest_version));
+            } else if ($upgradeLink.length) {
+                $upgradeLink.addClass('is-hidden');
+            }
+
+            if (summary.notes_html) {
+                $notesBody.html(String(summary.notes_html));
+                $notesWrap.removeClass('is-hidden');
+            } else {
+                $notesBody.empty();
+                $notesWrap.addClass('is-hidden');
+            }
+
+            if ($tokStatus.length && !summary.token_via_constant) {
+                if (summary.has_token) {
+                    $tokStatus.removeClass('is-empty').addClass('is-set')
+                        .text('ذخیره‌شده (' + String(summary.masked_token || '••••••••') + ')');
+                    $tokInput.attr('placeholder', String(summary.masked_token || '••••••••'));
+                    $delTokBtn.removeClass('is-hidden');
+                } else {
+                    $tokStatus.removeClass('is-set').addClass('is-empty').text('تنظیم نشده');
+                    $tokInput.attr('placeholder', 'github_pat_...');
+                    $delTokBtn.addClass('is-hidden');
+                }
+            }
+
+            var displayMsg = message || summary.error || '';
+            if (displayMsg) {
+                $msg.removeClass('is-hidden is-error is-success')
+                    .addClass(hasErr ? 'is-error' : 'is-success')
+                    .text(String(displayMsg));
+            } else {
+                $msg.addClass('is-hidden').removeClass('is-error is-success').empty();
+            }
+        }
+
+        $(document).on('click', '#es-btn-check-theme-update', function(e) {
+            e.preventDefault();
+            var $checkBtn = $(this);
+            var $label = $checkBtn.find('span').last();
+            var origLabel = $label.text();
+            var nonce = $('input[name="es_nonce"]').val() || '';
+
+            $checkBtn.prop('disabled', true);
+            $label.text('در حال بررسی گیت‌هاب...');
+
+            $.post(ajaxurl, {
+                action: 'es_check_theme_update',
+                es_nonce: nonce
+            })
+            .done(function(res) {
+                if (res && res.success && res.data) {
+                    renderThemeUpdaterState(res.data.summary, res.data.message, false);
+                } else {
+                    var errMsg = (res && res.data && res.data.message) ? res.data.message : 'خطا در بررسی نسخه جدید.';
+                    $('#es-updater-message').removeClass('is-hidden is-success').addClass('is-error').text(errMsg);
+                }
+            })
+            .fail(function() {
+                $('#es-updater-message').removeClass('is-hidden is-success').addClass('is-error').text('خطای ارتباط با سرور هنگام بررسی آپدیت.');
+            })
+            .always(function() {
+                $checkBtn.prop('disabled', false);
+                $label.text(origLabel);
+            });
+        });
+
+        $(document).on('keydown', '#es-github-token-input', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                $('#es-btn-save-github-token').trigger('click');
+            }
+        });
+
+        $(document).on('click', '#es-btn-save-github-token', function(e) {
+            e.preventDefault();
+            var $saveTokBtn = $(this);
+            var origLabel = $saveTokBtn.text();
+            var $tokInput = $('#es-github-token-input');
+            var tokenVal = String($tokInput.val() || '').trim();
+            var nonce = $('input[name="es_nonce"]').val() || '';
+
+            if (!tokenVal) {
+                $('#es-updater-message').removeClass('is-hidden is-success').addClass('is-error').text('لطفاً توکن دسترسی گیت‌هاب را وارد کنید.');
+                $tokInput.trigger('focus');
+                return;
+            }
+
+            $saveTokBtn.prop('disabled', true).text('در حال ذخیره و بررسی...');
+
+            $.post(ajaxurl, {
+                action: 'es_save_github_update_token',
+                es_nonce: nonce,
+                mode: 'save',
+                token: tokenVal
+            })
+            .done(function(res) {
+                if (res && res.success && res.data) {
+                    $tokInput.val('');
+                    renderThemeUpdaterState(res.data.summary, res.data.message, false);
+                } else {
+                    var errMsg = (res && res.data && res.data.message) ? res.data.message : 'خطا در ذخیره توکن.';
+                    $('#es-updater-message').removeClass('is-hidden is-success').addClass('is-error').text(errMsg);
+                }
+            })
+            .fail(function() {
+                $('#es-updater-message').removeClass('is-hidden is-success').addClass('is-error').text('خطای ارتباط با سرور.');
+            })
+            .always(function() {
+                $saveTokBtn.prop('disabled', false).text(origLabel);
+            });
+        });
+
+        $(document).on('click', '#es-btn-delete-github-token', function(e) {
+            e.preventDefault();
+            var $delTokBtn = $(this);
+            if (!window.confirm('آیا از حذف توکن گیت‌هاب ذخیره‌شده اطمینان دارید؟')) {
+                return;
+            }
+            var nonce = $('input[name="es_nonce"]').val() || '';
+            $delTokBtn.prop('disabled', true);
+
+            $.post(ajaxurl, {
+                action: 'es_save_github_update_token',
+                es_nonce: nonce,
+                mode: 'delete'
+            })
+            .done(function(res) {
+                if (res && res.success && res.data) {
+                    $('#es-github-token-input').val('');
+                    renderThemeUpdaterState(res.data.summary, res.data.message, false);
+                } else {
+                    var errMsg = (res && res.data && res.data.message) ? res.data.message : 'خطا در حذف توکن.';
+                    $('#es-updater-message').removeClass('is-hidden is-success').addClass('is-error').text(errMsg);
+                }
+            })
+            .fail(function() {
+                $('#es-updater-message').removeClass('is-hidden is-success').addClass('is-error').text('خطای ارتباط با سرور.');
+            })
+            .always(function() {
+                $delTokBtn.prop('disabled', false);
             });
         });
 

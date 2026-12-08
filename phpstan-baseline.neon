@@ -285,13 +285,13 @@ parameters:
 		-
 			message: '#^Function wp_send_json_error not found\.$#'
 			identifier: function.notFound
-			count: 39
+			count: 45
 			path: inc/Admin/ThemeOptions.php
 
 		-
 			message: '#^Function wp_send_json_success not found\.$#'
 			identifier: function.notFound
-			count: 12
+			count: 15
 			path: inc/Admin/ThemeOptions.php
 
 		-

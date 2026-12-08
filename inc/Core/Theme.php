@@ -71,6 +71,9 @@ class Theme {
         // Boot Theme Options frontend CSS tokens, custom CSS, and scripts unconditionally
         \ErfanSanat\Theme\Admin\ThemeOptions::registerFrontendHooks();
 
+        // Boot GitHub Releases Theme Auto-Updater (admin, cron & WP-CLI only)
+        ThemeUpdater::init();
+
         // Boot admin modules if in WP Admin
         if (is_admin()) {
             \ErfanSanat\Theme\Admin\ThemeOptions::init();
@@ -87,7 +90,7 @@ class Theme {
      */
     protected function defineConstants(): void {
         if (!defined('ERFAN_SANAT_VERSION')) {
-            define('ERFAN_SANAT_VERSION', '2.6.6');
+            define('ERFAN_SANAT_VERSION', '2.6.7');
         }
         if (!defined('ERFAN_SANAT_DIR')) {
             define('ERFAN_SANAT_DIR', get_template_directory());

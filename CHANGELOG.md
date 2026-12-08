@@ -2,6 +2,17 @@
 
 تمامی تغییرات مهم و نسخه‌های منتشرشده قالب اختصاصی `ese-new-theme` در این فایل مستند می‌شوند.
 
+## [2.6.7] - 2026-12-08 (سیستم به‌روزرسانی خودکار قالب از GitHub Releases با پشتیبانی مخزن خصوصی و اعتبارسنجی SHA-256)
+
+### ۱. موتور به‌روزرسانی خودکار قالب (`ThemeUpdater`)
+- افزودن کلاس `ErfanSanat\Theme\Core\ThemeUpdater` (`inc/Core/ThemeUpdater.php`) و اتصال بومی به سیستم به‌روزرسانی وردپرس (`pre_set_site_transient_update_themes`، `upgrader_pre_download`، `upgrader_source_selection` و `upgrader_process_complete`) بدون هیچ سربار در فرانت‌اند.
+- پشتیبانی کامل از دانلود بسته‌های ZIP مخزن خصوصی گیت‌هاب از طریق API Asset و دریافت لینک امضاشده (جلوگیری از خطای احراز هویت AWS S3) همراه با **تأیید خودکار یکپارچگی SHA-256** از فایل `.sha256` هر Release پیش از نصب.
+- مدیریت امن GitHub Personal Access Token با اولویت ثابت `ES_GITHUB_UPDATE_TOKEN` در `wp-config.php` یا ذخیره ایزوله در گزینه غیربارگذاری‌شونده `es_github_update_token` (جدا از `ese_theme_options` برای جلوگیری از افشا در Export).
+
+### ۲. پنل مدیریت به‌روزرسانی داخل پیشخوان قالب و تست‌ها
+- افزودن کارت `#es-theme-updater` در تب **تنظیمات بیشتر ← بازنشانی و نگهداری سیستم** (`ThemeOptions.php`) با نمایش تاریخچه تغییرات، دکمه «بررسی هم‌اکنون»، دکمه «به‌روزرسانی خودکار» متصل به `Theme_Upgrader` رسمی وردپرس، نشانگر نسخه جدید در هدر پیشخوان و بخش مدیریت امن توکن (`admin-options.js` و `admin-options.css/.min.css`).
+- افزودن سوئیت تست `tests/ThemeUpdaterTest.php` (`32 assertions`) و پاس کامل **۱۰۱ از ۱۰۱ سوئیت تست PHP** (`0 skipped, 0 failed`) همراه با **۰ خطای PHPStan**.
+
 ## [2.6.6] - 2026-12-08 (اصلاح خودکار تک‌به‌تک تداخل‌های المنتور با قابلیت بازگردانی و زیرتب اختصاصی)
 
 ### ۱. موتور اصلاح خودکار تک‌به‌تک و بازگردانی (`ElementorDiagnosticsFixer`)
