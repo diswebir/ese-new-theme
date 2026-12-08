@@ -39,7 +39,19 @@ do_action('woocommerce_before_account_downloads', $has_downloads);
     <?php if ($has_downloads) : ?>
         <?php
         do_action('woocommerce_before_available_downloads');
+
+        // WOO-13: suppress WooCommerce core's default <table> so only custom cards render,
+        // while keeping `woocommerce_available_downloads` active for extensions.
+        $downloadsTablePriority = function_exists('has_action')
+            ? has_action('woocommerce_available_downloads', 'woocommerce_order_downloads_table')
+            : false;
+        if ($downloadsTablePriority !== false && function_exists('remove_action')) {
+            remove_action('woocommerce_available_downloads', 'woocommerce_order_downloads_table', (int) $downloadsTablePriority);
+        }
         do_action('woocommerce_available_downloads', $downloads);
+        if ($downloadsTablePriority !== false && function_exists('add_action')) {
+            add_action('woocommerce_available_downloads', 'woocommerce_order_downloads_table', (int) $downloadsTablePriority);
+        }
         ?>
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <?php foreach ($downloads as $download) :
@@ -82,6 +94,7 @@ do_action('woocommerce_before_account_downloads', $has_downloads);
                 </div>
             <?php endforeach; ?>
         </div>
+        <?php do_action('woocommerce_after_available_downloads'); ?>
 
     <?php else : ?>
         <div class="rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 p-12 text-center">
@@ -101,6 +114,5 @@ do_action('woocommerce_before_account_downloads', $has_downloads);
 </div>
 
 <?php
-do_action('woocommerce_after_available_downloads');
 do_action('woocommerce_after_account_downloads', $has_downloads);
 ?>
