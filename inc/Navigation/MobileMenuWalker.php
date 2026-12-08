@@ -147,6 +147,19 @@ class MobileMenuWalker extends \Walker_Nav_Menu {
 
         $badgeHtml = MenuRegistry::renderBadge($meta['badge'], $meta['badge_color']);
 
+        $panelBody = '';
+        if ($layout !== 'none') {
+            $panelBody = match ($layout) {
+                'tabbed_mega', 'taxonomy_products', 'taxonomy_projects' => $this->renderTabbedMobilePanel($itemId, $node, $layout, $opts),
+                'featured_cards' => $this->renderFeaturedMobilePanel($node, $opts),
+                'columns_grid' => $this->renderColumnsMobilePanel($node, $opts),
+                default => $this->renderCompactMobilePanel($node, $opts),
+            };
+            if ($panelBody === '') {
+                $layout = 'none';
+            }
+        }
+
         if ($layout === 'none') {
             $activeClass = $isActive
                 ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
@@ -182,13 +195,6 @@ class MobileMenuWalker extends \Walker_Nav_Menu {
             $badgeHtml,
             $chevDown
         );
-
-        $panelBody = match ($layout) {
-            'tabbed_mega', 'taxonomy_products', 'taxonomy_projects' => $this->renderTabbedMobilePanel($itemId, $node, $layout, $opts),
-            'featured_cards' => $this->renderFeaturedMobilePanel($node, $opts),
-            'columns_grid' => $this->renderColumnsMobilePanel($node, $opts),
-            default => $this->renderCompactMobilePanel($node, $opts),
-        };
 
         return sprintf(
             '<div class="overflow-hidden rounded-xl border border-slate-200/80 bg-white">%s<div data-mobile-acc-panel="%s" class="hidden flex-col gap-2.5 border-t border-slate-100 bg-slate-50/50 p-2.5">%s</div></div>',

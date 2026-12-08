@@ -201,6 +201,21 @@ class MegaMenuWalker extends \Walker_Nav_Menu {
             ? MenuRegistry::renderIcon($meta['icon'], 'h-3.5 w-3.5 shrink-0 text-emerald-700')
             : '';
 
+        $panelKey  = 'item-' . $itemId;
+        $panelHtml = '';
+        if ($layout !== 'none') {
+            $panelHtml = match ($layout) {
+                'tabbed_mega', 'taxonomy_products', 'taxonomy_projects' => $this->renderTabbedMegaPanel($panelKey, $node, $layout, $opts),
+                'featured_cards' => $this->renderFeaturedCardsPanel($panelKey, $node, $opts),
+                'compact_dropdown' => $this->renderCompactDropdownPanel($panelKey, $node, $opts),
+                'columns_grid' => $this->renderColumnsGridPanel($panelKey, $node, $opts),
+                default => '',
+            };
+            if ($panelHtml === '') {
+                $layout = 'none';
+            }
+        }
+
         if ($layout === 'none') {
             $activeClass = $isActive
                 ? 'bg-emerald-50 text-emerald-800'
@@ -225,7 +240,6 @@ class MegaMenuWalker extends \Walker_Nav_Menu {
             );
         }
 
-        $panelKey   = 'item-' . $itemId;
         $isCompact  = ($layout === 'compact_dropdown');
         $wrapClass  = $isCompact ? 'group relative' : 'group static';
         $extraAttrs = '';
@@ -267,14 +281,6 @@ class MegaMenuWalker extends \Walker_Nav_Menu {
                 $chevron
             );
         }
-
-        $panelHtml = match ($layout) {
-            'tabbed_mega', 'taxonomy_products', 'taxonomy_projects' => $this->renderTabbedMegaPanel($panelKey, $node, $layout, $opts),
-            'featured_cards' => $this->renderFeaturedCardsPanel($panelKey, $node, $opts),
-            'compact_dropdown' => $this->renderCompactDropdownPanel($panelKey, $node, $opts),
-            'columns_grid' => $this->renderColumnsGridPanel($panelKey, $node, $opts),
-            default => '',
-        };
 
         return sprintf(
             '<div class="%s" data-mega-menu="true" data-mega-layout="%s"%s>%s%s</div>',

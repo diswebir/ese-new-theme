@@ -197,6 +197,22 @@ $assert(
     'ADM-11: more_settings subpanels have matching id and role="tabpanel"'
 );
 
+// ---------------------------------------------------------------------------
+// ADM-12: MegaMenuWalker & MobileMenuWalker fall back to <a> when panel is empty
+// ---------------------------------------------------------------------------
+$megaWalkerPhp   = (string) file_get_contents(__DIR__ . '/../inc/Navigation/MegaMenuWalker.php');
+$mobileWalkerPhp = (string) file_get_contents(__DIR__ . '/../inc/Navigation/MobileMenuWalker.php');
+$assert(
+    str_contains($megaWalkerPhp, "if (\$panelHtml === '') {\n                \$layout = 'none';")
+    || str_contains($megaWalkerPhp, "if (\$panelHtml === '') {\r\n                \$layout = 'none';"),
+    'ADM-12: MegaMenuWalker falls back to standard link when mega panel HTML is empty'
+);
+$assert(
+    str_contains($mobileWalkerPhp, "if (\$panelBody === '') {\n                \$layout = 'none';")
+    || str_contains($mobileWalkerPhp, "if (\$panelBody === '') {\r\n                \$layout = 'none';"),
+    'ADM-12: MobileMenuWalker falls back to standard link when mobile accordion body is empty'
+);
+
 echo "\nTotal: {$passed} passed, " . count($failures) . " failed.\n";
 if (!empty($failures)) {
     exit(1);
