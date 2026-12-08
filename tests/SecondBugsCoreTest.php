@@ -70,5 +70,17 @@ $assertCore(
 );
 unset($_SERVER['REMOTE_ADDR'], $_SERVER['HTTP_CF_CONNECTING_IP'], $_SERVER['HTTP_X_REAL_IP'], $_SERVER['HTTP_X_FORWARDED_FOR']);
 
+// -----------------------------------------------------------------------------
+// CORE-03: ThemeUpdater SHA-256 & package verification is fail-closed
+// -----------------------------------------------------------------------------
+$updaterSrc = file_get_contents($rootDir . '/inc/Core/ThemeUpdater.php') ?: '';
+$assertCore(
+    str_contains($updaterSrc, "new \\WP_Error(\n                'es_package_mismatch'")
+    && str_contains($updaterSrc, "new \\WP_Error(\n                    'es_checksum_fetch_failed'")
+    && str_contains($updaterSrc, "new \\WP_Error(\n                    'es_checksum_invalid'"),
+    'CORE-03',
+    'ThemeUpdater::handlePrivatePackageDownload() fails closed on package mismatch, checksum fetch failure, and invalid checksum'
+);
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);

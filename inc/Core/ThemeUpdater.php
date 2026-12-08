@@ -537,23 +537,56 @@ class ThemeUpdater {
             return new \WP_Error('es_download_failed', __('دانلود فایل بسته به‌روزرسانی از گیت‌هاب ناموفق بود.', 'erfansanat'));
         }
 
-        // Verify SHA-256 checksum whenever the release provides a .sha256 asset
-        $check     = self::getLatestRelease(false);
-        $sha256Url = ($check['ok'] && !empty($check['release']['sha256_url']))
+        // Verify package matches the active verified release and validate SHA-256 fail-closed whenever provided
+        $check           = self::getLatestRelease(false);
+        $expectedPackage = ($check['ok'] && !empty($check['release']['package']))
+            ? (string) $check['release']['package']
+            : '';
+        if ($expectedPackage === '' || $expectedPackage !== $package) {
+            @unlink($tmpFile);
+            return new \WP_Error(
+                'es_package_mismatch',
+                __('بسته دانلودشده با آخرین نسخه تاییدشده مطابقت ندارد؛ عملیات به‌روزرسانی متوقف شد.', 'erfansanat')
+            );
+        }
+
+        $sha256Url = !empty($check['release']['sha256_url'])
             ? (string) $check['release']['sha256_url']
             : '';
 
-        if ($sha256Url !== '' && self::isManagedPackageUrl($sha256Url)) {
+        if ($sha256Url !== '') {
+            if (!self::isManagedPackageUrl($sha256Url)) {
+                @unlink($tmpFile);
+                return new \WP_Error(
+                    'es_checksum_unmanaged',
+                    __('آدرس فایل چک‌سام SHA-256 معتبر نیست؛ عملیات به‌روزرسانی متوقف شد.', 'erfansanat')
+                );
+            }
+
             $shaText = self::fetchManagedAssetText($sha256Url);
-            if ($shaText !== '') {
-                $expectedHash = self::parseSha256Text($shaText);
-                if ($expectedHash !== '' && !self::verifyFileChecksum($tmpFile, $expectedHash)) {
-                    @unlink($tmpFile);
-                    return new \WP_Error(
-                        'es_checksum_mismatch',
-                        __('اعتبارسنجی امنیتی SHA-256 بسته دانلودشده ناموفق بود؛ عملیات به‌روزرسانی متوقف شد.', 'erfansanat')
-                    );
-                }
+            if ($shaText === '') {
+                @unlink($tmpFile);
+                return new \WP_Error(
+                    'es_checksum_fetch_failed',
+                    __('دریافت فایل چک‌سام SHA-256 ناموفق بود؛ عملیات به‌روزرسانی متوقف شد.', 'erfansanat')
+                );
+            }
+
+            $expectedHash = self::parseSha256Text($shaText);
+            if ($expectedHash === '') {
+                @unlink($tmpFile);
+                return new \WP_Error(
+                    'es_checksum_invalid',
+                    __('فرمت فایل چک‌سام SHA-256 نامعتبر است؛ عملیات به‌روزرسانی متوقف شد.', 'erfansanat')
+                );
+            }
+
+            if (!self::verifyFileChecksum($tmpFile, $expectedHash)) {
+                @unlink($tmpFile);
+                return new \WP_Error(
+                    'es_checksum_mismatch',
+                    __('اعتبارسنجی امنیتی SHA-256 بسته دانلودشده ناموفق بود؛ عملیات به‌روزرسانی متوقف شد.', 'erfansanat')
+                );
             }
         }
 
