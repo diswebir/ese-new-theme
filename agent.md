@@ -166,6 +166,7 @@ ese-new-theme/
 - [ ] *(فقط سطح ۳ / تحویل نهایی — در `fastedite` و کارهای تمپ سطح ۰–۱ الزامی نیست):* هیچ فایل موقت غیرهدف در پروژه باقی نمانده است.
 - [ ] *(فقط سطح ۳ / تحویل نهایی):* تمام تست‌های `tests/run-all.php` با موفقیت اجرا می‌شوند.
 - [ ] *(فقط هنگام تغییر نسخه و تحویل نهایی):* نسخه‌ها در `style.css`، `inc/Core/Theme.php` و `readme.txt` یکسان و فایل‌های `README.md`، `CHANGELOG.md`، `docs/MASTER_PLAN.md` و `docs/plans/*.md` به‌روز هستند.
+- [ ] *(الزامی پیش از هر `git commit` و `git push` به گیت‌هاب):* تمام ویرایش‌های جدید بررسی، فایل `CHANGELOG.md` به‌روزرسانی و نسخه قالب در تمامی فایل‌های همگام (`style.css`، `inc/Core/Theme.php`، `readme.txt`، `package.json`، `languages/erfansanat.pot`) متناسب با تغییرات افزایش داده شود تا CI بسته انتشار جدید را بسازد.
 
 ---
 

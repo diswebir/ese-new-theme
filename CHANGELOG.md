@@ -2,6 +2,17 @@
 
 تمامی تغییرات مهم و نسخه‌های منتشرشده قالب اختصاصی `ese-new-theme` در این فایل مستند می‌شوند.
 
+## [2.6.6] - 2026-12-08 (اصلاح خودکار تک‌به‌تک تداخل‌های المنتور با قابلیت بازگردانی و زیرتب اختصاصی)
+
+### ۱. موتور اصلاح خودکار تک‌به‌تک و بازگردانی (`ElementorDiagnosticsFixer`)
+- افزودن کلاس `ErfanSanat\Theme\Admin\ElementorDiagnosticsFixer` (`inc/Admin/ElementorDiagnosticsFixer.php`) برای اصلاح ایمن و غیرتخریبی آیتم‌های تشخیصی المنتور به‌صورت تکی با ثبت نسخه پشتیبان در `es_elementor_diag_backups` و حفظ `_elementor_data`.
+- پشتیبانی از انتقال قالب‌های `elementor_library`، `elementor-hf` و `jet-theme-core` از Theme Builder به پیش‌نویس، اصلاح برگه‌های اختصاصی قالب (`managed_page`)، استخراج توضیحات محصول (`product`) و تبدیل محتوای JSON برگه‌ها/نوشته‌ها/پروژه‌ها به HTML تمیز وردپرس (`content_post`).
+
+### ۲. ارتقای اسکنر تشخیصی، زیرتب ادمین و رابط ایجکس
+- گسترش `Elementor::getLegacyDbDiagnostics()` برای تشخیص برگه‌ها، نوشته‌ها و پروژه‌های المنتوری (`stale_content_posts`)، صفحات ماژولار روی `elementor_canvas`/`elementor_header_footer` و قالب‌های `elementor-hf`/`jet-theme-core`.
+- افزودن زیرتب اختصاصی `panel-elementor-compat` در تب «تنظیمات بیشتر» (`OptionsSchema`) و اکشن‌های ایجکس `es_fix_elementor_diag_item` و `es_undo_elementor_diag_item` همراه با دکمه‌های «اصلاح خودکار» و «بازگردانی» و به‌روزرسانی زنده شمارنده‌ها در `ThemeOptions.php`، `admin-options.js` و `admin-options.css`.
+- افزودن سوئیت‌های تست `ElementorDiagnosticsFixerTest.php` و `MoreSettingsElementorSubpanelTest.php` و پاس کامل **۱۰۰ از ۱۰۰ سوئیت تست PHP** (`0 skipped, 0 failed`) و **۰ خطای PHPStan**.
+
 ## [2.6.5] - 2026-12-07 (حذف کامل ویرایشگر بصری آزمایشی و رفع ۱۹ باگ ووکامرس، سئو، فرم‌ها و جاوااسکریپت)
 
 ### ۱. حذف کامل بخش آزمایشی ویرایشگر بصری (Visual Site Studio)
