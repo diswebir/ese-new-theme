@@ -73,7 +73,7 @@ unset($_SERVER['REMOTE_ADDR'], $_SERVER['HTTP_CF_CONNECTING_IP'], $_SERVER['HTTP
 // -----------------------------------------------------------------------------
 // CORE-03: ThemeUpdater SHA-256 & package verification is fail-closed
 // -----------------------------------------------------------------------------
-$updaterSrc = file_get_contents($rootDir . '/inc/Core/ThemeUpdater.php') ?: '';
+$updaterSrc = str_replace("\r\n", "\n", file_get_contents($rootDir . '/inc/Core/ThemeUpdater.php') ?: '');
 $assertCore(
     str_contains($updaterSrc, "new \\WP_Error(\n                'es_package_mismatch'")
     && str_contains($updaterSrc, "new \\WP_Error(\n                    'es_checksum_fetch_failed'")
@@ -113,7 +113,7 @@ $assertCore(
 // -----------------------------------------------------------------------------
 // CORE-06: ThemeUpdater zipball Accept header, HTTPS redirect validation, file_put_contents check
 // -----------------------------------------------------------------------------
-$updaterSrc = file_get_contents($rootDir . '/inc/Core/ThemeUpdater.php') ?: '';
+$updaterSrc = str_replace("\r\n", "\n", file_get_contents($rootDir . '/inc/Core/ThemeUpdater.php') ?: '');
 $assertCore(
     str_contains($updaterSrc, "str_contains(\$assetUrl, '/zipball/')")
     && str_contains($updaterSrc, 'normalizeHttpsRedirectUrl(')
