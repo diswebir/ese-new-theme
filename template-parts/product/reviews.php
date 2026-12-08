@@ -158,8 +158,42 @@ $reviewsCountDisplayFa = function_exists('es_fa_num') ? es_fa_num((string) max($
 
     <!-- Left Column: Review Submission Form -->
     <div class="lg:col-span-5">
-        <?php if (comments_open($productId)) : ?>
-            <form action="<?php echo esc_url(site_url('/wp-comments-post.php')); ?>" method="post" id="es-product-review-form" class="rounded-3xl border border-emerald-200/80 bg-emerald-50/35 p-5 sm:p-6">
+        <?php
+        $commentsOpen      = comments_open($productId);
+        $mustLoginToReview = function_exists('get_option') && get_option('comment_registration') && !is_user_logged_in();
+        $verifiedOnly      = function_exists('get_option') && get_option('woocommerce_review_rating_verification_required') === 'yes';
+        $canReviewVerified = !$verifiedOnly || (
+            is_user_logged_in()
+            && (!function_exists('wc_customer_bought_product') || wc_customer_bought_product('', get_current_user_id(), $productId))
+        );
+        $ratingsEnabled = function_exists('wc_review_ratings_enabled')
+            ? wc_review_ratings_enabled()
+            : (!function_exists('get_option') || get_option('woocommerce_enable_review_rating', 'yes') !== 'no');
+        $ratingRequired = $ratingsEnabled && (
+            function_exists('wc_review_ratings_required')
+                ? wc_review_ratings_required()
+                : (!function_exists('get_option') || get_option('woocommerce_review_rating_required', 'yes') === 'yes')
+        );
+        ?>
+        <?php if (!$commentsOpen) : ?>
+            <div class="rounded-3xl border border-slate-200 bg-slate-50/70 p-6 text-center">
+                <p class="text-xs font-extrabold text-slate-600">ارسال دیدگاه برای این کالا در حال حاضر بسته شده است.</p>
+            </div>
+        <?php elseif ($mustLoginToReview) :
+            $reviewLoginUrl = function_exists('wc_get_page_permalink')
+                ? wc_get_page_permalink('myaccount')
+                : (function_exists('wp_login_url') ? wp_login_url((string) get_permalink($productId)) : '#');
+        ?>
+            <div class="rounded-3xl border border-slate-200 bg-slate-50/70 p-6 text-center space-y-3">
+                <p class="text-xs font-extrabold text-slate-700">برای ثبت دیدگاه و امتیاز درباره این محصول، ابتدا وارد حساب کاربری خود شوید.</p>
+                <a href="<?php echo esc_url($reviewLoginUrl); ?>" class="inline-flex items-center justify-center rounded-xl bg-emerald-700 px-4 py-2 text-xs font-black text-white hover:bg-emerald-800 transition-colors">ورود / ثبت‌نام</a>
+            </div>
+        <?php elseif (!$canReviewVerified) : ?>
+            <div class="rounded-3xl border border-slate-200 bg-slate-50/70 p-6 text-center">
+                <p class="text-xs font-extrabold text-slate-600">فقط مشتریان واردشده که این محصول را خریداری کرده‌اند می‌توانند دیدگاه ثبت کنند.</p>
+            </div>
+        <?php else : ?>
+            <form action="<?php echo esc_url(site_url('/wp-comments-post.php')); ?>" method="post" id="es-product-review-form" data-rating-required="<?php echo $ratingRequired ? 'true' : 'false'; ?>" class="rounded-3xl border border-emerald-200/80 bg-emerald-50/35 p-5 sm:p-6">
                 <input type="hidden" name="comment_post_ID" value="<?php echo esc_attr($productId); ?>" />
                 <input type="hidden" name="comment_parent" value="0" />
                 <?php wp_nonce_field('comment_nonce', '_wpnonce', false); ?>
@@ -174,34 +208,37 @@ $reviewsCountDisplayFa = function_exists('es_fa_num') ? es_fa_num((string) max($
                     </p>
                 </div>
 
-                <!-- Star Rating Picker -->
-                <div class="mb-4 rounded-2xl border border-emerald-200/70 bg-white p-3.5">
-                    <div class="flex items-center justify-between text-xs">
-                        <span class="font-extrabold text-slate-700">امتیاز شما:</span>
-                        <span id="es-review-rating-label" class="font-bold text-slate-500 tabular-nums">اختیاری (انتخاب ستاره)</span>
+                <?php if ($ratingsEnabled) : ?>
+                    <!-- Star Rating Picker -->
+                    <div id="es-review-rating-picker" class="mb-4 rounded-2xl border border-emerald-200/70 bg-white p-3.5">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-extrabold text-slate-700"><?php echo $ratingRequired ? 'امتیاز شما: *' : 'امتیاز شما:'; ?></span>
+                            <span id="es-review-rating-label" class="font-bold text-slate-500 tabular-nums"><?php echo $ratingRequired ? 'الزامی (انتخاب ستاره)' : 'اختیاری (انتخاب ستاره)'; ?></span>
+                        </div>
+                        <input type="hidden" id="es-review-rating-input" name="rating" value="" />
+                        <div class="mt-2.5 flex items-center justify-center gap-2" role="radiogroup" aria-label="انتخاب تعداد ستاره از ۱ تا ۵"<?php echo $ratingRequired ? ' aria-required="true"' : ''; ?>>
+                            <?php
+                            $ratingLabels = [
+                                1 => '۱ از ۵ ستاره (ضعیف)',
+                                2 => '۲ از ۵ ستاره (متوسط)',
+                                3 => '۳ از ۵ ستاره (خوب)',
+                                4 => '۴ از ۵ ستاره (خیلی خوب)',
+                                5 => '۵ از ۵ ستاره (عالی و درجه یک)',
+                            ];
+                            for ($r = 1; $r <= 5; $r++) :
+                                $rFa = function_exists('es_fa_num') ? es_fa_num($r) : (string) $r;
+                            ?>
+                                <button type="button" role="radio" aria-checked="false" class="group/star flex flex-col items-center gap-1 rounded-xl border border-slate-200 bg-slate-50/60 px-2.5 py-2 transition-all hover:border-amber-300 hover:bg-amber-50/60 cursor-pointer es-review-star-btn" data-star-value="<?php echo $r; ?>" data-star-label="<?php echo esc_attr($ratingLabels[$r]); ?>" aria-label="<?php echo esc_attr($ratingLabels[$r]); ?>">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 transition-transform group-hover/star:scale-110 text-slate-300 es-star-icon" aria-hidden="true">
+                                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                                    </svg>
+                                    <span class="text-[10px] font-black text-slate-600 tabular-nums"><?php echo esc_html($rFa); ?></span>
+                                </button>
+                            <?php endfor; ?>
+                        </div>
+                        <p id="es-review-rating-error" role="alert" class="hidden mt-2 text-center text-[11px] font-bold text-rose-700"></p>
                     </div>
-                    <input type="hidden" id="es-review-rating-input" name="rating" value="" />
-                    <div class="mt-2.5 flex items-center justify-center gap-2" role="radiogroup" aria-label="انتخاب تعداد ستاره از ۱ تا ۵">
-                        <?php
-                        $ratingLabels = [
-                            1 => '۱ از ۵ ستاره (ضعیف)',
-                            2 => '۲ از ۵ ستاره (متوسط)',
-                            3 => '۳ از ۵ ستاره (خوب)',
-                            4 => '۴ از ۵ ستاره (خیلی خوب)',
-                            5 => '۵ از ۵ ستاره (عالی و درجه یک)',
-                        ];
-                        for ($r = 1; $r <= 5; $r++) :
-                            $rFa = function_exists('es_fa_num') ? es_fa_num($r) : (string) $r;
-                        ?>
-                            <button type="button" role="radio" aria-checked="false" class="group/star flex flex-col items-center gap-1 rounded-xl border border-slate-200 bg-slate-50/60 px-2.5 py-2 transition-all hover:border-amber-300 hover:bg-amber-50/60 cursor-pointer es-review-star-btn" data-star-value="<?php echo $r; ?>" data-star-label="<?php echo esc_attr($ratingLabels[$r]); ?>" aria-label="<?php echo esc_attr($ratingLabels[$r]); ?>">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 transition-transform group-hover/star:scale-110 text-slate-300 es-star-icon" aria-hidden="true">
-                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-                                </svg>
-                                <span class="text-[10px] font-black text-slate-600 tabular-nums"><?php echo esc_html($rFa); ?></span>
-                            </button>
-                        <?php endfor; ?>
-                    </div>
-                </div>
+                <?php endif; ?>
 
                 <div class="space-y-3">
                     <?php if (!is_user_logged_in()) : ?>
@@ -231,10 +268,6 @@ $reviewsCountDisplayFa = function_exists('es_fa_num') ? es_fa_num((string) max($
                     </button>
                 </div>
             </form>
-        <?php else : ?>
-            <div class="rounded-3xl border border-slate-200 bg-slate-50/70 p-6 text-center">
-                <p class="text-xs font-extrabold text-slate-600">ارسال دیدگاه برای این کالا در حال حاضر بسته شده است.</p>
-            </div>
         <?php endif; ?>
     </div>
 </section>
