@@ -98,6 +98,21 @@ $assert(
     'ADM-04: Elementor::filterBodyClasses checks getManagedPageContext() when elementor_protect_managed_pages is enabled'
 );
 
+// ---------------------------------------------------------------------------
+// ADM-05: ThemeOptions::sanitizeFieldBySchema handles 'media' type
+// ---------------------------------------------------------------------------
+$mediaDef   = $schemaFlat['about_hero_image'] ?? ['type' => 'media'];
+$mediaClean = $sanMethod->invoke($themeOpts, 'about_hero_image', 'javascript:alert(1)', $mediaDef, []);
+$assert(
+    $mediaClean === '',
+    'ADM-05: media field type routes through sanitizeMediaValue() and rejects javascript: URL'
+);
+$mediaValid = $sanMethod->invoke($themeOpts, 'about_hero_image', 'images/about/hero.jpg', $mediaDef, []);
+$assert(
+    $mediaValid === 'images/about/hero.jpg',
+    'ADM-05: media field type preserves valid relative theme path'
+);
+
 echo "\nTotal: {$passed} passed, " . count($failures) . " failed.\n";
 if (!empty($failures)) {
     exit(1);

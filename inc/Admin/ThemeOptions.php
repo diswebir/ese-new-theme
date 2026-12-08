@@ -664,6 +664,7 @@ class ThemeOptions {
 
             case 'image':
             case 'video':
+            case 'media':
                 return self::sanitizeMediaValue((string) $val);
 
             case 'code':
