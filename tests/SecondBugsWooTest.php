@@ -133,5 +133,25 @@ woo_bug_assert(
     'WOO-11: orders.php guards null get_date_created() and renders wc_get_account_orders_actions() in mobile cards'
 );
 
+// ---------------------------------------------------------------------------
+// WOO-12: woocommerce-custom.css does not override MyAccount nav flex or content padding
+// ---------------------------------------------------------------------------
+$wooCss = file_get_contents($themeDir . '/assets/css/woocommerce-custom.css') ?: '';
+preg_match('/\.woocommerce-account\s+\.woocommerce-MyAccount-navigation\s*\{([^}]*)\}/s', $wooCss, $navCssMatch);
+$navCssBlock = $navCssMatch[1] ?? '';
+preg_match('/\.woocommerce-account\s+\.woocommerce-MyAccount-content\s*\{([^}]*)\}/s', $wooCss, $contentCssMatch);
+$contentCssBlock = $contentCssMatch[1] ?? '';
+woo_bug_assert(
+    $navCssBlock !== ''
+        && !str_contains($navCssBlock, 'display: block')
+        && !str_contains($navCssBlock, 'padding:'),
+    'WOO-12: .woocommerce-MyAccount-navigation CSS does not force display: block or padding'
+);
+woo_bug_assert(
+    $contentCssBlock !== ''
+        && !str_contains($contentCssBlock, 'padding:'),
+    'WOO-12: .woocommerce-MyAccount-content CSS does not force padding !important'
+);
+
 echo "\n=== Result: {$passed} passed, {$failed} failed ===\n";
 exit($failed > 0 ? 1 : 0);
