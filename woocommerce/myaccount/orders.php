@@ -95,9 +95,14 @@ do_action('woocommerce_before_account_orders', $has_orders);
                                         </a>
 
                                     <?php elseif ('order-date' === $column_id) : ?>
-                                        <time datetime="<?php echo esc_attr($order->get_date_created()->date('c')); ?>" class="text-slate-600 font-medium">
-                                            <?php echo esc_html(function_exists('wc_format_datetime') ? wc_format_datetime($order->get_date_created()) : $order->get_date_created()->date_i18n(get_option('date_format'))); ?>
-                                        </time>
+                                        <?php $dateCreated = $order->get_date_created(); ?>
+                                        <?php if ($dateCreated) : ?>
+                                            <time datetime="<?php echo esc_attr($dateCreated->date('c')); ?>" class="text-slate-600 font-medium">
+                                                <?php echo esc_html(function_exists('wc_format_datetime') ? wc_format_datetime($dateCreated) : $dateCreated->date_i18n(get_option('date_format'))); ?>
+                                            </time>
+                                        <?php else : ?>
+                                            <span class="text-slate-400">—</span>
+                                        <?php endif; ?>
 
                                     <?php elseif ('order-status' === $column_id) : ?>
                                         <span class="inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-extrabold es-order-status <?php
@@ -209,9 +214,15 @@ do_action('woocommerce_before_account_orders', $has_orders);
                         </span>
                     </div>
 
+                    <?php
+                    $mobileDateCreated = $order->get_date_created();
+                    $mobileDateText    = $mobileDateCreated
+                        ? (function_exists('wc_format_datetime') ? wc_format_datetime($mobileDateCreated) : $mobileDateCreated->date_i18n(get_option('date_format')))
+                        : '—';
+                    ?>
                     <div class="flex items-center justify-between text-xs">
                         <span class="text-slate-400">تاریخ:</span>
-                        <span class="font-medium text-slate-700"><?php echo esc_html(function_exists('wc_format_datetime') ? wc_format_datetime($order->get_date_created()) : $order->get_date_created()->date_i18n(get_option('date_format'))); ?></span>
+                        <span class="font-medium text-slate-700"><?php echo esc_html($mobileDateText); ?></span>
                     </div>
 
                     <div class="flex items-center justify-between text-xs">
@@ -219,11 +230,39 @@ do_action('woocommerce_before_account_orders', $has_orders);
                         <span class="font-black text-slate-900"><?php echo wp_kses_post($order->get_formatted_order_total()); ?></span>
                     </div>
 
-                    <div class="pt-1">
-                        <a href="<?php echo esc_url($viewUrl); ?>" class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-50 py-2.5 text-xs font-black text-emerald-800 transition-colors hover:bg-emerald-600 hover:text-white">
-                            <span>مشاهده فاکتور و پیگیری سفارش</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5"><path d="m15 18-6-6 6-6"></path></svg>
-                        </a>
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                        <?php
+                        $mobileActions = function_exists('wc_get_account_orders_actions') ? wc_get_account_orders_actions($order) : [];
+                        if (!empty($mobileActions)) {
+                            $mobileActionLabels = [
+                                'view'   => 'مشاهده فاکتور و پیگیری سفارش',
+                                'pay'    => 'پرداخت سفارش',
+                                'cancel' => 'لغو سفارش',
+                            ];
+                            foreach ($mobileActions as $key => $action) {
+                                $isView      = ('view' === $key);
+                                $actionLabel = $mobileActionLabels[$key] ?? ($action['name'] === 'View' ? 'مشاهده فاکتور و پیگیری سفارش' : $action['name']);
+                                $btnClasses  = $isView
+                                    ? 'inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-50 px-3 py-2.5 text-xs font-black text-emerald-800 transition-colors hover:bg-emerald-600 hover:text-white'
+                                    : ('pay' === $key
+                                        ? 'inline-flex items-center justify-center gap-1 rounded-xl bg-emerald-700 px-3.5 py-2.5 text-xs font-black text-white transition-colors hover:bg-emerald-800'
+                                        : 'inline-flex items-center justify-center gap-1 rounded-xl bg-slate-100 px-3.5 py-2.5 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-200');
+                                echo '<a href="' . esc_url($action['url']) . '" class="' . esc_attr($btnClasses) . ' woocommerce-button button ' . esc_attr(sanitize_html_class($key)) . '">';
+                                echo '<span>' . esc_html($actionLabel) . '</span>';
+                                if ($isView) {
+                                    echo '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5"><path d="m15 18-6-6 6-6"></path></svg>';
+                                }
+                                echo '</a>';
+                            }
+                        } else {
+                            ?>
+                            <a href="<?php echo esc_url($viewUrl); ?>" class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-50 py-2.5 text-xs font-black text-emerald-800 transition-colors hover:bg-emerald-600 hover:text-white">
+                                <span>مشاهده فاکتور و پیگیری سفارش</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5"><path d="m15 18-6-6 6-6"></path></svg>
+                            </a>
+                            <?php
+                        }
+                        ?>
                     </div>
                 </div>
             <?php } ?>

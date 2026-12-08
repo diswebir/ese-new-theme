@@ -122,5 +122,16 @@ woo_bug_assert(
     'WOO-08: account-auth.js binds [data-es-toggle-password] on .ese-auth-card without #customer_login early return'
 );
 
+// ---------------------------------------------------------------------------
+// WOO-11: orders.php guards null get_date_created() and renders actions on mobile
+// ---------------------------------------------------------------------------
+$ordersPhp = file_get_contents($themeDir . '/woocommerce/myaccount/orders.php') ?: '';
+woo_bug_assert(
+    !str_contains($ordersPhp, '$order->get_date_created()->date')
+        && !str_contains($ordersPhp, '$order->get_date_created()->date_i18n')
+        && str_contains($ordersPhp, '$mobileActions = function_exists(\'wc_get_account_orders_actions\')'),
+    'WOO-11: orders.php guards null get_date_created() and renders wc_get_account_orders_actions() in mobile cards'
+);
+
 echo "\n=== Result: {$passed} passed, {$failed} failed ===\n";
 exit($failed > 0 ? 1 : 0);
