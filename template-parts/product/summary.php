@@ -44,7 +44,9 @@ $discountDisplay = $discountPct > 0
     ? (function_exists('es_to_persian_digits') ? es_to_persian_digits($discountPct) : (string) $discountPct)
     : '';
 
-$isOnlinePurchasable = ($isTrueSale && $product && $product->is_purchasable());
+$isInStock           = !$product || !method_exists($product, 'is_in_stock') || $product->is_in_stock();
+$isOutOfStock        = ($isTrueSale && $product && !$isInStock);
+$isOnlinePurchasable = ($isTrueSale && $product && $product->is_purchasable() && $isInStock);
 $warrantyBadgeText   = function_exists('es_opt') ? (es_opt('badge_warranty_text') ?: '۲۴ ماه گارانتی تعویض') : '۲۴ ماه گارانتی تعویض';
 $cartUrl             = function_exists('wc_get_cart_url') ? wc_get_cart_url() : home_url('/cart/');
 ?>
@@ -56,9 +58,19 @@ $cartUrl             = function_exists('wc_get_cart_url') ? wc_get_cart_url() : 
 
         <!-- Top Status + Rating/QC + Copyable SKU -->
         <div class="ese-pdp-bento-top">
-            <span class="ese-pdp-status-pill">
+            <?php
+            $statusPillClass = 'ese-pdp-status-pill' . ($isOutOfStock ? ' ese-pdp-status-pill--oos' : '');
+            if ($isOnlinePurchasable) {
+                $statusPillLabel = __('آماده تحویل و خرید', 'erfansanat');
+            } elseif ($isOutOfStock) {
+                $statusPillLabel = __('ناموجود', 'erfansanat');
+            } else {
+                $statusPillLabel = __('سفارش پروژه‌ای', 'erfansanat');
+            }
+            ?>
+            <span class="<?php echo esc_attr($statusPillClass); ?>">
                 <i aria-hidden="true"></i>
-                <span><?php echo $isOnlinePurchasable ? 'آماده تحویل و خرید' : 'سفارش پروژه‌ای'; ?></span>
+                <span><?php echo esc_html($statusPillLabel); ?></span>
             </span>
 
             <div class="ese-pdp-top-meta">
@@ -99,13 +111,13 @@ $cartUrl             = function_exists('wc_get_cart_url') ? wc_get_cart_url() : 
                 </div>
             </div>
         <?php elseif ($product && !$hidePrices && !$isOnlinePurchasable) : ?>
-            <?php /* SEO-06: an inquiry product must not show a price the schema cannot back. */ ?>
+            <?php /* SEO-06 & WOO-16: inquiry and out-of-stock products do not expose an online purchase price. */ ?>
             <div class="ese-pdp-price-stage ese-pdp-price-stage--inquiry">
                 <div class="ese-pdp-price-meta">
-                    <span class="ese-pdp-price-kicker">شرایط فروش</span>
+                    <span class="ese-pdp-price-kicker"><?php echo $isOutOfStock ? esc_html__('وضعیت موجودی', 'erfansanat') : esc_html__('شرایط فروش', 'erfansanat'); ?></span>
                 </div>
                 <div class="ese-pdp-hero-price ese-pdp-inquiry-price">
-                    <span>قیمت این محصول پس از استعلام اعلام می‌شود</span>
+                    <span><?php echo $isOutOfStock ? esc_html__('این محصول در حال حاضر ناموجود است', 'erfansanat') : esc_html__('قیمت این محصول پس از استعلام اعلام می‌شود', 'erfansanat'); ?></span>
                 </div>
             </div>
         <?php endif; ?>
@@ -124,27 +136,47 @@ $cartUrl             = function_exists('wc_get_cart_url') ? wc_get_cart_url() : 
 
         <?php do_action('woocommerce_single_product_summary'); ?>
 
-        <!-- Purchase / Add to Cart Form or Engineering Spec Matrix + Inquiry -->
+        <!-- Purchase / Add to Cart Form or Engineering Spec Matrix / Stock Inquiry -->
         <?php if ($isOnlinePurchasable) : ?>
             <?php if ($product->is_type('variable')) : ?>
                 <div class="ese-variable-product-wrap space-y-4 relative z-[1]">
                     <?php woocommerce_variable_add_to_cart(); ?>
                 </div>
-            <?php elseif ($product->is_in_stock()) : ?>
+            <?php else : ?>
                 <form class="cart space-y-3 relative z-[1]" action="<?php echo esc_url(apply_filters('woocommerce_add_to_cart_form_action', $product->get_permalink())); ?>" method="post" enctype="multipart/form-data">
                     <?php do_action('woocommerce_before_add_to_cart_button'); ?>
 
-                    <div class="ese-pdp-qty-row">
-                        <label for="quantity" class="text-xs font-extrabold text-slate-700">تعداد سفارش:</label>
+                    <?php
+                    $qtyInputId = 'ese-pdp-qty-' . (int) $product->get_id();
+                    $qtyMin     = apply_filters('woocommerce_quantity_input_min', $product->get_min_purchase_quantity(), $product);
+                    $qtyMax     = apply_filters('woocommerce_quantity_input_max', $product->get_max_purchase_quantity(), $product);
+                    $qtyVal     = isset($_POST['quantity']) ? wc_stock_amount(wp_unslash($_POST['quantity'])) : $qtyMin;
+                    $hideQtyRow = $product->is_sold_individually() || ((int) $qtyMax > 0 && (int) $qtyMax === (int) $qtyMin);
+                    ?>
+                    <?php if ($hideQtyRow) : ?>
                         <?php
                         woocommerce_quantity_input([
-                            'min_value'   => apply_filters('woocommerce_quantity_input_min', $product->get_min_purchase_quantity(), $product),
-                            'max_value'   => apply_filters('woocommerce_quantity_input_max', $product->get_max_purchase_quantity(), $product),
-                            'input_value' => isset($_POST['quantity']) ? wc_stock_amount(wp_unslash($_POST['quantity'])) : $product->get_min_purchase_quantity(),
+                            'input_id'    => $qtyInputId,
+                            'min_value'   => $qtyMin,
+                            'max_value'   => $qtyMax,
+                            'input_value' => $qtyVal,
                             'classes'     => ['ese-qty-input'],
                         ]);
                         ?>
-                    </div>
+                    <?php else : ?>
+                        <div class="ese-pdp-qty-row">
+                            <label for="<?php echo esc_attr($qtyInputId); ?>" class="text-xs font-extrabold text-slate-700"><?php esc_html_e('تعداد سفارش:', 'erfansanat'); ?></label>
+                            <?php
+                            woocommerce_quantity_input([
+                                'input_id'    => $qtyInputId,
+                                'min_value'   => $qtyMin,
+                                'max_value'   => $qtyMax,
+                                'input_value' => $qtyVal,
+                                'classes'     => ['ese-qty-input'],
+                            ]);
+                            ?>
+                        </div>
+                    <?php endif; ?>
 
                     <button type="submit" name="add-to-cart" value="<?php echo esc_attr($product->get_id()); ?>" class="ese-pdp-cta">
                         <span class="ese-pdp-cta-badge">
@@ -156,29 +188,36 @@ $cartUrl             = function_exists('wc_get_cart_url') ? wc_get_cart_url() : 
 
                     <?php do_action('woocommerce_after_add_to_cart_button'); ?>
                 </form>
-            <?php else : ?>
-                <div class="rounded-xl bg-amber-50 p-3 text-xs font-extrabold text-amber-800 relative z-[1]">
-                    در حال حاضر موجودی این کالا نیازمند استعلام از خط تولید است.
-                </div>
             <?php endif; ?>
         <?php else : ?>
-            <!-- Engineering Spec Matrix (t2-spec-matrix) + Primary Inquiry CTA -->
-            <div class="ese-pdp-spec-matrix" aria-label="مشخصات سفارش پروژه‌ای">
-                <div class="ese-pdp-spec-cell">
-                    <span>نوع فروش</span>
-                    <strong>تیراژ و پروژه‌ای</strong>
+            <?php if ($isOutOfStock) : ?>
+                <div class="rounded-xl border border-amber-200/80 bg-amber-50 p-3 text-xs font-extrabold text-amber-900 relative z-[1]">
+                    <?php esc_html_e('در حال حاضر موجودی این کالا در انبار به اتمام رسیده و نیازمند استعلام از خط تولید است.', 'erfansanat'); ?>
                 </div>
-                <div class="ese-pdp-spec-cell">
-                    <span>استاندارد</span>
-                    <strong>IP67 · ISO 9001</strong>
+            <?php else : ?>
+                <!-- Engineering Spec Matrix (t2-spec-matrix) + Primary Inquiry CTA -->
+                <div class="ese-pdp-spec-matrix" aria-label="مشخصات سفارش پروژه‌ای">
+                    <div class="ese-pdp-spec-cell">
+                        <span>نوع فروش</span>
+                        <strong>تیراژ و پروژه‌ای</strong>
+                    </div>
+                    <div class="ese-pdp-spec-cell">
+                        <span>استاندارد</span>
+                        <strong>IP67 · ISO 9001</strong>
+                    </div>
+                    <div class="ese-pdp-spec-cell">
+                        <span>اسناد مناقصه</span>
+                        <strong>ستاد و فاکتور رسمی</strong>
+                    </div>
                 </div>
-                <div class="ese-pdp-spec-cell">
-                    <span>اسناد مناقصه</span>
-                    <strong>ستاد و فاکتور رسمی</strong>
-                </div>
-            </div>
+            <?php endif; ?>
 
             <?php if (!function_exists('es_is_on') || es_is_on('spd_inquiry_modal_enabled', true)) : ?>
+            <?php
+            $inquiryCtaLabel = $isOutOfStock
+                ? __('استعلام موجودی و زمان تحویل', 'erfansanat')
+                : (function_exists('es_opt') && es_opt('btn_inquiry_text') ? (string) es_opt('btn_inquiry_text') : __('استعلام قیمت و مشاوره رسمی', 'erfansanat'));
+            ?>
             <button
                 type="button"
                 id="ese-prod-inquiry-btn"
@@ -190,7 +229,7 @@ $cartUrl             = function_exists('wc_get_cart_url') ? wc_get_cart_url() : 
                 <span class="ese-pdp-cta-badge">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2a9 9 0 0 1 9 9"></path><path d="M13 6a5 5 0 0 1 5 5"></path><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"></path></svg>
                 </span>
-                <span><?php echo esc_html(function_exists('es_opt') ? es_opt('btn_inquiry_text') : 'استعلام قیمت و مشاوره رسمی'); ?></span>
+                <span><?php echo esc_html($inquiryCtaLabel); ?></span>
                 <svg class="ese-pdp-cta-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
             </button>
             <?php endif; ?>
