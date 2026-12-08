@@ -211,7 +211,7 @@ class NavMenuMetaBox {
                 </div>
 
                 <!-- Shared Fields (Icon & Badge) -->
-                <div class="es-menu-grid">
+                <div class="es-menu-grid es-menu-shared-fields">
                     <label class="es-menu-field es-menu-shared-icon">
                         <span><?php esc_html_e('آیکون (Lucide SVG)', 'erfansanat'); ?></span>
                         <select name="es_menu_meta[<?php echo esc_attr((string) $itemId); ?>][_es_menu_icon]">
