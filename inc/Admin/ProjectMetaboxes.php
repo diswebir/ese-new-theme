@@ -316,8 +316,19 @@ class ProjectMetaboxes {
                 } else {
                     delete_post_meta($postId, $key);
                 }
+                delete_post_meta($postId, 'video_embed');
             } else {
-                update_post_meta($postId, $key, sanitize_text_field($value));
+                $cleanText = sanitize_text_field($value);
+                if ($cleanText !== '') {
+                    update_post_meta($postId, $key, $cleanText);
+                } else {
+                    delete_post_meta($postId, $key);
+                }
+                if ($key === 'project_client') {
+                    delete_post_meta($postId, 'client');
+                } elseif ($key === 'project_duration') {
+                    delete_post_meta($postId, 'duration');
+                }
             }
         }
     }

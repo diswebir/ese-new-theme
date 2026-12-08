@@ -133,6 +133,17 @@ $assert(
     'ADM-07: SubmissionsManager parses local MySQL datetime with wp_timezone() and returns formatted responded_at in AJAX'
 );
 
+// ---------------------------------------------------------------------------
+// ADM-08: ProjectMetaboxes clears legacy fallback keys when saving/clearing
+// ---------------------------------------------------------------------------
+$projMbxPhp = (string) file_get_contents(__DIR__ . '/../inc/Admin/ProjectMetaboxes.php');
+$assert(
+    str_contains($projMbxPhp, "delete_post_meta(\$postId, 'video_embed')")
+    && str_contains($projMbxPhp, "delete_post_meta(\$postId, 'client')")
+    && str_contains($projMbxPhp, "delete_post_meta(\$postId, 'duration')"),
+    'ADM-08: ProjectMetaboxes removes legacy video_embed, client, and duration keys on save'
+);
+
 echo "\nTotal: {$passed} passed, " . count($failures) . " failed.\n";
 if (!empty($failures)) {
     exit(1);
