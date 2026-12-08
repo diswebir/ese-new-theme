@@ -277,5 +277,16 @@ sb_assert(
     'TPL-10: single-projects.php checks spr_related_enabled before querying and uses published post_count'
 );
 
+// ---------------------------------------------------------------------------
+// TPL-11: home.php hides hero on paged pages and checks current-page post count
+// ---------------------------------------------------------------------------
+$homePhpSrc = (string) file_get_contents($themeDir . '/home.php');
+sb_assert(
+    str_contains($homePhpSrc, '$showBlogHero && !is_paged()')
+        && str_contains($homePhpSrc, '$pagePostsCount > $slideCount')
+        && str_contains($homePhpSrc, '!$showBlogHero || is_paged()'),
+    'TPL-11: home.php hides hero on is_paged(), keeps H1, and checks current-page post count before skipping slider posts'
+);
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);

@@ -39,12 +39,13 @@ if ($showBlogHero && !is_paged() && !empty($wp_query->posts) && is_array($wp_que
     }
 }
 $slideCount        = count($heroSlides);
-$skipSliderInGrid  = ($slideCount > 0 && $totalPosts > $slideCount && !is_paged());
+$pagePostsCount    = (isset($wp_query->posts) && is_array($wp_query->posts)) ? count($wp_query->posts) : 0;
+$skipSliderInGrid  = ($slideCount > 0 && $pagePostsCount > $slideCount && !is_paged());
 ?>
 
 <main id="main-content" class="min-h-screen bg-[#f8faf9]">
 
-    <?php if ($showBlogHero && (!is_paged() || is_main_query())) : ?>
+    <?php if ($showBlogHero && !is_paged()) : ?>
     <!-- Section 1: Hero Banner & 3-Post Auto-Slider -->
     <section class="relative overflow-hidden bg-[#f6f8f7] pt-28 lg:pt-36">
         <div aria-hidden="true" class="pointer-events-none absolute inset-0">
@@ -218,7 +219,7 @@ $skipSliderInGrid  = ($slideCount > 0 && $totalPosts > $slideCount && !is_paged(
         <div class="mx-auto max-w-7xl scroll-mt-24 px-5 lg:px-8">
             <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <?php $articlesHeadingTag = (!$showBlogHero || (is_paged() && !is_main_query())) ? 'h1' : 'h2'; ?>
+                    <?php $articlesHeadingTag = (!$showBlogHero || is_paged()) ? 'h1' : 'h2'; ?>
                     <<?php echo $articlesHeadingTag; ?> class="text-2xl font-extrabold text-slate-900"><?php esc_html_e('آخرین مقالات و اخبار', 'erfansanat'); ?></<?php echo $articlesHeadingTag; ?>>
                     <p class="mt-2 text-[13.5px] font-medium text-slate-500">
                         <span><?php echo esc_html($faTotalPosts); ?></span> <?php esc_html_e('مقاله', 'erfansanat'); ?>
