@@ -261,6 +261,25 @@ class SubmissionsManager {
     }
 
     /**
+     * Parse a MySQL datetime string stored in the site's local timezone into a UTC Unix timestamp.
+     */
+    protected function parseLocalMysqlTimestamp(string $mysqlDateTime): int {
+        $mysqlDateTime = trim($mysqlDateTime);
+        if ($mysqlDateTime === '') {
+            return 0;
+        }
+
+        $tz = function_exists('wp_timezone') ? wp_timezone() : new \DateTimeZone('UTC');
+        $dt = \DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $mysqlDateTime, $tz);
+        if ($dt instanceof \DateTimeImmutable) {
+            return $dt->getTimestamp();
+        }
+
+        $ts = strtotime($mysqlDateTime);
+        return $ts !== false ? $ts : 0;
+    }
+
+    /**
      * Invalidate the unread badge when a submission is created or its state changes.
      */
     public function invalidateUnreadCount(...$args): void {
@@ -488,7 +507,8 @@ class SubmissionsManager {
         $adminNote = isset($_POST['es_admin_note']) ? sanitize_textarea_field(wp_unslash($_POST['es_admin_note'])) : '';
         $notify    = !empty($_POST['es_notify_customer']);
 
-        $result = $this->persistInquiryResult($id, $rawStatus, $adminNote);
+        $result               = $this->persistInquiryResult($id, $rawStatus, $adminNote);
+        $respondedAtFormatted = $this->formatPersianDateTime($this->parseLocalMysqlTimestamp($result['responded_at']));
 
         FormHandler::flushJsonAndRun(
             [
@@ -496,7 +516,7 @@ class SubmissionsManager {
                 'status_key'   => $result['status_key'],
                 'status_meta'  => $result['status_meta'],
                 'admin_note'   => $result['admin_note'],
-                'responded_at' => $result['responded_at'],
+                'responded_at' => $respondedAtFormatted,
                 'message'      => __('نتیجه و توضیحات با موفقیت ثبت شد.', 'erfansanat'),
             ],
             true,
@@ -829,8 +849,8 @@ class SubmissionsManager {
                             $inqStatusMeta = $inquiryStatuses[$inqStatusKey];
                             $adminNote     = (string) get_post_meta($id, '_es_admin_note', true);
                             $respondedAtRaw = (string) get_post_meta($id, '_es_responded_at', true);
-                            $respondedAtTs  = $respondedAtRaw !== '' ? strtotime($respondedAtRaw) : false;
-                            $respondedAt    = $respondedAtTs !== false ? $this->formatPersianDateTime($respondedAtTs) : '';
+                            $respondedAtTs  = $this->parseLocalMysqlTimestamp($respondedAtRaw);
+                            $respondedAt    = $respondedAtTs > 0 ? $this->formatPersianDateTime($respondedAtTs) : '';
                             $phone         = get_post_meta($id, '_es_phone', true) ?: '—';
                             $email         = $this->resolveCustomerEmail($id);
                             $subject       = get_post_meta($id, '_es_subject', true) ?: '—';

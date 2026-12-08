@@ -123,6 +123,16 @@ $assert(
     'ADM-06: ElementorDiagnosticsFixer uses wp_slash() and checks is_wp_error() on wp_update_post()'
 );
 
+// ---------------------------------------------------------------------------
+// ADM-07: SubmissionsManager parses _es_responded_at with wp_timezone() & formats AJAX response
+// ---------------------------------------------------------------------------
+$subMgrPhp = (string) file_get_contents(__DIR__ . '/../inc/Admin/SubmissionsManager.php');
+$assert(
+    str_contains($subMgrPhp, 'parseLocalMysqlTimestamp(')
+    && str_contains($subMgrPhp, '$respondedAtFormatted = $this->formatPersianDateTime($this->parseLocalMysqlTimestamp($result[\'responded_at\']))'),
+    'ADM-07: SubmissionsManager parses local MySQL datetime with wp_timezone() and returns formatted responded_at in AJAX'
+);
+
 echo "\nTotal: {$passed} passed, " . count($failures) . " failed.\n";
 if (!empty($failures)) {
     exit(1);
