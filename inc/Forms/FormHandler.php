@@ -179,13 +179,17 @@ class FormHandler {
             return false;
         }
 
-        $formNonce = isset($_POST[self::NONCE_FIELD]) ? sanitize_text_field(wp_unslash($_POST[self::NONCE_FIELD])) : '';
+        $formNonce = isset($_POST[self::NONCE_FIELD]) && is_string($_POST[self::NONCE_FIELD])
+            ? sanitize_text_field(wp_unslash($_POST[self::NONCE_FIELD]))
+            : '';
         if ($formNonce !== '' && wp_verify_nonce($formNonce, self::NONCE_ACTION)) {
             return true;
         }
 
         if ($allowAjaxNonce) {
-            $ajaxNonce = isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+            $ajaxNonce = isset($_POST['nonce']) && is_string($_POST['nonce'])
+                ? sanitize_text_field(wp_unslash($_POST['nonce']))
+                : '';
             if ($ajaxNonce !== '' && (wp_verify_nonce($ajaxNonce, 'es_ajax_nonce') || wp_verify_nonce($ajaxNonce, 'erfansanat_nonce'))) {
                 return true;
             }
@@ -256,12 +260,13 @@ class FormHandler {
             return;
         }
 
-        $name         = isset($_POST['name']) ? sanitize_text_field(wp_unslash($_POST['name'])) : '';
-        $phone        = isset($_POST['phone']) ? sanitize_text_field(wp_unslash($_POST['phone'])) : '';
-        $organization = isset($_POST['organization']) ? sanitize_text_field(wp_unslash($_POST['organization'])) : '';
-        $subject      = isset($_POST['subject']) && $_POST['subject'] !== '' ? sanitize_text_field(wp_unslash($_POST['subject'])) : __('تماس با ما', 'erfansanat');
-        $message      = isset($_POST['message']) ? sanitize_textarea_field(wp_unslash($_POST['message'])) : '';
-        $email        = isset($_POST['email']) ? sanitize_email(wp_unslash($_POST['email'])) : '';
+        $name         = $this->getPostText('name');
+        $phone        = $this->getPostText('phone');
+        $organization = $this->getPostText('organization');
+        $subjectRaw   = $this->getPostText('subject');
+        $subject      = $subjectRaw !== '' ? $subjectRaw : __('تماس با ما', 'erfansanat');
+        $message      = $this->getPostTextarea('message');
+        $email        = $this->getPostEmail('email');
 
         if (empty($name) || empty($phone) || empty($message)) {
             wp_send_json_error(['message' => __('لطفاً تمام فیلدهای الزامی (نام، شماره تماس و شرح درخواست) را تکمیل فرمایید.', 'erfansanat')], 400);
@@ -325,11 +330,11 @@ class FormHandler {
             return;
         }
 
-        $name     = isset($_POST['name']) ? sanitize_text_field(wp_unslash($_POST['name'])) : '';
-        $phone    = isset($_POST['phone']) ? sanitize_text_field(wp_unslash($_POST['phone'])) : '';
-        $position = isset($_POST['position']) ? sanitize_text_field(wp_unslash($_POST['position'])) : __('سایر تخصص‌ها', 'erfansanat');
-        $notes    = isset($_POST['notes']) ? sanitize_textarea_field(wp_unslash($_POST['notes'])) : '';
-        $email    = isset($_POST['email']) ? sanitize_email(wp_unslash($_POST['email'])) : '';
+        $name     = $this->getPostText('name');
+        $phone    = $this->getPostText('phone');
+        $position = $this->getPostText('position', __('سایر تخصص‌ها', 'erfansanat'));
+        $notes    = $this->getPostTextarea('notes');
+        $email    = $this->getPostEmail('email');
 
         if (empty($name) || empty($phone)) {
             wp_send_json_error(['message' => __('لطفاً فیلدهای الزامی (نام و شماره تماس) را تکمیل فرمایید.', 'erfansanat')], 400);
@@ -473,16 +478,16 @@ class FormHandler {
             return;
         }
 
-        $name         = isset($_POST['name']) ? sanitize_text_field(wp_unslash($_POST['name'])) : '';
-        $phone        = isset($_POST['phone']) ? sanitize_text_field(wp_unslash($_POST['phone'])) : '';
-        $city         = isset($_POST['city']) ? sanitize_text_field(wp_unslash($_POST['city'])) : '';
-        $organization = isset($_POST['organization']) ? sanitize_text_field(wp_unslash($_POST['organization'])) : '';
-        $quantity     = isset($_POST['quantity']) ? sanitize_text_field(wp_unslash($_POST['quantity'])) : '';
-        $inquiryType  = isset($_POST['inquiry_type']) ? sanitize_text_field(wp_unslash($_POST['inquiry_type'])) : '';
-        $product      = isset($_POST['product']) ? sanitize_text_field(wp_unslash($_POST['product'])) : __('استعلام قیمت', 'erfansanat');
-        $rawPageUrl   = isset($_POST['page_url']) ? esc_url_raw(trim((string) wp_unslash($_POST['page_url']))) : '';
+        $name         = $this->getPostText('name');
+        $phone        = $this->getPostText('phone');
+        $city         = $this->getPostText('city');
+        $organization = $this->getPostText('organization');
+        $quantity     = $this->getPostText('quantity');
+        $inquiryType  = $this->getPostText('inquiry_type');
+        $product      = $this->getPostText('product', __('استعلام قیمت', 'erfansanat'));
+        $rawPageUrl   = $this->getPostUrl('page_url');
         $pageUrl      = ($rawPageUrl !== '') ? $rawPageUrl : ($productId > 0 ? (string) get_permalink($productId) : '');
-        $message      = isset($_POST['message']) ? sanitize_textarea_field(wp_unslash($_POST['message'])) : '';
+        $message      = $this->getPostTextarea('message');
 
         if (empty($name) || empty($phone)) {
             wp_send_json_error(['message' => __('لطفاً نام و شماره تماس خود را وارد فرمایید.', 'erfansanat')], 400);
@@ -638,5 +643,45 @@ class FormHandler {
         ];
 
         self::sendMailFast($to, $subject, $body, $headers);
+    }
+
+    /**
+     * Safely read and sanitize a single-line string POST field, ignoring array/non-string payloads.
+     */
+    private function getPostText(string $key, string $default = ''): string {
+        if (!isset($_POST[$key]) || !is_string($_POST[$key])) {
+            return $default;
+        }
+        return sanitize_text_field(wp_unslash($_POST[$key]));
+    }
+
+    /**
+     * Safely read and sanitize a multiline string POST field, ignoring array/non-string payloads.
+     */
+    private function getPostTextarea(string $key, string $default = ''): string {
+        if (!isset($_POST[$key]) || !is_string($_POST[$key])) {
+            return $default;
+        }
+        return sanitize_textarea_field(wp_unslash($_POST[$key]));
+    }
+
+    /**
+     * Safely read and sanitize an email POST field, ignoring array/non-string payloads.
+     */
+    private function getPostEmail(string $key): string {
+        if (!isset($_POST[$key]) || !is_string($_POST[$key])) {
+            return '';
+        }
+        return sanitize_email(wp_unslash($_POST[$key]));
+    }
+
+    /**
+     * Safely read and sanitize a URL POST field, ignoring array/non-string payloads.
+     */
+    private function getPostUrl(string $key): string {
+        if (!isset($_POST[$key]) || !is_string($_POST[$key])) {
+            return '';
+        }
+        return esc_url_raw(trim((string) wp_unslash($_POST[$key])));
     }
 }

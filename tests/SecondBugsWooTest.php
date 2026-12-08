@@ -137,9 +137,9 @@ woo_bug_assert(
 // WOO-12: woocommerce-custom.css does not override MyAccount nav flex or content padding
 // ---------------------------------------------------------------------------
 $wooCss = file_get_contents($themeDir . '/assets/css/woocommerce-custom.css') ?: '';
-preg_match('/\.woocommerce-account\s+\.woocommerce-MyAccount-navigation\s*\{([^}]*)\}/s', $wooCss, $navCssMatch);
+preg_match('/\.woocommerce\s+\.woocommerce-MyAccount-navigation\s*\{([^}]*)\}/s', $wooCss, $navCssMatch);
 $navCssBlock = $navCssMatch[1] ?? '';
-preg_match('/\.woocommerce-account\s+\.woocommerce-MyAccount-content\s*\{([^}]*)\}/s', $wooCss, $contentCssMatch);
+preg_match('/\.woocommerce\s+\.woocommerce-MyAccount-content\s*\{([^}]*)\}/s', $wooCss, $contentCssMatch);
 $contentCssBlock = $contentCssMatch[1] ?? '';
 woo_bug_assert(
     $navCssBlock !== ''

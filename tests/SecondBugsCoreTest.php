@@ -123,5 +123,17 @@ $assertCore(
     'ThemeUpdater handles zipball Accept header, normalizes/validates HTTPS redirects, uses wp_safe_remote_get, and checks file_put_contents'
 );
 
+// -----------------------------------------------------------------------------
+// CORE-07: FormHandler guards $_POST string fields against array TypeError
+// -----------------------------------------------------------------------------
+$formHandlerSrc = file_get_contents($rootDir . '/inc/Forms/FormHandler.php') ?: '';
+$assertCore(
+    str_contains($formHandlerSrc, 'private function getPostEmail(string $key): string')
+    && str_contains($formHandlerSrc, 'private function getPostUrl(string $key): string')
+    && str_contains($formHandlerSrc, '!isset($_POST[$key]) || !is_string($_POST[$key])'),
+    'CORE-07',
+    'FormHandler guards $_POST text, textarea, email, and page_url fields with is_string() to prevent TypeError on array payloads'
+);
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);
