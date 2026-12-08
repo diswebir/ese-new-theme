@@ -124,5 +124,16 @@ sb_assert(
     'TPL-02: archive-projects.php normalizes Persian phone digits via es_clean_phone()'
 );
 
+// ---------------------------------------------------------------------------
+// TPL-03: site-footer.php strips parenthetical notes before es_clean_phone()
+// ---------------------------------------------------------------------------
+$siteFooterSrc = (string) file_get_contents($themeDir . '/template-parts/footer/site-footer.php');
+$strippedFooterPhone = (string) preg_replace('/\([^)]*\)/u', '', '۰۳۱ - ۹۱۰۹۱۰۱۱ (۱۰ خط ویژه)');
+sb_assert(
+    str_contains($siteFooterSrc, "preg_replace('/\\([^)]*\\)/u', '', \$phoneFactory)")
+        && (!function_exists('es_clean_phone') || es_clean_phone($strippedFooterPhone) === '03191091011'),
+    'TPL-03: site-footer.php strips parenthetical text before tel: cleaning (03191091011)'
+);
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);

@@ -226,16 +226,22 @@ $salesLineText = $salesPrefix !== '' ? sprintf('%s: %s', $salesPrefix, $phoneSal
                     <span class="leading-6"><?php echo esc_html($address); ?></span>
                 </div>
                 <?php endif; ?>
-                <?php if ($phoneFactory !== '') : ?>
+                <?php if ($phoneFactory !== '') :
+                    $phoneFactoryForTel = (string) preg_replace('/\([^)]*\)/u', '', $phoneFactory);
+                    $phoneFactoryHref   = function_exists('es_clean_phone') ? es_clean_phone($phoneFactoryForTel) : preg_replace('/[^0-9+]/', '', $phoneFactoryForTel);
+                ?>
                 <div class="flex items-center gap-2.5">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-phone h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"></path></svg>
-                    <a href="tel:<?php echo esc_attr(function_exists('es_clean_phone') ? es_clean_phone($phoneFactory) : preg_replace('/[^0-9+]/', '', $phoneFactory)); ?>" class="font-bold text-slate-800 hover:text-emerald-700"><?php echo esc_html($phoneFactory); ?></a>
+                    <a href="tel:<?php echo esc_attr((string) $phoneFactoryHref); ?>" class="font-bold text-slate-800 hover:text-emerald-700"><?php echo esc_html($phoneFactory); ?></a>
                 </div>
                 <?php endif; ?>
-                <?php if ($phoneSales !== '') : ?>
+                <?php if ($phoneSales !== '') :
+                    $phoneSalesForTel = (string) preg_replace('/\([^)]*\)/u', '', $phoneSales);
+                    $phoneSalesHref   = function_exists('es_clean_phone') ? es_clean_phone($phoneSalesForTel) : preg_replace('/[^0-9+]/', '', $phoneSalesForTel);
+                ?>
                 <div class="flex items-center gap-2.5">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-phone h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"></path></svg>
-                    <a href="tel:<?php echo esc_attr(function_exists('es_clean_phone') ? es_clean_phone($phoneSales) : preg_replace('/[^0-9+]/', '', $phoneSales)); ?>" class="hover:text-emerald-700"><?php echo esc_html($salesLineText); ?></a>
+                    <a href="tel:<?php echo esc_attr((string) $phoneSalesHref); ?>" class="hover:text-emerald-700"><?php echo esc_html($salesLineText); ?></a>
                 </div>
                 <?php endif; ?>
                 <?php if ($email !== '') : ?>
