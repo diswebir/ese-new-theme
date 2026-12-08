@@ -24,9 +24,7 @@ $bannerTitle   = (string) es_opt('about_banner_title', __('درخشش در جا�
 $bannerDesc    = (string) es_opt('about_banner_desc', __('درخشش محصولات عرفان صنعت در سراسر ایران، گواهی بر تعهد بی‌چون و چرای ما به کیفیت، نوآوری و زیبایی است. از کلان‌شهرهای پویا تا شهرهای کوچک و صمیمی، نور عرفان صنعت نمادی از پیشرفت، توسعه پایدار و تعهد به آینده‌ای روشن‌تر است. اعتماد شما بزرگ‌ترین سرمایه ماست و تمامی محصولات ما با ۲۴ ماه گارانتی و ۵ سال خدمات پس از فروش ارائه می‌شوند.', 'erfansanat'));
 $bannerBtnText = (string) es_opt('about_banner_btn_text', __('مشاهده پروژه‌ها', 'erfansanat'));
 $bannerBtnUrl  = (string) es_opt('about_banner_btn_url', '/projects/');
-if ($bannerBtnUrl !== '' && strpos($bannerBtnUrl, 'http') !== 0 && strpos($bannerBtnUrl, '#') !== 0) {
-    $bannerBtnUrl = home_url($bannerBtnUrl);
-}
+$bannerBtnUrl  = function_exists('es_resolve_url') ? es_resolve_url($bannerBtnUrl) : $bannerBtnUrl;
 
 $iconsMap = [
     'badge-check'     => '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-badge-check h-6 w-6 text-emerald-700" aria-hidden="true"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"></path><path d="m9 12 2 2 4-4"></path></svg>',

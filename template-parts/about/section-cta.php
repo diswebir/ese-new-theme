@@ -21,9 +21,7 @@ $desc          = (string) es_opt('about_cta_desc', __('واحد مهندسی ف�
 $primaryText   = (string) es_opt('about_cta_primary_text', __('تماس مستقیم با کارشناسان فروش', 'erfansanat'));
 $secondaryText = (string) es_opt('about_cta_secondary_text', __('درخواست پیش‌فاکتور رسمی ستاد', 'erfansanat'));
 $secondaryUrl  = (string) es_opt('about_cta_secondary_url', '/contact/');
-if ($secondaryUrl !== '' && strpos($secondaryUrl, 'http') !== 0 && strpos($secondaryUrl, '#') !== 0) {
-    $secondaryUrl = home_url($secondaryUrl);
-}
+$secondaryUrl  = function_exists('es_resolve_url') ? es_resolve_url($secondaryUrl) : $secondaryUrl;
 $phoneSub = (string) es_opt('about_cta_phone_sub', __('۱۰ خط ویژه', 'erfansanat'));
 $emailSub = (string) es_opt('about_cta_email_sub', __('دریافت استعلام فنی و پیش‌فاکتور رسمی', 'erfansanat'));
 $hoursSub = (string) es_opt('about_cta_hours_sub', __('پشتیبانی تلفنی پروژه‌ها در تمام ایام هفته', 'erfansanat'));

@@ -22,9 +22,7 @@ $desc          = (string) es_opt('faq_page_cta_desc', __('کارشناسان ف�
 $primaryText   = (string) es_opt('faq_page_cta_primary_text', __('تماس مستقیم با کارشناسان فروش', 'erfansanat'));
 $secondaryText = (string) es_opt('faq_page_cta_secondary_text', __('ارسال پیام و درخواست مشاوره', 'erfansanat'));
 $secondaryUrl  = (string) es_opt('faq_page_cta_secondary_url', '/contact/');
-if ($secondaryUrl !== '' && strpos($secondaryUrl, 'http') !== 0 && strpos($secondaryUrl, '#') !== 0) {
-    $secondaryUrl = home_url($secondaryUrl);
-}
+$secondaryUrl  = function_exists('es_resolve_url') ? es_resolve_url($secondaryUrl) : $secondaryUrl;
 $showInfoCards = !function_exists('es_is_on') || es_is_on('faq_page_cta_show_info_cards', true);
 ?>
 <section id="faq-contact" class="es-faq-cta relative scroll-mt-24 px-5 pb-14 pt-4 lg:px-8 lg:pb-16">

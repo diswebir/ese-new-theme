@@ -21,9 +21,7 @@ $desc          = (string) es_opt('licenses_cta_desc', __('واحد مهندسی 
 $primaryText   = (string) es_opt('licenses_cta_primary_text', __('تماس مستقیم با کارشناسان فروش', 'erfansanat'));
 $secondaryText = (string) es_opt('licenses_cta_secondary_text', __('درخواست پیش‌فاکتور رسمی ستاد', 'erfansanat'));
 $secondaryUrl  = (string) es_opt('licenses_cta_secondary_url', '/contact/');
-if ($secondaryUrl !== '' && strpos($secondaryUrl, 'http') !== 0 && strpos($secondaryUrl, '#') !== 0) {
-    $secondaryUrl = home_url($secondaryUrl);
-}
+$secondaryUrl  = function_exists('es_resolve_url') ? es_resolve_url($secondaryUrl) : $secondaryUrl;
 ?>
 <section id="contact" class="relative scroll-mt-24 px-5 pt-8 pb-6 sm:pt-10 sm:pb-8 lg:px-8">
     <div class="mx-auto max-w-7xl overflow-hidden rounded-3xl border border-slate-200/85 bg-white p-5 shadow-xs sm:p-7 lg:p-8">

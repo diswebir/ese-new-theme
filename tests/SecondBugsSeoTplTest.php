@@ -225,5 +225,33 @@ sb_assert(
     'TPL-08: card-post.php passes $postId to get_the_date() and card-project.php derives $dateIso from finish-pro-time'
 );
 
+// ---------------------------------------------------------------------------
+// TPL-09: Inner sections use es_resolve_url() for relative assets & tel:/mailto:
+// ---------------------------------------------------------------------------
+$tpl09Files = [
+    $themeDir . '/template-parts/home/section-about-intro.php',
+    $themeDir . '/template-parts/about/section-principles.php',
+    $themeDir . '/template-parts/about/section-cta.php',
+    $themeDir . '/template-parts/faq/section-cta.php',
+    $themeDir . '/template-parts/licenses/section-tenders.php',
+    $themeDir . '/template-parts/licenses/section-cta.php',
+];
+$tpl09AllOk = true;
+foreach ($tpl09Files as $tpl09File) {
+    $src = (string) file_get_contents($tpl09File);
+    if (!str_contains($src, 'es_resolve_url(')) {
+        $tpl09AllOk = false;
+    }
+}
+sb_assert(
+    $tpl09AllOk
+        && (!function_exists('es_resolve_url') || (
+            es_resolve_url('tel:03191091011') === 'tel:03191091011'
+            && es_resolve_url('mailto:info@erfansanat.com') === 'mailto:info@erfansanat.com'
+            && str_contains(es_resolve_url('images/light-element.jpg'), 'assets/images/light-element.')
+        )),
+    'TPL-09: Home/About/FAQ/Licenses sections use es_resolve_url() preserving tel:/mailto: and relative assets'
+);
+
 echo "\nSummary: {$passed} passed, {$failed} failed.\n";
 exit($failed > 0 ? 1 : 0);

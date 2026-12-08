@@ -18,9 +18,7 @@ $boxTitle = (string) es_opt('licenses_tender_box_title', __('دریافت مست
 $boxDesc  = (string) es_opt('licenses_tender_box_desc', __('جهت دریافت فایل PDF گواهینامه‌ها و استعلام بهای محصولات با واحد فروش کارخانه تماس بگیرید:', 'erfansanat'));
 $btnText  = (string) es_opt('licenses_tender_btn_text', __('مشاهده محصولات دارای شناسه رسمی', 'erfansanat'));
 $btnUrl   = (string) es_opt('licenses_tender_btn_url', '/shop/');
-if ($btnUrl !== '' && strpos($btnUrl, 'http') !== 0 && strpos($btnUrl, '#') !== 0) {
-    $btnUrl = home_url($btnUrl);
-}
+$btnUrl   = function_exists('es_resolve_url') ? es_resolve_url($btnUrl) : $btnUrl;
 
 $defaultBullets = [
     ['text' => __('ارائه پیش‌فاکتور رسمی ممهور در کمتر از ۲ ساعت کاری', 'erfansanat')],
