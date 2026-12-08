@@ -145,10 +145,18 @@ class ElementorDiagnosticsFixer {
         $entry = $backups[$backupKey];
 
         if (!empty($entry['content_changed']) && function_exists('wp_update_post')) {
-            wp_update_post([
+            $priorContent = (string) ($entry['post_content'] ?? '');
+            $slashed      = function_exists('wp_slash') ? wp_slash($priorContent) : $priorContent;
+            $res          = wp_update_post([
                 'ID'           => $postId,
-                'post_content' => (string) ($entry['post_content'] ?? ''),
-            ]);
+                'post_content' => $slashed,
+            ], true);
+            if ((function_exists('is_wp_error') && is_wp_error($res)) || (int) $res <= 0) {
+                return [
+                    'success' => false,
+                    'message' => __('خطا در بازگردانی محتوای برگه.', 'erfansanat'),
+                ];
+            }
         }
 
         if (!empty($entry['status_changed']) && function_exists('wp_update_post')) {
@@ -304,20 +312,27 @@ class ElementorDiagnosticsFixer {
         $changes        = [];
         $contentChanged = false;
 
+        $updateFailed   = false;
+
         if (trim(strip_tags($priorContent)) === '' && function_exists('get_post_meta') && function_exists('wp_update_post')) {
             $rawEl     = get_post_meta($postId, '_elementor_data', true);
             $extracted = self::extractCleanHtmlFromElementorData($rawEl);
             if ($extracted !== '') {
-                wp_update_post([
+                $slashed = function_exists('wp_slash') ? wp_slash($extracted) : $extracted;
+                $res     = wp_update_post([
                     'ID'           => $postId,
-                    'post_content' => $extracted,
-                ]);
-                $contentChanged = true;
-                $changes[]      = __('استخراج توضیحات تمیز از المنتور به محتوای محصول', 'erfansanat');
+                    'post_content' => $slashed,
+                ], true);
+                if ((!function_exists('is_wp_error') || !is_wp_error($res)) && (int) $res > 0) {
+                    $contentChanged = true;
+                    $changes[]      = __('استخراج توضیحات تمیز از المنتور به محتوای محصول', 'erfansanat');
+                } else {
+                    $updateFailed = true;
+                }
             }
         }
 
-        if ($priorEditMode !== '' && function_exists('delete_post_meta')) {
+        if (!$updateFailed && $priorEditMode !== '' && function_exists('delete_post_meta')) {
             delete_post_meta($postId, '_elementor_edit_mode');
             $changes[] = __('حذف _elementor_edit_mode', 'erfansanat');
         }
@@ -347,6 +362,8 @@ class ElementorDiagnosticsFixer {
         $changes        = [];
         $contentChanged = false;
 
+        $updateFailed   = false;
+
         if (function_exists('get_post_meta') && function_exists('wp_update_post')) {
             $rawEl     = get_post_meta($postId, '_elementor_data', true);
             $extracted = self::extractCleanHtmlFromElementorData($rawEl);
@@ -357,17 +374,22 @@ class ElementorDiagnosticsFixer {
                 $extractedLen   = function_exists('mb_strlen') ? mb_strlen($extractedPlain, 'UTF-8') : strlen($extractedPlain);
 
                 if ($existingPlain === '' || $extractedLen >= (int) ($existingLen * 0.6)) {
-                    wp_update_post([
+                    $slashed = function_exists('wp_slash') ? wp_slash($extracted) : $extracted;
+                    $res     = wp_update_post([
                         'ID'           => $postId,
-                        'post_content' => $extracted,
-                    ]);
-                    $contentChanged = true;
-                    $changes[]      = __('تبدیل محتوای المنتور به HTML بومی وردپرس', 'erfansanat');
+                        'post_content' => $slashed,
+                    ], true);
+                    if ((!function_exists('is_wp_error') || !is_wp_error($res)) && (int) $res > 0) {
+                        $contentChanged = true;
+                        $changes[]      = __('تبدیل محتوای المنتور به HTML بومی وردپرس', 'erfansanat');
+                    } else {
+                        $updateFailed = true;
+                    }
                 }
             }
         }
 
-        if ($priorEditMode !== '' && function_exists('delete_post_meta')) {
+        if (!$updateFailed && $priorEditMode !== '' && function_exists('delete_post_meta')) {
             delete_post_meta($postId, '_elementor_edit_mode');
             $changes[] = __('حذف _elementor_edit_mode', 'erfansanat');
         }

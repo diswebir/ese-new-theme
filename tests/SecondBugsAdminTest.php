@@ -113,6 +113,16 @@ $assert(
     'ADM-05: media field type preserves valid relative theme path'
 );
 
+// ---------------------------------------------------------------------------
+// ADM-06: ElementorDiagnosticsFixer slashes post_content & checks wp_update_post result
+// ---------------------------------------------------------------------------
+$diagPhp = (string) file_get_contents(__DIR__ . '/../inc/Admin/ElementorDiagnosticsFixer.php');
+$assert(
+    substr_count($diagPhp, 'wp_slash(') >= 3
+    && substr_count($diagPhp, 'is_wp_error($res)') >= 3,
+    'ADM-06: ElementorDiagnosticsFixer uses wp_slash() and checks is_wp_error() on wp_update_post()'
+);
+
 echo "\nTotal: {$passed} passed, " . count($failures) . " failed.\n";
 if (!empty($failures)) {
     exit(1);
