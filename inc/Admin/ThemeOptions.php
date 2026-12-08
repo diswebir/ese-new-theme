@@ -600,6 +600,14 @@ class ThemeOptions {
             $jsVer,
             true
         );
+
+        wp_localize_script(
+            'es-admin-options',
+            'esAdminOptionsData',
+            [
+                'themeUri' => trailingslashit(get_theme_file_uri('')),
+            ]
+        );
     }
 
     /**

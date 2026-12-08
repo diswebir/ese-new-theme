@@ -466,10 +466,25 @@
         });
 
         // 6. Media Pickers (Image & Video - Safe DOM + Media Guards)
+        function resolveMediaPreviewUrl(url) {
+            if (!url) {
+                return '';
+            }
+            if (/^(https?:\/\/|\/\/|\/|data:|blob:)/i.test(url)) {
+                return url;
+            }
+            var base = (window.esAdminOptionsData && window.esAdminOptionsData.themeUri) ? String(window.esAdminOptionsData.themeUri) : '';
+            if (!base) {
+                return url;
+            }
+            return base.replace(/\/+$/, '') + '/' + url.replace(/^\/+/, '');
+        }
+
         function setImagePreview($preview, url) {
+            var resolved = resolveMediaPreviewUrl(url);
             $preview.empty();
-            if (url) {
-                $preview.addClass('has-image').append($('<img>').attr({ src: url, alt: '', 'class': 'es-image__img' }));
+            if (resolved) {
+                $preview.addClass('has-image').append($('<img>').attr({ src: resolved, alt: '', 'class': 'es-image__img' }));
             } else {
                 $preview.removeClass('has-image').append(
                     $('<div class="es-image__empty"></div>')
@@ -480,10 +495,11 @@
         }
 
         function setVideoPreview($preview, url) {
+            var resolved = resolveMediaPreviewUrl(url);
             $preview.empty();
-            if (url) {
+            if (resolved) {
                 $preview.addClass('has-video').append(
-                    $('<video muted playsinline preload="metadata" class="es-video__player"></video>').attr('src', url)
+                    $('<video muted playsinline preload="metadata" class="es-video__player"></video>').attr('src', resolved)
                 );
             } else {
                 $preview.removeClass('has-video').append(
@@ -535,8 +551,16 @@
             markDirty();
         });
 
-        $(document).on('input change blur', '.es-image__input', function() {
+        $(document).on('focus', '.es-image__input, .es-video__input', function() {
+            $(this).data('esLastPreviewVal', $(this).val().trim());
+        });
+
+        $(document).on('input change blur', '.es-image__input', function(e) {
             var url = $(this).val().trim();
+            if (e.type === 'blur' && $(this).data('esLastPreviewVal') === url) {
+                return;
+            }
+            $(this).data('esLastPreviewVal', url);
             setImagePreview($(this).closest('.es-image').find('.es-image__preview'), url);
         });
 
@@ -581,8 +605,12 @@
             markDirty();
         });
 
-        $(document).on('input change blur', '.es-video__input', function() {
+        $(document).on('input change blur', '.es-video__input', function(e) {
             var url = $(this).val().trim();
+            if (e.type === 'blur' && $(this).data('esLastPreviewVal') === url) {
+                return;
+            }
+            $(this).data('esLastPreviewVal', url);
             setVideoPreview($(this).closest('.es-video').find('.es-video__preview'), url);
         });
 

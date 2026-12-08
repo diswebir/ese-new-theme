@@ -231,6 +231,18 @@ $assert(
     'ADM-14: admin-product-metabox.js dispatches bubbling input event on media select and clear'
 );
 
+// ---------------------------------------------------------------------------
+// ADM-15: admin-options.js resolves relative theme media URLs & skips unchanged blur
+// ---------------------------------------------------------------------------
+$adminOptsJs  = (string) file_get_contents(__DIR__ . '/../assets/js/admin-options.js');
+$themeOptsPhp = (string) file_get_contents(__DIR__ . '/../inc/Admin/ThemeOptions.php');
+$assert(
+    str_contains($themeOptsPhp, 'esAdminOptionsData')
+    && str_contains($adminOptsJs, 'resolveMediaPreviewUrl(')
+    && str_contains($adminOptsJs, "e.type === 'blur'"),
+    'ADM-15: admin-options.js resolves relative theme paths via esAdminOptionsData.themeUri and skips unchanged blur'
+);
+
 echo "\nTotal: {$passed} passed, " . count($failures) . " failed.\n";
 if (!empty($failures)) {
     exit(1);
