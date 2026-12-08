@@ -66,7 +66,7 @@ $allowReg     = $wcActive && ('yes' === get_option('woocommerce_enable_myaccount
                 </p>
             </div>
 
-            <form action="<?php echo esc_url($formAction); ?>" method="post" class="space-y-4 text-right" novalidate>
+            <form action="<?php echo esc_url($formAction); ?>" method="post" class="space-y-4 text-right">
                 <div class="space-y-1.5">
                     <label for="ese-modal-username" class="block text-xs font-bold text-slate-700">
                         <?php esc_html_e('نام کاربری یا نشانی ایمیل', 'erfansanat'); ?>
@@ -103,6 +103,10 @@ $allowReg     = $wcActive && ('yes' === get_option('woocommerce_enable_myaccount
                         class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                     />
                 </div>
+
+                <?php if ($wcActive) : ?>
+                    <?php do_action('woocommerce_login_form'); ?>
+                <?php endif; ?>
 
                 <div class="flex items-center justify-between pt-1">
                     <label for="ese-modal-rememberme" class="inline-flex items-center gap-2 text-xs font-bold text-slate-600 cursor-pointer">

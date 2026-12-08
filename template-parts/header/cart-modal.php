@@ -67,7 +67,10 @@ $shopUrl = es_get_page_url('shop');
                         $productSubtotal = $cart->get_product_subtotal($_product, $cartItem['quantity']);
                         $productUrl = $_product->is_visible() ? $_product->get_permalink($cartItem) : '#';
                         $thumbnail = $_product->get_image('thumbnail', ['class' => 'h-full w-full object-cover']);
-                        $cats = get_the_terms($_product->get_id(), 'product_cat');
+                        $catProductId = (method_exists($_product, 'get_parent_id') && (int) $_product->get_parent_id() > 0)
+                            ? (int) $_product->get_parent_id()
+                            : (int) $_product->get_id();
+                        $cats = get_the_terms($catProductId, 'product_cat');
                         $catName = (!empty($cats) && !is_wp_error($cats)) ? $cats[0]->name : '';
                         $removeUrl = function_exists('wc_get_cart_remove_url') ? wc_get_cart_remove_url($cartItemKey) : '#';
                         ?>

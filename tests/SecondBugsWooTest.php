@@ -270,5 +270,21 @@ woo_bug_assert(
     'WOO-24: quantity-input.php guards size/max attributes and omits +/- buttons when readonly'
 );
 
+// ---------------------------------------------------------------------------
+// WOO-25: cart-modal.php resolves parent ID for variations; auth-modal.php removes novalidate and fires woocommerce_login_form
+// ---------------------------------------------------------------------------
+$cartModalPhp = file_get_contents($themeDir . '/template-parts/header/cart-modal.php') ?: '';
+$authModalPhp = file_get_contents($themeDir . '/template-parts/header/auth-modal.php') ?: '';
+woo_bug_assert(
+    str_contains($cartModalPhp, 'get_parent_id')
+        && str_contains($cartModalPhp, 'get_the_terms($catProductId'),
+    'WOO-25: cart-modal.php resolves parent product ID for variation categories'
+);
+woo_bug_assert(
+    !str_contains($authModalPhp, 'novalidate')
+        && str_contains($authModalPhp, "do_action('woocommerce_login_form')"),
+    'WOO-25: auth-modal.php omits novalidate and triggers woocommerce_login_form hook'
+);
+
 echo "\n=== Result: {$passed} passed, {$failed} failed ===\n";
 exit($failed > 0 ? 1 : 0);
