@@ -75,7 +75,7 @@ $blogUrl     = function_exists('es_get_page_url') ? es_get_page_url('blog') : (f
                 </span>
                 
                 <!-- Disconnected Signal Icon instead of zero -->
-                <div class="relative mx-1 flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white shadow-lg shadow-emerald-600/30 ese-sparkle-node">
+                <div class="relative mx-1 flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-500 text-white shadow-lg shadow-emerald-600/30 ese-sparkle-node">
                     <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-7 h-7 sm:w-8 sm:h-8" aria-hidden="true">
                         <path d="M2 2l20 20"></path>
                         <path d="M8.5 16.5a5 5 0 0 1 7 0"></path>
