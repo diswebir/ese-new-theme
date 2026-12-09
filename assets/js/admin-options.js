@@ -739,6 +739,24 @@
             })
                 .done(function(res) {
                     if (res && res.success) {
+                        if (res.data && res.data.sales_expert_choices && typeof res.data.sales_expert_choices === 'object') {
+                            var $defSel = $('#es-options-myaccount_default_sales_expert');
+                            if ($defSel.length) {
+                                $defSel.empty();
+                                $.each(res.data.sales_expert_choices, function(valKey, valLabel) {
+                                    $defSel.append($('<option></option>').val(valKey).text(valLabel));
+                                });
+                                $defSel.val(String(res.data.sales_expert_default || ''));
+                            }
+                        }
+                        if (res.data && Array.isArray(res.data.myaccount_sales_experts)) {
+                            var $expRows = $('#es-repeater-myaccount_sales_experts .es-repeater__rows .es-repeater__row');
+                            res.data.myaccount_sales_experts.forEach(function(item, idx) {
+                                if (item && item.expert_id && $expRows.eq(idx).length) {
+                                    $expRows.eq(idx).find('input[name$="[expert_id]"]').val(item.expert_id);
+                                }
+                            });
+                        }
                         isDirty = false;
                         setStatus('saved', 'تمام تغییرات ذخیره شد ✓');
                         statusTimer = setTimeout(function() {

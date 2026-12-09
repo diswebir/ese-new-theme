@@ -1763,7 +1763,7 @@ class OptionsSchema {
                                 'button_label' => self::t('افزودن کارشناس اختصاصی جدید'),
                                 'fields'       => [
                                     'name'          => ['type' => 'text', 'label' => self::t('نام و نام خانوادگی کارشناس'), 'default' => '', 'width' => 'half'],
-                                    'role'          => ['type' => 'text', 'label' => self::t('سمت / عنوان شغلی (اختیاری)'), 'default' => 'کارشناس فروش', 'width' => 'half'],
+                                    'role'          => ['type' => 'text', 'label' => self::t('سمت / عنوان شغلی (اختیاری)'), 'default' => '', 'placeholder' => 'مثال: کارشناس فروش', 'width' => 'half'],
                                     'phone'         => ['type' => 'text', 'label' => self::t('شماره تماس اختصاصی'), 'default' => '', 'dir' => 'ltr', 'width' => 'half'],
                                     'response_time' => ['type' => 'text', 'label' => self::t('زمان پاسخگویی اختصاصی (اختیاری)'), 'default' => '', 'placeholder' => 'پیش‌فرض: حداکثر ۳۰ دقیقه کاری', 'width' => 'half'],
                                     'expert_id'     => ['type' => 'text', 'label' => self::t('شناسه یکتا (تولید خودکار)'), 'default' => '', 'dir' => 'ltr', 'placeholder' => 'در صورت خالی بودن خودکار ساخته می‌شود', 'width' => 'full'],

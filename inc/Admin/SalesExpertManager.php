@@ -123,7 +123,7 @@ class SalesExpertManager {
             }
             $name  = trim((string) ($row['name'] ?? ''));
             $phone = trim((string) ($row['phone'] ?? ''));
-            $base  = self::normalizeExpertSlug((string) ($row['expert_id'] ?? ''), $name . '|' . $phone . '|' . $idx);
+            $base  = self::normalizeExpertSlug((string) ($row['expert_id'] ?? ''), $name . '|' . $phone . '|custom');
             $id    = $base;
             $n     = 2;
             while (isset($used[$id])) {
@@ -186,7 +186,7 @@ class SalesExpertManager {
                 $responseTime = trim((string) ($row['response_time'] ?? ''));
 
                 $seed = $name . '|' . $phone;
-                $slug = self::normalizeExpertSlug((string) ($row['expert_id'] ?? ''), $seed . '|' . $source . '|' . $idx);
+                $slug = self::normalizeExpertSlug((string) ($row['expert_id'] ?? ''), $seed . '|' . $source);
                 $fullId = $source . ':' . $slug;
                 $suffix = 2;
                 while (isset($usedId[$fullId])) {
@@ -380,6 +380,11 @@ class SalesExpertManager {
                             </option>
                         <?php endforeach; ?>
                     </select>
+                    <?php if ($assignedId !== '' && !isset($choices[$assignedId])) : ?>
+                        <p class="description" style="color:#b45309;font-weight:600;">
+                            <?php esc_html_e('هشدار: کارشناس اختصاص‌یافته قبلی دیگر در فهرست وجود ندارد و فعلاً کارشناس پیش‌فرض نمایش داده می‌شود.', 'erfansanat'); ?>
+                        </p>
+                    <?php endif; ?>
                     <p class="description">
                         <?php
                         printf(
@@ -461,12 +466,18 @@ class SalesExpertManager {
             return $output;
         }
         $resolved   = self::resolveForUser($userId);
-        $assignedId = (string) get_user_meta($userId, self::USER_META_EXPERT, true);
-        $badge      = $assignedId !== '' ? 'اختصاصی' : 'پیش‌فرض';
+        $assignedId = trim((string) get_user_meta($userId, self::USER_META_EXPERT, true));
+        $customPh   = trim((string) get_user_meta($userId, self::USER_META_PHONE, true));
+        $customSla  = trim((string) get_user_meta($userId, self::USER_META_RESPONSE, true));
+        $isCustom   = ($assignedId !== '' || $customPh !== '' || $customSla !== '');
+        $badge      = $isCustom ? 'اختصاصی' : 'پیش‌فرض';
+        $phoneHtml  = $resolved['phone'] !== ''
+            ? sprintf('<span style="color:#047857;font-family:monospace;direction:ltr;display:inline-block;">%s</span> ', esc_html($resolved['phone']))
+            : '';
         return sprintf(
-            '<strong>%1$s</strong><br><span style="color:#047857;font-family:monospace;direction:ltr;display:inline-block;">%2$s</span> <small style="color:#64748b;">(%3$s)</small>',
+            '<strong>%1$s</strong><br>%2$s<small style="color:#64748b;">(%3$s)</small>',
             esc_html($resolved['name']),
-            esc_html($resolved['phone']),
+            $phoneHtml,
             esc_html($badge)
         );
     }

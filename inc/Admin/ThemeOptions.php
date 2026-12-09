@@ -745,6 +745,9 @@ class ThemeOptions {
                 }
                 $rows = array_values($rows);
                 if ($key === 'myaccount_sales_experts' && class_exists(SalesExpertManager::class)) {
+                    $rows = array_values(array_filter($rows, static function (array $r): bool {
+                        return trim((string) ($r['name'] ?? '')) !== '' || trim((string) ($r['phone'] ?? '')) !== '';
+                    }));
                     $rows = SalesExpertManager::ensureExpertIds($rows);
                 }
                 return $rows;
@@ -812,6 +815,7 @@ class ThemeOptions {
         $fieldMap = array_merge(OptionsSchema::getFieldMap(), self::getElementorCompatFieldMap());
         $clean    = [];
 
+        $pendingDefaultSalesExpert = null;
         foreach ($rawOptions as $key => $val) {
             if ((string) $key === '__INDEX__') {
                 continue;
@@ -820,7 +824,20 @@ class ThemeOptions {
             if (!isset($fieldMap[$cleanKey])) {
                 continue;
             }
+            if ($cleanKey === 'myaccount_default_sales_expert') {
+                $pendingDefaultSalesExpert = $val;
+                continue;
+            }
             $clean[$cleanKey] = $this->sanitizeFieldBySchema($cleanKey, $val, $fieldMap[$cleanKey], array_merge($existingOptions, $clean));
+        }
+
+        if ($pendingDefaultSalesExpert !== null && isset($fieldMap['myaccount_default_sales_expert'])) {
+            $clean['myaccount_default_sales_expert'] = $this->sanitizeFieldBySchema(
+                'myaccount_default_sales_expert',
+                $pendingDefaultSalesExpert,
+                $fieldMap['myaccount_default_sales_expert'],
+                array_merge($existingOptions, $clean)
+            );
         }
 
         return $clean;
@@ -894,11 +911,20 @@ class ThemeOptions {
             return;
         }
 
-        $this->processSavePayload($rawOptions);
+        $merged = $this->processSavePayload($rawOptions);
 
-        wp_send_json_success([
+        $response = [
             'message' => __('تنظیمات پوسته عرفان صنعت اصفهان با موفقیت ذخیره شد.', 'erfansanat'),
-        ]);
+        ];
+        if (class_exists(SalesExpertManager::class)) {
+            $response['sales_expert_choices']    = SalesExpertManager::getSelectChoices(true, 'پیش‌فرض عمومی (تنظیمات بخش تماس و پشتیبانی)', $merged);
+            $response['sales_expert_default']    = (string) ($merged['myaccount_default_sales_expert'] ?? '');
+            $response['myaccount_sales_experts'] = is_array($merged['myaccount_sales_experts'] ?? null)
+                ? array_values($merged['myaccount_sales_experts'])
+                : [];
+        }
+
+        wp_send_json_success($response);
     }
 
     /**

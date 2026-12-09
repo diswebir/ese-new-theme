@@ -307,6 +307,65 @@ if (ES_TESTS_WP_LIVE && function_exists('wc_get_template') && function_exists('w
     $check(true, 'SE-9', 'Skipped live DB WooCommerce template render in offline mode');
 }
 
+// SE-10: Reordering contact_sales_team rows preserves expert IDs cleanly
+$reorderedOptions = $sampleOptions;
+$reorderedOptions['contact_sales_team'] = array_reverse($sampleOptions['contact_sales_team']);
+$expertsBefore  = array_values(array_filter(SalesExpertManager::getAllExperts($sampleOptions), static fn ($e) => $e['source'] === 'contact'));
+$expertsAfter   = array_values(array_filter(SalesExpertManager::getAllExperts($reorderedOptions), static fn ($e) => $e['source'] === 'contact'));
+$check(
+    isset($expertsBefore[0], $expertsAfter[1]) && $expertsBefore[0]['id'] === $expertsAfter[1]['id'],
+    'SE-10',
+    'Reordering contact_sales_team repeater rows preserves each expert\'s contact:* ID stably'
+);
+
+// SE-11: Phantom blank repeater rows in myaccount_sales_experts are stripped & post-loop default validation works regardless of input key order
+$orderTestSanitized = $to->sanitizeOptionsBySchema([
+    'myaccount_default_sales_expert' => 'custom:fresh-vip',
+    'myaccount_sales_experts'        => [
+        [
+            'name' => '',
+            'role' => '',
+            'phone' => '',
+            'response_time' => '',
+            'expert_id' => '',
+        ],
+        [
+            'name'          => 'مهندس جدید هم‌زمان',
+            'role'          => 'مدیر حساب',
+            'phone'         => '09131234567',
+            'response_time' => 'حداکثر ۱۰ دقیقه',
+            'expert_id'     => 'fresh-vip',
+        ],
+    ],
+]);
+$check(
+    count($orderTestSanitized['myaccount_sales_experts'] ?? []) === 1
+    && ($orderTestSanitized['myaccount_default_sales_expert'] ?? '') === 'custom:fresh-vip',
+    'SE-11',
+    'ThemeOptions strips blank expert rows and validates myaccount_default_sales_expert against newly added experts in same payload'
+);
+
+// SE-12: renderUsersColumn detects custom phone/SLA override even when dropdown uses default expert
+$metaUserId = 999902;
+update_user_meta($metaUserId, SalesExpertManager::USER_META_PHONE, '09137776655');
+$colHtml = SalesExpertManager::renderUsersColumn('', 'es_sales_expert', $metaUserId);
+delete_user_meta($metaUserId, SalesExpertManager::USER_META_PHONE);
+$check(
+    str_contains($colHtml, '09137776655') && str_contains($colHtml, 'اختصاصی'),
+    'SE-12',
+    'renderUsersColumn marks custom per-user phone/SLA overrides as اختصاصی'
+);
+
+// SE-13: Frontend templates guard empty tel: links and admin JS syncs sales_expert_choices after AJAX save
+$adminJsSrc = file_get_contents(dirname(__DIR__) . '/assets/js/admin-options.js') ?: '';
+$check(
+    str_contains($dashboardSrc, "\$supportClean !== ''")
+    && str_contains($myAccountSrc, "\$supportPhoneClean !== ''")
+    && str_contains($adminJsSrc, 'sales_expert_choices'),
+    'SE-13',
+    'Templates guard empty tel: hrefs and admin-options.js syncs sales_expert_choices on AJAX save'
+);
+
 echo "\n=================================================================\n";
 printf("  TOTAL: %d PASSED / %d FAILED\n", $pass, $fail);
 echo "=================================================================\n\n";

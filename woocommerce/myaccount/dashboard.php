@@ -397,7 +397,11 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
             </div>
             <div>
                 <div class="text-[11px] font-semibold text-slate-400"><?php echo esc_html($supportPhoneLabel); ?></div>
-                <a href="tel:<?php echo esc_attr($supportClean); ?>" dir="ltr" class="mt-1 inline-block text-right font-mono text-xs font-black text-emerald-800 hover:underline tabular-nums"><?php echo esc_html($supportPhone); ?></a>
+                <?php if ($supportClean !== '') : ?>
+                    <a href="tel:<?php echo esc_attr($supportClean); ?>" dir="ltr" class="mt-1 inline-block text-right font-mono text-xs font-black text-emerald-800 hover:underline tabular-nums"><?php echo esc_html($supportPhone); ?></a>
+                <?php else : ?>
+                    <div dir="ltr" class="mt-1 text-right font-mono text-xs font-black text-emerald-800 tabular-nums"><?php echo esc_html($supportPhone); ?></div>
+                <?php endif; ?>
             </div>
             <div>
                 <div class="text-[11px] font-semibold text-slate-400"><?php echo esc_html($responseLabel); ?></div>
@@ -520,9 +524,11 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
                     <a href="<?php echo esc_url($inquiryUrl); ?>" class="inline-flex items-center gap-2 rounded-2xl bg-emerald-700 px-5 py-3 text-xs font-extrabold text-white hover:bg-emerald-800">
                         <span>ورود به فرم ثبت استعلام قیمت</span>
                     </a>
-                    <a href="tel:<?php echo esc_attr($supportClean); ?>" class="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3 text-xs font-extrabold text-slate-700 hover:border-emerald-300 hover:text-emerald-800">
-                        <span>تماس با واحد فروش: <?php echo esc_html($supportPhone); ?></span>
-                    </a>
+                    <?php if ($supportClean !== '') : ?>
+                        <a href="tel:<?php echo esc_attr($supportClean); ?>" class="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3 text-xs font-extrabold text-slate-700 hover:border-emerald-300 hover:text-emerald-800">
+                            <span>تماس با واحد فروش: <?php echo esc_html($supportPhone); ?></span>
+                        </a>
+                    <?php endif; ?>
                 </div>
             </div>
         <?php endif; ?>
