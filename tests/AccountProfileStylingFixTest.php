@@ -178,6 +178,29 @@ $check(
     'my-account.php simplifies profile header metadata and suppresses verbose legacy default copy'
 );
 
+$check(
+    str_contains($myAccountTpl, '<span>فروشگاه</span>')
+    && str_contains($myAccountTpl, '<span>استعلام جدید</span>')
+    && !str_contains($myAccountTpl, '<span>فروشگاه محصولات</span>')
+    && !str_contains($myAccountTpl, '<span>ثبت استعلام قیمت جدید</span>'),
+    'ACC-COPY-3',
+    'my-account.php header action buttons use concise labels (فروشگاه, استعلام جدید)'
+);
+
+$orderCustomerTplPath = $rootDir . '/woocommerce/order/order-details-customer.php';
+$orderCustomerTpl     = file_exists($orderCustomerTplPath) ? (string) file_get_contents($orderCustomerTplPath) : '';
+$check(
+    $orderCustomerTpl !== ''
+    && str_contains($orderCustomerTpl, 'woocommerce_order_details_after_customer_address')
+    && str_contains($orderCustomerTpl, 'woocommerce_order_details_after_customer_details')
+    && str_contains($orderCustomerTpl, 'کد پستی')
+    && str_contains($orderCustomerTpl, 'تلفن تماس')
+    && str_contains($orderCustomerTpl, 'ایمیل')
+    && str_contains($wcCss, 'woocommerce-customer-details--phone::before'),
+    'ACC-UI-1',
+    'order/order-details-customer.php renders structured Persian address & contact cards and suppresses WC glyph ::before icons'
+);
+
 echo "\n=================================================================\n";
 printf("  TOTAL: %d PASSED / %d FAILED\n", $pass, $fail);
 echo "=================================================================\n\n";

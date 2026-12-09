@@ -86,11 +86,11 @@ $isEndpoint = function_exists('is_wc_endpoint_url') ? is_wc_endpoint_url() : fal
                 <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
                     <a href="<?php echo esc_url($shopUrl); ?>" class="inline-flex flex-1 sm:flex-initial items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 sm:px-5 sm:py-3 text-xs font-extrabold text-slate-700 transition-all hover:border-emerald-300 hover:text-emerald-800 whitespace-nowrap">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-emerald-700" aria-hidden="true"><path d="M16 10a4 4 0 0 1-8 0"></path><path d="M3.103 6.034h17.794"></path><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"></path></svg>
-                        <span>فروشگاه محصولات</span>
+                        <span>فروشگاه</span>
                     </a>
                     <a href="<?php echo esc_url($inquiryUrl); ?>" class="inline-flex flex-1 sm:flex-initial items-center justify-center gap-2 rounded-2xl bg-emerald-700 px-4 py-2.5 sm:px-5 sm:py-3 text-xs font-extrabold text-white shadow-xs transition-all hover:bg-emerald-800 whitespace-nowrap">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
-                        <span>ثبت استعلام قیمت جدید</span>
+                        <span>استعلام جدید</span>
                     </a>
                     <a href="<?php echo esc_url($logoutUrl); ?>" class="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-rose-200/80 bg-rose-50/50 px-4 py-2.5 sm:py-3 text-xs font-extrabold text-rose-700 transition-colors hover:bg-rose-100 whitespace-nowrap" title="خروج از حساب کاربری">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>

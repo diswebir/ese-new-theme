@@ -3705,8 +3705,8 @@ input[type="number"] {
 }
 
 .es-order-details-wrapper .woocommerce-customer-details .woocommerce-column__title {
-    margin: 0 0 0.75rem !important;
-    padding-bottom: 0.625rem !important;
+    margin: 0 0 1rem !important;
+    padding-bottom: 0.75rem !important;
     border-bottom: 1px solid #f1f5f9 !important;
     font-size: 0.875rem !important;
     font-weight: 900 !important;
@@ -3720,16 +3720,26 @@ input[type="number"] {
     margin: 0 !important;
     font-style: normal !important;
     font-size: 0.8125rem !important;
-    line-height: 1.85 !important;
+    line-height: 1.75 !important;
     color: #475569 !important;
     word-break: break-word !important;
 }
 
 .es-order-details-wrapper .woocommerce-customer-details address p {
-    margin: 0.35rem 0 0 !important;
+    margin: 0 !important;
     padding: 0 !important;
-    color: #065f46 !important;
-    font-weight: 700 !important;
+}
+
+.es-order-details-wrapper .woocommerce-customer-details .woocommerce-customer-details--phone,
+.es-order-details-wrapper .woocommerce-customer-details .woocommerce-customer-details--email {
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+.es-order-details-wrapper .woocommerce-customer-details .woocommerce-customer-details--phone::before,
+.es-order-details-wrapper .woocommerce-customer-details .woocommerce-customer-details--email::before {
+    display: none !important;
+    content: none !important;
 }
 
 

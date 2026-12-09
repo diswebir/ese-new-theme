@@ -37,6 +37,7 @@ $expectedVersions = [
     'myaccount/navigation.php'           => '9.3.0',
     'myaccount/orders.php'               => '9.5.0',
     'myaccount/view-order.php'           => '10.6.0',
+    'order/order-details-customer.php'   => '8.7.0',
     'single-product.php'                 => '1.6.4',
 ];
 

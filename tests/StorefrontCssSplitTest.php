@@ -156,6 +156,10 @@ $intentionalDelta = [
     '.es-order-details-wrapper .woocommerce-customer-details .woocommerce-column__title' => +1,
     '.es-order-details-wrapper .woocommerce-customer-details address' => +1,
     '.es-order-details-wrapper .woocommerce-customer-details address p' => +1,
+    '.es-order-details-wrapper .woocommerce-customer-details .woocommerce-customer-details--phone' => +1,
+    '.es-order-details-wrapper .woocommerce-customer-details .woocommerce-customer-details--email' => +1,
+    '.es-order-details-wrapper .woocommerce-customer-details .woocommerce-customer-details--phone::before' => +1,
+    '.es-order-details-wrapper .woocommerce-customer-details .woocommerce-customer-details--email::before' => +1,
 ];
 
 $expectedCounts = array_count_values($original);
