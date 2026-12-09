@@ -49,10 +49,10 @@ $blogUrl     = function_exists('es_get_page_url') ? es_get_page_url('blog') : (f
 
         <?php if (!function_exists('es_is_on') || es_is_on('p404_graphic_enabled', true)) : ?>
         <!-- 404 Graphic & Visual Centerpiece -->
-        <div class="ese-404-hero relative mx-auto w-56 h-48 sm:w-64 sm:h-52 flex items-center justify-center select-none">
-            <!-- Background Decorative Rings -->
-            <div class="absolute inset-0 rounded-full border border-dashed border-emerald-300/40 opacity-70"></div>
-            <div class="absolute inset-4 rounded-full border border-emerald-200/60 bg-gradient-to-b from-white/90 via-emerald-50/50 to-white/70 shadow-xl shadow-emerald-500/5 backdrop-blur-md"></div>
+        <div class="ese-404-hero relative mx-auto w-60 h-44 sm:w-72 sm:h-48 flex items-center justify-center select-none">
+            <!-- Background Decorative Tech Frame -->
+            <div class="absolute inset-0 rounded-[2rem] border border-emerald-500/25"></div>
+            <div class="absolute inset-2.5 rounded-[1.5rem] border border-dashed border-emerald-400/35"></div>
 
             <!-- Animated Tech Graphic (SVG Circuit / Plug Break) -->
             <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 240 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -62,9 +62,9 @@ $blogUrl     = function_exists('es_get_page_url') ? es_get_page_url('blog') : (f
                 
                 <path d="M50 140 H85 L105 110 H135 L155 140 H190" stroke="currentColor" stroke-width="1" class="text-slate-300/60" stroke-dasharray="4 4" />
                 
-                <!-- Glowing Node Dots -->
-                <circle cx="70" cy="100" r="3.5" class="fill-emerald-600 ese-sparkle-node" />
-                <circle cx="170" cy="100" r="3.5" class="fill-emerald-600 ese-sparkle-node" />
+                <!-- Static Node Dots -->
+                <circle cx="70" cy="100" r="3.5" class="fill-emerald-600" />
+                <circle cx="170" cy="100" r="3.5" class="fill-emerald-600" />
                 <circle cx="120" cy="40" r="3" class="fill-teal-500/80" />
             </svg>
 
@@ -75,8 +75,8 @@ $blogUrl     = function_exists('es_get_page_url') ? es_get_page_url('blog') : (f
                 </span>
                 
                 <!-- Disconnected Signal Icon instead of zero -->
-                <div class="relative mx-1 flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-500 text-white shadow-lg shadow-emerald-600/30 ese-sparkle-node">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-7 h-7 sm:w-8 sm:h-8" aria-hidden="true">
+                <div class="relative mx-1 flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-500 text-white shadow-lg shadow-emerald-600/30">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-7 h-7 sm:w-8 sm:h-8 ese-sparkle-node" aria-hidden="true">
                         <path d="M2 2l20 20"></path>
                         <path d="M8.5 16.5a5 5 0 0 1 7 0"></path>
                         <path d="M5 12.5a10 10 0 0 1 4-2.5"></path>
