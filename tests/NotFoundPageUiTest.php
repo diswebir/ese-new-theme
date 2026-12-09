@@ -89,6 +89,20 @@ try {
     $check(false, 'GATE-8', 'Execution error: ' . $e->getMessage());
 }
 
+// 9. Dynamic fixed-header & topbar clearance (prevents 404 and pages from sliding under fixed header)
+$themeSrc     = file_get_contents(dirname(__DIR__) . '/inc/Core/Theme.php') ?: '';
+$themeCssSrc  = file_get_contents(dirname(__DIR__) . '/assets/css/src/custom-theme.css') ?: '';
+$mainJsSrc    = file_get_contents(dirname(__DIR__) . '/assets/js/main.js') ?: '';
+$check(
+    str_contains($themeSrc, 'es-fixed-header-active')
+    && str_contains($themeSrc, 'es-topbar-active')
+    && str_contains($themeCssSrc, '--es-topbar-height')
+    && str_contains($themeCssSrc, 'body.error404.es-fixed-header-active #main-content')
+    && str_contains($mainJsSrc, '--es-header-height'),
+    'GATE-9',
+    'Dynamic fixed-header & topbar CSS custom properties keep #main-content and 404 page clear of fixed header'
+);
+
 echo "\nSummary: {$pass} Passed, {$fail} Failed.\n";
 
 if ($fail > 0) {

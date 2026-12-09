@@ -1466,3 +1466,30 @@ input[type="range"][data-product-price-range="true"]:active::-moz-range-thumb {
     }
 }
 
+/* Dynamic fixed-header & topbar clearance across all pages (zero-CLS fallback + JS live sync) */
+:root {
+    --es-topbar-height: 0px;
+    --es-header-height: 84px;
+}
+
+body.es-topbar-mobile-active {
+    --es-topbar-height: 36px;
+    --es-header-height: 92px;
+}
+
+@media (min-width: 1024px) {
+    body.es-topbar-active {
+        --es-topbar-height: 36px;
+        --es-header-height: 118px;
+    }
+}
+
+body.es-fixed-header-active #main-content {
+    margin-top: var(--es-topbar-height, 0px);
+}
+
+body.error404.es-fixed-header-active #main-content {
+    margin-top: 0;
+    padding-top: calc(var(--es-header-height, 118px) + 2rem);
+}
+

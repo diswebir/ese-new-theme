@@ -87,6 +87,32 @@ class Theme {
     }
 
     /**
+     * Add fixed-header and topbar state classes to <body> for zero-CLS header clearance.
+     *
+     * @param array<int, string> $classes Existing body classes.
+     * @return array<int, string>
+     */
+    public function filterHeaderBodyClasses(array $classes): array {
+        if (function_exists('is_page_template') && is_page_template('elementor_canvas')) {
+            return $classes;
+        }
+        $stickyMode = function_exists('es_opt') ? (string) es_opt('header_sticky_mode', 'fixed') : 'fixed';
+        $bgStyle    = function_exists('es_opt') ? (string) es_opt('header_bg_style', 'glass') : 'glass';
+        $isTransparentHome = ($bgStyle === 'transparent_home' && function_exists('is_front_page') && is_front_page());
+
+        if ($stickyMode !== 'static' && !$isTransparentHome) {
+            $classes[] = 'es-fixed-header-active';
+        }
+        if (function_exists('es_is_on') && es_is_on('topbar_enable', true)) {
+            $classes[] = 'es-topbar-active';
+            if (es_is_on('topbar_mobile_enable', false)) {
+                $classes[] = 'es-topbar-mobile-active';
+            }
+        }
+        return array_values(array_unique($classes));
+    }
+
+    /**
      * Define core theme constants.
      */
     protected function defineConstants(): void {
@@ -117,6 +143,7 @@ class Theme {
         add_filter('next_comments_link_attributes', static fn (string $attrs): string => trim($attrs . ' rel="next"'));
         add_filter('get_the_archive_title_prefix', '__return_empty_string');
         add_filter('the_content', [$this, 'demoteContentH1'], 20);
+        add_filter('body_class', [$this, 'filterHeaderBodyClasses']);
 
         // WooCommerce account localization & Persian fallback filters (only under Persian locales)
         $isPersianLocale = str_starts_with(function_exists('determine_locale') ? determine_locale() : get_locale(), 'fa');
