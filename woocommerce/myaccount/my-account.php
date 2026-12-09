@@ -15,7 +15,11 @@ $currentUser   = wp_get_current_user();
 $currentUserId = (int) ($currentUser->ID ?? 0);
 $displayName   = trim((string) ($currentUser->display_name ?: $currentUser->user_login ?: 'کاربر گرامی'));
 $billingOrg    = $currentUserId > 0 ? trim((string) get_user_meta($currentUserId, 'billing_company', true)) : '';
-$orgLabel      = $billingOrg !== '' ? $billingOrg : (function_exists('es_opt') ? es_opt('myaccount_title') : 'میز کار مهندسی و مدیریت سفارشات');
+$rawTitleOpt   = function_exists('es_opt') ? trim((string) es_opt('myaccount_title')) : '';
+if ($rawTitleOpt === '' || $rawTitleOpt === 'میز کار مهندسی و مدیریت سفارشات') {
+    $rawTitleOpt = 'حساب کاربری';
+}
+$orgLabel      = $billingOrg !== '' ? $billingOrg : $rawTitleOpt;
 $customerCode  = 'ESE-C-' . ($currentUserId > 0 ? (4000 + $currentUserId) : 4000);
 
 // Initials (first character of first & second word if available)
@@ -60,19 +64,18 @@ $isEndpoint = function_exists('is_wc_endpoint_url') ? is_wc_endpoint_url() : fal
                         <?php echo esc_html($initials); ?>
                     </div>
                     <div>
-                        <div class="flex flex-wrap items-center gap-2.5 text-xs text-slate-500">
+                        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
                             <span data-account-display-org="true" class="font-bold text-emerald-800"><?php echo esc_html($orgLabel); ?></span>
                             <span class="text-slate-300">|</span>
                             <span dir="ltr" class="font-mono font-bold text-slate-500 tabular-nums"><?php echo esc_html($customerCode); ?></span>
-                            <span class="hidden text-slate-300 sm:inline">|</span>
-                            <span class="hidden font-semibold text-slate-500 sm:inline">تاییدشده سامانه ستاد</span>
                         </div>
-                        <h1 data-account-display-name="true" class="mt-1.5 text-xl font-black tracking-tight text-slate-950 sm:text-2xl lg:text-3xl">
+                        <h1 data-account-display-name="true" class="mt-1 text-xl font-black tracking-tight text-slate-950 sm:text-2xl lg:text-3xl">
                             <?php echo esc_html($displayName); ?>
                         </h1>
                         <?php
-                        $myaccountDesc = function_exists('es_opt') ? es_opt('myaccount_desc') : 'پیگیری برخط سفارشات، پیش‌فاکتورها، استعلام‌های فنی و اسناد مهندسی';
-                        if ($myaccountDesc !== '') :
+                        $myaccountDesc = function_exists('es_opt') ? trim((string) es_opt('myaccount_desc')) : '';
+                        $legacyDesc    = 'پیگیری برخط سفارشات، پیش‌فاکتورها، استعلام‌های فنی و اسناد مهندسی';
+                        if ($myaccountDesc !== '' && $myaccountDesc !== $legacyDesc) :
                         ?>
                             <p class="mt-1 text-xs font-medium text-slate-500"><?php echo esc_html($myaccountDesc); ?></p>
                         <?php endif; ?>
@@ -80,16 +83,16 @@ $isEndpoint = function_exists('is_wc_endpoint_url') ? is_wc_endpoint_url() : fal
                 </div>
 
                 <!-- Header Quick Action Buttons -->
-                <div class="flex flex-wrap items-center gap-3">
-                    <a href="<?php echo esc_url($shopUrl); ?>" class="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3 text-xs font-extrabold text-slate-700 transition-all hover:border-emerald-300 hover:text-emerald-800 whitespace-nowrap">
+                <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                    <a href="<?php echo esc_url($shopUrl); ?>" class="inline-flex flex-1 sm:flex-initial items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 sm:px-5 sm:py-3 text-xs font-extrabold text-slate-700 transition-all hover:border-emerald-300 hover:text-emerald-800 whitespace-nowrap">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-emerald-700" aria-hidden="true"><path d="M16 10a4 4 0 0 1-8 0"></path><path d="M3.103 6.034h17.794"></path><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"></path></svg>
                         <span>فروشگاه محصولات</span>
                     </a>
-                    <a href="<?php echo esc_url($inquiryUrl); ?>" class="inline-flex items-center gap-2 rounded-2xl bg-emerald-700 px-5 py-3 text-xs font-extrabold text-white shadow-xs transition-all hover:bg-emerald-800 whitespace-nowrap">
+                    <a href="<?php echo esc_url($inquiryUrl); ?>" class="inline-flex flex-1 sm:flex-initial items-center justify-center gap-2 rounded-2xl bg-emerald-700 px-4 py-2.5 sm:px-5 sm:py-3 text-xs font-extrabold text-white shadow-xs transition-all hover:bg-emerald-800 whitespace-nowrap">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
                         <span>ثبت استعلام قیمت جدید</span>
                     </a>
-                    <a href="<?php echo esc_url($logoutUrl); ?>" class="inline-flex items-center gap-1.5 rounded-2xl border border-rose-200/80 bg-rose-50/50 px-4 py-3 text-xs font-extrabold text-rose-700 transition-colors hover:bg-rose-100 whitespace-nowrap" title="خروج از حساب کاربری">
+                    <a href="<?php echo esc_url($logoutUrl); ?>" class="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-rose-200/80 bg-rose-50/50 px-4 py-2.5 sm:py-3 text-xs font-extrabold text-rose-700 transition-colors hover:bg-rose-100 whitespace-nowrap" title="خروج از حساب کاربری">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
                         <span>خروج</span>
                     </a>
@@ -99,13 +102,13 @@ $isEndpoint = function_exists('is_wc_endpoint_url') ? is_wc_endpoint_url() : fal
     </header>
 
     <!-- Main 12-Column Dashboard Body -->
-    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-        <div class="grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
+    <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
+        <div class="grid items-start gap-6 sm:gap-8 lg:grid-cols-12 lg:gap-8 xl:gap-10">
 
-            <!-- Sidebar Navigation (Col 3) -->
-            <aside class="lg:col-span-3 lg:sticky lg:top-28">
-                <div class="rounded-3xl border border-slate-200/80 bg-white p-3.5 sm:p-5 shadow-2xs">
-                    <div class="mb-3 hidden px-3 text-[11px] font-extrabold text-slate-400 lg:block">
+            <!-- Sidebar Navigation (Col 4 on lg, Col 3 on xl) -->
+            <aside class="min-w-0 lg:col-span-4 xl:col-span-3 lg:sticky lg:top-28">
+                <div class="rounded-3xl border border-slate-200/80 bg-white p-3 sm:p-4 lg:p-5 shadow-2xs">
+                    <div class="mb-2.5 px-2 text-[11px] font-extrabold text-slate-400 lg:mb-3 lg:px-3">
                         مدیریت حساب و سفارش‌ها
                     </div>
 
@@ -126,10 +129,10 @@ $isEndpoint = function_exists('is_wc_endpoint_url') ? is_wc_endpoint_url() : fal
                 </div>
             </aside>
 
-            <!-- Account Content (Col 9) -->
-            <div class="lg:col-span-9 min-w-0">
+            <!-- Account Content (Col 8 on lg, Col 9 on xl) -->
+            <div class="lg:col-span-8 xl:col-span-9 min-w-0">
                 <?php if ($isEndpoint) : ?>
-                    <div class="woocommerce-MyAccount-content rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-2xs">
+                    <div class="woocommerce-MyAccount-content rounded-3xl border border-slate-200/80 bg-white p-4 sm:p-6 lg:p-8 shadow-2xs">
                         <?php do_action('woocommerce_account_content'); ?>
                     </div>
                 <?php else : ?>

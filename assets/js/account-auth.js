@@ -115,8 +115,8 @@
             }
         }
 
-        // Password visibility toggles (works on login/register AND reset-password .ese-auth-card)
-        var toggles = document.querySelectorAll('.ese-auth-card [data-es-toggle-password], #customer_login [data-es-toggle-password]');
+        // Password visibility toggles (works on login/register, reset-password .ese-auth-card, and edit-account)
+        var toggles = document.querySelectorAll('.ese-auth-card [data-es-toggle-password], #customer_login [data-es-toggle-password], .es-edit-account-page [data-es-toggle-password]');
         for (var k = 0; k < toggles.length; k++) {
             toggles[k].addEventListener('click', function () {
                 var targetId = this.getAttribute('data-es-toggle-password');

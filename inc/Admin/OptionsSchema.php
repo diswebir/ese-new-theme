@@ -1726,8 +1726,8 @@ class OptionsSchema {
                         'title' => self::t('تنظیمات برگه حساب کاربری (My Account)'),
                         'desc'  => self::t('مدیریت تیتراژ، توضیحات پروفایل، دسترسی‌های سریع و پشتیبانی در میز کار مشتریان.'),
                         'fields' => [
-                            'myaccount_title'         => ['type' => 'text', 'label' => self::t('تیتر سربرگ خوش‌آمدگویی'), 'default' => 'میز کار مهندسی و مدیریت سفارشات', 'width' => 'half'],
-                            'myaccount_desc'          => ['type' => 'text', 'label' => self::t('توضیحات زیر سربرگ حساب کاربری'), 'default' => 'پیگیری برخط سفارشات، پیش‌فاکتورها، استعلام‌های فنی و اسناد مهندسی', 'width' => 'half'],
+                            'myaccount_title'         => ['type' => 'text', 'label' => self::t('تیتر سربرگ خوش‌آمدگویی'), 'default' => 'حساب کاربری', 'width' => 'half'],
+                            'myaccount_desc'          => ['type' => 'text', 'label' => self::t('توضیحات زیر سربرگ حساب کاربری'), 'default' => '', 'width' => 'half'],
                             'myaccount_support_phone' => ['type' => 'text', 'label' => self::t('شماره پشتیبانی سفارشات حساب کاربری'), 'default' => '۰۳۱-۹۱۰۹۱۰۱۱', 'width' => 'half'],
                             'myaccount_support_desc'  => ['type' => 'textarea', 'label' => self::t('متن راهنمای پشتیبانی در سایدبار'), 'default' => 'برای پیگیری سفارشات یا دریافت پیش‌فاکتور، با واحد فروش تماس بگیرید.'],
                             'myaccount_inquiry_url'   => ['type' => 'text', 'label' => self::t('لینک دکمه ثبت استعلام جدید'), 'default' => '/contact/', 'width' => 'half'],

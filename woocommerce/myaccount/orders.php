@@ -39,8 +39,8 @@ do_action('woocommerce_before_account_orders', $has_orders);
 
     <?php if ($has_orders) : ?>
 
-        <!-- Desktop & Tablet Table (Hidden on small mobile) -->
-        <div class="hidden sm:block overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs">
+        <!-- Desktop Table (Hidden below 1024px to avoid WooCommerce smallscreen 768px stacked table clash) -->
+        <div class="hidden lg:block overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs">
             <table class="woocommerce-orders-table woocommerce-MyAccount-orders shop_table shop_table_responsive my_account_orders account-orders-table w-full text-right text-xs">
                 <thead>
                     <tr class="border-b border-slate-100 bg-slate-50/70 text-slate-500 font-extrabold">
@@ -168,8 +168,8 @@ do_action('woocommerce_before_account_orders', $has_orders);
             </table>
         </div>
 
-        <!-- Mobile Cards List (Visible only on small mobile) -->
-        <div class="space-y-3 sm:hidden">
+        <!-- Mobile & Tablet Cards List (Visible below 1024px) -->
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:hidden">
             <?php
             foreach ($customer_orders->orders as $customer_order) {
                 $order = function_exists('wc_get_order') ? wc_get_order($customer_order) : null;

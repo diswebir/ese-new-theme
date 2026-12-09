@@ -48,7 +48,7 @@ $navItems = [
     [
         'key'      => 'orders',
         'endpoint' => 'orders',
-        'label'    => 'سفارش‌های خرید آنلاین',
+        'label'    => 'لیست سفارشات',
         'url'      => function_exists('wc_get_account_endpoint_url') ? wc_get_account_endpoint_url('orders') : add_query_arg('orders', '', $accountUrl),
         'active'   => function_exists('is_wc_endpoint_url') && (is_wc_endpoint_url('orders') || is_wc_endpoint_url('view-order')),
         'is_tab'   => false,
@@ -68,11 +68,11 @@ $navItems = [
     [
         'key'      => 'warranty',
         'endpoint' => 'warranty',
-        'label'    => 'گارانتی ۲۴ ماهه و GS1',
+        'label'    => 'گارانتی و خدمات پس از فروش',
         'url'      => add_query_arg('tab', 'warranty', $accountUrl),
         'active'   => ($isDashboard && $activeTabQ === 'warranty'),
         'is_tab'   => $isDashboard,
-        'badge'    => '۲۴ ماه',
+        'badge'    => null,
         'icon'     => '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shield-check h-4 w-4 shrink-0" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>',
     ],
     [
@@ -88,7 +88,7 @@ $navItems = [
     [
         'key'      => 'edit-address',
         'endpoint' => 'edit-address',
-        'label'    => 'مشخصات سازمان و آدرس‌ها',
+        'label'    => 'آدرس‌ها',
         'url'      => function_exists('wc_get_account_endpoint_url') ? wc_get_account_endpoint_url('edit-address') : add_query_arg('edit-address', '', $accountUrl),
         'active'   => function_exists('is_wc_endpoint_url') && is_wc_endpoint_url('edit-address'),
         'is_tab'   => false,
@@ -98,7 +98,7 @@ $navItems = [
     [
         'key'      => 'edit-account',
         'endpoint' => 'edit-account',
-        'label'    => 'حساب کاربری و رمز عبور',
+        'label'    => 'حساب کاربری',
         'url'      => function_exists('wc_get_account_endpoint_url') ? wc_get_account_endpoint_url('edit-account') : add_query_arg('edit-account', '', $accountUrl),
         'active'   => function_exists('is_wc_endpoint_url') && is_wc_endpoint_url('edit-account'),
         'is_tab'   => false,
@@ -108,13 +108,13 @@ $navItems = [
 ];
 ?>
 
-<nav class="woocommerce-MyAccount-navigation no-scrollbar flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:gap-1.5 lg:overflow-visible lg:pb-0" aria-label="منوی پنل کاربری">
+<nav class="woocommerce-MyAccount-navigation grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap sm:gap-2 lg:flex lg:flex-col lg:gap-1.5" aria-label="منوی پنل کاربری">
     <?php foreach ($navItems as $item) :
         $isActive = (bool) $item['active'];
-        $cls = 'woocommerce-MyAccount-navigation-link woocommerce-MyAccount-navigation-link--' . esc_attr($item['endpoint']) . ' flex shrink-0 items-center justify-between gap-3 rounded-2xl px-4 py-3.5 text-right text-xs font-extrabold transition-all cursor-pointer whitespace-nowrap lg:w-full ' . (
+        $cls = 'woocommerce-MyAccount-navigation-link woocommerce-MyAccount-navigation-link--' . esc_attr($item['endpoint']) . ' flex min-w-0 items-center justify-between gap-2 rounded-2xl px-3 py-2.5 sm:px-3.5 lg:px-4 lg:py-3.5 text-right text-[11px] sm:text-xs font-extrabold transition-all cursor-pointer lg:w-full ' . (
             $isActive
                 ? 'is-active bg-emerald-700 text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-50 hover:text-emerald-800'
+                : 'bg-slate-50/70 lg:bg-transparent text-slate-600 hover:bg-slate-50 hover:text-emerald-800'
         );
         $iconHtml = str_replace(
             'class="',
@@ -124,22 +124,22 @@ $navItems = [
     ?>
         <?php if ($item['is_tab']) : ?>
             <button type="button" data-account-tab-btn="<?php echo esc_attr($item['key']); ?>" class="<?php echo esc_attr($cls); ?>">
-                <span class="flex items-center gap-3">
+                <span class="flex min-w-0 items-center gap-2 lg:gap-3">
                     <?php echo $iconHtml; ?>
-                    <span><?php echo esc_html($item['label']); ?></span>
+                    <span class="truncate lg:whitespace-normal lg:leading-5"><?php echo esc_html($item['label']); ?></span>
                 </span>
                 <?php if ($item['badge'] !== null) : ?>
-                    <span class="font-mono text-xs font-black tabular-nums <?php echo $isActive ? 'text-white/90' : 'text-slate-400'; ?>"><?php echo esc_html($item['badge']); ?></span>
+                    <span class="shrink-0 font-mono text-[10.5px] sm:text-xs font-black tabular-nums <?php echo $isActive ? 'text-white/90' : 'text-slate-400'; ?>"><?php echo esc_html($item['badge']); ?></span>
                 <?php endif; ?>
             </button>
         <?php else : ?>
             <a href="<?php echo esc_url($item['url']); ?>" class="<?php echo esc_attr($cls); ?>">
-                <span class="flex items-center gap-3">
+                <span class="flex min-w-0 items-center gap-2 lg:gap-3">
                     <?php echo $iconHtml; ?>
-                    <span><?php echo esc_html($item['label']); ?></span>
+                    <span class="truncate lg:whitespace-normal lg:leading-5"><?php echo esc_html($item['label']); ?></span>
                 </span>
                 <?php if ($item['badge'] !== null) : ?>
-                    <span class="font-mono text-xs font-black tabular-nums <?php echo $isActive ? 'text-white/90' : 'text-slate-400'; ?>"><?php echo esc_html($item['badge']); ?></span>
+                    <span class="shrink-0 font-mono text-[10.5px] sm:text-xs font-black tabular-nums <?php echo $isActive ? 'text-white/90' : 'text-slate-400'; ?>"><?php echo esc_html($item['badge']); ?></span>
                 <?php endif; ?>
             </a>
         <?php endif; ?>

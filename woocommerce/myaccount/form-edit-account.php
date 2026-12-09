@@ -94,7 +94,19 @@ do_action('woocommerce_before_edit_account_form');
                 <label for="password_current" class="text-xs font-bold text-slate-700">
                     <?php esc_html_e('کلمه عبور فعلی', 'woocommerce'); ?>
                 </label>
-                <input type="password" class="woocommerce-Input woocommerce-Input--password input-text w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm font-medium text-slate-800 transition-colors focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20" name="password_current" id="password_current" autocomplete="current-password" dir="ltr" />
+                <span class="ese-auth-input-wrap ese-auth-input-wrap--password">
+                    <input type="password" class="woocommerce-Input woocommerce-Input--password input-text w-full rounded-2xl border border-slate-200 bg-slate-50/50 py-3 pr-4 pl-12 text-sm font-medium text-slate-800 transition-colors focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20" name="password_current" id="password_current" autocomplete="current-password" dir="ltr" />
+                    <button
+                        type="button"
+                        data-es-toggle-password="password_current"
+                        aria-pressed="false"
+                        aria-label="<?php esc_attr_e('نمایش کلمه عبور', 'erfansanat'); ?>"
+                        class="ese-auth-password-toggle"
+                    >
+                        <svg class="ese-icon-eye" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        <svg class="ese-icon-eye-off" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"></path><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"></path><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"></path><path d="m2 2 20 20"></path></svg>
+                    </button>
+                </span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
@@ -102,14 +114,38 @@ do_action('woocommerce_before_edit_account_form');
                     <label for="password_1" class="text-xs font-bold text-slate-700">
                         <?php esc_html_e('کلمه عبور جدید', 'woocommerce'); ?>
                     </label>
-                    <input type="password" class="woocommerce-Input woocommerce-Input--password input-text w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm font-medium text-slate-800 transition-colors focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20" name="password_1" id="password_1" autocomplete="new-password" dir="ltr" />
+                    <span class="ese-auth-input-wrap ese-auth-input-wrap--password">
+                        <input type="password" class="woocommerce-Input woocommerce-Input--password input-text w-full rounded-2xl border border-slate-200 bg-slate-50/50 py-3 pr-4 pl-12 text-sm font-medium text-slate-800 transition-colors focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20" name="password_1" id="password_1" autocomplete="new-password" dir="ltr" />
+                        <button
+                            type="button"
+                            data-es-toggle-password="password_1"
+                            aria-pressed="false"
+                            aria-label="<?php esc_attr_e('نمایش کلمه عبور', 'erfansanat'); ?>"
+                            class="ese-auth-password-toggle"
+                        >
+                            <svg class="ese-icon-eye" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            <svg class="ese-icon-eye-off" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"></path><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"></path><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"></path><path d="m2 2 20 20"></path></svg>
+                        </button>
+                    </span>
                 </div>
 
                 <div class="space-y-1.5">
                     <label for="password_2" class="text-xs font-bold text-slate-700">
                         <?php esc_html_e('تکرار کلمه عبور جدید', 'woocommerce'); ?>
                     </label>
-                    <input type="password" class="woocommerce-Input woocommerce-Input--password input-text w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm font-medium text-slate-800 transition-colors focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20" name="password_2" id="password_2" autocomplete="new-password" dir="ltr" />
+                    <span class="ese-auth-input-wrap ese-auth-input-wrap--password">
+                        <input type="password" class="woocommerce-Input woocommerce-Input--password input-text w-full rounded-2xl border border-slate-200 bg-slate-50/50 py-3 pr-4 pl-12 text-sm font-medium text-slate-800 transition-colors focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20" name="password_2" id="password_2" autocomplete="new-password" dir="ltr" />
+                        <button
+                            type="button"
+                            data-es-toggle-password="password_2"
+                            aria-pressed="false"
+                            aria-label="<?php esc_attr_e('نمایش کلمه عبور', 'erfansanat'); ?>"
+                            class="ese-auth-password-toggle"
+                        >
+                            <svg class="ese-icon-eye" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            <svg class="ese-icon-eye-off" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"></path><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"></path><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"></path><path d="m2 2 20 20"></path></svg>
+                        </button>
+                    </span>
                 </div>
             </div>
         </div>
