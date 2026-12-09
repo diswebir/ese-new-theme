@@ -66,6 +66,18 @@ class OptionsSchema {
     }
 
     /**
+     * Build unified sales expert choices (Contact Us team + custom panel experts) for Theme Options.
+     *
+     * @return array<string, string>
+     */
+    private static function getSalesExpertChoices(): array {
+        if (class_exists(SalesExpertManager::class)) {
+            return SalesExpertManager::getSelectChoices(true, 'پیش‌فرض عمومی (تنظیمات بخش تماس و پشتیبانی)');
+        }
+        return ['' => 'پیش‌فرض عمومی (تنظیمات بخش تماس و پشتیبانی)'];
+    }
+
+    /**
      * Build category choices for Blog Preview filtering.
      *
      * @return array<string, string>
@@ -1730,8 +1742,34 @@ class OptionsSchema {
                             'myaccount_desc'          => ['type' => 'text', 'label' => self::t('توضیحات زیر سربرگ حساب کاربری'), 'default' => '', 'width' => 'half'],
                             'myaccount_support_phone' => ['type' => 'text', 'label' => self::t('شماره پشتیبانی سفارشات حساب کاربری'), 'default' => '۰۳۱-۹۱۰۹۱۰۱۱', 'width' => 'half'],
                             'myaccount_support_desc'  => ['type' => 'textarea', 'label' => self::t('متن راهنمای پشتیبانی در سایدبار'), 'default' => 'برای پیگیری سفارشات یا دریافت پیش‌فاکتور، با واحد فروش تماس بگیرید.'],
-                            'myaccount_inquiry_url'   => ['type' => 'text', 'label' => self::t('لینک دکمه ثبت استعلام جدید'), 'default' => '/contact/', 'width' => 'half'],
-                            'myaccount_catalog_url'   => ['type' => 'text', 'label' => self::t('لینک دانلود کاتالوگ جامع در پنل'), 'default' => '/shop/', 'width' => 'half'],
+                            'myaccount_inquiry_url'          => ['type' => 'text', 'label' => self::t('لینک دکمه ثبت استعلام جدید'), 'default' => '/contact/', 'width' => 'half'],
+                            'myaccount_catalog_url'          => ['type' => 'text', 'label' => self::t('لینک دانلود کاتالوگ جامع در پنل'), 'default' => '/shop/', 'width' => 'half'],
+                            'myaccount_default_sales_expert' => [
+                                'type'    => 'select',
+                                'label'   => self::t('کارشناس فروش پیش‌فرض پنل مشتریان'),
+                                'desc'    => self::t('شامل کارشناسان بخش «تماس با ما» و کارشناسان اختصاصی پنل. در صورت اختصاص کارشناس در پروفایل یک کاربر، همان اولویت دارد.'),
+                                'default' => '',
+                                'choices' => self::getSalesExpertChoices(),
+                                'width'   => 'full',
+                            ],
+                            'myaccount_inq_expert_label'     => ['type' => 'text', 'label' => self::t('تیتر بخش کارشناس مسئول (تب استعلام‌ها)'), 'default' => 'کارشناس فروش مسئول', 'width' => 'half'],
+                            'myaccount_inq_phone_label'      => ['type' => 'text', 'label' => self::t('تیتر بخش تلفن تماس (تب استعلام‌ها)'), 'default' => 'تلفن مستقیم کارخانه', 'width' => 'half'],
+                            'myaccount_inq_response_label'   => ['type' => 'text', 'label' => self::t('تیتر بخش زمان پاسخگویی (تب استعلام‌ها)'), 'default' => 'زمان پاسخگویی و صدور پیش‌فاکتور', 'width' => 'half'],
+                            'myaccount_inq_response_value'   => ['type' => 'text', 'label' => self::t('مقدار پیش‌فرض زمان پاسخگویی (تب استعلام‌ها)'), 'default' => 'حداکثر ۳۰ دقیقه کاری', 'width' => 'half'],
+                            'myaccount_sales_experts'        => [
+                                'type'         => 'repeater',
+                                'label'        => self::t('کارشناسان فروش اختصاصی پنل کاربری (سفارشی)'),
+                                'desc'         => self::t('کارشناسان تعریف‌شده در اینجا به همراه شماره تماس اختصاصی، در لیست انتخابگر کارشناس پیش‌فرض و پروفایل هر مشتری در دسترس خواهند بود.'),
+                                'button_label' => self::t('افزودن کارشناس اختصاصی جدید'),
+                                'fields'       => [
+                                    'name'          => ['type' => 'text', 'label' => self::t('نام و نام خانوادگی کارشناس'), 'default' => '', 'width' => 'half'],
+                                    'role'          => ['type' => 'text', 'label' => self::t('سمت / عنوان شغلی (اختیاری)'), 'default' => 'کارشناس فروش', 'width' => 'half'],
+                                    'phone'         => ['type' => 'text', 'label' => self::t('شماره تماس اختصاصی'), 'default' => '', 'dir' => 'ltr', 'width' => 'half'],
+                                    'response_time' => ['type' => 'text', 'label' => self::t('زمان پاسخگویی اختصاصی (اختیاری)'), 'default' => '', 'placeholder' => 'پیش‌فرض: حداکثر ۳۰ دقیقه کاری', 'width' => 'half'],
+                                    'expert_id'     => ['type' => 'text', 'label' => self::t('شناسه یکتا (تولید خودکار)'), 'default' => '', 'dir' => 'ltr', 'placeholder' => 'در صورت خالی بودن خودکار ساخته می‌شود', 'width' => 'full'],
+                                ],
+                                'default'      => [],
+                            ],
                         ],
                     ],
                     [
@@ -2373,50 +2411,7 @@ class OptionsSchema {
                                     'avatar'   => ['type' => 'image', 'label' => self::t('تصویر پرسنلی / آواتار'), 'default' => 'assets/images/team/kamrani.jpg', 'width' => 'half'],
                                     'whatsapp' => ['type' => 'text', 'label' => self::t('شماره یا لینک پیام‌رسان (اختیاری)'), 'default' => '09139330097', 'width' => 'half'],
                                 ],
-                                'default'      => [
-                                    [
-                                        'name'     => 'آقای مرتضی کامرانی',
-                                        'role'     => 'پشتیبانی فروش',
-                                        'phone'    => '09139330097',
-                                        'avatar'   => 'assets/images/team/kamrani.jpg',
-                                        'whatsapp' => '09139330097',
-                                    ],
-                                    [
-                                        'name'     => 'آقای فرزین داستانیان',
-                                        'role'     => 'کارشناس فروش',
-                                        'phone'    => '09130559025',
-                                        'avatar'   => 'assets/images/team/dastanian.jpg',
-                                        'whatsapp' => '09130559025',
-                                    ],
-                                    [
-                                        'name'     => 'آقای علی حیدری',
-                                        'role'     => 'سرپرست فروش',
-                                        'phone'    => '09130559026',
-                                        'avatar'   => 'assets/images/team/heidari.jpg',
-                                        'whatsapp' => '09130559026',
-                                    ],
-                                    [
-                                        'name'     => 'آقای مصطفی ابراهیم زاده',
-                                        'role'     => 'کارشناس فروش',
-                                        'phone'    => '09137976918',
-                                        'avatar'   => 'assets/images/team/ebrahimzadeh.jpg',
-                                        'whatsapp' => '09137976918',
-                                    ],
-                                    [
-                                        'name'     => 'خانم حبیب الهی',
-                                        'role'     => 'پشتیبانی فروش',
-                                        'phone'    => '09130559024',
-                                        'avatar'   => 'assets/images/team/habibolahi.jpg',
-                                        'whatsapp' => '09130559024',
-                                    ],
-                                    [
-                                        'name'     => 'خانم قربانی',
-                                        'role'     => 'حسابدار فروش',
-                                        'phone'    => '09137976916',
-                                        'avatar'   => 'assets/images/team/ghorbani.jpg',
-                                        'whatsapp' => '09137976916',
-                                    ],
-                                ],
+                                'default'      => class_exists(SalesExpertManager::class) ? SalesExpertManager::defaultContactTeam() : [],
                             ],
                             'contact_form_badge'          => ['type' => 'text', 'label' => self::t('نشان بالای فرم'), 'default' => 'فرم درخواست مشاوره رایگان', 'width' => 'half'],
                             'contact_form_title'          => ['type' => 'text', 'label' => self::t('تیتر فرم مشاوره و استعلام'), 'default' => 'فرم درخواست مشاوره رایگان', 'width' => 'half'],

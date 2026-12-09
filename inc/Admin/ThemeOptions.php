@@ -653,6 +653,9 @@ class ThemeOptions {
                 if (str_ends_with($key, 'font_family') && class_exists('\ErfanSanat\Theme\Core\FontManager')) {
                     $choices = \ErfanSanat\Theme\Core\FontManager::getFontChoices(array_key_exists('inherit', $choices));
                 }
+                if ($key === 'myaccount_default_sales_expert' && class_exists(SalesExpertManager::class)) {
+                    $choices = SalesExpertManager::getSelectChoices(true, '', $existing);
+                }
                 if ($key === 'home_blog_category' && function_exists('get_categories')) {
                     $choices = ['0' => 'همه دسته‌بندی‌ها (بدون فیلتر)'];
                     $cats = get_categories(['hide_empty' => false]);
@@ -740,7 +743,11 @@ class ThemeOptions {
                         $rows[] = $cleanRow;
                     }
                 }
-                return array_values($rows);
+                $rows = array_values($rows);
+                if ($key === 'myaccount_sales_experts' && class_exists(SalesExpertManager::class)) {
+                    $rows = SalesExpertManager::ensureExpertIds($rows);
+                }
+                return $rows;
 
             case 'page_url':
                 return sanitize_text_field((string) $val);
@@ -813,7 +820,7 @@ class ThemeOptions {
             if (!isset($fieldMap[$cleanKey])) {
                 continue;
             }
-            $clean[$cleanKey] = $this->sanitizeFieldBySchema($cleanKey, $val, $fieldMap[$cleanKey], $existingOptions);
+            $clean[$cleanKey] = $this->sanitizeFieldBySchema($cleanKey, $val, $fieldMap[$cleanKey], array_merge($existingOptions, $clean));
         }
 
         return $clean;

@@ -74,9 +74,15 @@ $downloadsUrl = function_exists('es_wc_account_url') ? es_wc_account_url('downlo
 $addressUrl   = function_exists('es_wc_account_url') ? es_wc_account_url('edit-address') : home_url('/my-account/edit-address/');
 $inquiryUrl   = function_exists('es_opt') ? es_opt('myaccount_inquiry_url', home_url('/contact/')) : home_url('/contact/');
 $warrantyUrl  = home_url('/warranty/');
-$supportPhone = function_exists('es_opt') ? (es_opt('myaccount_support_phone', '') ?: es_opt('phone_factory', '۰۳۱-۹۱۰۹۱۰۱۱')) : '۰۳۱-۹۱۰۹۱۰۱۱';
-$supportClean = function_exists('es_clean_phone') ? es_clean_phone($supportPhone) : preg_replace('/[^0-9+]/', '', $supportPhone);
-$salesExpert  = function_exists('es_opt') ? es_opt('sales_manager_name', 'مهندس محمدعلی قربانی') : 'مهندس محمدعلی قربانی';
+$resolvedExpert    = class_exists('\ErfanSanat\Theme\Admin\SalesExpertManager') ? \ErfanSanat\Theme\Admin\SalesExpertManager::resolveForUser($currentUserId) : [];
+$supportPhone      = (string) ($resolvedExpert['phone'] ?? (function_exists('es_opt') ? (es_opt('myaccount_support_phone', '') ?: es_opt('phone_factory', '۰۳۱-۹۱۰۹۱۰۱۱')) : '۰۳۱-۹۱۰۹۱۰۱۱'));
+$supportClean      = (string) ($resolvedExpert['phone_clean'] ?? (function_exists('es_clean_phone') ? es_clean_phone($supportPhone) : preg_replace('/[^0-9+]/', '', $supportPhone)));
+$salesExpert       = (string) ($resolvedExpert['name'] ?? (function_exists('es_opt') ? es_opt('sales_manager_name', 'مهندس محمدعلی قربانی') : 'مهندس محمدعلی قربانی'));
+$salesExpertRole   = (string) ($resolvedExpert['role'] ?? '');
+$salesExpertLabel  = (string) ($resolvedExpert['expert_label'] ?? 'کارشناس فروش مسئول');
+$supportPhoneLabel = (string) ($resolvedExpert['phone_label'] ?? 'تلفن مستقیم کارخانه');
+$responseLabel     = (string) ($resolvedExpert['response_label'] ?? 'زمان پاسخگویی و صدور پیش‌فاکتور');
+$responseTime      = (string) ($resolvedExpert['response_time'] ?? 'حداکثر ۳۰ دقیقه کاری');
 
 $statusLabels = [
     'pending'    => 'در انتظار پرداخت',
@@ -383,16 +389,19 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
     <div data-account-inquiries-list="true" class="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-2xs space-y-6">
         <div class="grid gap-4 rounded-2xl bg-[#f8faf9] p-5 sm:grid-cols-3">
             <div>
-                <div class="text-[11px] font-semibold text-slate-400">کارشناس فروش مسئول</div>
+                <div class="text-[11px] font-semibold text-slate-400"><?php echo esc_html($salesExpertLabel); ?></div>
                 <div class="mt-1 text-xs font-black text-slate-900"><?php echo esc_html($salesExpert); ?></div>
+                <?php if ($salesExpertRole !== '') : ?>
+                    <div class="mt-0.5 text-[11px] font-medium text-slate-500"><?php echo esc_html($salesExpertRole); ?></div>
+                <?php endif; ?>
             </div>
             <div>
-                <div class="text-[11px] font-semibold text-slate-400">تلفن مستقیم کارخانه</div>
-                <div dir="ltr" class="mt-1 text-right font-mono text-xs font-black text-emerald-800 tabular-nums"><?php echo esc_html($supportPhone); ?></div>
+                <div class="text-[11px] font-semibold text-slate-400"><?php echo esc_html($supportPhoneLabel); ?></div>
+                <a href="tel:<?php echo esc_attr($supportClean); ?>" dir="ltr" class="mt-1 inline-block text-right font-mono text-xs font-black text-emerald-800 hover:underline tabular-nums"><?php echo esc_html($supportPhone); ?></a>
             </div>
             <div>
-                <div class="text-[11px] font-semibold text-slate-400">زمان پاسخگویی و صدور پیش‌فاکتور</div>
-                <div class="mt-1 text-xs font-extrabold text-emerald-700">حداکثر ۳۰ دقیقه کاری</div>
+                <div class="text-[11px] font-semibold text-slate-400"><?php echo esc_html($responseLabel); ?></div>
+                <div class="mt-1 text-xs font-extrabold text-emerald-700"><?php echo esc_html($responseTime); ?></div>
             </div>
         </div>
 

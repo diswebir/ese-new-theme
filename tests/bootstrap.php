@@ -444,6 +444,12 @@ if (!function_exists('update_user_meta')) {
         return true;
     }
 }
+if (!function_exists('delete_user_meta')) {
+    function delete_user_meta(int $userId, string $key): bool {
+        unset($GLOBALS['__es_user_meta'][$userId][$key]);
+        return true;
+    }
+}
 if (!function_exists('get_term_meta')) {
     function get_term_meta(int $termId, string $key = '', bool $single = false) {
         $val = $GLOBALS['__es_term_meta'][$termId][$key] ?? null;

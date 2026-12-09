@@ -77,6 +77,7 @@ class Theme {
         // Boot admin modules if in WP Admin
         if (is_admin()) {
             \ErfanSanat\Theme\Admin\ThemeOptions::init();
+            \ErfanSanat\Theme\Admin\SalesExpertManager::init();
             \ErfanSanat\Theme\Admin\SubmissionsManager::init();
             \ErfanSanat\Theme\Admin\ProductMetaboxes::init();
             \ErfanSanat\Theme\Admin\ProjectMetaboxes::init();
