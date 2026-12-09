@@ -81,7 +81,7 @@ assertHeroParity(
 
 // 5. Category cards parity
 assertHeroParity(
-    str_contains($heroSrc, 'grid-cols-2 gap-3 bg-[#f6f8f7] pt-3')
+    str_contains($heroSrc, 'grid-cols-2 gap-3 bg-[#f6f8f7] pt-7')
     && str_contains($heroSrc, 'rounded-2xl px-3 py-5 text-center col-span-1 last:col-span-2 sm:last:col-span-1')
     && str_contains($heroSrc, 'grid h-13 w-13 place-items-center')
     && str_contains($heroSrc, 'h-6 w-6 stroke-[1.75]')

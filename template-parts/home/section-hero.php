@@ -441,7 +441,7 @@ $renderHeroIcon = static function(string $iconName): string {
 
     <!-- 7 Featured Category Shortcut Cards -->
     <?php if (!empty($categoryCards)): ?>
-      <div id="home1-categories" data-home1-categories-grid="true" class="relative z-20 -mt-px grid grid-cols-2 gap-3 bg-[#f6f8f7] pt-3 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] sm:grid-cols-4 lg:grid-cols-7 lg:gap-3.5 translate-y-0 pb-0">
+      <div id="home1-categories" data-home1-categories-grid="true" class="relative z-20 -mt-px grid grid-cols-2 gap-3 bg-[#f6f8f7] pt-7 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] sm:grid-cols-4 lg:grid-cols-7 lg:gap-3.5 translate-y-0 pb-0">
         <?php foreach ($categoryCards as $card): 
             $cIcon     = $card['icon'] ?? 'cpu';
             $cTitle    = $card['title'] ?? '';

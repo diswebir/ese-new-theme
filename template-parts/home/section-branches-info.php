@@ -1,79 +1,213 @@
 <?php
 /**
- * Home Section: section-branches-info
+ * Home Section: section-branches-info (Design 2 — Bento Split + Live Google Maps)
+ *
+ * Automatically pulls company location settings, branches repeater, working hours,
+ * phone, GPS coordinates, and Google Maps embed iframe from WP Admin Theme Options.
  *
  * @package ErfanSanat\Theme
  */
 
 defined('ABSPATH') || exit;
 
-$kicker     = function_exists('es_opt') ? es_opt('branches_kicker', 'مراجعه حضوری و بازدید از خط تولید') : 'مراجعه حضوری و بازدید از خط تولید';
-$title      = function_exists('es_opt') ? es_opt('branches_title', 'نشانی کارخانه و دفتر مرکزی اصفهان') : 'نشانی کارخانه و دفتر مرکزی اصفهان';
-$branchesDesc = function_exists('es_opt') ? es_opt('branches_desc', '') : '';
-$address    = function_exists('es_opt') ? (es_opt('branches_address') ?: es_opt('address_factory', 'اصفهان، شهرستان خمینی‌شهر، شهرک صنعتی برق و الکترونیک، بلوار الکترونیک، فرعی دوم، پلاک ۱۱۹')) : 'اصفهان، شهرستان خمینی‌شهر، شهرک صنعتی برق و الکترونیک، بلوار الکترونیک، فرعی دوم، پلاک ۱۱۹';
-$postalCode = function_exists('es_opt') ? es_opt('postal_code_factory', '۸۴۱۸۱۴۸۶۷۸') : '۸۴۱۸۱۴۸۶۷۸';
-$mapUrl     = function_exists('es_opt') ? es_opt('factory_map_url', es_get_page_url('contact')) : es_get_page_url('contact');
+use ErfanSanat\Theme\Admin\ThemeOptions;
+
+$siteTitle    = function_exists('es_opt') ? (string) es_opt('site_title', 'عرفان صنعت اصفهان') : 'عرفان صنعت اصفهان';
+$kicker       = function_exists('es_opt') ? (string) es_opt('branches_kicker', 'مراجعه حضوری و بازدید از خط تولید') : 'مراجعه حضوری و بازدید از خط تولید';
+$title        = function_exists('es_opt') ? (string) es_opt('branches_title', 'نشانی کارخانه و دفتر مرکزی اصفهان') : 'نشانی کارخانه و دفتر مرکزی اصفهان';
+$branchesDesc = function_exists('es_opt') ? (string) es_opt('branches_desc', '') : '';
+
+$defaultAddress = 'اصفهان، شهرستان خمینی‌شهر، شهرک صنعتی برق و الکترونیک، بلوار الکترونیک، فرعی دوم، پلاک ۱۱۹';
+$address        = function_exists('es_opt')
+    ? (string) (es_opt('branches_address') ?: (es_opt('address_factory') ?: es_opt('contact_address_factory', $defaultAddress)))
+    : $defaultAddress;
+
+$postalCode = function_exists('es_opt') ? (string) es_opt('postal_code_factory', '۸۴۱۸۱۴۸۶۷۸') : '۸۴۱۸۱۴۸۶۷۸';
+$phoneRaw   = function_exists('es_opt')
+    ? (string) (es_opt('contact_phone_sales') ?: es_opt('contact_phone_factory', '۰۳۱-۹۱۰۹۱۰۱۱'))
+    : '۰۳۱-۹۱۰۹۱۰۱۱';
+$phoneClean = function_exists('es_clean_phone')
+    ? es_clean_phone($phoneRaw)
+    : preg_replace('/[^0-9+]/', '', strtr($phoneRaw, ['۰'=>'0','۱'=>'1','۲'=>'2','۳'=>'3','۴'=>'4','۵'=>'5','۶'=>'6','۷'=>'7','۸'=>'8','۹'=>'9']));
+
+$workHours  = function_exists('es_opt') ? trim((string) es_opt('contact_working_hours', '')) : '';
+$workShift  = function_exists('es_opt') ? trim((string) es_opt('contact_working_hours_shift', '')) : '';
+$workSummary = implode(' · ', array_filter([$workShift, $workHours], static fn($v) => $v !== ''));
+
+$contactFallbackUrl = function_exists('es_get_page_url') ? es_get_page_url('contact') : '/contact/';
+$rawFactoryMapUrl   = function_exists('es_opt') ? (string) es_opt('factory_map_url', $contactFallbackUrl) : $contactFallbackUrl;
+$visitRequestUrl    = function_exists('es_resolve_url') ? es_resolve_url($rawFactoryMapUrl, $contactFallbackUrl) : ($rawFactoryMapUrl ?: $contactFallbackUrl);
+
 $branchRows = function_exists('es_rows') ? es_rows('branches') : [];
+
+// Resolve Google Maps embed iframe & automatic GPS coordinates from Theme Options.
+$rawMapIframe = function_exists('es_opt') ? trim((string) es_opt('contact_map_iframe', '')) : '';
+$mapIframe    = '';
+if ($rawMapIframe !== '') {
+    $mapIframe = class_exists(ThemeOptions::class)
+        ? ThemeOptions::sanitizeMapIframe($rawMapIframe)
+        : $rawMapIframe;
+}
+
+$lat = function_exists('es_opt') ? trim((string) es_opt('schema_factory_latitude', '')) : '';
+$lng = function_exists('es_opt') ? trim((string) es_opt('schema_factory_longitude', '')) : '';
+
+if (($lat === '' || $lng === '') && $mapIframe !== '') {
+    if (preg_match('/!2d(-?\d+(?:\.\d+)?)!3d(-?\d+(?:\.\d+)?)/', $mapIframe, $coordMatch)) {
+        $lng = $coordMatch[1];
+        $lat = $coordMatch[2];
+    } elseif (preg_match('/[?&](?:q|ll)=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/', $mapIframe, $coordMatch)) {
+        $lat = $coordMatch[1];
+        $lng = $coordMatch[2];
+    }
+}
+
+if ($mapIframe === '') {
+    $embedQuery = ($lat !== '' && $lng !== '' && is_numeric($lat) && is_numeric($lng))
+        ? ($lat . ',' . $lng)
+        : $address;
+    $embedSrc = 'https://maps.google.com/maps?q=' . rawurlencode($embedQuery) . '&z=15&output=embed&hl=fa';
+    $mapIframe = sprintf(
+        '<iframe src="%s" title="%s" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>',
+        esc_url($embedSrc),
+        esc_attr(sprintf('موقعیت %s روی نقشه گوگل', $siteTitle))
+    );
+} elseif (!preg_match('/\btitle\s*=/i', $mapIframe)) {
+    $mapIframe = (string) preg_replace(
+        '/<iframe\b/i',
+        '<iframe title="' . esc_attr(sprintf('موقعیت %s روی نقشه گوگل', $siteTitle)) . '"',
+        $mapIframe,
+        1
+    );
+}
+// Normalize fixed pixel heights from pasted Google Maps embeds so the iframe fills its responsive grid box.
+$mapIframe = (string) preg_replace('/\s(?:width|height)\s*=\s*(["\'])[^"\']*\1/i', '', $mapIframe);
+
+$directionsIsExternal = true;
+if ($lat !== '' && $lng !== '' && is_numeric($lat) && is_numeric($lng)) {
+    $directionsUrl = sprintf(
+        'https://www.google.com/maps/dir/?api=1&destination=%s,%s',
+        rawurlencode($lat),
+        rawurlencode($lng)
+    );
+} elseif (preg_match('#https?://(?:www\.|maps\.)?google\.|https?://maps\.app\.goo\.gl/#i', $rawFactoryMapUrl)) {
+    $directionsUrl = $rawFactoryMapUrl;
+} elseif ($address !== '') {
+    $directionsUrl = 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($address);
+} else {
+    $directionsUrl        = $visitRequestUrl;
+    $directionsIsExternal = false;
+}
 ?>
 <section aria-label="موقعیت کارخانه روی نقشه و پشتیبانی فنی عرفان صنعت" class="mx-auto max-w-[1300px] px-4 pt-2 pb-16 sm:px-6 sm:pb-20 lg:px-8">
-    <div class="relative overflow-hidden rounded-3xl border border-slate-200/85 bg-[#eef2f0] p-5 sm:p-8">
-        <svg viewBox="0 0 1000 400" aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full object-cover">
-            <rect width="1000" height="400" fill="#eef2f0"></rect>
-            <rect x="40" y="30" width="180" height="110" rx="14" fill="#e2e8e5"></rect>
-            <rect x="260" y="40" width="210" height="95" rx="14" fill="#dfe7e3"></rect>
-            <rect x="520" y="25" width="190" height="120" rx="14" fill="#d5ebe0"></rect>
-            <rect x="80" y="210" width="220" height="150" rx="16" fill="#e2e8e5"></rect>
-            <rect x="350" y="220" width="240" height="140" rx="16" fill="#d5ebe0"></rect>
-            <path d="M0,350 C260,310 520,380 1000,300" stroke="#bae6fd" stroke-width="22" fill="none"></path>
-            <path d="M0,165 L1000,165 M320,0 L320,400 M620,0 L560,400 M0,75 L1000,260" stroke="#ffffff" stroke-width="12" fill="none"></path>
-            <path d="M0,165 L1000,165 M320,0 L320,400 M620,0 L560,400 M0,75 L1000,260" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="8 8" fill="none"></path>
-        </svg>
+    <div class="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xl shadow-slate-900/[0.04]">
+        <div class="grid lg:grid-cols-12">
+            <!-- Info & Branches Column -->
+            <div class="flex flex-col justify-between p-6 sm:p-8 lg:col-span-5 lg:border-l lg:border-slate-100">
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-extrabold text-emerald-700">
+                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-600" aria-hidden="true"></span>
+                            <?php echo esc_html($kicker); ?>
+                        </span>
+                        <?php if ($workSummary !== '') : ?>
+                            <span class="text-[11px] font-bold text-slate-400"><?php echo esc_html($workSummary); ?></span>
+                        <?php endif; ?>
+                    </div>
 
-        <div class="relative z-10 grid items-center gap-6 lg:grid-cols-12">
-            <div class="rounded-2xl border border-emerald-900/20 bg-gradient-to-b from-[#06130d] to-[#0a1e14] p-6 text-white shadow-xl lg:col-span-5">
-                <div class="text-xs font-extrabold text-emerald-300"><?php echo esc_html($kicker); ?></div>
-                <h2 class="mt-1.5 text-lg font-black text-white"><?php echo esc_html($title); ?></h2>
-                <?php if (!empty($branchesDesc)) : ?>
-                <p class="mt-1.5 text-xs leading-6 font-medium text-emerald-100/90"><?php echo esc_html($branchesDesc); ?></p>
-                <?php endif; ?>
-                <p class="mt-2.5 text-xs leading-6 font-medium text-slate-300"><?php echo esc_html($address); ?></p>
-                <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3.5 text-xs">
-                    <span class="font-bold text-slate-300 tabular-nums"><?php echo esc_html(sprintf('کدپستی: %s', $postalCode)); ?></span>
-                    <a href="<?php echo esc_url($mapUrl); ?>" class="inline-flex items-center gap-1.5 font-extrabold text-emerald-300 hover:text-white">
-                        <span>مسیریابی و ثبت درخواست بازدید</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left h-3.5 w-3.5" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
+                    <h2 class="mt-3.5 text-xl font-black text-slate-900"><?php echo esc_html($title); ?></h2>
+                    <?php if ($branchesDesc !== '') : ?>
+                        <p class="mt-1.5 text-xs leading-6 font-medium text-slate-500"><?php echo esc_html($branchesDesc); ?></p>
+                    <?php endif; ?>
+
+                    <!-- Factory Address & Direct Contact Tile -->
+                    <div class="mt-4 rounded-2xl border border-slate-100 bg-slate-50/80 p-4">
+                        <div class="flex items-start gap-3">
+                            <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-600 text-white">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                            </span>
+                            <div class="text-right">
+                                <div class="text-[11px] font-bold text-slate-400">نشانی کارخانه دانش‌بنیان</div>
+                                <p class="mt-0.5 text-xs font-extrabold leading-6 text-slate-800"><?php echo esc_html($address); ?></p>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 grid grid-cols-2 gap-2 border-t border-slate-200/70 pt-3 text-xs">
+                            <div>
+                                <span class="block text-[10.5px] text-slate-400">تلفن مستقیم کارخانه</span>
+                                <?php if ($phoneClean !== '') : ?>
+                                    <a href="<?php echo esc_url('tel:' . $phoneClean); ?>" class="mt-0.5 inline-block font-black text-emerald-700 tabular-nums hover:underline" dir="ltr"><?php echo esc_html($phoneRaw); ?></a>
+                                <?php else : ?>
+                                    <span class="mt-0.5 inline-block font-black text-emerald-700 tabular-nums" dir="ltr"><?php echo esc_html($phoneRaw); ?></span>
+                                <?php endif; ?>
+                            </div>
+                            <div>
+                                <span class="block text-[10.5px] text-slate-400">کدپستی</span>
+                                <span class="mt-0.5 inline-block font-black text-slate-800 tabular-nums"><?php echo esc_html($postalCode); ?></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Auto Branch List (from Admin Repeater) -->
+                    <div class="mt-3 space-y-2">
+                        <?php if (!empty($branchRows)) : ?>
+                            <?php foreach ($branchRows as $bRow) :
+                                $bName  = !empty($bRow['name']) ? (string) $bRow['name'] : sprintf('کارخانه دانش‌بنیان %s (ESE)', $siteTitle);
+                                $bCity  = !empty($bRow['city']) ? (string) $bRow['city'] : 'اصفهان · شهرک صنعتی برق و الکترونیک';
+                                $bPhone = !empty($bRow['phone']) ? (string) $bRow['phone'] : '';
+                                $bRawLink = !empty($bRow['map_url']) ? (string) $bRow['map_url'] : $visitRequestUrl;
+                                $bLink  = function_exists('es_resolve_url') ? es_resolve_url($bRawLink, $visitRequestUrl) : $bRawLink;
+                            ?>
+                                <div class="flex items-center justify-between gap-3 rounded-2xl border border-emerald-100 bg-emerald-50/40 p-3.5">
+                                    <div class="min-w-0 text-right">
+                                        <div class="truncate text-xs font-black text-slate-900"><?php echo esc_html($bName); ?></div>
+                                        <div class="mt-0.5 text-[11px] font-semibold text-emerald-700">
+                                            <?php echo esc_html($bCity); ?>
+                                            <?php if ($bPhone !== '') : ?>
+                                                <span class="text-slate-400"> · </span>
+                                                <span class="tabular-nums" dir="ltr"><?php echo esc_html($bPhone); ?></span>
+                                            <?php endif; ?>
+                                        </div>
+                                    </div>
+                                    <a href="<?php echo esc_url($bLink); ?>" class="shrink-0 rounded-lg bg-white px-2.5 py-1.5 text-[11px] font-extrabold text-emerald-700 shadow-sm ring-1 ring-emerald-200/70 transition-colors hover:bg-emerald-600 hover:text-white">
+                                        جزئیات تماس
+                                    </a>
+                                </div>
+                            <?php endforeach; ?>
+                        <?php else : ?>
+                            <div class="flex items-center justify-between gap-3 rounded-2xl border border-emerald-100 bg-emerald-50/40 p-3.5">
+                                <div class="min-w-0 text-right">
+                                    <div class="truncate text-xs font-black text-slate-900"><?php echo esc_html(sprintf('کارخانه دانش‌بنیان %s (ESE)', $siteTitle)); ?></div>
+                                    <div class="mt-0.5 text-[11px] font-semibold text-emerald-700">اصفهان · شهرک صنعتی برق و الکترونیک</div>
+                                </div>
+                                <a href="<?php echo esc_url($visitRequestUrl); ?>" class="shrink-0 rounded-lg bg-white px-2.5 py-1.5 text-[11px] font-extrabold text-emerald-700 shadow-sm ring-1 ring-emerald-200/70 transition-colors hover:bg-emerald-600 hover:text-white">
+                                    جزئیات تماس
+                                </a>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+
+                <div class="mt-5 flex flex-wrap items-center gap-2.5 border-t border-slate-100 pt-4">
+                    <a
+                        href="<?php echo esc_url($directionsUrl); ?>"
+                        <?php echo $directionsIsExternal ? 'target="_blank" rel="noopener noreferrer"' : ''; ?>
+                        class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#04150c] px-4 py-3 text-xs font-extrabold text-white transition hover:bg-emerald-700"
+                    >
+                        <span>مسیریابی روی نقشه گوگل</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
+                    </a>
+                    <a href="<?php echo esc_url($visitRequestUrl); ?>" class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-extrabold text-slate-700 transition hover:border-emerald-500 hover:text-emerald-700">
+                        ثبت درخواست بازدید
                     </a>
                 </div>
             </div>
 
-            <div class="flex min-h-[160px] flex-col items-center justify-center gap-3 lg:col-span-7">
-                <?php if (!empty($branchRows)) : ?>
-                    <?php foreach ($branchRows as $bRow) :
-                        $bName = !empty($bRow['name']) ? $bRow['name'] : 'کارخانه دانش‌بنیان عرفان صنعت اصفهان (ESE)';
-                        $bCity = !empty($bRow['city']) ? $bRow['city'] : 'اصفهان · شهرک صنعتی برق و الکترونیک';
-                        $bLink = !empty($bRow['map_url']) ? $bRow['map_url'] : $mapUrl;
-                    ?>
-                    <a href="<?php echo esc_url($bLink); ?>" class="group flex w-full max-w-md items-center gap-3 rounded-2xl border border-slate-200/90 bg-white px-4 py-3 shadow-md transition-transform hover:-translate-y-0.5">
-                        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-600 text-white">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-map-pin h-5 w-5" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                        </span>
-                        <div class="text-right">
-                            <div class="text-xs font-black text-slate-900"><?php echo esc_html($bName); ?></div>
-                            <div class="mt-0.5 text-[11px] font-bold text-emerald-700"><?php echo esc_html($bCity); ?> · مشاهده جزئیات تماس</div>
-                        </div>
-                    </a>
-                    <?php endforeach; ?>
-                <?php else : ?>
-                    <a href="<?php echo esc_url($mapUrl); ?>" class="group flex items-center gap-3 rounded-2xl border border-slate-200/90 bg-white px-4 py-3 shadow-md transition-transform hover:-translate-y-0.5">
-                        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-600 text-white">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-map-pin h-5 w-5" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                        </span>
-                        <div class="text-right">
-                            <div class="text-xs font-black text-slate-900"><?php echo esc_html(sprintf('کارخانه دانش‌بنیان %s (ESE)', function_exists('es_opt') ? es_opt('site_title', 'عرفان صنعت اصفهان') : 'عرفان صنعت اصفهان')); ?></div>
-                            <div class="mt-0.5 text-[11px] font-bold text-emerald-700">اصفهان · شهرک صنعتی برق و الکترونیک · مشاهده جزئیات تماس</div>
-                        </div>
-                    </a>
-                <?php endif; ?>
+            <!-- Live Google Map Column -->
+            <div class="relative flex min-h-[380px] flex-col bg-slate-100 p-3 sm:p-4 lg:col-span-7">
+                <div class="[&_iframe]:block [&_iframe]:h-full [&_iframe]:min-h-[360px] [&_iframe]:w-full [&_iframe]:border-0 relative min-h-[360px] flex-1 overflow-hidden rounded-2xl border border-slate-200 shadow-inner">
+                    <?php echo $mapIframe; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Sanitized via ThemeOptions::sanitizeMapIframe() or esc_url() fallback ?>
+                </div>
             </div>
         </div>
     </div>
