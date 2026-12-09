@@ -1792,11 +1792,26 @@ class ThemeOptions {
                                                 } elseif ($tabKey === 'menus_mega' && $pId === 'menu_seeder_tools') {
                                                     $this->renderMenusMegaSeederPanel();
                                                 } else {
-                                                    $fields = $panel['fields'] ?? [];
+                                                    $fields   = $panel['fields'] ?? [];
+                                                    $fieldMap = OptionsSchema::getFieldMap();
                                                     foreach ($fields as $fieldKey => $fieldDef) {
                                                         $fieldVal = array_key_exists($fieldKey, $storedOptions)
                                                             ? $storedOptions[$fieldKey]
                                                             : ($fieldDef['default'] ?? '');
+                                                        if (!empty($fieldDef['depends_on'])) {
+                                                            $deps = is_array($fieldDef['depends_on']) ? $fieldDef['depends_on'] : [$fieldDef['depends_on']];
+                                                            $allOn = true;
+                                                            foreach ($deps as $depKey) {
+                                                                $depRaw = array_key_exists($depKey, $storedOptions)
+                                                                    ? $storedOptions[$depKey]
+                                                                    : ($fieldMap[$depKey]['default'] ?? 0);
+                                                                if (in_array($depRaw, [0, '0', false, 'false', 'off', 'no', ''], true)) {
+                                                                    $allOn = false;
+                                                                    break;
+                                                                }
+                                                            }
+                                                            $fieldDef['_deps_active'] = $allOn;
+                                                        }
                                                         FieldRenderer::renderField($fieldKey, $fieldDef, $fieldVal, 'es_options');
                                                     }
                                                 }

@@ -2571,6 +2571,10 @@
     display: none !important;
 }
 
+.es-field--hidden {
+    display: none !important;
+}
+
 .es-empty-sections-notice {
     display: flex;
     flex-wrap: wrap;

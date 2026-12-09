@@ -69,6 +69,24 @@ class FieldRenderer {
         return 'es-' . preg_replace('/^es[_-]/', '', $cleanPrefix) . '-' . $key;
     }
 
+    /**
+     * Build data-depends-field attribute and initial hidden class from field schema.
+     *
+     * @param array<string, mixed> $field Field definition.
+     * @return array{0: string, 1: string} [dataAttr, hiddenClass]
+     */
+    protected static function resolveDependencyMarkup(array $field): array {
+        $rawDeps = $field['depends_on'] ?? [];
+        $deps    = is_array($rawDeps) ? $rawDeps : [$rawDeps];
+        $deps    = array_values(array_filter(array_map('strval', $deps), static fn (string $d): bool => $d !== ''));
+        if (empty($deps)) {
+            return ['', ''];
+        }
+        $attr   = ' data-depends-field="' . esc_attr(implode(',', $deps)) . '"';
+        $hidden = (array_key_exists('_deps_active', $field) && !$field['_deps_active']) ? ' es-field--hidden' : '';
+        return [$attr, $hidden];
+    }
+
     public static function renderField(string $key, array $field, mixed $value, string $prefix = 'es_options'): void {
         $type  = $field['type'] ?? 'text';
         if ($type === 'custom_fonts') {
@@ -94,16 +112,20 @@ class FieldRenderer {
             $searchKey .= ' ' . mb_strtolower(implode(' ', array_map('strval', array_values($field['choices']))));
         }
 
+        [$depsAttr, $depsHidden] = self::resolveDependencyMarkup($field);
+
         if ($type === 'sortable') {
             $choices        = $field['choices'] ?? [];
             $searchKeywords = implode(' ', array_values($choices));
             $searchKey      = mb_strtolower($label . ' ' . $desc . ' ' . $key . ' ' . $searchKeywords);
 
             printf(
-                '<div class="es-field es-field--sortable%s" data-field="%s" data-search="%s">',
+                '<div class="es-field es-field--sortable%s%s" data-field="%s" data-search="%s"%s>',
                 esc_attr($width),
+                esc_attr($depsHidden),
                 esc_attr($key),
-                esc_attr($searchKey)
+                esc_attr($searchKey),
+                $depsAttr
             );
 
             if (!empty($label)) {
@@ -123,10 +145,12 @@ class FieldRenderer {
 
         if ($type === 'repeater') {
             printf(
-                '<div class="es-field es-field--repeater%s" data-field="%s" data-search="%s">',
+                '<div class="es-field es-field--repeater%s%s" data-field="%s" data-search="%s"%s>',
                 esc_attr($width),
+                esc_attr($depsHidden),
                 esc_attr($key),
-                esc_attr($searchKey)
+                esc_attr($searchKey),
+                $depsAttr
             );
 
             if (!empty($label)) {
@@ -147,11 +171,13 @@ class FieldRenderer {
         $isGrouped = in_array($type, ['toggle', 'checkbox', 'image', 'media', 'video', 'color', 'range'], true);
 
         printf(
-            '<div class="es-field es-field--%s%s" data-field="%s" data-search="%s">',
+            '<div class="es-field es-field--%s%s%s" data-field="%s" data-search="%s"%s>',
             esc_attr($type),
             esc_attr($width),
+            esc_attr($depsHidden),
             esc_attr($key),
-            esc_attr($searchKey)
+            esc_attr($searchKey),
+            $depsAttr
         );
 
         $hasTooltip = !empty($field['tooltip']);
