@@ -11,6 +11,15 @@
 
 defined('ABSPATH') || exit;
 
+if (!function_exists('is_user_logged_in') || !is_user_logged_in() || (int) get_current_user_id() <= 0) {
+    if (function_exists('wc_get_template')) {
+        wc_get_template('myaccount/form-login.php');
+    } else {
+        require __DIR__ . '/form-login.php';
+    }
+    return;
+}
+
 $currentUser   = wp_get_current_user();
 $currentUserId = (int) ($currentUser->ID ?? 0);
 $displayName   = trim((string) ($currentUser->display_name ?: $currentUser->user_login ?: 'کاربر گرامی'));

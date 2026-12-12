@@ -244,14 +244,22 @@ class MetaManager {
                 $desc = get_bloginfo('description');
             }
         } elseif (is_singular()) {
-            $postId = get_the_ID();
-            if (has_excerpt($postId)) {
-                $desc = get_the_excerpt($postId);
-            } else {
-                $post = get_post($postId);
-                $content = $post ? (string) $post->post_content : '';
-                if ($content !== '') {
-                    $desc = strip_shortcodes($content);
+            $postId          = (int) get_the_ID();
+            $isTransactional = (function_exists('is_cart') && is_cart())
+                || (function_exists('is_checkout') && is_checkout())
+                || (function_exists('is_account_page') && is_account_page())
+                || (class_exists(\ErfanSanat\Theme\WooCommerce\TransactionalPageGuard::class)
+                    && \ErfanSanat\Theme\WooCommerce\TransactionalPageGuard::resolveTransactionalPageType($postId) !== '');
+
+            if (!$isTransactional) {
+                if (has_excerpt($postId)) {
+                    $desc = get_the_excerpt($postId);
+                } else {
+                    $post = get_post($postId);
+                    $content = $post ? (string) $post->post_content : '';
+                    if ($content !== '') {
+                        $desc = strip_shortcodes($content);
+                    }
                 }
             }
 

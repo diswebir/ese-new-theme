@@ -16,7 +16,11 @@ get_header();
 
 if (!function_exists('es_elementor_do_location') || !es_elementor_do_location('single')) :
     $esPageId       = function_exists('get_queried_object_id') ? (int) get_queried_object_id() : 0;
-    $esIsElPage     = function_exists('es_is_built_with_elementor') && es_is_built_with_elementor($esPageId);
+    $esIsWcCore     = (function_exists('is_account_page') && is_account_page())
+        || (function_exists('is_cart') && is_cart())
+        || (function_exists('is_checkout') && is_checkout());
+    $esProtectWc    = $esIsWcCore && (!function_exists('es_is_on') || es_is_on('elementor_protect_managed_pages', true));
+    $esIsElPage     = !$esProtectWc && function_exists('es_is_built_with_elementor') && es_is_built_with_elementor($esPageId);
     $esTopClearance = ($esIsElPage
         && (!function_exists('is_page_template') || (!is_page_template('elementor_header_footer') && !is_page_template('elementor_canvas')))
         && (!function_exists('es_elementor_has_location') || !es_elementor_has_location('header'))
@@ -31,8 +35,12 @@ if (!function_exists('es_elementor_do_location') || !es_elementor_do_location('s
         the_post();
 
         if (function_exists('is_account_page') && is_account_page()) :
-            the_content();
-        elseif (function_exists('es_is_built_with_elementor') && es_is_built_with_elementor((int) get_the_ID())) :
+            if (class_exists(\ErfanSanat\Theme\WooCommerce\TransactionalPageGuard::class)) {
+                \ErfanSanat\Theme\WooCommerce\TransactionalPageGuard::renderCurrentAccountContent();
+            } else {
+                the_content();
+            }
+        elseif ($esIsElPage && function_exists('es_is_built_with_elementor') && es_is_built_with_elementor((int) get_the_ID())) :
             the_content();
         else :
     ?>

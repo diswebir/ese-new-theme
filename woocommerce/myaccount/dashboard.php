@@ -13,6 +13,10 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+if (!function_exists('is_user_logged_in') || !is_user_logged_in() || (int) get_current_user_id() <= 0) {
+    return;
+}
+
 $currentUserId = get_current_user_id();
 $currentUser   = $current_user ?? wp_get_current_user();
 

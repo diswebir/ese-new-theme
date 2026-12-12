@@ -68,6 +68,9 @@ class Theme {
         // Boot WooCommerce Shop Manager (pricing, catalog mode, stock & ordering options)
         \ErfanSanat\Theme\WooCommerce\ShopManager::init();
 
+        // Boot WooCommerce Transactional Page Guard (prevents leaked/cached account, checkout & cart snapshots)
+        \ErfanSanat\Theme\WooCommerce\TransactionalPageGuard::init();
+
         // Boot Theme Options frontend CSS tokens, custom CSS, and scripts unconditionally
         \ErfanSanat\Theme\Admin\ThemeOptions::registerFrontendHooks();
 

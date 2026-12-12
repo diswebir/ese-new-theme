@@ -471,6 +471,39 @@ class Elementor {
                 }
             }
 
+            // Inspect WooCommerce transactional pages for corrupted/leaked snapshot HTML even when
+            // _elementor_edit_mode has already been cleared (e.g. saved checkout/my-account HTML).
+            if (class_exists(\ErfanSanat\Theme\WooCommerce\TransactionalPageGuard::class) && function_exists('get_post')) {
+                $wcRoleMap = [
+                    'woocommerce_cart_page_id'      => 'cart',
+                    'woocommerce_checkout_page_id'  => 'checkout',
+                    'woocommerce_myaccount_page_id' => 'myaccount',
+                ];
+                foreach ($wcRoleMap as $optKey => $wcType) {
+                    $wcPid = (int) get_option($optKey, 0);
+                    if ($wcPid <= 0 || isset($stalePages[$wcPid])) {
+                        continue;
+                    }
+                    $wcPost = get_post($wcPid);
+                    if (!is_object($wcPost)) {
+                        continue;
+                    }
+                    $wcContent = isset($wcPost->post_content) ? (string) $wcPost->post_content : '';
+                    if (!\ErfanSanat\Theme\WooCommerce\TransactionalPageGuard::isCorruptedTransactionalContent($wcContent, $wcType)) {
+                        continue;
+                    }
+                    $wcTpl = function_exists('get_post_meta') ? (string) get_post_meta($wcPid, '_wp_page_template', true) : '';
+                    $stalePages[$wcPid] = [
+                        'ID'         => $wcPid,
+                        'post_title' => isset($wcPost->post_title) ? (string) $wcPost->post_title : '',
+                        'post_name'  => isset($wcPost->post_name) ? (string) $wcPost->post_name : '',
+                        'template'   => $wcTpl !== '' ? $wcTpl : 'default',
+                        'role_label' => $roleMap[$optKey] . ' (' . __('محتوای فاسد/نشت‌یافته', 'erfansanat') . ')',
+                        'edit_url'   => function_exists('get_edit_post_link') ? (string) get_edit_post_link($wcPid, 'raw') : '',
+                    ];
+                }
+            }
+
             // 2. Inspect products with stale _elementor_edit_mode = 'builder' or Elementor page template
             $productsSql = $wpdb->prepare(
                 "SELECT DISTINCT p.ID, p.post_title, p.post_name,

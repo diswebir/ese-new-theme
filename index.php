@@ -20,7 +20,17 @@ if (!function_exists('es_elementor_do_location') || !es_elementor_do_location($e
                 <?php
                 while (have_posts()) :
                     the_post();
-                    if (function_exists('es_is_built_with_elementor') && es_is_built_with_elementor((int) get_the_ID())) :
+                    $esIsWcCore  = (function_exists('is_account_page') && is_account_page())
+                        || (function_exists('is_cart') && is_cart())
+                        || (function_exists('is_checkout') && is_checkout());
+                    $esProtectWc = $esIsWcCore && (!function_exists('es_is_on') || es_is_on('elementor_protect_managed_pages', true));
+                    if (function_exists('is_account_page') && is_account_page()) :
+                        if (class_exists(\ErfanSanat\Theme\WooCommerce\TransactionalPageGuard::class)) {
+                            \ErfanSanat\Theme\WooCommerce\TransactionalPageGuard::renderCurrentAccountContent();
+                        } else {
+                            the_content();
+                        }
+                    elseif (!$esProtectWc && function_exists('es_is_built_with_elementor') && es_is_built_with_elementor((int) get_the_ID())) :
                         the_content();
                     else :
                 ?>

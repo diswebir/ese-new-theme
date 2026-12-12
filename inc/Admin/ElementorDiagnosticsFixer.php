@@ -88,7 +88,14 @@ class ElementorDiagnosticsFixer {
             $backupEntry = $result['backup'];
         } elseif ($itemType === 'managed_page') {
             $recommended = isset($context['recommended_template']) ? (string) $context['recommended_template'] : '';
-            $changes = self::applyManagedPageFix($postId, $priorEditMode, $priorTemplate, $recommended);
+            $result      = self::applyManagedPageFix($postId, $priorEditMode, $priorTemplate, $recommended, $priorContent);
+            $changes     = $result['changes'];
+            $backupEntry['content_changed'] = $result['content_changed'];
+            if ($result['content_changed']) {
+                // Never persist leaked customer/admin PII snapshot inside undo backup storage.
+                $backupEntry['post_content']    = '';
+                $backupEntry['content_changed'] = false;
+            }
         } elseif ($itemType === 'product') {
             $result = self::applyProductFix($postId, $priorEditMode, $priorTemplate, $priorContent);
             $changes = $result['changes'];
@@ -268,13 +275,39 @@ class ElementorDiagnosticsFixer {
      *
      * @return array<int, string>
      */
+    /**
+     * Apply fix for a theme-managed page (front page, WooCommerce core, custom/slug page).
+     *
+     * @return array{changes: array<int, string>, content_changed: bool}
+     */
     private static function applyManagedPageFix(
         int $postId,
         string $priorEditMode,
         string $priorTemplate,
-        string $recommendedTemplate
+        string $recommendedTemplate,
+        string $priorContent = ''
     ): array {
-        $changes = [];
+        $changes        = [];
+        $contentChanged = false;
+
+        if (
+            class_exists(\ErfanSanat\Theme\WooCommerce\TransactionalPageGuard::class)
+            && function_exists('wp_update_post')
+        ) {
+            $wcType = \ErfanSanat\Theme\WooCommerce\TransactionalPageGuard::resolveTransactionalPageType($postId);
+            if ($wcType !== '' && \ErfanSanat\Theme\WooCommerce\TransactionalPageGuard::isCorruptedTransactionalContent($priorContent, $wcType)) {
+                $shortcode = '[' . \ErfanSanat\Theme\WooCommerce\TransactionalPageGuard::getExpectedShortcode($wcType) . ']';
+                $slashed   = function_exists('wp_slash') ? wp_slash($shortcode) : $shortcode;
+                $res       = wp_update_post([
+                    'ID'           => $postId,
+                    'post_content' => $slashed,
+                ], true);
+                if ((!function_exists('is_wp_error') || !is_wp_error($res)) && (int) $res > 0) {
+                    $contentChanged = true;
+                    $changes[]      = sprintf(__('پاک‌سازی محتوای نشت‌یافته/فاسد برگه ووکامرس و بازگردانی %s', 'erfansanat'), $shortcode);
+                }
+            }
+        }
 
         if ($priorEditMode !== '' && function_exists('delete_post_meta')) {
             delete_post_meta($postId, '_elementor_edit_mode');
@@ -295,7 +328,10 @@ class ElementorDiagnosticsFixer {
             $changes[] = sprintf(__('تغییر قالب برگه به %s', 'erfansanat'), $targetTpl);
         }
 
-        return $changes;
+        return [
+            'changes'         => $changes,
+            'content_changed' => $contentChanged,
+        ];
     }
 
     /**
