@@ -2678,6 +2678,15 @@ input[type="number"] {
 
     .es-prod-main-grid > .ese-pdp-bento-stack {
         align-self: start !important;
+        top: 1.5rem !important;
+    }
+
+    body.es-fixed-header-active .es-prod-main-grid > .ese-pdp-bento-stack {
+        top: calc(var(--es-header-height, 118px) + 1.25rem) !important;
+    }
+
+    body.admin-bar.es-fixed-header-active .es-prod-main-grid > .ese-pdp-bento-stack {
+        top: calc(var(--es-header-height, 118px) + 32px + 1.25rem) !important;
     }
 }
 

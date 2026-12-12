@@ -949,6 +949,34 @@ input[type="range"][data-product-price-range="true"]:active::-moz-range-thumb {
     will-change: transform;
 }
 
+/* Mobile Drawer Header Brand & Logo Sizing (immune to WooCommerce .woocommerce img override) */
+body [data-mobile-drawer-header] {
+    gap: 0.75rem;
+}
+
+body [data-mobile-drawer-header] > a {
+    min-width: 0;
+    flex: 1 1 0%;
+}
+
+body [data-mobile-drawer-header] > a > div {
+    min-width: 0;
+    flex: 1 1 0%;
+}
+
+body [data-mobile-drawer-header] img {
+    height: 2rem !important;
+    max-height: 2rem !important;
+    width: auto !important;
+    max-width: 96px !important;
+    flex-shrink: 0;
+    object-fit: contain;
+}
+
+body [data-mobile-drawer-header] [data-mobile-close="true"] {
+    flex-shrink: 0;
+}
+
 
 
 

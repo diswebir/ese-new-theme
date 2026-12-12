@@ -26,7 +26,8 @@ sort($current);
 
 // Intentional selector count deltas introduced after e0fe05d by documented bug fixes
 // (WOO-05 scoped view-order print rule, WOO-12 removed forced MyAccount 640px padding, FE-05 reduced-motion rules,
-// WOO-03 cart totals sidebar styles, WOO-16 out-of-stock status pill, projects archive Option B non-sticky inline filters).
+// WOO-03 cart totals sidebar styles, WOO-16 out-of-stock status pill, projects archive Option B non-sticky inline filters,
+// PDP sticky Bento stack fixed-header offset).
 $intentionalDelta = [
     '.es-view-order-card'                                    => -2,
     '.es-view-order-card *'                                  => -1,
@@ -160,6 +161,8 @@ $intentionalDelta = [
     '.es-order-details-wrapper .woocommerce-customer-details .woocommerce-customer-details--email' => +1,
     '.es-order-details-wrapper .woocommerce-customer-details .woocommerce-customer-details--phone::before' => +1,
     '.es-order-details-wrapper .woocommerce-customer-details .woocommerce-customer-details--email::before' => +1,
+    'body.es-fixed-header-active .es-prod-main-grid > .ese-pdp-bento-stack' => +1,
+    'body.admin-bar.es-fixed-header-active .es-prod-main-grid > .ese-pdp-bento-stack' => +1,
 ];
 
 $expectedCounts = array_count_values($original);

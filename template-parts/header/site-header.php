@@ -423,29 +423,29 @@ endforeach;
 <?php endif; ?>
 <!-- Global Search Backdrop: Positioned outside header so it overlays the entire webpage at z-40 without blurring the header -->
 <div data-search-backdrop="true" class="fixed inset-0 z-40 hidden bg-slate-950/40 backdrop-blur-xs transition-opacity duration-200 cursor-pointer" aria-hidden="true"></div>
-<div data-mobile-menu="true" class="fixed inset-0 z-[90] lg:hidden hidden" aria-hidden="true"><div data-mobile-backdrop="true" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs transition-opacity"></div><aside data-mobile-sidebar="true" aria-label="منوی موبایل" class="<?php echo esc_attr($mobDrawerClass); ?>"><div class="flex shrink-0 items-center justify-between border-b border-slate-100 px-4 py-3.5" data-mobile-drawer-header="<?php echo esc_attr($mobHeaderType); ?>">
+<div data-mobile-menu="true" class="fixed inset-0 z-[90] lg:hidden hidden" aria-hidden="true"><div data-mobile-backdrop="true" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs transition-opacity"></div><aside data-mobile-sidebar="true" aria-label="منوی موبایل" class="<?php echo esc_attr($mobDrawerClass); ?>"><div class="flex shrink-0 items-center justify-between gap-3 border-b border-slate-100 px-4 py-3.5" data-mobile-drawer-header="<?php echo esc_attr($mobHeaderType); ?>">
 <?php if ($mobHeaderType === 'compact') : ?>
-    <div class="flex items-center gap-2">
-        <div class="grid h-8 w-8 place-items-center rounded-lg border border-emerald-200 bg-emerald-50 text-xs font-black text-emerald-800"><?php echo esc_html(function_exists('es_opt') ? es_opt('logo_text', 'ESE') : 'ESE'); ?></div>
-        <span class="text-xs font-black text-slate-800"><?php esc_html_e('منوی ناوبری و دسترسی', 'erfansanat'); ?></span>
+    <div class="flex min-w-0 flex-1 items-center gap-2">
+        <div class="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-emerald-200 bg-emerald-50 text-xs font-black text-emerald-800"><?php echo esc_html(function_exists('es_opt') ? es_opt('logo_text', 'ESE') : 'ESE'); ?></div>
+        <span class="truncate text-xs font-black text-slate-800"><?php esc_html_e('منوی ناوبری و دسترسی', 'erfansanat'); ?></span>
     </div>
 <?php else : ?>
-    <a href="<?php echo esc_url(home_url('/')); ?>" class="flex items-center gap-2.5">
+    <a href="<?php echo esc_url(home_url('/')); ?>" class="flex min-w-0 flex-1 items-center gap-2.5">
 <?php
     $logoMob = function_exists('es_opt') ? (es_opt('logo_image_mobile', '') ?: es_opt('logo_image', '')) : '';
     if (!empty($logoMob)) :
 ?>
-        <img src="<?php echo esc_url($logoMob); ?>" alt="<?php echo esc_attr(function_exists('es_opt') ? es_opt('site_title', 'عرفان صنعت اصفهان') : 'عرفان صنعت اصفهان'); ?>" loading="lazy" decoding="async" class="h-8 w-auto object-contain" />
+        <img src="<?php echo esc_url($logoMob); ?>" alt="<?php echo esc_attr(function_exists('es_opt') ? es_opt('site_title', 'عرفان صنعت اصفهان') : 'عرفان صنعت اصفهان'); ?>" loading="lazy" decoding="async" class="h-8 max-h-8 w-auto max-w-[96px] shrink-0 object-contain" />
 <?php else : ?>
-        <div class="grid h-9 w-9 place-items-center rounded-xl border border-emerald-200 bg-emerald-50 text-xs font-black text-emerald-800"><?php echo esc_html(function_exists('es_opt') ? es_opt('logo_text', 'ESE') : 'ESE'); ?></div>
+        <div class="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-emerald-200 bg-emerald-50 text-xs font-black text-emerald-800"><?php echo esc_html(function_exists('es_opt') ? es_opt('logo_text', 'ESE') : 'ESE'); ?></div>
 <?php endif; ?>
-        <div>
-            <div class="text-sm font-black text-slate-900"><?php echo esc_html(function_exists('es_opt') ? es_opt('site_title', 'عرفان صنعت اصفهان') : 'عرفان صنعت اصفهان'); ?></div>
-            <div class="text-[10px] font-semibold text-emerald-700"><?php echo esc_html(function_exists('es_opt') ? es_opt('site_tagline', 'شرکت دانش‌بنیان نورپردازی شهری') : 'شرکت دانش‌بنیان نورپردازی شهری'); ?></div>
+        <div class="min-w-0 flex-1 leading-tight">
+            <div class="truncate text-[13px] font-black text-slate-900"><?php echo esc_html(function_exists('es_opt') ? es_opt('site_title', 'عرفان صنعت اصفهان') : 'عرفان صنعت اصفهان'); ?></div>
+            <div class="truncate text-[10px] font-semibold text-emerald-700"><?php echo esc_html(function_exists('es_opt') ? es_opt('site_tagline', 'شرکت دانش‌بنیان نورپردازی شهری') : 'شرکت دانش‌بنیان نورپردازی شهری'); ?></div>
         </div>
     </a>
 <?php endif; ?>
-    <button type="button" data-mobile-close="true" aria-label="بستن منو" class="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 cursor-pointer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x h-4.5 w-4.5" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+    <button type="button" data-mobile-close="true" aria-label="بستن منو" class="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 cursor-pointer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x h-4.5 w-4.5" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
 </div><?php if ($mobShowSearch) : ?>
 <div class="shrink-0 border-b border-slate-100 px-4 py-2.5"><button type="button" data-search-modal-open="true" class="flex w-full items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-600 hover:border-emerald-300 cursor-pointer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search pointer-events-none h-4 w-4 text-emerald-600" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>جستجو در محصولات و پروژه‌ها...</span></button></div>
 <?php endif; ?><div class="flex-1 space-y-2.5 overflow-y-auto overscroll-contain px-3.5 py-3.5" data-mobile-accordion-mode="<?php echo esc_attr($mobAccordionMode); ?>">
