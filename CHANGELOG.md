@@ -2,6 +2,12 @@
 
 تمامی تغییرات مهم و نسخه‌های منتشرشده قالب اختصاصی `ese-new-theme` در این فایل مستند می‌شوند.
 
+## [2.7.2] - 2026-12-12 (رفع باگ امنیتی نشت اسنپ‌شات حساب کاربری/تسویه‌حساب، سخت‌سازی برگه‌های تراکنشی و بهبود هدر موبایل)
+
+- **امنیت برگه‌های تراکنشی ووکامرس (`TransactionalPageGuard.php`, `Theme.php`, `page.php`, `index.php`, `MetaManager.php`):** مسدودسازی کامل نشت خروجی HTML منجمدشده المنتور (شامل نام، مشخصات صورت‌حساب و nonceهای خروج) در `/my-account/`، `/checkout/` و `/cart/` در `the_content`، REST API (`wp/v2/pages` و `elementor_library`)، چکیده، oEmbed، نتایج جست‌وجو و `<meta name="description">`، همراه با اعمال هدرهای ضدکش `no-store` / `X-LiteSpeed-Cache-Control: no-cache` و پاک‌سازی ایدمپوتنت خودکار دیتابیس.
+- **تمپلیت‌های حساب کاربری و اصلاحگر المنتور (`myaccount`, `Elementor.php`, `ElementorDiagnosticsFixer.php`):** افزودن گارد صریح `is_user_logged_in()` در `my-account.php`، `dashboard.php` و `navigation.php` و شناسایی/تعمیر خودکار برگه‌های فاسد ووکامرس در تشخیص‌گر المنتور بدون ذخیره اطلاعات حساس در بکاپ undo، به همراه تست رگرسیون `tests/TransactionalPageSecurityTest.php`.
+- **رابط کاربری منوی موبایل و صفحه محصول (`site-header.php`, `custom-theme.css`, `woocommerce-custom.css`):** محدودسازی ابعاد لوگو در هدر کشوی موبایل و تنظیم فاصله استیکی ستون بنتوی صفحه محصول با هدر ثابت.
+
 ## [2.7.1] - 2026-12-09 (بازطراحی سکشن نقشه کارخانه با گوگل مپ زنده و تنظیم فاصله کارت‌های دسته‌بندی صفحه اصلی)
 
 - **سکشن موقعیت کارخانه و شعب (`section-branches-info.php`):** پیاده‌سازی چیدمان دوپنجره‌ای بنتو همراه با خواندن خودکار آی‌فریم زنده Google Maps (`contact_map_iframe` یا مختصات `schema_factory_latitude`/`longitude`)، استخراج خودکار لینک مسیریابی گوگل مپ و نمایش یکپارچه نشانی کارخانه، تلفن، کدپستی، ساعات کاری و لیست شعب از تنظیمات پنل مدیریت.

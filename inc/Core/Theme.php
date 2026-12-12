@@ -120,7 +120,7 @@ class Theme {
      */
     protected function defineConstants(): void {
         if (!defined('ERFAN_SANAT_VERSION')) {
-            define('ERFAN_SANAT_VERSION', '2.7.1');
+            define('ERFAN_SANAT_VERSION', '2.7.2');
         }
         if (!defined('ERFAN_SANAT_DIR')) {
             define('ERFAN_SANAT_DIR', get_template_directory());
