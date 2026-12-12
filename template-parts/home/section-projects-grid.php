@@ -18,8 +18,8 @@ $homeProjCardStyle = function_exists('es_resolve_card_style')
     : 'card-1';
 $toFaDigits = static fn (int $n): string => function_exists('es_fa_num') ? es_fa_num((string) $n) : (string) $n;
 
-$tunnelSlugs = ['light-tunnel', 'light-tree'];
-$urbanSlugs  = ['square-lighting', 'urban-lighting', 'luminous-elements'];
+$tunnelSlugs = ['light-tunnel', 'تونل-نوری', 'تونل-کمانی', 'تونل-نوری-قلبی', 'تونل-نیم-ارک', 'light-tree', 'درخت-نوری'];
+$urbanSlugs  = ['square-lighting', 'field-lighting', 'urban-lighting', 'luminous-elements', 'street-lighting', 'bridge-lighting'];
 
 $portfolioItems = [];
 if ($projQuery->have_posts()) {

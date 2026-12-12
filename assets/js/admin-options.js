@@ -1778,5 +1778,112 @@
             });
         });
 
+        /* ==================================================================
+           Smart Site & Database Bug Fixer (More Settings)
+           ================================================================== */
+        function updateBugFixerUi(data, isError) {
+            var $fb = $('#es-bug-fixer-feedback');
+            if (data && data.summary) {
+                $('#es-bug-stat-total').text(String(data.summary.total || 0));
+                $('#es-bug-stat-menus').text(String(data.summary.broken_menu_links || 0));
+                $('#es-bug-stat-terms').text(String(data.summary.duplicate_terms || 0));
+                $('#es-bug-stat-pages').text(String(Number(data.summary.legacy_templates || 0) + Number(data.summary.stale_options || 0)));
+            }
+            if (data && typeof data.tbody_html === 'string') {
+                $('#es-bug-fixer-tbody').html(data.tbody_html);
+            }
+            if (data && data.message) {
+                $fb.removeClass('is-hidden is-success is-error')
+                   .addClass(isError ? 'is-error' : 'is-success')
+                   .text(String(data.message));
+            }
+        }
+
+        $(document).on('click', '#es-btn-scan-site-bugs', function(e) {
+            e.preventDefault();
+            var $scanBtn = $(this);
+            var nonce = $('input[name="es_nonce"]').val() || '';
+            $scanBtn.prop('disabled', true);
+
+            $.post(ajaxurl, {
+                action: 'es_scan_site_bugs',
+                es_nonce: nonce
+            })
+            .done(function(res) {
+                if (res && res.success && res.data) {
+                    updateBugFixerUi(res.data, false);
+                } else {
+                    var msg = (res && res.data && res.data.message) ? res.data.message : 'خطا در اسکن سایت.';
+                    updateBugFixerUi({ message: msg }, true);
+                }
+            })
+            .fail(function() {
+                updateBugFixerUi({ message: 'خطای ارتباط با سرور هنگام اسکن سایت.' }, true);
+            })
+            .always(function() {
+                $scanBtn.prop('disabled', false);
+            });
+        });
+
+        $(document).on('click', '#es-btn-run-bug-fixer', function(e) {
+            e.preventDefault();
+            var $fixAllBtn = $(this);
+            var $label = $fixAllBtn.find('span').last();
+            var origLabel = $label.text();
+            var nonce = $('input[name="es_nonce"]').val() || '';
+
+            $fixAllBtn.prop('disabled', true);
+            $label.text('در حال اجرای باگ فیکسر...');
+
+            $.post(ajaxurl, {
+                action: 'es_run_bug_fixer',
+                es_nonce: nonce
+            })
+            .done(function(res) {
+                if (res && res.success && res.data) {
+                    updateBugFixerUi(res.data, false);
+                } else {
+                    var msg = (res && res.data && res.data.message) ? res.data.message : 'خطا در اجرای باگ فیکسر.';
+                    updateBugFixerUi({ message: msg }, true);
+                }
+            })
+            .fail(function() {
+                updateBugFixerUi({ message: 'خطای ارتباط با سرور هنگام رفع باگ‌ها.' }, true);
+            })
+            .always(function() {
+                $fixAllBtn.prop('disabled', false);
+                $label.text(origLabel);
+            });
+        });
+
+        $(document).on('click', '.es-bugfix-cat-btn', function(e) {
+            e.preventDefault();
+            var $catBtn = $(this);
+            var cat = String($catBtn.data('bug-category') || '');
+            var origHtml = $catBtn.html();
+            var nonce = $('input[name="es_nonce"]').val() || '';
+
+            $catBtn.prop('disabled', true).text('در حال رفع...');
+
+            $.post(ajaxurl, {
+                action: 'es_run_bug_fixer',
+                es_nonce: nonce,
+                category: cat
+            })
+            .done(function(res) {
+                if (res && res.success && res.data) {
+                    updateBugFixerUi(res.data, false);
+                } else {
+                    var msg = (res && res.data && res.data.message) ? res.data.message : 'خطا در رفع این دسته.';
+                    updateBugFixerUi({ message: msg }, true);
+                    $catBtn.prop('disabled', false).html(origHtml);
+                }
+            })
+            .fail(function() {
+                updateBugFixerUi({ message: 'خطای ارتباط با سرور.' }, true);
+                $catBtn.prop('disabled', false).html(origHtml);
+            });
+        });
+
     });
 })(jQuery);

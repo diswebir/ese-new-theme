@@ -248,11 +248,11 @@ class OptionsSchema {
         return [
             ['enabled' => 1, 'title' => self::t('پوینت لایت پیکسل LED (IP68)'), 'url' => 'point-light', 'new_tab' => 0],
             ['enabled' => 1, 'title' => self::t('ریسه و تزئینات نورپردازی شهری'), 'url' => 'strings-and-lighting-decorations', 'new_tab' => 0],
-            ['enabled' => 1, 'title' => self::t('ریسه بلوطی LED هفت‌رنگ'), 'url' => 'acorn-thread', 'new_tab' => 0],
+            ['enabled' => 1, 'title' => self::t('ریسه بلوطی LED هفت‌رنگ'), 'url' => 'ریسه-بلوطی', 'new_tab' => 0],
             ['enabled' => 1, 'title' => self::t('ریسه سوزنی شهری ضدآب (IP68)'), 'url' => 'needle-thread', 'new_tab' => 0],
             ['enabled' => 1, 'title' => self::t('درخت نوری هوشمند (دلسا و آرتام)'), 'url' => 'light-tree', 'new_tab' => 0],
             ['enabled' => 1, 'title' => self::t('المان‌های نورپردازی و خورشیدنما'), 'url' => 'urban-lighting-elements', 'new_tab' => 0],
-            ['enabled' => 1, 'title' => self::t('لینیرلایت و والواشر نما'), 'url' => 'wall-washer', 'new_tab' => 0],
+            ['enabled' => 1, 'title' => self::t('لینیرلایت و والواشر نما'), 'url' => 'wall-washer-inear-light', 'new_tab' => 0],
             ['enabled' => 1, 'title' => self::t('باکس کنترل هوشمند نورپردازی'), 'url' => 'control-box', 'new_tab' => 0],
         ];
     }
@@ -1355,21 +1355,21 @@ class OptionsSchema {
                                         'title'    => self::t('ریسه بلوطی و فندقی'),
                                         'subtitle' => 'هفت‌رنگ و فول‌کالر',
                                         'badge'    => '۱۴ مدل',
-                                        'url'      => '/product_cat/acorn-thread/',
+                                        'url'      => '/product_cat/strings-and-lighting-decorations/ریسه-بلوطی/',
                                     ],
                                     [
                                         'icon'     => 'waves',
                                         'title'    => self::t('والواشر و لینیرلایت'),
                                         'subtitle' => 'نورپردازی نمای ساختمان و پل',
                                         'badge'    => '۱۸ مدل',
-                                        'url'      => '/product_cat/wall-washer/',
+                                        'url'      => '/product_cat/wall-washer-inear-light/',
                                     ],
                                     [
                                         'icon'     => 'sun',
                                         'title'    => self::t('المان خورشیدنما'),
                                         'subtitle' => '۳۲ و ۴۸ پره فول‌کالر',
                                         'badge'    => '۶ مدل',
-                                        'url'      => '/product_cat/sun-light-elements/',
+                                        'url'      => '/product_cat/urban-lighting-elements/volumetric-elements/',
                                     ],
                                     [
                                         'icon'     => 'flame',
@@ -3649,6 +3649,13 @@ class OptionsSchema {
                         'title' => self::t('بررسی و ساخت خودکار برگه‌های قالب'),
                         'icon'  => 'dashicons-admin-page',
                         'desc'  => self::t('بررسی خودکار تمام برگه‌های موردنیاز قالب (مانند گارانتی، سوالات متداول، مجوزها و...)، ساخت برگه‌های مفقود و درون‌ریزی قالب و تنظیمات پیش‌فرض آن‌ها.'),
+                        'fields' => [],
+                    ],
+                    [
+                        'id'    => 'panel-bug-fixer',
+                        'title' => self::t('باگ فیکسر'),
+                        'icon'  => 'dashicons-hammer',
+                        'desc'  => self::t('شناسایی و رفع خودکار باگ‌های دیتابیس، دسته‌بندی‌های تکراری خالی پروژه‌ها/شهرها، لینک‌های شکسته یا مسطح منوها، قالب‌های قدیمی برگه‌ها و همگام‌سازی پیوندهای یکتا.'),
                         'fields' => [],
                     ],
                 ],

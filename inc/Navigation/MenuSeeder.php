@@ -19,7 +19,13 @@ class MenuSeeder {
     /**
      * Resolve taxonomy term link safely with slug fallback.
      */
-    protected static function resolveTermUrl(string $taxonomy, string $slug, string $fallbackPath): string {
+    protected static function resolveTermUrl(string $taxonomy, string $slug, string $fallbackPath, string $fallbackName = ''): string {
+        if (function_exists('es_get_term_url')) {
+            $resolved = es_get_term_url($taxonomy, $slug, $fallbackName);
+            if ($resolved !== '') {
+                return $resolved;
+            }
+        }
         if (function_exists('get_term_by') && function_exists('get_term_link')) {
             $term = get_term_by('slug', $slug, $taxonomy);
             if ($term && !is_wp_error($term)) {
@@ -217,9 +223,9 @@ class MenuSeeder {
                 'url'          => self::resolveTermUrl('product_cat', 'strings-and-lighting-decorations', '/product_cat/strings-and-lighting-decorations/'),
                 'children'     => [
                     ['title' => 'ریسه ال ای دی مدل سوزنی (IP68)', 'slug' => 'needle-thread'],
-                    ['title' => 'ریسه بلوطی LED (هفت‌رنگ و تک‌رنگ)', 'slug' => 'acorn-thread'],
+                    ['title' => 'ریسه بلوطی LED (هفت‌رنگ و تک‌رنگ)', 'slug' => 'ریسه-بلوطی'],
                     ['title' => 'ریسه فندقی فول‌کالر هوشمند', 'slug' => 'hazelnut-thread'],
-                    ['title' => 'ریسه LED انگشتی ضدآب', 'slug' => 'finger-thread'],
+                    ['title' => 'ریسه LED انگشتی ضدآب', 'slug' => 'led-string-finger-model'],
                     ['title' => 'ریسه لامپ ستاره‌ای دکوراتیو', 'slug' => 'star-lamp-thread'],
                     ['title' => 'ریسه پوینت لایت پیکسلی', 'slug' => 'rise-point-lite-pixel'],
                 ],
@@ -232,7 +238,7 @@ class MenuSeeder {
                 'children'     => [
                     ['title' => 'درخت نوری هوشمند (دلسا و آرتام)', 'slug' => 'light-tree'],
                     ['title' => 'المان‌های نوری شهری و گوی نورانی', 'slug' => 'urban-lighting-elements'],
-                    ['title' => 'المان نوری خورشیدنما (۳۲ و ۴۸ پره)', 'slug' => 'sun-light-elements'],
+                    ['title' => 'المان نوری خورشیدنما (۳۲ و ۴۸ پره)', 'slug' => 'volumetric-elements'],
                     ['title' => 'لوستر نوری فضای باز (فروغ و شمسه)', 'slug' => 'light-chandelier'],
                 ],
             ],
@@ -240,10 +246,10 @@ class MenuSeeder {
                 'title'        => 'والواشر، لینیرلایت و لامپ صنعتی',
                 'mobile_label' => 'والواشر و نما',
                 'icon'         => 'waves',
-                'url'          => self::resolveTermUrl('product_cat', 'wall-washer', '/product_cat/wall-washer/'),
+                'url'          => self::resolveTermUrl('product_cat', 'wall-washer-inear-light', '/product_cat/wall-washer-inear-light/', 'لینیرلایت و والواشر'),
                 'children'     => [
-                    ['title' => 'والواشر ال ای دی نما (IP67/IP68)', 'slug' => 'wall-washer'],
-                    ['title' => 'لینیرلایت (چراغ خطی دفنی و روکار)', 'slug' => 'linear-light'],
+                    ['title' => 'والواشر ال ای دی نما (IP67/IP68)', 'slug' => 'wall-washer-inear-light'],
+                    ['title' => 'لینیرلایت (چراغ خطی دفنی و روکار)', 'slug' => 'wall-washer-inear-light'],
                     ['title' => 'لامپ ال ای دی صنعتی و دکوراتیو', 'slug' => 'led-lamp'],
                 ],
             ],
@@ -263,7 +269,7 @@ class MenuSeeder {
             foreach ($group['children'] as $child) {
                 self::addMenuItem($menuId, [
                     'menu-item-title'     => $child['title'],
-                    'menu-item-url'       => self::resolveTermUrl('product_cat', $child['slug'], '/product_cat/' . $child['slug'] . '/'),
+                    'menu-item-url'       => self::resolveTermUrl('product_cat', $child['slug'], '/product_cat/' . $child['slug'] . '/', $child['title']),
                     'menu-item-parent-id' => $groupId,
                 ]);
             }
@@ -294,19 +300,19 @@ class MenuSeeder {
         ]);
 
         $projTypes = [
-            ['title' => 'نورپردازی میدان', 'slug' => 'square-lighting'],
-            ['title' => 'تونل نوری', 'slug' => 'light-tunnel'],
+            ['title' => 'نورپردازی میدان', 'slug' => 'field-lighting'],
+            ['title' => 'تونل نوری', 'slug' => 'تونل-نوری'],
             ['title' => 'المان‌های نورانی', 'slug' => 'luminous-elements'],
             ['title' => 'نورپردازی پل', 'slug' => 'bridge-lighting'],
             ['title' => 'نورپردازی ساختمان', 'slug' => 'lighting-building'],
             ['title' => 'نورپردازی شهری', 'slug' => 'urban-lighting'],
-            ['title' => 'درخت نوری', 'slug' => 'light-tree'],
+            ['title' => 'درخت نوری', 'slug' => 'درخت-نوری'],
             ['title' => 'گوی نورانی', 'slug' => 'ball-of-light'],
         ];
         foreach ($projTypes as $pt) {
             self::addMenuItem($menuId, [
                 'menu-item-title'     => $pt['title'],
-                'menu-item-url'       => self::resolveTermUrl('project_type', $pt['slug'], '/project_type/' . $pt['slug'] . '/'),
+                'menu-item-url'       => self::resolveTermUrl('project_type', $pt['slug'], '/project_type/' . $pt['slug'] . '/', $pt['title']),
                 'menu-item-parent-id' => $projTypeGroupId,
             ]);
         }
@@ -323,21 +329,21 @@ class MenuSeeder {
         ]);
 
         $cities = [
-            ['title' => 'اصفهان', 'slug' => 'esfahan'],
+            ['title' => 'اصفهان', 'slug' => 'اصفهان'],
             ['title' => 'استان البرز', 'slug' => 'alborz'],
-            ['title' => 'اهواز', 'slug' => 'ahvaz'],
+            ['title' => 'اهواز', 'slug' => 'اهواز'],
             ['title' => 'تهران', 'slug' => 'tehran'],
             ['title' => 'مشهد', 'slug' => 'mashhad'],
-            ['title' => 'قم', 'slug' => 'qom'],
-            ['title' => 'کرمان', 'slug' => 'kerman'],
+            ['title' => 'قم', 'slug' => 'قم-iran'],
+            ['title' => 'کرمان', 'slug' => 'کرمان'],
             ['title' => 'بیرجند', 'slug' => 'birjand'],
-            ['title' => 'خورسند', 'slug' => 'khorsand'],
+            ['title' => 'گلستان', 'slug' => 'گلستان'],
             ['title' => 'عراق', 'slug' => 'iraq'],
         ];
         foreach ($cities as $c) {
             self::addMenuItem($menuId, [
                 'menu-item-title'     => $c['title'],
-                'menu-item-url'       => self::resolveTermUrl('city', $c['slug'], '/city/' . $c['slug'] . '/'),
+                'menu-item-url'       => self::resolveTermUrl('city', $c['slug'], '/city/' . $c['slug'] . '/', $c['title']),
                 'menu-item-parent-id' => $projCityGroupId,
             ]);
         }
@@ -355,11 +361,11 @@ class MenuSeeder {
         ]);
 
         $services = [
-            ['title' => 'نورپردازی میدان', 'url' => home_url('/services/square-lighting/')],
-            ['title' => 'نورپردازی خیابان و بلوار', 'url' => home_url('/services/street-lighting/')],
-            ['title' => 'نورپردازی پل', 'url' => home_url('/services/bridge-lighting/')],
-            ['title' => 'نورپردازی المان‌های شهری', 'url' => home_url('/services/element-lighting/')],
-            ['title' => 'نورپردازی ساختمان', 'url' => home_url('/services/building-lighting/')],
+            ['title' => 'نورپردازی میدان', 'url' => self::resolveTermUrl('project_type', 'field-lighting', '/services/', 'نورپردازی میدان')],
+            ['title' => 'نورپردازی خیابان و بلوار', 'url' => self::resolveTermUrl('project_type', 'street-lighting', '/services/', 'نورپردازی خیابان')],
+            ['title' => 'نورپردازی پل', 'url' => self::resolveTermUrl('project_type', 'bridge-lighting', '/services/', 'نورپردازی پل')],
+            ['title' => 'نورپردازی المان‌های شهری', 'url' => self::resolveTermUrl('project_type', 'luminous-elements', '/services/', 'المان های نورانی')],
+            ['title' => 'نورپردازی ساختمان', 'url' => self::resolveTermUrl('project_type', 'lighting-building', '/services/', 'نورپردازی ساختمان')],
         ];
         foreach ($services as $srv) {
             self::addMenuItem($menuId, [

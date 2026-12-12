@@ -1319,6 +1319,33 @@ if (!function_exists('es_clear_page_url_cache')) {
     }
 }
 
+if (!function_exists('es_get_term_url')) {
+    /**
+     * Resolve a taxonomy archive URL using canonical populated term resolution (avoiding empty duplicates & flat 404 paths).
+     */
+    function es_get_term_url(string $taxonomy, string $slug, string $fallbackName = ''): string {
+        if (class_exists('\ErfanSanat\Theme\Admin\SiteBugFixer')) {
+            $best = \ErfanSanat\Theme\Admin\SiteBugFixer::resolveBestTerm($taxonomy, $slug, $fallbackName);
+            if ($best instanceof \WP_Term && function_exists('get_term_link')) {
+                $link = get_term_link($best);
+                if (is_string($link) && !is_wp_error($link)) {
+                    return $link;
+                }
+            }
+        }
+        if (function_exists('get_term_by') && function_exists('get_term_link')) {
+            $term = get_term_by('slug', $slug, $taxonomy);
+            if ($term && !is_wp_error($term)) {
+                $link = get_term_link($term);
+                if (is_string($link) && !is_wp_error($link)) {
+                    return $link;
+                }
+            }
+        }
+        return function_exists('home_url') ? home_url('/' . trim($taxonomy, '/') . '/' . trim($slug, '/') . '/') : '/' . trim($taxonomy, '/') . '/' . trim($slug, '/') . '/';
+    }
+}
+
 if (!function_exists('es_process_article_toc')) {
     /**
      * Extract h2/h3 Table of Contents items and safely inject/merge id & scroll-mt-28 attributes

@@ -251,6 +251,10 @@ class ThemeOptions {
         // Managed Theme Pages Auto-Scanner & Provisioner (More Settings)
         add_action('wp_ajax_es_scan_theme_pages', [$this, 'handleAjaxScanThemePages']);
         add_action('wp_ajax_es_provision_theme_pages', [$this, 'handleAjaxProvisionThemePages']);
+
+        // Smart Site & Database Bug Fixer (More Settings)
+        add_action('wp_ajax_es_scan_site_bugs', [$this, 'handleAjaxScanSiteBugs']);
+        add_action('wp_ajax_es_run_bug_fixer', [$this, 'handleAjaxRunBugFixer']);
     }
 
     /**
@@ -1862,6 +1866,135 @@ class ThemeOptions {
     }
 
     /**
+     * Render HTML table rows for the Site & DB Bug Fixer diagnostics table.
+     *
+     * @param array<int, array<string, mixed>> $issues
+     */
+    protected static function renderBugFixerRowsHtml(array $issues): string {
+        if (empty($issues)) {
+            return '<tr><td colspan="4" style="text-align:center; padding:18px; color:#065f46; font-weight:700;">'
+                . esc_html__('هیچ باگ یا ناهماهنگی در دسته‌بندی‌ها، منوها، قالب برگه‌ها و تنظیمات آدرس یافت نشد. همه‌چیز سالم است ✓', 'erfansanat')
+                . '</td></tr>';
+        }
+
+        ob_start();
+        foreach ($issues as $issue) {
+            $cat        = (string) ($issue['category'] ?? '');
+            $badgeClass = match ($cat) {
+                'duplicate_terms'   => 'es-pages-badge--red',
+                'broken_menu_links' => 'es-pages-badge--yellow',
+                'legacy_templates'  => 'es-pages-badge--blue',
+                default             => 'es-pages-badge--yellow',
+            };
+            ?>
+            <tr>
+                <td>
+                    <span class="es-pages-badge <?php echo esc_attr($badgeClass); ?>">
+                        <?php echo esc_html((string) ($issue['category_label'] ?? $cat)); ?>
+                    </span>
+                </td>
+                <td>
+                    <strong><?php echo esc_html((string) ($issue['current_label'] ?? '')); ?></strong>
+                    <?php if (!empty($issue['current_url'])): ?>
+                        <div class="es-pages-row-sub"><code dir="ltr"><?php echo esc_html(urldecode((string) $issue['current_url'])); ?></code></div>
+                    <?php endif; ?>
+                </td>
+                <td>
+                    <div><?php echo esc_html((string) ($issue['suggested_label'] ?? '')); ?></div>
+                    <?php if (!empty($issue['suggested_url'])): ?>
+                        <div class="es-pages-row-sub"><code dir="ltr"><?php echo esc_html(urldecode((string) $issue['suggested_url'])); ?></code></div>
+                    <?php endif; ?>
+                </td>
+                <td>
+                    <button
+                        type="button"
+                        class="button button-small button-primary es-bugfix-cat-btn"
+                        data-bug-category="<?php echo esc_attr($cat); ?>"
+                    ><?php esc_html_e('رفع این دسته', 'erfansanat'); ?></button>
+                </td>
+            </tr>
+            <?php
+        }
+        return (string) ob_get_clean();
+    }
+
+    /**
+     * AJAX handler: Scan site, menus, taxonomies, and page metadata for fixable bugs.
+     */
+    public function handleAjaxScanSiteBugs(): void {
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => __('دسترسی غیرمجاز.', 'erfansanat')], 403);
+            return;
+        }
+
+        $nonce = isset($_POST['es_nonce']) ? sanitize_text_field(wp_unslash($_POST['es_nonce'])) : '';
+        if (!wp_verify_nonce($nonce, self::NONCE_ACTION)) {
+            wp_send_json_error(['message' => __('اعتبارسنجی امنیتی نامعتبر است.', 'erfansanat')], 403);
+            return;
+        }
+
+        $scan = SiteBugFixer::scan();
+        $msg  = $scan['summary']['total'] > 0
+            ? sprintf(__('اسکن تکمیل شد: %d مورد قابل اصلاح شناسایی شد.', 'erfansanat'), (int) $scan['summary']['total'])
+            : __('اسکن تکمیل شد: هیچ باگ یا لینک شکسته‌ای یافت نشد ✓', 'erfansanat');
+
+        wp_send_json_success([
+            'summary'    => $scan['summary'],
+            'tbody_html' => self::renderBugFixerRowsHtml($scan['issues']),
+            'message'    => $msg,
+        ]);
+    }
+
+    /**
+     * AJAX handler: Run Smart Site & DB Bug Fixer (all or one category).
+     */
+    public function handleAjaxRunBugFixer(): void {
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => __('دسترسی غیرمجاز.', 'erfansanat')], 403);
+            return;
+        }
+
+        $nonce = isset($_POST['es_nonce']) ? sanitize_text_field(wp_unslash($_POST['es_nonce'])) : '';
+        if (!wp_verify_nonce($nonce, self::NONCE_ACTION)) {
+            wp_send_json_error(['message' => __('اعتبارسنجی امنیتی نامعتبر است.', 'erfansanat')], 403);
+            return;
+        }
+
+        $category = isset($_POST['category']) ? sanitize_key(wp_unslash($_POST['category'])) : '';
+        $result   = SiteBugFixer::fixAll($category !== '' ? $category : null);
+        $scan     = SiteBugFixer::scan();
+
+        $parts = [];
+        if ($result['fixed_menu_links'] > 0) {
+            $parts[] = sprintf(__('%d لینک منو اصلاح شد', 'erfansanat'), $result['fixed_menu_links']);
+        }
+        if ($result['deleted_duplicate_terms'] > 0) {
+            $parts[] = sprintf(__('%d دسته تکراری خالی حذف شد', 'erfansanat'), $result['deleted_duplicate_terms']);
+        }
+        if ($result['updated_templates'] > 0) {
+            $parts[] = sprintf(__('قالب %d برگه به‌روز شد', 'erfansanat'), $result['updated_templates']);
+        }
+        if ($result['synced_options'] > 0) {
+            $parts[] = sprintf(__('%d تنظیم آدرس همگام شد', 'erfansanat'), $result['synced_options']);
+        }
+
+        $msg = !empty($parts)
+            ? implode(' · ', $parts) . ' ' . __('(کش و پیوندهای یکتا بازسازی شدند)', 'erfansanat')
+            : __('مورد جدیدی برای اصلاح وجود نداشت؛ کش‌ها و پیوندهای یکتا بازسازی شدند ✓', 'erfansanat');
+
+        if (!empty($result['errors'])) {
+            $msg .= ' | ' . implode(' | ', $result['errors']);
+        }
+
+        wp_send_json_success([
+            'summary'    => $scan['summary'],
+            'tbody_html' => self::renderBugFixerRowsHtml($scan['issues']),
+            'result'     => $result,
+            'message'    => $msg,
+        ]);
+    }
+
+    /**
      * AJAX handler: Fix a single Elementor diagnostic item safely with per-item backup.
      */
     public function handleAjaxFixElementorItem(): void {
@@ -2828,6 +2961,67 @@ class ThemeOptions {
                         </thead>
                         <tbody id="es-theme-pages-tbody">
                             <?php echo self::renderThemePagesRowsHtml($pagesScan['items']); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Subpanel 5: Smart Site & Database Bug Fixer -->
+        <?php
+        $bugScan    = SiteBugFixer::scan();
+        $bugSummary = $bugScan['summary'];
+        ?>
+        <div id="panel-more_settings-panel-bug-fixer" role="tabpanel" class="es-panel es-subpanel is-hidden" data-subpanel-id="panel-bug-fixer">
+            <div class="es-panel__header">
+                <h3 class="es-panel__title"><?php esc_html_e('باگ فیکسر هوشمند (قالب، منوها و دیتابیس)', 'erfansanat'); ?></h3>
+                <p class="es-panel__desc"><?php esc_html_e('شناسایی و رفع خودکار دسته‌بندی‌های تکراری و خالی پروژه‌ها و شهرها (مانند square-lighting در برابر field-lighting)، لینک‌های شکسته یا مسطح در منوها، قالب‌های قدیمی برگه‌ها و همگام‌سازی کش‌ها و پیوندهای یکتا با یک کلیک.', 'erfansanat'); ?></p>
+            </div>
+            <div class="es-panel__body">
+                <div class="es-pages-summary-grid">
+                    <div class="es-pages-stat">
+                        <span class="es-pages-stat__label"><?php esc_html_e('کل موارد قابل اصلاح', 'erfansanat'); ?></span>
+                        <strong id="es-bug-stat-total" class="es-pages-stat__val"><?php echo esc_html((string) $bugSummary['total']); ?></strong>
+                    </div>
+                    <div class="es-pages-stat es-pages-stat--yellow">
+                        <span class="es-pages-stat__label"><?php esc_html_e('لینک‌های شکسته / ناهماهنگ منو', 'erfansanat'); ?></span>
+                        <strong id="es-bug-stat-menus" class="es-pages-stat__val"><?php echo esc_html((string) $bugSummary['broken_menu_links']); ?></strong>
+                    </div>
+                    <div class="es-pages-stat es-pages-stat--blue">
+                        <span class="es-pages-stat__label"><?php esc_html_e('دسته‌های تکراری خالی', 'erfansanat'); ?></span>
+                        <strong id="es-bug-stat-terms" class="es-pages-stat__val"><?php echo esc_html((string) $bugSummary['duplicate_terms']); ?></strong>
+                    </div>
+                    <div class="es-pages-stat es-pages-stat--green">
+                        <span class="es-pages-stat__label"><?php esc_html_e('قالب / آدرس قدیمی برگه‌ها', 'erfansanat'); ?></span>
+                        <strong id="es-bug-stat-pages" class="es-pages-stat__val"><?php echo esc_html((string) ((int) $bugSummary['legacy_templates'] + (int) $bugSummary['stale_options'])); ?></strong>
+                    </div>
+                </div>
+
+                <div class="es-pages-toolbar">
+                    <button type="button" id="es-btn-run-bug-fixer" class="button es-tool-btn es-tool-btn--emerald">
+                        <span class="dashicons dashicons-hammer" aria-hidden="true"></span>
+                        <span><?php esc_html_e('اجرای باگ فیکسر و رفع خودکار همه موارد', 'erfansanat'); ?></span>
+                    </button>
+                    <button type="button" id="es-btn-scan-site-bugs" class="button es-tool-btn es-tool-btn--blue">
+                        <span class="dashicons dashicons-search" aria-hidden="true"></span>
+                        <span><?php esc_html_e('اسکن مجدد سایت و دیتابیس', 'erfansanat'); ?></span>
+                    </button>
+                </div>
+
+                <div id="es-bug-fixer-feedback" class="es-pages-feedback is-hidden" role="status" aria-live="polite"></div>
+
+                <div class="es-pages-table-wrap">
+                    <table class="widefat striped">
+                        <thead>
+                            <tr>
+                                <th><?php esc_html_e('نوع باگ', 'erfansanat'); ?></th>
+                                <th><?php esc_html_e('مورد فعلی (مشکل‌دار)', 'erfansanat'); ?></th>
+                                <th><?php esc_html_e('اصلاح خودکار پیشنهادی', 'erfansanat'); ?></th>
+                                <th><?php esc_html_e('عملیات', 'erfansanat'); ?></th>
+                            </tr>
+                        </thead>
+                        <tbody id="es-bug-fixer-tbody">
+                            <?php echo self::renderBugFixerRowsHtml($bugScan['issues']); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                         </tbody>
                     </table>
                 </div>

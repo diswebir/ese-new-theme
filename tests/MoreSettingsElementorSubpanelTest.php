@@ -29,22 +29,22 @@ echo "=================================================================\n\n";
 $schema = OptionsSchema::getSchema();
 $morePanels = $schema['more_settings']['panels'] ?? [];
 
-// 1. Schema defines 4 subpanels under more_settings
+// 1. Schema defines 5 subpanels under more_settings
 assertTest(
     'GATE-MORE-01',
-    count($morePanels) === 4,
-    "Tab 'more_settings' defines 4 subpanels (found: " . count($morePanels) . ')'
+    count($morePanels) === 5,
+    "Tab 'more_settings' defines 5 subpanels (found: " . count($morePanels) . ')'
 );
 
-// 2. Third subpanel is panel-elementor-compat and fourth is panel-theme-pages
+// 2. Third subpanel is panel-elementor-compat, fourth is panel-theme-pages, fifth is panel-bug-fixer
 $panelIds = array_column($morePanels, 'id');
 $elPanel  = $morePanels[2] ?? [];
 assertTest(
     'GATE-MORE-02',
-    $panelIds === ['panel-backup-restore', 'panel-reset-maintenance', 'panel-elementor-compat', 'panel-theme-pages']
+    $panelIds === ['panel-backup-restore', 'panel-reset-maintenance', 'panel-elementor-compat', 'panel-theme-pages', 'panel-bug-fixer']
         && !empty($elPanel['title'])
         && !empty($elPanel['icon']),
-    "Subpanel 3 has id 'panel-elementor-compat' and subpanel 4 has 'panel-theme-pages'"
+    "Subpanels match expected order including panel-elementor-compat, panel-theme-pages, and panel-bug-fixer"
 );
 
 // 3. Render dashboard HTML and verify pill + isolated subpanel markup

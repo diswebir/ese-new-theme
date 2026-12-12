@@ -127,6 +127,12 @@ $visibleCats = $collectFooterLinks($catRows, static function (string $rawCatUrl)
         && !preg_match('#^(https?:|tel:|mailto:)#i', $rawCatUrl);
 
     if ($isSlugRef) {
+        if (function_exists('es_get_term_url')) {
+            $resolvedTermUrl = es_get_term_url('product_cat', $rawCatUrl);
+            if ($resolvedTermUrl !== '') {
+                return $resolvedTermUrl;
+            }
+        }
         if (function_exists('get_term_link')) {
             $termLink = get_term_link($rawCatUrl, 'product_cat');
             if (!is_wp_error($termLink) && is_string($termLink)) {

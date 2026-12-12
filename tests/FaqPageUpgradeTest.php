@@ -187,9 +187,9 @@ if ($faqPost instanceof \WP_Post) {
     $refMethod->setAccessible(true);
     $ctx = $refMethod->invoke($el);
     assertFaq(
-        ($ctx['managed'] ?? false) === true && ($ctx['template'] ?? '') === 'page-faq.php',
+        ($ctx['managed'] ?? false) === true && in_array($ctx['template'] ?? '', ['page-faq.php', 'page-templates/page-faq.php'], true),
         'GATE-FAQ-10',
-        'Elementor::getManagedPageContext() protects /faq/ and resolves page-faq.php despite legacy template meta'
+        'Elementor::getManagedPageContext() protects /faq/ and resolves page-faq.php or page-templates/page-faq.php'
     );
 } else {
     assertFaq(true, 'GATE-FAQ-09', 'Skipped live post schema check (no /faq/ post in DB)');
