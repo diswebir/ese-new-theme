@@ -4175,6 +4175,133 @@
     });
   }
 
+  function initSiteReportWidget() {
+    var fab = document.getElementById("ese-site-report-fab");
+    var modal = document.getElementById("ese-site-report-modal");
+    var form = document.getElementById("ese-site-report-form");
+    if (!fab || !modal || !form) return;
+
+    var urlInput = document.getElementById("ese-sr-page-url-input");
+    var titleInput = document.getElementById("ese-sr-page-title-input");
+    var viewportInput = document.getElementById("ese-sr-viewport-input");
+    var chipVal = document.getElementById("ese-sr-page-chip-val");
+    var messageEl = document.getElementById("ese-sr-message");
+    var subjectEl = document.getElementById("ese-sr-subject");
+    var feedbackEl = document.getElementById("ese-sr-feedback");
+    var submitBtn = document.getElementById("ese-sr-submit-btn");
+    var submitLabel = submitBtn ? submitBtn.querySelector(".ese-sr-submit-label") : null;
+    var defaultBtnText = submitLabel ? submitLabel.textContent : "ارسال گزارش";
+    var isSubmitting = false;
+
+    var showFeedback = function (type, text) {
+      if (!feedbackEl) return;
+      feedbackEl.className = "ese-sr-feedback " + (type === "success" ? "is-success" : "is-error");
+      feedbackEl.textContent = text;
+      feedbackEl.hidden = false;
+    };
+
+    var clearFeedback = function () {
+      if (!feedbackEl) return;
+      feedbackEl.hidden = true;
+      feedbackEl.textContent = "";
+    };
+
+    var syncContext = function () {
+      var href = window.location.href || "";
+      var path = (window.location.pathname || "/") + (window.location.search || "");
+      try {
+        path = decodeURIComponent(path);
+      } catch (e) {}
+      if (urlInput) urlInput.value = href;
+      if (titleInput) titleInput.value = document.title || "";
+      if (viewportInput) viewportInput.value = String(window.innerWidth) + "x" + String(window.innerHeight);
+      if (chipVal) chipVal.textContent = path || href;
+    };
+
+    var openModal = function () {
+      syncContext();
+      clearFeedback();
+      modal.hidden = false;
+      modal.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+      if (messageEl) {
+        setTimeout(function () {
+          messageEl.focus();
+        }, 40);
+      }
+    };
+
+    var closeModal = function () {
+      modal.hidden = true;
+      modal.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+      fab.focus();
+    };
+
+    fab.addEventListener("click", openModal);
+
+    modal.querySelectorAll('[data-site-report-close="true"]').forEach(function (el) {
+      el.addEventListener("click", closeModal);
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) {
+        closeModal();
+      }
+    });
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (isSubmitting) return;
+      clearFeedback();
+
+      var msg = messageEl ? messageEl.value.trim() : "";
+      if (msg.length < 5) {
+        showFeedback("error", "لطفاً توضیح خطا یا پیشنهاد خود را حداقل در ۵ کاراکتر بنویسید.");
+        if (messageEl) messageEl.focus();
+        return;
+      }
+
+      syncContext();
+      var ajaxUrl = (window.erfanSanatData && window.erfanSanatData.ajaxUrl) || "/wp-admin/admin-ajax.php";
+      var body = new FormData(form);
+
+      isSubmitting = true;
+      if (submitBtn) submitBtn.disabled = true;
+      if (submitLabel) submitLabel.textContent = "در حال ارسال...";
+
+      fetch(ajaxUrl, {
+        method: "POST",
+        credentials: "same-origin",
+        body: body,
+      })
+        .then(function (res) {
+          return res.json();
+        })
+        .then(function (data) {
+          if (data && data.success) {
+            showFeedback("success", (data.data && data.data.message) || "گزارش شما با موفقیت ثبت شد.");
+            if (subjectEl) subjectEl.value = "";
+            if (messageEl) messageEl.value = "";
+            setTimeout(function () {
+              if (!modal.hidden) closeModal();
+            }, 2200);
+          } else {
+            var errMsg = (data && data.data && data.data.message) || "خطایی در ارسال گزارش رخ داد. لطفاً دوباره تلاش کنید.";
+            showFeedback("error", errMsg);
+          }
+        })
+        .catch(function () {
+          showFeedback("error", "ارتباط با سرور برقرار نشد. لطفاً اتصال اینترنت خود را بررسی کنید.");
+        })
+        .finally(function () {
+          isSubmitting = false;
+          if (submitBtn) submitBtn.disabled = false;
+          if (submitLabel) submitLabel.textContent = defaultBtnText;
+        });
+    });
+  }
+
   function initAll() {
     initNavbar();
     initMegaMenuAndSearch();
@@ -4194,6 +4321,7 @@
     initRecruitmentTabs();
     initShareButtons();
     initStandaloneUiHandlers();
+    initSiteReportWidget();
   }
 
   if (document.readyState === "loading") {

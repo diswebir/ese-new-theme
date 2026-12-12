@@ -16,6 +16,9 @@ if (!$esIsCanvas && (!function_exists('es_elementor_do_location') || !es_element
     </div><!-- /#site-wrapper -->
 </div><!-- /#root -->
 
-<?php wp_footer(); ?>
+<?php
+get_template_part('template-parts/global/site-report-widget');
+wp_footer();
+?>
 </body>
 </html>

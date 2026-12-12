@@ -48,6 +48,7 @@ class Theme {
 
         // Boot custom post types & taxonomies
         \ErfanSanat\Theme\PostTypes\Projects::init();
+        \ErfanSanat\Theme\PostTypes\SiteReports::init();
         \ErfanSanat\Theme\Taxonomies\ProjectTaxonomies::init();
 
         // Boot Elementor & Elementor Pro compatibility layer (safe no-op when plugin is inactive)
@@ -120,7 +121,7 @@ class Theme {
      */
     protected function defineConstants(): void {
         if (!defined('ERFAN_SANAT_VERSION')) {
-            define('ERFAN_SANAT_VERSION', '2.7.6');
+            define('ERFAN_SANAT_VERSION', '2.7.7');
         }
         if (!defined('ERFAN_SANAT_DIR')) {
             define('ERFAN_SANAT_DIR', get_template_directory());
