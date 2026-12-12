@@ -418,7 +418,7 @@ class Elementor {
                 }
             }
 
-            // Also scan custom page-templates/* pages and slug-matched managed pages ('about', 'licenses-and-honors', 'faq')
+            // Also scan custom page-templates/* pages and slug-matched managed pages ('about', 'licenses-and-honors', 'faq', 'recruitment')
             $templatePagesSql = $wpdb->prepare(
                 "SELECT DISTINCT p.ID, p.post_title, p.post_name,
                         pm_mode.meta_value AS edit_mode,
@@ -449,7 +449,7 @@ class Elementor {
                     $tpl         = (string) ($row['page_template'] ?? '');
                     $isSpecial   = isset($managedIdsById[$pid])
                         || ($tpl !== '' && str_starts_with($tpl, 'page-templates/'))
-                        || in_array($postName, ['about', 'licenses-and-honors', 'faq'], true);
+                        || in_array($postName, ['about', 'licenses-and-honors', 'faq', 'recruitment'], true);
 
                     if (!$isSpecial) {
                         continue;
@@ -828,6 +828,9 @@ class Elementor {
                 }
                 if ($slug === 'faq') {
                     return ['managed' => true, 'type' => 'slug_template', 'template' => 'page-faq.php'];
+                }
+                if ($slug === 'recruitment') {
+                    return ['managed' => true, 'type' => 'slug_template', 'template' => 'page-recruitment.php'];
                 }
             }
         }

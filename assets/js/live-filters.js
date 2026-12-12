@@ -480,13 +480,176 @@
         }
 
         if (recruitForm) {
-            handleFormSubmit(recruitForm, 'es_submit_recruitment', 'recruitment-form-feedback');
+            if (recruitForm.tagName === 'FORM') {
+                handleFormSubmit(recruitForm, 'es_submit_recruitment', 'recruitment-form-feedback');
+            }
+
+            const positionSelect = document.getElementById('recruit-position');
+            const applyBtns = document.querySelectorAll('[data-recruit-apply-position]');
+            if (applyBtns.length > 0) {
+                applyBtns.forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const targetPos = (btn.getAttribute('data-recruit-apply-position') || '').trim();
+                        if (positionSelect && targetPos) {
+                            const normTarget = targetPos.toLowerCase();
+                            let matchedOpt = null;
+                            Array.from(positionSelect.options).forEach(opt => {
+                                if (matchedOpt) return;
+                                const optVal = (opt.value || '').trim().toLowerCase();
+                                const optTxt = (opt.textContent || '').trim().toLowerCase();
+                                if (optVal === normTarget || optTxt === normTarget || optTxt.includes(normTarget) || normTarget.includes(optTxt)) {
+                                    matchedOpt = opt;
+                                }
+                            });
+                            if (!matchedOpt) {
+                                matchedOpt = document.createElement('option');
+                                matchedOpt.value = targetPos;
+                                matchedOpt.textContent = targetPos;
+                                positionSelect.insertBefore(matchedOpt, positionSelect.firstChild);
+                            }
+                            positionSelect.value = matchedOpt.value;
+                        }
+                        recruitForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        recruitForm.classList.add('ese-recruit-form-highlight');
+                        window.setTimeout(() => {
+                            recruitForm.classList.remove('ese-recruit-form-highlight');
+                        }, 1200);
+                        const nameInput = document.getElementById('recruit-name');
+                        if (nameInput) {
+                            nameInput.focus({ preventScroll: true });
+                        }
+                    });
+                });
+            }
         }
+    }
+
+    /**
+     * Auto-advancing Recruitment Jobs Accordion
+     */
+    function initRecruitmentAccordion() {
+        const container = document.querySelector('[data-recruit-accordion="true"]');
+        if (!container) return;
+
+        const items = Array.from(container.querySelectorAll('[data-recruit-accordion-item="true"]'));
+        if (items.length === 0) return;
+
+        const autoplayMs = parseInt(container.getAttribute('data-autoplay-ms') || '0', 10);
+        const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let currentIndex = Math.max(0, items.findIndex(el => el.getAttribute('data-open') === 'true'));
+        let timerId = null;
+        let isHovered = false;
+        let isKbFocused = false;
+
+        function isPaused() {
+            return isHovered || isKbFocused;
+        }
+
+        function setItemState(item, isOpen) {
+            const trigger = item.querySelector('[data-recruit-accordion-trigger="true"]');
+            const progress = item.querySelector('[data-recruit-accordion-progress="true"]');
+
+            item.setAttribute('data-open', isOpen ? 'true' : 'false');
+            if (trigger) {
+                trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            }
+            if (progress) {
+                progress.style.transition = 'none';
+                progress.style.width = '0%';
+            }
+        }
+
+        function openIndex(idx) {
+            currentIndex = ((idx % items.length) + items.length) % items.length;
+            items.forEach((item, i) => setItemState(item, i === currentIndex));
+        }
+
+        function stopTimer() {
+            if (timerId !== null) {
+                clearTimeout(timerId);
+                timerId = null;
+            }
+            items.forEach(item => {
+                const progress = item.querySelector('[data-recruit-accordion-progress="true"]');
+                if (progress) {
+                    progress.style.transition = 'none';
+                    progress.style.width = '0%';
+                }
+            });
+        }
+
+        function scheduleNext() {
+            stopTimer();
+            if (autoplayMs <= 0 || items.length < 2 || prefersReduced || isPaused()) {
+                return;
+            }
+            const activeItem = items[currentIndex];
+            const activeProgress = activeItem && activeItem.getAttribute('data-open') === 'true'
+                ? activeItem.querySelector('[data-recruit-accordion-progress="true"]')
+                : null;
+            if (activeProgress) {
+                activeProgress.style.transition = 'none';
+                activeProgress.style.width = '0%';
+                void activeProgress.offsetWidth;
+                activeProgress.style.transition = 'width ' + autoplayMs + 'ms linear';
+                activeProgress.style.width = '100%';
+            }
+            timerId = window.setTimeout(() => {
+                openIndex(currentIndex + 1);
+                scheduleNext();
+            }, autoplayMs);
+        }
+
+        items.forEach((item, idx) => {
+            const trigger = item.querySelector('[data-recruit-accordion-trigger="true"]');
+            if (!trigger) return;
+            trigger.addEventListener('click', function() {
+                const wasOpen = item.getAttribute('data-open') === 'true';
+                if (wasOpen) {
+                    setItemState(item, false);
+                    stopTimer();
+                    if (!isPaused() && autoplayMs > 0 && items.length > 1 && !prefersReduced) {
+                        timerId = window.setTimeout(() => {
+                            openIndex(idx + 1);
+                            scheduleNext();
+                        }, autoplayMs);
+                    }
+                    return;
+                }
+                openIndex(idx);
+                scheduleNext();
+            });
+        });
+
+        container.addEventListener('mouseenter', function() {
+            isHovered = true;
+            stopTimer();
+        });
+        container.addEventListener('mouseleave', function() {
+            isHovered = false;
+            scheduleNext();
+        });
+        container.addEventListener('focusin', function(e) {
+            if (e.target && typeof e.target.matches === 'function' && e.target.matches(':focus-visible')) {
+                isKbFocused = true;
+                stopTimer();
+            }
+        });
+        container.addEventListener('focusout', function(e) {
+            if (!container.contains(e.relatedTarget)) {
+                isKbFocused = false;
+                scheduleNext();
+            }
+        });
+
+        openIndex(currentIndex);
+        scheduleNext();
     }
 
     document.addEventListener('DOMContentLoaded', function() {
         initProductFilters();
         initAjaxForms();
+        initRecruitmentAccordion();
     });
 
 })();

@@ -1671,5 +1671,112 @@
             });
         });
 
+        /* ==================================================================
+           Managed Theme Pages Auto-Scanner & Provisioner (More Settings)
+           ================================================================== */
+        function updateThemePagesUi(data, isError) {
+            var $fb = $('#es-theme-pages-feedback');
+            if (data && data.summary) {
+                $('#es-pages-stat-total').text(String(data.summary.total || 0));
+                $('#es-pages-stat-ready').text(String(data.summary.ready || 0));
+                $('#es-pages-stat-missing').text(String(data.summary.missing || 0));
+                $('#es-pages-stat-pending').text(String((Number(data.summary.needs_fix || 0) + Number(data.summary.trashed || 0))));
+            }
+            if (data && typeof data.tbody_html === 'string') {
+                $('#es-theme-pages-tbody').html(data.tbody_html);
+            }
+            if (data && data.message) {
+                $fb.removeClass('is-hidden is-success is-error')
+                   .addClass(isError ? 'is-error' : 'is-success')
+                   .text(String(data.message));
+            }
+        }
+
+        $(document).on('click', '#es-btn-rescan-theme-pages', function(e) {
+            e.preventDefault();
+            var $btn = $(this);
+            var nonce = $('input[name="es_nonce"]').val() || '';
+            $btn.prop('disabled', true);
+
+            $.post(ajaxurl, {
+                action: 'es_scan_theme_pages',
+                es_nonce: nonce
+            })
+            .done(function(res) {
+                if (res && res.success && res.data) {
+                    updateThemePagesUi(res.data, false);
+                } else {
+                    var msg = (res && res.data && res.data.message) ? res.data.message : 'خطا در بررسی وضعیت برگه‌ها.';
+                    updateThemePagesUi({ message: msg }, true);
+                }
+            })
+            .fail(function() {
+                updateThemePagesUi({ message: 'خطای ارتباط با سرور هنگام اسکن برگه‌ها.' }, true);
+            })
+            .always(function() {
+                $btn.prop('disabled', false);
+            });
+        });
+
+        $(document).on('click', '#es-btn-provision-all-pages', function(e) {
+            e.preventDefault();
+            var $btn = $(this);
+            var $label = $btn.find('span').last();
+            var origText = $label.text();
+            var nonce = $('input[name="es_nonce"]').val() || '';
+
+            $btn.prop('disabled', true);
+            $label.text('در حال بررسی، ساخت و درون‌ریزی...');
+
+            $.post(ajaxurl, {
+                action: 'es_provision_theme_pages',
+                es_nonce: nonce
+            })
+            .done(function(res) {
+                if (res && res.success && res.data) {
+                    updateThemePagesUi(res.data, false);
+                } else {
+                    var msg = (res && res.data && res.data.message) ? res.data.message : 'خطا در ساخت خودکار برگه‌ها.';
+                    updateThemePagesUi({ message: msg }, true);
+                }
+            })
+            .fail(function() {
+                updateThemePagesUi({ message: 'خطای ارتباط با سرور هنگام ساخت برگه‌ها.' }, true);
+            })
+            .always(function() {
+                $btn.prop('disabled', false);
+                $label.text(origText);
+            });
+        });
+
+        $(document).on('click', '.es-theme-page-action-btn', function(e) {
+            e.preventDefault();
+            var $btn = $(this);
+            var optKey = String($btn.data('option-key') || '');
+            var origText = $btn.text();
+            var nonce = $('input[name="es_nonce"]').val() || '';
+
+            $btn.prop('disabled', true).text('در حال اجرا...');
+
+            $.post(ajaxurl, {
+                action: 'es_provision_theme_pages',
+                es_nonce: nonce,
+                option_key: optKey
+            })
+            .done(function(res) {
+                if (res && res.success && res.data) {
+                    updateThemePagesUi(res.data, false);
+                } else {
+                    var msg = (res && res.data && res.data.message) ? res.data.message : 'خطا در عملیات برگه.';
+                    updateThemePagesUi({ message: msg }, true);
+                    $btn.prop('disabled', false).text(origText);
+                }
+            })
+            .fail(function() {
+                updateThemePagesUi({ message: 'خطای ارتباط با سرور.' }, true);
+                $btn.prop('disabled', false).text(origText);
+            });
+        });
+
     });
 })(jQuery);

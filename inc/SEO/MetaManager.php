@@ -252,8 +252,11 @@ class MetaManager {
                     && \ErfanSanat\Theme\WooCommerce\TransactionalPageGuard::resolveTransactionalPageType($postId) !== '');
 
             if (!$isTransactional) {
+                $isRecruitmentPage = is_page_template(['page-templates/page-recruitment.php', 'page-templates/recruitment.php']) || is_page('recruitment');
                 if (has_excerpt($postId)) {
                     $desc = get_the_excerpt($postId);
+                } elseif ($isRecruitmentPage && function_exists('es_opt')) {
+                    $desc = (string) es_opt('recruit_desc');
                 } else {
                     $post = get_post($postId);
                     $content = $post ? (string) $post->post_content : '';
@@ -276,7 +279,7 @@ class MetaManager {
                     $desc = (string) es_opt('licenses_hero_desc');
                 } elseif (is_page_template('page-templates/page-services.php') || is_page('services')) {
                     $desc = (string) es_opt('services_page_desc');
-                } elseif (is_page_template('page-templates/page-warranty.php') || is_page('warranty')) {
+                } elseif (is_page_template('page-templates/page-warranty.php') || is_page('warranty') || is_page('refund_returns')) {
                     $desc = (string) es_opt('warranty_hero_desc');
                 } elseif (is_page_template('page-templates/page-recruitment.php') || is_page('recruitment')) {
                     $desc = (string) es_opt('recruit_desc');

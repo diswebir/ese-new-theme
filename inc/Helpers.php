@@ -1072,12 +1072,30 @@ if (!function_exists('es_get_page_url')) {
 
         // 1. Check Theme Option Override (e.g. page_url_contact, page_url_about)
         if (function_exists('es_opt')) {
-            $optUrl = (string) es_opt('page_url_' . $pageKey, '');
+            $optUrl = trim((string) es_opt('page_url_' . $pageKey, ''));
             if ($optUrl !== '') {
-                $resolved = function_exists('es_resolve_url') ? es_resolve_url($optUrl) : $optUrl;
-                if (!empty($resolved)) {
-                    $resolvedUrls[$cacheKey] = $resolved;
-                    return $resolved;
+                $useOverride = true;
+                $templateBackedKeys = ['contact', 'about', 'services', 'warranty', 'recruitment', 'faq', 'licenses', 'arya'];
+                if (
+                    in_array($pageKey, $templateBackedKeys, true)
+                    && str_starts_with($optUrl, '/')
+                    && !str_starts_with($optUrl, '//')
+                    && function_exists('get_page_by_path')
+                ) {
+                    $optPath = trim((string) (function_exists('wp_parse_url') ? wp_parse_url($optUrl, PHP_URL_PATH) : parse_url($optUrl, PHP_URL_PATH)), '/');
+                    if ($optPath !== '') {
+                        $optPage = get_page_by_path($optPath);
+                        if (!$optPage || ($optPage->post_status ?? '') !== 'publish') {
+                            $useOverride = false;
+                        }
+                    }
+                }
+                if ($useOverride) {
+                    $resolved = function_exists('es_resolve_url') ? es_resolve_url($optUrl) : $optUrl;
+                    if (!empty($resolved)) {
+                        $resolvedUrls[$cacheKey] = $resolved;
+                        return $resolved;
+                    }
                 }
             }
         }

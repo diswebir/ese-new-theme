@@ -247,6 +247,10 @@ class ThemeOptions {
         // GitHub Releases Theme Auto-Updater
         add_action('wp_ajax_es_check_theme_update', [$this, 'handleAjaxCheckThemeUpdate']);
         add_action('wp_ajax_es_save_github_update_token', [$this, 'handleAjaxSaveGithubUpdateToken']);
+
+        // Managed Theme Pages Auto-Scanner & Provisioner (More Settings)
+        add_action('wp_ajax_es_scan_theme_pages', [$this, 'handleAjaxScanThemePages']);
+        add_action('wp_ajax_es_provision_theme_pages', [$this, 'handleAjaxProvisionThemePages']);
     }
 
     /**
@@ -1418,6 +1422,446 @@ class ThemeOptions {
     }
 
     /**
+     * Collect all managed theme pages declared via page_url_* fields in OptionsSchema.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function getManagedThemePagesManifest(): array {
+        $fieldMap      = OptionsSchema::getFieldMap();
+        $storedOptions = function_exists('get_option') ? get_option(self::OPTION_NAME, []) : [];
+        if (!is_array($storedOptions)) {
+            $storedOptions = [];
+        }
+        $manifest      = [];
+
+        foreach ($fieldMap as $key => $field) {
+            if (($field['type'] ?? '') !== 'page_url') {
+                continue;
+            }
+
+            $configuredUrl = trim((string) ($storedOptions[$key] ?? ($field['default'] ?? '')));
+            if ($configuredUrl === '') {
+                $configuredUrl = trim((string) ($field['default'] ?? ''));
+            }
+
+            $parsedPath = wp_parse_url($configuredUrl, PHP_URL_PATH);
+            $trimmed    = trim((string) ($parsedPath ?: $configuredUrl), '/');
+            $segments   = $trimmed !== '' ? explode('/', $trimmed) : [];
+            $slug       = !empty($segments) ? urldecode((string) end($segments)) : '';
+
+            $manifest[] = [
+                'option_key'      => (string) $key,
+                'label'           => (string) ($field['label'] ?? $key),
+                'desc'            => (string) ($field['desc'] ?? ''),
+                'url'             => $configuredUrl,
+                'slug'            => $slug,
+                'target_type'     => (string) ($field['target_type'] ?? 'template'),
+                'target_template' => (string) ($field['target_template'] ?? ''),
+                'target_title'    => (string) ($field['target_page_title'] ?? ($field['target_title'] ?? $slug)),
+                'fallback_slugs'  => is_array($field['fallback_slugs'] ?? null) ? $field['fallback_slugs'] : [],
+            ];
+        }
+
+        return $manifest;
+    }
+
+    /**
+     * Scan live WordPress status for all managed theme pages.
+     *
+     * @return array{
+     *     items: array<int, array<string, mixed>>,
+     *     summary: array{total: int, ready: int, missing: int, needs_fix: int, trashed: int}
+     * }
+     */
+    public static function scanManagedThemePages(): array {
+        $manifest = self::getManagedThemePagesManifest();
+        $items    = [];
+        $summary  = [
+            'total'     => 0,
+            'ready'     => 0,
+            'missing'   => 0,
+            'needs_fix' => 0,
+            'trashed'   => 0,
+        ];
+
+        foreach ($manifest as $entry) {
+            $status = self::getPageSlugStatus(
+                (string) $entry['url'],
+                (string) $entry['target_template'],
+                (string) $entry['target_type'],
+                (string) $entry['target_title'],
+                (array) $entry['fallback_slugs']
+            );
+
+            $state        = (string) ($status['state'] ?? 'neutral');
+            $pageId       = (int) ($status['page_id'] ?? 0);
+            $actionNeeded = 'none';
+
+            if ($state === 'blue') {
+                $actionNeeded = 'create';
+                $summary['missing']++;
+            } elseif ($state === 'yellow' && $entry['target_type'] !== 'archive' && $pageId > 0) {
+                $actionNeeded = 'assign_template';
+                $summary['needs_fix']++;
+            } elseif ($state === 'red' && $pageId > 0) {
+                $actionNeeded = 'restore_trash';
+                $summary['trashed']++;
+            } elseif ($state === 'green') {
+                $summary['ready']++;
+            } else {
+                $summary['needs_fix']++;
+            }
+
+            $summary['total']++;
+
+            $editUrl = ($pageId > 0 && function_exists('get_edit_post_link')) ? (string) get_edit_post_link($pageId, 'raw') : '';
+            $viewUrl = '';
+            if ($pageId > 0 && $state !== 'red' && function_exists('get_permalink')) {
+                $viewUrl = (string) get_permalink($pageId);
+            } elseif ($entry['target_type'] === 'archive' && function_exists('home_url')) {
+                $viewUrl = home_url('/' . ltrim((string) $entry['url'], '/'));
+            }
+
+            $items[] = [
+                'option_key'      => $entry['option_key'],
+                'label'           => $entry['label'],
+                'title'           => $entry['target_title'],
+                'slug'            => $entry['slug'],
+                'url'             => $entry['url'],
+                'target_type'     => $entry['target_type'],
+                'target_template' => $entry['target_template'],
+                'state'           => $state,
+                'message'         => (string) ($status['message'] ?? ''),
+                'page_id'         => $pageId,
+                'edit_url'        => $editUrl,
+                'view_url'        => $viewUrl,
+                'action_needed'   => $actionNeeded,
+            ];
+        }
+
+        return [
+            'items'   => $items,
+            'summary' => $summary,
+        ];
+    }
+
+    /**
+     * Seed missing default theme options for a specific managed page without overwriting existing customizations.
+     *
+     * @return int Number of newly seeded option keys.
+     */
+    protected static function seedMissingPageDefaultOptions(string $optionKey, string $slug): int {
+        $prefixMap = [
+            'page_url_warranty'    => ['warranty_'],
+            'page_url_contact'     => ['contact_'],
+            'page_url_about'       => ['about_'],
+            'page_url_services'    => ['services_page_'],
+            'page_url_recruitment' => ['recruit_'],
+            'page_url_faq'         => ['faq_page_'],
+            'page_url_licenses'    => ['licenses_'],
+            'page_url_arya'        => ['arya_'],
+        ];
+
+        $defaults = OptionsSchema::getDefaults();
+        $stored   = get_option(self::OPTION_NAME, []);
+        if (!is_array($stored)) {
+            $stored = [];
+        }
+
+        $seeded = 0;
+        if (!isset($stored[$optionKey]) || trim((string) $stored[$optionKey]) === '') {
+            $stored[$optionKey] = '/' . trim($slug, '/') . '/';
+            $seeded++;
+        }
+
+        $prefixes = $prefixMap[$optionKey] ?? [];
+        if (!empty($prefixes)) {
+            foreach ($defaults as $defKey => $defVal) {
+                if (array_key_exists($defKey, $stored)) {
+                    continue;
+                }
+                foreach ($prefixes as $prefix) {
+                    if (str_starts_with((string) $defKey, $prefix)) {
+                        $stored[$defKey] = $defVal;
+                        $seeded++;
+                        break;
+                    }
+                }
+            }
+        }
+
+        if ($seeded > 0) {
+            update_option(self::OPTION_NAME, $stored);
+            if (function_exists('es_clear_options_cache')) {
+                es_clear_options_cache();
+            }
+        }
+
+        return $seeded;
+    }
+
+    /**
+     * Auto-create, restore from trash, or attach page templates for missing/misconfigured theme pages
+     * and seed their default theme options.
+     *
+     * @param string|null $onlyKey Optional single page_url_* option key; null provisions all pending pages.
+     * @return array{
+     *     created: int,
+     *     fixed: int,
+     *     restored: int,
+     *     seeded_options: int,
+     *     errors: array<int, string>,
+     *     details: array<int, string>
+     * }
+     */
+    public static function provisionManagedThemePages(?string $onlyKey = null): array {
+        $scan    = self::scanManagedThemePages();
+        $created = 0;
+        $fixed   = 0;
+        $restored = 0;
+        $seededTotal = 0;
+        $errors  = [];
+        $details = [];
+        $touchedRewrite = false;
+
+        foreach ($scan['items'] as $item) {
+            if ($onlyKey !== null && $onlyKey !== '' && $item['option_key'] !== $onlyKey) {
+                continue;
+            }
+
+            $action = (string) $item['action_needed'];
+            if ($action === 'none' || $item['target_type'] === 'archive') {
+                continue;
+            }
+
+            $slug           = sanitize_title((string) $item['slug']) ?: (string) $item['slug'];
+            $title          = (string) ($item['title'] ?: $slug);
+            $targetTemplate = (string) $item['target_template'];
+            $targetType     = (string) $item['target_type'];
+
+            if ($action === 'create') {
+                $postId = wp_insert_post([
+                    'post_title'  => $title,
+                    'post_name'   => $slug,
+                    'post_type'   => 'page',
+                    'post_status' => 'publish',
+                ], true);
+
+                if (is_wp_error($postId) || (int) $postId <= 0) {
+                    $errors[] = sprintf(
+                        __('خطا در ساخت برگه «%s»: %s', 'erfansanat'),
+                        $title,
+                        is_wp_error($postId) ? $postId->get_error_message() : __('خطای نامشخص', 'erfansanat')
+                    );
+                    continue;
+                }
+
+                $postId = (int) $postId;
+                if ($targetTemplate !== '') {
+                    update_post_meta($postId, '_wp_page_template', $targetTemplate);
+                }
+                if ($targetType === 'blog' && (int) get_option('page_for_posts', 0) <= 0) {
+                    update_option('page_for_posts', $postId);
+                }
+                if ($targetType === 'shop' && function_exists('wc_get_page_id') && (int) wc_get_page_id('shop') <= 0) {
+                    update_option('woocommerce_shop_page_id', $postId);
+                }
+
+                $seededTotal += self::seedMissingPageDefaultOptions((string) $item['option_key'], $slug);
+                $created++;
+                $touchedRewrite = true;
+                $details[] = sprintf(__('برگه «%s» (/%s/) ساخته و درون‌ریزی شد.', 'erfansanat'), $title, $slug);
+            } elseif ($action === 'assign_template' && (int) $item['page_id'] > 0) {
+                $pageId = (int) $item['page_id'];
+                if ($targetTemplate !== '') {
+                    update_post_meta($pageId, '_wp_page_template', $targetTemplate);
+                }
+                $seededTotal += self::seedMissingPageDefaultOptions((string) $item['option_key'], $slug);
+                $fixed++;
+                $details[] = sprintf(__('قالب اختصاصی برگه «%s» متصل شد.', 'erfansanat'), $title);
+            } elseif ($action === 'restore_trash' && (int) $item['page_id'] > 0) {
+                $pageId = (int) $item['page_id'];
+                if (function_exists('wp_untrash_post')) {
+                    wp_untrash_post($pageId);
+                }
+                wp_update_post([
+                    'ID'          => $pageId,
+                    'post_status' => 'publish',
+                    'post_name'   => $slug,
+                ]);
+                if ($targetTemplate !== '') {
+                    update_post_meta($pageId, '_wp_page_template', $targetTemplate);
+                }
+                $seededTotal += self::seedMissingPageDefaultOptions((string) $item['option_key'], $slug);
+                $restored++;
+                $touchedRewrite = true;
+                $details[] = sprintf(__('برگه «%s» از سطل زباله بازیابی، منتشر و متصل شد.', 'erfansanat'), $title);
+            }
+        }
+
+        if ($touchedRewrite && function_exists('flush_rewrite_rules')) {
+            flush_rewrite_rules(false);
+        }
+
+        return [
+            'created'        => $created,
+            'fixed'          => $fixed,
+            'restored'       => $restored,
+            'seeded_options' => $seededTotal,
+            'errors'         => $errors,
+            'details'        => $details,
+        ];
+    }
+
+    /**
+     * Render HTML table rows for the Managed Theme Pages scanner/provisioner table.
+     *
+     * @param array<int, array<string, mixed>> $items
+     */
+    protected static function renderThemePagesRowsHtml(array $items): string {
+        ob_start();
+        foreach ($items as $item) {
+            $state        = (string) ($item['state'] ?? 'neutral');
+            $actionNeeded = (string) ($item['action_needed'] ?? 'none');
+            $badgeLabel   = __('آماده و فعال', 'erfansanat');
+            $badgeClass   = 'es-pages-badge--green';
+
+            if ($state === 'blue') {
+                $badgeLabel = __('وجود ندارد', 'erfansanat');
+                $badgeClass = 'es-pages-badge--blue';
+            } elseif ($state === 'yellow') {
+                $badgeLabel = __('نیازمند اتصال قالب', 'erfansanat');
+                $badgeClass = 'es-pages-badge--yellow';
+            } elseif ($state === 'red') {
+                $badgeLabel = __('در سطل زباله', 'erfansanat');
+                $badgeClass = 'es-pages-badge--red';
+            }
+
+            $btnLabel = '';
+            if ($actionNeeded === 'create') {
+                $btnLabel = __('ساخت و درون‌ریزی', 'erfansanat');
+            } elseif ($actionNeeded === 'assign_template') {
+                $btnLabel = __('اتصال قالب', 'erfansanat');
+            } elseif ($actionNeeded === 'restore_trash') {
+                $btnLabel = __('بازیابی و انتشار', 'erfansanat');
+            }
+            ?>
+            <tr data-option-key="<?php echo esc_attr((string) $item['option_key']); ?>">
+                <td>
+                    <strong><?php echo esc_html((string) $item['title']); ?></strong>
+                    <div class="es-pages-row-sub"><?php echo esc_html((string) $item['label']); ?></div>
+                </td>
+                <td><code dir="ltr"><?php echo esc_html((string) $item['url']); ?></code></td>
+                <td>
+                    <?php if (!empty($item['target_template'])): ?>
+                        <code dir="ltr"><?php echo esc_html((string) $item['target_template']); ?></code>
+                    <?php else: ?>
+                        <span class="es-pages-row-sub"><?php echo esc_html($item['target_type'] === 'archive' ? __('آرشیو پست‌تایپ', 'erfansanat') : __('برگه استاندارد', 'erfansanat')); ?></span>
+                    <?php endif; ?>
+                </td>
+                <td>
+                    <span class="es-pages-badge <?php echo esc_attr($badgeClass); ?>" title="<?php echo esc_attr((string) $item['message']); ?>">
+                        <?php echo esc_html($badgeLabel); ?>
+                    </span>
+                </td>
+                <td>
+                    <div class="es-pages-actions">
+                        <?php if ($btnLabel !== ''): ?>
+                            <button
+                                type="button"
+                                class="button button-small button-primary es-theme-page-action-btn"
+                                data-option-key="<?php echo esc_attr((string) $item['option_key']); ?>"
+                            ><?php echo esc_html($btnLabel); ?></button>
+                        <?php endif; ?>
+                        <?php if (!empty($item['view_url'])): ?>
+                            <a class="button button-small" href="<?php echo esc_url((string) $item['view_url']); ?>" target="_blank" rel="noopener"><?php esc_html_e('مشاهده', 'erfansanat'); ?></a>
+                        <?php endif; ?>
+                        <?php if (!empty($item['edit_url'])): ?>
+                            <a class="es-diag-edit-link" href="<?php echo esc_url((string) $item['edit_url']); ?>" target="_blank" rel="noopener"><?php esc_html_e('ویرایش', 'erfansanat'); ?></a>
+                        <?php endif; ?>
+                    </div>
+                </td>
+            </tr>
+            <?php
+        }
+        return (string) ob_get_clean();
+    }
+
+    /**
+     * AJAX handler: Re-scan all managed theme pages status.
+     */
+    public function handleAjaxScanThemePages(): void {
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => __('دسترسی غیرمجاز.', 'erfansanat')], 403);
+            return;
+        }
+
+        $nonce = isset($_POST['es_nonce']) ? sanitize_text_field(wp_unslash($_POST['es_nonce'])) : '';
+        if (!wp_verify_nonce($nonce, self::NONCE_ACTION)) {
+            wp_send_json_error(['message' => __('اعتبارسنجی امنیتی نامعتبر است.', 'erfansanat')], 403);
+            return;
+        }
+
+        $scan = self::scanManagedThemePages();
+        wp_send_json_success([
+            'summary'    => $scan['summary'],
+            'tbody_html' => self::renderThemePagesRowsHtml($scan['items']),
+            'message'    => __('وضعیت تمام برگه‌های قالب با موفقیت بررسی شد.', 'erfansanat'),
+        ]);
+    }
+
+    /**
+     * AJAX handler: Provision (create/restore/assign template + seed defaults) missing theme pages.
+     */
+    public function handleAjaxProvisionThemePages(): void {
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => __('دسترسی غیرمجاز.', 'erfansanat')], 403);
+            return;
+        }
+
+        $nonce = isset($_POST['es_nonce']) ? sanitize_text_field(wp_unslash($_POST['es_nonce'])) : '';
+        if (!wp_verify_nonce($nonce, self::NONCE_ACTION)) {
+            wp_send_json_error(['message' => __('اعتبارسنجی امنیتی نامعتبر است.', 'erfansanat')], 403);
+            return;
+        }
+
+        $onlyKey = isset($_POST['option_key']) ? sanitize_key(wp_unslash($_POST['option_key'])) : '';
+        $result  = self::provisionManagedThemePages($onlyKey !== '' ? $onlyKey : null);
+        $scan    = self::scanManagedThemePages();
+
+        $totalChanged = (int) $result['created'] + (int) $result['fixed'] + (int) $result['restored'];
+        if ($totalChanged === 0 && empty($result['errors'])) {
+            $message = __('همه برگه‌های قالب از قبل موجود و به‌درستی متصل هستند؛ نیازی به ساخت برگه جدید نبود.', 'erfansanat');
+        } else {
+            $parts = [];
+            if ($result['created'] > 0) {
+                $parts[] = sprintf(__('%d برگه جدید ساخته شد', 'erfansanat'), $result['created']);
+            }
+            if ($result['fixed'] > 0) {
+                $parts[] = sprintf(__('قالب %d برگه متصل شد', 'erfansanat'), $result['fixed']);
+            }
+            if ($result['restored'] > 0) {
+                $parts[] = sprintf(__('%d برگه از سطل زباله بازیابی شد', 'erfansanat'), $result['restored']);
+            }
+            if ($result['seeded_options'] > 0) {
+                $parts[] = sprintf(__('%d تنظیم پیش‌فرض درون‌ریزی شد', 'erfansanat'), $result['seeded_options']);
+            }
+            $message = implode(' · ', $parts);
+        }
+
+        if (!empty($result['errors'])) {
+            $message .= ($message !== '' ? ' | ' : '') . implode(' | ', $result['errors']);
+        }
+
+        wp_send_json_success([
+            'summary'    => $scan['summary'],
+            'tbody_html' => self::renderThemePagesRowsHtml($scan['items']),
+            'result'     => $result,
+            'message'    => $message,
+        ]);
+    }
+
+    /**
      * AJAX handler: Fix a single Elementor diagnostic item safely with per-item backup.
      */
     public function handleAjaxFixElementorItem(): void {
@@ -2323,6 +2767,69 @@ class ThemeOptions {
                             </tbody>
                         </table>
                     <?php endif; ?>
+                </div>
+            </div>
+        </div>
+
+        <!-- Subpanel 4: Managed Theme Pages Auto-Scanner & Provisioner -->
+        <?php
+        $pagesScan    = self::scanManagedThemePages();
+        $pagesSummary = $pagesScan['summary'];
+        $pendingCount = (int) $pagesSummary['missing'] + (int) $pagesSummary['needs_fix'] + (int) $pagesSummary['trashed'];
+        ?>
+        <div id="panel-more_settings-panel-theme-pages" role="tabpanel" class="es-panel es-subpanel is-hidden" data-subpanel-id="panel-theme-pages">
+            <div class="es-panel__header">
+                <h3 class="es-panel__title"><?php esc_html_e('بررسی و ساخت خودکار برگه‌های قالب', 'erfansanat'); ?></h3>
+                <p class="es-panel__desc"><?php esc_html_e('تمامی برگه‌های تعریف‌شده در قالب (مانند شرایط گارانتی، سوالات متداول، مجوزها، خدمات، استخدام، درباره ما و...) را به‌صورت خودکار بررسی می‌کند و در صورت نبود هر برگه، آن را ساخته، قالب اختصاصی‌اش را متصل و تنظیمات پیش‌فرضش را درون‌ریزی می‌کند.', 'erfansanat'); ?></p>
+            </div>
+            <div class="es-panel__body">
+                <div class="es-pages-summary-grid">
+                    <div class="es-pages-stat">
+                        <span class="es-pages-stat__label"><?php esc_html_e('کل برگه‌های قالب', 'erfansanat'); ?></span>
+                        <strong id="es-pages-stat-total" class="es-pages-stat__val"><?php echo esc_html((string) $pagesSummary['total']); ?></strong>
+                    </div>
+                    <div class="es-pages-stat es-pages-stat--green">
+                        <span class="es-pages-stat__label"><?php esc_html_e('آماده و متصل', 'erfansanat'); ?></span>
+                        <strong id="es-pages-stat-ready" class="es-pages-stat__val"><?php echo esc_html((string) $pagesSummary['ready']); ?></strong>
+                    </div>
+                    <div class="es-pages-stat es-pages-stat--blue">
+                        <span class="es-pages-stat__label"><?php esc_html_e('مفقود (نیاز به ساخت)', 'erfansanat'); ?></span>
+                        <strong id="es-pages-stat-missing" class="es-pages-stat__val"><?php echo esc_html((string) $pagesSummary['missing']); ?></strong>
+                    </div>
+                    <div class="es-pages-stat es-pages-stat--yellow">
+                        <span class="es-pages-stat__label"><?php esc_html_e('نیازمند اتصال یا بازیابی', 'erfansanat'); ?></span>
+                        <strong id="es-pages-stat-pending" class="es-pages-stat__val"><?php echo esc_html((string) ((int) $pagesSummary['needs_fix'] + (int) $pagesSummary['trashed'])); ?></strong>
+                    </div>
+                </div>
+
+                <div class="es-pages-toolbar">
+                    <button type="button" id="es-btn-provision-all-pages" class="button es-tool-btn es-tool-btn--emerald">
+                        <span class="dashicons dashicons-database-import" aria-hidden="true"></span>
+                        <span><?php echo esc_html($pendingCount > 0 ? __('ساخت خودکار برگه‌های مفقود و درون‌ریزی همه', 'erfansanat') : __('بررسی و همگام‌سازی مجدد برگه‌ها', 'erfansanat')); ?></span>
+                    </button>
+                    <button type="button" id="es-btn-rescan-theme-pages" class="button es-tool-btn es-tool-btn--blue">
+                        <span class="dashicons dashicons-search" aria-hidden="true"></span>
+                        <span><?php esc_html_e('اسکن مجدد وضعیت برگه‌ها', 'erfansanat'); ?></span>
+                    </button>
+                </div>
+
+                <div id="es-theme-pages-feedback" class="es-pages-feedback is-hidden" role="status" aria-live="polite"></div>
+
+                <div class="es-pages-table-wrap">
+                    <table class="widefat striped">
+                        <thead>
+                            <tr>
+                                <th><?php esc_html_e('عنوان برگه', 'erfansanat'); ?></th>
+                                <th><?php esc_html_e('آدرس (نامک)', 'erfansanat'); ?></th>
+                                <th><?php esc_html_e('قالب اختصاصی', 'erfansanat'); ?></th>
+                                <th><?php esc_html_e('وضعیت', 'erfansanat'); ?></th>
+                                <th><?php esc_html_e('عملیات', 'erfansanat'); ?></th>
+                            </tr>
+                        </thead>
+                        <tbody id="es-theme-pages-tbody">
+                            <?php echo self::renderThemePagesRowsHtml($pagesScan['items']); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>

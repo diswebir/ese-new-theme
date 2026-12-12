@@ -169,7 +169,7 @@ class MenuSeeder {
         $servicesUrl = function_exists('es_get_page_url') ? es_get_page_url('services') : home_url('/services/');
         $aboutUrl    = function_exists('es_get_page_url') ? es_get_page_url('about') : home_url('/about/');
         $licensesUrl = function_exists('es_get_page_url') ? es_get_page_url('licenses') : home_url('/licenses-and-honors/');
-        $warrantyUrl = function_exists('es_get_page_url') ? es_get_page_url('warranty') : home_url('/warranty/');
+        $warrantyUrl = function_exists('es_get_page_url') ? es_get_page_url('warranty') : home_url('/refund_returns/');
         $faqUrl      = function_exists('es_get_page_url') ? es_get_page_url('faq') : home_url('/faq/');
         $recruitUrl  = function_exists('es_get_page_url') ? es_get_page_url('recruitment') : home_url('/recruitment/');
         $blogUrl     = function_exists('es_get_page_url') ? es_get_page_url('blog') : home_url('/blog/');
@@ -428,7 +428,7 @@ class MenuSeeder {
     protected static function populateTopbarMenu(int $menuId): void {
         $items = [
             ['title' => 'مجوزها و افتخارات', 'url' => function_exists('es_get_page_url') ? es_get_page_url('licenses') : home_url('/licenses-and-honors/')],
-            ['title' => 'گارانتی ۲۴ ماهه', 'url' => function_exists('es_get_page_url') ? es_get_page_url('warranty') : home_url('/warranty/')],
+            ['title' => 'گارانتی ۲۴ ماهه', 'url' => function_exists('es_get_page_url') ? es_get_page_url('warranty') : home_url('/refund_returns/')],
             ['title' => 'استخدام', 'url' => function_exists('es_get_page_url') ? es_get_page_url('recruitment') : home_url('/recruitment/')],
             ['title' => 'پنل کاربری و سفارشات', 'url' => function_exists('es_get_page_url') ? es_get_page_url('myaccount') : home_url('/my-account/')],
         ];

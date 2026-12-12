@@ -3184,3 +3184,128 @@
     min-width: 260px;
     max-width: 360px;
 }
+
+/* ==================================================================
+   Managed Theme Pages Auto-Scanner & Provisioner (More Settings)
+   ================================================================== */
+.es-pages-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.es-pages-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+}
+
+.es-pages-stat--green {
+    border-color: #a7f3d0;
+    background: #ecfdf5;
+}
+
+.es-pages-stat--blue {
+    border-color: #bfdbfe;
+    background: #eff6ff;
+}
+
+.es-pages-stat--yellow {
+    border-color: #fde68a;
+    background: #fffbeb;
+}
+
+.es-pages-stat__label {
+    font-size: 11.5px;
+    color: #475569;
+    font-weight: 600;
+}
+
+.es-pages-stat__val {
+    font-size: 20px;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.es-pages-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.es-pages-feedback {
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 14px;
+}
+
+.es-pages-feedback.is-hidden {
+    display: none;
+}
+
+.es-pages-feedback.is-success {
+    background: #ecfdf5;
+    border: 1px solid #6ee7b7;
+    color: #065f46;
+}
+
+.es-pages-feedback.is-error {
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+    color: #991b1b;
+}
+
+.es-pages-table-wrap {
+    overflow-x: auto;
+}
+
+.es-pages-row-sub {
+    font-size: 11px;
+    color: #64748b;
+    margin-top: 2px;
+}
+
+.es-pages-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.es-pages-badge--green {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.es-pages-badge--blue {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.es-pages-badge--yellow {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.es-pages-badge--red {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.es-pages-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}

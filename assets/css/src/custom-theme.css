@@ -977,6 +977,69 @@ body [data-mobile-drawer-header] [data-mobile-close="true"] {
     flex-shrink: 0;
 }
 
+/* === Recruitment Jobs Auto-Advancing Accordion === */
+[data-recruit-accordion-item="true"] {
+    border-color: rgba(226, 232, 240, 0.85);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+[data-recruit-accordion-item="true"]:hover {
+    border-color: #a7f3d0;
+}
+
+[data-recruit-accordion-item="true"][data-open="true"] {
+    border-color: #6ee7b7;
+    box-shadow: 0 10px 28px -18px rgba(5, 150, 105, 0.35), 0 0 0 1px rgba(167, 243, 208, 0.7);
+}
+
+[data-recruit-accordion-chevron="true"] {
+    border-color: #e2e8f0;
+    background-color: #f8fafc;
+    color: #475569;
+    rotate: none !important;
+    transform: rotate(0deg);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+[data-recruit-accordion-item="true"][data-open="true"] [data-recruit-accordion-chevron="true"] {
+    border-color: #a7f3d0;
+    background-color: #ecfdf5;
+    color: #047857;
+    rotate: none !important;
+    transform: rotate(180deg);
+}
+
+[data-recruit-accordion-panel="true"] {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+
+[data-recruit-accordion-item="true"][data-open="true"] [data-recruit-accordion-panel="true"] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+}
+
+[data-recruit-accordion-panel="true"] > [data-recruit-accordion-panel-inner="true"] {
+    overflow: hidden;
+    min-height: 0;
+}
+
+[data-recruit-accordion-progress-track="true"] {
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+[data-recruit-accordion-item="true"][data-open="true"] [data-recruit-accordion-progress-track="true"] {
+    opacity: 1;
+}
+
+.ese-recruit-form-highlight {
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.32) !important;
+    transition: box-shadow 0.25s ease;
+}
+
 
 
 

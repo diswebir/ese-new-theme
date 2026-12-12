@@ -122,7 +122,9 @@ class AssetManager {
             || is_search()
             || is_page_template('page-templates/contact.php')
             || is_page_template('page-templates/page-contact.php')
-            || is_page_template('page-templates/page-recruitment.php');
+            || is_page_template('page-templates/page-recruitment.php')
+            || is_page_template('page-templates/recruitment.php')
+            || is_page('recruitment');
 
         if ($needsFilters) {
             $filtersJsAsset = $this->resolveAsset('assets/js/live-filters.js');

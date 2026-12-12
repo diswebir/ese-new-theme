@@ -320,6 +320,15 @@ class FormHandler {
      * Handle Recruitment Form AJAX Submission.
      */
     public function handleRecruitmentSubmit(): void {
+        if (!function_exists('is_user_logged_in') || !is_user_logged_in() || (int) get_current_user_id() <= 0) {
+            // @phpstan-ignore function.notFound
+            wp_send_json_error([
+                'message'       => __('برای ارسال رزومه و ثبت درخواست استخدام، ابتدا باید در سایت ثبت‌نام کنید یا وارد حساب کاربری خود شوید.', 'erfansanat'),
+                'auth_required' => true,
+            ], 401);
+            return;
+        }
+
         if (!$this->validateSecurity(false)) {
             wp_send_json_error(['message' => __('اعتبارسنجی امنیتی ناموفق بود. لطفاً صفحه را مجدداً بارگذاری کنید.', 'erfansanat')], 403);
             return;
@@ -419,6 +428,7 @@ class FormHandler {
         }
 
         update_post_meta($postId, '_es_form_type', 'recruitment');
+        update_post_meta($postId, '_es_user_id', (int) get_current_user_id());
         update_post_meta($postId, '_es_name', $name);
         update_post_meta($postId, '_es_phone', $phone);
         update_post_meta($postId, '_es_email', $email);
