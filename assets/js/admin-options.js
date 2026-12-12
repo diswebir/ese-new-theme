@@ -1478,6 +1478,10 @@
         /* ==================================================================
            GitHub Releases Theme Auto-Updater — Check & Token Management
            ================================================================== */
+        function decodeHtmlAmpersands(rawUrl) {
+            return String(rawUrl || '').replace(/&amp;|&#038;|&#38;/gi, '&');
+        }
+
         function renderThemeUpdaterState(summary, message, isError) {
             if (!summary || typeof summary !== 'object') {
                 return;
@@ -1493,6 +1497,9 @@
             var $tokStatus = $('#es-updater-token-status');
             var $tokInput = $('#es-github-token-input');
             var $delTokBtn = $('#es-btn-delete-github-token');
+            var $headerBadge = $('.es-options-header__badge');
+            var $headerPill = $('#es-header-update-pill');
+            var $headerPillLabel = $('#es-header-update-pill-label');
 
             var hasUpdate = Boolean(summary.update_available);
             var hasErr = Boolean(isError || summary.error);
@@ -1518,15 +1525,26 @@
 
             if (summary.current_version) {
                 $('#es-updater-current-ver').text(String(summary.current_version));
+                if ($headerBadge.length) {
+                    $headerBadge.text('نسخه ' + String(summary.current_version) + ' | ESE Core');
+                }
+            }
+            if ($headerPill.length) {
+                if (hasUpdate && summary.latest_version) {
+                    $headerPillLabel.text('نسخه جدید ' + String(summary.latest_version) + ' موجود است');
+                    $headerPill.removeClass('is-hidden');
+                } else {
+                    $headerPill.addClass('is-hidden');
+                }
             }
             $('#es-updater-latest-ver').text(summary.latest_version ? ('v' + String(summary.latest_version)) : '—');
             $('#es-updater-published-at').text(summary.published_fa ? String(summary.published_fa) : '—');
             if (summary.release_url) {
-                $('#es-updater-release-link').attr('href', String(summary.release_url));
+                $('#es-updater-release-link').attr('href', decodeHtmlAmpersands(summary.release_url));
             }
 
             if (hasUpdate && summary.upgrade_url && $upgradeLink.length) {
-                $upgradeLink.attr('href', String(summary.upgrade_url)).removeClass('is-hidden');
+                $upgradeLink.attr('href', decodeHtmlAmpersands(summary.upgrade_url)).removeClass('is-hidden');
                 $upgradeLabel.text('به‌روزرسانی خودکار به نسخه ' + String(summary.latest_version));
             } else if ($upgradeLink.length) {
                 $upgradeLink.addClass('is-hidden');

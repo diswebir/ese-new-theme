@@ -11,6 +11,63 @@ if (!defined('ES_OPTIONS_SCHEMA_VERSION')) {
     define('ES_OPTIONS_SCHEMA_VERSION', '2.0.0');
 }
 
+if (!function_exists('es_read_style_css_version')) {
+    /**
+     * Read the canonical theme Version header directly from `style.css` (immune to PHP OPcache).
+     */
+    function es_read_style_css_version(string $styleCssPath = ''): string {
+        static $cache = [];
+
+        if ($styleCssPath === '') {
+            $styleCssPath = dirname(__DIR__) . '/style.css';
+        }
+        if (isset($cache[$styleCssPath])) {
+            return $cache[$styleCssPath];
+        }
+        if (!is_file($styleCssPath) || !is_readable($styleCssPath)) {
+            return $cache[$styleCssPath] = '';
+        }
+
+        $header = @file_get_contents($styleCssPath, false, null, 0, 1024);
+        if (is_string($header) && preg_match('/^\s*Version:\s*([0-9]+(?:\.[0-9]+)*)/mi', $header, $m)) {
+            return $cache[$styleCssPath] = trim($m[1]);
+        }
+
+        return $cache[$styleCssPath] = '';
+    }
+}
+
+if (!function_exists('es_theme_version')) {
+    /**
+     * Resolve the live active theme version from `style.css` as single source of truth.
+     */
+    function es_theme_version(): string {
+        $themeDir = function_exists('get_template_directory')
+            ? (string) get_template_directory()
+            : (defined('ERFAN_SANAT_DIR') ? (string) ERFAN_SANAT_DIR : dirname(__DIR__));
+
+        if ($themeDir !== '') {
+            $directVer = es_read_style_css_version(rtrim($themeDir, '/\\') . '/style.css');
+            if ($directVer !== '') {
+                return $directVer;
+            }
+        }
+
+        if (function_exists('wp_get_theme')) {
+            $slug  = function_exists('get_template') ? (string) get_template() : 'ese-new-theme';
+            $theme = wp_get_theme($slug);
+            if (is_object($theme) && method_exists($theme, 'get')) {
+                $wpVer = trim((string) $theme->get('Version'));
+                if ($wpVer !== '') {
+                    return $wpVer;
+                }
+            }
+        }
+
+        return defined('ERFAN_SANAT_VERSION') ? (string) ERFAN_SANAT_VERSION : '2.7.8';
+    }
+}
+
 if (!function_exists('es_clear_options_cache')) {
     /**
      * Clear in-memory static cache for theme options.
@@ -636,7 +693,9 @@ if (!function_exists('es_asset_version')) {
                 return $hashes[$filePath] = substr($hash, 0, 10);
             }
         }
-        $fallback = defined('ERFAN_SANAT_VERSION') ? (string) ERFAN_SANAT_VERSION : '2.6.2';
+        $fallback = function_exists('es_theme_version')
+            ? es_theme_version()
+            : (defined('ERFAN_SANAT_VERSION') ? (string) ERFAN_SANAT_VERSION : '2.7.8');
         return $hashes[$filePath] = $fallback;
     }
 }

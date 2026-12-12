@@ -145,9 +145,11 @@ $dateReadMeta = implode(' · ', array_filter([
             <?php if ($showCategory) : ?>
                 <span class="ese-card--3__notch"><?php echo esc_html($catName); ?></span>
             <?php endif; ?>
-            <?php if ($showDate) : ?>
-                <span class="ese-card--3__bottom-tab"><?php echo esc_html($date); ?></span>
-            <?php endif; ?>
+            <?php if ($showDate) :
+                $bottomTabText = $date;
+                $bottomTabDir  = 'rtl';
+                include __DIR__ . '/card-3-bottom-tab.php';
+            endif; ?>
         </div>
         <div class="ese-card--3__body">
             <h3 class="ese-card--3__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></h3>

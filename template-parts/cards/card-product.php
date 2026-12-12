@@ -229,13 +229,11 @@ if ($hidePrices) {
                         <?php echo $renderProdImg(); ?>
                     </div>
                     <span class="ese-card--3__notch"><?php echo esc_html($prodStatusLabel); ?></span>
-                    <?php if ($cardShowIp || $cardShowSku) : ?>
-                        <span class="ese-card--3__bottom-tab" dir="ltr">
-                            <svg viewBox="0 0 28 22" preserveAspectRatio="none" aria-hidden="true" class="ese-card--3__bottom-fillet ese-card--3__bottom-fillet--left"><path fill="#ffffff" d="M 28 0 C 14.56 0, 13.44 22, 0 22 L 28 22 Z"></path></svg>
-                            <svg viewBox="0 0 28 22" preserveAspectRatio="none" aria-hidden="true" class="ese-card--3__bottom-fillet ese-card--3__bottom-fillet--right"><path fill="#ffffff" d="M 0 0 C 13.44 0, 14.56 22, 28 22 L 0 22 Z"></path></svg>
-                            <span><?php echo esc_html(trim(($cardShowIp ? $cleanIp : '') . ($cardShowIp && $cardShowSku ? ' · ' : '') . ($cardShowSku ? $sku : ''))); ?></span>
-                        </span>
-                    <?php endif; ?>
+                    <?php if ($cardShowIp || $cardShowSku) :
+                        $bottomTabText = trim(($cardShowIp ? $cleanIp : '') . ($cardShowIp && $cardShowSku ? ' · ' : '') . ($cardShowSku ? $sku : ''));
+                        $bottomTabDir  = 'ltr';
+                        include __DIR__ . '/card-3-bottom-tab.php';
+                    endif; ?>
                 </div>
                 <div class="ese-card--3__body">
                     <<?php echo $prodHeadingTag; ?> class="ese-card--3__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></<?php echo $prodHeadingTag; ?>>

@@ -477,6 +477,31 @@ class ThemeOptions {
     }
 
     /**
+     * Purge external full-page & object caches (WP Rocket, LiteSpeed, W3TC, WP Super Cache, etc.)
+     * after Theme Options are saved, reset, or imported so frontend pages reflect changes immediately.
+     */
+    private static function purgeExternalPageCaches(): void {
+        if (function_exists('rocket_clean_domain')) {
+            rocket_clean_domain();
+        }
+        if (function_exists('do_action')) {
+            do_action('litespeed_purge_all');
+        }
+        if (function_exists('w3tc_flush_all')) {
+            w3tc_flush_all();
+        }
+        if (function_exists('wp_cache_clear_cache')) {
+            wp_cache_clear_cache();
+        }
+        if (function_exists('wpfc_clear_all_cache')) {
+            wpfc_clear_all_cache(true);
+        }
+        if (function_exists('wp_cache_flush')) {
+            wp_cache_flush();
+        }
+    }
+
+    /**
      * Output custom CSS and header scripts in wp_head.
      */
     public function outputHeadScriptsAndCss(): void {
@@ -585,9 +610,11 @@ class ThemeOptions {
 
         wp_enqueue_style('dashicons');
 
+        $themeVerFallback = function_exists('es_theme_version') ? es_theme_version() : ERFAN_SANAT_VERSION;
+
         $cssRel  = 'assets/css/admin-options.css';
         $cssFile = get_theme_file_path($cssRel);
-        $cssVer  = file_exists($cssFile) ? (string) filemtime($cssFile) : ERFAN_SANAT_VERSION;
+        $cssVer  = file_exists($cssFile) ? (string) filemtime($cssFile) : $themeVerFallback;
         wp_enqueue_style(
             'es-admin-options',
             get_theme_file_uri($cssRel),
@@ -600,7 +627,7 @@ class ThemeOptions {
 
         $jsRel  = 'assets/js/admin-options.js';
         $jsFile = get_theme_file_path($jsRel);
-        $jsVer  = file_exists($jsFile) ? (string) filemtime($jsFile) : ERFAN_SANAT_VERSION;
+        $jsVer  = file_exists($jsFile) ? (string) filemtime($jsFile) : $themeVerFallback;
         wp_enqueue_script(
             'es-admin-options',
             get_theme_file_uri($jsRel),
@@ -868,6 +895,7 @@ class ThemeOptions {
         if (function_exists('es_clear_options_cache')) {
             es_clear_options_cache();
         }
+        self::purgeExternalPageCaches();
 
         return $merged;
     }
@@ -979,6 +1007,7 @@ class ThemeOptions {
         if (function_exists('es_clear_options_cache')) {
             es_clear_options_cache();
         }
+        self::purgeExternalPageCaches();
 
         wp_send_json_success([
             'message' => __('تمام تنظیمات به مقادیر پیش‌فرض کارخانه بازنشانی شد.', 'erfansanat'),
@@ -1062,6 +1091,7 @@ class ThemeOptions {
         if (function_exists('es_clear_options_cache')) {
             es_clear_options_cache();
         }
+        self::purgeExternalPageCaches();
 
         wp_send_json_success([
             'message' => sprintf(__('%d تنظیم با موفقیت درون‌ریزی و ذخیره شد.', 'erfansanat'), count($sanitized)),
@@ -2196,21 +2226,21 @@ class ThemeOptions {
                         </div>
                         <div>
                             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                                <h1><?php esc_html_e('پیشخوان مدیریت و تنظیمات قالب عرفان صنعت', 'erfansanat'); ?></h1>
-                                <span class="es-options-header__badge"><?php echo esc_html(sprintf(__('نسخه %s | ESE Core', 'erfansanat'), defined('ERFAN_SANAT_VERSION') ? ERFAN_SANAT_VERSION : '')); ?></span>
                                 <?php
-                                $cachedUpd = get_transient(\ErfanSanat\Theme\Core\ThemeUpdater::CACHE_TRANSIENT);
-                                $cachedVer = (is_array($cachedUpd) && !empty($cachedUpd['ok']) && !empty($cachedUpd['release']['version']))
-                                    ? (string) $cachedUpd['release']['version']
-                                    : '';
-                                $curVer = defined('ERFAN_SANAT_VERSION') ? (string) ERFAN_SANAT_VERSION : '';
-                                if ($cachedVer !== '' && $curVer !== '' && version_compare($cachedVer, $curVer, '>')) :
+                                $curVer        = function_exists('es_theme_version') ? es_theme_version() : (defined('ERFAN_SANAT_VERSION') ? (string) ERFAN_SANAT_VERSION : '');
+                                $cachedVer     = \ErfanSanat\Theme\Core\ThemeUpdater::getCachedLatestVersion();
+                                $hasCachedUpd  = ($cachedVer !== '' && $curVer !== '' && version_compare($cachedVer, $curVer, '>'));
                                 ?>
-                                    <a href="<?php echo esc_url(admin_url('admin.php?page=es-options&tab=more_settings#es-theme-updater')); ?>" class="es-header-update-pill">
-                                        <span class="dashicons dashicons-update" aria-hidden="true"></span>
-                                        <span><?php echo esc_html(sprintf(__('نسخه جدید %s موجود است', 'erfansanat'), $cachedVer)); ?></span>
-                                    </a>
-                                <?php endif; ?>
+                                <h1><?php esc_html_e('پیشخوان مدیریت و تنظیمات قالب عرفان صنعت', 'erfansanat'); ?></h1>
+                                <span class="es-options-header__badge"><?php echo esc_html(sprintf(__('نسخه %s | ESE Core', 'erfansanat'), $curVer)); ?></span>
+                                <a
+                                    id="es-header-update-pill"
+                                    href="<?php echo esc_url(admin_url('admin.php?page=es-options&tab=more_settings#es-theme-updater')); ?>"
+                                    class="es-header-update-pill <?php echo $hasCachedUpd ? '' : 'is-hidden'; ?>"
+                                >
+                                    <span class="dashicons dashicons-update" aria-hidden="true"></span>
+                                    <span id="es-header-update-pill-label"><?php echo esc_html(sprintf(__('نسخه جدید %s موجود است', 'erfansanat'), $cachedVer)); ?></span>
+                                </a>
                             </div>
                             <div class="es-options-header__tagline"><?php esc_html_e('سیستم جامع کنترل و ویرایش داینامیک تمامی تنظیمات، سکشن‌ها و عناصر وب‌سایت', 'erfansanat'); ?></div>
                         </div>
@@ -2522,7 +2552,10 @@ class ThemeOptions {
                             </div>
                         </div>
                         <p class="es-tool-card__desc">
-                            <?php echo esc_html(sprintf(__('تمامی مقادیر، رنگ‌ها، سکشن‌ها و کدهای سفارشی این پیشخوان به تنظیمات اولیه و استاندارد نسخه %s قالب عرفان صنعت بازگردانده می‌شوند. این عملیات برگشت‌پذیر نیست.', 'erfansanat'), defined('ERFAN_SANAT_VERSION') ? ERFAN_SANAT_VERSION : '')); ?>
+                            <?php
+                            $liveThemeVer = function_exists('es_theme_version') ? es_theme_version() : (defined('ERFAN_SANAT_VERSION') ? ERFAN_SANAT_VERSION : '');
+                            echo esc_html(sprintf(__('تمامی مقادیر، رنگ‌ها، سکشن‌ها و کدهای سفارشی این پیشخوان به تنظیمات اولیه و استاندارد نسخه %s قالب عرفان صنعت بازگردانده می‌شوند. این عملیات برگشت‌پذیر نیست.', 'erfansanat'), $liveThemeVer));
+                            ?>
                         </p>
                         <div class="es-tool-card__action">
                             <button type="button" class="button es-tool-btn es-tool-btn--danger es-btn-reset-trigger">
@@ -2540,13 +2573,13 @@ class ThemeOptions {
                             </div>
                             <div>
                                 <h4 class="es-tool-card__title"><?php esc_html_e('اطلاعات محیط فنی و سیستم', 'erfansanat'); ?></h4>
-                                <span class="es-tool-card__badge es-tool-card__badge--slate"><?php echo esc_html('ESE Core v' . (defined('ERFAN_SANAT_VERSION') ? ERFAN_SANAT_VERSION : '')); ?></span>
+                                <span class="es-tool-card__badge es-tool-card__badge--slate"><?php echo esc_html('ESE Core v' . $liveThemeVer); ?></span>
                             </div>
                         </div>
                         <div class="es-sys-info-list">
                             <div class="es-sys-info-item">
                                 <span class="es-sys-info-item__label"><?php esc_html_e('نسخه قالب:', 'erfansanat'); ?></span>
-                                <span class="es-sys-info-item__val"><?php echo esc_html(sprintf(__('نسخه %s (ESE Core)', 'erfansanat'), defined('ERFAN_SANAT_VERSION') ? ERFAN_SANAT_VERSION : '')); ?></span>
+                                <span class="es-sys-info-item__val"><?php echo esc_html(sprintf(__('نسخه %s (ESE Core)', 'erfansanat'), $liveThemeVer)); ?></span>
                             </div>
                             <div class="es-sys-info-item">
                                 <span class="es-sys-info-item__label"><?php esc_html_e('نسخه وردپرس:', 'erfansanat'); ?></span>

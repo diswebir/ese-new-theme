@@ -171,7 +171,11 @@ $renderProjImg = static function (string $extraClass = '') use ($thumbId, $imgUr
                 <?php echo $renderProjImg(); ?>
             </div>
             <span class="ese-card--3__notch"><?php echo esc_html($city); ?></span>
-            <span class="ese-card--3__bottom-tab"><?php echo esc_html($dateLabel); ?></span>
+            <?php
+            $bottomTabText = $dateLabel;
+            $bottomTabDir  = 'rtl';
+            include __DIR__ . '/card-3-bottom-tab.php';
+            ?>
         </div>
         <div class="ese-card--3__body">
             <<?php echo $projHeadingTag; ?> class="ese-card--3__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></<?php echo $projHeadingTag; ?>>

@@ -298,6 +298,14 @@ class MultiStyleCardsSystemTest {
                 $ok = false;
                 break;
             }
+            if (
+                $slug === 'card-3'
+                && (strpos($html, 'ese-card--3__bottom-fillet--left') === false
+                    || strpos($html, 'ese-card--3__bottom-fillet--right') === false)
+            ) {
+                $ok = false;
+                break;
+            }
         }
 
         $this->assert(

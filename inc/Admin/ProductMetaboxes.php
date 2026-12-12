@@ -117,7 +117,7 @@ class ProductMetaboxes {
 
         wp_enqueue_media();
 
-        $fallback = defined('ERFAN_SANAT_VERSION') ? ERFAN_SANAT_VERSION : '2.6.3';
+        $fallback = function_exists('es_theme_version') ? es_theme_version() : (defined('ERFAN_SANAT_VERSION') ? ERFAN_SANAT_VERSION : '2.7.8');
 
         // Reuse the theme's canonical Vazirmatn declarations (same handle as AssetManager::enqueueFrontAssets).
         $fontsRel  = 'assets/css/fonts.css';

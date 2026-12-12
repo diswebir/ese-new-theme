@@ -88,6 +88,19 @@ if (!function_exists('is_admin')) {
         return true;
     }
 }
+if (!function_exists('self_admin_url')) {
+    function self_admin_url(string $path = ''): string {
+        return 'https://new.erfansanat.com/wp-admin/' . ltrim($path, '/');
+    }
+}
+if (!function_exists('wp_nonce_url')) {
+    function wp_nonce_url(string $actionurl, $action = -1, string $name = '_wpnonce'): string {
+        // Mirrors WordPress Core wp_nonce_url() which escapes '&' into '&amp;' via esc_html()
+        $clean = str_replace('&amp;', '&', $actionurl);
+        $sep   = str_contains($clean, '?') ? '&' : '?';
+        return htmlspecialchars($clean . $sep . $name . '=4e628ca7e4', ENT_QUOTES, 'UTF-8');
+    }
+}
 if (!class_exists('WP_Error')) {
     class WP_Error {
         public string $code;
@@ -224,6 +237,27 @@ $themeOptionsPhp = file_get_contents($themeRoot . '/inc/Admin/ThemeOptions.php')
 assertTrue(str_contains($themeOptionsPhp, 'wp_ajax_es_check_theme_update'), 'ThemeOptions.php must register wp_ajax_es_check_theme_update');
 assertTrue(str_contains($themeOptionsPhp, 'wp_ajax_es_save_github_update_token'), 'ThemeOptions.php must register wp_ajax_es_save_github_update_token');
 assertTrue(str_contains($themeOptionsPhp, 'es-theme-updater'), 'ThemeOptions.php must render #es-theme-updater card');
+
+// 8. Regression: upgrade_url must NEVER contain HTML-encoded '&amp;' entities (prevents broken update.php GET params)
+set_transient(\ErfanSanat\Theme\Core\ThemeUpdater::CACHE_TRANSIENT, [
+    'ok'          => true,
+    'release'     => array_merge($parsedPrivate, ['version' => '99.0.0']),
+    'error'       => '',
+    'status_code' => 200,
+    'checked_at'  => time(),
+]);
+$statusSummary = \ErfanSanat\Theme\Core\ThemeUpdater::getStatusSummary(false);
+assertTrue($statusSummary['update_available'] === true, 'Status summary must detect newer cached release 99.0.0');
+assertTrue($statusSummary['upgrade_url'] !== '', 'Status summary must generate upgrade_url');
+assertTrue(!str_contains($statusSummary['upgrade_url'], '&amp;'), 'upgrade_url must NOT contain HTML-encoded &amp;');
+assertTrue(str_contains($statusSummary['upgrade_url'], 'action=upgrade-theme&theme=ese-new-theme&_wpnonce='), 'upgrade_url must contain raw unescaped query separators');
+
+// 9. Regression: filterReadUpdateThemesTransient populates response even when update_themes transient was false/missing
+$updaterInstance = new \ErfanSanat\Theme\Core\ThemeUpdater();
+$synthesized     = $updaterInstance->filterReadUpdateThemesTransient(false);
+assertTrue(is_object($synthesized) && isset($synthesized->response['ese-new-theme']), 'Read filter must synthesize transient response for Theme_Upgrader when transient is missing');
+assertTrue(!isset($synthesized->last_checked), 'Synthesized read transient must not set last_checked so WP core schedule remains intact');
+\ErfanSanat\Theme\Core\ThemeUpdater::clearCache();
 
 if (!empty($failures)) {
     fwrite(STDERR, "ThemeUpdaterTest FAILED (" . count($failures) . " failure(s)):\n");

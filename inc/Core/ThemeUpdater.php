@@ -57,6 +57,7 @@ class ThemeUpdater {
         }
 
         add_filter('pre_set_site_transient_update_themes', [$this, 'filterUpdateThemesTransient'], 20);
+        add_filter('site_transient_update_themes', [$this, 'filterReadUpdateThemesTransient'], 20);
         add_filter('upgrader_pre_download', [$this, 'handlePrivatePackageDownload'], 10, 3);
         add_filter('upgrader_source_selection', [$this, 'normalizeSourceDirectory'], 10, 4);
         add_action('upgrader_process_complete', [$this, 'handleUpgradeComplete'], 10, 2);
@@ -129,6 +130,17 @@ class ThemeUpdater {
      */
     public static function clearCache(): void {
         self::deleteThemeTransient(self::CACHE_TRANSIENT);
+    }
+
+    /**
+     * Return cached latest GitHub release version without triggering outbound HTTP requests.
+     */
+    public static function getCachedLatestVersion(): string {
+        $cached = self::getThemeTransient(self::CACHE_TRANSIENT);
+        if (is_array($cached) && !empty($cached['ok']) && isset($cached['release']) && is_array($cached['release'])) {
+            return trim((string) ($cached['release']['version'] ?? ''));
+        }
+        return '';
     }
 
     /**
@@ -437,21 +449,27 @@ class ThemeUpdater {
     }
 
     /**
-     * Inject update entry into WordPress's native `update_themes` site transient.
+     * Inject update entry into WordPress's native `update_themes` site transient on write.
      *
      * @param mixed $transient
      * @return mixed
      */
     public function filterUpdateThemesTransient(mixed $transient): mixed {
-        if (!is_object($transient) || empty($transient->checked) || !is_array($transient->checked)) {
+        if (!is_object($transient)) {
             return $transient;
         }
 
+        $checkedMap     = (isset($transient->checked) && is_array($transient->checked)) ? $transient->checked : [];
         $stylesheet     = self::getActiveThemeSlug();
-        $currentVersion = self::getCurrentThemeVersion($transient->checked, $stylesheet);
+        $currentVersion = self::getCurrentThemeVersion($checkedMap, $stylesheet);
         if ($currentVersion === '') {
             return $transient;
         }
+
+        if (!isset($transient->checked) || !is_array($transient->checked)) {
+            $transient->checked = [];
+        }
+        $transient->checked[$stylesheet] = $currentVersion;
 
         $check = self::getLatestRelease(false);
         if (!$check['ok'] || empty($check['release'])) {
@@ -459,6 +477,51 @@ class ThemeUpdater {
         }
 
         return self::applyReleaseToTransient($transient, $check['release'], $currentVersion, $stylesheet);
+    }
+
+    /**
+     * Ensure `get_site_transient('update_themes')` always exposes our cached GitHub release entry
+     * even on hosts where outbound calls to `api.wordpress.org` time out or have not completed yet.
+     *
+     * @param mixed $transient
+     * @return mixed
+     */
+    public function filterReadUpdateThemesTransient(mixed $transient): mixed {
+        $stylesheet     = self::getActiveThemeSlug();
+        $checkedMap     = (is_object($transient) && isset($transient->checked) && is_array($transient->checked))
+            ? $transient->checked
+            : [];
+        $currentVersion = self::getCurrentThemeVersion($checkedMap, $stylesheet);
+        if ($currentVersion === '') {
+            return $transient;
+        }
+
+        $check = self::getLatestRelease(false);
+        if ((!$check['ok'] || empty($check['release'])) && self::isDirectThemeUpgradeRequest($stylesheet)) {
+            $check = self::getLatestRelease(true);
+        }
+        if (!$check['ok'] || empty($check['release'])) {
+            return $transient;
+        }
+
+        if (!is_object($transient)) {
+            // Do not synthesize `last_checked` here so wp_update_themes() still checks other themes on schedule.
+            $transient            = new \stdClass();
+            $transient->checked   = [$stylesheet => $currentVersion];
+            $transient->response  = [];
+            $transient->no_update = [];
+        }
+
+        return self::applyReleaseToTransient($transient, $check['release'], $currentVersion, $stylesheet);
+    }
+
+    /**
+     * Detect whether the current admin request is executing `update.php?action=upgrade-theme` for this theme.
+     */
+    private static function isDirectThemeUpgradeRequest(string $slug): bool {
+        $action = isset($_GET['action']) && is_string($_GET['action']) ? trim($_GET['action']) : '';
+        $theme  = isset($_GET['theme']) && is_string($_GET['theme']) ? trim($_GET['theme']) : '';
+        return $action === 'upgrade-theme' && $theme === $slug;
     }
 
     /**
@@ -640,6 +703,51 @@ class ThemeUpdater {
         }
         if (in_array(self::getActiveThemeSlug(), $themes, true)) {
             self::clearCache();
+            if (function_exists('wp_clean_themes_cache')) {
+                wp_clean_themes_cache(true);
+            }
+            self::flushThemeOpcache();
+        }
+    }
+
+    /**
+     * Invalidate PHP OPcache for all PHP files inside the active theme directory after upgrade
+     * so shared/cPanel/LiteSpeed hosts never serve stale constants or classes from previous versions.
+     */
+    private static function flushThemeOpcache(): void {
+        $canWpInvalidate = function_exists('wp_opcache_invalidate');
+        $canRawInvalidate = function_exists('opcache_invalidate');
+        if (!$canWpInvalidate && !$canRawInvalidate) {
+            return;
+        }
+
+        $themeDir = function_exists('get_template_directory')
+            ? (string) get_template_directory()
+            : (defined('ERFAN_SANAT_DIR') ? (string) constant('ERFAN_SANAT_DIR') : '');
+        if ($themeDir === '' || !is_dir($themeDir)) {
+            return;
+        }
+
+        try {
+            $iterator = new \RecursiveIteratorIterator(
+                new \RecursiveDirectoryIterator($themeDir, \FilesystemIterator::SKIP_DOTS)
+            );
+            foreach ($iterator as $fileInfo) {
+                if (!$fileInfo instanceof \SplFileInfo || !$fileInfo->isFile()) {
+                    continue;
+                }
+                if (strtolower($fileInfo->getExtension()) !== 'php') {
+                    continue;
+                }
+                $path = $fileInfo->getPathname();
+                if ($canWpInvalidate) {
+                    @wp_opcache_invalidate($path, true);
+                } elseif ($canRawInvalidate) {
+                    @opcache_invalidate($path, true);
+                }
+            }
+        } catch (\Throwable) {
+            // Safe no-op on restricted filesystems.
         }
     }
 
@@ -671,11 +779,8 @@ class ThemeUpdater {
         $currentVersion = self::getCurrentThemeVersion([], $slug);
         $check          = self::getLatestRelease($forceRefresh);
 
-        if ($forceRefresh && function_exists('delete_site_transient')) {
-            delete_site_transient('update_themes');
-            if (function_exists('wp_update_themes')) {
-                wp_update_themes();
-            }
+        if ($check['ok'] && is_array($check['release']) && $currentVersion !== '') {
+            self::syncWordPressUpdateTransient($check['release'], $currentVersion, $slug);
         }
 
         $release         = $check['release'];
@@ -695,7 +800,14 @@ class ThemeUpdater {
                     $rawUpgradeUrl = '';
                 }
                 if ($rawUpgradeUrl !== '') {
-                    $upgradeUrl = (string) wp_nonce_url($rawUpgradeUrl, 'upgrade-theme_' . $slug);
+                    // Decode HTML entities (`&amp;` / `&#038;`) added by wp_nonce_url() so JSON/JS
+                    // consumers never navigate to `?action=upgrade-theme&amp;theme=...` while HTML
+                    // attributes continue escaping safely via esc_url().
+                    $upgradeUrl = html_entity_decode(
+                        (string) wp_nonce_url($rawUpgradeUrl, 'upgrade-theme_' . $slug),
+                        ENT_QUOTES,
+                        'UTF-8'
+                    );
                 }
             }
         }
@@ -937,12 +1049,45 @@ class ThemeUpdater {
     }
 
     /**
+     * Synchronize the verified GitHub release directly into WordPress's `update_themes` site transient
+     * without blocking on `api.wordpress.org` during AJAX update checks.
+     *
+     * @param array<string, string> $release
+     */
+    private static function syncWordPressUpdateTransient(array $release, string $currentVersion, string $slug): void {
+        if (!function_exists('get_site_transient') || !function_exists('set_site_transient')) {
+            return;
+        }
+
+        $wpTransient = get_site_transient('update_themes');
+        if (!is_object($wpTransient)) {
+            $wpTransient               = new \stdClass();
+            $wpTransient->last_checked = time();
+            $wpTransient->checked      = [];
+            $wpTransient->response     = [];
+            $wpTransient->no_update    = [];
+        }
+        if (!isset($wpTransient->checked) || !is_array($wpTransient->checked)) {
+            $wpTransient->checked = [];
+        }
+        $wpTransient->checked[$slug] = $currentVersion;
+        if (!isset($wpTransient->last_checked)) {
+            $wpTransient->last_checked = time();
+        }
+
+        $updated = self::applyReleaseToTransient($wpTransient, $release, $currentVersion, $slug);
+        set_site_transient('update_themes', $updated);
+    }
+
+    /**
      * Build standard GitHub REST API headers.
      *
      * @return array<string, string>
      */
     private static function buildApiHeaders(string $token, string $accept): array {
-        $ver     = defined('ERFAN_SANAT_VERSION') ? (string) ERFAN_SANAT_VERSION : '2.6.6';
+        $ver = function_exists('es_theme_version')
+            ? es_theme_version()
+            : (defined('ERFAN_SANAT_VERSION') ? (string) ERFAN_SANAT_VERSION : '2.7.8');
         $headers = [
             'Accept'               => $accept,
             'User-Agent'           => 'ErfanSanat-Theme/' . $ver,
@@ -1053,6 +1198,17 @@ class ThemeUpdater {
             $checkedVer = trim($checkedMap[$slug]);
             if ($checkedVer !== '') {
                 return $checkedVer;
+            }
+        }
+        if (function_exists('es_read_style_css_version')) {
+            $themeDir = function_exists('get_template_directory')
+                ? (string) get_template_directory()
+                : (defined('ERFAN_SANAT_DIR') ? (string) constant('ERFAN_SANAT_DIR') : '');
+            if ($themeDir !== '') {
+                $directVer = es_read_style_css_version($themeDir . '/style.css');
+                if ($directVer !== '') {
+                    return $directVer;
+                }
             }
         }
         if (function_exists('wp_get_theme')) {

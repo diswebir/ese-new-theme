@@ -1802,6 +1802,7 @@ class OptionsSchema {
                             'blog_archive_card_style'   => [
                                 'type'    => 'select',
                                 'label'   => self::t('سبک کارت مقاله در آرشیو وبلاگ و دسته‌بندی‌ها'),
+                                'desc'    => self::t('در صورت انتخاب هر سبکی غیر از «ارث‌بری»، بر «سبک پیش‌فرض کارت مقاله (سراسری)» اولویت دارد.'),
                                 'default' => 'inherit',
                                 'choices' => self::getCardStyleChoices('post', true),
                                 'width'   => 'half',

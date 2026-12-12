@@ -120,11 +120,18 @@ class Theme {
      * Define core theme constants.
      */
     protected function defineConstants(): void {
-        if (!defined('ERFAN_SANAT_VERSION')) {
-            define('ERFAN_SANAT_VERSION', '2.7.7');
-        }
         if (!defined('ERFAN_SANAT_DIR')) {
             define('ERFAN_SANAT_DIR', get_template_directory());
+        }
+        if (!defined('ERFAN_SANAT_VERSION')) {
+            $liveStyleVersion = function_exists('es_read_style_css_version')
+                ? es_read_style_css_version(ERFAN_SANAT_DIR . '/style.css')
+                : '';
+            if ($liveStyleVersion !== '') {
+                define('ERFAN_SANAT_VERSION', $liveStyleVersion);
+            } else {
+                define('ERFAN_SANAT_VERSION', '2.7.8');
+            }
         }
         if (!defined('ERFAN_SANAT_URI')) {
             define('ERFAN_SANAT_URI', get_template_directory_uri());

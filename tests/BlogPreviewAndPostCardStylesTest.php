@@ -374,6 +374,14 @@ class BlogPreviewAndPostCardStylesTest {
                 $ok = false;
                 break;
             }
+            if (
+                $slug === 'card-3'
+                && (!str_contains($html, 'ese-card--3__bottom-fillet--left')
+                    || !str_contains($html, 'ese-card--3__bottom-fillet--right'))
+            ) {
+                $ok = false;
+                break;
+            }
         }
 
         $this->assert(
@@ -596,13 +604,23 @@ class BlogPreviewAndPostCardStylesTest {
             && str_contains($css, '.ese-blog-card--featured.card-light')
             && str_contains($css, '.ese-blog-layout--masonry .ese-blog-item:nth-child(3n+2) .card-light')
             && str_contains($css, '.ese-blog-layout--masonry .ese-blog-item:nth-child(3n+2) .ese-card--6__media')
+            && str_contains($css, '.ese-blog-layout--masonry .ese-blog-item:nth-child(3n+2) .ese-card--3__media')
+            && str_contains($css, '.ese-blog-layout--magazine .ese-blog-card--featured.ese-card--3')
             && str_contains($css, 'padding-top: 0.35rem;')
             && str_contains($js, 'var atStart = Math.abs(track.scrollLeft) <= 8;');
+
+        $indexPhp       = file_get_contents($themeDir . '/index.php') ?: '';
+        $themeOptionsPhp = file_get_contents($themeDir . '/inc/Admin/ThemeOptions.php') ?: '';
+        $ok = $ok
+            && str_contains($indexPhp, 'blog_archive_layout')
+            && str_contains($indexPhp, 'es_blog_layout_classes')
+            && str_contains($themeOptionsPhp, 'rocket_clean_domain')
+            && str_contains($themeOptionsPhp, 'purgeExternalPageCaches');
 
         $this->assert(
             $ok,
             'BPC-10',
-            'CSS fixes magazine featured proportions, masonry height variance, carousel hover padding, and JS wraps prev from start'
+            'CSS fixes magazine/masonry across all card styles, index.php wires archive layout, and ThemeOptions purges external page caches on save'
         );
     }
 }

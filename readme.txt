@@ -4,7 +4,7 @@ Tags: rtl-language-support, custom-colors, custom-menu, featured-images, threade
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 2.7.7
+Stable tag: 2.7.8
 License: GNU General Public License v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,12 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 پوسته از هندلر اختصاصی AJAX (CartHandler) همراه با فیلتر woocommerce_add_to_cart_fragments استفاده می‌کند تا تغییرات سبد خرید، مودال و نشان‌ها را بدون نیاز به رفرش صفحه به‌روزرسانی کند.
 
 == Changelog ==
+
+= 2.7.8 =
+* تکمیل هندسه S-curve در تب پایینی کارت سبک ۳ برای مقالات و پروژه‌ها (هم‌تراز با کارت محصولات)، رفع تاری زیرپیکسلی و تراز امن باله‌ها.
+* رفع باگ HTML-encoding لینک به‌روزرسانی خودکار قالب (`&amp;` در `upgrade_url`) در پنل تنظیمات قالب و همگام‌سازی مستقیم ترنزینت `update_themes` بدون وابستگی مسدودکننده به `api.wordpress.org`.
+* پاک‌سازی خودکار کش‌های WP Rocket / LiteSpeed / Object Cache هنگام ذخیره تنظیمات قالب، تکمیل استایل چیدمان‌های `masonry` و `magazine` برای تمامی ۷ سبک کارت مقاله در آرشیو وبلاگ، و اتصال `index.php` به چیدمان آرشیو وبلاگ.
+* یکپارچه‌سازی نسخه پویا از روی `style.css` (`es_theme_version`) به همراه پاک‌سازی خودکار PHP OPcache پس از ارتقای قالب و به‌روزرسانی کاور رسمی `screenshot.png`.
 
 = 2.6.4 =
 * تکمیل ممیزی جامع ۱۳۶ موردی UI، ادمین، سئو و دسترس‌پذیری (`uibugs.md`): تفکیک CSS اختصاصی فروشگاه از اجزای مشترک (`theme-components.min.css`)، افزودن فرم فیلتر GET قابل‌خزش در فروشگاه و فرم جستجو در ۴۰۴، بهینه‌سازی `defer` روی jQuery و تولید نسخه‌های چندسایزه WebP هیرو با همگام‌سازی `imagesrcset`.

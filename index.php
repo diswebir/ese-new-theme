@@ -71,14 +71,29 @@ if (!function_exists('es_elementor_do_location') || !es_elementor_do_location($e
                 </header>
 
                 <h2 class="sr-only"><?php esc_html_e('فهرست مطالب', 'erfansanat'); ?></h2>
-                <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                <?php
+                $indexPostStyle    = function_exists('es_resolve_card_style')
+                    ? es_resolve_card_style('blog_archive_card_style', 'post_card_style', 'classic')
+                    : 'classic';
+                $indexBlogLayout   = function_exists('es_opt') ? (string) es_opt('blog_archive_layout', 'grid') : 'grid';
+                $indexBlogCols     = function_exists('es_opt') ? (int) es_opt('blog_archive_columns', 3) : 3;
+                $indexLayoutClasses = function_exists('es_blog_layout_classes')
+                    ? es_blog_layout_classes($indexBlogLayout, $indexBlogCols, 'archive')
+                    : 'ese-blog-layout ese-blog-layout--grid ese-blog-cols-3';
+                ?>
+                <div class="<?php echo esc_attr($indexLayoutClasses); ?>">
                     <?php
-                    $indexPostStyle = function_exists('es_resolve_card_style')
-                        ? es_resolve_card_style('blog_archive_card_style', 'post_card_style', 'classic')
-                        : 'classic';
+                    $postIdx = 0;
                     while (have_posts()) :
                         the_post();
-                        get_template_part('template-parts/cards/card-post', null, ['style' => $indexPostStyle]);
+                        $isFeatured = ($indexBlogLayout === 'magazine' && $postIdx === 0);
+                        echo '<div class="ese-blog-item' . ($isFeatured ? ' ese-blog-item--featured' : '') . '">';
+                        get_template_part('template-parts/cards/card-post', null, [
+                            'style'    => $indexPostStyle,
+                            'featured' => $isFeatured,
+                        ]);
+                        echo '</div>';
+                        $postIdx++;
                     endwhile;
                     ?>
                 </div>

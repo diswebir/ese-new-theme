@@ -2,6 +2,13 @@
 
 تمامی تغییرات مهم و نسخه‌های منتشرشده قالب اختصاصی `ese-new-theme` در این فایل مستند می‌شوند.
 
+## [2.7.8] - 2026-12-12 (رفع خطای لینک آپدیت خودکار قالب، پاک‌سازی خودکار کش وبلاگ، اصلاح چیدمان‌های ماسونری/مجله‌ای و کاور رسمی)
+
+- **تکمیل هندسه S-curve در تب پایینی کارت سبک ۳ (`template-parts/cards/card-3-bottom-tab.php`, `card-post.php`, `card-project.php`, `card-product.php`, `cards-blog.css`, `theme-components.css`):** استخراج پارشال مشترک S-curve و افزودن باله‌های منحنی Cubic Bezier به کارت‌های مقالات و پروژه‌ها در سبک ۳ (هم‌تراز با کارت محصولات)، حذف تاری زیرپیکسلی ناشی از `translateX(-50%)`، و اعمال محدودیت عرض امن (`max-width: calc(100% - 88px)`) تا باله‌های S-curve روی موبایل با لبه‌های گرد کارت تداخل نکنند.
+- **پاک‌سازی خودکار کش و رفع باگ چیدمان و سبک کارت وبلاگ (`inc/Admin/ThemeOptions.php`, `inc/Admin/OptionsSchema.php`, `index.php`, `assets/css/cards-blog.css`, `assets/css/theme-components.css`):** افزودن `purgeExternalPageCaches()` هنگام ذخیره، بازنشانی و درون‌ریزی تنظیمات قالب برای پاک‌سازی خودکار کش WP Rocket (`rocket_clean_domain`)، LiteSpeed و Object Cache؛ تکمیل استایل چیدمان‌های `masonry` و `magazine` برای تمامی ۷ سبک کارت مقاله (`classic`، `card-1`، `card-2`، `card-3`، `card-6`، `card-9`، `card-10`) در حالت‌های ۲، ۳ و ۴ ستونه؛ اتصال `index.php` به `blog_archive_layout` و `blog_archive_columns`؛ و شفاف‌سازی اولویت `blog_archive_card_style` نسبت به `post_card_style`.
+- **رفع خطای `&amp;` و ترنزینت در آپدیتر خودکار قالب (`inc/Core/ThemeUpdater.php`, `assets/js/admin-options.js`):** رمزگشایی موجودیت‌های HTML خروجی `wp_nonce_url()` در `upgrade_url` جهت جلوگیری از ارسال پارامترهای `&amp;theme=` و `&amp;_wpnonce=` به `wp-admin/update.php`، افزودن فیلتر خواندن `site_transient_update_themes` و همگام‌سازی مستقیم ترنزینت بدون مسدود شدن روی `api.wordpress.org`، به‌همراه پاک‌سازی خودکار PHP OPcache بلافاصله پس از اتمام به‌روزرسانی قالب.
+- **منبع واحد نسخه پویا و کاور رسمی (`inc/Helpers.php`, `inc/Core/Theme.php`, `inc/Admin/ThemeOptions.php`, `screenshot.png`):** افزودن توابع `es_read_style_css_version()` و `es_theme_version()` برای خواندن مستقیم و بدون کش OPcache نسخه از `style.css` در تمامی بخش‌های هدر پنل مدیریت، کارت اطلاعات سیستم و دارایی‌ها، به‌همراه جایگزینی `screenshot.png` با تصویر واقعی و مدرن صفحه اصلی عرفان صنعت اصفهان.
+
 ## [2.7.7] - 2026-12-12 (ویجت شناور گزارش خطا/بهبود سایت و پست تایپ اختصاصی مدیریت گزارش‌ها در پنل ادمین)
 
 - **دکمه شناور و مودال گزارش خطا/بهبود (`template-parts/global/site-report-widget.php`, `footer.php`, `custom-theme.css`, `main.js`):** افزودن آیکن شناور قرمز علامت خطر در پایین سمت چپ تمامی صفحات سایت با مودال ایزوله و ریسپانسیو (شیت پایین‌صفحه در موبایل بدون اسکرول افقی)، ارسال ایجکس بدون نیاز به رفرش و ثبت خودکار آدرس صفحه، عنوان صفحه، ابعاد نمایشگر و مشخصات مرورگر در پس‌زمینه.
