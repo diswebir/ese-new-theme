@@ -3878,10 +3878,10 @@
       var lPdfLink = document.getElementById('ese-license-lightbox-pdf');
       var lCloseBtn = document.getElementById('ese-license-lightbox-close');
       var lDismissBtn = document.getElementById('ese-license-lightbox-dismiss');
-      var lDataNode = document.getElementById('ese-licenses-data');
+      var lRawJson = licenseModal.getAttribute('data-licenses-json') || '';
       var lDataset = {};
-      if (lDataNode) {
-        try { lDataset = JSON.parse(lDataNode.textContent || '{}') || {}; } catch (err) { lDataset = {}; }
+      if (lRawJson) {
+        try { lDataset = JSON.parse(lRawJson) || {}; } catch (err) { lDataset = {}; }
       }
 
       var closeLicenseModal = function () {

@@ -1751,12 +1751,12 @@
 
         $(document).on('click', '.es-theme-page-action-btn', function(e) {
             e.preventDefault();
-            var $btn = $(this);
-            var optKey = String($btn.data('option-key') || '');
-            var origText = $btn.text();
+            var $actionBtn = $(this);
+            var optKey = String($actionBtn.data('option-key') || '');
+            var origHtml = $actionBtn.html();
             var nonce = $('input[name="es_nonce"]').val() || '';
 
-            $btn.prop('disabled', true).text('در حال اجرا...');
+            $actionBtn.prop('disabled', true).text('در حال اجرا...');
 
             $.post(ajaxurl, {
                 action: 'es_provision_theme_pages',
@@ -1769,12 +1769,12 @@
                 } else {
                     var msg = (res && res.data && res.data.message) ? res.data.message : 'خطا در عملیات برگه.';
                     updateThemePagesUi({ message: msg }, true);
-                    $btn.prop('disabled', false).text(origText);
+                    $actionBtn.prop('disabled', false).html(origHtml);
                 }
             })
             .fail(function() {
                 updateThemePagesUi({ message: 'خطای ارتباط با سرور.' }, true);
-                $btn.prop('disabled', false).text(origText);
+                $actionBtn.prop('disabled', false).html(origHtml);
             });
         });
 

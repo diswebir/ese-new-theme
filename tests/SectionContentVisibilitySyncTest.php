@@ -79,7 +79,7 @@ foreach ($licPanels as $panel) {
 
 assertSyncTest(
     'SCVS-02: about_page and licenses_page section panels also define matching depends_on_toggle keys',
-    $aboutLinked && $licLinked && count($aboutPanels) === 5 && count($licPanels) === 5,
+    $aboutLinked && $licLinked && count($aboutPanels) === 5 && count($licPanels) === 4,
     'about=' . ($aboutLinked ? 'Y' : 'N') . ' lic=' . ($licLinked ? 'Y' : 'N')
 );
 

@@ -435,11 +435,15 @@ foreach ($normalizedItems as $ni) {
     <?php endif; ?>
 </section>
 
-<!-- Embedded JSON Data for Rich License Modal -->
-<script type="application/json" id="ese-licenses-data"><?php echo wp_json_encode($modalDataset, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP); ?></script>
-
 <!-- Refined Certificate Lightbox & Details Modal -->
-<div id="ese-license-lightbox" class="fixed inset-0 z-[120] hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="ese-license-lightbox-title">
+<div
+    id="ese-license-lightbox"
+    data-licenses-json="<?php echo esc_attr((string) wp_json_encode($modalDataset, JSON_UNESCAPED_UNICODE)); ?>"
+    class="fixed inset-0 z-[120] hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="ese-license-lightbox-title"
+>
     <div class="relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-[1.75rem] border border-emerald-200/70 bg-white shadow-2xl">
         <!-- Modal Header -->
         <div class="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-slate-100 bg-[#f6f8f7]/95 px-5 py-3.5 backdrop-blur-xs sm:px-7">

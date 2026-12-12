@@ -67,7 +67,7 @@ $htmlFields = [
     'about_principles_title',
     'about_cta_title',
     'licenses_hero_title',
-    'licenses_cta_title',
+    'warranty_hero_title',
 ];
 $allPreserved = true;
 foreach ($htmlFields as $hk) {
