@@ -108,13 +108,6 @@ class SectionManager {
                     'enabled'  => true,
                     'order'    => 4,
                 ],
-                'cta' => [
-                    'id'       => 'cta',
-                    'title'    => __('فراخوان مشاوره و اطلاعات تماس', 'erfansanat'),
-                    'template' => 'template-parts/licenses/section-cta',
-                    'enabled'  => true,
-                    'order'    => 5,
-                ],
             ];
         }
 
