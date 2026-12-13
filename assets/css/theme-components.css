@@ -438,7 +438,8 @@ section#home {
 
 [data-home1-hero-frame="true"]:not(.is-full-video) > div > .overflow-hidden:first-child,
 [data-home1-hero-frame="true"]:not(.is-full-video) [data-home1-atmosphere="true"] {
-    border-top-right-radius: 3.25rem !important;
+    /* Slightly tighter than the glass notch corner so the photo edge never peeks out as a dark hairline */
+    border-top-right-radius: calc(2.25rem + 5px) !important;
 }
 
 @media (min-width: 640px) {
@@ -482,8 +483,8 @@ section#home {
 [data-home1-bottom-tab="true"]::after {
     content: "";
     position: absolute;
-    left: -44px;
-    right: -44px;
+    left: -60px;
+    right: -60px;
     bottom: -1px;
     height: 2px;
     background: #f6f8f7;
@@ -516,7 +517,7 @@ section#home {
 }
 
 [data-home1-bottom-fillet="true"] {
-    width: 47px !important;
+    width: 63px !important;
     height: 100% !important;
     top: 0 !important;
     bottom: 0 !important;
@@ -524,13 +525,13 @@ section#home {
 
 [data-home1-bottom-fillet="true"].ese-bottom-fillet--left,
 [data-home1-bottom-fillet="true"]:first-of-type {
-    left: -44px !important;
+    left: -60px !important;
     right: auto !important;
 }
 
 [data-home1-bottom-fillet="true"].ese-bottom-fillet--right,
 [data-home1-bottom-fillet="true"]:last-of-type {
-    right: -44px !important;
+    right: -60px !important;
     left: auto !important;
 }
 
@@ -838,7 +839,7 @@ section#home {
     min-width: 248px;
     max-width: min(84vw, 330px);
     padding: 0.72rem 0.95rem 0.88rem 1rem;
-    filter: drop-shadow(-4px 12px 24px rgba(2, 6, 23, 0.20));
+    filter: drop-shadow(-14px 14px 12px rgba(2, 6, 23, 0.18));
 }
 
 @media (min-width: 640px) {
@@ -862,10 +863,10 @@ section#home {
 
 .ese-hero-glass-notch__bg {
     position: absolute;
-    top: 0;
-    right: 0;
-    width: calc(100% + var(--ese-f));
-    height: calc(100% + var(--ese-f));
+    top: -2px;
+    right: -2px;
+    width: calc(100% + var(--ese-f) + 2px);
+    height: calc(100% + var(--ese-f) + 2px);
     pointer-events: none;
     z-index: 0;
     background: linear-gradient(

@@ -3162,34 +3162,37 @@
 
       function updateGlassClip() {
         var bgCs = window.getComputedStyle(glassBg);
+        var notchCs = window.getComputedStyle(glassNotch);
         var rimCs = window.getComputedStyle(glassRim);
         var wBg = parseFloat(bgCs.width);
         var hBg = parseFloat(bgCs.height);
+        var wNotch = parseFloat(notchCs.width);
+        var hNotch = parseFloat(notchCs.height);
         var f = filletLeft ? parseFloat(window.getComputedStyle(filletLeft).width) : 36;
-        if (!isFinite(wBg) || !isFinite(hBg) || !isFinite(f) || wBg <= f + 4 || hBg <= f + 4) {
+        if (!isFinite(wBg) || !isFinite(hBg) || !isFinite(wNotch) || !isFinite(hNotch) || !isFinite(f) || wBg <= f + 4 || hBg <= f + 4) {
           return;
         }
-        var w = wBg - f;
-        var h = hBg - f;
-        var tr = parseFloat(rimCs.borderTopRightRadius) || 0;
+        var bleedTop = Math.max(0, -(parseFloat(bgCs.top) || 0));
+        var bleedRight = Math.max(0, -(parseFloat(bgCs.right) || 0));
+        var w = wBg - f - bleedRight;
+        var h = bleedTop + hNotch;
         var bl = parseFloat(rimCs.borderBottomLeftRadius) || 0;
-        tr = Math.max(0, Math.min(tr, w * 0.48, h * 0.48));
-        bl = Math.max(0, Math.min(bl, w * 0.48, h * 0.48));
+        bl = Math.max(0, Math.min(bl, w * 0.48, (h - bleedTop) * 0.48));
 
         var k = 0.5522847498;
         var kf = k * f;
         var kb = k * bl;
-        var kt = k * tr;
 
         var d = [
           "M 0 0",
-          "C " + kf.toFixed(2) + " 0 " + f.toFixed(2) + " " + (f - kf).toFixed(2) + " " + f.toFixed(2) + " " + f.toFixed(2),
+          "L 0 " + bleedTop.toFixed(2),
+          "C " + kf.toFixed(2) + " " + bleedTop.toFixed(2) + " " + f.toFixed(2) + " " + (bleedTop + f - kf).toFixed(2) + " " + f.toFixed(2) + " " + (bleedTop + f).toFixed(2),
           "L " + f.toFixed(2) + " " + (h - bl).toFixed(2),
           "C " + f.toFixed(2) + " " + (h - bl + kb).toFixed(2) + " " + (f + bl - kb).toFixed(2) + " " + h.toFixed(2) + " " + (f + bl).toFixed(2) + " " + h.toFixed(2),
           "L " + w.toFixed(2) + " " + h.toFixed(2),
-          "C " + (w + kf).toFixed(2) + " " + h.toFixed(2) + " " + wBg.toFixed(2) + " " + (h + f - kf).toFixed(2) + " " + wBg.toFixed(2) + " " + hBg.toFixed(2),
-          "L " + wBg.toFixed(2) + " " + tr.toFixed(2),
-          "C " + wBg.toFixed(2) + " " + (tr - kt).toFixed(2) + " " + (wBg - tr + kt).toFixed(2) + " 0 " + (wBg - tr).toFixed(2) + " 0",
+          "C " + (w + kf).toFixed(2) + " " + h.toFixed(2) + " " + (w + f).toFixed(2) + " " + (h + f - kf).toFixed(2) + " " + (w + f).toFixed(2) + " " + hBg.toFixed(2),
+          "L " + wBg.toFixed(2) + " " + hBg.toFixed(2),
+          "L " + wBg.toFixed(2) + " 0",
           "Z"
         ].join(" ");
 
@@ -3368,7 +3371,7 @@
         if (!isFinite(wTab) || !isFinite(hTab) || wTab < 20 || hTab < 12) return;
 
         var wing = isHeroTab
-          ? (window.matchMedia && window.matchMedia("(min-width: 640px)").matches ? 68 : 44)
+          ? (window.matchMedia && window.matchMedia("(min-width: 640px)").matches ? 68 : 60)
           : 38;
         var fill = isHeroTab ? "#f6f8f7" : "#ffffff";
         var bleedBottom = 2;
