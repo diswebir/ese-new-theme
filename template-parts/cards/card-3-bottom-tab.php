@@ -17,7 +17,7 @@ if ($tabText === '') {
 $tabDir = (isset($bottomTabDir) && $bottomTabDir === 'ltr') ? 'ltr' : 'rtl';
 ?>
 <span class="ese-card--3__bottom-tab" dir="<?php echo esc_attr($tabDir); ?>">
-    <svg viewBox="0 0 28 22" preserveAspectRatio="none" aria-hidden="true" class="ese-card--3__bottom-fillet ese-card--3__bottom-fillet--left"><path fill="#ffffff" d="M 28 0 C 14.56 0, 13.44 22, 0 22 L 28 22 Z"></path></svg>
-    <svg viewBox="0 0 28 22" preserveAspectRatio="none" aria-hidden="true" class="ese-card--3__bottom-fillet ese-card--3__bottom-fillet--right"><path fill="#ffffff" d="M 0 0 C 13.44 0, 14.56 22, 28 22 L 0 22 Z"></path></svg>
+    <svg viewBox="0 0 42 27" preserveAspectRatio="none" aria-hidden="true" class="ese-card--3__bottom-fillet ese-card--3__bottom-fillet--left"><path fill="#ffffff" d="M 42 0 L 38 0 C 19.76 0, 18.24 27, 0 27 L 42 27 Z"></path></svg>
+    <svg viewBox="0 0 42 27" preserveAspectRatio="none" aria-hidden="true" class="ese-card--3__bottom-fillet ese-card--3__bottom-fillet--right"><path fill="#ffffff" d="M 0 0 L 4 0 C 22.24 0, 23.76 27, 42 27 L 0 27 Z"></path></svg>
     <span><?php echo esc_html($tabText); ?></span>
 </span>

@@ -464,11 +464,12 @@
 
 .ese-card--3__notch {
     position: absolute;
-    top: -1px;
-    right: -1px;
+    top: -2px;
+    right: -2px;
     z-index: 3;
     background: #ffffff;
-    padding: 0.28rem 0.65rem 0.36rem 0.75rem;
+    padding: 0.34rem 0.72rem 0.36rem 0.75rem;
+    border-top-right-radius: 1.25rem;
     border-bottom-left-radius: 1rem;
     font-size: 0.66rem;
     font-weight: 900;
@@ -483,7 +484,7 @@
     position: absolute;
     left: -16px;
     top: 0;
-    width: 16px;
+    width: 20px;
     height: 16px;
     background: radial-gradient(circle 16px at 0 16px, transparent 15.5px, #ffffff 16px);
 }
@@ -494,34 +495,70 @@
     bottom: -16px;
     right: 0;
     width: 16px;
-    height: 16px;
-    background: radial-gradient(circle 16px at 0 16px, transparent 15.5px, #ffffff 16px);
+    height: 20px;
+    background: radial-gradient(circle 16px at 0 20px, transparent 15.5px, #ffffff 16px);
 }
 
 .ese-card--3__bottom-tab {
     position: absolute;
-    bottom: -1px;
+    bottom: -2px;
     left: 0;
     right: 0;
     margin-inline: auto;
     width: fit-content;
-    max-width: calc(100% - 88px);
+    max-width: calc(100% - 96px);
     z-index: 3;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 27px;
+    height: 28px;
     background: #ffffff;
-    padding: 5px 0.85rem 0;
+    padding: 2px 0.85rem 0;
     border-radius: 0;
     font-size: 0.68rem;
     font-weight: 800;
-    line-height: 1;
+    line-height: 1.65;
     color: #0f172a;
     white-space: nowrap;
 }
 
+.ese-card--3__bottom-tab.is-unified-tab {
+    background-color: transparent !important;
+}
+
+.ese-card--3__bottom-tab.is-unified-tab::after,
+.ese-card--3__bottom-tab.is-unified-tab .ese-card--3__bottom-fillet {
+    display: none !important;
+}
+
+.ese-unified-tab-svg {
+    position: absolute;
+    top: 0;
+    right: auto;
+    pointer-events: none;
+    z-index: 0;
+    display: block;
+    overflow: visible;
+}
+
+.ese-card--3__bottom-tab::after {
+    content: "";
+    position: absolute;
+    left: -38px;
+    right: -38px;
+    bottom: -2px;
+    height: 3px;
+    background: #ffffff;
+    pointer-events: none;
+    z-index: 1;
+}
+
 .ese-card--3__bottom-tab > span {
+    position: relative;
+    z-index: 2;
+    display: block;
+    line-height: 1.7;
+    padding-block: 1px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -531,18 +568,18 @@
     position: absolute;
     top: 0;
     bottom: 0;
-    width: 30px;
+    width: 42px;
     height: 100%;
     pointer-events: none;
     z-index: 1;
 }
 
 .ese-card--3__bottom-fillet--left {
-    left: -29px;
+    left: -38px;
 }
 
 .ese-card--3__bottom-fillet--right {
-    right: -29px;
+    right: -38px;
 }
 
 .ese-card--3__body {

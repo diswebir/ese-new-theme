@@ -232,11 +232,11 @@ $renderHeroIcon = static function(string $iconName): string {
 ?>
 <section id="home" aria-label="<?php esc_attr_e('بخش آغازین - طرح خانه ۱ (نوتچ معماری و دسته‌بندی‌ها)', 'erfansanat'); ?>" class="relative bg-[#f6f8f7] pt-28 pb-10 sm:pt-32 sm:pb-12 lg:pt-36 lg:pb-14">
   <div class="mx-auto max-w-[1300px] px-4 sm:px-6 lg:px-8">
-    <div data-home1-hero-frame="true" class="relative rounded-[2.25rem] bg-slate-950 sm:rounded-[2.75rem]">
+    <div data-home1-hero-frame="true" class="relative rounded-[2.25rem] bg-[#f6f8f7] sm:rounded-[2.75rem]">
       <div class="relative h-[470px] w-full rounded-[2.25rem] sm:h-[540px] sm:rounded-[2.75rem] lg:h-[590px]">
 
         <!-- Background Scenes Images & Video -->
-        <div class="pointer-events-none absolute inset-0 overflow-hidden rounded-[2.25rem] sm:rounded-[2.75rem]">
+        <div class="pointer-events-none absolute inset-0 overflow-hidden rounded-[2.25rem] bg-slate-950 sm:rounded-[2.75rem]">
           <!-- Scene 0: Master Teaser Poster -->
           <?php
           $posterId  = is_numeric($videoPoster) ? (int) $videoPoster : 0;
@@ -318,12 +318,12 @@ $renderHeroIcon = static function(string $iconName): string {
         </div>
 
         <!-- Top-Right Architectural Branding Notch (Organic S-Curve Glassmorphism) -->
-        <div data-home1-overlay-item="true" class="absolute -top-px -right-px z-20 transition-all duration-500 translate-x-0 translate-y-0 opacity-100">
+        <div data-home1-overlay-item="true" class="ese-hero-glass-wrap absolute top-0 right-0 z-20 transition-all duration-500 translate-x-0 translate-y-0 opacity-100">
           <div class="ese-hero-glass-notch">
             <div class="ese-hero-glass-notch__bg" aria-hidden="true"></div>
             <div class="ese-hero-glass-notch__rim" aria-hidden="true"></div>
-            <svg viewBox="0 0 36 36" aria-hidden="true" class="ese-hero-glass-fillet ese-hero-glass-fillet--left"><path d="M 0,0.6 C 20.21,0.6 36.6,16.45 36.6,36" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.25"></path></svg>
-            <svg viewBox="0 0 36 36" aria-hidden="true" class="ese-hero-glass-fillet ese-hero-glass-fillet--bottom"><path d="M 0,-0.6 C 19.55,-0.6 35.4,15.79 35.4,36" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.25"></path></svg>
+            <svg viewBox="0 0 36 36" aria-hidden="true" class="ese-hero-glass-fillet ese-hero-glass-fillet--left"><path d="M 0,0.6 C 19.88,0.6 35.4,16.12 35.4,36" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.25"></path></svg>
+            <svg viewBox="0 0 36 36" aria-hidden="true" class="ese-hero-glass-fillet ese-hero-glass-fillet--bottom"><path d="M 0,0.6 C 19.88,0.6 35.4,16.12 35.4,36" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.25"></path></svg>
 
             <div class="ese-hero-glass-notch__inner">
               <?php if (!empty($heroKicker)): ?>
@@ -425,8 +425,8 @@ $renderHeroIcon = static function(string $iconName): string {
         <!-- Bottom Decorative Showcase Tab Notch -->
         <div class="absolute inset-x-0 -bottom-px z-30 flex justify-center">
           <div data-home1-bottom-tab="true" class="relative rounded-t-[1.15rem] bg-[#f6f8f7] px-8 pt-3 pb-1.5 text-center transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] sm:rounded-t-[1.35rem] sm:px-14 sm:pt-3.5 sm:pb-2 translate-y-0">
-            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" data-home1-bottom-fillet="true" class="ese-bottom-fillet ese-bottom-fillet--left pointer-events-none absolute -left-[13px] sm:-left-[17px] bottom-0 h-[14px] w-[14px] sm:h-[18px] sm:w-[18px] text-[#f6f8f7] transition-opacity duration-500 opacity-100"><path d="M 100 0 C 52 0, 48 100, 0 100 L 100 100 Z" fill="currentColor"></path></svg>
-            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" data-home1-bottom-fillet="true" class="ese-bottom-fillet ese-bottom-fillet--right pointer-events-none absolute -right-[13px] sm:-right-[17px] bottom-0 h-[14px] w-[14px] sm:h-[18px] sm:w-[18px] text-[#f6f8f7] transition-opacity duration-500 opacity-100"><path d="M 0 0 C 48 0, 52 100, 100 100 L 0 100 Z" fill="currentColor"></path></svg>
+            <svg viewBox="0 0 106 100" preserveAspectRatio="none" aria-hidden="true" data-home1-bottom-fillet="true" class="ese-bottom-fillet ese-bottom-fillet--left pointer-events-none absolute -left-[13px] sm:-left-[17px] bottom-0 h-[14px] w-[14px] sm:h-[18px] sm:w-[18px] text-[#f6f8f7] transition-opacity duration-500 opacity-100"><path d="M 100 0 C 52 0, 48 100, 0 100 L 100 100 Z" fill="currentColor"></path><rect x="99" y="0" width="7" height="100" fill="currentColor"></rect></svg>
+            <svg viewBox="-6 0 106 100" preserveAspectRatio="none" aria-hidden="true" data-home1-bottom-fillet="true" class="ese-bottom-fillet ese-bottom-fillet--right pointer-events-none absolute -right-[13px] sm:-right-[17px] bottom-0 h-[14px] w-[14px] sm:h-[18px] sm:w-[18px] text-[#f6f8f7] transition-opacity duration-500 opacity-100"><path d="M 0 0 C 48 0, 52 100, 100 100 L 0 100 Z" fill="currentColor"></path><rect x="-6" y="0" width="7" height="100" fill="currentColor"></rect></svg>
             <div class="relative inline-block px-3">
               <span aria-hidden="true" class="absolute inset-x-1 bottom-1 h-3 rounded-md bg-emerald-200/75"></span>
               <h2 class="relative text-[15px] font-black text-slate-900 sm:text-lg lg:text-[20px]">

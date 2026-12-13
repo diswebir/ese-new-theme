@@ -1914,6 +1914,27 @@ class OptionsSchema {
                                 'choices' => self::getCardStyleChoices('project', true),
                                 'width'   => 'half',
                             ],
+                            'product_card_badge_buy' => [
+                                'type'    => 'text',
+                                'label'   => self::t('متن بج کارت محصول قابل خرید'),
+                                'desc'    => self::t('نشان وضعیت روی کارت محصولاتی که امکان خرید آنلاین دارند.'),
+                                'default' => 'خرید آنلاین',
+                                'width'   => 'third',
+                            ],
+                            'product_card_badge_inquiry' => [
+                                'type'    => 'text',
+                                'label'   => self::t('متن بج کارت محصول استعلامی'),
+                                'desc'    => self::t('نشان وضعیت روی کارت محصولات استعلامی یا کاتالوگی.'),
+                                'default' => 'استعلام پروژه',
+                                'width'   => 'third',
+                            ],
+                            'product_card_badge_oos' => [
+                                'type'    => 'text',
+                                'label'   => self::t('متن بج کارت محصول ناموجود'),
+                                'desc'    => self::t('نشان وضعیت روی کارت محصولات ناموجود (در صورت فعال بودن نمایش موجودی).'),
+                                'default' => 'ناموجود',
+                                'width'   => 'third',
+                            ],
                             'archive_search_post_card_style' => [
                                 'type'    => 'select',
                                 'label'   => self::t('سبک کارت مقاله در آرشیو عمومی و نتایج جستجو'),

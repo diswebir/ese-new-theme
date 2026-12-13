@@ -159,9 +159,21 @@ $customDelay = $args['delay'] ?? '0.04';
 
 $newCardStyles   = ['card-1', 'card-2', 'card-3', 'card-6', 'card-9', 'card-10'];
 $isNewCardStyle  = in_array($cardStyle, $newCardStyles, true);
+$badgeBuyText     = function_exists('es_opt') ? trim((string) es_opt('product_card_badge_buy', __('خرید آنلاین', 'erfansanat'))) : __('خرید آنلاین', 'erfansanat');
+$badgeInquiryText = function_exists('es_opt') ? trim((string) es_opt('product_card_badge_inquiry', __('استعلام پروژه', 'erfansanat'))) : __('استعلام پروژه', 'erfansanat');
+$badgeOosText     = function_exists('es_opt') ? trim((string) es_opt('product_card_badge_oos', __('ناموجود', 'erfansanat'))) : __('ناموجود', 'erfansanat');
+if ($badgeBuyText === '') {
+    $badgeBuyText = __('خرید آنلاین', 'erfansanat');
+}
+if ($badgeInquiryText === '') {
+    $badgeInquiryText = __('استعلام پروژه', 'erfansanat');
+}
+if ($badgeOosText === '') {
+    $badgeOosText = __('ناموجود', 'erfansanat');
+}
 $prodStatusLabel = ($showOosBadge && $isOutOfStock)
-    ? __('ناموجود', 'erfansanat')
-    : ($isPurchasable ? __('خرید آنلاین', 'erfansanat') : __('استعلام پروژه', 'erfansanat'));
+    ? $badgeOosText
+    : ($isPurchasable ? $badgeBuyText : $badgeInquiryText);
 $prodCatLabel    = !empty($primaryCatName) ? $primaryCatName : $subtitle;
 $prodArrowSvg    = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-left ese-card__ico" aria-hidden="true"><path d="M7 17V7h10"></path><path d="M17 17 7 7"></path></svg>';
 
@@ -375,11 +387,11 @@ if ($hidePrices) {
                         </span>
                     <?php elseif ($isPurchasable) : ?>
                         <span class="shrink-0 rounded-full bg-emerald-600 px-3 py-1 text-[10.5px] font-bold text-white shadow-lg shadow-emerald-600/25 backdrop-blur-md">
-                            🛒 <?php esc_html_e('خرید آنلاین', 'erfansanat'); ?>
+                            🛒 <?php echo esc_html($badgeBuyText); ?>
                         </span>
                     <?php else : ?>
                         <span class="shrink-0 rounded-full bg-slate-900/80 px-3 py-1 text-[10.5px] font-bold text-slate-200 backdrop-blur-md">
-                            📞 <?php esc_html_e('استعلام پروژه', 'erfansanat'); ?>
+                            📞 <?php echo esc_html($badgeInquiryText); ?>
                         </span>
                     <?php endif; ?>
                 </div>
@@ -484,7 +496,7 @@ if ($hidePrices) {
             
             <?php if ($isPurchasable) : ?>
                 <div class="relative z-10 flex justify-end">
-                    <span class="rounded-lg bg-emerald-600/95 px-2.5 py-1 text-[10.5px] font-extrabold text-white shadow-md backdrop-blur-xs"><?php esc_html_e('خرید آنلاین', 'erfansanat'); ?></span>
+                    <span class="rounded-lg bg-emerald-600/95 px-2.5 py-1 text-[10.5px] font-extrabold text-white shadow-md backdrop-blur-xs"><?php echo esc_html($badgeBuyText); ?></span>
                 </div>
             <?php else : ?>
                 <div class="relative z-10"></div>
@@ -524,7 +536,7 @@ if ($hidePrices) {
                 </span>
                 <div class="flex items-center gap-2 text-[11px] font-bold text-white/90">
                     <?php if ($isPurchasable) : ?>
-                        <span class="rounded-lg bg-emerald-600/90 px-2.5 py-1 text-[10.5px] font-extrabold text-white backdrop-blur-xs"><?php esc_html_e('خرید آنلاین', 'erfansanat'); ?></span>
+                        <span class="rounded-lg bg-emerald-600/90 px-2.5 py-1 text-[10.5px] font-extrabold text-white backdrop-blur-xs"><?php echo esc_html($badgeBuyText); ?></span>
                     <?php endif; ?>
                     <?php if (!empty($cleanIp)) : ?>
                         <span class="rounded-lg border border-white/20 bg-slate-950/60 px-2 py-0.5 font-mono text-[10.5px] font-bold text-emerald-300 backdrop-blur-xs"><?php echo esc_html($cleanIp); ?></span>

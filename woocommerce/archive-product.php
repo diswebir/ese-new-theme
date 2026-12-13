@@ -602,13 +602,13 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
 
                                 <div class="es-shop-hero__dots-dock">
                                     <div class="es-shop-hero__dots" role="tablist" aria-label="<?php echo esc_attr($sliderDotsLabel); ?>">
-                                        <svg viewBox="0 0 36 26" preserveAspectRatio="none" aria-hidden="true" class="es-shop-hero__dots-fillet es-shop-hero__dots-fillet--left">
-                                            <path class="es-shop-hero__dots-fillet-fill" d="M 36 0.5 C 18.72 0.5, 17.28 25.5, 0 25.5 L 0 26 L 36 26 Z"></path>
-                                            <path class="es-shop-hero__dots-fillet-stroke" d="M 36 0.5 C 18.72 0.5, 17.28 25.5, 0 25.5" fill="none" vector-effect="non-scaling-stroke"></path>
+                                        <svg viewBox="0 0 40 26" preserveAspectRatio="none" aria-hidden="true" class="es-shop-hero__dots-fillet es-shop-hero__dots-fillet--left">
+                                            <path class="es-shop-hero__dots-fillet-fill" d="M 40 0.5 L 36 0.5 C 18.72 0.5, 17.28 25.5, 0 25.5 L 0 26 L 40 26 Z"></path>
+                                            <path class="es-shop-hero__dots-fillet-stroke" d="M 40 0.5 L 36 0.5 C 18.72 0.5, 17.28 25.5, 0 25.5" fill="none" vector-effect="non-scaling-stroke"></path>
                                         </svg>
-                                        <svg viewBox="0 0 36 26" preserveAspectRatio="none" aria-hidden="true" class="es-shop-hero__dots-fillet es-shop-hero__dots-fillet--right">
-                                            <path class="es-shop-hero__dots-fillet-fill" d="M 0 0.5 C 17.28 0.5, 18.72 25.5, 36 25.5 L 36 26 L 0 26 Z"></path>
-                                            <path class="es-shop-hero__dots-fillet-stroke" d="M 0 0.5 C 17.28 0.5, 18.72 25.5, 36 25.5" fill="none" vector-effect="non-scaling-stroke"></path>
+                                        <svg viewBox="0 0 40 26" preserveAspectRatio="none" aria-hidden="true" class="es-shop-hero__dots-fillet es-shop-hero__dots-fillet--right">
+                                            <path class="es-shop-hero__dots-fillet-fill" d="M 0 0.5 L 4 0.5 C 21.28 0.5, 22.72 25.5, 40 25.5 L 40 26 L 0 26 Z"></path>
+                                            <path class="es-shop-hero__dots-fillet-stroke" d="M 0 0.5 L 4 0.5 C 21.28 0.5, 22.72 25.5, 40 25.5" fill="none" vector-effect="non-scaling-stroke"></path>
                                         </svg>
                                         <?php foreach ($heroSlides as $dIdx => $slide) :
                                             $isActiveDot = ($dIdx === 0);
