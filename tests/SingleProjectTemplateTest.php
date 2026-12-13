@@ -98,6 +98,14 @@ assertSProj(
     'BUG-SPROJ-08: Stat strip container has balanced vertical padding to vertically center the metric boxes'
 );
 
+// BUG-SPROJ-09: Gallery slider clears responsive srcset/sizes before swapping image src
+$singleProjJs = file_get_contents(__DIR__ . '/../assets/js/single-project.js');
+assertSProj(
+    strpos($singleProjJs, "removeAttribute('srcset')") !== false &&
+    strpos($singleProjJs, "removeAttribute('sizes')") !== false,
+    'BUG-SPROJ-09: Single project gallery script clears srcset and sizes when swapping gallery images'
+);
+
 echo "\n=================================================================\n";
 echo "  TOTAL: {$testPassCount} PASSED / {$testFailCount} FAILED\n";
 echo "=================================================================\n\n";

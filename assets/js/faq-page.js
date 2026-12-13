@@ -262,6 +262,25 @@
             });
         });
 
+        // Quick-search chips inside hero
+        var quickChips = Array.prototype.slice.call(document.querySelectorAll('[data-faq-quick-search]'));
+        quickChips.forEach(function (chip) {
+            chip.addEventListener('click', function () {
+                var term = chip.getAttribute('data-faq-quick-search') || '';
+                if (!term) {
+                    return;
+                }
+                activeCategory = 'all';
+                searchQuery = term;
+                if (searchInput) {
+                    searchInput.value = term;
+                    searchInput.focus({ preventScroll: true });
+                }
+                applyFilters();
+                directory.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
         // Expand / Collapse all
         if (toggleAllBtn) {
             toggleAllBtn.addEventListener('click', function () {

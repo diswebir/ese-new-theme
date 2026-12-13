@@ -4,7 +4,7 @@ Tags: rtl-language-support, custom-colors, custom-menu, featured-images, threade
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 2.7.8
+Stable tag: 2.7.9
 License: GNU General Public License v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,10 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 پوسته از هندلر اختصاصی AJAX (CartHandler) همراه با فیلتر woocommerce_add_to_cart_fragments استفاده می‌کند تا تغییرات سبد خرید، مودال و نشان‌ها را بدون نیاز به رفرش صفحه به‌روزرسانی کند.
 
 == Changelog ==
+
+= 2.7.9 =
+* بازطراحی کامل رابط کاربری صفحه سوالات متداول (`/faq/`) متناسب با زبان بصری سایت (هیرو با آمار و جستجوی زنده، بخش نکات کلیدی، دسته‌بندی‌ها و آکاردئون‌های تعاملی در `faq-page.css` / `faq-page.js`).
+* رفع مشکل ثابت‌ماندن تصویر اسلایدر گالری و لایت‌باکس در صفحه تک‌پروژه (`single-project.js`) با حذف `srcset` و `sizes` تصویر قبلی، به‌روزرسانی `alt` و پیش‌بارگذاری تصویر جدید هنگام تعویض اسلاید.
 
 = 2.7.8 =
 * تکمیل هندسه S-curve در تب پایینی کارت سبک ۳ برای مقالات و پروژه‌ها (هم‌تراز با کارت محصولات)، رفع تاری زیرپیکسلی و تراز امن باله‌ها.
