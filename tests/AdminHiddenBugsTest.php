@@ -87,25 +87,24 @@ class AdminHiddenBugsTest {
     }
 
     /**
-     * BUG-OPT-38: Verify admin-options.js intercepts Enter key on search input to prevent form submission.
+     * BUG-OPT-38: Verify legacy options search UI & handlers have been cleanly removed from admin-options.js.
      */
     protected function testBugOpt38SearchEnterPreventsFormSubmit(): void {
         $jsPath = __DIR__ . '/../assets/js/admin-options.js';
         $jsContent = file_get_contents($jsPath);
 
-        $hasEnterIntercept = strpos($jsContent, 'es-options-search-input') !== false
-            && (strpos($jsContent, 'Enter') !== false || strpos($jsContent, 'which === 13') !== false || strpos($jsContent, 'keyCode === 13') !== false)
-            && strpos($jsContent, 'preventDefault') !== false;
+        $searchRemoved = strpos($jsContent, 'es-options-search-input') === false
+            && strpos($jsContent, 'es-search-results-bar') === false;
 
         $this->assert(
-            $hasEnterIntercept,
+            $searchRemoved,
             'BUG-OPT-38',
-            'admin-options.js intercepts Enter key on #es-options-search-input to prevent accidental AJAX save'
+            'admin-options.js cleanly removes obsolete #es-options-search-input and search filter code'
         );
     }
 
     /**
-     * BUG-OPT-39: Verify sortable and repeater fields render inside .es-field wrappers with data-search.
+     * BUG-OPT-39: Verify sortable and repeater fields render inside .es-field wrappers cleanly without unused data-search.
      */
     protected function testBugOpt39SortableAndRepeaterRenderInsideEsField(): void {
         ob_start();
@@ -119,13 +118,13 @@ class AdminHiddenBugsTest {
 
         $hasSortableFieldWrapper = strpos($sortableHtml, 'class="es-field es-field--sortable') !== false
             && strpos($sortableHtml, 'data-field="home_sections_order"') !== false
-            && strpos($sortableHtml, 'data-search="') !== false
+            && strpos($sortableHtml, 'data-search="') === false
             && strpos($sortableHtml, 'اسلایدر هدر') !== false;
 
         $this->assert(
             $hasSortableFieldWrapper,
             'BUG-OPT-39',
-            'Sortable field renders inside .es-field wrapper with data-search containing choice titles'
+            'Sortable field renders inside .es-field wrapper cleanly without unused data-search'
         );
 
         ob_start();
@@ -141,12 +140,12 @@ class AdminHiddenBugsTest {
 
         $hasRepeaterFieldWrapper = strpos($repeaterHtml, 'class="es-field es-field--repeater') !== false
             && strpos($repeaterHtml, 'data-field="test_repeater"') !== false
-            && strpos($repeaterHtml, 'data-search="') !== false;
+            && strpos($repeaterHtml, 'data-search="') === false;
 
         $this->assert(
             $hasRepeaterFieldWrapper,
             'BUG-OPT-39',
-            'Repeater field renders inside .es-field wrapper with data-search for search filtering'
+            'Repeater field renders inside .es-field wrapper cleanly without unused data-search'
         );
     }
 

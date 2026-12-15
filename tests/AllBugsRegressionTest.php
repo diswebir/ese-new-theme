@@ -469,15 +469,15 @@ testGate(
     "OptionsSchema has ZERO duplicate field keys across all tabs"
 );
 
-// BUG-OPT-38: Search enter key interception in admin-options.js
+// BUG-OPT-38: Obsolete search filter handlers cleanly removed from admin-options.js
 $adminJsContent = file_get_contents(dirname(__DIR__) . '/assets/js/admin-options.js');
 testGate(
     'BUG-OPT-38',
-    str_contains($adminJsContent, 'es-options-search-input') && str_contains($adminJsContent, 'keydown') && str_contains($adminJsContent, 'preventDefault'),
-    "admin-options.js intercepts Enter key on search input to prevent accidental form save"
+    !str_contains($adminJsContent, 'es-options-search-input') && !str_contains($adminJsContent, 'clearSearchState'),
+    "admin-options.js cleanly removes obsolete #es-options-search-input and search filter code"
 );
 
-// BUG-OPT-39: Sortable and repeater inside .es-field with search indexing
+// BUG-OPT-39: Sortable and repeater inside .es-field cleanly without unused data-search
 ob_start();
 \ErfanSanat\Theme\Admin\FieldRenderer::renderField('home_sections_order', [
     'type'    => 'sortable',
@@ -488,8 +488,8 @@ ob_start();
 $sortableHtml = ob_get_clean();
 testGate(
     'BUG-OPT-39',
-    str_contains($sortableHtml, 'class="es-field es-field--sortable') && str_contains($sortableHtml, 'data-search="'),
-    "Sortable and repeater fields render inside .es-field wrapper with data-search indexing"
+    str_contains($sortableHtml, 'class="es-field es-field--sortable') && !str_contains($sortableHtml, 'data-search="'),
+    "Sortable and repeater fields render inside .es-field wrapper cleanly without unused data-search"
 );
 
 // BUG-OPT-40: URL tab param precedence over localStorage
@@ -523,16 +523,16 @@ testGate('BUG-OPT-42',
     "Numeric and range options (like logo_width) sanitized and clamped as integers by sanitizeOptionsBySchema without prepending http://"
 );
 
-// 44. BUG-OPT-43: Search input excluded from marking form dirty
+// 44. BUG-OPT-43: Utility inputs excluded from marking form dirty (search removed)
 testGate('BUG-OPT-43',
-    str_contains($adminJsContent, "is('#es-options-search-input')"),
-    "admin-options.js excludes search input from triggering markDirty()"
+    !str_contains($adminJsContent, 'es-options-search-input') && str_contains($adminJsContent, "is('#es-import-file-input')"),
+    "admin-options.js removes search input and excludes import input from triggering markDirty()"
 );
 
-// 45. BUG-OPT-44: Tab switch resets search filter
+// 45. BUG-OPT-44: Tab switch cleanly delegates to activateSection() without search remnants
 testGate('BUG-OPT-44',
-    str_contains($adminJsContent, "$('#es-options-search-input').val('')"),
-    "admin-options.js resets search input value and unhides all fields when clicking a tab link"
+    !str_contains($adminJsContent, 'clearSearchState') && str_contains($adminJsContent, 'activateSection('),
+    "admin-options.js switches sidebar tabs via activateSection() cleanly without obsolete search code"
 );
 
 // 46. BUG-OPT-45: Status bar restores synced message after save fadeOut

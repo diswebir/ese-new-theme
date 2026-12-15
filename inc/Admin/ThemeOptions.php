@@ -979,8 +979,14 @@ class ThemeOptions {
         $rawOptions = $this->extractRawOptionsFromRequest() ?? [];
         $this->processSavePayload($rawOptions);
 
-        $tab = isset($_POST['es_active_tab']) ? sanitize_key(wp_unslash($_POST['es_active_tab'])) : '';
-        $url = admin_url('admin.php?page=' . self::MENU_SLUG . '&saved=1' . ($tab !== '' ? '&tab=' . $tab : ''));
+        $tab      = isset($_POST['es_active_tab']) ? sanitize_key(wp_unslash($_POST['es_active_tab'])) : '';
+        $subpanel = isset($_POST['es_active_subpanel']) ? sanitize_key(wp_unslash($_POST['es_active_subpanel'])) : '';
+        $url      = admin_url(
+            'admin.php?page=' . self::MENU_SLUG
+            . '&saved=1'
+            . ($tab !== '' ? '&tab=' . $tab : '')
+            . ($subpanel !== '' ? '&subpanel=' . $subpanel : '')
+        );
         wp_safe_redirect($url);
         exit;
     }
@@ -2189,6 +2195,421 @@ class ThemeOptions {
     }
 
     /**
+     * Evaluate whether a schema panel is enabled based on its depends_on_toggle key.
+     *
+     * @param array<string, mixed> $panel
+     * @param array<string, mixed> $storedOptions
+     */
+    protected static function isPanelEnabledForOptions(array $panel, array $storedOptions): bool {
+        $depToggle = (string) ($panel['depends_on_toggle'] ?? '');
+        if ($depToggle === '') {
+            return true;
+        }
+        if (array_key_exists($depToggle, $storedOptions)) {
+            $rawVal = $storedOptions[$depToggle];
+            return is_bool($rawVal)
+                ? $rawVal
+                : !in_array(strtolower(trim((string) $rawVal)), ['0', 'false', 'off', 'no'], true);
+        }
+        return function_exists('es_is_on') ? es_is_on($depToggle, true) : true;
+    }
+
+    /**
+     * Resolve the DOM ID of a subpanel container.
+     */
+    protected static function getSubpanelDomId(string $tabKey, string $panelId): string {
+        if ($tabKey === 'more_settings' && $panelId === 'panel-elementor-compat') {
+            return 'es-elementor-diagnostics';
+        }
+        return 'panel-' . $tabKey . '-' . $panelId;
+    }
+
+    /**
+     * Format a panel title into a clean, concise sidebar submenu label + optional step badge.
+     * Preserves the full descriptive panel title in the main panel header while keeping
+     * the 292px sidebar crisp, organized, and free of awkward multi-line English parentheticals.
+     *
+     * @return array{step: string, label: string, full_title: string}
+     */
+    protected static function formatSidebarPanelLabel(string $tabKey, string $panelId, string $fullTitle): array {
+        $map = [
+            'general' => [
+                'brand'    => 'هویت برند و لوگو',
+                'behavior' => 'رفتار عمومی صفحات',
+                'colors'   => 'رنگ‌ها و پالت برند',
+            ],
+            'typography' => [
+                'font_library'       => 'کتابخانه و آپلود فونت‌ها',
+                'section_typography' => 'فونت بخش‌های سایت',
+                'custom_selectors'   => 'سلکتورهای خاص CSS',
+                'font_performance'   => 'بهینه‌سازی و ارقام',
+            ],
+            'header' => [
+                'topbar'  => 'نوار اعلان بالایی',
+                'layout'  => 'ابعاد، رفتار و ظاهر هدر',
+                'actions' => 'دکمه‌ها و اکشن‌های هدر',
+                'search'  => 'جستجوی زنده هدر',
+                'mega'    => 'ناوبری و مگامنو',
+                'mobile'  => 'منوی کشویی موبایل',
+            ],
+            'menus_mega' => [
+                'menu_locations'     => 'منبع و جایگاه فهرست‌ها',
+                'mega_appearance'    => 'ظاهر و رفتار مگامنو',
+                'menu_mobile_topbar' => 'منوی موبایل و نوار بالایی',
+                'menu_seeder_tools'  => 'ساخت و همگام‌سازی خودکار',
+            ],
+            'sections_order' => [
+                'panel-0' => 'چیدمان و فعال‌سازی ۱۵ سکشن',
+            ],
+            'home_content' => [
+                'hero'              => ['۱', 'هیرو و اسلایدر اصلی'],
+                'projects-filter'   => ['۲', 'فیلتر و گالری پروژه‌ها'],
+                'projects-grid'     => ['۳', 'المان‌های شهری و خورشیدنما'],
+                'about-intro'       => ['۴', 'داستان برند و کارخانه'],
+                'features'          => ['۵', 'ویژگی‌ها و مزایای رقابتی'],
+                'timeline'          => ['۶', 'تاریخچه و تایم‌لاین'],
+                'products-featured' => ['۷', 'محصولات پرچمدار'],
+                'products-catalog'  => ['۸', 'کاتالوگ جامع محصولات'],
+                'services'          => ['۹', 'خدمات تخصصی نورپردازی'],
+                'standards'         => ['۱۰', 'استانداردهای کیفیت و آب‌بندی'],
+                'warranty-support'  => ['۱۱', 'گارانتی و خدمات سراسری'],
+                'clients'           => ['۱۲', 'مشتریان و کارفرمایان'],
+                'blog-preview'      => ['۱۳', 'پیش‌نمایش وبلاگ'],
+                'contact-cta'       => ['۱۴', 'فراخوان اقدام و استعلام'],
+                'branches-info'     => ['۱۵', 'اطلاعات تماس و شعب'],
+            ],
+            'singles' => [
+                'panel-0' => 'صفحه تک‌محصول',
+                'panel-1' => 'صفحه تک‌پروژه',
+                'panel-2' => 'آرشیو پروژه‌ها',
+                'panel-3' => 'حساب کاربری مشتریان',
+                'panel-4' => 'وبلاگ و آرشیو مقالات',
+                'panel-5' => 'بخش‌های مقالات تکی',
+            ],
+            'woocommerce' => [
+                'panel-0'           => 'برچسب‌ها و دکمه‌های فروشگاهی',
+                'panel-1'           => 'استایل کارت‌های محصول و پروژه',
+                'panel-2'           => 'هدر و بنر دسته‌بندی‌ها',
+                'shop_pricing'      => 'قیمت‌گذاری، تخفیف و کاتالوگ',
+                'shop_query'        => 'موجودی، کوئری و مرتب‌سازی',
+                'shop_layout_cards' => 'چیدمان آرشیو و اجزای کارت',
+            ],
+            'pages' => [
+                'page_urls' => 'تنظیم آدرس صفحات داخلی',
+                'panel-1'   => 'برگه تماس با ما',
+                'panel-2'   => 'فرصت‌های شغلی و استخدام',
+                'panel-3'   => 'گارانتی و خدمات پس از فروش',
+                'panel-4'   => 'لندینگ درب‌بازکن آریا',
+                'panel-5'   => 'خدمات نورپردازی و مهندسی',
+                'panel-6'   => 'برگه خطای ۴۰۴',
+                'panel-7'   => 'باکس مشاوره مقالات تکی',
+            ],
+            'about_page' => [
+                'about_order' => 'چیدمان و نمایش سکشن‌ها',
+                'hero'        => ['۱', 'هیرو و آمارهای کلیدی'],
+                'overview'    => ['۲', 'معرفی و تاریخچه کارخانه'],
+                'iso'         => ['۳', 'گواهینامه ISO 9001:2015'],
+                'principles'  => ['۴', 'اصول بنیادین و پروژه‌ها'],
+                'cta'         => ['۵', 'فراخوان مشاوره و تماس'],
+            ],
+            'licenses_page' => [
+                'licenses_order' => 'چیدمان و نمایش سکشن‌ها',
+                'hero'           => ['۱', 'هیرو صفحه مجوزها'],
+                'highlights'     => ['۲', 'نوار ۴ تاییدیه کلیدی'],
+                'grid'           => ['۳', 'کارت‌ها و تصاویر مجوزها'],
+                'tenders'        => ['۴', 'باکس ویژه مناقصات و ستاد'],
+            ],
+            'faq_page' => [
+                'faq_order'  => 'چیدمان و نمایش سکشن‌ها',
+                'hero'       => ['۱', 'هیرو و جستجوی زنده'],
+                'highlights' => ['۲', 'کارت‌های موضوعی سریع'],
+                'accordions' => ['۳', 'پرسش و پاسخ‌ها و فیلترها'],
+                'cta'        => ['۴', 'باکس فراخوان مشاوره'],
+            ],
+            'footer' => [
+                'panel-0' => 'نمایش و چیدمان فوتر',
+                'panel-1' => 'هویت برند و نشان‌های فوتر',
+                'panel-2' => 'ستون دسترسی سریع',
+                'panel-3' => 'ستون دسته‌بندی محصولات',
+                'panel-4' => 'تماس، کپی‌رایت و شبکه‌ها',
+            ],
+            'seo_scripts' => [
+                'panel-0' => 'داده‌های ساختاریافته Schema',
+                'panel-1' => 'متادیتا، شبکه‌ها و زبان‌ها',
+                'panel-2' => 'بهینه‌سازی سرعت و DeBloat',
+                'panel-3' => 'کدهای سفارشی CSS و JS',
+            ],
+            'more_settings' => [
+                'panel-backup-restore'    => 'پشتیبان‌گیری و انتقال',
+                'panel-reset-maintenance' => 'بازنشانی، آپدیت و سرور',
+                'panel-elementor-compat'  => 'سازگاری و عیب‌یابی المنتور',
+                'panel-theme-pages'       => 'ساخت خودکار برگه‌های قالب',
+                'panel-bug-fixer'         => 'باگ فیکسر هوشمند',
+            ],
+        ];
+
+        $entry = $map[$tabKey][$panelId] ?? null;
+        if (is_array($entry)) {
+            return [
+                'step'       => (string) $entry[0],
+                'label'      => (string) $entry[1],
+                'full_title' => $fullTitle,
+            ];
+        }
+        if (is_string($entry) && $entry !== '') {
+            return [
+                'step'       => '',
+                'label'      => $entry,
+                'full_title' => $fullTitle,
+            ];
+        }
+
+        // Dynamic fallback: trim trailing Latin parentheticals if Persian text precedes them.
+        $clean = trim((string) preg_replace('/\s*\([A-Za-z0-9\s&\/+\-_.:]+\)\s*$/u', '', $fullTitle));
+        $step  = '';
+        if (preg_match('/^([۰-۹0-9]+)\.\s*(.+)$/u', $clean, $m)) {
+            $step  = $m[1];
+            $clean = trim($m[2]);
+        }
+
+        return [
+            'step'       => $step,
+            'label'      => $clean !== '' ? $clean : $fullTitle,
+            'full_title' => $fullTitle,
+        ];
+    }
+
+    /**
+     * Build the grouped sidebar navigation tree decoupled from raw OptionsSchema tab keys.
+     *
+     * Phase 1 ($consolidated = false): preserves all 15 top-level menus in 4 visual groups
+     * and moves all 83 subpanels into collapsible sidebar accordion submenus.
+     * Phase 2 ($consolidated = true): additionally merges related sibling menus
+     * (header + menus_mega, sections_order + home_content) while keeping OptionsSchema intact.
+     *
+     * @param array<string, array<string, mixed>> $schema
+     * @param array<string, mixed>                $storedOptions
+     * @param bool                                $consolidated
+     * @return array<int, array<string, mixed>>
+     */
+    public static function getNavigationStructure(array $schema, array $storedOptions = [], bool $consolidated = true): array {
+        $buildChildren = static function (string $tabKey, string $subgroupLabel = '') use ($schema, $storedOptions): array {
+            $panels = $schema[$tabKey]['panels'] ?? [];
+            $items  = [];
+            foreach ($panels as $pIndex => $panel) {
+                $pId       = (string) ($panel['id'] ?? ('panel-' . $pIndex));
+                $rawTitle  = (string) ($panel['title'] ?? sprintf(__('بخش %d', 'erfansanat'), $pIndex + 1));
+                $formatted = self::formatSidebarPanelLabel($tabKey, $pId, $rawTitle);
+                $items[]   = [
+                    'tab'               => $tabKey,
+                    'subpanel'          => $pId,
+                    'title'             => $formatted['label'],
+                    'step'              => $formatted['step'],
+                    'full_title'        => $formatted['full_title'],
+                    'icon'              => (string) ($panel['icon'] ?? ''),
+                    'depends_on_toggle' => (string) ($panel['depends_on_toggle'] ?? ''),
+                    'enabled'           => self::isPanelEnabledForOptions($panel, $storedOptions),
+                    'controls_id'       => self::getSubpanelDomId($tabKey, $pId),
+                    'subgroup'          => ($pIndex === 0 && $subgroupLabel !== '') ? $subgroupLabel : '',
+                ];
+            }
+            return $items;
+        };
+
+        if ($consolidated) {
+            $groupDefs = [
+                [
+                    'id'    => 'identity_appearance',
+                    'label' => __('هویت و ظاهر', 'erfansanat'),
+                    'items' => [
+                        ['nav_id' => 'general', 'tabs' => ['general']],
+                        ['nav_id' => 'typography', 'tabs' => ['typography']],
+                        [
+                            'nav_id'    => 'header',
+                            'label'     => __('هدر، منوها و مگامنو', 'erfansanat'),
+                            'icon'      => 'dashicons-menu-alt3',
+                            'tabs'      => ['header', 'menus_mega'],
+                            'subgroups' => [
+                                'header'     => __('تنظیمات هدر', 'erfansanat'),
+                                'menus_mega' => __('فهرست‌ها و مگامنو', 'erfansanat'),
+                            ],
+                        ],
+                        ['nav_id' => 'footer', 'tabs' => ['footer']],
+                    ],
+                ],
+                [
+                    'id'    => 'home_shop',
+                    'label' => __('صفحه اصلی و فروشگاه', 'erfansanat'),
+                    'items' => [
+                        [
+                            'nav_id'    => 'home_content',
+                            'label'     => __('صفحه اصلی', 'erfansanat'),
+                            'icon'      => 'dashicons-admin-home',
+                            'tabs'      => ['sections_order', 'home_content'],
+                            'subgroups' => [
+                                'sections_order' => __('چیدمان و مدیریت سکشن‌ها', 'erfansanat'),
+                                'home_content'   => __('محتوای سکشن‌های فعال', 'erfansanat'),
+                            ],
+                        ],
+                        ['nav_id' => 'woocommerce', 'tabs' => ['woocommerce']],
+                        ['nav_id' => 'singles', 'tabs' => ['singles']],
+                    ],
+                ],
+                [
+                    'id'    => 'site_pages',
+                    'label' => __('برگه‌های سایت', 'erfansanat'),
+                    'items' => [
+                        ['nav_id' => 'pages', 'tabs' => ['pages']],
+                        ['nav_id' => 'about_page', 'tabs' => ['about_page']],
+                        ['nav_id' => 'licenses_page', 'tabs' => ['licenses_page']],
+                        ['nav_id' => 'faq_page', 'tabs' => ['faq_page']],
+                    ],
+                ],
+                [
+                    'id'    => 'seo_system',
+                    'label' => __('سئو و ابزارهای سیستم', 'erfansanat'),
+                    'items' => [
+                        ['nav_id' => 'seo_scripts', 'tabs' => ['seo_scripts']],
+                        [
+                            'nav_id' => 'more_settings',
+                            'label'  => __('تنظیمات و ابزارهای سیستم', 'erfansanat'),
+                            'tabs'   => ['more_settings'],
+                        ],
+                    ],
+                ],
+            ];
+        } else {
+            $groupDefs = [
+                [
+                    'id'    => 'identity_appearance',
+                    'label' => __('هویت و ظاهر', 'erfansanat'),
+                    'items' => [
+                        ['nav_id' => 'general', 'tabs' => ['general']],
+                        ['nav_id' => 'typography', 'tabs' => ['typography']],
+                        ['nav_id' => 'header', 'tabs' => ['header']],
+                        ['nav_id' => 'menus_mega', 'tabs' => ['menus_mega']],
+                        ['nav_id' => 'footer', 'tabs' => ['footer']],
+                    ],
+                ],
+                [
+                    'id'    => 'homepage',
+                    'label' => __('صفحه اصلی', 'erfansanat'),
+                    'items' => [
+                        ['nav_id' => 'sections_order', 'tabs' => ['sections_order']],
+                        ['nav_id' => 'home_content', 'tabs' => ['home_content']],
+                    ],
+                ],
+                [
+                    'id'    => 'shop_pages',
+                    'label' => __('فروشگاه و برگه‌ها', 'erfansanat'),
+                    'items' => [
+                        ['nav_id' => 'woocommerce', 'tabs' => ['woocommerce']],
+                        ['nav_id' => 'singles', 'tabs' => ['singles']],
+                        ['nav_id' => 'pages', 'tabs' => ['pages']],
+                        ['nav_id' => 'about_page', 'tabs' => ['about_page']],
+                        ['nav_id' => 'licenses_page', 'tabs' => ['licenses_page']],
+                        ['nav_id' => 'faq_page', 'tabs' => ['faq_page']],
+                    ],
+                ],
+                [
+                    'id'    => 'seo_system',
+                    'label' => __('سئو و ابزارها', 'erfansanat'),
+                    'items' => [
+                        ['nav_id' => 'seo_scripts', 'tabs' => ['seo_scripts']],
+                        ['nav_id' => 'more_settings', 'tabs' => ['more_settings']],
+                    ],
+                ],
+            ];
+        }
+
+        $mappedTabs = [];
+        $groups     = [];
+
+        foreach ($groupDefs as $gDef) {
+            $groupItems = [];
+            foreach ($gDef['items'] as $itemDef) {
+                $itemTabs = array_values(array_filter(
+                    (array) ($itemDef['tabs'] ?? []),
+                    static fn(string $tk): bool => isset($schema[$tk])
+                ));
+                if (empty($itemTabs)) {
+                    continue;
+                }
+
+                $primaryTab = $itemTabs[0];
+                $navId      = (string) ($itemDef['nav_id'] ?? $primaryTab);
+                $label      = (string) ($itemDef['label'] ?? ($schema[$navId]['label'] ?? $schema[$primaryTab]['label'] ?? $navId));
+                $icon       = (string) ($itemDef['icon'] ?? ($schema[$navId]['icon'] ?? $schema[$primaryTab]['icon'] ?? 'dashicons-admin-generic'));
+                $subgroups  = is_array($itemDef['subgroups'] ?? null) ? $itemDef['subgroups'] : [];
+
+                $children = [];
+                foreach ($itemTabs as $tk) {
+                    $mappedTabs[$tk] = true;
+                    $sgLabel         = (string) ($subgroups[$tk] ?? '');
+                    foreach ($buildChildren($tk, $sgLabel) as $child) {
+                        $children[] = $child;
+                    }
+                }
+
+                $enabledCount = 0;
+                foreach ($children as $ch) {
+                    if (!empty($ch['enabled'])) {
+                        $enabledCount++;
+                    }
+                }
+
+                $groupItems[] = [
+                    'nav_id'        => $navId,
+                    'primary_tab'   => $primaryTab,
+                    'tabs'          => $itemTabs,
+                    'label'         => $label,
+                    'icon'          => $icon,
+                    'children'      => $children,
+                    'has_children'  => count($children) > 1,
+                    'enabled_count' => $enabledCount,
+                ];
+            }
+
+            if (!empty($groupItems)) {
+                $groups[] = [
+                    'id'    => (string) $gDef['id'],
+                    'label' => (string) $gDef['label'],
+                    'items' => $groupItems,
+                ];
+            }
+        }
+
+        // Append any extra schema tabs registered dynamically via filters so nothing is ever lost.
+        $extraItems = [];
+        foreach ($schema as $tabKey => $tabDef) {
+            if (isset($mappedTabs[$tabKey])) {
+                continue;
+            }
+            $children     = $buildChildren($tabKey);
+            $enabledCount = count(array_filter($children, static fn(array $c): bool => !empty($c['enabled'])));
+            $extraItems[] = [
+                'nav_id'        => $tabKey,
+                'primary_tab'   => $tabKey,
+                'tabs'          => [$tabKey],
+                'label'         => (string) ($tabDef['label'] ?? $tabKey),
+                'icon'          => (string) ($tabDef['icon'] ?? 'dashicons-admin-generic'),
+                'children'      => $children,
+                'has_children'  => count($children) > 1,
+                'enabled_count' => $enabledCount,
+            ];
+        }
+        if (!empty($extraItems)) {
+            $groups[] = [
+                'id'    => 'other_tabs',
+                'label' => __('سایر بخش‌ها', 'erfansanat'),
+                'items' => $extraItems,
+            ];
+        }
+
+        return $groups;
+    }
+
+    /**
      * Render the main dashboard view.
      */
     public function renderDashboardView(): void {
@@ -2202,10 +2623,71 @@ class ThemeOptions {
             $storedOptions = [];
         }
 
-        $nonce     = wp_create_nonce(self::NONCE_ACTION);
-        $activeTab = isset($_GET['tab']) ? sanitize_key(wp_unslash($_GET['tab'])) : array_key_first($schema);
+        $nonce       = wp_create_nonce(self::NONCE_ACTION);
+        $activeTab   = isset($_GET['tab']) ? sanitize_key(wp_unslash($_GET['tab'])) : (string) array_key_first($schema);
         if (!isset($schema[$activeTab])) {
-            $activeTab = array_key_first($schema);
+            $activeTab = (string) array_key_first($schema);
+        }
+        $requestedSub = isset($_GET['subpanel']) ? sanitize_text_field(wp_unslash($_GET['subpanel'])) : '';
+
+        $navGroups = self::getNavigationStructure($schema, $storedOptions, true);
+
+        // Precompute enabled state and initial active subpanel for every tab.
+        $panelStatesByTab = [];
+        $activeSubByTab   = [];
+        $allDisabledByTab = [];
+
+        foreach ($schema as $tabKey => $tab) {
+            $panels           = $tab['panels'] ?? [];
+            $panelCount       = count($panels);
+            $states           = [];
+            $firstEnabledId   = '';
+            $matchedReqSubId  = '';
+
+            foreach ($panels as $pIdx => $pItem) {
+                $pId     = (string) ($pItem['id'] ?? ('panel-' . $pIdx));
+                $enabled = self::isPanelEnabledForOptions($pItem, $storedOptions);
+                $states[$pIdx] = $enabled;
+
+                if ($enabled && $firstEnabledId === '') {
+                    $firstEnabledId = $pId;
+                }
+                if ($enabled && $tabKey === $activeTab && $requestedSub !== '' && $pId === $requestedSub) {
+                    $matchedReqSubId = $pId;
+                }
+            }
+
+            $panelStatesByTab[$tabKey] = $states;
+            $activeSubByTab[$tabKey]   = $matchedReqSubId !== '' ? $matchedReqSubId : $firstEnabledId;
+            $allDisabledByTab[$tabKey] = ($panelCount > 0 && $firstEnabledId === '');
+        }
+
+        $activeSubpanel = (string) ($activeSubByTab[$activeTab] ?? '');
+
+        // Resolve active nav parent and initial breadcrumb text.
+        $activeNavId      = $activeTab;
+        $activeNavLabel   = (string) ($schema[$activeTab]['label'] ?? '');
+        $activeNavIcon    = (string) ($schema[$activeTab]['icon'] ?? 'dashicons-admin-generic');
+        $activePanelTitle = '';
+        $activeNavCount   = 0;
+
+        foreach ($navGroups as $group) {
+            foreach ($group['items'] as $navItem) {
+                if (in_array($activeTab, $navItem['tabs'], true)) {
+                    $activeNavId    = (string) $navItem['nav_id'];
+                    $activeNavLabel = (string) $navItem['label'];
+                    $activeNavIcon  = (string) $navItem['icon'];
+                    $activeNavCount = (int) $navItem['enabled_count'];
+                    foreach ($navItem['children'] as $child) {
+                        if ($child['tab'] === $activeTab && $child['subpanel'] === $activeSubpanel) {
+                            $stepPrefix       = ($child['step'] ?? '') !== '' ? ($child['step'] . '. ') : '';
+                            $activePanelTitle = $stepPrefix . (string) $child['title'];
+                            break;
+                        }
+                    }
+                    break 2;
+                }
+            }
         }
         ?>
         <div class="wrap" id="es-theme-options-wrap">
@@ -2216,148 +2698,169 @@ class ThemeOptions {
             <form id="es-theme-options-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
                 <input type="hidden" name="action" value="es_save_options" />
                 <input type="hidden" name="es_nonce" value="<?php echo esc_attr($nonce); ?>" />
-                <input type="hidden" name="es_active_tab" id="es-active-tab-input" value="<?php echo esc_attr((string) $activeTab); ?>" />
-
-                <!-- Header -->
-                <div class="es-options-header">
-                    <div class="es-options-header__title">
-                        <div class="es-options-header__icon">
-                            <span class="dashicons dashicons-lightbulb"></span>
-                        </div>
-                        <div>
-                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                                <?php
-                                $curVer        = function_exists('es_theme_version') ? es_theme_version() : (defined('ERFAN_SANAT_VERSION') ? (string) ERFAN_SANAT_VERSION : '');
-                                $cachedVer     = \ErfanSanat\Theme\Core\ThemeUpdater::getCachedLatestVersion();
-                                $hasCachedUpd  = ($cachedVer !== '' && $curVer !== '' && version_compare($cachedVer, $curVer, '>'));
-                                ?>
-                                <h1><?php esc_html_e('پیشخوان مدیریت و تنظیمات قالب عرفان صنعت', 'erfansanat'); ?></h1>
-                                <span class="es-options-header__badge"><?php echo esc_html(sprintf(__('نسخه %s | ESE Core', 'erfansanat'), $curVer)); ?></span>
-                                <a
-                                    id="es-header-update-pill"
-                                    href="<?php echo esc_url(admin_url('admin.php?page=es-options&tab=more_settings#es-theme-updater')); ?>"
-                                    class="es-header-update-pill <?php echo $hasCachedUpd ? '' : 'is-hidden'; ?>"
-                                >
-                                    <span class="dashicons dashicons-update" aria-hidden="true"></span>
-                                    <span id="es-header-update-pill-label"><?php echo esc_html(sprintf(__('نسخه جدید %s موجود است', 'erfansanat'), $cachedVer)); ?></span>
-                                </a>
-                            </div>
-                            <div class="es-options-header__tagline"><?php esc_html_e('سیستم جامع کنترل و ویرایش داینامیک تمامی تنظیمات، سکشن‌ها و عناصر وب‌سایت', 'erfansanat'); ?></div>
-                        </div>
-                    </div>
-
-                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
-                        <div class="es-options-header__search">
-                            <label for="es-options-search-input" class="screen-reader-text"><?php esc_html_e('جست‌وجو در تنظیمات قالب', 'erfansanat'); ?></label>
-                            <input type="search" id="es-options-search-input" placeholder="<?php esc_attr_e('جستجوی سریع بین گزینه‌ها و تنظیمات...', 'erfansanat'); ?>" autocomplete="off" />
-                            <span class="dashicons dashicons-search"></span>
-                        </div>
-                        <button type="submit" class="button es-save-btn es-save-btn--header">
-                            <span class="dashicons dashicons-saved" style="vertical-align: middle; margin-left: 4px;"></span>
-                            <?php esc_html_e('ذخیره تغییرات', 'erfansanat'); ?>
-                        </button>
-                    </div>
-                </div>
+                <input type="hidden" name="es_active_tab" id="es-active-tab-input" value="<?php echo esc_attr($activeTab); ?>" />
+                <input type="hidden" name="es_active_subpanel" id="es-active-subpanel-input" value="<?php echo esc_attr($activeSubpanel); ?>" />
 
                 <!-- Body -->
                 <div class="es-options-body">
-                    <!-- Sidebar Tabs -->
-                    <div class="es-options-sidebar">
-                        <ul class="es-options-tabs" role="tablist" aria-label="<?php esc_attr_e('بخش‌های تنظیمات قالب', 'erfansanat'); ?>">
-                            <?php foreach ($schema as $tabKey => $tab):
-                                $isActive = ($tabKey === $activeTab);
-                                $icon     = $tab['icon'] ?? 'dashicons-admin-generic';
-                            ?>
-                                <li role="presentation">
-                                    <a
-                                        href="#es-tab-<?php echo esc_attr($tabKey); ?>"
-                                        id="es-tab-link-<?php echo esc_attr($tabKey); ?>"
-                                        role="tab"
-                                        aria-selected="<?php echo $isActive ? 'true' : 'false'; ?>"
-                                        aria-controls="es-tab-<?php echo esc_attr($tabKey); ?>"
-                                        tabindex="<?php echo $isActive ? '0' : '-1'; ?>"
-                                        class="es-options-tab-link <?php echo $isActive ? 'is-active' : ''; ?>"
-                                        data-tab="<?php echo esc_attr($tabKey); ?>"
-                                    >
-                                        <span class="dashicons <?php echo esc_attr($icon); ?>"></span>
-                                        <span><?php echo esc_html($tab['label']); ?></span>
-                                    </a>
-                                </li>
-                            <?php endforeach; ?>
-                        </ul>
+                    <!-- Sidebar Accordion Navigation -->
+                    <div class="es-options-sidebar" id="es-options-sidebar">
+                        <nav class="es-options-nav" aria-label="<?php esc_attr_e('بخش‌های تنظیمات قالب', 'erfansanat'); ?>">
+                            <ul class="es-options-tabs" role="list">
+                                <?php foreach ($navGroups as $group): ?>
+                                    <li class="es-nav-group-label" role="presentation" data-nav-group="<?php echo esc_attr($group['id']); ?>">
+                                        <span><?php echo esc_html($group['label']); ?></span>
+                                    </li>
+                                    <?php foreach ($group['items'] as $navItem):
+                                        $navId       = (string) $navItem['nav_id'];
+                                        $primaryTab  = (string) $navItem['primary_tab'];
+                                        $navTabs     = (array) $navItem['tabs'];
+                                        $hasChildren = (bool) $navItem['has_children'];
+                                        $isNavActive = ($navId === $activeNavId);
+                                        $isNavOpen   = ($isNavActive && $hasChildren);
+                                        $icon        = (string) $navItem['icon'];
+                                        $enabledCnt  = (int) $navItem['enabled_count'];
+                                    ?>
+                                        <li
+                                            class="es-options-nav-item<?php echo $hasChildren ? ' is-has-children' : ''; ?><?php echo $isNavActive ? ' is-active' : ''; ?><?php echo $isNavOpen ? ' is-open' : ''; ?>"
+                                            data-nav="<?php echo esc_attr($navId); ?>"
+                                            data-tabs="<?php echo esc_attr(implode(',', $navTabs)); ?>"
+                                        >
+                                            <a
+                                                href="#es-tab-<?php echo esc_attr($primaryTab); ?>"
+                                                id="es-tab-link-<?php echo esc_attr($navId); ?>"
+                                                class="es-options-tab-link<?php echo $isNavActive ? ' is-active' : ''; ?>"
+                                                data-nav="<?php echo esc_attr($navId); ?>"
+                                                data-tab="<?php echo esc_attr($primaryTab); ?>"
+                                                <?php if ($hasChildren): ?>
+                                                    aria-expanded="<?php echo $isNavOpen ? 'true' : 'false'; ?>"
+                                                    aria-controls="es-submenu-<?php echo esc_attr($navId); ?>"
+                                                <?php else: ?>
+                                                    aria-current="<?php echo $isNavActive ? 'page' : 'false'; ?>"
+                                                <?php endif; ?>
+                                            >
+                                                <span class="es-options-tab-link__icon" aria-hidden="true">
+                                                    <span class="dashicons <?php echo esc_attr($icon); ?>"></span>
+                                                </span>
+                                                <span class="es-options-tab-link__label"><?php echo esc_html($navItem['label']); ?></span>
+                                                <?php if ($hasChildren): ?>
+                                                    <span class="es-options-tab-link__meta">
+                                                        <span class="es-options-tab-link__count" data-nav-count="<?php echo esc_attr($navId); ?>"><?php echo esc_html((string) $enabledCnt); ?></span>
+                                                        <span class="dashicons dashicons-arrow-down-alt2 es-options-tab-link__chevron" aria-hidden="true"></span>
+                                                    </span>
+                                                <?php endif; ?>
+                                            </a>
+
+                                            <?php if ($hasChildren): ?>
+                                                <div
+                                                    class="es-options-submenu-wrap<?php echo $isNavOpen ? ' is-open' : ''; ?>"
+                                                    id="es-submenu-<?php echo esc_attr($navId); ?>"
+                                                    aria-hidden="<?php echo $isNavOpen ? 'false' : 'true'; ?>"
+                                                >
+                                                    <ul class="es-options-submenu" role="list">
+                                                        <?php foreach ($navItem['children'] as $child):
+                                                            $cTab       = (string) $child['tab'];
+                                                            $cSubId     = (string) $child['subpanel'];
+                                                            $cEnabled   = (bool) $child['enabled'];
+                                                            $cDepToggle = (string) $child['depends_on_toggle'];
+                                                            $cSubgroup  = (string) $child['subgroup'];
+                                                            $cStep      = (string) ($child['step'] ?? '');
+                                                            $cFullTitle = (string) ($child['full_title'] ?? $child['title']);
+                                                            $isSubBtnActive = ($cEnabled && $cTab === $activeTab && $cSubId === $activeSubpanel)
+                                                                || ($cEnabled && !$isNavActive && $cSubId === ($activeSubByTab[$cTab] ?? '') && $cTab === $primaryTab);
+                                                        ?>
+                                                            <?php if ($cSubgroup !== ''): ?>
+                                                                <li class="es-options-submenu__divider" role="presentation">
+                                                                    <span><?php echo esc_html($cSubgroup); ?></span>
+                                                                </li>
+                                                            <?php endif; ?>
+                                                            <li
+                                                                class="es-options-submenu__item<?php echo !$cEnabled ? ' is-section-disabled' : ''; ?>"
+                                                                <?php if ($cDepToggle !== ''): ?>data-depends-toggle="<?php echo esc_attr($cDepToggle); ?>"<?php endif; ?>
+                                                            >
+                                                                <button
+                                                                    type="button"
+                                                                    class="es-options-subtab-link<?php echo $isSubBtnActive ? ' is-active' : ''; ?><?php echo !$cEnabled ? ' is-section-disabled' : ''; ?>"
+                                                                    data-nav="<?php echo esc_attr($navId); ?>"
+                                                                    data-tab="<?php echo esc_attr($cTab); ?>"
+                                                                    data-subpanel="<?php echo esc_attr($cSubId); ?>"
+                                                                    <?php if ($cDepToggle !== ''): ?>data-depends-toggle="<?php echo esc_attr($cDepToggle); ?>"<?php endif; ?>
+                                                                    <?php if ($cFullTitle !== (string) $child['title']): ?>title="<?php echo esc_attr($cFullTitle); ?>"<?php endif; ?>
+                                                                    aria-controls="<?php echo esc_attr((string) $child['controls_id']); ?>"
+                                                                    aria-current="<?php echo ($isNavActive && $isSubBtnActive) ? 'page' : 'false'; ?>"
+                                                                >
+                                                                    <?php if ($cStep !== ''): ?>
+                                                                        <span class="es-options-subtab-link__step" aria-hidden="true"><?php echo esc_html($cStep); ?></span>
+                                                                    <?php else: ?>
+                                                                        <span class="es-options-subtab-link__dot" aria-hidden="true"></span>
+                                                                    <?php endif; ?>
+                                                                    <span class="es-options-subtab-link__text"><?php echo esc_html((string) $child['title']); ?></span>
+                                                                    <span class="dashicons dashicons-arrow-left-alt2 es-options-subtab-link__arrow" aria-hidden="true"></span>
+                                                                </button>
+                                                            </li>
+                                                        <?php endforeach; ?>
+                                                    </ul>
+                                                </div>
+                                            <?php endif; ?>
+                                        </li>
+                                    <?php endforeach; ?>
+                                <?php endforeach; ?>
+                            </ul>
+                        </nav>
                     </div>
 
                     <!-- Main Tab Panes -->
                     <div class="es-options-main">
-                        <?php foreach ($schema as $tabKey => $tab):
-                            $isActive   = ($tabKey === $activeTab);
-                            $panels     = $tab['panels'] ?? [];
-                            $panelCount = count($panels);
+                        <!-- Compact Breadcrumb & Mobile Navigation Trigger -->
+                        <div class="es-panel-breadcrumb" id="es-panel-breadcrumb">
+                            <button
+                                type="button"
+                                class="es-mobile-nav-toggle"
+                                id="es-mobile-nav-toggle"
+                                aria-expanded="false"
+                                aria-controls="es-options-sidebar"
+                            >
+                                <span class="dashicons dashicons-menu-alt3" aria-hidden="true"></span>
+                                <span><?php esc_html_e('فهرست بخش‌ها', 'erfansanat'); ?></span>
+                            </button>
 
-                            $panelStates = [];
-                            $firstEnabledPanelIndex = -1;
-                            foreach ($panels as $pIdx => $pItem) {
-                                $depToggle = (string) ($pItem['depends_on_toggle'] ?? '');
-                                $enabled   = true;
-                                if ($depToggle !== '') {
-                                    if (array_key_exists($depToggle, $storedOptions)) {
-                                        $rawVal  = $storedOptions[$depToggle];
-                                        $enabled = is_bool($rawVal)
-                                            ? $rawVal
-                                            : !in_array(strtolower(trim((string) $rawVal)), ['0', 'false', 'off', 'no'], true);
-                                    } else {
-                                        $enabled = function_exists('es_is_on') ? es_is_on($depToggle, true) : true;
-                                    }
-                                }
-                                $panelStates[$pIdx] = $enabled;
-                                if ($enabled && $firstEnabledPanelIndex === -1) {
-                                    $firstEnabledPanelIndex = $pIdx;
-                                }
-                            }
-                            $allPanelsDisabled = ($panelCount > 0 && $firstEnabledPanelIndex === -1);
+                            <div class="es-panel-breadcrumb__trail" aria-label="<?php esc_attr_e('مسیر فعلی تنظیمات', 'erfansanat'); ?>">
+                                <span class="dashicons <?php echo esc_attr($activeNavIcon); ?> es-panel-breadcrumb__icon" id="es-breadcrumb-icon" aria-hidden="true"></span>
+                                <span class="es-panel-breadcrumb__parent" id="es-breadcrumb-parent"><?php echo esc_html($activeNavLabel); ?></span>
+                                <span class="es-panel-breadcrumb__sep<?php echo $activePanelTitle === '' ? ' is-hidden' : ''; ?>" id="es-breadcrumb-sep" aria-hidden="true">‹</span>
+                                <strong class="es-panel-breadcrumb__current<?php echo $activePanelTitle === '' ? ' is-hidden' : ''; ?>" id="es-breadcrumb-current"><?php echo esc_html($activePanelTitle); ?></strong>
+                            </div>
+
+                            <div class="es-panel-breadcrumb__nav<?php echo $activeNavCount <= 1 ? ' is-hidden' : ''; ?>" id="es-breadcrumb-nav">
+                                <button type="button" class="es-breadcrumb-step-btn" data-step="prev" title="<?php esc_attr_e('زیربخش قبلی', 'erfansanat'); ?>" aria-label="<?php esc_attr_e('زیربخش قبلی', 'erfansanat'); ?>">
+                                    <span class="dashicons dashicons-arrow-right-alt2" aria-hidden="true"></span>
+                                </button>
+                                <button type="button" class="es-breadcrumb-step-btn" data-step="next" title="<?php esc_attr_e('زیربخش بعدی', 'erfansanat'); ?>" aria-label="<?php esc_attr_e('زیربخش بعدی', 'erfansanat'); ?>">
+                                    <span class="dashicons dashicons-arrow-left-alt2" aria-hidden="true"></span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <?php foreach ($schema as $tabKey => $tab):
+                            $isActive          = ($tabKey === $activeTab);
+                            $panels            = $tab['panels'] ?? [];
+                            $panelCount        = count($panels);
+                            $panelStates       = $panelStatesByTab[$tabKey] ?? [];
+                            $tabActiveSubId    = (string) ($activeSubByTab[$tabKey] ?? '');
+                            $allPanelsDisabled = (bool) ($allDisabledByTab[$tabKey] ?? false);
                         ?>
                             <div
                                 class="es-tab-pane <?php echo $isActive ? 'is-active' : ''; ?>"
                                 id="es-tab-<?php echo esc_attr($tabKey); ?>"
-                                role="tabpanel"
-                                aria-labelledby="es-tab-link-<?php echo esc_attr($tabKey); ?>"
+                                role="region"
+                                aria-label="<?php echo esc_attr((string) ($tab['label'] ?? $tabKey)); ?>"
                             >
-                                <?php if ($panelCount > 1): ?>
-                                    <div class="es-segmented-bar<?php echo $allPanelsDisabled ? ' is-hidden' : ''; ?>" role="tablist">
-                                        <?php foreach ($panels as $pIndex => $panel):
-                                            $pId            = $panel['id'] ?? ('panel-' . $pIndex);
-                                            $pTitle         = $panel['title'] ?? ('بخش ' . ($pIndex + 1));
-                                            $pIcon          = $panel['icon'] ?? 'dashicons-admin-generic';
-                                            $depToggle      = (string) ($panel['depends_on_toggle'] ?? '');
-                                            $isPanelEnabled = $panelStates[$pIndex] ?? true;
-                                            $isPillActive   = ($isPanelEnabled && $pIndex === $firstEnabledPanelIndex);
-                                            $ariaControlsId = ($tabKey === 'more_settings' && $pId === 'panel-elementor-compat')
-                                                ? 'es-elementor-diagnostics'
-                                                : 'panel-' . $tabKey . '-' . $pId;
-                                        ?>
-                                            <button
-                                                type="button"
-                                                class="es-pill-btn<?php echo $isPillActive ? ' is-active' : ''; ?><?php echo !$isPanelEnabled ? ' is-section-disabled' : ''; ?>"
-                                                data-subpanel="<?php echo esc_attr($pId); ?>"
-                                                <?php if ($depToggle !== ''): ?>data-depends-toggle="<?php echo esc_attr($depToggle); ?>"<?php endif; ?>
-                                                role="tab"
-                                                aria-selected="<?php echo $isPillActive ? 'true' : 'false'; ?>"
-                                                aria-controls="<?php echo esc_attr($ariaControlsId); ?>"
-                                                tabindex="<?php echo $isPillActive ? '0' : '-1'; ?>"
-                                            >
-                                                <span class="dashicons <?php echo esc_attr($pIcon); ?>"></span>
-                                                <span><?php echo esc_html($pTitle); ?></span>
-                                            </button>
-                                        <?php endforeach; ?>
-                                    </div>
-                                <?php endif; ?>
-
                                 <?php if ($tabKey === 'home_content'): ?>
                                     <div id="es-home-empty-sections" class="es-empty-sections-notice<?php echo $allPanelsDisabled ? '' : ' is-hidden'; ?>">
                                         <span class="dashicons dashicons-visibility" aria-hidden="true"></span>
                                         <div>
                                             <strong><?php esc_html_e('تمامی سکشن‌های صفحه اصلی در حال حاضر غیرفعال هستند.', 'erfansanat'); ?></strong>
-                                            <p><?php esc_html_e('تنظیمات هر سکشن تنها زمانی در این بخش نمایش داده می‌شود که آن سکشن در تب «چیدمان سکشن‌ها» فعال باشد.', 'erfansanat'); ?></p>
+                                            <p><?php esc_html_e('تنظیمات هر سکشن تنها زمانی در این بخش نمایش داده می‌شود که آن سکشن در بخش «چیدمان سکشن‌ها» فعال باشد.', 'erfansanat'); ?></p>
                                         </div>
                                         <button type="button" class="button button-primary es-jump-tab-btn" data-jump-tab="sections_order">
                                             <span class="dashicons dashicons-sort" style="vertical-align:middle;margin-left:4px;"></span>
@@ -2367,14 +2870,14 @@ class ThemeOptions {
                                 <?php endif; ?>
 
                                 <?php if ($tabKey === 'more_settings'): ?>
-                                    <?php $this->renderMoreSettingsTab($panels, $storedOptions); ?>
+                                    <?php $this->renderMoreSettingsTab($panels, $storedOptions, $tabActiveSubId !== '' ? $tabActiveSubId : 'panel-backup-restore'); ?>
                                 <?php else: ?>
 
                                     <?php foreach ($panels as $pIndex => $panel):
-                                        $pId            = $panel['id'] ?? ('panel-' . $pIndex);
+                                        $pId            = (string) ($panel['id'] ?? ('panel-' . $pIndex));
                                         $depToggle      = (string) ($panel['depends_on_toggle'] ?? '');
                                         $isPanelEnabled = $panelStates[$pIndex] ?? true;
-                                        $isSubActive    = $isPanelEnabled && ($panelCount <= 1 || $pIndex === $firstEnabledPanelIndex);
+                                        $isSubActive    = $isPanelEnabled && ($panelCount <= 1 || $pId === $tabActiveSubId);
                                     ?>
                                         <div
                                             id="panel-<?php echo esc_attr($tabKey . '-' . $pId); ?>"
@@ -2461,7 +2964,17 @@ class ThemeOptions {
     /**
      * Render the "More Settings" (تنظیمات بیشتر) tab with backup, import/export, and system tools.
      */
-    protected function renderMoreSettingsTab(array $panels, array $storedOptions): void {
+    protected function renderMoreSettingsTab(array $panels, array $storedOptions, string $activeSubpanel = 'panel-backup-restore'): void {
+        $validMoreSubs = [
+            'panel-backup-restore',
+            'panel-reset-maintenance',
+            'panel-elementor-compat',
+            'panel-theme-pages',
+            'panel-bug-fixer',
+        ];
+        if (!in_array($activeSubpanel, $validMoreSubs, true)) {
+            $activeSubpanel = 'panel-backup-restore';
+        }
         // ADM-06: a fresh install stores nothing yet, so count the schema defaults
         // instead of showing "0 options" while 560 keys are in effect.
         $schemaDefaults    = \ErfanSanat\Theme\Admin\OptionsSchema::getDefaults();
@@ -2472,7 +2985,7 @@ class ThemeOptions {
         $memoryLimit       = defined('WP_MEMORY_LIMIT') ? WP_MEMORY_LIMIT : 'N/A';
         ?>
         <!-- Subpanel 1: Backup & Migration -->
-        <div id="panel-more_settings-panel-backup-restore" role="tabpanel" class="es-panel es-subpanel is-active" data-subpanel-id="panel-backup-restore">
+        <div id="panel-more_settings-panel-backup-restore" role="tabpanel" class="es-panel es-subpanel <?php echo $activeSubpanel === 'panel-backup-restore' ? 'is-active' : 'is-hidden'; ?>" data-subpanel-id="panel-backup-restore">
             <div class="es-panel__header">
                 <h3 class="es-panel__title"><?php esc_html_e('پشتیبان‌گیری و انتقال تنظیمات قالب', 'erfansanat'); ?></h3>
                 <p class="es-panel__desc"><?php esc_html_e('ابزارهای رسمی دریافت نسخه پشتیبان، برون‌ریزی و درون‌ریزی تمامی تنظیمات، گزینه‌ها و پیکربندی‌های قالب با فرمت استاندارد JSON.', 'erfansanat'); ?></p>
@@ -2532,7 +3045,7 @@ class ThemeOptions {
         </div>
 
         <!-- Subpanel 2: Reset & Maintenance -->
-        <div id="panel-more_settings-panel-reset-maintenance" role="tabpanel" class="es-panel es-subpanel is-hidden" data-subpanel-id="panel-reset-maintenance">
+        <div id="panel-more_settings-panel-reset-maintenance" role="tabpanel" class="es-panel es-subpanel <?php echo $activeSubpanel === 'panel-reset-maintenance' ? 'is-active' : 'is-hidden'; ?>" data-subpanel-id="panel-reset-maintenance">
             <div class="es-panel__header">
                 <h3 class="es-panel__title"><?php esc_html_e('بازنشانی تنظیمات، به‌روزرسانی و نگهداری سیستم', 'erfansanat'); ?></h3>
                 <p class="es-panel__desc"><?php esc_html_e('بررسی و نصب خودکار نسخه‌های جدید قالب از GitHub Releases، بازگردانی تنظیمات به پیش‌فرض کارخانه و مشخصات فنی سرور.', 'erfansanat'); ?></p>
@@ -2694,7 +3207,7 @@ class ThemeOptions {
         ];
         ?>
         <!-- Subpanel 3: Elementor Compatibility & Legacy DB Diagnostics -->
-        <div id="es-elementor-diagnostics" role="tabpanel" class="es-panel es-subpanel is-hidden" data-subpanel-id="panel-elementor-compat">
+        <div id="es-elementor-diagnostics" role="tabpanel" class="es-panel es-subpanel <?php echo $activeSubpanel === 'panel-elementor-compat' ? 'is-active' : 'is-hidden'; ?>" data-subpanel-id="panel-elementor-compat">
             <div class="es-panel__header">
                 <h3 class="es-panel__title"><?php esc_html_e('سازگاری با المنتور و عیب‌یابی غیرتخریبی دیتابیس', 'erfansanat'); ?></h3>
                 <p class="es-panel__desc"><?php esc_html_e('کنترل جداسازی CSS، محافظت غیرتخریبی از برگه‌های اختصاصی قالب، گزارش زنده وضعیت متادیتای المنتور و اصلاح خودکار تک‌به‌تک هر مورد (همراه با پشتیبان‌گیری و دکمه بازگردانی بدون حذف _elementor_data).', 'erfansanat'); ?></p>
@@ -2943,7 +3456,7 @@ class ThemeOptions {
         $pagesSummary = $pagesScan['summary'];
         $pendingCount = (int) $pagesSummary['missing'] + (int) $pagesSummary['needs_fix'] + (int) $pagesSummary['trashed'];
         ?>
-        <div id="panel-more_settings-panel-theme-pages" role="tabpanel" class="es-panel es-subpanel is-hidden" data-subpanel-id="panel-theme-pages">
+        <div id="panel-more_settings-panel-theme-pages" role="tabpanel" class="es-panel es-subpanel <?php echo $activeSubpanel === 'panel-theme-pages' ? 'is-active' : 'is-hidden'; ?>" data-subpanel-id="panel-theme-pages">
             <div class="es-panel__header">
                 <h3 class="es-panel__title"><?php esc_html_e('بررسی و ساخت خودکار برگه‌های قالب', 'erfansanat'); ?></h3>
                 <p class="es-panel__desc"><?php esc_html_e('تمامی برگه‌های تعریف‌شده در قالب (مانند شرایط گارانتی، سوالات متداول، مجوزها، خدمات، استخدام، درباره ما و...) را به‌صورت خودکار بررسی می‌کند و در صورت نبود هر برگه، آن را ساخته، قالب اختصاصی‌اش را متصل و تنظیمات پیش‌فرضش را درون‌ریزی می‌کند.', 'erfansanat'); ?></p>
@@ -3005,7 +3518,7 @@ class ThemeOptions {
         $bugScan    = SiteBugFixer::scan();
         $bugSummary = $bugScan['summary'];
         ?>
-        <div id="panel-more_settings-panel-bug-fixer" role="tabpanel" class="es-panel es-subpanel is-hidden" data-subpanel-id="panel-bug-fixer">
+        <div id="panel-more_settings-panel-bug-fixer" role="tabpanel" class="es-panel es-subpanel <?php echo $activeSubpanel === 'panel-bug-fixer' ? 'is-active' : 'is-hidden'; ?>" data-subpanel-id="panel-bug-fixer">
             <div class="es-panel__header">
                 <h3 class="es-panel__title"><?php esc_html_e('باگ فیکسر هوشمند (قالب، منوها و دیتابیس)', 'erfansanat'); ?></h3>
                 <p class="es-panel__desc"><?php esc_html_e('شناسایی و رفع خودکار دسته‌بندی‌های تکراری و خالی پروژه‌ها و شهرها (مانند square-lighting در برابر field-lighting)، لینک‌های شکسته یا مسطح در منوها، قالب‌های قدیمی برگه‌ها و همگام‌سازی کش‌ها و پیوندهای یکتا با یک کلیک.', 'erfansanat'); ?></p>

@@ -79,7 +79,7 @@ assertCondition(
 );
 
 // Test 4: admin-options.css enforces Vazirmatn on all options elements with dashicons protection
-$hasComprehensiveSelectors = str_contains($css, '.es-panel__title') && str_contains($css, '.es-options-header__title h1') && str_contains($css, '#es-theme-options-wrap h3');
+$hasComprehensiveSelectors = str_contains($css, '.es-panel__title') && str_contains($css, '.es-options-sidebar') && str_contains($css, '#es-theme-options-wrap h3');
 assertCondition(
     'admin-options.css applies Vazirmatn across panels, titles, and options elements',
     $hasComprehensiveSelectors,

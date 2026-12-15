@@ -53,7 +53,7 @@
         }
 
         $form.on('input change', 'input, textarea, select', function() {
-            if ($(this).is('#es-options-search-input') || $(this).is('#es-import-file-input')) {
+            if ($(this).is('#es-import-file-input')) {
                 return;
             }
             // ADM-20: the font-upload widgets are separate AJAX actions, not
@@ -70,43 +70,253 @@
             }
         });
 
-        function ensureValidActiveSubpanel($pane) {
-            if (!$pane || !$pane.length) return;
-            var $bar = $pane.find('.es-segmented-bar');
-            var $emptyNotice = $pane.find('.es-empty-sections-notice');
-            var $allPills = $pane.find('.es-pill-btn');
-            var $enabledPills = $allPills.not('.is-section-disabled');
-            var $enabledPanels = $pane.find('.es-subpanel').not('.is-section-disabled');
+        var $sidebar = $('#es-options-sidebar');
+        var $mobileToggle = $('#es-mobile-nav-toggle');
+        var $breadcrumb = $('#es-panel-breadcrumb');
 
-            if ($allPills.length > 0 && $enabledPills.length === 0) {
-                $bar.addClass('is-hidden');
-                $allPills.removeClass('is-active').attr('aria-selected', 'false');
-                $pane.find('.es-subpanel').removeClass('is-active').addClass('is-hidden');
-                $emptyNotice.removeClass('is-hidden');
-                return;
+        function setMobileSidebarOpen(open) {
+            if (!$sidebar.length) return;
+            $sidebar.toggleClass('is-mobile-open', !!open);
+            $mobileToggle.attr('aria-expanded', open ? 'true' : 'false');
+        }
+
+        function findNavItemForTab(tabKey) {
+            if (!tabKey) return $();
+            var $matched = $('.es-options-nav-item').filter(function() {
+                var tabsAttr = String($(this).attr('data-tabs') || '');
+                if (!tabsAttr) return false;
+                var list = tabsAttr.split(',');
+                return list.indexOf(tabKey) !== -1;
+            }).first();
+            if ($matched.length) {
+                return $matched;
+            }
+            return $('.es-options-nav-item[data-nav="' + tabKey + '"]').first();
+        }
+
+        function setNavItemExpanded($navItem, expanded) {
+            if (!$navItem || !$navItem.length || !$navItem.hasClass('is-has-children')) return;
+            var $link = $navItem.children('.es-options-tab-link');
+            var $wrap = $navItem.children('.es-options-submenu-wrap');
+            $navItem.toggleClass('is-open', !!expanded);
+            $link.attr('aria-expanded', expanded ? 'true' : 'false');
+            $wrap.toggleClass('is-open', !!expanded).attr('aria-hidden', expanded ? 'false' : 'true');
+        }
+
+        function collapseOtherNavItems($keepNavItem) {
+            $('.es-options-nav-item.is-has-children.is-open').each(function() {
+                var $item = $(this);
+                if ($keepNavItem && $keepNavItem.length && $item[0] === $keepNavItem[0]) {
+                    return;
+                }
+                setNavItemExpanded($item, false);
+            });
+        }
+
+        function updateNavCounts() {
+            $('.es-options-nav-item.is-has-children').each(function() {
+                var $navItem = $(this);
+                var enabledCount = $navItem.find('.es-options-subtab-link').not('.is-section-disabled').length;
+                $navItem.find('.es-options-tab-link__count').text(String(enabledCount));
+
+                $navItem.find('.es-options-submenu__divider').each(function() {
+                    var $div = $(this);
+                    var hasVisibleAfter = $div.nextUntil('.es-options-submenu__divider').filter('.es-options-submenu__item').not('.is-section-disabled').length > 0;
+                    $div.toggleClass('is-section-disabled', !hasVisibleAfter);
+                });
+            });
+        }
+
+        function scrollNavItemIntoView($navItem, $subBtn) {
+            var $scrollContainer = $sidebar.find('.es-options-nav');
+            if (!$scrollContainer.length) return;
+            var containerEl = $scrollContainer[0];
+            if (!containerEl || containerEl.scrollHeight <= containerEl.clientHeight) return;
+
+            var $target = ($subBtn && $subBtn.length && $subBtn.is(':visible')) ? $subBtn : $navItem;
+            if (!$target || !$target.length) return;
+
+            var targetEl = $target[0];
+            var containerRect = containerEl.getBoundingClientRect();
+            var targetRect = targetEl.getBoundingClientRect();
+            var pad = 16;
+
+            if (targetRect.top < containerRect.top + pad) {
+                containerEl.scrollTo({
+                    top: Math.max(0, containerEl.scrollTop + (targetRect.top - containerRect.top) - pad),
+                    behavior: 'smooth'
+                });
+            } else if (targetRect.bottom > containerRect.bottom - pad) {
+                containerEl.scrollTo({
+                    top: containerEl.scrollTop + (targetRect.bottom - containerRect.bottom) + pad,
+                    behavior: 'smooth'
+                });
+            }
+        }
+
+        function updateBreadcrumb($navItem, $subBtn, $pane) {
+            if (!$breadcrumb.length) return;
+            var parentLabel = $navItem && $navItem.length
+                ? $.trim($navItem.children('.es-options-tab-link').find('.es-options-tab-link__label').text())
+                : '';
+            var iconClass = 'dashicons-admin-generic';
+            if ($navItem && $navItem.length) {
+                var $iconEl = $navItem.children('.es-options-tab-link').find('.dashicons').not('.es-options-tab-link__chevron').first();
+                var rawCls = String($iconEl.attr('class') || '');
+                var mIcon = rawCls.match(/dashicons-[a-z0-9-]+/);
+                if (mIcon) {
+                    iconClass = mIcon[0];
+                }
+            }
+            var currentTitle = '';
+            if ($subBtn && $subBtn.length) {
+                var stepText = $.trim($subBtn.find('.es-options-subtab-link__step').text());
+                var subText = $.trim($subBtn.find('.es-options-subtab-link__text').text());
+                currentTitle = stepText ? (stepText + '. ' + subText) : subText;
+            } else if ($pane && $pane.length) {
+                currentTitle = $.trim($pane.find('.es-subpanel.is-active .es-panel__title').first().text());
             }
 
-            $bar.removeClass('is-hidden');
+            $('#es-breadcrumb-icon').attr('class', 'dashicons ' + iconClass + ' es-panel-breadcrumb__icon');
+            $('#es-breadcrumb-parent').text(parentLabel);
+            if (currentTitle) {
+                $('#es-breadcrumb-sep').removeClass('is-hidden');
+                $('#es-breadcrumb-current').text(currentTitle).removeClass('is-hidden');
+            } else {
+                $('#es-breadcrumb-sep').addClass('is-hidden');
+                $('#es-breadcrumb-current').text('').addClass('is-hidden');
+            }
+
+            var enabledSiblings = ($navItem && $navItem.length)
+                ? $navItem.find('.es-options-subtab-link').not('.is-section-disabled').length
+                : 0;
+            $('#es-breadcrumb-nav').toggleClass('is-hidden', enabledSiblings <= 1);
+        }
+
+        function ensureValidActiveSubpanel($pane) {
+            if (!$pane || !$pane.length) return '';
+            var tabSlug = String($pane.attr('id') || '').replace('es-tab-', '');
+            var $emptyNotice = $pane.find('.es-empty-sections-notice');
+            var $allSubBtns = $('.es-options-subtab-link[data-tab="' + tabSlug + '"]');
+            var $enabledSubBtns = $allSubBtns.not('.is-section-disabled');
+            var $allPanels = $pane.find('.es-subpanel');
+            var $enabledPanels = $allPanels.not('.is-section-disabled');
+
+            if ($allPanels.length > 0 && $enabledPanels.length === 0) {
+                $allSubBtns.removeClass('is-active').attr('aria-current', 'false');
+                $allPanels.removeClass('is-active').addClass('is-hidden');
+                $emptyNotice.removeClass('is-hidden');
+                return '';
+            }
+
             $emptyNotice.addClass('is-hidden');
 
-            if ($enabledPills.length > 0) {
-                var $activePill = $enabledPills.filter('.is-active').first();
-                if (!$activePill.length) {
-                    $activePill = $enabledPills.first();
+            var activeSubId = '';
+            if ($enabledSubBtns.length > 0) {
+                var $activeBtn = $enabledSubBtns.filter('.is-active').first();
+                if (!$activeBtn.length) {
+                    $activeBtn = $enabledSubBtns.first();
                 }
-                var activeSubId = $activePill.data('subpanel');
-                $allPills.removeClass('is-active').attr('aria-selected', 'false');
-                $activePill.addClass('is-active').attr('aria-selected', 'true');
+                activeSubId = String($activeBtn.data('subpanel') || '');
+                $allSubBtns.removeClass('is-active').attr('aria-current', 'false');
+                $activeBtn.addClass('is-active');
+                if ($pane.hasClass('is-active')) {
+                    $activeBtn.attr('aria-current', 'page');
+                }
 
-                $pane.find('.es-subpanel').removeClass('is-active').addClass('is-hidden');
+                $allPanels.removeClass('is-active').addClass('is-hidden');
                 $pane.find('.es-subpanel[data-subpanel-id="' + activeSubId + '"]').not('.is-section-disabled').removeClass('is-hidden').addClass('is-active');
 
-                var tabSlug = String($pane.attr('id') || '').replace('es-tab-', '');
                 if (tabSlug && window.localStorage) {
                     localStorage.setItem('es_active_subpanel_' + tabSlug, activeSubId);
                 }
             } else if ($enabledPanels.length > 0) {
-                $enabledPanels.first().removeClass('is-hidden').addClass('is-active');
+                var $firstPanel = $enabledPanels.first();
+                activeSubId = String($firstPanel.attr('data-subpanel-id') || '');
+                $allPanels.removeClass('is-active').addClass('is-hidden');
+                $firstPanel.removeClass('is-hidden').addClass('is-active');
+            }
+            return activeSubId;
+        }
+
+        function activateSection(tabKey, subpanelId, opts) {
+            opts = opts || {};
+            var $targetPane = $('#es-tab-' + tabKey);
+            if (!$targetPane.length) return;
+
+            var $navItem = findNavItemForTab(tabKey);
+            var navId = $navItem.length ? String($navItem.attr('data-nav') || tabKey) : tabKey;
+
+            // Accordion: close other open menus and expand the active parent.
+            collapseOtherNavItems($navItem);
+            if ($navItem.length && $navItem.hasClass('is-has-children') && opts.expand !== false) {
+                setNavItemExpanded($navItem, true);
+            }
+
+            // Mark active parent link & nav item.
+            $('.es-options-nav-item').removeClass('is-active');
+            $('.es-options-tab-link').removeClass('is-active').attr('aria-current', 'false');
+            if ($navItem.length) {
+                $navItem.addClass('is-active');
+                var $parentLink = $navItem.children('.es-options-tab-link').addClass('is-active');
+                if (!$navItem.hasClass('is-has-children')) {
+                    $parentLink.attr('aria-current', 'page');
+                }
+            }
+
+            // Activate tab pane.
+            $('.es-tab-pane').removeClass('is-active');
+            $targetPane.addClass('is-active');
+
+            // Resolve subpanel within tabKey.
+            var $tabSubBtns = $('.es-options-subtab-link[data-tab="' + tabKey + '"]').not('.is-section-disabled');
+            var $chosenBtn = $();
+            if (subpanelId) {
+                $chosenBtn = $tabSubBtns.filter('[data-subpanel="' + subpanelId + '"]').first();
+            }
+            if (!$chosenBtn.length && window.localStorage && !opts.ignoreSavedSub) {
+                var savedSub = localStorage.getItem('es_active_subpanel_' + tabKey);
+                if (savedSub) {
+                    $chosenBtn = $tabSubBtns.filter('[data-subpanel="' + savedSub + '"]').first();
+                }
+            }
+            if (!$chosenBtn.length) {
+                $chosenBtn = $tabSubBtns.first();
+            }
+
+            // Clear active subtab highlight across entire sidebar, then highlight chosen subtab.
+            $('.es-options-subtab-link').removeClass('is-active').attr('aria-current', 'false');
+            var resolvedSubId = '';
+            if ($chosenBtn.length) {
+                resolvedSubId = String($chosenBtn.data('subpanel') || '');
+                $chosenBtn.addClass('is-active').attr('aria-current', 'page');
+                $targetPane.find('.es-subpanel').removeClass('is-active').addClass('is-hidden');
+                $targetPane.find('.es-subpanel[data-subpanel-id="' + resolvedSubId + '"]').not('.is-section-disabled').removeClass('is-hidden').addClass('is-active');
+                $targetPane.find('.es-empty-sections-notice').addClass('is-hidden');
+            } else {
+                resolvedSubId = ensureValidActiveSubpanel($targetPane);
+            }
+
+            $('#es-active-tab-input').val(tabKey);
+            $('#es-active-subpanel-input').val(resolvedSubId);
+
+            updateBreadcrumb($navItem, $chosenBtn, $targetPane);
+            if (opts.scrollIntoView !== false) {
+                setTimeout(function() {
+                    scrollNavItemIntoView($navItem, $chosenBtn);
+                }, 140);
+            }
+
+            if (window.localStorage) {
+                localStorage.setItem('es_active_admin_tab', tabKey);
+                if (resolvedSubId) {
+                    localStorage.setItem('es_active_subpanel_' + tabKey, resolvedSubId);
+                    localStorage.setItem('es_active_nav_child_' + navId, tabKey + '::' + resolvedSubId);
+                }
+            }
+
+            if (opts.closeMobile !== false) {
+                setMobileSidebarOpen(false);
             }
         }
 
@@ -145,157 +355,228 @@
             var $targets = $('[data-depends-toggle="' + toggleKey + '"]');
             if (!$targets.length) return;
 
-            var affectedPanes = [];
+            var affectedTabs = [];
             $targets.each(function() {
                 var $el = $(this);
                 if (isEnabled) {
                     $el.removeClass('is-section-disabled');
                 } else {
                     $el.addClass('is-section-disabled').removeClass('is-active');
-                    if ($el.hasClass('es-pill-btn')) {
-                        $el.attr('aria-selected', 'false');
+                    if ($el.hasClass('es-options-subtab-link')) {
+                        $el.attr('aria-current', 'false');
                     }
                     if ($el.hasClass('es-subpanel')) {
                         $el.addClass('is-hidden');
                     }
                 }
-                var paneEl = $el.closest('.es-tab-pane')[0];
-                if (paneEl && affectedPanes.indexOf(paneEl) === -1) {
-                    affectedPanes.push(paneEl);
+
+                var tabSlug = '';
+                if ($el.attr('data-tab')) {
+                    tabSlug = String($el.attr('data-tab'));
+                } else {
+                    var $paneEl = $el.closest('.es-tab-pane');
+                    if ($paneEl.length) {
+                        tabSlug = String($paneEl.attr('id') || '').replace('es-tab-', '');
+                    }
+                }
+                if (tabSlug && affectedTabs.indexOf(tabSlug) === -1) {
+                    affectedTabs.push(tabSlug);
                 }
             });
 
-            affectedPanes.forEach(function(paneEl) {
-                ensureValidActiveSubpanel($(paneEl));
+            updateNavCounts();
+
+            affectedTabs.forEach(function(tabSlug) {
+                var $pane = $('#es-tab-' + tabSlug);
+                if ($pane.length) {
+                    var newSubId = ensureValidActiveSubpanel($pane);
+                    if ($pane.hasClass('is-active')) {
+                        var $navItem = findNavItemForTab(tabSlug);
+                        var $subBtn = newSubId
+                            ? $('.es-options-subtab-link[data-tab="' + tabSlug + '"][data-subpanel="' + newSubId + '"]').not('.is-section-disabled').first()
+                            : $();
+                        $('#es-active-subpanel-input').val(newSubId);
+                        updateBreadcrumb($navItem, $subBtn, $pane);
+                    }
+                }
             });
         }
 
-        // 1. Tab Switching
+        // 1. Sidebar Accordion Parent Navigation
         $('.es-options-tab-link').on('click', function(e) {
             e.preventDefault();
-            var targetTab = $(this).data('tab');
+            var $link = $(this);
+            var $navItem = $link.closest('.es-options-nav-item');
+            var navId = String($link.data('nav') || $link.data('tab') || '');
+            var targetTab = String($link.data('tab') || '');
 
-            $('.es-options-tab-link').removeClass('is-active').attr('aria-selected', 'false').attr('tabindex', '-1');
-            $(this).addClass('is-active').attr('aria-selected', 'true').attr('tabindex', '0');
-            $('#es-active-tab-input').val(targetTab);
+            if ($navItem.hasClass('is-has-children')) {
+                if ($navItem.hasClass('is-active')) {
+                    var nextExpanded = !$navItem.hasClass('is-open');
+                    setNavItemExpanded($navItem, nextExpanded);
+                    return;
+                }
 
-            $('.es-tab-pane').removeClass('is-active');
-            var $targetPane = $('#es-tab-' + targetTab).addClass('is-active');
+                var chosenTab = targetTab;
+                var chosenSub = '';
+                if (window.localStorage) {
+                    var savedPair = localStorage.getItem('es_active_nav_child_' + navId);
+                    if (savedPair && savedPair.indexOf('::') !== -1) {
+                        var parts = savedPair.split('::');
+                        if ($navItem.find('.es-options-subtab-link[data-tab="' + parts[0] + '"][data-subpanel="' + parts[1] + '"]').not('.is-section-disabled').length) {
+                            chosenTab = parts[0];
+                            chosenSub = parts[1];
+                        }
+                    }
+                }
+                if (!chosenSub) {
+                    var $firstEnabledChild = $navItem.find('.es-options-subtab-link').not('.is-section-disabled').first();
+                    if ($firstEnabledChild.length) {
+                        chosenTab = String($firstEnabledChild.data('tab') || chosenTab);
+                        chosenSub = String($firstEnabledChild.data('subpanel') || '');
+                    }
+                }
 
-            $('#es-options-search-input').val('');
-            $('.es-field').show();
-            $('.es-panel').not('.is-section-disabled').show();
-            $('.es-no-search-results').remove();
-            $('.es-segmented-bar').show();
-
-            ensureValidActiveSubpanel($targetPane);
-
-            if (window.localStorage) {
-                localStorage.setItem('es_active_admin_tab', targetTab);
+                activateSection(chosenTab, chosenSub, { closeMobile: false });
+            } else {
+                activateSection(targetTab, '', { closeMobile: true });
             }
         });
 
-        // ADM-42: arrow keys move between tabs (RTL: Right = previous, Left = next).
-        function moveTabFocus($links, $current, delta) {
-            var index = $links.index($current);
-            if (index < 0) {
-                return;
-            }
-            var next = (index + delta + $links.length) % $links.length;
-            var $next = $links.eq(next);
-            $next.trigger('focus').trigger('click');
-        }
-
-        $('.es-options-tabs').on('keydown', '.es-options-tab-link', function(e) {
-            var isRtl = $('html').attr('dir') === 'rtl';
-            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-                e.preventDefault();
-                var forward = e.key === 'ArrowRight' ? -1 : 1;
-                moveTabFocus($('.es-options-tab-link'), $(this), isRtl ? forward : -forward);
-            } else if (e.key === 'Home' || e.key === 'End') {
-                e.preventDefault();
-                var $links = $('.es-options-tab-link');
-                $links.eq(e.key === 'Home' ? 0 : $links.length - 1).trigger('focus').trigger('click');
-            }
-        });
-
-        $(document).on('keydown', '.es-segmented-bar .es-pill-btn', function(e) {
-            if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') {
-                return;
-            }
-            e.preventDefault();
-            var $bar = $(this).closest('.es-segmented-bar');
-            var $pills = $bar.find('.es-pill-btn:not(.is-section-disabled)');
-            var index = $pills.index(this);
-            if (index < 0) {
-                return;
-            }
-            var step = e.key === 'ArrowLeft' ? 1 : -1;
-            var $next = $pills.eq((index + step + $pills.length) % $pills.length);
-            $next.trigger('focus').trigger('click');
-        });
-
-        $(document).on('click', '.es-jump-tab-btn', function(e) {
-            e.preventDefault();
-            var targetTab = $(this).data('jump-tab');
-            if (targetTab) {
-                $('.es-options-tab-link[data-tab="' + targetTab + '"]').trigger('click');
-            }
-        });
-
-        // 1.1 Segmented Pill Sub-Tabs
-        $(document).on('click', '.es-pill-btn', function(e) {
+        // 1.1 Sidebar Accordion Submenu Navigation
+        $(document).on('click', '.es-options-subtab-link', function(e) {
             e.preventDefault();
             var $btn = $(this);
             if ($btn.hasClass('is-section-disabled')) {
                 return;
             }
-            var targetSubId = $btn.data('subpanel');
-            var $bar = $btn.closest('.es-segmented-bar');
-            var $tabPane = $btn.closest('.es-tab-pane');
+            var targetTab = String($btn.data('tab') || '');
+            var targetSubId = String($btn.data('subpanel') || '');
+            if (!targetTab) return;
 
-            $bar.find('.es-pill-btn').removeClass('is-active').attr('aria-selected', 'false').attr('tabindex', '-1');
-            $btn.addClass('is-active').attr('aria-selected', 'true').attr('tabindex', '0');
-
-            $tabPane.find('.es-subpanel').removeClass('is-active').addClass('is-hidden');
-            $tabPane.find('.es-subpanel[data-subpanel-id="' + targetSubId + '"]').not('.is-section-disabled').removeClass('is-hidden').addClass('is-active');
-
-            var currentTab = $tabPane.attr('id').replace('es-tab-', '');
-            if (window.localStorage) {
-                localStorage.setItem('es_active_subpanel_' + currentTab, targetSubId);
-            }
+            activateSection(targetTab, targetSubId, { closeMobile: true });
         });
 
-        $('.es-tab-pane').each(function() {
-            var $pane = $(this);
-            var tabName = $pane.attr('id').replace('es-tab-', '');
-            if (window.localStorage) {
-                var savedSub = localStorage.getItem('es_active_subpanel_' + tabName);
-                var $savedPill = savedSub ? $pane.find('.es-pill-btn[data-subpanel="' + savedSub + '"]').not('.is-section-disabled') : $();
-                if ($savedPill.length) {
-                    $savedPill.trigger('click');
+        // 1.2 Mobile Drawer Toggle
+        $mobileToggle.on('click', function(e) {
+            e.preventDefault();
+            setMobileSidebarOpen(!$sidebar.hasClass('is-mobile-open'));
+        });
+
+        // 1.3 Breadcrumb Prev/Next Subpanel Step Buttons
+        $(document).on('click', '.es-breadcrumb-step-btn', function(e) {
+            e.preventDefault();
+            var step = $(this).data('step') === 'prev' ? -1 : 1;
+            var $activeNav = $('.es-options-nav-item.is-active').first();
+            if (!$activeNav.length) return;
+            var $enabledChildren = $activeNav.find('.es-options-subtab-link').not('.is-section-disabled');
+            if ($enabledChildren.length <= 1) return;
+            var currentIndex = $enabledChildren.index($enabledChildren.filter('.is-active').first());
+            if (currentIndex < 0) currentIndex = 0;
+            var nextIndex = (currentIndex + step + $enabledChildren.length) % $enabledChildren.length;
+            $enabledChildren.eq(nextIndex).trigger('click');
+        });
+
+        // 1.4 Keyboard Navigation for Sidebar Accordion (RTL aware)
+        function getVisibleSidebarItems() {
+            var items = [];
+            $('.es-options-nav-item').each(function() {
+                var $navItem = $(this);
+                var $link = $navItem.children('.es-options-tab-link');
+                if ($link.length) {
+                    items.push($link[0]);
+                }
+                if ($navItem.hasClass('is-open')) {
+                    $navItem.find('.es-options-subtab-link').not('.is-section-disabled').each(function() {
+                        items.push(this);
+                    });
+                }
+            });
+            return $(items);
+        }
+
+        $('.es-options-tabs').on('keydown', '.es-options-tab-link, .es-options-subtab-link', function(e) {
+            var $current = $(this);
+            var isRtl = $('html').attr('dir') === 'rtl';
+            var expandKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
+            var collapseKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
+
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                var $visible = getVisibleSidebarItems();
+                var idx = $visible.index($current);
+                if (idx < 0) return;
+                var delta = e.key === 'ArrowDown' ? 1 : -1;
+                $visible.eq((idx + delta + $visible.length) % $visible.length).trigger('focus');
+            } else if (e.key === 'Home' || e.key === 'End') {
+                e.preventDefault();
+                var $allVis = getVisibleSidebarItems();
+                if ($allVis.length) {
+                    $allVis.eq(e.key === 'Home' ? 0 : $allVis.length - 1).trigger('focus');
+                }
+            } else if (e.key === expandKey && $current.hasClass('es-options-tab-link')) {
+                var $parentItem = $current.closest('.es-options-nav-item');
+                if ($parentItem.hasClass('is-has-children')) {
+                    e.preventDefault();
+                    if (!$parentItem.hasClass('is-open')) {
+                        collapseOtherNavItems($parentItem);
+                        setNavItemExpanded($parentItem, true);
+                    }
+                    $parentItem.find('.es-options-subtab-link').not('.is-section-disabled').first().trigger('focus');
+                }
+            } else if (e.key === collapseKey) {
+                var $ownerItem = $current.closest('.es-options-nav-item');
+                if ($current.hasClass('es-options-subtab-link')) {
+                    e.preventDefault();
+                    $ownerItem.children('.es-options-tab-link').trigger('focus');
+                } else if ($ownerItem.hasClass('is-open')) {
+                    e.preventDefault();
+                    setNavItemExpanded($ownerItem, false);
                 }
             }
-            ensureValidActiveSubpanel($pane);
         });
 
-        var activeTabSet = false;
+        // 1.5 Jump Tab Handler
+        $(document).on('click', '.es-jump-tab-btn', function(e) {
+            e.preventDefault();
+            var targetTab = String($(this).data('jump-tab') || '');
+            var targetSub = String($(this).data('jump-subpanel') || '');
+            if (targetTab) {
+                activateSection(targetTab, targetSub, { ignoreSavedSub: targetSub !== '' });
+            }
+        });
+
+        // 1.6 Initial State Resolution: URL (?tab= & ?subpanel=) > Hash > localStorage > Server Default
+        updateNavCounts();
+
+        var initialTab = String($('#es-active-tab-input').val() || '');
+        var initialSub = String($('#es-active-subpanel-input').val() || '');
+        var urlTabResolved = false;
+
         if (window.location && window.location.search) {
             try {
                 var urlParams = new URLSearchParams(window.location.search);
                 var urlTab = urlParams.get('tab');
+                var urlSub = urlParams.get('subpanel') || '';
                 if (urlTab && $('#es-tab-' + urlTab).length) {
-                    $('.es-options-tab-link[data-tab="' + urlTab + '"]').trigger('click');
-                    activeTabSet = true;
+                    activateSection(urlTab, urlSub, { ignoreSavedSub: urlSub !== '', closeMobile: false });
+                    urlTabResolved = true;
                 }
             } catch (err) {}
         }
-        if (!activeTabSet && window.localStorage) {
+
+        if (!urlTabResolved && window.localStorage) {
             var savedTab = localStorage.getItem('es_active_admin_tab');
             if (savedTab && $('#es-tab-' + savedTab).length) {
-                $('.es-options-tab-link[data-tab="' + savedTab + '"]').trigger('click');
+                var savedSub = localStorage.getItem('es_active_subpanel_' + savedTab) || '';
+                activateSection(savedTab, savedSub, { closeMobile: false });
+            } else if (initialTab && $('#es-tab-' + initialTab).length) {
+                activateSection(initialTab, initialSub, { closeMobile: false });
             }
+        } else if (!urlTabResolved && initialTab && $('#es-tab-' + initialTab).length) {
+            activateSection(initialTab, initialSub, { closeMobile: false });
         }
+
         if (window.location && window.location.hash && window.location.hash.length > 1) {
             try {
                 var rawHash = window.location.hash.slice(1);
@@ -305,83 +586,15 @@
                     var $hashPane = $hashEl.closest('.es-tab-pane');
                     if ($hashPane.length) {
                         var hashTabSlug = String($hashPane.attr('id') || '').replace('es-tab-', '');
-                        if (hashTabSlug) {
-                            $('.es-options-tab-link[data-tab="' + hashTabSlug + '"]').trigger('click');
-                        }
                         var $hashSubpanel = $hashEl.hasClass('es-subpanel') ? $hashEl : $hashEl.closest('.es-subpanel');
-                        if ($hashSubpanel.length) {
-                            var hashSubId = $hashSubpanel.attr('data-subpanel-id');
-                            if (hashSubId) {
-                                $hashPane.find('.es-pill-btn[data-subpanel="' + hashSubId + '"]').not('.is-section-disabled').trigger('click');
-                            }
+                        var hashSubId = $hashSubpanel.length ? String($hashSubpanel.attr('data-subpanel-id') || '') : '';
+                        if (hashTabSlug) {
+                            activateSection(hashTabSlug, hashSubId, { ignoreSavedSub: hashSubId !== '', closeMobile: false });
                         }
                     }
                 }
             } catch (err) {}
         }
-
-        // 2. Real-time Search Filter
-        $('#es-options-search-input').on('keydown', function(e) {
-            if (e.key === 'Enter' || e.keyCode === 13) {
-                e.preventDefault();
-                return false;
-            }
-        });
-
-        $('#es-options-search-input').on('input search', function() {
-            var query = $(this).val().trim().toLowerCase();
-            $('.es-no-search-results').remove();
-
-            if (!query) {
-                $('.es-field').show();
-                $('.es-panel').not('.is-section-disabled').show();
-                $('.es-segmented-bar').show();
-                var activeTab = $('.es-options-tab-link.is-active').data('tab');
-                $('.es-tab-pane').removeClass('is-active');
-                var $activePane = $('#es-tab-' + activeTab).addClass('is-active');
-                ensureValidActiveSubpanel($activePane);
-                return;
-            }
-
-            $('.es-tab-pane').addClass('is-active');
-            $('.es-segmented-bar').hide();
-            $('.es-empty-sections-notice').addClass('is-hidden');
-            $('.es-subpanel').removeClass('is-hidden is-active');
-
-            var totalMatched = 0;
-            $('.es-field').each(function() {
-                if ($(this).closest('.es-panel').hasClass('is-section-disabled')) {
-                    $(this).hide();
-                    return;
-                }
-                var searchData = String($(this).data('search') || '');
-                if (searchData.indexOf(query) !== -1) {
-                    $(this).show();
-                    totalMatched++;
-                } else {
-                    $(this).hide();
-                }
-            });
-
-            $('.es-panel').each(function() {
-                if ($(this).hasClass('is-section-disabled')) {
-                    $(this).hide();
-                    return;
-                }
-                if ($(this).find('.es-field:visible').length > 0) {
-                    $(this).show();
-                } else {
-                    $(this).hide();
-                }
-            });
-
-            if (totalMatched === 0) {
-                var $emptyBox = $('<div class="es-no-search-results" style="padding:40px 20px;text-align:center;color:#64748b;font-weight:700;"></div>');
-                $emptyBox.append($('<span class="dashicons dashicons-search" style="font-size:32px;width:32px;height:32px;display:block;margin:0 auto 8px;color:#94a3b8;"></span>'));
-                $emptyBox.append(document.createTextNode('هیچ گزینه‌ای مطابق با عبارت جستجو یافت نشد.'));
-                $('.es-options-main').append($emptyBox);
-            }
-        });
 
         // 3. Sortable Sections
         function syncSortableOrder($list) {
@@ -1497,9 +1710,6 @@
             var $tokStatus = $('#es-updater-token-status');
             var $tokInput = $('#es-github-token-input');
             var $delTokBtn = $('#es-btn-delete-github-token');
-            var $headerBadge = $('.es-options-header__badge');
-            var $headerPill = $('#es-header-update-pill');
-            var $headerPillLabel = $('#es-header-update-pill-label');
 
             var hasUpdate = Boolean(summary.update_available);
             var hasErr = Boolean(isError || summary.error);
@@ -1525,17 +1735,6 @@
 
             if (summary.current_version) {
                 $('#es-updater-current-ver').text(String(summary.current_version));
-                if ($headerBadge.length) {
-                    $headerBadge.text('نسخه ' + String(summary.current_version) + ' | ESE Core');
-                }
-            }
-            if ($headerPill.length) {
-                if (hasUpdate && summary.latest_version) {
-                    $headerPillLabel.text('نسخه جدید ' + String(summary.latest_version) + ' موجود است');
-                    $headerPill.removeClass('is-hidden');
-                } else {
-                    $headerPill.addClass('is-hidden');
-                }
             }
             $('#es-updater-latest-ver').text(summary.latest_version ? ('v' + String(summary.latest_version)) : '—');
             $('#es-updater-published-at').text(summary.published_fa ? String(summary.published_fa) : '—');

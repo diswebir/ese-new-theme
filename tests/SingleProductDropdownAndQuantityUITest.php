@@ -73,21 +73,20 @@ assertCondition(
     'Step 4: main.js implements shared quantity stepper increment/decrement logic'
 );
 
-// 5. Admin ThemeOptions has search icon placed AFTER input and eliminates "تیتراژها" typo
+// 5. Admin ThemeOptions removes obsolete header/search and keeps "تیتراژها" typo eliminated
 assertCondition(
-    preg_match('/<div class="es-options-header__search">[\s\S]*?<input[^>]*id="es-options-search-input"[\s\S]*?>[\s\S]*?<span class="dashicons dashicons-search"><\/span>[\s\S]*?<\/div>/s', $themeOptionsContent) === 1 &&
+    !str_contains($themeOptionsContent, 'es-options-header__search') &&
+    !str_contains($themeOptionsContent, 'es-options-search-input') &&
     !str_contains($themeOptionsContent, 'تیتراژها'),
-    'Step 5: ThemeOptions.php places dashicons-search after input and eliminates "تیتراژها" typo'
+    'Step 5: ThemeOptions.php removes obsolete search markup and keeps "تیتراژها" typo eliminated'
 );
 
-// 6. Admin CSS gives dashicons z-index: 2 and protects header save button with high specificity
+// 6. Admin CSS removes obsolete header search/save rules and keeps sticky footer save button styled
 assertCondition(
-    preg_match('/\.es-options-header__search\s+\.dashicons\s*\{[^}]*z-index:\s*2/s', $adminCssContent) === 1 &&
-    (
-        preg_match('/#es-theme-options-wrap\s+\.es-save-btn--header\s*\{[^}]*background:\s*#ffffff/s', $adminCssContent) === 1 ||
-        preg_match('/\.es-options-header\s+\.es-save-btn--header\s*\{[^}]*background:\s*#ffffff/s', $adminCssContent) === 1
-    ),
-    'Step 6: admin-options.css applies z-index: 2 to search icon and high-contrast specificity for header save button'
+    !str_contains($adminCssContent, '.es-options-header__search') &&
+    !str_contains($adminCssContent, '.es-save-btn--header') &&
+    str_contains($adminCssContent, '.es-save-btn'),
+    'Step 6: admin-options.css removes obsolete header search/save rules while retaining .es-save-btn styling'
 );
 
 echo "\n=================================================================\n";

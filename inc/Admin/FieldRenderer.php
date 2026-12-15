@@ -104,27 +104,17 @@ class FieldRenderer {
             }
         }
 
-        $name        = $prefix . '[' . $key . ']';
-        $id          = self::fieldId($key, (string) $prefix);
-        $searchKey   = mb_strtolower($label . ' ' . $desc . ' ' . $key);
-        if (in_array($type, ['select', 'radio'], true) && !empty($field['choices']) && is_array($field['choices'])) {
-            // ADM-16: searching for a choice label must find its field.
-            $searchKey .= ' ' . mb_strtolower(implode(' ', array_map('strval', array_values($field['choices']))));
-        }
+        $name = $prefix . '[' . $key . ']';
+        $id   = self::fieldId($key, (string) $prefix);
 
         [$depsAttr, $depsHidden] = self::resolveDependencyMarkup($field);
 
         if ($type === 'sortable') {
-            $choices        = $field['choices'] ?? [];
-            $searchKeywords = implode(' ', array_values($choices));
-            $searchKey      = mb_strtolower($label . ' ' . $desc . ' ' . $key . ' ' . $searchKeywords);
-
             printf(
-                '<div class="es-field es-field--sortable%s%s" data-field="%s" data-search="%s"%s>',
+                '<div class="es-field es-field--sortable%s%s" data-field="%s"%s>',
                 esc_attr($width),
                 esc_attr($depsHidden),
                 esc_attr($key),
-                esc_attr($searchKey),
                 $depsAttr
             );
 
@@ -145,11 +135,10 @@ class FieldRenderer {
 
         if ($type === 'repeater') {
             printf(
-                '<div class="es-field es-field--repeater%s%s" data-field="%s" data-search="%s"%s>',
+                '<div class="es-field es-field--repeater%s%s" data-field="%s"%s>',
                 esc_attr($width),
                 esc_attr($depsHidden),
                 esc_attr($key),
-                esc_attr($searchKey),
                 $depsAttr
             );
 
@@ -171,12 +160,11 @@ class FieldRenderer {
         $isGrouped = in_array($type, ['toggle', 'checkbox', 'image', 'media', 'video', 'color', 'range'], true);
 
         printf(
-            '<div class="es-field es-field--%s%s%s" data-field="%s" data-search="%s"%s>',
+            '<div class="es-field es-field--%s%s%s" data-field="%s"%s>',
             esc_attr($type),
             esc_attr($width),
             esc_attr($depsHidden),
             esc_attr($key),
-            esc_attr($searchKey),
             $depsAttr
         );
 

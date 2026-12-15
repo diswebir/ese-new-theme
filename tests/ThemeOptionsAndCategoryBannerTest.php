@@ -132,44 +132,38 @@ class ThemeOptionsAndCategoryBannerTest {
     }
 
     /**
-     * BUG-OPT-43: Typing in #es-options-search-input does not mark form as dirty.
+     * BUG-OPT-43: Legacy search input removed and non-option inputs stay excluded from markDirty().
      */
     protected function testBugOpt43SearchInputExcludedFromMarkDirty(): void {
         $jsPath = __DIR__ . '/../assets/js/admin-options.js';
         $jsContent = file_get_contents($jsPath);
 
-        $hasExclusion = strpos($jsContent, 'es-options-search-input') !== false
-            && (strpos($jsContent, ':not(#es-options-search-input)') !== false
-                || strpos($jsContent, "!$(this).is('#es-options-search-input')") !== false
-                || strpos($jsContent, "$(this).is('#es-options-search-input')") !== false);
+        $hasCleanDirtyGuard = strpos($jsContent, 'es-options-search-input') === false
+            && strpos($jsContent, '#es-import-file-input') !== false
+            && strpos($jsContent, 'markDirty()') !== false;
 
         $this->assert(
-            $hasExclusion,
+            $hasCleanDirtyGuard,
             'BUG-OPT-43',
-            'admin-options.js excludes #es-options-search-input from triggering markDirty()'
+            'admin-options.js removes obsolete search input and excludes import/utility inputs from markDirty()'
         );
     }
 
     /**
-     * BUG-OPT-44: Clicking sidebar tabs clears search filter and restores all fields.
+     * BUG-OPT-44: Clicking sidebar tabs cleanly calls activateSection() without obsolete search leftovers.
      */
     protected function testBugOpt44TabSwitchResetsSearch(): void {
         $jsPath = __DIR__ . '/../assets/js/admin-options.js';
         $jsContent = file_get_contents($jsPath);
 
-        // Verify that the tab click handler explicitly clears search input
-        if (preg_match('/\.es-options-tab-link\'\)\.on\(\'click\',\s*function\([^\)]*\)\s*\{([\s\S]*?)\}\);/', $jsContent, $matches)) {
-            $tabBody = $matches[1];
-            $hasSearchReset = strpos($tabBody, 'es-options-search-input') !== false
-                && (strpos($tabBody, "val('')") !== false || strpos($tabBody, 'val("")') !== false);
-        } else {
-            $hasSearchReset = false;
-        }
+        $hasCleanTabSwitch = strpos($jsContent, 'clearSearchState') === false
+            && strpos($jsContent, 'es-options-search-input') === false
+            && strpos($jsContent, 'activateSection(') !== false;
 
         $this->assert(
-            $hasSearchReset,
+            $hasCleanTabSwitch,
             'BUG-OPT-44',
-            'admin-options.js resets search input value and unhides fields when clicking a tab link'
+            'admin-options.js switches sidebar tabs cleanly via activateSection() with search code removed'
         );
     }
 

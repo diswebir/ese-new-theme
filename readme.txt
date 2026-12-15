@@ -4,7 +4,7 @@ Tags: rtl-language-support, custom-colors, custom-menu, featured-images, threade
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 2.8.1
+Stable tag: 2.9.0
 License: GNU General Public License v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,11 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 پوسته از هندلر اختصاصی AJAX (CartHandler) همراه با فیلتر woocommerce_add_to_cart_fragments استفاده می‌کند تا تغییرات سبد خرید، مودال و نشان‌ها را بدون نیاز به رفرش صفحه به‌روزرسانی کند.
 
 == Changelog ==
+
+= 2.9.0 =
+* بازطراحی کامل رابط کاربری پنل تنظیمات قالب (`ThemeOptions.php`, `admin-options.css`, `admin-options.js`): انتقال ۸۳ زیربخش تب‌ها از نوار افقی `.es-segmented-bar` به زیرمنوهای آکاردئونی بازشونده درون سایدبار گروه‌بندی‌شده (۱۳ بخش اصلی در ۴ گروه)، افزودن مسیر راهنمای فشرده (`.es-panel-breadcrumb`) و منوی کشویی موبایل با حفظ کامل سازگاری لینک‌های قدیمی `?tab=` و `#hash`.
+* بهبود دقیق جلوه‌های بصری، هاور و باز/بسته‌شدن آکاردئون سایدبار: همگام‌سازی یکپارچه حاشیه سبز `#a7f3d0` در حالت‌های هاور و فعال، جلوگیری از بریدگی کادر هاور در لبه چپ RTL و رفع بریدگی گوشه/حاشیه هنگام باز و بسته کردن متوالی آکاردئون‌ها، به‌همراه محدودسازی ارتفاع سایدبار بالای نوار ذخیره شناور.
+* حذف کامل باکس بنر بالای پیشخوان (`.es-options-header`) و نوار جستجوی تنظیمات از PHP، CSS، جاوااسکریپت و ویژگی‌های `data-search` در `FieldRenderer.php`، همراه با افزودن تست رگرسیون `AdminSidebarAccordionSubmenuTest.php`.
 
 = 2.8.1 =
 * همسان‌سازی شعاع گوشه‌ی بالا-راست تصویر هیرو در موبایل با سایر گوشه‌ها (`calc(2.25rem + 5px)`) جهت حذف لبه‌ی تیره‌ی نازک در کنار کادر شیشه‌ای.

@@ -25,29 +25,37 @@ function assertGate(bool $cond, string $gateId, string $desc) {
     }
 }
 
-// 1. Render ThemeOptions View
+// 1. Render ThemeOptions View as administrator
+if (function_exists('wp_set_current_user')) {
+    $admins = get_users(['role' => 'administrator', 'number' => 1, 'fields' => 'ID']);
+    if (!empty($admins)) {
+        wp_set_current_user((int) $admins[0]);
+    }
+}
 ob_start();
 $themeOptionsInstance = new ThemeOptions();
 $themeOptionsInstance->renderDashboardView();
 $dashboardHtml = ob_get_clean();
 
-// Check Top Header Markup
+// Verify Top Header & Options Search are cleanly removed
 assertGate(
-    str_contains($dashboardHtml, 'es-options-header__icon'),
+    !str_contains($dashboardHtml, 'class="es-options-header"')
+        && !str_contains($dashboardHtml, 'class="es-options-header__')
+        && !str_contains($dashboardHtml, 'es-options-search-input'),
     'GATE-UI-01',
-    'Top header contains dedicated .es-options-header__icon wrapper for glassmorphic icon badge'
+    'Legacy top .es-options-header and options search bar are completely removed from dashboard HTML'
 );
 
 assertGate(
-    str_contains($dashboardHtml, 'es-options-header__badge') || str_contains($dashboardHtml, 'نسخه'),
+    str_contains($dashboardHtml, 'es-panel-breadcrumb') && str_contains($dashboardHtml, 'es-save-bar'),
     'GATE-UI-02',
-    'Top header contains corporate version badge next to title'
+    'Dashboard renders clean compact .es-panel-breadcrumb and sticky .es-save-bar'
 );
 
 assertGate(
-    str_contains($dashboardHtml, 'es-save-btn--header'),
+    str_contains($dashboardHtml, 'es-save-btn--footer'),
     'GATE-UI-03',
-    'Top header save button has .es-save-btn--header class for high-contrast white styling'
+    'Sticky save bar renders .es-save-btn--footer button cleanly'
 );
 
 // Check Save Bar Markup
@@ -62,15 +70,16 @@ $cssPath = dirname(__DIR__) . '/assets/css/admin-options.css';
 $css = file_get_contents($cssPath);
 
 assertGate(
-    (bool) preg_match('/\.es-options-header__icon\s*\{[^}]*background:\s*rgba\(/s', $css),
+    !str_contains($css, '.es-options-header') && !str_contains($css, '.es-search-results-bar'),
     'GATE-CSS-01',
-    'admin-options.css defines glassmorphic background for .es-options-header__icon'
+    'admin-options.css removes unused .es-options-header and .es-search-results-bar CSS rules'
 );
 
 assertGate(
-    (bool) preg_match('/\.es-save-btn--header\s*\{[^}]*background:\s*#ffffff/s', $css),
+    (bool) preg_match('/\.es-options-sidebar\s*\{[^}]*border-top-right-radius:\s*15px/s', $css)
+        && (bool) preg_match('/\.es-options-main\s*\{[^}]*border-top-left-radius:\s*15px/s', $css),
     'GATE-CSS-02',
-    'admin-options.css defines high-contrast white background for .es-save-btn--header'
+    'admin-options.css applies clean top rounded corners to .es-options-sidebar and .es-options-main'
 );
 
 assertGate(
@@ -86,26 +95,8 @@ assertGate(
 );
 
 assertGate(
-    (bool) preg_match('/\.es-options-header__search\s+input\s*\{[^}]*height:\s*42px\s*!important/s', $css),
-    'GATE-CSS-05',
-    'admin-options.css defines explicit height: 42px !important on header search input'
-);
-
-assertGate(
-    (bool) preg_match('/\.es-save-btn--header\s*\{[^}]*height:\s*42px\s*!important/s', $css),
-    'GATE-CSS-06',
-    'admin-options.css defines explicit height: 42px !important on header save button to match search input'
-);
-
-assertGate(
-    (bool) preg_match('/\.es-save-btn--header\s*\{[^}]*border:\s*2px/s', $css),
-    'GATE-CSS-07',
-    'admin-options.css defines strong 2px border on header save button for distinct button affordance'
-);
-
-assertGate(
     (bool) preg_match('/\.es-save-btn\s*\{[^}]*height:\s*46px\s*!important/s', $css),
-    'GATE-CSS-08',
+    'GATE-CSS-05',
     'admin-options.css defines explicit height: 46px !important on main save button'
 );
 

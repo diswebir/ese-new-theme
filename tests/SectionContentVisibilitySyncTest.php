@@ -103,27 +103,38 @@ if (function_exists('es_clear_options_cache')) {
     es_clear_options_cache();
 }
 
+$prevGetTab = $_GET['tab'] ?? null;
+$_GET['tab'] = 'home_content';
 ob_start();
 $themeOptions = new ThemeOptions();
 $themeOptions->renderDashboardView();
 $htmlPartial = (string) ob_get_clean();
+if ($prevGetTab === null) {
+    unset($_GET['tab']);
+} else {
+    $_GET['tab'] = $prevGetTab;
+}
 
 remove_filter('pre_option_ese_theme_options', $filterDisabled);
 if (function_exists('es_clear_options_cache')) {
     es_clear_options_cache();
 }
 
-// Extract home_content tab HTML specifically (since about_page & licenses_page also use data-subpanel="hero")
+// Extract home_content tab pane HTML and sidebar submenu HTML specifically
 $homeTabHtml = '';
 if (preg_match('/id="es-tab-home_content".*?(?=id="es-tab-singles")/s', $htmlPartial, $homeMatch)) {
     $homeTabHtml = $homeMatch[0];
 }
+$homeSubmenuHtml = '';
+if (preg_match('/id="es-submenu-home_content".*?<\/ul>\s*<\/div>/s', $htmlPartial, $subMatch)) {
+    $homeSubmenuHtml = $subMatch[0];
+}
 
-$heroPillDisabled = (bool) preg_match('/<button\b(?=[^>]*data-subpanel="hero")(?=[^>]*\bis-section-disabled\b)[^>]*>/s', $homeTabHtml);
-$heroPillNotActive = !(bool) preg_match('/<button\b(?=[^>]*data-subpanel="hero")(?=[^>]*\bis-active\b)[^>]*>/s', $homeTabHtml);
+$heroPillDisabled = (bool) preg_match('/<button\b(?=[^>]*data-tab="home_content")(?=[^>]*data-subpanel="hero")(?=[^>]*\bis-section-disabled\b)[^>]*>/s', $homeSubmenuHtml);
+$heroPillNotActive = !(bool) preg_match('/<button\b(?=[^>]*data-tab="home_content")(?=[^>]*data-subpanel="hero")(?=[^>]*\bis-active\b)[^>]*>/s', $homeSubmenuHtml);
 $heroPanelDisabled = (bool) preg_match('/<div\b(?=[^>]*class="[^"]*es-subpanel[^"]*\bis-section-disabled\b[^"]*")(?=[^>]*data-subpanel-id="hero")[^>]*>/s', $homeTabHtml);
 $timelinePanelDisabled = (bool) preg_match('/<div\b(?=[^>]*class="[^"]*es-subpanel[^"]*\bis-section-disabled\b[^"]*")(?=[^>]*data-subpanel-id="timeline")[^>]*>/s', $homeTabHtml);
-$secondPillActive = (bool) preg_match('/<button\b(?=[^>]*data-subpanel="projects-filter")(?=[^>]*\bis-active\b)[^>]*>/s', $homeTabHtml);
+$secondPillActive = (bool) preg_match('/<button\b(?=[^>]*data-tab="home_content")(?=[^>]*data-subpanel="projects-filter")(?=[^>]*\bis-active\b)[^>]*>/s', $homeSubmenuHtml);
 $secondPanelActive = (bool) preg_match('/<div\b(?=[^>]*class="[^"]*es-subpanel[^"]*\bis-active\b[^"]*")(?=[^>]*data-subpanel-id="projects-filter")[^>]*>/s', $homeTabHtml);
 $aboutIsoDisabled = (bool) preg_match('/<div\b(?=[^>]*class="[^"]*es-subpanel[^"]*\bis-section-disabled\b[^"]*")(?=[^>]*data-depends-toggle="about_section_iso_enabled")[^>]*>/s', $htmlPartial);
 $licGridDisabled = (bool) preg_match('/<div\b(?=[^>]*class="[^"]*es-subpanel[^"]*\bis-section-disabled\b[^"]*")(?=[^>]*data-depends-toggle="licenses_section_grid_enabled")[^>]*>/s', $htmlPartial);

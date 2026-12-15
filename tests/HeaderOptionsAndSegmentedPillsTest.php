@@ -98,7 +98,13 @@ $check(
     'header_actions_order is a sortable field with search, account, cart choices'
 );
 
-// 4. Check ThemeOptions view rendering has segmented sub-tabs markup
+// 4. Check ThemeOptions view rendering has sidebar accordion submenus markup (replacing horizontal segmented bar)
+if (function_exists('wp_set_current_user')) {
+    $admins = get_users(['role' => 'administrator', 'number' => 1, 'fields' => 'ID']);
+    if (!empty($admins)) {
+        wp_set_current_user((int) $admins[0]);
+    }
+}
 ob_start();
 $themeOptionsInstance = new ThemeOptions();
 // Mock admin context
@@ -107,25 +113,27 @@ $themeOptionsInstance->renderDashboardView();
 $dashboardHtml = ob_get_clean();
 
 $check(
-    str_contains($dashboardHtml, 'es-segmented-bar') && str_contains($dashboardHtml, 'es-pill-btn'),
+    str_contains($dashboardHtml, 'es-options-submenu')
+        && str_contains($dashboardHtml, 'es-options-subtab-link')
+        && !str_contains($dashboardHtml, 'es-segmented-bar'),
     'GATE-5',
-    'ThemeOptions renders es-segmented-bar with es-pill-btn for multi-panel tabs'
+    'ThemeOptions renders collapsible sidebar es-options-submenu with es-options-subtab-link and removes legacy es-segmented-bar'
 );
 
-// 5. Check CSS & JS support for segmented pills
+// 5. Check CSS & JS support for sidebar accordion submenus
 $cssContent = file_get_contents(dirname(__DIR__) . '/assets/css/admin-options.css');
 $jsContent = file_get_contents(dirname(__DIR__) . '/assets/js/admin-options.js');
 
 $check(
-    str_contains($cssContent, '.es-segmented-bar') && str_contains($cssContent, '.es-pill-btn'),
+    str_contains($cssContent, '.es-options-submenu') && str_contains($cssContent, '.es-options-subtab-link'),
     'GATE-6',
-    'admin-options.css defines styling for segmented bar and pill buttons'
+    'admin-options.css defines styling for sidebar accordion submenu and subtab buttons'
 );
 
 $check(
-    str_contains($jsContent, 'es-pill-btn') && str_contains($jsContent, 'data-subpanel'),
+    str_contains($jsContent, 'es-options-subtab-link') && str_contains($jsContent, 'data-subpanel'),
     'GATE-7',
-    'admin-options.js contains click handler and tab switching logic for subpanels'
+    'admin-options.js contains click handler and tab switching logic for sidebar subpanels'
 );
 
 // 6. Check site-header.php frontend integration

@@ -2,6 +2,12 @@
 
 تمامی تغییرات مهم و نسخه‌های منتشرشده قالب اختصاصی `ese-new-theme` در این فایل مستند می‌شوند.
 
+## [2.9.0] - 2026-12-15 (بازطراحی سایدبار آکاردئونی پنل تنظیمات قالب، بهینه‌سازی جلوه‌های هاور/بازشدن و حذف هدر و جستجوی بالا)
+
+- **ساختار ناوبری آکاردئونی و گروه‌بندی‌شده سایدبار (`inc/Admin/ThemeOptions.php`, `assets/js/admin-options.js`):** بازطراحی پنل تنظیمات قالب از تب‌های افقی `.es-segmented-bar` به سایدبار آکاردئونی گروه‌بندی‌شده در ۱۳ بخش اصلی (شامل ۸۳ زیرپنل قابل دسترسی مستقیم) با متدهای `getNavigationStructure()` و `formatSidebarPanelLabel()`، پشتیبانی از آدرس‌دهی عمیق `?subpanel=` در کنار لینک‌های قدیمی `?tab=`/`#hash`، افزودن مسیر راهنمای فشرده `.es-panel-breadcrumb` و منوی کشویی ریسپانسیو موبایل، و به‌روزرسانی همگام شمارنده زیرپنل‌های فعال (`syncSectionDependencyVisibility()` و `updateNavCounts()`).
+- **بهینه‌سازی کامل UI/UX سایدبار و رفع باگ‌های هاور و فوکوس (`assets/css/admin-options.css`, `assets/css/admin-options.min.css`, `assets/js/admin-options.js`):** افزودن انیمیشن روان آکاردئون با CSS Grid، برچسب‌های تک‌خطی خوانا، نشانگرهای شماره‌ای و آیکن‌ها، هم‌ترازی سایدبار استیکی بالای `.es-save-bar` (`max-height: calc(100vh - 130px)`)، یکپارچه‌سازی رنگ کادر هاور و حالت فعال (`#a7f3d0`)، انتقال کادر و سایه کارت روی `li.es-options-nav-item` جهت حذف بریدگی گوشه‌ها هنگام کلیک و حذف فوکوس مزاحم وردپرس، و انتقال افکت `translateX(-2px)` به متن زیرمنو برای جلوگیری از بریدگی سمت چپ.
+- **حذف بنر بالای پنل و بخش جستجوی تنظیمات (`inc/Admin/ThemeOptions.php`, `inc/Admin/FieldRenderer.php`, `assets/css/admin-options.css`, `assets/js/admin-options.js`, `tests/*`):** حذف کامل `.es-options-header`، `#es-search-results-bar` و تولید صفت `data-search` در `FieldRenderer::renderField()` همراه با افزودن تست رگرسیون `tests/AdminSidebarAccordionSubmenuTest.php` و به‌روزرسانی تست‌های مرتبط پنل مدیریت.
+
 ## [2.8.1] - 2026-12-13 (رفع خط کنار کادر شیشه‌ای هیرو در نمایشگرهای بزرگ و موبایل و نرم‌سازی S-Curve تب پایینی)
 
 - **حذف خط تیره‌ی کنار و گوشه‌ی کادر شیشه‌ای هیرو در نمایشگرهای فوق‌عریض و موبایل (`assets/css/theme-components.css`, `assets/js/main.js`):** همسان‌سازی شعاع بالا-راست پس‌زمینه‌ی هیرو با قاب موبایل (`calc(2.25rem + 5px)`)، محدودسازی سایه‌ی `.ese-hero-glass-notch` به سمت چپ و پایین (`drop-shadow(-14px 14px 12px rgba(2, 6, 23, 0.18))`) جهت جلوگیری از برش سایه در لبه‌ی بیرونی، و امتداد ۲ پیکسلی لبه‌ی بالا و راست `.ese-hero-glass-notch__bg` همراه با به‌روزرسانی `initHeroGlassNotchClip` برای برش یکپارچه‌ی تک‌مرحله‌ای توسط قاب هیرو.
