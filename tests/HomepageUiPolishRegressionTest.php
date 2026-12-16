@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/bootstrap.php';
 require_once __DIR__ . '/css-fixtures.php';
 /**
  * Test: Homepage UI & RTL Precision Polish Regression Test (TDD)
@@ -50,7 +51,7 @@ $contactHtml  = file_get_contents($contactPath);
 $cssContent   = $cssPath;
 
 $passed = 0;
-$total = 8;
+$total = 11;
 
 echo "--- RUNNING HOMEPAGE UI POLISH REGRESSION TESTS (TDD) ---\n";
 
@@ -154,6 +155,217 @@ if ($hasCtaColSpan && $hasCtaNotchBentoMarkup && $hasCtaNotchBentoCss) {
     $passed++;
 } else {
     echo "FAIL 8: Custom Design CTA card lacks Design 3-B markup, CSS, or sm:col-span-2.\n";
+}
+
+// Test 9: Projects Filter spotlight bento cards are wired to OptionsSchema projects_filter_cards repeater
+$pfFieldMap = \ErfanSanat\Theme\Admin\OptionsSchema::getFieldMap();
+$pfRepeaterOk = isset($pfFieldMap['projects_filter_cards'])
+    && ($pfFieldMap['projects_filter_cards']['type'] ?? '') === 'repeater'
+    && isset(
+        $pfFieldMap['projects_filter_cards']['fields']['num'],
+        $pfFieldMap['projects_filter_cards']['fields']['badge'],
+        $pfFieldMap['projects_filter_cards']['fields']['title'],
+        $pfFieldMap['projects_filter_cards']['fields']['url'],
+        $pfFieldMap['projects_filter_cards']['fields']['desc'],
+        $pfFieldMap['projects_filter_cards']['fields']['image']
+    )
+    && count($pfFieldMap['projects_filter_cards']['default'] ?? []) === 3;
+
+$pfFilter = static function ($val) {
+    $base = is_array($val) ? $val : [];
+    $base['projects_filter_cards'] = [
+        [
+            'num'   => '۰۷',
+            'badge' => 'برچسب سفارشی اول',
+            'title' => 'پروژه آزمایشی گالری',
+            'desc'  => 'توضیحات اختصاصی کارت اول ویترین.',
+            'url'   => '/projects/custom-spotlight/',
+            'image' => 'https://example.test/custom-spotlight.jpg',
+        ],
+    ];
+    return $base;
+};
+if (function_exists('add_filter')) {
+    add_filter('option_ese_theme_options', $pfFilter, 999);
+}
+if (!ES_TESTS_WP_LIVE) {
+    $GLOBALS['__es_options']['ese_theme_options'] = [
+        'projects_filter_cards' => [
+            [
+                'num'   => '۰۷',
+                'badge' => 'برچسب سفارشی اول',
+                'title' => 'پروژه آزمایشی گالری',
+                'desc'  => 'توضیحات اختصاصی کارت اول ویترین.',
+                'url'   => '/projects/custom-spotlight/',
+                'image' => 'https://example.test/custom-spotlight.jpg',
+            ],
+        ],
+    ];
+}
+if (function_exists('es_clear_options_cache')) {
+    es_clear_options_cache();
+}
+ob_start();
+include $projPath;
+$pfCustomHtml = (string) ob_get_clean();
+if (function_exists('remove_filter')) {
+    remove_filter('option_ese_theme_options', $pfFilter, 999);
+}
+if (function_exists('es_clear_options_cache')) {
+    es_clear_options_cache();
+}
+
+$pfRenderCustomOk = str_contains($pfCustomHtml, 'پروژه آزمایشی گالری')
+    && str_contains($pfCustomHtml, 'برچسب سفارشی اول')
+    && str_contains($pfCustomHtml, 'توضیحات اختصاصی کارت اول ویترین.')
+    && str_contains($pfCustomHtml, '/projects/custom-spotlight/')
+    && str_contains($pfCustomHtml, 'https://example.test/custom-spotlight.jpg')
+    && str_contains($pfCustomHtml, '۰۷')
+    && str_contains($pfCustomHtml, 'lg:col-span-5')
+    && !str_contains($pfCustomHtml, 'گوی و المان حجمی نورانی');
+
+if ($pfRepeaterOk && $pfRenderCustomOk) {
+    echo "PASS 9: Projects Filter 3-card bento showcase is fully customizable via projects_filter_cards repeater.\n";
+    $passed++;
+} else {
+    echo "FAIL 9: Projects Filter bento showcase missing repeater fields or custom render binding.\n";
+}
+
+// Test 10: Adaptive showcase layouts adapt cleanly across 0, 2, 3, 4, 5, and 6+ cards
+$renderWithCards = static function (array $cards) use ($projPath): string {
+    $filter = static function ($val) use ($cards) {
+        $base = is_array($val) ? $val : [];
+        $base['projects_filter_cards'] = $cards;
+        return $base;
+    };
+    if (function_exists('add_filter')) {
+        add_filter('option_ese_theme_options', $filter, 999);
+    }
+    if (!ES_TESTS_WP_LIVE) {
+        $GLOBALS['__es_options']['ese_theme_options'] = ['projects_filter_cards' => $cards];
+    }
+    if (function_exists('es_clear_options_cache')) {
+        es_clear_options_cache();
+    }
+    ob_start();
+    include $projPath;
+    $html = (string) ob_get_clean();
+    if (function_exists('remove_filter')) {
+        remove_filter('option_ese_theme_options', $filter, 999);
+    }
+    if (function_exists('es_clear_options_cache')) {
+        es_clear_options_cache();
+    }
+    return $html;
+};
+
+$makeSampleCards = static function (int $count): array {
+    $out = [];
+    for ($k = 1; $k <= $count; $k++) {
+        $out[] = [
+            'badge' => "برچسب {$k}",
+            'title' => "پروژه نمونه {$k}",
+            'desc'  => "توضیح پروژه {$k}",
+            'url'   => "/projects/sample-{$k}/",
+            'image' => 'images/light-tunnel.jpg',
+        ];
+    }
+    return $out;
+};
+
+$html0 = $renderWithCards([]);
+$html2 = $renderWithCards($makeSampleCards(2));
+$html3 = $renderWithCards($makeSampleCards(3));
+$html4 = $renderWithCards($makeSampleCards(4));
+$html5 = $renderWithCards($makeSampleCards(5));
+$html6 = $renderWithCards($makeSampleCards(6));
+
+$adaptiveOk = !str_contains($html0, 'data-projects-layout=')
+    && !str_contains($html0, 'تونل نوری شهری')
+    && str_contains($html2, 'data-projects-layout="duo"') && str_contains($html2, 'sm:grid-cols-2')
+    && str_contains($html3, 'data-projects-layout="bento-3"') && str_contains($html3, 'lg:col-span-3') && str_contains($html3, 'lg:col-span-2')
+    && str_contains($html4, 'data-projects-layout="mosaic-4"') && str_contains($html4, 'lg:grid-cols-3') && str_contains($html4, 'پروژه نمونه 4')
+    && str_contains($html5, 'data-projects-layout="split-5"') && str_contains($html5, 'lg:grid-cols-6') && str_contains($html5, 'پروژه نمونه 5')
+    && str_contains($html6, 'data-projects-layout="grid-3n"') && str_contains($html6, 'lg:grid-cols-3') && str_contains($html6, 'پروژه نمونه 6');
+
+if ($adaptiveOk) {
+    echo "PASS 10: Projects Filter adapts layout distinctly for 0, 1, 2, 3, 4 (1+3 mosaic), 5 (2+3 split), and 6+ (3-col grid) cards.\n";
+    $passed++;
+} else {
+    echo "FAIL 10: Projects Filter adaptive count-based layout failed.\n";
+}
+
+// Test 11: Projects Grid category tabs & per-tab content controls (urban_tabs, urban_show_all_tab, urban_cta_*)
+$pgFieldMap = \ErfanSanat\Theme\Admin\OptionsSchema::getFieldMap();
+$pgOkSchema = isset(
+    $pgFieldMap['urban_show_all_tab'],
+    $pgFieldMap['urban_all_tab_label'],
+    $pgFieldMap['urban_projects_limit'],
+    $pgFieldMap['urban_orderby'],
+    $pgFieldMap['urban_cta_text'],
+    $pgFieldMap['urban_cta_url'],
+    $pgFieldMap['urban_tabs']
+)
+    && ($pgFieldMap['urban_tabs']['type'] ?? '') === 'repeater'
+    && isset(
+        $pgFieldMap['urban_tabs']['fields']['label'],
+        $pgFieldMap['urban_tabs']['fields']['term_id'],
+        $pgFieldMap['urban_tabs']['fields']['term_slugs'],
+        $pgFieldMap['urban_tabs']['fields']['project_ids'],
+        $pgFieldMap['urban_tabs']['fields']['limit'],
+        $pgFieldMap['urban_tabs']['fields']['empty_hide']
+    );
+
+$pgFilter = static function ($val) {
+    $base = is_array($val) ? $val : [];
+    $base['urban_show_all_tab']   = '1';
+    $base['urban_all_tab_label']  = 'همه پروژه‌های سفارشی';
+    $base['urban_projects_limit'] = 4;
+    $base['urban_cta_text']       = 'دیدن تمام نمونه‌کارها';
+    $base['urban_cta_url']        = '/custom-projects/';
+    $base['urban_tabs']           = [
+        [
+            'label'       => 'تب تست اول',
+            'term_id'     => '0',
+            'term_slugs'  => 'تونل-نوری,illuminated-ceiling',
+            'project_ids' => '',
+            'limit'       => 3,
+            'empty_hide'  => '0',
+        ],
+    ];
+    return $base;
+};
+if (function_exists('add_filter')) {
+    add_filter('option_ese_theme_options', $pgFilter, 999);
+}
+if (!ES_TESTS_WP_LIVE) {
+    $GLOBALS['__es_options']['ese_theme_options'] = $pgFilter([]);
+}
+if (function_exists('es_clear_options_cache')) {
+    es_clear_options_cache();
+}
+ob_start();
+include $gridPath;
+$pgCustomHtml = (string) ob_get_clean();
+if (function_exists('remove_filter')) {
+    remove_filter('option_ese_theme_options', $pgFilter, 999);
+}
+if (function_exists('es_clear_options_cache')) {
+    es_clear_options_cache();
+}
+
+$pgRenderOk = str_contains($pgCustomHtml, 'همه پروژه‌های سفارشی')
+    && str_contains($pgCustomHtml, 'تب تست اول')
+    && str_contains($pgCustomHtml, 'دیدن تمام نمونه‌کارها')
+    && str_contains($pgCustomHtml, '/custom-projects/')
+    && str_contains($pgCustomHtml, 'data-home2-port-tab="tab-0"')
+    && str_contains($pgCustomHtml, 'data-home2-port-item="all tab-0"');
+
+if ($pgOkSchema && $pgRenderOk) {
+    echo "PASS 11: Projects Grid supports configurable category tabs, taxonomy/ID content selection, and custom CTA.\n";
+    $passed++;
+} else {
+    echo "FAIL 11: Projects Grid missing tab/content options or custom render binding.\n";
 }
 
 echo "\nResult: $passed / $total tests passed.\n";

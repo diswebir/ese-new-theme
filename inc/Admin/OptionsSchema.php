@@ -98,6 +98,32 @@ class OptionsSchema {
     }
 
     /**
+     * Build project_type taxonomy choices for homepage Projects Grid tab configuration.
+     *
+     * @return array<string, string>
+     */
+    public static function getProjectTypeChoices(): array {
+        $choices = ['0' => self::t('— انتخاب با اسلاگ / شناسه دستی —')];
+        if (function_exists('get_terms')) {
+            $terms = get_terms([
+                'taxonomy'   => 'project_type',
+                'hide_empty' => false,
+                'orderby'    => 'name',
+                'order'      => 'ASC',
+            ]);
+            if (is_array($terms) && !is_wp_error($terms)) {
+                foreach ($terms as $term) {
+                    if (isset($term->term_id, $term->name)) {
+                        $countLabel = isset($term->count) ? ' (' . (int) $term->count . ')' : '';
+                        $choices[(string) $term->term_id] = (string) $term->name . $countLabel;
+                    }
+                }
+            }
+        }
+        return $choices;
+    }
+
+    /**
      * Default 20 real FAQ items across 4 categories for the FAQ page and Schema.
      *
      * @return array<int, array{category: string, question: string, answer: string}>
@@ -1512,26 +1538,155 @@ class OptionsSchema {
                         ],
                     ],
                     [
+                        'id'    => 'projects-filter',
                         'title' => self::t('۲. محتوای فیلتر و گالری پروژه‌ها (Projects Filter)'),
                         'fields' => [
                             'projects_filter_kicker' => ['type' => 'text', 'label' => self::t('برچسب بالای تیتر'), 'default' => 'کارنامه اجرایی در سراسر ایران'],
                             'projects_filter_title'  => ['type' => 'text', 'label' => self::t('تیتر گالری پروژه‌ها'), 'default' => 'پروژه‌های شاخص نورپردازی شهری و المان‌های نوری'],
                             'projects_filter_desc'   => ['type' => 'textarea', 'label' => self::t('توضیحات فیلتر پروژه‌ها'), 'default' => 'اجرای بیش از ۵۰۰ پروژه شاخص نورپردازی پل‌ها، میادین، بوستان‌ها و معابر در کلان‌شهرهای کشور.'],
+                            'projects_filter_cards'  => [
+                                'type'         => 'repeater',
+                                'label'        => self::t('کارت‌های ویترین پروژه‌های شاخص (چیدمان هوشمند)'),
+                                'desc'         => self::t('چیدمان گالری متناسب با تعداد کارت‌ها (۱ تا ۳ تایی بنتو، ۴ تایی ۱+۳، ۵ تایی ۲+۳، ۶ تایی ۳ ستونه و...) به‌صورت خودکار تغییر می‌کند. امکان ویرایش عنوان، برچسب، توضیحات، شماره، تصویر و لینک مقصد هر کارت وجود دارد.'),
+                                'button_label' => self::t('افزودن کارت پروژه جدید'),
+                                'fields'       => [
+                                    'num'   => ['type' => 'text', 'label' => self::t('شماره نمایشی کارت (اختیاری - مثلاً ۰۱)'), 'default' => '', 'width' => 'half'],
+                                    'badge' => ['type' => 'text', 'label' => self::t('برچسب رنگی بالای عنوان'), 'default' => 'کمانی · نیم‌آرک · ۹۰ درجه · مربعی', 'width' => 'half'],
+                                    'title' => ['type' => 'text', 'label' => self::t('عنوان کارت پروژه'), 'default' => 'تونل نوری شهری', 'width' => 'half'],
+                                    'url'   => ['type' => 'text', 'label' => self::t('آدرس لینک مقصد کارت'), 'default' => '/projects/half-arch-tunnel-alborz/', 'dir' => 'ltr', 'width' => 'half'],
+                                    'desc'  => ['type' => 'textarea', 'label' => self::t('توضیحات کوتاه کارت'), 'default' => 'مسیرهای عبوری با جلوه‌ای چشم‌نواز؛ از ورودی بوستان‌ها تا جشنواره‌های شهری با سازه‌های فولادی و پلی‌کربنات ضدضربه'],
+                                    'image' => ['type' => 'image', 'label' => self::t('تصویر پس‌زمینه کارت'), 'default' => 'images/light-tunnel.jpg'],
+                                ],
+                                'default'      => [
+                                    [
+                                        'num'   => '۰۱',
+                                        'badge' => 'کمانی · نیم‌آرک · ۹۰ درجه · مربعی',
+                                        'title' => self::t('تونل نوری شهری'),
+                                        'desc'  => self::t('مسیرهای عبوری با جلوه‌ای چشم‌نواز؛ از ورودی بوستان‌ها تا جشنواره‌های شهری با سازه‌های فولادی و پلی‌کربنات ضدضربه'),
+                                        'url'   => '/projects/half-arch-tunnel-alborz/',
+                                        'image' => 'images/light-tunnel.jpg',
+                                    ],
+                                    [
+                                        'num'   => '۰۲',
+                                        'badge' => 'المان حجمی سه‌بعدی · فول‌کالر',
+                                        'title' => self::t('گوی و المان حجمی نورانی'),
+                                        'desc'  => self::t('کره‌ها و حجم‌های نوری درخشان در نقطه کانونی میادین و فضاهای باز شهری'),
+                                        'url'   => '/projects/esfahan-shohada-square/',
+                                        'image' => 'images/light-sphere.jpg',
+                                    ],
+                                    [
+                                        'num'   => '۰۳',
+                                        'badge' => 'سازه‌های نوری اختصاصی · استاندارد IP68',
+                                        'title' => self::t('درخت و المان نوری هوشمند'),
+                                        'desc'  => self::t('طراحی و ساخت المان‌های نوری منحصربه‌فرد با هویت بصری ماندگار برای شهرداری‌ها'),
+                                        'url'   => '/projects/artam-tree-midan/',
+                                        'image' => 'images/light-element.jpg',
+                                    ],
+                                ],
+                            ],
                         ],
                     ],
                     [
+                        'id'    => 'projects-grid',
                         'title' => self::t('۳. محتوای المان‌های شهری و خورشیدنما (Projects Grid)'),
                         'fields' => [
-                            'urban_kicker'    => ['type' => 'text', 'label' => self::t('برچسب بخش المان‌ها'), 'default' => 'المان‌های نمادین میادین'],
-                            'urban_title'     => ['type' => 'text', 'label' => self::t('تیتر بخش المان‌های شهری'), 'default' => 'طراحی و ساخت المان‌های نوری حجمی، خورشیدنما و درختان نوری هوشمند'],
-                            'urban_desc'      => ['type' => 'textarea', 'label' => self::t('توضیحات المان‌ها'), 'default' => 'المان‌های نوری عرفان صنعت با مقاومت در برابر شرایط سخت اقلیمی، باد شدید و بارندگی با رنگ پودری الکترواستاتیک کوره ساخته می‌شوند.'],
+                            'urban_kicker'             => ['type' => 'text', 'label' => self::t('برچسب بخش المان‌ها'), 'default' => 'المان‌های نمادین میادین'],
+                            'urban_title'              => ['type' => 'text', 'label' => self::t('تیتر بخش المان‌های شهری'), 'default' => 'طراحی و ساخت المان‌های نوری حجمی، خورشیدنما و درختان نوری هوشمند'],
+                            'urban_desc'               => ['type' => 'textarea', 'label' => self::t('توضیحات المان‌ها'), 'default' => 'المان‌های نوری عرفان صنعت با مقاومت در برابر شرایط سخت اقلیمی، باد شدید و بارندگی با رنگ پودری الکترواستاتیک کوره ساخته می‌شوند.'],
                             'home_projects_card_style' => [
                                 'type'    => 'select',
                                 'label'   => self::t('سبک کارت پروژه‌های صفحه اصلی'),
                                 'desc'    => self::t('انتخاب سبک نمایش کارت پروژه‌ها در بخش گالری پروژه‌های صفحه اصلی.'),
                                 'default' => 'inherit',
                                 'choices' => self::getCardStyleChoices('project', true),
+                                'width'   => 'half',
+                            ],
+                            'urban_orderby'            => [
+                                'type'    => 'select',
+                                'label'   => self::t('ترتیب پیش‌فرض نمایش پروژه‌ها'),
+                                'default' => 'date',
+                                'width'   => 'half',
+                                'choices' => [
+                                    'date'       => self::t('جدیدترین پروژه‌ها'),
+                                    'date_asc'   => self::t('قدیمی‌ترین پروژه‌ها'),
+                                    'title'      => self::t('بر اساس عنوان (الفبا)'),
+                                    'menu_order' => self::t('ترتیب دستی (Menu Order)'),
+                                    'rand'       => self::t('نمایش تصادفی'),
+                                ],
+                            ],
+                            'urban_show_all_tab'       => [
+                                'type'    => 'toggle',
+                                'label'   => self::t('نمایش تب «همه» در ابتدای فیلتر گالری'),
+                                'default' => '1',
+                                'width'   => 'half',
+                            ],
+                            'urban_all_tab_label'      => [
+                                'type'       => 'text',
+                                'label'      => self::t('عنوان تب «همه»'),
+                                'default'    => 'همه سازه‌های نوری',
+                                'width'      => 'half',
+                                'depends_on' => 'urban_show_all_tab',
+                            ],
+                            'urban_projects_limit'     => [
+                                'type'    => 'number',
+                                'label'   => self::t('تعداد پروژه در نمای «همه»'),
+                                'desc'    => self::t('حداکثر تعداد پروژه‌های نمایش‌داده‌شده در تب «همه» (بین ۱ تا ۲۰).'),
+                                'default' => 5,
+                                'min'     => 1,
+                                'max'     => 20,
+                                'width'   => 'half',
+                            ],
+                            'urban_cta_text'           => [
+                                'type'    => 'text',
+                                'label'   => self::t('متن دکمه انتهای گالری پروژه‌ها'),
+                                'default' => 'مشاهده آرشیو کامل پروژه‌ها',
+                                'width'   => 'half',
+                            ],
+                            'urban_cta_url'            => [
+                                'type'    => 'text',
+                                'label'   => self::t('آدرس لینک دکمه انتهای گالری'),
+                                'desc'    => self::t('در صورت خالی ماندن، به صفحه آرشیو پیش‌فرض پروژه‌ها لینک می‌شود.'),
+                                'default' => '/projects/',
+                                'dir'     => 'ltr',
                                 'width'   => 'full',
+                            ],
+                            'urban_tabs'               => [
+                                'type'         => 'repeater',
+                                'label'        => self::t('تب‌های دسته‌بندی و محتوای هر دسته در گالری پروژه‌ها'),
+                                'desc'         => self::t('برای هر تب می‌توانید عنوان دلخواه، دسته‌بندی اصلی (project_type)، اسلاگ دسته‌های تکمیلی و یا شناسه‌های عددی پروژه‌های اختصاصی را تعیین کنید.'),
+                                'button_label' => self::t('افزودن تب دسته‌بندی جدید'),
+                                'fields'       => [
+                                    'label'       => ['type' => 'text', 'label' => self::t('عنوان تب (مثلاً: تونل و درخت نوری)'), 'default' => 'دسته‌بندی جدید', 'width' => 'half'],
+                                    'term_id'     => [
+                                        'type'    => 'select',
+                                        'label'   => self::t('انتخاب دسته‌بندی پروژه (project_type)'),
+                                        'default' => '0',
+                                        'width'   => 'half',
+                                        'choices' => self::getProjectTypeChoices(),
+                                    ],
+                                    'term_slugs'  => ['type' => 'text', 'label' => self::t('اسلاگ یا نام دسته‌های بیشتر (با کاما جدا شود)'), 'desc' => self::t('اختیاری؛ مثلاً: تونل-نوری,درخت-نوری یا ceiling-light'), 'default' => '', 'dir' => 'ltr', 'width' => 'half'],
+                                    'project_ids' => ['type' => 'text', 'label' => self::t('شناسه پروژه‌های اختصاصی این تب (ID با کاما)'), 'desc' => self::t('اختیاری؛ در صورت وارد کردن (مثلاً 19482, 18600)، دقیقاً همین پروژه‌ها در این تب نمایش داده می‌شوند.'), 'default' => '', 'dir' => 'ltr', 'width' => 'half'],
+                                    'limit'       => ['type' => 'number', 'label' => self::t('حداکثر تعداد پروژه در این تب'), 'default' => 5, 'min' => 1, 'max' => 20, 'width' => 'half'],
+                                    'empty_hide'  => ['type' => 'toggle', 'label' => self::t('پنهان‌سازی تب در صورت نبود پروژه'), 'default' => '0', 'width' => 'half'],
+                                ],
+                                'default'      => [
+                                    [
+                                        'label'       => self::t('تونل و درخت نوری'),
+                                        'term_id'     => '0',
+                                        'term_slugs'  => 'light-tunnel,تونل-نوری,تونل-کمانی,تونل-نوری-قلبی,تونل-نیم-ارک,light-tree,درخت-نوری',
+                                        'project_ids' => '',
+                                        'limit'       => 5,
+                                        'empty_hide'  => '0',
+                                    ],
+                                    [
+                                        'label'       => self::t('میادین و بلوار'),
+                                        'term_id'     => '0',
+                                        'term_slugs'  => 'square-lighting,field-lighting,urban-lighting,luminous-elements,street-lighting,bridge-lighting,illuminated-ceiling,pole-lighting,sun-facing,نورپردازی-المان-شهری,نورپردازی-پارک,نورپردازی-معابر',
+                                        'project_ids' => '',
+                                        'limit'       => 5,
+                                        'empty_hide'  => '0',
+                                    ],
+                                ],
                             ],
                         ],
                     ],

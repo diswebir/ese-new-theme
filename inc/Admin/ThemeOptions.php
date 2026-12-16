@@ -691,6 +691,9 @@ class ThemeOptions {
                 if ($key === 'myaccount_default_sales_expert' && class_exists(SalesExpertManager::class)) {
                     $choices = SalesExpertManager::getSelectChoices(true, '', $existing);
                 }
+                if ($key === 'term_id') {
+                    $choices = OptionsSchema::getProjectTypeChoices();
+                }
                 if ($key === 'home_blog_category' && function_exists('get_categories')) {
                     $choices = ['0' => 'همه دسته‌بندی‌ها (بدون فیلتر)'];
                     $cats = get_categories(['hide_empty' => false]);

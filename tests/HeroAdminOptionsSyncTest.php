@@ -21,7 +21,7 @@ require_once __DIR__ . '/bootstrap.php';
 use ErfanSanat\Theme\Admin\OptionsSchema;
 
 $passed = 0;
-$total = 5;
+$total = 6;
 
 echo "--- RUNNING HERO ADMIN OPTIONS SYNC TEST ---\n";
 
@@ -129,6 +129,48 @@ if (!str_contains($mainJs, 'cleanHref.endsWith(".html") ? cleanHref : cleanHref 
     $passed++;
 } else {
     echo "FAIL 5: main.js still has static .html appending logic for cleanHref.\n";
+}
+
+// Test 6: Explicitly deleted/empty hero_scenes ([]) hides scene switcher without loading defaults
+$emptySceneFilter = static function ($val) {
+    $base = is_array($val) ? $val : [];
+    $base['hero_scenes']    = [];
+    $base['hero_video_url'] = 'https://example.test/company-intro.mp4';
+    return $base;
+};
+if (function_exists('add_filter')) {
+    add_filter('option_ese_theme_options', $emptySceneFilter, 999);
+}
+if (!ES_TESTS_WP_LIVE) {
+    $GLOBALS['__es_options']['ese_theme_options'] = [
+        'hero_scenes'    => [],
+        'hero_video_url' => 'https://example.test/company-intro.mp4',
+    ];
+}
+if (function_exists('es_clear_options_cache')) {
+    es_clear_options_cache();
+}
+ob_start();
+include $heroTemplatePath;
+$emptyScenesHtml = (string) ob_get_clean();
+if (function_exists('remove_filter')) {
+    remove_filter('option_ese_theme_options', $emptySceneFilter, 999);
+}
+if (function_exists('es_clear_options_cache')) {
+    es_clear_options_cache();
+}
+
+$emptyOk = !str_contains($emptyScenesHtml, 'data-home1-scene-btn=')
+    && !str_contains($emptyScenesHtml, 'role="tablist"')
+    && !str_contains($emptyScenesHtml, 'البرز')
+    && str_contains($emptyScenesHtml, 'data-home1-scene-link="true"')
+    && str_contains($emptyScenesHtml, 'https://example.test/company-intro.mp4');
+
+if ($emptyOk) {
+    echo "PASS 6: Empty hero_scenes ([]) hides scene switcher without re-injecting defaults while keeping teaser & company video.\n";
+    $passed++;
+} else {
+    echo "FAIL 6: Empty hero_scenes still rendered default slides or dropped company teaser/video.\n";
 }
 
 echo "RESULT: $passed / $total TESTS PASSED\n";

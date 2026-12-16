@@ -2,6 +2,12 @@
 
 تمامی تغییرات مهم و نسخه‌های منتشرشده قالب اختصاصی `ese-new-theme` در این فایل مستند می‌شوند.
 
+## [2.9.4] - 2026-12-16 (فاصله هیروی موبایل، حالت خالی اسلایدهای هیرو و تنظیمات کامل گالری پروژه‌های صفحه اصلی)
+
+- **فاصله بالای هیروی موبایل (`template-parts/home/section-hero.php`, `assets/css/theme-components.css`, `assets/css/src/custom-theme.css`, `assets/css/styles.css`, `tests/StorefrontCssSplitTest.php`):** جایگزینی `pt-28` با `pt-18` در `section#home` جهت رندر تمیز `padding-top: calc(var(--spacing) * 18)` در موبایل بدون دست‌کاری سایر صفحات، حذف قواعد `!important` روی `section#home` از `theme-components.css` و افزودن قاعده `.pt-18` برای `body.es-static-header-active`.
+- **عدم بازگشت اسلایدهای پیش‌فرض هیرو در حالت خالی (`template-parts/home/section-hero.php`, `tests/HeroAdminOptionsSyncTest.php`):** تشخیص ذخیره صریح `hero_scenes = []` توسط `array_key_exists` و پنهان‌سازی کادر `role="tablist"` سوئیچر صحنه هنگام حذف تمام ردیف‌ها، با حفظ کامل لینک معرفی شرکت و ویدیوی تیزر.
+- **کنترل کامل ویترین و گالری پروژه‌های صفحه اصلی (`inc/Admin/OptionsSchema.php`, `inc/Admin/ThemeOptions.php`, `template-parts/home/section-projects-filter.php`, `template-parts/home/section-projects-grid.php`, `assets/js/main.js`, `tests/HomepageUiPolishRegressionTest.php`):** افزودن ریپیتر `projects_filter_cards` با چیدمان تطبیقی برای کارت‌های `#projects` و افزودن ریپیتر `urban_tabs` (انتخاب `term_id` از `project_type`، اسلاگ دسته‌های تکمیلی، شناسه‌های دستی `project_ids`، سقف تعداد و پنهان‌سازی تب خالی) همراه با `urban_show_all_tab`، `urban_all_tab_label`، `urban_projects_limit`، `urban_orderby`، `urban_cta_text` و `urban_cta_url`، رفع مشکل اسلاگ‌های فارسی URL-Encode شده و به‌روزرسانی فیلترینگ `main.js`.
+
 ## [2.9.3] - 2026-12-16 (اصلاح کامل ستون‌ها و افکت‌های مگامنو، نشانگرهای فهرست، تب‌های هیرو و عرض لوگوی موبایل)
 
 - **نشانگر اختصاصی فهرست، تعداد ستون پیش‌فرض و انیمیشن‌های مگامنو (`OptionsSchema.php`, `MenuRegistry.php`, `NavMenuMetaBox.php`, `MenuSeeder.php`, `MegaMenuWalker.php`, `site-header.php`, `custom-theme.css`, `main.js`):** حذف گزینه غیرفعال `nav_badge_text` از تنظیمات قالب جهت تنظیم نشان روی هر آیتم در فهرست‌های وردپرس، اضافه کردن گزینه وراثت `default` برای `grid_cols` در متاباکس فهرست و اعمال واقعی `mega_default_cols` و `mega_animation` (`slide_fade`, `scale_fade`, `instant`) در واکر مگامنو و حالت Fallback به‌همراه انتقال انیمیشن‌های مجزای GPU به `custom-theme.css` و حفظ آن در `setDesktopMegaMenu`.

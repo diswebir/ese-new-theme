@@ -2416,6 +2416,10 @@ body.error404.es-fixed-header-active #main-content {
 /* ==========================================================================
    Static (Non-Fixed) Header Clearance Parity (Matches fixed & smart_hide)
    ========================================================================== */
+body.es-static-header-active :is(#main-content, #main-content > :first-child, #main-content .es-myaccount-container > header).pt-18 {
+    padding-top: max(0px, calc(4.5rem - var(--es-nav-height, 57px))) !important;
+}
+
 body.es-static-header-active :is(#main-content, #main-content > :first-child, #main-content .es-myaccount-container > header).pt-20 {
     padding-top: max(0px, calc(5rem - var(--es-nav-height, 57px))) !important;
 }

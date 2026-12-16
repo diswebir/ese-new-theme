@@ -109,12 +109,17 @@ $teaserBtnText        = (string) es_opt('hero_teaser_btn_text', 'درباره ک
 $teaserBtnUrl         = (string) es_opt('hero_teaser_btn_url', '/about/');
 $resolvedTeaserBtnUrl = function_exists('es_resolve_url') ? es_resolve_url($teaserBtnUrl, '/about/') : $teaserBtnUrl;
 
-// 5. Scenes & Province Switcher
-$scenes = es_opt('hero_scenes', []);
+// 5. Scenes & Province Switcher (respect explicit empty array when all rows are deleted in Theme Options)
+$allHeroOptions      = function_exists('es_option') ? es_option() : [];
+$scenesExplicitlySet = is_array($allHeroOptions) && array_key_exists('hero_scenes', $allHeroOptions);
+$scenes              = es_opt('hero_scenes', null);
 if (is_string($scenes)) {
-    $scenes = json_decode($scenes, true) ?: [];
+    $scenes = json_decode($scenes, true);
 }
-if (empty($scenes) || !is_array($scenes)) {
+if (!is_array($scenes)) {
+    $scenes = [];
+}
+if (!$scenesExplicitlySet && empty($scenes)) {
     $scenes = [
         [
             'tab_label' => 'البرز',
@@ -230,7 +235,7 @@ $renderHeroIcon = static function(string $iconName): string {
     };
 };
 ?>
-<section id="home" aria-label="<?php esc_attr_e('بخش آغازین - طرح خانه ۱ (نوتچ معماری و دسته‌بندی‌ها)', 'erfansanat'); ?>" class="relative bg-[#f6f8f7] pt-28 pb-10 sm:pt-32 sm:pb-12 lg:pt-36 lg:pb-14">
+<section id="home" aria-label="<?php esc_attr_e('بخش آغازین - طرح خانه ۱ (نوتچ معماری و دسته‌بندی‌ها)', 'erfansanat'); ?>" class="relative bg-[#f6f8f7] pt-18 pb-10 sm:pt-32 sm:pb-12 lg:pt-36 lg:pb-14">
   <div class="mx-auto max-w-[1300px] px-4 sm:px-6 lg:px-8">
     <div data-home1-hero-frame="true" class="relative rounded-[2.25rem] bg-[#f6f8f7] sm:rounded-[2.75rem]">
       <div class="relative h-[470px] w-full rounded-[2.25rem] sm:h-[540px] sm:rounded-[2.75rem] lg:h-[590px]">
@@ -398,6 +403,7 @@ $renderHeroIcon = static function(string $iconName): string {
         </div>
 
         <!-- Bottom-Left Scene Switcher Tabs (Mobile & Desktop) -->
+        <?php if (!empty($scenes)) : ?>
         <div data-home1-overlay-item="true" class="absolute inset-x-2 bottom-12 z-20 flex items-center justify-start sm:justify-center gap-1 overflow-x-auto no-scrollbar rounded-2xl border border-white/25 bg-slate-950/70 p-1.5 backdrop-blur-xl transition-all duration-500 lg:inset-x-auto lg:bottom-16 lg:left-5 lg:justify-start lg:gap-1.5 translate-y-0 opacity-100" role="tablist" aria-label="<?php esc_attr_e('انتخاب تیزر معرفی شرکت یا پروژه‌های استانی', 'erfansanat'); ?>">
           <!-- Button 0: Master Company Teaser -->
           <a href="<?php echo esc_url($resolvedTeaserBtnUrl); ?>" role="tab" aria-selected="true" data-home1-scene-btn="0" data-scene-title="<?php echo esc_attr($teaserTitle); ?>" data-scene-href="<?php echo esc_url($resolvedTeaserBtnUrl); ?>" data-scene-cta="<?php echo esc_attr($teaserBtnText); ?>" data-scene-video="<?php echo esc_url($resolvedHeroVideo); ?>" data-scene-poster="<?php echo esc_url($resolveMedia($videoPoster, 'images/hero.webp')); ?>" data-scene-is-video="<?php echo $resolvedHeroVideo !== '' ? 'true' : 'false'; ?>" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold no-underline transition-all cursor-pointer whitespace-nowrap bg-emerald-500 text-slate-950 shadow-xs">
@@ -421,6 +427,7 @@ $renderHeroIcon = static function(string $iconName): string {
             </button>
           <?php endforeach; ?>
         </div>
+        <?php endif; ?>
 
         <!-- Bottom Decorative Showcase Tab Notch -->
         <div class="absolute inset-x-0 -bottom-px z-30 flex justify-center">

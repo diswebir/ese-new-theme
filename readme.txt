@@ -4,7 +4,7 @@ Tags: rtl-language-support, custom-colors, custom-menu, featured-images, threade
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 2.9.3
+Stable tag: 2.9.4
 License: GNU General Public License v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,11 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 پوسته از هندلر اختصاصی AJAX (CartHandler) همراه با فیلتر woocommerce_add_to_cart_fragments استفاده می‌کند تا تغییرات سبد خرید، مودال و نشان‌ها را بدون نیاز به رفرش صفحه به‌روزرسانی کند.
 
 == Changelog ==
+
+= 2.9.4 =
+* اصلاح فاصله بالای هیرو در نمای موبایل (`section-hero.php`, `theme-components.css`, `custom-theme.css`, `styles.css`, `StorefrontCssSplitTest.php`): تبدیل کلاس بخش `section#home` از `pt-28` به `pt-18` برای تولید بومی `calc(var(--spacing) * 18)`، حذف قواعد اضافی `section#home { padding-top: ... !important; }` از `theme-components.css` و افزودن پشتیبانی `.pt-18` به حالت هدر ثابت غیرچسبان (`es-static-header-active`).
+* اصلاح حالت خالی اسلایدهای استانی هیرو (`section-hero.php`, `HeroAdminOptionsSyncTest.php`): حفظ وضعیت خالی `hero_scenes = []` بدون بازگشت خودکار اسلایدهای پیش‌فرض و مخفی‌سازی کادر سوئیچر تب‌ها (`role="tablist"`) هنگام حذف تمام ردیف‌ها با حفظ کامل بخش معرفی شرکت و ویدیو.
+* داینامیک‌سازی کامل گالری‌های پروژه‌های صفحه اصلی (`OptionsSchema.php`, `ThemeOptions.php`, `section-projects-filter.php`, `section-projects-grid.php`, `main.js`, `HomepageUiPolishRegressionTest.php`): افزودن ریپیتر `projects_filter_cards` با چیدمان تطبیقی برای کارت‌های ویترین بخش `#projects` و افزودن کنترل‌های کامل بخش `Projects Grid` (`urban_tabs`, `urban_show_all_tab`, `urban_all_tab_label`, `urban_projects_limit`, `urban_orderby`, `urban_cta_text`, `urban_cta_url`) با کوئری اختصاصی هر دسته، دیکد خودکار اسلاگ‌های فارسی URL-Encode شده، انتخاب دستی شناسه پروژه‌ها و تطبیق فیلترینگ JS.
 
 = 2.9.3 =
 * مدیریت نشانگر (Badge)، تعداد ستون و افکت باز شدن مگامنو (`OptionsSchema.php`, `MenuRegistry.php`, `NavMenuMetaBox.php`, `MenuSeeder.php`, `MegaMenuWalker.php`, `site-header.php`, `custom-theme.css`, `main.js`): حذف تنظیم سراسری غیرفعال `nav_badge_text` و تکیه بر نشان اختصاصی هر آیتم در فهرست وردپرس، اعمال واقعی تعداد ستون پیش‌فرض مگامنو (`mega_default_cols`) با قابلیت وراثت `default` و تفکیک کامل انیمیشن‌های باز شدن مگامنو (`slide_fade`، `scale_fade`، `instant`).

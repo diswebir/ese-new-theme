@@ -412,24 +412,8 @@ body.ese-filter-modal-open {
 }
 
 /* ==========================================================================
-   Section 19: Homepage Hero Mobile Header Clearance & Adaptive Frame
+   Section 19: Homepage Hero Adaptive Frame
    ========================================================================== */
-section#home {
-    padding-top: 7rem !important; /* 112px clearance for fixed mobile header */
-}
-
-@media (min-width: 640px) {
-    section#home {
-        padding-top: 8rem !important; /* 128px */
-    }
-}
-
-@media (min-width: 1024px) {
-    section#home {
-        padding-top: 9rem !important; /* 144px */
-    }
-}
-
 /* Explicit Hero Frame Container Height (Guarantees zero collapse on all viewports) */
 [data-home1-hero-frame="true"] > div {
     height: 470px;
