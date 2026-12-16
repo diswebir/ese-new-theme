@@ -4,7 +4,7 @@ Tags: rtl-language-support, custom-colors, custom-menu, featured-images, threade
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 2.9.2
+Stable tag: 2.9.3
 License: GNU General Public License v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,11 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 پوسته از هندلر اختصاصی AJAX (CartHandler) همراه با فیلتر woocommerce_add_to_cart_fragments استفاده می‌کند تا تغییرات سبد خرید، مودال و نشان‌ها را بدون نیاز به رفرش صفحه به‌روزرسانی کند.
 
 == Changelog ==
+
+= 2.9.3 =
+* مدیریت نشانگر (Badge)، تعداد ستون و افکت باز شدن مگامنو (`OptionsSchema.php`, `MenuRegistry.php`, `NavMenuMetaBox.php`, `MenuSeeder.php`, `MegaMenuWalker.php`, `site-header.php`, `custom-theme.css`, `main.js`): حذف تنظیم سراسری غیرفعال `nav_badge_text` و تکیه بر نشان اختصاصی هر آیتم در فهرست وردپرس، اعمال واقعی تعداد ستون پیش‌فرض مگامنو (`mega_default_cols`) با قابلیت وراثت `default` و تفکیک کامل انیمیشن‌های باز شدن مگامنو (`slide_fade`، `scale_fade`، `instant`).
+* جلوگیری از دوخطی شدن دکمه تب «معرفی شرکت» در هیرو (`assets/js/main.js`): حفظ کلاس‌های `shrink-0`، `whitespace-nowrap` و `no-underline` درون `activateH1` هنگام کلیک روی تب‌های استانی در هر دو نمای دسکتاپ و موبایل.
+* اعمال دقیق عرض لوگوی هدر موبایل (`custom-theme.css`, `site-header.php`, `admin-options.js`): تغییر قانون ریسپانسیو `.es-header-logo-img` به `width: min(var(--es-logo-w-mobile, 56px), 62vw)` بدون محدودیت ارتفاع `44px` و حذف کلاس تداخلی `w-auto` به‌همراه پشتیبانی از رویدادهای `input change` اسلایدر.
 
 = 2.9.2 =
 * مدیریت مستقل آیکون‌ها و دکمه‌های هدر در نمای موبایل (`OptionsSchema.php`, `FieldRenderer.php`, `site-header.php`): افزودن کنترل سورتیبل `header_mobile_actions_order` با کلیدهای مجزای موبایل (`header_mobile_show_search`، `header_mobile_show_account`، `header_mobile_show_cart`، `header_mobile_show_cta`، `header_mobile_show_phone`) و پشتیبانی از `toggle_defaults` برای حذف یا جابه‌جایی آیکون‌هایی مانند حساب کاربری در هدر موبایل بدون تغییر در نمای دسکتاپ.

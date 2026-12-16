@@ -246,7 +246,7 @@ class MenuRegistry {
             'promo_cta_url'   => '',
             'mobile_label'    => '',
             'subtitle'        => '',
-            'grid_cols'       => '2',
+            'grid_cols'       => 'default',
             'auto_source'     => 'manual',
         ];
 
@@ -452,7 +452,14 @@ class MenuRegistry {
      *     links: array<int, array{title: string, url: string, count: int}>
      * }>
      */
-    public static function getTaxonomyGroups(string $layout): array {
+    public static function getTaxonomyGroups(string $layout, string $defaultCols = ''): array {
+        $resolvedDefaultCols = in_array($defaultCols, ['2', '3'], true)
+            ? $defaultCols
+            : (function_exists('es_opt') ? (string) es_opt('mega_default_cols', '2') : '2');
+        if (!in_array($resolvedDefaultCols, ['2', '3'], true)) {
+            $resolvedDefaultCols = '2';
+        }
+
         if ($layout === 'taxonomy_projects') {
             $typeLinks = self::getAutoTaxonomyChildren('project_type');
             $cityLinks = self::getAutoTaxonomyChildren('city');
@@ -464,7 +471,7 @@ class MenuRegistry {
                     'mobile_label' => __('بر اساس نوع سازه', 'erfansanat'),
                     'url'          => $projArchive,
                     'icon'         => 'layers',
-                    'grid_cols'    => '2',
+                    'grid_cols'    => $resolvedDefaultCols,
                     'subtitle'     => __('آرشیو پروژه‌ها بر اساس نوع سازه نوری', 'erfansanat'),
                     'links'        => $typeLinks,
                 ],
@@ -520,7 +527,7 @@ class MenuRegistry {
                     'mobile_label' => $cat->name,
                     'url'          => $catLink,
                     'icon'         => $iconCycle[$iconIdx % count($iconCycle)],
-                    'grid_cols'    => '2',
+                    'grid_cols'    => $resolvedDefaultCols,
                     'subtitle'     => $cat->name,
                     'links'        => $children,
                 ];

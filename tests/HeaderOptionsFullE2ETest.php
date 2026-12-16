@@ -86,13 +86,13 @@ $expectedOptions = [
     'header_actions_order', 'header_mobile_actions_order', 'header_account_style', 'header_account_action', 'header_cart_hide_empty', 'header_cta_text', 'header_cta_url', 'header_cta_style', 'header_cta_bg_color', 'header_cta_text_color', 'header_cta_icon_color', 'header_show_phone_button', 'header_phone_source', 'phone_sales', 'phone_factory',
     // Subpanel: search (6)
     'header_search_mode', 'search_placeholder', 'header_search_scope', 'search_popular_tags_enable', 'search_popular_title', 'search_popular_tags',
-    // Subpanel: mega (4)
-    'header_nav_source', 'nav_badge_text', 'mega_products_enable', 'mega_projects_enable',
+    // Subpanel: mega (3 — badges moved exclusively to WP Nav Menus item settings)
+    'header_nav_source', 'mega_products_enable', 'mega_projects_enable',
     // Subpanel: mobile (15)
     'mobile_drawer_header_type', 'mobile_drawer_side', 'mobile_drawer_compact_title', 'mobile_menu_show_search', 'mobile_menu_search_placeholder', 'mobile_menu_show_cart_btn', 'mobile_menu_cart_btn_text', 'mobile_menu_show_account_btn', 'mobile_menu_account_btn_text', 'mobile_menu_show_call_btns', 'mobile_menu_call_source', 'mobile_menu_call_label', 'mobile_menu_call_custom_url', 'mobile_menu_custom_buttons', 'mobile_menu_show_socials',
 ];
 
-assertCondition(count($expectedOptions) === 52, 'GATE-SCH-04', 'Total expected options list equals exactly 52');
+assertCondition(count($expectedOptions) === 51, 'GATE-SCH-04', 'Total expected options list equals exactly 51');
 
 $allSchemaFields = [];
 foreach ($headerPanels as $panel) {
@@ -405,12 +405,39 @@ assertCondition(str_contains($htmlNavMega, 'data-header-nav-source="mega_catalog
 $htmlNavWp = renderHeaderWithMock(['header_nav_source' => 'wp_menu']);
 assertCondition(str_contains($htmlNavWp, 'data-header-nav-source="wp_menu"'), 'GATE-MEG-02', 'header_nav_source=wp_menu activates WordPress custom menu pathway');
 
-// 2. nav_badge_text
-$htmlBadgeText = renderHeaderWithMock(['nav_badge_text' => 'جدید']);
-assertCondition(str_contains($htmlBadgeText, 'جدید') && str_contains($htmlBadgeText, 'animate-ping'), 'GATE-MEG-03', 'nav_badge_text renders pulsing badge on Products trigger');
-
-$htmlBadgeEmpty = renderHeaderWithMock(['nav_badge_text' => '']);
-assertCondition(!str_contains($htmlBadgeEmpty, 'animate-ping'), 'GATE-MEG-04', 'nav_badge_text empty suppresses badge element');
+// 2. WP Menu per-item badge (_es_menu_badge / _es_menu_badge_color) & removal of dead nav_badge_text option
+assertCondition(!isset($allSchemaFields['nav_badge_text']), 'GATE-MEG-03', 'Dead nav_badge_text option is removed from Theme Options Mega subpanel');
+if (class_exists('\ErfanSanat\Theme\Navigation\MegaMenuWalker') && class_exists('\ErfanSanat\Theme\Navigation\MobileMenuWalker')) {
+    update_post_meta(91020, '_es_menu_badge', 'فروش ویژه');
+    update_post_meta(91020, '_es_menu_badge_color', 'rose');
+    update_post_meta(91021, '_es_menu_badge', '');
+    $badgeTestItems = [
+        (object) [
+            'ID' => 91020, 'menu_item_parent' => 0, 'title' => 'تست نشانگر',
+            'url' => 'http://ese-new-theme.test/shop/', 'object' => 'custom', 'object_id' => 91020,
+            'target' => '', 'xfn' => '', 'classes' => [], 'current' => false,
+        ],
+        (object) [
+            'ID' => 91021, 'menu_item_parent' => 0, 'title' => 'بدون نشانگر',
+            'url' => 'http://ese-new-theme.test/blog/', 'object' => 'custom', 'object_id' => 91021,
+            'target' => '', 'xfn' => '', 'classes' => [], 'current' => false,
+        ],
+    ];
+    $deskBadgeHtml = (new \ErfanSanat\Theme\Navigation\MegaMenuWalker())->walk($badgeTestItems, 0);
+    $mobBadgeHtml  = (new \ErfanSanat\Theme\Navigation\MobileMenuWalker())->walk($badgeTestItems, 0);
+    assertCondition(
+        str_contains($deskBadgeHtml, 'فروش ویژه')
+        && str_contains($deskBadgeHtml, 'es-badge-rose')
+        && str_contains($deskBadgeHtml, 'animate-ping')
+        && str_contains($mobBadgeHtml, 'فروش ویژه')
+        && str_contains($mobBadgeHtml, 'es-badge-rose')
+        && !str_contains($deskBadgeHtml, 'جدید')
+        && substr_count($deskBadgeHtml, 'animate-ping') === 1
+        && substr_count($mobBadgeHtml, 'animate-ping') === 1,
+        'GATE-MEG-04',
+        'WP Nav Menu per-item _es_menu_badge and _es_menu_badge_color render in desktop and mobile walkers while empty badge omits element'
+    );
+}
 
 // 3. mega_products_enable
 $htmlMegaProdOn = renderHeaderWithMock(['mega_products_enable' => 1]);
@@ -492,6 +519,78 @@ if (class_exists('\ErfanSanat\Theme\Navigation\MegaMenuWalker') && class_exists(
         && str_contains($mobOff, 'data-mobile-acc-btn="menu-item-91007"'),
         'GATE-MEG-10',
         'MobileMenuWalker respects mega_products_enable=0 and mega_projects_enable=0 on tabbed_mega WordPress menus while preserving other accordions'
+    );
+
+    // 6. mega_default_cols & mega_animation across MegaMenuWalker and static mega_catalog fallback
+    $wpColItems = [
+        $mkMenuItem(91011, 0, 'تولیدات', 'http://ese-new-theme.test/shop/', ['_es_menu_layout' => 'tabbed_mega']),
+        $mkMenuItem(91012, 91011, 'تب پیش‌فرض', 'http://ese-new-theme.test/product-category/point-light/'),
+        $mkMenuItem(91013, 91012, 'زیرلینک ۱', 'http://ese-new-theme.test/product-category/point-light/'),
+        $mkMenuItem(91014, 91011, 'تب ۲ ستونه اجباری', 'http://ese-new-theme.test/product-category/control-box/', ['_es_menu_grid_cols' => '2']),
+        $mkMenuItem(91015, 91014, 'زیرلینک ۲', 'http://ese-new-theme.test/product-category/control-box/'),
+    ];
+
+    add_filter('pre_option_ese_theme_options', static fn(): array => [
+        'mega_products_enable' => '1',
+        'mega_projects_enable' => '1',
+        'mega_default_cols'    => '3',
+        'mega_animation'       => 'scale_fade',
+    ]);
+    es_option('__CLEAR_CACHE__');
+    $deskCols3Scale = $desktopWalker->walk($wpColItems, 0);
+
+    add_filter('pre_option_ese_theme_options', static fn(): array => [
+        'mega_products_enable' => '1',
+        'mega_projects_enable' => '1',
+        'mega_default_cols'    => '2',
+        'mega_animation'       => 'instant',
+    ]);
+    es_option('__CLEAR_CACHE__');
+    $deskCols2Instant = $desktopWalker->walk($wpColItems, 0);
+    remove_all_filters('pre_option_ese_theme_options');
+    es_option('__CLEAR_CACHE__');
+
+    $htmlFallbackScaleCols3 = renderHeaderWithMock([
+        'header_nav_source'    => 'mega_catalog',
+        'mega_products_enable' => 1,
+        'mega_projects_enable' => 1,
+        'mega_default_cols'    => '3',
+        'mega_animation'       => 'scale_fade',
+    ]);
+    $htmlFallbackSlide = renderHeaderWithMock([
+        'header_nav_source'    => 'mega_catalog',
+        'mega_products_enable' => 1,
+        'mega_projects_enable' => 1,
+        'mega_default_cols'    => '2',
+        'mega_animation'       => 'slide_fade',
+    ]);
+
+    assertCondition(
+        str_contains($deskCols3Scale, 'grid grid-cols-3 es-mega-cols-3')
+        && str_contains($deskCols3Scale, 'grid grid-cols-2 es-mega-cols-2')
+        && !str_contains($deskCols2Instant, 'grid-cols-3')
+        && str_contains($htmlFallbackScaleCols3, 'grid grid-cols-3 es-mega-cols-3')
+        && str_contains($htmlFallbackSlide, 'grid grid-cols-2 es-mega-cols-2'),
+        'GATE-MEG-11',
+        'mega_default_cols switches inherited mega menu tabs between 2 and 3 columns while preserving explicit item overrides and fallback catalog'
+    );
+
+    $stylesCss = (string) file_get_contents(__DIR__ . '/../assets/css/styles.css');
+    $mainJs    = (string) file_get_contents(__DIR__ . '/../assets/js/main.js');
+    assertCondition(
+        str_contains($deskCols3Scale, 'data-mega-anim="scale_fade"')
+        && str_contains($deskCols3Scale, 'es-mega-anim-scale')
+        && str_contains($deskCols2Instant, 'data-mega-anim="instant"')
+        && str_contains($deskCols2Instant, 'es-mega-anim-instant')
+        && str_contains($htmlFallbackSlide, 'data-mega-anim="slide_fade"')
+        && str_contains($htmlFallbackSlide, 'es-mega-anim-slide')
+        && str_contains($stylesCss, 'es-mega-anim-slide.es-mega-open')
+        && str_contains($stylesCss, 'es-mega-anim-scale.es-mega-open')
+        && str_contains($stylesCss, 'es-mega-anim-instant.es-mega-open')
+        && str_contains($mainJs, 'es-mega-anim-slide')
+        && str_contains($mainJs, 'hasCustomAnim'),
+        'GATE-MEG-12',
+        'mega_animation renders distinct slide_fade, scale_fade, and instant classes backed by compiled CSS transitions and non-conflicting JS state'
     );
 }
 

@@ -974,24 +974,16 @@ class OptionsSchema {
                         'id'    => 'mega',
                         'title' => self::t('ناوبری، منوی اصلی و مگامنو (Navigation & Mega)'),
                         'icon'  => 'dashicons-category',
-                        'desc'  => self::t('کنترل مگامنوی کاتالوگ محصولات، مگامنوی تفکیک پروژه‌ها و نشان‌های متحرک منو.'),
+                        'desc'  => self::t('کنترل منبع ناوبری و فعال/غیرفعال‌سازی مگامنوی محصولات و پروژه‌ها؛ متن و رنگ نشان متحرک (Badge) هر آیتم منو به‌صورت مستقیم در بخش «نمایش ← فهرست‌ها» تنظیم می‌شود.'),
                         'fields' => [
                             'header_nav_source'    => [
                                 'type'    => 'select',
                                 'label'   => self::t('منبع نوار ناوبری اصلی'),
                                 'default' => 'mega_catalog',
-                                'width'   => 'half',
                                 'choices' => [
                                     'mega_catalog' => self::t('مگامنوی هوشمند کاتالوگ و پروژه‌ها (پیش‌فرض تم)'),
                                     'wp_menu'      => self::t('فهرست سفارشی وردپرس (فهرست اولیه Primary)'),
                                 ],
-                            ],
-                            'nav_badge_text'       => [
-                                'type'    => 'text',
-                                'label'   => self::t('متن نشان متحرک روی منو (Badge)'),
-                                'default' => 'ویژه',
-                                'desc'    => self::t('برچسب نوری چشمک‌زن روی لینک‌های خاص منو (در صورت عدم تمایل خالی بگذارید)'),
-                                'width'   => 'half',
                             ],
                             'mega_products_enable' => [
                                 'type'    => 'toggle',

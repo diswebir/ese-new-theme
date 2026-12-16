@@ -1644,13 +1644,25 @@
       for (var p = 0; p < desktopPanels.length; p++) {
         var panel = desktopPanels[p];
         var pKey = panel.getAttribute("data-desktop-mega-panel");
+        var hasCustomAnim =
+          panel.classList.contains("es-mega-anim-slide") ||
+          panel.classList.contains("es-mega-anim-scale") ||
+          panel.classList.contains("es-mega-anim-instant");
         if (pKey === activeKey) {
           anyOpen = true;
-          panel.classList.add("es-mega-open", "visible", "translate-y-0", "opacity-100");
-          panel.classList.remove("invisible", "translate-y-1", "opacity-0");
+          panel.classList.add("es-mega-open", "visible", "opacity-100");
+          panel.classList.remove("invisible", "opacity-0");
+          if (!hasCustomAnim) {
+            panel.classList.add("translate-y-0");
+            panel.classList.remove("translate-y-1");
+          }
         } else {
-          panel.classList.remove("es-mega-open", "visible", "translate-y-0", "opacity-100");
-          panel.classList.add("invisible", "translate-y-1", "opacity-0");
+          panel.classList.remove("es-mega-open", "visible", "opacity-100");
+          panel.classList.add("invisible", "opacity-0");
+          if (!hasCustomAnim) {
+            panel.classList.remove("translate-y-0");
+            panel.classList.add("translate-y-1");
+          }
         }
       }
       if (megaBackdrop) {
@@ -1944,7 +1956,7 @@
         container.appendChild(footerWrap);
       };
       var extractTriggerInfo = function (trigEl) {
-        var badgeEl = trigEl.querySelector(".rounded-full");
+        var badgeEl = trigEl.querySelector(":scope > .rounded-full, .rounded-full");
         var badgeText = badgeEl ? cleanTxt(badgeEl) : "";
         var labelText = "";
         var spans = trigEl.querySelectorAll(":scope > span");
@@ -1961,7 +1973,7 @@
           labelText = cleanTxt(trigEl);
           if (badgeText) labelText = labelText.replace(badgeText, "").trim();
         }
-        return { label: labelText, badge: badgeText };
+        return { label: labelText, badge: badgeText, badgeEl: badgeEl };
       };
 
       var navChildren = desktopNavEl.children;
@@ -1969,12 +1981,16 @@
         var child = navChildren[nc];
         if (child.tagName === "A") {
           var isCur = child.classList.contains("bg-emerald-50") || child.getAttribute("aria-current") === "page";
+          var linkInfo = extractTriggerInfo(child);
           var topLink = makeMobLink(
             child.href,
-            cleanTxt(child),
+            linkInfo.label,
             "flex items-center justify-between rounded-xl border px-3.5 py-3 text-xs font-black transition-colors " +
               (isCur ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-slate-200/80 bg-white text-slate-900 hover:bg-slate-50")
           );
+          if (linkInfo.badgeEl && topLink.firstElementChild) {
+            topLink.firstElementChild.appendChild(linkInfo.badgeEl.cloneNode(true));
+          }
           if (isCur) {
             var arw = topLink.querySelector("svg");
             if (arw) arw.setAttribute("class", "lucide lucide-arrow-left h-3.5 w-3.5 shrink-0 text-emerald-700");
@@ -2011,11 +2027,8 @@
         var lblNode = document.createElement("span");
         lblNode.textContent = trigInfo.label;
         titleWrap.appendChild(lblNode);
-        if (trigInfo.badge) {
-          var bdg = document.createElement("span");
-          bdg.className = "inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-black text-emerald-700 ring-1 ring-emerald-500/20";
-          bdg.textContent = trigInfo.badge;
-          titleWrap.appendChild(bdg);
+        if (trigInfo.badgeEl) {
+          titleWrap.appendChild(trigInfo.badgeEl.cloneNode(true));
         }
         accBtn.appendChild(titleWrap);
         accBtn.appendChild(createChevSvg());
@@ -4046,13 +4059,17 @@
           var isDesktopBtn = h1Btns[i].parentElement && h1Btns[i].parentElement.getAttribute("role") === "tablist";
           if (isDesktopBtn) {
             h1Btns[i].setAttribute("aria-selected", isAct ? "true" : "false");
-            h1Btns[i].className = isAct
-              ? "inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold transition-all cursor-pointer bg-emerald-500 text-slate-950 shadow-xs"
-              : "inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold transition-all cursor-pointer text-white/85 hover:bg-white/10 hover:text-white";
+            h1Btns[i].className =
+              "inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold no-underline transition-all cursor-pointer whitespace-nowrap " +
+              (isAct
+                ? "bg-emerald-500 text-slate-950 shadow-xs"
+                : "text-white/85 hover:bg-white/10 hover:text-white");
           } else {
-            h1Btns[i].className = isAct
-              ? "inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] font-extrabold transition-all cursor-pointer border-emerald-600 bg-emerald-600 text-white"
-              : "inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] font-extrabold transition-all cursor-pointer border-slate-200 bg-slate-50 text-slate-700";
+            h1Btns[i].className =
+              "inline-flex shrink-0 items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] font-extrabold no-underline transition-all cursor-pointer whitespace-nowrap " +
+              (isAct
+                ? "border-emerald-600 bg-emerald-600 text-white"
+                : "border-slate-200 bg-slate-50 text-slate-700");
           }
         }
         if (h1Video) {

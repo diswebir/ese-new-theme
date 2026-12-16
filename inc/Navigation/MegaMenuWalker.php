@@ -79,7 +79,6 @@ class MegaMenuWalker extends \Walker_Nav_Menu {
             'parent_click'      => function_exists('es_opt') ? (string) es_opt('menu_parent_click_behavior', 'toggle') : 'toggle',
             'mega_products'     => function_exists('es_is_on') ? es_is_on('mega_products_enable', true) : true,
             'mega_projects'     => function_exists('es_is_on') ? es_is_on('mega_projects_enable', true) : true,
-            'global_badge'      => function_exists('es_opt') ? trim((string) es_opt('nav_badge_text', '')) : '',
         ];
 
         foreach ($tree as $node) {
@@ -148,9 +147,16 @@ class MegaMenuWalker extends \Walker_Nav_Menu {
     }
 
     /**
-     * Resolve panel width CSS class.
+     * Normalize animation option to one of slide_fade, scale_fade, or instant.
      */
-    protected function getWidthClass(string $itemWidth, string $defaultWidth): string {
+    public static function normalizeAnimation(string $animation): string {
+        return in_array($animation, ['slide_fade', 'scale_fade', 'instant'], true) ? $animation : 'slide_fade';
+    }
+
+    /**
+     * Resolve panel width CSS class statically for walker & fallback markup.
+     */
+    public static function resolveWidthClass(string $itemWidth, string $defaultWidth): string {
         $w = ($itemWidth !== '' && $itemWidth !== 'default') ? $itemWidth : $defaultWidth;
         return match ($w) {
             '740' => 'max-w-[740px] es-mega-w-740',
@@ -162,16 +168,31 @@ class MegaMenuWalker extends \Walker_Nav_Menu {
     }
 
     /**
+     * Resolve panel animation CSS classes statically for walker & fallback markup.
+     */
+    public static function resolveAnimClasses(string $animation): string {
+        $mode = self::normalizeAnimation($animation);
+        if ($mode === 'scale_fade') {
+            return 'es-mega-anim-scale invisible opacity-0';
+        }
+        if ($mode === 'instant') {
+            return 'es-mega-anim-instant invisible opacity-0';
+        }
+        return 'es-mega-anim-slide invisible opacity-0';
+    }
+
+    /**
+     * Resolve panel width CSS class.
+     */
+    protected function getWidthClass(string $itemWidth, string $defaultWidth): string {
+        return self::resolveWidthClass($itemWidth, $defaultWidth);
+    }
+
+    /**
      * Resolve panel animation classes.
      */
     protected function getAnimClasses(string $animation): string {
-        if ($animation === 'scale_fade') {
-            return 'es-mega-anim-scale transition-all duration-200 invisible opacity-0';
-        }
-        if ($animation === 'instant') {
-            return 'es-mega-anim-instant invisible opacity-0';
-        }
-        return 'transition-all duration-200 invisible translate-y-1 opacity-0';
+        return self::resolveAnimClasses($animation);
     }
 
     /**
@@ -196,7 +217,7 @@ class MegaMenuWalker extends \Walker_Nav_Menu {
             $layout = 'none';
         }
 
-        // Badge text (item badge takes precedence; fallback to nav_badge_text only if explicitly tagged or empty)
+        // Per-item pulsing badge configured directly in Appearance -> Menus (_es_menu_badge)
         $badgeHtml = MenuRegistry::renderBadge($meta['badge'], $meta['badge_color']);
         $iconHtml  = ($opts['show_icons'] && $meta['icon'] !== 'none')
             ? MenuRegistry::renderIcon($meta['icon'], 'h-3.5 w-3.5 shrink-0 text-emerald-700')
@@ -302,7 +323,7 @@ class MegaMenuWalker extends \Walker_Nav_Menu {
 
         // Build groups either from taxonomy or manual depth-1 children
         if (in_array($layout, ['taxonomy_products', 'taxonomy_projects'], true)) {
-            $groups = MenuRegistry::getTaxonomyGroups($layout);
+            $groups = MenuRegistry::getTaxonomyGroups($layout, $opts['default_cols']);
         } else {
             $groups = [];
             foreach ($node['children'] as $childNode) {
@@ -331,12 +352,14 @@ class MegaMenuWalker extends \Walker_Nav_Menu {
                     }
                 }
 
+                $grpGridCols = in_array($cMeta['grid_cols'] ?? '', ['2', '3'], true) ? $cMeta['grid_cols'] : $opts['default_cols'];
+
                 $groups[] = [
                     'title'        => (string) ($cItem->title ?? ''),
                     'mobile_label' => $cMeta['mobile_label'] ?: (string) ($cItem->title ?? ''),
                     'url'          => (string) ($cItem->url ?? '#'),
                     'icon'         => $cMeta['icon'] ?? 'none',
-                    'grid_cols'    => $cMeta['grid_cols'] ?: $opts['default_cols'],
+                    'grid_cols'    => $grpGridCols,
                     'subtitle'     => $cMeta['subtitle'] ?: (string) ($cItem->title ?? ''),
                     'links'        => $links,
                 ];
@@ -348,7 +371,8 @@ class MegaMenuWalker extends \Walker_Nav_Menu {
         }
 
         $widthClass = $this->getWidthClass($meta['width'], $opts['default_width']);
-        $animClass  = $this->getAnimClasses($opts['animation']);
+        $animMode   = self::normalizeAnimation($opts['animation']);
+        $animClass  = $this->getAnimClasses($animMode);
         $is48       = ($meta['sidebar_cols'] === '4_8' || $layout === 'taxonomy_projects');
         $sideSpan   = $is48 ? 'col-span-4 flex flex-col justify-between' : 'col-span-5';
         $mainSpan   = $is48 ? 'col-span-8' : 'col-span-7 flex flex-col justify-between';
@@ -387,7 +411,7 @@ class MegaMenuWalker extends \Walker_Nav_Menu {
             );
 
             $panelVisCls = $isFirst ? 'block' : 'hidden';
-            $cols        = ($grp['grid_cols'] === '3') ? 'grid-cols-3 es-mega-cols-3' : 'grid-cols-2';
+            $cols        = ($grp['grid_cols'] === '3') ? 'grid-cols-3 es-mega-cols-3' : 'grid-cols-2 es-mega-cols-2';
             $linksHtml   = '';
             foreach ($grp['links'] as $lnk) {
                 $linksHtml .= sprintf(
@@ -448,8 +472,9 @@ class MegaMenuWalker extends \Walker_Nav_Menu {
         }
 
         return sprintf(
-            '<div data-desktop-mega-panel="%s" class="absolute inset-x-4 top-full z-50 mx-auto %s pt-2.5 lg:inset-x-8 %s"><div class="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-[0_24px_60px_-18px_rgba(15,23,42,0.22)]"><div class="grid grid-cols-12"><div class="%s border-l border-slate-100 bg-slate-50/70 p-3.5"><div><div class="mb-2 px-2 text-[10.5px] font-extrabold text-slate-400">%s</div><div class="space-y-1">%s</div></div>%s</div><div class="%s p-4">%s%s</div></div></div></div>',
+            '<div data-desktop-mega-panel="%s" data-mega-anim="%s" class="absolute inset-x-4 top-full z-50 mx-auto %s pt-2.5 lg:inset-x-8 %s"><div class="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-[0_24px_60px_-18px_rgba(15,23,42,0.22)]"><div class="grid grid-cols-12"><div class="%s border-l border-slate-100 bg-slate-50/70 p-3.5"><div><div class="mb-2 px-2 text-[10.5px] font-extrabold text-slate-400">%s</div><div class="space-y-1">%s</div></div>%s</div><div class="%s p-4">%s%s</div></div></div></div>',
             esc_attr($panelKey),
+            esc_attr($animMode),
             esc_attr($widthClass),
             esc_attr($animClass),
             esc_attr($sideSpan),
@@ -470,7 +495,8 @@ class MegaMenuWalker extends \Walker_Nav_Menu {
         $item       = $node['item'];
         $panelWidth = ($meta['width'] !== 'default' && $meta['width'] !== '740') ? $meta['width'] : '860';
         $widthClass = $this->getWidthClass($panelWidth, $opts['default_width']);
-        $animClass  = $this->getAnimClasses($opts['animation']);
+        $animMode   = self::normalizeAnimation($opts['animation']);
+        $animClass  = $this->getAnimClasses($animMode);
 
         $promoBadge = $meta['promo_badge'] !== '' ? $meta['promo_badge'] : __('معرفی سازمان', 'erfansanat');
         $promoTitle = $meta['promo_title'] !== '' ? $meta['promo_title'] : (string) ($item->title ?? '');
@@ -518,8 +544,9 @@ class MegaMenuWalker extends \Walker_Nav_Menu {
         $panelMeta  = $meta['panel_meta'] !== '' ? '<span class="font-mono text-[10px] font-bold text-emerald-700">' . esc_html($meta['panel_meta']) . '</span>' : '';
 
         return sprintf(
-            '<div data-desktop-mega-panel="%s" class="absolute inset-x-4 top-full z-50 mx-auto %s pt-2.5 lg:inset-x-8 %s"><div class="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-[0_24px_60px_-18px_rgba(15,23,42,0.22)]"><div class="grid grid-cols-12"><div class="col-span-4 flex flex-col justify-between border-l border-slate-100 bg-gradient-to-b from-emerald-50/75 via-emerald-50/30 to-slate-50/60 p-4"><div><div class="inline-flex items-center gap-2 rounded-xl border border-emerald-200/80 bg-white px-2.5 py-1 text-[10.5px] font-black text-emerald-800 shadow-2xs"><span class="h-2 w-2 rounded-full bg-emerald-600"></span><span>%s</span></div><div class="mt-3.5 text-sm font-black text-slate-900">%s</div>%s%s</div><div class="mt-4 border-t border-emerald-100/80 pt-3"><a href="%s" class="inline-flex w-full items-center justify-between rounded-xl bg-emerald-700 px-3 py-2.5 text-xs font-extrabold text-white transition-colors hover:bg-emerald-800"><span>%s</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left h-3.5 w-3.5 shrink-0" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg></a></div></div><div class="col-span-8 flex flex-col justify-between p-5"><div><div class="mb-3 flex items-center justify-between border-b border-slate-100 px-1 pb-2.5"><span class="text-[11px] font-black text-slate-400">%s</span>%s</div><div class="grid grid-cols-2 gap-2.5">%s</div></div></div></div></div></div>',
+            '<div data-desktop-mega-panel="%s" data-mega-anim="%s" class="absolute inset-x-4 top-full z-50 mx-auto %s pt-2.5 lg:inset-x-8 %s"><div class="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-[0_24px_60px_-18px_rgba(15,23,42,0.22)]"><div class="grid grid-cols-12"><div class="col-span-4 flex flex-col justify-between border-l border-slate-100 bg-gradient-to-b from-emerald-50/75 via-emerald-50/30 to-slate-50/60 p-4"><div><div class="inline-flex items-center gap-2 rounded-xl border border-emerald-200/80 bg-white px-2.5 py-1 text-[10.5px] font-black text-emerald-800 shadow-2xs"><span class="h-2 w-2 rounded-full bg-emerald-600"></span><span>%s</span></div><div class="mt-3.5 text-sm font-black text-slate-900">%s</div>%s%s</div><div class="mt-4 border-t border-emerald-100/80 pt-3"><a href="%s" class="inline-flex w-full items-center justify-between rounded-xl bg-emerald-700 px-3 py-2.5 text-xs font-extrabold text-white transition-colors hover:bg-emerald-800"><span>%s</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left h-3.5 w-3.5 shrink-0" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg></a></div></div><div class="col-span-8 flex flex-col justify-between p-5"><div><div class="mb-3 flex items-center justify-between border-b border-slate-100 px-1 pb-2.5"><span class="text-[11px] font-black text-slate-400">%s</span>%s</div><div class="grid grid-cols-2 gap-2.5">%s</div></div></div></div></div></div>',
             esc_attr($panelKey),
+            esc_attr($animMode),
             esc_attr($widthClass),
             esc_attr($animClass),
             esc_html($promoBadge),
@@ -540,7 +567,8 @@ class MegaMenuWalker extends \Walker_Nav_Menu {
     protected function renderCompactDropdownPanel(string $panelKey, array $node, array $opts): string {
         $meta       = $node['meta'];
         $item       = $node['item'];
-        $animClass  = $this->getAnimClasses($opts['animation']);
+        $animMode   = self::normalizeAnimation($opts['animation']);
+        $animClass  = $this->getAnimClasses($animMode);
         $panelTitle = $meta['panel_title'] !== '' ? $meta['panel_title'] : (string) ($item->title ?? '');
 
         $ctaHtml = '';
@@ -571,8 +599,9 @@ class MegaMenuWalker extends \Walker_Nav_Menu {
         }
 
         return sprintf(
-            '<div data-desktop-mega-panel="%s" class="absolute right-0 top-full z-50 w-[340px] pt-[22px] %s" style="padding-top: 22px;"><div class="overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-2 shadow-[0_24px_60px_-18px_rgba(15,23,42,0.22)]"><div class="mb-1 flex items-center justify-between px-2.5 py-1.5"><span class="text-[11px] font-black text-slate-400">%s</span>%s</div><div class="space-y-1">%s</div></div></div>',
+            '<div data-desktop-mega-panel="%s" data-mega-anim="%s" class="absolute right-0 top-full z-50 w-[340px] pt-[22px] %s" style="padding-top: 22px;"><div class="overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-2 shadow-[0_24px_60px_-18px_rgba(15,23,42,0.22)]"><div class="mb-1 flex items-center justify-between px-2.5 py-1.5"><span class="text-[11px] font-black text-slate-400">%s</span>%s</div><div class="space-y-1">%s</div></div></div>',
             esc_attr($panelKey),
+            esc_attr($animMode),
             esc_attr($animClass),
             esc_html($panelTitle),
             $ctaHtml,
@@ -586,9 +615,10 @@ class MegaMenuWalker extends \Walker_Nav_Menu {
     protected function renderColumnsGridPanel(string $panelKey, array $node, array $opts): string {
         $meta       = $node['meta'];
         $widthClass = $this->getWidthClass($meta['width'], $opts['default_width']);
-        $animClass  = $this->getAnimClasses($opts['animation']);
+        $animMode   = self::normalizeAnimation($opts['animation']);
+        $animClass  = $this->getAnimClasses($animMode);
         $colCount   = min(4, max(2, count($node['children'])));
-        $gridCls    = $colCount >= 3 ? 'grid-cols-3 es-mega-cols-3' : 'grid-cols-2';
+        $gridCls    = $colCount >= 3 ? 'grid-cols-3 es-mega-cols-3' : 'grid-cols-2 es-mega-cols-2';
 
         $colsHtml = '';
         foreach ($node['children'] as $childNode) {
@@ -616,8 +646,9 @@ class MegaMenuWalker extends \Walker_Nav_Menu {
         }
 
         return sprintf(
-            '<div data-desktop-mega-panel="%s" class="absolute inset-x-4 top-full z-50 mx-auto %s pt-2.5 lg:inset-x-8 %s"><div class="overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-5 shadow-[0_24px_60px_-18px_rgba(15,23,42,0.22)]"><div class="grid %s gap-5">%s</div></div></div>',
+            '<div data-desktop-mega-panel="%s" data-mega-anim="%s" class="absolute inset-x-4 top-full z-50 mx-auto %s pt-2.5 lg:inset-x-8 %s"><div class="overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-5 shadow-[0_24px_60px_-18px_rgba(15,23,42,0.22)]"><div class="grid %s gap-5">%s</div></div></div>',
             esc_attr($panelKey),
+            esc_attr($animMode),
             esc_attr($widthClass),
             esc_attr($animClass),
             esc_attr($gridCls),

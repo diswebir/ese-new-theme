@@ -73,7 +73,6 @@ $expectedKeys = [
     'header_nav_source',
     'mega_products_enable',
     'mega_projects_enable',
-    'nav_badge_text',
     'mobile_drawer_header_type',
     'mobile_menu_show_search',
     'mobile_menu_show_call_btns',

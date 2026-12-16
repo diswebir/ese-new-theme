@@ -196,7 +196,8 @@ class NavMenuMetaBox {
                         <label class="es-menu-field">
                             <span><?php esc_html_e('تعداد ستون لینک‌های این تب', 'erfansanat'); ?></span>
                             <select name="es_menu_meta[<?php echo esc_attr((string) $itemId); ?>][_es_menu_grid_cols]">
-                                <option value="2" <?php selected($meta['grid_cols'], '2'); ?>><?php esc_html_e('۲ ستونه (پیش‌فرض)', 'erfansanat'); ?></option>
+                                <option value="default" <?php selected($meta['grid_cols'], 'default'); ?>><?php esc_html_e('تبعیت از پیش‌فرض سراسری (از تنظیمات قالب)', 'erfansanat'); ?></option>
+                                <option value="2" <?php selected($meta['grid_cols'], '2'); ?>><?php esc_html_e('۲ ستونه (اختصاصی این تب)', 'erfansanat'); ?></option>
                                 <option value="3" <?php selected($meta['grid_cols'], '3'); ?>><?php esc_html_e('۳ ستونه (مناسب شهرها و لیست‌های بلند)', 'erfansanat'); ?></option>
                             </select>
                         </label>
@@ -292,9 +293,9 @@ class NavMenuMetaBox {
             $ratio = '5_7';
         }
 
-        $gridCols = (string) ($raw[MenuRegistry::META_GRID_COLS] ?? '2');
-        if (!in_array($gridCols, ['2', '3'], true)) {
-            $gridCols = '2';
+        $gridCols = (string) ($raw[MenuRegistry::META_GRID_COLS] ?? 'default');
+        if (!in_array($gridCols, ['default', '2', '3'], true)) {
+            $gridCols = 'default';
         }
 
         $autoSource = sanitize_key((string) ($raw[MenuRegistry::META_AUTO_SOURCE] ?? 'manual'));
@@ -360,7 +361,7 @@ class NavMenuMetaBox {
             MenuRegistry::META_ICON        => 'none',
             MenuRegistry::META_WIDTH       => 'default',
             MenuRegistry::META_SIDEBAR_COLS=> '5_7',
-            MenuRegistry::META_GRID_COLS   => '2',
+            MenuRegistry::META_GRID_COLS   => 'default',
             MenuRegistry::META_AUTO_SOURCE => 'manual',
         ];
 

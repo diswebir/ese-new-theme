@@ -731,7 +731,7 @@
         });
 
         // 5. Range Slider
-        $(document).on('input', '.es-range__slider', function() {
+        $(document).on('input change', '.es-range__slider', function() {
             var val = $(this).val();
             var $valEl = $(this).siblings('.es-range__val');
             var unit = $valEl.find('small').text();

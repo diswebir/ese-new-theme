@@ -512,6 +512,9 @@ class TopbarAndThemeCapabilitiesAuditTest {
         $footerPhp = file_get_contents($this->themeDir . '/template-parts/footer/site-footer.php') ?: '';
 
         $cssAndGlowOk = str_contains($stylesCss, '.es-header-logo-img')
+            && str_contains($stylesCss, 'width: min(var(--es-logo-w-mobile, 56px), 62vw)')
+            && str_contains($stylesCss, 'max-height: none;')
+            && !str_contains($htmlLogoWithText, 'es-header-logo-img--mobile h-auto w-auto')
             && str_contains($stylesCss, 'data-mobile-logo-align')
             && str_contains($stylesCss, '.grid-Floor')
             && str_contains($stylesCss, '.es-ambient-blob')

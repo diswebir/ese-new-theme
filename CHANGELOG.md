@@ -2,6 +2,12 @@
 
 تمامی تغییرات مهم و نسخه‌های منتشرشده قالب اختصاصی `ese-new-theme` در این فایل مستند می‌شوند.
 
+## [2.9.3] - 2026-12-16 (اصلاح کامل ستون‌ها و افکت‌های مگامنو، نشانگرهای فهرست، تب‌های هیرو و عرض لوگوی موبایل)
+
+- **نشانگر اختصاصی فهرست، تعداد ستون پیش‌فرض و انیمیشن‌های مگامنو (`OptionsSchema.php`, `MenuRegistry.php`, `NavMenuMetaBox.php`, `MenuSeeder.php`, `MegaMenuWalker.php`, `site-header.php`, `custom-theme.css`, `main.js`):** حذف گزینه غیرفعال `nav_badge_text` از تنظیمات قالب جهت تنظیم نشان روی هر آیتم در فهرست‌های وردپرس، اضافه کردن گزینه وراثت `default` برای `grid_cols` در متاباکس فهرست و اعمال واقعی `mega_default_cols` و `mega_animation` (`slide_fade`, `scale_fade`, `instant`) در واکر مگامنو و حالت Fallback به‌همراه انتقال انیمیشن‌های مجزای GPU به `custom-theme.css` و حفظ آن در `setDesktopMegaMenu`.
+- **تک‌خطی ماندن تب «معرفی شرکت» در هیرو (`assets/js/main.js`):** حفظ کلاس‌های `shrink-0`، `whitespace-nowrap` و `no-underline` در تابع `activateH1` هنگام انتخاب تب‌های استانی (البرز، اصفهان و...) در نمای دسکتاپ و موبایل.
+- **اعمال دقیق عرض لوگوی موبایل (`assets/css/src/custom-theme.css`, `template-parts/header/site-header.php`, `assets/js/admin-options.js`):** تنظیم `width: min(var(--es-logo-w-mobile, 56px), 62vw)` و حذف سقف ارتفاع `44px` در مدیاکوئری موبایل/تبلت به‌همراه حذف `w-auto` از `<img>` لوگو تا تمام بازه ۲۸ تا ۲۲۰ پیکسل اسلایدر دقیقاً اعمال شود و تکمیل تست‌های `HeaderOptionsFullE2ETest.php`، `NavMenuMetaBoxPerformanceTest.php` و `TopbarAndThemeCapabilitiesAuditTest.php`.
+
 ## [2.9.2] - 2026-12-16 (مدیریت مستقل آیکون‌های هدر موبایل و سفارشی‌سازی کامل المان‌های منوی کشویی موبایل)
 
 - **آیکون‌ها و دکمه‌های مستقل هدر موبایل (`inc/Admin/OptionsSchema.php`, `inc/Admin/FieldRenderer.php`, `template-parts/header/site-header.php`):** افزودن کنترل `header_mobile_actions_order` به‌همراه کلیدهای اختصاصی `header_mobile_show_search`، `header_mobile_show_account`، `header_mobile_show_cart`، `header_mobile_show_cta` و `header_mobile_show_phone` (با پشتیبانی از `toggle_defaults` در فیلدهای سورتیبل) و تفکیک رندر ظرف‌های دسکتاپ و موبایل در `site-header.php` جهت حذف یا بازچینی آیکون‌ها در موبایل به‌صورت کاملاً مجزا از دسکتاپ.

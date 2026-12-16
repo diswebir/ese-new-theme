@@ -161,7 +161,7 @@ class NavMenuMetaBoxPerformanceTest {
             MenuRegistry::META_PROMO_CTA_URL   => '',
             MenuRegistry::META_MOBILE_LABEL    => '',
             MenuRegistry::META_SUBTITLE        => '',
-            MenuRegistry::META_GRID_COLS       => '2',
+            MenuRegistry::META_GRID_COLS       => 'default',
             MenuRegistry::META_AUTO_SOURCE     => 'manual',
         ];
     }

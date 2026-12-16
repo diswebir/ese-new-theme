@@ -263,7 +263,6 @@ class MenuSeeder {
             ], [
                 MenuRegistry::META_ICON         => $group['icon'],
                 MenuRegistry::META_MOBILE_LABEL => $group['mobile_label'],
-                MenuRegistry::META_GRID_COLS    => '2',
             ]);
 
             foreach ($group['children'] as $child) {
@@ -296,7 +295,6 @@ class MenuSeeder {
             MenuRegistry::META_ICON         => 'layers',
             MenuRegistry::META_MOBILE_LABEL => 'بر اساس نوع سازه',
             MenuRegistry::META_SUBTITLE     => 'آرشیو پروژه‌ها بر اساس نوع سازه نوری',
-            MenuRegistry::META_GRID_COLS    => '2',
         ]);
 
         $projTypes = [
