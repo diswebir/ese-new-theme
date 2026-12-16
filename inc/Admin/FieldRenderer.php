@@ -76,13 +76,34 @@ class FieldRenderer {
      * @return array{0: string, 1: string} [dataAttr, hiddenClass]
      */
     protected static function resolveDependencyMarkup(array $field): array {
-        $rawDeps = $field['depends_on'] ?? [];
-        $deps    = is_array($rawDeps) ? $rawDeps : [$rawDeps];
-        $deps    = array_values(array_filter(array_map('strval', $deps), static fn (string $d): bool => $d !== ''));
-        if (empty($deps)) {
+        $rawDeps    = $field['depends_on'] ?? [];
+        $deps       = is_array($rawDeps) ? $rawDeps : [$rawDeps];
+        $deps       = array_values(array_filter(array_map('strval', $deps), static fn (string $d): bool => $d !== ''));
+        $rawValDeps = $field['depends_on_values'] ?? [];
+        $valDeps    = [];
+        if (is_array($rawValDeps)) {
+            foreach ($rawValDeps as $depKey => $expected) {
+                $depKeyStr = (string) $depKey;
+                if ($depKeyStr === '') {
+                    continue;
+                }
+                $allowed             = is_array($expected) ? $expected : [$expected];
+                $valDeps[$depKeyStr] = array_values(array_map('strval', $allowed));
+            }
+        }
+        if (empty($deps) && empty($valDeps)) {
             return ['', ''];
         }
-        $attr   = ' data-depends-field="' . esc_attr(implode(',', $deps)) . '"';
+        $attr = '';
+        if (!empty($deps)) {
+            $attr .= ' data-depends-field="' . esc_attr(implode(',', $deps)) . '"';
+        }
+        if (!empty($valDeps)) {
+            $json = function_exists('wp_json_encode') ? wp_json_encode($valDeps) : json_encode($valDeps);
+            if (is_string($json) && $json !== '') {
+                $attr .= ' data-depends-values="' . esc_attr($json) . '"';
+            }
+        }
         $hidden = (array_key_exists('_deps_active', $field) && !$field['_deps_active']) ? ' es-field--hidden' : '';
         return [$attr, $hidden];
     }

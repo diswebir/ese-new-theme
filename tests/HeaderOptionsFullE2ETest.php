@@ -224,7 +224,7 @@ $htmlReordered = renderHeaderWithMock(['header_actions_order' => 'phone,cart,acc
 $posPhone   = strpos($htmlReordered, 'href="tel:');
 $posCart    = strpos($htmlReordered, 'data-cart-modal-open="true"');
 $posAccount = strpos($htmlReordered, 'aria-label="ورود / ثبت‌نام"');
-$posSearch  = strpos($htmlReordered, 'data-search-modal-open="true"');
+$posSearch  = strpos($htmlReordered, 'data-search-mode="inline"');
 assertCondition($posPhone !== false && $posCart !== false && $posAccount !== false && $posSearch !== false &&
                 $posPhone < $posCart && $posCart < $posAccount && $posAccount < $posSearch,
                 'GATE-ACT-01', 'header_actions_order re-orders buttons dynamically in DOM');
@@ -312,28 +312,45 @@ assertCondition(!str_contains($htmlPhoneOff, 'href="tel:09137976915"'), 'GATE-AC
 echo "\n--- SECTION 5: Subpanel 4 - Search Engine End-to-End Rendering ---\n";
 
 // 1. header_search_mode
-$htmlSearchInline = renderHeaderWithMock(['header_search_mode' => 'inline']);
-assertCondition(str_contains($htmlSearchInline, 'data-search-mode="inline"'), 'GATE-SRC-01', 'header_search_mode=inline renders inline expandable search bar');
+$htmlSearchInline = renderHeaderWithMock(['header_search_mode' => 'inline', 'header_search_scope' => 'products']);
+assertCondition(
+    str_contains($htmlSearchInline, 'data-search-mode="inline"')
+    && str_contains($htmlSearchInline, 'data-inline-search-form="true"')
+    && str_contains($htmlSearchInline, 'name="s"')
+    && str_contains($htmlSearchInline, 'name="post_type" value="product"')
+    && !str_contains($htmlSearchInline, 'data-search-modal="true"')
+    && !str_contains($htmlSearchInline, 'data-search-backdrop="true"')
+    && !str_contains($htmlSearchInline, 'data-search-modal-open="true"'),
+    'GATE-SRC-01',
+    'header_search_mode=inline renders active inline header search form without modal or AJAX search modal DOM'
+);
 
 $htmlSearchModal = renderHeaderWithMock(['header_search_mode' => 'modal']);
-assertCondition(str_contains($htmlSearchModal, 'data-search-mode="modal"'), 'GATE-SRC-02', 'header_search_mode=modal renders compact icon modal button');
+assertCondition(
+    str_contains($htmlSearchModal, 'data-search-mode="modal"')
+    && str_contains($htmlSearchModal, 'data-search-modal="true"')
+    && str_contains($htmlSearchModal, 'data-search-modal-open="true"'),
+    'GATE-SRC-02',
+    'header_search_mode=modal renders compact icon modal button and floating search modal'
+);
 
 // 2. search_placeholder
-$htmlSearchPlaceholder = renderHeaderWithMock(['search_placeholder' => 'جستجوی انواع ریسه و المان نوری...']);
+$htmlSearchPlaceholder = renderHeaderWithMock(['header_search_mode' => 'inline', 'search_placeholder' => 'جستجوی انواع ریسه و المان نوری...']);
 assertCondition(str_contains($htmlSearchPlaceholder, 'جستجوی انواع ریسه و المان نوری...'), 'GATE-SRC-03', 'search_placeholder sets custom input placeholder');
 
 // 3. header_search_scope
-$htmlScopeAll = renderHeaderWithMock(['header_search_scope' => 'all']);
+$htmlScopeAll = renderHeaderWithMock(['header_search_mode' => 'modal', 'header_search_scope' => 'all']);
 assertCondition(str_contains($htmlScopeAll, 'data-search-scope="all"') && str_contains($htmlScopeAll, 'data-global-search-products="true"') && str_contains($htmlScopeAll, 'data-global-search-projects="true"'), 'GATE-SRC-04', 'header_search_scope=all displays both products and projects columns');
 
-$htmlScopeProducts = renderHeaderWithMock(['header_search_scope' => 'products']);
+$htmlScopeProducts = renderHeaderWithMock(['header_search_mode' => 'modal', 'header_search_scope' => 'products']);
 assertCondition(str_contains($htmlScopeProducts, 'data-search-scope="products"') && str_contains($htmlScopeProducts, 'data-global-search-products="true"') && !str_contains($htmlScopeProducts, 'data-global-search-projects="true"'), 'GATE-SRC-05', 'header_search_scope=products displays only products column');
 
-$htmlScopeProjects = renderHeaderWithMock(['header_search_scope' => 'projects']);
+$htmlScopeProjects = renderHeaderWithMock(['header_search_mode' => 'modal', 'header_search_scope' => 'projects']);
 assertCondition(str_contains($htmlScopeProjects, 'data-search-scope="projects"') && !str_contains($htmlScopeProjects, 'data-global-search-products="true"') && str_contains($htmlScopeProjects, 'data-global-search-projects="true"'), 'GATE-SRC-06', 'header_search_scope=projects displays only projects column');
 
 // 4. search_popular_tags_enable, search_popular_title, search_popular_tags
 $htmlPopularTags = renderHeaderWithMock([
+    'header_search_mode'         => 'modal',
     'search_popular_tags_enable' => 1,
     'search_popular_title'       => 'عبارت‌های داغ امروز:',
     'search_popular_tags'        => "پروژکتور رشد گیاه\nوالواشر RGBW\nگوی نورانی میدان",
@@ -341,7 +358,7 @@ $htmlPopularTags = renderHeaderWithMock([
 assertCondition(str_contains($htmlPopularTags, 'عبارت‌های داغ امروز:'), 'GATE-SRC-07', 'search_popular_title renders custom title');
 assertCondition(str_contains($htmlPopularTags, 'data-search-tag="پروژکتور رشد گیاه"'), 'GATE-SRC-08', 'search_popular_tags parses and renders custom tags');
 
-$htmlPopularDisabled = renderHeaderWithMock(['search_popular_tags_enable' => 0]);
+$htmlPopularDisabled = renderHeaderWithMock(['header_search_mode' => 'modal', 'search_popular_tags_enable' => 0]);
 assertCondition(!str_contains($htmlPopularDisabled, 'data-search-suggestions="true"'), 'GATE-SRC-09', 'search_popular_tags_enable=0 hides quick suggestions section');
 
 
@@ -378,6 +395,75 @@ assertCondition(str_contains($htmlMegaProjOn, 'data-mega-menu-projects="true"'),
 $htmlMegaProjOff = renderHeaderWithMock(['mega_projects_enable' => 0]);
 assertCondition(!str_contains($htmlMegaProjOff, 'data-mega-menu-projects="true"') && str_contains($htmlMegaProjOff, 'projects'), 'GATE-MEG-08', 'mega_projects_enable=0 replaces projects mega menu with standard link');
 
+// 5. WP Menu (tabbed_mega) Products & Projects global toggle enforcement
+if (class_exists('\ErfanSanat\Theme\Navigation\MegaMenuWalker') && class_exists('\ErfanSanat\Theme\Navigation\MobileMenuWalker')) {
+    $mkMenuItem = static function (int $id, int $parent, string $title, string $url, array $meta = []): object {
+        foreach ($meta as $mk => $mv) {
+            update_post_meta($id, $mk, $mv);
+        }
+        return (object) [
+            'ID'               => $id,
+            'menu_item_parent' => $parent,
+            'title'            => $title,
+            'url'              => $url,
+            'object'           => 'custom',
+            'object_id'        => $id,
+            'target'           => '',
+            'xfn'              => '',
+            'classes'          => [],
+            'current'          => false,
+        ];
+    };
+    $wpMenuItems = [
+        $mkMenuItem(91001, 0, 'محصولات', 'http://ese-new-theme.test/shop/', ['_es_menu_layout' => 'tabbed_mega']),
+        $mkMenuItem(91002, 91001, 'پوینت لایت', 'http://ese-new-theme.test/product-category/point-light/'),
+        $mkMenuItem(91003, 91002, 'پوینت لایت ۴ سانتی', 'http://ese-new-theme.test/product-category/point-light/'),
+        $mkMenuItem(91004, 0, 'پروژه‌ها', 'http://ese-new-theme.test/projects/', ['_es_menu_layout' => 'tabbed_mega']),
+        $mkMenuItem(91005, 91004, 'بر اساس نوع سازه', 'http://ese-new-theme.test/projects/'),
+        $mkMenuItem(91006, 91005, 'نورپردازی میدان', 'http://ese-new-theme.test/project_type/field-lighting/'),
+        $mkMenuItem(91007, 0, 'درباره شرکت', 'http://ese-new-theme.test/about/', ['_es_menu_layout' => 'featured_cards']),
+        $mkMenuItem(91008, 91007, 'معرفی کارخانه', 'http://ese-new-theme.test/about/'),
+    ];
+
+    $desktopWalker = new \ErfanSanat\Theme\Navigation\MegaMenuWalker();
+    $mobileWalker  = new \ErfanSanat\Theme\Navigation\MobileMenuWalker();
+
+    add_filter('pre_option_ese_theme_options', static fn(): array => ['mega_products_enable' => '1', 'mega_projects_enable' => '1']);
+    es_option('__CLEAR_CACHE__');
+    $deskOn = $desktopWalker->walk($wpMenuItems, 0);
+    $mobOn  = $mobileWalker->walk($wpMenuItems, 0);
+    remove_all_filters('pre_option_ese_theme_options');
+
+    add_filter('pre_option_ese_theme_options', static fn(): array => ['mega_products_enable' => '0', 'mega_projects_enable' => '0']);
+    es_option('__CLEAR_CACHE__');
+    $deskOff = $desktopWalker->walk($wpMenuItems, 0);
+    $mobOff  = $mobileWalker->walk($wpMenuItems, 0);
+    remove_all_filters('pre_option_ese_theme_options');
+    es_option('__CLEAR_CACHE__');
+
+    assertCondition(
+        str_contains($deskOn, 'data-mega-menu-products="true"')
+        && str_contains($deskOn, 'data-mega-menu-projects="true"')
+        && !str_contains($deskOff, 'data-mega-menu-products="true"')
+        && !str_contains($deskOff, 'data-mega-menu-projects="true"')
+        && str_contains($deskOff, 'href="http://ese-new-theme.test/shop/"')
+        && str_contains($deskOff, 'href="http://ese-new-theme.test/projects/"')
+        && str_contains($deskOff, 'معرفی کارخانه'),
+        'GATE-MEG-09',
+        'MegaMenuWalker respects mega_products_enable=0 and mega_projects_enable=0 on tabbed_mega WordPress menus while keeping other mega items intact'
+    );
+
+    assertCondition(
+        str_contains($mobOn, 'data-mobile-acc-btn="menu-item-91001"')
+        && str_contains($mobOn, 'data-mobile-acc-btn="menu-item-91004"')
+        && !str_contains($mobOff, 'data-mobile-acc-btn="menu-item-91001"')
+        && !str_contains($mobOff, 'data-mobile-acc-btn="menu-item-91004"')
+        && str_contains($mobOff, 'data-mobile-acc-btn="menu-item-91007"'),
+        'GATE-MEG-10',
+        'MobileMenuWalker respects mega_products_enable=0 and mega_projects_enable=0 on tabbed_mega WordPress menus while preserving other accordions'
+    );
+}
+
 
 // ─────────────────────────────────────────────────────────────
 // SECTION 7: SUBPANEL 6 - MOBILE DRAWER (5 OPTIONS)
@@ -399,10 +485,16 @@ $htmlDrawerLeft = renderHeaderWithMock(['mobile_drawer_side' => 'left']);
 assertCondition(str_contains($htmlDrawerLeft, 'left-0') && str_contains($htmlDrawerLeft, 'border-r'), 'GATE-MOB-04', 'mobile_drawer_side=left anchors drawer to left edge (LTR)');
 
 // 3. mobile_menu_show_search
-$htmlMobSearchOn = renderHeaderWithMock(['mobile_menu_show_search' => 1]);
-assertCondition(str_contains($htmlMobSearchOn, 'data-search-modal-open="true"'), 'GATE-MOB-05', 'mobile_menu_show_search=1 renders search trigger in mobile drawer');
+$htmlMobSearchOn = renderHeaderWithMock(['mobile_menu_show_search' => 1, 'header_search_mode' => 'modal']);
+$htmlMobSearchInline = renderHeaderWithMock(['mobile_menu_show_search' => 1, 'header_search_mode' => 'inline']);
+assertCondition(
+    str_contains($htmlMobSearchOn, 'data-search-modal-open="true"')
+    && str_contains($htmlMobSearchInline, 'data-mobile-inline-search="true"'),
+    'GATE-MOB-05',
+    'mobile_menu_show_search=1 renders modal trigger in modal mode and direct form in inline mode'
+);
 
-$htmlMobSearchOff = renderHeaderWithMock(['mobile_menu_show_search' => 0]);
+$htmlMobSearchOff = renderHeaderWithMock(['mobile_menu_show_search' => 0, 'header_search_mode' => 'modal']);
 assertCondition(!str_contains($htmlMobSearchOff, 'جستجو در محصولات و پروژه‌ها...'), 'GATE-MOB-06', 'mobile_menu_show_search=0 removes search field from mobile drawer');
 
 // 4. mobile_menu_show_call_btns
@@ -446,6 +538,25 @@ assertCondition(str_contains($jsContent, 'data-search-scope'), 'GATE-AST-11', 'm
 
 $walkerContent = file_get_contents(dirname(__DIR__) . '/inc/Navigation/MobileMenuWalker.php');
 assertCondition(str_contains($walkerContent, 'data-mobile-acc-panel="menu-item-{$panelKey}"') || str_contains($walkerContent, '$panelKey = $this->currentParentId > 0 ? "menu-item-{$this->currentParentId}" : \'menu\';'), 'GATE-AST-12', 'MobileMenuWalker correctly matches panel ID to data-mobile-acc-btn');
+assertCondition(
+    str_contains($jsContent, 'data-mega-tab')
+    && str_contains($jsContent, 'data-mega-prod-tab')
+    && str_contains($jsContent, 'data-mega-proj-tab')
+    && str_contains($jsContent, 'featured_cards')
+    && str_contains($jsContent, 'columns_grid')
+    && str_contains($jsContent, 'data-mobile-tabs-scope'),
+    'GATE-AST-13',
+    'main.js hydrates mobile drawer submenus cleanly into tabs, cards, columns, and compact groups instead of flat dumping links'
+);
+$siteHeaderRaw = file_get_contents(dirname(__DIR__) . '/template-parts/header/site-header.php');
+assertCondition(
+    str_contains($siteHeaderRaw, 'data-mobile-show-tabs=')
+    && str_contains($siteHeaderRaw, 'data-mobile-show-parent-cta=')
+    && str_contains($walkerContent, 'data-mobile-acc-item="true"')
+    && str_contains($walkerContent, 'border-slate-200/70'),
+    'GATE-AST-14',
+    'site-header.php exposes mobile tab/CTA options and MobileMenuWalker renders structured bordered submenu cards'
+);
 
 
 // ─────────────────────────────────────────────────────────────

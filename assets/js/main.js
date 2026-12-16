@@ -147,14 +147,18 @@
 
       var syncHeaderHeightVars = function () {
         var rootStyle = document.documentElement.style;
+        var headerH = Math.ceil(header.getBoundingClientRect().height);
+        var topbar = header.querySelector('[data-topbar="true"]');
+        var topbarH = topbar ? Math.ceil(topbar.getBoundingClientRect().height) : 0;
+        var navH = Math.max(0, headerH - topbarH);
+        if (navH > 0) {
+          rootStyle.setProperty("--es-nav-height", navH + "px");
+        }
         if (stickyMode === "static") {
           rootStyle.setProperty("--es-header-height", "0px");
           rootStyle.setProperty("--es-topbar-height", "0px");
           return;
         }
-        var headerH = Math.ceil(header.getBoundingClientRect().height);
-        var topbar = header.querySelector('[data-topbar="true"]');
-        var topbarH = topbar ? Math.ceil(topbar.getBoundingClientRect().height) : 0;
         if (headerH > 0) {
           rootStyle.setProperty("--es-header-height", headerH + "px");
         }
@@ -1839,33 +1843,143 @@
     // 14d. Mobile Off-Canvas Hydration & Accordion Delegation + Archive Marquee/Filter Mirroring
     var mobileNavMirror = document.querySelector('[data-mobile-nav-mirror="true"]');
     var desktopNavEl = document.querySelector('header nav[aria-label="منوی اصلی"]');
+    var mobileAccContainer = document.querySelector("[data-mobile-accordion-mode]");
+    var mobShowTabs = mobileAccContainer ? mobileAccContainer.getAttribute("data-mobile-show-tabs") !== "0" : true;
+    var mobShowParentCta = mobileAccContainer ? mobileAccContainer.getAttribute("data-mobile-show-parent-cta") !== "0" : true;
+
     if (mobileNavMirror && desktopNavEl && !mobileNavMirror.children.length) {
-      var arrowSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left h-3.5 w-3.5 shrink-0 text-slate-300" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>';
-      var chevSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down h-4 w-4 text-slate-500 transition-transform duration-200" aria-hidden="true" data-mobile-acc-icon="true"><path d="m6 9 6 6 6-6"></path></svg>';
-      var makeMobLink = function (href, text, cls) {
+      var nsSvg = "http://www.w3.org/2000/svg";
+      var createArrowSvg = function (cls) {
+        var svg = document.createElementNS(nsSvg, "svg");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("fill", "none");
+        svg.setAttribute("stroke", "currentColor");
+        svg.setAttribute("stroke-width", "2");
+        svg.setAttribute("stroke-linecap", "round");
+        svg.setAttribute("stroke-linejoin", "round");
+        svg.setAttribute("aria-hidden", "true");
+        svg.setAttribute("class", cls || "lucide lucide-arrow-left h-3.5 w-3.5 shrink-0 text-slate-300");
+        var p1 = document.createElementNS(nsSvg, "path");
+        p1.setAttribute("d", "m12 19-7-7 7-7");
+        var p2 = document.createElementNS(nsSvg, "path");
+        p2.setAttribute("d", "M19 12H5");
+        svg.appendChild(p1);
+        svg.appendChild(p2);
+        return svg;
+      };
+      var createChevSvg = function () {
+        var svg = document.createElementNS(nsSvg, "svg");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("fill", "none");
+        svg.setAttribute("stroke", "currentColor");
+        svg.setAttribute("stroke-width", "2");
+        svg.setAttribute("stroke-linecap", "round");
+        svg.setAttribute("stroke-linejoin", "round");
+        svg.setAttribute("aria-hidden", "true");
+        svg.setAttribute("data-mobile-acc-icon", "true");
+        svg.setAttribute("class", "lucide lucide-chevron-down h-4 w-4 shrink-0 text-slate-500 transition-transform duration-200");
+        var p = document.createElementNS(nsSvg, "path");
+        p.setAttribute("d", "m6 9 6 6 6-6");
+        svg.appendChild(p);
+        return svg;
+      };
+      var cleanTxt = function (el) {
+        return el ? (el.textContent || "").replace(/\s+/g, " ").trim() : "";
+      };
+      var cloneIconBox = function (svgEl, boxCls, svgCls) {
+        if (!svgEl) return null;
+        var box = document.createElement("span");
+        box.className = boxCls || "grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-700";
+        var cloned = svgEl.cloneNode(true);
+        cloned.setAttribute("class", svgCls || "h-3.5 w-3.5");
+        cloned.setAttribute("aria-hidden", "true");
+        box.appendChild(cloned);
+        return box;
+      };
+      var makeMobLink = function (href, text, cls, iconSvgEl) {
         var a = document.createElement("a");
         a.href = href;
         a.className = cls;
+        var leftWrap = document.createElement("span");
+        leftWrap.className = "inline-flex min-w-0 items-center gap-2";
+        if (iconSvgEl) {
+          var iconBox = cloneIconBox(iconSvgEl, "grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-700", "h-3.5 w-3.5");
+          if (iconBox) leftWrap.appendChild(iconBox);
+        }
+        var sp = document.createElement("span");
+        sp.className = "truncate";
+        sp.textContent = text;
+        leftWrap.appendChild(sp);
+        a.appendChild(leftWrap);
+        a.appendChild(createArrowSvg("lucide lucide-arrow-left h-3.5 w-3.5 shrink-0 text-slate-300"));
+        return a;
+      };
+      var makeGridChip = function (href, text) {
+        var a = document.createElement("a");
+        a.href = href;
+        a.className = "truncate rounded-lg border border-slate-200/70 bg-white px-2.5 py-2 text-[11px] font-bold text-slate-700 transition-colors hover:border-emerald-200 hover:text-emerald-800";
+        a.textContent = text;
+        return a;
+      };
+      var makeCtaBtn = function (href, text, isPrimary) {
+        var a = document.createElement("a");
+        a.href = href;
+        a.className = isPrimary
+          ? "flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3 py-2 text-xs font-black text-white transition-colors hover:bg-emerald-800"
+          : "flex w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs font-black text-emerald-800 transition-colors hover:bg-emerald-50";
         var sp = document.createElement("span");
         sp.className = "truncate";
         sp.textContent = text;
         a.appendChild(sp);
-        a.insertAdjacentHTML("beforeend", arrowSvg);
+        a.appendChild(createArrowSvg(isPrimary ? "lucide lucide-arrow-left h-3.5 w-3.5 shrink-0 text-white" : "lucide lucide-arrow-left h-3.5 w-3.5 shrink-0 text-emerald-700"));
         return a;
       };
+      var appendFooterCtas = function (container, ctaList) {
+        if (!mobShowParentCta || !ctaList.length) return;
+        var footerWrap = document.createElement("div");
+        footerWrap.className = "space-y-1.5 pt-1";
+        for (var ci = 0; ci < ctaList.length; ci++) {
+          footerWrap.appendChild(makeCtaBtn(ctaList[ci].href, ctaList[ci].text, ctaList[ci].primary));
+        }
+        container.appendChild(footerWrap);
+      };
+      var extractTriggerInfo = function (trigEl) {
+        var badgeEl = trigEl.querySelector(".rounded-full");
+        var badgeText = badgeEl ? cleanTxt(badgeEl) : "";
+        var labelText = "";
+        var spans = trigEl.querySelectorAll(":scope > span");
+        for (var si = 0; si < spans.length; si++) {
+          var s = spans[si];
+          if (s.classList.contains("rounded-full") || s.querySelector("svg")) continue;
+          var st = cleanTxt(s);
+          if (st) {
+            labelText = st;
+            break;
+          }
+        }
+        if (!labelText) {
+          labelText = cleanTxt(trigEl);
+          if (badgeText) labelText = labelText.replace(badgeText, "").trim();
+        }
+        return { label: labelText, badge: badgeText };
+      };
+
       var navChildren = desktopNavEl.children;
       for (var nc = 0; nc < navChildren.length; nc++) {
         var child = navChildren[nc];
         if (child.tagName === "A") {
           var isCur = child.classList.contains("bg-emerald-50") || child.getAttribute("aria-current") === "page";
-          mobileNavMirror.appendChild(
-            makeMobLink(
-              child.href,
-              (child.textContent || "").trim(),
-              "flex items-center justify-between rounded-xl border px-3.5 py-3 text-xs font-black transition-colors " +
-                (isCur ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-slate-200/80 bg-white text-slate-900 hover:bg-slate-50")
-            )
+          var topLink = makeMobLink(
+            child.href,
+            cleanTxt(child),
+            "flex items-center justify-between rounded-xl border px-3.5 py-3 text-xs font-black transition-colors " +
+              (isCur ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-slate-200/80 bg-white text-slate-900 hover:bg-slate-50")
           );
+          if (isCur) {
+            var arw = topLink.querySelector("svg");
+            if (arw) arw.setAttribute("class", "lucide lucide-arrow-left h-3.5 w-3.5 shrink-0 text-emerald-700");
+          }
+          mobileNavMirror.appendChild(topLink);
           continue;
         }
         var trig = child.querySelector("[data-desktop-mega-trigger], button[aria-expanded]");
@@ -1874,43 +1988,303 @@
           var fallbackA = child.querySelector("a[href]");
           if (fallbackA) {
             mobileNavMirror.appendChild(
-              makeMobLink(fallbackA.href, (fallbackA.textContent || "").trim(), "flex items-center justify-between rounded-xl border border-slate-200/80 bg-white px-3.5 py-3 text-xs font-black text-slate-900 hover:bg-slate-50")
+              makeMobLink(fallbackA.href, cleanTxt(fallbackA), "flex items-center justify-between rounded-xl border border-slate-200/80 bg-white px-3.5 py-3 text-xs font-black text-slate-900 hover:bg-slate-50")
             );
           }
           continue;
         }
-        var accKey = trig.getAttribute("data-desktop-mega-trigger") || ("mob-" + nc);
-        var labelSpan = trig.querySelector("span");
-        var btnLabel = labelSpan ? (labelSpan.textContent || "").trim() : (trig.textContent || "").trim();
+
+        var trigKey = trig.getAttribute("data-desktop-mega-trigger") || ("mob-" + nc);
+        var trigInfo = extractTriggerInfo(trig);
         var wrap = document.createElement("div");
-        wrap.className = "overflow-hidden rounded-xl border border-slate-200/80 bg-white";
+        wrap.className = "overflow-hidden rounded-xl border border-slate-200/80 bg-white transition-colors";
+        wrap.setAttribute("data-mobile-acc-item", "true");
+
         var accBtn = document.createElement("button");
         accBtn.type = "button";
-        accBtn.setAttribute("data-mobile-acc-btn", accKey);
+        accBtn.setAttribute("data-mobile-acc-btn", trigKey);
         accBtn.setAttribute("aria-expanded", "false");
-        accBtn.className = "flex w-full items-center justify-between px-3.5 py-3 text-right cursor-pointer hover:bg-slate-50";
-        var lblEl = document.createElement("span");
-        lblEl.className = "text-xs font-black text-slate-900";
-        lblEl.textContent = btnLabel;
-        accBtn.appendChild(lblEl);
-        accBtn.insertAdjacentHTML("beforeend", chevSvg);
+        accBtn.className = "flex w-full items-center justify-between px-3.5 py-3 text-right cursor-pointer transition-colors hover:bg-slate-50";
+
+        var titleWrap = document.createElement("span");
+        titleWrap.className = "inline-flex items-center gap-2 text-xs font-black text-slate-900";
+        var lblNode = document.createElement("span");
+        lblNode.textContent = trigInfo.label;
+        titleWrap.appendChild(lblNode);
+        if (trigInfo.badge) {
+          var bdg = document.createElement("span");
+          bdg.className = "inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-black text-emerald-700 ring-1 ring-emerald-500/20";
+          bdg.textContent = trigInfo.badge;
+          titleWrap.appendChild(bdg);
+        }
+        accBtn.appendChild(titleWrap);
+        accBtn.appendChild(createChevSvg());
         wrap.appendChild(accBtn);
 
         var accPanel = document.createElement("div");
-        accPanel.setAttribute("data-mobile-acc-panel", accKey);
-        accPanel.className = "hidden flex-col gap-2 border-t border-slate-100 bg-slate-50/50 p-2.5";
-        var seenHref = {};
-        var panelLinks = panelEl.querySelectorAll("a[href]");
-        for (var pl = 0; pl < panelLinks.length; pl++) {
-          var srcA = panelLinks[pl];
-          var txt = (srcA.textContent || "").replace(/\s+/g, " ").trim();
-          var href = srcA.getAttribute("href") || "";
-          if (!txt || !href || href === "#" || seenHref[href + "|" + txt]) continue;
-          seenHref[href + "|" + txt] = true;
-          accPanel.appendChild(
-            makeMobLink(srcA.href, txt, "flex items-center justify-between rounded-lg bg-white px-3 py-2 text-[11.5px] font-bold text-slate-700 hover:text-emerald-800")
-          );
+        accPanel.setAttribute("data-mobile-acc-panel", trigKey);
+        accPanel.className = "hidden flex-col gap-2.5 border-t border-slate-100 bg-slate-50/75 p-2.5";
+
+        var layoutType = child.getAttribute("data-mega-layout") || "";
+        var tabEls = panelEl.querySelectorAll("[data-mega-tab], [data-mega-prod-tab], [data-mega-proj-tab]");
+        var tabPanelEls = panelEl.querySelectorAll("[data-mega-tab-panel], [data-mega-prod-panel], [data-mega-proj-panel]");
+
+        if (tabEls.length > 0 && tabPanelEls.length > 0) {
+          // Structured Tabbed Mega Menu (Products & Projects — both wp_menu and mega_catalog)
+          var groups = [];
+          var tMax = Math.min(tabEls.length, tabPanelEls.length);
+          for (var ti = 0; ti < tMax; ti++) {
+            var tbEl = tabEls[ti];
+            var tpEl = tabPanelEls[ti];
+            var tbLabelEl = tbEl.querySelector(".flex-1");
+            var tbLabel = cleanTxt(tbLabelEl || tbEl);
+            var hdBar = tpEl.querySelector(":scope > .border-b");
+            var grpViewUrl = "";
+            var grpViewTitle = tbLabel;
+            if (hdBar) {
+              var hdLinks = hdBar.querySelectorAll("a[href]");
+              if (hdLinks.length > 0) {
+                grpViewTitle = cleanTxt(hdLinks[0]) || tbLabel;
+                grpViewUrl = hdLinks[hdLinks.length - 1].href || "";
+              }
+            } else {
+              var hdTitle = tpEl.querySelector(":scope > .font-black");
+              if (hdTitle) grpViewTitle = cleanTxt(hdTitle) || tbLabel;
+            }
+            var gridBox = tpEl.querySelector(".grid");
+            var isGridMode = !!(gridBox && (gridBox.classList.contains("grid-cols-3") || gridBox.classList.contains("es-mega-cols-3") || trigKey === "projects" || child.hasAttribute("data-mega-menu-projects")));
+            var rawItems = (gridBox || tpEl).querySelectorAll("a[href]");
+            var itemLinks = [];
+            var seenTabHref = {};
+            for (var ri = 0; ri < rawItems.length; ri++) {
+              var itA = rawItems[ri];
+              if (hdBar && hdBar.contains(itA)) continue;
+              var itTxt = cleanTxt(itA);
+              var itHref = itA.getAttribute("href") || "";
+              if (!itTxt || !itHref || itHref === "#" || seenTabHref[itA.href + "|" + itTxt]) continue;
+              seenTabHref[itA.href + "|" + itTxt] = true;
+              itemLinks.push({ href: itA.href, text: itTxt });
+            }
+            if (itemLinks.length) {
+              groups.push({
+                label: tbLabel,
+                title: grpViewTitle,
+                viewAllUrl: grpViewUrl,
+                isGrid: isGridMode,
+                links: itemLinks
+              });
+            }
+          }
+
+          if (mobShowTabs && groups.length > 1) {
+            var scopeBox = document.createElement("div");
+            scopeBox.setAttribute("data-mobile-tabs-scope", "mirror-" + trigKey);
+            scopeBox.className = "space-y-2.5";
+            var isTwoTabs = groups.length === 2;
+            var tabsBar = document.createElement("div");
+            tabsBar.className = isTwoTabs
+              ? "grid grid-cols-2 gap-1 rounded-xl border border-slate-200/80 bg-white p-1"
+              : "grid grid-cols-2 gap-1.5";
+            if (isTwoTabs) {
+              tabsBar.setAttribute("data-mobile-tabs-bar", "segmented");
+            }
+            scopeBox.appendChild(tabsBar);
+
+            for (var gi = 0; gi < groups.length; gi++) {
+              var grp = groups[gi];
+              var isFirstG = gi === 0;
+              var mTab = document.createElement("button");
+              mTab.type = "button";
+              mTab.setAttribute("data-mobile-mega-tab", String(gi));
+              var tabCls = "truncate rounded-lg border px-2.5 py-2 text-center text-[11px] font-extrabold transition-all cursor-pointer ";
+              tabCls += isFirstG
+                ? "border-emerald-600 bg-emerald-700 text-white shadow-2xs hover:bg-emerald-800 hover:text-white"
+                : (isTwoTabs ? "border-transparent bg-transparent text-slate-600 hover:text-slate-900" : "border-slate-200/90 bg-white text-slate-700 hover:border-emerald-200 hover:text-emerald-900");
+              if (!isTwoTabs && isFirstG && groups.length % 2 === 1) {
+                tabCls += " col-span-2";
+              }
+              mTab.className = tabCls;
+              mTab.textContent = grp.label;
+              tabsBar.appendChild(mTab);
+
+              var mPnl = document.createElement("div");
+              mPnl.setAttribute("data-mobile-mega-panel", String(gi));
+              mPnl.setAttribute("data-mobile-panel-grid", grp.isGrid ? "grid" : "list");
+              mPnl.className = isFirstG ? (grp.isGrid ? "grid grid-cols-2 gap-1.5" : "space-y-1.5 block") : "hidden";
+
+              if (grp.viewAllUrl && grp.links.length > 1) {
+                var subHead = document.createElement("div");
+                subHead.className = "col-span-full flex items-center justify-between px-1 pb-0.5 text-[10.5px]";
+                var shTitle = document.createElement("span");
+                shTitle.className = "truncate font-bold text-slate-400";
+                shTitle.textContent = grp.title;
+                var shAll = document.createElement("a");
+                shAll.href = grp.viewAllUrl;
+                shAll.className = "shrink-0 font-black text-emerald-700 hover:text-emerald-800";
+                shAll.textContent = "مشاهده همه ←";
+                subHead.appendChild(shTitle);
+                subHead.appendChild(shAll);
+                mPnl.appendChild(subHead);
+              }
+
+              for (var li = 0; li < grp.links.length; li++) {
+                if (grp.isGrid) {
+                  mPnl.appendChild(makeGridChip(grp.links[li].href, grp.links[li].text));
+                } else {
+                  mPnl.appendChild(
+                    makeMobLink(grp.links[li].href, grp.links[li].text, "flex items-center justify-between rounded-xl border border-slate-200/70 bg-white px-3 py-2 text-[11.5px] font-bold text-slate-700 transition-colors hover:border-emerald-200 hover:text-emerald-800")
+                  );
+                }
+              }
+              scopeBox.appendChild(mPnl);
+            }
+            accPanel.appendChild(scopeBox);
+          } else {
+            for (var sg = 0; sg < groups.length; sg++) {
+              var sGrp = groups[sg];
+              var grpBlock = document.createElement("div");
+              grpBlock.className = "space-y-1.5";
+              var grpHead = document.createElement("div");
+              grpHead.className = "flex items-center justify-between px-1 pt-0.5 text-[11px] font-black text-emerald-800";
+              grpHead.textContent = sGrp.label;
+              grpBlock.appendChild(grpHead);
+              var grpList = document.createElement("div");
+              grpList.className = sGrp.isGrid ? "grid grid-cols-2 gap-1.5" : "space-y-1.5";
+              for (var slk = 0; slk < sGrp.links.length; slk++) {
+                if (sGrp.isGrid) {
+                  grpList.appendChild(makeGridChip(sGrp.links[slk].href, sGrp.links[slk].text));
+                } else {
+                  grpList.appendChild(
+                    makeMobLink(sGrp.links[slk].href, sGrp.links[slk].text, "flex items-center justify-between rounded-xl border border-slate-200/70 bg-white px-3 py-2 text-[11.5px] font-bold text-slate-700 transition-colors hover:border-emerald-200 hover:text-emerald-800")
+                  );
+                }
+              }
+              grpBlock.appendChild(grpList);
+              accPanel.appendChild(grpBlock);
+            }
+          }
+
+          // Collect panel footer CTAs cleanly (separate from category tabs/items)
+          var tabFooterCtas = [];
+          var seenFooterHref = {};
+          var panelCtaEls = panelEl.querySelectorAll(".col-span-7 > .border-t a[href], .col-span-4 > a.bg-emerald-700[href]");
+          for (var fci = 0; fci < panelCtaEls.length; fci++) {
+            var fcA = panelCtaEls[fci];
+            var fcTxt = cleanTxt(fcA);
+            if (!fcTxt || !fcA.href || seenFooterHref[fcA.href]) continue;
+            seenFooterHref[fcA.href] = true;
+            tabFooterCtas.push({
+              href: fcA.href,
+              text: fcTxt,
+              primary: fcA.classList.contains("bg-emerald-700")
+            });
+          }
+          appendFooterCtas(accPanel, tabFooterCtas);
+        } else if (layoutType === "featured_cards" || child.hasAttribute("data-mega-menu-corporate")) {
+          // Structured Featured Cards (About / Corporate mega menu)
+          var cardsCol = panelEl.querySelector(".col-span-8");
+          var cardsWrap = document.createElement("div");
+          cardsWrap.className = "space-y-1.5";
+          var cardLinks = (cardsCol || panelEl).querySelectorAll("a[href]");
+          for (var cdi = 0; cdi < cardLinks.length; cdi++) {
+            var cardA = cardLinks[cdi];
+            var cardTitleEl = cardA.querySelector(".font-extrabold");
+            var cardSubEl = cardA.querySelector(".line-clamp-1");
+            var cardTitle = cleanTxt(cardTitleEl || cardA);
+            var cardSub = cardSubEl ? cleanTxt(cardSubEl) : "";
+            var cardSvg = cardA.querySelector("svg");
+            if (!cardTitle || !cardA.href) continue;
+
+            var mobCard = document.createElement("a");
+            mobCard.href = cardA.href;
+            mobCard.className = "flex items-center justify-between gap-2.5 rounded-xl border border-slate-200/70 bg-white px-3 py-2 text-right transition-colors hover:border-emerald-200";
+            var innerLeft = document.createElement("span");
+            innerLeft.className = "flex min-w-0 items-center gap-2.5";
+            var cIconBox = cloneIconBox(cardSvg, "grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-emerald-100 bg-emerald-50/80 text-emerald-700", "h-3.5 w-3.5");
+            if (cIconBox) innerLeft.appendChild(cIconBox);
+            var txtCol = document.createElement("span");
+            txtCol.className = "min-w-0";
+            var ttlSpan = document.createElement("span");
+            ttlSpan.className = "block truncate text-xs font-extrabold text-slate-800";
+            ttlSpan.textContent = cardTitle;
+            txtCol.appendChild(ttlSpan);
+            if (cardSub) {
+              var subSpan = document.createElement("span");
+              subSpan.className = "mt-0.5 block truncate text-[10px] font-medium text-slate-500";
+              subSpan.textContent = cardSub;
+              txtCol.appendChild(subSpan);
+            }
+            innerLeft.appendChild(txtCol);
+            mobCard.appendChild(innerLeft);
+            mobCard.appendChild(createArrowSvg("lucide lucide-arrow-left h-3.5 w-3.5 shrink-0 text-slate-300"));
+            cardsWrap.appendChild(mobCard);
+          }
+          accPanel.appendChild(cardsWrap);
+
+          var corpCtas = [];
+          var promoBtn = panelEl.querySelector(".col-span-4 a.bg-emerald-700[href]");
+          if (promoBtn && promoBtn.href) {
+            var pTxt = cleanTxt(promoBtn);
+            if (pTxt) corpCtas.push({ href: promoBtn.href, text: pTxt, primary: true });
+          }
+          appendFooterCtas(accPanel, corpCtas);
+        } else if (layoutType === "columns_grid") {
+          // Structured Columns Grid
+          var colEls = panelEl.querySelectorAll(".grid > div");
+          for (var cgi = 0; cgi < colEls.length; cgi++) {
+            var colEl = colEls[cgi];
+            var colHeadA = colEl.querySelector(":scope > a[href]");
+            var colLinks = colEl.querySelectorAll("div a[href]");
+            var colGroup = document.createElement("div");
+            colGroup.className = "space-y-1.5";
+            if (colHeadA) {
+              var colHdrLink = document.createElement("a");
+              colHdrLink.href = colHeadA.href;
+              colHdrLink.className = "block border-b border-emerald-100 px-1 pb-1 text-[11px] font-black text-emerald-800";
+              colHdrLink.textContent = cleanTxt(colHeadA);
+              colGroup.appendChild(colHdrLink);
+            }
+            for (var clj = 0; clj < colLinks.length; clj++) {
+              var cSubA = colLinks[clj];
+              var cSubTxt = cleanTxt(cSubA);
+              if (!cSubTxt || !cSubA.href) continue;
+              colGroup.appendChild(
+                makeMobLink(cSubA.href, cSubTxt, "flex items-center justify-between rounded-xl border border-slate-200/70 bg-white px-3 py-2 text-[11.5px] font-bold text-slate-700 transition-colors hover:border-emerald-200 hover:text-emerald-800")
+              );
+            }
+            accPanel.appendChild(colGroup);
+          }
+        } else {
+          // Compact Dropdown (Services & standard submenus)
+          var compactListWrap = document.createElement("div");
+          compactListWrap.className = "space-y-1.5";
+          var compactLinks = panelEl.querySelectorAll(".space-y-1 a[href]");
+          if (!compactLinks.length) {
+            compactLinks = panelEl.querySelectorAll("a[href]");
+          }
+          var seenCompact = {};
+          for (var cki = 0; cki < compactLinks.length; cki++) {
+            var ckA = compactLinks[cki];
+            var ckTxt = cleanTxt(ckA);
+            var ckHref = ckA.getAttribute("href") || "";
+            if (!ckTxt || !ckHref || ckHref === "#" || seenCompact[ckA.href + "|" + ckTxt]) continue;
+            seenCompact[ckA.href + "|" + ckTxt] = true;
+            var ckIcon = ckA.querySelector("svg:not(.lucide-arrow-left)");
+            compactListWrap.appendChild(
+              makeMobLink(ckA.href, ckTxt, "flex items-center justify-between rounded-xl border border-slate-200/70 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition-colors hover:border-emerald-200 hover:text-emerald-800", ckIcon)
+            );
+          }
+          accPanel.appendChild(compactListWrap);
+
+          var compactCta = panelEl.querySelector(":scope > div > div:first-child a[href], .mb-1 a[href]");
+          if (compactCta && compactCta.href) {
+            var ckCtaTxt = cleanTxt(compactCta).replace(/←/g, "").trim();
+            if (ckCtaTxt) {
+              appendFooterCtas(accPanel, [{ href: compactCta.href, text: ckCtaTxt, primary: false }]);
+            }
+          }
         }
+
         wrap.appendChild(accPanel);
         mobileNavMirror.appendChild(wrap);
       }
@@ -1957,7 +2331,6 @@
       }
     }
 
-    var mobileAccContainer = document.querySelector("[data-mobile-accordion-mode]");
     var mobileAccMode = mobileAccContainer ? (mobileAccContainer.getAttribute("data-mobile-accordion-mode") || "single") : "single";
     if (mobileAccContainer) {
       mobileAccContainer.addEventListener("click", function (ev) {
@@ -1969,6 +2342,7 @@
           var key = accBtn.getAttribute("data-mobile-acc-btn");
           var panel = mobileAccContainer.querySelector('[data-mobile-acc-panel="' + key + '"]');
           var icon = accBtn.querySelector("[data-mobile-acc-icon]");
+          var accCard = accBtn.closest("[data-mobile-acc-item]");
           if (!panel) return;
           var isHidden = panel.classList.contains("hidden");
           if (isHidden && mobileAccMode === "single") {
@@ -1979,11 +2353,17 @@
               var otherKey = otherBtn.getAttribute("data-mobile-acc-btn");
               var otherPanel = mobileAccContainer.querySelector('[data-mobile-acc-panel="' + otherKey + '"]');
               var otherIcon = otherBtn.querySelector("[data-mobile-acc-icon]");
+              var otherCard = otherBtn.closest("[data-mobile-acc-item]");
               if (otherPanel) {
                 otherPanel.classList.add("hidden");
                 otherPanel.classList.remove("flex");
               }
               otherBtn.setAttribute("aria-expanded", "false");
+              otherBtn.classList.remove("bg-emerald-50/40");
+              if (otherCard) {
+                otherCard.classList.remove("border-emerald-200");
+                otherCard.classList.add("border-slate-200/80");
+              }
               if (otherIcon) otherIcon.classList.remove("rotate-180");
             }
           }
@@ -1991,11 +2371,21 @@
             panel.classList.remove("hidden");
             panel.classList.add("flex");
             accBtn.setAttribute("aria-expanded", "true");
+            accBtn.classList.add("bg-emerald-50/40");
+            if (accCard) {
+              accCard.classList.add("border-emerald-200");
+              accCard.classList.remove("border-slate-200/80");
+            }
             if (icon) icon.classList.add("rotate-180");
           } else {
             panel.classList.add("hidden");
             panel.classList.remove("flex");
             accBtn.setAttribute("aria-expanded", "false");
+            accBtn.classList.remove("bg-emerald-50/40");
+            if (accCard) {
+              accCard.classList.remove("border-emerald-200");
+              accCard.classList.add("border-slate-200/80");
+            }
             if (icon) icon.classList.remove("rotate-180");
           }
           return;
@@ -2008,14 +2398,21 @@
           var idxStr = megaTab.getAttribute("data-mobile-mega-tab");
           var mTabs = scopeEl.querySelectorAll("[data-mobile-mega-tab]");
           var mPanels = scopeEl.querySelectorAll("[data-mobile-mega-panel]");
+          var isSeg = !!scopeEl.querySelector('[data-mobile-tabs-bar="segmented"]') || mTabs.length === 2;
           for (var b = 0; b < mTabs.length; b++) {
             var tb = mTabs[b];
             if (tb.getAttribute("data-mobile-mega-tab") === idxStr) {
-              tb.classList.add("border-emerald-600", "bg-emerald-700", "text-white");
-              tb.classList.remove("border-slate-200", "bg-white", "text-slate-700");
+              tb.classList.add("border-emerald-600", "bg-emerald-700", "text-white", "shadow-2xs", "hover:bg-emerald-800", "hover:text-white");
+              tb.classList.remove("border-slate-200", "border-slate-200/90", "border-transparent", "bg-white", "bg-transparent", "text-slate-700", "text-slate-600", "hover:text-slate-900", "hover:border-emerald-200", "hover:text-emerald-900");
             } else {
-              tb.classList.remove("border-emerald-600", "bg-emerald-700", "text-white");
-              tb.classList.add("border-slate-200", "bg-white", "text-slate-700");
+              tb.classList.remove("border-emerald-600", "bg-emerald-700", "text-white", "shadow-2xs", "hover:bg-emerald-800", "hover:text-white");
+              if (isSeg) {
+                tb.classList.add("border-transparent", "bg-transparent", "text-slate-600", "hover:text-slate-900");
+                tb.classList.remove("border-slate-200", "border-slate-200/90", "bg-white", "text-slate-700", "hover:border-emerald-200", "hover:text-emerald-900");
+              } else {
+                tb.classList.add("border-slate-200/90", "bg-white", "text-slate-700", "hover:border-emerald-200", "hover:text-emerald-900");
+                tb.classList.remove("border-transparent", "bg-transparent", "text-slate-600", "hover:text-slate-900");
+              }
             }
           }
           for (var p = 0; p < mPanels.length; p++) {
@@ -2024,13 +2421,13 @@
             if (pnl.getAttribute("data-mobile-mega-panel") === idxStr) {
               pnl.classList.remove("hidden");
               if (gridMode === "grid") {
-                pnl.classList.add("grid", "grid-cols-2", "gap-1");
+                pnl.classList.add("grid", "grid-cols-2", "gap-1.5");
               } else {
-                pnl.classList.add("space-y-1", "block");
+                pnl.classList.add("space-y-1.5", "block");
               }
             } else {
               pnl.classList.add("hidden");
-              pnl.classList.remove("block", "grid", "grid-cols-2", "gap-1", "space-y-1");
+              pnl.classList.remove("block", "grid", "grid-cols-2", "gap-1", "gap-1.5", "space-y-1", "space-y-1.5");
             }
           }
           return;
@@ -2093,8 +2490,54 @@
       });
     }
 
-    // 14e. Global AJAX Search Modal (Floating Mega-Menu Style with Backdrop)
+    // 14e. Inline Mobile Search Bar Toggle (when header_search_mode === 'inline', no modal/AJAX)
+    var headerEl = document.querySelector('[data-navbar-header="true"]');
+    var headerSearchMode = headerEl ? (headerEl.getAttribute("data-header-search-mode") || "modal") : "modal";
+    var inlineMobToggle = document.querySelector('[data-inline-mobile-search-toggle="true"]');
+    var inlineMobBar = document.querySelector('[data-inline-mobile-search-bar="true"]');
+    var inlineMobInput = document.querySelector('[data-inline-mobile-search-input="true"]');
+
+    if (inlineMobToggle && inlineMobBar) {
+      function setInlineMobileSearch(isOpen) {
+        if (isOpen) {
+          inlineMobBar.classList.remove("hidden");
+          inlineMobToggle.setAttribute("aria-expanded", "true");
+          if (inlineMobInput) {
+            setTimeout(function () {
+              inlineMobInput.focus();
+            }, 40);
+          }
+        } else {
+          inlineMobBar.classList.add("hidden");
+          inlineMobToggle.setAttribute("aria-expanded", "false");
+        }
+      }
+
+      inlineMobToggle.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        setInlineMobileSearch(inlineMobBar.classList.contains("hidden"));
+      });
+
+      document.addEventListener("click", function (e) {
+        if (inlineMobBar.classList.contains("hidden")) return;
+        if (!e.target || !document.contains(e.target)) return;
+        if (inlineMobToggle.contains(e.target) || inlineMobBar.contains(e.target)) return;
+        setInlineMobileSearch(false);
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !inlineMobBar.classList.contains("hidden")) {
+          setInlineMobileSearch(false);
+        }
+      });
+    }
+
+    // 14f. Global AJAX Search Modal (Floating Mega-Menu Style with Backdrop — modal mode only)
     var searchModal = document.querySelector('[data-search-modal="true"]');
+    if (headerSearchMode === "inline" || !searchModal) {
+      return;
+    }
     var searchBackdrop = document.querySelector('[data-search-backdrop="true"]');
     var searchContainer = searchModal ? searchModal.querySelector('[data-search-container="true"]') : null;
     var searchOpenBtns = document.querySelectorAll('[data-search-modal-open="true"]');

@@ -346,6 +346,56 @@ class MenuRegistry {
     }
 
     /**
+     * Identify whether a top-level mega menu item is governed by the global
+     * `mega_products_enable` or `mega_projects_enable` Theme Options toggle.
+     *
+     * Handles both automatic taxonomy layouts (`taxonomy_products`/`taxonomy_projects`)
+     * and standard `tabbed_mega`/custom WordPress menu items seeded or named for Products/Projects.
+     *
+     * @param object $item   Nav menu item object.
+     * @param string $layout Effective layout resolved by resolveEffectiveLayout().
+     * @return string 'products', 'projects', or ''
+     */
+    public static function resolveMegaToggleCategory(object $item, string $layout): string {
+        if ($layout === 'taxonomy_products') {
+            return 'products';
+        }
+        if ($layout === 'taxonomy_projects') {
+            return 'projects';
+        }
+        if ($layout === 'none') {
+            return '';
+        }
+
+        $rawTitle = (string) ($item->title ?? '');
+        $title    = function_exists('mb_strtolower') ? mb_strtolower(trim($rawTitle), 'UTF-8') : strtolower(trim($rawTitle));
+        $object   = (string) ($item->object ?? '');
+        $objectId = (int) ($item->object_id ?? 0);
+        $urlPath  = trim((string) parse_url((string) ($item->url ?? ''), PHP_URL_PATH), '/');
+
+        if (
+            str_contains($title, 'محصولات')
+            || str_contains($title, 'فروشگاه')
+            || str_contains($title, 'تولیدات')
+            || str_ends_with($urlPath, 'shop')
+            || str_ends_with($urlPath, 'products')
+            || ($object === 'page' && $objectId > 0 && function_exists('wc_get_page_id') && $objectId === (int) wc_get_page_id('shop'))
+        ) {
+            return 'products';
+        }
+
+        if (
+            str_contains($title, 'پروژه')
+            || $object === 'projects'
+            || str_ends_with($urlPath, 'projects')
+        ) {
+            return 'projects';
+        }
+
+        return '';
+    }
+
+    /**
      * Fetch live taxonomy terms formatted as menu links.
      *
      * @return array<int, array{title: string, url: string, count: int}>

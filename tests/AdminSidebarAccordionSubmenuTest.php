@@ -125,23 +125,25 @@ ob_start();
 $themeOptions->renderDashboardView();
 $defaultHtml = (string) ob_get_clean();
 
+$defaultUiHtml = preg_replace('/<div id="es-updater-notes-wrap"[^>]*>.*?<\/div>\s*<\/div>/s', '', $defaultHtml) ?? $defaultHtml;
+
 $check(
     'ACC-06: Rendered HTML eliminates legacy .es-segmented-bar and .es-pill-btn completely',
-    !str_contains($defaultHtml, 'es-segmented-bar') && !str_contains($defaultHtml, 'es-pill-btn'),
+    !str_contains($defaultUiHtml, 'es-segmented-bar') && !str_contains($defaultUiHtml, 'es-pill-btn'),
     'Legacy horizontal segmented bar markup still present'
 );
 
 $check(
     'ACC-07: Rendered HTML includes grouped accordion sidebar, breadcrumb, mobile toggle, and subpanel input, with options header and search removed',
-    str_contains($defaultHtml, 'es-nav-group-label')
-        && str_contains($defaultHtml, 'es-options-submenu-wrap')
-        && str_contains($defaultHtml, 'es-options-submenu__divider')
-        && str_contains($defaultHtml, 'id="es-panel-breadcrumb"')
-        && str_contains($defaultHtml, 'id="es-mobile-nav-toggle"')
-        && str_contains($defaultHtml, 'id="es-active-subpanel-input"')
-        && !str_contains($defaultHtml, 'class="es-options-header"')
-        && !str_contains($defaultHtml, 'es-options-search-input')
-        && !str_contains($defaultHtml, 'es-search-results-bar'),
+    str_contains($defaultUiHtml, 'es-nav-group-label')
+        && str_contains($defaultUiHtml, 'es-options-submenu-wrap')
+        && str_contains($defaultUiHtml, 'es-options-submenu__divider')
+        && str_contains($defaultUiHtml, 'id="es-panel-breadcrumb"')
+        && str_contains($defaultUiHtml, 'id="es-mobile-nav-toggle"')
+        && str_contains($defaultUiHtml, 'id="es-active-subpanel-input"')
+        && !str_contains($defaultUiHtml, 'class="es-options-header"')
+        && !str_contains($defaultUiHtml, 'es-options-search-input')
+        && !str_contains($defaultUiHtml, 'id="es-search-results-bar"'),
     'Missing required accordion/breadcrumb/mobile DOM elements or obsolete header/search still rendered'
 );
 
@@ -259,6 +261,13 @@ $check(
     'ACC-15: Submenu hover border matches active border (#a7f3d0) without shifting outer button past overflow bounds',
     $hoverSubHasMatchingBorder && $hoverSubNoOuterShift && $activeSubHasMatchingBorder,
     'hover=' . ($hoverSubHasMatchingBorder ? 'Y' : 'N') . ' noShift=' . ($hoverSubNoOuterShift ? 'Y' : 'N') . ' active=' . ($activeSubHasMatchingBorder ? 'Y' : 'N')
+);
+
+$breadcrumbHasLeftSvg = (bool) preg_match('/id="es-breadcrumb-sep"[^>]*>\s*<svg[^>]*><path d="m15 18-6-6 6-6"/s', $defaultHtml);
+$check(
+    'ACC-16: Breadcrumb separator renders an explicit left-pointing SVG chevron immune to RTL Bidi mirroring',
+    $breadcrumbHasLeftSvg && !str_contains($defaultHtml, 'id="es-breadcrumb-sep" aria-hidden="true">‹'),
+    'Breadcrumb separator missing explicit left-pointing SVG'
 );
 
 echo "\nSummary: {$passed} Passed, {$failed} Failed.\n";

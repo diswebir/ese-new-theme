@@ -229,7 +229,7 @@ $check(
     'Hero status badge is gated behind shop_hero_show_status toggle in OptionsSchema with default off'
 );
 
-// 16. Hero CTA buttons use concise labels and single-row mobile layout
+// 16. Hero CTA buttons use concise labels and wrap cleanly inside mobile viewports
 $inquiryField = $optionsSchema['shop_inquiry_btn_text'] ?? null;
 $check(
     str_contains($heroBlock, 'مشاهده محصولات')
@@ -237,9 +237,10 @@ $check(
     && str_contains($archiveRaw, "?: __('استعلام قیمت', 'erfansanat')")
     && is_array($inquiryField)
     && ($inquiryField['default'] ?? '') === 'استعلام قیمت'
-    && (bool) preg_match('/@media\s*\(\s*max-width:\s*639px\s*\)\s*\{[\s\S]*?\.es-shop-hero__actions\s*\{[^}]*flex-wrap:\s*nowrap/u', $wcCssRaw),
+    && (bool) preg_match('/@media\s*\(\s*max-width:\s*639px\s*\)\s*\{[\s\S]*?\.es-shop-hero__actions\s*\{[^}]*flex-wrap:\s*wrap/u', $wcCssRaw)
+    && (bool) preg_match('/@media\s*\(\s*max-width:\s*639px\s*\)\s*\{[\s\S]*?\.es-shop-hero__btn-secondary[\s\S]*?max-width:\s*100%/u', $wcCssRaw),
     'HERO4-16',
-    'Hero CTA buttons use concise labels and stay on a single line on mobile viewports'
+    'Hero CTA buttons use concise labels and wrap cleanly without horizontal overflow on mobile viewports'
 );
 
 echo "\n=================================================================\n";

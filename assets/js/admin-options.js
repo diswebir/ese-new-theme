@@ -321,21 +321,52 @@
         }
 
         function syncFieldDependencies() {
-            $form.find('[data-depends-field]').each(function() {
+            $form.find('[data-depends-field], [data-depends-values]').each(function() {
                 var $field = $(this);
                 var rawDeps = String($field.attr('data-depends-field') || '');
-                if (!rawDeps) return;
-                var deps = rawDeps.split(',');
+                var rawValDeps = String($field.attr('data-depends-values') || '');
                 var allActive = true;
-                for (var i = 0; i < deps.length; i++) {
-                    var depKey = $.trim(deps[i]);
-                    if (!depKey) continue;
-                    var $toggle = $form.find('input[type="checkbox"][name="es_options[' + depKey + ']"]');
-                    if ($toggle.length && !$toggle.is(':checked')) {
-                        allActive = false;
-                        break;
+
+                if (rawDeps) {
+                    var deps = rawDeps.split(',');
+                    for (var i = 0; i < deps.length; i++) {
+                        var depKey = $.trim(deps[i]);
+                        if (!depKey) continue;
+                        var $toggle = $form.find('input[type="checkbox"][name="es_options[' + depKey + ']"]');
+                        if ($toggle.length && !$toggle.is(':checked')) {
+                            allActive = false;
+                            break;
+                        }
                     }
                 }
+
+                if (allActive && rawValDeps) {
+                    try {
+                        var valMap = JSON.parse(rawValDeps);
+                        if (valMap && typeof valMap === 'object') {
+                            Object.keys(valMap).forEach(function(depKey) {
+                                if (!allActive) return;
+                                var expectedList = Array.isArray(valMap[depKey]) ? valMap[depKey] : [valMap[depKey]];
+                                var $ctrl = $form.find('[name="es_options[' + depKey + ']"]');
+                                if (!$ctrl.length) return;
+                                var currentVal = '';
+                                if ($ctrl.is(':radio')) {
+                                    currentVal = String($ctrl.filter(':checked').val() || '');
+                                } else if ($ctrl.is(':checkbox')) {
+                                    currentVal = $ctrl.is(':checked') ? '1' : '0';
+                                } else {
+                                    currentVal = String($ctrl.val() || '');
+                                }
+                                if (expectedList.map(String).indexOf(currentVal) === -1) {
+                                    allActive = false;
+                                }
+                            });
+                        }
+                    } catch (err) {
+                        // Ignore invalid JSON metadata
+                    }
+                }
+
                 if (allActive) {
                     $field.removeClass('es-field--hidden');
                 } else {
@@ -346,7 +377,7 @@
 
         syncFieldDependencies();
 
-        $form.on('change', '.es-switch input[type="checkbox"]', function() {
+        $form.on('change', '.es-switch input[type="checkbox"], .es-field select, .es-field input[type="radio"]', function() {
             syncFieldDependencies();
         });
 

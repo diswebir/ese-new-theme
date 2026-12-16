@@ -116,6 +116,70 @@ $check(
     'admin-options.js evaluates data-depends-field live and admin-options.css styles .es-field--hidden'
 );
 
+// DEP-6: Value-based dependency hides topbar_custom_links when topbar_links_source=wp_menu
+ob_start();
+FieldRenderer::renderField(
+    'topbar_custom_links',
+    [
+        'type'              => 'repeater',
+        'label'             => 'لینک‌ها',
+        'depends_on'        => ['topbar_enable', 'topbar_links_enable'],
+        'depends_on_values' => ['topbar_links_source' => 'custom'],
+        '_deps_active'      => false,
+        'fields'            => [],
+    ],
+    []
+);
+$valDepHtml = (string) ob_get_clean();
+
+$depsOnValOk = ($fieldMap['topbar_custom_links']['depends_on_values'] ?? null) === ['topbar_links_source' => 'custom']
+    && str_contains($valDepHtml, 'data-depends-values=')
+    && str_contains($valDepHtml, 'es-field--hidden')
+    && str_contains($adminJs, 'data-depends-values');
+
+if (function_exists('wp_set_current_user')) {
+    $admins = get_users(['role' => 'administrator', 'number' => 1, 'fields' => 'ID']);
+    if (!empty($admins)) {
+        wp_set_current_user((int) $admins[0]);
+    }
+}
+$toInstance = new \ErfanSanat\Theme\Admin\ThemeOptions();
+add_filter('pre_option_ese_theme_options', static fn(): array => [
+    'topbar_enable'       => '1',
+    'topbar_links_enable' => '1',
+    'topbar_links_source' => 'wp_menu',
+]);
+es_clear_options_cache();
+ob_start();
+$_GET['tab']      = 'header';
+$_GET['subpanel'] = 'topbar';
+$toInstance->renderDashboardView();
+$wpMenuDashHtml = (string) ob_get_clean();
+remove_all_filters('pre_option_ese_theme_options');
+es_clear_options_cache();
+
+$wpMenuHidesRepeater = (bool) preg_match('/<div class="es-field es-field--repeater[^"]*es-field--hidden"[^>]*data-field="topbar_custom_links"/', $wpMenuDashHtml);
+
+add_filter('pre_option_ese_theme_options', static fn(): array => [
+    'topbar_enable'       => '1',
+    'topbar_links_enable' => '1',
+    'topbar_links_source' => 'custom',
+]);
+es_clear_options_cache();
+ob_start();
+$toInstance->renderDashboardView();
+$customDashHtml = (string) ob_get_clean();
+remove_all_filters('pre_option_ese_theme_options');
+es_clear_options_cache();
+
+$customShowsRepeater = (bool) preg_match('/<div class="es-field es-field--repeater(?![^"]*es-field--hidden)[^"]*"[^>]*data-field="topbar_custom_links"/', $customDashHtml);
+
+$check(
+    $depsOnValOk && $wpMenuHidesRepeater && $customShowsRepeater,
+    'DEP-6',
+    'depends_on_values hides topbar_custom_links when topbar_links_source=wp_menu and shows it when set to custom'
+);
+
 echo "\n=================================================================\n";
 printf("  TOTAL: %d PASSED / %d FAILED\n", $pass, $fail);
 echo "=================================================================\n\n";

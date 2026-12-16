@@ -167,6 +167,7 @@ class TopbarAndThemeCapabilitiesAuditTest {
         $this->testTca04SidebarOffFullWidthLayoutCompiled();
         $this->testTca05CompleteOptionsSchemaConsumption();
         $this->testTca06TopbarCtaAndQuickLinksControls();
+        $this->testTca07LogoTextMobileAlignmentWpTopbarAndAmbientGlow();
 
         echo "\n=================================================================\n";
         printf("  TOTAL: %d PASSED / %d FAILED\n", $this->passed, $this->failed);
@@ -463,6 +464,75 @@ class TopbarAndThemeCapabilitiesAuditTest {
             $schemaOk && $defaultOk && $ctaOffOk && $linksOffOk && $bothOffOk && $customOk,
             'TCA-06',
             'Top Bar CTA & Quick Links controls exist in OptionsSchema and control visibility, separator, custom repeater links, new_tab, and page-slug URLs'
+        );
+    }
+
+    protected function testTca07LogoTextMobileAlignmentWpTopbarAndAmbientGlow(): void {
+        $htmlLogoWithText = $this->renderHeader([
+            'logo_image'        => 'https://example.test/desktop-logo.png',
+            'logo_image_mobile' => 'https://example.test/mobile-logo.png',
+            'logo_width'        => 165,
+            'logo_width_mobile' => 72,
+            'logo_align_mobile' => 'center',
+            'logo_show_text'    => '1',
+            'site_title'        => 'عرفان صنعت اصفهان',
+            'site_tagline'      => 'شرکت دانش‌بنیان نورپردازی شهری',
+        ]);
+
+        $logoTextOk = str_contains($htmlLogoWithText, 'https://example.test/desktop-logo.png')
+            && str_contains($htmlLogoWithText, 'https://example.test/mobile-logo.png')
+            && str_contains($htmlLogoWithText, '--es-logo-w:165px')
+            && str_contains($htmlLogoWithText, '--es-logo-w-mobile:72px')
+            && str_contains($htmlLogoWithText, 'data-mobile-logo-align="center"')
+            && str_contains($htmlLogoWithText, 'عرفان صنعت اصفهان')
+            && str_contains($htmlLogoWithText, 'شرکت دانش‌بنیان نورپردازی شهری');
+
+        $htmlLogoHideText = $this->renderHeader([
+            'logo_image'        => 'https://example.test/desktop-logo.png',
+            'logo_align_mobile' => 'left',
+            'logo_show_text'    => '0',
+            'site_title'        => 'نام مخفی در تصویر',
+            'site_tagline'      => 'شعار مخفی در تصویر',
+        ]);
+        $logoHideTextOk = str_contains($htmlLogoHideText, 'data-mobile-logo-align="left"')
+            && !str_contains($htmlLogoHideText, 'es-header-brand-text');
+
+        $htmlWpTopbar = $this->renderHeader([
+            'topbar_enable'       => '1',
+            'topbar_links_enable' => '1',
+            'topbar_links_source' => 'wp_menu',
+            'topbar_custom_links' => [
+                ['enabled' => '1', 'title' => 'لینک دستی مخفی', 'url' => '/manual-hidden/'],
+            ],
+        ]);
+        $wpTopbarNoManualLeak = !str_contains($htmlWpTopbar, 'لینک دستی مخفی');
+
+        $stylesCss = file_get_contents($this->themeDir . '/assets/css/styles.css') ?: '';
+        $headerPhp = file_get_contents($this->themeDir . '/header.php') ?: '';
+        $footerPhp = file_get_contents($this->themeDir . '/template-parts/footer/site-footer.php') ?: '';
+
+        $cssAndGlowOk = str_contains($stylesCss, '.es-header-logo-img')
+            && str_contains($stylesCss, 'data-mobile-logo-align')
+            && str_contains($stylesCss, '.grid-Floor')
+            && str_contains($stylesCss, '.es-ambient-blob')
+            && str_contains($headerPhp, 'data-es-ambient-blobs="true"')
+            && str_contains($footerPhp, 'data-es-ambient-blobs="true"')
+            && str_contains($footerPhp, 'light-dot-grid');
+
+        $wooCss    = file_get_contents($this->themeDir . '/assets/css/woocommerce-custom.css') ?: '';
+        $themePhp  = file_get_contents($this->themeDir . '/inc/Core/Theme.php') ?: '';
+        $mainJs    = file_get_contents($this->themeDir . '/assets/js/main.js') ?: '';
+
+        $staticClearanceOk = str_contains($themePhp, 'es-static-header-active')
+            && str_contains($stylesCss, 'body.es-static-header-active')
+            && str_contains($stylesCss, '--es-nav-height')
+            && str_contains($mainJs, '--es-nav-height')
+            && str_contains($wooCss, 'body.es-static-header-active .es-prod-hero');
+
+        $this->assert(
+            $logoTextOk && $logoHideTextOk && $wpTopbarNoManualLeak && $cssAndGlowOk && $staticClearanceOk,
+            'TCA-07',
+            'Header renders title/tagline alongside logo_image, applies mobile logo width/alignment, prevents manual topbar leak in wp_menu mode, wires dot grid + ambient blobs, and normalizes static header top spacing'
         );
     }
 }

@@ -91,6 +91,8 @@ $megaBackdropOn    = function_exists('es_is_on') ? es_is_on('mega_backdrop_enabl
 $menuAutoFallback  = function_exists('es_is_on') ? es_is_on('menu_auto_fallback', true) : true;
 $mobNavSource      = function_exists('es_opt') ? (string) es_opt('menu_mobile_source', 'sync_desktop') : 'sync_desktop';
 $mobAccordionMode  = function_exists('es_opt') ? (string) es_opt('menu_mobile_accordion_mode', 'single') : 'single';
+$mobShowTabs       = function_exists('es_is_on') ? es_is_on('menu_mobile_show_tabs', true) : true;
+$mobShowParentCta  = function_exists('es_is_on') ? es_is_on('menu_mobile_show_parent_cta', true) : true;
 $topbarMenuOn      = function_exists('es_is_on') ? es_is_on('menu_topbar_enable', true) : true;
 $isHomePage        = function_exists('is_front_page') ? is_front_page() : false;
 
@@ -157,29 +159,35 @@ $headerClasses = trim("{$stickyClass} transition-all duration-300 {$borderClass}
         data-header-sticky="<?php echo esc_attr($stickyMode); ?>"
         data-header-bg="<?php echo esc_attr($bgStyle); ?>"
         data-header-border="<?php echo esc_attr($borderShadow); ?>"
+        data-header-search-mode="<?php echo esc_attr($searchMode); ?>"
         class="<?php echo esc_attr($headerClasses); ?>"><?php if ($topbarEnable) : ?>
 <div data-topbar="true" data-topbar-mobile="<?php echo $topbarMobile ? 'true' : 'false'; ?>" class="<?php echo esc_attr($topbarVisClass . ' ' . $topbarThemeClass); ?>"><div class="mx-auto flex <?php echo esc_attr($containerClass); ?> items-center justify-between px-5 py-1.5 lg:px-8"><div class="flex items-center gap-2.5 font-medium"><?php if (!empty($topbarBadge)) : ?><span class="rounded-full bg-emerald-700 px-2 py-0.5 text-[10px] font-black text-white"><?php echo esc_html($topbarBadge); ?></span><?php endif; ?><span class="font-extrabold"><?php echo esc_html($topbarText); ?></span></div><?php
 $showTopbarCta    = $topbarCtaEnable && !empty($topbarLinkText);
 $topbarQuickItems = [];
 if ($topbarLinksEnable) {
-    if ($topbarLinksSource === 'wp_menu' && $topbarMenuOn && has_nav_menu('topbar-menu')) {
-        $tbLocations = get_nav_menu_locations();
-        $tbMenuId    = isset($tbLocations['topbar-menu']) ? (int) $tbLocations['topbar-menu'] : 0;
-        $tbItems     = $tbMenuId > 0 ? wp_get_nav_menu_items($tbMenuId) : [];
-        if (is_array($tbItems) && !empty($tbItems)) {
-            $tbTopItems = array_values(array_filter($tbItems, static fn($it) => (int) ($it->menu_item_parent ?? 0) === 0));
-            $tbCount    = count($tbTopItems);
-            foreach ($tbTopItems as $tbIdx => $tbItem) {
-                $topbarQuickItems[] = [
-                    'title'     => (string) $tbItem->title,
-                    'url'       => (string) $tbItem->url,
-                    'highlight' => ($tbIdx === $tbCount - 1),
-                    'new_tab'   => (($tbItem->target ?? '') === '_blank'),
-                ];
+    if ($topbarLinksSource === 'wp_menu') {
+        if (has_nav_menu('topbar-menu')) {
+            $tbLocations = get_nav_menu_locations();
+            $tbMenuId    = isset($tbLocations['topbar-menu']) ? (int) $tbLocations['topbar-menu'] : 0;
+            $tbItems     = $tbMenuId > 0 ? wp_get_nav_menu_items($tbMenuId) : [];
+            if (is_array($tbItems) && !empty($tbItems)) {
+                $tbTopItems = array_values(array_filter($tbItems, static fn($it) => (int) ($it->menu_item_parent ?? 0) === 0));
+                $tbCount    = count($tbTopItems);
+                foreach ($tbTopItems as $tbIdx => $tbItem) {
+                    $tbItemClasses = is_array($tbItem->classes ?? null) ? $tbItem->classes : [];
+                    $isHighlighted = in_array('highlight', $tbItemClasses, true)
+                        || in_array('es-highlight', $tbItemClasses, true)
+                        || ($tbIdx === $tbCount - 1);
+                    $topbarQuickItems[] = [
+                        'title'     => (string) $tbItem->title,
+                        'url'       => (string) $tbItem->url,
+                        'highlight' => $isHighlighted,
+                        'new_tab'   => (($tbItem->target ?? '') === '_blank'),
+                    ];
+                }
             }
         }
-    }
-    if (empty($topbarQuickItems)) {
+    } else {
         foreach ($topbarCustomLinks as $tbRow) {
             if (!is_array($tbRow)) {
                 continue;
@@ -227,18 +235,65 @@ if ($showTopbarCta || !empty($topbarQuickItems)) :
         endif;
     endforeach;
 ?></div><?php endif; ?></div></div>
-<?php endif; ?><div class="relative mx-auto flex <?php echo esc_attr($containerClass . ' ' . $densityClass); ?> items-center justify-between gap-2 px-3 sm:gap-3 sm:px-5 lg:px-8"><a href="<?php echo esc_url(home_url('/')); ?>" class="group flex min-w-0 shrink items-center gap-2 whitespace-nowrap sm:shrink-0 sm:gap-2.5">
 <?php
-$siteLogo = function_exists('es_opt') ? es_opt('logo_image', '') : '';
-$logoW    = function_exists('es_opt') ? (int) es_opt('logo_width', 140) : 140;
-if (!empty($siteLogo)) :
+$resolveBrandMediaUrl = static function (mixed $raw): string {
+    $val = trim((string) $raw);
+    if ($val === '') {
+        return '';
+    }
+    if (is_numeric($val) && function_exists('wp_get_attachment_image_url')) {
+        $att = wp_get_attachment_image_url((int) $val, 'medium');
+        return is_string($att) ? $att : '';
+    }
+    return function_exists('es_resolve_url') ? (string) es_resolve_url($val, '') : $val;
+};
+$siteLogo     = function_exists('es_opt') ? $resolveBrandMediaUrl(es_opt('logo_image', '')) : '';
+$siteLogoMob  = function_exists('es_opt') ? $resolveBrandMediaUrl(es_opt('logo_image_mobile', '')) : '';
+if ($siteLogoMob === '') {
+    $siteLogoMob = $siteLogo;
+}
+$logoW        = function_exists('es_opt') ? max(28, (int) es_opt('logo_width', 140) ?: 140) : 140;
+$logoWMob     = function_exists('es_opt') ? max(28, (int) es_opt('logo_width_mobile', 56) ?: 56) : 56;
+$mobLogoAlign = function_exists('es_opt') ? trim((string) es_opt('logo_align_mobile', 'right')) : 'right';
+if (!in_array($mobLogoAlign, ['right', 'center', 'left'], true)) {
+    $mobLogoAlign = 'right';
+}
+$showLogoText = function_exists('es_is_on') ? es_is_on('logo_show_text', true) : true;
+$siteTitle    = function_exists('es_opt') ? trim((string) es_opt('site_title', 'عرفان صنعت اصفهان')) : 'عرفان صنعت اصفهان';
+if ($siteTitle === '') {
+    $siteTitle = 'عرفان صنعت اصفهان';
+}
+$siteTagline  = function_exists('es_opt') ? trim((string) es_opt('site_tagline', 'شرکت دانش‌بنیان نورپردازی شهری و صنعتی')) : 'شرکت دانش‌بنیان نورپردازی شهری و صنعتی';
+if ($siteTagline === '') {
+    $siteTagline = 'شرکت دانش‌بنیان نورپردازی شهری و صنعتی';
+}
+$logoText     = function_exists('es_opt') ? trim((string) es_opt('logo_text', 'ESE')) : 'ESE';
+if ($logoText === '') {
+    $logoText = 'ESE';
+}
+$hasAnyImage  = ($siteLogo !== '' || $siteLogoMob !== '');
+$renderBrandText = !$hasAnyImage || $showLogoText;
+$logoCssVars  = sprintf('--es-logo-w:%dpx; --es-logo-w-mobile:%dpx;', $logoW, $logoWMob);
 ?>
-    <img src="<?php echo esc_url($siteLogo); ?>" alt="<?php echo esc_attr(function_exists('es_opt') ? es_opt('site_title', 'عرفان صنعت اصفهان') : 'عرفان صنعت اصفهان'); ?>" class="h-auto max-h-9 w-auto object-contain sm:max-h-none" style="max-width:min(<?php echo $logoW > 0 ? $logoW : 140; ?>px, 34vw);" />
+<?php endif; ?><div data-header-row="true" data-mobile-logo-align="<?php echo esc_attr($mobLogoAlign); ?>" class="relative mx-auto flex <?php echo esc_attr($containerClass . ' ' . $densityClass); ?> items-center justify-between gap-2 px-3 sm:gap-3 sm:px-5 lg:px-8"><a href="<?php echo esc_url(home_url('/')); ?>" data-header-brand="true" class="group flex min-w-0 shrink items-center gap-2 whitespace-nowrap sm:gap-2.5 lg:shrink-0" style="<?php echo esc_attr($logoCssVars); ?>">
+<?php if ($siteLogo !== '' && $siteLogo === $siteLogoMob) : ?>
+    <img src="<?php echo esc_url($siteLogo); ?>" alt="<?php echo esc_attr($siteTitle); ?>" class="es-header-logo-img h-auto w-auto shrink-0 object-contain" />
+<?php elseif ($siteLogo !== '' || $siteLogoMob !== '') : ?>
+    <?php if ($siteLogoMob !== '') : ?>
+        <img src="<?php echo esc_url($siteLogoMob); ?>" alt="<?php echo esc_attr($siteTitle); ?>" class="es-header-logo-img es-header-logo-img--mobile h-auto w-auto shrink-0 object-contain" />
+    <?php endif; ?>
+    <?php if ($siteLogo !== '') : ?>
+        <img src="<?php echo esc_url($siteLogo); ?>" alt="<?php echo esc_attr($siteTitle); ?>" class="es-header-logo-img es-header-logo-img--desktop h-auto w-auto shrink-0 object-contain" />
+    <?php else : ?>
+        <div class="hidden lg:grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-emerald-200 bg-emerald-50/90 text-sm font-black tracking-tighter text-emerald-800 transition-colors group-hover:bg-emerald-700 group-hover:text-white"><?php echo esc_html($logoText); ?></div>
+    <?php endif; ?>
 <?php else : ?>
-    <div class="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-emerald-200 bg-emerald-50/90 text-xs font-black tracking-tighter text-emerald-800 transition-colors group-hover:bg-emerald-700 group-hover:text-white sm:h-10 sm:w-10 sm:text-sm"><?php echo esc_html(function_exists('es_opt') ? es_opt('logo_text', 'ESE') : 'ESE'); ?></div>
-    <div class="min-w-0 leading-tight">
-        <div class="truncate text-[13px] font-black tracking-tight text-slate-900 sm:text-[15px]"><?php echo esc_html(function_exists('es_opt') ? es_opt('site_title', 'عرفان صنعت اصفهان') : 'عرفان صنعت اصفهان'); ?></div>
-        <div class="hidden truncate text-[10px] font-semibold text-slate-500 min-[420px]:block"><?php echo esc_html(function_exists('es_opt') ? es_opt('site_tagline', 'نورپردازی شهری و المان‌های نوری') : 'نورپردازی شهری و المان‌های نوری'); ?></div>
+    <div class="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-emerald-200 bg-emerald-50/90 text-xs font-black tracking-tighter text-emerald-800 transition-colors group-hover:bg-emerald-700 group-hover:text-white sm:h-10 sm:w-10 sm:text-sm"><?php echo esc_html($logoText); ?></div>
+<?php endif; ?>
+<?php if ($renderBrandText) : ?>
+    <div class="es-header-brand-text min-w-0 leading-tight">
+        <div class="truncate text-[13px] font-black tracking-tight text-slate-900 sm:text-[15px]"><?php echo esc_html($siteTitle); ?></div>
+        <div class="truncate text-[9.5px] font-semibold text-slate-500 sm:text-[10px] max-[359px]:hidden"><?php echo esc_html($siteTagline); ?></div>
     </div>
 <?php endif; ?>
 </a><nav aria-label="منوی اصلی" data-header-nav-source="<?php echo esc_attr($navSource); ?>" data-mega-trigger-mode="<?php echo esc_attr($desktopTrigger); ?>" data-mega-backdrop="<?php echo $megaBackdropOn ? 'true' : 'false'; ?>" class="hidden items-center gap-1 lg:flex">
@@ -274,19 +329,38 @@ elseif ($navSource !== 'wp_menu' || $menuAutoFallback) :
 <?php endif; ?>
 <div class="group relative"><button type="button" data-desktop-mega-trigger="services" aria-expanded="false" class="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[13px] font-extrabold transition-all cursor-pointer whitespace-nowrap text-slate-700 hover:bg-slate-50 hover:text-emerald-700"><span>خدمات</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down h-3.5 w-3.5 transition-transform duration-200 group-hover:rotate-180 text-slate-400" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><div data-desktop-mega-panel="services" class="absolute right-0 top-full z-50 w-[340px] pt-[22px] transition-all duration-200 invisible translate-y-1 opacity-0 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100" style="padding-top: 22px;"><div class="overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-2 shadow-[0_24px_60px_-18px_rgba(15,23,42,0.22)]"><div class="mb-1 flex items-center justify-between px-2.5 py-1.5"><span class="text-[11px] font-black text-slate-400">خدمات مهندسی و اجرایی</span><a href="<?php echo esc_url(es_get_page_url('services')); ?>" class="text-[11px] font-extrabold text-emerald-700 hover:underline">همه خدمات ←</a></div><div class="space-y-1"><a href="<?php echo esc_url(home_url('/services/square-lighting/')); ?>" class="group/srv flex items-center justify-between rounded-xl px-3 py-2 text-xs font-extrabold text-slate-700 transition-colors hover:bg-emerald-50/70 hover:text-emerald-900"><span class="truncate">نورپردازی میدان</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left h-3.5 w-3.5 shrink-0 text-slate-300 group-hover/srv:text-emerald-700" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg></a><a href="<?php echo esc_url(home_url('/services/street-lighting/')); ?>" class="group/srv flex items-center justify-between rounded-xl px-3 py-2 text-xs font-extrabold text-slate-700 transition-colors hover:bg-emerald-50/70 hover:text-emerald-900"><span class="truncate">نورپردازی خیابان و بلوار</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left h-3.5 w-3.5 shrink-0 text-slate-300 group-hover/srv:text-emerald-700" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg></a><a href="<?php echo esc_url(home_url('/services/bridge-lighting/')); ?>" class="group/srv flex items-center justify-between rounded-xl px-3 py-2 text-xs font-extrabold text-slate-700 transition-colors hover:bg-emerald-50/70 hover:text-emerald-900"><span class="truncate">نورپردازی پل</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left h-3.5 w-3.5 shrink-0 text-slate-300 group-hover/srv:text-emerald-700" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg></a><a href="<?php echo esc_url(home_url('/services/element-lighting/')); ?>" class="group/srv flex items-center justify-between rounded-xl px-3 py-2 text-xs font-extrabold text-slate-700 transition-colors hover:bg-emerald-50/70 hover:text-emerald-900"><span class="truncate">نورپردازی المان‌های شهری</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left h-3.5 w-3.5 shrink-0 text-slate-300 group-hover/srv:text-emerald-700" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg></a><a href="<?php echo esc_url(home_url('/services/building-lighting/')); ?>" class="group/srv flex items-center justify-between rounded-xl px-3 py-2 text-xs font-extrabold text-slate-700 transition-colors hover:bg-emerald-50/70 hover:text-emerald-900"><span class="truncate">نورپردازی ساختمان</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left h-3.5 w-3.5 shrink-0 text-slate-300 group-hover/srv:text-emerald-700" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg></a></div></div></div></div><div class="group static" data-mega-menu-corporate="true"><button type="button" data-desktop-mega-trigger="corporate" aria-expanded="false" class="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[13px] font-extrabold transition-all cursor-pointer whitespace-nowrap text-slate-700 hover:bg-slate-50 hover:text-emerald-700"><span>درباره شرکت</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down h-3.5 w-3.5 transition-transform duration-200 group-hover:rotate-180 text-slate-400" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><div data-desktop-mega-panel="corporate" class="absolute inset-x-4 top-full z-50 mx-auto max-w-[860px] pt-2.5 transition-all duration-200 lg:inset-x-8 invisible translate-y-1 opacity-0 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100"><div class="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-[0_24px_60px_-18px_rgba(15,23,42,0.22)]"><div class="grid grid-cols-12"><div class="col-span-4 flex flex-col justify-between border-l border-slate-100 bg-gradient-to-b from-emerald-50/75 via-emerald-50/30 to-slate-50/60 p-4"><div><div class="inline-flex items-center gap-2 rounded-xl border border-emerald-200/80 bg-white px-2.5 py-1 text-[10.5px] font-black text-emerald-800 shadow-2xs"><span class="h-2 w-2 rounded-full bg-emerald-600"></span><span>تاسیس ۱۳۸۰ · شرکت دانش‌بنیان</span></div><div class="mt-3.5 text-sm font-black text-slate-900">شرکت دانش‌بنیان عرفان صنعت اصفهان</div><p class="mt-1.5 text-[11.5px] leading-6 font-medium text-slate-600">طراح و تولیدکننده تخصصی المان‌های نوری شهری، درختان هوشمند، ریسه‌های ضدآب IP68 و سازه‌های خورشیدی در ایران.</p><div class="mt-4 grid grid-cols-2 gap-2"><div class="rounded-xl border border-emerald-100 bg-white/90 px-2.5 py-2 text-center"><div class="text-xs font-black text-emerald-800 tabular-nums">+۸۵۰</div><div class="text-[10px] font-bold text-slate-500">پروژه شهری</div></div><div class="rounded-xl border border-emerald-100 bg-white/90 px-2.5 py-2 text-center"><div class="text-xs font-black text-emerald-800 tabular-nums">۲۴ ماه</div><div class="text-[10px] font-bold text-slate-500">گارانتی تعویض</div></div></div></div><div class="mt-4 border-t border-emerald-100/80 pt-3"><a href="<?php echo esc_url(es_get_page_url('about')); ?>" class="inline-flex w-full items-center justify-between rounded-xl bg-emerald-700 px-3 py-2.5 text-xs font-extrabold text-white transition-colors hover:bg-emerald-800"><span>معرفی کامل کارخانه و خطوط تولید</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left h-3.5 w-3.5 shrink-0" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg></a></div></div><div class="col-span-8 flex flex-col justify-between p-5"><div><div class="mb-3 flex items-center justify-between border-b border-slate-100 px-1 pb-2.5"><span class="text-[11px] font-black text-slate-400">بخش‌های سازمانی، مجوزها و پشتیبانی</span><span class="font-mono text-[10px] font-bold text-emerald-700">ISO 9001:2015 · GS1</span></div><div class="grid grid-cols-2 gap-2.5"><a href="<?php echo esc_url(es_get_page_url('about')); ?>" class="group/corp flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 px-3 py-2.5 text-slate-800 transition-all duration-150 hover:border-emerald-300/80 hover:bg-white hover:shadow-xs"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-emerald-200/70 bg-white text-emerald-700 shadow-2xs transition-colors duration-150 group-hover/corp:border-emerald-700 group-hover/corp:bg-emerald-700 group-hover/corp:text-white"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-check2 lucide-file-check-2 h-4 w-4" aria-hidden="true"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="m3 15 2 2 4-4"></path></svg></span><div class="min-w-0 flex-1 text-right"><div class="text-[12px] font-extrabold leading-5 text-slate-800 transition-colors group-hover/corp:text-emerald-800">درباره کارخانه عرفان صنعت</div><div class="mt-0.5 line-clamp-1 text-[10px] font-medium text-slate-500">بیش از ۲۵ سال تجربه دانش‌بنیان در صنعت روشنایی</div></div></a><a href="<?php echo esc_url(es_get_page_url('licenses')); ?>" class="group/corp flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 px-3 py-2.5 text-slate-800 transition-all duration-150 hover:border-emerald-300/80 hover:bg-white hover:shadow-xs"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-emerald-200/70 bg-white text-emerald-700 shadow-2xs transition-colors duration-150 group-hover/corp:border-emerald-700 group-hover/corp:bg-emerald-700 group-hover/corp:text-white"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-award h-4 w-4" aria-hidden="true"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"></path><circle cx="12" cy="8" r="6"></circle></svg></span><div class="min-w-0 flex-1 text-right"><div class="text-[12px] font-extrabold leading-5 text-slate-800 transition-colors group-hover/corp:text-emerald-800">مجوزها و افتخارات رسمی</div><div class="mt-0.5 line-clamp-1 text-[10px] font-medium text-slate-500">گواهینامه ISO 9001:2015، کد ستاد و GS1</div></div></a><a href="<?php echo esc_url(es_get_page_url('warranty')); ?>" class="group/corp flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 px-3 py-2.5 text-slate-800 transition-all duration-150 hover:border-emerald-300/80 hover:bg-white hover:shadow-xs"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-emerald-200/70 bg-white text-emerald-700 shadow-2xs transition-colors duration-150 group-hover/corp:border-emerald-700 group-hover/corp:bg-emerald-700 group-hover/corp:text-white"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shield-check h-4 w-4" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg></span><div class="min-w-0 flex-1 text-right"><div class="text-[12px] font-extrabold leading-5 text-slate-800 transition-colors group-hover/corp:text-emerald-800">شرایط گارانتی ۲۴ ماهه</div><div class="mt-0.5 line-clamp-1 text-[10px] font-medium text-slate-500">ضمانت تعویض کارخانه و ۵ سال خدمات پس از فروش</div></div></a><a href="<?php echo esc_url(es_get_page_url('faq')); ?>" class="group/corp flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 px-3 py-2.5 text-slate-800 transition-all duration-150 hover:border-emerald-300/80 hover:bg-white hover:shadow-xs"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-emerald-200/70 bg-white text-emerald-700 shadow-2xs transition-colors duration-150 group-hover/corp:border-emerald-700 group-hover/corp:bg-emerald-700 group-hover/corp:text-white"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-question-mark h-4 w-4" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg></span><div class="min-w-0 flex-1 text-right"><div class="text-[12px] font-extrabold leading-5 text-slate-800 transition-colors group-hover/corp:text-emerald-800">سوالات متداول (FAQ)</div><div class="mt-0.5 line-clamp-1 text-[10px] font-medium text-slate-500">پاسخ به پرسش‌های فنی، خرید آنلاین و نصب</div></div></a><a href="<?php echo esc_url(es_get_page_url('recruitment')); ?>" class="group/corp flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 px-3 py-2.5 text-slate-800 transition-all duration-150 hover:border-emerald-300/80 hover:bg-white hover:shadow-xs"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-emerald-200/70 bg-white text-emerald-700 shadow-2xs transition-colors duration-150 group-hover/corp:border-emerald-700 group-hover/corp:bg-emerald-700 group-hover/corp:text-white"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-building2 lucide-building-2 h-4 w-4" aria-hidden="true"><path d="M10 12h4"></path><path d="M10 8h4"></path><path d="M14 21v-3a2 2 0 0 0-4 0v3"></path><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"></path><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"></path></svg></span><div class="min-w-0 flex-1 text-right"><div class="text-[12px] font-extrabold leading-5 text-slate-800 transition-colors group-hover/corp:text-emerald-800">فرصت‌های شغلی و استخدام</div><div class="mt-0.5 line-clamp-1 text-[10px] font-medium text-slate-500">جذب نیروی متخصص در واحدهای فنی و فروش</div></div></a><a href="<?php echo esc_url(es_get_page_url('contact')); ?>" class="group/corp flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 px-3 py-2.5 text-slate-800 transition-all duration-150 hover:border-emerald-300/80 hover:bg-white hover:shadow-xs"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-emerald-200/70 bg-white text-emerald-700 shadow-2xs transition-colors duration-150 group-hover/corp:border-emerald-700 group-hover/corp:bg-emerald-700 group-hover/corp:text-white"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-phone-call h-4 w-4" aria-hidden="true"><path d="M13 2a9 9 0 0 1 9 9"></path><path d="M13 6a5 5 0 0 1 5 5"></path><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"></path></svg></span><div class="min-w-0 flex-1 text-right"><div class="text-[12px] font-extrabold leading-5 text-slate-800 transition-colors group-hover/corp:text-emerald-800">تماس با کارخانه و دفتر مرکزی</div><div class="mt-0.5 line-clamp-1 text-[10px] font-medium text-slate-500">مشاوره رایگان مهندسی و استعلام قیمت روز</div></div></a></div></div></div></div></div></div></div><a href="<?php echo esc_url(es_get_page_url('blog')); ?>" class="rounded-xl px-3 py-2 text-[13px] font-extrabold transition-colors whitespace-nowrap text-slate-700 hover:bg-slate-50 hover:text-emerald-700">وبلاگ</a><a href="<?php echo esc_url(es_get_page_url('contact')); ?>" class="rounded-xl px-3 py-2 text-[13px] font-extrabold transition-colors whitespace-nowrap text-slate-700 hover:bg-slate-50 hover:text-emerald-700">تماس با ما</a>
 <?php endif; ?>
-</nav><div class="flex shrink-0 items-center gap-1 min-[380px]:gap-1.5 sm:gap-2">
+</nav><div data-header-actions="true" class="contents lg:flex lg:shrink-0 lg:items-center lg:gap-2"><div data-header-utility-actions="true" class="flex shrink-0 items-center gap-1 min-[380px]:gap-1.5 sm:gap-2">
 <?php
 foreach ($actionsOrder as $actionKey) :
     if ($actionKey === 'search' && $showSearch) :
+        $inlineScopePostType = ($searchScope === 'products') ? 'product' : (($searchScope === 'projects') ? 'projects' : '');
+        $inlineSearchValue   = function_exists('get_search_query') ? (string) get_search_query(false) : '';
         if ($searchMode === 'inline') :
 ?>
-<div class="relative hidden sm:flex items-center" data-search-mode="inline">
-    <button type="button" data-search-modal-open="true" class="flex h-9 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/80 px-3 text-xs font-bold text-slate-500 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 transition-all sm:h-10 cursor-pointer" aria-label="جستجو در محصولات و پروژه‌ها">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search pointer-events-none h-4 w-4 text-emerald-600" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
-        <span class="truncate max-w-[140px] lg:max-w-[180px]"><?php echo esc_html($searchPlaceholder); ?></span>
+<form role="search"
+      method="get"
+      action="<?php echo esc_url(home_url('/')); ?>"
+      data-search-mode="inline"
+      data-inline-search-form="true"
+      class="relative hidden sm:flex items-center h-9 sm:h-10 w-44 md:w-52 lg:w-56 focus-within:w-64 lg:focus-within:w-72 rounded-xl border border-slate-200 bg-slate-50/90 focus-within:border-emerald-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-emerald-500/15 transition-all duration-200 overflow-hidden">
+    <label for="es-header-inline-search" class="sr-only"><?php esc_html_e('جستجو در محصولات و پروژه‌ها', 'erfansanat'); ?></label>
+    <input id="es-header-inline-search"
+           type="search"
+           name="s"
+           value="<?php echo esc_attr($inlineSearchValue); ?>"
+           placeholder="<?php echo esc_attr($searchPlaceholder); ?>"
+           class="w-full min-w-0 appearance-none border-0 bg-transparent pr-3 pl-9 py-1.5 text-xs font-bold text-slate-800 placeholder:text-slate-400 outline-none shadow-none focus:ring-0"
+           autocomplete="off" />
+    <?php if ($inlineScopePostType !== '') : ?>
+        <input type="hidden" name="post_type" value="<?php echo esc_attr($inlineScopePostType); ?>" />
+    <?php endif; ?>
+    <button type="submit"
+            aria-label="<?php esc_attr_e('جستجو در محصولات و پروژه‌ها', 'erfansanat'); ?>"
+            class="absolute left-1 inline-flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg text-emerald-700 hover:bg-emerald-50 transition-colors cursor-pointer">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search pointer-events-none h-4 w-4" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
     </button>
-</div>
-<button type="button" data-search-modal-open="true" data-search-mode="inline" aria-label="جستجو در محصولات و پروژه‌ها" aria-expanded="false" class="grid h-9 w-9 place-items-center rounded-xl border transition-all sm:hidden cursor-pointer border-slate-200 bg-slate-50/80 text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search pointer-events-none h-4 w-4" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></button>
+</form>
+<button type="button" data-inline-mobile-search-toggle="true" data-search-mode="inline" aria-label="جستجو در محصولات و پروژه‌ها" aria-expanded="false" class="grid h-9 w-9 place-items-center rounded-xl border transition-all sm:hidden cursor-pointer border-slate-200 bg-slate-50/80 text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search pointer-events-none h-4 w-4" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></button>
 <?php
         else :
 ?>
@@ -334,7 +408,32 @@ foreach ($actionsOrder as $actionKey) :
     endif;
 endforeach;
 ?>
-<button type="button" data-mobile-toggle="true" class="inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/80 text-xs font-extrabold text-emerald-900 shadow-2xs transition-colors hover:bg-emerald-100 min-[400px]:w-auto min-[400px]:px-2.5 sm:h-10 sm:px-3 lg:hidden cursor-pointer" aria-label="باز کردن منوی موبایل" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu h-4.5 w-4.5 text-emerald-700 sm:h-5 sm:w-5" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg><span class="hidden text-[11.5px] font-black min-[400px]:inline sm:text-[12px]">منو</span></button></div></div><div data-search-modal="true" class="hidden">
+<button type="button" data-mobile-toggle="true" class="inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/80 text-xs font-extrabold text-emerald-900 shadow-2xs transition-colors hover:bg-emerald-100 min-[400px]:w-auto min-[400px]:px-2.5 sm:h-10 sm:px-3 lg:hidden cursor-pointer" aria-label="باز کردن منوی موبایل" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu h-4.5 w-4.5 text-emerald-700 sm:h-5 sm:w-5" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg><span class="hidden text-[11.5px] font-black min-[400px]:inline sm:text-[12px]">منو</span></button></div></div></div>
+<?php if ($searchMode === 'inline') :
+    $inlineScopePostType = ($searchScope === 'products') ? 'product' : (($searchScope === 'projects') ? 'projects' : '');
+    $inlineSearchValue   = function_exists('get_search_query') ? (string) get_search_query(false) : '';
+?>
+<div data-inline-mobile-search-bar="true" class="hidden sm:hidden border-t border-slate-100 bg-white/95 px-3 py-2">
+    <form role="search" method="get" action="<?php echo esc_url(home_url('/')); ?>" class="relative flex items-center rounded-xl border border-emerald-200 bg-slate-50 focus-within:border-emerald-500 focus-within:bg-white overflow-hidden">
+        <label for="es-header-mobile-inline-search" class="sr-only"><?php esc_html_e('جستجو در سایت', 'erfansanat'); ?></label>
+        <input id="es-header-mobile-inline-search"
+               type="search"
+               name="s"
+               data-inline-mobile-search-input="true"
+               value="<?php echo esc_attr($inlineSearchValue); ?>"
+               placeholder="<?php echo esc_attr($searchPlaceholder); ?>"
+               class="w-full min-w-0 appearance-none border-0 bg-transparent pr-3 pl-10 py-2 text-xs font-bold text-slate-800 placeholder:text-slate-400 outline-none focus:ring-0"
+               autocomplete="off" />
+        <?php if ($inlineScopePostType !== '') : ?>
+            <input type="hidden" name="post_type" value="<?php echo esc_attr($inlineScopePostType); ?>" />
+        <?php endif; ?>
+        <button type="submit" aria-label="<?php esc_attr_e('جستجو', 'erfansanat'); ?>" class="absolute left-1 inline-flex h-8 w-8 items-center justify-center rounded-lg text-emerald-700 hover:bg-emerald-50 cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search pointer-events-none h-4 w-4" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
+        </button>
+    </form>
+</div>
+<?php else : ?>
+<div data-search-modal="true" class="hidden">
     <!-- Floating Mega-Menu Container: Matches header content max-w-[1300px], gap from header pt-2/3, rounded-2xl/3xl, glassmorphic shadow -->
     <div data-search-container="true" data-search-scope="<?php echo esc_attr($searchScope); ?>" class="absolute inset-x-2 top-full z-50 mx-auto max-w-[1300px] pt-2 transition-all duration-200 sm:inset-x-4 sm:pt-3 lg:inset-x-8">
         <div class="flex flex-col rounded-2xl border border-slate-200/90 bg-white/98 p-3 shadow-[0_24px_60px_-18px_rgba(15,23,42,0.22)] backdrop-blur-xl sm:rounded-3xl sm:p-5" style="max-height: calc(100dvh - 5rem);">
@@ -424,12 +523,15 @@ endforeach;
         </div>
     </div>
 </div>
+<?php endif; ?>
 </header>
 <?php if ($megaBackdropOn) : ?>
 <div data-mega-backdrop-overlay="true" class="fixed inset-0 z-40 hidden bg-slate-950/25 backdrop-blur-[1px] transition-opacity duration-200" aria-hidden="true"></div>
 <?php endif; ?>
+<?php if ($searchMode !== 'inline') : ?>
 <!-- Global Search Backdrop: Positioned outside header so it overlays the entire webpage at z-40 without blurring the header -->
 <div data-search-backdrop="true" class="fixed inset-0 z-40 hidden bg-slate-950/40 backdrop-blur-xs transition-opacity duration-200 cursor-pointer" aria-hidden="true"></div>
+<?php endif; ?>
 <div data-mobile-menu="true" class="fixed inset-0 z-[90] lg:hidden hidden" aria-hidden="true"><div data-mobile-backdrop="true" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs transition-opacity"></div><aside data-mobile-sidebar="true" aria-label="منوی موبایل" class="<?php echo esc_attr($mobDrawerClass); ?>"><div class="flex shrink-0 items-center justify-between gap-3 border-b border-slate-100 px-4 py-3.5" data-mobile-drawer-header="<?php echo esc_attr($mobHeaderType); ?>">
 <?php if ($mobHeaderType === 'compact') : ?>
     <div class="flex min-w-0 flex-1 items-center gap-2">
@@ -454,8 +556,26 @@ endforeach;
 <?php endif; ?>
     <button type="button" data-mobile-close="true" aria-label="بستن منو" class="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 cursor-pointer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x h-4.5 w-4.5" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
 </div><?php if ($mobShowSearch) : ?>
-<div class="shrink-0 border-b border-slate-100 px-4 py-2.5"><button type="button" data-search-modal-open="true" class="flex w-full items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-600 hover:border-emerald-300 cursor-pointer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search pointer-events-none h-4 w-4 text-emerald-600" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>جستجو در محصولات و پروژه‌ها...</span></button></div>
-<?php endif; ?><div class="flex-1 space-y-2.5 overflow-y-auto overscroll-contain px-3.5 py-3.5" data-mobile-accordion-mode="<?php echo esc_attr($mobAccordionMode); ?>">
+<div class="shrink-0 border-b border-slate-100 px-4 py-2.5">
+    <?php if ($searchMode === 'inline') :
+        $inlineScopePostType = ($searchScope === 'products') ? 'product' : (($searchScope === 'projects') ? 'projects' : '');
+        $inlineSearchValue   = function_exists('get_search_query') ? (string) get_search_query(false) : '';
+    ?>
+    <form role="search" method="get" action="<?php echo esc_url(home_url('/')); ?>" data-mobile-inline-search="true" class="relative flex w-full items-center rounded-xl border border-slate-200 bg-slate-50 focus-within:border-emerald-500 focus-within:bg-white overflow-hidden">
+        <label for="es-drawer-inline-search" class="sr-only"><?php esc_html_e('جستجو در محصولات و پروژه‌ها...', 'erfansanat'); ?></label>
+        <input id="es-drawer-inline-search" type="search" name="s" value="<?php echo esc_attr($inlineSearchValue); ?>" placeholder="<?php echo esc_attr($searchPlaceholder); ?>" class="w-full min-w-0 appearance-none border-0 bg-transparent pr-3.5 pl-10 py-2.5 text-xs font-bold text-slate-700 placeholder:text-slate-400 outline-none focus:ring-0" autocomplete="off" />
+        <?php if ($inlineScopePostType !== '') : ?>
+            <input type="hidden" name="post_type" value="<?php echo esc_attr($inlineScopePostType); ?>" />
+        <?php endif; ?>
+        <button type="submit" aria-label="<?php esc_attr_e('جستجو', 'erfansanat'); ?>" class="absolute left-1 inline-flex h-8 w-8 items-center justify-center rounded-lg text-emerald-700 hover:bg-emerald-50 cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search pointer-events-none h-4 w-4" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
+        </button>
+    </form>
+    <?php else : ?>
+    <button type="button" data-search-modal-open="true" class="flex w-full items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-600 hover:border-emerald-300 cursor-pointer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search pointer-events-none h-4 w-4 text-emerald-600" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>جستجو در محصولات و پروژه‌ها...</span></button>
+    <?php endif; ?>
+</div>
+<?php endif; ?><div class="flex-1 space-y-2.5 overflow-y-auto overscroll-contain px-3.5 py-3.5" data-mobile-accordion-mode="<?php echo esc_attr($mobAccordionMode); ?>" data-mobile-show-tabs="<?php echo $mobShowTabs ? '1' : '0'; ?>" data-mobile-show-parent-cta="<?php echo $mobShowParentCta ? '1' : '0'; ?>">
 <?php
 if ($navSource === 'wp_menu' && $mobNavSource === 'separate_mobile' && has_nav_menu('mobile-menu')) :
     wp_nav_menu([

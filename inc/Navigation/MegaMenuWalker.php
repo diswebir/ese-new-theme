@@ -186,12 +186,13 @@ class MegaMenuWalker extends \Walker_Nav_Menu {
         $url      = (string) ($item->url ?? '#');
         $isActive = $this->isItemActive($item);
 
-        $layout = MenuRegistry::resolveEffectiveLayout($meta, $children);
+        $layout     = MenuRegistry::resolveEffectiveLayout($meta, $children);
+        $toggleType = MenuRegistry::resolveMegaToggleCategory($item, $layout);
 
-        // Respect global mega_products_enable / mega_projects_enable toggles when layout matches
-        if ($layout === 'taxonomy_products' && !$opts['mega_products']) {
+        // Respect global mega_products_enable / mega_projects_enable toggles across both taxonomy_* and WP mega menus
+        if ($toggleType === 'products' && !$opts['mega_products']) {
             $layout = 'none';
-        } elseif ($layout === 'taxonomy_projects' && !$opts['mega_projects']) {
+        } elseif ($toggleType === 'projects' && !$opts['mega_projects']) {
             $layout = 'none';
         }
 
@@ -243,9 +244,9 @@ class MegaMenuWalker extends \Walker_Nav_Menu {
         $isCompact  = ($layout === 'compact_dropdown');
         $wrapClass  = $isCompact ? 'group relative' : 'group static';
         $extraAttrs = '';
-        if ($layout === 'taxonomy_products') {
+        if ($toggleType === 'products') {
             $extraAttrs .= ' data-mega-menu-products="true"';
-        } elseif ($layout === 'taxonomy_projects') {
+        } elseif ($toggleType === 'projects') {
             $extraAttrs .= ' data-mega-menu-projects="true"';
         }
         if (in_array($layout, ['tabbed_mega', 'taxonomy_products', 'taxonomy_projects'], true)) {

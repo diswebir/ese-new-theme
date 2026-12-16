@@ -2827,7 +2827,7 @@ class ThemeOptions {
                             <div class="es-panel-breadcrumb__trail" aria-label="<?php esc_attr_e('مسیر فعلی تنظیمات', 'erfansanat'); ?>">
                                 <span class="dashicons <?php echo esc_attr($activeNavIcon); ?> es-panel-breadcrumb__icon" id="es-breadcrumb-icon" aria-hidden="true"></span>
                                 <span class="es-panel-breadcrumb__parent" id="es-breadcrumb-parent"><?php echo esc_html($activeNavLabel); ?></span>
-                                <span class="es-panel-breadcrumb__sep<?php echo $activePanelTitle === '' ? ' is-hidden' : ''; ?>" id="es-breadcrumb-sep" aria-hidden="true">‹</span>
+                                <span class="es-panel-breadcrumb__sep<?php echo $activePanelTitle === '' ? ' is-hidden' : ''; ?>" id="es-breadcrumb-sep" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg></span>
                                 <strong class="es-panel-breadcrumb__current<?php echo $activePanelTitle === '' ? ' is-hidden' : ''; ?>" id="es-breadcrumb-current"><?php echo esc_html($activePanelTitle); ?></strong>
                             </div>
 
@@ -2908,16 +2908,31 @@ class ThemeOptions {
                                                         $fieldVal = array_key_exists($fieldKey, $storedOptions)
                                                             ? $storedOptions[$fieldKey]
                                                             : ($fieldDef['default'] ?? '');
-                                                        if (!empty($fieldDef['depends_on'])) {
-                                                            $deps = is_array($fieldDef['depends_on']) ? $fieldDef['depends_on'] : [$fieldDef['depends_on']];
+                                                        if (!empty($fieldDef['depends_on']) || !empty($fieldDef['depends_on_values'])) {
                                                             $allOn = true;
-                                                            foreach ($deps as $depKey) {
-                                                                $depRaw = array_key_exists($depKey, $storedOptions)
-                                                                    ? $storedOptions[$depKey]
-                                                                    : ($fieldMap[$depKey]['default'] ?? 0);
-                                                                if (in_array($depRaw, [0, '0', false, 'false', 'off', 'no', ''], true)) {
-                                                                    $allOn = false;
-                                                                    break;
+                                                            if (!empty($fieldDef['depends_on'])) {
+                                                                $deps = is_array($fieldDef['depends_on']) ? $fieldDef['depends_on'] : [$fieldDef['depends_on']];
+                                                                foreach ($deps as $depKey) {
+                                                                    $depRaw = array_key_exists($depKey, $storedOptions)
+                                                                        ? $storedOptions[$depKey]
+                                                                        : ($fieldMap[$depKey]['default'] ?? 0);
+                                                                    if (in_array($depRaw, [0, '0', false, 'false', 'off', 'no', ''], true)) {
+                                                                        $allOn = false;
+                                                                        break;
+                                                                    }
+                                                                }
+                                                            }
+                                                            if ($allOn && !empty($fieldDef['depends_on_values']) && is_array($fieldDef['depends_on_values'])) {
+                                                                foreach ($fieldDef['depends_on_values'] as $depKey => $expected) {
+                                                                    $depKeyStr = (string) $depKey;
+                                                                    $depRaw    = array_key_exists($depKeyStr, $storedOptions)
+                                                                        ? $storedOptions[$depKeyStr]
+                                                                        : ($fieldMap[$depKeyStr]['default'] ?? '');
+                                                                    $allowed   = array_map('strval', is_array($expected) ? $expected : [$expected]);
+                                                                    if (!in_array((string) $depRaw, $allowed, true)) {
+                                                                        $allOn = false;
+                                                                        break;
+                                                                    }
                                                                 }
                                                             }
                                                             $fieldDef['_deps_active'] = $allOn;

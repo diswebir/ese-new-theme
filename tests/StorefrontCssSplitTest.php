@@ -58,7 +58,7 @@ $intentionalDelta = [
     '.woocommerce .es-cart-sidebar .wc-proceed-to-checkout' => +1,
     '.woocommerce .es-cart-sidebar .wc-proceed-to-checkout a.checkout-button' => +1,
     '.woocommerce .es-cart-sidebar .wc-proceed-to-checkout a.checkout-button:hover' => +1,
-    'media (min-width: 1024px)'                              => -1,
+    'media (min-width: 1024px)'                              => 0,
     'from'                                                   => -1,
     'to'                                                     => -1,
     '.es-archive-sticky-aside'                               => -1,
@@ -206,6 +206,9 @@ $intentionalDelta = [
     '.ese-card--3__bottom-tab.is-unified-tab' => +1,
     '.ese-card--3__bottom-tab.is-unified-tab::after' => +1,
     '.ese-card--3__bottom-tab.is-unified-tab .ese-card--3__bottom-fillet' => +1,
+    'body.es-static-header-active .es-prod-hero' => +3,
+    'media (min-width: 640px)' => +1,
+    '.es-shop-hero__btn-secondary' => +1,
 ];
 
 $expectedCounts = array_count_values($original);

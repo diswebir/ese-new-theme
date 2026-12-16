@@ -120,9 +120,11 @@ $esIsCanvas = function_exists('is_page_template') && is_page_template('elementor
         <!-- Background light grids & ambient gradient blur blobs -->
         <div class="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
             <?php if (!function_exists('es_is_on') || es_is_on('ambient_blobs', true)) : ?>
-            <div class="absolute -top-36 right-[5%] h-[36rem] w-[36rem] rounded-full bg-[radial-gradient(circle,rgba(167,243,208,0.38)_0%,transparent_70%)]"></div>
-            <div class="absolute top-[32%] -left-32 h-[32rem] w-[32rem] rounded-full bg-[radial-gradient(circle,rgba(204,251,241,0.45)_0%,transparent_70%)]"></div>
-            <div class="absolute bottom-[10%] right-[18%] h-[34rem] w-[34rem] rounded-full bg-[radial-gradient(circle,rgba(220,252,231,0.5)_0%,transparent_70%)]"></div>
+            <div data-es-ambient-blobs="true" class="es-ambient-blobs-layer pointer-events-none absolute inset-0">
+                <div class="es-ambient-blob es-ambient-blob--1 absolute -top-36 right-[5%] h-[36rem] w-[36rem] rounded-full bg-[radial-gradient(circle,rgba(167,243,208,0.38)_0%,transparent_70%)]"></div>
+                <div class="es-ambient-blob es-ambient-blob--2 absolute top-[32%] -left-32 h-[32rem] w-[32rem] rounded-full bg-[radial-gradient(circle,rgba(204,251,241,0.45)_0%,transparent_70%)]"></div>
+                <div class="es-ambient-blob es-ambient-blob--3 absolute bottom-[10%] right-[18%] h-[34rem] w-[34rem] rounded-full bg-[radial-gradient(circle,rgba(220,252,231,0.5)_0%,transparent_70%)]"></div>
+            </div>
             <?php endif; ?>
             <?php if (!function_exists('es_is_on') || es_is_on('grid_overlay', true)) : ?>
             <div class="light-dot-grid absolute inset-0 opacity-60"></div>

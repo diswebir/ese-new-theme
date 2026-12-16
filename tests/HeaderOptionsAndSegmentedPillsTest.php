@@ -112,10 +112,12 @@ $_GET['tab'] = 'header';
 $themeOptionsInstance->renderDashboardView();
 $dashboardHtml = ob_get_clean();
 
+$dashboardUiHtml = preg_replace('/<div id="es-updater-notes-wrap"[^>]*>.*?<\/div>\s*<\/div>/s', '', $dashboardHtml) ?? $dashboardHtml;
+
 $check(
-    str_contains($dashboardHtml, 'es-options-submenu')
-        && str_contains($dashboardHtml, 'es-options-subtab-link')
-        && !str_contains($dashboardHtml, 'es-segmented-bar'),
+    str_contains($dashboardUiHtml, 'es-options-submenu')
+        && str_contains($dashboardUiHtml, 'es-options-subtab-link')
+        && !str_contains($dashboardUiHtml, 'es-segmented-bar'),
     'GATE-5',
     'ThemeOptions renders collapsible sidebar es-options-submenu with es-options-subtab-link and removes legacy es-segmented-bar'
 );

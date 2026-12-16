@@ -104,7 +104,9 @@ class Theme {
         $bgStyle    = function_exists('es_opt') ? (string) es_opt('header_bg_style', 'glass') : 'glass';
         $isTransparentHome = ($bgStyle === 'transparent_home' && function_exists('is_front_page') && is_front_page());
 
-        if ($stickyMode !== 'static' && !$isTransparentHome) {
+        if ($stickyMode === 'static') {
+            $classes[] = 'es-static-header-active';
+        } elseif (!$isTransparentHome) {
             $classes[] = 'es-fixed-header-active';
         }
         if (function_exists('es_is_on') && es_is_on('topbar_enable', true)) {
@@ -130,7 +132,7 @@ class Theme {
             if ($liveStyleVersion !== '') {
                 define('ERFAN_SANAT_VERSION', $liveStyleVersion);
             } else {
-                define('ERFAN_SANAT_VERSION', '2.9.0');
+                define('ERFAN_SANAT_VERSION', '2.9.1');
             }
         }
         if (!defined('ERFAN_SANAT_URI')) {

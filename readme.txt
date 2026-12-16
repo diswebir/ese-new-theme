@@ -4,7 +4,7 @@ Tags: rtl-language-support, custom-colors, custom-menu, featured-images, threade
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 2.9.0
+Stable tag: 2.9.1
 License: GNU General Public License v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,11 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 پوسته از هندلر اختصاصی AJAX (CartHandler) همراه با فیلتر woocommerce_add_to_cart_fragments استفاده می‌کند تا تغییرات سبد خرید، مودال و نشان‌ها را بدون نیاز به رفرش صفحه به‌روزرسانی کند.
 
 == Changelog ==
+
+= 2.9.1 =
+* بهبود کامل هدر، لوگو و برندینگ موبایل و دسکتاپ: حفظ نمایش عنوان و زیرعنوان شرکت در کنار لوگوی عکسی (`logo_show_text`)، افزودن تنظیمات عرض و چیدمان لوگوی موبایل (`logo_width_mobile` و `logo_align_mobile`)، اصلاح جهت فلش مسیر راهنما (`#es-breadcrumb-sep`)، اعمال وابستگی پویا در تنظیمات نوار بالایی برای حالت فهرست وردپرس (`topbar_links_source = wp_menu`) و تکمیل اتصال افکت‌های `Grid Glow` و `Ambient Glow Blobs`.
+* همسان‌سازی فاصله بالایی صفحات در حالت هدر ثابت غیرچسبان (`header_sticky_mode = static`) با حالت‌های چسبان از طریق `--es-nav-height` و اصلاح کامل حالت جستجوی خطی هدر (`header_search_mode = inline`) با فرم استاندارد GET بدون بازشدن مودال و جستجوی ایجکس.
+* پشتیبانی از تاگل‌های غیرفعال‌سازی مگامنوی محصولات و پروژه‌ها (`mega_products_enable` / `mega_projects_enable`) برای آیتم‌های `tabbed_mega` در فهرست وردپرس، بازسازی ساختاریافته و مرتب زیرمنوهای کشوی موبایل با تب‌بندی اختصاصی و رفع باگ رنگ مشکی متن تب فعال هنگام هاور، به‌همراه جلوگیری از بیرون‌زدگی دکمه استعلام قیمت هیروی فروشگاه در نمای موبایل.
 
 = 2.9.0 =
 * بازطراحی کامل رابط کاربری پنل تنظیمات قالب (`ThemeOptions.php`, `admin-options.css`, `admin-options.js`): انتقال ۸۳ زیربخش تب‌ها از نوار افقی `.es-segmented-bar` به زیرمنوهای آکاردئونی بازشونده درون سایدبار گروه‌بندی‌شده (۱۳ بخش اصلی در ۴ گروه)، افزودن مسیر راهنمای فشرده (`.es-panel-breadcrumb`) و منوی کشویی موبایل با حفظ کامل سازگاری لینک‌های قدیمی `?tab=` و `#hash`.

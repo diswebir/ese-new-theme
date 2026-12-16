@@ -837,8 +837,18 @@
 }
 
 .es-panel-breadcrumb__sep {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
     color: #94a3b8;
-    font-weight: 700;
+    line-height: 1;
+}
+
+.es-panel-breadcrumb__sep svg {
+    display: block;
+    width: 14px;
+    height: 14px;
 }
 
 .es-panel-breadcrumb__sep.is-hidden,

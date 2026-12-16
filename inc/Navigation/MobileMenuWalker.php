@@ -138,10 +138,11 @@ class MobileMenuWalker extends \Walker_Nav_Menu {
         $url      = (string) ($item->url ?? '#');
         $isActive = $this->isItemActive($item);
 
-        $layout = MenuRegistry::resolveEffectiveLayout($meta, $children);
-        if ($layout === 'taxonomy_products' && !$opts['mega_products']) {
+        $layout     = MenuRegistry::resolveEffectiveLayout($meta, $children);
+        $toggleType = MenuRegistry::resolveMegaToggleCategory($item, $layout);
+        if ($toggleType === 'products' && !$opts['mega_products']) {
             $layout = 'none';
-        } elseif ($layout === 'taxonomy_projects' && !$opts['mega_projects']) {
+        } elseif ($toggleType === 'projects' && !$opts['mega_projects']) {
             $layout = 'none';
         }
 
@@ -197,7 +198,7 @@ class MobileMenuWalker extends \Walker_Nav_Menu {
         );
 
         return sprintf(
-            '<div class="overflow-hidden rounded-xl border border-slate-200/80 bg-white">%s<div data-mobile-acc-panel="%s" class="hidden flex-col gap-2.5 border-t border-slate-100 bg-slate-50/50 p-2.5">%s</div></div>',
+            '<div class="overflow-hidden rounded-xl border border-slate-200/80 bg-white transition-colors" data-mobile-acc-item="true">%s<div data-mobile-acc-panel="%s" class="hidden flex-col gap-2.5 border-t border-slate-100 bg-slate-50/75 p-2.5">%s</div></div>',
             $btnHtml,
             esc_attr($accKey),
             $panelBody
@@ -257,36 +258,41 @@ class MobileMenuWalker extends \Walker_Nav_Menu {
         $html      = '';
 
         if ($opts['show_tabs'] && count($groups) > 1) {
-            $scopeKey  = 'mobile-item-' . $itemId;
-            $tabsHtml  = '';
+            $scopeKey   = 'mobile-item-' . $itemId;
+            $tabsHtml   = '';
             $panelsHtml = '';
+            $groupCount = count($groups);
+            $isTwoTabs  = ($groupCount === 2);
 
             foreach ($groups as $idx => $grp) {
                 $isFirst = ($idx === 0);
                 $tabCls  = $isFirst
-                    ? 'border-emerald-600 bg-emerald-700 text-white'
-                    : 'border-slate-200 bg-white text-slate-700';
+                    ? 'border-emerald-600 bg-emerald-700 text-white shadow-2xs hover:bg-emerald-800 hover:text-white'
+                    : ($isTwoTabs ? 'border-transparent bg-transparent text-slate-600 hover:text-slate-900' : 'border-slate-200/90 bg-white text-slate-700 hover:border-emerald-200 hover:text-emerald-900');
+                if (!$isTwoTabs && $isFirst && $groupCount % 2 === 1) {
+                    $tabCls .= ' col-span-2';
+                }
 
                 $tabsHtml .= sprintf(
-                    '<button type="button" data-mobile-mega-tab="%d" class="truncate rounded-lg border px-2.5 py-1.5 text-center text-[11px] font-extrabold transition-all cursor-pointer %s">%s</button>',
+                    '<button type="button" data-mobile-mega-tab="%d" class="truncate rounded-lg border px-2.5 py-2 text-center text-[11px] font-extrabold transition-all cursor-pointer %s">%s</button>',
                     $idx,
                     esc_attr($tabCls),
                     esc_html($grp['mobile_label'])
                 );
 
                 $isGrid2   = ($grp['grid_cols'] === '3' || $layout === 'taxonomy_projects');
-                $pnlVisCls = $isFirst ? ($isGrid2 ? 'grid grid-cols-2 gap-1' : 'space-y-1 block') : 'hidden';
+                $pnlVisCls = $isFirst ? ($isGrid2 ? 'grid grid-cols-2 gap-1.5' : 'space-y-1.5 block') : 'hidden';
                 $linksHtml = '';
                 foreach ($grp['links'] as $lnk) {
                     if ($isGrid2) {
                         $linksHtml .= sprintf(
-                            '<a href="%s" class="truncate rounded-lg bg-white px-2.5 py-2 text-[11px] font-bold text-slate-700 hover:text-emerald-800">%s</a>',
+                            '<a href="%s" class="truncate rounded-lg border border-slate-200/70 bg-white px-2.5 py-2 text-[11px] font-bold text-slate-700 transition-colors hover:border-emerald-200 hover:text-emerald-800">%s</a>',
                             esc_url($lnk['url']),
                             esc_html($lnk['title'])
                         );
                     } else {
                         $linksHtml .= sprintf(
-                            '<a href="%s" class="flex items-center justify-between rounded-lg bg-white px-3 py-2 text-[11.5px] font-bold text-slate-700 hover:text-emerald-800"><span class="truncate">%s</span>%s</a>',
+                            '<a href="%s" class="flex items-center justify-between rounded-xl border border-slate-200/70 bg-white px-3 py-2 text-[11.5px] font-bold text-slate-700 transition-colors hover:border-emerald-200 hover:text-emerald-800"><span class="truncate">%s</span>%s</a>',
                             esc_url($lnk['url']),
                             esc_html($lnk['title']),
                             $arrowLeft
@@ -294,27 +300,43 @@ class MobileMenuWalker extends \Walker_Nav_Menu {
                     }
                 }
 
+                $subHeaderHtml = '';
+                if (count($grp['links']) > 1 && !empty($grp['url']) && $grp['url'] !== '#') {
+                    $subHeaderHtml = sprintf(
+                        '<div class="col-span-full flex items-center justify-between px-1 pb-0.5 text-[10.5px]"><span class="font-bold text-slate-400">%s</span><a href="%s" class="font-black text-emerald-700 hover:text-emerald-800">%s ←</a></div>',
+                        esc_html($grp['title']),
+                        esc_url($grp['url']),
+                        esc_html__('مشاهده همه', 'erfansanat')
+                    );
+                }
+
                 $panelsHtml .= sprintf(
-                    '<div data-mobile-mega-panel="%d" data-mobile-panel-grid="%s" class="%s">%s</div>',
+                    '<div data-mobile-mega-panel="%d" data-mobile-panel-grid="%s" class="%s">%s%s</div>',
                     $idx,
                     $isGrid2 ? 'grid' : 'list',
                     esc_attr($pnlVisCls),
+                    $subHeaderHtml,
                     $linksHtml
                 );
             }
 
+            $tabsWrapCls = $isTwoTabs
+                ? 'grid grid-cols-2 gap-1 rounded-xl border border-slate-200/80 bg-white p-1'
+                : 'grid grid-cols-2 gap-1.5';
+
             $html .= sprintf(
-                '<div data-mobile-tabs-scope="%s" class="space-y-2.5"><div class="grid grid-cols-2 gap-1">%s</div>%s</div>',
+                '<div data-mobile-tabs-scope="%s" class="space-y-2.5"><div class="%s">%s</div>%s</div>',
                 esc_attr($scopeKey),
+                esc_attr($tabsWrapCls),
                 $tabsHtml,
                 $panelsHtml
             );
         } else {
             foreach ($groups as $grp) {
-                $html .= '<div class="space-y-1"><div class="px-1 text-[10.5px] font-black text-slate-400">' . esc_html($grp['title']) . '</div>';
+                $html .= '<div class="space-y-1.5"><div class="flex items-center justify-between px-1 pt-0.5 text-[11px] font-black text-emerald-800"><span>' . esc_html($grp['title']) . '</span></div>';
                 foreach ($grp['links'] as $lnk) {
                     $html .= sprintf(
-                        '<a href="%s" class="flex items-center justify-between rounded-lg bg-white px-3 py-2 text-[11.5px] font-bold text-slate-700 hover:text-emerald-800"><span class="truncate">%s</span>%s</a>',
+                        '<a href="%s" class="flex items-center justify-between rounded-xl border border-slate-200/70 bg-white px-3 py-2 text-[11.5px] font-bold text-slate-700 transition-colors hover:border-emerald-200 hover:text-emerald-800"><span class="truncate">%s</span>%s</a>',
                         esc_url($lnk['url']),
                         esc_html($lnk['title']),
                         $arrowLeft
@@ -348,15 +370,15 @@ class MobileMenuWalker extends \Walker_Nav_Menu {
             $cItem = $childNode['item'];
             $cMeta = $childNode['meta'];
             $icon  = ($opts['show_icons'] && ($cMeta['icon'] ?? 'none') !== 'none')
-                ? '<span class="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-700">' . MenuRegistry::renderIcon($cMeta['icon'], 'h-3.5 w-3.5') . '</span>'
+                ? '<span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-emerald-100 bg-emerald-50/80 text-emerald-700">' . MenuRegistry::renderIcon($cMeta['icon'], 'h-3.5 w-3.5') . '</span>'
                 : '';
             $sub   = $cMeta['subtitle'] !== '' ? $cMeta['subtitle'] : (string) ($cItem->description ?? '');
             $subHtml = ($opts['show_descriptions'] && $sub !== '')
-                ? '<div class="truncate text-[10px] font-medium text-slate-500">' . esc_html($sub) . '</div>'
+                ? '<span class="mt-0.5 block truncate text-[10px] font-medium text-slate-500">' . esc_html($sub) . '</span>'
                 : '';
 
             $html .= sprintf(
-                '<a href="%s" class="flex items-center justify-between gap-2 rounded-lg bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:text-emerald-800"><span class="flex min-w-0 items-center gap-2">%s<span class="min-w-0"><span class="block truncate font-extrabold text-slate-800">%s</span>%s</span></span>%s</a>',
+                '<a href="%s" class="flex items-center justify-between gap-2.5 rounded-xl border border-slate-200/70 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition-colors hover:border-emerald-200 hover:text-emerald-800"><span class="flex min-w-0 items-center gap-2.5">%s<span class="min-w-0"><span class="block truncate font-extrabold text-slate-800">%s</span>%s</span></span>%s</a>',
                 esc_url((string) ($cItem->url ?? '#')),
                 $icon,
                 esc_html((string) ($cItem->title ?? '')),
@@ -383,18 +405,18 @@ class MobileMenuWalker extends \Walker_Nav_Menu {
      * Render Compact Dropdown inside Mobile Accordion.
      */
     protected function renderCompactMobilePanel(array $node, array $opts): string {
-        $html      = '<div class="space-y-1">';
+        $html      = '<div class="space-y-1.5">';
         $arrowLeft = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left h-3.5 w-3.5 shrink-0 text-slate-300" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>';
 
         foreach ($node['children'] as $childNode) {
             $cItem = $childNode['item'];
             $cMeta = $childNode['meta'];
             $icon  = ($opts['show_icons'] && ($cMeta['icon'] ?? 'none') !== 'none')
-                ? MenuRegistry::renderIcon($cMeta['icon'], 'h-3.5 w-3.5 shrink-0 text-emerald-700')
+                ? '<span class="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-700">' . MenuRegistry::renderIcon($cMeta['icon'], 'h-3.5 w-3.5') . '</span>'
                 : '';
 
             $html .= sprintf(
-                '<a href="%s" class="flex items-center justify-between rounded-lg bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:text-emerald-800"><span class="inline-flex items-center gap-2 truncate">%s<span class="truncate">%s</span></span>%s</a>',
+                '<a href="%s" class="flex items-center justify-between rounded-xl border border-slate-200/70 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition-colors hover:border-emerald-200 hover:text-emerald-800"><span class="inline-flex items-center gap-2 truncate">%s<span class="truncate">%s</span></span>%s</a>',
                 esc_url((string) ($cItem->url ?? '#')),
                 $icon,
                 esc_html((string) ($cItem->title ?? '')),
@@ -425,11 +447,11 @@ class MobileMenuWalker extends \Walker_Nav_Menu {
 
         foreach ($node['children'] as $childNode) {
             $cItem = $childNode['item'];
-            $html .= '<div class="space-y-1"><a href="' . esc_url((string) ($cItem->url ?? '#')) . '" class="block px-1 text-[11px] font-black text-emerald-800">' . esc_html((string) ($cItem->title ?? '')) . '</a>';
+            $html .= '<div class="space-y-1.5"><a href="' . esc_url((string) ($cItem->url ?? '#')) . '" class="block border-b border-emerald-100 px-1 pb-1 text-[11px] font-black text-emerald-800">' . esc_html((string) ($cItem->title ?? '')) . '</a>';
             foreach ($childNode['children'] as $grandNode) {
                 $gItem = $grandNode['item'];
                 $html .= sprintf(
-                    '<a href="%s" class="flex items-center justify-between rounded-lg bg-white px-3 py-2 text-[11.5px] font-bold text-slate-700 hover:text-emerald-800"><span class="truncate">%s</span>%s</a>',
+                    '<a href="%s" class="flex items-center justify-between rounded-xl border border-slate-200/70 bg-white px-3 py-2 text-[11.5px] font-bold text-slate-700 transition-colors hover:border-emerald-200 hover:text-emerald-800"><span class="truncate">%s</span>%s</a>',
                     esc_url((string) ($gItem->url ?? '#')),
                     esc_html((string) ($gItem->title ?? '')),
                     $arrowLeft

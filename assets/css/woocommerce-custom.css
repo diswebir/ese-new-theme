@@ -2284,6 +2284,22 @@ input[type="number"] {
     }
 }
 
+body.es-static-header-active .es-prod-hero {
+    padding-top: max(0px, calc(6.75rem - var(--es-nav-height, 57px))) !important;
+}
+
+@media (min-width: 640px) {
+    body.es-static-header-active .es-prod-hero {
+        padding-top: max(0px, calc(7.25rem - var(--es-nav-height, 61px))) !important;
+    }
+}
+
+@media (min-width: 1024px) {
+    body.es-static-header-active .es-prod-hero {
+        padding-top: max(0px, calc(8.75rem - var(--es-nav-height, 61px))) !important;
+    }
+}
+
 .es-prod-hero__container {
     position: relative;
     z-index: 2;

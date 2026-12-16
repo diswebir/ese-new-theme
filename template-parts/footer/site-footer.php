@@ -157,10 +157,10 @@ $salesLineText = $salesPrefix !== '' ? sprintf('%s: %s', $salesPrefix, $phoneSal
     <h2 class="sr-only"><?php esc_html_e('لینک‌ها و اطلاعات تماس فوتر', 'erfansanat'); ?></h2>
     <!-- Background grid & ambient glow -->
     <?php if (!function_exists('es_is_on') || es_is_on('grid_overlay', true)) : ?>
-    <div class="pointer-events-none absolute inset-0 grid-Floor opacity-50"></div>
+    <div class="pointer-events-none absolute inset-0 light-dot-grid grid-Floor opacity-55"></div>
     <?php endif; ?>
     <?php if (!function_exists('es_is_on') || es_is_on('ambient_blobs', true)) : ?>
-    <div class="pointer-events-none absolute -top-40 right-1/3 h-80 w-80 rounded-full bg-emerald-400/10 blur-[130px]"></div>
+    <div data-es-ambient-blobs="true" class="es-ambient-blob es-ambient-blob--2 pointer-events-none absolute -top-40 right-1/3 h-80 w-80 rounded-full bg-emerald-400/15 blur-[130px]"></div>
     <?php endif; ?>
 
     <div class="relative mx-auto max-w-[1300px] px-5 pt-20 pb-10 lg:px-8">
