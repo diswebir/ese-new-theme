@@ -409,10 +409,11 @@ class FieldRenderer {
      * Render Sortable Sections list with drag handles and individual on/off switches.
      */
     public static function renderSortable(string $key, array $field, mixed $value, string $prefix = 'es_options'): void {
-        $choices = $field['choices'] ?? [];
-        $toggles = $field['toggles'] ?? [];
-        $name    = $prefix . '[' . $key . ']';
-        $id      = 'es-' . $key;
+        $choices        = $field['choices'] ?? [];
+        $toggles        = $field['toggles'] ?? [];
+        $toggleDefaults = isset($field['toggle_defaults']) && is_array($field['toggle_defaults']) ? $field['toggle_defaults'] : [];
+        $name           = $prefix . '[' . $key . ']';
+        $id             = 'es-' . $key;
 
         $order = array_filter(array_map('trim', explode(',', (string) $value)));
         foreach (array_keys($choices) as $slug) {
@@ -432,10 +433,11 @@ class FieldRenderer {
                 continue;
             }
 
-            $toggleKey = $toggles[$slug] ?? '';
-            $enabled   = true;
+            $toggleKey        = $toggles[$slug] ?? '';
+            $defaultToggleVal = array_key_exists($slug, $toggleDefaults) ? (!empty($toggleDefaults[$slug]) && (string) $toggleDefaults[$slug] !== '0') : true;
+            $enabled          = true;
             if ($toggleKey) {
-                $enabled = isset($allOptions[$toggleKey]) ? !empty($allOptions[$toggleKey]) && (string) $allOptions[$toggleKey] !== '0' : true;
+                $enabled = isset($allOptions[$toggleKey]) ? !empty($allOptions[$toggleKey]) && (string) $allOptions[$toggleKey] !== '0' : $defaultToggleVal;
             }
 
             printf(

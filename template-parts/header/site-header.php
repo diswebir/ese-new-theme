@@ -43,27 +43,34 @@ if (!is_array($topbarCustomLinks)) {
     $topbarCustomLinks = $defaultTopbarLinks;
 }
 
-// Actions & Header Buttons Configuration
-$actionsOrderRaw = function_exists('es_opt') ? es_opt('header_actions_order', 'search,account,cart,cta,phone') : 'search,account,cart,cta,phone';
-$actionsOrder    = is_array($actionsOrderRaw) ? $actionsOrderRaw : array_filter(array_map('trim', explode(',', (string) $actionsOrderRaw)));
-$showSearch      = function_exists('es_is_on') ? es_is_on('header_show_search_button', true) : true;
-$showCart        = function_exists('es_is_on') ? es_is_on('header_show_cart_button', true) : true;
-$hideEmptyCart   = function_exists('es_is_on') ? (es_is_on('header_cart_hide_empty', false) || es_is_on('header_hide_cart_when_empty', false)) : false;
-$showAccount     = function_exists('es_is_on') ? es_is_on('header_show_account_button', true) : true;
-$accountStyle    = function_exists('es_opt') ? es_opt('header_account_style', 'icon_text') : 'icon_text';
-$accountAction   = function_exists('es_opt') ? es_opt('header_account_action', 'direct_link') : 'direct_link';
-$showCta         = function_exists('es_is_on') ? es_is_on('header_show_cta_button', true) : true;
-$ctaText         = function_exists('es_opt') ? es_opt('header_cta_text', 'مشاوره و استعلام پروژه') : 'مشاوره و استعلام پروژه';
-$ctaDefaultUrl   = function_exists('es_get_page_url') ? es_get_page_url('contact') : '/contact/';
-$ctaUrl          = function_exists('es_opt') ? trim((string) es_opt('header_cta_url', '')) : '';
+// Actions & Header Buttons Configuration (Desktop vs Mobile)
+$actionsOrderRaw      = function_exists('es_opt') ? es_opt('header_actions_order', 'search,account,cart,cta,phone') : 'search,account,cart,cta,phone';
+$actionsOrder         = is_array($actionsOrderRaw) ? $actionsOrderRaw : array_filter(array_map('trim', explode(',', (string) $actionsOrderRaw)));
+$showSearch           = function_exists('es_is_on') ? es_is_on('header_show_search_button', true) : true;
+$showCart             = function_exists('es_is_on') ? es_is_on('header_show_cart_button', true) : true;
+$hideEmptyCart        = function_exists('es_is_on') ? (es_is_on('header_cart_hide_empty', false) || es_is_on('header_hide_cart_when_empty', false)) : false;
+$showAccount          = function_exists('es_is_on') ? es_is_on('header_show_account_button', true) : true;
+$accountStyle         = function_exists('es_opt') ? es_opt('header_account_style', 'icon_text') : 'icon_text';
+$accountAction        = function_exists('es_opt') ? es_opt('header_account_action', 'direct_link') : 'direct_link';
+$showCta              = function_exists('es_is_on') ? es_is_on('header_show_cta_button', true) : true;
+$ctaText              = function_exists('es_opt') ? es_opt('header_cta_text', 'مشاوره و استعلام پروژه') : 'مشاوره و استعلام پروژه';
+$ctaDefaultUrl        = function_exists('es_get_page_url') ? es_get_page_url('contact') : '/contact/';
+$ctaUrl               = function_exists('es_opt') ? trim((string) es_opt('header_cta_url', '')) : '';
 if ($ctaUrl === '' || $ctaUrl === '/contact-us/') {
     $ctaUrl = $ctaDefaultUrl;
 }
-$ctaStyle        = function_exists('es_opt') ? es_opt('header_cta_style', 'emerald_pill') : 'emerald_pill';
-$ctaBgColor      = function_exists('es_opt') ? es_opt('header_cta_bg_color', '#007337') : '#007337';
-$ctaTextColor    = function_exists('es_opt') ? es_opt('header_cta_text_color', '#ffffff') : '#ffffff';
-$ctaIconColor    = function_exists('es_opt') ? es_opt('header_cta_icon_color', '#ffffff') : '#ffffff';
-$showPhone       = function_exists('es_is_on') ? es_is_on('header_show_phone_button', true) : true;
+$ctaStyle             = function_exists('es_opt') ? es_opt('header_cta_style', 'emerald_pill') : 'emerald_pill';
+$ctaBgColor           = function_exists('es_opt') ? es_opt('header_cta_bg_color', '#007337') : '#007337';
+$ctaTextColor         = function_exists('es_opt') ? es_opt('header_cta_text_color', '#ffffff') : '#ffffff';
+$ctaIconColor         = function_exists('es_opt') ? es_opt('header_cta_icon_color', '#ffffff') : '#ffffff';
+$showPhone            = function_exists('es_is_on') ? es_is_on('header_show_phone_button', true) : true;
+$mobHeaderActionsRaw  = function_exists('es_opt') ? es_opt('header_mobile_actions_order', 'search,account,cart,cta,phone') : 'search,account,cart,cta,phone';
+$mobHeaderActions     = is_array($mobHeaderActionsRaw) ? $mobHeaderActionsRaw : array_filter(array_map('trim', explode(',', (string) $mobHeaderActionsRaw)));
+$mobHeaderShowSearch  = function_exists('es_is_on') ? es_is_on('header_mobile_show_search', true) : true;
+$mobHeaderShowAccount = function_exists('es_is_on') ? es_is_on('header_mobile_show_account', true) : true;
+$mobHeaderShowCart    = function_exists('es_is_on') ? es_is_on('header_mobile_show_cart', true) : true;
+$mobHeaderShowCta     = function_exists('es_is_on') ? es_is_on('header_mobile_show_cta', false) : false;
+$mobHeaderShowPhone   = function_exists('es_is_on') ? es_is_on('header_mobile_show_phone', false) : false;
 
 // Phone Number Dynamic Resolution
 $phoneSource     = function_exists('es_opt') ? es_opt('header_phone_source', 'sales') : 'sales';
@@ -97,12 +104,51 @@ $topbarMenuOn      = function_exists('es_is_on') ? es_is_on('menu_topbar_enable'
 $isHomePage        = function_exists('is_front_page') ? is_front_page() : false;
 
 // Mobile Drawer Configuration
-$mobHeaderType   = function_exists('es_opt') ? es_opt('mobile_drawer_header_type', 'logo_title') : 'logo_title';
-$drawerSide      = function_exists('es_opt') ? es_opt('mobile_drawer_side', 'right') : 'right';
-$mobShowSearch   = function_exists('es_is_on') ? es_is_on('mobile_menu_show_search', true) : true;
-$mobShowCall     = function_exists('es_is_on') ? es_is_on('mobile_menu_show_call_btns', true) : true;
-$mobShowSocials  = function_exists('es_is_on') ? es_is_on('mobile_menu_show_socials', true) : true;
-$mobDrawerClass  = ($drawerSide === 'left') ? 'fixed inset-y-0 left-0 z-[95] flex h-dvh max-h-dvh w-[88vw] max-w-[380px] flex-col border-r border-emerald-100 bg-white shadow-2xl' : 'fixed inset-y-0 right-0 z-[95] flex h-dvh max-h-dvh w-[88vw] max-w-[380px] flex-col border-l border-emerald-100 bg-white shadow-2xl';
+$mobHeaderType        = function_exists('es_opt') ? es_opt('mobile_drawer_header_type', 'logo_title') : 'logo_title';
+$mobCompactTitle      = function_exists('es_opt') ? trim((string) es_opt('mobile_drawer_compact_title', 'منوی ناوبری و دسترسی')) : 'منوی ناوبری و دسترسی';
+if ($mobCompactTitle === '') {
+    $mobCompactTitle = 'منوی ناوبری و دسترسی';
+}
+$drawerSide           = function_exists('es_opt') ? es_opt('mobile_drawer_side', 'right') : 'right';
+$mobShowSearch        = function_exists('es_is_on') ? es_is_on('mobile_menu_show_search', true) : true;
+$mobSearchPlaceholder = function_exists('es_opt') ? trim((string) es_opt('mobile_menu_search_placeholder', 'جستجو در محصولات و پروژه‌ها...')) : 'جستجو در محصولات و پروژه‌ها...';
+if ($mobSearchPlaceholder === '') {
+    $mobSearchPlaceholder = 'جستجو در محصولات و پروژه‌ها...';
+}
+$mobShowCartBtn       = function_exists('es_is_on') ? es_is_on('mobile_menu_show_cart_btn', true) : true;
+$mobCartBtnText       = function_exists('es_opt') ? trim((string) es_opt('mobile_menu_cart_btn_text', 'سبد خرید')) : 'سبد خرید';
+if ($mobCartBtnText === '') {
+    $mobCartBtnText = 'سبد خرید';
+}
+$mobShowAccountBtn    = function_exists('es_is_on') ? es_is_on('mobile_menu_show_account_btn', true) : true;
+$mobAccountBtnText    = function_exists('es_opt') ? trim((string) es_opt('mobile_menu_account_btn_text', 'پنل کاربری')) : 'پنل کاربری';
+if ($mobAccountBtnText === '') {
+    $mobAccountBtnText = 'پنل کاربری';
+}
+$mobShowCall          = function_exists('es_is_on') ? es_is_on('mobile_menu_show_call_btns', true) : true;
+$mobCallSource        = function_exists('es_opt') ? (string) es_opt('mobile_menu_call_source', 'factory') : 'factory';
+$mobCallLabel         = function_exists('es_opt') ? trim((string) es_opt('mobile_menu_call_label', 'تماس با کارخانه:')) : 'تماس با کارخانه:';
+if ($mobCallLabel === '') {
+    $mobCallLabel = 'تماس با کارخانه:';
+}
+$mobCallCustomUrlRaw  = function_exists('es_opt') ? trim((string) es_opt('mobile_menu_call_custom_url', '/contact/')) : '/contact/';
+$mobCustomButtonsRaw  = function_exists('es_opt') ? es_opt('mobile_menu_custom_buttons', []) : [];
+if (is_string($mobCustomButtonsRaw)) {
+    $decodedMobBtns      = json_decode($mobCustomButtonsRaw, true);
+    $mobCustomButtonsRaw = is_array($decodedMobBtns) ? $decodedMobBtns : [];
+}
+if (!is_array($mobCustomButtonsRaw)) {
+    $mobCustomButtonsRaw = [];
+}
+$mobShowSocials       = function_exists('es_is_on') ? es_is_on('mobile_menu_show_socials', true) : true;
+$mobDrawerClass       = ($drawerSide === 'left') ? 'fixed inset-y-0 left-0 z-[95] flex h-dvh max-h-dvh w-[88vw] max-w-[380px] flex-col border-r border-emerald-100 bg-white shadow-2xl' : 'fixed inset-y-0 right-0 z-[95] flex h-dvh max-h-dvh w-[88vw] max-w-[380px] flex-col border-l border-emerald-100 bg-white shadow-2xl';
+$resolveHeaderLinkUrl = static function (string $rawUrl): string {
+    $trimmed = trim($rawUrl);
+    if ($trimmed !== '' && preg_match('/^[a-z0-9_-]+$/i', $trimmed) && function_exists('es_get_page_url')) {
+        return es_get_page_url($trimmed);
+    }
+    return function_exists('es_resolve_url') ? es_resolve_url($trimmed, '#') : ($trimmed !== '' ? $trimmed : '#');
+};
 
 // Compute Topbar Classes & Theme Contrast
 $topbarThemeClass = 'border-emerald-100/70 bg-emerald-50/55 text-slate-600';
@@ -200,12 +246,7 @@ if ($topbarLinksEnable) {
             if ($rowTitle === '') {
                 continue;
             }
-            $rawUrl = trim((string) ($tbRow['url'] ?? ''));
-            if ($rawUrl !== '' && preg_match('/^[a-z0-9_-]+$/i', $rawUrl) && function_exists('es_get_page_url')) {
-                $resolvedUrl = es_get_page_url($rawUrl);
-            } else {
-                $resolvedUrl = function_exists('es_resolve_url') ? es_resolve_url($rawUrl, '#') : ($rawUrl !== '' ? $rawUrl : '#');
-            }
+            $resolvedUrl = $resolveHeaderLinkUrl((string) ($tbRow['url'] ?? ''));
             $rowHighlightRaw = strtolower(trim((string) ($tbRow['highlight'] ?? '0')));
             $rowNewTabRaw    = strtolower(trim((string) ($tbRow['new_tab'] ?? '0')));
             $topbarQuickItems[] = [
@@ -331,18 +372,62 @@ elseif ($navSource !== 'wp_menu' || $menuAutoFallback) :
 <?php endif; ?>
 </nav><div data-header-actions="true" class="contents lg:flex lg:shrink-0 lg:items-center lg:gap-2"><div data-header-utility-actions="true" class="flex shrink-0 items-center gap-1 min-[380px]:gap-1.5 sm:gap-2">
 <?php
-foreach ($actionsOrder as $actionKey) :
-    if ($actionKey === 'search' && $showSearch) :
-        $inlineScopePostType = ($searchScope === 'products') ? 'product' : (($searchScope === 'projects') ? 'projects' : '');
-        $inlineSearchValue   = function_exists('get_search_query') ? (string) get_search_query(false) : '';
+$inlineScopePostType = ($searchScope === 'products') ? 'product' : (($searchScope === 'projects') ? 'projects' : '');
+$inlineSearchValue   = function_exists('get_search_query') ? (string) get_search_query(false) : '';
+$ctaStyleClass       = 'ese-cta-emerald-gradient';
+$ctaInlineStyle      = '';
+$ctaIconStyle        = '';
+if ($ctaStyle === 'emerald_pill') {
+    $ctaStyleClass = 'ese-cta-emerald-pill';
+} elseif ($ctaStyle === 'dark') {
+    $ctaStyleClass = 'bg-slate-900 text-white shadow-sm hover:bg-slate-800 border border-slate-800';
+} elseif ($ctaStyle === 'outline') {
+    $ctaStyleClass = 'border-2 border-emerald-600 text-emerald-800 bg-transparent hover:bg-emerald-50';
+} elseif ($ctaStyle === 'custom') {
+    $ctaStyleClass  = 'border border-transparent shadow-sm hover:opacity-95';
+    $ctaInlineStyle = sprintf('background-color: %s; color: %s;', esc_attr($ctaBgColor), esc_attr($ctaTextColor));
+    $ctaIconStyle   = sprintf('color: %s;', esc_attr($ctaIconColor));
+}
+$accountLabel = $isLoggedIn ? __('حساب من', 'erfansanat') : __('ورود / ثبت‌نام', 'erfansanat');
+$accountUrl   = es_get_page_url('myaccount');
+
+$renderHeaderAction = static function (string $actionKey, string $context) use (
+    $searchMode,
+    $searchScope,
+    $searchPlaceholder,
+    $inlineScopePostType,
+    $inlineSearchValue,
+    $cartCount,
+    $hideEmptyCart,
+    $accountStyle,
+    $accountAction,
+    $accountLabel,
+    $accountUrl,
+    $isLoggedIn,
+    $ctaUrl,
+    $ctaStyle,
+    $ctaStyleClass,
+    $ctaInlineStyle,
+    $ctaIconStyle,
+    $ctaText,
+    $phoneClean,
+    $phoneHeader
+): void {
+    $isMobile = ($context === 'mobile');
+    if ($actionKey === 'search') :
         if ($searchMode === 'inline') :
+            if ($isMobile) :
+?>
+<button type="button" data-inline-mobile-search-toggle="true" data-search-mode="inline" aria-label="جستجو در محصولات و پروژه‌ها" aria-expanded="false" class="grid h-9 w-9 sm:h-10 sm:w-10 place-items-center rounded-xl border transition-all cursor-pointer border-slate-200 bg-slate-50/80 text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search pointer-events-none h-4 w-4" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></button>
+<?php
+            else :
 ?>
 <form role="search"
       method="get"
       action="<?php echo esc_url(home_url('/')); ?>"
       data-search-mode="inline"
       data-inline-search-form="true"
-      class="relative hidden sm:flex items-center h-9 sm:h-10 w-44 md:w-52 lg:w-56 focus-within:w-64 lg:focus-within:w-72 rounded-xl border border-slate-200 bg-slate-50/90 focus-within:border-emerald-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-emerald-500/15 transition-all duration-200 overflow-hidden">
+      class="relative flex items-center h-10 w-56 focus-within:w-72 rounded-xl border border-slate-200 bg-slate-50/90 focus-within:border-emerald-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-emerald-500/15 transition-all duration-200 overflow-hidden">
     <label for="es-header-inline-search" class="sr-only"><?php esc_html_e('جستجو در محصولات و پروژه‌ها', 'erfansanat'); ?></label>
     <input id="es-header-inline-search"
            type="search"
@@ -356,64 +441,96 @@ foreach ($actionsOrder as $actionKey) :
     <?php endif; ?>
     <button type="submit"
             aria-label="<?php esc_attr_e('جستجو در محصولات و پروژه‌ها', 'erfansanat'); ?>"
-            class="absolute left-1 inline-flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg text-emerald-700 hover:bg-emerald-50 transition-colors cursor-pointer">
+            class="absolute left-1 inline-flex h-8 w-8 items-center justify-center rounded-lg text-emerald-700 hover:bg-emerald-50 transition-colors cursor-pointer">
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search pointer-events-none h-4 w-4" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
     </button>
 </form>
-<button type="button" data-inline-mobile-search-toggle="true" data-search-mode="inline" aria-label="جستجو در محصولات و پروژه‌ها" aria-expanded="false" class="grid h-9 w-9 place-items-center rounded-xl border transition-all sm:hidden cursor-pointer border-slate-200 bg-slate-50/80 text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search pointer-events-none h-4 w-4" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></button>
 <?php
+            endif;
         else :
 ?>
-<button type="button" data-search-modal-open="true" data-search-mode="modal" aria-label="جستجو در محصولات و پروژه‌ها" aria-expanded="false" class="grid h-9 w-9 place-items-center rounded-xl border transition-all sm:h-10 sm:w-10 cursor-pointer border-slate-200 bg-slate-50/80 text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search pointer-events-none h-4 w-4" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></button>
+<button type="button" data-search-modal-open="true" data-search-mode="modal" aria-label="جستجو در محصولات و پروژه‌ها" aria-expanded="false" class="grid h-9 w-9 sm:h-10 sm:w-10 place-items-center rounded-xl border transition-all cursor-pointer border-slate-200 bg-slate-50/80 text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search pointer-events-none h-4 w-4" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></button>
 <?php
         endif;
-    elseif ($actionKey === 'cart' && $showCart && (! $hideEmptyCart || $cartCount > 0)) :
+    elseif ($actionKey === 'cart' && (! $hideEmptyCart || $cartCount > 0)) :
 ?>
 <button type="button" data-cart-modal-open="true" aria-label="سبد خرید و پیش‌فاکتور" class="relative inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50/70 text-emerald-900 transition-colors hover:bg-emerald-100 cursor-pointer whitespace-nowrap"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shopping-bag h-4 w-4 sm:h-4.5 sm:w-4.5 shrink-0 text-emerald-700" aria-hidden="true"><path d="M16 10a4 4 0 0 1-8 0"></path><path d="M3.103 6.034h17.794"></path><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"></path></svg><span data-header-cart-badge="true" class="absolute -top-1.5 -right-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-emerald-700 px-1 text-[10.5px] font-black text-white shadow-xs ring-2 ring-white tabular-nums"><?php echo function_exists('es_to_persian_digits') ? es_to_persian_digits($cartCount) : $cartCount; ?></span></button>
 <?php
-    elseif ($actionKey === 'account' && $showAccount) :
-        $accountClasses = 'grid h-9 w-9 place-items-center rounded-xl border border-slate-200 bg-slate-50/80 text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 sm:h-10 sm:w-10';
-        if ($accountStyle === 'icon_text') {
-            $accountClasses = 'inline-flex h-9 w-9 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50/80 text-xs font-bold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 sm:h-10 sm:w-auto sm:px-3';
-        } elseif ($accountStyle === 'capsule') {
-            $accountClasses = 'inline-flex h-9 w-9 items-center justify-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/80 text-xs font-black text-emerald-900 shadow-2xs hover:bg-emerald-100 sm:h-10 sm:w-auto sm:px-3.5';
-        }
-        $accountLabel = $isLoggedIn ? __('حساب من', 'erfansanat') : __('ورود / ثبت‌نام', 'erfansanat');
-        $accountUrl   = es_get_page_url('myaccount');
+    elseif ($actionKey === 'account') :
+        if ($isMobile) :
 ?>
-<a href="<?php echo esc_url($accountUrl); ?>" <?php if ($accountAction === 'modal_login' && ! $isLoggedIn) : ?>data-account-action="modal_login" data-auth-modal-open="true"<?php endif; ?> data-account-style="<?php echo esc_attr($accountStyle); ?>" aria-label="<?php echo esc_attr($accountLabel); ?>" title="<?php echo esc_attr($accountLabel); ?>" class="<?php echo esc_attr($accountClasses); ?> transition-all cursor-pointer whitespace-nowrap"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user h-4 w-4 sm:h-4.5 sm:w-4.5 text-emerald-700 shrink-0" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><?php if ($accountStyle !== 'icon_only') : ?><span class="hidden text-[11.5px] font-bold sm:inline"><?php echo esc_html($accountLabel); ?></span><?php endif; ?></a>
+<a href="<?php echo esc_url($accountUrl); ?>" <?php if ($accountAction === 'modal_login' && ! $isLoggedIn) : ?>data-account-action="modal_login" data-auth-modal-open="true"<?php endif; ?> aria-label="<?php echo esc_attr($accountLabel); ?>" title="<?php echo esc_attr($accountLabel); ?>" class="grid h-9 w-9 sm:h-10 sm:w-10 place-items-center rounded-xl border border-slate-200 bg-slate-50/80 text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 transition-all cursor-pointer whitespace-nowrap"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user h-4 w-4 sm:h-4.5 sm:w-4.5 text-emerald-700 shrink-0" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></a>
 <?php
-    elseif ($actionKey === 'cta' && $showCta) :
-        $ctaStyleClass = 'ese-cta-emerald-gradient';
-        $ctaInlineStyle = '';
-        $ctaIconStyle   = '';
-        if ($ctaStyle === 'emerald_pill') {
-            $ctaStyleClass = 'ese-cta-emerald-pill';
-        } elseif ($ctaStyle === 'dark') {
-            $ctaStyleClass = 'bg-slate-900 text-white shadow-sm hover:bg-slate-800 border border-slate-800';
-        } elseif ($ctaStyle === 'outline') {
-            $ctaStyleClass = 'border-2 border-emerald-600 text-emerald-800 bg-transparent hover:bg-emerald-50';
-        } elseif ($ctaStyle === 'custom') {
-            $ctaStyleClass = 'border border-transparent shadow-sm hover:opacity-95';
-            $ctaInlineStyle = sprintf('background-color: %s; color: %s;', esc_attr($ctaBgColor), esc_attr($ctaTextColor));
-            $ctaIconStyle   = sprintf('color: %s;', esc_attr($ctaIconColor));
-        }
+        else :
+            $accountClasses = 'grid h-10 w-10 place-items-center rounded-xl border border-slate-200 bg-slate-50/80 text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800';
+            if ($accountStyle === 'icon_text') {
+                $accountClasses = 'inline-flex h-10 w-auto px-3 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50/80 text-xs font-bold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800';
+            } elseif ($accountStyle === 'capsule') {
+                $accountClasses = 'inline-flex h-10 w-auto px-3.5 items-center justify-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/80 text-xs font-black text-emerald-900 shadow-2xs hover:bg-emerald-100';
+            }
 ?>
-<a href="<?php echo esc_url($ctaUrl); ?>" data-cta-style="<?php echo esc_attr($ctaStyle); ?>" <?php if (!empty($ctaInlineStyle)) : ?>style="<?php echo esc_attr($ctaInlineStyle); ?>"<?php endif; ?> class="hidden h-9 items-center justify-center gap-1.5 rounded-xl <?php echo esc_attr($ctaStyleClass); ?> px-4 text-xs font-black transition-all sm:inline-flex sm:h-10 whitespace-nowrap"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-phone-call h-3.5 w-3.5 shrink-0 text-emerald-200" <?php if (!empty($ctaIconStyle)) : ?>style="<?php echo esc_attr($ctaIconStyle); ?>"<?php endif; ?> aria-hidden="true"><path d="M13 2a9 9 0 0 1 9 9"></path><path d="M13 6a5 5 0 0 1 5 5"></path><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"></path></svg><span><?php echo esc_html($ctaText); ?></span></a>
+<a href="<?php echo esc_url($accountUrl); ?>" <?php if ($accountAction === 'modal_login' && ! $isLoggedIn) : ?>data-account-action="modal_login" data-auth-modal-open="true"<?php endif; ?> data-account-style="<?php echo esc_attr($accountStyle); ?>" aria-label="<?php echo esc_attr($accountLabel); ?>" title="<?php echo esc_attr($accountLabel); ?>" class="<?php echo esc_attr($accountClasses); ?> transition-all cursor-pointer whitespace-nowrap"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user h-4.5 w-4.5 text-emerald-700 shrink-0" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><?php if ($accountStyle !== 'icon_only') : ?><span class="text-[11.5px] font-bold"><?php echo esc_html($accountLabel); ?></span><?php endif; ?></a>
 <?php
-    elseif ($actionKey === 'phone' && $showPhone) :
+        endif;
+    elseif ($actionKey === 'cta') :
+        if ($isMobile) :
 ?>
-<a href="tel:<?php echo esc_attr($phoneClean); ?>" class="hidden h-9 items-center justify-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3 text-xs font-black text-emerald-800 transition-colors hover:bg-emerald-100 sm:inline-flex sm:h-10 whitespace-nowrap"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-phone h-3.5 w-3.5 text-emerald-700" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg><span><?php echo esc_html($phoneHeader); ?></span></a>
+<a href="<?php echo esc_url($ctaUrl); ?>" data-cta-style="<?php echo esc_attr($ctaStyle); ?>" <?php if (!empty($ctaInlineStyle)) : ?>style="<?php echo esc_attr($ctaInlineStyle); ?>"<?php endif; ?> aria-label="<?php echo esc_attr($ctaText); ?>" title="<?php echo esc_attr($ctaText); ?>" class="inline-flex h-9 sm:h-10 items-center justify-center gap-1 rounded-xl <?php echo esc_attr($ctaStyleClass); ?> px-2.5 sm:px-3 text-[11px] sm:text-xs font-black transition-all whitespace-nowrap"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-phone-call h-3.5 w-3.5 shrink-0 text-emerald-200" <?php if (!empty($ctaIconStyle)) : ?>style="<?php echo esc_attr($ctaIconStyle); ?>"<?php endif; ?> aria-hidden="true"><path d="M13 2a9 9 0 0 1 9 9"></path><path d="M13 6a5 5 0 0 1 5 5"></path><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"></path></svg><span class="hidden min-[420px]:inline"><?php echo esc_html($ctaText); ?></span></a>
 <?php
+        else :
+?>
+<a href="<?php echo esc_url($ctaUrl); ?>" data-cta-style="<?php echo esc_attr($ctaStyle); ?>" <?php if (!empty($ctaInlineStyle)) : ?>style="<?php echo esc_attr($ctaInlineStyle); ?>"<?php endif; ?> class="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl <?php echo esc_attr($ctaStyleClass); ?> px-4 text-xs font-black transition-all whitespace-nowrap"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-phone-call h-3.5 w-3.5 shrink-0 text-emerald-200" <?php if (!empty($ctaIconStyle)) : ?>style="<?php echo esc_attr($ctaIconStyle); ?>"<?php endif; ?> aria-hidden="true"><path d="M13 2a9 9 0 0 1 9 9"></path><path d="M13 6a5 5 0 0 1 5 5"></path><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"></path></svg><span><?php echo esc_html($ctaText); ?></span></a>
+<?php
+        endif;
+    elseif ($actionKey === 'phone') :
+        if ($isMobile) :
+?>
+<a href="tel:<?php echo esc_attr($phoneClean); ?>" aria-label="<?php echo esc_attr($phoneHeader); ?>" title="<?php echo esc_attr($phoneHeader); ?>" class="inline-flex h-9 sm:h-10 items-center justify-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-2.5 sm:px-3 text-[11px] sm:text-xs font-black text-emerald-800 transition-colors hover:bg-emerald-100 whitespace-nowrap"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-phone h-3.5 w-3.5 text-emerald-700" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg><span class="hidden sm:inline"><?php echo esc_html($phoneHeader); ?></span></a>
+<?php
+        else :
+?>
+<a href="tel:<?php echo esc_attr($phoneClean); ?>" class="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3 text-xs font-black text-emerald-800 transition-colors hover:bg-emerald-100 whitespace-nowrap"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-phone h-3.5 w-3.5 text-emerald-700" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg><span><?php echo esc_html($phoneHeader); ?></span></a>
+<?php
+        endif;
+    endif;
+};
+
+$desktopVisibility = [
+    'search'  => $showSearch,
+    'cart'    => $showCart,
+    'account' => $showAccount,
+    'cta'     => $showCta,
+    'phone'   => $showPhone,
+];
+$mobileVisibility = [
+    'search'  => $mobHeaderShowSearch,
+    'cart'    => $mobHeaderShowCart,
+    'account' => $mobHeaderShowAccount,
+    'cta'     => $mobHeaderShowCta,
+    'phone'   => $mobHeaderShowPhone,
+];
+?>
+<div data-desktop-header-actions="true" class="hidden lg:flex lg:items-center lg:gap-2">
+<?php
+foreach ($actionsOrder as $actionKey) :
+    if (!empty($desktopVisibility[$actionKey])) :
+        $renderHeaderAction($actionKey, 'desktop');
     endif;
 endforeach;
 ?>
-<button type="button" data-mobile-toggle="true" class="inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/80 text-xs font-extrabold text-emerald-900 shadow-2xs transition-colors hover:bg-emerald-100 min-[400px]:w-auto min-[400px]:px-2.5 sm:h-10 sm:px-3 lg:hidden cursor-pointer" aria-label="باز کردن منوی موبایل" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu h-4.5 w-4.5 text-emerald-700 sm:h-5 sm:w-5" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg><span class="hidden text-[11.5px] font-black min-[400px]:inline sm:text-[12px]">منو</span></button></div></div></div>
-<?php if ($searchMode === 'inline') :
-    $inlineScopePostType = ($searchScope === 'products') ? 'product' : (($searchScope === 'projects') ? 'projects' : '');
-    $inlineSearchValue   = function_exists('get_search_query') ? (string) get_search_query(false) : '';
+</div>
+<div data-mobile-header-actions="true" class="flex items-center gap-1 min-[380px]:gap-1.5 sm:gap-2 lg:hidden">
+<?php
+foreach ($mobHeaderActions as $mobActionKey) :
+    if (!empty($mobileVisibility[$mobActionKey])) :
+        $renderHeaderAction($mobActionKey, 'mobile');
+    endif;
+endforeach;
 ?>
-<div data-inline-mobile-search-bar="true" class="hidden sm:hidden border-t border-slate-100 bg-white/95 px-3 py-2">
+</div>
+<button type="button" data-mobile-toggle="true" class="inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/80 text-xs font-extrabold text-emerald-900 shadow-2xs transition-colors hover:bg-emerald-100 min-[400px]:w-auto min-[400px]:px-2.5 sm:h-10 sm:px-3 lg:hidden cursor-pointer" aria-label="باز کردن منوی موبایل" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu h-4.5 w-4.5 text-emerald-700 sm:h-5 sm:w-5" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg><span class="hidden text-[11.5px] font-black min-[400px]:inline sm:text-[12px]">منو</span></button></div></div></div>
+<?php if ($searchMode === 'inline') : ?>
+<div data-inline-mobile-search-bar="true" class="hidden lg:hidden border-t border-slate-100 bg-white/95 px-3 py-2">
     <form role="search" method="get" action="<?php echo esc_url(home_url('/')); ?>" class="relative flex items-center rounded-xl border border-emerald-200 bg-slate-50 focus-within:border-emerald-500 focus-within:bg-white overflow-hidden">
         <label for="es-header-mobile-inline-search" class="sr-only"><?php esc_html_e('جستجو در سایت', 'erfansanat'); ?></label>
         <input id="es-header-mobile-inline-search"
@@ -536,7 +653,7 @@ endforeach;
 <?php if ($mobHeaderType === 'compact') : ?>
     <div class="flex min-w-0 flex-1 items-center gap-2">
         <div class="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-emerald-200 bg-emerald-50 text-xs font-black text-emerald-800"><?php echo esc_html(function_exists('es_opt') ? es_opt('logo_text', 'ESE') : 'ESE'); ?></div>
-        <span class="truncate text-xs font-black text-slate-800"><?php esc_html_e('منوی ناوبری و دسترسی', 'erfansanat'); ?></span>
+        <span class="truncate text-xs font-black text-slate-800"><?php echo esc_html($mobCompactTitle); ?></span>
     </div>
 <?php else : ?>
     <a href="<?php echo esc_url(home_url('/')); ?>" class="flex min-w-0 flex-1 items-center gap-2.5">
@@ -562,8 +679,8 @@ endforeach;
         $inlineSearchValue   = function_exists('get_search_query') ? (string) get_search_query(false) : '';
     ?>
     <form role="search" method="get" action="<?php echo esc_url(home_url('/')); ?>" data-mobile-inline-search="true" class="relative flex w-full items-center rounded-xl border border-slate-200 bg-slate-50 focus-within:border-emerald-500 focus-within:bg-white overflow-hidden">
-        <label for="es-drawer-inline-search" class="sr-only"><?php esc_html_e('جستجو در محصولات و پروژه‌ها...', 'erfansanat'); ?></label>
-        <input id="es-drawer-inline-search" type="search" name="s" value="<?php echo esc_attr($inlineSearchValue); ?>" placeholder="<?php echo esc_attr($searchPlaceholder); ?>" class="w-full min-w-0 appearance-none border-0 bg-transparent pr-3.5 pl-10 py-2.5 text-xs font-bold text-slate-700 placeholder:text-slate-400 outline-none focus:ring-0" autocomplete="off" />
+        <label for="es-drawer-inline-search" class="sr-only"><?php echo esc_html($mobSearchPlaceholder); ?></label>
+        <input id="es-drawer-inline-search" type="search" name="s" value="<?php echo esc_attr($inlineSearchValue); ?>" placeholder="<?php echo esc_attr($mobSearchPlaceholder); ?>" class="w-full min-w-0 appearance-none border-0 bg-transparent pr-3.5 pl-10 py-2.5 text-xs font-bold text-slate-700 placeholder:text-slate-400 outline-none focus:ring-0" autocomplete="off" />
         <?php if ($inlineScopePostType !== '') : ?>
             <input type="hidden" name="post_type" value="<?php echo esc_attr($inlineScopePostType); ?>" />
         <?php endif; ?>
@@ -572,7 +689,7 @@ endforeach;
         </button>
     </form>
     <?php else : ?>
-    <button type="button" data-search-modal-open="true" class="flex w-full items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-600 hover:border-emerald-300 cursor-pointer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search pointer-events-none h-4 w-4 text-emerald-600" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>جستجو در محصولات و پروژه‌ها...</span></button>
+    <button type="button" data-search-modal-open="true" class="flex w-full items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-600 hover:border-emerald-300 cursor-pointer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search pointer-events-none h-4 w-4 text-emerald-600" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span><?php echo esc_html($mobSearchPlaceholder); ?></span></button>
     <?php endif; ?>
 </div>
 <?php endif; ?><div class="flex-1 space-y-2.5 overflow-y-auto overscroll-contain px-3.5 py-3.5" data-mobile-accordion-mode="<?php echo esc_attr($mobAccordionMode); ?>" data-mobile-show-tabs="<?php echo $mobShowTabs ? '1' : '0'; ?>" data-mobile-show-parent-cta="<?php echo $mobShowParentCta ? '1' : '0'; ?>">
@@ -588,21 +705,72 @@ if ($navSource === 'wp_menu' && $mobNavSource === 'separate_mobile' && has_nav_m
 else :
 ?>
 <div data-mobile-nav-mirror="true" class="space-y-2.5"></div>
-<?php endif; ?></div><div class="shrink-0 space-y-2 border-t border-slate-100 bg-slate-50 p-3.5"><div class="grid grid-cols-2 gap-2"><button type="button" data-cart-modal-open="true" class="flex items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-white py-2.5 text-xs font-black text-emerald-900 shadow-2xs cursor-pointer whitespace-nowrap"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shopping-bag h-4 w-4 text-emerald-700" aria-hidden="true"><path d="M16 10a4 4 0 0 1-8 0"></path><path d="M3.103 6.034h17.794"></path><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"></path></svg><span>سبد خرید</span></button><a href="<?php echo esc_url(es_get_page_url('myaccount')); ?>" <?php if ($accountAction === 'modal_login' && ! $isLoggedIn) : ?>data-account-action="modal_login" data-auth-modal-open="true"<?php endif; ?> class="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-black text-slate-800 shadow-2xs whitespace-nowrap"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user h-4 w-4 text-emerald-700" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span>پنل کاربری</span></a></div><?php
+<?php endif; ?></div><?php
+$mobCustomButtons = [];
+foreach ($mobCustomButtonsRaw as $mcRow) {
+    if (!is_array($mcRow)) {
+        continue;
+    }
+    $mcEnabledRaw = strtolower(trim((string) ($mcRow['enabled'] ?? '1')));
+    if (in_array($mcEnabledRaw, ['0', 'false', 'off', 'no'], true)) {
+        continue;
+    }
+    $mcTitle = trim((string) ($mcRow['title'] ?? ''));
+    if ($mcTitle === '') {
+        continue;
+    }
+    $mcStyle = (string) ($mcRow['style'] ?? 'outline');
+    if (!in_array($mcStyle, ['outline', 'emerald_soft', 'emerald_solid'], true)) {
+        $mcStyle = 'outline';
+    }
+    $mcNewTabRaw = strtolower(trim((string) ($mcRow['new_tab'] ?? '0')));
+    $mobCustomButtons[] = [
+        'title'   => $mcTitle,
+        'url'     => $resolveHeaderLinkUrl((string) ($mcRow['url'] ?? '')),
+        'style'   => $mcStyle,
+        'new_tab' => !in_array($mcNewTabRaw, ['', '0', 'false', 'off', 'no'], true),
+    ];
+}
+$tg = ($mobShowSocials && function_exists('es_opt')) ? es_opt('social_telegram', 'https://t.me/erfansanat') : '';
+$ig = ($mobShowSocials && function_exists('es_opt')) ? es_opt('social_instagram', 'https://instagram.com/erfansanat') : '';
+$ap = ($mobShowSocials && function_exists('es_opt')) ? es_opt('social_aparat', 'https://aparat.com/erfansanat') : '';
+$hasDrawerSocials = $mobShowSocials && (!empty($tg) || !empty($ig) || !empty($ap));
+if ($mobShowCartBtn || $mobShowAccountBtn || !empty($mobCustomButtons) || $mobShowCall || $hasDrawerSocials) :
+?><div data-mobile-drawer-footer="true" class="shrink-0 space-y-2 border-t border-slate-100 bg-slate-50 p-3.5"><?php
+if ($mobShowCartBtn || $mobShowAccountBtn) :
+    $mobQuickColsCls = ($mobShowCartBtn && $mobShowAccountBtn) ? 'grid-cols-2' : 'grid-cols-1';
+?><div data-mobile-drawer-quick-actions="true" class="grid <?php echo esc_attr($mobQuickColsCls); ?> gap-2"><?php if ($mobShowCartBtn) : ?><button type="button" data-cart-modal-open="true" data-mobile-drawer-cart="true" class="flex items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-white py-2.5 text-xs font-black text-emerald-900 shadow-2xs cursor-pointer whitespace-nowrap"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shopping-bag h-4 w-4 text-emerald-700" aria-hidden="true"><path d="M16 10a4 4 0 0 1-8 0"></path><path d="M3.103 6.034h17.794"></path><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"></path></svg><span><?php echo esc_html($mobCartBtnText); ?></span></button><?php endif; ?><?php if ($mobShowAccountBtn) : ?><a href="<?php echo esc_url(es_get_page_url('myaccount')); ?>" data-mobile-drawer-account="true" <?php if ($accountAction === 'modal_login' && ! $isLoggedIn) : ?>data-account-action="modal_login" data-auth-modal-open="true"<?php endif; ?> class="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-black text-slate-800 shadow-2xs whitespace-nowrap"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user h-4 w-4 text-emerald-700" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span><?php echo esc_html($mobAccountBtnText); ?></span></a><?php endif; ?></div><?php
+endif;
+if (!empty($mobCustomButtons)) :
+?><div data-mobile-drawer-custom-buttons="true" class="space-y-1.5"><?php
+    foreach ($mobCustomButtons as $mcBtn) :
+        $mcBtnCls = match ($mcBtn['style']) {
+            'emerald_solid' => 'bg-emerald-700 text-white border-emerald-700 hover:bg-emerald-800',
+            'emerald_soft'  => 'border-emerald-200 bg-emerald-50/90 text-emerald-900 hover:bg-emerald-100',
+            default         => 'border-slate-200 bg-white text-slate-800 hover:border-emerald-300 hover:text-emerald-900',
+        };
+        $mcTarget = $mcBtn['new_tab'] ? ' target="_blank" rel="noopener noreferrer"' : '';
+        ?><a href="<?php echo esc_url($mcBtn['url']); ?>" class="flex w-full items-center justify-center gap-1.5 rounded-xl border py-2.5 px-3 text-xs font-black shadow-2xs transition-colors <?php echo esc_attr($mcBtnCls); ?>"<?php echo $mcTarget; ?>><span><?php echo esc_html($mcBtn['title']); ?></span></a><?php
+    endforeach;
+?></div><?php
+endif;
 if ($mobShowCall) :
-    $factoryPhone = function_exists('es_opt') ? es_opt('phone_factory', '۰۳۱ - ۹۱۰۹۱۰۱۱') : '۰۳۱ - ۹۱۰۹۱۰۱۱';
-    $factoryPhoneClean = function_exists('es_clean_phone') ? es_clean_phone($factoryPhone) : '03191091011';
+    if ($mobCallSource === 'custom_link') :
+        $mobCallHref = $resolveHeaderLinkUrl($mobCallCustomUrlRaw !== '' ? $mobCallCustomUrlRaw : '/contact/');
 ?>
-<a href="tel:<?php echo esc_attr($factoryPhoneClean); ?>" class="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 py-2.5 text-xs font-black text-white shadow-sm"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-phone-call h-4 w-4" aria-hidden="true"><path d="M13 2a9 9 0 0 1 9 9"></path><path d="M13 6a5 5 0 0 1 5 5"></path><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"></path></svg><span>تماس با کارخانه: <?php echo esc_html($factoryPhone); ?></span></a>
-<?php endif; ?>
+<a href="<?php echo esc_url($mobCallHref); ?>" data-mobile-drawer-call="true" class="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 py-2.5 text-xs font-black text-white shadow-sm hover:bg-emerald-800"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left h-4 w-4" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg><span><?php echo esc_html($mobCallLabel); ?></span></a>
 <?php
-if ($mobShowSocials) :
-    $tg = function_exists('es_opt') ? es_opt('social_telegram', 'https://t.me/erfansanat') : '';
-    $ig = function_exists('es_opt') ? es_opt('social_instagram', 'https://instagram.com/erfansanat') : '';
-    $ap = function_exists('es_opt') ? es_opt('social_aparat', 'https://aparat.com/erfansanat') : '';
-    if (!empty($tg) || !empty($ig) || !empty($ap)) :
+    else :
+        $mobCallPhone      = ($mobCallSource === 'sales') ? $phoneSales : $phoneFactory;
+        $mobCallPhoneClean = function_exists('es_clean_phone') ? es_clean_phone($mobCallPhone) : preg_replace('/[^\d+]/', '', $mobCallPhone);
 ?>
-<div class="flex items-center justify-center gap-2.5 pt-2 border-t border-slate-100">
+<a href="tel:<?php echo esc_attr($mobCallPhoneClean); ?>" data-mobile-drawer-call="true" class="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 py-2.5 text-xs font-black text-white shadow-sm hover:bg-emerald-800"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-phone-call h-4 w-4" aria-hidden="true"><path d="M13 2a9 9 0 0 1 9 9"></path><path d="M13 6a5 5 0 0 1 5 5"></path><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"></path></svg><span><?php echo esc_html(trim($mobCallLabel . ' ' . $mobCallPhone)); ?></span></a>
+<?php
+    endif;
+endif;
+if ($hasDrawerSocials) :
+?>
+<div data-mobile-drawer-socials="true" class="flex items-center justify-center gap-2.5 pt-2 border-t border-slate-100">
     <?php if (!empty($tg)) : ?>
         <a href="<?php echo esc_url($tg); ?>" target="_blank" rel="noopener noreferrer" class="grid h-8 w-8 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 transition-colors" title="تلگرام">
             <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 0 0-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.52 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg>
@@ -619,8 +787,9 @@ if ($mobShowSocials) :
         </a>
     <?php endif; ?>
 </div>
-<?php endif; endif; ?>
-</div></aside></div>
+<?php
+endif;
+?></div><?php endif; ?></aside></div>
 
 <?php get_template_part('template-parts/header/cart-modal'); ?>
 <?php

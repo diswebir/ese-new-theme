@@ -108,9 +108,10 @@ sb_assert(
 // ---------------------------------------------------------------------------
 $siteHeaderSrc = (string) file_get_contents($themeDir . '/template-parts/header/site-header.php');
 $initPos       = strpos($siteHeaderSrc, '$isLoggedIn = is_user_logged_in();');
-$accountCond   = strpos($siteHeaderSrc, "\$actionKey === 'account' && \$showAccount");
+$accountCond   = strpos($siteHeaderSrc, "\$actionKey === 'account'");
+$accountUsePos = strpos($siteHeaderSrc, 'data-auth-modal-open');
 sb_assert(
-    $initPos !== false && $accountCond !== false && $initPos < $accountCond,
+    $initPos !== false && $accountCond !== false && $accountUsePos !== false && $initPos < $accountCond && $initPos < $accountUsePos,
     'TPL-01: $isLoggedIn is initialized before the account action branch in site-header.php'
 );
 

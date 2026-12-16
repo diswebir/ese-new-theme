@@ -82,17 +82,17 @@ $expectedOptions = [
     'topbar_enable', 'topbar_theme', 'topbar_badge', 'topbar_text', 'topbar_link_text', 'topbar_link_url', 'topbar_mobile_enable',
     // Subpanel: layout (5)
     'header_sticky_mode', 'header_container_width', 'header_density', 'header_bg_style', 'header_border_shadow',
-    // Subpanel: actions (14)
-    'header_actions_order', 'header_account_style', 'header_account_action', 'header_cart_hide_empty', 'header_cta_text', 'header_cta_url', 'header_cta_style', 'header_cta_bg_color', 'header_cta_text_color', 'header_cta_icon_color', 'header_show_phone_button', 'header_phone_source', 'phone_sales', 'phone_factory',
+    // Subpanel: actions (15)
+    'header_actions_order', 'header_mobile_actions_order', 'header_account_style', 'header_account_action', 'header_cart_hide_empty', 'header_cta_text', 'header_cta_url', 'header_cta_style', 'header_cta_bg_color', 'header_cta_text_color', 'header_cta_icon_color', 'header_show_phone_button', 'header_phone_source', 'phone_sales', 'phone_factory',
     // Subpanel: search (6)
     'header_search_mode', 'search_placeholder', 'header_search_scope', 'search_popular_tags_enable', 'search_popular_title', 'search_popular_tags',
     // Subpanel: mega (4)
     'header_nav_source', 'nav_badge_text', 'mega_products_enable', 'mega_projects_enable',
-    // Subpanel: mobile (5)
-    'mobile_drawer_header_type', 'mobile_drawer_side', 'mobile_menu_show_search', 'mobile_menu_show_call_btns', 'mobile_menu_show_socials',
+    // Subpanel: mobile (15)
+    'mobile_drawer_header_type', 'mobile_drawer_side', 'mobile_drawer_compact_title', 'mobile_menu_show_search', 'mobile_menu_search_placeholder', 'mobile_menu_show_cart_btn', 'mobile_menu_cart_btn_text', 'mobile_menu_show_account_btn', 'mobile_menu_account_btn_text', 'mobile_menu_show_call_btns', 'mobile_menu_call_source', 'mobile_menu_call_label', 'mobile_menu_call_custom_url', 'mobile_menu_custom_buttons', 'mobile_menu_show_socials',
 ];
 
-assertCondition(count($expectedOptions) === 41, 'GATE-SCH-04', 'Total expected options list equals exactly 41');
+assertCondition(count($expectedOptions) === 52, 'GATE-SCH-04', 'Total expected options list equals exactly 52');
 
 $allSchemaFields = [];
 foreach ($headerPanels as $panel) {
@@ -305,6 +305,37 @@ assertCondition(str_contains($htmlPhoneFactory, '۰۳۱ - ۹۱۰۹۱۰۱۱'), 'G
 $htmlPhoneOff = renderHeaderWithMock(['header_show_phone_button' => 0]);
 assertCondition(!str_contains($htmlPhoneOff, 'href="tel:09137976915"'), 'GATE-ACT-16', 'header_show_phone_button=0 hides desktop phone button');
 
+// 8. Independent mobile header action icons & order (e.g., hide account in mobile header while keeping it on desktop)
+$htmlMobHeaderCustom = renderHeaderWithMock([
+    'header_show_account_button'  => 1,
+    'header_mobile_actions_order' => 'cart,phone,search,cta,account',
+    'header_mobile_show_account'  => 0,
+    'header_mobile_show_cart'     => 1,
+    'header_mobile_show_search'   => 1,
+    'header_mobile_show_phone'    => 1,
+    'header_mobile_show_cta'      => 0,
+]);
+$deskStartPos = strpos($htmlMobHeaderCustom, 'data-desktop-header-actions="true"');
+$mobStartPos  = strpos($htmlMobHeaderCustom, 'data-mobile-header-actions="true"');
+$mobEndPos    = strpos($htmlMobHeaderCustom, 'data-mobile-toggle="true"');
+$deskBlock    = ($deskStartPos !== false && $mobStartPos !== false) ? substr($htmlMobHeaderCustom, $deskStartPos, $mobStartPos - $deskStartPos) : '';
+$mobBlock     = ($mobStartPos !== false && $mobEndPos !== false) ? substr($htmlMobHeaderCustom, $mobStartPos, $mobEndPos - $mobStartPos) : '';
+$mobCartPos   = strpos($mobBlock, 'data-cart-modal-open="true"');
+$mobPhonePos  = strpos($mobBlock, 'tel:09137976915');
+$mobSearchPos = strpos($mobBlock, 'data-inline-mobile-search-toggle="true"');
+assertCondition(
+    str_contains($deskBlock, 'lucide-user')
+    && !str_contains($mobBlock, 'lucide-user')
+    && $mobCartPos !== false
+    && $mobPhonePos !== false
+    && $mobSearchPos !== false
+    && $mobCartPos < $mobPhonePos
+    && $mobPhonePos < $mobSearchPos
+    && !str_contains($mobBlock, 'data-cta-style='),
+    'GATE-ACT-17',
+    'Mobile header actions independently hide account icon, show mobile phone, and reorder mobile buttons separately from desktop'
+);
+
 
 // ─────────────────────────────────────────────────────────────
 // SECTION 5: SUBPANEL 4 - SEARCH ENGINE (6 OPTIONS)
@@ -514,6 +545,59 @@ assertCondition(str_contains($htmlMobSocialsOn, 't.me/erfansanat_lighting') && s
 
 $htmlMobSocialsOff = renderHeaderWithMock(['mobile_menu_show_socials' => 0]);
 assertCondition(!str_contains($htmlMobSocialsOff, 't.me/erfansanat'), 'GATE-MOB-10', 'mobile_menu_show_socials=0 hides social links in mobile drawer');
+
+// 6. Editable compact header title & drawer search placeholder
+$htmlMobDrawerCustomText = renderHeaderWithMock([
+    'mobile_drawer_header_type'      => 'compact',
+    'mobile_drawer_compact_title'    => 'دسترسی سریع کارخانه',
+    'mobile_menu_show_search'        => 1,
+    'mobile_menu_search_placeholder' => 'نام محصول یا کد فنی...',
+    'header_search_mode'             => 'modal',
+]);
+assertCondition(
+    str_contains($htmlMobDrawerCustomText, 'دسترسی سریع کارخانه')
+    && str_contains($htmlMobDrawerCustomText, 'نام محصول یا کد فنی...'),
+    'GATE-MOB-11',
+    'mobile_drawer_compact_title and mobile_menu_search_placeholder customize drawer header and search text'
+);
+
+// 7. Drawer quick buttons visibility, labels & single-button grid adaptation
+$htmlMobQuickCustom = renderHeaderWithMock([
+    'mobile_menu_show_cart_btn'    => 0,
+    'mobile_menu_show_account_btn' => 1,
+    'mobile_menu_account_btn_text' => 'ورود مشتریان',
+]);
+assertCondition(
+    !str_contains($htmlMobQuickCustom, 'data-mobile-drawer-cart="true"')
+    && str_contains($htmlMobQuickCustom, 'data-mobile-drawer-account="true"')
+    && str_contains($htmlMobQuickCustom, 'ورود مشتریان')
+    && str_contains($htmlMobQuickCustom, 'data-mobile-drawer-quick-actions="true" class="grid grid-cols-1 gap-2"'),
+    'GATE-MOB-12',
+    'Drawer quick buttons can toggle cart/account independently with custom labels and single-column layout'
+);
+
+// 8. Drawer custom footer buttons repeater & primary CTA source/custom link
+$htmlMobFooterCustom = renderHeaderWithMock([
+    'mobile_menu_show_call_btns'  => 1,
+    'mobile_menu_call_source'     => 'custom_link',
+    'mobile_menu_call_label'      => 'ثبت سفارش پروژه',
+    'mobile_menu_call_custom_url' => '/project-request/',
+    'mobile_menu_custom_buttons'  => [
+        ['enabled' => 1, 'title' => 'دانلود کاتالوگ PDF', 'url' => '/catalog/', 'style' => 'emerald_soft', 'new_tab' => 1],
+        ['enabled' => 0, 'title' => 'دکمه مخفی', 'url' => '/hidden/', 'style' => 'outline', 'new_tab' => 0],
+    ],
+]);
+assertCondition(
+    str_contains($htmlMobFooterCustom, 'ثبت سفارش پروژه')
+    && str_contains($htmlMobFooterCustom, '/project-request/')
+    && str_contains($htmlMobFooterCustom, 'data-mobile-drawer-custom-buttons="true"')
+    && str_contains($htmlMobFooterCustom, 'دانلود کاتالوگ PDF')
+    && str_contains($htmlMobFooterCustom, '/catalog/')
+    && str_contains($htmlMobFooterCustom, 'target="_blank"')
+    && !str_contains($htmlMobFooterCustom, 'دکمه مخفی'),
+    'GATE-MOB-13',
+    'Mobile drawer call button supports custom link/label and mobile_menu_custom_buttons renders enabled custom buttons'
+);
 
 
 // ─────────────────────────────────────────────────────────────

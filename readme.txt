@@ -4,7 +4,7 @@ Tags: rtl-language-support, custom-colors, custom-menu, featured-images, threade
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 2.9.1
+Stable tag: 2.9.2
 License: GNU General Public License v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,10 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 پوسته از هندلر اختصاصی AJAX (CartHandler) همراه با فیلتر woocommerce_add_to_cart_fragments استفاده می‌کند تا تغییرات سبد خرید، مودال و نشان‌ها را بدون نیاز به رفرش صفحه به‌روزرسانی کند.
 
 == Changelog ==
+
+= 2.9.2 =
+* مدیریت مستقل آیکون‌ها و دکمه‌های هدر در نمای موبایل (`OptionsSchema.php`, `FieldRenderer.php`, `site-header.php`): افزودن کنترل سورتیبل `header_mobile_actions_order` با کلیدهای مجزای موبایل (`header_mobile_show_search`، `header_mobile_show_account`، `header_mobile_show_cart`، `header_mobile_show_cta`، `header_mobile_show_phone`) و پشتیبانی از `toggle_defaults` برای حذف یا جابه‌جایی آیکون‌هایی مانند حساب کاربری در هدر موبایل بدون تغییر در نمای دسکتاپ.
+* سفارشی‌سازی کامل دکمه‌ها و المان‌های منوی کشویی موبایل (`site-header.php`, `OptionsSchema.php`): افزودن قابلیت ویرایش عنوان حالت فشرده (`mobile_drawer_compact_title`)، متن راهنمای جستجوی سایدبار (`mobile_menu_search_placeholder`)، نمایش و ویرایش متن دکمه‌های سبد خرید و پنل کاربری فوتر (`mobile_menu_show_cart_btn`, `mobile_menu_cart_btn_text`, `mobile_menu_show_account_btn`, `mobile_menu_account_btn_text`)، انتخاب منبع و لینک دکمه اصلی تماس/اقدام (`mobile_menu_call_source`, `mobile_menu_call_label`, `mobile_menu_call_custom_url`) و ریپیتر دکمه‌های سفارشی فوتر (`mobile_menu_custom_buttons`).
 
 = 2.9.1 =
 * بهبود کامل هدر، لوگو و برندینگ موبایل و دسکتاپ: حفظ نمایش عنوان و زیرعنوان شرکت در کنار لوگوی عکسی (`logo_show_text`)، افزودن تنظیمات عرض و چیدمان لوگوی موبایل (`logo_width_mobile` و `logo_align_mobile`)، اصلاح جهت فلش مسیر راهنما (`#es-breadcrumb-sep`)، اعمال وابستگی پویا در تنظیمات نوار بالایی برای حالت فهرست وردپرس (`topbar_links_source = wp_menu`) و تکمیل اتصال افکت‌های `Grid Glow` و `Ambient Glow Blobs`.

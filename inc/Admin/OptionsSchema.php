@@ -800,8 +800,8 @@ class OptionsSchema {
                         'fields' => [
                             'header_actions_order'     => [
                                 'type'    => 'sortable',
-                                'label'   => self::t('ترتیب و چیدمان دکمه‌های تعاملی هدر'),
-                                'desc'    => self::t('با جابه‌جایی ردیف‌ها، ترتیب قرارگیری دکمه‌های سمت چپ هدر را تغییر دهید.'),
+                                'label'   => self::t('ترتیب و نمایش دکمه‌های تعاملی هدر (دسکتاپ)'),
+                                'desc'    => self::t('با جابه‌جایی ردیف‌ها و کلیدهای کنار آن، ترتیب و نمایش دکمه‌های هدر را در نمای دسکتاپ تنظیم کنید.'),
                                 'default' => 'search,account,cart,cta,phone',
                                 'toggles' => [
                                     'search'  => 'header_show_search_button',
@@ -815,6 +815,30 @@ class OptionsSchema {
                                     'cart'    => self::t('🛒 آیکون سبد خرید و نشانگر اقلام'),
                                     'cta'     => self::t('📞 دکمه مشاوره مهندسی و استعلام'),
                                     'phone'   => self::t('☎ دکمه تماس مستقیم تلفنی'),
+                                ],
+                            ],
+                            'header_mobile_actions_order' => [
+                                'type'            => 'sortable',
+                                'label'           => self::t('ترتیب و نمایش آیکون‌ها و دکمه‌های هدر در نمای موبایل'),
+                                'desc'            => self::t('به‌صورت کاملاً مستقل از دسکتاپ مشخص کنید کدام آیکون‌ها در نوار بالای هدر گوشی و تبلت نمایش داده شوند (مثلاً حذف آیکون حساب کاربری از هدر موبایل).'),
+                                'default'         => 'search,account,cart,cta,phone',
+                                'toggles'         => [
+                                    'search'  => 'header_mobile_show_search',
+                                    'account' => 'header_mobile_show_account',
+                                    'cart'    => 'header_mobile_show_cart',
+                                    'cta'     => 'header_mobile_show_cta',
+                                    'phone'   => 'header_mobile_show_phone',
+                                ],
+                                'toggle_defaults' => [
+                                    'cta'   => 0,
+                                    'phone' => 0,
+                                ],
+                                'choices'         => [
+                                    'search'  => self::t('🔍 آیکون جستجو در هدر موبایل'),
+                                    'account' => self::t('👤 آیکون ورود و حساب کاربری در هدر موبایل'),
+                                    'cart'    => self::t('🛒 آیکون سبد خرید در هدر موبایل'),
+                                    'cta'     => self::t('📞 دکمه استعلام و مشاوره در هدر موبایل'),
+                                    'phone'   => self::t('☎ آیکون تماس سریع تلفنی در هدر موبایل'),
                                 ],
                             ],
                             'header_account_style'     => [
@@ -985,9 +1009,9 @@ class OptionsSchema {
                         'id'    => 'mobile',
                         'title' => self::t('منوی کشویی موبایل (Mobile Drawer)'),
                         'icon'  => 'dashicons-smartphone',
-                        'desc'  => self::t('سفارشی‌سازی کامل محتوای سایدبار ریسپانسیو در گوشی و تبلت.'),
+                        'desc'  => self::t('سفارشی‌سازی کامل هدر، دکمه‌ها، لینک‌های سفارشی و المان‌های منوی سایدباری موبایل.'),
                         'fields' => [
-                            'mobile_drawer_header_type'  => [
+                            'mobile_drawer_header_type'     => [
                                 'type'    => 'select',
                                 'label'   => self::t('طراحی هدر بالای منوی کشویی موبایل'),
                                 'default' => 'logo_title',
@@ -997,7 +1021,7 @@ class OptionsSchema {
                                     'compact'    => self::t('فقط دکمه بستن و عنوان کوتاه'),
                                 ],
                             ],
-                            'mobile_drawer_side'         => [
+                            'mobile_drawer_side'            => [
                                 'type'    => 'select',
                                 'label'   => self::t('جهت باز شدن کشوی موبایل'),
                                 'default' => 'right',
@@ -1007,17 +1031,104 @@ class OptionsSchema {
                                     'left'  => self::t('باز شدن از سمت چپ (LTR)'),
                                 ],
                             ],
-                            'mobile_menu_show_search'    => [
+                            'mobile_drawer_compact_title'   => [
+                                'type'              => 'text',
+                                'label'             => self::t('عنوان نوار بالایی در حالت فشرده'),
+                                'default'           => 'منوی ناوبری و دسترسی',
+                                'depends_on_values' => ['mobile_drawer_header_type' => 'compact'],
+                            ],
+                            'mobile_menu_show_search'       => [
                                 'type'    => 'toggle',
                                 'label'   => self::t('نمایش کادر جستجو در بالای کشوی موبایل'),
                                 'default' => 1,
                             ],
-                            'mobile_menu_show_call_btns' => [
+                            'mobile_menu_search_placeholder' => [
+                                'type'       => 'text',
+                                'label'      => self::t('متن راهنمای کادر جستجو در کشوی موبایل'),
+                                'default'    => 'جستجو در محصولات و پروژه‌ها...',
+                                'depends_on' => 'mobile_menu_show_search',
+                            ],
+                            'mobile_menu_show_cart_btn'     => [
                                 'type'    => 'toggle',
-                                'label'   => self::t('نمایش دکمه‌های مستقیم تماس تلفنی در انتهای منوی موبایل'),
+                                'label'   => self::t('نمایش دکمه سبد خرید در پایین منوی موبایل'),
+                                'default' => 1,
+                                'width'   => 'half',
+                            ],
+                            'mobile_menu_cart_btn_text'     => [
+                                'type'       => 'text',
+                                'label'      => self::t('متن دکمه سبد خرید در منوی موبایل'),
+                                'default'    => 'سبد خرید',
+                                'width'      => 'half',
+                                'depends_on' => 'mobile_menu_show_cart_btn',
+                            ],
+                            'mobile_menu_show_account_btn'  => [
+                                'type'    => 'toggle',
+                                'label'   => self::t('نمایش دکمه حساب کاربری / پنل در پایین منوی موبایل'),
+                                'default' => 1,
+                                'width'   => 'half',
+                            ],
+                            'mobile_menu_account_btn_text'  => [
+                                'type'       => 'text',
+                                'label'      => self::t('متن دکمه پنل کاربری در منوی موبایل'),
+                                'default'    => 'پنل کاربری',
+                                'width'      => 'half',
+                                'depends_on' => 'mobile_menu_show_account_btn',
+                            ],
+                            'mobile_menu_show_call_btns'    => [
+                                'type'    => 'toggle',
+                                'label'   => self::t('نمایش دکمه اصلی تماس / اقدام در انتهای منوی موبایل'),
                                 'default' => 1,
                             ],
-                            'mobile_menu_show_socials'   => [
+                            'mobile_menu_call_source'       => [
+                                'type'       => 'select',
+                                'label'      => self::t('منبع شماره یا لینک دکمه اصلی پایین منوی موبایل'),
+                                'default'    => 'factory',
+                                'width'      => 'half',
+                                'depends_on' => 'mobile_menu_show_call_btns',
+                                'choices'    => [
+                                    'factory'     => self::t('تلفن ثابت کارخانه'),
+                                    'sales'       => self::t('شماره همراه مدیر فروش'),
+                                    'custom_link' => self::t('لینک اختصاصی دلخواه'),
+                                ],
+                            ],
+                            'mobile_menu_call_label'        => [
+                                'type'       => 'text',
+                                'label'      => self::t('متن دکمه تماس / اقدام در پایین منوی موبایل'),
+                                'default'    => 'تماس با کارخانه:',
+                                'width'      => 'half',
+                                'depends_on' => 'mobile_menu_show_call_btns',
+                            ],
+                            'mobile_menu_call_custom_url'   => [
+                                'type'              => 'page_url',
+                                'label'             => self::t('لینک اختصاصی دکمه پایین منوی موبایل'),
+                                'default'           => '/contact/',
+                                'depends_on'        => 'mobile_menu_show_call_btns',
+                                'depends_on_values' => ['mobile_menu_call_source' => 'custom_link'],
+                            ],
+                            'mobile_menu_custom_buttons'    => [
+                                'type'         => 'repeater',
+                                'label'        => self::t('دکمه‌ها و لینک‌های سفارشی منوی کشویی موبایل'),
+                                'desc'         => self::t('دکمه‌های دلخواه اضافی (مانند کاتالوگ، استعلام پروژه یا پیگیری سفارش) را به فوتر سایدبار موبایل اضافه و ویرایش کنید.'),
+                                'button_label' => self::t('افزودن دکمه جدید به منوی موبایل'),
+                                'default'      => [],
+                                'fields'       => [
+                                    'enabled' => ['type' => 'toggle', 'label' => self::t('نمایش'), 'default' => 1, 'width' => 'half'],
+                                    'new_tab' => ['type' => 'toggle', 'label' => self::t('باز شدن در تب جدید'), 'default' => 0, 'width' => 'half'],
+                                    'title'   => ['type' => 'text', 'label' => self::t('عنوان دکمه / لینک'), 'default' => '', 'width' => 'half'],
+                                    'url'     => ['type' => 'page_url', 'label' => self::t('لینک مقصد (اسلاگ برگه یا URL)'), 'default' => '', 'width' => 'half'],
+                                    'style'   => [
+                                        'type'    => 'select',
+                                        'label'   => self::t('استایل ظاهری دکمه'),
+                                        'default' => 'outline',
+                                        'choices' => [
+                                            'outline'       => self::t('سفید با حاشیه ظریف'),
+                                            'emerald_soft'  => self::t('سبز ملایم (Soft Emerald)'),
+                                            'emerald_solid' => self::t('سبز زمردی برجسته'),
+                                        ],
+                                    ],
+                                ],
+                            ],
+                            'mobile_menu_show_socials'      => [
                                 'type'    => 'toggle',
                                 'label'   => self::t('نمایش آیکون‌های شبکه‌های اجتماعی در پایین منوی موبایل'),
                                 'default' => 1,
@@ -3779,8 +3890,9 @@ class OptionsSchema {
                         foreach ($panel['fields'] as $key => $field) {
                             $defaults[$key] = $field['default'] ?? '';
                             if (($field['type'] ?? '') === 'sortable' && !empty($field['toggles']) && is_array($field['toggles'])) {
-                                foreach ($field['toggles'] as $toggleKey) {
-                                    $defaults[$toggleKey] = 1;
+                                $toggleDefaults = isset($field['toggle_defaults']) && is_array($field['toggle_defaults']) ? $field['toggle_defaults'] : [];
+                                foreach ($field['toggles'] as $slug => $toggleKey) {
+                                    $defaults[$toggleKey] = array_key_exists($slug, $toggleDefaults) ? (int) $toggleDefaults[$slug] : 1;
                                 }
                             }
                         }
@@ -3818,10 +3930,11 @@ class OptionsSchema {
                 foreach ($panel['fields'] as $key => $field) {
                     $map[$key] = $field;
                     if (($field['type'] ?? '') === 'sortable' && !empty($field['toggles']) && is_array($field['toggles'])) {
-                        foreach ($field['toggles'] as $toggleKey) {
+                        $toggleDefaults = isset($field['toggle_defaults']) && is_array($field['toggle_defaults']) ? $field['toggle_defaults'] : [];
+                        foreach ($field['toggles'] as $slug => $toggleKey) {
                             $map[$toggleKey] = [
                                 'type'    => 'toggle',
-                                'default' => 1,
+                                'default' => array_key_exists($slug, $toggleDefaults) ? (int) $toggleDefaults[$slug] : 1,
                             ];
                         }
                     }

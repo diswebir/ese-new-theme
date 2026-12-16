@@ -2,6 +2,11 @@
 
 تمامی تغییرات مهم و نسخه‌های منتشرشده قالب اختصاصی `ese-new-theme` در این فایل مستند می‌شوند.
 
+## [2.9.2] - 2026-12-16 (مدیریت مستقل آیکون‌های هدر موبایل و سفارشی‌سازی کامل المان‌های منوی کشویی موبایل)
+
+- **آیکون‌ها و دکمه‌های مستقل هدر موبایل (`inc/Admin/OptionsSchema.php`, `inc/Admin/FieldRenderer.php`, `template-parts/header/site-header.php`):** افزودن کنترل `header_mobile_actions_order` به‌همراه کلیدهای اختصاصی `header_mobile_show_search`، `header_mobile_show_account`، `header_mobile_show_cart`، `header_mobile_show_cta` و `header_mobile_show_phone` (با پشتیبانی از `toggle_defaults` در فیلدهای سورتیبل) و تفکیک رندر ظرف‌های دسکتاپ و موبایل در `site-header.php` جهت حذف یا بازچینی آیکون‌ها در موبایل به‌صورت کاملاً مجزا از دسکتاپ.
+- **سفارشی‌سازی کامل دکمه‌ها و المان‌های سایدبار موبایل (`inc/Admin/OptionsSchema.php`, `template-parts/header/site-header.php`):** امکان ویرایش عنوان حالت فشرده (`mobile_drawer_compact_title`)، متن راهنمای کادر جستجو (`mobile_menu_search_placeholder`)، فعال/غیرفعال‌سازی و تغییر عنوان دکمه‌های سبد خرید و پنل کاربری در فوتر کشوی موبایل (`mobile_menu_show_cart_btn`, `mobile_menu_cart_btn_text`, `mobile_menu_show_account_btn`, `mobile_menu_account_btn_text`)، تنظیم منبع و متن/لینک دکمه اصلی فوتر (`mobile_menu_call_source`, `mobile_menu_call_label`, `mobile_menu_call_custom_url`) و افزودن ریپیتر `mobile_menu_custom_buttons` با استایل‌های متنوع و به‌روزرسانی کامل تست‌های رگرسیون (`HeaderOptionsFullE2ETest.php` و `SecondBugsSeoTplTest.php`).
+
 ## [2.9.1] - 2026-12-16 (بهبود جامع هدر، مگامنو و منوی کشویی موبایل، رفع باگ جستجوی خطی و ریسپانسیو هیروی فروشگاه)
 
 - **هدر، برندینگ موبایل و تنظیمات پویا (`template-parts/header/site-header.php`, `inc/Admin/OptionsSchema.php`, `inc/Admin/FieldRenderer.php`, `assets/js/admin-options.js`):** حفظ نمایش عنوان و زیرعنوان برند کنار لوگوی تصویری با تاگل `logo_show_text`، افزودن تنظیمات عرض و جایگاه لوگو در موبایل (`logo_width_mobile`, `logo_align_mobile`)، اصلاح جهت فلش `#es-breadcrumb-sep` به سمت چپ، پشتیبانی از `depends_on_values` (`data-depends-values`) جهت پنهان‌سازی خودکار لینک‌های دستی نوار بالایی هنگام انتخاب فهرست وردپرس، و تکمیل رندر `Grid Glow` و `Ambient Glow Blobs` در پس‌زمینه صفحات.
