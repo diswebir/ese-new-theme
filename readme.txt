@@ -4,7 +4,7 @@ Tags: rtl-language-support, custom-colors, custom-menu, featured-images, threade
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 2.9.5
+Stable tag: 2.9.6
 License: GNU General Public License v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,11 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 پوسته از هندلر اختصاصی AJAX (CartHandler) همراه با فیلتر woocommerce_add_to_cart_fragments استفاده می‌کند تا تغییرات سبد خرید، مودال و نشان‌ها را بدون نیاز به رفرش صفحه به‌روزرسانی کند.
 
 == Changelog ==
+
+= 2.9.6 =
+* افزودن ترتیب نمایش اختصاصی برای تک‌تک تب‌های پروژه‌های صفحه اصلی (`OptionsSchema.php`, `section-projects-grid.php`, `main.js`): فیلد `orderby` داخل ریپیتر `urban_tabs` با قابلیت ارث‌بری (`inherit`) و مرتب‌سازی زنده DOM هنگام جابه‌جایی تب‌ها.
+* پیاده‌سازی دو مدل اسلایدر خودکار (هنگام بیشتر بودن پروژه‌های هر تب از ۵ عدد) با پشتیبانی از حلقه و پخش خودکار (`OptionsSchema.php`, `section-projects-grid.php`, `custom-theme.css`, `main.js`): مدل ۶ (`glass_dock` — کپسول شیشه‌ای شناور پایین با ۵ کارت) و مدل ۹ (`matrix_2row` — دو ردیفه افقی فشرده ۳×۲)، کنترل‌های `urban_slider_style`، `urban_slider_loop`، `urban_slider_autoplay` و `urban_slider_interval`، دکمه توقف/پخش و توقف هوشمند روی هاور/فوکوس/درگ، رفع غلبه CSS غیرلایه‌ای بر `.hidden`، عرض ۱۰۰٪ اسلاید در موبایل، تک‌خطی کردن هدر تب‌ها و کنترلر (`768px` تا `1440px`)، کوتاه‌سازی یک‌خطی بج استان و لود هوشمند پنجره‌ای تصاویر.
+* شمارش خودکار تعداد پروژه‌های تب‌ها و نمای «همه» (`Helpers.php`, `FieldRenderer.php`, `ThemeOptions.php`, `admin-options.css`, `admin-options.js`, `section-projects-grid.php`, `HomepageUiPolishRegressionTest.php`): ترکیب یکتای دسته‌بندی (`term_id`) + اسلاگ‌ها (`term_slugs`) + شناسه‌های دستی (`project_ids`)، نمایش عدد زنده با بج «خودکار» و به‌روزرسانی AJAX در پنل مدیریت (`wp_ajax_es_count_urban_projects`) و حذف کوئری‌های اضافی تکراری.
 
 = 2.9.5 =
 * سفارشی‌سازی کامل بخش ویژگی‌ها و استانداردهای مهندسی (`OptionsSchema.php`, `Helpers.php`, `section-features.php`, `SeoRemainingBugsTest.php`): افزودن کنترل کامل کد برند، متن سال تاسیس، تصویر پس‌زمینه کارخانه (`features_bg_image` با پشتیبانی از آیدی رسانه)، ریپیتر کارت‌های استاندارد (`features_specs` با آیکون انتخابی)، ریپیتر کارت‌های گالری (`features_gallery_cards` با چیدمان تطبیقی و `lg:col-span-12` هنگام حذف کارت‌ها) و متن/لینک CTA دسکتاپ و موبایل.

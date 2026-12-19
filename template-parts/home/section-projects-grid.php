@@ -24,17 +24,10 @@ $allTabLabel = function_exists('es_opt') ? trim((string) es_opt('urban_all_tab_l
 if ($allTabLabel === '') {
     $allTabLabel = 'همه سازه‌های نوری';
 }
-$allLimitRaw = function_exists('es_opt') ? (int) es_opt('urban_projects_limit', 5) : 5;
-$allLimit    = max(1, min(20, $allLimitRaw ?: 5));
+$allLimitRaw = function_exists('es_opt') ? (int) es_opt('urban_projects_limit', 0) : 0;
+$allLimit    = max(0, $allLimitRaw); // Auto-counted from categories + slugs + manual IDs (kept referenced for schema parity).
 
 $orderbyOpt = function_exists('es_opt') ? (string) es_opt('urban_orderby', 'date') : 'date';
-$queryOrder = match ($orderbyOpt) {
-    'date_asc'   => ['orderby' => 'date', 'order' => 'ASC'],
-    'title'      => ['orderby' => 'title', 'order' => 'ASC'],
-    'menu_order' => ['orderby' => 'menu_order date', 'order' => 'ASC'],
-    'rand'       => ['orderby' => 'rand', 'order' => 'DESC'],
-    default      => ['orderby' => 'date', 'order' => 'DESC'],
-};
 
 $defaultTabs = [
     [
@@ -42,7 +35,8 @@ $defaultTabs = [
         'term_id'     => '0',
         'term_slugs'  => 'light-tunnel,تونل-نوری,تونل-کمانی,تونل-نوری-قلبی,تونل-نیم-ارک,light-tree,درخت-نوری',
         'project_ids' => '',
-        'limit'       => 5,
+        'orderby'     => 'inherit',
+        'limit'       => 0,
         'empty_hide'  => '0',
     ],
     [
@@ -50,7 +44,8 @@ $defaultTabs = [
         'term_id'     => '0',
         'term_slugs'  => 'square-lighting,field-lighting,urban-lighting,luminous-elements,street-lighting,bridge-lighting,illuminated-ceiling,pole-lighting,sun-facing,نورپردازی-المان-شهری,نورپردازی-پارک,نورپردازی-معابر',
         'project_ids' => '',
-        'limit'       => 5,
+        'orderby'     => 'inherit',
+        'limit'       => 0,
         'empty_hide'  => '0',
     ],
 ];
@@ -68,69 +63,6 @@ if (!is_array($configuredTabs)) {
 if (!$tabsExplicitlySet && empty($configuredTabs)) {
     $configuredTabs = $defaultTabs;
 }
-
-// Build fast lookup tables for `project_type` taxonomy terms (handles URL-encoded Persian slugs cleanly)
-$termLookup = [];
-$termsList  = function_exists('get_terms')
-    ? get_terms(['taxonomy' => 'project_type', 'hide_empty' => false])
-    : [];
-if (is_array($termsList) && !is_wp_error($termsList)) {
-    foreach ($termsList as $termObj) {
-        if (!isset($termObj->term_id)) {
-            continue;
-        }
-        $tid         = (int) $termObj->term_id;
-        $rawSlug     = mb_strtolower(trim((string) ($termObj->slug ?? '')));
-        $decodedSlug = mb_strtolower(trim(urldecode((string) ($termObj->slug ?? ''))));
-        $termName    = mb_strtolower(trim((string) ($termObj->name ?? '')));
-        foreach ([$rawSlug, $decodedSlug, $termName, (string) $tid] as $lookupKey) {
-            if ($lookupKey !== '' && !isset($termLookup[$lookupKey])) {
-                $termLookup[$lookupKey] = $tid;
-            }
-        }
-    }
-}
-
-$parseCsvIds = static function (string $csv): array {
-    $parts = preg_split('/[\s,]+/', trim($csv)) ?: [];
-    $ids   = [];
-    foreach ($parts as $part) {
-        $id = (int) $part;
-        if ($id > 0 && !in_array($id, $ids, true)) {
-            $ids[] = $id;
-        }
-    }
-    return $ids;
-};
-
-$resolveTabTermIds = static function (array $tabRow) use ($termLookup): array {
-    $resolved = [];
-    $primaryId = (int) ($tabRow['term_id'] ?? 0);
-    if ($primaryId > 0) {
-        $resolved[] = $primaryId;
-    }
-    $rawSlugs = trim((string) ($tabRow['term_slugs'] ?? ''));
-    if ($rawSlugs !== '') {
-        foreach (explode(',', $rawSlugs) as $tok) {
-            $norm = mb_strtolower(trim(urldecode($tok)));
-            if ($norm === '') {
-                continue;
-            }
-            if (ctype_digit($norm) && (int) $norm > 0) {
-                $tid = (int) $norm;
-                if (!in_array($tid, $resolved, true)) {
-                    $resolved[] = $tid;
-                }
-            } elseif (isset($termLookup[$norm])) {
-                $tid = (int) $termLookup[$norm];
-                if (!in_array($tid, $resolved, true)) {
-                    $resolved[] = $tid;
-                }
-            }
-        }
-    }
-    return $resolved;
-};
 
 $fetchProjectIds = static function (array $extraArgs): array {
     $baseArgs = [
@@ -152,8 +84,11 @@ $renderedTabs   = [];
 $itemsByKey     = []; // key => ['id' => int, 'cats' => string[], 'fallback' => array|null]
 
 if ($hasLiveProjects) {
+    $computed   = function_exists('es_compute_urban_projects_counts')
+        ? es_compute_urban_projects_counts($configuredTabs, $orderbyOpt)
+        : ['tabs' => [], 'all_ids' => [], 'all_total' => 0];
     $tabBuckets = [];
-    foreach ($configuredTabs as $tIdx => $tabRow) {
+    foreach (array_values($configuredTabs) as $tIdx => $tabRow) {
         if (!is_array($tabRow)) {
             continue;
         }
@@ -162,33 +97,10 @@ if ($hasLiveProjects) {
             continue;
         }
         $tabKey     = 'tab-' . $tIdx;
-        $tabLimit   = max(1, min(20, (int) ($tabRow['limit'] ?? 5) ?: 5));
         $emptyHide  = !empty($tabRow['empty_hide']) && (string) $tabRow['empty_hide'] !== '0';
-        $manualIds  = $parseCsvIds((string) ($tabRow['project_ids'] ?? ''));
-        $termIds    = $resolveTabTermIds($tabRow);
-
-        $matchedIds = [];
-        if (!empty($manualIds)) {
-            $matchedIds = $fetchProjectIds([
-                'post__in'       => $manualIds,
-                'posts_per_page' => min($tabLimit, count($manualIds)),
-                'orderby'        => 'post__in',
-            ]);
-        } elseif (!empty($termIds)) {
-            $matchedIds = $fetchProjectIds([
-                'posts_per_page' => $tabLimit,
-                'orderby'        => $queryOrder['orderby'],
-                'order'          => $queryOrder['order'],
-                'tax_query'      => [
-                    [
-                        'taxonomy'         => 'project_type',
-                        'field'            => 'term_id',
-                        'terms'            => $termIds,
-                        'include_children' => true,
-                    ],
-                ],
-            ]);
-        }
+        $matchedIds = isset($computed['tabs'][$tIdx]['ids']) && is_array($computed['tabs'][$tIdx]['ids'])
+            ? $computed['tabs'][$tIdx]['ids']
+            : [];
 
         if ($emptyHide && empty($matchedIds)) {
             continue;
@@ -203,72 +115,35 @@ if ($hasLiveProjects) {
         $tabBuckets[$tabKey] = $matchedIds;
     }
 
-    // Build balanced `"all"` pool (round-robin across configured tabs first, then fill with latest published projects)
-    $allPoolIds = [];
-    if ($showAllTab) {
-        $bucketQueues = array_values($tabBuckets);
-        $cursor       = 0;
-        while (count($allPoolIds) < $allLimit) {
-            $pickedInPass = false;
-            foreach ($bucketQueues as $queue) {
-                if (isset($queue[$cursor])) {
-                    $cand = (int) $queue[$cursor];
-                    if ($cand > 0 && !in_array($cand, $allPoolIds, true)) {
-                        $allPoolIds[] = $cand;
-                        $pickedInPass = true;
-                        if (count($allPoolIds) >= $allLimit) {
-                            break;
-                        }
-                    } else {
-                        $pickedInPass = true;
-                    }
-                }
-            }
-            if (!$pickedInPass) {
-                break;
-            }
-            $cursor++;
-        }
+    // Combined unique union across all tabs' categories + slugs + manual IDs (round-robin ordered).
+    $allPoolIds = $showAllTab && is_array($computed['all_ids'] ?? null)
+        ? array_values(array_unique(array_map('intval', $computed['all_ids'])))
+        : [];
 
-        if (count($allPoolIds) < $allLimit) {
-            $generalIds = $fetchProjectIds([
-                'posts_per_page' => $allLimit * 2,
-                'orderby'        => $queryOrder['orderby'],
-                'order'          => $queryOrder['order'],
-            ]);
-            foreach ($generalIds as $gid) {
-                if (!in_array($gid, $allPoolIds, true)) {
-                    $allPoolIds[] = $gid;
-                    if (count($allPoolIds) >= $allLimit) {
-                        break;
-                    }
-                }
-            }
-        }
-    }
-
-    $addMembership = static function (int $pid, string $catKey) use (&$itemsByKey): void {
+    $addMembership = static function (int $pid, string $catKey, int $position) use (&$itemsByKey): void {
         if ($pid <= 0) {
             return;
         }
         $mapKey = 'p_' . $pid;
         if (!isset($itemsByKey[$mapKey])) {
             $itemsByKey[$mapKey] = [
-                'id'   => $pid,
-                'cats' => [],
+                'id'       => $pid,
+                'cats'     => [],
+                'orderMap' => [],
             ];
         }
         if (!in_array($catKey, $itemsByKey[$mapKey]['cats'], true)) {
             $itemsByKey[$mapKey]['cats'][] = $catKey;
         }
+        $itemsByKey[$mapKey]['orderMap'][$catKey] = $position;
     };
 
-    foreach ($allPoolIds as $pid) {
-        $addMembership($pid, 'all');
+    foreach (array_values($allPoolIds) as $pos => $pid) {
+        $addMembership($pid, 'all', $pos);
     }
     foreach ($tabBuckets as $tabKey => $ids) {
-        foreach ($ids as $pid) {
-            $addMembership((int) $pid, $tabKey);
+        foreach (array_values($ids) as $pos => $pid) {
+            $addMembership((int) $pid, $tabKey, $pos);
         }
     }
     $portfolioItems = array_values($itemsByKey);
@@ -293,7 +168,8 @@ if ($hasLiveProjects) {
     ];
 
     foreach ($fallbackPool as $fIdx => &$fItem) {
-        $fItem['cats'] = ($showAllTab && $fIdx < $allLimit) ? ['all'] : [];
+        $fItem['cats']     = $showAllTab ? ['all'] : [];
+        $fItem['orderMap'] = $showAllTab ? ['all' => $fIdx] : [];
     }
     unset($fItem);
 
@@ -305,22 +181,33 @@ if ($hasLiveProjects) {
         if ($tabLabel === '') {
             continue;
         }
-        $tabKey    = 'tab-' . $tIdx;
-        $slugToks  = array_filter(array_map(static fn ($s) => mb_strtolower(trim(urldecode($s))), explode(',', (string) ($tabRow['term_slugs'] ?? ''))));
-        $tabLimit  = max(1, min(20, (int) ($tabRow['limit'] ?? 5) ?: 5));
-        $emptyHide = !empty($tabRow['empty_hide']) && (string) $tabRow['empty_hide'] !== '0';
-        $matched   = 0;
+        $tabKey      = 'tab-' . $tIdx;
+        $slugToks    = array_filter(array_map(static fn ($s) => mb_strtolower(trim(urldecode($s))), explode(',', (string) ($tabRow['term_slugs'] ?? ''))));
+        $emptyHide   = !empty($tabRow['empty_hide']) && (string) $tabRow['empty_hide'] !== '0';
+        $rawTabOrder = trim((string) ($tabRow['orderby'] ?? 'inherit'));
+        $tabOrderKey = ($rawTabOrder === '' || $rawTabOrder === 'inherit') ? $orderbyOpt : $rawTabOrder;
+        $matchedIdxs = [];
 
-        foreach ($fallbackPool as &$fItem) {
-            if ($matched >= $tabLimit) {
-                break;
-            }
+        foreach ($fallbackPool as $fIdx => $fItem) {
             if (!empty($slugToks) && array_intersect($fItem['slugs'], $slugToks)) {
-                $fItem['cats'][] = $tabKey;
-                $matched++;
+                $matchedIdxs[] = $fIdx;
             }
         }
-        unset($fItem);
+
+        if ($tabOrderKey === 'date_asc') {
+            $matchedIdxs = array_reverse($matchedIdxs);
+        } elseif ($tabOrderKey === 'title') {
+            usort($matchedIdxs, static fn (int $a, int $b): int => strcmp((string) ($fallbackPool[$a]['title'] ?? ''), (string) ($fallbackPool[$b]['title'] ?? '')));
+        } elseif ($tabOrderKey === 'rand') {
+            shuffle($matchedIdxs);
+        }
+
+        $matched = count($matchedIdxs);
+
+        foreach ($matchedIdxs as $pos => $fIdx) {
+            $fallbackPool[$fIdx]['cats'][]            = $tabKey;
+            $fallbackPool[$fIdx]['orderMap'][$tabKey] = $pos;
+        }
 
         if ($emptyHide && $matched === 0) {
             continue;
@@ -333,20 +220,58 @@ if ($hasLiveProjects) {
         ];
     }
 
-    $portfolioItems = $showAllTab ? array_slice($fallbackPool, 0, $allLimit) : $fallbackPool;
-    $countAll       = min($allLimit, count($fallbackPool));
+    $portfolioItems = $fallbackPool;
+    $countAll       = count($fallbackPool);
 }
 
 $activeTabKey = $showAllTab ? 'all' : ($renderedTabs[0]['key'] ?? '');
+if ($activeTabKey !== '' && !empty($portfolioItems)) {
+    usort($portfolioItems, static function (array $a, array $b) use ($activeTabKey): int {
+        $aMap = is_array($a['orderMap'] ?? null) ? $a['orderMap'] : [];
+        $bMap = is_array($b['orderMap'] ?? null) ? $b['orderMap'] : [];
+        $aPos = array_key_exists($activeTabKey, $aMap) ? (int) $aMap[$activeTabKey] : PHP_INT_MAX;
+        $bPos = array_key_exists($activeTabKey, $bMap) ? (int) $bMap[$activeTabKey] : PHP_INT_MAX;
+        return $aPos <=> $bPos;
+    });
+}
 $ctaText      = function_exists('es_opt') ? trim((string) es_opt('urban_cta_text', 'مشاهده آرشیو کامل پروژه‌ها')) : 'مشاهده آرشیو کامل پروژه‌ها';
 $ctaRawUrl    = function_exists('es_opt') ? trim((string) es_opt('urban_cta_url', '')) : '';
 $ctaUrl       = $ctaRawUrl !== '' && function_exists('es_resolve_url')
     ? es_resolve_url($ctaRawUrl, es_get_page_url('projects'))
     : es_get_page_url('projects');
+
+$sliderStyleRaw = function_exists('es_opt') ? (string) es_opt('urban_slider_style', 'glass_dock') : 'glass_dock';
+$sliderStyle    = in_array($sliderStyleRaw, ['glass_dock', 'matrix_2row'], true) ? $sliderStyleRaw : 'glass_dock';
+$sliderLoop     = function_exists('es_is_on') ? es_is_on('urban_slider_loop', true) : true;
+$sliderAutoplay = function_exists('es_is_on') ? es_is_on('urban_slider_autoplay', false) : false;
+$sliderInterval = max(2, min(15, (int) (function_exists('es_opt') ? es_opt('urban_slider_interval', 4) : 4) ?: 4));
+
+$initVisibleCount = 0;
+foreach ($portfolioItems as $pCountItem) {
+    $catsForCount = is_array($pCountItem['cats'] ?? null) ? $pCountItem['cats'] : [];
+    if ($activeTabKey === '' || in_array($activeTabKey, $catsForCount, true)) {
+        $initVisibleCount++;
+    }
+}
+$initSliderActive = $initVisibleCount > 5;
+$initModeAttr     = $initSliderActive ? $sliderStyle : 'grid';
+$sectionClasses   = 'es-urban-port relative z-10 mx-auto max-w-[1300px] px-4 pt-2 pb-12 sm:px-6 sm:pb-16 lg:px-8';
+if ($initSliderActive) {
+    $sectionClasses .= ' es-urban-port--slider ' . ($sliderStyle === 'matrix_2row' ? 'es-urban-port--matrix' : 'es-urban-port--dock');
+}
 ?>
-<section aria-label="گالری نمونه‌کارها و پروژه‌های اجراشده عرفان صنعت" class="relative z-10 mx-auto max-w-[1300px] px-4 pt-2 pb-12 sm:px-6 sm:pb-16 lg:px-8">
-    <div class="flex flex-col items-start justify-between gap-4 rounded-2xl border border-slate-200/85 bg-white p-5 sm:flex-row sm:items-center sm:p-6">
-        <div>
+<section
+    aria-label="گالری نمونه‌کارها و پروژه‌های اجراشده عرفان صنعت"
+    class="<?php echo esc_attr($sectionClasses); ?>"
+    data-urban-slider-root="true"
+    data-urban-slider-style="<?php echo esc_attr($sliderStyle); ?>"
+    data-urban-slider-loop="<?php echo $sliderLoop ? '1' : '0'; ?>"
+    data-urban-slider-autoplay="<?php echo $sliderAutoplay ? '1' : '0'; ?>"
+    data-urban-slider-interval="<?php echo esc_attr((string) $sliderInterval); ?>"
+    data-urban-slider-mode="<?php echo esc_attr($initModeAttr); ?>"
+>
+    <div class="flex flex-col items-start justify-between gap-4 rounded-2xl border border-slate-200/85 bg-white p-5 lg:flex-row lg:items-center sm:p-6">
+        <div class="min-w-0 flex-1">
             <div class="inline-flex items-center gap-2 text-xs font-extrabold text-emerald-700">
                 <span aria-hidden="true" class="h-3 w-1 rounded-full bg-emerald-600"></span>
                 <span><?php echo esc_html(function_exists('es_opt') ? es_opt('urban_kicker') : 'المان‌های نمادین میادین'); ?></span>
@@ -358,37 +283,59 @@ $ctaUrl       = $ctaRawUrl !== '' && function_exists('es_resolve_url')
             <p class="mt-1 text-xs font-medium text-slate-600"><?php echo esc_html($urbanDesc); ?></p>
             <?php endif; ?>
         </div>
-        <?php if ($showAllTab || !empty($renderedTabs)) : ?>
-        <div role="tablist" aria-label="دسته‌بندی نمونه‌کارها" class="inline-flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar rounded-2xl border border-slate-200/85 bg-[#f6f8f7] p-1.5 max-w-full">
-            <?php if ($showAllTab) : ?>
-            <button type="button" role="tab" aria-selected="<?php echo $activeTabKey === 'all' ? 'true' : 'false'; ?>" data-home2-port-tab="all" class="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold transition-all cursor-pointer whitespace-nowrap <?php echo $activeTabKey === 'all' ? 'bg-emerald-700 text-white shadow-xs' : 'text-slate-600 hover:bg-white/80 hover:text-slate-900'; ?>">
-                <span><?php echo esc_html($allTabLabel); ?></span>
-                <span class="rounded-md px-1.5 py-0.5 text-[10px] font-black tabular-nums <?php echo $activeTabKey === 'all' ? 'bg-white/20 text-white' : 'bg-slate-200/75 text-slate-600'; ?>"><?php echo esc_html($toFaDigits($countAll)); ?></span>
-            </button>
+        <div class="flex w-full flex-col items-stretch gap-2.5 max-w-full sm:w-auto sm:flex-row sm:flex-nowrap sm:items-center lg:shrink-0">
+            <?php if ($showAllTab || !empty($renderedTabs)) : ?>
+            <div role="tablist" aria-label="دسته‌بندی نمونه‌کارها" class="inline-flex min-w-0 flex-wrap sm:flex-nowrap items-center gap-1.5 sm:overflow-x-auto no-scrollbar rounded-2xl border border-slate-200/85 bg-[#f6f8f7] p-1.5 w-full sm:w-auto max-w-full">
+                <?php if ($showAllTab) : ?>
+                <button type="button" role="tab" aria-selected="<?php echo $activeTabKey === 'all' ? 'true' : 'false'; ?>" data-home2-port-tab="all" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 lg:px-3.5 py-2 text-xs font-extrabold transition-colors duration-150 cursor-pointer whitespace-nowrap <?php echo $activeTabKey === 'all' ? 'bg-emerald-700 text-white shadow-xs' : 'text-slate-600 hover:bg-white/80 hover:text-slate-900'; ?>">
+                    <span><?php echo esc_html($allTabLabel); ?></span>
+                    <span class="rounded-md px-1.5 py-0.5 text-[10px] font-black tabular-nums <?php echo $activeTabKey === 'all' ? 'bg-white/20 text-white' : 'bg-slate-200/75 text-slate-600'; ?>"><?php echo esc_html($toFaDigits($countAll)); ?></span>
+                </button>
+                <?php endif; ?>
+                <?php foreach ($renderedTabs as $rTab) :
+                    $isActiveTab = ($activeTabKey === $rTab['key']);
+                ?>
+                <button type="button" role="tab" aria-selected="<?php echo $isActiveTab ? 'true' : 'false'; ?>" data-home2-port-tab="<?php echo esc_attr($rTab['key']); ?>" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 lg:px-3.5 py-2 text-xs font-extrabold transition-colors duration-150 cursor-pointer whitespace-nowrap <?php echo $isActiveTab ? 'bg-emerald-700 text-white shadow-xs' : 'text-slate-600 hover:bg-white/80 hover:text-slate-900'; ?>">
+                    <span><?php echo esc_html($rTab['label']); ?></span>
+                    <span class="rounded-md px-1.5 py-0.5 text-[10px] font-black tabular-nums <?php echo $isActiveTab ? 'bg-white/20 text-white' : 'bg-slate-200/75 text-slate-600'; ?>"><?php echo esc_html($toFaDigits((int) $rTab['count'])); ?></span>
+                </button>
+                <?php endforeach; ?>
+            </div>
             <?php endif; ?>
-            <?php foreach ($renderedTabs as $rTab) :
-                $isActiveTab = ($activeTabKey === $rTab['key']);
-            ?>
-            <button type="button" role="tab" aria-selected="<?php echo $isActiveTab ? 'true' : 'false'; ?>" data-home2-port-tab="<?php echo esc_attr($rTab['key']); ?>" class="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold transition-all cursor-pointer whitespace-nowrap <?php echo $isActiveTab ? 'bg-emerald-700 text-white shadow-xs' : 'text-slate-600 hover:bg-white/80 hover:text-slate-900'; ?>">
-                <span><?php echo esc_html($rTab['label']); ?></span>
-                <span class="rounded-md px-1.5 py-0.5 text-[10px] font-black tabular-nums <?php echo $isActiveTab ? 'bg-white/20 text-white' : 'bg-slate-200/75 text-slate-600'; ?>"><?php echo esc_html($toFaDigits((int) $rTab['count'])); ?></span>
-            </button>
-            <?php endforeach; ?>
+
+            <div class="es-urban-matrix-ctrl self-center sm:self-auto<?php echo ($initSliderActive && $sliderStyle === 'matrix_2row') ? '' : ' hidden'; ?>" data-urban-matrix-ctrl="true">
+                <span class="es-urban-counter tabular-nums" data-urban-counter="matrix"><?php echo esc_html($toFaDigits($initVisibleCount)); ?> پروژه</span>
+                <?php if ($sliderAutoplay) : ?>
+                <button type="button" class="es-urban-nav-btn es-urban-nav-btn--sq" data-urban-autoplay-toggle="true" aria-label="توقف یا پخش خودکار اسلایدر" aria-pressed="false" title="توقف / پخش خودکار">
+                    <svg class="es-urban-ico-pause" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+                    <svg class="es-urban-ico-play" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                </button>
+                <?php endif; ?>
+                <button type="button" class="es-urban-nav-btn es-urban-nav-btn--sq" data-urban-prev="true" aria-label="پروژه‌های قبلی">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+                <button type="button" class="es-urban-nav-btn es-urban-nav-btn--sq" data-urban-next="true" aria-label="پروژه‌های بعدی">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+            </div>
         </div>
-        <?php endif; ?>
     </div>
 
-    <!-- Single Deduplicated Filterable Projects Grid (No hidden duplicate panels) -->
-    <div data-home2-port-grid="true" class="grid mt-5 grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+    <!-- Single Deduplicated Filterable Projects Grid / Slider Viewport -->
+    <div class="es-urban-viewport" data-urban-viewport="true">
+        <div data-home2-port-grid="true" class="es-urban-track grid mt-5 grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
         <?php
         global $post;
         $prevPost = $post ?? null;
         foreach ($portfolioItems as $pItem) :
             $itemCats      = is_array($pItem['cats'] ?? null) ? $pItem['cats'] : [];
+            $itemOrderMap  = is_array($pItem['orderMap'] ?? null) ? $pItem['orderMap'] : [];
             $catAttr       = implode(' ', $itemCats);
+            $orderJson     = wp_json_encode($itemOrderMap);
+            $initOrderVal  = ($activeTabKey !== '' && array_key_exists($activeTabKey, $itemOrderMap)) ? (int) $itemOrderMap[$activeTabKey] : 999;
             $isInitVisible = ($activeTabKey === '' || in_array($activeTabKey, $itemCats, true));
             $visClass      = $isInitVisible ? 'flex' : 'hidden';
-            echo '<div data-home2-port-item="' . esc_attr($catAttr) . '" class="' . $visClass . ' flex-col [&>*]:h-full">';
+            echo '<div data-home2-port-item="' . esc_attr($catAttr) . '" data-home2-port-order="' . esc_attr($orderJson ?: '{}') . '" style="order:' . esc_attr((string) $initOrderVal) . '" class="' . $visClass . ' flex-col [&>*]:h-full">';
             if ((int) ($pItem['id'] ?? 0) > 0) {
                 $itemPost = get_post((int) $pItem['id']);
                 if ($itemPost instanceof \WP_Post) {
@@ -412,6 +359,29 @@ $ctaUrl       = $ctaRawUrl !== '' && function_exists('es_resolve_url')
             wp_reset_postdata();
         }
         ?>
+        </div>
+    </div>
+
+    <!-- Model 6: Floating Glass Control Dock (shown automatically when visible projects > 5 & style=glass_dock) -->
+    <div class="es-urban-dock-wrap<?php echo ($initSliderActive && $sliderStyle === 'glass_dock') ? '' : ' hidden'; ?>" data-urban-dock="true">
+        <div class="es-urban-glass-dock">
+            <button type="button" class="es-urban-nav-btn" data-urban-prev="true" aria-label="پروژه‌های قبلی">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+            <span class="es-urban-counter tabular-nums" data-urban-counter="dock">۱–۵ از <?php echo esc_html($toFaDigits($initVisibleCount)); ?></span>
+            <div class="es-urban-dock-track" aria-hidden="true">
+                <div class="es-urban-dock-fill" data-urban-progress="true"></div>
+            </div>
+            <?php if ($sliderAutoplay) : ?>
+            <button type="button" class="es-urban-nav-btn" data-urban-autoplay-toggle="true" aria-label="توقف یا پخش خودکار اسلایدر" aria-pressed="false" title="توقف / پخش خودکار">
+                <svg class="es-urban-ico-pause" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+                <svg class="es-urban-ico-play" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            </button>
+            <?php endif; ?>
+            <button type="button" class="es-urban-nav-btn" data-urban-next="true" aria-label="پروژه‌های بعدی">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+        </div>
     </div>
 
     <?php if ($ctaText !== '') : ?>

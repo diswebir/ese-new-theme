@@ -2343,6 +2343,254 @@ if (!function_exists('es_render_theme_image')) {
     }
 }
 
+if (!function_exists('es_parse_csv_project_ids')) {
+    /**
+     * Parse comma/whitespace-separated positive integer IDs without duplicates.
+     *
+     * @return array<int, int>
+     */
+    function es_parse_csv_project_ids(string $csv): array {
+        $parts = preg_split('/[\s,]+/', trim($csv)) ?: [];
+        $ids   = [];
+        foreach ($parts as $part) {
+            $id = (int) $part;
+            if ($id > 0 && !in_array($id, $ids, true)) {
+                $ids[] = $id;
+            }
+        }
+        return $ids;
+    }
+}
+
+if (!function_exists('es_build_project_type_lookup')) {
+    /**
+     * Build lookup map for `project_type` terms (handles raw slug, URL-decoded Persian slug, name, and term_id).
+     *
+     * @return array<string, int>
+     */
+    function es_build_project_type_lookup(): array {
+        $lookup    = [];
+        $termsList = function_exists('get_terms')
+            ? get_terms(['taxonomy' => 'project_type', 'hide_empty' => false])
+            : [];
+        if (is_array($termsList) && !is_wp_error($termsList)) {
+            foreach ($termsList as $termObj) {
+                if (!isset($termObj->term_id)) {
+                    continue;
+                }
+                $tid         = (int) $termObj->term_id;
+                $rawSlug     = mb_strtolower(trim((string) ($termObj->slug ?? '')));
+                $decodedSlug = mb_strtolower(trim(urldecode((string) ($termObj->slug ?? ''))));
+                $termName    = mb_strtolower(trim((string) ($termObj->name ?? '')));
+                foreach ([$rawSlug, $decodedSlug, $termName, (string) $tid] as $key) {
+                    if ($key !== '' && !isset($lookup[$key])) {
+                        $lookup[$key] = $tid;
+                    }
+                }
+            }
+        }
+        return $lookup;
+    }
+}
+
+if (!function_exists('es_resolve_urban_order_args')) {
+    /**
+     * Translate theme sort key into WP_Query orderby/order args.
+     *
+     * @return array{orderby: string, order: string}
+     */
+    function es_resolve_urban_order_args(string $key): array {
+        return match ($key) {
+            'date_asc'   => ['orderby' => 'date', 'order' => 'ASC'],
+            'title'      => ['orderby' => 'title', 'order' => 'ASC'],
+            'menu_order' => ['orderby' => 'menu_order date', 'order' => 'ASC'],
+            'rand'       => ['orderby' => 'rand', 'order' => 'DESC'],
+            default      => ['orderby' => 'date', 'order' => 'DESC'],
+        };
+    }
+}
+
+if (!function_exists('es_resolve_urban_tab_project_ids')) {
+    /**
+     * Resolve ALL unique published project IDs for one urban portfolio tab by combining:
+     * category (`term_id`) + additional slugs (`term_slugs`) + manual IDs (`project_ids`).
+     *
+     * @param array<string, mixed>    $tabRow
+     * @param array<string, int>|null $termLookup
+     * @return array{ids: array<int, int>, tax_count: int, manual_count: int, total: int}
+     */
+    function es_resolve_urban_tab_project_ids(array $tabRow, string $globalOrderKey = 'date', ?array $termLookup = null): array {
+        if (!class_exists('\WP_Query')) {
+            return ['ids' => [], 'tax_count' => 0, 'manual_count' => 0, 'total' => 0];
+        }
+        $lookup = $termLookup ?? es_build_project_type_lookup();
+
+        $termIds   = [];
+        $primaryId = (int) ($tabRow['term_id'] ?? 0);
+        if ($primaryId > 0) {
+            $termIds[] = $primaryId;
+        }
+        $rawSlugs = trim((string) ($tabRow['term_slugs'] ?? ''));
+        if ($rawSlugs !== '') {
+            foreach (explode(',', $rawSlugs) as $tok) {
+                $norm = mb_strtolower(trim(urldecode($tok)));
+                if ($norm === '') {
+                    continue;
+                }
+                if (ctype_digit($norm) && (int) $norm > 0) {
+                    $tid = (int) $norm;
+                    if (!in_array($tid, $termIds, true)) {
+                        $termIds[] = $tid;
+                    }
+                } elseif (isset($lookup[$norm])) {
+                    $tid = (int) $lookup[$norm];
+                    if (!in_array($tid, $termIds, true)) {
+                        $termIds[] = $tid;
+                    }
+                }
+            }
+        }
+
+        $rawTabOrder = trim((string) ($tabRow['orderby'] ?? 'inherit'));
+        $tabOrderKey = ($rawTabOrder === '' || $rawTabOrder === 'inherit') ? $globalOrderKey : $rawTabOrder;
+        $orderArgs   = es_resolve_urban_order_args($tabOrderKey);
+
+        $queryIds = static function (array $extra): array {
+            $q = new \WP_Query(array_merge([
+                'post_type'      => 'projects',
+                'post_status'    => 'publish',
+                'fields'         => 'ids',
+                'posts_per_page' => -1,
+                'no_found_rows'  => true,
+            ], $extra));
+            $out = is_array($q->posts) ? array_values(array_unique(array_map('intval', $q->posts))) : [];
+            if (function_exists('wp_reset_postdata')) {
+                wp_reset_postdata();
+            }
+            return $out;
+        };
+
+        $manualIdsRaw = es_parse_csv_project_ids((string) ($tabRow['project_ids'] ?? ''));
+        $validManual  = [];
+        if (!empty($manualIdsRaw)) {
+            $validManual = $queryIds([
+                'post__in' => $manualIdsRaw,
+                'orderby'  => 'post__in',
+            ]);
+        }
+
+        $taxIds = [];
+        if (!empty($termIds)) {
+            $taxIds = $queryIds([
+                'orderby'   => $orderArgs['orderby'],
+                'order'     => $orderArgs['order'],
+                'tax_query' => [
+                    [
+                        'taxonomy'         => 'project_type',
+                        'field'            => 'term_id',
+                        'terms'            => $termIds,
+                        'include_children' => true,
+                    ],
+                ],
+            ]);
+        }
+
+        $merged = array_values(array_unique(array_merge($validManual, $taxIds)));
+        if (!empty($validManual) && !empty($taxIds) && !in_array($rawTabOrder, ['', 'inherit', 'menu_order'], true)) {
+            $merged = $queryIds([
+                'post__in' => $merged,
+                'orderby'  => $orderArgs['orderby'],
+                'order'    => $orderArgs['order'],
+            ]);
+        } elseif (!empty($validManual) && empty($taxIds) && !in_array($rawTabOrder, ['', 'inherit', 'menu_order'], true)) {
+            $merged = $queryIds([
+                'post__in' => $validManual,
+                'orderby'  => $orderArgs['orderby'],
+                'order'    => $orderArgs['order'],
+            ]);
+        }
+
+        return [
+            'ids'          => $merged,
+            'tax_count'    => count($taxIds),
+            'manual_count' => count($validManual),
+            'total'        => count($merged),
+        ];
+    }
+}
+
+if (!function_exists('es_compute_urban_projects_counts')) {
+    /**
+     * Compute live unique project lists & counts for all urban portfolio tabs and the combined "All" tab.
+     *
+     * @param array<int, mixed> $tabs
+     * @return array{tabs: array<int, array{ids: array<int, int>, tax_count: int, manual_count: int, total: int}>, all_ids: array<int, int>, all_total: int}
+     */
+    function es_compute_urban_projects_counts(array $tabs, string $globalOrderKey = 'date'): array {
+        if (!class_exists('\WP_Query')) {
+            return ['tabs' => [], 'all_ids' => [], 'all_total' => 0];
+        }
+        $lookup     = es_build_project_type_lookup();
+        $tabResults = [];
+        $queues     = [];
+
+        foreach (array_values($tabs) as $idx => $row) {
+            if (!is_array($row)) {
+                $tabResults[$idx] = ['ids' => [], 'tax_count' => 0, 'manual_count' => 0, 'total' => 0];
+                continue;
+            }
+            $res              = es_resolve_urban_tab_project_ids($row, $globalOrderKey, $lookup);
+            $tabResults[$idx] = $res;
+            if (!empty($res['ids'])) {
+                $queues[] = $res['ids'];
+            }
+        }
+
+        // Round-robin merge across tabs so initial slides show balanced variety across categories
+        $allIds = [];
+        $cursor = 0;
+        while (!empty($queues)) {
+            $seenAny = false;
+            foreach ($queues as $qIds) {
+                if (isset($qIds[$cursor])) {
+                    $seenAny = true;
+                    $pid     = (int) $qIds[$cursor];
+                    if ($pid > 0 && !in_array($pid, $allIds, true)) {
+                        $allIds[] = $pid;
+                    }
+                }
+            }
+            if (!$seenAny) {
+                break;
+            }
+            $cursor++;
+        }
+
+        if (empty($tabs) && empty($allIds)) {
+            $orderArgs = es_resolve_urban_order_args($globalOrderKey);
+            $q         = new \WP_Query([
+                'post_type'      => 'projects',
+                'post_status'    => 'publish',
+                'fields'         => 'ids',
+                'posts_per_page' => -1,
+                'no_found_rows'  => true,
+                'orderby'        => $orderArgs['orderby'],
+                'order'          => $orderArgs['order'],
+            ]);
+            $allIds = is_array($q->posts) ? array_values(array_unique(array_map('intval', $q->posts))) : [];
+            if (function_exists('wp_reset_postdata')) {
+                wp_reset_postdata();
+            }
+        }
+
+        return [
+            'tabs'      => $tabResults,
+            'all_ids'   => $allIds,
+            'all_total' => count($allIds),
+        ];
+    }
+}
+
 if (!function_exists('es_resolve_section_order')) {
     /**
      * Resolve and normalize a comma-separated or array section order option against allowed defaults.

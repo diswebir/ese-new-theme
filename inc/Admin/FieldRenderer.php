@@ -231,16 +231,62 @@ class FieldRenderer {
                 break;
 
             case 'number':
-                $minAttr = isset($field['min']) ? ' min="' . esc_attr((string) $field['min']) . '"' : '';
-                $maxAttr = isset($field['max']) ? ' max="' . esc_attr((string) $field['max']) . '"' : '';
-                printf(
-                    '<input type="number" id="%s" name="%s" value="%s" class="es-input es-input--number"%s%s />',
-                    esc_attr($id),
-                    esc_attr($name),
-                    esc_attr((string) $value),
-                    $minAttr,
-                    $maxAttr
-                );
+                $minAttr    = isset($field['min']) ? ' min="' . esc_attr((string) $field['min']) . '"' : '';
+                $maxAttr    = isset($field['max']) ? ' max="' . esc_attr((string) $field['max']) . '"' : '';
+                $autoCount  = (string) ($field['auto_count'] ?? '');
+                $isReadonly = !empty($field['readonly']) || $autoCount !== '';
+                $displayVal = $value;
+                $metaText   = '';
+
+                if ($autoCount === 'urban_all') {
+                    if (function_exists('es_compute_urban_projects_counts') && function_exists('es_opt')) {
+                        $savedTabs = es_opt('urban_tabs', []);
+                        if (is_string($savedTabs)) {
+                            $decodedTabs = json_decode($savedTabs, true);
+                            $savedTabs   = is_array($decodedTabs) ? $decodedTabs : [];
+                        }
+                        if (!is_array($savedTabs) || empty($savedTabs)) {
+                            $allOpts    = function_exists('es_option') ? es_option() : [];
+                            $hasKey     = is_array($allOpts) && array_key_exists('urban_tabs', $allOpts);
+                            $schemaMap  = class_exists(OptionsSchema::class) ? OptionsSchema::getFieldMap() : [];
+                            $savedTabs  = !$hasKey ? ($schemaMap['urban_tabs']['default'] ?? []) : [];
+                        }
+                        $counts     = es_compute_urban_projects_counts(is_array($savedTabs) ? $savedTabs : [], (string) es_opt('urban_orderby', 'date'));
+                        $displayVal = (int) ($counts['all_total'] ?? 0);
+                        $metaText   = sprintf(self::tr('مجموع یکتای تمام تب‌ها: %d پروژه'), $displayVal);
+                    } else {
+                        $displayVal = 0;
+                    }
+                } elseif ($autoCount === 'urban_tab') {
+                    $displayVal = array_key_exists('_computed_count', $field) ? (int) $field['_computed_count'] : 0;
+                    $metaText   = isset($field['_computed_breakdown']) ? (string) $field['_computed_breakdown'] : self::tr('پس از انتخاب دسته، اسلاگ یا شناسه محاسبه می‌شود.');
+                }
+
+                if ($autoCount !== '') {
+                    printf(
+                        '<div class="es-auto-count-wrap"><input type="number" id="%s" name="%s" value="%s" class="es-input es-input--number es-auto-count-input" data-auto-count="%s" readonly="readonly"%s%s /><span class="es-auto-count-badge">%s</span></div><div class="es-auto-count-meta" data-auto-count-meta="%s">%s</div>',
+                        esc_attr($id),
+                        esc_attr($name),
+                        esc_attr((string) $displayVal),
+                        esc_attr($autoCount),
+                        $minAttr,
+                        $maxAttr,
+                        esc_html(self::tr('خودکار')),
+                        esc_attr($autoCount),
+                        esc_html($metaText)
+                    );
+                } else {
+                    $roAttr = $isReadonly ? ' readonly="readonly"' : '';
+                    printf(
+                        '<input type="number" id="%s" name="%s" value="%s" class="es-input es-input--number"%s%s%s />',
+                        esc_attr($id),
+                        esc_attr($name),
+                        esc_attr((string) $displayVal),
+                        $minAttr,
+                        $maxAttr,
+                        $roAttr
+                    );
+                }
                 break;
 
             case 'range':
@@ -492,6 +538,10 @@ class FieldRenderer {
         printf('<input type="hidden" name="%s[%s]" value="" />', esc_attr($prefix), esc_attr($key));
         echo '<div class="es-repeater__rows">';
 
+        $urbanCounts = ($key === 'urban_tabs' && function_exists('es_compute_urban_projects_counts'))
+            ? es_compute_urban_projects_counts($rows, function_exists('es_opt') ? (string) es_opt('urban_orderby', 'date') : 'date')
+            : null;
+
         foreach ($rows as $index => $row) {
             echo '<div class="es-repeater__row" data-index="' . esc_attr((string) $index) . '">';
             echo '<div class="es-repeater__header">';
@@ -504,6 +554,17 @@ class FieldRenderer {
             foreach ($subFields as $subKey => $subDef) {
                 $subVal        = is_array($row) && array_key_exists($subKey, $row) ? $row[$subKey] : ($subDef['default'] ?? '');
                 $subNamePrefix = $prefix . '[' . $key . '][' . $index . ']';
+                if ($urbanCounts !== null && ($subDef['auto_count'] ?? '') === 'urban_tab') {
+                    $rowInfo = $urbanCounts['tabs'][$index] ?? ['total' => 0, 'tax_count' => 0, 'manual_count' => 0];
+                    $subDef['_computed_count']     = (int) ($rowInfo['total'] ?? 0);
+                    $subDef['_computed_breakdown'] = sprintf(
+                        self::tr('دسته/اسلاگ: %d | دستی: %d | یکتا: %d'),
+                        (int) ($rowInfo['tax_count'] ?? 0),
+                        (int) ($rowInfo['manual_count'] ?? 0),
+                        (int) ($rowInfo['total'] ?? 0)
+                    );
+                    $subVal = $subDef['_computed_count'];
+                }
                 self::renderField($subKey, $subDef, $subVal, $subNamePrefix);
             }
             echo '</div></div>';

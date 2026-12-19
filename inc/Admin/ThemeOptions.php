@@ -230,6 +230,7 @@ class ThemeOptions {
 
         // Smart Page Status Validator & 1-Click Resolvers
         add_action('wp_ajax_es_check_page_status', [$this, 'handleAjaxCheckPageStatus']);
+        add_action('wp_ajax_es_count_urban_projects', [$this, 'handleAjaxCountUrbanProjects']);
         add_action('wp_ajax_es_create_page_for_slug', [$this, 'handleAjaxCreatePageForSlug']);
         add_action('wp_ajax_es_assign_page_template', [$this, 'handleAjaxAssignPageTemplate']);
 
@@ -1317,6 +1318,63 @@ class ThemeOptions {
             'target_template' => $targetTemplate,
             'page_title'      => $targetTitle ?: $rawSlug,
         ];
+    }
+
+    /**
+     * AJAX handler: Live-compute unique project counts per urban tab & total union.
+     */
+    public function handleAjaxCountUrbanProjects(): void {
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => __('دسترسی غیرمجاز.', 'erfansanat')], 403);
+            return;
+        }
+
+        $nonce = isset($_POST['es_nonce'])
+            ? sanitize_text_field(wp_unslash($_POST['es_nonce']))
+            : (isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '');
+
+        if (!wp_verify_nonce($nonce, self::NONCE_ACTION)) {
+            wp_send_json_error(['message' => __('اعتبارسنجی امنیتی نامعتبر است.', 'erfansanat')], 403);
+            return;
+        }
+
+        $rawJson = isset($_POST['tabs_json']) ? (string) wp_unslash($_POST['tabs_json']) : '[]';
+        $tabs    = json_decode($rawJson, true);
+        if (!is_array($tabs)) {
+            $tabs = [];
+        }
+
+        $cleanTabs = [];
+        foreach (array_values($tabs) as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            $cleanTabs[] = [
+                'term_id'     => sanitize_text_field((string) ($row['term_id'] ?? '0')),
+                'term_slugs'  => sanitize_text_field((string) ($row['term_slugs'] ?? '')),
+                'project_ids' => sanitize_text_field((string) ($row['project_ids'] ?? '')),
+                'orderby'     => sanitize_key((string) ($row['orderby'] ?? 'inherit')),
+            ];
+        }
+
+        $counts = function_exists('es_compute_urban_projects_counts')
+            ? es_compute_urban_projects_counts($cleanTabs, function_exists('es_opt') ? (string) es_opt('urban_orderby', 'date') : 'date')
+            : ['tabs' => [], 'all_total' => 0];
+
+        $tabStats = [];
+        foreach ($cleanTabs as $idx => $_unused) {
+            $info       = $counts['tabs'][$idx] ?? ['total' => 0, 'tax_count' => 0, 'manual_count' => 0];
+            $tabStats[] = [
+                'total'        => (int) ($info['total'] ?? 0),
+                'tax_count'    => (int) ($info['tax_count'] ?? 0),
+                'manual_count' => (int) ($info['manual_count'] ?? 0),
+            ];
+        }
+
+        wp_send_json_success([
+            'all_total' => (int) ($counts['all_total'] ?? 0),
+            'tabs'      => $tabStats,
+        ]);
     }
 
     /**

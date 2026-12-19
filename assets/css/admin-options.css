@@ -3681,3 +3681,45 @@
     align-items: center;
     gap: 6px;
 }
+
+/* Auto-counted read-only project counters */
+.es-auto-count-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.es-auto-count-input {
+    background-color: #f0fdf4 !important;
+    border-color: #a7f3d0 !important;
+    color: #065f46 !important;
+    font-weight: 800;
+    cursor: default;
+    font-variant-numeric: tabular-nums;
+}
+
+.es-auto-count-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    background: #dcfce7;
+    color: #047857;
+    border: 1px solid #86efac;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.es-auto-count-meta {
+    margin-top: 5px;
+    font-size: 11.5px;
+    color: #64748b;
+    font-weight: 600;
+}
+
+.es-auto-count-meta.is-loading {
+    color: #047857;
+    opacity: 0.8;
+}

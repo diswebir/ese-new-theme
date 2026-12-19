@@ -51,7 +51,7 @@ $contactHtml  = file_get_contents($contactPath);
 $cssContent   = $cssPath;
 
 $passed = 0;
-$total = 15;
+$total = 17;
 
 echo "--- RUNNING HOMEPAGE UI POLISH REGRESSION TESTS (TDD) ---\n";
 
@@ -312,6 +312,7 @@ $pgOkSchema = isset(
         $pgFieldMap['urban_tabs']['fields']['term_id'],
         $pgFieldMap['urban_tabs']['fields']['term_slugs'],
         $pgFieldMap['urban_tabs']['fields']['project_ids'],
+        $pgFieldMap['urban_tabs']['fields']['orderby'],
         $pgFieldMap['urban_tabs']['fields']['limit'],
         $pgFieldMap['urban_tabs']['fields']['empty_hide']
     );
@@ -329,6 +330,7 @@ $pgFilter = static function ($val) {
             'term_id'     => '0',
             'term_slugs'  => 'تونل-نوری,illuminated-ceiling',
             'project_ids' => '',
+            'orderby'     => 'date_asc',
             'limit'       => 3,
             'empty_hide'  => '0',
         ],
@@ -359,7 +361,8 @@ $pgRenderOk = str_contains($pgCustomHtml, 'همه پروژه‌های سفارش
     && str_contains($pgCustomHtml, 'دیدن تمام نمونه‌کارها')
     && str_contains($pgCustomHtml, '/custom-projects/')
     && str_contains($pgCustomHtml, 'data-home2-port-tab="tab-0"')
-    && str_contains($pgCustomHtml, 'data-home2-port-item="all tab-0"');
+    && str_contains($pgCustomHtml, 'data-home2-port-item="all tab-0"')
+    && str_contains($pgCustomHtml, 'data-home2-port-order="');
 
 if ($pgOkSchema && $pgRenderOk) {
     echo "PASS 11: Projects Grid supports configurable category tabs, taxonomy/ID content selection, and custom CTA.\n";
@@ -708,6 +711,147 @@ if ($edgeAboutOk && $edgeFeatOk && $edgeTlOk) {
     $passed++;
 } else {
     echo "FAIL 15: Edge-case check failed (about=" . ($edgeAboutOk ? 'ok' : 'bad') . ", feat=" . ($edgeFeatOk ? 'ok' : 'bad') . ", tl=" . ($edgeTlOk ? 'ok' : 'bad') . ").\n";
+}
+
+// Test 16: Projects Grid slider modes (glass_dock / matrix_2row), loop, and autoplay options
+$slSchemaOk = isset(
+    $pgFieldMap['urban_slider_style'],
+    $pgFieldMap['urban_slider_loop'],
+    $pgFieldMap['urban_slider_autoplay'],
+    $pgFieldMap['urban_slider_interval']
+) && array_key_exists('glass_dock', $pgFieldMap['urban_slider_style']['choices'] ?? [])
+  && array_key_exists('matrix_2row', $pgFieldMap['urban_slider_style']['choices'] ?? []);
+
+$dockFilter = static function ($val) {
+    $base = is_array($val) ? $val : [];
+    $base['urban_slider_style']    = 'glass_dock';
+    $base['urban_slider_loop']     = '1';
+    $base['urban_slider_autoplay'] = '1';
+    $base['urban_slider_interval'] = 6;
+    $base['urban_projects_limit']  = 10;
+    return $base;
+};
+if (function_exists('add_filter')) {
+    add_filter('option_ese_theme_options', $dockFilter, 999);
+}
+if (!ES_TESTS_WP_LIVE) {
+    $GLOBALS['__es_options']['ese_theme_options'] = $dockFilter([]);
+}
+if (function_exists('es_clear_options_cache')) {
+    es_clear_options_cache();
+}
+ob_start();
+include $gridPath;
+$slDockHtml = (string) ob_get_clean();
+if (function_exists('remove_filter')) {
+    remove_filter('option_ese_theme_options', $dockFilter, 999);
+}
+
+$matFilter = static function ($val) {
+    $base = is_array($val) ? $val : [];
+    $base['urban_slider_style']    = 'matrix_2row';
+    $base['urban_slider_loop']     = '0';
+    $base['urban_slider_autoplay'] = '0';
+    $base['urban_projects_limit']  = 10;
+    return $base;
+};
+if (function_exists('add_filter')) {
+    add_filter('option_ese_theme_options', $matFilter, 999);
+}
+if (!ES_TESTS_WP_LIVE) {
+    $GLOBALS['__es_options']['ese_theme_options'] = $matFilter([]);
+}
+if (function_exists('es_clear_options_cache')) {
+    es_clear_options_cache();
+}
+ob_start();
+include $gridPath;
+$slMatHtml = (string) ob_get_clean();
+if (function_exists('remove_filter')) {
+    remove_filter('option_ese_theme_options', $matFilter, 999);
+}
+if (function_exists('es_clear_options_cache')) {
+    es_clear_options_cache();
+}
+
+$slStylesCss = (string) file_get_contents($themeDir . '/assets/css/styles.css');
+$slCssOk     = str_contains($slStylesCss, 'es-urban-port--dock')
+    && str_contains($slStylesCss, 'es-urban-port--matrix')
+    && str_contains($slStylesCss, 'es-urban-glass-dock')
+    && str_contains($slStylesCss, '.es-urban-matrix-ctrl:not(.hidden)')
+    && str_contains($slStylesCss, '.es-urban-dock-wrap:not(.hidden)')
+    && str_contains($slStylesCss, 'flex: 0 0 100%;');
+$slJsSrc = (string) file_get_contents($themeDir . '/assets/js/main.js');
+$slJsOk  = str_contains($slJsSrc, 'data-urban-slider-loop')
+    && str_contains($slJsSrc, 'data-urban-slider-autoplay')
+    && str_contains($slJsSrc, 'matrix_2row')
+    && str_contains($slJsSrc, 'glass_dock');
+$slHtmlOk = str_contains($slDockHtml, 'data-urban-slider-style="glass_dock"')
+    && str_contains($slDockHtml, 'data-urban-slider-loop="1"')
+    && str_contains($slDockHtml, 'data-urban-slider-autoplay="1"')
+    && str_contains($slDockHtml, 'data-urban-slider-interval="6"')
+    && str_contains($slDockHtml, 'data-urban-dock="true"')
+    && str_contains($slDockHtml, 'data-urban-autoplay-toggle="true"')
+    && str_contains($slMatHtml, 'data-urban-slider-style="matrix_2row"')
+    && str_contains($slMatHtml, 'data-urban-slider-loop="0"')
+    && str_contains($slMatHtml, 'data-urban-matrix-ctrl="true"');
+
+if ($slSchemaOk && $slHtmlOk && $slCssOk && $slJsOk) {
+    echo "PASS 16: Projects Grid supports glass_dock (Model 6) and matrix_2row (Model 9) sliders with loop and autoplay controls.\n";
+    $passed++;
+} else {
+    echo "FAIL 16: Projects Grid slider check failed (schema=" . ($slSchemaOk ? 'ok' : 'bad') . ", html=" . ($slHtmlOk ? 'ok' : 'bad') . ", css=" . ($slCssOk ? 'ok' : 'bad') . ", js=" . ($slJsOk ? 'ok' : 'bad') . ").\n";
+}
+
+// Test 17: Auto-count fields for urban_projects_limit and urban_tabs[*]['limit'] combine categories + slugs + manual IDs
+$acSchemaOk = !empty($pgFieldMap['urban_projects_limit']['readonly'])
+    && ($pgFieldMap['urban_projects_limit']['auto_count'] ?? '') === 'urban_all'
+    && (int) ($pgFieldMap['urban_projects_limit']['default'] ?? -1) === 0
+    && !empty($pgFieldMap['urban_tabs']['fields']['limit']['readonly'])
+    && ($pgFieldMap['urban_tabs']['fields']['limit']['auto_count'] ?? '') === 'urban_tab'
+    && (int) ($pgFieldMap['urban_tabs']['fields']['limit']['default'] ?? -1) === 0;
+
+$acHelpersOk = function_exists('es_resolve_urban_tab_project_ids')
+    && function_exists('es_compute_urban_projects_counts');
+
+ob_start();
+\ErfanSanat\Theme\Admin\FieldRenderer::renderField('urban_projects_limit', $pgFieldMap['urban_projects_limit'], 5);
+$acRendered = (string) ob_get_clean();
+$acRenderOk = str_contains($acRendered, 'readonly="readonly"')
+    && str_contains($acRendered, 'es-auto-count-input')
+    && str_contains($acRendered, 'es-auto-count-badge')
+    && str_contains($acRendered, 'data-auto-count="urban_all"');
+
+$themeOptSrc = (string) file_get_contents($themeDir . '/inc/Admin/ThemeOptions.php');
+$adminJsSrc  = (string) file_get_contents($themeDir . '/assets/js/admin-options.js');
+$acAjaxOk    = str_contains($themeOptSrc, 'wp_ajax_es_count_urban_projects')
+    && str_contains($themeOptSrc, 'function handleAjaxCountUrbanProjects')
+    && str_contains($adminJsSrc, 'es_count_urban_projects');
+
+$acLiveUnionOk = true;
+if (ES_TESTS_WP_LIVE && $acHelpersOk) {
+    $allPub = get_posts(['post_type' => 'projects', 'post_status' => 'publish', 'posts_per_page' => 2, 'fields' => 'ids']);
+    if (count($allPub) >= 1) {
+        $combo = es_resolve_urban_tab_project_ids([
+            'term_id'     => '0',
+            'term_slugs'  => 'light-tunnel,تونل-نوری',
+            'project_ids' => implode(',', $allPub),
+            'orderby'     => 'inherit',
+        ], 'date');
+        foreach ($allPub as $mustPid) {
+            if (!in_array((int) $mustPid, $combo['ids'], true)) {
+                $acLiveUnionOk = false;
+            }
+        }
+        $acLiveUnionOk = $acLiveUnionOk && $combo['total'] === count($combo['ids']) && $combo['total'] >= count($allPub);
+    }
+}
+
+if ($acSchemaOk && $acHelpersOk && $acRenderOk && $acAjaxOk && $acLiveUnionOk) {
+    echo "PASS 17: Urban project counts auto-calculate from categories + slugs + manual IDs across frontend and Admin UI.\n";
+    $passed++;
+} else {
+    echo "FAIL 17: Auto-count check failed (schema=" . ($acSchemaOk ? 'ok' : 'bad') . ", helpers=" . ($acHelpersOk ? 'ok' : 'bad') . ", render=" . ($acRenderOk ? 'ok' : 'bad') . ", ajax=" . ($acAjaxOk ? 'ok' : 'bad') . ", liveUnion=" . ($acLiveUnionOk ? 'ok' : 'bad') . ").\n";
 }
 
 echo "\nResult: $passed / $total tests passed.\n";

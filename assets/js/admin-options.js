@@ -2133,5 +2133,81 @@
             });
         });
 
+        // Live auto-count updater for Urban Projects Grid (`urban_tabs` + `urban_projects_limit`)
+        (function() {
+            var $urbanRepeater = $('#es-repeater-urban_tabs');
+            var $allInput = $('#es-options-urban_projects_limit');
+            if (!$urbanRepeater.length && !$allInput.length) {
+                return;
+            }
+            var countTimer = null;
+            var countSeq = 0;
+
+            function collectUrbanRows() {
+                var rows = [];
+                $urbanRepeater.find('.es-repeater__rows > .es-repeater__row').each(function() {
+                    var $row = $(this);
+                    rows.push({
+                        term_id: String($row.find('select[name*="[term_id]"]').val() || '0'),
+                        term_slugs: String($row.find('input[name*="[term_slugs]"]').val() || ''),
+                        project_ids: String($row.find('input[name*="[project_ids]"]').val() || ''),
+                        orderby: String($row.find('select[name*="[orderby]"]').val() || 'inherit')
+                    });
+                });
+                return rows;
+            }
+
+            function refreshUrbanProjectCounts() {
+                if (countTimer) {
+                    clearTimeout(countTimer);
+                }
+                countTimer = setTimeout(function() {
+                    var nonce = $('input[name="es_nonce"]').val();
+                    var rows = collectUrbanRows();
+                    var seq = ++countSeq;
+                    $form.find('.es-auto-count-meta').addClass('is-loading');
+
+                    $.post(ajaxurl, {
+                        action: 'es_count_urban_projects',
+                        es_nonce: nonce,
+                        tabs_json: JSON.stringify(rows)
+                    })
+                    .done(function(res) {
+                        if (seq !== countSeq || !res || !res.success || !res.data) {
+                            return;
+                        }
+                        var allTotal = Number(res.data.all_total || 0);
+                        $allInput.val(String(allTotal));
+                        $('[data-auto-count-meta="urban_all"]').text('مجموع یکتای تمام تب‌ها: ' + allTotal + ' پروژه');
+
+                        var tabStats = Array.isArray(res.data.tabs) ? res.data.tabs : [];
+                        $urbanRepeater.find('.es-repeater__rows > .es-repeater__row').each(function(i) {
+                            var st = tabStats[i] || { total: 0, tax_count: 0, manual_count: 0 };
+                            var $row = $(this);
+                            $row.find('input[name*="[limit]"]').val(String(st.total || 0));
+                            $row.find('[data-auto-count-meta="urban_tab"]').text(
+                                'دسته/اسلاگ: ' + (st.tax_count || 0) + ' | دستی: ' + (st.manual_count || 0) + ' | یکتا: ' + (st.total || 0)
+                            );
+                        });
+                    })
+                    .always(function() {
+                        if (seq === countSeq) {
+                            $form.find('.es-auto-count-meta').removeClass('is-loading');
+                        }
+                    });
+                }, 320);
+            }
+
+            $form.on('change input', '#es-repeater-urban_tabs select[name*="[term_id]"], #es-repeater-urban_tabs input[name*="[term_slugs]"], #es-repeater-urban_tabs input[name*="[project_ids]"]', function() {
+                refreshUrbanProjectCounts();
+            });
+            $form.on('click', '#es-repeater-urban_tabs .es-repeater__add, #es-repeater-urban_tabs .es-repeater__delete', function() {
+                setTimeout(refreshUrbanProjectCounts, 60);
+            });
+            $urbanRepeater.on('sortstop', function() {
+                refreshUrbanProjectCounts();
+            });
+        })();
+
     });
 })(jQuery);
