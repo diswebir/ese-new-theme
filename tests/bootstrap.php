@@ -355,7 +355,12 @@ if (!function_exists('delete_option')) {
 if (!function_exists('get_post_meta')) {
     function get_post_meta(int $postId, string $key = '', bool $single = false) {
         if ($key === '') {
-            return $GLOBALS['__es_post_meta'][$postId] ?? [];
+            $raw = $GLOBALS['__es_post_meta'][$postId] ?? [];
+            $out = [];
+            foreach ($raw as $mKey => $mVal) {
+                $out[$mKey] = [$mVal];
+            }
+            return $out;
         }
         $has = isset($GLOBALS['__es_post_meta'][$postId][$key]);
         if (!$has) {
