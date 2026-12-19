@@ -4221,9 +4221,10 @@
           var isLastStep = h2CurrentIdx >= totalHistSteps - 1;
           h2HistCue.setAttribute("data-is-last", isLastStep ? "true" : "false");
           if (h2HistCueText) {
+            var defaultCue = h2HistCueText.getAttribute("data-default-cue") || "برای مشاهده سال بعدی اسکرول کنید";
             h2HistCueText.textContent = isLastStep
               ? "پایان مسیر افتخارات — برای ادامه صفحه اسکرول کنید"
-              : "برای مشاهده سال بعدی اسکرول کنید";
+              : defaultCue;
           }
         }
 
@@ -4250,11 +4251,18 @@
       };
 
       var isDesktopStickyActive = function () {
-        return Boolean(h2HistRunway && h2HistSticky && window.innerWidth >= 1024 && !prefersReducedMotion);
+        return Boolean(
+          totalHistSteps > 1 &&
+          h2HistRunway &&
+          !h2HistRunway.classList.contains("es-tl-runway--single") &&
+          h2HistSticky &&
+          window.innerWidth >= 1024 &&
+          !prefersReducedMotion
+        );
       };
 
       var scrollToHistoryStep = function (targetIdx) {
-        if (!isDesktopStickyActive()) return;
+        if (totalHistSteps <= 1 || !isDesktopStickyActive()) return;
         var runwayRect = h2HistRunway.getBoundingClientRect();
         var totalScrollable = Math.max(1, h2HistRunway.offsetHeight - h2HistSticky.offsetHeight);
         var runwayDocTop = (window.pageYOffset || document.documentElement.scrollTop || 0) + runwayRect.top;
@@ -4325,6 +4333,7 @@
           });
 
           btn.addEventListener("keydown", function (e) {
+            if (totalHistSteps <= 1) return;
             if (e.key === "ArrowLeft") {
               e.preventDefault();
               var nextIdx = h2CurrentIdx < totalHistSteps - 1 ? h2CurrentIdx + 1 : 0;
@@ -4344,6 +4353,7 @@
 
       for (var pv = 0; pv < h2HistPrevBtns.length; pv++) {
         h2HistPrevBtns[pv].addEventListener("click", function () {
+          if (totalHistSteps <= 1) return;
           var prevIdx = h2CurrentIdx > 0 ? h2CurrentIdx - 1 : totalHistSteps - 1;
           activateH2History(prevIdx, "prev", false);
           scrollToHistoryStep(prevIdx);
@@ -4352,13 +4362,14 @@
 
       for (var nx = 0; nx < h2HistNextBtns.length; nx++) {
         h2HistNextBtns[nx].addEventListener("click", function () {
+          if (totalHistSteps <= 1) return;
           var nextIdx = h2CurrentIdx < totalHistSteps - 1 ? h2CurrentIdx + 1 : 0;
           activateH2History(nextIdx, "next", false);
           scrollToHistoryStep(nextIdx);
         });
       }
 
-      if (h2HistStage) {
+      if (h2HistStage && totalHistSteps > 1) {
         var h2TouchStartX = 0;
         var h2TouchStartY = 0;
         h2HistStage.addEventListener(

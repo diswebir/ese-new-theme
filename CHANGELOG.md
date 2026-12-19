@@ -2,6 +2,12 @@
 
 تمامی تغییرات مهم و نسخه‌های منتشرشده قالب اختصاصی `ese-new-theme` در این فایل مستند می‌شوند.
 
+## [2.9.5] - 2026-12-19 (سفارشی‌سازی کامل بخش‌های ویژگی‌ها، معرفی شرکت و تایم‌لاین تاریخچه + دیباگ حالت‌های لبه)
+
+- **بخش ویژگی‌ها و مزایای رقابتی (`inc/Admin/OptionsSchema.php`, `inc/Helpers.php`, `template-parts/home/section-features.php`, `tests/SeoRemainingBugsTest.php`):** اضافه شدن کنترل کامل کپسول برند (`features_brand_code`, `features_brand_note`)، تصویر پس‌زمینه کارخانه (`features_bg_image` با هلپرهای `es_resolve_repeater_rows()` و `es_render_theme_image()`)، ریپیتر `features_specs` (همراه با آیکون و بج وضعیت)، ریپیتر `features_gallery_cards` (با گسترش ستون متنی به `lg:col-span-12` در صورت خالی بودن گالری و چیدمان تطبیقی) و متن/لینک دکمه‌های CTA دسکتاپ و موبایل.
+- **بخش معرفی شرکت و آمار (`inc/Admin/OptionsSchema.php`, `template-parts/home/section-about-intro.php`):** داینامیک‌سازی ریپیتر نکات کلیدی (`story_highlights`)، دکمه و نشان اعتماد کنار دکمه، متادیتا و تصویر بخش (`story_image`, `story_image_alt`, `story_image_tag`, `story_image_kicker`, `story_image_title`) و ریپیتر آمار (`story_stats`) همراه با فیلتر ردیف‌های خالی و جلوگیری از تبدیل مقادیر غیرصحیح (مانند `۹۹.۵` یا `۲۴/۷`) به هدف شمارنده اشتباه.
+- **تایم‌لاین تاریخچه و دیباگ جامع (`inc/Admin/OptionsSchema.php`, `template-parts/home/section-timeline.php`, `assets/css/src/custom-theme.css`, `assets/js/main.js`, `tests/HomepageUiPolishRegressionTest.php`):** داینامیک‌سازی کامل سرتیتر ناوبری، دکمه‌های قبلی/بعدی، متن اسکرول و ریپیتر `timeline_milestones` (تم رنگی `emerald`/`solar`، آیکون، KPIها و ۳ تصویر هر سال)، بهینه‌سازی حالت تک‌مرحله‌ای (`es-tl-runway--single`) و حالت خالی (`[]`) در CSS/JS و افزودن تست‌های رگرسیون (`PASS 12` تا `PASS 15`).
+
 ## [2.9.4] - 2026-12-16 (فاصله هیروی موبایل، حالت خالی اسلایدهای هیرو و تنظیمات کامل گالری پروژه‌های صفحه اصلی)
 
 - **فاصله بالای هیروی موبایل (`template-parts/home/section-hero.php`, `assets/css/theme-components.css`, `assets/css/src/custom-theme.css`, `assets/css/styles.css`, `tests/StorefrontCssSplitTest.php`):** جایگزینی `pt-28` با `pt-18` در `section#home` جهت رندر تمیز `padding-top: calc(var(--spacing) * 18)` در موبایل بدون دست‌کاری سایر صفحات، حذف قواعد `!important` روی `section#home` از `theme-components.css` و افزودن قاعده `.pt-18` برای `body.es-static-header-active`.

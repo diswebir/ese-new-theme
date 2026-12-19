@@ -4,7 +4,7 @@ Tags: rtl-language-support, custom-colors, custom-menu, featured-images, threade
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 2.9.4
+Stable tag: 2.9.5
 License: GNU General Public License v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,11 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 پوسته از هندلر اختصاصی AJAX (CartHandler) همراه با فیلتر woocommerce_add_to_cart_fragments استفاده می‌کند تا تغییرات سبد خرید، مودال و نشان‌ها را بدون نیاز به رفرش صفحه به‌روزرسانی کند.
 
 == Changelog ==
+
+= 2.9.5 =
+* سفارشی‌سازی کامل بخش ویژگی‌ها و استانداردهای مهندسی (`OptionsSchema.php`, `Helpers.php`, `section-features.php`, `SeoRemainingBugsTest.php`): افزودن کنترل کامل کد برند، متن سال تاسیس، تصویر پس‌زمینه کارخانه (`features_bg_image` با پشتیبانی از آیدی رسانه)، ریپیتر کارت‌های استاندارد (`features_specs` با آیکون انتخابی)، ریپیتر کارت‌های گالری (`features_gallery_cards` با چیدمان تطبیقی و `lg:col-span-12` هنگام حذف کارت‌ها) و متن/لینک CTA دسکتاپ و موبایل.
+* سفارشی‌سازی کامل بخش داستان و آمار برند (`OptionsSchema.php`, `section-about-intro.php`): افزودن ریپیتر نکات کلیدی (`story_highlights`)، دکمه و نشان اعتماد کنار دکمه، تنظیمات کامل تصویر (`story_image`, `story_image_alt`, `story_image_tag`, `story_image_kicker`, `story_image_title`) و ریپیتر کارت‌های شمارنده آماری (`story_stats`) با تفکیک دقیق اعداد صحیح انیمیشنی از مقادیر اعشاری/کسری.
+* سفارشی‌سازی کامل تایم‌لاین تاریخچه و دیباگ حالت‌های لبه (`OptionsSchema.php`, `section-timeline.php`, `custom-theme.css`, `main.js`, `HomepageUiPolishRegressionTest.php`): افزودن کنترل متون ناوبری، دکمه‌های قبلی/بعدی، راهنمای اسکرول و ریپیتر کامل ایستگاه‌های زمانی (`timeline_milestones` شامل تم رنگی، آیکون، شاخص‌های KPI و سه تصویر هر سال) به‌همراه پنهان‌سازی ایمن ردیف‌های خالی و اصلاح ارتفاع ران‌وی و رفتار اسکرول در حالت‌های ۰ و ۱ مرحله‌ای.
 
 = 2.9.4 =
 * اصلاح فاصله بالای هیرو در نمای موبایل (`section-hero.php`, `theme-components.css`, `custom-theme.css`, `styles.css`, `StorefrontCssSplitTest.php`): تبدیل کلاس بخش `section#home` از `pt-28` به `pt-18` برای تولید بومی `calc(var(--spacing) * 18)`، حذف قواعد اضافی `section#home { padding-top: ... !important; }` از `theme-components.css` و افزودن پشتیبانی `.pt-18` به حالت هدر ثابت غیرچسبان (`es-static-header-active`).

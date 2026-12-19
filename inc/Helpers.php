@@ -2273,6 +2273,76 @@ if (!function_exists('es_render_image')) {
     }
 }
 
+if (!function_exists('es_resolve_repeater_rows')) {
+    /**
+     * Resolve repeater rows while preserving explicit empty saves (`[]`) vs unset defaults.
+     *
+     * @param string              $key         Option key in OptionsSchema.
+     * @param array<int, mixed>   $defaultRows Fallback rows when option has never been saved.
+     * @return array<int, array<string, mixed>>
+     */
+    function es_resolve_repeater_rows(string $key, array $defaultRows = []): array {
+        $allOptions    = function_exists('es_option') ? es_option() : [];
+        $explicitlySet = is_array($allOptions) && array_key_exists($key, $allOptions);
+        $raw           = function_exists('es_opt') ? es_opt($key, null) : $defaultRows;
+
+        if (is_string($raw)) {
+            $decoded = json_decode($raw, true);
+            $raw     = is_array($decoded) ? $decoded : [];
+        }
+        if (!is_array($raw)) {
+            $raw = [];
+        }
+        if (!$explicitlySet && empty($raw)) {
+            $raw = $defaultRows;
+        }
+
+        $out = [];
+        foreach ($raw as $row) {
+            if (is_array($row)) {
+                $out[] = $row;
+            }
+        }
+        return $out;
+    }
+}
+
+if (!function_exists('es_render_theme_image')) {
+    /**
+     * Render a theme image from a WordPress attachment ID, URL, or theme-relative asset path.
+     *
+     * @param mixed               $raw         Attachment ID, URL, or relative asset path (e.g. 'images/hero.webp').
+     * @param string              $fallbackRel Theme-relative asset fallback path when $raw is empty or unsafe.
+     * @param string              $size        WordPress image size for attachment IDs.
+     * @param array<string,mixed> $attrs       Additional <img> attributes.
+     */
+    function es_render_theme_image(mixed $raw, string $fallbackRel = '', string $size = 'medium_large', array $attrs = []): string {
+        $val      = trim((string) $raw);
+        $fallback = ($fallbackRel !== '' && function_exists('es_asset')) ? es_asset($fallbackRel) : $fallbackRel;
+        $attId    = (ctype_digit($val) && (int) $val > 0) ? (int) $val : 0;
+
+        if ($attId > 0) {
+            return es_render_image($attId, $fallback, $size, $attrs);
+        }
+
+        $resolvedUrl = $fallback;
+        if ($val !== '') {
+            if (preg_match('/^(javascript|vbscript|data):/i', $val)) {
+                $resolvedUrl = $fallback;
+            } elseif (preg_match('#^(https?:)?//#i', $val)) {
+                $resolvedUrl = $val;
+            } elseif (str_starts_with($val, '/') && !str_starts_with($val, '//')) {
+                $resolvedUrl = function_exists('home_url') ? home_url($val) : $val;
+            } else {
+                $rel         = ltrim((string) (preg_replace('#^assets/#', '', $val) ?? $val), '/');
+                $resolvedUrl = function_exists('es_asset') ? es_asset($rel) : $rel;
+            }
+        }
+
+        return es_render_image(0, $resolvedUrl, $size, $attrs);
+    }
+}
+
 if (!function_exists('es_resolve_section_order')) {
     /**
      * Resolve and normalize a comma-separated or array section order option against allowed defaults.

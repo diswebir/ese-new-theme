@@ -51,7 +51,7 @@ $contactHtml  = file_get_contents($contactPath);
 $cssContent   = $cssPath;
 
 $passed = 0;
-$total = 11;
+$total = 15;
 
 echo "--- RUNNING HOMEPAGE UI POLISH REGRESSION TESTS (TDD) ---\n";
 
@@ -366,6 +366,348 @@ if ($pgOkSchema && $pgRenderOk) {
     $passed++;
 } else {
     echo "FAIL 11: Projects Grid missing tab/content options or custom render binding.\n";
+}
+
+// Test 12: About Intro section is fully configurable via story_* options & repeaters
+$aiSchemaOk = isset(
+    $pgFieldMap['story_highlights'],
+    $pgFieldMap['story_btn_text'],
+    $pgFieldMap['story_btn_url'],
+    $pgFieldMap['story_badge_title'],
+    $pgFieldMap['story_badge_subtitle'],
+    $pgFieldMap['story_image_alt'],
+    $pgFieldMap['story_image_tag'],
+    $pgFieldMap['story_image_kicker'],
+    $pgFieldMap['story_image_title'],
+    $pgFieldMap['story_stats']
+) && ($pgFieldMap['story_highlights']['type'] ?? '') === 'repeater'
+  && ($pgFieldMap['story_stats']['type'] ?? '') === 'repeater';
+
+$aiFilter = static function ($val) {
+    $base = is_array($val) ? $val : [];
+    $base['story_kicker']         = 'برچسب سفارشی درباره';
+    $base['story_title']          = 'تیتر سفارشی درباره';
+    $base['story_desc_p1']        = 'پاراگراف سفارشی اول';
+    $base['story_desc_p2']        = 'پاراگراف سفارشی دوم';
+    $base['story_highlights']     = [['text' => 'مزیت سفارشی شماره یک']];
+    $base['story_btn_text']       = 'دکمه سفارشی درباره';
+    $base['story_btn_url']        = '/custom-about/';
+    $base['story_badge_title']    = 'ISO 14001';
+    $base['story_badge_subtitle'] = 'استاندارد محیط زیست';
+    $base['story_image']          = 'https://example.test/custom-story.jpg';
+    $base['story_image_alt']      = 'متن جایگزین سفارشی';
+    $base['story_image_tag']      = 'ESE LAB';
+    $base['story_image_kicker']   = 'زیرنویس سفارشی تصویر';
+    $base['story_image_title']    = 'تیتر سفارشی تصویر';
+    $base['story_stats']          = [
+        ['value' => '۹۹۹', 'suffix' => '+', 'label' => 'پروژه آزمایشی', 'sublabel' => 'توضیح آمار سفارشی'],
+    ];
+    return $base;
+};
+if (function_exists('add_filter')) {
+    add_filter('option_ese_theme_options', $aiFilter, 999);
+}
+if (!ES_TESTS_WP_LIVE) {
+    $GLOBALS['__es_options']['ese_theme_options'] = $aiFilter([]);
+}
+if (function_exists('es_clear_options_cache')) {
+    es_clear_options_cache();
+}
+ob_start();
+include $aboutPath;
+$aiHtml = (string) ob_get_clean();
+if (function_exists('remove_filter')) {
+    remove_filter('option_ese_theme_options', $aiFilter, 999);
+}
+if (function_exists('es_clear_options_cache')) {
+    es_clear_options_cache();
+}
+
+$aiRenderOk = str_contains($aiHtml, 'مزیت سفارشی شماره یک')
+    && str_contains($aiHtml, 'دکمه سفارشی درباره')
+    && str_contains($aiHtml, '/custom-about/')
+    && str_contains($aiHtml, 'ISO 14001')
+    && str_contains($aiHtml, 'ESE LAB')
+    && str_contains($aiHtml, 'https://example.test/custom-story.jpg')
+    && str_contains($aiHtml, 'data-counter-target="999"')
+    && str_contains($aiHtml, 'پروژه آزمایشی')
+    && !str_contains($aiHtml, 'کارفرمای سازمانی');
+
+if ($aiSchemaOk && $aiRenderOk) {
+    echo "PASS 12: About Intro highlights, button, trust badge, image metadata, and stats cards are fully configurable.\n";
+    $passed++;
+} else {
+    echo "FAIL 12: About Intro missing configurable schema keys or custom render bindings.\n";
+}
+
+// Test 13: Features section is fully configurable via features_* options & repeaters
+$ftSchemaOk = isset(
+    $pgFieldMap['features_brand_code'],
+    $pgFieldMap['features_brand_note'],
+    $pgFieldMap['features_bg_image'],
+    $pgFieldMap['features_specs'],
+    $pgFieldMap['features_gallery_cards'],
+    $pgFieldMap['features_cta_text'],
+    $pgFieldMap['features_cta_mobile_text'],
+    $pgFieldMap['features_cta_url']
+) && ($pgFieldMap['features_specs']['type'] ?? '') === 'repeater'
+  && ($pgFieldMap['features_gallery_cards']['type'] ?? '') === 'repeater';
+
+$ftFilter = static function ($val) {
+    $base = is_array($val) ? $val : [];
+    $base['features_kicker']          = 'ناچ سفارشی ویژگی';
+    $base['features_brand_code']      = 'ESE-PRO';
+    $base['features_brand_note']      = 'تجربه صنعتی سفارشی';
+    $base['features_title']           = 'تیتر سفارشی ویژگی‌ها';
+    $base['features_desc']            = 'توضیح سفارشی ویژگی‌ها';
+    $base['features_bg_image']        = 'https://example.test/custom-feat-bg.jpg';
+    $base['features_specs']           = [
+        ['title' => 'شاخص سفارشی', 'desc' => 'شرح شاخص سفارشی', 'badge' => 'تضمین ویژه', 'icon' => 'zap'],
+    ];
+    $base['features_gallery_cards']   = [
+        ['kicker' => 'گالری تست', 'title' => 'کارت تصویر سفارشی', 'alt' => 'تصویر سفارشی', 'url' => '/custom-gallery/', 'image' => 'https://example.test/custom-feat-card.jpg'],
+    ];
+    $base['features_cta_text']        = 'تماس سفارشی دسکتاپ';
+    $base['features_cta_mobile_text'] = 'تماس سفارشی موبایل';
+    $base['features_cta_url']         = '/custom-contact/';
+    return $base;
+};
+if (function_exists('add_filter')) {
+    add_filter('option_ese_theme_options', $ftFilter, 999);
+}
+if (!ES_TESTS_WP_LIVE) {
+    $GLOBALS['__es_options']['ese_theme_options'] = $ftFilter([]);
+}
+if (function_exists('es_clear_options_cache')) {
+    es_clear_options_cache();
+}
+ob_start();
+include $featPath;
+$ftHtml = (string) ob_get_clean();
+if (function_exists('remove_filter')) {
+    remove_filter('option_ese_theme_options', $ftFilter, 999);
+}
+if (function_exists('es_clear_options_cache')) {
+    es_clear_options_cache();
+}
+
+$ftRenderOk = str_contains($ftHtml, 'ESE-PRO')
+    && str_contains($ftHtml, 'تجربه صنعتی سفارشی')
+    && str_contains($ftHtml, 'https://example.test/custom-feat-bg.jpg')
+    && str_contains($ftHtml, 'شاخص سفارشی')
+    && str_contains($ftHtml, 'تضمین ویژه')
+    && str_contains($ftHtml, 'کارت تصویر سفارشی')
+    && str_contains($ftHtml, '/custom-gallery/')
+    && str_contains($ftHtml, 'تماس سفارشی دسکتاپ')
+    && str_contains($ftHtml, 'تماس سفارشی موبایل')
+    && str_contains($ftHtml, '/custom-contact/');
+
+if ($ftSchemaOk && $ftRenderOk) {
+    echo "PASS 13: Features section brand capsule, bg image, spec boxes, gallery cards, and CTAs are fully configurable.\n";
+    $passed++;
+} else {
+    echo "FAIL 13: Features section missing configurable schema keys or custom render bindings.\n";
+}
+
+// Test 14: Timeline section is fully configurable via timeline_* options & timeline_milestones repeater
+$tlPath = $themeDir . '/template-parts/home/section-timeline.php';
+$tlSchemaOk = isset(
+    $pgFieldMap['timeline_nav_heading'],
+    $pgFieldMap['timeline_nav_hint'],
+    $pgFieldMap['timeline_prev_text'],
+    $pgFieldMap['timeline_next_text'],
+    $pgFieldMap['timeline_scroll_cue_text'],
+    $pgFieldMap['timeline_milestones']
+) && ($pgFieldMap['timeline_milestones']['type'] ?? '') === 'repeater'
+  && count($pgFieldMap['timeline_milestones']['default'] ?? []) === 6;
+
+$tlFilter = static function ($val) {
+    $base = is_array($val) ? $val : [];
+    $base['timeline_nav_heading']     = 'عنوان سفارشی مسیر';
+    $base['timeline_nav_hint']        = 'راهنمای سفارشی مسیر';
+    $base['timeline_prev_text']       = 'مرحله قبل';
+    $base['timeline_next_text']       = 'مرحله بعد';
+    $base['timeline_scroll_cue_text'] = 'اسکرول آزمایشی';
+    $base['timeline_milestones']      = [
+        [
+            'year'       => '۱۳۹۹',
+            'step'       => '۱',
+            'badge'      => 'نقطه عطف تست',
+            'theme'      => 'solar',
+            'icon'       => 'sun',
+            'title'      => 'تیتر مرحله آزمایشی',
+            'subtitle'   => 'زیرتیتر مرحله آزمایشی',
+            'desc'       => 'توضیحات مرحله آزمایشی تایم‌لاین',
+            'kpi1_label' => 'شاخص اول تست',
+            'kpi1_value' => 'مقدار اول تست',
+            'kpi2_label' => 'شاخص دوم تست',
+            'kpi2_value' => 'مقدار دوم تست',
+            'footer'     => 'پاورقی مرحله آزمایشی',
+            'caption'    => 'کپشن تصویر آزمایشی',
+            'img_main'   => 'https://example.test/tl-main.jpg',
+            'img_top'    => 'https://example.test/tl-top.jpg',
+            'img_bottom' => 'https://example.test/tl-bot.jpg',
+        ],
+        [
+            'year'       => '۱۴۰۳',
+            'step'       => '۲',
+            'badge'      => 'مرحله دوم تست',
+            'theme'      => 'emerald',
+            'icon'       => 'award',
+            'title'      => 'تیتر مرحله دوم آزمایشی',
+            'subtitle'   => 'زیرتیتر دوم',
+            'desc'       => 'توضیح دوم',
+            'kpi1_label' => 'شاخص ۳',
+            'kpi1_value' => 'مقدار ۳',
+            'kpi2_label' => 'شاخص ۴',
+            'kpi2_value' => 'مقدار ۴',
+            'footer'     => 'پاورقی دوم',
+            'caption'    => 'کپشن دوم',
+            'img_main'   => 'https://example.test/tl-main-2.jpg',
+            'img_top'    => 'https://example.test/tl-top-2.jpg',
+            'img_bottom' => 'https://example.test/tl-bot-2.jpg',
+        ],
+    ];
+    return $base;
+};
+if (function_exists('add_filter')) {
+    add_filter('option_ese_theme_options', $tlFilter, 999);
+}
+if (!ES_TESTS_WP_LIVE) {
+    $GLOBALS['__es_options']['ese_theme_options'] = $tlFilter([]);
+}
+if (function_exists('es_clear_options_cache')) {
+    es_clear_options_cache();
+}
+ob_start();
+include $tlPath;
+$tlHtml = (string) ob_get_clean();
+if (function_exists('remove_filter')) {
+    remove_filter('option_ese_theme_options', $tlFilter, 999);
+}
+if (function_exists('es_clear_options_cache')) {
+    es_clear_options_cache();
+}
+
+$tlRenderOk = str_contains($tlHtml, 'data-history-total="2"')
+    && str_contains($tlHtml, 'عنوان سفارشی مسیر')
+    && str_contains($tlHtml, 'مرحله قبل')
+    && str_contains($tlHtml, 'مرحله بعد')
+    && str_contains($tlHtml, 'اسکرول آزمایشی')
+    && str_contains($tlHtml, 'تیتر مرحله آزمایشی')
+    && str_contains($tlHtml, 'data-history-theme="solar"')
+    && str_contains($tlHtml, 'https://example.test/tl-main.jpg')
+    && str_contains($tlHtml, 'https://example.test/tl-top.jpg')
+    && str_contains($tlHtml, 'https://example.test/tl-bot.jpg');
+
+if ($tlSchemaOk && $tlRenderOk) {
+    echo "PASS 14: Timeline navigation text and milestones repeater are fully configurable.\n";
+    $passed++;
+} else {
+    echo "FAIL 14: Timeline missing configurable schema keys or custom render bindings.\n";
+}
+
+// Test 15: Edge cases for About stats formatting, Features empty gallery span, and Timeline 1/0 milestone modes
+$edgeFilter = static function ($val) {
+    $base = is_array($val) ? $val : [];
+    $base['story_highlights'] = [['text' => '   ']];
+    $base['story_stats'] = [
+        ['value' => '۹۹.۵', 'suffix' => '٪', 'label' => 'دقت', 'sublabel' => 'کیفی'],
+        ['value' => '۲۴/۷', 'suffix' => '', 'label' => 'پشتیبانی', 'sublabel' => 'دائمی'],
+        ['value' => '۱۲۰۰', 'suffix' => '+', 'label' => 'تست', 'sublabel' => 'عددی'],
+    ];
+    $base['features_gallery_cards'] = [];
+    $base['timeline_milestones'] = [
+        [
+            'year'       => '۱۴۰۰',
+            'step'       => '۱',
+            'badge'      => 'تکی',
+            'theme'      => 'emerald',
+            'icon'       => 'award',
+            'title'      => 'تنها یک مرحله',
+            'subtitle'   => 'تک',
+            'desc'       => 'توضیح تک مرحله',
+            'kpi1_label' => 'کپی ۱',
+            'kpi1_value' => '۱',
+            'kpi2_label' => 'کپی ۲',
+            'kpi2_value' => '۲',
+            'footer'     => '',
+            'caption'    => 'تک',
+            'img_main'   => '',
+            'img_top'    => '',
+            'img_bottom' => '',
+        ],
+    ];
+    return $base;
+};
+if (function_exists('add_filter')) {
+    add_filter('option_ese_theme_options', $edgeFilter, 999);
+}
+if (!ES_TESTS_WP_LIVE) {
+    $GLOBALS['__es_options']['ese_theme_options'] = $edgeFilter([]);
+}
+if (function_exists('es_clear_options_cache')) {
+    es_clear_options_cache();
+}
+ob_start();
+include $aboutPath;
+$aboutEdgeHtml = (string) ob_get_clean();
+
+ob_start();
+include $featPath;
+$featEdgeHtml = (string) ob_get_clean();
+
+ob_start();
+include $tlPath;
+$tlSingleHtml = (string) ob_get_clean();
+
+if (function_exists('remove_filter')) {
+    remove_filter('option_ese_theme_options', $edgeFilter, 999);
+}
+
+$emptyTlFilter = static function ($val) {
+    $base = is_array($val) ? $val : [];
+    $base['timeline_milestones'] = [];
+    return $base;
+};
+if (function_exists('add_filter')) {
+    add_filter('option_ese_theme_options', $emptyTlFilter, 999);
+}
+if (!ES_TESTS_WP_LIVE) {
+    $GLOBALS['__es_options']['ese_theme_options'] = $emptyTlFilter([]);
+}
+if (function_exists('es_clear_options_cache')) {
+    es_clear_options_cache();
+}
+ob_start();
+include $tlPath;
+$tlEmptyHtml = (string) ob_get_clean();
+
+if (function_exists('remove_filter')) {
+    remove_filter('option_ese_theme_options', $emptyTlFilter, 999);
+}
+if (function_exists('es_clear_options_cache')) {
+    es_clear_options_cache();
+}
+
+$edgeAboutOk = !str_contains($aboutEdgeHtml, 'data-counter-target="995"')
+    && !str_contains($aboutEdgeHtml, 'data-counter-target="247"')
+    && str_contains($aboutEdgeHtml, 'data-counter-target="1200"')
+    && !str_contains($aboutEdgeHtml, '<ul class="grid gap-2.5">');
+
+$edgeFeatOk = str_contains($featEdgeHtml, 'text-right lg:col-span-12')
+    && !str_contains($featEdgeHtml, 'text-right lg:col-span-6');
+
+$edgeTlOk = str_contains($tlSingleHtml, 'es-tl-runway--single')
+    && !str_contains($tlSingleHtml, 'data-home2-history-prev="true"')
+    && !str_contains($tlSingleHtml, 'data-history-scroll-cue="true"')
+    && trim($tlEmptyHtml) === '';
+
+if ($edgeAboutOk && $edgeFeatOk && $edgeTlOk) {
+    echo "PASS 15: Edge cases handled (non-integer counters, empty highlights/gallery col-span, 0/1 timeline steps).\n";
+    $passed++;
+} else {
+    echo "FAIL 15: Edge-case check failed (about=" . ($edgeAboutOk ? 'ok' : 'bad') . ", feat=" . ($edgeFeatOk ? 'ok' : 'bad') . ", tl=" . ($edgeTlOk ? 'ok' : 'bad') . ").\n";
 }
 
 echo "\nResult: $passed / $total tests passed.\n";

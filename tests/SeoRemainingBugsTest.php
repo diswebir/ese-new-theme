@@ -138,7 +138,7 @@ sr_assert(
     is_file($themeDir . '/assets/images/iran-map-ese.svg')
     && !str_contains($secWarr, 'viewBox="0 0 680 620"')
     && str_contains($secWarr, 'images/iran-map-ese.svg')
-    && substr_count($secFeat, 'es_render_image(') >= 3
+    && (substr_count($secFeat, 'es_render_image(') + substr_count($secFeat, 'es_render_theme_image(')) >= 2
     && !str_contains($secGrid, 'src=""'),
     '#64/#42 Iran map SVG externalized, section-features uses es_render_image(), and section-grid avoids empty src=""'
 );

@@ -132,7 +132,7 @@ class Theme {
             if ($liveStyleVersion !== '') {
                 define('ERFAN_SANAT_VERSION', $liveStyleVersion);
             } else {
-                define('ERFAN_SANAT_VERSION', '2.9.4');
+                define('ERFAN_SANAT_VERSION', '2.9.5');
             }
         }
         if (!defined('ERFAN_SANAT_URI')) {

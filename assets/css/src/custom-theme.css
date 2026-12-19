@@ -1366,6 +1366,10 @@ body [data-mobile-drawer-header] [data-mobile-close="true"] {
         min-height: 340vh;
     }
 
+    .es-tl-runway--single {
+        min-height: auto;
+    }
+
     .es-tl-sticky {
         position: sticky;
         top: var(--es-tl-sticky-top, 88px);
@@ -1376,6 +1380,12 @@ body [data-mobile-drawer-header] [data-mobile-close="true"] {
         justify-content: center;
         padding-bottom: 1.25rem;
         box-sizing: border-box;
+    }
+
+    .es-tl-runway--single .es-tl-sticky {
+        position: relative;
+        top: auto;
+        min-height: auto;
     }
 }
 
