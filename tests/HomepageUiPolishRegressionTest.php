@@ -295,17 +295,15 @@ if ($adaptiveOk) {
     echo "FAIL 10: Projects Filter adaptive count-based layout failed.\n";
 }
 
-// Test 11: Projects Grid category tabs & per-tab content controls (urban_tabs, urban_show_all_tab, urban_cta_*)
+// Test 11: Projects Grid category tabs & per-tab content controls (urban_tabs, urban_show_all_tab)
 $pgFieldMap = \ErfanSanat\Theme\Admin\OptionsSchema::getFieldMap();
 $pgOkSchema = isset(
     $pgFieldMap['urban_show_all_tab'],
     $pgFieldMap['urban_all_tab_label'],
     $pgFieldMap['urban_projects_limit'],
     $pgFieldMap['urban_orderby'],
-    $pgFieldMap['urban_cta_text'],
-    $pgFieldMap['urban_cta_url'],
     $pgFieldMap['urban_tabs']
-)
+) && !isset($pgFieldMap['urban_cta_text'], $pgFieldMap['urban_cta_url'])
     && ($pgFieldMap['urban_tabs']['type'] ?? '') === 'repeater'
     && isset(
         $pgFieldMap['urban_tabs']['fields']['label'],
@@ -322,8 +320,6 @@ $pgFilter = static function ($val) {
     $base['urban_show_all_tab']   = '1';
     $base['urban_all_tab_label']  = 'همه پروژه‌های سفارشی';
     $base['urban_projects_limit'] = 4;
-    $base['urban_cta_text']       = 'دیدن تمام نمونه‌کارها';
-    $base['urban_cta_url']        = '/custom-projects/';
     $base['urban_tabs']           = [
         [
             'label'       => 'تب تست اول',
@@ -358,8 +354,8 @@ if (function_exists('es_clear_options_cache')) {
 
 $pgRenderOk = str_contains($pgCustomHtml, 'همه پروژه‌های سفارشی')
     && str_contains($pgCustomHtml, 'تب تست اول')
-    && str_contains($pgCustomHtml, 'دیدن تمام نمونه‌کارها')
-    && str_contains($pgCustomHtml, '/custom-projects/')
+    && !str_contains($pgCustomHtml, 'mt-6 flex justify-center')
+    && !str_contains($pgCustomHtml, 'دیدن تمام نمونه‌کارها')
     && str_contains($pgCustomHtml, 'data-home2-port-tab="tab-0"')
     && str_contains($pgCustomHtml, 'data-home2-port-item="all tab-0"')
     && str_contains($pgCustomHtml, 'data-home2-port-order="');

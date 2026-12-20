@@ -1673,20 +1673,6 @@ class OptionsSchema {
                                 'width'      => 'half',
                                 'depends_on' => 'urban_slider_autoplay',
                             ],
-                            'urban_cta_text'           => [
-                                'type'    => 'text',
-                                'label'   => self::t('متن دکمه انتهای گالری پروژه‌ها'),
-                                'default' => 'مشاهده آرشیو کامل پروژه‌ها',
-                                'width'   => 'half',
-                            ],
-                            'urban_cta_url'            => [
-                                'type'    => 'text',
-                                'label'   => self::t('آدرس لینک دکمه انتهای گالری'),
-                                'desc'    => self::t('در صورت خالی ماندن، به صفحه آرشیو پیش‌فرض پروژه‌ها لینک می‌شود.'),
-                                'default' => '/projects/',
-                                'dir'     => 'ltr',
-                                'width'   => 'full',
-                            ],
                             'urban_tabs'               => [
                                 'type'         => 'repeater',
                                 'label'        => self::t('تب‌های دسته‌بندی و محتوای هر دسته در گالری پروژه‌ها'),

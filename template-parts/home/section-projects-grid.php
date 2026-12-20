@@ -5,8 +5,7 @@
  * Fully configurable showcase gallery connected to Theme Options:
  * - urban_kicker, urban_title, urban_desc, home_projects_card_style
  * - urban_show_all_tab, urban_all_tab_label, urban_projects_limit, urban_orderby
- * - urban_tabs repeater (custom tab label, project_type term_id, term_slugs, manual project_ids, limit, empty_hide)
- * - urban_cta_text, urban_cta_url
+ * - urban_tabs repeater (custom tab label, project_type term_id, term_slugs, manual project_ids, orderby, auto limit, empty_hide)
  *
  * @package ErfanSanat\Theme
  */
@@ -234,11 +233,6 @@ if ($activeTabKey !== '' && !empty($portfolioItems)) {
         return $aPos <=> $bPos;
     });
 }
-$ctaText      = function_exists('es_opt') ? trim((string) es_opt('urban_cta_text', 'مشاهده آرشیو کامل پروژه‌ها')) : 'مشاهده آرشیو کامل پروژه‌ها';
-$ctaRawUrl    = function_exists('es_opt') ? trim((string) es_opt('urban_cta_url', '')) : '';
-$ctaUrl       = $ctaRawUrl !== '' && function_exists('es_resolve_url')
-    ? es_resolve_url($ctaRawUrl, es_get_page_url('projects'))
-    : es_get_page_url('projects');
 
 $sliderStyleRaw = function_exists('es_opt') ? (string) es_opt('urban_slider_style', 'glass_dock') : 'glass_dock';
 $sliderStyle    = in_array($sliderStyleRaw, ['glass_dock', 'matrix_2row'], true) ? $sliderStyleRaw : 'glass_dock';
@@ -383,13 +377,4 @@ if ($initSliderActive) {
             </button>
         </div>
     </div>
-
-    <?php if ($ctaText !== '') : ?>
-    <div class="mt-6 flex justify-center">
-        <a href="<?php echo esc_url($ctaUrl); ?>" class="group inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200/90 bg-white px-6 py-3 text-xs sm:text-sm font-extrabold text-slate-800 transition-colors hover:border-emerald-400 hover:text-emerald-800">
-            <span><?php echo esc_html($ctaText); ?></span>
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-left h-4 w-4 text-emerald-700 transition-transform group-hover:-translate-y-0.5 group-hover:-translate-x-0.5" aria-hidden="true"><path d="M7 17V7h10"></path><path d="M17 17 7 7"></path></svg>
-        </a>
-    </div>
-    <?php endif; ?>
 </section>
