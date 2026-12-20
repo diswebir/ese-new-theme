@@ -2,6 +2,10 @@
 
 تمامی تغییرات مهم و نسخه‌های منتشرشده قالب اختصاصی `ese-new-theme` در این فایل مستند می‌شوند.
 
+## [2.9.7] - 2026-12-20 (حذف دکمه پایینی آرشیو پروژه‌ها و پاک‌سازی تنظیمات مرتبط)
+
+- **چیدمان مینیمال گالری پروژه‌های صفحه اصلی (`template-parts/home/section-projects-grid.php`, `inc/Admin/OptionsSchema.php`, `tests/HomepageUiPolishRegressionTest.php`):** حذف کامل دکمه پایینی «مشاهده آرشیو کامل پروژه‌ها» و پاک‌سازی فیلدهای بلااستفاده `urban_cta_text` و `urban_cta_url` از اسکیما و متغیرهای قالب، همراه با به‌روزرسانی تست رگرسیون `PASS 11` (تایید `618` کلید متصل در `TCA-05`).
+
 ## [2.9.6] - 2026-12-19 (ترتیب اختصاصی هر تب، اسلایدرهای مدل ۶ و ۹ با Loop/Autoplay و شمارش خودکار پروژه‌های صفحه اصلی)
 
 - **ترتیب نمایش اختصاصی هر تب (`inc/Admin/OptionsSchema.php`, `template-parts/home/section-projects-grid.php`, `assets/js/main.js`):** افزودن فیلد `orderby` به ریپیتر `urban_tabs` (با گزینه `inherit` از `urban_orderby` و حفظ ترتیب `post__in` برای شناسه‌های دستی در حالت پیش‌فرض/دستی) به‌همراه ذخیره نقشه `data-home2-port-order` و مرتب‌سازی زنده کارت‌ها هنگام تعویض تب.

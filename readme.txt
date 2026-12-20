@@ -4,7 +4,7 @@ Tags: rtl-language-support, custom-colors, custom-menu, featured-images, threade
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 2.9.6
+Stable tag: 2.9.7
 License: GNU General Public License v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,9 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 پوسته از هندلر اختصاصی AJAX (CartHandler) همراه با فیلتر woocommerce_add_to_cart_fragments استفاده می‌کند تا تغییرات سبد خرید، مودال و نشان‌ها را بدون نیاز به رفرش صفحه به‌روزرسانی کند.
 
 == Changelog ==
+
+= 2.9.7 =
+* حذف دکمه پایینی «مشاهده آرشیو کامل پروژه‌ها» از گالری پروژه‌های صفحه اصلی (`section-projects-grid.php`, `OptionsSchema.php`, `HomepageUiPolishRegressionTest.php`): پاک‌سازی کامل کنترل‌های بلااستفاده `urban_cta_text` و `urban_cta_url` و به‌روزرسانی تست رگرسیون `PASS 11` برای چیدمان مینیمال بخش پروژه‌ها.
 
 = 2.9.6 =
 * افزودن ترتیب نمایش اختصاصی برای تک‌تک تب‌های پروژه‌های صفحه اصلی (`OptionsSchema.php`, `section-projects-grid.php`, `main.js`): فیلد `orderby` داخل ریپیتر `urban_tabs` با قابلیت ارث‌بری (`inherit`) و مرتب‌سازی زنده DOM هنگام جابه‌جایی تب‌ها.
