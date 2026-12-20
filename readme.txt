@@ -4,7 +4,7 @@ Tags: rtl-language-support, custom-colors, custom-menu, featured-images, threade
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 2.9.7
+Stable tag: 2.9.8
 License: GNU General Public License v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,10 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 پوسته از هندلر اختصاصی AJAX (CartHandler) همراه با فیلتر woocommerce_add_to_cart_fragments استفاده می‌کند تا تغییرات سبد خرید، مودال و نشان‌ها را بدون نیاز به رفرش صفحه به‌روزرسانی کند.
 
 == Changelog ==
+
+= 2.9.8 =
+* فاصله‌گذاری بالا و پایین برای ۱۵ سکشن صفحه اصلی بدون برش پس‌زمینه (`SectionManager.php`, `OptionsSchema.php`, `ThemeOptions.php`): افزودن پنل `home-sections-spacing` با ۳۰ فیلد عددی (`-120` تا `240` پیکسل) زیر بخش چیدمان سکشن‌ها؛ مقادیر مثبت با `padding` شفاف و مقادیر منفی با `margin` منفی بدون `overflow: hidden` یا اختلال در `sticky` تایم‌لاین اعمال می‌شوند و در مقدار `0` هیچ wrapper اضافه‌ای رندر نمی‌شود.
+* تک‌لاینه کردن تب‌های دسته‌بندی نمونه‌کارها در موبایل با اسکرول خودکار RTL (`section-projects-grid.php`, `main.js`): حفظ تب‌ها روی یک خط افقی، افزودن اسکرول خودکار `revealUrbanTabInList` بدون پرش عمودی، حفظ حاشیه انتهایی RTL با `scroll-px-1.5` و `sm:after:hidden`، قفل محور عمودی `dragAxisLockedY` در درگ اسلایدر و یکسان‌سازی `array_values($configuredTabs)` در حالت fallback.
 
 = 2.9.7 =
 * حذف دکمه پایینی «مشاهده آرشیو کامل پروژه‌ها» از گالری پروژه‌های صفحه اصلی (`section-projects-grid.php`, `OptionsSchema.php`, `HomepageUiPolishRegressionTest.php`): پاک‌سازی کامل کنترل‌های بلااستفاده `urban_cta_text` و `urban_cta_url` و به‌روزرسانی تست رگرسیون `PASS 11` برای چیدمان مینیمال بخش پروژه‌ها.

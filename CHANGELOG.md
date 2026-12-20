@@ -2,6 +2,11 @@
 
 تمامی تغییرات مهم و نسخه‌های منتشرشده قالب اختصاصی `ese-new-theme` در این فایل مستند می‌شوند.
 
+## [2.9.8] - 2026-12-20 (فاصله‌گذاری ۱۵ سکشن صفحه اصلی، تب‌های تک‌لاینه موبایل و اسکرول خودکار RTL)
+
+- **فاصله‌گذاری بالا و پایین ۱۵ سکشن صفحه اصلی (`inc/Admin/SectionManager.php`, `inc/Admin/OptionsSchema.php`, `inc/Admin/ThemeOptions.php`, `tests/AdminSidebarAccordionSubmenuTest.php`):** افزودن کلیدهای صریح `home_spacing_{slug}_top` / `home_spacing_{slug}_bottom` (۳۰ فیلد دو‌ستونه در پنل `home-sections-spacing` با برچسب سایدبار «فاصله‌گذاری سکشن‌ها» و جمع ۱۷ زیرمجموعه در منوی ادغام‌شده `صفحه اصلی`) با بازه `-120` تا `240` پیکسل؛ استفاده از `padding` با `background:transparent` برای اعداد مثبت، `margin` منفی برای نزدیک‌کردن سکشن‌ها و حذف کامل wrapper در مقدار `0` بدون `overflow: hidden` یا اختلال در رفتار `sticky` تایم‌لاین.
+- **تب‌های تک‌لاینه نمونه‌کارها در موبایل و دیباگ کامل (`template-parts/home/section-projects-grid.php`, `assets/js/main.js`, `assets/js/main.min.js`, `assets/css/styles.css`, `assets/css/styles.min.css`, `tests/HomepageUiPolishRegressionTest.php`):** تک‌خطی نگه داشتن `[role="tablist"]` در موبایل با `scroll-px-1.5` و `after:content-[''] after:block after:w-0 after:shrink-0 sm:after:hidden` برای حفظ حاشیه انتهایی RTL بدون تغییر در دسکتاپ، افزودن اسکرول خودکار RTL (`revealUrbanTabInList`) بدون پرش عمودی صفحه، قفل محور عمودی `dragAxisLockedY` روی درگ اسلایدر، یکسان‌سازی `array_values($configuredTabs)` در شاخه fallback و به‌روزرسانی تست `PASS 18` و `ACC-05`.
+
 ## [2.9.7] - 2026-12-20 (حذف دکمه پایینی آرشیو پروژه‌ها و پاک‌سازی تنظیمات مرتبط)
 
 - **چیدمان مینیمال گالری پروژه‌های صفحه اصلی (`template-parts/home/section-projects-grid.php`, `inc/Admin/OptionsSchema.php`, `tests/HomepageUiPolishRegressionTest.php`):** حذف کامل دکمه پایینی «مشاهده آرشیو کامل پروژه‌ها» و پاک‌سازی فیلدهای بلااستفاده `urban_cta_text` و `urban_cta_url` از اسکیما و متغیرهای قالب، همراه با به‌روزرسانی تست رگرسیون `PASS 11` (تایید `618` کلید متصل در `TCA-05`).
