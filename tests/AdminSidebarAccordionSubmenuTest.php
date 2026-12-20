@@ -43,7 +43,7 @@ $check(
     'Schema tab count=' . count($schema)
 );
 
-// 2. Phase 1 navigation structure (unconsolidated) preserves 15 items in 4 visual groups covering all 83 panels
+// 2. Phase 1 navigation structure (unconsolidated) preserves 15 items in 4 visual groups covering all 84 panels
 $phase1Groups = ThemeOptions::getNavigationStructure($schema, [], false);
 $p1ItemCount  = 0;
 $p1ChildCount = 0;
@@ -82,7 +82,7 @@ foreach ($phase2Groups as $g) {
     }
 }
 $check(
-    'ACC-03: Phase 2 consolidated structure has 4 groups, 13 top-level menus, and covers all 83 panels',
+    'ACC-03: Phase 2 consolidated structure has 4 groups, 13 top-level menus, and covers all 84 panels',
     count($phase2Groups) === 4 && $p2ItemCount === 13 && $p2ChildCount === $totalSchemaPanels,
     "groups=" . count($phase2Groups) . " items={$p2ItemCount} children={$p2ChildCount}"
 );
@@ -98,12 +98,13 @@ $check(
 );
 
 $check(
-    'ACC-05: Phase 2 merges sections_order (1) + home_content (15) into 16-child homepage nav item',
+    'ACC-05: Phase 2 merges sections_order (2) + home_content (15) into 17-child homepage nav item',
     $homeNavItem !== null
         && $homeNavItem['tabs'] === ['sections_order', 'home_content']
-        && count($homeNavItem['children']) === 16
+        && count($homeNavItem['children']) === 17
         && ($homeNavItem['children'][0]['tab'] ?? '') === 'sections_order'
-        && ($homeNavItem['children'][1]['tab'] ?? '') === 'home_content',
+        && ($homeNavItem['children'][1]['tab'] ?? '') === 'sections_order'
+        && ($homeNavItem['children'][2]['tab'] ?? '') === 'home_content',
     'Homepage merged item mismatch'
 );
 

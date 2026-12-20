@@ -172,7 +172,7 @@ if ($hasLiveProjects) {
     }
     unset($fItem);
 
-    foreach ($configuredTabs as $tIdx => $tabRow) {
+    foreach (array_values($configuredTabs) as $tIdx => $tabRow) {
         if (!is_array($tabRow)) {
             continue;
         }
@@ -279,19 +279,19 @@ if ($initSliderActive) {
         </div>
         <div class="flex w-full flex-col items-stretch gap-2.5 max-w-full sm:w-auto sm:flex-row sm:flex-nowrap sm:items-center lg:shrink-0">
             <?php if ($showAllTab || !empty($renderedTabs)) : ?>
-            <div role="tablist" aria-label="دسته‌بندی نمونه‌کارها" class="inline-flex min-w-0 flex-wrap sm:flex-nowrap items-center gap-1.5 sm:overflow-x-auto no-scrollbar rounded-2xl border border-slate-200/85 bg-[#f6f8f7] p-1.5 w-full sm:w-auto max-w-full">
+            <div role="tablist" aria-label="دسته‌بندی نمونه‌کارها" class="inline-flex min-w-0 flex-nowrap items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar scroll-px-1.5 rounded-2xl border border-slate-200/85 bg-[#f6f8f7] p-1 sm:p-1.5 w-full sm:w-auto max-w-full after:content-[''] after:block after:w-0 after:shrink-0 sm:after:hidden">
                 <?php if ($showAllTab) : ?>
-                <button type="button" role="tab" aria-selected="<?php echo $activeTabKey === 'all' ? 'true' : 'false'; ?>" data-home2-port-tab="all" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 lg:px-3.5 py-2 text-xs font-extrabold transition-colors duration-150 cursor-pointer whitespace-nowrap <?php echo $activeTabKey === 'all' ? 'bg-emerald-700 text-white shadow-xs' : 'text-slate-600 hover:bg-white/80 hover:text-slate-900'; ?>">
+                <button type="button" role="tab" aria-selected="<?php echo $activeTabKey === 'all' ? 'true' : 'false'; ?>" data-home2-port-tab="all" class="inline-flex shrink-0 items-center gap-1 sm:gap-1.5 rounded-xl px-2.5 sm:px-3 lg:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-extrabold transition-colors duration-150 cursor-pointer whitespace-nowrap <?php echo $activeTabKey === 'all' ? 'bg-emerald-700 text-white shadow-xs' : 'text-slate-600 hover:bg-white/80 hover:text-slate-900'; ?>">
                     <span><?php echo esc_html($allTabLabel); ?></span>
-                    <span class="rounded-md px-1.5 py-0.5 text-[10px] font-black tabular-nums <?php echo $activeTabKey === 'all' ? 'bg-white/20 text-white' : 'bg-slate-200/75 text-slate-600'; ?>"><?php echo esc_html($toFaDigits($countAll)); ?></span>
+                    <span class="rounded-md px-1.5 py-0.5 text-[9.5px] sm:text-[10px] font-black tabular-nums <?php echo $activeTabKey === 'all' ? 'bg-white/20 text-white' : 'bg-slate-200/75 text-slate-600'; ?>"><?php echo esc_html($toFaDigits($countAll)); ?></span>
                 </button>
                 <?php endif; ?>
                 <?php foreach ($renderedTabs as $rTab) :
                     $isActiveTab = ($activeTabKey === $rTab['key']);
                 ?>
-                <button type="button" role="tab" aria-selected="<?php echo $isActiveTab ? 'true' : 'false'; ?>" data-home2-port-tab="<?php echo esc_attr($rTab['key']); ?>" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 lg:px-3.5 py-2 text-xs font-extrabold transition-colors duration-150 cursor-pointer whitespace-nowrap <?php echo $isActiveTab ? 'bg-emerald-700 text-white shadow-xs' : 'text-slate-600 hover:bg-white/80 hover:text-slate-900'; ?>">
+                <button type="button" role="tab" aria-selected="<?php echo $isActiveTab ? 'true' : 'false'; ?>" data-home2-port-tab="<?php echo esc_attr($rTab['key']); ?>" class="inline-flex shrink-0 items-center gap-1 sm:gap-1.5 rounded-xl px-2.5 sm:px-3 lg:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-extrabold transition-colors duration-150 cursor-pointer whitespace-nowrap <?php echo $isActiveTab ? 'bg-emerald-700 text-white shadow-xs' : 'text-slate-600 hover:bg-white/80 hover:text-slate-900'; ?>">
                     <span><?php echo esc_html($rTab['label']); ?></span>
-                    <span class="rounded-md px-1.5 py-0.5 text-[10px] font-black tabular-nums <?php echo $isActiveTab ? 'bg-white/20 text-white' : 'bg-slate-200/75 text-slate-600'; ?>"><?php echo esc_html($toFaDigits((int) $rTab['count'])); ?></span>
+                    <span class="rounded-md px-1.5 py-0.5 text-[9.5px] sm:text-[10px] font-black tabular-nums <?php echo $isActiveTab ? 'bg-white/20 text-white' : 'bg-slate-200/75 text-slate-600'; ?>"><?php echo esc_html($toFaDigits((int) $rTab['count'])); ?></span>
                 </button>
                 <?php endforeach; ?>
             </div>

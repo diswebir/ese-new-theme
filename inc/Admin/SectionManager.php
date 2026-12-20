@@ -356,6 +356,61 @@ class SectionManager {
     }
 
     /**
+     * Explicit option keys for per-section top/bottom spacing offsets (px) on the homepage.
+     * Positive values use transparent padding (never cutting the page background);
+     * negative values use negative margin to pull sections closer together.
+     *
+     * @return array<string, array{top: string, bottom: string}>
+     */
+    public static function getHomeSectionSpacingKeys(): array {
+        return [
+            'hero'              => ['top' => 'home_spacing_hero_top', 'bottom' => 'home_spacing_hero_bottom'],
+            'projects-filter'   => ['top' => 'home_spacing_projects_filter_top', 'bottom' => 'home_spacing_projects_filter_bottom'],
+            'projects-grid'     => ['top' => 'home_spacing_projects_grid_top', 'bottom' => 'home_spacing_projects_grid_bottom'],
+            'about-intro'       => ['top' => 'home_spacing_about_intro_top', 'bottom' => 'home_spacing_about_intro_bottom'],
+            'features'          => ['top' => 'home_spacing_features_top', 'bottom' => 'home_spacing_features_bottom'],
+            'timeline'          => ['top' => 'home_spacing_timeline_top', 'bottom' => 'home_spacing_timeline_bottom'],
+            'products-featured' => ['top' => 'home_spacing_products_featured_top', 'bottom' => 'home_spacing_products_featured_bottom'],
+            'products-catalog'  => ['top' => 'home_spacing_products_catalog_top', 'bottom' => 'home_spacing_products_catalog_bottom'],
+            'services'          => ['top' => 'home_spacing_services_top', 'bottom' => 'home_spacing_services_bottom'],
+            'standards'         => ['top' => 'home_spacing_standards_top', 'bottom' => 'home_spacing_standards_bottom'],
+            'warranty-support'  => ['top' => 'home_spacing_warranty_support_top', 'bottom' => 'home_spacing_warranty_support_bottom'],
+            'clients'           => ['top' => 'home_spacing_clients_top', 'bottom' => 'home_spacing_clients_bottom'],
+            'blog-preview'      => ['top' => 'home_spacing_blog_preview_top', 'bottom' => 'home_spacing_blog_preview_bottom'],
+            'contact-cta'       => ['top' => 'home_spacing_contact_cta_top', 'bottom' => 'home_spacing_contact_cta_bottom'],
+            'branches-info'     => ['top' => 'home_spacing_branches_info_top', 'bottom' => 'home_spacing_branches_info_bottom'],
+        ];
+    }
+
+    /**
+     * Build inline spacing style for a homepage section wrapper without clipping the background.
+     */
+    public static function getHomeSectionSpacingStyle(string $sectionId): string {
+        $map = self::getHomeSectionSpacingKeys();
+        if (!isset($map[$sectionId]) || !function_exists('es_opt')) {
+            return '';
+        }
+        $topVal    = max(-120, min(240, (int) es_opt($map[$sectionId]['top'], 0)));
+        $bottomVal = max(-120, min(240, (int) es_opt($map[$sectionId]['bottom'], 0)));
+        if ($topVal === 0 && $bottomVal === 0) {
+            return '';
+        }
+
+        $parts = ['background:transparent'];
+        if ($topVal > 0) {
+            $parts[] = 'padding-top:' . $topVal . 'px';
+        } elseif ($topVal < 0) {
+            $parts[] = 'margin-top:' . $topVal . 'px';
+        }
+        if ($bottomVal > 0) {
+            $parts[] = 'padding-bottom:' . $bottomVal . 'px';
+        } elseif ($bottomVal < 0) {
+            $parts[] = 'margin-bottom:' . $bottomVal . 'px';
+        }
+        return implode(';', $parts) . ';';
+    }
+
+    /**
      * Render all active sections sequentially for a page.
      *
      * @param string $page
@@ -363,7 +418,14 @@ class SectionManager {
     public static function renderAllActive(string $page = 'home'): void {
         $sections = self::getActiveSections($page);
         foreach ($sections as $sec) {
-            self::renderSection($sec['id'], [], $page);
+            $spacingStyle = ($page === 'home') ? self::getHomeSectionSpacingStyle($sec['id']) : '';
+            if ($spacingStyle !== '') {
+                echo '<div class="es-home-section-spacing" data-home-section="' . esc_attr($sec['id']) . '" style="' . esc_attr($spacingStyle) . '">';
+                self::renderSection($sec['id'], [], $page);
+                echo '</div>';
+            } else {
+                self::renderSection($sec['id'], [], $page);
+            }
         }
     }
 }

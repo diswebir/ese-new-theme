@@ -51,7 +51,7 @@ $contactHtml  = file_get_contents($contactPath);
 $cssContent   = $cssPath;
 
 $passed = 0;
-$total = 17;
+$total = 18;
 
 echo "--- RUNNING HOMEPAGE UI POLISH REGRESSION TESTS (TDD) ---\n";
 
@@ -848,6 +848,62 @@ if ($acSchemaOk && $acHelpersOk && $acRenderOk && $acAjaxOk && $acLiveUnionOk) {
     $passed++;
 } else {
     echo "FAIL 17: Auto-count check failed (schema=" . ($acSchemaOk ? 'ok' : 'bad') . ", helpers=" . ($acHelpersOk ? 'ok' : 'bad') . ", render=" . ($acRenderOk ? 'ok' : 'bad') . ", ajax=" . ($acAjaxOk ? 'ok' : 'bad') . ", liveUnion=" . ($acLiveUnionOk ? 'ok' : 'bad') . ").\n";
+}
+
+// Test 18: Per-section homepage top/bottom spacing (15 sections x 2 keys, background-safe) & single-line mobile tablist
+$spKeys = \ErfanSanat\Theme\Admin\SectionManager::getHomeSectionSpacingKeys();
+$spSchemaOk = count($spKeys) === 15;
+foreach ($spKeys as $sSlug => $pair) {
+    if (!isset($pgFieldMap[$pair['top']], $pgFieldMap[$pair['bottom']])) {
+        $spSchemaOk = false;
+    }
+}
+
+$spZero = \ErfanSanat\Theme\Admin\SectionManager::getHomeSectionSpacingStyle('hero');
+$spFilter = static function ($val) {
+    $base = is_array($val) ? $val : [];
+    $base['home_spacing_about_intro_top']    = 48;
+    $base['home_spacing_about_intro_bottom'] = 24;
+    $base['home_spacing_features_top']       = -20;
+    $base['home_spacing_features_bottom']    = 32;
+    return $base;
+};
+if (function_exists('add_filter')) {
+    add_filter('option_ese_theme_options', $spFilter, 999);
+}
+if (!ES_TESTS_WP_LIVE) {
+    $GLOBALS['__es_options']['ese_theme_options'] = $spFilter([]);
+}
+if (function_exists('es_clear_options_cache')) {
+    es_clear_options_cache();
+}
+$spPos = \ErfanSanat\Theme\Admin\SectionManager::getHomeSectionSpacingStyle('about-intro');
+$spMix = \ErfanSanat\Theme\Admin\SectionManager::getHomeSectionSpacingStyle('features');
+if (function_exists('remove_filter')) {
+    remove_filter('option_ese_theme_options', $spFilter, 999);
+}
+if (function_exists('es_clear_options_cache')) {
+    es_clear_options_cache();
+}
+
+$spGridSrc = (string) file_get_contents($gridPath);
+$spMainJs  = (string) file_get_contents(dirname(__DIR__) . '/assets/js/main.js');
+$spMobTabOk = str_contains($spGridSrc, 'inline-flex min-w-0 flex-nowrap items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar scroll-px-1.5')
+    && str_contains($spGridSrc, "after:content-[''] after:block after:w-0 after:shrink-0 sm:after:hidden")
+    && substr_count($spGridSrc, 'foreach (array_values($configuredTabs)') === 2
+    && str_contains($spMainJs, 'var revealUrbanTabInList = function')
+    && str_contains($spMainJs, 'list.scrollBy({ left: delta')
+    && str_contains($spMainJs, 'dragAxisLockedY');
+$spStyleOk  = $spZero === ''
+    && $spPos === 'background:transparent;padding-top:48px;padding-bottom:24px;'
+    && $spMix === 'background:transparent;margin-top:-20px;padding-bottom:32px;'
+    && !str_contains($spPos, 'overflow');
+
+if ($spSchemaOk && $spStyleOk && $spMobTabOk) {
+    echo "PASS 18: All 15 homepage sections support background-safe top/bottom spacing and mobile category tabs stay single-line with auto-reveal.\n";
+    $passed++;
+} else {
+    echo "FAIL 18: Spacing/mobile-tab check failed (schema=" . ($spSchemaOk ? 'ok' : 'bad') . ", style=" . ($spStyleOk ? 'ok' : 'bad') . ", mobTab=" . ($spMobTabOk ? 'ok' : 'bad') . ").\n";
 }
 
 echo "\nResult: $passed / $total tests passed.\n";
