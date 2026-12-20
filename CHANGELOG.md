@@ -2,6 +2,10 @@
 
 تمامی تغییرات مهم و نسخه‌های منتشرشده قالب اختصاصی `ese-new-theme` در این فایل مستند می‌شوند.
 
+## [2.9.9] - 2026-12-20 (یک‌تصویری کردن و تنظیم ابعاد متعادل بخش ویژگی‌های صفحه اصلی)
+
+- **تصویر شاخص تکی در بخش ویژگی‌ها (`template-parts/home/section-features.php`, `inc/Admin/OptionsSchema.php`, `assets/css/styles.css`, `assets/css/styles.min.css`, `tests/HomepageUiPolishRegressionTest.php`):** کاهش پیش‌فرض `features_gallery_cards` به ۱ تصویر، افزودن `array_slice(..., 0, 1)` برای اعمال فوری حتی با ۲ ردیف ذخیره‌شده در دیتابیس، جایگزینی چیدمان دوتایی با یک کارت وسط‌چین متعادل (`max-w-md`، `h-52 sm:h-64 lg:h-[290px]`) و ارتقای سایز تصویر به `large`، همراه با به‌روزرسانی تست رگرسیون `PASS 13`.
+
 ## [2.9.8] - 2026-12-20 (فاصله‌گذاری ۱۵ سکشن صفحه اصلی، تب‌های تک‌لاینه موبایل و اسکرول خودکار RTL)
 
 - **فاصله‌گذاری بالا و پایین ۱۵ سکشن صفحه اصلی (`inc/Admin/SectionManager.php`, `inc/Admin/OptionsSchema.php`, `inc/Admin/ThemeOptions.php`, `tests/AdminSidebarAccordionSubmenuTest.php`):** افزودن کلیدهای صریح `home_spacing_{slug}_top` / `home_spacing_{slug}_bottom` (۳۰ فیلد دو‌ستونه در پنل `home-sections-spacing` با برچسب سایدبار «فاصله‌گذاری سکشن‌ها» و جمع ۱۷ زیرمجموعه در منوی ادغام‌شده `صفحه اصلی`) با بازه `-120` تا `240` پیکسل؛ استفاده از `padding` با `background:transparent` برای اعداد مثبت، `margin` منفی برای نزدیک‌کردن سکشن‌ها و حذف کامل wrapper در مقدار `0` بدون `overflow: hidden` یا اختلال در رفتار `sticky` تایم‌لاین.

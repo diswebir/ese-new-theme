@@ -4,7 +4,7 @@ Tags: rtl-language-support, custom-colors, custom-menu, featured-images, threade
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 2.9.8
+Stable tag: 2.9.9
 License: GNU General Public License v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,9 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 پوسته از هندلر اختصاصی AJAX (CartHandler) همراه با فیلتر woocommerce_add_to_cart_fragments استفاده می‌کند تا تغییرات سبد خرید، مودال و نشان‌ها را بدون نیاز به رفرش صفحه به‌روزرسانی کند.
 
 == Changelog ==
+
+= 2.9.9 =
+* نمایش یک تصویر شاخص تکی و متعادل در بخش ویژگی‌های صفحه اصلی (`section-features.php`, `OptionsSchema.php`, `HomepageUiPolishRegressionTest.php`): کاهش پیش‌فرض `features_gallery_cards` به ۱ تصویر با برش `array_slice(..., 0, 1)` جهت سازگاری با ردیف‌های ذخیره‌شده قبلی، نمایش وسط‌چین با ابعاد `max-w-md` (`448×290px` دسکتاپ، `208px` موبایل) و ارتقای اندازه تصویر به `large`.
 
 = 2.9.8 =
 * فاصله‌گذاری بالا و پایین برای ۱۵ سکشن صفحه اصلی بدون برش پس‌زمینه (`SectionManager.php`, `OptionsSchema.php`, `ThemeOptions.php`): افزودن پنل `home-sections-spacing` با ۳۰ فیلد عددی (`-120` تا `240` پیکسل) زیر بخش چیدمان سکشن‌ها؛ مقادیر مثبت با `padding` شفاف و مقادیر منفی با `margin` منفی بدون `overflow: hidden` یا اختلال در `sticky` تایم‌لاین اعمال می‌شوند و در مقدار `0` هیچ wrapper اضافه‌ای رندر نمی‌شود.

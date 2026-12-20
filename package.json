@@ -1,6 +1,6 @@
 {
   "name": "ese-new-theme",
-  "version": "2.9.8",
+  "version": "2.9.9",
   "private": true,
   "description": "Erfan Sanat Isfahan WordPress Theme build tooling",
   "scripts": {
