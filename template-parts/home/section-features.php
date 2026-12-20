@@ -43,13 +43,6 @@ $defaultGalleryCards = [
         'url'    => '',
         'image'  => 'images/light-tunnel.webp',
     ],
-    [
-        'kicker' => 'تولید انحصاری',
-        'title'  => 'درختان نوری هوشمند NRF',
-        'alt'    => 'تولید درختان نوری هوشمند',
-        'url'    => '',
-        'image'  => 'images/light-tree.webp',
-    ],
 ];
 
 $rawSpecs = function_exists('es_resolve_repeater_rows')
@@ -62,11 +55,11 @@ $specRows = array_values(array_filter($rawSpecs, static function (array $row): b
 $rawGalleryCards = function_exists('es_resolve_repeater_rows')
     ? es_resolve_repeater_rows('features_gallery_cards', $defaultGalleryCards)
     : $defaultGalleryCards;
-$galleryCards = array_values(array_filter($rawGalleryCards, static function (array $row): bool {
+$galleryCards = array_slice(array_values(array_filter($rawGalleryCards, static function (array $row): bool {
     return trim((string) ($row['title'] ?? '')) !== ''
         || trim((string) ($row['kicker'] ?? '')) !== ''
         || trim((string) ($row['image'] ?? '')) !== '';
-}));
+})), 0, 1);
 
 $featKicker      = (string) es_opt('features_kicker', 'چرا عرفان صنعت اصفهان؟');
 $featBrandCode   = trim((string) es_opt('features_brand_code', 'ESE'));
@@ -180,32 +173,28 @@ $textColClass = $galleryCount > 0 ? 'lg:col-span-6' : 'lg:col-span-12';
                     </div>
                     <?php endif; ?>
                 </div>
-                <?php if ($galleryCount > 0) : ?>
-                <div class="grid grid-cols-12 gap-4 lg:col-span-6">
-                    <?php foreach ($galleryCards as $gIdx => $gCard) :
-                        $gKicker = trim((string) ($gCard['kicker'] ?? ''));
-                        $gTitle  = trim((string) ($gCard['title'] ?? ''));
-                        $gAlt    = trim((string) ($gCard['alt'] ?? '')) ?: ($gTitle ?: ($gKicker ?: 'گالری عرفان صنعت'));
-                        $gUrl    = trim((string) ($gCard['url'] ?? ''));
-                        $gHref   = ($gUrl !== '' && function_exists('es_resolve_url')) ? es_resolve_url($gUrl, '') : '';
-                        $gSpan   = $galleryCount === 1
-                            ? 'col-span-12'
-                            : ($galleryCount === 2 ? ($gIdx === 0 ? 'col-span-7' : 'col-span-5') : 'col-span-6');
-                        $gTag    = $gHref !== '' ? 'a' : 'div';
-                        $gAttr   = $gHref !== '' ? ' href="' . esc_url($gHref) . '"' : '';
-                        $fallbackImg = $gIdx === 0 ? 'images/light-tunnel.webp' : 'images/light-tree.webp';
-                    ?>
-                    <<?php echo $gTag . $gAttr; ?> class="group relative block no-underline <?php echo esc_attr($gSpan); ?> h-48 overflow-hidden rounded-2xl bg-emerald-950/40 shadow-lg sm:h-56">
+                <?php if ($galleryCount > 0) :
+                    $gCard   = $galleryCards[0];
+                    $gKicker = trim((string) ($gCard['kicker'] ?? ''));
+                    $gTitle  = trim((string) ($gCard['title'] ?? ''));
+                    $gAlt    = trim((string) ($gCard['alt'] ?? '')) ?: ($gTitle ?: ($gKicker ?: 'گالری عرفان صنعت'));
+                    $gUrl    = trim((string) ($gCard['url'] ?? ''));
+                    $gHref   = ($gUrl !== '' && function_exists('es_resolve_url')) ? es_resolve_url($gUrl, '') : '';
+                    $gTag    = $gHref !== '' ? 'a' : 'div';
+                    $gAttr   = $gHref !== '' ? ' href="' . esc_url($gHref) . '"' : '';
+                ?>
+                <div class="flex items-center justify-center lg:col-span-6" data-features-showcase="true">
+                    <<?php echo $gTag . $gAttr; ?> class="group relative block h-52 w-full max-w-md overflow-hidden rounded-3xl bg-emerald-950/40 no-underline shadow-xl sm:h-64 lg:h-[290px]">
                         <?php
                         if (function_exists('es_render_theme_image')) {
-                            echo es_render_theme_image((string) ($gCard['image'] ?? ''), $fallbackImg, 'medium_large', [
+                            echo es_render_theme_image((string) ($gCard['image'] ?? ''), 'images/light-tunnel.webp', 'large', [
                                 'alt'      => $gAlt,
                                 'loading'  => 'lazy',
                                 'decoding' => 'async',
                                 'class'    => 'h-full w-full object-cover transition-transform duration-500 group-hover:scale-105',
                             ]);
                         } else {
-                            echo es_render_image(0, es_asset($fallbackImg), 'medium_large', [
+                            echo es_render_image(0, es_asset('images/light-tunnel.webp'), 'large', [
                                 'alt'      => $gAlt,
                                 'loading'  => 'lazy',
                                 'decoding' => 'async',
@@ -213,17 +202,16 @@ $textColClass = $galleryCount > 0 ? 'lg:col-span-6' : 'lg:col-span-12';
                             ]);
                         }
                         ?>
-                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent"></div>
-                        <div class="absolute right-3.5 bottom-3 text-right">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/15 to-transparent"></div>
+                        <div class="absolute right-5 bottom-4 left-5 text-right">
                             <?php if ($gKicker !== '') : ?>
-                            <div class="text-[10.5px] font-bold text-emerald-300"><?php echo esc_html($gKicker); ?></div>
+                            <div class="text-xs font-bold text-emerald-300"><?php echo esc_html($gKicker); ?></div>
                             <?php endif; ?>
                             <?php if ($gTitle !== '') : ?>
-                            <div class="text-xs font-extrabold text-white"><?php echo esc_html($gTitle); ?></div>
+                            <div class="mt-0.5 text-sm font-black text-white sm:text-base"><?php echo esc_html($gTitle); ?></div>
                             <?php endif; ?>
                         </div>
                     </<?php echo $gTag; ?>>
-                    <?php endforeach; ?>
                 </div>
                 <?php endif; ?>
             </div>

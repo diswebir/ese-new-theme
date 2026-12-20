@@ -1884,9 +1884,9 @@ class OptionsSchema {
                             ],
                             'features_gallery_cards'   => [
                                 'type'         => 'repeater',
-                                'label'        => self::t('تصاویر گالری سمت چپ بخش ویژگی‌ها'),
-                                'desc'         => self::t('در حالت دو کارت، کارت اول عریض‌تر (۷ ستون) و کارت دوم باریک‌تر (۵ ستون) نمایش داده می‌شود.'),
-                                'button_label' => self::t('افزودن کارت تصویری جدید'),
+                                'label'        => self::t('تصویر شاخص سمت چپ بخش ویژگی‌ها'),
+                                'desc'         => self::t('یک تصویر بزرگ در ستون سمت چپ بخش ویژگی‌ها نمایش داده می‌شود (در صورت وجود بیش از یک ردیف، تنها تصویر نخست نمایش داده می‌شود).'),
+                                'button_label' => self::t('افزودن / جایگزینی تصویر'),
                                 'fields'       => [
                                     'kicker' => ['type' => 'text', 'label' => self::t('برچسب رنگی بالای عنوان'), 'default' => 'سازه و المان شهری', 'width' => 'half'],
                                     'title'  => ['type' => 'text', 'label' => self::t('عنوان روی تصویر'), 'default' => 'تونل‌های نوری پیکسلی و کمانی', 'width' => 'half'],
@@ -1901,13 +1901,6 @@ class OptionsSchema {
                                         'alt'    => 'پروژه‌های تونل نوری عرفان صنعت',
                                         'url'    => '',
                                         'image'  => 'images/light-tunnel.webp',
-                                    ],
-                                    [
-                                        'kicker' => 'تولید انحصاری',
-                                        'title'  => self::t('درختان نوری هوشمند NRF'),
-                                        'alt'    => 'تولید درختان نوری هوشمند',
-                                        'url'    => '',
-                                        'image'  => 'images/light-tree.webp',
                                     ],
                                 ],
                             ],

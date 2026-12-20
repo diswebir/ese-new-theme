@@ -465,6 +465,7 @@ $ftFilter = static function ($val) {
     ];
     $base['features_gallery_cards']   = [
         ['kicker' => 'گالری تست', 'title' => 'کارت تصویر سفارشی', 'alt' => 'تصویر سفارشی', 'url' => '/custom-gallery/', 'image' => 'https://example.test/custom-feat-card.jpg'],
+        ['kicker' => 'کارت دوم مخفی', 'title' => 'نباید رندر شود', 'alt' => 'مخفی', 'url' => '/hidden-second/', 'image' => 'https://example.test/hidden-second.jpg'],
     ];
     $base['features_cta_text']        = 'تماس سفارشی دسکتاپ';
     $base['features_cta_mobile_text'] = 'تماس سفارشی موبایل';
@@ -497,6 +498,11 @@ $ftRenderOk = str_contains($ftHtml, 'ESE-PRO')
     && str_contains($ftHtml, 'تضمین ویژه')
     && str_contains($ftHtml, 'کارت تصویر سفارشی')
     && str_contains($ftHtml, '/custom-gallery/')
+    && !str_contains($ftHtml, 'نباید رندر شود')
+    && !str_contains($ftHtml, '/hidden-second/')
+    && str_contains($ftHtml, 'data-features-showcase="true"')
+    && str_contains($ftHtml, 'lg:h-[290px]')
+    && str_contains($ftHtml, 'max-w-md')
     && str_contains($ftHtml, 'تماس سفارشی دسکتاپ')
     && str_contains($ftHtml, 'تماس سفارشی موبایل')
     && str_contains($ftHtml, '/custom-contact/');
