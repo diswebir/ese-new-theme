@@ -664,8 +664,28 @@ foreach ($orderArr as $sectionSlug):
                     </div>
                 </div>
             </div>
-            <div class="overflow-hidden rounded-2xl border border-emerald-100">
-                <?php echo $mapIframe; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Sanitized via ThemeOptions::sanitizeMapIframe() ?>
+            <div
+                data-es-map-facade="true"
+                class="[&_iframe]:block [&_iframe]:h-[420px] [&_iframe]:w-full [&_iframe]:border-0 relative flex min-h-[360px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50/90 via-white to-slate-100"
+            >
+                <div class="pointer-events-none absolute inset-0 light-dot-grid opacity-60" aria-hidden="true"></div>
+                <div class="relative z-10 flex max-w-md flex-col items-center px-6 py-10 text-center">
+                    <span class="grid h-14 w-14 place-items-center rounded-2xl bg-emerald-600 text-white shadow-lg shadow-emerald-600/25 ring-8 ring-emerald-500/15">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                    </span>
+                    <p class="mt-4 text-sm font-black text-slate-900">مشاهده موقعیت کارخانه روی نقشه گوگل</p>
+                    <p class="mt-1.5 text-xs leading-6 font-medium text-slate-600"><?php echo esc_html($factoryShort); ?></p>
+                    <button
+                        type="button"
+                        data-es-map-load="true"
+                        class="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-xs font-extrabold text-white shadow-md shadow-emerald-900/15 transition hover:bg-emerald-800"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon><line x1="9" x2="9" y1="3" y2="18"></line><line x1="15" x2="15" y1="6" y2="21"></line></svg>
+                        <span>نمایش نقشه تعاملی گوگل</span>
+                    </button>
+                </div>
+                <template data-es-map-template="true"><?php echo $mapIframe; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Sanitized via ThemeOptions::sanitizeMapIframe() ?></template>
+                <noscript><?php echo $mapIframe; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Sanitized via ThemeOptions::sanitizeMapIframe() ?></noscript>
             </div>
         </div>
     </section>

@@ -194,5 +194,20 @@ p3_assert(
     'ThemeOptions::sanitizeMapIframe() automatically adds loading="lazy" when omitted'
 );
 
+// P3-10: Interactive Google Maps Facade (Part 3B separate revertable unit)
+$branchesPhp = (string) file_get_contents($root . '/template-parts/home/section-branches-info.php');
+$contactPhp  = (string) file_get_contents($root . '/page-templates/contact.php');
+p3_assert(
+    str_contains($branchesPhp, 'data-es-map-facade="true"')
+        && str_contains($branchesPhp, '<template data-es-map-template="true">')
+        && str_contains($branchesPhp, '<noscript>')
+        && str_contains($contactPhp, 'data-es-map-facade="true"')
+        && str_contains($contactPhp, '<template data-es-map-template="true">')
+        && str_contains($mainJs, 'initLazyMapFacades')
+        && str_contains($mainMinJs, 'initLazyMapFacades'),
+    'P3-10',
+    'Google Maps interactive click-to-load facade with <template> + <noscript> fallback is wired in branches, contact, main.js, and main.min.js'
+);
+
 echo "\nSummary: {$passed} Passed, {$failed} Failed.\n";
 exit($failed === 0 ? 0 : 1);
