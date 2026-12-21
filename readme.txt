@@ -4,7 +4,7 @@ Tags: rtl-language-support, custom-colors, custom-menu, featured-images, threade
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 2.9.11
+Stable tag: 2.10.0
 License: GNU General Public License v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,14 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 پوسته از هندلر اختصاصی AJAX (CartHandler) همراه با فیلتر woocommerce_add_to_cart_fragments استفاده می‌کند تا تغییرات سبد خرید، مودال و نشان‌ها را بدون نیاز به رفرش صفحه به‌روزرسانی کند.
 
 == Changelog ==
+
+= 2.10.0 =
+* فاز ۱ بهینه‌سازی بک‌اند و پنل ادمین: رفع کامل قفل‌شدن پنل ادمین توسط ThemeUpdater، بهینه‌سازی مسیر ذخیره تنظیمات، و جداسازی کامل `OptionsSchema.php` از بارگذاری فرانت‌اند با کش پیش‌فرض‌ها.
+* فاز ۲ بهینه‌سازی SQL فرانت‌اند: حذف ۳۴۰ کوئری N+1 صفحه اصلی (`es_compute_urban_projects_counts`)، کش هوشمند نگاشت URL برگه‌ها و دسته‌بندی‌ها و بهینه‌سازی کوئری‌های ووکامرس و منو.
+* فاز ۳ بهینه‌سازی دارایی‌ها، LCP و رسانه: اینلاین‌کردن `@font-face` وزیرمتن در `<head>`، جلوگیری از نشت CSS المنتور/ووکامرس و حذف `jquery-migrate`، فعال‌سازی Speculation Rules وردپرس ۶.۸+، بهینه‌سازی `hero-1280w.webp` و لیزی‌لود اسلایدها و پیاده‌سازی نقشه گوگل کلیک‌محور (Facade).
+* افزودن سیستم انیمیشن سبک GPU-Only (`transform` و `opacity`) و ریزتعامل‌های لمسی و هاور با پوشش کامل صفحه اصلی و برگه‌های داخلی.
+* فاز ۴ بهینه‌سازی ترد اصلی JS، GPU و esbuild: حذف `MutationObserver` سراسری، هیدراته تنبل منوی موبایل، `IntersectionObserver` + `scaleX()` تایم‌لاین، مهاجرت مینیفایر به `esbuild` (`-267 KB` کاهش JS و تولید `admin-options.min.js`)، SVG `<symbol>` sprite هدر و افزودن ۳ کلید روشن/خاموش GPU-1/2/3 در تنظیمات قالب.
+* فاز ۵ بهینه‌سازی اختصاصی cPanel + LiteSpeed + Redis/Memcached (`CacheManager`): هدرهای HTTP `Link:` Early Hints، تگ‌گذاری و پاکسازی هدفمند لایت‌اسپید (`litespeed_tag_add` / `litespeed_purge`)، کش مگامنو (`112ms -> 1.48ms`) و جستجوی زنده AJAX (`31ms -> 0.08ms`) با نسخه‌بندی O(1) و Rate Limiter اتمیک بدون قفل MySQL، جداسازی `autoload` گزینه `ese_theme_options` (`119.7 KB -> 31.1 KB`، `-74%`)، سینک سبد خرید در صفحات کش‌شده لایت‌اسپید و حذف ۸ تصویر `.jpg` تکراری (`-2.90 MB`).
 
 = 2.9.11 =
 * اعمال فونت Vazirmatn روی تیتر خارجی متاباکس محصول (`#erfansanat_product_details-title`)، هدینگ‌های `h1..h6` و تمام کنترل‌های داخل متاباکس محصول با بازنویسی قاعده Arial هسته وردپرس و حفظ محافظت Dashicons.
