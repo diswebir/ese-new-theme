@@ -74,8 +74,11 @@ if (!function_exists('es_defaults_transient_key')) {
      * so frontend requests never autoload the 450 KB OptionsSchema.php file.
      */
     function es_defaults_transient_key(): string {
-        $ver = defined('ERFAN_SANAT_VERSION') ? (string) ERFAN_SANAT_VERSION : '2.0';
-        return 'es_opt_defaults_' . substr(md5($ver), 0, 10);
+        $ver       = defined('ERFAN_SANAT_VERSION') ? (string) ERFAN_SANAT_VERSION : '2.0';
+        $schemaSig = defined('ERFAN_SANAT_DIR')
+            ? es_asset_version(ERFAN_SANAT_DIR . '/inc/Admin/OptionsSchema.php')
+            : '';
+        return 'es_opt_defaults_' . substr(md5($ver . ':' . $schemaSig), 0, 10);
     }
 }
 

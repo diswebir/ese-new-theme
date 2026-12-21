@@ -115,6 +115,12 @@ class Theme {
                 $classes[] = 'es-topbar-mobile-active';
             }
         }
+        if (!function_exists('es_is_on') || es_is_on('perf_gpu_static_blobs', true)) {
+            $classes[] = 'es-gpu-static-blobs';
+        }
+        if (!function_exists('es_is_on') || es_is_on('perf_gpu_light_glass', true)) {
+            $classes[] = 'es-gpu-light-glass';
+        }
         return array_values(array_unique($classes));
     }
 

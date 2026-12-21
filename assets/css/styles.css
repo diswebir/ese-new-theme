@@ -2442,7 +2442,7 @@ body.error404.es-fixed-header-active #main-content {
 }
 
 /* ==========================================================================
-   Ambient Glow Blobs (Floating Background Depth)
+   Ambient Glow Blobs + Toggleable GPU-1 Static Mode (perf_gpu_static_blobs)
    ========================================================================== */
 @keyframes esAmbientFloat {
     0%, 100% {
@@ -2454,6 +2454,7 @@ body.error404.es-fixed-header-active #main-content {
 }
 
 .es-ambient-blob {
+    pointer-events: none;
     will-change: transform;
 }
 
@@ -2472,9 +2473,17 @@ body.error404.es-fixed-header-active #main-content {
     animation: esAmbientFloat 16s ease-in-out -4s infinite;
 }
 
+/* [Phase 4 GPU-1: Static Ambient Glow Blobs (when perf_gpu_static_blobs is ON)] */
+body.es-gpu-static-blobs .es-ambient-blob {
+    animation: none !important;
+    will-change: auto;
+}
+/* [/Phase 4 GPU-1] */
+
 @media (prefers-reduced-motion: reduce) {
     .es-ambient-blob {
         animation: none !important;
+        will-change: auto;
     }
 }
 
@@ -2644,5 +2653,37 @@ body.es-static-header-active :is(#main-content, #main-content > :first-child, #m
     }
 }
 /* [/Motion System: Lightweight GPU Scroll Reveal & Micro-Interactions] */
+
+/* ==========================================================================
+   [Phase 4 GPU-3: Lighter Hero Glass Notch & Card Surfaces (perf_gpu_light_glass)]
+   ========================================================================== */
+body.es-gpu-light-glass .ese-hero-glass-notch__bg {
+    backdrop-filter: blur(16px) saturate(135%) brightness(1.05);
+    -webkit-backdrop-filter: blur(16px) saturate(135%) brightness(1.05);
+}
+
+body.es-gpu-light-glass .ese-hero-glass-title {
+    animation: none;
+    background-position: 0 center;
+}
+
+body.es-gpu-light-glass .ese-card--2__chip-glass {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(255, 255, 255, 0.94);
+}
+
+body.es-gpu-light-glass .ese-card--2__chip-dark {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(2, 6, 23, 0.78);
+}
+
+body.es-gpu-light-glass .ese-card--2__panel {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(255, 255, 255, 0.95);
+}
+/* [/Phase 4 GPU-3] */
 
 

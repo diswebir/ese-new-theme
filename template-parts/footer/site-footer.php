@@ -159,8 +159,14 @@ $salesLineText = $salesPrefix !== '' ? sprintf('%s: %s', $salesPrefix, $phoneSal
     <?php if (!function_exists('es_is_on') || es_is_on('grid_overlay', true)) : ?>
     <div class="pointer-events-none absolute inset-0 light-dot-grid grid-Floor opacity-55"></div>
     <?php endif; ?>
-    <?php if (!function_exists('es_is_on') || es_is_on('ambient_blobs', true)) : ?>
-    <div data-es-ambient-blobs="true" class="es-ambient-blob es-ambient-blob--2 pointer-events-none absolute -top-40 right-1/3 h-80 w-80 rounded-full bg-emerald-400/15 blur-[130px]"></div>
+    <?php if (!function_exists('es_is_on') || es_is_on('ambient_blobs', true)) :
+        $footerRadialGpu = !function_exists('es_is_on') || es_is_on('perf_gpu_footer_radial', true);
+    ?>
+        <?php if ($footerRadialGpu) : ?>
+        <div data-es-ambient-blobs="true" data-es-gpu-footer="radial" class="es-ambient-blob es-ambient-blob--2 pointer-events-none absolute -top-40 right-1/3 h-80 w-80 rounded-full" style="background-image:radial-gradient(circle, rgba(52, 211, 153, 0.16) 0%, transparent 70%);"></div>
+        <?php else : ?>
+        <div data-es-ambient-blobs="true" data-es-gpu-footer="blur" class="es-ambient-blob es-ambient-blob--2 pointer-events-none absolute -top-40 right-1/3 h-80 w-80 rounded-full bg-emerald-400/15 blur-[130px]"></div>
+        <?php endif; ?>
     <?php endif; ?>
 
     <div class="relative mx-auto max-w-[1300px] px-5 pt-20 pb-10 lg:px-8">

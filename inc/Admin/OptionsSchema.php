@@ -4532,8 +4532,26 @@ class OptionsSchema {
                             'perf_debloat_wc'      => ['type' => 'toggle', 'label' => self::t('حذف استایل و اسکریپت ووکامرس در صفحات غیرفروشگاهی (WC Asset Trimming)'), 'default' => 1],
                             'perf_no_embeds'       => ['type' => 'toggle', 'label' => self::t('غیرفعال‌سازی اسکریپت‌های توکار وردپرس (Disable WP Embed)'), 'default' => 1],
                             'perf_disable_xmlrpc'  => ['type' => 'toggle', 'label' => self::t('غیرفعال‌سازی کامل پروتکل XML-RPC و پینگ‌بک'), 'default' => 1],
-                            'perf_preload_fonts'   => ['type' => 'toggle', 'label' => self::t('پیش‌بارگذاری فونت‌های اصلی وزیرمتن (Preload WOFF2)'), 'default' => 1],
-                            'perf_preload_lcp'     => ['type' => 'toggle', 'label' => self::t('پیش‌بارگذاری تصویر بنر صفحه اصلی (Preload LCP Hero)'), 'default' => 1],
+                            'perf_preload_fonts'     => ['type' => 'toggle', 'label' => self::t('پیش‌بارگذاری فونت‌های اصلی وزیرمتن (Preload WOFF2)'), 'default' => 1],
+                            'perf_preload_lcp'       => ['type' => 'toggle', 'label' => self::t('پیش‌بارگذاری تصویر بنر صفحه اصلی (Preload LCP Hero)'), 'default' => 1],
+                            'perf_gpu_static_blobs'  => [
+                                'type'    => 'toggle',
+                                'label'   => self::t('هاله‌های پس‌زمینه ایستا (توقف انیمیشن مداوم GPU)'),
+                                'desc'    => self::t('حلقه مداوم حرکت هاله‌های نوری پس‌زمینه (esAmbientFloat) را متوقف می‌کند تا مصرف GPU و باتری در موبایل کاهش یابد؛ ظاهر نرم هاله‌ها حفظ می‌شود.'),
+                                'default' => 1,
+                            ],
+                            'perf_gpu_footer_radial' => [
+                                'type'    => 'toggle',
+                                'label'   => self::t('جایگزینی بلور سنگین فوتر (blur-130px) با گرادیان سبک'),
+                                'desc'    => self::t('به‌جای فیلتر سنگین blur-[130px] در پس‌زمینه فوتر، از گرادیان شعاعی سبک و کم‌مصرف استفاده می‌کند.'),
+                                'default' => 1,
+                            ],
+                            'perf_gpu_light_glass'   => [
+                                'type'    => 'toggle',
+                                'label'   => self::t('سبک‌سازی افکت شیشه‌ای ناچ هیرو، تیتر و کارت‌ها'),
+                                'desc'    => self::t('بلور ناچ هیرو را از 40px به 16px کاهش می‌دهد، بازرسمی مداوم شیمر تیتر را متوقف می‌کند و بلور کارت‌های تکراری را با سطح نیمه‌شفاف شارپ جایگزین می‌کند.'),
+                                'default' => 1,
+                            ],
                         ],
                     ],
                     [
