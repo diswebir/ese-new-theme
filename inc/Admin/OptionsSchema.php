@@ -124,6 +124,32 @@ class OptionsSchema {
     }
 
     /**
+     * Build WooCommerce product_cat choices for homepage Featured Products selection.
+     *
+     * @return array<string, string>
+     */
+    public static function getProductCategoryChoices(): array {
+        $choices = ['0' => self::t('— همه دسته‌بندی‌های محصولات —')];
+        if (function_exists('get_terms')) {
+            $terms = get_terms([
+                'taxonomy'   => 'product_cat',
+                'hide_empty' => false,
+                'orderby'    => 'name',
+                'order'      => 'ASC',
+            ]);
+            if (is_array($terms) && !is_wp_error($terms)) {
+                foreach ($terms as $term) {
+                    if (isset($term->term_id, $term->name)) {
+                        $countLabel = isset($term->count) ? ' (' . (int) $term->count . ')' : '';
+                        $choices[(string) $term->term_id] = (string) $term->name . $countLabel;
+                    }
+                }
+            }
+        }
+        return $choices;
+    }
+
+    /**
      * Default 20 real FAQ items across 4 categories for the FAQ page and Schema.
      *
      * @return array<int, array{category: string, question: string, answer: string}>
@@ -1924,7 +1950,7 @@ class OptionsSchema {
                             'timeline_milestones'      => [
                                 'type'         => 'repeater',
                                 'label'        => self::t('مراحل و سال‌های تاریخچه شرکت (اسلایدهای تایم‌لاین)'),
-                                'desc'         => self::t('هر ردیف یک تب سال و پنل دستاوردها را همراه با شاخص‌ها و ۳ تصویر گالری می‌سازد.'),
+                                'desc'         => self::t('هر ردیف یک تب سال و پنل دستاوردها را همراه با شاخص‌ها و ۱ تا ۳ تصویر گالری (با چیدمان خودکار بر اساس تعداد تصاویر پرشده) می‌سازد.'),
                                 'button_label' => self::t('افزودن مرحله / سال جدید'),
                                 'fields'       => [
                                     'year'       => ['type' => 'text', 'label' => self::t('سال (مثلاً: ۱۳۷۸)'), 'default' => '۱۴۰۵', 'width' => 'half'],
@@ -2090,6 +2116,71 @@ class OptionsSchema {
                             'featured_desc'   => ['type' => 'textarea', 'label' => self::t('شرح محصولات پرچمدار'), 'default' => 'محصولاتی که بالاترین تیراژ نصب و بیشترین رضایت کارفرمایان را به همراه داشته‌اند.'],
                             'featured_btn_text'=> ['type' => 'text', 'label' => self::t('متن دکمه ویترین'), 'default' => 'مشاهده تمامی محصولات', 'width' => 'half'],
                             'featured_btn_url' => ['type' => 'text', 'label' => self::t('لینک دکمه ویترین'), 'default' => '/shop/', 'width' => 'half'],
+                            'featured_source' => [
+                                'type'    => 'select',
+                                'label'   => self::t('منبع انتخاب محصولات ویترین'),
+                                'desc'    => self::t('مشخص کنید کدام محصولات در ویترین صفحه اصلی نمایش داده شوند.'),
+                                'default' => 'latest',
+                                'width'   => 'half',
+                                'choices' => [
+                                    'latest'   => self::t('جدیدترین محصولات منتشرشده (پیش‌فرض)'),
+                                    'featured' => self::t('محصولات ویژه ووکامرس (ستاره‌دار)'),
+                                    'on_sale'  => self::t('محصولات تخفیف‌دار'),
+                                    'category' => self::t('محصولات یک دسته‌بندی مشخص'),
+                                    'manual'   => self::t('انتخاب دستی با شناسه محصول (ID)'),
+                                ],
+                            ],
+                            'featured_limit' => [
+                                'type'    => 'number',
+                                'label'   => self::t('تعداد محصولات نمایشی'),
+                                'desc'    => self::t('حالت پیشنهادی برای تقارن شبکه‌ ۴ستونه در کنار کارت سفارش اختصاصی: ۶ محصول.'),
+                                'default' => 6,
+                                'min'     => 1,
+                                'max'     => 24,
+                                'width'   => 'half',
+                            ],
+                            'featured_orderby' => [
+                                'type'    => 'select',
+                                'label'   => self::t('ترتیب نمایش محصولات'),
+                                'default' => 'date',
+                                'width'   => 'half',
+                                'choices' => [
+                                    'date'       => self::t('جدیدترین‌ها'),
+                                    'date_asc'   => self::t('قدیمی‌ترین‌ها'),
+                                    'title'      => self::t('حروف الفبا (عنوان)'),
+                                    'menu_order' => self::t('ترتیب دلخواه ووکامرس (Menu Order)'),
+                                    'popular'    => self::t('پرفروش‌ترین‌ها'),
+                                    'price_asc'  => self::t('ارزان‌ترین به گران‌ترین'),
+                                    'price_desc' => self::t('گران‌ترین به ارزان‌ترین'),
+                                    'rand'       => self::t('تصادفی'),
+                                    'manual'     => self::t('دقیقاً مطابق ترتیب شناسه‌های دستی'),
+                                ],
+                            ],
+                            'featured_cat_id' => [
+                                'type'    => 'select',
+                                'label'   => self::t('دسته‌بندی محصولات'),
+                                'desc'    => self::t('زمانی که منبع روی «محصولات یک دسته‌بندی مشخص» است اعمال می‌شود.'),
+                                'default' => '0',
+                                'width'   => 'half',
+                                'choices' => self::getProductCategoryChoices(),
+                            ],
+                            'featured_exclude_cats' => [
+                                'type'    => 'text',
+                                'label'   => self::t('اسلاگ دسته‌های مستثنی (با کاما)'),
+                                'desc'    => self::t('محصولات این دسته‌ها در حالت خودکار مخفی می‌شوند (پیش‌فرض: control-box).'),
+                                'default' => 'control-box',
+                                'dir'     => 'ltr',
+                                'width'   => 'half',
+                            ],
+                            'featured_product_ids' => [
+                                'type'        => 'text',
+                                'label'       => self::t('شناسه‌های دستی محصولات (ID با کاما)'),
+                                'desc'        => self::t('در حالت «انتخاب دستی» تنها همین محصولات نمایش داده می‌شوند؛ در سایر حالت‌ها این شناسه‌ها در ابتدای فهرست سنجاق می‌شوند.'),
+                                'default'     => '',
+                                'dir'         => 'ltr',
+                                'placeholder' => '142, 85, 203',
+                                'width'       => 'full',
+                            ],
                             'home_products_card_style' => [
                                 'type'    => 'select',
                                 'label'   => self::t('سبک کارت محصولات صفحه اصلی'),
@@ -2164,6 +2255,97 @@ class OptionsSchema {
                             'standards_kicker'=> ['type' => 'text', 'label' => self::t('برچسب استانداردها'), 'default' => 'کنترل کیفیت تضمین‌شده'],
                             'standards_title' => ['type' => 'text', 'label' => self::t('تیتر بخش استانداردها'), 'default' => 'گواهینامه‌های ملی و استانداردهای بین‌المللی IP68'],
                             'standards_desc'  => ['type' => 'textarea', 'label' => self::t('توضیحات استانداردها'), 'default' => 'تمام تجهیزات تولیدی در آزمایشگاه مجهز کارخانه تحت تست نفوذ آب، گرد و غبار و شوک حرارتی قرار می‌گیرند.'],
+                            'standards_cards' => [
+                                'type'         => 'repeater',
+                                'label'        => self::t('کارت‌های استاندارد و گواهینامه'),
+                                'desc'         => self::t('در صورت حذف تمام کارت‌ها، شبکه استانداردها مخفی می‌شود.'),
+                                'button_label' => self::t('افزودن کارت استاندارد جدید'),
+                                'fields'       => [
+                                    'code'  => ['type' => 'text', 'label' => self::t('کد یا برچسب استاندارد (مثلاً IP67 / IP68)'), 'default' => 'ISO 9001:2015', 'width' => 'half'],
+                                    'icon'  => [
+                                        'type'    => 'select',
+                                        'label'   => self::t('آیکون کارت'),
+                                        'default' => 'badge-check',
+                                        'width'   => 'half',
+                                        'choices' => [
+                                            'badge-check'  => self::t('نشان تایید (Badge Check)'),
+                                            'cloud-rain'   => self::t('ضدآب / باران (Cloud Rain)'),
+                                            'radio-tower'  => self::t('بی‌سیم / RF (Radio Tower)'),
+                                            'shield-check' => self::t('سپر گارانتی (Shield Check)'),
+                                            'award'        => self::t('مدال / گواهی (Award)'),
+                                            'droplets'     => self::t('قطرات آب (Droplets)'),
+                                            'zap'          => self::t('انرژی / برق (Zap)'),
+                                            'check-circle' => self::t('تیک تایید (Check Circle)'),
+                                        ],
+                                    ],
+                                    'title' => ['type' => 'text', 'label' => self::t('عنوان کارت'), 'default' => 'مدیریت کیفیت بین‌المللی'],
+                                    'desc'  => ['type' => 'textarea', 'label' => self::t('توضیح کارت'), 'default' => ''],
+                                ],
+                                'default'      => [
+                                    [
+                                        'code'  => 'ISO 9001:2015',
+                                        'icon'  => 'badge-check',
+                                        'title' => 'مدیریت کیفیت بین‌المللی',
+                                        'desc'  => self::t('کنترل کیفیت دقیق در تمامی مراحل قالب‌سازی، تزریق پلیمر و مونتاژ بردهای الکترونیکی'),
+                                    ],
+                                    [
+                                        'code'  => 'IP67 / IP68',
+                                        'icon'  => 'cloud-rain',
+                                        'title' => 'عایق‌بندی تزریق مستقیم',
+                                        'desc'  => self::t('مقاومت کامل در برابر نفوذ آب، رطوبت شدید، گرد و غبار و تابش مستقیم UV خورشید'),
+                                    ],
+                                    [
+                                        'code'  => 'NRF + WiFi',
+                                        'icon'  => 'radio-tower',
+                                        'title' => 'کنترل و همگام‌سازی هوشمند',
+                                        'desc'  => self::t('مدیریت بی‌سیم افکت‌های نوری و طیف ۱۶ میلیون رنگ بدون نیاز به سیم‌کشی دیتا بین المان‌ها'),
+                                    ],
+                                    [
+                                        'code'  => '۲۴ ماه گارانتی',
+                                        'icon'  => 'shield-check',
+                                        'title' => 'گارانتی تعویض + ۵ سال خدمات',
+                                        'desc'  => self::t('ضمانت رسمی تعویض کارخانه و تامین پایدار قطعات یدکی برای شهرداری‌ها و پیمانکاران'),
+                                    ],
+                                ],
+                            ],
+                            'standards_process_enable'    => ['type' => 'toggle', 'label' => self::t('نمایش باکس فرآیند اجرای پروژه'), 'default' => '1', 'width' => 'half'],
+                            'standards_process_subtitle'  => ['type' => 'text', 'label' => self::t('زیرعنوان سمت چپ فرآیند'), 'default' => '۵ گام استاندارد مهندسی و اجرایی', 'width' => 'half'],
+                            'standards_process_title'     => ['type' => 'text', 'label' => self::t('تیتر اصلی فرآیند (بخش مشکی)'), 'default' => 'فرآیند اجرای پروژه در عرفان صنعت؛', 'width' => 'half'],
+                            'standards_process_highlight' => ['type' => 'text', 'label' => self::t('ادامه تیتر فرآیند (بخش سبز رنگ)'), 'default' => 'از ایده تا درخشش در شهر', 'width' => 'half'],
+                            'standards_process_steps'     => [
+                                'type'         => 'repeater',
+                                'label'        => self::t('گام‌های فرآیند اجرای پروژه'),
+                                'desc'         => self::t('تعداد ستون‌ها در دسکتاپ به‌صورت خودکار با تعداد گام‌ها هماهنگ می‌شود.'),
+                                'button_label' => self::t('افزودن گام جدید'),
+                                'fields'       => [
+                                    'step'  => ['type' => 'text', 'label' => self::t('برچسب گام (مثلاً گام ۱)'), 'default' => 'گام ۱', 'width' => 'half'],
+                                    'icon'  => [
+                                        'type'    => 'select',
+                                        'label'   => self::t('آیکون گام'),
+                                        'default' => 'search',
+                                        'width'   => 'half',
+                                        'choices' => [
+                                            'search'       => self::t('جستجو / مشاوره (Search)'),
+                                            'pencil-ruler' => self::t('طراحی مهندسی (Pencil Ruler)'),
+                                            'wrench'       => self::t('تولید صنعتی (Wrench)'),
+                                            'hard-hat'     => self::t('نصب و اجرا (Hard Hat)'),
+                                            'lightbulb'    => self::t('پشتیبانی / روشنایی (Lightbulb)'),
+                                            'shield-check' => self::t('ضمانت / گارانتی (Shield Check)'),
+                                            'zap'          => self::t('سرعت / انرژی (Zap)'),
+                                            'check-circle' => self::t('تکمیل / تایید (Check Circle)'),
+                                        ],
+                                    ],
+                                    'title' => ['type' => 'text', 'label' => self::t('عنوان گام'), 'default' => 'مشاوره و نیازسنجی', 'width' => 'half'],
+                                    'desc'  => ['type' => 'text', 'label' => self::t('توضیح کوتاه گام'), 'default' => 'بررسی ابعاد و اقلیم پروژه', 'width' => 'half'],
+                                ],
+                                'default'      => [
+                                    ['step' => 'گام ۱', 'icon' => 'search', 'title' => 'مشاوره و نیازسنجی', 'desc' => self::t('بررسی ابعاد و اقلیم پروژه')],
+                                    ['step' => 'گام ۲', 'icon' => 'pencil-ruler', 'title' => 'طراحی سه‌بعدی اختصاصی', 'desc' => self::t('شبیه‌سازی قبل از ساخت')],
+                                    ['step' => 'گام ۳', 'icon' => 'wrench', 'title' => 'تولید صنعتی در کارخانه', 'desc' => self::t('متریال پلی‌کربنات و IP68')],
+                                    ['step' => 'گام ۴', 'icon' => 'hard-hat', 'title' => 'نصب و اجرای ایمن', 'desc' => self::t('توسط تیم فنی مجرب')],
+                                    ['step' => 'گام ۵', 'icon' => 'lightbulb', 'title' => 'پشتیبانی و گارانتی', 'desc' => self::t('۲۴ ماه ضمانت تعویض')],
+                                ],
+                            ],
                         ],
                     ],
                     [
@@ -2178,9 +2360,68 @@ class OptionsSchema {
                     [
                         'title' => self::t('۱۲. محتوای مشتریان و کارفرمایان (Clients)'),
                         'fields' => [
-                            'clients_kicker'  => ['type' => 'text', 'label' => self::t('برچسب مشتریان'), 'default' => 'مورد اعتماد مدیران شهری'],
-                            'clients_title'   => ['type' => 'text', 'label' => self::t('تیتر مشتریان و سازمان‌ها'), 'default' => 'همکاری افتخارآمیز با بیش از ۶۰ شهرداری و سازمان دولتی'],
-                            'clients_desc'    => ['type' => 'textarea', 'label' => self::t('توضیحات مشتریان'), 'default' => 'عرفان صنعت اصفهان افتخار تجهیز نورپردازی شاخص‌ترین میادین و پل‌های میهن عزیزمان را در کارنامه دارد.'],
+                            'clients_kicker'       => ['type' => 'text', 'label' => self::t('برچسب مشتریان'), 'default' => 'مورد اعتماد مدیران شهری'],
+                            'clients_title'        => ['type' => 'text', 'label' => self::t('تیتر مشتریان و سازمان‌ها'), 'default' => 'همکاری افتخارآمیز با بیش از ۶۰ شهرداری و سازمان دولتی'],
+                            'clients_desc'         => ['type' => 'textarea', 'label' => self::t('توضیحات مشتریان'), 'default' => 'عرفان صنعت اصفهان افتخار تجهیز نورپردازی شاخص‌ترین میادین و پل‌های میهن عزیزمان را در کارنامه دارد.'],
+                            'clients_cols_desktop' => [
+                                'type'    => 'select',
+                                'label'   => self::t('تعداد ستون در دسکتاپ'),
+                                'default' => '6',
+                                'width'   => 'half',
+                                'choices' => [
+                                    '3' => self::t('۳ ستون'),
+                                    '4' => self::t('۴ ستون'),
+                                    '5' => self::t('۵ ستون'),
+                                    '6' => self::t('۶ ستون (پیش‌فرض)'),
+                                ],
+                            ],
+                            'clients_items'        => [
+                                'type'         => 'repeater',
+                                'label'        => self::t('فهرست مشتریان، شهرداری‌ها و سازمان‌های همکار'),
+                                'desc'         => self::t('در صورت خالی گذاشتن شماره، به‌صورت خودکار ۰۱، ۰۲ و... درج می‌شود. لینک هر کارت اختیاری است.'),
+                                'button_label' => self::t('افزودن سازمان / کارفرما جدید'),
+                                'fields'       => [
+                                    'num'      => ['type' => 'text', 'label' => self::t('شماره نمایشی (اختیاری - مثلاً ۰۱)'), 'default' => '', 'width' => 'half'],
+                                    'icon'     => [
+                                        'type'    => 'select',
+                                        'label'   => self::t('آیکون کارت'),
+                                        'default' => 'landmark',
+                                        'width'   => 'half',
+                                        'choices' => [
+                                            'landmark'     => self::t('بنا / شهرداری (Landmark)'),
+                                            'trees'        => self::t('فضای سبز / درخت (Trees)'),
+                                            'sparkles'     => self::t('درخشش / نور (Sparkles)'),
+                                            'building-2'   => self::t('ساختمان / سازمان (Building)'),
+                                            'waves'        => self::t('رودخانه / پل (Waves)'),
+                                            'sun'          => self::t('خورشید (Sun)'),
+                                            'shield-check' => self::t('سپر / مقاوم (Shield Check)'),
+                                            'file-badge-2' => self::t('سند رسمی (File Badge)'),
+                                            'barcode'      => self::t('بارکد / ایران‌کد (Barcode)'),
+                                            'columns-3'    => self::t('ستون / بلوار (Columns)'),
+                                            'compass'      => self::t('قطب‌نما (Compass)'),
+                                            'palette'      => self::t('زیباسازی (Palette)'),
+                                            'award'        => self::t('نشان افتخار (Award)'),
+                                        ],
+                                    ],
+                                    'title'    => ['type' => 'text', 'label' => self::t('نام شهرداری / سازمان'), 'default' => 'شهرداری جدید', 'width' => 'half'],
+                                    'subtitle' => ['type' => 'text', 'label' => self::t('توضیح کوتاه همکاری'), 'default' => 'تامین تجهیزات نورپردازی شهری', 'width' => 'half'],
+                                    'url'      => ['type' => 'text', 'label' => self::t('لینک اختیاری (مثلاً /projects/)'), 'default' => '', 'dir' => 'ltr', 'width' => 'full'],
+                                ],
+                                'default'      => [
+                                    ['num' => '۰۱', 'icon' => 'landmark', 'title' => 'شهرداری اصفهان', 'subtitle' => 'پروژه‌های تونل و المان نوری', 'url' => ''],
+                                    ['num' => '۰۲', 'icon' => 'trees', 'title' => 'شهرداری شیراز', 'subtitle' => 'نورپردازی بلوار و بوستان‌ها', 'url' => ''],
+                                    ['num' => '۰۳', 'icon' => 'sparkles', 'title' => 'شهرداری مشهد', 'subtitle' => 'درختان نوری و ریسه IP68', 'url' => ''],
+                                    ['num' => '۰۴', 'icon' => 'building-2', 'title' => 'شهرداری کرج', 'subtitle' => 'تامین تجهیزات روشنایی', 'url' => ''],
+                                    ['num' => '۰۵', 'icon' => 'waves', 'title' => 'شهرداری اهواز', 'subtitle' => 'پروژه‌های ساحلی و پل‌ها', 'url' => ''],
+                                    ['num' => '۰۶', 'icon' => 'sun', 'title' => 'شهرداری یزد', 'subtitle' => 'المان‌های نوری بافت تاریخی', 'url' => ''],
+                                    ['num' => '۰۷', 'icon' => 'shield-check', 'title' => 'شهرداری تبریز', 'subtitle' => 'سازه‌های نوری مقاوم به سرما', 'url' => ''],
+                                    ['num' => '۰۸', 'icon' => 'file-badge-2', 'title' => 'سامانه ستاد دولت', 'subtitle' => 'تامین‌کننده رسمی ثبت‌شده', 'url' => ''],
+                                    ['num' => '۰۹', 'icon' => 'barcode', 'title' => 'مرکز ملی ایران‌کد', 'subtitle' => 'دارای کد ملی کالا GS1', 'url' => ''],
+                                    ['num' => '۱۰', 'icon' => 'columns-3', 'title' => 'شهرداری ورامین', 'subtitle' => 'لوسترهای ستون و بلوار', 'url' => ''],
+                                    ['num' => '۱۱', 'icon' => 'compass', 'title' => 'شهرداری ارومیه', 'subtitle' => 'نورپردازی پارک‌ها و معابر', 'url' => ''],
+                                    ['num' => '۱۲', 'icon' => 'palette', 'title' => 'سازمان زیباسازی', 'subtitle' => 'طراحی و ساخت المان حجمی', 'url' => ''],
+                                ],
+                            ],
                         ],
                     ],
                     [

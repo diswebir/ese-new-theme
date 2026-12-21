@@ -9,26 +9,17 @@ defined('ABSPATH') || exit;
 
 $shopPageUrl = function_exists('es_get_page_url') ? es_get_page_url('shop') : home_url('/shop/');
 
-$catalogKicker    = (string) (function_exists('es_opt') ? es_opt('catalog_kicker') : 'دانلود مستندات فنی · کدهای سامانه ستاد و GS1');
-$catalogTitle     = (string) (function_exists('es_opt') ? es_opt('catalog_title') : 'کاتالوگ جامع محصولات و تجهیزات نورپردازی');
-$catalogDesc      = (string) (function_exists('es_opt') ? es_opt('catalog_desc') : 'شامل جدول مشخصات فنی، نقشه‌های شبیه‌سازی فوتومتریک و کد سفارش کلیه ادوات نوری برای پیمانکاران و پروژه‌های کلان شهری.');
-$catalogBtnText   = (string) (function_exists('es_opt') ? es_opt('catalog_btn_text') : 'دانلود فایل کاتالوگ جامع (PDF)');
+$catalogKicker    = (string) (function_exists('es_opt') ? es_opt('catalog_kicker', __('دانلود مستندات فنی · کدهای سامانه ستاد و GS1', 'erfansanat')) : __('دانلود مستندات فنی · کدهای سامانه ستاد و GS1', 'erfansanat'));
+$catalogTitle     = (string) (function_exists('es_opt') ? es_opt('catalog_title', __('کاتالوگ جامع محصولات و تجهیزات نورپردازی', 'erfansanat')) : __('کاتالوگ جامع محصولات و تجهیزات نورپردازی', 'erfansanat'));
+$catalogDesc      = (string) (function_exists('es_opt') ? es_opt('catalog_desc', __('شامل جدول مشخصات فنی، نقشه‌های شبیه‌سازی فوتومتریک و کد سفارش کلیه ادوات نوری برای پیمانکاران و پروژه‌های کلان شهری.', 'erfansanat')) : __('شامل جدول مشخصات فنی، نقشه‌های شبیه‌سازی فوتومتریک و کد سفارش کلیه ادوات نوری برای پیمانکاران و پروژه‌های کلان شهری.', 'erfansanat'));
+$catalogBtnText   = (string) (function_exists('es_opt') ? es_opt('catalog_btn_text', __('دانلود فایل کاتالوگ جامع (PDF)', 'erfansanat')) : __('دانلود فایل کاتالوگ جامع (PDF)', 'erfansanat'));
 $catalogRawUrl    = (string) (function_exists('es_opt') ? es_opt('catalog_file_url', '') : '');
-$catalogNoteText  = (string) (function_exists('es_opt') ? es_opt('catalog_note_text') : 'شامل +۱۲۵ محصول تخصصی · آماده ارائه به شهرداری‌ها');
+$catalogNoteText  = (string) (function_exists('es_opt') ? es_opt('catalog_note_text', __('شامل +۱۲۵ محصول تخصصی · آماده ارائه به شهرداری‌ها', 'erfansanat')) : __('شامل +۱۲۵ محصول تخصصی · آماده ارائه به شهرداری‌ها', 'erfansanat'));
 $catalogCardImg   = (string) (function_exists('es_opt') ? es_opt('catalog_card_image', '') : '');
-$catalogNotchText = (string) (function_exists('es_opt') ? es_opt('catalog_card_notch_text') : 'نسخه ۱۴۰۴ · ESE');
-$catalogCardTitle = (string) (function_exists('es_opt') ? es_opt('catalog_card_title') : 'کاتالوگ فنی و اجرایی');
-$catalogCardSub   = (string) (function_exists('es_opt') ? es_opt('catalog_card_subtitle') : 'محصولات نورپردازی شهری');
+$catalogNotchText = (string) (function_exists('es_opt') ? es_opt('catalog_card_notch_text', __('نسخه ۱۴۰۴ · ESE', 'erfansanat')) : __('نسخه ۱۴۰۴ · ESE', 'erfansanat'));
+$catalogCardTitle = (string) (function_exists('es_opt') ? es_opt('catalog_card_title', __('کاتالوگ فنی و اجرایی', 'erfansanat')) : __('کاتالوگ فنی و اجرایی', 'erfansanat'));
+$catalogCardSub   = (string) (function_exists('es_opt') ? es_opt('catalog_card_subtitle', __('محصولات نورپردازی شهری', 'erfansanat')) : __('محصولات نورپردازی شهری', 'erfansanat'));
 $catalogCardUrl   = (string) (function_exists('es_opt') ? es_opt('catalog_card_url', '') : '');
-
-$catalogKicker    = trim($catalogKicker) !== '' ? $catalogKicker : __('دانلود مستندات فنی · کدهای سامانه ستاد و GS1', 'erfansanat');
-$catalogTitle     = trim($catalogTitle) !== '' ? $catalogTitle : __('کاتالوگ جامع محصولات و تجهیزات نورپردازی', 'erfansanat');
-$catalogDesc      = trim($catalogDesc) !== '' ? $catalogDesc : __('شامل جدول مشخصات فنی، نقشه‌های شبیه‌سازی فوتومتریک و کد سفارش کلیه ادوات نوری برای پیمانکاران و پروژه‌های کلان شهری.', 'erfansanat');
-$catalogBtnText   = trim($catalogBtnText) !== '' ? $catalogBtnText : __('دانلود فایل کاتالوگ جامع (PDF)', 'erfansanat');
-$catalogNoteText  = trim($catalogNoteText) !== '' ? $catalogNoteText : __('شامل +۱۲۵ محصول تخصصی · آماده ارائه به شهرداری‌ها', 'erfansanat');
-$catalogNotchText = trim($catalogNotchText) !== '' ? $catalogNotchText : __('نسخه ۱۴۰۴ · ESE', 'erfansanat');
-$catalogCardTitle = trim($catalogCardTitle) !== '' ? $catalogCardTitle : __('کاتالوگ فنی و اجرایی', 'erfansanat');
-$catalogCardSub   = trim($catalogCardSub) !== '' ? $catalogCardSub : __('محصولات نورپردازی شهری', 'erfansanat');
 
 $resolvedFileUrl = '';
 if (trim($catalogRawUrl) !== '') {
@@ -52,7 +43,7 @@ if (trim($catalogCardImg) !== '') {
     }
 }
 if ($cardImgUrl === '') {
-    $cardImgUrl = function_exists('es_asset') ? es_asset('images/light-tree.jpg') : '';
+    $cardImgUrl = function_exists('es_asset') ? es_asset('images/light-tree.webp') : '';
 }
 ?>
 <section aria-label="<?php esc_attr_e('دانلود کاتالوگ جامع محصولات عرفان صنعت', 'erfansanat'); ?>" class="mx-auto max-w-[1300px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">

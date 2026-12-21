@@ -100,7 +100,7 @@
             var $wrap = $navItem.children('.es-options-submenu-wrap');
             $navItem.toggleClass('is-open', !!expanded);
             $link.attr('aria-expanded', expanded ? 'true' : 'false');
-            $wrap.toggleClass('is-open', !!expanded).attr('aria-hidden', expanded ? 'false' : 'true');
+            $wrap.toggleClass('is-open', !!expanded).attr('aria-hidden', expanded ? 'false' : 'true').prop('inert', !expanded);
         }
 
         function collapseOtherNavItems($keepNavItem) {
@@ -227,8 +227,8 @@
                 $allPanels.removeClass('is-active').addClass('is-hidden');
                 $pane.find('.es-subpanel[data-subpanel-id="' + activeSubId + '"]').not('.is-section-disabled').removeClass('is-hidden').addClass('is-active');
 
-                if (tabSlug && window.localStorage) {
-                    localStorage.setItem('es_active_subpanel_' + tabSlug, activeSubId);
+                if (tabSlug) {
+                    storageSet('es_active_subpanel_' + tabSlug, activeSubId);
                 }
             } else if ($enabledPanels.length > 0) {
                 var $firstPanel = $enabledPanels.first();
@@ -237,6 +237,22 @@
                 $firstPanel.removeClass('is-hidden').addClass('is-active');
             }
             return activeSubId;
+        }
+
+        function storageGet(key) {
+            try {
+                return window.localStorage ? window.localStorage.getItem(key) : null;
+            } catch (err) {
+                return null;
+            }
+        }
+
+        function storageSet(key, value) {
+            try {
+                if (window.localStorage) {
+                    window.localStorage.setItem(key, value);
+                }
+            } catch (err) {}
         }
 
         function activateSection(tabKey, subpanelId, opts) {
@@ -274,8 +290,8 @@
             if (subpanelId) {
                 $chosenBtn = $tabSubBtns.filter('[data-subpanel="' + subpanelId + '"]').first();
             }
-            if (!$chosenBtn.length && window.localStorage && !opts.ignoreSavedSub) {
-                var savedSub = localStorage.getItem('es_active_subpanel_' + tabKey);
+            if (!$chosenBtn.length && !opts.ignoreSavedSub) {
+                var savedSub = storageGet('es_active_subpanel_' + tabKey);
                 if (savedSub) {
                     $chosenBtn = $tabSubBtns.filter('[data-subpanel="' + savedSub + '"]').first();
                 }
@@ -307,12 +323,10 @@
                 }, 140);
             }
 
-            if (window.localStorage) {
-                localStorage.setItem('es_active_admin_tab', tabKey);
-                if (resolvedSubId) {
-                    localStorage.setItem('es_active_subpanel_' + tabKey, resolvedSubId);
-                    localStorage.setItem('es_active_nav_child_' + navId, tabKey + '::' + resolvedSubId);
-                }
+            storageSet('es_active_admin_tab', tabKey);
+            if (resolvedSubId) {
+                storageSet('es_active_subpanel_' + tabKey, resolvedSubId);
+                storageSet('es_active_nav_child_' + navId, tabKey + '::' + resolvedSubId);
             }
 
             if (opts.closeMobile !== false) {
@@ -450,14 +464,12 @@
 
                 var chosenTab = targetTab;
                 var chosenSub = '';
-                if (window.localStorage) {
-                    var savedPair = localStorage.getItem('es_active_nav_child_' + navId);
-                    if (savedPair && savedPair.indexOf('::') !== -1) {
-                        var parts = savedPair.split('::');
-                        if ($navItem.find('.es-options-subtab-link[data-tab="' + parts[0] + '"][data-subpanel="' + parts[1] + '"]').not('.is-section-disabled').length) {
-                            chosenTab = parts[0];
-                            chosenSub = parts[1];
-                        }
+                var savedPair = storageGet('es_active_nav_child_' + navId);
+                if (savedPair && savedPair.indexOf('::') !== -1) {
+                    var parts = savedPair.split('::');
+                    if ($navItem.find('.es-options-subtab-link[data-tab="' + parts[0] + '"][data-subpanel="' + parts[1] + '"]').not('.is-section-disabled').length) {
+                        chosenTab = parts[0];
+                        chosenSub = parts[1];
                     }
                 }
                 if (!chosenSub) {
@@ -596,16 +608,14 @@
             } catch (err) {}
         }
 
-        if (!urlTabResolved && window.localStorage) {
-            var savedTab = localStorage.getItem('es_active_admin_tab');
+        if (!urlTabResolved) {
+            var savedTab = storageGet('es_active_admin_tab');
             if (savedTab && $('#es-tab-' + savedTab).length) {
-                var savedSub = localStorage.getItem('es_active_subpanel_' + savedTab) || '';
+                var savedSub = storageGet('es_active_subpanel_' + savedTab) || '';
                 activateSection(savedTab, savedSub, { closeMobile: false });
             } else if (initialTab && $('#es-tab-' + initialTab).length) {
                 activateSection(initialTab, initialSub, { closeMobile: false });
             }
-        } else if (!urlTabResolved && initialTab && $('#es-tab-' + initialTab).length) {
-            activateSection(initialTab, initialSub, { closeMobile: false });
         }
 
         if (window.location && window.location.hash && window.location.hash.length > 1) {
@@ -725,7 +735,7 @@
             var def = $(this).data('default');
             if (def) {
                 $(this).siblings('.es-color__picker').val(def);
-                $(this).siblings('.es-color__text').val(def);
+                $(this).siblings('.es-color__text').val(def).removeClass('is-invalid').removeAttr('aria-invalid');
                 markDirty();
             }
         });
@@ -935,6 +945,7 @@
                 var $repeater = $(this).closest('.es-repeater');
                 $(this).closest('.es-repeater__row').remove();
                 reindexRepeaterRows($repeater);
+                $repeater.trigger('es:repeater:changed');
                 markDirty();
             }
         });
@@ -1363,7 +1374,7 @@
                     if ($sel.val() === family) {
                         $sel.val(key === 'font_family' || key === 'admin_font_family' ? 'Vazirmatn' : 'inherit');
                     }
-                    $sel.find('option[value="' + family + '"]').remove();
+                    $sel.find('option').filter(function() { return this.value === family; }).remove();
                 }
             });
             $('#es-repeater-custom_font_rules select[name$="[font_family]"]').each(function() {
@@ -1371,8 +1382,19 @@
                 if ($s.val() === family) {
                     $s.val('Vazirmatn');
                 }
-                $s.find('option[value="' + family + '"]').remove();
+                $s.find('option').filter(function() { return this.value === family; }).remove();
             });
+            var $tpl = $('#es-repeater-custom_font_rules .es-repeater__template');
+            if ($tpl.length && $tpl[0].content) {
+                var tplSel = $tpl[0].content.querySelector('select[name$="[font_family]"]');
+                if (tplSel) {
+                    Array.prototype.slice.call(tplSel.options).forEach(function(opt) {
+                        if (opt.value === family) {
+                            tplSel.removeChild(opt);
+                        }
+                    });
+                }
+            }
         }
 
         $(document).on('change', 'input[name="es_font_upload_mode"]', function() {
@@ -2173,7 +2195,11 @@
                         tabs_json: JSON.stringify(rows)
                     })
                     .done(function(res) {
-                        if (seq !== countSeq || !res || !res.success || !res.data) {
+                        if (seq !== countSeq) {
+                            return;
+                        }
+                        if (!res || !res.success || !res.data) {
+                            $('[data-auto-count-meta="urban_all"]').text('خطا در محاسبه خودکار تعداد پروژه‌ها.');
                             return;
                         }
                         var allTotal = Number(res.data.all_total || 0);
@@ -2190,6 +2216,11 @@
                             );
                         });
                     })
+                    .fail(function() {
+                        if (seq === countSeq) {
+                            $('[data-auto-count-meta="urban_all"]').text('خطای ارتباط با سرور هنگام شمارش پروژه‌ها.');
+                        }
+                    })
                     .always(function() {
                         if (seq === countSeq) {
                             $form.find('.es-auto-count-meta').removeClass('is-loading');
@@ -2201,10 +2232,10 @@
             $form.on('change input', '#es-repeater-urban_tabs select[name*="[term_id]"], #es-repeater-urban_tabs input[name*="[term_slugs]"], #es-repeater-urban_tabs input[name*="[project_ids]"]', function() {
                 refreshUrbanProjectCounts();
             });
-            $form.on('click', '#es-repeater-urban_tabs .es-repeater__add, #es-repeater-urban_tabs .es-repeater__delete', function() {
+            $form.on('click', '#es-repeater-urban_tabs .es-repeater__add', function() {
                 setTimeout(refreshUrbanProjectCounts, 60);
             });
-            $urbanRepeater.on('sortstop', function() {
+            $urbanRepeater.on('es:repeater:changed sortstop', function() {
                 refreshUrbanProjectCounts();
             });
         })();

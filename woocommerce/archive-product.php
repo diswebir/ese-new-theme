@@ -534,9 +534,13 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                                     <div class="ese-cat-subcat-marquee-track" style="--es-marquee-duration: <?php echo (int) $marqueeDuration; ?>s;">
                                         <div class="ese-cat-subcat-marquee-group" data-es-marquee-source="true">
                                             <?php foreach ($subcatList as $childCat) :
+                                                $childLink = get_term_link($childCat);
+                                                if (is_wp_error($childLink)) {
+                                                    continue;
+                                                }
                                                 $childCountFa = function_exists('es_fa_num') ? es_fa_num((string) (int) $childCat->count) : (string) (int) $childCat->count;
                                             ?>
-                                                <a href="<?php echo esc_url(get_term_link($childCat)); ?>" class="ese-cat-subcat-chip" dir="rtl">
+                                                <a href="<?php echo esc_url($childLink); ?>" class="ese-cat-subcat-chip" dir="rtl">
                                                     <span><?php echo esc_html($childCat->name); ?></span>
                                                     <?php if ($childCat->count > 0) : ?>
                                                         <span class="ese-cat-subcat-badge"><?php echo esc_html($childCountFa); ?></span>
@@ -549,9 +553,13 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                             <?php else : ?>
                                 <div class="ese-cat-subcat-static">
                                     <?php foreach ($subcatList as $childCat) :
+                                        $childLink = get_term_link($childCat);
+                                        if (is_wp_error($childLink)) {
+                                            continue;
+                                        }
                                         $childCountFa = function_exists('es_fa_num') ? es_fa_num((string) (int) $childCat->count) : (string) (int) $childCat->count;
                                     ?>
-                                        <a href="<?php echo esc_url(get_term_link($childCat)); ?>" class="ese-cat-subcat-chip">
+                                        <a href="<?php echo esc_url($childLink); ?>" class="ese-cat-subcat-chip">
                                             <span><?php echo esc_html($childCat->name); ?></span>
                                             <?php if ($childCat->count > 0) : ?>
                                                 <span class="ese-cat-subcat-badge"><?php echo esc_html($childCountFa); ?></span>
@@ -657,6 +665,12 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
     </section>
     <?php endif; ?>
 
+    <?php
+    $shopFilterUrl = $isTaxCategory && $currentTerm ? get_term_link($currentTerm) : wc_get_page_permalink('shop');
+    $shopFilterUrl = is_wp_error($shopFilterUrl) ? wc_get_page_permalink('shop') : $shopFilterUrl;
+    $shopFilterQuery = wp_parse_url($shopFilterUrl, PHP_URL_QUERY);
+    $shopFilterValue = static fn(string $key, string $default = ''): string => isset($_GET[$key]) && is_scalar($_GET[$key]) ? sanitize_text_field(wp_unslash((string) $_GET[$key])) : $default;
+    ?>
     <!-- Section 2: Archive & Product Grid (Reference Exact Structure) -->
     <section
         id="archive"
@@ -664,7 +678,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
         data-products-archive="true"
         data-filters-ready="true"
         data-archive-category="<?php echo ($isProductCat && $currentTerm) ? esc_attr((string) $currentTerm->slug) : ''; ?>"
-        data-shop-filter-url="<?php echo esc_url($isTaxCategory && $currentTerm && !is_wp_error(get_term_link($currentTerm)) ? get_term_link($currentTerm) : wc_get_page_permalink('shop')); ?>"
+        data-shop-filter-url="<?php echo esc_url($shopFilterUrl); ?>"
         data-per-page="<?php echo (int) $shopPerPage; ?>"
         data-slider-max="<?php echo (int) $sliderMaxPrice; ?>"
         data-total-count="<?php echo (int) $productCount; ?>"
@@ -672,20 +686,15 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
         <?php if (function_exists('es_is_on') && !es_is_on('shop_hero_enabled', true)) : ?>
             <h1 class="sr-only"><?php echo esc_html($pageTitle); ?></h1>
         <?php endif; ?>
-        <?php
-        $shopFilterUrl = $isTaxCategory && $currentTerm ? get_term_link($currentTerm) : wc_get_page_permalink('shop');
-        $shopFilterUrl = is_wp_error($shopFilterUrl) ? wc_get_page_permalink('shop') : $shopFilterUrl;
-        $shopFilterValue = static fn(string $key, string $default = ''): string => isset($_GET[$key]) && is_scalar($_GET[$key]) ? sanitize_text_field(wp_unslash((string) $_GET[$key])) : $default;
-        ?>
         <?php if ($isTaxCategory || is_shop()) : ?>
         <noscript>
             <form id="es-shop-filter-form" method="get" data-shop-filter-form action="<?php echo esc_url($shopFilterUrl); ?>#archive" class="mb-5 flex flex-wrap items-end gap-3">
-                <?php foreach ((array) wp_parse_url($shopFilterUrl, PHP_URL_QUERY) as $queryString) : ?>
-                    <?php parse_str($queryString, $routingArgs); ?>
+                <?php if (is_string($shopFilterQuery) && $shopFilterQuery !== '') : ?>
+                    <?php parse_str($shopFilterQuery, $routingArgs); ?>
                     <?php foreach ($routingArgs as $key => $value) : ?>
                         <?php if (is_scalar($value)) : ?><input type="hidden" name="<?php echo esc_attr($key); ?>" value="<?php echo esc_attr((string) $value); ?>" /><?php endif; ?>
                     <?php endforeach; ?>
-                <?php endforeach; ?>
+                <?php endif; ?>
                 <label><?php esc_html_e('جست‌وجوی محصول', 'erfansanat'); ?> <input type="search" name="es_q" value="<?php echo esc_attr($shopFilterValue('es_q')); ?>" /></label>
                 <?php if (!$hidePriceControls) : ?>
                 <label><?php esc_html_e('سقف قیمت', 'erfansanat'); ?> <input type="number" min="0" name="max_price" value="<?php echo esc_attr($shopFilterValue('max_price')); ?>" /></label>
@@ -831,6 +840,9 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                                     $catIdx++;
                                     $isActive = ($isProductCat && $currentTermId === $cat->term_id);
                                     $catLink  = get_term_link($cat);
+                                    if (is_wp_error($catLink)) {
+                                        continue;
+                                    }
                                     $isExtra  = ($catIdx > 8 && !$isActive);
                                 ?>
                                     <a href="<?php echo esc_url($catLink); ?>" <?php echo $isExtra ? 'data-extra-cat="true"' : ''; ?> class="<?php echo $isExtra ? 'hidden ' : ''; ?>flex items-center justify-between rounded-xl px-3.5 py-2 text-[12.5px] font-bold transition-all <?php echo $isActive ? 'bg-emerald-50 text-emerald-900 border border-emerald-200/80 shadow-2xs font-extrabold' : 'text-slate-700 hover:bg-emerald-50/70 hover:text-emerald-800'; ?>">
@@ -1499,7 +1511,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                             </span>
                             <div class="min-w-0 flex-1">
                                 <div class="text-[11.5px] font-semibold text-slate-500">ساعات پاسخگویی کارخانه</div>
-                                <div class="mt-0.5 text-sm sm:text-base font-black text-slate-900 tabular-nums">شنبه تا پنجشنبه · ۷:۰۰ الی ۱۶:۳۰</div>
+                                <div class="mt-0.5 text-sm sm:text-base font-black text-slate-900 tabular-nums"><?php echo esc_html(function_exists('es_opt') ? (string) es_opt('working_hours', 'شنبه تا پنجشنبه · ۷:۰۰ الی ۱۶:۳۰') : 'شنبه تا پنجشنبه · ۷:۰۰ الی ۱۶:۳۰'); ?></div>
                                 <div class="mt-0.5 text-[11px] font-medium text-slate-500">پشتیبانی تلفنی پروژه‌ها در تمام ایام هفته</div>
                             </div>
                         </div>

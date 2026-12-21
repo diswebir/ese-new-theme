@@ -208,7 +208,7 @@ if (!empty($rawFeatures)) {
                     <path d="M22 4h-4"></path>
                     <circle cx="4" cy="20" r="2"></circle>
                 </svg>
-                <span><?php echo esc_html(function_exists('es_opt') ? (es_opt('spd_features', '') ?: es_opt('spd_features_title', 'مزایا و ویژگی‌های برجسته محصول')) : 'مزایا و ویژگی‌های برجسته محصول'); ?></span>
+                <span><?php echo esc_html(function_exists('es_opt') ? es_opt('spd_features', 'مزایا و ویژگی‌های برجسته محصول') : 'مزایا و ویژگی‌های برجسته محصول'); ?></span>
             </div>
             <?php if (!empty($englishTitle)) : ?>
                 <span dir="ltr" class="rounded-lg bg-slate-100 px-2.5 py-1 font-mono text-[11px] font-bold text-slate-500"><?php echo esc_html($englishTitle); ?></span>

@@ -55,8 +55,9 @@
       var focusables = getFocusableElements();
       initialTarget = focusables.length > 0 ? focusables[0] : modalEl;
     }
+    var focusTimer = null;
     if (initialTarget && typeof initialTarget.focus === "function") {
-      setTimeout(function () {
+      focusTimer = setTimeout(function () {
         initialTarget.focus();
       }, 50);
     }
@@ -84,11 +85,19 @@
       }
     }
 
+    var prevTrap = typeof activeFocusTraps.get === "function" ? activeFocusTraps.get(modalEl) : null;
+    if (prevTrap && prevTrap.keyHandler) {
+      modalEl.removeEventListener("keydown", prevTrap.keyHandler);
+      if (prevTrap.focusTimer) clearTimeout(prevTrap.focusTimer);
+      previousActiveEl = prevTrap.previousActiveEl || previousActiveEl;
+    }
+
     modalEl.addEventListener("keydown", keyHandler);
     if (typeof activeFocusTraps.set === "function") {
       activeFocusTraps.set(modalEl, {
         previousActiveEl: previousActiveEl,
         keyHandler: keyHandler,
+        focusTimer: focusTimer,
       });
     }
   }
@@ -97,6 +106,7 @@
     if (!modalEl) return;
     var trap = typeof activeFocusTraps.get === "function" ? activeFocusTraps.get(modalEl) : null;
     if (trap) {
+      if (trap.focusTimer) clearTimeout(trap.focusTimer);
       modalEl.removeEventListener("keydown", trap.keyHandler);
       if (trap.previousActiveEl && typeof trap.previousActiveEl.focus === "function") {
         try {
@@ -185,8 +195,11 @@
           }
         }
 
-        // 2. Transparent Home scroll background restoration
-        if (bgStyle === "transparent_home") {
+        // 2. Transparent Home scroll background restoration (front page only, matching site-header.php)
+        var isHomePage = header.hasAttribute("data-header-is-home")
+          ? header.getAttribute("data-header-is-home") === "1"
+          : document.body.classList.contains("home");
+        if (bgStyle === "transparent_home" && isHomePage) {
           if (currentScrollY > 28) {
             header.classList.add("bg-white/95", "backdrop-blur-md");
             header.classList.remove("bg-transparent", "backdrop-blur-none");
@@ -2582,6 +2595,7 @@
 
     function openSearchModal() {
       if (!searchModal) return;
+      var wasOpen = searchModal.classList.contains("block") && !searchModal.classList.contains("hidden");
       searchModal.classList.remove("hidden");
       searchModal.classList.add("block");
       if (searchBackdrop) {
@@ -2600,10 +2614,9 @@
         if (searchSuggestions) searchSuggestions.classList.add("hidden");
       }
 
-      if (searchInput) {
-        setTimeout(function () {
-          searchInput.focus();
-        }, 50);
+      if (wasOpen) {
+        if (searchInput) searchInput.focus();
+        return;
       }
       enableModalFocusTrap(searchModal, { initialFocus: '[data-global-search-input="true"]' });
     }
@@ -4076,6 +4089,8 @@
           h1Video.muted = true;
           if (nextPoster) {
             h1Video.setAttribute("poster", nextPoster);
+          } else {
+            h1Video.removeAttribute("poster");
           }
           if (nextVideoUrl) {
             if (h1Video.getAttribute("src") !== nextVideoUrl) {
@@ -4087,6 +4102,7 @@
           } else {
             h1Video.pause();
             h1Video.removeAttribute("src");
+            h1Video.load();
           }
         }
         syncH1VideoUI();
@@ -4632,8 +4648,11 @@
         var dragActive = false;
         var dragMoved = false;
         var dragAxisLockedY = false;
+        var activePointerId = null;
         vp.addEventListener("pointerdown", function (e) {
           if (!isActive || (e.pointerType === "mouse" && e.button !== 0)) return;
+          if (activePointerId !== null && e.pointerId !== activePointerId) return;
+          activePointerId = e.pointerId;
           dragActive = true;
           isDragging = false;
           dragMoved = false;
@@ -4643,6 +4662,7 @@
         });
         window.addEventListener("pointermove", function (e) {
           if (!dragActive || dragAxisLockedY) return;
+          if (activePointerId !== null && e.pointerId !== activePointerId) return;
           var dx = e.clientX - dragStartX;
           var dy = e.clientY - dragStartY;
           if (!dragMoved && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
@@ -4660,11 +4680,14 @@
         });
         var endDrag = function (e) {
           if (!dragActive) return;
+          if (activePointerId !== null && e.pointerId !== undefined && e.pointerId !== activePointerId) return;
+          var wasCanceled = e && e.type === "pointercancel";
+          activePointerId = null;
           dragActive = false;
           isDragging = false;
           h2PortGrid.classList.remove("is-dragging");
           var dx = e.clientX - dragStartX;
-          if (dragMoved && Math.abs(dx) > 48) {
+          if (!wasCanceled && dragMoved && Math.abs(dx) > 48) {
             // RTL: dragging right (+dx) reveals items to the left (next), dragging left (-dx) goes prev
             moveBy(dx > 0 ? 1 : -1, false);
             startAuto();
@@ -5417,7 +5440,7 @@
         body: body,
       })
         .then(function (res) {
-          return res.json();
+          return parseJsonResponse(res);
         })
         .then(function (data) {
           if (data && data.success) {

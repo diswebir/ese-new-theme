@@ -10,7 +10,8 @@
 defined('ABSPATH') || exit;
 
 $productId = get_the_ID();
-$product   = function_exists('wc_get_product') ? wc_get_product($productId) : null;
+$rawProd   = function_exists('wc_get_product') ? wc_get_product($productId) : null;
+$product   = $rawProd instanceof \WC_Product ? $rawProd : null;
 
 $englishTitle = get_post_meta($productId, 'english_titl', true);
 $subtitle     = get_post_meta($productId, 'zireonvan', true);
@@ -143,6 +144,7 @@ $cartUrl             = function_exists('wc_get_cart_url') ? wc_get_cart_url() : 
                     <?php woocommerce_variable_add_to_cart(); ?>
                 </div>
             <?php else : ?>
+                <?php do_action('woocommerce_before_add_to_cart_form'); ?>
                 <form class="cart space-y-3 relative z-[1]" action="<?php echo esc_url(apply_filters('woocommerce_add_to_cart_form_action', $product->get_permalink())); ?>" method="post" enctype="multipart/form-data">
                     <?php do_action('woocommerce_before_add_to_cart_button'); ?>
 
@@ -150,30 +152,34 @@ $cartUrl             = function_exists('wc_get_cart_url') ? wc_get_cart_url() : 
                     $qtyInputId = 'ese-pdp-qty-' . (int) $product->get_id();
                     $qtyMin     = apply_filters('woocommerce_quantity_input_min', $product->get_min_purchase_quantity(), $product);
                     $qtyMax     = apply_filters('woocommerce_quantity_input_max', $product->get_max_purchase_quantity(), $product);
-                    $qtyVal     = isset($_POST['quantity']) ? wc_stock_amount(wp_unslash($_POST['quantity'])) : $qtyMin;
+                    $qtyVal     = isset($_POST['quantity']) && is_scalar($_POST['quantity']) ? wc_stock_amount(wp_unslash((string) $_POST['quantity'])) : $qtyMin;
                     $hideQtyRow = $product->is_sold_individually() || ((int) $qtyMax > 0 && (int) $qtyMax === (int) $qtyMin);
                     ?>
                     <?php if ($hideQtyRow) : ?>
                         <?php
+                        do_action('woocommerce_before_add_to_cart_quantity');
                         woocommerce_quantity_input([
                             'input_id'    => $qtyInputId,
                             'min_value'   => $qtyMin,
                             'max_value'   => $qtyMax,
                             'input_value' => $qtyVal,
                             'classes'     => ['ese-qty-input'],
-                        ]);
+                        ], $product);
+                        do_action('woocommerce_after_add_to_cart_quantity');
                         ?>
                     <?php else : ?>
                         <div class="ese-pdp-qty-row">
                             <label for="<?php echo esc_attr($qtyInputId); ?>" class="text-xs font-extrabold text-slate-700"><?php esc_html_e('تعداد سفارش:', 'erfansanat'); ?></label>
                             <?php
+                            do_action('woocommerce_before_add_to_cart_quantity');
                             woocommerce_quantity_input([
                                 'input_id'    => $qtyInputId,
                                 'min_value'   => $qtyMin,
                                 'max_value'   => $qtyMax,
                                 'input_value' => $qtyVal,
                                 'classes'     => ['ese-qty-input'],
-                            ]);
+                            ], $product);
+                            do_action('woocommerce_after_add_to_cart_quantity');
                             ?>
                         </div>
                     <?php endif; ?>
@@ -188,6 +194,7 @@ $cartUrl             = function_exists('wc_get_cart_url') ? wc_get_cart_url() : 
 
                     <?php do_action('woocommerce_after_add_to_cart_button'); ?>
                 </form>
+                <?php do_action('woocommerce_after_add_to_cart_form'); ?>
             <?php endif; ?>
         <?php else : ?>
             <?php if ($isOutOfStock) : ?>

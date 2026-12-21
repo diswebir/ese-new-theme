@@ -27,7 +27,6 @@ $mobileDisplay       = $mobileWarrantyPhone !== ''
     : '';
 
 $emailSupport = trim((string) es_opt('email_contact', ''))
-    ?: trim((string) es_opt('email_support', ''))
     ?: 'info@erfansanat.com';
 $supportHours = trim((string) es_opt('warranty_support_hours', ''))
     ?: (string) es_opt('working_hours', __('شنبه تا پنجشنبه · ۷:۰۰ الی ۱۶:۳۰', 'erfansanat'));
@@ -52,80 +51,80 @@ $sectionOrder        = function_exists('es_resolve_section_order')
 $heroBadge = (string) es_opt('warranty_hero_badge', __('ضمانت‌نامه رسمی کارخانه عرفان صنعت اصفهان', 'erfansanat'));
 $heroTitle = (string) es_opt('warranty_hero_title', __('شرایط <span class="text-emerald-700">گارانتی ۲۴ ماهه تعویض</span> و خدمات پس از فروش', 'erfansanat'));
 $heroDesc  = (string) es_opt('warranty_hero_desc', __('آرامش خاطر مدیران شهری، شهرداری‌ها، پیمانکاران و خریداران با تعهد رسمی کارخانه عرفان صنعت اصفهان؛ از کنترل کیفیت ۴ مرحله‌ای پیش از ارسال تا تعویض بدون معطلی و ۵ سال تأمین قطعات.', 'erfansanat'));
-$heroStats = function_exists('es_rows') ? es_rows('warranty_hero_stats') : [];
-if (empty($heroStats)) {
-    $heroStats = [
-        ['value' => '۲۴ ماه', 'label' => __('گارانتی تعویض طلایی', 'erfansanat')],
-        ['value' => '۵ سال', 'label' => __('تأمین قطعات و خدمات', 'erfansanat')],
-        ['value' => '۳۱ استان', 'label' => __('پوشش سراسری پشتیبانی', 'erfansanat')],
-        ['value' => '۴ مرحله', 'label' => __('تست کنترل کیفیت (QC)', 'erfansanat')],
-    ];
-}
+$defaultHeroStats = [
+    ['value' => '۲۴ ماه', 'label' => __('گارانتی تعویض طلایی', 'erfansanat')],
+    ['value' => '۵ سال', 'label' => __('تأمین قطعات و خدمات', 'erfansanat')],
+    ['value' => '۳۱ استان', 'label' => __('پوشش سراسری پشتیبانی', 'erfansanat')],
+    ['value' => '۴ مرحله', 'label' => __('تست کنترل کیفیت (QC)', 'erfansanat')],
+];
+$heroStats = function_exists('es_resolve_repeater_rows')
+    ? es_resolve_repeater_rows('warranty_hero_stats', $defaultHeroStats)
+    : $defaultHeroStats;
 
 // Cards data
 $cardsTitle    = (string) es_opt('warranty_page_cards_title', __('تعهدات اصلی کارخانه عرفان صنعت در قبال مشتریان', 'erfansanat'));
 $cardsDesc     = (string) es_opt('warranty_page_cards_desc', __('تمامی تولیدات روشنایی شهری و تجهیزات الکترونیکی با شناسه رهگیری کارخانه و تضمین اصالت قطعه عرضه می‌شوند.', 'erfansanat'));
-$warrantyCards = function_exists('es_rows') ? es_rows('warranty_page_cards') : [];
-if (empty($warrantyCards)) {
-    $warrantyCards = [
-        ['badge' => __('تعویض فوری', 'erfansanat'), 'title' => __('۲۴ ماه گارانتی تعویض طلایی', 'erfansanat'), 'desc' => __('تعویض سریع قطعه معیوب بدون معطلی در خط تعمیر، در برابر نقص تولید، سوختگی ال‌ای‌دی و نفوذ آب در محصولات استاندارد IP68.', 'erfansanat')],
-        ['badge' => __('تضمین قطعات', 'erfansanat'), 'title' => __('۵ سال خدمات پس از فروش و تأمین قطعه', 'erfansanat'), 'desc' => __('تضمین دسترسی کامل به چیپ‌های نوری، لنزها، درایورها، پاورها و کنترلرهای اصلی برای پروژه‌های شهرداری‌ها و سازمان‌ها.', 'erfansanat')],
-        ['badge' => __('کنترل کیفیت', 'erfansanat'), 'title' => __('کنترل کیفیت ۴ مرحله‌ای (QC)', 'erfansanat'), 'desc' => __('تست غوطه‌وری در آب، تست شوک حرارتی، تست نوسان ولتاژ و پایداری رنگ پیش از بسته‌بندی و ارسال از کارخانه.', 'erfansanat')],
-    ];
-}
+$defaultWarrantyCards = [
+    ['badge' => __('تعویض فوری', 'erfansanat'), 'title' => __('۲۴ ماه گارانتی تعویض طلایی', 'erfansanat'), 'desc' => __('تعویض سریع قطعه معیوب بدون معطلی در خط تعمیر، در برابر نقص تولید، سوختگی ال‌ای‌دی و نفوذ آب در محصولات استاندارد IP68.', 'erfansanat')],
+    ['badge' => __('تضمین قطعات', 'erfansanat'), 'title' => __('۵ سال خدمات پس از فروش و تأمین قطعه', 'erfansanat'), 'desc' => __('تضمین دسترسی کامل به چیپ‌های نوری، لنزها، درایورها، پاورها و کنترلرهای اصلی برای پروژه‌های شهرداری‌ها و سازمان‌ها.', 'erfansanat')],
+    ['badge' => __('کنترل کیفیت', 'erfansanat'), 'title' => __('کنترل کیفیت ۴ مرحله‌ای (QC)', 'erfansanat'), 'desc' => __('تست غوطه‌وری در آب، تست شوک حرارتی، تست نوسان ولتاژ و پایداری رنگ پیش از بسته‌بندی و ارسال از کارخانه.', 'erfansanat')],
+];
+$warrantyCards = function_exists('es_resolve_repeater_rows')
+    ? es_resolve_repeater_rows('warranty_page_cards', $defaultWarrantyCards)
+    : $defaultWarrantyCards;
 
 // Terms & product periods data
 $termsTitle     = (string) es_opt('warranty_terms_title', __('ضوابط رسمی گارانتی و تعویض قطعات', 'erfansanat'));
 $warrantyTerms  = trim((string) es_opt('warranty_terms', __("کلیه محصولات تولیدی شرکت دانش‌بنیان عرفان صنعت اصفهان دارای ۲۴ ماه گارانتی تعویض بدون قید و شرط در برابر نفوذ آب، گرد و غبار (مطابق درجه حفاظت IP محصول) و سوختگی ال‌ای‌دی یا نقص ساخت کارخانه می‌باشند.\nتاریخ شروع گارانتی از زمان صدور فاکتور رسمی فروش یا تاریخ تحویل مندرج در صورتجلسه پروژه محاسبه می‌شود. برای پروژه‌های شهرداری‌ها و سازمان‌های دولتی، ضمانت‌نامه کتبی ممهور همراه با شناسه پیگیری کالا صادر می‌گردد.", 'erfansanat')));
 $periodsTitle   = (string) es_opt('warranty_product_periods_title', __('مدت و نوع گارانتی به تفکیک گروه محصولات', 'erfansanat'));
-$productPeriods = function_exists('es_rows') ? es_rows('warranty_product_periods') : [];
-if (empty($productPeriods)) {
-    $productPeriods = [
-        ['product' => __('المان‌ها، ریسه‌ها و چراغ‌های روشنایی شهری (IP68)', 'erfansanat'), 'period' => __('۲۴ ماه تعویض', 'erfansanat'), 'coverage' => __('تعویض کامل ماژول یا چراغ معیوب', 'erfansanat'), 'note' => __('شامل نفوذ آب، رطوبت و سوختگی LED', 'erfansanat')],
-        ['product' => __('درایورها، منابع تغذیه و کنترلرهای هوشمند', 'erfansanat'), 'period' => __('۲۴ ماه ضمانت', 'erfansanat'), 'coverage' => __('تعویض یا تعمیر رایگان در کارخانه', 'erfansanat'), 'note' => __('در صورت نصب مطابق ولتاژ استاندارد', 'erfansanat')],
-        ['product' => __('سازه‌های فلزی و پوشش رنگ الکترواستاتیک', 'erfansanat'), 'period' => __('۶۰ ماه پایداری', 'erfansanat'), 'coverage' => __('تضمین کیفیت جوش، استحکام و رنگ کوره‌ای', 'erfansanat'), 'note' => __('ویژه پروژه‌های شهری و فضای باز', 'erfansanat')],
-        ['product' => __('درب‌بازکن کارتی و ریموتی آریا (ESE)', 'erfansanat'), 'period' => __('۲۴ ماه تعویض', 'erfansanat'), 'coverage' => __('تعویض برد اصلی و خدمات فنی', 'erfansanat'), 'note' => __('۵ سال پشتیبانی و تأمین قطعات یدکی', 'erfansanat')],
-    ];
-}
+$defaultProductPeriods = [
+    ['product' => __('المان‌ها، ریسه‌ها و چراغ‌های روشنایی شهری (IP68)', 'erfansanat'), 'period' => __('۲۴ ماه تعویض', 'erfansanat'), 'coverage' => __('تعویض کامل ماژول یا چراغ معیوب', 'erfansanat'), 'note' => __('شامل نفوذ آب، رطوبت و سوختگی LED', 'erfansanat')],
+    ['product' => __('درایورها، منابع تغذیه و کنترلرهای هوشمند', 'erfansanat'), 'period' => __('۲۴ ماه ضمانت', 'erfansanat'), 'coverage' => __('تعویض یا تعمیر رایگان در کارخانه', 'erfansanat'), 'note' => __('در صورت نصب مطابق ولتاژ استاندارد', 'erfansanat')],
+    ['product' => __('سازه‌های فلزی و پوشش رنگ الکترواستاتیک', 'erfansanat'), 'period' => __('۶۰ ماه پایداری', 'erfansanat'), 'coverage' => __('تضمین کیفیت جوش، استحکام و رنگ کوره‌ای', 'erfansanat'), 'note' => __('ویژه پروژه‌های شهری و فضای باز', 'erfansanat')],
+    ['product' => __('درب‌بازکن کارتی و ریموتی آریا (ESE)', 'erfansanat'), 'period' => __('۲۴ ماه تعویض', 'erfansanat'), 'coverage' => __('تعویض برد اصلی و خدمات فنی', 'erfansanat'), 'note' => __('۵ سال پشتیبانی و تأمین قطعات یدکی', 'erfansanat')],
+];
+$productPeriods = function_exists('es_resolve_repeater_rows')
+    ? es_resolve_repeater_rows('warranty_product_periods', $defaultProductPeriods)
+    : $defaultProductPeriods;
 
 // Included vs Excluded data
 $coverageTitle = (string) es_opt('warranty_coverage_title', __('محدوده پوشش گارانتی؛ چه مواردی شامل و چه مواردی خارج از شمول است؟', 'erfansanat'));
 $coverageDesc  = (string) es_opt('warranty_coverage_desc', __('شفافیت کامل در شرایط پذیرش کالا جهت تسریع در رسیدگی و جلوگیری از بروز ابهام در پروژه‌ها.', 'erfansanat'));
 $includedTitle = (string) es_opt('warranty_included_title', __('موارد تحت پوشش گارانتی تعویض', 'erfansanat'));
 $excludedTitle = (string) es_opt('warranty_excluded_title', __('موارد خارج از شمول گارانتی', 'erfansanat'));
-$includedItems = function_exists('es_rows') ? es_rows('warranty_included_items') : [];
-if (empty($includedItems)) {
-    $includedItems = [
-        ['text' => __('سوختگی چیپ‌های ال‌ای‌دی، چشمک‌زدن یا افت غیرعادی شدت نور در شرایط استفاده استاندارد', 'erfansanat')],
-        ['text' => __('نفوذ آب، رطوبت یا گردوغبار به داخل محفظه در محصولات دارای استاندارد آب‌بندی IP67 و IP68', 'erfansanat')],
-        ['text' => __('بروز نقص فنی در برد الکترونیکی، کنترلر یا درایور ناشی از ایراد مونتاژ و تولید کارخانه', 'erfansanat')],
-        ['text' => __('عدم تطابق فنی کالا با مشخصات درج‌شده در پیش‌فاکتور رسمی یا کاتالوگ فنی', 'erfansanat')],
-        ['text' => __('آسیب‌دیدگی احتمالی کالا در زمان تحویل اولیه از طریق ارسال مستقیم کارخانه (با گزارش هنگام تحویل)', 'erfansanat')],
-    ];
-}
-$excludedItems = function_exists('es_rows') ? es_rows('warranty_excluded_items') : [];
-if (empty($excludedItems)) {
-    $excludedItems = [
-        ['text' => __('آسیب ناشی از اتصال اشتباه برق، ولتاژ نامناسب یا نوسانات شدید شبکه بدون تجهیزات حفاظتی', 'erfansanat')],
-        ['text' => __('ضربه فیزیکی شدید، شکستگی بدنه یا لنز، تصادف، خرابکاری و حوادث غیرمترقبه (صاعقه، سیل و آتش‌سوزی)', 'erfansanat')],
-        ['text' => __('باز کردن، دستکاری، لحیم‌کاری یا تعمیر کالا توسط افراد غیرمتخصص و خارج از شبکه خدمات کارخانه', 'erfansanat')],
-        ['text' => __('مخدوش بودن، کنده شدن یا ناخوانا بودن برچسب گارانتی، شماره سریال یا کد رهگیری محصول', 'erfansanat')],
-        ['text' => __('نصب و بهره‌برداری مغایر با دستورالعمل فنی (مانند غوطه‌ور کردن محصولات غیردائم‌درآب یا برش غیراصولی سیم‌ها)', 'erfansanat')],
-    ];
-}
+$defaultIncludedItems = [
+    ['text' => __('سوختگی چیپ‌های ال‌ای‌دی، چشمک‌زدن یا افت غیرعادی شدت نور در شرایط استفاده استاندارد', 'erfansanat')],
+    ['text' => __('نفوذ آب، رطوبت یا گردوغبار به داخل محفظه در محصولات دارای استاندارد آب‌بندی IP67 و IP68', 'erfansanat')],
+    ['text' => __('بروز نقص فنی در برد الکترونیکی، کنترلر یا درایور ناشی از ایراد مونتاژ و تولید کارخانه', 'erfansanat')],
+    ['text' => __('عدم تطابق فنی کالا با مشخصات درج‌شده در پیش‌فاکتور رسمی یا کاتالوگ فنی', 'erfansanat')],
+    ['text' => __('آسیب‌دیدگی احتمالی کالا در زمان تحویل اولیه از طریق ارسال مستقیم کارخانه (با گزارش هنگام تحویل)', 'erfansanat')],
+];
+$includedItems = function_exists('es_resolve_repeater_rows')
+    ? es_resolve_repeater_rows('warranty_included_items', $defaultIncludedItems)
+    : $defaultIncludedItems;
+$defaultExcludedItems = [
+    ['text' => __('آسیب ناشی از اتصال اشتباه برق، ولتاژ نامناسب یا نوسانات شدید شبکه بدون تجهیزات حفاظتی', 'erfansanat')],
+    ['text' => __('ضربه فیزیکی شدید، شکستگی بدنه یا لنز، تصادف، خرابکاری و حوادث غیرمترقبه (صاعقه، سیل و آتش‌سوزی)', 'erfansanat')],
+    ['text' => __('باز کردن، دستکاری، لحیم‌کاری یا تعمیر کالا توسط افراد غیرمتخصص و خارج از شبکه خدمات کارخانه', 'erfansanat')],
+    ['text' => __('مخدوش بودن، کنده شدن یا ناخوانا بودن برچسب گارانتی، شماره سریال یا کد رهگیری محصول', 'erfansanat')],
+    ['text' => __('نصب و بهره‌برداری مغایر با دستورالعمل فنی (مانند غوطه‌ور کردن محصولات غیردائم‌درآب یا برش غیراصولی سیم‌ها)', 'erfansanat')],
+];
+$excludedItems = function_exists('es_resolve_repeater_rows')
+    ? es_resolve_repeater_rows('warranty_excluded_items', $defaultExcludedItems)
+    : $defaultExcludedItems;
 
 // Process steps data
 $stepsTitle = (string) es_opt('warranty_steps_title', __('فرآیند ثبت درخواست و دریافت خدمات گارانتی در ۴ گام ساده', 'erfansanat'));
 $stepsDesc  = (string) es_opt('warranty_steps_desc', __('برای صرفه‌جویی در زمان پیمانکاران و شهرداری‌ها، روند بررسی و تعویض قطعات در کوتاه‌ترین زمان انجام می‌شود.', 'erfansanat'));
-$stepsList  = function_exists('es_rows') ? es_rows('warranty_process_steps') : [];
-if (empty($stepsList)) {
-    $stepsList = [
-        ['step' => '۰۱', 'title' => __('اعلام درخواست و استعلام سریال', 'erfansanat'), 'desc' => __('با واحد پشتیبانی تماس بگیرید یا تصویر برچسب سریال/شماره فاکتور رسمی و شرح مشکل را ارسال نمایید.', 'erfansanat')],
-        ['step' => '۰۲', 'title' => __('بررسی فنی اولیه و صدور کد پذیرش', 'erfansanat'), 'desc' => __('کارشناسان فنی راهنمایی عیب‌یابی اولیه را ارائه کرده و در صورت نیاز به ارسال، کد پذیرش گارانتی صادر می‌کنند.', 'erfansanat')],
-        ['step' => '۰۳', 'title' => __('ارسال کالا به واحد خدمات کارخانه', 'erfansanat'), 'desc' => __('قطعه معیوب را با بسته‌بندی ایمن و درج کد پذیرش به نشانی واحد خدمات پس از فروش کارخانه اصفهان ارسال نمایید.', 'erfansanat')],
-        ['step' => '۰۴', 'title' => __('تست نهایی، تعویض و ارسال مجدد', 'erfansanat'), 'desc' => __('پس از تأیید کارشناسی، قطعه نو جایگزین یا رفع عیب شده و همراه با گزارش تست به نشانی شما ارسال می‌گردد.', 'erfansanat')],
-    ];
-}
+$defaultStepsList = [
+    ['step' => '۰۱', 'title' => __('اعلام درخواست و استعلام سریال', 'erfansanat'), 'desc' => __('با واحد پشتیبانی تماس بگیرید یا تصویر برچسب سریال/شماره فاکتور رسمی و شرح مشکل را ارسال نمایید.', 'erfansanat')],
+    ['step' => '۰۲', 'title' => __('بررسی فنی اولیه و صدور کد پذیرش', 'erfansanat'), 'desc' => __('کارشناسان فنی راهنمایی عیب‌یابی اولیه را ارائه کرده و در صورت نیاز به ارسال، کد پذیرش گارانتی صادر می‌کنند.', 'erfansanat')],
+    ['step' => '۰۳', 'title' => __('ارسال کالا به واحد خدمات کارخانه', 'erfansanat'), 'desc' => __('قطعه معیوب را با بسته‌بندی ایمن و درج کد پذیرش به نشانی واحد خدمات پس از فروش کارخانه اصفهان ارسال نمایید.', 'erfansanat')],
+    ['step' => '۰۴', 'title' => __('تست نهایی، تعویض و ارسال مجدد', 'erfansanat'), 'desc' => __('پس از تأیید کارشناسی، قطعه نو جایگزین یا رفع عیب شده و همراه با گزارش تست به نشانی شما ارسال می‌گردد.', 'erfansanat')],
+];
+$stepsList = function_exists('es_resolve_repeater_rows')
+    ? es_resolve_repeater_rows('warranty_process_steps', $defaultStepsList)
+    : $defaultStepsList;
 $docsTitle    = (string) es_opt('warranty_required_docs_title', __('مدارک و اطلاعات مورد نیاز هنگام ثبت درخواست گارانتی', 'erfansanat'));
 $docsRaw      = trim((string) es_opt('warranty_required_docs', __("شماره فاکتور رسمی فروش یا نام سازمان/پروژه خریدار\nتصویر واضح از برچسب سریال یا کد رهگیری درج‌شده روی بدنه محصول\nتوضیح کوتاه یا ویدیوی ۱۰ ثانیه‌ای از ایراد مشاهده‌شده در محل نصب\nنام، شماره تماس هماهنگی و نشانی دقیق جهت بازگشت کالا", 'erfansanat')));
 $requiredDocs = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $docsRaw) ?: [])));
@@ -133,15 +132,15 @@ $requiredDocs = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r
 // Warranty FAQ data
 $faqTitle = (string) es_opt('warranty_faq_title', __('پرسش‌های پرتکرار درباره گارانتی و خدمات پس از فروش', 'erfansanat'));
 $faqDesc  = (string) es_opt('warranty_faq_desc', __('پاسخ سریع به رایج‌ترین سوالات مشتریان و پیمانکاران در خصوص شرایط تعویض، ارسال و پشتیبانی.', 'erfansanat'));
-$faqItems = function_exists('es_rows') ? es_rows('warranty_page_faqs') : [];
-if (empty($faqItems)) {
-    $faqItems = [
-        ['question' => __('اگر برگه فیزیکی گارانتی یا فاکتور را گم کرده باشیم، امکان استفاده از گارانتی وجود دارد؟', 'erfansanat'), 'answer' => __('بله؛ تمامی فروش‌های رسمی و پروژه‌ای در سیستم کارخانه با شماره تماس خریدار، نام سازمان و کد سریال محصول ثبت می‌شوند. با ارائه شماره تماس ثبت‌شده در فاکتور یا کد سریال بدنه کالا، استعلام گارانتی انجام می‌شود.', 'erfansanat')],
-        ['question' => __('مدت زمان بررسی فنی و تعویض قطعه معیوب چقدر است؟', 'erfansanat'), 'answer' => __('پس از رسیدن کالا به واحد خدمات پس از فروش کارخانه اصفهان، فرآیند تست و تعویض معمولاً ظرف ۲۴ تا ۷۲ ساعت کاری انجام شده و از طریق باربری یا تیپاکس به سراسر کشور ارسال می‌گردد.', 'erfansanat')],
-        ['question' => __('پس از اتمام دوره ۲۴ ماهه گارانتی، آیا امکان تعمیر یا تأمین قطعه وجود دارد؟', 'erfansanat'), 'answer' => __('بله؛ عرفان صنعت اصفهان تا ۵ سال پس از تولید هر محصول، تأمین قطعات اصلی (چیپ، لنز، درایور، کنترلر و بدنه) و خدمات تعمیر تخصصی را با تعرفه مصوب کارخانه تضمین می‌کند.', 'erfansanat')],
-        ['question' => __('برای پروژه‌های بزرگ شهری و شهرداری‌ها آیا خدمات پشتیبانی در محل هم ارائه می‌شود؟', 'erfansanat'), 'answer' => __('بله؛ برای پروژه‌های سازمانی و شهری، علاوه بر پشتیبانی تلفنی و تصویری رایگان، امکان اعزام تیم فنی جهت عیب‌یابی، راه‌اندازی یا تحویل پروژه با هماهنگی قبلی وجود دارد.', 'erfansanat')],
-    ];
-}
+$defaultFaqItems = [
+    ['question' => __('اگر برگه فیزیکی گارانتی یا فاکتور را گم کرده باشیم، امکان استفاده از گارانتی وجود دارد؟', 'erfansanat'), 'answer' => __('بله؛ تمامی فروش‌های رسمی و پروژه‌ای در سیستم کارخانه با شماره تماس خریدار، نام سازمان و کد سریال محصول ثبت می‌شوند. با ارائه شماره تماس ثبت‌شده در فاکتور یا کد سریال بدنه کالا، استعلام گارانتی انجام می‌شود.', 'erfansanat')],
+    ['question' => __('مدت زمان بررسی فنی و تعویض قطعه معیوب چقدر است؟', 'erfansanat'), 'answer' => __('پس از رسیدن کالا به واحد خدمات پس از فروش کارخانه اصفهان، فرآیند تست و تعویض معمولاً ظرف ۲۴ تا ۷۲ ساعت کاری انجام شده و از طریق باربری یا تیپاکس به سراسر کشور ارسال می‌گردد.', 'erfansanat')],
+    ['question' => __('پس از اتمام دوره ۲۴ ماهه گارانتی، آیا امکان تعمیر یا تأمین قطعه وجود دارد؟', 'erfansanat'), 'answer' => __('بله؛ عرفان صنعت اصفهان تا ۵ سال پس از تولید هر محصول، تأمین قطعات اصلی (چیپ، لنز، درایور، کنترلر و بدنه) و خدمات تعمیر تخصصی را با تعرفه مصوب کارخانه تضمین می‌کند.', 'erfansanat')],
+    ['question' => __('برای پروژه‌های بزرگ شهری و شهرداری‌ها آیا خدمات پشتیبانی در محل هم ارائه می‌شود؟', 'erfansanat'), 'answer' => __('بله؛ برای پروژه‌های سازمانی و شهری، علاوه بر پشتیبانی تلفنی و تصویری رایگان، امکان اعزام تیم فنی جهت عیب‌یابی، راه‌اندازی یا تحویل پروژه با هماهنگی قبلی وجود دارد.', 'erfansanat')],
+];
+$faqItems = function_exists('es_resolve_repeater_rows')
+    ? es_resolve_repeater_rows('warranty_page_faqs', $defaultFaqItems)
+    : $defaultFaqItems;
 
 // CTA data
 $ctaBadge         = (string) es_opt('warranty_page_cta_badge', __('واحد رسمی خدمات پس از فروش کارخانه', 'erfansanat'));

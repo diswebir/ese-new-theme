@@ -51,7 +51,7 @@ $contactHtml  = file_get_contents($contactPath);
 $cssContent   = $cssPath;
 
 $passed = 0;
-$total = 18;
+$total = 21;
 
 echo "--- RUNNING HOMEPAGE UI POLISH REGRESSION TESTS (TDD) ---\n";
 
@@ -865,9 +865,10 @@ foreach ($spKeys as $sSlug => $pair) {
     }
 }
 
-$spZero = \ErfanSanat\Theme\Admin\SectionManager::getHomeSectionSpacingStyle('hero');
 $spFilter = static function ($val) {
     $base = is_array($val) ? $val : [];
+    $base['home_spacing_hero_top']           = 0;
+    $base['home_spacing_hero_bottom']        = 0;
     $base['home_spacing_about_intro_top']    = 48;
     $base['home_spacing_about_intro_bottom'] = 24;
     $base['home_spacing_features_top']       = -20;
@@ -883,8 +884,9 @@ if (!ES_TESTS_WP_LIVE) {
 if (function_exists('es_clear_options_cache')) {
     es_clear_options_cache();
 }
-$spPos = \ErfanSanat\Theme\Admin\SectionManager::getHomeSectionSpacingStyle('about-intro');
-$spMix = \ErfanSanat\Theme\Admin\SectionManager::getHomeSectionSpacingStyle('features');
+$spZero = \ErfanSanat\Theme\Admin\SectionManager::getHomeSectionSpacingStyle('hero');
+$spPos  = \ErfanSanat\Theme\Admin\SectionManager::getHomeSectionSpacingStyle('about-intro');
+$spMix  = \ErfanSanat\Theme\Admin\SectionManager::getHomeSectionSpacingStyle('features');
 if (function_exists('remove_filter')) {
     remove_filter('option_ese_theme_options', $spFilter, 999);
 }
@@ -910,6 +912,216 @@ if ($spSchemaOk && $spStyleOk && $spMobTabOk) {
     $passed++;
 } else {
     echo "FAIL 18: Spacing/mobile-tab check failed (schema=" . ($spSchemaOk ? 'ok' : 'bad') . ", style=" . ($spStyleOk ? 'ok' : 'bad') . ", mobTab=" . ($spMobTabOk ? 'ok' : 'bad') . ").\n";
+}
+
+// Test 19: Timeline adaptive gallery layout for 0, 1, 2, or 3 images (no resurrected fallback images)
+$tlGalFilter = static function ($val) {
+    $base = is_array($val) ? $val : [];
+    $base['timeline_milestones'] = [
+        [
+            'year' => '۱۴۰۰', 'step' => '۱', 'badge' => 'صفر', 'theme' => 'emerald', 'icon' => 'award',
+            'title' => 'بدون تصویر', 'subtitle' => 'تست صفر', 'desc' => 'توضیح',
+            'kpi1_label' => '', 'kpi1_value' => '', 'kpi2_label' => '', 'kpi2_value' => '',
+            'footer' => '', 'caption' => '', 'img_main' => '', 'img_top' => '', 'img_bottom' => '',
+        ],
+        [
+            'year' => '۱۴۰۱', 'step' => '۲', 'badge' => 'یک', 'theme' => 'emerald', 'icon' => 'award',
+            'title' => 'تک تصویر', 'subtitle' => 'تست یک', 'desc' => 'توضیح',
+            'kpi1_label' => '', 'kpi1_value' => '', 'kpi2_label' => '', 'kpi2_value' => '',
+            'footer' => '', 'caption' => 'کپشن تک', 'img_main' => '', 'img_top' => '', 'img_bottom' => 'https://example.test/tl-only-bottom.jpg',
+        ],
+        [
+            'year' => '۱۴۰۲', 'step' => '۳', 'badge' => 'دو', 'theme' => 'emerald', 'icon' => 'award',
+            'title' => 'دو تصویر', 'subtitle' => 'تست دو', 'desc' => 'توضیح',
+            'kpi1_label' => '', 'kpi1_value' => '', 'kpi2_label' => '', 'kpi2_value' => '',
+            'footer' => '', 'caption' => 'کپشن دو', 'img_main' => 'https://example.test/tl-two-a.jpg', 'img_top' => '', 'img_bottom' => 'https://example.test/tl-two-b.jpg',
+        ],
+        [
+            'year' => '۱۴۰۳', 'step' => '۴', 'badge' => 'سه', 'theme' => 'emerald', 'icon' => 'award',
+            'title' => 'سه تصویر', 'subtitle' => 'تست سه', 'desc' => 'توضیح',
+            'kpi1_label' => '', 'kpi1_value' => '', 'kpi2_label' => '', 'kpi2_value' => '',
+            'footer' => '', 'caption' => 'کپشن سه', 'img_main' => 'https://example.test/tl-three-a.jpg', 'img_top' => 'https://example.test/tl-three-b.jpg', 'img_bottom' => 'https://example.test/tl-three-c.jpg',
+        ],
+    ];
+    return $base;
+};
+if (function_exists('add_filter')) {
+    add_filter('option_ese_theme_options', $tlGalFilter, 999);
+}
+if (!ES_TESTS_WP_LIVE) {
+    $GLOBALS['__es_options']['ese_theme_options'] = $tlGalFilter([]);
+}
+if (function_exists('es_clear_options_cache')) {
+    es_clear_options_cache();
+}
+ob_start();
+include $tlPath;
+$tlGalHtml = (string) ob_get_clean();
+if (function_exists('remove_filter')) {
+    remove_filter('option_ese_theme_options', $tlGalFilter, 999);
+}
+if (function_exists('es_clear_options_cache')) {
+    es_clear_options_cache();
+}
+
+$tlGalOk = str_contains($tlGalHtml, 'relative z-10 text-right lg:col-span-12')
+    && str_contains($tlGalHtml, 'data-tl-gallery-count="1"')
+    && str_contains($tlGalHtml, 'https://example.test/tl-only-bottom.jpg')
+    && str_contains($tlGalHtml, 'data-tl-gallery-count="2"')
+    && str_contains($tlGalHtml, 'https://example.test/tl-two-a.jpg')
+    && str_contains($tlGalHtml, 'https://example.test/tl-two-b.jpg')
+    && str_contains($tlGalHtml, 'data-tl-gallery-count="3"')
+    && str_contains($tlGalHtml, 'https://example.test/tl-three-a.jpg')
+    && str_contains($tlGalHtml, 'https://example.test/tl-three-b.jpg')
+    && str_contains($tlGalHtml, 'https://example.test/tl-three-c.jpg')
+    && !str_contains($tlGalHtml, 'images/hero.jpg')
+    && !str_contains($tlGalHtml, 'images/light-tunnel.jpg')
+    && !str_contains($tlGalHtml, 'images/light-tree.jpg');
+
+if ($tlGalOk) {
+    echo "PASS 19: Timeline adapts gallery layout automatically for 0, 1, 2, or 3 images without resurrecting fallback images.\n";
+    $passed++;
+} else {
+    echo "FAIL 19: Timeline adaptive 0/1/2/3 image layout check failed.\n";
+}
+
+// Test 20: Featured products selection controls & seamless transparent header background
+$fpSchemaOk = isset(
+    $pgFieldMap['featured_source'],
+    $pgFieldMap['featured_limit'],
+    $pgFieldMap['featured_orderby'],
+    $pgFieldMap['featured_cat_id'],
+    $pgFieldMap['featured_exclude_cats'],
+    $pgFieldMap['featured_product_ids']
+) && ($pgFieldMap['featured_source']['type'] ?? '') === 'select'
+  && ($pgFieldMap['featured_cat_id']['type'] ?? '') === 'select';
+
+$heroRootSrc  = (string) file_get_contents($themeDir . '/template-parts/home/section-hero.php');
+$hdrRootSrc   = (string) file_get_contents($themeDir . '/template-parts/header/site-header.php');
+$featProdSrc  = (string) file_get_contents($prodPath);
+$heroNoBgClip = (bool) preg_match('/<section\s+id="home".*?class="([^"]*)"/s', $heroRootSrc, $hMatch)
+    && !str_contains($hMatch[1], 'bg-[#f6f8f7]');
+$hdrHomeGuard = str_contains($hdrRootSrc, 'data-header-is-home=')
+    && str_contains($spMainJs, 'bgStyle === "transparent_home" && isHomePage');
+$fpSrcOk      = str_contains($featProdSrc, "es_opt('featured_source'")
+    && str_contains($featProdSrc, "es_opt('featured_limit'")
+    && str_contains($featProdSrc, "es_opt('featured_orderby'")
+    && str_contains($featProdSrc, "es_opt('featured_cat_id'")
+    && str_contains($featProdSrc, "es_opt('featured_exclude_cats'")
+    && str_contains($featProdSrc, "es_opt('featured_product_ids'")
+    && str_contains($featProdSrc, 'es_resolve_url($featBtnRaw');
+
+if ($fpSchemaOk && $heroNoBgClip && $hdrHomeGuard && $fpSrcOk) {
+    echo "PASS 20: Featured products exposes full selection controls and transparent header background flows seamlessly without cutting above hero or leaking onto inner pages.\n";
+    $passed++;
+} else {
+    echo "FAIL 20: Featured/header check failed (schema=" . ($fpSchemaOk ? 'ok' : 'bad') . ", heroBg=" . ($heroNoBgClip ? 'ok' : 'bad') . ", hdrGuard=" . ($hdrHomeGuard ? 'ok' : 'bad') . ", src=" . ($fpSrcOk ? 'ok' : 'bad') . ").\n";
+}
+
+// Test 21: Standards & Clients full Theme Options configurability (adaptive grids, empty suppression, optional URLs)
+$stdPath = $themeDir . '/template-parts/home/section-standards.php';
+$cliPath = $themeDir . '/template-parts/home/section-clients.php';
+$scSchemaOk = isset(
+    $pgFieldMap['standards_cards'],
+    $pgFieldMap['standards_process_enable'],
+    $pgFieldMap['standards_process_title'],
+    $pgFieldMap['standards_process_highlight'],
+    $pgFieldMap['standards_process_subtitle'],
+    $pgFieldMap['standards_process_steps'],
+    $pgFieldMap['clients_cols_desktop'],
+    $pgFieldMap['clients_items']
+);
+
+$scFilter = static function ($val) {
+    $base = is_array($val) ? $val : [];
+    $base['standards_cards'] = [
+        ['code' => 'TEST-99', 'icon' => 'zap', 'title' => 'کارت تست استاندارد', 'desc' => 'شرح تست'],
+        ['code' => 'TEST-88', 'icon' => 'award', 'title' => 'کارت دوم استاندارد', 'desc' => 'شرح دوم'],
+    ];
+    $base['standards_process_enable']    = '1';
+    $base['standards_process_title']     = 'تیتر فرآیند تست؛';
+    $base['standards_process_highlight'] = 'بخش سبز تست';
+    $base['standards_process_subtitle']  = '۲ گام تست';
+    $base['standards_process_steps']     = [
+        ['step' => 'گام الف', 'icon' => 'zap', 'title' => 'مرحله اول تست', 'desc' => 'توضیح اول'],
+        ['step' => 'گام ب', 'icon' => 'shield-check', 'title' => 'مرحله دوم تست', 'desc' => 'توضیح دوم'],
+    ];
+    $base['clients_cols_desktop'] = '4';
+    $base['clients_items']        = [
+        ['num' => '', 'icon' => 'award', 'title' => 'مشتری سفارشی اول', 'subtitle' => 'توضیح اول', 'url' => '/projects/'],
+        ['num' => '۷۷', 'icon' => 'sun', 'title' => 'مشتری سفارشی دوم', 'subtitle' => 'توضیح دوم', 'url' => ''],
+    ];
+    return $base;
+};
+if (function_exists('add_filter')) {
+    add_filter('option_ese_theme_options', $scFilter, 999);
+}
+if (!ES_TESTS_WP_LIVE) {
+    $GLOBALS['__es_options']['ese_theme_options'] = $scFilter([]);
+}
+if (function_exists('es_clear_options_cache')) {
+    es_clear_options_cache();
+}
+ob_start();
+include $stdPath;
+$stdTestHtml = (string) ob_get_clean();
+ob_start();
+include $cliPath;
+$cliTestHtml = (string) ob_get_clean();
+if (function_exists('remove_filter')) {
+    remove_filter('option_ese_theme_options', $scFilter, 999);
+}
+
+// Also verify empty arrays suppress default cards/items cleanly
+$scEmptyFilter = static function ($val) {
+    $base = is_array($val) ? $val : [];
+    $base['standards_cards']          = [];
+    $base['standards_process_enable'] = '0';
+    $base['clients_items']            = [];
+    return $base;
+};
+if (function_exists('add_filter')) {
+    add_filter('option_ese_theme_options', $scEmptyFilter, 999);
+}
+if (!ES_TESTS_WP_LIVE) {
+    $GLOBALS['__es_options']['ese_theme_options'] = $scEmptyFilter([]);
+}
+if (function_exists('es_clear_options_cache')) {
+    es_clear_options_cache();
+}
+ob_start();
+include $stdPath;
+$stdEmptyHtml = (string) ob_get_clean();
+ob_start();
+include $cliPath;
+$cliEmptyHtml = (string) ob_get_clean();
+if (function_exists('remove_filter')) {
+    remove_filter('option_ese_theme_options', $scEmptyFilter, 999);
+}
+if (function_exists('es_clear_options_cache')) {
+    es_clear_options_cache();
+}
+
+$scRenderOk = str_contains($stdTestHtml, 'TEST-99')
+    && str_contains($stdTestHtml, 'lg:grid-cols-2')
+    && str_contains($stdTestHtml, 'بخش سبز تست')
+    && str_contains($stdTestHtml, 'گام الف')
+    && !str_contains($stdTestHtml, 'ISO 9001:2015')
+    && !str_contains($stdEmptyHtml, 'data-standards-cards=')
+    && !str_contains($stdEmptyHtml, 'data-standards-process=')
+    && str_contains($cliTestHtml, 'lg:grid-cols-4')
+    && str_contains($cliTestHtml, 'مشتری سفارشی اول')
+    && str_contains($cliTestHtml, '۰۱')
+    && str_contains($cliTestHtml, '۷۷')
+    && str_contains($cliTestHtml, '/projects/')
+    && !str_contains($cliTestHtml, 'شهرداری اصفهان')
+    && !str_contains($cliEmptyHtml, 'data-clients-grid=');
+
+if ($scSchemaOk && $scRenderOk) {
+    echo "PASS 21: Standards and Clients sections are fully configurable with adaptive grids, optional links, and clean empty states.\n";
+    $passed++;
+} else {
+    echo "FAIL 21: Standards/Clients check failed (schema=" . ($scSchemaOk ? 'ok' : 'bad') . ", render=" . ($scRenderOk ? 'ok' : 'bad') . ").\n";
 }
 
 echo "\nResult: $passed / $total tests passed.\n";

@@ -337,52 +337,6 @@ a.page-numbers.next:hover {
     padding-top: 22px !important;
 }
 
-/* ─────────────────────────────────────────────────────────────
-   Header Layout, Density, Theme & Motion Utility Enhancements
-   ───────────────────────────────────────────────────────────── */
-.max-w-\[1440px\] {
-    max-width: 1440px;
-}
-
-.py-1\.5 {
-    padding-top: 0.375rem;
-    padding-bottom: 0.375rem;
-}
-
-.py-2\.5 {
-    padding-top: 0.625rem;
-    padding-bottom: 0.625rem;
-}
-
-.py-3\.5 {
-    padding-top: 0.875rem;
-    padding-bottom: 0.875rem;
-}
-
-.border-slate-800 {
-    border-color: #1e293b;
-}
-
-.backdrop-blur-none {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-}
-
-.shadow-slate-900\/5 {
-    --tw-shadow-color: rgba(15, 23, 42, 0.05);
-}
-
-.-translate-y-full {
-    transform: translateY(-100%);
-}
-
-@media (min-width: 1024px) {
-    .lg\:px-10 {
-        padding-left: 2.5rem;
-        padding-right: 2.5rem;
-    }
-}
-
 /* ─────────────────────────────────────────────────────────
    Premium Emerald Gradient CTA Button (High-Contrast, Polished)
    ───────────────────────────────────────────────────────── */
@@ -2019,61 +1973,17 @@ body [data-mobile-drawer-header] [data-mobile-close="true"] {
 /* ───────────────────────────────────────────────────────────────────────────
    Compiled Responsive Utilities & WordPress Admin Bar Fixed-Header Offsets
    ─────────────────────────────────────────────────────────────────────────── */
-.max-h-9 {
-    max-height: calc(var(--spacing) * 9);
-}
-
-.text-emerald-100\/90 {
-    color: color-mix(in oklab, var(--color-emerald-100) 90%, transparent);
-}
-
-.hover\:bg-slate-800:hover {
-    background-color: var(--color-slate-800);
-}
-
-.hover\:opacity-95:hover {
-    opacity: 0.95;
-}
-
-@media (width >= 400px) {
-    .min-\[400px\]\:inline {
-        display: inline;
+@layer utilities {
+    @media (width >= 420px) {
+        .min-\[420px\]\:block {
+            display: block;
+        }
     }
 
-    .min-\[400px\]\:w-auto {
-        width: auto;
-    }
-
-    .min-\[400px\]\:px-2\.5 {
-        padding-inline: calc(var(--spacing) * 2.5);
-    }
-}
-
-@media (width >= 420px) {
-    .min-\[420px\]\:block {
-        display: block;
-    }
-}
-
-@media (width >= 40rem) {
-    .sm\:max-h-none {
-        max-height: none;
-    }
-}
-
-@media (width >= 48rem) {
-    .md\:block {
-        display: block;
-    }
-
-    .md\:col-span-2 {
-        grid-column: span 2 / span 2;
-    }
-}
-
-@media (width >= 64rem) {
-    .lg\:col-span-12 {
-        grid-column: span 12 / span 12;
+    @media (width >= 40rem) {
+        .sm\:max-h-none {
+            max-height: none;
+        }
     }
 }
 

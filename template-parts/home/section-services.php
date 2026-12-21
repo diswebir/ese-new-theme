@@ -49,6 +49,14 @@ $svc_icon_svg = static function (string $key, string $classes) use ($svc_icons):
 	return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="' . esc_attr($classes) . '" aria-hidden="true">' . $inner . '</svg>';
 };
 
+$defaultServices = [
+	['title' => 'نورپردازی میادین شهری', 'icon' => 'landmark', 'desc' => 'خلق نقطه کانونی بصری در قلب شهر با المان‌های حجمی و سازه‌های نوری شاخص', 'image' => 'images/light-sphere.jpg'],
+	['title' => 'نورپردازی خیابان و بلوار', 'icon' => 'milestone', 'desc' => 'آذین‌بندی و روشنایی یکنواخت مسیرهای شهری با لوسترهای ستون و ریسه‌های IP68', 'image' => 'images/hero.jpg'],
+	['title' => 'نورپردازی پل و تقاطع‌ها', 'icon' => 'waypoints', 'desc' => 'نمای نورانی پل‌های سواره و پیاده با پوینت‌لایت‌های پیکسلی و والواشرهای خطی', 'image' => 'images/string-lights.jpg'],
+	['title' => 'طراحی و ساخت المان‌های شهری', 'icon' => 'sparkles', 'desc' => 'ساخت تونل‌های نوری و درختان هوشمند با هویت بصری اختصاصی برای هر شهر', 'image' => 'images/light-element.jpg'],
+	['title' => 'نورپردازی نمای ابنیه و ساختمان', 'icon' => 'building', 'desc' => 'روشنایی معماری نمای ساختمان‌های اداری، تاریخی و مراکز عمومی شهر', 'image' => 'images/chandelier.jpg'],
+];
+
 /* Normalize repeater rows into a predictable shape */
 $svc_normalize = static function (array $rows) use ($svc_icons): array {
 	$out = [];
@@ -56,12 +64,20 @@ $svc_normalize = static function (array $rows) use ($svc_icons): array {
 		if (!is_array($row) || empty($row['title'])) {
 			continue;
 		}
-		$img = '';
-		if (!empty($row['image'])) {
-			$img = function_exists('es_resolve_url') ? es_resolve_url((string) $row['image']) : (string) $row['image'];
-		}
-		if ('' === $img && function_exists('es_asset')) {
-			$img = es_asset('images/light-sphere.jpg');
+		$rawImg = trim((string) ($row['image'] ?? ''));
+		$img    = '';
+		if ($rawImg !== '') {
+			if (ctype_digit($rawImg) && (int) $rawImg > 0 && function_exists('wp_get_attachment_image_url')) {
+				$attUrl = wp_get_attachment_image_url((int) $rawImg, 'large');
+				$img    = is_string($attUrl) ? $attUrl : '';
+			} elseif (preg_match('#^(https?:)?//#i', $rawImg)) {
+				$img = $rawImg;
+			} elseif (str_starts_with($rawImg, '/')) {
+				$img = function_exists('home_url') ? home_url($rawImg) : $rawImg;
+			} elseif (!preg_match('/^(javascript|vbscript|data):/i', $rawImg)) {
+				$rel = ltrim((string) (preg_replace('#^assets/#', '', $rawImg) ?? $rawImg), '/');
+				$img = function_exists('es_asset') ? es_asset($rel) : $rel;
+			}
 		}
 		$out[] = [
 			'title' => (string) $row['title'],
@@ -73,16 +89,13 @@ $svc_normalize = static function (array $rows) use ($svc_icons): array {
 	return $out;
 };
 
-$svc_items = is_array($svc_rawitems) ? $svc_normalize(array_values($svc_rawitems)) : [];
+$svc_resolved = function_exists('es_resolve_repeater_rows')
+	? es_resolve_repeater_rows('services_items', $defaultServices)
+	: (is_array($svc_rawitems) ? array_values($svc_rawitems) : $defaultServices);
+$svc_items = $svc_normalize($svc_resolved);
 
 if (empty($svc_items)) {
-	$svc_items = $svc_normalize([
-		['title' => 'نورپردازی میادین شهری', 'icon' => 'landmark', 'desc' => 'خلق نقطه کانونی بصری در قلب شهر با المان‌های حجمی و سازه‌های نوری شاخص', 'image' => 'images/light-sphere.jpg'],
-		['title' => 'نورپردازی خیابان و بلوار', 'icon' => 'milestone', 'desc' => 'آذین‌بندی و روشنایی یکنواخت مسیرهای شهری با لوسترهای ستون و ریسه‌های IP68', 'image' => 'images/hero.jpg'],
-		['title' => 'نورپردازی پل و تقاطع‌ها', 'icon' => 'waypoints', 'desc' => 'نمای نورانی پل‌های سواره و پیاده با پوینت‌لایت‌های پیکسلی و والواشرهای خطی', 'image' => 'images/string-lights.jpg'],
-		['title' => 'طراحی و ساخت المان‌های شهری', 'icon' => 'sparkles', 'desc' => 'ساخت تونل‌های نوری و درختان هوشمند با هویت بصری اختصاصی برای هر شهر', 'image' => 'images/light-element.jpg'],
-		['title' => 'نورپردازی نمای ابنیه و ساختمان', 'icon' => 'building', 'desc' => 'روشنایی معماری نمای ساختمان‌های اداری، تاریخی و مراکز عمومی شهر', 'image' => 'images/chandelier.jpg'],
-	]);
+	return;
 }
 
 $svc_total = count($svc_items);
@@ -112,8 +125,12 @@ $svc_total = count($svc_items);
 				</div>
 
 				<div class="es-svc__view">
-					<img class="es-svc__img is-active" data-service-img-a="true" src="<?php echo esc_url($svc_items[0]['image']); ?>" alt="<?php echo esc_attr($svc_items[0]['title']); ?>" loading="lazy" />
-					<img class="es-svc__img" data-service-img-b="true" src="<?php echo esc_url($svc_items[min(1, $svc_total - 1)]['image']); ?>" alt="" loading="lazy" />
+					<?php
+					$svcImgA = (string) ($svc_items[0]['image'] ?? '');
+					$svcImgB = (string) ($svc_items[min(1, $svc_total - 1)]['image'] ?? '');
+					?>
+					<img class="es-svc__img<?php echo $svcImgA !== '' ? ' is-active' : ''; ?>" data-service-img-a="true"<?php echo $svcImgA !== '' ? ' src="' . esc_url($svcImgA) . '"' : ''; ?> alt="<?php echo esc_attr($svc_items[0]['title']); ?>" loading="lazy" />
+					<img class="es-svc__img" data-service-img-b="true"<?php echo $svcImgB !== '' ? ' src="' . esc_url($svcImgB) . '"' : ''; ?> alt="" loading="lazy" />
 					<div class="es-svc__grad" aria-hidden="true"></div>
 					<span class="es-svc__count" data-service-count="true"><?php echo esc_html($svc_fa(1) . ' / ' . $svc_fa($svc_total)); ?></span>
 					<div class="es-svc__cap" data-service-cap="true">

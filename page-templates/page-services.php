@@ -21,36 +21,36 @@ $sectionOrder = function_exists('es_resolve_section_order')
     ? es_resolve_section_order('services_page_sections_order', $defaultSectionOrder)
     : $defaultSectionOrder;
 
-$services = function_exists('es_rows') ? es_rows('services_page_items') : [];
-if (empty($services)) {
-    $services = [
-        [
-            'title' => __('نورپردازی میدان و المان‌های شهری', 'erfansanat'),
-            'desc'  => __('طراحی و ساخت المان‌های نوری غول‌پیکر، درختان نوری فول‌کالر، گوی‌های نوری و خورشیدنما برای میادین اصلی شهرها.', 'erfansanat'),
-            'url'   => $projectsUrl,
-        ],
-        [
-            'title' => __('نورپردازی خیابان، بلوار و آذین‌بندی درختان', 'erfansanat'),
-            'desc'  => __('اجرای ریسه‌های پیکسلی ضدآب IP68، ریسه‌های سوزنی و بلوطی با قابلیت هماهنگ‌سازی (Sync) در طول بلوارها.', 'erfansanat'),
-            'url'   => $projectsUrl,
-        ],
-        [
-            'title' => __('نورپردازی پل‌ها و تقاطع‌های غیرهمسطح', 'erfansanat'),
-            'desc'  => __('نورپردازی دینامیک عرشه، پایه‌ها و قوس پل‌های بتنی و کابلی با پروژکتورهای زاویه‌بسته و والواشرهای پرقدرت.', 'erfansanat'),
-            'url'   => $projectsUrl,
-        ],
-        [
-            'title' => __('نورپردازی نمای ساختمان و مدیا نما (Media Facade)', 'erfansanat'),
-            'desc'  => __('تبدیل نمای مجتمع‌های تجاری و اداری به نمایشگرهای نوری بزرگ با پوینت لایت‌های پیکسلی و کنترل هوشمند آنلاین.', 'erfansanat'),
-            'url'   => $projectsUrl,
-        ],
-        [
-            'title' => __('ساخت تونل‌های نوری و سازه‌های حجمی تعاملی', 'erfansanat'),
-            'desc'  => __('طراحی، محاسبات فونداسیون، جوشکاری صنعتی و تجهیز تونل‌های نوری کمانی و قلبی با برنامه‌ریزی افکت‌های مناسبتی.', 'erfansanat'),
-            'url'   => $projectsUrl,
-        ],
-    ];
-}
+$defaultServices = [
+    [
+        'title' => __('نورپردازی میدان و المان‌های شهری', 'erfansanat'),
+        'desc'  => __('طراحی و ساخت المان‌های نوری غول‌پیکر، درختان نوری فول‌کالر، گوی‌های نوری و خورشیدنما برای میادین اصلی شهرها.', 'erfansanat'),
+        'url'   => $projectsUrl,
+    ],
+    [
+        'title' => __('نورپردازی خیابان، بلوار و آذین‌بندی درختان', 'erfansanat'),
+        'desc'  => __('اجرای ریسه‌های پیکسلی ضدآب IP68، ریسه‌های سوزنی و بلوطی با قابلیت هماهنگ‌سازی (Sync) در طول بلوارها.', 'erfansanat'),
+        'url'   => $projectsUrl,
+    ],
+    [
+        'title' => __('نورپردازی پل‌ها و تقاطع‌های غیرهمسطح', 'erfansanat'),
+        'desc'  => __('نورپردازی دینامیک عرشه، پایه‌ها و قوس پل‌های بتنی و کابلی با پروژکتورهای زاویه‌بسته و والواشرهای پرقدرت.', 'erfansanat'),
+        'url'   => $projectsUrl,
+    ],
+    [
+        'title' => __('نورپردازی نمای ساختمان و مدیا نما (Media Facade)', 'erfansanat'),
+        'desc'  => __('تبدیل نمای مجتمع‌های تجاری و اداری به نمایشگرهای نوری بزرگ با پوینت لایت‌های پیکسلی و کنترل هوشمند آنلاین.', 'erfansanat'),
+        'url'   => $projectsUrl,
+    ],
+    [
+        'title' => __('ساخت تونل‌های نوری و سازه‌های حجمی تعاملی', 'erfansanat'),
+        'desc'  => __('طراحی، محاسبات فونداسیون، جوشکاری صنعتی و تجهیز تونل‌های نوری کمانی و قلبی با برنامه‌ریزی افکت‌های مناسبتی.', 'erfansanat'),
+        'url'   => $projectsUrl,
+    ],
+];
+$services = function_exists('es_resolve_repeater_rows')
+    ? es_resolve_repeater_rows('services_page_items', $defaultServices)
+    : $defaultServices;
 ?>
 
 <main id="main-content" class="min-h-screen bg-slate-50/50">

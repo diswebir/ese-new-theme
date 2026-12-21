@@ -78,8 +78,11 @@ do_action('woocommerce_before_account_downloads', $has_downloads);
                             </p>
                             <div class="mt-2 flex flex-wrap gap-2 text-[11px] text-slate-400 font-medium">
                                 <span>دانلودهای باقیمانده: <?php echo is_numeric($downloadsRemaining) ? esc_html((string)$downloadsRemaining) : 'نامحدود'; ?></span>
-                                <?php if (!empty($accessExpires)) : ?>
-                                    <span>· انقضا: <?php echo esc_html(date_i18n(get_option('date_format'), strtotime($accessExpires))); ?></span>
+                                <?php
+                                $expiresTs = !empty($accessExpires) ? strtotime((string) $accessExpires) : false;
+                                if ($expiresTs !== false) :
+                                ?>
+                                    <span>· انقضا: <?php echo esc_html(date_i18n(get_option('date_format'), $expiresTs)); ?></span>
                                 <?php endif; ?>
                             </div>
                         </div>

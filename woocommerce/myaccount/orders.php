@@ -65,7 +65,7 @@ do_action('woocommerce_before_account_orders', $has_orders);
                     <?php
                     foreach ($customer_orders->orders as $customer_order) {
                         $order = function_exists('wc_get_order') ? wc_get_order($customer_order) : null;
-                        if (!$order) {
+                        if (!($order instanceof \WC_Order)) {
                             continue;
                         }
                         $item_count = $order->get_item_count();
@@ -173,7 +173,7 @@ do_action('woocommerce_before_account_orders', $has_orders);
             <?php
             foreach ($customer_orders->orders as $customer_order) {
                 $order = function_exists('wc_get_order') ? wc_get_order($customer_order) : null;
-                if (!$order) {
+                if (!($order instanceof \WC_Order)) {
                     continue;
                 }
                 $statusSlug = $order->get_status();

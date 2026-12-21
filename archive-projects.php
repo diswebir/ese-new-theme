@@ -256,9 +256,13 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                                     <div class="ese-cat-subcat-marquee-track" style="--es-marquee-duration: <?php echo (int) $prjMarqueeDur; ?>s;">
                                         <div class="ese-cat-subcat-marquee-group" data-es-marquee-source="true">
                                             <?php foreach ($prjRibbonTerms as $pt) :
+                                                $ptLink = get_term_link($pt);
+                                                if (is_wp_error($ptLink)) {
+                                                    continue;
+                                                }
                                                 $ptCountFa = function_exists('es_fa_num') ? es_fa_num((string) (int) $pt->count) : (string) (int) $pt->count;
                                             ?>
-                                                <a href="<?php echo esc_url(get_term_link($pt)); ?>" class="ese-cat-subcat-chip" dir="rtl">
+                                                <a href="<?php echo esc_url($ptLink); ?>" class="ese-cat-subcat-chip" dir="rtl">
                                                     <span><?php echo esc_html($pt->name); ?></span>
                                                     <?php if ($pt->count > 0) : ?>
                                                         <span class="ese-cat-subcat-badge"><?php echo esc_html($ptCountFa); ?></span>
@@ -271,9 +275,13 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                             <?php else : ?>
                                 <div class="ese-cat-subcat-static">
                                     <?php foreach ($prjRibbonTerms as $pt) :
+                                        $ptLink = get_term_link($pt);
+                                        if (is_wp_error($ptLink)) {
+                                            continue;
+                                        }
                                         $ptCountFa = function_exists('es_fa_num') ? es_fa_num((string) (int) $pt->count) : (string) (int) $pt->count;
                                     ?>
-                                        <a href="<?php echo esc_url(get_term_link($pt)); ?>" class="ese-cat-subcat-chip">
+                                        <a href="<?php echo esc_url($ptLink); ?>" class="ese-cat-subcat-chip">
                                             <span><?php echo esc_html($pt->name); ?></span>
                                             <?php if ($pt->count > 0) : ?>
                                                 <span class="ese-cat-subcat-badge"><?php echo esc_html($ptCountFa); ?></span>
@@ -453,9 +461,13 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                                         <span class="ese-filter-item__count shrink-0 mr-1.5"><?php echo (int) (wp_count_posts('projects')->publish ?? 0); ?></span>
                                     </a>
                                     <?php foreach ($projectTypes as $pType) :
+                                        $pTypeLink = get_term_link($pType);
+                                        if (is_wp_error($pTypeLink)) {
+                                            continue;
+                                        }
                                         $isActive = ($isTypeTax && $currentTerm && $currentTerm->term_id === $pType->term_id);
                                     ?>
-                                        <a href="<?php echo esc_url(get_term_link($pType)); ?>" class="ese-filter-item flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold transition-colors <?php echo $isActive ? 'bg-emerald-50 text-emerald-800 font-extrabold border border-emerald-200' : 'text-slate-700 hover:bg-white hover:text-emerald-700 border border-transparent'; ?>" data-label="<?php echo esc_attr(mb_strtolower($pType->name)); ?>">
+                                        <a href="<?php echo esc_url($pTypeLink); ?>" class="ese-filter-item flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold transition-colors <?php echo $isActive ? 'bg-emerald-50 text-emerald-800 font-extrabold border border-emerald-200' : 'text-slate-700 hover:bg-white hover:text-emerald-700 border border-transparent'; ?>" data-label="<?php echo esc_attr(mb_strtolower($pType->name)); ?>">
                                             <span class="truncate"><?php echo esc_html($pType->name); ?></span>
                                             <span class="ese-filter-item__count shrink-0 mr-1.5"><?php echo esc_html($pType->count); ?></span>
                                         </a>
@@ -468,9 +480,13 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                             <?php if (!empty($topProjectTypes)) : ?>
                                 <div class="mt-2.5 flex flex-wrap gap-1.5" data-es-mirror-source="proj-top-types">
                                     <?php foreach ($topProjectTypes as $topP) :
+                                        $topPLink = get_term_link($topP);
+                                        if (is_wp_error($topPLink)) {
+                                            continue;
+                                        }
                                         $isTopActive = ($isTypeTax && $currentTerm && $currentTerm->term_id === $topP->term_id);
                                     ?>
-                                        <a href="<?php echo esc_url(get_term_link($topP)); ?>" class="rounded-lg px-2 py-1 text-[11px] font-bold transition-all <?php echo $isTopActive ? 'bg-emerald-600 text-white shadow-2xs font-extrabold' : 'bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-800 border border-slate-200/60'; ?>" title="<?php echo esc_attr($topP->name); ?>">
+                                        <a href="<?php echo esc_url($topPLink); ?>" class="rounded-lg px-2 py-1 text-[11px] font-bold transition-all <?php echo $isTopActive ? 'bg-emerald-600 text-white shadow-2xs font-extrabold' : 'bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-800 border border-slate-200/60'; ?>" title="<?php echo esc_attr($topP->name); ?>">
                                             <?php echo esc_html($topP->name); ?>
                                         </a>
                                     <?php endforeach; ?>
@@ -510,9 +526,13 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                                         <span class="ese-filter-item__count shrink-0 mr-1.5"><?php echo count($cities); ?> شهر</span>
                                     </a>
                                     <?php foreach ($cities as $c) :
+                                        $cityLink = get_term_link($c);
+                                        if (is_wp_error($cityLink)) {
+                                            continue;
+                                        }
                                         $isCityActive = ($isCityTax && $currentTerm && $currentTerm->term_id === $c->term_id);
                                     ?>
-                                        <a href="<?php echo esc_url(get_term_link($c)); ?>" class="ese-filter-item flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold transition-colors <?php echo $isCityActive ? 'bg-emerald-50 text-emerald-800 font-extrabold border border-emerald-200' : 'text-slate-700 hover:bg-white hover:text-emerald-700 border border-transparent'; ?>" data-label="<?php echo esc_attr(mb_strtolower($c->name)); ?>">
+                                        <a href="<?php echo esc_url($cityLink); ?>" class="ese-filter-item flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold transition-colors <?php echo $isCityActive ? 'bg-emerald-50 text-emerald-800 font-extrabold border border-emerald-200' : 'text-slate-700 hover:bg-white hover:text-emerald-700 border border-transparent'; ?>" data-label="<?php echo esc_attr(mb_strtolower($c->name)); ?>">
                                             <span class="truncate">پروژه‌های <?php echo esc_html($c->name); ?></span>
                                             <span class="ese-filter-item__count shrink-0 mr-1.5"><?php echo esc_html($c->count); ?></span>
                                         </a>
@@ -525,9 +545,13 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                             <?php if (!empty($topCities)) : ?>
                                 <div class="mt-2.5 flex flex-wrap gap-1.5" data-es-mirror-source="proj-top-cities">
                                     <?php foreach ($topCities as $topC) :
+                                        $topCLink = get_term_link($topC);
+                                        if (is_wp_error($topCLink)) {
+                                            continue;
+                                        }
                                         $isTopCityActive = ($isCityTax && $currentTerm && $currentTerm->term_id === $topC->term_id);
                                     ?>
-                                        <a href="<?php echo esc_url(get_term_link($topC)); ?>" class="rounded-lg px-2 py-1 text-[11px] font-bold transition-all <?php echo $isTopCityActive ? 'bg-emerald-600 text-white shadow-2xs font-extrabold' : 'bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-800 border border-slate-200/60'; ?>" title="پروژه‌های <?php echo esc_attr($topC->name); ?>">
+                                        <a href="<?php echo esc_url($topCLink); ?>" class="rounded-lg px-2 py-1 text-[11px] font-bold transition-all <?php echo $isTopCityActive ? 'bg-emerald-600 text-white shadow-2xs font-extrabold' : 'bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-800 border border-slate-200/60'; ?>" title="پروژه‌های <?php echo esc_attr($topC->name); ?>">
                                             <?php echo esc_html($topC->name); ?>
                                         </a>
                                     <?php endforeach; ?>

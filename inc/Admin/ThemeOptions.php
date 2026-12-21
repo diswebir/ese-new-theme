@@ -661,12 +661,12 @@ class ThemeOptions {
         switch ($type) {
             case 'toggle':
             case 'checkbox':
-                $norm = is_bool($val) ? ($val ? '1' : '0') : strtolower(trim((string) $val));
+                $norm = is_bool($val) ? ($val ? '1' : '0') : strtolower(trim(is_scalar($val) ? (string) $val : ''));
                 return in_array($norm, ['1', 'true', 'on', 'yes'], true) ? '1' : '0';
 
             case 'number':
             case 'range':
-                $num = (int) $val;
+                $num = is_scalar($val) ? (int) $val : (isset($field['default']) ? (int) $field['default'] : 0);
                 if (isset($field['min'])) {
                     $num = max((int) $field['min'], $num);
                 }
@@ -676,7 +676,7 @@ class ThemeOptions {
                 return $num;
 
             case 'color':
-                $trimmed = trim((string) $val);
+                $trimmed = trim(is_scalar($val) ? (string) $val : '');
                 if ($trimmed === '') {
                     return '';
                 }
@@ -684,7 +684,7 @@ class ThemeOptions {
                 return $hex ?: ($field['default'] ?? '');
 
             case 'select':
-                $str     = (string) $val;
+                $str     = is_scalar($val) ? (string) $val : '';
                 $choices = isset($field['choices']) && is_array($field['choices']) ? $field['choices'] : [];
                 if (str_ends_with($key, 'font_family') && class_exists('\ErfanSanat\Theme\Core\FontManager')) {
                     $choices = \ErfanSanat\Theme\Core\FontManager::getFontChoices(array_key_exists('inherit', $choices));
@@ -694,6 +694,9 @@ class ThemeOptions {
                 }
                 if ($key === 'term_id') {
                     $choices = OptionsSchema::getProjectTypeChoices();
+                }
+                if ($key === 'featured_cat_id') {
+                    $choices = OptionsSchema::getProductCategoryChoices();
                 }
                 if ($key === 'home_blog_category' && function_exists('get_categories')) {
                     $choices = ['0' => 'همه دسته‌بندی‌ها (بدون فیلتر)'];
@@ -717,22 +720,23 @@ class ThemeOptions {
                     : [];
 
             case 'textarea':
+                $strVal = self::scalarString($val);
                 if ($key === 'contact_map_iframe') {
-                    return self::sanitizeMapIframe((string) $val);
+                    return self::sanitizeMapIframe($strVal);
                 }
                 if (!empty($field['allow_html'])) {
-                    return trim(wp_kses((string) $val, self::allowedInlineHtmlTags()));
+                    return trim(wp_kses($strVal, self::allowedInlineHtmlTags()));
                 }
-                return sanitize_textarea_field((string) $val);
+                return sanitize_textarea_field($strVal);
 
             case 'image':
             case 'video':
             case 'media':
-                return self::sanitizeMediaValue((string) $val);
+                return self::sanitizeMediaValue(self::scalarString($val));
 
             case 'code':
                 if ($key === 'contact_map_iframe') {
-                    return self::sanitizeMapIframe((string) $val);
+                    return self::sanitizeMapIframe(self::scalarString($val));
                 }
                 if ($key === 'custom_css') {
                     return is_string($val) ? self::stripStyleTags($val) : '';
@@ -743,11 +747,11 @@ class ThemeOptions {
                     }
                     return is_string($val) ? trim($val) : '';
                 }
-                return sanitize_textarea_field((string) $val);
+                return sanitize_textarea_field(self::scalarString($val));
 
             case 'sortable':
                 $choices = isset($field['choices']) && is_array($field['choices']) ? array_keys($field['choices']) : [];
-                $parts   = array_values(array_filter(array_map('sanitize_key', explode(',', (string) $val))));
+                $parts   = array_values(array_filter(array_map('sanitize_key', explode(',', self::scalarString($val)))));
                 if (!empty($choices)) {
                     $parts = array_values(array_intersect($parts, $choices));
                     foreach ($choices as $slug) {
@@ -792,20 +796,28 @@ class ThemeOptions {
                 return $rows;
 
             case 'page_url':
-                return sanitize_text_field((string) $val);
+                return sanitize_text_field(self::scalarString($val));
 
             default:
+                $strVal = self::scalarString($val);
                 if ($key === 'selector' && class_exists('\ErfanSanat\Theme\Core\FontManager')) {
-                    return \ErfanSanat\Theme\Core\FontManager::sanitizeCssSelectorList((string) $val);
+                    return \ErfanSanat\Theme\Core\FontManager::sanitizeCssSelectorList($strVal);
                 }
                 if (in_array($key, ['font_size', 'line_height', 'body_line_height', 'heading_line_height', 'prose_line_height'], true) && class_exists('\ErfanSanat\Theme\Core\FontManager')) {
-                    return \ErfanSanat\Theme\Core\FontManager::sanitizeCssDimension((string) $val);
+                    return \ErfanSanat\Theme\Core\FontManager::sanitizeCssDimension($strVal);
                 }
                 if (!empty($field['allow_html'])) {
-                    return trim(wp_kses((string) $val, self::allowedInlineHtmlTags()));
+                    return trim(wp_kses($strVal, self::allowedInlineHtmlTags()));
                 }
-                return sanitize_text_field((string) $val);
+                return sanitize_text_field($strVal);
         }
+    }
+
+    /**
+     * Safely coerce an arbitrary value to a string without triggering PHP 8.4 array conversion warnings.
+     */
+    private static function scalarString(mixed $value, string $fallback = ''): string {
+        return is_scalar($value) ? (string) $value : $fallback;
     }
 
     /**
@@ -1223,7 +1235,7 @@ class ThemeOptions {
         $trashed = $wpdb->get_row($wpdb->prepare(
             "SELECT p.ID, p.post_title, p.post_name FROM {$wpdb->posts} p
              LEFT JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id AND pm.meta_key = '_wp_desired_post_slug'
-             WHERE p.post_status = 'trash' AND (p.post_name = %s OR p.post_name = %s OR p.post_name LIKE %s OR p.post_name LIKE %s OR pm.meta_value = %s OR pm.meta_value = %s)
+             WHERE p.post_type = 'page' AND p.post_status = 'trash' AND (p.post_name = %s OR p.post_name = %s OR p.post_name LIKE %s OR p.post_name LIKE %s OR pm.meta_value = %s OR pm.meta_value = %s)
              ORDER BY p.ID DESC LIMIT 1",
             $rawSlug, $sanSlug, $trashLike1, $trashLike2, $rawSlug, $sanSlug
         ));
@@ -1417,6 +1429,26 @@ class ThemeOptions {
         ]);
     }
 
+    protected static function isAllowedPageTemplate(string $template): bool {
+        if ($template === '' || $template === 'default') {
+            return true;
+        }
+        $allowed = [];
+        if (function_exists('wp_get_theme')) {
+            $theme = wp_get_theme();
+            if (is_object($theme) && method_exists($theme, 'get_page_templates')) {
+                $allowed = array_keys((array) $theme->get_page_templates(null, 'page'));
+            }
+        }
+        foreach (self::getManagedThemePagesManifest() as $mItem) {
+            $mTpl = (string) ($mItem['target_template'] ?? '');
+            if ($mTpl !== '') {
+                $allowed[] = $mTpl;
+            }
+        }
+        return in_array($template, array_unique($allowed), true);
+    }
+
     /**
      * AJAX handler: Auto-create a page for a missing slug and assign its target template (1-Click).
      */
@@ -1439,9 +1471,13 @@ class ThemeOptions {
         $targetTemplate = isset($_POST['target_template']) ? sanitize_text_field(wp_unslash($_POST['target_template'])) : '';
         $targetTitle    = isset($_POST['target_title']) ? sanitize_text_field(wp_unslash($_POST['target_title'])) : '';
 
-        $slug = sanitize_title($rawSlug) ?: $rawSlug;
-        if (empty($slug)) {
+        $slug = sanitize_title($rawSlug);
+        if ($slug === '') {
             wp_send_json_error(['message' => __('نامک برگه نامعتبر یا خالی است.', 'erfansanat')], 400);
+            return;
+        }
+        if ($targetTemplate !== '' && !self::isAllowedPageTemplate($targetTemplate)) {
+            wp_send_json_error(['message' => __('قالب هدف مجاز نیست.', 'erfansanat')], 400);
             return;
         }
 
@@ -1495,15 +1531,16 @@ class ThemeOptions {
             return;
         }
 
-        $pageId         = isset($_POST['page_id']) ? (int) $_POST['page_id'] : 0;
+        $pageId         = isset($_POST['page_id']) ? (int) wp_unslash($_POST['page_id']) : 0;
         $targetTemplate = isset($_POST['target_template']) ? sanitize_text_field(wp_unslash($_POST['target_template'])) : '';
+        $existingPage   = $pageId > 0 ? get_post($pageId) : null;
 
-        if ($pageId <= 0 || !get_post($pageId)) {
+        if (!$existingPage || ($existingPage->post_type ?? '') !== 'page') {
             wp_send_json_error(['message' => __('شناسه برگه نامعتبر است.', 'erfansanat')], 400);
             return;
         }
 
-        if (empty($targetTemplate)) {
+        if ($targetTemplate === '' || !self::isAllowedPageTemplate($targetTemplate)) {
             wp_send_json_error(['message' => __('قالب هدف نامعتبر است.', 'erfansanat')], 400);
             return;
         }
@@ -1782,6 +1819,9 @@ class ThemeOptions {
                 $details[] = sprintf(__('قالب اختصاصی برگه «%s» متصل شد.', 'erfansanat'), $title);
             } elseif ($action === 'restore_trash' && (int) $item['page_id'] > 0) {
                 $pageId = (int) $item['page_id'];
+                if (function_exists('get_post_type') && get_post_type($pageId) !== 'page') {
+                    continue;
+                }
                 if (function_exists('wp_untrash_post')) {
                     wp_untrash_post($pageId);
                 }
@@ -3970,7 +4010,7 @@ class ThemeOptions {
 
         $previewFamily = $family === 'system'
             ? '-apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif'
-            : '"' . esc_attr($family) . '", "Vazirmatn", Tahoma, sans-serif';
+            : '"' . $family . '", "Vazirmatn", Tahoma, sans-serif';
 
         $modeLabel = match ($mode) {
             'variable' => 'فونت متغیر (100–900)',

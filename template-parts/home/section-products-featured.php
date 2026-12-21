@@ -7,19 +7,125 @@
 
 defined('ABSPATH') || exit;
 
-$prodQuery = new \WP_Query([
+$featSource      = function_exists('es_opt') ? (string) es_opt('featured_source', 'latest') : 'latest';
+$featLimit       = max(1, min(24, (int) (function_exists('es_opt') ? es_opt('featured_limit', 6) : 6) ?: 6));
+$featOrderby     = function_exists('es_opt') ? (string) es_opt('featured_orderby', 'date') : 'date';
+$featCatId       = function_exists('es_opt') ? (int) es_opt('featured_cat_id', 0) : 0;
+$featExcludeRaw  = function_exists('es_opt') ? (string) es_opt('featured_exclude_cats', 'control-box') : 'control-box';
+$featIdsRaw      = function_exists('es_opt') ? (string) es_opt('featured_product_ids', '') : '';
+
+$manualIds = function_exists('es_parse_csv_project_ids')
+    ? es_parse_csv_project_ids($featIdsRaw)
+    : array_values(array_unique(array_filter(array_map('intval', preg_split('/[\s,،]+/u', $featIdsRaw) ?: []))));
+
+$excludeSlugs = [];
+foreach (explode(',', $featExcludeRaw) as $exToken) {
+    $slugClean = trim(urldecode($exToken));
+    if ($slugClean !== '') {
+        $excludeSlugs[] = $slugClean;
+    }
+}
+$excludeSlugs = array_values(array_unique($excludeSlugs));
+
+$resolveOrderArgs = static function (string $key, bool $hasManual): array {
+    return match ($key) {
+        'date_asc'   => ['orderby' => 'date', 'order' => 'ASC'],
+        'title'      => ['orderby' => 'title', 'order' => 'ASC'],
+        'menu_order' => ['orderby' => ['menu_order' => 'ASC', 'date' => 'DESC']],
+        'popular'    => ['meta_key' => 'total_sales', 'orderby' => 'meta_value_num', 'order' => 'DESC'],
+        'price_asc'  => ['meta_key' => '_price', 'orderby' => 'meta_value_num', 'order' => 'ASC'],
+        'price_desc' => ['meta_key' => '_price', 'orderby' => 'meta_value_num', 'order' => 'DESC'],
+        'rand'       => ['orderby' => 'rand'],
+        'manual'     => $hasManual ? ['orderby' => 'post__in'] : ['orderby' => 'date', 'order' => 'DESC'],
+        default      => ['orderby' => 'date', 'order' => 'DESC'],
+    };
+};
+
+$taxQuery = [];
+if ($featSource !== 'manual' && !empty($excludeSlugs)) {
+    $taxQuery[] = [
+        'taxonomy' => 'product_cat',
+        'field'    => 'slug',
+        'terms'    => $excludeSlugs,
+        'operator' => 'NOT IN',
+    ];
+}
+if ($featSource === 'featured') {
+    $taxQuery[] = [
+        'taxonomy' => 'product_visibility',
+        'field'    => 'slug',
+        'terms'    => ['featured'],
+        'operator' => 'IN',
+    ];
+} elseif ($featSource === 'category' && $featCatId > 0) {
+    $taxQuery[] = [
+        'taxonomy' => 'product_cat',
+        'field'    => 'term_id',
+        'terms'    => [$featCatId],
+        'operator' => 'IN',
+    ];
+}
+if (count($taxQuery) > 1) {
+    $taxQuery['relation'] = 'AND';
+}
+
+$queryArgs = [
     'post_type'      => 'product',
-    'posts_per_page' => 6,
+    'posts_per_page' => $featLimit,
     'post_status'    => 'publish',
-    'tax_query'      => [
-        [
-            'taxonomy' => 'product_cat',
-            'field'    => 'slug',
-            'terms'    => ['control-box'],
-            'operator' => 'NOT IN',
-        ],
-    ],
-]);
+    'no_found_rows'  => true,
+];
+
+if ($featSource === 'manual') {
+    $queryArgs['post__in'] = !empty($manualIds) ? $manualIds : [0];
+    $queryArgs = array_merge(
+        $queryArgs,
+        $featOrderby === 'date' ? ['orderby' => 'post__in'] : $resolveOrderArgs($featOrderby, !empty($manualIds))
+    );
+} else {
+    if ($featSource === 'on_sale') {
+        $saleIds = function_exists('wc_get_product_ids_on_sale') ? array_values(array_unique(array_map('intval', wc_get_product_ids_on_sale()))) : [];
+        $queryArgs['post__in'] = !empty($saleIds) ? $saleIds : [0];
+    }
+    if (!empty($taxQuery)) {
+        $queryArgs['tax_query'] = $taxQuery;
+    }
+    $queryArgs = array_merge($queryArgs, $resolveOrderArgs($featOrderby, false));
+
+    // Pin manually specified published IDs to the front in non-manual modes without exceeding limit.
+    if (!empty($manualIds)) {
+        $validPinQ = new \WP_Query([
+            'post_type'      => 'product',
+            'post_status'    => 'publish',
+            'posts_per_page' => count($manualIds),
+            'post__in'       => $manualIds,
+            'orderby'        => 'post__in',
+            'fields'         => 'ids',
+            'no_found_rows'  => true,
+        ]);
+        $validPinIds = is_array($validPinQ->posts) ? array_map('intval', $validPinQ->posts) : [];
+        wp_reset_postdata();
+
+        if (!empty($validPinIds)) {
+            $baseIdsArgs = array_merge($queryArgs, ['fields' => 'ids', 'post__not_in' => $validPinIds]);
+            $baseIdsQ    = new \WP_Query($baseIdsArgs);
+            $restIds     = is_array($baseIdsQ->posts) ? array_map('intval', $baseIdsQ->posts) : [];
+            wp_reset_postdata();
+
+            $mergedIds = array_slice(array_values(array_unique(array_merge($validPinIds, $restIds))), 0, $featLimit);
+            $queryArgs = [
+                'post_type'      => 'product',
+                'post_status'    => 'publish',
+                'posts_per_page' => $featLimit,
+                'post__in'       => !empty($mergedIds) ? $mergedIds : [0],
+                'orderby'        => 'post__in',
+                'no_found_rows'  => true,
+            ];
+        }
+    }
+}
+
+$prodQuery = new \WP_Query($queryArgs);
 ?>
 <section id="products" class="relative z-10 py-12 sm:py-16 lg:py-20" style="scroll-margin-top:5rem">
     <div class="mx-auto max-w-[1300px] px-4 sm:px-6 lg:px-8">
@@ -45,7 +151,10 @@ $prodQuery = new \WP_Query([
             <div class="shrink-0" data-custom="0.12">
                 <?php
                 $featBtnText = function_exists('es_opt') ? es_opt('featured_btn_text', __('مشاهده کاتالوگ و تمام محصولات', 'erfansanat')) : __('مشاهده کاتالوگ و تمام محصولات', 'erfansanat');
-                $featBtnUrl  = function_exists('es_opt') ? (es_opt('featured_btn_url', '') ?: es_get_page_url('shop')) : es_get_page_url('shop');
+                $featBtnRaw  = function_exists('es_opt') ? trim((string) es_opt('featured_btn_url', '')) : '';
+                $featBtnUrl  = function_exists('es_resolve_url')
+                    ? es_resolve_url($featBtnRaw, es_get_page_url('shop'))
+                    : ($featBtnRaw !== '' ? $featBtnRaw : es_get_page_url('shop'));
                 ?>
                 <a href="<?php echo esc_url($featBtnUrl); ?>" class="group inline-flex items-center gap-2 rounded-2xl border border-slate-200/90 bg-white px-5 py-3 text-xs font-black text-slate-800 shadow-2xs transition-all hover:border-emerald-600 hover:text-emerald-700 hover:shadow-xs">
                     <span><?php echo esc_html($featBtnText); ?></span>

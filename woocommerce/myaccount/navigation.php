@@ -110,6 +110,27 @@ $navItems = [
         'icon'     => '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>',
     ],
 ];
+
+// Preserve custom endpoints registered by third-party plugins via woocommerce_account_menu_items.
+if (is_array($menuItems) && !empty($menuItems)) {
+    $knownEndpoints = array_column($navItems, 'endpoint');
+    foreach ($menuItems as $epKey => $epLabel) {
+        $epSlug = (string) $epKey;
+        if ($epSlug === 'customer-logout' || $epSlug === 'dashboard' || in_array($epSlug, $knownEndpoints, true)) {
+            continue;
+        }
+        $navItems[] = [
+            'key'      => $epSlug,
+            'endpoint' => $epSlug,
+            'label'    => (string) $epLabel,
+            'url'      => function_exists('wc_get_account_endpoint_url') ? wc_get_account_endpoint_url($epSlug) : add_query_arg($epSlug, '', $accountUrl),
+            'active'   => function_exists('is_wc_endpoint_url') && is_wc_endpoint_url($epSlug),
+            'is_tab'   => false,
+            'badge'    => null,
+            'icon'     => '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8"></path><path d="M8 12h8"></path></svg>',
+        ];
+    }
+}
 ?>
 
 <nav class="woocommerce-MyAccount-navigation grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap sm:gap-2 lg:flex lg:flex-col lg:gap-1.5" aria-label="منوی پنل کاربری">

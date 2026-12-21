@@ -47,7 +47,7 @@ class MegaMenuWalker extends \Walker_Nav_Menu {
         $hasChildren = in_array('menu-item-has-children', $item->classes ?? [], true);
         if ($depth === 0 && $hasChildren) {
             $this->currentParentId = (int) $item->ID;
-            $output .= "<div class=\"group static\" data-mega-menu=\"true\"><button type=\"button\" data-desktop-mega-trigger=\"item-{$item->ID}\" aria-expanded=\"false\">" . esc_html($item->title) . "</button>\n";
+            $output .= "<div class=\"group static\" data-mega-menu=\"true\"><button type=\"button\" data-desktop-mega-trigger=\"item-" . esc_attr((string) $this->currentParentId) . "\" aria-expanded=\"false\">" . esc_html($item->title) . "</button>\n";
         } else {
             $output .= "<a href=\"" . esc_url((string) ($item->url ?? '#')) . "\">" . esc_html((string) ($item->title ?? '')) . "</a>\n";
         }

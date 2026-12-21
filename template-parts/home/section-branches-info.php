@@ -46,7 +46,7 @@ $mapIframe    = '';
 if ($rawMapIframe !== '') {
     $mapIframe = class_exists(ThemeOptions::class)
         ? ThemeOptions::sanitizeMapIframe($rawMapIframe)
-        : $rawMapIframe;
+        : '';
 }
 
 $lat = function_exists('es_opt') ? trim((string) es_opt('schema_factory_latitude', '')) : '';
@@ -137,7 +137,7 @@ if ($lat !== '' && $lng !== '' && is_numeric($lat) && is_numeric($lng)) {
                                 <span class="block text-[10.5px] text-slate-400">تلفن مستقیم کارخانه</span>
                                 <?php if ($phoneClean !== '') : ?>
                                     <a href="<?php echo esc_url('tel:' . $phoneClean); ?>" class="mt-0.5 inline-block font-black text-emerald-700 tabular-nums hover:underline" dir="ltr"><?php echo esc_html($phoneRaw); ?></a>
-                                <?php else : ?>
+                                <?php elseif ($phoneRaw !== '') : ?>
                                     <span class="mt-0.5 inline-block font-black text-emerald-700 tabular-nums" dir="ltr"><?php echo esc_html($phoneRaw); ?></span>
                                 <?php endif; ?>
                             </div>
@@ -150,7 +150,9 @@ if ($lat !== '' && $lng !== '' && is_numeric($lat) && is_numeric($lng)) {
 
                     <!-- Auto Branch List (from Admin Repeater) -->
                     <div class="mt-3 space-y-2">
-                        <?php if (!empty($branchRows)) : ?>
+                        <?php
+                        $branchesExplicit = function_exists('es_option') && is_array(es_option()) && array_key_exists('branches', es_option());
+                        if (!empty($branchRows)) : ?>
                             <?php foreach ($branchRows as $bRow) :
                                 $bName  = !empty($bRow['name']) ? (string) $bRow['name'] : sprintf('کارخانه دانش‌بنیان %s (ESE)', $siteTitle);
                                 $bCity  = !empty($bRow['city']) ? (string) $bRow['city'] : 'اصفهان · شهرک صنعتی برق و الکترونیک';
@@ -174,7 +176,7 @@ if ($lat !== '' && $lng !== '' && is_numeric($lat) && is_numeric($lng)) {
                                     </a>
                                 </div>
                             <?php endforeach; ?>
-                        <?php else : ?>
+                        <?php elseif (!$branchesExplicit) : ?>
                             <div class="flex items-center justify-between gap-3 rounded-2xl border border-emerald-100 bg-emerald-50/40 p-3.5">
                                 <div class="min-w-0 text-right">
                                     <div class="truncate text-xs font-black text-slate-900"><?php echo esc_html(sprintf('کارخانه دانش‌بنیان %s (ESE)', $siteTitle)); ?></div>

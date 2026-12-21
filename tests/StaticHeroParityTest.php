@@ -109,7 +109,7 @@ $requiredOptions = [
 ];
 $allBound = true;
 foreach ($requiredOptions as $optKey) {
-    if (!str_contains($heroSrc, "es_opt('{$optKey}'")) {
+    if (!str_contains($heroSrc, "es_opt('{$optKey}'") && !str_contains($heroSrc, "es_resolve_repeater_rows('{$optKey}'")) {
         echo "  -> Missing es_opt('{$optKey}')\n";
         $allBound = false;
     }

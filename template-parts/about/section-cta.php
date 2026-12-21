@@ -11,7 +11,6 @@ $phoneSupport = (string) es_opt('phone_support', '031-91091011');
 $phoneClean   = function_exists('es_clean_phone') ? es_clean_phone($phoneSupport) : preg_replace('/[^0-9+]/', '', $phoneSupport);
 $phoneDisplay = function_exists('es_fa_num') ? es_fa_num(str_replace('-', ' - ', $phoneSupport)) : $phoneSupport;
 $emailSupport = trim((string) es_opt('email_contact', ''))
-    ?: trim((string) es_opt('email_support', ''))
     ?: 'info@erfansanat.com';
 $workingHours = (string) es_opt('working_hours', __('شنبه تا پنجشنبه · ۷:۰۰ الی ۱۶:۳۰', 'erfansanat'));
 

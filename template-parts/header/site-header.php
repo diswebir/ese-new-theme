@@ -34,13 +34,17 @@ $defaultTopbarLinks = [
     ['enabled' => 1, 'title' => 'استخدام', 'url' => 'recruitment', 'highlight' => 0, 'new_tab' => 0],
     ['enabled' => 1, 'title' => 'پنل کاربری و سفارشات', 'url' => 'myaccount', 'highlight' => 1, 'new_tab' => 0],
 ];
-$topbarCustomLinks = function_exists('es_opt') ? es_opt('topbar_custom_links', $defaultTopbarLinks) : $defaultTopbarLinks;
-if (is_string($topbarCustomLinks)) {
-    $decodedLinks      = json_decode($topbarCustomLinks, true);
-    $topbarCustomLinks = is_array($decodedLinks) ? $decodedLinks : $defaultTopbarLinks;
-}
-if (!is_array($topbarCustomLinks)) {
-    $topbarCustomLinks = $defaultTopbarLinks;
+if (function_exists('es_resolve_repeater_rows')) {
+    $topbarCustomLinks = es_resolve_repeater_rows('topbar_custom_links', $defaultTopbarLinks);
+} else {
+    $topbarCustomLinks = function_exists('es_opt') ? es_opt('topbar_custom_links', $defaultTopbarLinks) : $defaultTopbarLinks;
+    if (is_string($topbarCustomLinks)) {
+        $decodedLinks      = json_decode($topbarCustomLinks, true);
+        $topbarCustomLinks = is_array($decodedLinks) ? $decodedLinks : [];
+    }
+    if (!is_array($topbarCustomLinks)) {
+        $topbarCustomLinks = $defaultTopbarLinks;
+    }
 }
 
 // Actions & Header Buttons Configuration (Desktop vs Mobile)
@@ -48,7 +52,7 @@ $actionsOrderRaw      = function_exists('es_opt') ? es_opt('header_actions_order
 $actionsOrder         = is_array($actionsOrderRaw) ? $actionsOrderRaw : array_filter(array_map('trim', explode(',', (string) $actionsOrderRaw)));
 $showSearch           = function_exists('es_is_on') ? es_is_on('header_show_search_button', true) : true;
 $showCart             = function_exists('es_is_on') ? es_is_on('header_show_cart_button', true) : true;
-$hideEmptyCart        = function_exists('es_is_on') ? (es_is_on('header_cart_hide_empty', false) || es_is_on('header_hide_cart_when_empty', false)) : false;
+$hideEmptyCart        = function_exists('es_is_on') ? es_is_on('header_cart_hide_empty', false) : false;
 $showAccount          = function_exists('es_is_on') ? es_is_on('header_show_account_button', true) : true;
 $accountStyle         = function_exists('es_opt') ? es_opt('header_account_style', 'icon_text') : 'icon_text';
 $accountAction        = function_exists('es_opt') ? es_opt('header_account_action', 'direct_link') : 'direct_link';
@@ -77,10 +81,6 @@ $phoneSource     = function_exists('es_opt') ? es_opt('header_phone_source', 'sa
 $phoneSales      = function_exists('es_opt') ? es_opt('phone_sales', '۰۹۱۳۷۹۷۶۹۱۵') : '۰۹۱۳۷۹۷۶۹۱۵';
 $phoneFactory    = function_exists('es_opt') ? es_opt('phone_factory', '۰۳۱ - ۹۱۰۹۱۰۱۱') : '۰۳۱ - ۹۱۰۹۱۰۱۱';
 $phoneHeader     = ($phoneSource === 'factory') ? $phoneFactory : $phoneSales;
-$legacyHeader    = function_exists('es_opt') ? es_opt('header_phone_number', '') : '';
-if (!empty($legacyHeader) && $legacyHeader !== '۰۳۱۹۱۰۹۱۰۱۱') {
-    $phoneHeader = $legacyHeader;
-}
 $phoneClean      = function_exists('es_clean_phone') ? es_clean_phone($phoneHeader) : preg_replace('/[^\d+]/', '', $phoneHeader);
 
 // Search Configuration
@@ -199,8 +199,49 @@ if ($density === 'compact') {
 }
 
 $headerClasses = trim("{$stickyClass} transition-all duration-300 {$borderClass} {$bgClass}");
+
+// Brand & logo variables must be resolved outside $topbarEnable so header and mobile drawer work when topbar is off.
+$resolveBrandMediaUrl = static function (mixed $raw): string {
+    $val = trim((string) $raw);
+    if ($val === '') {
+        return '';
+    }
+    if (is_numeric($val) && function_exists('wp_get_attachment_image_url')) {
+        $att = wp_get_attachment_image_url((int) $val, 'medium');
+        return is_string($att) ? $att : '';
+    }
+    return function_exists('es_resolve_url') ? (string) es_resolve_url($val, '') : $val;
+};
+$siteLogo     = function_exists('es_opt') ? $resolveBrandMediaUrl(es_opt('logo_image', '')) : '';
+$siteLogoMob  = function_exists('es_opt') ? $resolveBrandMediaUrl(es_opt('logo_image_mobile', '')) : '';
+if ($siteLogoMob === '') {
+    $siteLogoMob = $siteLogo;
+}
+$logoW        = function_exists('es_opt') ? max(28, (int) es_opt('logo_width', 140) ?: 140) : 140;
+$logoWMob     = function_exists('es_opt') ? max(28, (int) es_opt('logo_width_mobile', 56) ?: 56) : 56;
+$mobLogoAlign = function_exists('es_opt') ? trim((string) es_opt('logo_align_mobile', 'right')) : 'right';
+if (!in_array($mobLogoAlign, ['right', 'center', 'left'], true)) {
+    $mobLogoAlign = 'right';
+}
+$showLogoText = function_exists('es_is_on') ? es_is_on('logo_show_text', true) : true;
+$siteTitle    = function_exists('es_opt') ? trim((string) es_opt('site_title', 'عرفان صنعت اصفهان')) : 'عرفان صنعت اصفهان';
+if ($siteTitle === '') {
+    $siteTitle = 'عرفان صنعت اصفهان';
+}
+$siteTagline  = function_exists('es_opt') ? trim((string) es_opt('site_tagline', 'شرکت دانش‌بنیان نورپردازی شهری و صنعتی')) : 'شرکت دانش‌بنیان نورپردازی شهری و صنعتی';
+if ($siteTagline === '') {
+    $siteTagline = 'شرکت دانش‌بنیان نورپردازی شهری و صنعتی';
+}
+$logoText     = function_exists('es_opt') ? trim((string) es_opt('logo_text', 'ESE')) : 'ESE';
+if ($logoText === '') {
+    $logoText = 'ESE';
+}
+$hasAnyImage     = ($siteLogo !== '' || $siteLogoMob !== '');
+$renderBrandText = !$hasAnyImage || $showLogoText;
+$logoCssVars     = sprintf('--es-logo-w:%dpx; --es-logo-w-mobile:%dpx;', $logoW, $logoWMob);
 ?>
 <header data-navbar-header="true"
+        data-header-is-home="<?php echo $isHomePage ? '1' : '0'; ?>"
         data-header-sticky="<?php echo esc_attr($stickyMode); ?>"
         data-header-bg="<?php echo esc_attr($bgStyle); ?>"
         data-header-border="<?php echo esc_attr($borderShadow); ?>"
@@ -260,7 +301,8 @@ if ($topbarLinksEnable) {
 if ($showTopbarCta || !empty($topbarQuickItems)) :
 ?><div data-topbar-actions="true" class="hidden lg:flex items-center gap-3.5"><?php
     if ($showTopbarCta) :
-        ?><a href="<?php echo esc_url($topbarLinkUrl); ?>" class="<?php echo esc_attr($topbarBtnClass); ?>"><?php echo esc_html($topbarLinkText); ?></a><?php
+        $resolvedTopbarCtaUrl = function_exists('es_resolve_url') ? es_resolve_url((string) $topbarLinkUrl, $topbarLinkUrl) : $topbarLinkUrl;
+        ?><a href="<?php echo esc_url($resolvedTopbarCtaUrl); ?>" class="<?php echo esc_attr($topbarBtnClass); ?>"><?php echo esc_html($topbarLinkText); ?></a><?php
         if (!empty($topbarQuickItems)) :
             ?><span class="text-slate-300">·</span><?php
         endif;
@@ -275,47 +317,7 @@ if ($showTopbarCta || !empty($topbarQuickItems)) :
         endif;
     endforeach;
 ?></div><?php endif; ?></div></div>
-<?php
-$resolveBrandMediaUrl = static function (mixed $raw): string {
-    $val = trim((string) $raw);
-    if ($val === '') {
-        return '';
-    }
-    if (is_numeric($val) && function_exists('wp_get_attachment_image_url')) {
-        $att = wp_get_attachment_image_url((int) $val, 'medium');
-        return is_string($att) ? $att : '';
-    }
-    return function_exists('es_resolve_url') ? (string) es_resolve_url($val, '') : $val;
-};
-$siteLogo     = function_exists('es_opt') ? $resolveBrandMediaUrl(es_opt('logo_image', '')) : '';
-$siteLogoMob  = function_exists('es_opt') ? $resolveBrandMediaUrl(es_opt('logo_image_mobile', '')) : '';
-if ($siteLogoMob === '') {
-    $siteLogoMob = $siteLogo;
-}
-$logoW        = function_exists('es_opt') ? max(28, (int) es_opt('logo_width', 140) ?: 140) : 140;
-$logoWMob     = function_exists('es_opt') ? max(28, (int) es_opt('logo_width_mobile', 56) ?: 56) : 56;
-$mobLogoAlign = function_exists('es_opt') ? trim((string) es_opt('logo_align_mobile', 'right')) : 'right';
-if (!in_array($mobLogoAlign, ['right', 'center', 'left'], true)) {
-    $mobLogoAlign = 'right';
-}
-$showLogoText = function_exists('es_is_on') ? es_is_on('logo_show_text', true) : true;
-$siteTitle    = function_exists('es_opt') ? trim((string) es_opt('site_title', 'عرفان صنعت اصفهان')) : 'عرفان صنعت اصفهان';
-if ($siteTitle === '') {
-    $siteTitle = 'عرفان صنعت اصفهان';
-}
-$siteTagline  = function_exists('es_opt') ? trim((string) es_opt('site_tagline', 'شرکت دانش‌بنیان نورپردازی شهری و صنعتی')) : 'شرکت دانش‌بنیان نورپردازی شهری و صنعتی';
-if ($siteTagline === '') {
-    $siteTagline = 'شرکت دانش‌بنیان نورپردازی شهری و صنعتی';
-}
-$logoText     = function_exists('es_opt') ? trim((string) es_opt('logo_text', 'ESE')) : 'ESE';
-if ($logoText === '') {
-    $logoText = 'ESE';
-}
-$hasAnyImage  = ($siteLogo !== '' || $siteLogoMob !== '');
-$renderBrandText = !$hasAnyImage || $showLogoText;
-$logoCssVars  = sprintf('--es-logo-w:%dpx; --es-logo-w-mobile:%dpx;', $logoW, $logoWMob);
-?>
-<?php endif; ?><div data-header-row="true" data-mobile-logo-align="<?php echo esc_attr($mobLogoAlign); ?>" class="relative mx-auto flex <?php echo esc_attr($containerClass . ' ' . $densityClass); ?> items-center justify-between gap-2 px-3 sm:gap-3 sm:px-5 lg:px-8"><a href="<?php echo esc_url(home_url('/')); ?>" data-header-brand="true" class="group flex min-w-0 shrink items-center gap-2 whitespace-nowrap sm:gap-2.5 lg:shrink-0" style="<?php echo esc_attr($logoCssVars); ?>">
+<?php endif; ?><div data-header-row="true" data-navbar-row-wrap="true" data-mobile-logo-align="<?php echo esc_attr($mobLogoAlign); ?>" class="relative mx-auto flex <?php echo esc_attr($containerClass . ' ' . $densityClass); ?> items-center justify-between gap-2 px-3 sm:gap-3 sm:px-5 lg:px-8"><a href="<?php echo esc_url(home_url('/')); ?>" data-header-brand="true" class="group flex min-w-0 shrink items-center gap-2 whitespace-nowrap sm:gap-2.5 lg:shrink-0" style="<?php echo esc_attr($logoCssVars); ?>">
 <?php if ($siteLogo !== '' && $siteLogo === $siteLogoMob) : ?>
     <img src="<?php echo esc_url($siteLogo); ?>" alt="<?php echo esc_attr($siteTitle); ?>" class="es-header-logo-img h-auto shrink-0 object-contain" />
 <?php elseif ($siteLogo !== '' || $siteLogoMob !== '') : ?>
@@ -576,7 +578,12 @@ endforeach;
             <form role="search" method="get" action="<?php echo esc_url(home_url('/')); ?>" class="relative flex shrink-0 items-center overflow-hidden rounded-xl border border-emerald-200 bg-slate-50 focus-within:border-emerald-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all sm:rounded-2xl">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search pointer-events-none absolute right-3 h-4 w-4 text-emerald-600 sm:right-4 sm:h-5 sm:w-5" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
                 <label for="es-global-search-input" class="sr-only"><?php esc_html_e('جستجو', 'erfansanat'); ?></label>
-                <input id="es-global-search-input" name="s" type="search" data-global-search-input="true" placeholder="<?php echo esc_attr(es_opt('search_placeholder')); ?>" class="w-full bg-transparent py-2.5 pl-10 pr-10 text-xs font-bold text-slate-900 outline-none sm:py-3.5 sm:pl-12 sm:pr-12 sm:text-sm" value="" autocomplete="off"/>
+                <input id="es-global-search-input" name="s" type="search" data-global-search-input="true" placeholder="<?php echo esc_attr(function_exists('es_opt') ? es_opt('search_placeholder') : ''); ?>" class="w-full bg-transparent py-2.5 pl-10 pr-10 text-xs font-bold text-slate-900 outline-none sm:py-3.5 sm:pl-12 sm:pr-12 sm:text-sm" value="" autocomplete="off"/>
+                <?php if ($searchScope === 'products') : ?>
+                    <input type="hidden" name="post_type" value="product" />
+                <?php elseif ($searchScope === 'projects') : ?>
+                    <input type="hidden" name="post_type" value="projects" />
+                <?php endif; ?>
                 <button type="button" data-search-modal-close="true" class="absolute left-2.5 grid h-7 w-7 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer sm:left-3 sm:h-8 sm:w-8" aria-label="<?php esc_attr_e('بستن جستجو', 'erfansanat'); ?>">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x h-4 w-4 sm:h-4.5 sm:w-4.5" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
                 </button>
@@ -676,7 +683,7 @@ endforeach;
 <?php else : ?>
     <a href="<?php echo esc_url(home_url('/')); ?>" class="flex min-w-0 flex-1 items-center gap-2.5">
 <?php
-    $logoMob = function_exists('es_opt') ? (es_opt('logo_image_mobile', '') ?: es_opt('logo_image', '')) : '';
+    $logoMob = $siteLogoMob !== '' ? $siteLogoMob : $siteLogo;
     if (!empty($logoMob)) :
 ?>
         <img src="<?php echo esc_url($logoMob); ?>" alt="<?php echo esc_attr(function_exists('es_opt') ? es_opt('site_title', 'عرفان صنعت اصفهان') : 'عرفان صنعت اصفهان'); ?>" loading="lazy" decoding="async" class="h-8 max-h-8 w-auto max-w-[96px] shrink-0 object-contain" />

@@ -107,7 +107,9 @@
                         nextIndex = tabs.length - 1;
                     } else {
                         // In RTL, ArrowLeft moves forward (next), ArrowRight moves backward (prev)
-                        nextIndex = (currentIndex + 1) % tabs.length;
+                        nextIndex = key === 'ArrowLeft'
+                            ? (currentIndex + 1) % tabs.length
+                            : (currentIndex - 1 + tabs.length) % tabs.length;
                     }
                     var targetTab = tabs[nextIndex].getAttribute('data-es-auth-tab');
                     switchAuthTab(targetTab, { focusTab: true });

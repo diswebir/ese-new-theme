@@ -76,7 +76,10 @@ if ($latestOrder) {
 $ordersUrl    = function_exists('es_wc_account_url') ? es_wc_account_url('orders') : home_url('/my-account/orders/');
 $downloadsUrl = function_exists('es_wc_account_url') ? es_wc_account_url('downloads') : home_url('/my-account/downloads/');
 $addressUrl   = function_exists('es_wc_account_url') ? es_wc_account_url('edit-address') : home_url('/my-account/edit-address/');
-$inquiryUrl   = function_exists('es_opt') ? es_opt('myaccount_inquiry_url', home_url('/contact/')) : home_url('/contact/');
+$inquiryRaw   = function_exists('es_opt') ? trim((string) es_opt('myaccount_inquiry_url', '')) : '';
+$inquiryUrl   = function_exists('es_resolve_url')
+    ? es_resolve_url($inquiryRaw, home_url('/contact/'))
+    : ($inquiryRaw !== '' ? $inquiryRaw : home_url('/contact/'));
 $warrantyUrl  = function_exists('es_get_page_url') ? es_get_page_url('warranty') : home_url('/refund_returns/');
 $resolvedExpert    = class_exists('\ErfanSanat\Theme\Admin\SalesExpertManager') ? \ErfanSanat\Theme\Admin\SalesExpertManager::resolveForUser($currentUserId) : [];
 $supportPhone      = (string) ($resolvedExpert['phone'] ?? (function_exists('es_opt') ? (es_opt('myaccount_support_phone', '') ?: es_opt('phone_factory', '۰۳۱-۹۱۰۹۱۰۱۱')) : '۰۳۱-۹۱۰۹۱۰۱۱'));

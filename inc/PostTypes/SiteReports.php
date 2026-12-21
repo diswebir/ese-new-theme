@@ -293,9 +293,10 @@ class SiteReports {
         update_post_meta($postId, '_es_report_status', 'new');
         update_post_meta($postId, '_es_report_page_url', $pageUrl);
         update_post_meta($postId, '_es_report_page_title', $pageTitle);
-        update_post_meta($postId, '_es_report_viewport', substr($viewport, 0, 40));
-        update_post_meta($postId, '_es_report_reporter_name', substr($reporterName, 0, 100));
-        update_post_meta($postId, '_es_report_reporter_contact', substr($reporterContact, 0, 120));
+        $safeSubstr = static fn (string $s, int $len): string => function_exists('mb_substr') ? mb_substr($s, 0, $len, 'UTF-8') : substr($s, 0, $len);
+        update_post_meta($postId, '_es_report_viewport', $safeSubstr($viewport, 40));
+        update_post_meta($postId, '_es_report_reporter_name', $safeSubstr($reporterName, 100));
+        update_post_meta($postId, '_es_report_reporter_contact', $safeSubstr($reporterContact, 120));
         update_post_meta($postId, '_es_report_user_id', $userId);
         update_post_meta($postId, '_es_report_user_agent', $userAgent);
         if ($clientIp !== '') {

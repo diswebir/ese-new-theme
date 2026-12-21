@@ -69,7 +69,13 @@ if (in_array($statusSlug, ['on-hold', 'pending'], true)) {
                         <span class="font-mono text-emerald-800">#<?php echo esc_html($order->get_order_number()); ?></span>
                     </h2>
                     <p class="text-xs text-slate-500 mt-0.5">
-                        ثبت شده در تاریخ <?php echo esc_html(function_exists('wc_format_datetime') ? wc_format_datetime($order->get_date_created()) : $order->get_date_created()->date_i18n(get_option('date_format'))); ?>
+                        <?php
+                        $orderDateObj = $order->get_date_created();
+                        $orderDateStr = $orderDateObj
+                            ? (function_exists('wc_format_datetime') ? wc_format_datetime($orderDateObj) : $orderDateObj->date_i18n(get_option('date_format')))
+                            : '—';
+                        ?>
+                        ثبت شده در تاریخ <?php echo esc_html($orderDateStr); ?>
                     </p>
                 </div>
             </div>

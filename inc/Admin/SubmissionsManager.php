@@ -881,7 +881,7 @@ class SubmissionsManager {
                                 'subject'       => (string) $subject,
                                 'inquiry_type'  => (string) $inquiryType,
                                 'quantity'      => (string) $quantity,
-                                'page_url'      => (string) $pageUrl,
+                                'page_url'      => esc_url_raw((string) $pageUrl),
                                 'message'       => (string) $message,
                                 'status_key'    => $inqStatusKey,
                                 'admin_note'    => $adminNote,

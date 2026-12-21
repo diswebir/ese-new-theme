@@ -79,24 +79,21 @@ $resolveHeroLink = static function (string $url): string {
 };
 
 // 3. Quick Tags (Top-Left of Hero)
-$quickTags = es_opt('hero_quick_tags', []);
-if (is_string($quickTags)) {
-    $quickTags = json_decode($quickTags, true) ?: [];
-}
-if (empty($quickTags) || !is_array($quickTags)) {
-    $heroTermUrl = static fn(string $taxonomy, string $slug): string => '/' . $taxonomy . '/' . $slug . '/';
-    $quickTags = [
-        ['label' => 'نورپردازی شهری', 'url' => get_post_type_archive_link('projects') ?: home_url('/projects/')],
-        ['label' => 'تونل نوری', 'url' => $heroTermUrl('project_type', 'light-tunnel')],
-        ['label' => 'درخت نوری', 'url' => $heroTermUrl('product_cat', 'light-tree')],
-        ['label' => 'المان میادین', 'url' => $heroTermUrl('product_cat', 'urban-lighting-elements')],
-        ['label' => 'ریسه ضدآب IP68', 'url' => $heroTermUrl('product_cat', 'needle-thread')],
-        ['label' => 'پوینت لایت پیکسل', 'url' => $heroTermUrl('product_cat', 'point-light')],
-        ['label' => 'والواشر خطی', 'url' => $heroTermUrl('product_cat', 'wall-washer')],
-        ['label' => 'فول‌کالر هوشمند', 'url' => $heroTermUrl('product_cat', 'hazelnut-thread')],
-    ];
-}
-$tagChunks = array_chunk($quickTags, (int) max(1, ceil(count($quickTags) / 2)));
+$heroTermUrl = static fn(string $taxonomy, string $slug): string => '/' . $taxonomy . '/' . $slug . '/';
+$defaultQuickTags = [
+    ['label' => 'نورپردازی شهری', 'url' => get_post_type_archive_link('projects') ?: home_url('/projects/')],
+    ['label' => 'تونل نوری', 'url' => $heroTermUrl('project_type', 'light-tunnel')],
+    ['label' => 'درخت نوری', 'url' => $heroTermUrl('product_cat', 'light-tree')],
+    ['label' => 'المان میادین', 'url' => $heroTermUrl('product_cat', 'urban-lighting-elements')],
+    ['label' => 'ریسه ضدآب IP68', 'url' => $heroTermUrl('product_cat', 'needle-thread')],
+    ['label' => 'پوینت لایت پیکسل', 'url' => $heroTermUrl('product_cat', 'point-light')],
+    ['label' => 'والواشر خطی', 'url' => $heroTermUrl('product_cat', 'wall-washer')],
+    ['label' => 'فول‌کالر هوشمند', 'url' => $heroTermUrl('product_cat', 'hazelnut-thread')],
+];
+$quickTags = function_exists('es_resolve_repeater_rows')
+    ? es_resolve_repeater_rows('hero_quick_tags', $defaultQuickTags)
+    : $defaultQuickTags;
+$tagChunks = !empty($quickTags) ? array_chunk($quickTags, (int) max(1, ceil(count($quickTags) / 2))) : [];
 
 // 4. Video & Teaser Info
 $videoUrl      = (string) es_opt('hero_video_url', '');
@@ -156,67 +153,64 @@ if (!$scenesExplicitlySet && empty($scenes)) {
 $showcaseTitle = (string) es_opt('showcase_title', 'محصولات نورپردازی شهری');
 
 // 7. Category Shortcut Cards
-$categoryCards = es_opt('hero_category_cards', []);
-if (is_string($categoryCards)) {
-    $categoryCards = json_decode($categoryCards, true) ?: [];
-}
-if (empty($categoryCards) || !is_array($categoryCards)) {
-    $heroCatUrl = static function (string $slug): string {
-        $link = function_exists('get_term_link') ? get_term_link($slug, 'product_cat') : '';
-        return (!is_wp_error($link) && is_string($link) && $link !== '') ? $link : (function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/'));
-    };
-    $categoryCards = [
-        [
-            'icon'     => 'cpu',
-            'title'    => 'پوینت لایت پیکسل',
-            'subtitle' => '۴ و ۶ سانتی پلی‌کربنات',
-            'badge'    => '۱۲ مدل',
-            'url'      => $heroCatUrl('point-light'),
-        ],
-        [
-            'icon'     => 'sparkles',
-            'title'    => 'ریسه سوزنی IP68',
-            'subtitle' => 'تزریق مستقیم ضدآب',
-            'badge'    => '۸ رنگ',
-            'url'      => $heroCatUrl('needle-thread'),
-        ],
-        [
-            'icon'     => 'trees',
-            'title'    => 'درخت نوری هوشمند',
-            'subtitle' => 'مدل‌های دلسا و آرتام',
-            'badge'    => '۱۰ مدل',
-            'url'      => $heroCatUrl('light-tree'),
-        ],
-        [
-            'icon'     => 'lightbulb',
-            'title'    => 'ریسه بلوطی و فندقی',
-            'subtitle' => 'هفت‌رنگ و فول‌کالر',
-            'badge'    => '۱۴ مدل',
-            'url'      => $heroCatUrl('acorn-thread'),
-        ],
-        [
-            'icon'     => 'waves',
-            'title'    => 'والواشر و لینیرلایت',
-            'subtitle' => 'نورپردازی نمای ساختمان و پل',
-            'badge'    => '۱۸ مدل',
-            'url'      => $heroCatUrl('wall-washer'),
-        ],
-        [
-            'icon'     => 'sun',
-            'title'    => 'المان خورشیدنما',
-            'subtitle' => '۳۲ و ۴۸ پره فول‌کالر',
-            'badge'    => '۶ مدل',
-            'url'      => $heroCatUrl('sun-light-elements'),
-        ],
-        [
-            'icon'     => 'flame',
-            'title'    => 'لوستر و المان شهری',
-            'subtitle' => 'آذین‌بندی بلوار و میادین',
-            'badge'    => '۱۵ مدل',
-            'url'      => $heroCatUrl('light-chandelier'),
-        ],
-    ];
-}
+$heroCatUrl = static function (string $slug): string {
+    $link = function_exists('get_term_link') ? get_term_link($slug, 'product_cat') : '';
+    return (!is_wp_error($link) && is_string($link) && $link !== '') ? $link : (function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/'));
+};
+$defaultCategoryCards = [
+    [
+        'icon'     => 'cpu',
+        'title'    => 'پوینت لایت پیکسل',
+        'subtitle' => '۴ و ۶ سانتی پلی‌کربنات',
+        'badge'    => '۱۲ مدل',
+        'url'      => $heroCatUrl('point-light'),
+    ],
+    [
+        'icon'     => 'sparkles',
+        'title'    => 'ریسه سوزنی IP68',
+        'subtitle' => 'تزریق مستقیم ضدآب',
+        'badge'    => '۸ رنگ',
+        'url'      => $heroCatUrl('needle-thread'),
+    ],
+    [
+        'icon'     => 'trees',
+        'title'    => 'درخت نوری هوشمند',
+        'subtitle' => 'مدل‌های دلسا و آرتام',
+        'badge'    => '۱۰ مدل',
+        'url'      => $heroCatUrl('light-tree'),
+    ],
+    [
+        'icon'     => 'lightbulb',
+        'title'    => 'ریسه بلوطی و فندقی',
+        'subtitle' => 'هفت‌رنگ و فول‌کالر',
+        'badge'    => '۱۴ مدل',
+        'url'      => $heroCatUrl('acorn-thread'),
+    ],
+    [
+        'icon'     => 'waves',
+        'title'    => 'والواشر و لینیرلایت',
+        'subtitle' => 'نورپردازی نمای ساختمان و پل',
+        'badge'    => '۱۸ مدل',
+        'url'      => $heroCatUrl('wall-washer'),
+    ],
+    [
+        'icon'     => 'sun',
+        'title'    => 'المان خورشیدنما',
+        'subtitle' => '۳۲ و ۴۸ پره فول‌کالر',
+        'badge'    => '۶ مدل',
+        'url'      => $heroCatUrl('sun-light-elements'),
+    ],
+    [
+        'icon'     => 'flame',
+        'title'    => 'لوستر و المان شهری',
+        'subtitle' => 'آذین‌بندی بلوار و میادین',
+        'badge'    => '۱۵ مدل',
+        'url'      => $heroCatUrl('light-chandelier'),
+    ],
+];
+$categoryCards = function_exists('es_resolve_repeater_rows')
+    ? es_resolve_repeater_rows('hero_category_cards', $defaultCategoryCards)
+    : $defaultCategoryCards;
 
 // 8. Lucide Icon Renderer for Category Cards
 $renderHeroIcon = static function(string $iconName): string {
@@ -235,7 +229,7 @@ $renderHeroIcon = static function(string $iconName): string {
     };
 };
 ?>
-<section id="home" aria-label="<?php esc_attr_e('بخش آغازین - طرح خانه ۱ (نوتچ معماری و دسته‌بندی‌ها)', 'erfansanat'); ?>" class="relative bg-[#f6f8f7] pt-18 pb-10 sm:pt-32 sm:pb-12 lg:pt-36 lg:pb-14">
+<section id="home" aria-label="<?php esc_attr_e('بخش آغازین - طرح خانه ۱ (نوتچ معماری و دسته‌بندی‌ها)', 'erfansanat'); ?>" class="relative pt-18 pb-10 sm:pt-32 sm:pb-12 lg:pt-36 lg:pb-14">
   <div class="mx-auto max-w-[1300px] px-4 sm:px-6 lg:px-8">
     <div data-home1-hero-frame="true" class="relative rounded-[2.25rem] bg-[#f6f8f7] sm:rounded-[2.75rem]">
       <div class="relative h-[470px] w-full rounded-[2.25rem] sm:h-[540px] sm:rounded-[2.75rem] lg:h-[590px]">
@@ -419,8 +413,8 @@ $renderHeroIcon = static function(string $iconName): string {
               $sTitle   = $scene['title'] ?? '';
               $sCta     = !empty($scene['cta_text']) ? $scene['cta_text'] : __('مشاهده پروژه', 'erfansanat');
               $sUrl = $resolveHeroLink((string) ($scene['url'] ?? ''));
-              $sVid     = $resolveMedia($scene['video'] ?? '', '');
-              $sPoster  = $resolveMedia($scene['image'] ?? '', 'images/hero.webp');
+              $sVid     = $resolveMedia((string) ($scene['video'] ?? ''), '');
+              $sPoster  = $resolveMedia((string) ($scene['image'] ?? ''), '');
           ?>
             <button type="button" role="tab" aria-selected="false" data-home1-scene-btn="<?php echo esc_attr($sIdx + 1); ?>" data-scene-title="<?php echo esc_attr($sTitle); ?>" data-scene-href="<?php echo esc_url($sUrl); ?>" data-scene-cta="<?php echo esc_attr($sCta); ?>" data-scene-video="<?php echo esc_url($sVid); ?>" data-scene-poster="<?php echo esc_url($sPoster); ?>" data-scene-is-video="<?php echo $sVid !== '' ? 'true' : 'false'; ?>" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold no-underline transition-all cursor-pointer whitespace-nowrap text-white/85 hover:bg-white/10 hover:text-white">
               <span><?php echo esc_html($tabLabel); ?></span>

@@ -312,7 +312,17 @@ class TopbarAndThemeCapabilitiesAuditTest {
 
     protected function testTca04SidebarOffFullWidthLayoutCompiled(): void {
         $stylesCss = file_get_contents($this->themeDir . '/assets/css/styles.css') ?: '';
-        $ok        = (bool) preg_match('/@media\s*\(width\s*>=\s*64rem\)\s*\{[^}]*\.lg\\\\:col-span-12\s*\{\s*grid-column:\s*span\s+12\s*\/\s*span\s+12/s', $stylesCss);
+        $ok        = false;
+        $pos       = strpos($stylesCss, '.lg\\:col-span-12{grid-column:span 12/span 12}');
+        if ($pos === false) {
+            $pos = strpos($stylesCss, '.lg\\:col-span-12');
+        }
+        if ($pos !== false) {
+            $mediaPos = strrpos(substr($stylesCss, 0, $pos), '@media');
+            $header   = $mediaPos !== false ? substr($stylesCss, $mediaPos, 40) : '';
+            $ruleOk   = (bool) preg_match('/\.lg\\\\:col-span-12\s*\{\s*grid-column:\s*span\s+12\s*\/\s*span\s+12/s', substr($stylesCss, $pos, 80));
+            $ok       = $ruleOk && (bool) preg_match('/@media\s*\(\s*(?:min-width:\s*64rem|width\s*>=\s*64rem)\s*\)/', $header);
+        }
 
         $this->assert(
             $ok,

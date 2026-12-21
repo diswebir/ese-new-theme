@@ -3755,7 +3755,7 @@ body.ese-filter-modal-open {
    Header Responsive Compaction (1024px - 1279px Laptop / Compact Desktop)
    ========================================================================== */
 @media (min-width: 1024px) and (max-width: 1279px) {
-    [data-navbar-header="true"] > div:last-of-type {
+    [data-navbar-header="true"] [data-navbar-row-wrap="true"] {
         padding-inline: 1rem;
         gap: 0.5rem;
     }
@@ -3778,6 +3778,15 @@ body.ese-filter-modal-open {
 
     [data-navbar-header="true"] [data-search-mode="inline"] button > span {
         display: none;
+    }
+
+    [data-navbar-header="true"] [data-inline-search-form="true"] {
+        width: 10.5rem;
+        height: 2.25rem;
+    }
+
+    [data-navbar-header="true"] [data-inline-search-form="true"]:focus-within {
+        width: 12.5rem;
     }
 
     [data-navbar-header="true"] [data-cta-style] {
@@ -3803,6 +3812,14 @@ body.ese-filter-modal-open {
     [data-navbar-header="true"] nav[aria-label="منوی اصلی"] > div > button {
         padding: 0.4rem 0.42rem;
         font-size: 0.72rem;
+    }
+
+    [data-navbar-header="true"] [data-inline-search-form="true"] {
+        width: 9rem;
+    }
+
+    [data-navbar-header="true"] [data-inline-search-form="true"]:focus-within {
+        width: 11rem;
     }
 }
 

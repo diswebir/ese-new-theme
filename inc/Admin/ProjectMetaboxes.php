@@ -292,7 +292,8 @@ class ProjectMetaboxes {
                 $ids = array_values(array_filter(array_map('absint', explode(',', $normalized))));
                 update_post_meta($postId, $key, array_map('strval', $ids));
             } elseif ($key === 'number2-viewc') {
-                $val = absint($value);
+                $normalized = function_exists('es_ascii_digits') ? es_ascii_digits($value) : $value;
+                $val = absint($normalized);
                 update_post_meta($postId, $key, $val);
                 update_post_meta($postId, 'number-viewc', $val);
             } elseif (in_array($key, ['hrefmeta_en', 'hrefmeta_ar', 'hrefmeta_fa'], true)) {

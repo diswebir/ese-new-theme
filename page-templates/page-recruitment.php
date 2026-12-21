@@ -23,47 +23,47 @@ $recruitPerks = array_values(array_filter([
     trim((string) es_opt('recruit_perk3', __('حقوق منظم و پاداش مبتنی بر عملکرد', 'erfansanat'))),
 ]));
 
-$openJobs = function_exists('es_rows') ? es_rows('recruit_jobs') : [];
-if (empty($openJobs)) {
-    $openJobs = [
-        [
-            'title'            => __('مهندس الکترونیک و میکروکنترلر (R&D)', 'erfansanat'),
-            'dept'             => __('واحد تحقیق و توسعه', 'erfansanat'),
-            'type'             => __('تمام وقت', 'erfansanat'),
-            'location'         => __('اصفهان', 'erfansanat'),
-            'experience'       => __('حداقل ۲ سال سابقه مرتبط', 'erfansanat'),
-            'salary'           => __('توافقی + بیمه تکمیلی و پاداش', 'erfansanat'),
-            'desc'             => __('تسلط بر طراحی مدارهای دیجیتال، برنامه‌نویسی STM32 / ARM و پروتکل‌های نوری DMX512 و SPI.', 'erfansanat'),
-            'responsibilities' => '',
-            'requirements'     => '',
-            'benefits'         => '',
-        ],
-        [
-            'title'            => __('کارشناس فروش سازمانی و مناقصات', 'erfansanat'),
-            'dept'             => __('واحد بازرگانی و فروش', 'erfansanat'),
-            'type'             => __('تمام وقت', 'erfansanat'),
-            'location'         => __('اصفهان', 'erfansanat'),
-            'experience'       => __('حداقل ۲ سال سابقه فروش B2B', 'erfansanat'),
-            'salary'           => __('حقوق ثابت + پورسانت فروش', 'erfansanat'),
-            'desc'             => __('آشنا با سامانه تدارکات الکترونیکی دولت (ستاد)، فرآیندهای مناقصات شهرداری‌ها و روابط عمومی قوی.', 'erfansanat'),
-            'responsibilities' => '',
-            'requirements'     => '',
-            'benefits'         => '',
-        ],
-        [
-            'title'            => __('تکنسین مونتاژ و کنترل کیفیت (QC)', 'erfansanat'),
-            'dept'             => __('خطوط تولید کارخانه', 'erfansanat'),
-            'type'             => __('تمام وقت', 'erfansanat'),
-            'location'         => __('شهرک صنعتی برق و الکترونیک اصفهان', 'erfansanat'),
-            'experience'       => __('حداقل ۱ سال سابقه فنی', 'erfansanat'),
-            'salary'           => __('حقوق ثابت + پاداش تولید + بیمه تکمیلی', 'erfansanat'),
-            'desc'             => __('آشنا با مونتاژ بردهای الکترونیکی، آزمون‌های تست عایق IP68 و استانداردسازی صنعتی.', 'erfansanat'),
-            'responsibilities' => '',
-            'requirements'     => '',
-            'benefits'         => '',
-        ],
-    ];
-}
+$defaultOpenJobs = [
+    [
+        'title'            => __('مهندس الکترونیک و میکروکنترلر (R&D)', 'erfansanat'),
+        'dept'             => __('واحد تحقیق و توسعه', 'erfansanat'),
+        'type'             => __('تمام وقت', 'erfansanat'),
+        'location'         => __('اصفهان', 'erfansanat'),
+        'experience'       => __('حداقل ۲ سال سابقه مرتبط', 'erfansanat'),
+        'salary'           => __('توافقی + بیمه تکمیلی و پاداش', 'erfansanat'),
+        'desc'             => __('تسلط بر طراحی مدارهای دیجیتال، برنامه‌نویسی STM32 / ARM و پروتکل‌های نوری DMX512 و SPI.', 'erfansanat'),
+        'responsibilities' => '',
+        'requirements'     => '',
+        'benefits'         => '',
+    ],
+    [
+        'title'            => __('کارشناس فروش سازمانی و مناقصات', 'erfansanat'),
+        'dept'             => __('واحد بازرگانی و فروش', 'erfansanat'),
+        'type'             => __('تمام وقت', 'erfansanat'),
+        'location'         => __('اصفهان', 'erfansanat'),
+        'experience'       => __('حداقل ۲ سال سابقه فروش B2B', 'erfansanat'),
+        'salary'           => __('حقوق ثابت + پورسانت فروش', 'erfansanat'),
+        'desc'             => __('آشنا با سامانه تدارکات الکترونیکی دولت (ستاد)، فرآیندهای مناقصات شهرداری‌ها و روابط عمومی قوی.', 'erfansanat'),
+        'responsibilities' => '',
+        'requirements'     => '',
+        'benefits'         => '',
+    ],
+    [
+        'title'            => __('تکنسین مونتاژ و کنترل کیفیت (QC)', 'erfansanat'),
+        'dept'             => __('خطوط تولید کارخانه', 'erfansanat'),
+        'type'             => __('تمام وقت', 'erfansanat'),
+        'location'         => __('شهرک صنعتی برق و الکترونیک اصفهان', 'erfansanat'),
+        'experience'       => __('حداقل ۱ سال سابقه فنی', 'erfansanat'),
+        'salary'           => __('حقوق ثابت + پاداش تولید + بیمه تکمیلی', 'erfansanat'),
+        'desc'             => __('آشنا با مونتاژ بردهای الکترونیکی، آزمون‌های تست عایق IP68 و استانداردسازی صنعتی.', 'erfansanat'),
+        'responsibilities' => '',
+        'requirements'     => '',
+        'benefits'         => '',
+    ],
+];
+$openJobs = function_exists('es_resolve_repeater_rows')
+    ? es_resolve_repeater_rows('recruit_jobs', $defaultOpenJobs)
+    : $defaultOpenJobs;
 
 $accordionAutoplay   = !function_exists('es_is_on') || es_is_on('recruit_accordion_autoplay', true);
 $accordionIntervalS  = max(3, min(20, (int) es_opt('recruit_accordion_interval', 6)));

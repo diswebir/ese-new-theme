@@ -77,7 +77,8 @@ document.addEventListener('DOMContentLoaded', function() {
     let productImgs = [];
     if (lightbox && lightbox.dataset.galleryImages) {
         try {
-            productImgs = JSON.parse(lightbox.dataset.galleryImages);
+            const parsedImgs = JSON.parse(lightbox.dataset.galleryImages);
+            productImgs = Array.isArray(parsedImgs) ? parsedImgs : [];
         } catch (e) {
             productImgs = [];
         }
@@ -755,7 +756,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 credentials: 'same-origin',
                 body: formData
             })
-            .then(resp => resp.json())
+            .then(resp => {
+                const ct = (resp.headers.get('content-type') || '').toLowerCase();
+                if (!resp.ok || ct.indexOf('application/json') === -1) {
+                    throw new Error('HTTP ' + resp.status);
+                }
+                return resp.json();
+            })
             .then(data => {
                 if (data && data.success) {
                     inquiryForm.classList.add('hidden');

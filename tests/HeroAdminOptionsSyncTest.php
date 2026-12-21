@@ -93,10 +93,10 @@ if (empty($missingNewFields)) {
 $heroTemplatePath = dirname(__DIR__) . '/template-parts/home/section-hero.php';
 $heroHtml = file_get_contents($heroTemplatePath);
 
-$usesQuickTags = str_contains($heroHtml, "es_opt('hero_quick_tags'");
+$usesQuickTags = str_contains($heroHtml, "es_opt('hero_quick_tags'") || str_contains($heroHtml, "es_resolve_repeater_rows('hero_quick_tags'");
 $usesVideoUrl  = str_contains($heroHtml, "es_opt('hero_video_url'");
 $usesScenes    = str_contains($heroHtml, "es_opt('hero_scenes'");
-$usesCards     = str_contains($heroHtml, "es_opt('hero_category_cards'");
+$usesCards     = str_contains($heroHtml, "es_opt('hero_category_cards'") || str_contains($heroHtml, "es_resolve_repeater_rows('hero_category_cards'");
 
 if ($usesQuickTags && $usesVideoUrl && $usesScenes && $usesCards) {
     echo "PASS 3: section-hero.php dynamically reads hero_quick_tags, hero_video_url, hero_scenes, and hero_category_cards.\n";

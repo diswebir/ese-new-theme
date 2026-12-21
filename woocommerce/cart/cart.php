@@ -74,8 +74,10 @@ do_action('woocommerce_before_cart');
                             $cartItemName     = method_exists(WC()->cart, 'get_item_product_name')
                                 ? WC()->cart->get_item_product_name($cartItem, $_product)
                                 : $_product->get_name();
-                            $productName      = apply_filters('woocommerce_cart_item_name', $cartItemName, $cartItem, $cartItemKey);
                             $productPermalink = apply_filters('woocommerce_cart_item_permalink', $_product->is_visible() ? $_product->get_permalink($cartItem) : '', $cartItem, $cartItemKey);
+                            $productNameHtml  = !empty($productPermalink)
+                                ? apply_filters('woocommerce_cart_item_name', sprintf('<a href="%s">%s</a>', esc_url($productPermalink), esc_html($cartItemName)), $cartItem, $cartItemKey)
+                                : apply_filters('woocommerce_cart_item_name', esc_html($cartItemName), $cartItem, $cartItemKey);
                             $thumbnail        = apply_filters('woocommerce_cart_item_thumbnail', $_product->get_image('thumbnail', ['class' => 'h-full w-full object-cover']), $cartItem, $cartItemKey);
                     ?>
                         <div class="<?php echo esc_attr(apply_filters('woocommerce_cart_item_class', 'cart_item', $cartItem, $cartItemKey)); ?> woocommerce-cart-form__cart-item flex flex-col justify-between gap-5 rounded-3xl border border-slate-200/80 bg-white p-5 shadow-xs transition-all hover:border-emerald-200 sm:flex-row sm:items-center">
@@ -91,11 +93,7 @@ do_action('woocommerce_before_cart');
                                 </div>
                                 <div class="space-y-1">
                                     <h3 class="text-sm font-extrabold text-slate-900 hover:text-emerald-700 transition-colors">
-                                        <?php if (!empty($productPermalink)) : ?>
-                                            <?php echo wp_kses_post(apply_filters('woocommerce_cart_item_name', sprintf('<a href="%s">%s</a>', esc_url($productPermalink), $cartItemName), $cartItem, $cartItemKey)); ?>
-                                        <?php else : ?>
-                                            <?php echo wp_kses_post($productName); ?>
-                                        <?php endif; ?>
+                                        <?php echo wp_kses_post($productNameHtml); ?>
                                     </h3>
                                     <?php do_action('woocommerce_after_cart_item_name', $cartItem, $cartItemKey); ?>
                                     <?php echo wc_get_formatted_cart_item_data($cartItem, false, $cartItemName); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>

@@ -123,7 +123,7 @@ $allowReg     = $wcActive && ('yes' === get_option('woocommerce_enable_myaccount
 
                 <?php if ($wcActive) : ?>
                     <input type="hidden" name="woocommerce-login-nonce" value="<?php echo esc_attr(wp_create_nonce('woocommerce-login')); ?>" />
-                    <input type="hidden" name="_wp_http_referer" value="<?php echo esc_attr(wp_unslash($_SERVER['REQUEST_URI'] ?? '/')); ?>" />
+                    <input type="hidden" name="_wp_http_referer" value="<?php echo esc_attr(esc_url_raw(wp_unslash($_SERVER['REQUEST_URI'] ?? '/'))); ?>" />
                     <button
                         type="submit"
                         name="login"

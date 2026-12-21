@@ -157,10 +157,13 @@ if (!function_exists('es_maybe_migrate_options')) {
 
         // Consolidate shadowed legacy keys into canonical schema keys when canonical key is empty/unset
         $shadowMap = [
-            'specs_tab_title'        => 'spd_specs',
-            'projects_archive_title' => 'arc_prj_title',
-            'projects_archive_desc'  => 'arc_prj_desc',
-            'project_inquiry_cta'    => 'spr_btn',
+            'specs_tab_title'             => 'spd_specs',
+            'projects_archive_title'      => 'arc_prj_title',
+            'projects_archive_desc'       => 'arc_prj_desc',
+            'project_inquiry_cta'         => 'spr_btn',
+            'header_hide_cart_when_empty' => 'header_cart_hide_empty',
+            'email_support'               => 'email_contact',
+            'spd_features_title'          => 'spd_features',
         ];
         foreach ($shadowMap as $legacyKey => $canonicalKey) {
             if (!empty($options[$legacyKey]) && empty($options[$canonicalKey])) {
@@ -2350,7 +2353,10 @@ if (!function_exists('es_parse_csv_project_ids')) {
      * @return array<int, int>
      */
     function es_parse_csv_project_ids(string $csv): array {
-        $parts = preg_split('/[\s,]+/', trim($csv)) ?: [];
+        if (function_exists('es_ascii_digits')) {
+            $csv = es_ascii_digits($csv);
+        }
+        $parts = preg_split('/[\s,،]+/u', trim($csv)) ?: [];
         $ids   = [];
         foreach ($parts as $part) {
             $id = (int) $part;

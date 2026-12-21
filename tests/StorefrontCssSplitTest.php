@@ -210,6 +210,10 @@ $intentionalDelta = [
     'body.es-static-header-active .es-prod-hero' => +3,
     'media (min-width: 640px)' => 0,
     '.es-shop-hero__btn-secondary' => +1,
+    '[data-navbar-header="true"] > div:last-of-type' => -1,
+    '[data-navbar-header="true"] [data-navbar-row-wrap="true"]' => +1,
+    '[data-navbar-header="true"] [data-inline-search-form="true"]' => +2,
+    '[data-navbar-header="true"] [data-inline-search-form="true"]:focus-within' => +2,
 ];
 
 $expectedCounts = array_count_values($original);

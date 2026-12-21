@@ -62,7 +62,9 @@ $renderAddressCard = static function (string $type, WC_Order $order) use ($resol
     $locationParts = array_values(array_filter(array_unique([$state, $city]), static fn ($v) => $v !== ''));
     $streetParts   = array_values(array_filter([$addr1, $addr2], static fn ($v) => $v !== ''));
     $hasStructured = ($fullName !== '' || !empty($streetParts) || !empty($locationParts) || $postcode !== '');
-    $cleanPhoneTel = preg_replace('/[^0-9+]/', '', $phone);
+    $cleanPhoneTel = function_exists('es_clean_phone')
+        ? es_clean_phone($phone)
+        : (string) preg_replace('/[^0-9+]/', '', function_exists('es_ascii_digits') ? es_ascii_digits($phone) : $phone);
     ?>
     <h2 class="woocommerce-column__title flex items-center gap-2.5">
         <span class="grid h-8 w-8 shrink-0 place-items-center rounded-xl <?php echo $isShipping ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-700'; ?>">
@@ -117,15 +119,20 @@ $renderAddressCard = static function (string $type, WC_Order $order) use ($resol
 
         <?php if ($phone !== '' || $email !== '') : ?>
             <div class="space-y-2 pt-0.5">
-                <?php if ($phone !== '') : ?>
+                <?php if ($phone !== '' && $cleanPhoneTel !== '') : ?>
                     <p class="woocommerce-customer-details--phone">
-                        <a href="tel:<?php echo esc_attr($cleanPhoneTel ?: $phone); ?>" class="flex items-center justify-between gap-2 rounded-xl border border-emerald-200/70 bg-emerald-50/50 px-3 py-2 text-xs transition-colors hover:bg-emerald-50">
+                        <a href="tel:<?php echo esc_attr($cleanPhoneTel); ?>" class="flex items-center justify-between gap-2 rounded-xl border border-emerald-200/70 bg-emerald-50/50 px-3 py-2 text-xs transition-colors hover:bg-emerald-50">
                             <span class="flex items-center gap-2 font-bold text-slate-600">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 shrink-0 text-emerald-700" aria-hidden="true"><path d="M13 2a9 9 0 0 1 9 9"></path><path d="M13 6a5 5 0 0 1 5 5"></path><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"></path></svg>
                                 <span>تلفن تماس</span>
                             </span>
                             <span dir="ltr" class="font-mono font-extrabold text-emerald-900 tabular-nums"><?php echo esc_html($phone); ?></span>
                         </a>
+                    </p>
+                <?php elseif ($phone !== '') : ?>
+                    <p class="woocommerce-customer-details--phone flex items-center justify-between gap-2 rounded-xl border border-emerald-200/70 bg-emerald-50/50 px-3 py-2 text-xs">
+                        <span class="font-bold text-slate-600">تلفن تماس</span>
+                        <span dir="ltr" class="font-mono font-extrabold text-emerald-900 tabular-nums"><?php echo esc_html($phone); ?></span>
                     </p>
                 <?php endif; ?>
 

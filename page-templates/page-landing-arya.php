@@ -49,15 +49,15 @@ if ($aryaImgOpt !== '') {
     }
 }
 $aryaBadge    = es_opt('arya_model_badge', __('مدل Arya-1000', 'erfansanat'));
-$aryaFeatures = function_exists('es_rows') ? es_rows('arya_features') : [];
-if (empty($aryaFeatures)) {
-    $aryaFeatures = [
-        ['title' => __('ظرفیت تا ۱۰۰۰ کاربر', 'erfansanat'), 'desc' => __('امکان تعریف ۱۰۰۰ عدد کارت یا تگ اختصاصی برای ساکنین و پرسنل بدون افت سرعت تشخیص.', 'erfansanat')],
-        ['title' => __('نصب بدون تعویض قفل', 'erfansanat'), 'desc' => __('به سادگی بر روی انواع آیفون‌های صوتی و تصویری (کوماکس، تابا، سیماران، الکتروپیک) متصل می‌شود.', 'erfansanat')],
-        ['title' => __('حذف تک‌کارت مفقودی', 'erfansanat'), 'desc' => __('قابلیت حذف کارت مفقود شده بدون نیاز به ریست کردن کل سیستم و کارت‌های سایر واحدها.', 'erfansanat')],
-        ['title' => __('۲۴ ماه گارانتی ESE', 'erfansanat'), 'desc' => __('تولید شرکت دانش‌بنیان عرفان صنعت اصفهان با ۲۴ ماه گارانتی تعویض و پشتیبانی قطعات.', 'erfansanat')],
-    ];
-}
+$defaultAryaFeatures = [
+    ['title' => __('ظرفیت تا ۱۰۰۰ کاربر', 'erfansanat'), 'desc' => __('امکان تعریف ۱۰۰۰ عدد کارت یا تگ اختصاصی برای ساکنین و پرسنل بدون افت سرعت تشخیص.', 'erfansanat')],
+    ['title' => __('نصب بدون تعویض قفل', 'erfansanat'), 'desc' => __('به سادگی بر روی انواع آیفون‌های صوتی و تصویری (کوماکس، تابا، سیماران، الکتروپیک) متصل می‌شود.', 'erfansanat')],
+    ['title' => __('حذف تک‌کارت مفقودی', 'erfansanat'), 'desc' => __('قابلیت حذف کارت مفقود شده بدون نیاز به ریست کردن کل سیستم و کارت‌های سایر واحدها.', 'erfansanat')],
+    ['title' => __('۲۴ ماه گارانتی ESE', 'erfansanat'), 'desc' => __('تولید شرکت دانش‌بنیان عرفان صنعت اصفهان با ۲۴ ماه گارانتی تعویض و پشتیبانی قطعات.', 'erfansanat')],
+];
+$aryaFeatures = function_exists('es_resolve_repeater_rows')
+    ? es_resolve_repeater_rows('arya_features', $defaultAryaFeatures)
+    : $defaultAryaFeatures;
 ?>
 
 <main id="main-content" class="min-h-screen bg-slate-50/50">

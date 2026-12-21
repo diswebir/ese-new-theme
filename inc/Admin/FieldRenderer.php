@@ -211,13 +211,15 @@ class FieldRenderer {
 
         echo '<div class="es-field__control">';
 
+        $scalarVal = self::scalarString($value);
+
         switch ($type) {
             case 'textarea':
                 printf(
                     '<textarea id="%s" name="%s" rows="4" class="es-textarea">%s</textarea>',
                     esc_attr($id),
                     esc_attr($name),
-                    esc_textarea((string) $value)
+                    esc_textarea($scalarVal)
                 );
                 break;
 
@@ -226,7 +228,7 @@ class FieldRenderer {
                     '<textarea id="%s" name="%s" rows="6" class="es-code" spellcheck="false" dir="ltr">%s</textarea>',
                     esc_attr($id),
                     esc_attr($name),
-                    esc_textarea((string) $value)
+                    esc_textarea($scalarVal)
                 );
                 break;
 
@@ -267,7 +269,7 @@ class FieldRenderer {
                         '<div class="es-auto-count-wrap"><input type="number" id="%s" name="%s" value="%s" class="es-input es-input--number es-auto-count-input" data-auto-count="%s" readonly="readonly"%s%s /><span class="es-auto-count-badge">%s</span></div><div class="es-auto-count-meta" data-auto-count-meta="%s">%s</div>',
                         esc_attr($id),
                         esc_attr($name),
-                        esc_attr((string) $displayVal),
+                        esc_attr(self::scalarString($displayVal)),
                         esc_attr($autoCount),
                         $minAttr,
                         $maxAttr,
@@ -281,7 +283,7 @@ class FieldRenderer {
                         '<input type="number" id="%s" name="%s" value="%s" class="es-input es-input--number"%s%s%s />',
                         esc_attr($id),
                         esc_attr($name),
-                        esc_attr((string) $displayVal),
+                        esc_attr(self::scalarString($displayVal)),
                         $minAttr,
                         $maxAttr,
                         $roAttr
@@ -298,12 +300,12 @@ class FieldRenderer {
                     '<div class="es-range"><input type="range" id="%s" name="%s" value="%s" min="%s" max="%s" step="%s" class="es-range__slider" aria-labelledby="%s-label" /><span class="es-range__val">%s<small>%s</small></span></div>',
                     esc_attr($id),
                     esc_attr($name),
-                    esc_attr((string) $value),
-                    esc_attr((string) $min),
-                    esc_attr((string) $max),
-                    esc_attr((string) $step),
+                    esc_attr($scalarVal),
+                    esc_attr(self::scalarString($min)),
+                    esc_attr(self::scalarString($max)),
+                    esc_attr(self::scalarString($step)),
                     esc_attr($id),
-                    esc_html((string) $value),
+                    esc_html($scalarVal),
                     esc_html($unit)
                 );
                 break;
@@ -315,14 +317,15 @@ class FieldRenderer {
                     esc_attr($name),
                     esc_attr($id),
                     esc_attr($name),
-                    !empty($value) && (string) $value !== '0' ? 'checked="checked"' : '',
+                    $scalarVal !== '' && $scalarVal !== '0' ? 'checked="checked"' : '',
                     esc_attr($id)
                 );
                 break;
 
             case 'color':
-                $rawColor  = trim((string) $value);
-                $pickerVal = preg_match('/^#[0-9a-f]{6}$/i', $rawColor) ? $rawColor : ($field['default'] ?? '#047857');
+                $defaultColor = self::scalarString($field['default'] ?? '#047857', '#047857');
+                $rawColor     = trim($scalarVal);
+                $pickerVal    = preg_match('/^#[0-9a-f]{6}$/i', $rawColor) ? $rawColor : $defaultColor;
                 printf(
                     '<div class="es-color"><input type="color" value="%s" class="es-color__picker" aria-labelledby="%s-label" /><input type="text" id="%s" name="%s" value="%s" class="es-color__text" dir="ltr" placeholder="#047857" aria-labelledby="%s-label" /><button type="button" class="es-color__reset" data-default="%s" title="' . esc_attr( self::tr( 'بازنشانی' ) ) . '">↺</button></div>',
                     esc_attr($pickerVal),
@@ -331,7 +334,7 @@ class FieldRenderer {
                     esc_attr($name),
                     esc_attr($rawColor),
                     esc_attr($id),
-                    esc_attr($field['default'] ?? '#047857')
+                    esc_attr($defaultColor)
                 );
                 break;
 
@@ -342,8 +345,8 @@ class FieldRenderer {
                         printf(
                             '<option value="%s" %s>%s</option>',
                             esc_attr((string) $valKey),
-                            (string) $value === (string) $valKey ? 'selected="selected"' : '',
-                            esc_html((string) $valLabel)
+                            $scalarVal === (string) $valKey ? 'selected="selected"' : '',
+                            esc_html(self::scalarString($valLabel))
                         );
                     }
                 }
@@ -375,7 +378,7 @@ class FieldRenderer {
                     '<input type="text" id="%s" name="%s" value="%s" class="es-input%s"%s%s />',
                     esc_attr($id),
                     esc_attr($name),
-                    esc_attr((string) $value),
+                    esc_attr($scalarVal),
                     esc_attr($extraInputClass),
                     $dirAttr,
                     $placeholderAttr
@@ -392,7 +395,7 @@ class FieldRenderer {
     public static function renderImagePicker(string $key, array $field, mixed $value, string $prefix = 'es_options'): void {
         $name        = $prefix . '[' . $key . ']';
         $id          = self::fieldId($key, (string) $prefix);
-        $rawUrl      = (string) $value;
+        $rawUrl      = self::scalarString($value);
         $previewUrl  = self::resolvePreviewUrl($rawUrl);
 
         echo '<div class="es-image" data-target="' . esc_attr($id) . '">';
@@ -425,7 +428,7 @@ class FieldRenderer {
     public static function renderVideoPicker(string $key, array $field, mixed $value, string $prefix = 'es_options'): void {
         $name        = $prefix . '[' . $key . ']';
         $id          = self::fieldId($key, (string) $prefix);
-        $rawUrl      = (string) $value;
+        $rawUrl      = self::scalarString($value);
         $previewUrl  = self::resolvePreviewUrl($rawUrl);
 
         echo '<div class="es-video" data-target="' . esc_attr($id) . '">';
@@ -461,7 +464,7 @@ class FieldRenderer {
         $name           = $prefix . '[' . $key . ']';
         $id             = 'es-' . $key;
 
-        $order = array_filter(array_map('trim', explode(',', (string) $value)));
+        $order = array_filter(array_map('trim', explode(',', self::scalarString($value))));
         foreach (array_keys($choices) as $slug) {
             if (!in_array($slug, $order, true)) {
                 $order[] = $slug;
@@ -596,7 +599,7 @@ class FieldRenderer {
     public static function renderPageUrlField(string $key, array $field, mixed $value, string $prefix = 'es_options'): void {
         $id             = self::fieldId($key, (string) $prefix);
         $name           = $prefix . '[' . $key . ']';
-        $valStr         = (string) $value;
+        $valStr         = self::scalarString($value);
         $targetTemplate = (string) ($field['target_template'] ?? '');
         $targetType     = (string) ($field['target_type'] ?? 'template');
         $targetTitle    = (string) ($field['target_title'] ?? $field['target_page_title'] ?? $field['page_title'] ?? '');
@@ -678,11 +681,11 @@ class FieldRenderer {
             </div>
             <div class="es-page-status__actions">
                 <?php if ($state === 'green' && $pageId > 0): ?>
-                    <a href="<?php echo esc_url(get_permalink($pageId)); ?>" target="_blank" class="button button-small es-btn-view">
+                    <a href="<?php echo esc_url(get_permalink($pageId) ?: ''); ?>" target="_blank" class="button button-small es-btn-view">
                         <span><?php esc_html_e('مشاهده برگه', 'erfansanat'); ?></span>
                         <span class="dashicons dashicons-external" aria-hidden="true"></span>
                     </a>
-                    <a href="<?php echo esc_url(get_edit_post_link($pageId)); ?>" target="_blank" class="button button-small es-btn-edit">
+                    <a href="<?php echo esc_url(get_edit_post_link($pageId) ?: ''); ?>" target="_blank" class="button button-small es-btn-edit">
                         <span><?php esc_html_e('ویرایش در وردپرس', 'erfansanat'); ?></span>
                         <span class="dashicons dashicons-external" aria-hidden="true"></span>
                     </a>
@@ -693,7 +696,7 @@ class FieldRenderer {
                             <?php esc_html_e('تنظیم خودکار قالب هدف (۱ کلیک)', 'erfansanat'); ?>
                         </button>
                     <?php endif; ?>
-                    <a href="<?php echo esc_url(get_edit_post_link($pageId)); ?>" target="_blank" class="button button-small es-btn-edit">
+                    <a href="<?php echo esc_url(get_edit_post_link($pageId) ?: ''); ?>" target="_blank" class="button button-small es-btn-edit">
                         <span><?php esc_html_e('ویرایش در وردپرس', 'erfansanat'); ?></span>
                         <span class="dashicons dashicons-external" aria-hidden="true"></span>
                     </a>
@@ -724,6 +727,13 @@ class FieldRenderer {
     }
 
     /**
+     * Safely coerce an arbitrary value to a string without PHP 8.4 array-to-string warnings.
+     */
+    private static function scalarString(mixed $value, string $fallback = ''): string {
+        return is_scalar($value) ? (string) $value : $fallback;
+    }
+
+    /**
      * Render an exclamation-mark ("!") help tooltip trigger and structured RTL guide popover.
      *
      * @param array<string, mixed>|string $tooltip
@@ -736,7 +746,7 @@ class FieldRenderer {
         $title      = trim((string) ($tooltip['title'] ?? $fallbackTitle));
         $summary    = trim((string) ($tooltip['summary'] ?? ''));
         $stepsTitle = trim((string) ($tooltip['steps_title'] ?? __('آموزش گام‌به‌گام برطرف کردن:', 'erfansanat')));
-        $steps      = isset($tooltip['steps']) && is_array($tooltip['steps']) ? array_filter(array_map('strval', $tooltip['steps'])) : [];
+        $steps      = isset($tooltip['steps']) && is_array($tooltip['steps']) ? array_filter(array_map(static fn (mixed $s): string => self::scalarString($s), $tooltip['steps'])) : [];
         $note       = trim((string) ($tooltip['note'] ?? ''));
         $variant    = sanitize_html_class((string) ($tooltip['variant'] ?? 'info'));
 

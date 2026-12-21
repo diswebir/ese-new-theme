@@ -598,9 +598,11 @@ class FontManager {
             $destPath     = $fontDir . '/' . $destFilename;
             $stagePath    = $destPath . '.tmp';
 
-            $moved = is_uploaded_file($tmpName)
-                ? @move_uploaded_file($tmpName, $stagePath)
-                : @copy($tmpName, $stagePath);
+            if (!is_uploaded_file($tmpName)) {
+                $errors[] = sprintf('فایل «%s» از مسیر آپلود معتبر دریافت نشد.', esc_html($destFilename));
+                continue;
+            }
+            $moved = @move_uploaded_file($tmpName, $stagePath);
 
             if (!$moved || !file_exists($stagePath)) {
                 $errors[] = sprintf('ذخیره فایل «%s» در پوشه قالب ناموفق بود.', esc_html($destFilename));
