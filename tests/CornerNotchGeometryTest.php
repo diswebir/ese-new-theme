@@ -26,7 +26,7 @@ $heroHtml     = file_get_contents($heroPath);
 $cssContent   = $cssPath;
 
 $passed = 0;
-$total  = 5;
+$total  = 6;
 
 function assertNotchTest(bool $condition, string $label, int &$passed): void
 {
@@ -96,6 +96,20 @@ $cssWingOk = str_contains($cssContent, '--ese-cn-wing:')
 assertNotchTest(
     (bool) $cssWingOk,
     'CNG-05: woocommerce-custom.css spans S-curve wings across 100% of tab/notch height',
+    $passed
+);
+
+// 6. Hero top-right background & atmosphere layers must use border-top-right-radius: 0 !important
+// so the parent frame's clip-path shapes the corner cleanly with no white crescent behind the frosted notch.
+$heroNotchCornerOk = str_contains($cssContent, '[data-home1-hero-frame="true"]:not(.is-full-video) > div > .overflow-hidden:first-child')
+    && str_contains($cssContent, '[data-home1-hero-frame="true"]:not(.is-full-video) [data-home1-atmosphere="true"]')
+    && (bool) preg_match('/\[data-home1-hero-frame="true"\]:not\(\.is-full-video\)\s*>\s*div\s*>\s*\.overflow-hidden:first-child\s*,\s*\[data-home1-hero-frame="true"\]:not\(\.is-full-video\)\s*\[data-home1-atmosphere="true"\]\s*\{[^}]*border-top-right-radius:\s*0\s*!important/s', $cssContent)
+    && !str_contains($cssContent, 'border-top-right-radius: 3.75rem')
+    && !str_contains($cssContent, 'border-top-right-radius: calc(2.25rem + 5px)');
+
+assertNotchTest(
+    $heroNotchCornerOk,
+    'CNG-06: hero background & atmosphere layers zero top-right radius so no white crescent appears behind the glass notch',
     $passed
 );
 

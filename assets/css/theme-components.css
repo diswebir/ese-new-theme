@@ -422,19 +422,14 @@ body.ese-filter-modal-open {
 
 [data-home1-hero-frame="true"]:not(.is-full-video) > div > .overflow-hidden:first-child,
 [data-home1-hero-frame="true"]:not(.is-full-video) [data-home1-atmosphere="true"] {
-    /* Slightly tighter than the glass notch corner so the photo edge never peeks out as a dark hairline */
-    border-top-right-radius: calc(2.25rem + 5px) !important;
+    /* Let the hero frame's clip-path shape the top-right curve so no white crescent shows through the frosted notch */
+    border-top-right-radius: 0 !important;
 }
 
 @media (min-width: 640px) {
     [data-home1-hero-frame="true"] > div {
         height: 540px;
         clip-path: inset(0 0 -80px 0 round 2.75rem 2.75rem 0 0);
-    }
-
-    [data-home1-hero-frame="true"]:not(.is-full-video) > div > .overflow-hidden:first-child,
-    [data-home1-hero-frame="true"]:not(.is-full-video) [data-home1-atmosphere="true"] {
-        border-top-right-radius: 3.75rem !important;
     }
 }
 
