@@ -2508,3 +2508,136 @@ body.es-static-header-active :is(#main-content, #main-content > :first-child, #m
     }
 }
 
+/* ==========================================================================
+   [Motion System: Lightweight GPU Scroll Reveal & Micro-Interactions]
+   Pure compositor-only (transform + opacity). Zero LCP delay, zero layout
+   thrashing, automatic will-change release, full prefers-reduced-motion support.
+   ========================================================================== */
+:root {
+    --es-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --es-ease-press: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html.es-motion-ready [data-es-rv][data-es-rv-state="pending"] {
+        opacity: 0;
+        transform: translate3d(0, var(--es-rv-y, 20px), 0);
+    }
+
+    html.es-motion-ready [data-es-rv="scale"][data-es-rv-state="pending"] {
+        opacity: 0;
+        transform: translate3d(0, 16px, 0) scale(0.975);
+    }
+
+    html.es-motion-ready [data-es-rv="right"][data-es-rv-state="pending"] {
+        opacity: 0;
+        transform: translate3d(0, 18px, 0);
+    }
+
+    html.es-motion-ready [data-es-rv="left"][data-es-rv-state="pending"] {
+        opacity: 0;
+        transform: translate3d(0, 18px, 0);
+    }
+
+    @media (min-width: 1024px) {
+        html.es-motion-ready [data-es-rv="right"][data-es-rv-state="pending"] {
+            transform: translate3d(18px, 0, 0);
+        }
+
+        html.es-motion-ready [data-es-rv="left"][data-es-rv-state="pending"] {
+            transform: translate3d(-18px, 0, 0);
+        }
+    }
+
+    html.es-motion-ready [data-es-rv][data-es-rv-state="in"] {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+        transition-property: opacity, transform;
+        transition-duration: var(--es-rv-dur, 520ms);
+        transition-timing-function: var(--es-ease-out);
+        transition-delay: var(--es-rv-delay, 0ms);
+        will-change: opacity, transform;
+    }
+
+    /* Tactile press feedback on interactive controls (<150ms, zero-specificity :where wrapper) */
+    :where([data-home1-play-trigger="true"], [data-home1-scene-btn], [data-es-map-load="true"], [data-scroll-top="true"], .es-shop-hero__btn-primary, .es-shop-hero__btn-secondary, .es-svc__tab, #main-content a[class*="bg-emerald-"], #main-content a[class*="bg-[#04150c]"], #main-content button[class*="bg-emerald-"]):not([data-es-rv-state="pending"]):not([data-es-rv-state="in"]):active {
+        transform: scale(0.975);
+        transition: transform 130ms var(--es-ease-press);
+    }
+
+    /* Refined desktop hover micro-interactions (gated off touch devices & never overrides entrance transition) */
+    @media (hover: hover) and (pointer: fine) {
+        :where(#home1-categories > a):not([data-es-rv-state="pending"]):not([data-es-rv-state="in"]) {
+            transition: transform 280ms var(--es-ease-out), border-color 220ms ease, box-shadow 260ms ease;
+        }
+
+        :where(#home1-categories > a):not([data-es-rv-state="pending"]):not([data-es-rv-state="in"]):hover {
+            transform: translate3d(0, -4px, 0);
+        }
+
+        :where(#home1-categories > a > div:first-child) {
+            transition: transform 300ms var(--es-ease-out), background-color 220ms ease, color 220ms ease;
+        }
+
+        :where(#home1-categories > a):hover > div:first-child {
+            transform: translate3d(0, -2px, 0) scale(1.07);
+        }
+
+        :where([data-home1-play-trigger="true"]) {
+            transition: transform 240ms var(--es-ease-out), background-color 200ms ease, border-color 200ms ease;
+        }
+
+        :where([data-home1-play-trigger="true"]):hover {
+            transform: scale(1.06);
+        }
+
+        :where(#main-content .card-light, section[aria-label*="مشتریان"] .grid > div, section[aria-label*="استانداردها"] .grid > div):not([data-es-rv-state="pending"]):not([data-es-rv-state="in"]) {
+            transition: transform 280ms var(--es-ease-out), border-color 220ms ease, box-shadow 260ms ease;
+        }
+
+        :where(#main-content .card-light, section[aria-label*="مشتریان"] .grid > div, section[aria-label*="استانداردها"] .grid > div):not([data-es-rv-state="pending"]):not([data-es-rv-state="in"]):hover {
+            transform: translate3d(0, -4px, 0);
+        }
+
+        :where(#main-content a:hover svg.lucide-arrow-left, #main-content button:hover svg.lucide-arrow-left) {
+            transform: translate3d(-3px, 0, 0);
+        }
+
+        :where(#main-content a:hover svg.lucide-arrow-up-left) {
+            transform: translate3d(-2px, -2px, 0);
+        }
+
+        :where(#main-content svg.lucide-arrow-left, #main-content svg.lucide-arrow-up-left) {
+            transition: transform 220ms var(--es-ease-out);
+        }
+    }
+
+    /* Soft breathing accent on hero glass kicker dot (GPU opacity-only) */
+    @keyframes esKickerPulse {
+        0%, 100% {
+            opacity: 1;
+        }
+        50% {
+            opacity: 0.45;
+        }
+    }
+
+    .ese-hero-glass-kicker__dot {
+        animation: esKickerPulse 3.2s ease-in-out infinite;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.es-motion-ready [data-es-rv] {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+
+    .ese-hero-glass-kicker__dot {
+        animation: none !important;
+    }
+}
+/* [/Motion System: Lightweight GPU Scroll Reveal & Micro-Interactions] */
+
+

@@ -225,6 +225,9 @@
                     const nodes = sanitizeAndParseNodes(data.data.html || '');
                     gridContainer.replaceChildren(...nodes);
                     gridContainer.classList.toggle('hidden', totalCount === 0);
+                    if (totalCount > 0 && typeof window.esObserveMotion === 'function') {
+                        window.esObserveMotion(gridContainer);
+                    }
                 }
 
                 if (emptyState) {

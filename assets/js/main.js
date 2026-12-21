@@ -5585,6 +5585,258 @@
   }
   /* [/Phase 3B: Interactive Google Maps Facade] */
 
+  /* [Motion System: Lightweight GPU Scroll Reveal] */
+  function initLightweightMotion() {
+    if (
+      typeof window === "undefined" ||
+      typeof document === "undefined" ||
+      !("IntersectionObserver" in window)
+    ) {
+      return;
+    }
+    if (
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    var docEl = document.documentElement;
+    var bodyEl = document.body;
+    if (!docEl) return;
+    // Skip scroll-reveal hiding on transactional WooCommerce flows (cart, checkout, account)
+    if (
+      bodyEl &&
+      bodyEl.classList &&
+      (bodyEl.classList.contains("woocommerce-cart") ||
+        bodyEl.classList.contains("woocommerce-checkout") ||
+        bodyEl.classList.contains("woocommerce-account"))
+    ) {
+      return;
+    }
+    docEl.classList.add("es-motion-ready");
+
+    var revealEl = function (el) {
+      if (!el || el.getAttribute("data-es-rv-state") !== "pending") return;
+      el.setAttribute("data-es-rv-state", "in");
+
+      var durMs = parseInt(el.style.getPropertyValue("--es-rv-dur"), 10) || 520;
+      var delayMs = parseInt(el.style.getPropertyValue("--es-rv-delay"), 10) || 0;
+      var released = false;
+      var release = function () {
+        if (released) return;
+        released = true;
+        el.setAttribute("data-es-rv-state", "done");
+        el.style.removeProperty("--es-rv-delay");
+        el.style.removeProperty("--es-rv-dur");
+      };
+      el.addEventListener(
+        "transitionend",
+        function (ev) {
+          if (ev.target === el && (ev.propertyName === "transform" || ev.propertyName === "opacity")) {
+            release();
+          }
+        },
+        { once: true }
+      );
+      window.setTimeout(release, durMs + delayMs + 140);
+    };
+
+    var observer = new IntersectionObserver(
+      function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+          if (entries[i].isIntersecting) {
+            var target = entries[i].target;
+            observer.unobserve(target);
+            revealEl(target);
+          }
+        }
+      },
+      { rootMargin: "0px 0px -3% 0px", threshold: 0.01 }
+    );
+
+    var isExcluded = function (el) {
+      if (!el || el.nodeType !== 1) return true;
+      if (el.hasAttribute("data-es-rv")) return true;
+      if (el.closest("#company-history")) return true;
+      if (el.closest(".es-shop-slider__viewport")) return true;
+      if (el.closest('[data-blog-hero-slider="true"]')) return true;
+      if (el.closest(".ese-cat-subcat-marquee")) return true;
+      if (el.closest("[data-mobile-menu]")) return true;
+      if (el.hasAttribute("aria-hidden") && el.getAttribute("aria-hidden") === "true") return true;
+      if (el.classList && (el.classList.contains("hidden") || el.classList.contains("sr-only"))) return true;
+      if (el.querySelector && el.querySelector(".sticky, .lg\\:sticky, .es-pdp-sticky")) return true;
+      return false;
+    };
+
+    var collectTargets = function (root) {
+      var list = [];
+      var seen = typeof Set === "function" ? new Set() : null;
+      var pushUnique = function (el, variant, delayMs, durMs) {
+        if (isExcluded(el)) return;
+        if (seen) {
+          if (seen.has(el)) return;
+          // Prevent nested scroll-reveal animations (never animate both an ancestor and its descendant)
+          var anc = el.parentElement;
+          while (anc && anc !== document.body) {
+            if (seen.has(anc)) return;
+            anc = anc.parentElement;
+          }
+          seen.add(el);
+        }
+        list.push({ el: el, variant: variant, delay: delayMs, dur: durMs });
+      };
+
+      var pushGroup = function (nodes, variant, stepMs, maxDelayMs, durMs) {
+        for (var k = 0; k < nodes.length; k++) {
+          pushUnique(nodes[k], variant, Math.min(k * stepMs, maxDelayMs), durMs);
+        }
+      };
+
+      var scope = root || document;
+
+      // 1. Hero bottom category strip (below hero frame — zero LCP impact)
+      var heroCats = scope.querySelectorAll("#home1-categories > a");
+      if (heroCats.length) {
+        pushGroup(heroCats, "up", 38, 220, 420);
+      }
+
+      // 2. Homepage & page sections (excluding #home LCP hero and #company-history sticky timeline)
+      var sections = scope.querySelectorAll("#main-content > section");
+      for (var s = 0; s < sections.length; s++) {
+        var sec = sections[s];
+        if (sec.id === "home" || sec.id === "company-history") continue;
+
+        // Standalone CTA card shell (#contact) — animate cleanly as one scale unit without double-nesting inner columns
+        if (sec.id === "contact") {
+          var ctaBox = sec.querySelector(":scope > div");
+          if (ctaBox) pushUnique(ctaBox, "scale", 0, 520);
+          continue;
+        }
+
+        // Carved corner feature/warranty bento cards & dedicated showcase shells
+        var carved = sec.querySelectorAll(".ese-carved-card, .es-svc__card, .es-home-catalog-banner");
+        if (carved.length) {
+          pushGroup(carved, "scale", 70, 210, 540);
+        }
+
+        // Two-column split blocks BEFORE headH2 so inner headings inside split columns are never double-nested
+        var splitGrids = sec.querySelectorAll(":scope > div > .grid.lg\\:grid-cols-12, :scope > .grid.lg\\:grid-cols-12");
+        for (var g = 0; g < splitGrids.length; g++) {
+          var cols = splitGrids[g].children;
+          if (cols.length === 2) {
+            pushUnique(cols[0], "right", 0, 540);
+            pushUnique(cols[1], "left", 90, 540);
+          }
+        }
+
+        // Section intro headers (first heading block inside section, skipped if inside an already-queued split col/card)
+        var headH2 = sec.querySelector("h2");
+        if (headH2 && !headH2.classList.contains("sr-only")) {
+          var headWrap = headH2.parentElement;
+          if (headWrap && headWrap !== sec && headWrap.tagName !== "A" && !headWrap.closest(".ese-carved-card") && !headWrap.closest(".es-svc__card")) {
+            pushUnique(headWrap, "up", 0, 500);
+          }
+        }
+
+        // Standalone Google Maps facade (e.g. /contact/ page where it is not inside a 2-col split)
+        var mapFacades = sec.querySelectorAll("[data-es-map-facade='true']");
+        if (mapFacades.length) {
+          pushGroup(mapFacades, "scale", 0, 0, 520);
+        }
+
+        // Card & bento grids inside the section (skip slider tracks that control their own transforms)
+        var grids = sec.querySelectorAll(".grid");
+        for (var gi = 0; gi < grids.length; gi++) {
+          var gridEl = grids[gi];
+          if (gridEl.classList.contains("lg:grid-cols-12")) continue;
+          if (gridEl.hasAttribute("data-home2-port-grid")) {
+            var urbanRoot = gridEl.closest("[data-urban-slider-root='true']");
+            if (urbanRoot && urbanRoot.getAttribute("data-urban-slider-mode") !== "grid") {
+              var urbanVp = urbanRoot.querySelector(".es-urban-viewport") || gridEl;
+              pushUnique(urbanVp, "up", 60, 520);
+              continue;
+            }
+          }
+          if (gridEl.closest(".ese-carved-card")) continue;
+          var kids = [];
+          for (var c = 0; c < gridEl.children.length; c++) {
+            var kid = gridEl.children[c];
+            if (kid.nodeType === 1 && !kid.classList.contains("hidden")) {
+              kids.push(kid);
+            }
+          }
+          if (kids.length >= 2 && kids.length <= 24) {
+            var step = kids.length > 8 ? 32 : 52;
+            var cap = kids.length > 8 ? 260 : 300;
+            pushGroup(kids, "up", step, cap, 480);
+          }
+        }
+      }
+
+      // 3. Archive / AJAX-refreshed card containers (shop, projects, blog, search)
+      if (root && root !== document) {
+        var ajaxCards = root.querySelectorAll(":scope > article, :scope > div, :scope > a");
+        if (ajaxCards.length) {
+          pushGroup(ajaxCards, "up", 42, 260, 440);
+        }
+      } else {
+        // 4. Footer columns subtle reveal
+        var footerCols = scope.querySelectorAll("footer > div > div.grid > div");
+        if (footerCols.length) {
+          pushGroup(footerCols, "up", 55, 220, 480);
+        }
+      }
+
+      return list;
+    };
+
+    var observeContainer = function (root, forceAnimate) {
+      var items = collectTargets(root);
+      if (!items.length) return;
+
+      // Batch ALL geometric reads first to guarantee zero layout thrashing
+      var vh = window.innerHeight || document.documentElement.clientHeight || 800;
+      var skipPendingFlags = new Array(items.length);
+      for (var r = 0; r < items.length; r++) {
+        var rect = items[r].el.getBoundingClientRect();
+        // Skip hiding elements that are already above/near fold (0ms LCP penalty) or hidden via responsive CSS (0x0)
+        var isHiddenResponsive = rect.width === 0 && rect.height === 0;
+        skipPendingFlags[r] = isHiddenResponsive || (!forceAnimate && rect.top < vh * 0.9);
+      }
+
+      // Batch ALL DOM writes second
+      for (var w = 0; w < items.length; w++) {
+        var item = items[w];
+        var el = item.el;
+        el.setAttribute("data-es-rv", item.variant);
+        if (skipPendingFlags[w]) {
+          el.setAttribute("data-es-rv-state", "done");
+        } else {
+          el.style.setProperty("--es-rv-delay", String(item.delay) + "ms");
+          el.style.setProperty("--es-rv-dur", String(item.dur) + "ms");
+          el.setAttribute("data-es-rv-state", "pending");
+          if (forceAnimate) {
+            (function (node) {
+              window.requestAnimationFrame(function () {
+                revealEl(node);
+              });
+            })(el);
+          } else {
+            observer.observe(el);
+          }
+        }
+      }
+    };
+
+    window.esObserveMotion = function (container) {
+      observeContainer(container || document, Boolean(container));
+    };
+
+    observeContainer(document, false);
+  }
+  /* [/Motion System: Lightweight GPU Scroll Reveal] */
+
   function initAll() {
     initHomeHeroVariants();
     initNavbar();
@@ -5606,6 +5858,7 @@
     initStandaloneUiHandlers();
     initSiteReportWidget();
     initLazyMapFacades();
+    initLightweightMotion();
   }
 
   if (document.readyState === "loading") {
