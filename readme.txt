@@ -4,7 +4,7 @@ Tags: rtl-language-support, custom-colors, custom-menu, featured-images, threade
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 2.10.0
+Stable tag: 2.10.1
 License: GNU General Public License v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,10 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 پوسته از هندلر اختصاصی AJAX (CartHandler) همراه با فیلتر woocommerce_add_to_cart_fragments استفاده می‌کند تا تغییرات سبد خرید، مودال و نشان‌ها را بدون نیاز به رفرش صفحه به‌روزرسانی کند.
 
 == Changelog ==
+
+= 2.10.1 =
+* رفع هلال سفید گوشه بالا-راست کادر شیشه‌ای هیروی صفحه اصلی با صفر کردن `border-top-right-radius` روی لایه پس‌زمینه و اتمسفر هیرو در حالت غیرفول‌اسکرین (`theme-components.css`).
+* توقف پخش خودکار ویدیوی تیزر هیرو تا زمان کلیک روی دکمه پخش، پیش‌آماده‌سازی سریع برای پخش فوری هنگام کلیک و بازگشت نرم تصویر کاور با افکت محو شدن (`duration-700`) هنگام خروج از ویدیو (`section-hero.php`, `main.js`).
 
 = 2.10.0 =
 * فاز ۱ بهینه‌سازی بک‌اند و پنل ادمین: رفع کامل قفل‌شدن پنل ادمین توسط ThemeUpdater، بهینه‌سازی مسیر ذخیره تنظیمات، و جداسازی کامل `OptionsSchema.php` از بارگذاری فرانت‌اند با کش پیش‌فرض‌ها.

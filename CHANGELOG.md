@@ -2,6 +2,11 @@
 
 تمامی تغییرات مهم و نسخه‌های منتشرشده قالب اختصاصی `ese-new-theme` در این فایل مستند می‌شوند.
 
+## [2.10.1] - 2026-12-21 (رفع باگ گوشه سفید کادر شیشه‌ای هیرو و پخش کلیک‌محور ویدیوی تیزر با بازگشت نرم کاور)
+
+- **رفع هلال سفید گوشه بالا-راست کادر شیشه‌ای هیرو (`assets/css/theme-components.css`, `assets/css/theme-components.min.css`, `tests/CornerNotchGeometryTest.php`, `tests/StorefrontCssSplitTest.php`):** جایگزینی `border-top-right-radius` اضافه روی لایه پس‌زمینه و اتمسفر هیرو (`calc(2.25rem + 5px)` و `3.75rem`) با `border-top-right-radius: 0 !important` تا برش گوشه دقیقاً توسط `clip-path` اصلی انجام شود، بازسازی CSS فشرده و افزودن تست رگرسیون `CNG-06`.
+- **پخش کلیک‌محور ویدیوی هیرو و بازگشت نرم کاور (`template-parts/home/section-hero.php`, `assets/js/main.js`, `assets/js/main.min.js`, `tests/HeroSceneVideoVisibilityTest.php`):** حذف پخش خودکار ویدیو در بارگذاری اولیه و جابه‌جایی تب‌ها، پیش‌بارگذاری سبک متادیتا و بافر سریع روی هاور/فوکوس دکمه پخش برای شروع فوری پس از کلیک، همگام‌سازی انیمیشن محو شدن `duration-700` با حفظ `z-10` در طول فید‌اوت و بازگشت نرم تصویر کاور (با پشتیبانی از کلید `Escape` و `prefers-reduced-motion`).
+
 ## [2.10.0] - 2026-12-21 (بهینه‌سازی جامع سرعت ۵ فازی، سیستم انیمیشن سبک GPU و یکپارچه‌سازی cPanel / LiteSpeed / Redis & Memcached)
 
 - **فاز ۱ — سرعت پنل ادمین و ذخیره تنظیمات (`inc/Core/ThemeUpdater.php`, `inc/Helpers.php`, `inc/Admin/ThemeOptions.php`, `tests/PerformancePhase1Test.php`):** حذف درخواست‌های همزمان GitHub در بارگذاری صفحات ادمین، بهینه‌سازی مسیر ذخیره تنظیمات و جداسازی کامل فایل ۴۵۰ کیلوبایتی `OptionsSchema.php` از بارگذاری فرانت‌اند با کش ترنزینت پیش‌فرض‌ها.
