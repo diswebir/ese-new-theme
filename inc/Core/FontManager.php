@@ -1194,9 +1194,9 @@ class FontManager {
             : self::resolveFontStack($adminFont);
 
         if ($adminScope === 'all_admin') {
-            $css .= "body.wp-admin, body.wp-admin #wpwrap, body.wp-admin #adminmenu, body.wp-admin #adminmenu a, body.wp-admin #adminmenu .wp-submenu a, body.wp-admin #wpadminbar, #es-theme-options-wrap { --es-admin-font: {$stack}; font-family: {$stack} !important; }\n";
+            $css .= "body.wp-admin, body.wp-admin #wpwrap, body.wp-admin #adminmenu, body.wp-admin #adminmenu a, body.wp-admin #adminmenu .wp-submenu a, body.wp-admin #wpadminbar, body.wp-admin.rtl h1, body.wp-admin.rtl h2, body.wp-admin.rtl h3, body.wp-admin.rtl h4, body.wp-admin.rtl h5, body.wp-admin.rtl h6, #es-theme-options-wrap, #erfansanat_product_details { --es-admin-font: {$stack}; font-family: {$stack} !important; }\n";
         } else {
-            $css .= "#es-theme-options-wrap { --es-admin-font: {$stack}; font-family: {$stack} !important; }\n";
+            $css .= "#es-theme-options-wrap, #erfansanat_product_details, #erfansanat_product_details h2, #erfansanat_product_details h3, #erfansanat_product_details h4 { --es-admin-font: {$stack}; font-family: {$stack} !important; }\n";
         }
         $css .= ".dashicons, .dashicons-before::before { font-family: dashicons !important; }\n";
 

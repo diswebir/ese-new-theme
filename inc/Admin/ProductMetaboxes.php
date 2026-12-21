@@ -405,12 +405,12 @@ class ProductMetaboxes {
      */
     public static function uiHints(): array {
         return [
-            'zireonvan'             => ['width' => 'full', 'counter' => 70],
+            'zireonvan'             => ['width' => 'half', 'counter' => 70],
             'english_titl'          => ['width' => 'half', 'counter' => 70],
             'hero_lead'             => ['width' => 'full', 'counter' => 160, 'min' => 60],
-            'factory_feature'       => ['width' => 'half', 'counter' => 90],
+            'factory_feature'       => ['width' => 'full', 'counter' => 90],
             'true_sale'             => ['width' => 'full'],
-            'before-sale-c'         => ['width' => 'half', 'counter' => 160],
+            'before-sale-c'         => ['width' => 'full', 'counter' => 160],
             'gs1_id'                => ['width' => 'third', 'validate' => 'gs1'],
             'national_code'         => ['width' => 'third', 'validate' => 'national'],
             'hs_id'                 => ['width' => 'third'],
@@ -537,7 +537,7 @@ class ProductMetaboxes {
                 'tab'         => 'commercial',
                 'control'     => 'textarea',
                 'sanitize'    => 'textarea',
-                'rows'        => 3,
+                'rows'        => 2,
                 'placeholder' => __('مثال: زمان تحویل ۳ تا ۵ روز کاری پس از تأیید سفارش.', 'erfansanat'),
                 'desc'        => __('بالای دکمه خرید در ستون کنار نمایش داده می‌شود.', 'erfansanat'),
             ],
@@ -684,7 +684,7 @@ class ProductMetaboxes {
             'faq' => [
                 'tab'       => 'faq',
                 'title'     => __('سوالات متداول این محصول', 'erfansanat'),
-                'desc'      => __('پرسش و پاسخ‌ها در برگه محصول و داده ساختاریافته FAQ نمایش داده می‌شوند.', 'erfansanat'),
+                'desc'      => __('هر ردیف شامل عنوان سوال و پاسخ کوتاه آن است؛ ترتیب نمایش را می‌توانید با دکمه‌های بالا و پایین تغییر دهید.', 'erfansanat'),
                 'add_label' => __('افزودن سوال', 'erfansanat'),
                 'type'      => 'faq',
                 'columns'   => [
@@ -756,6 +756,7 @@ class ProductMetaboxes {
                     $placed[$key] = true;
                     $this->renderField($key, $scalarMap[$key], $values['scalar'][$key] ?? '');
                 }
+                $isSoloRepeater = empty($section['fields']) && count((array) ($section['repeaters'] ?? [])) === 1;
                 foreach ((array) ($section['repeaters'] ?? []) as $key) {
                     if (!isset($repeaterMap[$key])) {
                         continue;
@@ -765,7 +766,7 @@ class ProductMetaboxes {
                         $open = true;
                     }
                     $placed[$key] = true;
-                    $this->renderRepeater($key, $repeaterMap[$key], (array) ($values['repeaters'][$key] ?? []));
+                    $this->renderRepeater($key, $repeaterMap[$key], (array) ($values['repeaters'][$key] ?? []), $isSoloRepeater);
                 }
                 if ($open) {
                     echo '</div></fieldset>';
@@ -962,17 +963,16 @@ class ProductMetaboxes {
             printf('<label class="es-pmb-field__label" for="%s">%s</label>', esc_attr($id), esc_html((string) $args['label']));
         }
         printf('<button type="button" class="es-pmb-field__key" data-es-pmb-copy title="%s">%s<span class="screen-reader-text"> — %s</span></button>', esc_attr__('کپی کلید متا', 'erfansanat'), esc_html($key), esc_html__('کپی کلید متا', 'erfansanat'));
-        echo '</div>';
-
-        $this->renderControl($key, $args, $value);
-
         if ($counter > 0) {
             printf(
-                '<p class="es-pmb-field__meta"><span class="es-pmb-field__count" data-es-pmb-count="%d" data-es-pmb-count-min="%d" aria-live="polite"></span></p>',
+                '<span class="es-pmb-field__count" data-es-pmb-count="%d" data-es-pmb-count-min="%d" aria-live="polite"></span>',
                 $counter,
                 $min
             );
         }
+        echo '</div>';
+
+        $this->renderControl($key, $args, $value);
 
         if (!empty($args['desc'])) {
             printf('<p class="es-pmb-field__desc" id="%s-desc">%s</p>', esc_attr($id), esc_html((string) $args['desc']));
@@ -1283,7 +1283,7 @@ class ProductMetaboxes {
      * @param array<string, mixed>              $args
      * @param array<int, array<string, mixed>>  $rows
      */
-    private function renderRepeater(string $key, array $args, array $rows): void {
+    private function renderRepeater(string $key, array $args, array $rows, bool $isSolo = false): void {
         $columns = (array) ($args['columns'] ?? []);
         if ($columns === []) {
             return;
@@ -1293,13 +1293,26 @@ class ProductMetaboxes {
         $indexed = array_values(array_filter($rows, 'is_array'));
 
         printf(
-            '<div class="es-pmb-repeater" data-es-pmb-repeater data-es-pmb-next-index="%d">',
+            '<div class="es-pmb-repeater%s" data-es-pmb-repeater data-es-pmb-next-index="%d">',
+            $isSolo ? ' es-pmb-repeater--solo' : '',
             count($indexed)
         );
+        echo '<div class="es-pmb-repeater__head">';
+        echo '<div class="es-pmb-repeater__head-main">';
         printf('<h4 class="es-pmb-repeater__title">%s</h4>', esc_html((string) ($args['title'] ?? '')));
         if (!empty($args['desc'])) {
             printf('<p class="es-pmb-repeater__desc">%s</p>', esc_html((string) $args['desc']));
         }
+        echo '</div>';
+        printf(
+            '<span class="es-pmb-repeater__count" data-es-pmb-count aria-live="polite">%s</span>',
+            esc_html(sprintf(
+                /* translators: %d: number of repeater rows. */
+                __('%d ردیف', 'erfansanat'),
+                count($indexed)
+            ))
+        );
+        echo '</div>';
 
         printf('<input type="hidden" name="es_meta_repeater_present[%s]" value="1">', esc_attr($key));
 
@@ -1323,14 +1336,6 @@ class ProductMetaboxes {
             '<button type="button" class="button button-secondary" data-es-pmb-add data-es-pmb-target="%s">%s</button>',
             esc_attr($key),
             esc_html((string) ($args['add_label'] ?? __('افزودن ردیف', 'erfansanat')))
-        );
-        printf(
-            '<span class="es-pmb-repeater__count" data-es-pmb-count aria-live="polite">%s</span>',
-            esc_html(sprintf(
-                /* translators: %d: number of repeater rows. */
-                __('%d ردیف', 'erfansanat'),
-                count($indexed)
-            ))
         );
         echo '</div>';
 
