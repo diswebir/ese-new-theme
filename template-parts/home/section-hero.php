@@ -15,10 +15,23 @@
 
 defined('ABSPATH') || exit;
 
-// 1. Branding & Notch
-$heroKicker  = (string) es_opt('hero_kicker', 'شرکت دانش‌بنیان');
-$heroTitleL1 = (string) es_opt('hero_title_l1', 'عرفان صنعت اصفهان');
-$heroTitleL2 = (string) es_opt('hero_title_l2', 'تولیدکننده تجهیزات نورپردازی شهری');
+// 1. Visual Style & Branding Notch
+$heroStyle = (string) es_opt('hero_style', 'classic');
+if (!in_array($heroStyle, ['classic', 'liquid_glass'], true)) {
+    $heroStyle = 'classic';
+}
+$isLiquidHero = ($heroStyle === 'liquid_glass');
+
+$heroEseStyle = (string) es_opt('hero_ese_style', 'led_matrix');
+if (!in_array($heroEseStyle, ['led_matrix', 'classic'], true)) {
+    $heroEseStyle = 'led_matrix';
+}
+$isLedEse = ($heroEseStyle === 'led_matrix');
+
+$heroKicker   = trim((string) es_opt('hero_kicker', 'شرکت دانش‌بنیان'));
+$heroTitleL1  = trim((string) es_opt('hero_title_l1', 'عرفان صنعت اصفهان'));
+$heroTitleL2  = trim((string) es_opt('hero_title_l2', 'تولیدکننده تجهیزات نورپردازی شهری'));
+$hasHeroNotch = ($heroKicker !== '' || $heroTitleL1 !== '' || $heroTitleL2 !== '');
 
 // 2. Media Resolver Helper
 $resolveMedia = static function(string $path, string $fallback = ''): string {
@@ -230,8 +243,11 @@ $renderHeroIcon = static function(string $iconName): string {
 };
 ?>
 <section id="home" aria-label="<?php esc_attr_e('بخش آغازین - طرح خانه ۱ (نوتچ معماری و دسته‌بندی‌ها)', 'erfansanat'); ?>" class="relative pt-18 pb-10 sm:pt-32 sm:pb-12 lg:pt-36 lg:pb-14">
+  <?php if ($heroTitleL1 === '') : ?>
+    <h1 class="sr-only"><?php echo esc_html($heroTitleL2 !== '' ? $heroTitleL2 : (string) get_bloginfo('name')); ?></h1>
+  <?php endif; ?>
   <div class="mx-auto max-w-[1300px] px-4 sm:px-6 lg:px-8">
-    <div data-home1-hero-frame="true" class="relative rounded-[2.25rem] bg-[#f6f8f7] sm:rounded-[2.75rem]">
+    <div data-home1-hero-frame="true" data-hero-style="<?php echo esc_attr($heroStyle); ?>" class="relative rounded-[2.25rem] bg-[#f6f8f7] sm:rounded-[2.75rem] <?php echo $isLiquidHero ? 'ese-hero-style--liquid' : 'ese-hero-style--classic'; ?>">
       <div class="relative h-[470px] w-full rounded-[2.25rem] sm:h-[540px] sm:rounded-[2.75rem] lg:h-[590px]">
 
         <!-- Background Scenes Images & Video -->
@@ -317,35 +333,52 @@ $renderHeroIcon = static function(string $iconName): string {
         </div>
 
         <!-- Top-Right Architectural Branding Notch (Organic S-Curve Glassmorphism) -->
+        <?php if ($hasHeroNotch) : ?>
         <div data-home1-overlay-item="true" class="ese-hero-glass-wrap absolute top-0 right-0 z-20 transition-all duration-500 translate-x-0 translate-y-0 opacity-100">
           <div class="ese-hero-glass-notch">
             <div class="ese-hero-glass-notch__bg" aria-hidden="true"></div>
             <div class="ese-hero-glass-notch__rim" aria-hidden="true"></div>
+            <?php if ($isLiquidHero) : ?>
+              <svg class="ese-hero-liquid-svg" aria-hidden="true" overflow="visible">
+                <path class="ese-hero-liquid-svg__rim" data-hero-liquid-edge="true"></path>
+                <path class="ese-hero-liquid-svg__comet-glow" data-hero-liquid-edge="true" pathLength="100"></path>
+                <path class="ese-hero-liquid-svg__comet" data-hero-liquid-edge="true" pathLength="100"></path>
+              </svg>
+            <?php endif; ?>
             <svg viewBox="0 0 36 36" aria-hidden="true" class="ese-hero-glass-fillet ese-hero-glass-fillet--left"><path d="M 0,0.6 C 19.88,0.6 35.4,16.12 35.4,36" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.25"></path></svg>
             <svg viewBox="0 0 36 36" aria-hidden="true" class="ese-hero-glass-fillet ese-hero-glass-fillet--bottom"><path d="M 0,0.6 C 19.88,0.6 35.4,16.12 35.4,36" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.25"></path></svg>
 
             <div class="ese-hero-glass-notch__inner">
-              <?php if (!empty($heroKicker)): ?>
+              <?php if ($heroKicker !== '') : ?>
                 <div class="ese-hero-glass-kicker">
-                  <span class="ese-hero-glass-kicker__dot" aria-hidden="true"></span>
+                  <?php if ($isLiquidHero) : ?>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="ese-hero-liquid-kicker__icon" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"></path><path d="m9 12 2 2 4-4"></path></svg>
+                  <?php else : ?>
+                    <span class="ese-hero-glass-kicker__dot" aria-hidden="true"></span>
+                  <?php endif; ?>
                   <span class="truncate"><?php echo esc_html($heroKicker); ?></span>
                 </div>
               <?php endif; ?>
 
-              <h1 class="ese-hero-glass-title">
-                <?php echo esc_html($heroTitleL1); ?>
-              </h1>
+              <?php if ($heroTitleL1 !== '') : ?>
+                <h1 class="ese-hero-glass-title">
+                  <?php echo esc_html($heroTitleL1); ?>
+                </h1>
+              <?php endif; ?>
 
-              <div class="ese-hero-glass-pill">
-                <span aria-hidden="true" class="ese-hero-glass-pill__bar"></span>
-                <span class="ese-hero-glass-pill__text">
-                  <?php echo esc_html($heroTitleL2); ?>
-                </span>
-                <span class="ese-hero-glass-pill__badge">ESE</span>
-              </div>
+              <?php if ($heroTitleL2 !== '') : ?>
+                <div class="ese-hero-glass-pill">
+                  <span aria-hidden="true" class="ese-hero-glass-pill__bar"></span>
+                  <span class="ese-hero-glass-pill__text">
+                    <?php echo esc_html($heroTitleL2); ?>
+                  </span>
+                  <span class="ese-hero-glass-pill__badge">ESE</span>
+                </div>
+              <?php endif; ?>
             </div>
           </div>
         </div>
+        <?php endif; ?>
 
         <!-- Top-Left Quick Tags (Desktop) -->
         <?php if (!empty($quickTags)): ?>
@@ -370,15 +403,26 @@ $renderHeroIcon = static function(string $iconName): string {
         <!-- Center Brand Typography & Video Play Trigger -->
         <div data-home1-overlay-item="true" class="absolute inset-0 z-10 flex items-center justify-center transition-all duration-500 scale-100 opacity-100">
           <div class="relative flex items-center justify-center">
-            <div dir="ltr" class="pointer-events-none absolute bottom-[62%] left-1/2 -translate-x-1/2 select-none ps-[0.16em] font-mono text-[68px] xs:text-[84px] leading-none font-black tracking-[0.16em] text-white/95 drop-shadow-[0_18px_42px_rgba(0,0,0,0.7)] sm:text-[124px] lg:text-[148px]">
-              ESE
+            <div dir="ltr"<?php if ($isLedEse) : ?> data-hero-ese-led="true" role="img" aria-label="ESE"<?php endif; ?> class="pointer-events-none absolute bottom-[62%] left-1/2 -translate-x-1/2 select-none ps-[0.16em] font-mono text-[68px] xs:text-[84px] leading-none font-black tracking-[0.16em] text-white/95 drop-shadow-[0_18px_42px_rgba(0,0,0,0.7)] sm:text-[124px] lg:text-[148px]<?php echo $isLedEse ? ' ese-hero-ese--led' : ''; ?>">
+              <?php if ($isLedEse) : ?>
+                <span class="ese-hero-ese__fallback">ESE</span>
+                <canvas class="ese-hero-ese__canvas" aria-hidden="true"></canvas>
+              <?php else : ?>
+                ESE
+              <?php endif; ?>
             </div>
-            <button type="button" data-home1-play-trigger="true" aria-label="<?php esc_attr_e('پخش کامل تیزر ویدیویی شرکت در همین بخش', 'erfansanat'); ?>" class="group relative z-10 flex h-24 w-24 items-center justify-center rounded-full border border-white/45 bg-slate-950/60 text-white shadow-[0_16px_45px_rgba(0,0,0,0.55),0_0_50px_rgba(16,185,129,0.45)] backdrop-blur-xl transition-transform duration-300 hover:scale-105 sm:h-28 sm:w-28 cursor-pointer<?php echo $resolvedHeroVideo === '' ? ' hidden' : ''; ?>">
-              <svg viewBox="0 0 100 100" class="pointer-events-none absolute inset-0 m-auto h-[calc(100%-12px)] w-[calc(100%-12px)] animate-[spin_36s_linear_infinite]">
-                <defs><path id="eseCircleTextPath" d="M 50, 50 m -37, 0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0"></path></defs>
-                <text class="fill-white/95 font-mono text-[8.2px] font-bold tracking-[2.1px] uppercase"><textPath href="#eseCircleTextPath" startOffset="0%">ERFAN SANAT ESFAHAN • PLAY VIDEO •</textPath></text>
-              </svg>
-              <span class="grid h-11 w-11 place-items-center rounded-full border border-white/45 bg-emerald-500 text-slate-950 shadow-[0_0_25px_rgba(16,185,129,0.75)] transition-transform duration-300 group-hover:scale-110 sm:h-12 sm:w-12">
+            <button type="button" data-home1-play-trigger="true" aria-label="<?php esc_attr_e('پخش کامل تیزر ویدیویی شرکت در همین بخش', 'erfansanat'); ?>" class="group relative z-10 flex h-24 w-24 items-center justify-center rounded-full border border-white/45 bg-slate-950/60 text-white shadow-[0_16px_45px_rgba(0,0,0,0.55),0_0_50px_rgba(16,185,129,0.45)] backdrop-blur-xl transition-transform duration-300 hover:scale-105 sm:h-28 sm:w-28 cursor-pointer<?php echo $isLiquidHero ? ' ese-hero-play--liquid' : ''; ?><?php echo $resolvedHeroVideo === '' ? ' hidden' : ''; ?>">
+              <?php if ($isLiquidHero) : ?>
+                <span class="ese-hero-play-ripple" aria-hidden="true"></span>
+                <span class="ese-hero-play-ripple ese-hero-play-ripple--d2" aria-hidden="true"></span>
+                <span class="ese-hero-play-ripple ese-hero-play-ripple--d3" aria-hidden="true"></span>
+              <?php else : ?>
+                <svg viewBox="0 0 100 100" class="pointer-events-none absolute inset-0 m-auto h-[calc(100%-12px)] w-[calc(100%-12px)] animate-[spin_36s_linear_infinite]">
+                  <defs><path id="eseCircleTextPath" d="M 50, 50 m -37, 0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0"></path></defs>
+                  <text class="fill-white/95 font-mono text-[8.2px] font-bold tracking-[2.1px] uppercase"><textPath href="#eseCircleTextPath" startOffset="0%">ERFAN SANAT ESFAHAN • PLAY VIDEO •</textPath></text>
+                </svg>
+              <?php endif; ?>
+              <span class="grid h-11 w-11 place-items-center rounded-full border border-white/45 bg-emerald-500 text-slate-950 shadow-[0_0_25px_rgba(16,185,129,0.75)] transition-transform duration-300 group-hover:scale-110 sm:h-12 sm:w-12<?php echo $isLiquidHero ? ' ese-hero-play__core' : ''; ?>">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-play h-5 w-5 translate-x-[1px] fill-current" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"></path></svg>
               </span>
             </button>

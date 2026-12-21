@@ -3740,14 +3740,23 @@
         var kf = k * f;
         var kb = k * bl;
 
-        var d = [
-          "M 0 0",
-          "L 0 " + bleedTop.toFixed(2),
+        var edgeParts = [
+          "M 0 " + bleedTop.toFixed(2),
           "C " + kf.toFixed(2) + " " + bleedTop.toFixed(2) + " " + f.toFixed(2) + " " + (bleedTop + f - kf).toFixed(2) + " " + f.toFixed(2) + " " + (bleedTop + f).toFixed(2),
           "L " + f.toFixed(2) + " " + (h - bl).toFixed(2),
           "C " + f.toFixed(2) + " " + (h - bl + kb).toFixed(2) + " " + (f + bl - kb).toFixed(2) + " " + h.toFixed(2) + " " + (f + bl).toFixed(2) + " " + h.toFixed(2),
           "L " + w.toFixed(2) + " " + h.toFixed(2),
-          "C " + (w + kf).toFixed(2) + " " + h.toFixed(2) + " " + (w + f).toFixed(2) + " " + (h + f - kf).toFixed(2) + " " + (w + f).toFixed(2) + " " + hBg.toFixed(2),
+          "C " + (w + kf).toFixed(2) + " " + h.toFixed(2) + " " + (w + f).toFixed(2) + " " + (h + f - kf).toFixed(2) + " " + (w + f).toFixed(2) + " " + hBg.toFixed(2)
+        ];
+
+        var d = [
+          "M 0 0",
+          "L 0 " + bleedTop.toFixed(2),
+          edgeParts[1],
+          edgeParts[2],
+          edgeParts[3],
+          edgeParts[4],
+          edgeParts[5],
           "L " + wBg.toFixed(2) + " " + hBg.toFixed(2),
           "L " + wBg.toFixed(2) + " 0",
           "Z"
@@ -3755,6 +3764,18 @@
 
         glassBg.style.clipPath = 'path("' + d + '")';
         glassBg.classList.add("is-vector-clipped");
+
+        var liquidSvg = glassNotch.querySelector(".ese-hero-liquid-svg");
+        if (liquidSvg) {
+          var edgeD = edgeParts.join(" ");
+          liquidSvg.setAttribute("viewBox", "0 0 " + wBg.toFixed(2) + " " + hBg.toFixed(2));
+          liquidSvg.setAttribute("width", wBg.toFixed(2));
+          liquidSvg.setAttribute("height", hBg.toFixed(2));
+          var liquidPaths = liquidSvg.querySelectorAll('[data-hero-liquid-edge="true"]');
+          for (var lp = 0; lp < liquidPaths.length; lp++) {
+            liquidPaths[lp].setAttribute("d", edgeD);
+          }
+        }
       }
 
       var glassResizeRaf = 0;
@@ -3773,6 +3794,621 @@
       window.addEventListener("resize", scheduleGlassClip, { passive: true });
       if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(scheduleGlassClip).catch(function () {});
+      }
+    })();
+
+    var onH1LedVisibilityChange = null;
+
+    (function initHeroEseLedMatrix() {
+      var ledRoot = document.querySelector('[data-hero-ese-led="true"]');
+      var canvas = ledRoot ? ledRoot.querySelector(".ese-hero-ese__canvas") : null;
+      if (!ledRoot || !canvas || typeof canvas.getContext !== "function") {
+        return;
+      }
+      var ctx = canvas.getContext("2d");
+      if (!ctx) {
+        return;
+      }
+
+      var GRID_COLS = 33;
+      var GRID_ROWS = 14;
+      var PAD = 14;
+      var MODE_COUNT = 9;
+      var MODE_MS = 3200;
+      var BLEND_MS = 350;
+
+      var E_MAP = [
+        "#########",
+        "#########",
+        "##.......",
+        "##.......",
+        "##.......",
+        "##.......",
+        "#######..",
+        "#######..",
+        "##.......",
+        "##.......",
+        "##.......",
+        "##.......",
+        "#########",
+        "#########"
+      ];
+
+      var S_MAP = [
+        ".#######.",
+        "#########",
+        "##.....##",
+        "##.......",
+        "##.......",
+        "###......",
+        ".######..",
+        "..######.",
+        "......###",
+        ".......##",
+        ".......##",
+        "##.....##",
+        "#########",
+        ".#######."
+      ];
+
+      function sortStrokeOrder(list, isS) {
+        var out = [];
+        function pushFiltered(pred, cmp) {
+          var part = [];
+          for (var i = 0; i < list.length; i++) {
+            if (pred(list[i])) part.push(list[i]);
+          }
+          part.sort(cmp);
+          for (var j = 0; j < part.length; j++) out.push(part[j]);
+        }
+
+        if (!isS) {
+          pushFiltered(
+            function (p) { return p.ly <= 1 && p.lx >= 2; },
+            function (a, b) { return (b.lx - a.lx) || (a.ly - b.ly); }
+          );
+          pushFiltered(
+            function (p) { return p.ly <= 5 && p.lx <= 1; },
+            function (a, b) { return (a.ly - b.ly) || (a.lx - b.lx); }
+          );
+          pushFiltered(
+            function (p) { return p.ly === 6 && p.lx >= 2; },
+            function (a, b) { return a.lx - b.lx; }
+          );
+          pushFiltered(
+            function (p) { return p.ly === 7 && p.lx >= 2; },
+            function (a, b) { return b.lx - a.lx; }
+          );
+          pushFiltered(
+            function (p) { return p.ly >= 6 && p.lx <= 1; },
+            function (a, b) { return (a.ly - b.ly) || (a.lx - b.lx); }
+          );
+          pushFiltered(
+            function (p) { return p.ly >= 12 && p.lx >= 2; },
+            function (a, b) { return (a.lx - b.lx) || (a.ly - b.ly); }
+          );
+        } else {
+          pushFiltered(
+            function (p) { return p.ly === 2 && p.lx >= 7; },
+            function (a, b) { return b.lx - a.lx; }
+          );
+          pushFiltered(
+            function (p) { return p.ly <= 1; },
+            function (a, b) { return (b.lx - a.lx) || (a.ly - b.ly); }
+          );
+          pushFiltered(
+            function (p) { return p.ly >= 2 && p.ly <= 5 && p.lx < 7; },
+            function (a, b) { return (a.ly - b.ly) || (a.lx - b.lx); }
+          );
+          pushFiltered(
+            function (p) { return p.ly === 6 || p.ly === 7; },
+            function (a, b) { return (a.lx - b.lx) || (a.ly - b.ly); }
+          );
+          pushFiltered(
+            function (p) { return p.ly >= 8 && p.ly <= 11 && p.lx >= 5; },
+            function (a, b) { return (a.ly - b.ly) || (b.lx - a.lx); }
+          );
+          pushFiltered(
+            function (p) { return p.ly >= 12; },
+            function (a, b) { return (b.lx - a.lx) || (b.ly - a.ly); }
+          );
+          pushFiltered(
+            function (p) { return p.ly === 11 && p.lx <= 1; },
+            function (a, b) { return b.lx - a.lx; }
+          );
+        }
+        return out;
+      }
+
+      var pixels = [];
+      var letterConfigs = [
+        { map: E_MAP, xOff: 0, isS: false },
+        { map: S_MAP, xOff: 12, isS: true },
+        { map: E_MAP, xOff: 24, isS: false }
+      ];
+      var maxDist = Math.hypot(16, 6.5);
+      var chainIdx = 0;
+
+      for (var lc = 0; lc < letterConfigs.length; lc++) {
+        var cfg = letterConfigs[lc];
+        var rawLetter = [];
+        for (var ry = 0; ry < cfg.map.length; ry++) {
+          var rowStr = cfg.map[ry];
+          for (var rx = 0; rx < rowStr.length; rx++) {
+            if (rowStr.charAt(rx) !== "#") continue;
+            var gx = cfg.xOff + rx;
+            var gy = ry;
+            rawLetter.push({
+              letter: lc,
+              lx: rx,
+              ly: ry,
+              gx: gx,
+              gy: gy,
+              nx: gx / (GRID_COLS - 1),
+              ny: gy / (GRID_ROWS - 1),
+              dist: Math.hypot(gx - 16, gy - 6.5) / maxDist,
+              letterSeq: 0,
+              letterTotal: 0,
+              chainSeq: 0,
+              seed: ((gx * 73 + gy * 151 + 19) % 97) / 97,
+              px: 0,
+              py: 0
+            });
+          }
+        }
+        var ordered = sortStrokeOrder(rawLetter, cfg.isS);
+        var lTotal = ordered.length;
+        for (var oi = 0; oi < lTotal; oi++) {
+          ordered[oi].letterSeq = oi;
+          ordered[oi].letterTotal = lTotal;
+          ordered[oi].chainSeq = chainIdx++;
+          pixels.push(ordered[oi]);
+        }
+      }
+
+      var totalPixels = pixels.length;
+
+      function clamp01(v) {
+        return v < 0 ? 0 : (v > 1 ? 1 : v);
+      }
+
+      function hslToRgb(h, s, l) {
+        h = ((h % 1) + 1) % 1;
+        var q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+        var p = 2 * l - q;
+        function hue2rgb(t) {
+          if (t < 0) t += 1;
+          if (t > 1) t -= 1;
+          if (t < 1 / 6) return p + (q - p) * 6 * t;
+          if (t < 1 / 2) return q;
+          if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+          return p;
+        }
+        return [
+          Math.round(hue2rgb(h + 1 / 3) * 255),
+          Math.round(hue2rgb(h) * 255),
+          Math.round(hue2rgb(h - 1 / 3) * 255)
+        ];
+      }
+
+      function evalMode(mode, p, u, out) {
+        var r = 16, g = 185, b = 129, a = 0;
+        var i;
+
+        if (mode === 0) {
+          // Horizontal bi-directional emerald wave scan
+          var scanPos = u < 0.5 ? (u * 2) : (2 - u * 2);
+          var dScan = Math.abs(p.nx - scanPos);
+          var core = Math.exp(-(dScan * dScan) / 0.011);
+          a = core > 0.08 ? core : 0;
+          r = Math.round(16 + 151 * core);
+          g = Math.round(185 + 65 * core);
+          b = Math.round(129 + 91 * core);
+        } else if (mode === 1) {
+          // Wiring-path dual comet chase (emerald + cyan)
+          var lt = p.letterTotal || 66;
+          var head1 = ((u * 2.2 * lt) + p.letter * 11) % lt;
+          var head2 = (head1 + lt * 0.5) % lt;
+          var dist1 = (head1 - p.letterSeq + lt) % lt;
+          var dist2 = (head2 - p.letterSeq + lt) % lt;
+          var a1 = dist1 < 12 ? Math.pow(1 - dist1 / 12, 1.45) : 0;
+          var a2 = dist2 < 12 ? Math.pow(1 - dist2 / 12, 1.45) : 0;
+          if (a1 >= a2) {
+            a = a1;
+            r = Math.round(16 + 140 * a1);
+            g = Math.round(185 + 65 * a1);
+            b = Math.round(129 + 80 * a1);
+          } else {
+            a = a2;
+            r = Math.round(34 + 145 * a2);
+            g = Math.round(211 + 40 * a2);
+            b = Math.round(238 + 17 * a2);
+          }
+        } else if (mode === 2) {
+          // Sequential letter step-on & double architectural strobe
+          if (u < 0.22) {
+            if (p.letter === 0) { r = 16; g = 185; b = 129; a = 1; }
+          } else if (u < 0.44) {
+            if (p.letter === 0) { r = 16; g = 185; b = 129; a = 1; }
+            else if (p.letter === 1) { r = 34; g = 211; b = 238; a = 1; }
+          } else if (u < 0.66) {
+            if (p.letter === 0) { r = 16; g = 185; b = 129; a = 1; }
+            else if (p.letter === 1) { r = 34; g = 211; b = 238; a = 1; }
+            else { r = 251; g = 191; b = 36; a = 1; }
+          } else {
+            var sp = (u - 0.66) / 0.34;
+            var flashOn = (sp < 0.18) || (sp >= 0.34 && sp < 0.52) || (sp >= 0.68 && sp < 0.92);
+            if (flashOn) {
+              if (p.letter === 0) { r = 52; g = 211; b = 153; a = 1; }
+              else if (p.letter === 1) { r = 103; g = 232; b = 249; a = 1; }
+              else { r = 253; g = 224; b = 71; a = 1; }
+            }
+          }
+        } else if (mode === 3) {
+          // Full-color RGB diagonal spectrum
+          var hue = p.nx * 0.75 + p.ny * 0.45 - u * 2.0;
+          var rgb = hslToRgb(hue, 0.95, 0.56);
+          r = rgb[0];
+          g = rgb[1];
+          b = rgb[2];
+          a = 0.78 + 0.22 * Math.sin((p.nx * 6 - u * Math.PI * 4));
+        } else if (mode === 4) {
+          // Vertical digital meteor rain
+          var colSeed = ((p.gx * 37 + 13) % 29) / 29;
+          var speed = 1.4 + colSeed * 0.9;
+          var cycle = GRID_ROWS + 7;
+          var headY = ((u * speed * cycle) + colSeed * cycle) % cycle;
+          var dy = headY - p.gy;
+          if (dy >= 0 && dy < 5.5) {
+            a = Math.pow(1 - dy / 5.5, 1.35);
+            if (dy < 0.9) {
+              r = 224; g = 255; b = 244;
+            } else {
+              r = colSeed > 0.55 ? 34 : 16;
+              g = colSeed > 0.55 ? 211 : 220;
+              b = colSeed > 0.55 ? 238 : 155;
+            }
+          }
+        } else if (mode === 5) {
+          // Radial center shockwave rings (emerald & warm gold)
+          var wavePhase = p.dist * 3.1 - u * 3.6;
+          var ring = Math.sin(wavePhase * Math.PI * 2);
+          if (ring > 0.12) {
+            a = Math.pow((ring - 0.12) / 0.88, 1.15);
+            var isGold = (Math.floor(wavePhase) & 1) === 0;
+            if (isGold) {
+              r = 251; g = 191; b = 36;
+            } else {
+              r = 52; g = 211; b = 153;
+            }
+          }
+        } else if (mode === 6) {
+          // Column equalizer bars
+          var phase = u * Math.PI * 2;
+          var hNorm = clamp01(
+            0.48 +
+            0.27 * Math.sin(phase * 3 + p.gx * 0.52) +
+            0.21 * Math.cos(phase * 2 - p.gx * 0.34)
+          );
+          var litRows = Math.max(1, Math.round(hNorm * GRID_ROWS));
+          var rowFromBottom = (GRID_ROWS - 1) - p.gy;
+          if (rowFromBottom < litRows) {
+            var level = p.ny;
+            if (rowFromBottom === litRows - 1) {
+              r = 254; g = 240; b = 138; a = 1;
+            } else if (level < 0.35) {
+              r = 245; g = 158; b = 11; a = 0.96;
+            } else if (level < 0.68) {
+              r = 34; g = 211; b = 238; a = 0.94;
+            } else {
+              r = 16; g = 185; b = 129; a = 0.92;
+            }
+          }
+        } else if (mode === 7) {
+          // Starlight sparkle & diamond twinkle
+          var twinkle = Math.sin((u * Math.PI * 2 * (3 + Math.floor(p.seed * 4))) + p.seed * Math.PI * 10);
+          var spark = twinkle > 0.72 ? Math.pow((twinkle - 0.72) / 0.28, 1.8) : 0;
+          if (spark > 0.01) {
+            a = 0.25 + spark * 0.75;
+            if (p.seed > 0.5) {
+              r = Math.round(110 + 145 * spark);
+              g = Math.round(231 + 24 * spark);
+              b = Math.round(240 + 15 * spark);
+            } else {
+              r = Math.round(167 + 88 * spark);
+              g = Math.round(243 + 12 * spark);
+              b = Math.round(208 + 47 * spark);
+            }
+          } else {
+            r = 16; g = 185; b = 129; a = 0.16;
+          }
+        } else {
+          // Mode 8: Serpentine chain fill & emerald-gold breathe
+          if (u < 0.58) {
+            var fillPos = (u / 0.58) * totalPixels;
+            if (p.chainSeq <= fillPos) {
+              var sparkDist = fillPos - p.chainSeq;
+              if (sparkDist < 4) {
+                var hot = 1 - sparkDist / 4;
+                r = Math.round(52 + 203 * hot);
+                g = Math.round(211 + 44 * hot);
+                b = Math.round(153 + 102 * hot);
+                a = 1;
+              } else {
+                r = 16; g = 185; b = 129; a = 0.88;
+              }
+            }
+          } else {
+            var bu = (u - 0.58) / 0.42;
+            var mix = 0.5 + 0.5 * Math.sin(bu * Math.PI * 2);
+            r = Math.round(52 + (251 - 52) * mix);
+            g = Math.round(211 + (191 - 211) * mix);
+            b = Math.round(153 + (36 - 153) * mix);
+            a = 0.82 + 0.18 * mix;
+          }
+        }
+
+        out[0] = r;
+        out[1] = g;
+        out[2] = b;
+        out[3] = a;
+      }
+
+      var housingCanvas = document.createElement("canvas");
+      var housingCtx = housingCanvas.getContext("2d");
+      var canvasCssW = 0;
+      var canvasCssH = 0;
+      var dpr = 1;
+      var ledR = 4;
+      var ready = false;
+      var activeModeAttr = "";
+      var rafId = 0;
+      var isInView = true;
+      var startTs = 0;
+      var pausedAccum = 0;
+      var pausedAt = 0;
+      var sampleA = [0, 0, 0, 0];
+      var sampleB = [0, 0, 0, 0];
+
+      function layoutCanvas() {
+        ledRoot.classList.add("is-led-ready");
+        var rect = ledRoot.getBoundingClientRect();
+        var boxW = rect.width;
+        var boxH = rect.height;
+        if (!isFinite(boxW) || !isFinite(boxH) || boxW < 40 || boxH < 20) {
+          return false;
+        }
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvasCssW = boxW + PAD * 2;
+        canvasCssH = boxH + PAD * 2;
+
+        var nextCanvasW = Math.round(canvasCssW * dpr);
+        var nextCanvasH = Math.round(canvasCssH * dpr);
+        if (ready && canvas.width === nextCanvasW && canvas.height === nextCanvasH) {
+          return true;
+        }
+
+        canvas.width = nextCanvasW;
+        canvas.height = nextCanvasH;
+        housingCanvas.width = nextCanvasW;
+        housingCanvas.height = nextCanvasH;
+
+        var pitch = Math.min(boxW / GRID_COLS, boxH / GRID_ROWS);
+        ledR = Math.max(1.5, pitch * 0.42);
+        var gridW = GRID_COLS * pitch;
+        var gridH = GRID_ROWS * pitch;
+        var offX = PAD + (boxW - gridW) * 0.5 + pitch * 0.5;
+        var offY = PAD + (boxH - gridH) * 0.5 + pitch * 0.5;
+
+        for (var i = 0; i < totalPixels; i++) {
+          pixels[i].px = offX + pixels[i].gx * pitch;
+          pixels[i].py = offY + pixels[i].gy * pitch;
+        }
+
+        if (housingCtx) {
+          housingCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          housingCtx.clearRect(0, 0, canvasCssW, canvasCssH);
+          var rimWidth = Math.max(0.75, ledR * 0.14);
+
+          for (var hi = 0; hi < totalPixels; hi++) {
+            var hp = pixels[hi];
+            housingCtx.beginPath();
+            housingCtx.arc(hp.px, hp.py, ledR * 1.18, 0, Math.PI * 2);
+            housingCtx.fillStyle = "rgba(2, 6, 23, 0.46)";
+            housingCtx.fill();
+
+            housingCtx.beginPath();
+            housingCtx.arc(hp.px, hp.py, ledR * 0.82, 0, Math.PI * 2);
+            housingCtx.fillStyle = "rgba(15, 23, 42, 0.88)";
+            housingCtx.fill();
+            housingCtx.lineWidth = rimWidth;
+            housingCtx.strokeStyle = "rgba(255, 255, 255, 0.24)";
+            housingCtx.stroke();
+
+            housingCtx.beginPath();
+            housingCtx.arc(hp.px, hp.py, ledR * 0.25, 0, Math.PI * 2);
+            housingCtx.fillStyle = "rgba(148, 163, 184, 0.28)";
+            housingCtx.fill();
+          }
+        }
+        ready = true;
+        return true;
+      }
+
+      function renderPixels(elapsedMs, isStatic) {
+        if (!ready && !layoutCanvas()) return;
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(housingCanvas, 0, 0);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        var totalCycle = MODE_COUNT * MODE_MS;
+        var cycleMs = ((elapsedMs % totalCycle) + totalCycle) % totalCycle;
+        var modeIdx = Math.floor(cycleMs / MODE_MS);
+        var modeLocalMs = cycleMs - modeIdx * MODE_MS;
+        var u = modeLocalMs / MODE_MS;
+        var blendStart = MODE_MS - BLEND_MS;
+        var blendT = (!isStatic && modeLocalMs >= blendStart) ? ((modeLocalMs - blendStart) / BLEND_MS) : 0;
+        var nextMode = (modeIdx + 1) % MODE_COUNT;
+
+        var modeTag = isStatic ? "static" : String(modeIdx);
+        if (activeModeAttr !== modeTag) {
+          activeModeAttr = modeTag;
+          ledRoot.setAttribute("data-ese-led-mode", modeTag);
+        }
+
+        var rs = new Array(totalPixels);
+        var gs = new Array(totalPixels);
+        var bs = new Array(totalPixels);
+        var as = new Array(totalPixels);
+
+        for (var i = 0; i < totalPixels; i++) {
+          var p = pixels[i];
+          if (isStatic) {
+            rs[i] = 110;
+            gs[i] = 231;
+            bs[i] = 183;
+            as[i] = 0.9;
+          } else {
+            evalMode(modeIdx, p, u, sampleA);
+            if (blendT > 0) {
+              evalMode(nextMode, p, blendT * (BLEND_MS / MODE_MS), sampleB);
+              rs[i] = Math.round(sampleA[0] + (sampleB[0] - sampleA[0]) * blendT);
+              gs[i] = Math.round(sampleA[1] + (sampleB[1] - sampleA[1]) * blendT);
+              bs[i] = Math.round(sampleA[2] + (sampleB[2] - sampleA[2]) * blendT);
+              as[i] = sampleA[3] + (sampleB[3] - sampleA[3]) * blendT;
+            } else {
+              rs[i] = sampleA[0];
+              gs[i] = sampleA[1];
+              bs[i] = sampleA[2];
+              as[i] = sampleA[3];
+            }
+          }
+        }
+
+        // Pass 1: optical bloom (additive)
+        ctx.globalCompositeOperation = "lighter";
+        for (var bIdx = 0; bIdx < totalPixels; bIdx++) {
+          var ba = as[bIdx];
+          if (ba <= 0.04) continue;
+          var bp = pixels[bIdx];
+          var rgbStr = rs[bIdx] + "," + gs[bIdx] + "," + bs[bIdx] + ",";
+          ctx.beginPath();
+          ctx.arc(bp.px, bp.py, ledR * 1.95, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(" + rgbStr + (ba * 0.25).toFixed(3) + ")";
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(bp.px, bp.py, ledR * 1.22, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(" + rgbStr + (ba * 0.38).toFixed(3) + ")";
+          ctx.fill();
+        }
+
+        // Pass 2: polycarbonate lit dome + hot white diode core
+        ctx.globalCompositeOperation = "source-over";
+        for (var dIdx = 0; dIdx < totalPixels; dIdx++) {
+          var da = as[dIdx];
+          if (da <= 0.04) continue;
+          var dp = pixels[dIdx];
+          ctx.beginPath();
+          ctx.arc(dp.px, dp.py, ledR * 0.72, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(" + rs[dIdx] + "," + gs[dIdx] + "," + bs[dIdx] + "," + Math.min(1, 0.32 + da * 0.68).toFixed(3) + ")";
+          ctx.fill();
+
+          if (da > 0.42) {
+            ctx.beginPath();
+            ctx.arc(dp.px, dp.py, ledR * 0.32, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(255,255,255," + Math.min(0.96, (da - 0.42) * 1.6).toFixed(3) + ")";
+            ctx.fill();
+          }
+        }
+      }
+
+      function shouldAnimate() {
+        return !isH1ReducedMotion() && !document.hidden && !h1IsFullVideo && isInView;
+      }
+
+      function tick(now) {
+        rafId = 0;
+        if (!shouldAnimate()) {
+          if (!pausedAt) pausedAt = now;
+          return;
+        }
+        if (!startTs) {
+          startTs = now;
+        } else if (pausedAt) {
+          pausedAccum += (now - pausedAt);
+          pausedAt = 0;
+        }
+        renderPixels(now - startTs - pausedAccum, false);
+        rafId = window.requestAnimationFrame(tick);
+      }
+
+      function syncRunState() {
+        if (isH1ReducedMotion()) {
+          if (rafId) {
+            window.cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+          renderPixels(0, true);
+          return;
+        }
+        if (shouldAnimate()) {
+          if (!rafId) {
+            rafId = window.requestAnimationFrame(tick);
+          }
+        } else if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+          if (!pausedAt) {
+            pausedAt = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+          }
+        }
+      }
+
+      onH1LedVisibilityChange = syncRunState;
+
+      layoutCanvas();
+      if (isH1ReducedMotion()) {
+        renderPixels(0, true);
+      } else {
+        renderPixels(0, false);
+        syncRunState();
+      }
+
+      var resizeRaf = 0;
+      function scheduleResize() {
+        if (resizeRaf) return;
+        resizeRaf = window.requestAnimationFrame(function () {
+          resizeRaf = 0;
+          var prevW = canvas.width;
+          var prevH = canvas.height;
+          layoutCanvas();
+          if (isH1ReducedMotion()) {
+            renderPixels(0, true);
+          } else if (!rafId || canvas.width !== prevW || canvas.height !== prevH) {
+            var nowTs = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+            renderPixels(startTs ? (nowTs - startTs - pausedAccum) : 0, false);
+          }
+        });
+      }
+
+      if (window.ResizeObserver) {
+        var ledRo = new ResizeObserver(scheduleResize);
+        ledRo.observe(ledRoot);
+      }
+      window.addEventListener("resize", scheduleResize, { passive: true });
+      document.addEventListener("visibilitychange", syncRunState);
+
+      var homeSection = document.getElementById("home");
+      if (window.IntersectionObserver && homeSection) {
+        var ledIo = new IntersectionObserver(function (entries) {
+          if (entries && entries[0]) {
+            isInView = Boolean(entries[0].isIntersecting);
+            syncRunState();
+          }
+        }, { threshold: 0.05 });
+        ledIo.observe(homeSection);
       }
     })();
 
@@ -4045,6 +4681,9 @@
       var h1Frame = document.querySelector('[data-home1-hero-frame="true"]');
       if (h1Frame) {
         h1Frame.classList.toggle("is-full-video", Boolean(h1IsFullVideo));
+      }
+      if (typeof onH1LedVisibilityChange === "function") {
+        onH1LedVisibilityChange();
       }
       var showVid = Boolean(h1ActiveVideoUrl) && Boolean(h1IsFullVideo);
       if (h1Video) {

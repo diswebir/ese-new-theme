@@ -4,7 +4,7 @@ Tags: rtl-language-support, custom-colors, custom-menu, featured-images, threade
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 2.10.1
+Stable tag: 2.11.0
 License: GNU General Public License v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,11 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 پوسته از هندلر اختصاصی AJAX (CartHandler) همراه با فیلتر woocommerce_add_to_cart_fragments استفاده می‌کند تا تغییرات سبد خرید، مودال و نشان‌ها را بدون نیاز به رفرش صفحه به‌روزرسانی کند.
 
 == Changelog ==
+
+= 2.11.0 =
+* افزودن انتخابگر سبک ظاهری هیرو (`hero_style`) در تنظیمات قالب شامل طرح کلاسیک و طرح شیشه مایع (`liquid_glass`) با نوتچ S-Curve دنباله‌دار نور، دکمه پخش موجی و پس‌زمینه کپسولی تیره و خوانا برای زیرعنوان نوتچ (`OptionsSchema.php`, `section-hero.php`, `theme-components.css`, `main.js`).
+* پیاده‌سازی نمایشگر ماتریس نقطه‌ای LED واقعی برای کلمه `ESE` وسط هیرو (`hero_ese_style`) با ۱۹۸ پیکسل پوینت‌لایت پلی‌کربنات روی `<canvas>`، هاله نوری و ۹ سبک انیمیشنی ترتیبی کنترلر نورپردازی شهری، همراه با رفع فریم خالی هنگام تغییر اندازه صفحه و پشتیبانی از `prefers-reduced-motion` (`section-hero.php`, `theme-components.css`, `main.js`).
+* مخفی‌سازی خودکار تک‌تک بخش‌های نوتچ هیرو (`hero_kicker`، `hero_title_l1`، `hero_title_l2`) و کل نوتچ S-Curve در صورت خالی بودن محتوا با حفظ `<h1 class="sr-only">` جایگزین سئو و اصلاح حاشیه‌های همسایه (`section-hero.php`, `theme-components.css`).
 
 = 2.10.1 =
 * رفع هلال سفید گوشه بالا-راست کادر شیشه‌ای هیروی صفحه اصلی با صفر کردن `border-top-right-radius` روی لایه پس‌زمینه و اتمسفر هیرو در حالت غیرفول‌اسکرین (`theme-components.css`).

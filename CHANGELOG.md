@@ -2,6 +2,12 @@
 
 تمامی تغییرات مهم و نسخه‌های منتشرشده قالب اختصاصی `ese-new-theme` در این فایل مستند می‌شوند.
 
+## [2.11.0] - 2026-12-21 (سبک شیشه مایع هیرو، ماتریس نقطه‌ای LED نه‌حالته کلمه ESE و مخفی‌سازی خودکار اجزای خالی نوتچ)
+
+- **انتخابگر سبک هیرو و پس‌زمینه خوانای زیرعنوان نوتچ (`inc/Admin/OptionsSchema.php`, `template-parts/home/section-hero.php`, `assets/css/theme-components.css`, `assets/js/main.js`):** افزودن دو فیلد انتخابی `hero_style` (`classic` / `liquid_glass`) و `hero_ese_style` (`led_matrix` / `classic`) در تنظیمات هیرو؛ افزودن طرح شیشه مایع با دنباله‌دار نور همگام روی لبه S-Curve، دکمه پخش موجی و پس‌زمینه کپسولی تیره و خوانا (`rgba(2, 6, 23, 0.48)`) برای نوار زیرعنوان (`ese-hero-glass-pill`) همراه با بازسازی فایل‌های مینیفای‌شده.
+- **نمایشگر ماتریس نقطه‌ای LED واقعی کلمه `ESE` با ۹ سبک انیمیشنی ترتیبی (`template-parts/home/section-hero.php`, `assets/css/theme-components.css`, `assets/js/main.js`):** پیاده‌سازی موتور `<canvas>` شامل ۱۹۸ پیکسل پوینت‌لایت پلی‌کربنات (۶۶ پیکسل برای هر حرف) با قاب‌های خاموش و هاله نوری واقعی، ۹ افکت انیمیشنی پیوسته (اسکن موجی افقی، دنباله‌دار دوگانه روی مسیر سیم‌کشی، روشن‌شدن مرحله‌ای و استروب، طیف فول‌کالر RGB مورب، باران شهابی دیجیتال، حلقه‌های موج شوک، اکولایزر ستونی، درخشش ستاره‌ای و پرشدن زنجیره‌ای/تنفس زمردی-طلایی)، مدیریت توقف خودکار خارج از دید/ویدیوی تمام‌صفحه/`prefers-reduced-motion` و رفع فریم خالی هنگام تغییر اندازه ویوپورت.
+- **مخفی‌سازی خودکار اجزای خالی نوتچ هیرو و حفظ سئو (`template-parts/home/section-hero.php`, `assets/css/theme-components.css`, `tests/HeroVisualStyleVariantsTest.php`, `tests/StorefrontCssSplitTest.php`):** حذف خودکار `hero_kicker`، `hero_title_l1` و `hero_title_l2` هنگام خالی یا فاصله بودن مقدارشان و مخفی‌سازی کامل نوتچ S-Curve وقتی هر سه خالی باشند همراه با افزودن `<h1 class="sr-only">` جایگزین سئو و پوشش کامل تست‌های رگرسیون (`HVS-01` تا `HVS-11` و همگام‌سازی `StorefrontCssSplitTest.php`).
+
 ## [2.10.1] - 2026-12-21 (رفع باگ گوشه سفید کادر شیشه‌ای هیرو و پخش کلیک‌محور ویدیوی تیزر با بازگشت نرم کاور)
 
 - **رفع هلال سفید گوشه بالا-راست کادر شیشه‌ای هیرو (`assets/css/theme-components.css`, `assets/css/theme-components.min.css`, `tests/CornerNotchGeometryTest.php`, `tests/StorefrontCssSplitTest.php`):** جایگزینی `border-top-right-radius` اضافه روی لایه پس‌زمینه و اتمسفر هیرو (`calc(2.25rem + 5px)` و `3.75rem`) با `border-top-right-radius: 0 !important` تا برش گوشه دقیقاً توسط `clip-path` اصلی انجام شود، بازسازی CSS فشرده و افزودن تست رگرسیون `CNG-06`.

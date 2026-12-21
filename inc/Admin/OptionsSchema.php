@@ -1448,6 +1448,28 @@ class OptionsSchema {
                     [
                         'title' => self::t('۱. محتوای سکشن هیرو (Hero)'),
                         'fields' => [
+                            'hero_style'      => [
+                                'type'    => 'select',
+                                'label'   => self::t('سبک ظاهری هیرو و نوتچ S-Curve'),
+                                'desc'    => self::t('انتخاب میان طرح فعلی (نوتچ شیشه‌ای روشن و دکمه چرخان) یا طرح شیشه مایع (Liquid Glass) با دنباله‌دار نور و دکمه موجی.'),
+                                'default' => 'classic',
+                                'width'   => 'half',
+                                'choices' => [
+                                    'classic'      => self::t('طرح فعلی: نوتچ شیشه‌ای روشن و دکمه چرخان (کلاسیک)'),
+                                    'liquid_glass' => self::t('طرح شیشه مایع + دنباله‌دار نور و دکمه موجی (طرح ۱)'),
+                                ],
+                            ],
+                            'hero_ese_style'  => [
+                                'type'    => 'select',
+                                'label'   => self::t('استایل تایپوگرافی ESE وسط هیرو'),
+                                'desc'    => self::t('ظاهر کلمه ESE در مرکز قاب ویدیو؛ حالت پیش‌فرض ماتریس نقطه‌ای LED (پوینت‌لایت نورانی) است.'),
+                                'default' => 'led_matrix',
+                                'width'   => 'half',
+                                'choices' => [
+                                    'led_matrix' => self::t('ماتریس نقطه‌ای LED نورانی (پوینت‌لایت — طرح ۲)'),
+                                    'classic'    => self::t('تایپوگرافی سفید ساده (کلاسیک)'),
+                                ],
+                            ],
                             'hero_kicker'     => ['type' => 'text', 'label' => self::t('برچسب بالای تیتر (نوتچ گوشه هیرو)'), 'default' => 'شرکت دانش‌بنیان', 'width' => 'half'],
                             'hero_title_l1'   => ['type' => 'text', 'label' => self::t('تیتر اول نوتچ (نام برند)'), 'default' => 'عرفان صنعت اصفهان', 'width' => 'half'],
                             'hero_title_l2'   => ['type' => 'text', 'label' => self::t('تیتر دوم نوتچ (زمینه فعالیت)'), 'default' => 'تولیدکننده تجهیزات نورپردازی شهری'],

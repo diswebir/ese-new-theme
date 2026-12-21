@@ -1127,6 +1127,305 @@ body.ese-filter-modal-open {
 }
 
 /* ==========================================================================
+   Homepage Hero — Liquid Glass + Light Comet Variant (hero_style = liquid_glass)
+   & LED Point-Light Matrix ESE Typography (hero_ese_style = led_matrix)
+   ========================================================================== */
+.ese-hero-style--classic {
+    /* Marker class for default architectural glass hero */
+    isolation: isolate;
+}
+
+.ese-hero-style--liquid {
+    isolation: isolate;
+}
+
+.ese-hero-style--liquid .ese-hero-glass-notch {
+    filter: none;
+    padding: 0.95rem 1.15rem 1.05rem 1.3rem;
+}
+
+@media (min-width: 640px) {
+    .ese-hero-style--liquid .ese-hero-glass-notch {
+        padding: 1.2rem 1.5rem 1.25rem 1.65rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .ese-hero-style--liquid .ese-hero-glass-notch {
+        padding: 1.4rem 1.75rem 1.35rem 1.95rem;
+    }
+}
+
+.ese-hero-style--liquid .ese-hero-glass-notch__bg {
+    background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.22) 0%,
+        rgba(255, 255, 255, 0.08) 100%
+    );
+    backdrop-filter: blur(22px) saturate(170%);
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+}
+
+body.es-gpu-light-glass .ese-hero-style--liquid .ese-hero-glass-notch__bg {
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+
+.ese-hero-liquid-svg {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    width: calc(100% + var(--ese-f) + 2px);
+    height: calc(100% + var(--ese-f) + 2px);
+    pointer-events: none;
+    overflow: visible;
+    z-index: 2;
+}
+
+@keyframes eseHeroLiquidComet {
+    from {
+        stroke-dashoffset: 100;
+    }
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+.ese-hero-liquid-svg__rim {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.52);
+    stroke-width: 1.2;
+}
+
+.ese-hero-liquid-svg__comet-glow {
+    fill: none;
+    stroke: rgba(52, 211, 153, 0.36);
+    stroke-width: 7;
+    stroke-linecap: round;
+    stroke-dasharray: 10 90;
+    animation: eseHeroLiquidComet 6s linear infinite;
+}
+
+.ese-hero-liquid-svg__comet {
+    fill: none;
+    stroke: #a7f3d0;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 10 90;
+    animation: eseHeroLiquidComet 6s linear infinite;
+}
+
+.ese-hero-style--liquid.is-full-video .ese-hero-liquid-svg__comet-glow,
+.ese-hero-style--liquid.is-full-video .ese-hero-liquid-svg__comet {
+    animation-play-state: paused;
+}
+
+.ese-hero-style--liquid .ese-hero-glass-kicker {
+    background: rgba(16, 185, 129, 0.22);
+    border-color: rgba(110, 231, 183, 0.45);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    color: #d1fae5;
+    margin-bottom: 0.55rem;
+}
+
+.ese-hero-liquid-kicker__icon {
+    width: 0.92rem;
+    height: 0.92rem;
+    color: #34d399;
+    flex-shrink: 0;
+}
+
+.ese-hero-style--liquid .ese-hero-glass-title {
+    background: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    -webkit-text-fill-color: #ffffff;
+    color: #ffffff;
+    animation: none;
+    filter: none;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.38);
+}
+
+.ese-hero-style--liquid .ese-hero-glass-pill {
+    margin-top: 0.55rem;
+    padding: 0.34rem 0.65rem 0.34rem 0.42rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 0.78rem;
+    background: rgba(2, 6, 23, 0.48);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 6px 16px -6px rgba(2, 6, 23, 0.45);
+    gap: 0.6rem;
+}
+
+@media (min-width: 640px) {
+    .ese-hero-style--liquid .ese-hero-glass-pill {
+        padding: 0.4rem 0.78rem 0.4rem 0.5rem;
+        border-radius: 0.85rem;
+    }
+}
+
+.ese-hero-style--liquid .ese-hero-glass-pill__bar {
+    display: none;
+}
+
+.ese-hero-style--liquid .ese-hero-glass-pill__text {
+    padding-right: 0;
+    color: rgba(255, 255, 255, 0.95);
+    font-weight: 600;
+}
+
+.ese-hero-glass-kicker:last-child,
+.ese-hero-style--liquid .ese-hero-glass-kicker:last-child {
+    margin-bottom: 0;
+}
+
+.ese-hero-glass-pill:first-child,
+.ese-hero-style--liquid .ese-hero-glass-pill:first-child {
+    margin-top: 0;
+}
+
+.ese-hero-style--liquid .ese-hero-glass-pill__badge {
+    display: inline-flex;
+    background: #ffffff;
+    color: #0f172a;
+    padding: 0.22rem 0.55rem;
+    border-radius: 0.55rem;
+    font-size: 0.64rem;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+}
+
+/* Liquid Glass Play Orb + Pulsing Emerald Ripples */
+.ese-hero-play--liquid {
+    background: rgba(255, 255, 255, 0.13);
+    border: 1px solid rgba(255, 255, 255, 0.52);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+@keyframes eseHeroPlayRipple {
+    from {
+        transform: scale(1);
+        opacity: 0.85;
+    }
+    to {
+        transform: scale(1.85);
+        opacity: 0;
+    }
+}
+
+.ese-hero-play-ripple {
+    position: absolute;
+    inset: -1px;
+    border-radius: 9999px;
+    border: 1.5px solid rgba(110, 231, 183, 0.72);
+    pointer-events: none;
+    animation: eseHeroPlayRipple 2.6s ease-out infinite;
+}
+
+.ese-hero-play-ripple--d2 {
+    animation-delay: 0.85s;
+}
+
+.ese-hero-play-ripple--d3 {
+    animation-delay: 1.7s;
+}
+
+.ese-hero-play__core {
+    border: 0;
+    background: linear-gradient(135deg, #6ee7b7 0%, #10b981 100%);
+    color: #022c22;
+    box-shadow: 0 0 30px rgba(16, 185, 129, 0.82);
+}
+
+/* Center ESE LED Point-Light Matrix Typography (9-mode addressable controller) */
+.ese-hero-ese--led {
+    font-family: var(--font-sans, "Vazirmatn", sans-serif);
+    letter-spacing: 0.12em;
+    padding-inline-start: 0.12em;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    background: radial-gradient(circle, #a7f3d0 0 34%, transparent 40%) 0 0 / 5px 5px;
+    -webkit-background-clip: text;
+    background-clip: text;
+    filter: drop-shadow(0 0 14px rgba(52, 211, 153, 0.58));
+}
+
+.ese-hero-ese__fallback {
+    display: inline-block;
+}
+
+.ese-hero-ese__canvas {
+    position: absolute;
+    inset: -14px;
+    width: calc(100% + 28px);
+    height: calc(100% + 28px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 260ms ease;
+}
+
+.ese-hero-ese--led.is-led-ready {
+    width: 184px;
+    aspect-ratio: 33 / 14;
+    padding: 0;
+    background: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    filter: none;
+    animation: none;
+}
+
+.ese-hero-ese--led.is-led-ready .ese-hero-ese__fallback {
+    opacity: 0;
+    visibility: hidden;
+}
+
+.ese-hero-ese--led.is-led-ready .ese-hero-ese__canvas {
+    opacity: 1;
+}
+
+@media (min-width: 480px) {
+    .ese-hero-ese--led.is-led-ready {
+        width: 224px;
+    }
+}
+
+@media (min-width: 640px) {
+    .ese-hero-ese--led {
+        background-size: 7px 7px;
+    }
+
+    .ese-hero-ese--led.is-led-ready {
+        width: 308px;
+    }
+}
+
+@media (min-width: 1024px) {
+    .ese-hero-ese--led {
+        font-size: 164px;
+        background-size: 8px 8px;
+    }
+
+    .ese-hero-ese--led.is-led-ready {
+        width: 368px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ese-hero-liquid-svg__comet-glow,
+    .ese-hero-liquid-svg__comet,
+    .ese-hero-play-ripple {
+        animation: none;
+    }
+
+    .ese-hero-play-ripple {
+        opacity: 0.35;
+    }
+}
+
+/* ==========================================================================
    Homepage UI Polish & RTL Alignment Refinements
    ========================================================================== */
 
