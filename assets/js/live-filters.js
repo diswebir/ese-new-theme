@@ -145,6 +145,9 @@
                 gridContainer.replaceChildren(...initialGridNodes.map(n => n.cloneNode(true)));
                 gridContainer.classList.remove('hidden');
                 gridContainer.style.opacity = '1';
+                if (typeof window.esSyncUnifiedTabs === 'function') {
+                    window.esSyncUnifiedTabs(gridContainer);
+                }
             }
             if (paginationContainer) {
                 paginationContainer.replaceChildren(...initialPaginationNodes.map(n => n.cloneNode(true)));
@@ -225,8 +228,13 @@
                     const nodes = sanitizeAndParseNodes(data.data.html || '');
                     gridContainer.replaceChildren(...nodes);
                     gridContainer.classList.toggle('hidden', totalCount === 0);
-                    if (totalCount > 0 && typeof window.esObserveMotion === 'function') {
-                        window.esObserveMotion(gridContainer);
+                    if (totalCount > 0) {
+                        if (typeof window.esSyncUnifiedTabs === 'function') {
+                            window.esSyncUnifiedTabs(gridContainer);
+                        }
+                        if (typeof window.esObserveMotion === 'function') {
+                            window.esObserveMotion(gridContainer);
+                        }
                     }
                 }
 

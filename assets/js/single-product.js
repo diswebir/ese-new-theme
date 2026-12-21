@@ -104,8 +104,7 @@ document.addEventListener('DOMContentLoaded', function() {
             imgEl.src = nextSrc;
             imgEl.removeAttribute('srcset');
             imgEl.style.opacity = '1';
-            imgEl.style.transform = 'scale(1) translateX(0px)';
-            imgEl.style.filter = 'blur(0px)';
+            imgEl.style.transform = 'scale(1) translate3d(0, 0, 0)';
             void imgEl.offsetWidth;
             imgEl.style.transition = '';
             return;
@@ -129,8 +128,7 @@ document.addEventListener('DOMContentLoaded', function() {
             imgEl.src = nextSrc;
             imgEl.removeAttribute('srcset');
             imgEl.style.opacity = '0';
-            imgEl.style.transform = 'scale(1.028) translateX(' + inShift + 'px)';
-            imgEl.style.filter = 'blur(5px)';
+            imgEl.style.transform = 'scale(1.024) translate3d(' + inShift + 'px, 0, 0)';
             void imgEl.offsetWidth;
 
             requestAnimationFrame(() => {
@@ -138,8 +136,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     if (animTokens.get(imgEl) !== token) return;
                     imgEl.style.transition = '';
                     imgEl.style.opacity = '1';
-                    imgEl.style.transform = 'scale(1) translateX(0px)';
-                    imgEl.style.filter = 'blur(0px)';
+                    imgEl.style.transform = 'scale(1) translate3d(0, 0, 0)';
                 });
             });
         };
@@ -153,11 +150,10 @@ document.addEventListener('DOMContentLoaded', function() {
             imgReady = true;
         }
 
-        // Smooth exit animation
+        // Smooth GPU-composited exit animation (opacity + transform only, no paint-heavy blur)
         imgEl.style.transition = '';
         imgEl.style.opacity = '0';
-        imgEl.style.transform = 'scale(0.965) translateX(' + outShift + 'px)';
-        imgEl.style.filter = 'blur(6px)';
+        imgEl.style.transform = 'scale(0.97) translate3d(' + outShift + 'px, 0, 0)';
 
         setTimeout(() => {
             outDone = true;
@@ -280,13 +276,11 @@ document.addEventListener('DOMContentLoaded', function() {
         document.body.style.overflow = 'hidden';
         if (lightboxImg) {
             lightboxImg.style.opacity = '0';
-            lightboxImg.style.transform = 'scale(0.95)';
-            lightboxImg.style.filter = 'blur(4px)';
+            lightboxImg.style.transform = 'scale(0.96) translate3d(0, 0, 0)';
             requestAnimationFrame(() => {
                 requestAnimationFrame(() => {
                     lightboxImg.style.opacity = '1';
-                    lightboxImg.style.transform = 'scale(1) translateX(0px)';
-                    lightboxImg.style.filter = 'blur(0px)';
+                    lightboxImg.style.transform = 'scale(1) translate3d(0, 0, 0)';
                 });
             });
         }
@@ -390,8 +384,16 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
 
-        thumbsTrack.addEventListener('scroll', updateThumbsNavState, { passive: true });
-        window.addEventListener('resize', updateThumbsNavState, { passive: true });
+        let thumbsNavRaf = 0;
+        const scheduleThumbsNavState = function() {
+            if (thumbsNavRaf) return;
+            thumbsNavRaf = requestAnimationFrame(() => {
+                thumbsNavRaf = 0;
+                updateThumbsNavState();
+            });
+        };
+        thumbsTrack.addEventListener('scroll', scheduleThumbsNavState, { passive: true });
+        window.addEventListener('resize', scheduleThumbsNavState, { passive: true });
         setTimeout(updateThumbsNavState, 80);
     }
 

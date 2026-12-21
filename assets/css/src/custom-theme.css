@@ -1527,8 +1527,10 @@ body [data-mobile-drawer-header] [data-mobile-close="true"] {
 }
 
 .es-tl-progress-bar {
+    width: 100%;
+    transform-origin: right center;
     background: linear-gradient(to left, #10b981, #047857);
-    transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .es-tl-rail-wrap {
@@ -1552,12 +1554,12 @@ body [data-mobile-drawer-header] [data-mobile-close="true"] {
 
     .es-tl-rail-fill {
         position: absolute;
-        top: 0;
-        right: 0;
-        bottom: 0;
+        inset: 0;
+        width: 100%;
+        transform-origin: right center;
         border-radius: 9999px;
         background: linear-gradient(to left, #34d399, #059669, #047857);
-        transition: width 0.16s linear;
+        transition: transform 0.16s linear;
     }
 }
 

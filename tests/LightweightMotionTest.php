@@ -66,7 +66,7 @@ mot_assert(
         && str_contains($mainJs, 'data-es-rv-state", "done"')
         && str_contains($mainJs, 'sec.id === "home" || sec.id === "company-history"')
         && str_contains($mainJs, '.es-pdp-sticky')
-        && str_contains($mainMinJs, 'initLightweightMotion')
+        && str_contains($mainMinJs, 'es-motion-ready')
         && str_contains($mainMinJs, 'esObserveMotion'),
     'MOT-02',
     'main.js and main.min.js implement initLightweightMotion() excluding #home/#company-history/sticky ancestors and releasing to done state'

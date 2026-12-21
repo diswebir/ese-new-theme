@@ -223,14 +223,15 @@ $tabsLgCols   = $totalMilestones <= 1 ? 'lg:grid-cols-1' : ($totalMilestones <= 
                     <div class="flex items-center gap-3">
                         <span class="hidden text-[11px] font-bold text-slate-400 sm:inline"><?php echo esc_html($timelineNavHint); ?></span>
                         <div class="h-2 w-32 overflow-hidden rounded-full bg-slate-100 sm:w-44" aria-hidden="true">
-                            <div data-history-progress-bar="true" style="width:<?php echo esc_attr($initialPct); ?>%" class="es-tl-progress-bar h-full rounded-full"></div>
+                            <?php $initialScale = number_format(max(0.1, min(1.0, 1 / max(1, $totalMilestones))), 4, '.', ''); ?>
+                            <div data-history-progress-bar="true" style="transform:scaleX(<?php echo esc_attr($initialScale); ?>)" class="es-tl-progress-bar h-full w-full rounded-full"></div>
                         </div>
                     </div>
                 </div>
 
                 <div class="es-tl-rail-wrap">
                     <div class="es-tl-rail" aria-hidden="true">
-                        <div data-history-rail-fill="true" class="es-tl-rail-fill" style="width:0%"></div>
+                        <div data-history-rail-fill="true" class="es-tl-rail-fill" style="transform:scaleX(0)"></div>
                     </div>
                     <div class="es-tl-tabs grid grid-cols-2 gap-2 sm:grid-cols-3 <?php echo esc_attr($tabsLgCols); ?>" role="tablist" aria-label="سال‌های شاخص تاریخچه شرکت">
                         <?php foreach ($milestones as $idx => $m) :

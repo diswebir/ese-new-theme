@@ -204,7 +204,7 @@ p3_assert(
         && str_contains($contactPhp, 'data-es-map-facade="true"')
         && str_contains($contactPhp, '<template data-es-map-template="true">')
         && str_contains($mainJs, 'initLazyMapFacades')
-        && str_contains($mainMinJs, 'initLazyMapFacades'),
+        && str_contains($mainMinJs, 'data-es-map-facade'),
     'P3-10',
     'Google Maps interactive click-to-load facade with <template> + <noscript> fallback is wired in branches, contact, main.js, and main.min.js'
 );
