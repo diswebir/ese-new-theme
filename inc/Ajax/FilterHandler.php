@@ -12,6 +12,24 @@ defined('ABSPATH') || exit;
 class FilterHandler {
 
     private const PRODUCT_INDEX_TRANSIENT = 'es_prod_flt_idx_v1';
+    private const PRODUCT_INDEX_LOCK      = 'es_prod_flt_idx_lock_v1';
+
+    /**
+     * Request-level dedup guard so multi-hook product saves only delete the index transient once.
+     */
+    private static bool $invalidatedThisRequest = false;
+
+    /**
+     * Option keys inside `ese_theme_options` that affect the cached product filter index.
+     *
+     * @var array<int, string>
+     */
+    private const INDEX_RELEVANT_OPTIONS = [
+        'shop_catalog_mode',
+        'shop_hide_prices',
+        'shop_hide_out_of_stock',
+        'badge_ip68_text',
+    ];
 
     /**
      * Initialize AJAX filter hooks and index invalidation listeners.
@@ -47,15 +65,46 @@ class FilterHandler {
         add_action('woocommerce_save_product_variation', [self::class, 'invalidateProductIndex']);
         add_action('woocommerce_delete_product_variation', [self::class, 'invalidateProductIndex']);
         add_action('woocommerce_recorded_sales', [self::class, 'invalidateProductIndex']);
-        add_action('update_option_ese_theme_options', [self::class, 'invalidateProductIndex']);
+        add_action('update_option_ese_theme_options', [self::class, 'invalidateProductIndexOnOptionsChange'], 10, 2);
     }
 
     /**
-     * Clear cached product filter index.
+     * Clear cached product filter index (deduplicated per request).
      */
     public static function invalidateProductIndex(mixed ...$unused): void {
+        if (self::$invalidatedThisRequest) {
+            return;
+        }
+        self::$invalidatedThisRequest = true;
         if (function_exists('delete_transient')) {
             delete_transient(self::PRODUCT_INDEX_TRANSIENT);
+        }
+    }
+
+    /**
+     * Reset request-scoped invalidation guard (useful after rebuilding cache or in unit tests).
+     */
+    public static function resetInvalidationGuard(): void {
+        self::$invalidatedThisRequest = false;
+    }
+
+    /**
+     * Only invalidate the product filter index when a shop-relevant theme option actually changed.
+     *
+     * @param mixed $oldValue
+     * @param mixed $newValue
+     */
+    public static function invalidateProductIndexOnOptionsChange(mixed $oldValue, mixed $newValue): void {
+        $oldArr = is_array($oldValue) ? $oldValue : [];
+        $newArr = is_array($newValue) ? $newValue : [];
+
+        foreach (self::INDEX_RELEVANT_OPTIONS as $key) {
+            $before = $oldArr[$key] ?? null;
+            $after  = $newArr[$key] ?? null;
+            if ($before !== $after) {
+                self::invalidateProductIndex();
+                return;
+            }
         }
     }
 
@@ -203,9 +252,10 @@ class FilterHandler {
         $terms      = wp_get_post_terms($productId, 'product_cat');
         $catNames   = (!is_wp_error($terms) && !empty($terms)) ? wp_list_pluck($terms, 'name') : [];
         $subtitle   = (string) get_post_meta($productId, 'zireonvan', true);
-        $postObj    = get_post($productId);
-        $searchText = trim(
-            ($postObj ? $postObj->post_title . ' ' . $postObj->post_excerpt . ' ' . wp_strip_all_tags($postObj->post_content) : '')
+        $postObj      = get_post($productId);
+        $contentBrief = $postObj ? mb_substr(trim((string) preg_replace('/\s+/', ' ', wp_strip_all_tags((string) $postObj->post_content))), 0, 400, 'UTF-8') : '';
+        $searchText   = trim(
+            ($postObj ? $postObj->post_title . ' ' . $postObj->post_excerpt . ' ' . $contentBrief : '')
             . ' ' . $subtitle
             . ' ' . implode(' ', $catNames)
             . ' ' . $sku
@@ -246,6 +296,13 @@ class FilterHandler {
         }
 
         if (!empty($missingIds)) {
+            $acquiredLock = false;
+            if (function_exists('get_transient') && function_exists('set_transient')) {
+                if (get_transient(self::PRODUCT_INDEX_LOCK) === false) {
+                    set_transient(self::PRODUCT_INDEX_LOCK, 1, 30);
+                    $acquiredLock = true;
+                }
+            }
             if (function_exists('_prime_post_caches')) {
                 _prime_post_caches($missingIds, true, true);
             }
@@ -253,8 +310,12 @@ class FilterHandler {
                 // Build raw record independent of catalog mode so one cache serves all modes.
                 $index[$pid] = $this->extractProductFilterMeta($pid, false);
             }
-            if (function_exists('set_transient')) {
+            if ($acquiredLock && function_exists('set_transient')) {
                 set_transient(self::PRODUCT_INDEX_TRANSIENT, $index, 12 * HOUR_IN_SECONDS);
+                self::$invalidatedThisRequest = false;
+                if (function_exists('delete_transient')) {
+                    delete_transient(self::PRODUCT_INDEX_LOCK);
+                }
             }
         }
 

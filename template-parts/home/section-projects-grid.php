@@ -65,10 +65,12 @@ if (!$tabsExplicitlySet && empty($configuredTabs)) {
 
 $fetchProjectIds = static function (array $extraArgs): array {
     $baseArgs = [
-        'post_type'      => 'projects',
-        'post_status'    => 'publish',
-        'fields'         => 'ids',
-        'no_found_rows'  => true,
+        'post_type'              => 'projects',
+        'post_status'            => 'publish',
+        'fields'                 => 'ids',
+        'no_found_rows'          => true,
+        'update_post_meta_cache' => false,
+        'update_post_term_cache' => false,
     ];
     $q = new \WP_Query(array_merge($baseArgs, $extraArgs));
     $ids = is_array($q->posts) ? array_values(array_unique(array_map('intval', $q->posts))) : [];
@@ -319,6 +321,30 @@ if ($initSliderActive) {
     <div class="es-urban-viewport" data-urban-viewport="true">
         <div data-home2-port-grid="true" class="es-urban-track grid mt-5 grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
         <?php
+        // Bulk-prime all project posts, postmeta, taxonomy terms (city/project_type), and featured thumbnails
+        // before rendering cards to eliminate ~340 per-card N+1 SQL queries on the homepage.
+        $liveProjectIds = [];
+        foreach ($portfolioItems as $primeItem) {
+            $primePid = (int) ($primeItem['id'] ?? 0);
+            if ($primePid > 0) {
+                $liveProjectIds[$primePid] = $primePid;
+            }
+        }
+        if (!empty($liveProjectIds) && function_exists('_prime_post_caches')) {
+            $liveProjectIds = array_values($liveProjectIds);
+            _prime_post_caches($liveProjectIds, true, true);
+            $primeThumbIds = [];
+            foreach ($liveProjectIds as $primePid) {
+                $primeTid = function_exists('get_post_thumbnail_id') ? (int) get_post_thumbnail_id($primePid) : 0;
+                if ($primeTid > 0) {
+                    $primeThumbIds[$primeTid] = $primeTid;
+                }
+            }
+            if (!empty($primeThumbIds)) {
+                _prime_post_caches(array_values($primeThumbIds), false, true);
+            }
+        }
+
         global $post;
         $prevPost = $post ?? null;
         foreach ($portfolioItems as $pItem) :

@@ -83,9 +83,36 @@ class MetaManager {
     }
 
     /**
-     * Determine whether the current request should be marked noindex, follow.
+     * Determine whether the current request should be marked noindex, follow (request-memoized by query signature).
      */
     public static function isNoindexRequest(): bool {
+        static $memo = [];
+        $isTargetTax = function_exists('is_tax') && is_tax(['city', 'project_type', 'product_cat']);
+        $termSig     = '';
+        if ($isTargetTax && function_exists('get_queried_object')) {
+            $qObj = get_queried_object();
+            if ($qObj instanceof \WP_Term) {
+                $termSig = (int) $qObj->term_id . ':' . (int) $qObj->count . ':' . md5((string) $qObj->description);
+            }
+        }
+        $sig = (string) ($_SERVER['REQUEST_URI'] ?? '')
+            . '|' . md5(serialize($_GET))
+            . '|' . (function_exists('get_queried_object_id') ? (int) get_queried_object_id() : 0)
+            . '|' . (int) (function_exists('is_404') && is_404())
+            . '|' . (int) (function_exists('is_search') && is_search())
+            . '|' . (int) $isTargetTax
+            . '|' . $termSig;
+        if (isset($memo[$sig])) {
+            return $memo[$sig];
+        }
+
+        return $memo[$sig] = self::evaluateNoindexRequest();
+    }
+
+    /**
+     * Evaluate noindex criteria for the active request.
+     */
+    private static function evaluateNoindexRequest(): bool {
         if (function_exists('is_404') && is_404()) {
             return true;
         }

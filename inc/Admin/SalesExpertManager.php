@@ -162,12 +162,29 @@ class SalesExpertManager {
     }
 
     /**
+     * Request-scoped cache for getAllExperts(null).
+     *
+     * @var array<int, array<string, string>>|null
+     */
+    private static ?array $allExpertsCache = null;
+
+    /**
+     * Clear request-scoped sales experts cache.
+     */
+    public static function clearCache(): void {
+        self::$allExpertsCache = null;
+    }
+
+    /**
      * Return merged, deduplicated list of all selectable sales experts (custom panel + Contact Us team).
      *
      * @param array<string, mixed>|null $options Optional options override.
      * @return array<int, array<string, string>>
      */
     public static function getAllExperts(?array $options = null): array {
+        if ($options === null && self::$allExpertsCache !== null) {
+            return self::$allExpertsCache;
+        }
         $opts   = self::loadOptions($options);
         $list   = [];
         $usedId = [];
@@ -216,6 +233,10 @@ class SalesExpertManager {
             ? $opts['contact_sales_team']
             : self::defaultContactTeam();
         $appendFromRows($contactRows, 'contact', 'تماس با ما');
+
+        if ($options === null) {
+            self::$allExpertsCache = $list;
+        }
 
         return $list;
     }

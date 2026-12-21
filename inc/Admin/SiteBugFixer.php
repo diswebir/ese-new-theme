@@ -19,6 +19,28 @@ defined('ABSPATH') || exit;
 class SiteBugFixer {
 
     /**
+     * Request-scoped taxonomy term cache (eliminates 40+ repeated get_terms() calls in header/footer/scanner).
+     *
+     * @var array<string, array<int, \WP_Term>>
+     */
+    private static array $taxonomyTermsCache = [];
+
+    /**
+     * Request-scoped resolved term memoization map.
+     *
+     * @var array<string, \WP_Term|null>
+     */
+    private static array $resolvedTermCache = [];
+
+    /**
+     * Clear static term lookup caches (call after mutating/deleting terms).
+     */
+    public static function clearTermCache(): void {
+        self::$taxonomyTermsCache = [];
+        self::$resolvedTermCache  = [];
+    }
+
+    /**
      * Known legacy English slug -> preferred real slug/name aliases per taxonomy.
      *
      * @return array<string, array<string, array<int, string>>>
@@ -101,12 +123,23 @@ class SiteBugFixer {
             return null;
         }
 
-        $allTerms = get_terms([
-            'taxonomy'   => $taxonomy,
-            'hide_empty' => false,
-        ]);
-        if (is_wp_error($allTerms) || !is_array($allTerms) || empty($allTerms)) {
-            return null;
+        $memoKey = $taxonomy . '|' . $slug . '|' . $fallbackName;
+        if (array_key_exists($memoKey, self::$resolvedTermCache)) {
+            return self::$resolvedTermCache[$memoKey];
+        }
+
+        if (!array_key_exists($taxonomy, self::$taxonomyTermsCache)) {
+            $fetched = get_terms([
+                'taxonomy'               => $taxonomy,
+                'hide_empty'             => false,
+                'update_term_meta_cache' => false,
+            ]);
+            self::$taxonomyTermsCache[$taxonomy] = (!is_wp_error($fetched) && is_array($fetched)) ? $fetched : [];
+        }
+
+        $allTerms = self::$taxonomyTermsCache[$taxonomy];
+        if (empty($allTerms)) {
+            return self::$resolvedTermCache[$memoKey] = null;
         }
 
         $decodedSlug = urldecode(trim($slug));
@@ -147,11 +180,11 @@ class SiteBugFixer {
         }
 
         if (empty($candidates)) {
-            return null;
+            return self::$resolvedTermCache[$memoKey] = null;
         }
 
         usort($candidates, static fn(array $a, array $b): int => $b['score'] <=> $a['score']);
-        return $candidates[0]['term'];
+        return self::$resolvedTermCache[$memoKey] = $candidates[0]['term'];
     }
 
     /**
@@ -544,6 +577,7 @@ class SiteBugFixer {
             }
         }
 
+        self::clearTermCache();
         if (function_exists('es_clear_options_cache')) {
             es_clear_options_cache();
         }

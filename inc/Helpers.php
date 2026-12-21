@@ -130,8 +130,20 @@ if (!function_exists('es_clear_options_cache')) {
     function es_clear_options_cache(): void {
         es_option('__CLEAR_CACHE__');
         es_get_schema_defaults(true);
+        if (function_exists('es_clear_page_url_cache')) {
+            es_clear_page_url_cache();
+        }
+        if (function_exists('es_clear_urban_projects_cache')) {
+            es_clear_urban_projects_cache();
+        }
         if (class_exists('\ErfanSanat\Theme\Core\FontManager', false)) {
             \ErfanSanat\Theme\Core\FontManager::clearCache();
+        }
+        if (class_exists('\ErfanSanat\Theme\Navigation\MenuRegistry', false)) {
+            \ErfanSanat\Theme\Navigation\MenuRegistry::clearTaxonomyCache();
+        }
+        if (class_exists('\ErfanSanat\Theme\Admin\SalesExpertManager', false) && method_exists('\ErfanSanat\Theme\Admin\SalesExpertManager', 'clearCache')) {
+            \ErfanSanat\Theme\Admin\SalesExpertManager::clearCache();
         }
         // ADM-04: generated theme-token CSS & admin typography CSS are cached under
         // fixed keys and must be dropped whenever the options change.
@@ -143,6 +155,7 @@ if (!function_exists('es_clear_options_cache')) {
             delete_transient('es_admin_typo_css_v1');
             delete_transient('es_admin_pages_scan_v1');
             delete_transient('es_admin_bug_scan_v1');
+            delete_transient('es_menu_tax_groups_v1');
             delete_transient(es_defaults_transient_key());
         }
     }
@@ -1134,14 +1147,30 @@ if (!function_exists('es_render_project_video')) {
             );
         }
 
-        // 3. YouTube or Vimeo URL via oEmbed
+        // 3. YouTube or Vimeo URL via oEmbed (transient-cached to prevent blocking network retries)
         if (preg_match('#^https?://(?:[a-z0-9-]+\.)*(?:youtube\.com|youtu\.be|vimeo\.com)/#i', $rawVideo)) {
             $safeUrl = esc_url_raw($rawVideo, ['http', 'https']);
             if ($safeUrl === '' || !preg_match('#^https?://#i', $safeUrl)) {
                 return '';
             }
 
-            $oembedHtml = function_exists('wp_oembed_get') ? wp_oembed_get($safeUrl) : '';
+            $oembedKey  = 'es_oembed_' . md5($safeUrl);
+            $oembedHtml = false;
+            $hasCache   = function_exists('get_transient') && function_exists('set_transient');
+            if ($hasCache) {
+                $oembedHtml = get_transient($oembedKey);
+            }
+            if ($oembedHtml === false) {
+                $fetched    = function_exists('wp_oembed_get') ? wp_oembed_get($safeUrl) : '';
+                $oembedHtml = is_string($fetched) ? $fetched : '';
+                if ($hasCache) {
+                    set_transient(
+                        $oembedKey,
+                        $oembedHtml,
+                        $oembedHtml !== '' ? DAY_IN_SECONDS : HOUR_IN_SECONDS
+                    );
+                }
+            }
             if (is_string($oembedHtml) && $oembedHtml !== '') {
                 $cleanOembed = es_sanitize_video_iframe($oembedHtml);
                 if ($cleanOembed !== '') {
@@ -1277,11 +1306,16 @@ if (!function_exists('es_get_page_url')) {
             return function_exists('home_url') ? home_url('/') : '/';
         }
 
-        // Static memoization cache for O(1) performance across duplicate calls per request.
+        // Static memoization + persistent 6h transient map for O(1) resolution across requests.
         static $resolvedUrls = [];
+        static $diskMap      = null;
+        static $diskDirty    = false;
+        static $shutdownReg  = false;
 
         if ($pageKey === '__clear_cache__') {
             $resolvedUrls = [];
+            $diskMap      = [];
+            $diskDirty    = false;
             return '';
         }
 
@@ -1289,6 +1323,41 @@ if (!function_exists('es_get_page_url')) {
         if (isset($resolvedUrls[$cacheKey])) {
             return $resolvedUrls[$cacheKey];
         }
+
+        $canPersist = function_exists('get_transient') && function_exists('set_transient') && !(function_exists('is_admin') && is_admin());
+        if ($canPersist) {
+            if ($diskMap === null) {
+                $loaded  = get_transient('es_page_urls_map_v1');
+                $diskMap = is_array($loaded) ? $loaded : [];
+            }
+            if (isset($diskMap[$cacheKey]) && is_string($diskMap[$cacheKey]) && $diskMap[$cacheKey] !== '') {
+                return $resolvedUrls[$cacheKey] = $diskMap[$cacheKey];
+            }
+        }
+
+        $storeResolved = static function (string $url) use ($cacheKey, $canPersist, &$resolvedUrls, &$diskMap, &$diskDirty, &$shutdownReg): string {
+            $resolvedUrls[$cacheKey] = $url;
+            if ($canPersist && $url !== '') {
+                if (!is_array($diskMap)) {
+                    $diskMap = [];
+                }
+                if (count($diskMap) >= 120) {
+                    $diskMap = array_slice($diskMap, -80, null, true);
+                }
+                $diskMap[$cacheKey] = $url;
+                $diskDirty          = true;
+                if (!$shutdownReg && function_exists('add_action')) {
+                    $shutdownReg = true;
+                    add_action('shutdown', static function () use (&$diskMap, &$diskDirty): void {
+                        if ($diskDirty && is_array($diskMap)) {
+                            set_transient('es_page_urls_map_v1', $diskMap, 6 * HOUR_IN_SECONDS);
+                            $diskDirty = false;
+                        }
+                    });
+                }
+            }
+            return $url;
+        };
 
         // 1. Check Theme Option Override (e.g. page_url_contact, page_url_about)
         if (function_exists('es_opt')) {
@@ -1313,8 +1382,7 @@ if (!function_exists('es_get_page_url')) {
                 if ($useOverride) {
                     $resolved = function_exists('es_resolve_url') ? es_resolve_url($optUrl) : $optUrl;
                     if (!empty($resolved)) {
-                        $resolvedUrls[$cacheKey] = $resolved;
-                        return $resolved;
+                        return $storeResolved((string) $resolved);
                     }
                 }
             }
@@ -1326,8 +1394,7 @@ if (!function_exists('es_get_page_url')) {
                 if (function_exists('get_post_type_archive_link')) {
                     $archive = get_post_type_archive_link('projects');
                     if (!empty($archive)) {
-                        $resolvedUrls[$cacheKey] = (string) $archive;
-                        return (string) $archive;
+                        return $storeResolved((string) $archive);
                     }
                 }
                 $defaultFallback = 'projects';
@@ -1339,16 +1406,14 @@ if (!function_exists('es_get_page_url')) {
                     if ($shopId > 0 && function_exists('get_permalink')) {
                         $shopUrl = get_permalink($shopId);
                         if (!empty($shopUrl)) {
-                            $resolvedUrls[$cacheKey] = (string) $shopUrl;
-                            return (string) $shopUrl;
+                            return $storeResolved((string) $shopUrl);
                         }
                     }
                 }
                 if (function_exists('wc_get_page_permalink')) {
                     $shopUrl = wc_get_page_permalink('shop');
                     if (!empty($shopUrl)) {
-                        $resolvedUrls[$cacheKey] = (string) $shopUrl;
-                        return (string) $shopUrl;
+                        return $storeResolved((string) $shopUrl);
                     }
                 }
                 $defaultFallback = 'shop';
@@ -1358,16 +1423,14 @@ if (!function_exists('es_get_page_url')) {
                 if (function_exists('es_get_blog_url')) {
                     $blogUrl = es_get_blog_url();
                     if (!empty($blogUrl) && $blogUrl !== (function_exists('home_url') ? home_url('/') : '/')) {
-                        $resolvedUrls[$cacheKey] = $blogUrl;
-                        return $blogUrl;
+                        return $storeResolved((string) $blogUrl);
                     }
                 }
                 $postsPageId = function_exists('get_option') ? (int) get_option('page_for_posts', 0) : 0;
                 if ($postsPageId > 0 && function_exists('get_permalink')) {
                     $blogUrl = get_permalink($postsPageId);
                     if (!empty($blogUrl)) {
-                        $resolvedUrls[$cacheKey] = (string) $blogUrl;
-                        return (string) $blogUrl;
+                        return $storeResolved((string) $blogUrl);
                     }
                 }
                 $defaultFallback = 'blog';
@@ -1377,8 +1440,7 @@ if (!function_exists('es_get_page_url')) {
                 if (function_exists('wc_get_cart_url')) {
                     $cartUrl = wc_get_cart_url();
                     if (!empty($cartUrl)) {
-                        $resolvedUrls[$cacheKey] = (string) $cartUrl;
-                        return (string) $cartUrl;
+                        return $storeResolved((string) $cartUrl);
                     }
                 }
                 $defaultFallback = 'cart';
@@ -1388,8 +1450,7 @@ if (!function_exists('es_get_page_url')) {
                 if (function_exists('wc_get_checkout_url')) {
                     $checkoutUrl = wc_get_checkout_url();
                     if (!empty($checkoutUrl)) {
-                        $resolvedUrls[$cacheKey] = (string) $checkoutUrl;
-                        return (string) $checkoutUrl;
+                        return $storeResolved((string) $checkoutUrl);
                     }
                 }
                 $defaultFallback = 'checkout';
@@ -1400,8 +1461,7 @@ if (!function_exists('es_get_page_url')) {
                 if (function_exists('wc_get_page_permalink')) {
                     $accountUrl = wc_get_page_permalink('myaccount');
                     if (!empty($accountUrl)) {
-                        $resolvedUrls[$cacheKey] = (string) $accountUrl;
-                        return (string) $accountUrl;
+                        return $storeResolved((string) $accountUrl);
                     }
                 }
                 $defaultFallback = 'my-account';
@@ -1472,8 +1532,7 @@ if (!function_exists('es_get_page_url')) {
                     if (!empty($pages) && isset($pages[0]->ID)) {
                         $url = get_permalink((int) $pages[0]->ID);
                         if (!empty($url)) {
-                            $resolvedUrls[$cacheKey] = (string) $url;
-                            return (string) $url;
+                            return $storeResolved((string) $url);
                         }
                     }
                 }
@@ -1490,8 +1549,7 @@ if (!function_exists('es_get_page_url')) {
                     if ($page && isset($page->ID) && ($page->post_status ?? 'publish') === 'publish') {
                         $url = get_permalink((int) $page->ID);
                         if (!empty($url)) {
-                            $resolvedUrls[$cacheKey] = (string) $url;
-                            return (string) $url;
+                            return $storeResolved((string) $url);
                         }
                     }
                     // Also check sanitize_title($cleanSlug) if cleanSlug has unicode
@@ -1501,8 +1559,7 @@ if (!function_exists('es_get_page_url')) {
                         if ($pageSan && isset($pageSan->ID) && ($pageSan->post_status ?? 'publish') === 'publish') {
                             $url = get_permalink((int) $pageSan->ID);
                             if (!empty($url)) {
-                                $resolvedUrls[$cacheKey] = (string) $url;
-                                return (string) $url;
+                                return $storeResolved((string) $url);
                             }
                         }
                     }
@@ -1522,20 +1579,22 @@ if (!function_exists('es_get_page_url')) {
                 : ($cleanDefault !== '' ? '/' . $cleanDefault . '/' : '/');
         }
 
-        $resolvedUrls[$cacheKey] = $url;
-        return $url;
+        return $storeResolved($url);
     }
 }
 
 if (!function_exists('es_clear_page_url_cache')) {
     /**
-     * Flush the in-memory memoized page URL cache.
+     * Flush both in-memory and persistent page URL caches.
      */
     function es_clear_page_url_cache(): void {
         if (function_exists('es_option')) {
             es_option('__CLEAR_CACHE__');
         }
         es_get_page_url('__CLEAR_CACHE__');
+        if (function_exists('delete_transient')) {
+            delete_transient('es_page_urls_map_v1');
+        }
     }
 }
 
@@ -1665,13 +1724,44 @@ if (!function_exists('es_process_article_toc')) {
 
 if (!function_exists('es_get_post_rating_stats')) {
     /**
-     * Calculate aggregate star rating (1..5) and count from approved comments for a post.
+     * Calculate aggregate star rating (1..5) and count from approved comments for a post
+     * using a single SQL aggregate query (eliminates N+1 get_comment_meta loops).
      *
      * @param int $postId
      * @return array{average: float, count: int}
      */
     function es_get_post_rating_stats(int $postId): array {
-        if ($postId <= 0 || !function_exists('get_comments')) {
+        static $statsCache = [];
+        if ($postId <= 0) {
+            return ['average' => 0.0, 'count' => 0];
+        }
+        if (isset($statsCache[$postId])) {
+            return $statsCache[$postId];
+        }
+
+        global $wpdb;
+        if (isset($wpdb) && is_object($wpdb) && isset($wpdb->comments, $wpdb->commentmeta) && method_exists($wpdb, 'get_row')) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            $row = $wpdb->get_row(
+                $wpdb->prepare(
+                    "SELECT COUNT(*) AS cnt, AVG(CAST(cm.meta_value AS UNSIGNED)) AS avg_rating
+                     FROM {$wpdb->comments} c
+                     INNER JOIN {$wpdb->commentmeta} cm ON (c.comment_ID = cm.comment_id AND cm.meta_key = 'rating')
+                     WHERE c.comment_post_ID = %d
+                       AND c.comment_approved = '1'
+                       AND CAST(cm.meta_value AS UNSIGNED) BETWEEN 1 AND 5",
+                    $postId
+                )
+            );
+            $cnt = $row ? (int) ($row->cnt ?? 0) : 0;
+            $avg = ($cnt > 0 && $row && isset($row->avg_rating)) ? round((float) $row->avg_rating, 1) : 0.0;
+            return $statsCache[$postId] = [
+                'average' => $avg,
+                'count'   => $cnt,
+            ];
+        }
+
+        if (!function_exists('get_comments')) {
             return ['average' => 0.0, 'count' => 0];
         }
 
@@ -1682,7 +1772,11 @@ if (!function_exists('es_get_post_rating_stats')) {
         ]);
 
         if (empty($commentIds) || !is_array($commentIds)) {
-            return ['average' => 0.0, 'count' => 0];
+            return $statsCache[$postId] = ['average' => 0.0, 'count' => 0];
+        }
+
+        if (function_exists('update_meta_cache')) {
+            update_meta_cache('comment', array_map('intval', $commentIds));
         }
 
         $sum   = 0;
@@ -1696,7 +1790,7 @@ if (!function_exists('es_get_post_rating_stats')) {
         }
 
         $avg = $count > 0 ? round($sum / $count, 1) : 0.0;
-        return [
+        return $statsCache[$postId] = [
             'average' => $avg,
             'count'   => $count,
         ];
@@ -2119,15 +2213,84 @@ if (!function_exists('es_get_square_image_url')) {
     }
 }
 
+if (!function_exists('es_clear_product_cat_image_cache')) {
+    /**
+     * Clear cached product_cat image lookup map.
+     */
+    function es_clear_product_cat_image_cache(): void {
+        if (function_exists('es_get_product_cat_image_url')) {
+            es_get_product_cat_image_url(-1);
+        }
+        if (function_exists('delete_transient')) {
+            delete_transient('es_cat_img_map_v1');
+        }
+    }
+}
+
 if (!function_exists('es_get_product_cat_image_url')) {
     /**
      * Automatically resolve a product_cat image URL (own thumbnail -> child category -> product image)
      * and return it center-cropped to 1:1 when backed by an attachment ID.
+     * Caches resolved term -> URL map in a 6-hour transient (flushed once on shutdown) to avoid
+     * repeated child-term & fallback product queries across page loads.
      */
     function es_get_product_cat_image_url(int $termId, string $fallback = '', int $squareSize = 640): string {
+        static $memCache    = [];
+        static $diskCache   = null;
+        static $diskDirty   = false;
+        static $shutdownReg = false;
+
+        if ($termId === -1) {
+            $memCache  = [];
+            $diskCache = [];
+            $diskDirty = false;
+            return '';
+        }
+
         if ($termId <= 0) {
             return $fallback;
         }
+
+        $cacheKey = $termId . ':' . $squareSize;
+        if (array_key_exists($cacheKey, $memCache)) {
+            return $memCache[$cacheKey] !== '' ? $memCache[$cacheKey] : $fallback;
+        }
+
+        $canCache = function_exists('get_transient') && function_exists('set_transient');
+        if ($canCache) {
+            if ($diskCache === null) {
+                $loaded    = get_transient('es_cat_img_map_v1');
+                $diskCache = is_array($loaded) ? $loaded : [];
+            }
+            if (array_key_exists($cacheKey, $diskCache) && is_string($diskCache[$cacheKey])) {
+                $memCache[$cacheKey] = $diskCache[$cacheKey];
+                return $diskCache[$cacheKey] !== '' ? $diskCache[$cacheKey] : $fallback;
+            }
+        }
+
+        $storeResolved = static function (string $resolvedUrl) use ($cacheKey, $fallback, $canCache, &$memCache, &$diskCache, &$diskDirty, &$shutdownReg): string {
+            $memCache[$cacheKey] = $resolvedUrl;
+            if ($canCache) {
+                if (!is_array($diskCache)) {
+                    $diskCache = [];
+                }
+                if (count($diskCache) >= 200) {
+                    $diskCache = array_slice($diskCache, -150, null, true);
+                }
+                $diskCache[$cacheKey] = $resolvedUrl;
+                $diskDirty            = true;
+                if (!$shutdownReg && function_exists('add_action')) {
+                    $shutdownReg = true;
+                    add_action('shutdown', static function () use (&$diskCache, &$diskDirty): void {
+                        if ($diskDirty && is_array($diskCache)) {
+                            set_transient('es_cat_img_map_v1', $diskCache, 6 * HOUR_IN_SECONDS);
+                            $diskDirty = false;
+                        }
+                    });
+                }
+            }
+            return $resolvedUrl !== '' ? $resolvedUrl : $fallback;
+        };
 
         $resolveMeta = static function (int $tid) use ($squareSize): string {
             $thumbId = (int) get_term_meta($tid, 'thumbnail_id', true);
@@ -2154,7 +2317,7 @@ if (!function_exists('es_get_product_cat_image_url')) {
         // 1. Category's own thumbnail
         $own = $resolveMeta($termId);
         if ($own !== '') {
-            return $own;
+            return $storeResolved($own);
         }
 
         // 2. First child category with a thumbnail
@@ -2171,7 +2334,7 @@ if (!function_exists('es_get_product_cat_image_url')) {
                 if ($child instanceof WP_Term) {
                     $childImg = $resolveMeta((int) $child->term_id);
                     if ($childImg !== '') {
-                        return $childImg;
+                        return $storeResolved($childImg);
                     }
                 }
             }
@@ -2202,12 +2365,12 @@ if (!function_exists('es_get_product_cat_image_url')) {
             if ($prodThumbId > 0) {
                 $url = es_get_square_image_url($prodThumbId, $squareSize);
                 if ($url !== '') {
-                    return $url;
+                    return $storeResolved($url);
                 }
             }
         }
 
-        return $fallback;
+        return $storeResolved('');
     }
 }
 
@@ -2665,11 +2828,13 @@ if (!function_exists('es_resolve_urban_tab_project_ids')) {
 
         $queryIds = static function (array $extra): array {
             $q = new \WP_Query(array_merge([
-                'post_type'      => 'projects',
-                'post_status'    => 'publish',
-                'fields'         => 'ids',
-                'posts_per_page' => -1,
-                'no_found_rows'  => true,
+                'post_type'              => 'projects',
+                'post_status'            => 'publish',
+                'fields'                 => 'ids',
+                'posts_per_page'         => -1,
+                'no_found_rows'          => true,
+                'update_post_meta_cache' => false,
+                'update_post_term_cache' => false,
             ], $extra));
             $out = is_array($q->posts) ? array_values(array_unique(array_map('intval', $q->posts))) : [];
             if (function_exists('wp_reset_postdata')) {
@@ -2727,22 +2892,61 @@ if (!function_exists('es_resolve_urban_tab_project_ids')) {
     }
 }
 
+if (!function_exists('es_clear_urban_projects_cache')) {
+    /**
+     * Clear static & persistent caches for homepage urban portfolio project counts/IDs.
+     */
+    function es_clear_urban_projects_cache(): void {
+        if (function_exists('es_compute_urban_projects_counts')) {
+            es_compute_urban_projects_counts([], '__CLEAR_CACHE__');
+        }
+        if (function_exists('delete_transient')) {
+            delete_transient('es_urban_counts_v1');
+        }
+    }
+}
+
 if (!function_exists('es_compute_urban_projects_counts')) {
     /**
      * Compute live unique project lists & counts for all urban portfolio tabs and the combined "All" tab.
+     * Uses static + 1-hour persistent transient caching (skipped for random ordering) with hook invalidation.
      *
      * @param array<int, mixed> $tabs
      * @return array{tabs: array<int, array{ids: array<int, int>, tax_count: int, manual_count: int, total: int}>, all_ids: array<int, int>, all_total: int}
      */
     function es_compute_urban_projects_counts(array $tabs, string $globalOrderKey = 'date'): array {
         static $requestCache = [];
+        if ($globalOrderKey === '__CLEAR_CACHE__') {
+            $requestCache = [];
+            return ['tabs' => [], 'all_ids' => [], 'all_total' => 0];
+        }
         if (!class_exists('\WP_Query')) {
             return ['tabs' => [], 'all_ids' => [], 'all_total' => 0];
         }
+
+        $isRandomOrder = ($globalOrderKey === 'rand');
+        if (!$isRandomOrder) {
+            foreach ($tabs as $tRow) {
+                if (is_array($tRow) && trim((string) ($tRow['orderby'] ?? '')) === 'rand') {
+                    $isRandomOrder = true;
+                    break;
+                }
+            }
+        }
+
         $cacheKey = md5(serialize($tabs) . '|' . $globalOrderKey);
-        if (isset($requestCache[$cacheKey])) {
+        if (!$isRandomOrder && isset($requestCache[$cacheKey])) {
             return $requestCache[$cacheKey];
         }
+
+        $canTransient = !$isRandomOrder && function_exists('get_transient') && function_exists('set_transient');
+        if ($canTransient) {
+            $cachedMap = get_transient('es_urban_counts_v1');
+            if (is_array($cachedMap) && isset($cachedMap[$cacheKey]) && is_array($cachedMap[$cacheKey])) {
+                return $requestCache[$cacheKey] = $cachedMap[$cacheKey];
+            }
+        }
+
         $lookup     = es_build_project_type_lookup();
         $tabResults = [];
         $queues     = [];
@@ -2782,13 +2986,15 @@ if (!function_exists('es_compute_urban_projects_counts')) {
         if (empty($tabs) && empty($allIds)) {
             $orderArgs = es_resolve_urban_order_args($globalOrderKey);
             $q         = new \WP_Query([
-                'post_type'      => 'projects',
-                'post_status'    => 'publish',
-                'fields'         => 'ids',
-                'posts_per_page' => -1,
-                'no_found_rows'  => true,
-                'orderby'        => $orderArgs['orderby'],
-                'order'          => $orderArgs['order'],
+                'post_type'              => 'projects',
+                'post_status'            => 'publish',
+                'fields'                 => 'ids',
+                'posts_per_page'         => -1,
+                'no_found_rows'          => true,
+                'update_post_meta_cache' => false,
+                'update_post_term_cache' => false,
+                'orderby'                => $orderArgs['orderby'],
+                'order'                  => $orderArgs['order'],
             ]);
             $allIds = is_array($q->posts) ? array_values(array_unique(array_map('intval', $q->posts))) : [];
             if (function_exists('wp_reset_postdata')) {
@@ -2796,11 +3002,28 @@ if (!function_exists('es_compute_urban_projects_counts')) {
             }
         }
 
-        return $requestCache[$cacheKey] = [
+        $result = [
             'tabs'      => $tabResults,
             'all_ids'   => $allIds,
             'all_total' => count($allIds),
         ];
+
+        if (!$isRandomOrder) {
+            $requestCache[$cacheKey] = $result;
+            if ($canTransient) {
+                $cachedMap = get_transient('es_urban_counts_v1');
+                if (!is_array($cachedMap)) {
+                    $cachedMap = [];
+                }
+                if (count($cachedMap) >= 16) {
+                    $cachedMap = array_slice($cachedMap, -10, null, true);
+                }
+                $cachedMap[$cacheKey] = $result;
+                set_transient('es_urban_counts_v1', $cachedMap, HOUR_IN_SECONDS);
+            }
+        }
+
+        return $result;
     }
 }
 

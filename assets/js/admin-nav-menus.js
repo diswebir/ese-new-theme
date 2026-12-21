@@ -81,6 +81,50 @@
             }
         });
 
+        // Pack all touched mega-menu fields into 1 hidden JSON field on submit to stay well under PHP max_input_vars.
+        $('#update-nav-menu').on('submit', function () {
+            var $form = $(this);
+            var payload = {};
+            var hasTouched = false;
+
+            $form.find('.es-menu-meta-box[data-es-touched="1"]').each(function () {
+                var $box = $(this);
+                var itemId = String($box.attr('data-es-menu-item') || '');
+                if (!itemId) {
+                    return;
+                }
+                var itemData = {};
+                $box.find('.es-menu-meta-body :input:not(:disabled)').each(function () {
+                    var $inp = $(this);
+                    var name = String($inp.attr('name') || '');
+                    var m = name.match(/^es_menu_meta\[[^\]]+\]\[([^\]]+)\]$/);
+                    if (!m) {
+                        return;
+                    }
+                    if ($inp.is(':checkbox') || $inp.is(':radio')) {
+                        if ($inp.is(':checked')) {
+                            itemData[m[1]] = $inp.val();
+                        }
+                    } else {
+                        itemData[m[1]] = $inp.val();
+                    }
+                    $inp.prop('disabled', true);
+                });
+                payload[itemId] = itemData;
+                hasTouched = true;
+            });
+
+            var $hidden = $form.find('input[name="es_menu_meta_json"]');
+            if (hasTouched) {
+                if (!$hidden.length) {
+                    $hidden = $('<input type="hidden" name="es_menu_meta_json" />').appendTo($form);
+                }
+                $hidden.val(JSON.stringify(payload));
+            } else if ($hidden.length) {
+                $hidden.remove();
+            }
+        });
+
         if (typeof MutationObserver !== 'undefined') {
             var menuList = document.getElementById('menu-to-edit');
             if (menuList) {

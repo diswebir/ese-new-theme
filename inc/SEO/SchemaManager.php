@@ -738,14 +738,16 @@ class SchemaManager {
             }
         }
 
-        // Collect genuine approved top-level reviews
+        // Collect genuine approved top-level reviews (capped & meta-primed to avoid N+1 commentmeta queries)
         $approvedComments = $product->get_id() > 0 ? get_comments([
             'post_id' => $product->get_id(),
             'status'  => 'approve',
             'parent'  => 0,
             'type'    => 'review',
+            'number'  => 20,
             'orderby' => 'comment_date_gmt',
             'order'   => 'DESC',
+            'update_comment_meta_cache' => true,
         ]) : [];
 
         $reviewNodes     = [];

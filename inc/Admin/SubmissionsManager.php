@@ -296,7 +296,7 @@ class SubmissionsManager {
     }
 
     /**
-     * Get count of unread submissions.
+     * Get count of unread submissions via a single lightweight COUNT SQL query.
      */
     protected function getUnreadCount(): int {
         $cached = get_transient(self::UNREAD_COUNT_TRANSIENT);
@@ -304,13 +304,31 @@ class SubmissionsManager {
             return max(0, (int) $cached);
         }
 
-        $count = $this->countSubmissions([
-            [
-                'key'     => '_es_status',
-                'value'   => 'unread',
-                'compare' => '=',
-            ],
-        ]);
+        global $wpdb;
+        if (isset($wpdb) && is_object($wpdb) && isset($wpdb->posts, $wpdb->postmeta) && method_exists($wpdb, 'get_var')) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            $count = (int) $wpdb->get_var(
+                $wpdb->prepare(
+                    "SELECT COUNT(DISTINCT p.ID)
+                     FROM {$wpdb->posts} p
+                     INNER JOIN {$wpdb->postmeta} pm ON (p.ID = pm.post_id AND pm.meta_key = %s AND pm.meta_value = %s)
+                     WHERE p.post_type = %s AND p.post_status = %s",
+                    '_es_status',
+                    'unread',
+                    FormHandler::POST_TYPE,
+                    'publish'
+                )
+            );
+        } else {
+            $count = $this->countSubmissions([
+                [
+                    'key'     => '_es_status',
+                    'value'   => 'unread',
+                    'compare' => '=',
+                ],
+            ]);
+        }
+
         set_transient(self::UNREAD_COUNT_TRANSIENT, $count, MINUTE_IN_SECONDS);
 
         return $count;

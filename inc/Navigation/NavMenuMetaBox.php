@@ -330,6 +330,8 @@ class NavMenuMetaBox {
 
     /**
      * Save custom mega-menu fields when WordPress updates a nav menu item.
+     * Supports both compact single-field `es_menu_meta_json` (prevents max_input_vars truncation)
+     * and standard `es_menu_meta[itemId]` POST arrays.
      */
     public function saveFields(int $menuId, int $menuItemDbId, array $args): void {
         if (!current_user_can('edit_theme_options')) {
@@ -339,11 +341,31 @@ class NavMenuMetaBox {
         if (!wp_verify_nonce($nonce, self::NONCE_ACTION)) {
             return;
         }
-        if (!isset($_POST['es_menu_meta'][$menuItemDbId]) || !is_array($_POST['es_menu_meta'][$menuItemDbId])) {
-            return;
+
+        $raw = null;
+        if (isset($_POST['es_menu_meta_json']) && is_string($_POST['es_menu_meta_json'])) {
+            static $decodedJsonMap = null;
+            static $lastRawJson    = null;
+            $rawJsonStr            = (string) wp_unslash($_POST['es_menu_meta_json']);
+            if ($rawJsonStr !== $lastRawJson) {
+                $decoded        = json_decode($rawJsonStr, true);
+                $decodedJsonMap = is_array($decoded) ? $decoded : [];
+                $lastRawJson    = $rawJsonStr;
+            }
+            if (isset($decodedJsonMap[$menuItemDbId]) && is_array($decodedJsonMap[$menuItemDbId])) {
+                $raw = $decodedJsonMap[$menuItemDbId];
+            } elseif (isset($decodedJsonMap[(string) $menuItemDbId]) && is_array($decodedJsonMap[(string) $menuItemDbId])) {
+                $raw = $decodedJsonMap[(string) $menuItemDbId];
+            }
         }
 
-        $raw   = (array) wp_unslash($_POST['es_menu_meta'][$menuItemDbId]);
+        if ($raw === null) {
+            if (!isset($_POST['es_menu_meta'][$menuItemDbId]) || !is_array($_POST['es_menu_meta'][$menuItemDbId])) {
+                return;
+            }
+            $raw = (array) wp_unslash($_POST['es_menu_meta'][$menuItemDbId]);
+        }
+
         $clean = self::sanitizeMeta($raw);
 
         $existingMeta = function_exists('get_post_meta') ? get_post_meta($menuItemDbId) : [];

@@ -173,6 +173,77 @@ class Theme {
         // custom template (template-parts/product/summary.php) renders manually.
         add_action('wp', [$this, 'unhookSingleProductSummary']);
 
+        // Phase 2 cache invalidation hooks for page URLs, urban portfolio counts, mega-menu taxonomy trees & category thumbnails
+        $clearPageUrls = static function (): void {
+            if (function_exists('es_clear_page_url_cache')) {
+                es_clear_page_url_cache();
+            }
+        };
+        add_action('save_post_page', $clearPageUrls);
+        add_action('update_option_page_for_posts', $clearPageUrls);
+        add_action('update_option_woocommerce_shop_page_id', $clearPageUrls);
+        add_action('update_option_woocommerce_cart_page_id', $clearPageUrls);
+        add_action('update_option_woocommerce_checkout_page_id', $clearPageUrls);
+        add_action('update_option_woocommerce_myaccount_page_id', $clearPageUrls);
+
+        $clearProjectCaches = static function (): void {
+            if (function_exists('es_clear_urban_projects_cache')) {
+                es_clear_urban_projects_cache();
+            }
+            if (class_exists('\ErfanSanat\Theme\Navigation\MenuRegistry', false)) {
+                \ErfanSanat\Theme\Navigation\MenuRegistry::clearTaxonomyCache();
+            } else {
+                delete_transient('es_menu_tax_groups_v1');
+            }
+            if (class_exists('\ErfanSanat\Theme\Admin\SiteBugFixer', false)) {
+                \ErfanSanat\Theme\Admin\SiteBugFixer::clearTermCache();
+            }
+        };
+        add_action('save_post_projects', $clearProjectCaches);
+        add_action('edited_project_type', $clearProjectCaches);
+        add_action('delete_project_type', $clearProjectCaches);
+        add_action('edited_city', $clearProjectCaches);
+        add_action('delete_city', $clearProjectCaches);
+
+        $clearProductCatCaches = static function (): void {
+            if (function_exists('es_clear_product_cat_image_cache')) {
+                es_clear_product_cat_image_cache();
+            }
+            if (class_exists('\ErfanSanat\Theme\Navigation\MenuRegistry', false)) {
+                \ErfanSanat\Theme\Navigation\MenuRegistry::clearTaxonomyCache();
+            } else {
+                delete_transient('es_menu_tax_groups_v1');
+            }
+            if (class_exists('\ErfanSanat\Theme\Admin\SiteBugFixer', false)) {
+                \ErfanSanat\Theme\Admin\SiteBugFixer::clearTermCache();
+            }
+        };
+        add_action('save_post_product', $clearProductCatCaches);
+        add_action('edited_product_cat', $clearProductCatCaches);
+        add_action('delete_product_cat', $clearProductCatCaches);
+
+        $clearOnPostLifecycle = static function (int $postId) use ($clearPageUrls, $clearProjectCaches, $clearProductCatCaches): void {
+            $pt = function_exists('get_post_type') ? (string) get_post_type($postId) : '';
+            if ($pt === 'page') {
+                $clearPageUrls();
+            } elseif ($pt === 'projects') {
+                $clearProjectCaches();
+            } elseif ($pt === 'product') {
+                $clearProductCatCaches();
+            }
+        };
+        add_action('deleted_post', $clearOnPostLifecycle);
+        add_action('trashed_post', $clearOnPostLifecycle);
+        add_action('untrashed_post', $clearOnPostLifecycle);
+
+        add_action('set_object_terms', static function (int $objectId, array $terms, array $ttIds, string $taxonomy) use ($clearProjectCaches, $clearProductCatCaches): void {
+            if ($taxonomy === 'project_type' || $taxonomy === 'city') {
+                $clearProjectCaches();
+            } elseif ($taxonomy === 'product_cat') {
+                $clearProductCatCaches();
+            }
+        }, 10, 4);
+
         // Save custom comment/review meta (organization/city & star rating)
         add_filter('preprocess_comment', [$this, 'normalizeProductCommentType']);
         add_action('comment_post', [$this, 'saveCommentCustomMeta']);

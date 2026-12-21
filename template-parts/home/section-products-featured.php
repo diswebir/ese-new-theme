@@ -95,19 +95,26 @@ if ($featSource === 'manual') {
     // Pin manually specified published IDs to the front in non-manual modes without exceeding limit.
     if (!empty($manualIds)) {
         $validPinQ = new \WP_Query([
-            'post_type'      => 'product',
-            'post_status'    => 'publish',
-            'posts_per_page' => count($manualIds),
-            'post__in'       => $manualIds,
-            'orderby'        => 'post__in',
-            'fields'         => 'ids',
-            'no_found_rows'  => true,
+            'post_type'              => 'product',
+            'post_status'            => 'publish',
+            'posts_per_page'         => count($manualIds),
+            'post__in'               => $manualIds,
+            'orderby'                => 'post__in',
+            'fields'                 => 'ids',
+            'no_found_rows'          => true,
+            'update_post_meta_cache' => false,
+            'update_post_term_cache' => false,
         ]);
         $validPinIds = is_array($validPinQ->posts) ? array_map('intval', $validPinQ->posts) : [];
         wp_reset_postdata();
 
         if (!empty($validPinIds)) {
-            $baseIdsArgs = array_merge($queryArgs, ['fields' => 'ids', 'post__not_in' => $validPinIds]);
+            $baseIdsArgs = array_merge($queryArgs, [
+                'fields'                 => 'ids',
+                'post__not_in'           => $validPinIds,
+                'update_post_meta_cache' => false,
+                'update_post_term_cache' => false,
+            ]);
             $baseIdsQ    = new \WP_Query($baseIdsArgs);
             $restIds     = is_array($baseIdsQ->posts) ? array_map('intval', $baseIdsQ->posts) : [];
             wp_reset_postdata();
@@ -126,6 +133,21 @@ if ($featSource === 'manual') {
 }
 
 $prodQuery = new \WP_Query($queryArgs);
+if (!empty($prodQuery->posts) && function_exists('_prime_post_caches')) {
+    $featThumbIds = [];
+    foreach ($prodQuery->posts as $featPost) {
+        $featPid = is_object($featPost) && isset($featPost->ID) ? (int) $featPost->ID : (int) $featPost;
+        if ($featPid > 0 && function_exists('get_post_thumbnail_id')) {
+            $featTid = (int) get_post_thumbnail_id($featPid);
+            if ($featTid > 0) {
+                $featThumbIds[$featTid] = $featTid;
+            }
+        }
+    }
+    if (!empty($featThumbIds)) {
+        _prime_post_caches(array_values($featThumbIds), false, true);
+    }
+}
 ?>
 <section id="products" class="relative z-10 py-12 sm:py-16 lg:py-20" style="scroll-margin-top:5rem">
     <div class="mx-auto max-w-[1300px] px-4 sm:px-6 lg:px-8">

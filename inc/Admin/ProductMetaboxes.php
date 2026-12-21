@@ -1183,23 +1183,41 @@ class ProductMetaboxes {
     private function projectOptions(array $selected): array {
         $options = [];
 
-        $projects = get_posts([
-            'post_type'              => 'projects',
-            'post_status'            => 'publish',
-            'numberposts'            => -1,
-            'orderby'                => 'title',
-            'order'                  => 'ASC',
-            'no_found_rows'          => true,
-            'update_post_meta_cache' => false,
-            'update_post_term_cache' => false,
-        ]);
-
-        foreach ($projects as $project) {
-            $title = trim((string) get_the_title($project));
-            if ($title === '') {
-                continue;
+        global $wpdb;
+        if (isset($wpdb) && is_object($wpdb) && isset($wpdb->posts) && method_exists($wpdb, 'get_results')) {
+            // Lightweight ID + title query avoids hydrating full WP_Post objects & HTML content for all projects.
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            $rows = $wpdb->get_results(
+                "SELECT ID, post_title FROM {$wpdb->posts} WHERE post_type = 'projects' AND post_status = 'publish' ORDER BY post_title ASC"
+            );
+            if (is_array($rows)) {
+                foreach ($rows as $row) {
+                    $title = trim((string) ($row->post_title ?? ''));
+                    if ($title === '') {
+                        continue;
+                    }
+                    $options[(int) $row->ID] = $title;
+                }
             }
-            $options[(int) $project->ID] = $title;
+        } else {
+            $projects = get_posts([
+                'post_type'              => 'projects',
+                'post_status'            => 'publish',
+                'numberposts'            => -1,
+                'orderby'                => 'title',
+                'order'                  => 'ASC',
+                'no_found_rows'          => true,
+                'update_post_meta_cache' => false,
+                'update_post_term_cache' => false,
+            ]);
+
+            foreach ($projects as $project) {
+                $title = trim((string) get_the_title($project));
+                if ($title === '') {
+                    continue;
+                }
+                $options[(int) $project->ID] = $title;
+            }
         }
 
         foreach ($selected as $id) {

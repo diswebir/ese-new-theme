@@ -395,8 +395,33 @@ class MenuRegistry {
         return '';
     }
 
+    public const TAX_GROUPS_TRANSIENT = 'es_menu_tax_groups_v1';
+
     /**
-     * Fetch live taxonomy terms formatted as menu links.
+     * Request-scoped caches for menu taxonomy lookups (shared between desktop & mobile walkers).
+     *
+     * @var array<string, array<int, array<string, mixed>>>
+     */
+    private static array $autoChildrenCache = [];
+
+    /**
+     * @var array<string, array<int, array<string, mixed>>>
+     */
+    private static array $taxonomyGroupsCache = [];
+
+    /**
+     * Clear in-memory and persistent transient caches for dynamic taxonomy mega menus.
+     */
+    public static function clearTaxonomyCache(): void {
+        self::$autoChildrenCache   = [];
+        self::$taxonomyGroupsCache = [];
+        if (function_exists('delete_transient')) {
+            delete_transient(self::TAX_GROUPS_TRANSIENT);
+        }
+    }
+
+    /**
+     * Fetch live taxonomy terms formatted as menu links (request-memoized, no term-meta bloat).
      *
      * @return array<int, array{title: string, url: string, count: int}>
      */
@@ -405,11 +430,17 @@ class MenuRegistry {
             return [];
         }
 
+        $memoKey = $source . ':' . $parentTermId;
+        if (isset(self::$autoChildrenCache[$memoKey])) {
+            return self::$autoChildrenCache[$memoKey];
+        }
+
         $args = [
-            'taxonomy'   => $source,
-            'hide_empty' => true,
-            'orderby'    => 'name',
-            'order'      => 'ASC',
+            'taxonomy'               => $source,
+            'hide_empty'             => true,
+            'orderby'                => 'name',
+            'order'                  => 'ASC',
+            'update_term_meta_cache' => false,
         ];
         if ($parentTermId > 0) {
             $args['parent'] = $parentTermId;
@@ -417,7 +448,7 @@ class MenuRegistry {
 
         $terms = get_terms($args);
         if (is_wp_error($terms) || !is_array($terms)) {
-            return [];
+            return self::$autoChildrenCache[$memoKey] = [];
         }
 
         $items = [];
@@ -436,11 +467,12 @@ class MenuRegistry {
             ];
         }
 
-        return $items;
+        return self::$autoChildrenCache[$memoKey] = $items;
     }
 
     /**
      * Build dynamic tabbed groups for taxonomy_products or taxonomy_projects layouts.
+     * Single-query tree build in PHP + static & 6-hour transient caching (shared across desktop/mobile walkers).
      *
      * @return array<int, array{
      *     title: string,
@@ -460,12 +492,27 @@ class MenuRegistry {
             $resolvedDefaultCols = '2';
         }
 
+        $cacheKey = $layout . '|' . $resolvedDefaultCols;
+        if (isset(self::$taxonomyGroupsCache[$cacheKey])) {
+            return self::$taxonomyGroupsCache[$cacheKey];
+        }
+
+        $canTransient = function_exists('get_transient') && function_exists('set_transient');
+        if ($canTransient) {
+            $diskMap = get_transient(self::TAX_GROUPS_TRANSIENT);
+            if (is_array($diskMap) && isset($diskMap[$cacheKey]) && is_array($diskMap[$cacheKey])) {
+                return self::$taxonomyGroupsCache[$cacheKey] = $diskMap[$cacheKey];
+            }
+        }
+
+        $groups = [];
+
         if ($layout === 'taxonomy_projects') {
-            $typeLinks = self::getAutoTaxonomyChildren('project_type');
-            $cityLinks = self::getAutoTaxonomyChildren('city');
+            $typeLinks   = self::getAutoTaxonomyChildren('project_type');
+            $cityLinks   = self::getAutoTaxonomyChildren('city');
             $projArchive = function_exists('es_get_page_url') ? es_get_page_url('projects') : home_url('/projects/');
 
-            return [
+            $groups = [
                 [
                     'title'        => __('بر اساس نوع سازه', 'erfansanat'),
                     'mobile_label' => __('بر اساس نوع سازه', 'erfansanat'),
@@ -485,33 +532,60 @@ class MenuRegistry {
                     'links'        => $cityLinks,
                 ],
             ];
-        }
-
-        if ($layout === 'taxonomy_products' && taxonomy_exists('product_cat')) {
-            $topCats = get_terms([
-                'taxonomy'   => 'product_cat',
-                'hide_empty' => true,
-                'parent'     => 0,
-                'orderby'    => 'menu_order',
-                'order'      => 'ASC',
+        } elseif ($layout === 'taxonomy_products' && taxonomy_exists('product_cat')) {
+            // Single flat get_terms() query + in-PHP parent-child grouping (replaces 1 + N child queries).
+            $allCats = get_terms([
+                'taxonomy'               => 'product_cat',
+                'hide_empty'             => true,
+                'orderby'                => 'menu_order',
+                'order'                  => 'ASC',
+                'update_term_meta_cache' => false,
             ]);
-            if (is_wp_error($topCats) || !is_array($topCats)) {
+            if (is_wp_error($allCats) || !is_array($allCats)) {
                 return [];
             }
 
-            $groups     = [];
-            $iconCycle  = ['cpu', 'sparkles', 'trees', 'waves', 'grid'];
-            $iconIdx    = 0;
-
-            foreach ($topCats as $cat) {
+            $topCats        = [];
+            $childrenByPar  = [];
+            foreach ($allCats as $cat) {
+                if (!($cat instanceof \WP_Term)) {
+                    continue;
+                }
                 if (in_array($cat->slug, ['uncategorized', 'دسته-بندی-نشده'], true)) {
                     continue;
                 }
+                $parentId = (int) $cat->parent;
+                if ($parentId === 0) {
+                    $topCats[] = $cat;
+                } else {
+                    $childrenByPar[$parentId][] = $cat;
+                }
+            }
+
+            $iconCycle = ['cpu', 'sparkles', 'trees', 'waves', 'grid'];
+            $iconIdx   = 0;
+
+            foreach ($topCats as $cat) {
                 $catLink = get_term_link($cat);
                 if (is_wp_error($catLink)) {
                     continue;
                 }
-                $children = self::getAutoTaxonomyChildren('product_cat', (int) $cat->term_id);
+                $childTerms = $childrenByPar[(int) $cat->term_id] ?? [];
+                if (!empty($childTerms)) {
+                    usort($childTerms, static fn(\WP_Term $a, \WP_Term $b): int => strcmp($a->name, $b->name));
+                }
+                $children = [];
+                foreach ($childTerms as $childTerm) {
+                    $childLink = get_term_link($childTerm);
+                    if (is_wp_error($childLink)) {
+                        continue;
+                    }
+                    $children[] = [
+                        'title' => $childTerm->name,
+                        'url'   => $childLink,
+                        'count' => (int) $childTerm->count,
+                    ];
+                }
                 if (empty($children)) {
                     $children = [
                         [
@@ -533,11 +607,19 @@ class MenuRegistry {
                 ];
                 $iconIdx++;
             }
-
-            return $groups;
         }
 
-        return [];
+        self::$taxonomyGroupsCache[$cacheKey] = $groups;
+        if ($canTransient && !empty($groups)) {
+            $diskMap = get_transient(self::TAX_GROUPS_TRANSIENT);
+            if (!is_array($diskMap)) {
+                $diskMap = [];
+            }
+            $diskMap[$cacheKey] = $groups;
+            set_transient(self::TAX_GROUPS_TRANSIENT, $diskMap, 6 * HOUR_IN_SECONDS);
+        }
+
+        return $groups;
     }
 
     /**

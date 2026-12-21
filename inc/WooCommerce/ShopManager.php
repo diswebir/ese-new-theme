@@ -365,11 +365,37 @@ class ShopManager {
             return $clauses;
         }
 
-        if (!str_contains((string) ($clauses['join'] ?? ''), 'es_stock_meta')) {
-            $clauses['join'] .= " LEFT JOIN {$wpdb->postmeta} AS es_stock_meta ON ({$wpdb->posts}.ID = es_stock_meta.post_id AND es_stock_meta.meta_key = '_stock_status') ";
+        // Prefer WooCommerce's indexed wc_product_meta_lookup table over scanning wp_postmeta.
+        static $hasLookupTable = null;
+        $lookupTable           = $wpdb->prefix . 'wc_product_meta_lookup';
+        if ($hasLookupTable === null) {
+            $cachedLookup = function_exists('get_transient') ? get_transient('es_has_wc_meta_lookup_v1') : false;
+            if ($cachedLookup === '1' || $cachedLookup === '0') {
+                $hasLookupTable = ($cachedLookup === '1');
+            } elseif (method_exists($wpdb, 'get_var') && method_exists($wpdb, 'prepare')) {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+                $found          = $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $lookupTable));
+                $hasLookupTable = ($found === $lookupTable);
+                if (function_exists('set_transient')) {
+                    set_transient('es_has_wc_meta_lookup_v1', $hasLookupTable ? '1' : '0', DAY_IN_SECONDS);
+                }
+            } else {
+                $hasLookupTable = false;
+            }
         }
 
-        $stockOrder = "CASE WHEN es_stock_meta.meta_value = 'outofstock' THEN 1 ELSE 0 END ASC";
+        if ($hasLookupTable) {
+            if (!str_contains((string) ($clauses['join'] ?? ''), 'es_stock_lookup')) {
+                $clauses['join'] .= " LEFT JOIN {$lookupTable} AS es_stock_lookup ON ({$wpdb->posts}.ID = es_stock_lookup.product_id) ";
+            }
+            $stockOrder = "CASE WHEN es_stock_lookup.stock_status = 'outofstock' THEN 1 ELSE 0 END ASC";
+        } else {
+            if (!str_contains((string) ($clauses['join'] ?? ''), 'es_stock_meta')) {
+                $clauses['join'] .= " LEFT JOIN {$wpdb->postmeta} AS es_stock_meta ON ({$wpdb->posts}.ID = es_stock_meta.post_id AND es_stock_meta.meta_key = '_stock_status') ";
+            }
+            $stockOrder = "CASE WHEN es_stock_meta.meta_value = 'outofstock' THEN 1 ELSE 0 END ASC";
+        }
+
         $existingOrder = trim((string) ($clauses['orderby'] ?? ''));
         $clauses['orderby'] = $existingOrder !== '' ? ($stockOrder . ', ' . $existingOrder) : $stockOrder;
 
