@@ -294,7 +294,7 @@ $renderHeroIcon = static function(string $iconName): string {
           }
           if ($resolvedHeroVideo !== '' || $hasSceneVideo) :
           ?>
-<video poster="<?php echo esc_url($resolveMedia($videoPoster, 'images/hero.webp')); ?>" muted loop playsinline preload="none" data-home1-inline-video="true" data-default-video="<?php echo esc_url($resolvedHeroVideo); ?>" class="absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-500 ease-out z-0 opacity-0 pointer-events-none"></video>
+<video poster="<?php echo esc_url($resolveMedia($videoPoster, 'images/hero.webp')); ?>" muted loop playsinline preload="none" data-home1-inline-video="true" data-default-video="<?php echo esc_url($resolvedHeroVideo); ?>" class="absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-700 ease-out z-0 opacity-0 pointer-events-none"></video>
           <?php endif; ?>
         </div>
 
