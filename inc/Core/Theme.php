@@ -42,6 +42,7 @@ class Theme {
         $this->defineConstants();
         $this->initHooks();
         DeBloat::init();
+        CacheManager::init();
         FontManager::init();
         AssetManager::init();
         \ErfanSanat\Theme\Admin\SectionManager::init();
@@ -397,6 +398,9 @@ class Theme {
         if (function_exists('es_maybe_migrate_options')) {
             es_maybe_migrate_options();
         }
+        if (is_admin() && function_exists('es_maybe_split_options_autoload')) {
+            es_maybe_split_options_autoload();
+        }
     }
 
     /**
@@ -405,6 +409,9 @@ class Theme {
     public function handleThemeSwitch(): void {
         if (function_exists('es_maybe_migrate_options')) {
             es_maybe_migrate_options();
+        }
+        if (function_exists('es_maybe_split_options_autoload')) {
+            es_maybe_split_options_autoload();
         }
         flush_rewrite_rules(false);
     }

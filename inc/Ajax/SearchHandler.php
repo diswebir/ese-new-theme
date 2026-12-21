@@ -178,12 +178,19 @@ class SearchHandler {
         $ip = function_exists('es_get_client_ip')
             ? es_get_client_ip()
             : sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? ''));
-        $rateKey = 'es_src_rl_' . md5($ip);
-        $hits = (int) get_transient($rateKey);
-        if ($hits >= 60) {
-            wp_send_json_error(['message' => __('تعداد درخواست‌ها بیش از حد مجاز است. لطفاً کمی صبر کنید.', 'erfansanat')], 429);
+        $rateKey = 'rl_src_' . md5($ip);
+        if (class_exists('\ErfanSanat\Theme\Core\CacheManager')) {
+            $hits = \ErfanSanat\Theme\Core\CacheManager::increment($rateKey, MINUTE_IN_SECONDS);
+            if ($hits > 60) {
+                wp_send_json_error(['message' => __('تعداد درخواست‌ها بیش از حد مجاز است. لطفاً کمی صبر کنید.', 'erfansanat')], 429);
+            }
+        } else {
+            $hits = (int) get_transient('es_src_rl_' . md5($ip));
+            if ($hits >= 60) {
+                wp_send_json_error(['message' => __('تعداد درخواست‌ها بیش از حد مجاز است. لطفاً کمی صبر کنید.', 'erfansanat')], 429);
+            }
+            set_transient('es_src_rl_' . md5($ip), $hits + 1, MINUTE_IN_SECONDS);
         }
-        set_transient($rateKey, $hits + 1, MINUTE_IN_SECONDS);
 
         $term = isset($_POST['term'])
             ? sanitize_text_field(wp_unslash($_POST['term']))
@@ -201,17 +208,35 @@ class SearchHandler {
             ]);
         }
 
+        $scopeRaw = isset($_POST['scope'])
+            ? sanitize_key(wp_unslash($_POST['scope']))
+            : (isset($_GET['scope']) ? sanitize_key(wp_unslash($_GET['scope'])) : (function_exists('es_opt') ? (string) es_opt('header_search_scope', 'all') : 'all'));
+        $scope = in_array($scopeRaw, ['all', 'products', 'projects'], true) ? $scopeRaw : 'all';
+
+        // Object Cache (Redis / Memcached) lookup for repeated live-search terms
+        $canCacheSearch = class_exists('\ErfanSanat\Theme\Core\CacheManager')
+            && (!function_exists('es_is_on') || es_is_on('perf_object_cache_search', true));
+        $searchCacheKey = '';
+        if ($canCacheSearch) {
+            $normTerm       = mb_strtolower(self::normalizePersian($term), 'UTF-8');
+            $hideOosFlag    = (function_exists('es_is_on') && es_is_on('shop_hide_out_of_stock', false)) ? '1' : '0';
+            $catalogFlag    = (function_exists('es_is_on') && es_is_on('shop_catalog_mode', false)) ? '1' : '0';
+            $hidePriceFlag  = (function_exists('es_is_on') && es_is_on('shop_hide_prices', false)) ? '1' : '0';
+            $searchGen      = \ErfanSanat\Theme\Core\CacheManager::getGeneration('search');
+            $searchCacheKey = 'srch_' . $searchGen . '_' . md5($scope . '|' . $normTerm . '|' . $hideOosFlag . $catalogFlag . $hidePriceFlag);
+            $cachedPayload  = \ErfanSanat\Theme\Core\CacheManager::get($searchCacheKey, null);
+            if (is_array($cachedPayload)) {
+                $cachedPayload['term'] = $term;
+                wp_send_json_success($cachedPayload);
+            }
+        }
+
         $variants = self::getSearchVariants($term);
         add_filter('posts_search', [$this, 'filterPostsSearchByVariants'], 10, 2);
 
         $products = [];
         $projects = [];
         $posts    = [];
-
-        $scopeRaw = isset($_POST['scope'])
-            ? sanitize_key(wp_unslash($_POST['scope']))
-            : (isset($_GET['scope']) ? sanitize_key(wp_unslash($_GET['scope'])) : (function_exists('es_opt') ? (string) es_opt('header_search_scope', 'all') : 'all'));
-        $scope = in_array($scopeRaw, ['all', 'products', 'projects'], true) ? $scopeRaw : 'all';
 
         $includeProducts = ($scope === 'all' || $scope === 'products');
         $includeProjects = ($scope === 'all' || $scope === 'projects');
@@ -349,7 +374,7 @@ class SearchHandler {
 
         $allResults = array_merge($products, $projects, $posts);
 
-        wp_send_json_success([
+        $responsePayload = [
             'results'  => $allResults,
             'products' => $products,
             'projects' => $projects,
@@ -357,6 +382,12 @@ class SearchHandler {
             'count'    => count($allResults),
             'term'     => $term,
             'scope'    => $scope,
-        ]);
+        ];
+
+        if ($canCacheSearch && $searchCacheKey !== '') {
+            \ErfanSanat\Theme\Core\CacheManager::set($searchCacheKey, $responsePayload, 10 * MINUTE_IN_SECONDS);
+        }
+
+        wp_send_json_success($responsePayload);
     }
 }

@@ -345,13 +345,18 @@ if ($siteLogo !== '' && $siteLogo === $siteLogoMob) : ?>
 <?php
 $desktopLocation = has_nav_menu('main-mega-menu') ? 'main-mega-menu' : (has_nav_menu('primary') ? 'primary' : '');
 if ($navSource === 'wp_menu' && $desktopLocation !== '') :
-    wp_nav_menu([
+    $desktopMenuArgs = [
         'theme_location' => $desktopLocation,
         'container'      => false,
         'items_wrap'     => '%3$s',
         'walker'         => class_exists('\ErfanSanat\Theme\Navigation\MegaMenuWalker') ? new \ErfanSanat\Theme\Navigation\MegaMenuWalker() : null,
         'fallback_cb'    => false,
-    ]);
+    ];
+    if (class_exists('\ErfanSanat\Theme\Core\CacheManager')) {
+        echo \ErfanSanat\Theme\Core\CacheManager::renderCachedDesktopMenu($desktopMenuArgs); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+    } else {
+        wp_nav_menu($desktopMenuArgs);
+    }
 elseif ($navSource !== 'wp_menu' || $menuAutoFallback) :
     $homeStaticCls   = $isHomePage ? 'bg-emerald-50 text-emerald-800' : 'text-slate-700 hover:bg-slate-50 hover:text-emerald-700';
     $fbDefaultCols   = function_exists('es_opt') ? (string) es_opt('mega_default_cols', '2') : '2';

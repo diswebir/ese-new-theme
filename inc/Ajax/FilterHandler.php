@@ -176,12 +176,19 @@ class FilterHandler {
         $ip = function_exists('es_get_client_ip')
             ? es_get_client_ip()
             : sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? ''));
-        $rateKey = 'es_flt_rl_' . md5($ip);
-        $hits = (int) get_transient($rateKey);
-        if ($hits >= 60) {
-            wp_send_json_error(['message' => __('تعداد درخواست‌ها بیش از حد مجاز است. لطفاً لحظاتی صبر کنید.', 'erfansanat')], 429);
+        if (class_exists('\ErfanSanat\Theme\Core\CacheManager')) {
+            $hits = \ErfanSanat\Theme\Core\CacheManager::increment('rl_flt_' . md5($ip), MINUTE_IN_SECONDS);
+            if ($hits > 60) {
+                wp_send_json_error(['message' => __('تعداد درخواست‌ها بیش از حد مجاز است. لطفاً لحظاتی صبر کنید.', 'erfansanat')], 429);
+            }
+        } else {
+            $rateKey = 'es_flt_rl_' . md5($ip);
+            $hits = (int) get_transient($rateKey);
+            if ($hits >= 60) {
+                wp_send_json_error(['message' => __('تعداد درخواست‌ها بیش از حد مجاز است. لطفاً لحظاتی صبر کنید.', 'erfansanat')], 429);
+            }
+            set_transient($rateKey, $hits + 1, MINUTE_IN_SECONDS);
         }
-        set_transient($rateKey, $hits + 1, MINUTE_IN_SECONDS);
     }
 
     /**

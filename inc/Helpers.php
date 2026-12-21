@@ -148,6 +148,12 @@ if (!function_exists('es_clear_options_cache')) {
         if (class_exists('\ErfanSanat\Theme\Admin\SalesExpertManager', false) && method_exists('\ErfanSanat\Theme\Admin\SalesExpertManager', 'clearCache')) {
             \ErfanSanat\Theme\Admin\SalesExpertManager::clearCache();
         }
+        if (class_exists('\ErfanSanat\Theme\Core\CacheManager', false)) {
+            \ErfanSanat\Theme\Core\CacheManager::bumpAllGenerations();
+        }
+        if (class_exists('\ErfanSanat\Theme\Core\AssetManager', false) && method_exists('\ErfanSanat\Theme\Core\AssetManager', 'collectPreloadResources')) {
+            \ErfanSanat\Theme\Core\AssetManager::collectPreloadResources(true);
+        }
         // ADM-04: generated theme-token CSS & admin typography CSS are cached under
         // fixed keys and must be dropped whenever the options change.
         if (function_exists('delete_transient')) {
@@ -356,9 +362,172 @@ if (!function_exists('es_maybe_migrate_options')) {
     }
 }
 
+if (!defined('ES_OPTIONS_HOME_KEY')) {
+    define('ES_OPTIONS_HOME_KEY', 'ese_theme_options_home');
+}
+if (!defined('ES_OPTIONS_SUBPAGES_KEY')) {
+    define('ES_OPTIONS_SUBPAGES_KEY', 'ese_theme_options_subpages');
+}
+
+if (!function_exists('es_option_bucket_for_key')) {
+    /**
+     * Classify a theme option key into its storage bucket to keep the autoloaded
+     * `ese_theme_options` row compact (~31 KB instead of ~120 KB) in MySQL & Redis/Memcached `alloptions`.
+     *
+     * @return string 'core'|'home'|'subpages'
+     */
+    function es_option_bucket_for_key(string $key): string {
+        $subpagePrefixes = [
+            'faq_page_',
+            'faq_',
+            'licenses_',
+            'warranty_',
+            'recruit_',
+            'about_',
+            'contact_',
+            'services_page_',
+        ];
+        foreach ($subpagePrefixes as $prefix) {
+            if (str_starts_with($key, $prefix)) {
+                return 'subpages';
+            }
+        }
+
+        $homePrefixes = [
+            'hero_',
+            'timeline_',
+            'projects_filter_',
+            'clients_',
+            'services_',
+            'standards_',
+            'urban_',
+            'features_',
+            'home_',
+            'section_',
+            'products_featured_',
+            'blog_section_',
+            'branches_',
+            'cta_',
+        ];
+        foreach ($homePrefixes as $prefix) {
+            if (str_starts_with($key, $prefix)) {
+                return 'home';
+            }
+        }
+
+        return 'core';
+    }
+}
+
+if (!function_exists('es_get_all_saved_options')) {
+    /**
+     * Load and merge all saved theme option buckets (`core` + `home` + `subpages`) for
+     * admin editing, export, import, and full-map reads.
+     *
+     * @return array<string, mixed>
+     */
+    function es_get_all_saved_options(): array {
+        if (!function_exists('get_option')) {
+            return [];
+        }
+        $core = get_option('ese_theme_options', null);
+        if (!is_array($core)) {
+            $legacy = get_option('erfansanat_theme_options', []);
+            $core   = is_array($legacy) ? $legacy : [];
+        }
+        $home     = get_option(ES_OPTIONS_HOME_KEY, []);
+        $subpages = get_option(ES_OPTIONS_SUBPAGES_KEY, []);
+
+        $merged = [];
+        if (is_array($subpages) && !empty($subpages)) {
+            $merged = array_merge($merged, $subpages);
+        }
+        if (is_array($home) && !empty($home)) {
+            $merged = array_merge($merged, $home);
+        }
+        // Core always takes precedence so `pre_option_ese_theme_options` overrides work seamlessly.
+        return array_merge($merged, $core);
+    }
+}
+
+if (!function_exists('es_save_split_options')) {
+    /**
+     * Persist a full theme options map across autoloaded `core` and non-autoloaded `home`/`subpages`
+     * rows so Redis/Memcached `alloptions` stays compact (~31 KB).
+     *
+     * @param array<string, mixed> $allOptions
+     */
+    function es_save_split_options(array $allOptions): bool {
+        if (!function_exists('update_option')) {
+            return false;
+        }
+
+        $core     = [];
+        $home     = [];
+        $subpages = [];
+
+        foreach ($allOptions as $k => $v) {
+            $bucket = es_option_bucket_for_key((string) $k);
+            if ($bucket === 'subpages') {
+                $subpages[$k] = $v;
+            } elseif ($bucket === 'home') {
+                $home[$k] = $v;
+            } else {
+                $core[$k] = $v;
+            }
+        }
+
+        // Write lazy buckets FIRST (autoload=false) so no data is ever lost if interrupted.
+        update_option(ES_OPTIONS_HOME_KEY, $home, false);
+        update_option(ES_OPTIONS_SUBPAGES_KEY, $subpages, false);
+        update_option('ese_theme_options', $core, true);
+
+        return true;
+    }
+}
+
+if (!function_exists('es_maybe_split_options_autoload')) {
+    /**
+     * Idempotent, non-destructive one-time migration splitting legacy monolithic `ese_theme_options`
+     * into autoloaded `core` (~31 KB) + non-autoloaded `home` & `subpages` buckets.
+     */
+    function es_maybe_split_options_autoload(bool $force = false): bool {
+        if (!function_exists('get_option') || !function_exists('update_option')) {
+            return false;
+        }
+        if (!$force && get_option('ese_options_split_v1', '') === '1') {
+            return false;
+        }
+
+        $rawCore = get_option('ese_theme_options', null);
+        if (!is_array($rawCore) || empty($rawCore)) {
+            return false;
+        }
+
+        $needsSplit = false;
+        foreach ($rawCore as $k => $_unused) {
+            if (es_option_bucket_for_key((string) $k) !== 'core') {
+                $needsSplit = true;
+                break;
+            }
+        }
+
+        if ($needsSplit) {
+            $merged = es_get_all_saved_options();
+            es_save_split_options($merged);
+            if (function_exists('es_clear_options_cache')) {
+                es_clear_options_cache();
+            }
+        }
+
+        update_option('ese_options_split_v1', '1', false);
+        return $needsSplit;
+    }
+}
+
 if (!function_exists('es_option')) {
     /**
-     * Get theme option with static in-memory caching and dot notation support.
+     * Get theme option with static in-memory caching, lazy bucket reads, and dot notation support.
      * Pure read path (never triggers update_option).
      *
      * @param string $key     Option key (supports dot notation, e.g., 'header.logo').
@@ -366,10 +535,14 @@ if (!function_exists('es_option')) {
      * @return mixed
      */
     function es_option(string $key = '', mixed $default = null): mixed {
-        static $options = null;
+        static $options        = null;
+        static $homeOptions    = null;
+        static $subpageOptions = null;
 
         if ($key === '__CLEAR_CACHE__') {
-            $options = null;
+            $options        = null;
+            $homeOptions    = null;
+            $subpageOptions = null;
             return true;
         }
 
@@ -384,7 +557,15 @@ if (!function_exists('es_option')) {
         }
 
         if ($key === '') {
-            return $options;
+            if ($homeOptions === null) {
+                $h = function_exists('get_option') ? get_option(ES_OPTIONS_HOME_KEY, []) : [];
+                $homeOptions = is_array($h) ? $h : [];
+            }
+            if ($subpageOptions === null) {
+                $s = function_exists('get_option') ? get_option(ES_OPTIONS_SUBPAGES_KEY, []) : [];
+                $subpageOptions = is_array($s) ? $s : [];
+            }
+            return array_merge($subpageOptions, $homeOptions, $options);
         }
 
         if (str_contains($key, '.')) {
@@ -402,8 +583,29 @@ if (!function_exists('es_option')) {
             return $current !== null ? $current : $default;
         }
 
+        // Primary autoloaded bucket always wins (preserves pre_option_ese_theme_options filters & overrides).
         if (array_key_exists($key, $options) && $options[$key] !== null) {
             return $options[$key];
+        }
+
+        // Lazy-load non-autoloaded bucket ONLY when a key belonging to that bucket is requested.
+        $bucket = es_option_bucket_for_key($key);
+        if ($bucket === 'home') {
+            if ($homeOptions === null) {
+                $h = function_exists('get_option') ? get_option(ES_OPTIONS_HOME_KEY, []) : [];
+                $homeOptions = is_array($h) ? $h : [];
+            }
+            if (array_key_exists($key, $homeOptions) && $homeOptions[$key] !== null) {
+                return $homeOptions[$key];
+            }
+        } elseif ($bucket === 'subpages') {
+            if ($subpageOptions === null) {
+                $s = function_exists('get_option') ? get_option(ES_OPTIONS_SUBPAGES_KEY, []) : [];
+                $subpageOptions = is_array($s) ? $s : [];
+            }
+            if (array_key_exists($key, $subpageOptions) && $subpageOptions[$key] !== null) {
+                return $subpageOptions[$key];
+            }
         }
 
         if ($default === null) {
@@ -528,16 +730,32 @@ if (!function_exists('es_clean_phone')) {
 
 if (!function_exists('es_set_option')) {
     /**
-     * Programmatically update a single theme option and invalidate static cache.
+     * Programmatically update a single theme option in its designated storage bucket and invalidate caches.
      */
     function es_set_option(string $key, mixed $value): bool {
-        $options = function_exists('get_option') ? get_option('ese_theme_options', []) : [];
+        $bucket     = es_option_bucket_for_key($key);
+        $optionName = $bucket === 'subpages'
+            ? ES_OPTIONS_SUBPAGES_KEY
+            : ($bucket === 'home' ? ES_OPTIONS_HOME_KEY : 'ese_theme_options');
+        $autoload   = ($bucket === 'core');
+
+        $options = function_exists('get_option') ? get_option($optionName, []) : [];
         if (!is_array($options)) {
             $options = [];
         }
 
         $options[$key] = $value;
-        $result = update_option('ese_theme_options', $options);
+        $result = update_option($optionName, $options, $autoload);
+
+        // If key moved from legacy core row into a lazy bucket, prune stale duplicate from core row
+        if ($bucket !== 'core' && function_exists('get_option')) {
+            $core = get_option('ese_theme_options', []);
+            if (is_array($core) && array_key_exists($key, $core)) {
+                unset($core[$key]);
+                update_option('ese_theme_options', $core, true);
+            }
+        }
+
         es_clear_options_cache();
         return (bool) $result;
     }

@@ -27,7 +27,12 @@ class FieldRenderer {
                 $rel = substr($rel, 7);
             }
             if (!is_file(ERFAN_SANAT_DIR . '/assets/' . $rel)) {
-                return '';
+                $webpSibling = preg_match('/^images\/.*\.(jpe?g|png)$/i', $rel)
+                    ? (string) preg_replace('/\.(jpe?g|png)$/i', '.webp', $rel)
+                    : '';
+                if ($webpSibling === '' || !is_file(ERFAN_SANAT_DIR . '/assets/' . $webpSibling)) {
+                    return '';
+                }
             }
         }
         if (function_exists('es_resolve_url')) {

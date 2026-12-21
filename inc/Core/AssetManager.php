@@ -463,26 +463,53 @@ class AssetManager {
     }
 
     /**
-     * Output resource preload hints in wp_head for key webfonts and LCP image.
+     * Collect key preload resources (active WOFF2 webfonts + front-page LCP hero image)
+     * once per request so both `<head>` preload tags and HTTP `Link:` Early Hints stay in sync.
+     *
+     * @return array{fonts: array<int, string>, lcp_image: array{url: string, srcset: string, sizes: string}|null}
      */
-    public function outputPreloadHints(): void {
-        // Preload active WOFF2 webfonts dynamically based on configured typography
+    public static function collectPreloadResources(bool $resetCache = false): array {
+        static $cachedSig = '';
+        static $cachedVal = null;
+
+        if ($resetCache) {
+            $cachedSig = '';
+            $cachedVal = null;
+        }
+
         $preloadFonts = function_exists('es_is_on') ? es_is_on('perf_preload_fonts', true) : true;
+        $preloadLcp   = function_exists('es_is_on') ? es_is_on('perf_preload_lcp', true) : true;
+        $heroShown    = !function_exists('es_is_on') || es_is_on('section_hero_enabled', true);
+        $isFront      = function_exists('is_front_page') && is_front_page();
+        $posterOpt    = ($preloadLcp && $heroShown && $isFront && function_exists('es_opt'))
+            ? (string) es_opt('hero_video_poster', 'images/hero.webp')
+            : '';
+
+        $sig = ($preloadFonts ? '1' : '0') . ($preloadLcp ? '1' : '0') . ($heroShown ? '1' : '0') . ($isFront ? '1' : '0') . '|' . $posterOpt;
+        if ($cachedVal !== null && $cachedSig === $sig) {
+            return $cachedVal;
+        }
+
+        $fonts    = [];
+        $lcpImage = null;
+
+        // Preload active WOFF2 webfonts dynamically based on configured typography
         if ($preloadFonts) {
             foreach (FontManager::getPreloadFontItems() as $fontUrl) {
-                echo '<link rel="preload" href="' . esc_url($fontUrl) . '" as="font" type="font/woff2" crossorigin>' . "\n";
+                $url = trim((string) $fontUrl);
+                if ($url !== '') {
+                    $fonts[] = $url;
+                }
             }
         }
 
         // Preload LCP hero poster image on front page
-        $preloadLcp = function_exists('es_is_on') ? es_is_on('perf_preload_lcp', true) : true;
-        $heroShown  = !function_exists('es_is_on') || es_is_on('section_hero_enabled', true);
-        if ($preloadLcp && $heroShown && is_front_page()) {
-            $videoPoster = function_exists('es_opt') ? (string) es_opt('hero_video_poster', 'images/hero.webp') : 'images/hero.webp';
+        if ($preloadLcp && $heroShown && $isFront) {
+            $videoPoster = $posterOpt;
             if (empty($videoPoster)) {
                 $videoPoster = 'images/hero.webp';
             }
-            $posterUrl = '';
+            $posterUrl    = '';
             $posterSrcset = '';
             $posterSizes  = '';
             $heroLcpSizes = '(max-width: 1300px) calc(100vw - 2rem), 1236px';
@@ -534,12 +561,40 @@ class AssetManager {
                 }
             }
             if ($posterUrl !== '') {
-                $attrs = 'rel="preload" as="image" href="' . esc_url($posterUrl) . '" fetchpriority="high"';
-                if ($posterSrcset !== '') {
-                    $attrs .= ' imagesrcset="' . esc_attr($posterSrcset) . '" imagesizes="' . esc_attr($posterSizes) . '"';
-                }
-                echo '<link ' . $attrs . '>' . "\n";
+                $lcpImage = [
+                    'url'    => $posterUrl,
+                    'srcset' => $posterSrcset,
+                    'sizes'  => $posterSizes,
+                ];
             }
+        }
+
+        $cachedSig = $sig;
+        $cachedVal = [
+            'fonts'     => array_values(array_unique($fonts)),
+            'lcp_image' => $lcpImage,
+        ];
+
+        return $cachedVal;
+    }
+
+    /**
+     * Output resource preload hints in wp_head for key webfonts and LCP image.
+     */
+    public function outputPreloadHints(): void {
+        $resources = self::collectPreloadResources();
+
+        foreach ($resources['fonts'] as $fontUrl) {
+            echo '<link rel="preload" href="' . esc_url($fontUrl) . '" as="font" type="font/woff2" crossorigin>' . "\n";
+        }
+
+        $lcp = $resources['lcp_image'];
+        if (is_array($lcp) && !empty($lcp['url'])) {
+            $attrs = 'rel="preload" as="image" href="' . esc_url($lcp['url']) . '" fetchpriority="high"';
+            if (!empty($lcp['srcset'])) {
+                $attrs .= ' imagesrcset="' . esc_attr($lcp['srcset']) . '" imagesizes="' . esc_attr($lcp['sizes']) . '"';
+            }
+            echo '<link ' . $attrs . '>' . "\n";
         }
     }
 }

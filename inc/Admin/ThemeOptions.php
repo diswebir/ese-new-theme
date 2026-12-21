@@ -1005,14 +1005,20 @@ class ThemeOptions {
      * Shared persistence logic for AJAX and standard POST saves.
      */
     protected function processSavePayload(array $rawOptions): array {
-        $existing = get_option(self::OPTION_NAME, []);
+        $existing = function_exists('es_get_all_saved_options')
+            ? es_get_all_saved_options()
+            : get_option(self::OPTION_NAME, []);
         if (!is_array($existing)) {
             $existing = [];
         }
 
         $cleanOptions = $this->sanitizeOptionsBySchema($rawOptions, $existing);
         $merged       = array_merge($existing, $cleanOptions);
-        update_option(self::OPTION_NAME, $merged);
+        if (function_exists('es_save_split_options')) {
+            es_save_split_options($merged);
+        } else {
+            update_option(self::OPTION_NAME, $merged);
+        }
 
         if (function_exists('es_clear_options_cache')) {
             es_clear_options_cache();
@@ -1132,7 +1138,11 @@ class ThemeOptions {
         }
 
         $defaults = array_merge(OptionsSchema::getDefaults(), self::getElementorCompatDefaults());
-        update_option(self::OPTION_NAME, $defaults);
+        if (function_exists('es_save_split_options')) {
+            es_save_split_options($defaults);
+        } else {
+            update_option(self::OPTION_NAME, $defaults);
+        }
 
         if (function_exists('es_clear_options_cache')) {
             es_clear_options_cache();
@@ -1162,7 +1172,9 @@ class ThemeOptions {
             return;
         }
 
-        $stored = get_option(self::OPTION_NAME, []);
+        $stored = function_exists('es_get_all_saved_options')
+            ? es_get_all_saved_options()
+            : get_option(self::OPTION_NAME, []);
         if (!is_array($stored)) {
             $stored = [];
         }
@@ -1206,7 +1218,9 @@ class ThemeOptions {
             return;
         }
 
-        $existing = get_option(self::OPTION_NAME, []);
+        $existing = function_exists('es_get_all_saved_options')
+            ? es_get_all_saved_options()
+            : get_option(self::OPTION_NAME, []);
         if (!is_array($existing)) {
             $existing = [];
         }
@@ -1218,7 +1232,11 @@ class ThemeOptions {
         }
 
         $merged = array_merge($existing, $sanitized);
-        update_option(self::OPTION_NAME, $merged);
+        if (function_exists('es_save_split_options')) {
+            es_save_split_options($merged);
+        } else {
+            update_option(self::OPTION_NAME, $merged);
+        }
 
         if (function_exists('es_clear_options_cache')) {
             es_clear_options_cache();
@@ -1835,7 +1853,9 @@ class ThemeOptions {
         ];
 
         $defaults = OptionsSchema::getDefaults();
-        $stored   = get_option(self::OPTION_NAME, []);
+        $stored   = function_exists('es_get_all_saved_options')
+            ? es_get_all_saved_options()
+            : get_option(self::OPTION_NAME, []);
         if (!is_array($stored)) {
             $stored = [];
         }
@@ -1863,7 +1883,11 @@ class ThemeOptions {
         }
 
         if ($seeded > 0) {
-            update_option(self::OPTION_NAME, $stored);
+            if (function_exists('es_save_split_options')) {
+                es_save_split_options($stored);
+            } else {
+                update_option(self::OPTION_NAME, $stored);
+            }
             if (function_exists('es_clear_options_cache')) {
                 es_clear_options_cache();
             }
@@ -2872,7 +2896,9 @@ class ThemeOptions {
 
         $schema        = OptionsSchema::getSchema();
         $fieldMap      = OptionsSchema::getFieldMap();
-        $storedOptions = get_option(self::OPTION_NAME, []);
+        $storedOptions = function_exists('es_get_all_saved_options')
+            ? es_get_all_saved_options()
+            : get_option(self::OPTION_NAME, []);
         if (!is_array($storedOptions)) {
             $storedOptions = [];
         }

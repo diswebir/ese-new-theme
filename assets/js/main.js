@@ -3452,6 +3452,18 @@
       else if (dashQuery.indexOf("tab=downloads") !== -1) activateDashboardTab("downloads");
       else if (dashQuery.indexOf("tab=profile") !== -1) activateDashboardTab("profile");
     }
+
+    // LiteSpeed / Full-Page Cache compatibility: if a shopper already has items in cart
+    // (WooCommerce sets `woocommerce_items_in_cart=1`), refresh header cart badge & modal
+    // in the background once so cached HTML never shows a stale `0`. Normal guests fire 0 AJAX calls.
+    var hasCartBadge = Boolean(document.querySelector('[data-header-cart-badge="true"]'));
+    var isTransactionalBody = document.body && (
+      document.body.classList.contains("woocommerce-cart") ||
+      document.body.classList.contains("woocommerce-checkout")
+    );
+    if (hasCartBadge && !isTransactionalBody && typeof document.cookie === "string" && document.cookie.indexOf("woocommerce_items_in_cart=1") !== -1) {
+      fetchRefreshedFragments();
+    }
   }
 
   /* ───────────────────────────────────────────────
