@@ -120,20 +120,14 @@ class ProductMetaboxes {
         $fallback = function_exists('es_theme_version') ? es_theme_version() : (defined('ERFAN_SANAT_VERSION') ? ERFAN_SANAT_VERSION : '2.7.8');
 
         // Reuse the theme's canonical Vazirmatn declarations (same handle as AssetManager::enqueueFrontAssets).
-        $fontsRel  = 'assets/css/fonts.css';
-        $fontsFile = get_theme_file_path($fontsRel);
-        $fontsVer  = file_exists($fontsFile) ? (string) filemtime($fontsFile) : $fallback;
-        wp_enqueue_style('erfansanat-fonts', get_theme_file_uri($fontsRel), [], $fontsVer);
+        $fontsAsset = ThemeOptions::resolveAdminAsset('assets/css/fonts.css', $fallback);
+        wp_enqueue_style('erfansanat-fonts', $fontsAsset['uri'], [], $fontsAsset['ver']);
 
-        $cssRel  = 'assets/css/admin-product-metabox.css';
-        $cssFile = get_theme_file_path($cssRel);
-        $cssVer  = file_exists($cssFile) ? (string) filemtime($cssFile) : $fallback;
-        wp_enqueue_style('es-admin-product-metabox', get_theme_file_uri($cssRel), ['erfansanat-fonts'], $cssVer);
+        $cssAsset = ThemeOptions::resolveAdminAsset('assets/css/admin-product-metabox.css', $fallback);
+        wp_enqueue_style('es-admin-product-metabox', $cssAsset['uri'], ['erfansanat-fonts'], $cssAsset['ver']);
 
-        $jsRel  = 'assets/js/admin-product-metabox.js';
-        $jsFile = get_theme_file_path($jsRel);
-        $jsVer  = file_exists($jsFile) ? (string) filemtime($jsFile) : $fallback;
-        wp_enqueue_script('es-admin-product-metabox', get_theme_file_uri($jsRel), [], $jsVer, true);
+        $jsAsset = ThemeOptions::resolveAdminAsset('assets/js/admin-product-metabox.js', $fallback);
+        wp_enqueue_script('es-admin-product-metabox', $jsAsset['uri'], [], $jsAsset['ver'], true);
 
         global $post;
         $productId   = ($post instanceof \WP_Post) ? (int) $post->ID : 0;

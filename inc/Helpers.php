@@ -68,19 +68,175 @@ if (!function_exists('es_theme_version')) {
     }
 }
 
+if (!function_exists('es_defaults_transient_key')) {
+    /**
+     * Return the version-scoped transient key used to cache flat OptionsSchema defaults
+     * so frontend requests never autoload the 450 KB OptionsSchema.php file.
+     */
+    function es_defaults_transient_key(): string {
+        $ver = defined('ERFAN_SANAT_VERSION') ? (string) ERFAN_SANAT_VERSION : '2.0';
+        return 'es_opt_defaults_' . substr(md5($ver), 0, 10);
+    }
+}
+
+if (!function_exists('es_get_schema_defaults')) {
+    /**
+     * Retrieve flat OptionsSchema default values via static + transient cache
+     * without loading OptionsSchema.php on cache-hit frontend requests.
+     *
+     * @return array<string, mixed>
+     */
+    function es_get_schema_defaults(bool $clear = false): array {
+        static $defaults = null;
+
+        if ($clear) {
+            $defaults = null;
+            return [];
+        }
+
+        if ($defaults !== null) {
+            return $defaults;
+        }
+
+        $cacheKey = es_defaults_transient_key();
+        $canCache = function_exists('get_transient') && function_exists('set_transient');
+
+        if ($canCache) {
+            $cached = get_transient($cacheKey);
+            if (is_array($cached) && !empty($cached)) {
+                return $defaults = $cached;
+            }
+        }
+
+        if (class_exists('\ErfanSanat\Theme\Admin\OptionsSchema')) {
+            $loaded = \ErfanSanat\Theme\Admin\OptionsSchema::getDefaults();
+            if (is_array($loaded)) {
+                $defaults = $loaded;
+                if ($canCache && !empty($loaded)) {
+                    set_transient($cacheKey, $loaded, 12 * HOUR_IN_SECONDS);
+                }
+                return $defaults;
+            }
+        }
+
+        return $defaults = [];
+    }
+}
+
 if (!function_exists('es_clear_options_cache')) {
     /**
-     * Clear in-memory static cache for theme options.
+     * Clear in-memory static cache and derived transients for theme options.
      */
     function es_clear_options_cache(): void {
         es_option('__CLEAR_CACHE__');
-        // ADM-04: generated theme-token CSS is cached under one fixed key and
-        // must be dropped whenever the options change.
+        es_get_schema_defaults(true);
+        if (class_exists('\ErfanSanat\Theme\Core\FontManager', false)) {
+            \ErfanSanat\Theme\Core\FontManager::clearCache();
+        }
+        // ADM-04: generated theme-token CSS & admin typography CSS are cached under
+        // fixed keys and must be dropped whenever the options change.
         if (function_exists('delete_transient')) {
             delete_transient('es_theme_tokens_css_v2');
             delete_transient('es_theme_tokens_css_v2_el0');
             delete_transient('es_theme_tokens_css_v2_el1');
+            delete_transient('es_custom_fonts_css_v1');
+            delete_transient('es_admin_typo_css_v1');
+            delete_transient('es_admin_pages_scan_v1');
+            delete_transient('es_admin_bug_scan_v1');
+            delete_transient(es_defaults_transient_key());
         }
+    }
+}
+
+if (!function_exists('es_disable_legacy_options_autoload')) {
+    /**
+     * One-time non-destructive cleanup: mark legacy `erfansanat_theme_options` backup row
+     * as autoload='no' once `ese_theme_options` exists so it stops bloating every WP boot.
+     */
+    function es_disable_legacy_options_autoload(): void {
+        global $wpdb;
+        if (!isset($wpdb) || !is_object($wpdb) || !isset($wpdb->options) || !method_exists($wpdb, 'update')) {
+            return;
+        }
+        if (!function_exists('get_option') || !is_array(get_option('ese_theme_options', null))) {
+            return;
+        }
+        $wpdb->update(
+            $wpdb->options,
+            ['autoload' => 'no'],
+            ['option_name' => 'erfansanat_theme_options'],
+            ['%s'],
+            ['%s']
+        );
+    }
+}
+
+if (!function_exists('es_default_footer_badges')) {
+    /**
+     * Default standard badges rendered in the footer company column
+     * (kept in Helpers.php so frontend footer never autoloads OptionsSchema.php).
+     *
+     * @return array<int, array{enabled: int, label: string}>
+     */
+    function es_default_footer_badges(): array {
+        $tr = static fn(string $text): string => (function_exists('__') && (!function_exists('doing_action') || doing_action('after_setup_theme') || did_action('after_setup_theme')))
+            ? __($text, 'erfansanat')
+            : $text;
+
+        return [
+            ['enabled' => 1, 'label' => 'ISO 9001:2015'],
+            ['enabled' => 1, 'label' => 'IP67 / IP68'],
+            ['enabled' => 1, 'label' => $tr('کد بین‌المللی GS1')],
+            ['enabled' => 1, 'label' => $tr('عرضه در سامانه ستاد')],
+        ];
+    }
+}
+
+if (!function_exists('es_default_footer_quick_links')) {
+    /**
+     * Default quick access links rendered in the footer quick links column.
+     *
+     * @return array<int, array{enabled: int, title: string, url: string, new_tab: int}>
+     */
+    function es_default_footer_quick_links(): array {
+        $tr = static fn(string $text): string => (function_exists('__') && (!function_exists('doing_action') || doing_action('after_setup_theme') || did_action('after_setup_theme')))
+            ? __($text, 'erfansanat')
+            : $text;
+
+        return [
+            ['enabled' => 1, 'title' => $tr('فروشگاه محصولات'), 'url' => 'shop', 'new_tab' => 0],
+            ['enabled' => 1, 'title' => $tr('پروژه‌های اجراشده'), 'url' => 'projects', 'new_tab' => 0],
+            ['enabled' => 1, 'title' => $tr('خدمات نورپردازی'), 'url' => 'services', 'new_tab' => 0],
+            ['enabled' => 1, 'title' => $tr('مجوزها و افتخارات'), 'url' => 'licenses', 'new_tab' => 0],
+            ['enabled' => 1, 'title' => $tr('سوالات متداول'), 'url' => 'faq', 'new_tab' => 0],
+            ['enabled' => 1, 'title' => $tr('شرایط گارانتی محصولات'), 'url' => 'warranty', 'new_tab' => 0],
+            ['enabled' => 1, 'title' => $tr('فرصت‌های شغلی و استخدام'), 'url' => 'recruitment', 'new_tab' => 0],
+            ['enabled' => 1, 'title' => $tr('اخبار و مقالات'), 'url' => 'blog', 'new_tab' => 0],
+        ];
+    }
+}
+
+if (!function_exists('es_default_footer_categories')) {
+    /**
+     * Default product category links rendered in the footer categories column.
+     *
+     * @return array<int, array{enabled: int, title: string, url: string, new_tab: int}>
+     */
+    function es_default_footer_categories(): array {
+        $tr = static fn(string $text): string => (function_exists('__') && (!function_exists('doing_action') || doing_action('after_setup_theme') || did_action('after_setup_theme')))
+            ? __($text, 'erfansanat')
+            : $text;
+
+        return [
+            ['enabled' => 1, 'title' => $tr('پوینت لایت پیکسل LED (IP68)'), 'url' => 'point-light', 'new_tab' => 0],
+            ['enabled' => 1, 'title' => $tr('ریسه و تزئینات نورپردازی شهری'), 'url' => 'strings-and-lighting-decorations', 'new_tab' => 0],
+            ['enabled' => 1, 'title' => $tr('ریسه بلوطی LED هفت‌رنگ'), 'url' => 'ریسه-بلوطی', 'new_tab' => 0],
+            ['enabled' => 1, 'title' => $tr('ریسه سوزنی شهری ضدآب (IP68)'), 'url' => 'needle-thread', 'new_tab' => 0],
+            ['enabled' => 1, 'title' => $tr('درخت نوری هوشمند (دلسا و آرتام)'), 'url' => 'light-tree', 'new_tab' => 0],
+            ['enabled' => 1, 'title' => $tr('المان‌های نورپردازی و خورشیدنما'), 'url' => 'urban-lighting-elements', 'new_tab' => 0],
+            ['enabled' => 1, 'title' => $tr('لینیرلایت و والواشر نما'), 'url' => 'wall-washer-inear-light', 'new_tab' => 0],
+            ['enabled' => 1, 'title' => $tr('باکس کنترل هوشمند نورپردازی'), 'url' => 'control-box', 'new_tab' => 0],
+        ];
     }
 }
 
@@ -176,6 +332,7 @@ if (!function_exists('es_maybe_migrate_options')) {
             update_option('ese_theme_options', $options);
         }
 
+        es_disable_legacy_options_autoload();
         update_option('ese_theme_options_schema_version', ES_OPTIONS_SCHEMA_VERSION, false);
         es_clear_options_cache();
 
@@ -233,8 +390,8 @@ if (!function_exists('es_option')) {
             return $options[$key];
         }
 
-        if ($default === null && class_exists('\ErfanSanat\Theme\Admin\OptionsSchema')) {
-            $schemaDefaults = \ErfanSanat\Theme\Admin\OptionsSchema::getDefaults();
+        if ($default === null) {
+            $schemaDefaults = es_get_schema_defaults();
             if (array_key_exists($key, $schemaDefaults)) {
                 return $schemaDefaults[$key];
             }
@@ -682,8 +839,8 @@ if (!function_exists('es_persian_date')) {
 
 if (!function_exists('es_asset_version')) {
     /**
-     * Return a deterministic short content hash for a local asset file (#61)
-     * so unchanged files keep identical immutable ?v= URLs across servers/deploys.
+     * Return a deterministic 10-char hex version stamp for a local asset file (#61)
+     * using lightweight stat metadata (mtime + size) instead of full-file content hashing.
      */
     function es_asset_version(string $filePath): string {
         static $hashes = [];
@@ -691,9 +848,10 @@ if (!function_exists('es_asset_version')) {
             return $hashes[$filePath];
         }
         if ($filePath !== '' && is_file($filePath)) {
-            $hash = @md5_file($filePath);
-            if (is_string($hash)) {
-                return $hashes[$filePath] = substr($hash, 0, 10);
+            $mtime = @filemtime($filePath);
+            $size  = @filesize($filePath);
+            if ($mtime !== false && $size !== false) {
+                return $hashes[$filePath] = substr(md5($mtime . ':' . $size), 0, 10);
             }
         }
         $fallback = function_exists('es_theme_version')
@@ -2118,30 +2276,62 @@ if (!function_exists('es_get_client_ip')) {
 
 if (!function_exists('es_read_local_image_dimensions')) {
     /**
-     * Resolve intrinsic pixel dimensions for a local theme asset or uploads file URL.
+     * Resolve intrinsic pixel dimensions for a local theme asset or uploads file URL,
+     * with request-level static memoization + 24h persistent transient cache (flushed once on shutdown).
      *
      * @return array{width:int,height:int}
      */
     function es_read_local_image_dimensions(string $url): array {
+        static $memCache    = [];
+        static $diskCache   = null;
+        static $cacheDirty  = false;
+        static $shutdownReg = false;
+        static $roots       = null;
+
         $clean = (string) strtok(trim($url), '?#');
         if ($clean === '') {
             return ['width' => 0, 'height' => 0];
         }
 
-        $roots = [];
-        if (defined('ERFAN_SANAT_URI') && defined('ERFAN_SANAT_DIR')) {
-            $roots[] = [
-                'uri' => rtrim((string) ERFAN_SANAT_URI, '/'),
-                'dir' => rtrim((string) ERFAN_SANAT_DIR, '/\\'),
+        if (isset($memCache[$clean])) {
+            return $memCache[$clean];
+        }
+
+        if ($diskCache === null) {
+            $loaded    = function_exists('get_transient') ? get_transient('es_img_dims_cache_v1') : false;
+            $diskCache = is_array($loaded) ? $loaded : [];
+        }
+
+        $urlKey = md5($clean);
+        if (isset($diskCache[$urlKey]) && is_array($diskCache[$urlKey]) && isset($diskCache[$urlKey]['w'], $diskCache[$urlKey]['h'])) {
+            return $memCache[$clean] = [
+                'width'  => (int) $diskCache[$urlKey]['w'],
+                'height' => (int) $diskCache[$urlKey]['h'],
             ];
         }
-        if (function_exists('wp_upload_dir')) {
-            $uploads = wp_upload_dir();
-            if (empty($uploads['error']) && !empty($uploads['baseurl']) && !empty($uploads['basedir'])) {
-                $roots[] = [
-                    'uri' => rtrim((string) $uploads['baseurl'], '/'),
-                    'dir' => rtrim((string) $uploads['basedir'], '/\\'),
+
+        if ($roots === null) {
+            $roots = [];
+            if (defined('ERFAN_SANAT_URI') && defined('ERFAN_SANAT_DIR')) {
+                $dir      = rtrim((string) ERFAN_SANAT_DIR, '/\\');
+                $realDir  = realpath($dir);
+                $roots[]  = [
+                    'uri'      => rtrim((string) ERFAN_SANAT_URI, '/'),
+                    'dir'      => $dir,
+                    'realRoot' => $realDir !== false ? (rtrim($realDir, '/\\') . DIRECTORY_SEPARATOR) : '',
                 ];
+            }
+            if (function_exists('wp_upload_dir')) {
+                $uploads = wp_upload_dir();
+                if (empty($uploads['error']) && !empty($uploads['baseurl']) && !empty($uploads['basedir'])) {
+                    $dir     = rtrim((string) $uploads['basedir'], '/\\');
+                    $realDir = realpath($dir);
+                    $roots[] = [
+                        'uri'      => rtrim((string) $uploads['baseurl'], '/'),
+                        'dir'      => $dir,
+                        'realRoot' => $realDir !== false ? (rtrim($realDir, '/\\') . DIRECTORY_SEPARATOR) : '',
+                    ];
+                }
             }
         }
 
@@ -2151,29 +2341,41 @@ if (!function_exists('es_read_local_image_dimensions')) {
             }
             $relPath = substr($clean, strlen($root['uri']));
             if ($relPath === '' || str_contains($relPath, '..') || str_contains($relPath, "\0")) {
-                return ['width' => 0, 'height' => 0];
+                return $memCache[$clean] = ['width' => 0, 'height' => 0];
             }
             $localFile = $root['dir'] . str_replace('/', DIRECTORY_SEPARATOR, $relPath);
-            $realRoot  = realpath($root['dir']);
             $realFile  = realpath($localFile);
-            if ($realRoot !== false && $realFile !== false) {
-                $normRoot = rtrim($realRoot, '/\\') . DIRECTORY_SEPARATOR;
-                if (!str_starts_with($realFile, $normRoot)) {
-                    return ['width' => 0, 'height' => 0];
-                }
+            if ($root['realRoot'] !== '' && $realFile !== false && !str_starts_with($realFile, $root['realRoot'])) {
+                return $memCache[$clean] = ['width' => 0, 'height' => 0];
             }
             if (is_file($localFile)) {
                 $info = @getimagesize($localFile);
                 if (is_array($info) && !empty($info[0]) && !empty($info[1])) {
-                    return [
+                    $dims = [
                         'width'  => (int) $info[0],
                         'height' => (int) $info[1],
                     ];
+                    $memCache[$clean] = $dims;
+                    if (count($diskCache) >= 400) {
+                        $diskCache = array_slice($diskCache, -300, null, true);
+                    }
+                    $diskCache[$urlKey] = ['w' => $dims['width'], 'h' => $dims['height']];
+                    $cacheDirty         = true;
+                    if (!$shutdownReg && function_exists('add_action') && function_exists('set_transient')) {
+                        $shutdownReg = true;
+                        add_action('shutdown', static function () use (&$diskCache, &$cacheDirty): void {
+                            if ($cacheDirty && is_array($diskCache)) {
+                                set_transient('es_img_dims_cache_v1', $diskCache, DAY_IN_SECONDS);
+                                $cacheDirty = false;
+                            }
+                        });
+                    }
+                    return $dims;
                 }
             }
         }
 
-        return ['width' => 0, 'height' => 0];
+        return $memCache[$clean] = ['width' => 0, 'height' => 0];
     }
 }
 
@@ -2533,8 +2735,13 @@ if (!function_exists('es_compute_urban_projects_counts')) {
      * @return array{tabs: array<int, array{ids: array<int, int>, tax_count: int, manual_count: int, total: int}>, all_ids: array<int, int>, all_total: int}
      */
     function es_compute_urban_projects_counts(array $tabs, string $globalOrderKey = 'date'): array {
+        static $requestCache = [];
         if (!class_exists('\WP_Query')) {
             return ['tabs' => [], 'all_ids' => [], 'all_total' => 0];
+        }
+        $cacheKey = md5(serialize($tabs) . '|' . $globalOrderKey);
+        if (isset($requestCache[$cacheKey])) {
+            return $requestCache[$cacheKey];
         }
         $lookup     = es_build_project_type_lookup();
         $tabResults = [];
@@ -2589,7 +2796,7 @@ if (!function_exists('es_compute_urban_projects_counts')) {
             }
         }
 
-        return [
+        return $requestCache[$cacheKey] = [
             'tabs'      => $tabResults,
             'all_ids'   => $allIds,
             'all_total' => count($allIds),

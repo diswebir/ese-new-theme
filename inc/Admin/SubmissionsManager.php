@@ -613,7 +613,11 @@ class SubmissionsManager {
             'From: ' . $siteTitle . ' <' . $fromAddr . '>',
         ];
 
-        FormHandler::sendMailFast($to, $subject, $body, $headers);
+        if (function_exists('fastcgi_finish_request') && wp_doing_ajax()) {
+            FormHandler::sendMailFast($to, $subject, $body, $headers);
+        } else {
+            FormHandler::enqueueOrSendMail($to, $subject, $body, $headers);
+        }
     }
 
     /**

@@ -655,7 +655,9 @@ class Theme {
     public function setupTheme(): void {
         // Load text domain for translations
         load_theme_textdomain('erfansanat', ERFAN_SANAT_DIR . '/languages');
-        \ErfanSanat\Theme\Admin\OptionsSchema::clearCache();
+        if (class_exists('\ErfanSanat\Theme\Admin\OptionsSchema', false)) {
+            \ErfanSanat\Theme\Admin\OptionsSchema::clearCache();
+        }
 
         // Let WordPress manage document title tag
         add_theme_support('title-tag');

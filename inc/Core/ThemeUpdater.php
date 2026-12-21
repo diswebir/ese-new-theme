@@ -21,7 +21,7 @@ class ThemeUpdater {
     public const CACHE_TRANSIENT = 'es_github_release_cache_v1';
     public const TOKEN_OPTION    = 'es_github_update_token';
     public const CACHE_TTL       = 21600; // 6 hours
-    public const ERROR_CACHE_TTL = 900;   // 15 minutes
+    public const ERROR_CACHE_TTL = 3600;  // 1 hour (avoids frequent retries on unreachable GitHub)
     public const REQUIRES_WP     = '6.5';
     public const REQUIRES_PHP    = '8.2';
 
@@ -290,6 +290,9 @@ class ThemeUpdater {
     /**
      * Fetch latest GitHub Release metadata with transient caching.
      *
+     * @param bool $forceRefresh Bypass cache and query GitHub live.
+     * @param bool $cacheOnly    When true, return a cache-miss payload without making outbound HTTP requests.
+     *
      * @return array{
      *     ok: bool,
      *     release: array<string, string>|null,
@@ -299,7 +302,7 @@ class ThemeUpdater {
      *     from_cache: bool
      * }
      */
-    public static function getLatestRelease(bool $forceRefresh = false): array {
+    public static function getLatestRelease(bool $forceRefresh = false, bool $cacheOnly = false): array {
         if (!$forceRefresh) {
             $cached = self::getThemeTransient(self::CACHE_TRANSIENT);
             if (is_array($cached) && array_key_exists('ok', $cached)) {
@@ -311,6 +314,17 @@ class ThemeUpdater {
                     'status_code' => (int) ($cached['status_code'] ?? 0),
                     'checked_at'  => (int) ($cached['checked_at'] ?? 0),
                     'from_cache'  => true,
+                ];
+            }
+
+            if ($cacheOnly) {
+                return [
+                    'ok'          => false,
+                    'release'     => null,
+                    'error'       => '',
+                    'status_code' => 0,
+                    'checked_at'  => 0,
+                    'from_cache'  => false,
                 ];
             }
         }
@@ -332,7 +346,7 @@ class ThemeUpdater {
         $headers = self::buildApiHeaders($token, 'application/vnd.github+json');
 
         $response = wp_remote_get($apiUrl, [
-            'timeout' => 15,
+            'timeout' => $forceRefresh ? 10 : 5,
             'headers' => $headers,
         ]);
 
@@ -496,7 +510,7 @@ class ThemeUpdater {
             return $transient;
         }
 
-        $check = self::getLatestRelease(false);
+        $check = self::getLatestRelease(false, true);
         if ((!$check['ok'] || empty($check['release'])) && self::isDirectThemeUpgradeRequest($stylesheet)) {
             $check = self::getLatestRelease(true);
         }
@@ -777,9 +791,9 @@ class ThemeUpdater {
     public static function getStatusSummary(bool $forceRefresh = false): array {
         $slug           = self::getActiveThemeSlug();
         $currentVersion = self::getCurrentThemeVersion([], $slug);
-        $check          = self::getLatestRelease($forceRefresh);
+        $check          = self::getLatestRelease($forceRefresh, !$forceRefresh);
 
-        if ($check['ok'] && is_array($check['release']) && $currentVersion !== '') {
+        if ($forceRefresh && $check['ok'] && is_array($check['release']) && $currentVersion !== '') {
             self::syncWordPressUpdateTransient($check['release'], $currentVersion, $slug);
         }
 

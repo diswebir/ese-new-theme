@@ -34,6 +34,12 @@ class OptionsSchema {
         self::$schemaCache   = null;
         self::$defaultsCache = null;
         self::$fieldMapCache = null;
+        if (function_exists('es_get_schema_defaults')) {
+            es_get_schema_defaults(true);
+        }
+        if (function_exists('delete_transient') && function_exists('es_defaults_transient_key')) {
+            delete_transient(es_defaults_transient_key());
+        }
     }
 
     /**
@@ -265,6 +271,9 @@ class OptionsSchema {
      * @return array<int, array{enabled: int, label: string}>
      */
     public static function getDefaultFooterBadges(): array {
+        if (function_exists('es_default_footer_badges')) {
+            return es_default_footer_badges();
+        }
         return [
             ['enabled' => 1, 'label' => 'ISO 9001:2015'],
             ['enabled' => 1, 'label' => 'IP67 / IP68'],
@@ -279,6 +288,9 @@ class OptionsSchema {
      * @return array<int, array{enabled: int, title: string, url: string, new_tab: int}>
      */
     public static function getDefaultFooterQuickLinks(): array {
+        if (function_exists('es_default_footer_quick_links')) {
+            return es_default_footer_quick_links();
+        }
         return [
             ['enabled' => 1, 'title' => self::t('فروشگاه محصولات'), 'url' => 'shop', 'new_tab' => 0],
             ['enabled' => 1, 'title' => self::t('پروژه‌های اجراشده'), 'url' => 'projects', 'new_tab' => 0],
@@ -297,6 +309,9 @@ class OptionsSchema {
      * @return array<int, array{enabled: int, title: string, url: string, new_tab: int}>
      */
     public static function getDefaultFooterCategories(): array {
+        if (function_exists('es_default_footer_categories')) {
+            return es_default_footer_categories();
+        }
         return [
             ['enabled' => 1, 'title' => self::t('پوینت لایت پیکسل LED (IP68)'), 'url' => 'point-light', 'new_tab' => 0],
             ['enabled' => 1, 'title' => self::t('ریسه و تزئینات نورپردازی شهری'), 'url' => 'strings-and-lighting-decorations', 'new_tab' => 0],

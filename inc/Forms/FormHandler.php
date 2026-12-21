@@ -39,6 +39,11 @@ class FormHandler {
     public const RESUME_SUBDIR = 'ese-resumes';
 
     /**
+     * Async hook name for non-blocking background email dispatch (Action Scheduler / WP-Cron).
+     */
+    public const DEFERRED_MAIL_HOOK = 'es_send_deferred_mail';
+
+    /**
      * Initialize form handler hooks.
      */
     public static function init(): void {
@@ -63,6 +68,9 @@ class FormHandler {
         // General inquiry form AJAX hooks
         add_action('wp_ajax_es_submit_inquiry', [$this, 'handleInquirySubmit']);
         add_action('wp_ajax_nopriv_es_submit_inquiry', [$this, 'handleInquirySubmit']);
+
+        // Background email dispatch worker (used on Apache/mod_php where fastcgi_finish_request is absent)
+        add_action(self::DEFERRED_MAIL_HOOK, [self::class, 'handleDeferredMail'], 10, 4);
     }
 
     /**
@@ -143,6 +151,54 @@ class FormHandler {
 
         $postSend();
         exit;
+    }
+
+    /**
+     * Execute a deferred background email queued via Action Scheduler or WP-Cron.
+     *
+     * @param string|array<int, string> $to
+     * @param string                    $subject
+     * @param string                    $body
+     * @param array<int, string>        $headers
+     */
+    public static function handleDeferredMail(string|array $to, string $subject, string $body, array $headers = []): void {
+        self::sendMailFast($to, $subject, $body, $headers);
+    }
+
+    /**
+     * Queue an email asynchronously via WooCommerce Action Scheduler or WP-Cron so Apache/mod_php
+     * requests never block on SMTP timeouts; falls back safely to sendMailFast() when unavailable.
+     *
+     * @param string|array<int, string> $to
+     * @param string                    $subject
+     * @param string                    $body
+     * @param array<int, string>        $headers
+     */
+    public static function enqueueOrSendMail(string|array $to, string $subject, string $body, array $headers): bool {
+        if (function_exists('as_enqueue_async_action')) {
+            $actionId = as_enqueue_async_action(
+                self::DEFERRED_MAIL_HOOK,
+                [
+                    'to'      => $to,
+                    'subject' => $subject,
+                    'body'    => $body,
+                    'headers' => $headers,
+                ],
+                'ese-mail'
+            );
+            if (!empty($actionId)) {
+                return true;
+            }
+        }
+
+        if (function_exists('wp_schedule_single_event') && !(defined('DISABLE_WP_CRON') && DISABLE_WP_CRON)) {
+            $scheduled = wp_schedule_single_event(time(), self::DEFERRED_MAIL_HOOK, [$to, $subject, $body, $headers]);
+            if ($scheduled === true) {
+                return true;
+            }
+        }
+
+        return self::sendMailFast($to, $subject, $body, $headers);
     }
 
     /**
@@ -652,7 +708,11 @@ class FormHandler {
             'From: ' . $siteTitle . ' <' . $fromAddr . '>',
         ];
 
-        self::sendMailFast($to, $subject, $body, $headers);
+        if (function_exists('fastcgi_finish_request')) {
+            self::sendMailFast($to, $subject, $body, $headers);
+        } else {
+            self::enqueueOrSendMail($to, $subject, $body, $headers);
+        }
     }
 
     /**

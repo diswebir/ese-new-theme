@@ -87,8 +87,8 @@ $showContact    = !function_exists('es_is_on') || es_is_on('footer_contact_enabl
 $showBackToTop  = (!function_exists('es_is_on') || es_is_on('back_to_top', true))
     && (!function_exists('es_is_on') || es_is_on('footer_back_to_top_enabled', true));
 
-$defaultBadges = class_exists('\ErfanSanat\Theme\Admin\OptionsSchema')
-    ? \ErfanSanat\Theme\Admin\OptionsSchema::getDefaultFooterBadges()
+$defaultBadges = function_exists('es_default_footer_badges')
+    ? es_default_footer_badges()
     : [];
 $badgeRows = function_exists('es_rows') ? es_rows('footer_badges', $defaultBadges) : $defaultBadges;
 $visibleBadges = [];
@@ -103,8 +103,8 @@ foreach ($badgeRows as $badgeRow) {
 }
 
 $quickLinksTitle = (string) es_option('footer_quick_links_title', 'دسترسی سریع');
-$defaultQuickLinks = class_exists('\ErfanSanat\Theme\Admin\OptionsSchema')
-    ? \ErfanSanat\Theme\Admin\OptionsSchema::getDefaultFooterQuickLinks()
+$defaultQuickLinks = function_exists('es_default_footer_quick_links')
+    ? es_default_footer_quick_links()
     : [];
 $quickLinkRows = function_exists('es_rows') ? es_rows('footer_quick_links', $defaultQuickLinks) : $defaultQuickLinks;
 $visibleQuickLinks = $collectFooterLinks($quickLinkRows, static function (string $rawUrl): string {
@@ -115,8 +115,8 @@ $visibleQuickLinks = $collectFooterLinks($quickLinkRows, static function (string
 });
 
 $catsTitle = (string) es_option('footer_cats_title', 'دسته‌بندی محصولات');
-$defaultCats = class_exists('\ErfanSanat\Theme\Admin\OptionsSchema')
-    ? \ErfanSanat\Theme\Admin\OptionsSchema::getDefaultFooterCategories()
+$defaultCats = function_exists('es_default_footer_categories')
+    ? es_default_footer_categories()
     : [];
 $catRows = function_exists('es_rows') ? es_rows('footer_cats_links', $defaultCats) : $defaultCats;
 $shopFallbackUrl = function_exists('wc_get_page_permalink') ? (string) wc_get_page_permalink('shop') : home_url('/shop/');

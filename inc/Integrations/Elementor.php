@@ -685,6 +685,38 @@ class Elementor {
     }
 
     /**
+     * Return cached legacy DB diagnostics (10-minute transient) to avoid running
+     * 4 posts×postmeta JOIN scans on every wp-admin / es-options render.
+     *
+     * @return array<string, mixed>
+     */
+    public static function getCachedLegacyDbDiagnostics(bool $forceRefresh = false): array {
+        $cacheKey = 'es_elementor_legacy_diag_v1';
+        if (!$forceRefresh && function_exists('get_transient')) {
+            $cached = get_transient($cacheKey);
+            if (is_array($cached) && isset($cached['summary'])) {
+                return $cached;
+            }
+        }
+
+        $diag = self::getLegacyDbDiagnostics();
+        if (function_exists('set_transient')) {
+            set_transient($cacheKey, $diag, 10 * MINUTE_IN_SECONDS);
+        }
+
+        return $diag;
+    }
+
+    /**
+     * Clear the cached Elementor legacy DB diagnostic transient.
+     */
+    public static function clearLegacyDbDiagnosticsCache(): void {
+        if (function_exists('delete_transient')) {
+            delete_transient('es_elementor_legacy_diag_v1');
+        }
+    }
+
+    /**
      * Render non-destructive WP Admin diagnostic notice when Elementor is active
      * and legacy DB conflicts are detected.
      */
@@ -704,16 +736,7 @@ class Elementor {
             return;
         }
 
-        // ADM-03: two JOIN scans over posts×postmeta ran on every admin page.
-        // Results are cached for ten minutes per user request cycle.
-        $cacheKey = 'es_elementor_legacy_diag_v1';
-        $diag     = function_exists('get_transient') ? get_transient($cacheKey) : false;
-        if (!is_array($diag) || !isset($diag['summary'])) {
-            $diag = self::getLegacyDbDiagnostics();
-            if (function_exists('set_transient')) {
-                set_transient($cacheKey, $diag, 10 * MINUTE_IN_SECONDS);
-            }
-        }
+        $diag = self::getCachedLegacyDbDiagnostics();
 
         $summary = $diag['summary'];
         if (empty($summary['has_conflicts'])) {

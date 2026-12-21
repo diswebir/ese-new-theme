@@ -16,6 +16,90 @@ class ThemeOptions {
     public const NONCE_ACTION = 'es_save_options_nonce';
     public const MENU_SLUG    = 'es-options';
 
+    private const PAGES_SCAN_TRANSIENT = 'es_admin_pages_scan_v1';
+    private const BUG_SCAN_TRANSIENT   = 'es_admin_bug_scan_v1';
+
+    /**
+     * Request-scoped choice cache during sanitizeOptionsBySchema().
+     *
+     * @var array<string, array<string, string>>
+     */
+    private array $sanitizeChoiceCache = [];
+
+    /**
+     * Request-scoped memoization for getPageSlugStatus() and page templates.
+     *
+     * @var array<string, array<string, mixed>>
+     */
+    private static array $pageSlugStatusCache = [];
+
+    /**
+     * @var array<string, string>|null
+     */
+    private static ?array $themePageTemplatesCache = null;
+
+    /**
+     * Clear static memoization for page slug status lookups.
+     */
+    public static function clearPageSlugStatusCache(): void {
+        self::$pageSlugStatusCache     = [];
+        self::$themePageTemplatesCache = null;
+    }
+
+    /**
+     * Clear cached admin diagnostic scan transients (theme pages & bug fixer).
+     */
+    public static function clearAdminDiagnosticCaches(): void {
+        self::clearPageSlugStatusCache();
+        if (function_exists('delete_transient')) {
+            delete_transient(self::PAGES_SCAN_TRANSIENT);
+            delete_transient(self::BUG_SCAN_TRANSIENT);
+        }
+    }
+
+    /**
+     * Resolve an admin CSS/JS asset URI and version, preferring `.min.*` when SCRIPT_DEBUG is off.
+     *
+     * @return array{uri: string, ver: string}
+     */
+    public static function resolveAdminAsset(string $relPath, string $fallbackVer): array {
+        $useMin = !(defined('SCRIPT_DEBUG') && SCRIPT_DEBUG);
+        $target = $relPath;
+        if ($useMin && preg_match('/\.(css|js)$/i', $relPath) && !preg_match('/\.min\.(css|js)$/i', $relPath)) {
+            $minRel  = (string) preg_replace('/\.(css|js)$/i', '.min.$1', $relPath);
+            $minFile = get_theme_file_path($minRel);
+            if ($minFile !== '' && is_file($minFile)) {
+                $target = $minRel;
+            }
+        }
+        $file = get_theme_file_path($target);
+        $ver  = ($file !== '' && is_file($file))
+            ? (function_exists('es_asset_version') ? es_asset_version($file) : (string) filemtime($file))
+            : $fallbackVer;
+
+        return [
+            'uri' => get_theme_file_uri($target),
+            'ver' => $ver,
+        ];
+    }
+
+    /**
+     * One-time admin cleanup: move legacy `erfansanat_theme_options` backup off autoload
+     * (preserves all backup data without loading 12+ KB on every WordPress boot).
+     */
+    public function maybeDisableLegacyOptionsAutoload(): void {
+        if (!function_exists('get_option') || !function_exists('update_option')) {
+            return;
+        }
+        if (get_option('ese_legacy_autoload_v1', '') === '1') {
+            return;
+        }
+        if (function_exists('es_disable_legacy_options_autoload')) {
+            es_disable_legacy_options_autoload();
+        }
+        update_option('ese_legacy_autoload_v1', '1', false);
+    }
+
     /**
      * Self-contained schema definitions for Elementor compatibility & legacy DB diagnostics toggles.
      * Kept here so OptionsSchema.php remains untouched while saving, sanitizing, and resetting cleanly.
@@ -219,7 +303,14 @@ class ThemeOptions {
     public function registerHooks(): void {
         add_action('admin_menu', [$this, 'registerAdminMenu']);
         add_action('admin_init', [$this, 'handleLegacyDashboardRedirect']);
+        add_action('admin_init', [$this, 'maybeDisableLegacyOptionsAutoload']);
         add_action('admin_enqueue_scripts', [$this, 'enqueueAdminAssets']);
+
+        // Invalidate cached More-Settings diagnostic scans when pages, menus, or terms change
+        add_action('save_post_page', [self::class, 'clearAdminDiagnosticCaches']);
+        add_action('wp_update_nav_menu', [self::class, 'clearAdminDiagnosticCaches']);
+        add_action('edited_term', [self::class, 'clearAdminDiagnosticCaches']);
+        add_action('delete_term', [self::class, 'clearAdminDiagnosticCaches']);
 
         add_action('admin_post_es_save_options', [$this, 'handleNonAjaxSave']);
         add_action('wp_ajax_es_save_theme_options', [$this, 'handleAjaxSave']);
@@ -497,9 +588,6 @@ class ThemeOptions {
         if (function_exists('wpfc_clear_all_cache')) {
             wpfc_clear_all_cache(true);
         }
-        if (function_exists('wp_cache_flush')) {
-            wp_cache_flush();
-        }
     }
 
     /**
@@ -613,27 +701,23 @@ class ThemeOptions {
 
         $themeVerFallback = function_exists('es_theme_version') ? es_theme_version() : ERFAN_SANAT_VERSION;
 
-        $cssRel  = 'assets/css/admin-options.css';
-        $cssFile = get_theme_file_path($cssRel);
-        $cssVer  = file_exists($cssFile) ? (string) filemtime($cssFile) : $themeVerFallback;
+        $cssAsset = self::resolveAdminAsset('assets/css/admin-options.css', $themeVerFallback);
         wp_enqueue_style(
             'es-admin-options',
-            get_theme_file_uri($cssRel),
+            $cssAsset['uri'],
             ['dashicons'],
-            $cssVer
+            $cssAsset['ver']
         );
 
         wp_enqueue_media();
         wp_enqueue_script('jquery-ui-sortable');
 
-        $jsRel  = 'assets/js/admin-options.js';
-        $jsFile = get_theme_file_path($jsRel);
-        $jsVer  = file_exists($jsFile) ? (string) filemtime($jsFile) : $themeVerFallback;
+        $jsAsset = self::resolveAdminAsset('assets/js/admin-options.js', $themeVerFallback);
         wp_enqueue_script(
             'es-admin-options',
-            get_theme_file_uri($jsRel),
+            $jsAsset['uri'],
             ['jquery', 'jquery-ui-sortable'],
-            $jsVer,
+            $jsAsset['ver'],
             true
         );
 
@@ -687,27 +771,42 @@ class ThemeOptions {
                 $str     = is_scalar($val) ? (string) $val : '';
                 $choices = isset($field['choices']) && is_array($field['choices']) ? $field['choices'] : [];
                 if (str_ends_with($key, 'font_family') && class_exists('\ErfanSanat\Theme\Core\FontManager')) {
-                    $choices = \ErfanSanat\Theme\Core\FontManager::getFontChoices(array_key_exists('inherit', $choices));
+                    $incInherit = array_key_exists('inherit', $choices);
+                    $cacheKey   = $incInherit ? 'font_inherit' : 'font_base';
+                    if (!isset($this->sanitizeChoiceCache[$cacheKey])) {
+                        $this->sanitizeChoiceCache[$cacheKey] = \ErfanSanat\Theme\Core\FontManager::getFontChoices($incInherit);
+                    }
+                    $choices = $this->sanitizeChoiceCache[$cacheKey];
                 }
                 if ($key === 'myaccount_default_sales_expert' && class_exists(SalesExpertManager::class)) {
                     $choices = SalesExpertManager::getSelectChoices(true, '', $existing);
                 }
                 if ($key === 'term_id') {
-                    $choices = OptionsSchema::getProjectTypeChoices();
+                    if (!isset($this->sanitizeChoiceCache['project_type'])) {
+                        $this->sanitizeChoiceCache['project_type'] = OptionsSchema::getProjectTypeChoices();
+                    }
+                    $choices = $this->sanitizeChoiceCache['project_type'];
                 }
                 if ($key === 'featured_cat_id') {
-                    $choices = OptionsSchema::getProductCategoryChoices();
+                    if (!isset($this->sanitizeChoiceCache['product_cat'])) {
+                        $this->sanitizeChoiceCache['product_cat'] = OptionsSchema::getProductCategoryChoices();
+                    }
+                    $choices = $this->sanitizeChoiceCache['product_cat'];
                 }
                 if ($key === 'home_blog_category' && function_exists('get_categories')) {
-                    $choices = ['0' => 'همه دسته‌بندی‌ها (بدون فیلتر)'];
-                    $cats = get_categories(['hide_empty' => false]);
-                    if (is_array($cats)) {
-                        foreach ($cats as $cat) {
-                            if (isset($cat->term_id, $cat->name)) {
-                                $choices[(string) $cat->term_id] = (string) $cat->name;
+                    if (!isset($this->sanitizeChoiceCache['blog_categories'])) {
+                        $catChoices = ['0' => 'همه دسته‌بندی‌ها (بدون فیلتر)'];
+                        $cats       = get_categories(['hide_empty' => false]);
+                        if (is_array($cats)) {
+                            foreach ($cats as $cat) {
+                                if (isset($cat->term_id, $cat->name)) {
+                                    $catChoices[(string) $cat->term_id] = (string) $cat->name;
+                                }
                             }
                         }
+                        $this->sanitizeChoiceCache['blog_categories'] = $catChoices;
                     }
+                    $choices = $this->sanitizeChoiceCache['blog_categories'];
                 }
                 if (!empty($choices) && !array_key_exists($str, $choices)) {
                     return $field['default'] ?? (string) array_key_first($choices);
@@ -863,8 +962,10 @@ class ThemeOptions {
      * Sanitize submitted options strictly against OptionsSchema::getFieldMap().
      */
     public function sanitizeOptionsBySchema(array $rawOptions, array $existingOptions = []): array {
-        $fieldMap = array_merge(OptionsSchema::getFieldMap(), self::getElementorCompatFieldMap());
-        $clean    = [];
+        $this->sanitizeChoiceCache = [];
+        $fieldMap                  = array_merge(OptionsSchema::getFieldMap(), self::getElementorCompatFieldMap());
+        $clean                     = [];
+        $mergedState               = $existingOptions;
 
         $pendingDefaultSalesExpert = null;
         foreach ($rawOptions as $key => $val) {
@@ -879,7 +980,9 @@ class ThemeOptions {
                 $pendingDefaultSalesExpert = $val;
                 continue;
             }
-            $clean[$cleanKey] = $this->sanitizeFieldBySchema($cleanKey, $val, $fieldMap[$cleanKey], array_merge($existingOptions, $clean));
+            $sanitizedVal           = $this->sanitizeFieldBySchema($cleanKey, $val, $fieldMap[$cleanKey], $mergedState);
+            $clean[$cleanKey]       = $sanitizedVal;
+            $mergedState[$cleanKey] = $sanitizedVal;
         }
 
         if ($pendingDefaultSalesExpert !== null && isset($fieldMap['myaccount_default_sales_expert'])) {
@@ -887,7 +990,7 @@ class ThemeOptions {
                 'myaccount_default_sales_expert',
                 $pendingDefaultSalesExpert,
                 $fieldMap['myaccount_default_sales_expert'],
-                array_merge($existingOptions, $clean)
+                $mergedState
             );
         }
 
@@ -906,11 +1009,13 @@ class ThemeOptions {
         $cleanOptions = $this->sanitizeOptionsBySchema($rawOptions, $existing);
         $merged       = array_merge($existing, $cleanOptions);
         update_option(self::OPTION_NAME, $merged);
-        self::clearThemeTokensCache();
 
         if (function_exists('es_clear_options_cache')) {
             es_clear_options_cache();
+        } else {
+            self::clearThemeTokensCache();
         }
+        self::clearPageSlugStatusCache();
         self::purgeExternalPageCaches();
 
         return $merged;
@@ -1024,11 +1129,13 @@ class ThemeOptions {
 
         $defaults = array_merge(OptionsSchema::getDefaults(), self::getElementorCompatDefaults());
         update_option(self::OPTION_NAME, $defaults);
-        self::clearThemeTokensCache();
 
         if (function_exists('es_clear_options_cache')) {
             es_clear_options_cache();
+        } else {
+            self::clearThemeTokensCache();
         }
+        self::clearPageSlugStatusCache();
         self::purgeExternalPageCaches();
 
         wp_send_json_success([
@@ -1108,11 +1215,13 @@ class ThemeOptions {
 
         $merged = array_merge($existing, $sanitized);
         update_option(self::OPTION_NAME, $merged);
-        self::clearThemeTokensCache();
 
         if (function_exists('es_clear_options_cache')) {
             es_clear_options_cache();
+        } else {
+            self::clearThemeTokensCache();
         }
+        self::clearPageSlugStatusCache();
         self::purgeExternalPageCaches();
 
         wp_send_json_success([
@@ -1132,6 +1241,22 @@ class ThemeOptions {
      * @return array Status array with keys: state ('green'|'yellow'|'red'|'blue'|'slate'|'empty'), message, page_id, slug, etc.
      */
     public static function getPageSlugStatus(string $url, string $targetTemplate = '', string $targetType = 'template', string $targetTitle = '', array $fallbackSlugs = []): array {
+        $memoKey = md5($url . '|' . $targetTemplate . '|' . $targetType . '|' . $targetTitle . '|' . implode(',', $fallbackSlugs));
+        if (isset(self::$pageSlugStatusCache[$memoKey])) {
+            return self::$pageSlugStatusCache[$memoKey];
+        }
+
+        $result = self::computePageSlugStatus($url, $targetTemplate, $targetType, $targetTitle, $fallbackSlugs);
+        return self::$pageSlugStatusCache[$memoKey] = $result;
+    }
+
+    /**
+     * Uncached implementation of getPageSlugStatus() with memoized theme template map.
+     *
+     * @param array<int, string> $fallbackSlugs
+     * @return array<string, mixed>
+     */
+    private static function computePageSlugStatus(string $url, string $targetTemplate = '', string $targetType = 'template', string $targetTitle = '', array $fallbackSlugs = []): array {
         $trimmed = trim($url);
         if ($trimmed === '') {
             return [
@@ -1277,7 +1402,10 @@ class ThemeOptions {
 
         if ($active) {
             $assignedTemplate = function_exists('get_page_template_slug') ? (string) get_page_template_slug($active->ID) : '';
-            $themeTemplates   = function_exists('wp_get_theme') ? wp_get_theme()->get_page_templates() : [];
+            if (self::$themePageTemplatesCache === null) {
+                self::$themePageTemplatesCache = function_exists('wp_get_theme') ? (array) wp_get_theme()->get_page_templates() : [];
+            }
+            $themeTemplates = self::$themePageTemplatesCache;
             $targetLabel      = $themeTemplates[$targetTemplate] ?? $targetTemplate;
             $currentLabel     = !empty($assignedTemplate) ? ($themeTemplates[$assignedTemplate] ?? $assignedTemplate) : __('قالب پیش‌فرض (Default)', 'erfansanat');
 
@@ -1502,6 +1630,7 @@ class ThemeOptions {
             update_post_meta((int) $postId, '_wp_page_template', $targetTemplate);
         }
 
+        self::clearAdminDiagnosticCaches();
         $newStatus = self::getPageSlugStatus('/' . $slug . '/', $targetTemplate, 'template', $targetTitle);
         $html      = FieldRenderer::renderPageStatusBadge($newStatus);
 
@@ -1547,6 +1676,7 @@ class ThemeOptions {
 
         update_post_meta($pageId, '_wp_page_template', $targetTemplate);
 
+        self::clearAdminDiagnosticCaches();
         $post      = get_post($pageId);
         $newStatus = self::getPageSlugStatus('/' . $post->post_name . '/', $targetTemplate, 'template', $post->post_title);
         $html      = FieldRenderer::renderPageStatusBadge($newStatus);
@@ -1844,6 +1974,8 @@ class ThemeOptions {
             flush_rewrite_rules(false);
         }
 
+        self::clearAdminDiagnosticCaches();
+
         return [
             'created'        => $created,
             'fixed'          => $fixed,
@@ -1943,7 +2075,11 @@ class ThemeOptions {
             return;
         }
 
+        self::clearAdminDiagnosticCaches();
         $scan = self::scanManagedThemePages();
+        if (function_exists('set_transient')) {
+            set_transient(self::PAGES_SCAN_TRANSIENT, $scan, 5 * MINUTE_IN_SECONDS);
+        }
         wp_send_json_success([
             'summary'    => $scan['summary'],
             'tbody_html' => self::renderThemePagesRowsHtml($scan['items']),
@@ -1969,6 +2105,9 @@ class ThemeOptions {
         $onlyKey = isset($_POST['option_key']) ? sanitize_key(wp_unslash($_POST['option_key'])) : '';
         $result  = self::provisionManagedThemePages($onlyKey !== '' ? $onlyKey : null);
         $scan    = self::scanManagedThemePages();
+        if (function_exists('set_transient')) {
+            set_transient(self::PAGES_SCAN_TRANSIENT, $scan, 5 * MINUTE_IN_SECONDS);
+        }
 
         $totalChanged = (int) $result['created'] + (int) $result['fixed'] + (int) $result['restored'];
         if ($totalChanged === 0 && empty($result['errors'])) {
@@ -2070,7 +2209,11 @@ class ThemeOptions {
             return;
         }
 
+        self::clearAdminDiagnosticCaches();
         $scan = SiteBugFixer::scan();
+        if (function_exists('set_transient')) {
+            set_transient(self::BUG_SCAN_TRANSIENT, $scan, 5 * MINUTE_IN_SECONDS);
+        }
         $msg  = $scan['summary']['total'] > 0
             ? sprintf(__('اسکن تکمیل شد: %d مورد قابل اصلاح شناسایی شد.', 'erfansanat'), (int) $scan['summary']['total'])
             : __('اسکن تکمیل شد: هیچ باگ یا لینک شکسته‌ای یافت نشد ✓', 'erfansanat');
@@ -2099,7 +2242,11 @@ class ThemeOptions {
 
         $category = isset($_POST['category']) ? sanitize_key(wp_unslash($_POST['category'])) : '';
         $result   = SiteBugFixer::fixAll($category !== '' ? $category : null);
+        self::clearAdminDiagnosticCaches();
         $scan     = SiteBugFixer::scan();
+        if (function_exists('set_transient')) {
+            set_transient(self::BUG_SCAN_TRANSIENT, $scan, 5 * MINUTE_IN_SECONDS);
+        }
 
         $parts = [];
         if ($result['fixed_menu_links'] > 0) {
@@ -2164,7 +2311,7 @@ class ThemeOptions {
         }
 
         $diag = class_exists('\ErfanSanat\Theme\Integrations\Elementor')
-            ? \ErfanSanat\Theme\Integrations\Elementor::getLegacyDbDiagnostics()
+            ? \ErfanSanat\Theme\Integrations\Elementor::getCachedLegacyDbDiagnostics(true)
             : ['summary' => []];
 
         wp_send_json_success([
@@ -2204,7 +2351,7 @@ class ThemeOptions {
         }
 
         $diag = class_exists('\ErfanSanat\Theme\Integrations\Elementor')
-            ? \ErfanSanat\Theme\Integrations\Elementor::getLegacyDbDiagnostics()
+            ? \ErfanSanat\Theme\Integrations\Elementor::getCachedLegacyDbDiagnostics(true)
             : ['summary' => []];
 
         wp_send_json_success([
@@ -2720,6 +2867,7 @@ class ThemeOptions {
         }
 
         $schema        = OptionsSchema::getSchema();
+        $fieldMap      = OptionsSchema::getFieldMap();
         $storedOptions = get_option(self::OPTION_NAME, []);
         if (!is_array($storedOptions)) {
             $storedOptions = [];
@@ -3004,8 +3152,7 @@ class ThemeOptions {
                                                 } elseif ($tabKey === 'menus_mega' && $pId === 'menu_seeder_tools') {
                                                     $this->renderMenusMegaSeederPanel();
                                                 } else {
-                                                    $fields   = $panel['fields'] ?? [];
-                                                    $fieldMap = OptionsSchema::getFieldMap();
+                                                    $fields = $panel['fields'] ?? [];
                                                     foreach ($fields as $fieldKey => $fieldDef) {
                                                         $fieldVal = array_key_exists($fieldKey, $storedOptions)
                                                             ? $storedOptions[$fieldKey]
@@ -3244,7 +3391,7 @@ class ThemeOptions {
         $elKitId     = (int) get_option('elementor_active_kit', 0);
         $elCompatMap = self::getElementorCompatFieldMap();
         $elDiag      = class_exists('\ErfanSanat\Theme\Integrations\Elementor')
-            ? \ErfanSanat\Theme\Integrations\Elementor::getLegacyDbDiagnostics()
+            ? \ErfanSanat\Theme\Integrations\Elementor::getCachedLegacyDbDiagnostics()
             : [
                 'stale_pages'          => [],
                 'stale_products'       => [],
@@ -3569,7 +3716,13 @@ class ThemeOptions {
 
         <!-- Subpanel 4: Managed Theme Pages Auto-Scanner & Provisioner -->
         <?php
-        $pagesScan    = self::scanManagedThemePages();
+        $pagesScan = function_exists('get_transient') ? get_transient(self::PAGES_SCAN_TRANSIENT) : false;
+        if (!is_array($pagesScan) || !isset($pagesScan['summary'], $pagesScan['items'])) {
+            $pagesScan = self::scanManagedThemePages();
+            if (function_exists('set_transient')) {
+                set_transient(self::PAGES_SCAN_TRANSIENT, $pagesScan, 5 * MINUTE_IN_SECONDS);
+            }
+        }
         $pagesSummary = $pagesScan['summary'];
         $pendingCount = (int) $pagesSummary['missing'] + (int) $pagesSummary['needs_fix'] + (int) $pagesSummary['trashed'];
         ?>
@@ -3632,7 +3785,13 @@ class ThemeOptions {
 
         <!-- Subpanel 5: Smart Site & Database Bug Fixer -->
         <?php
-        $bugScan    = SiteBugFixer::scan();
+        $bugScan = function_exists('get_transient') ? get_transient(self::BUG_SCAN_TRANSIENT) : false;
+        if (!is_array($bugScan) || !isset($bugScan['summary'], $bugScan['issues'])) {
+            $bugScan = SiteBugFixer::scan();
+            if (function_exists('set_transient')) {
+                set_transient(self::BUG_SCAN_TRANSIENT, $bugScan, 5 * MINUTE_IN_SECONDS);
+            }
+        }
         $bugSummary = $bugScan['summary'];
         ?>
         <div id="panel-more_settings-panel-bug-fixer" role="tabpanel" class="es-panel es-subpanel <?php echo $activeSubpanel === 'panel-bug-fixer' ? 'is-active' : 'is-hidden'; ?>" data-subpanel-id="panel-bug-fixer">

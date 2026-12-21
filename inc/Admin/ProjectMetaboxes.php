@@ -67,15 +67,11 @@ class ProjectMetaboxes {
         wp_enqueue_media();
 
         $fallback = function_exists('es_theme_version') ? es_theme_version() : (defined('ERFAN_SANAT_VERSION') ? ERFAN_SANAT_VERSION : '2.7.8');
-        $cssRel   = 'assets/css/admin-project-metabox.css';
-        $cssFile  = get_theme_file_path($cssRel);
-        $cssVer   = file_exists($cssFile) ? (string) filemtime($cssFile) : $fallback;
-        wp_enqueue_style('es-admin-project-metabox', get_theme_file_uri($cssRel), [], $cssVer);
+        $cssAsset = ThemeOptions::resolveAdminAsset('assets/css/admin-project-metabox.css', $fallback);
+        wp_enqueue_style('es-admin-project-metabox', $cssAsset['uri'], [], $cssAsset['ver']);
 
-        $jsRel  = 'assets/js/admin-project-metabox.js';
-        $jsFile = get_theme_file_path($jsRel);
-        $jsVer  = file_exists($jsFile) ? (string) filemtime($jsFile) : $fallback;
-        wp_enqueue_script('es-admin-project-metabox', get_theme_file_uri($jsRel), [], $jsVer, true);
+        $jsAsset = ThemeOptions::resolveAdminAsset('assets/js/admin-project-metabox.js', $fallback);
+        wp_enqueue_script('es-admin-project-metabox', $jsAsset['uri'], [], $jsAsset['ver'], true);
     }
 
     /**

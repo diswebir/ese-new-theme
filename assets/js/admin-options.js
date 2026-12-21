@@ -303,15 +303,19 @@
             // Clear active subtab highlight across entire sidebar, then highlight chosen subtab.
             $('.es-options-subtab-link').removeClass('is-active').attr('aria-current', 'false');
             var resolvedSubId = '';
+            var $activeSubpanel = $();
             if ($chosenBtn.length) {
                 resolvedSubId = String($chosenBtn.data('subpanel') || '');
                 $chosenBtn.addClass('is-active').attr('aria-current', 'page');
                 $targetPane.find('.es-subpanel').removeClass('is-active').addClass('is-hidden');
-                $targetPane.find('.es-subpanel[data-subpanel-id="' + resolvedSubId + '"]').not('.is-section-disabled').removeClass('is-hidden').addClass('is-active');
+                $activeSubpanel = $targetPane.find('.es-subpanel[data-subpanel-id="' + resolvedSubId + '"]').not('.is-section-disabled').removeClass('is-hidden').addClass('is-active');
                 $targetPane.find('.es-empty-sections-notice').addClass('is-hidden');
             } else {
                 resolvedSubId = ensureValidActiveSubpanel($targetPane);
+                $activeSubpanel = $targetPane.find('.es-subpanel.is-active');
             }
+
+            initSortablesIn($activeSubpanel.length ? $activeSubpanel : $targetPane);
 
             $('#es-active-tab-input').val(tabKey);
             $('#es-active-subpanel-input').val(resolvedSubId);
@@ -663,22 +667,44 @@
             $btn.trigger('focus');
         });
 
-        if ($.fn.sortable) {
-            $('.es-sortable__list').sortable({
-                handle: '.es-sortable__handle',
-                axis: 'y',
-                placeholder: 'es-sortable__placeholder',
-                update: function() {
-                    var $wrapper = $(this).closest('.es-sortable');
-                    var order = [];
-                    $(this).find('.es-sortable__item').each(function() {
-                        order.push($(this).data('slug'));
-                    });
-                    $wrapper.find('.es-sortable__input').val(order.join(','));
-                    markDirty();
+        function initSortablesIn($scope) {
+            if (!$.fn.sortable || !$scope || !$scope.length) {
+                return;
+            }
+            $scope.find('.es-sortable__list').each(function() {
+                var $list = $(this);
+                if ($list.data('esSortableInit')) {
+                    return;
                 }
+                $list.data('esSortableInit', true).sortable({
+                    handle: '.es-sortable__handle',
+                    axis: 'y',
+                    placeholder: 'es-sortable__placeholder',
+                    update: function() {
+                        syncSortableOrder($(this));
+                    }
+                });
+            });
+            $scope.find('.es-repeater__rows').each(function() {
+                var $rows = $(this);
+                if ($rows.data('esSortableInit')) {
+                    return;
+                }
+                $rows.data('esSortableInit', true).sortable({
+                    handle: '.es-repeater__handle',
+                    axis: 'y',
+                    placeholder: 'es-repeater__placeholder',
+                    update: function() {
+                        var $repeater = $(this).closest('.es-repeater');
+                        reindexRepeaterRows($repeater);
+                        markDirty();
+                    }
+                });
             });
         }
+
+        // Initialize sortables lazily only for the currently visible subpanel
+        initSortablesIn($('.es-tab-pane.is-active .es-subpanel.is-active'));
 
         $(document).on('change', '.es-sortable__toggle', function() {
             var $item = $(this).closest('.es-sortable__item');
@@ -933,6 +959,7 @@
 
             $rows.append(html);
             reindexRepeaterRows($repeater);
+            initSortablesIn($repeater);
             if ($.fn.sortable && $rows.data('ui-sortable')) {
                 $rows.sortable('refresh');
             }
@@ -950,18 +977,7 @@
             }
         });
 
-        if ($.fn.sortable) {
-            $('.es-repeater__rows').sortable({
-                handle: '.es-repeater__handle',
-                axis: 'y',
-                placeholder: 'es-repeater__placeholder',
-                update: function() {
-                    var $repeater = $(this).closest('.es-repeater');
-                    reindexRepeaterRows($repeater);
-                    markDirty();
-                }
-            });
-        }
+        // Repeater sortables are initialized lazily by initSortablesIn() on subpanel activation.
 
         // 8. Ctrl+S / Cmd+S Save Shortcut
         $(document).on('keydown', function(e) {

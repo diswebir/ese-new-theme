@@ -16,7 +16,33 @@ class FontManager {
 
     public const SYSTEM_FONT_STACK = '-apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif';
     public const MONO_FONT_STACK   = 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace';
-    public const MAX_FONT_BYTES    = 5242880; // 5 MB
+    public const MAX_FONT_BYTES             = 5242880; // 5 MB
+    public const CUSTOM_FONTS_CSS_TRANSIENT = 'es_custom_fonts_css_v1';
+    public const ADMIN_TYPO_CSS_TRANSIENT   = 'es_admin_typo_css_v1';
+
+    /**
+     * Request-scoped memo caches (cleared on font/options mutation).
+     *
+     * @var array<string, mixed>|null
+     */
+    private static ?array $availableFontsCache = null;
+
+    /**
+     * @var array<int, array<string, string>>
+     */
+    private static array $fontChoicesCache = [];
+
+    /**
+     * Clear in-memory and persistent transient caches for font metadata and generated CSS.
+     */
+    public static function clearCache(): void {
+        self::$availableFontsCache = null;
+        self::$fontChoicesCache    = [];
+        if (function_exists('delete_transient')) {
+            delete_transient(self::CUSTOM_FONTS_CSS_TRANSIENT);
+            delete_transient(self::ADMIN_TYPO_CSS_TRANSIENT);
+        }
+    }
 
     /**
      * Allowed static font weights.
@@ -104,6 +130,10 @@ class FontManager {
      * @return array<string, array<string, mixed>>
      */
     public static function getAvailableFonts(?array $options = null): array {
+        if ($options === null && self::$availableFontsCache !== null) {
+            return self::$availableFontsCache;
+        }
+
         $fonts = self::getBuiltInFonts();
 
         foreach (self::getCustomFonts($options) as $font) {
@@ -111,6 +141,10 @@ class FontManager {
             if ($family !== '') {
                 $fonts[$family] = $font;
             }
+        }
+
+        if ($options === null) {
+            self::$availableFontsCache = $fonts;
         }
 
         return $fonts;
@@ -124,6 +158,11 @@ class FontManager {
      * @return array<string, string>
      */
     public static function getFontChoices(bool $includeInherit = false, ?array $options = null): array {
+        $cacheSlot = $includeInherit ? 1 : 0;
+        if ($options === null && isset(self::$fontChoicesCache[$cacheSlot])) {
+            return self::$fontChoicesCache[$cacheSlot];
+        }
+
         $choices = [];
         if ($includeInherit) {
             $choices['inherit'] = 'ارث‌بری از فونت پایه سایت';
@@ -135,6 +174,10 @@ class FontManager {
                 $label .= ' (فونت آپلودی)';
             }
             $choices[$key] = $label;
+        }
+
+        if ($options === null) {
+            self::$fontChoicesCache[$cacheSlot] = $choices;
         }
 
         return $choices;
@@ -732,7 +775,8 @@ class FontManager {
         if (function_exists('es_set_option')) {
             es_set_option('custom_fonts', array_values($fonts));
         }
-        if (class_exists('\ErfanSanat\Theme\Admin\OptionsSchema')) {
+        self::clearCache();
+        if (class_exists('\ErfanSanat\Theme\Admin\OptionsSchema', false)) {
             \ErfanSanat\Theme\Admin\OptionsSchema::clearCache();
         }
     }
@@ -891,8 +935,19 @@ class FontManager {
      * @param array<string, mixed>|null $options
      */
     public static function buildCustomFontFacesCss(?array $options = null): string {
+        $useCache = ($options === null && function_exists('get_transient') && function_exists('set_transient'));
+        if ($useCache) {
+            $cached = get_transient(self::CUSTOM_FONTS_CSS_TRANSIENT);
+            if (is_string($cached)) {
+                return $cached;
+            }
+        }
+
         $customFonts = self::getCustomFonts($options);
         if (empty($customFonts)) {
+            if ($useCache) {
+                set_transient(self::CUSTOM_FONTS_CSS_TRANSIENT, '', DAY_IN_SECONDS);
+            }
             return '';
         }
 
@@ -943,6 +998,10 @@ class FontManager {
                 }
                 $css .= "}\n";
             }
+        }
+
+        if ($useCache) {
+            set_transient(self::CUSTOM_FONTS_CSS_TRANSIENT, $css, DAY_IN_SECONDS);
         }
 
         return $css;
@@ -1181,6 +1240,14 @@ class FontManager {
      * @param array<string, mixed>|null $options
      */
     public static function buildAdminTypographyCss(?array $options = null): string {
+        $useCache = ($options === null && function_exists('get_transient') && function_exists('set_transient'));
+        if ($useCache) {
+            $cached = get_transient(self::ADMIN_TYPO_CSS_TRANSIENT);
+            if (is_string($cached)) {
+                return $cached;
+            }
+        }
+
         $adminScope = (string) self::opt('admin_font_scope', 'all_admin', $options);
         $adminFont  = self::sanitizeFontFamilyValue((string) self::opt('admin_font_family', 'Vazirmatn', $options), false, $options);
         $css        = self::buildCustomFontFacesCss($options);
@@ -1199,6 +1266,10 @@ class FontManager {
             $css .= "#es-theme-options-wrap, #erfansanat_product_details, #erfansanat_product_details h2, #erfansanat_product_details h3, #erfansanat_product_details h4 { --es-admin-font: {$stack}; font-family: {$stack} !important; }\n";
         }
         $css .= ".dashicons, .dashicons-before::before { font-family: dashicons !important; }\n";
+
+        if ($useCache) {
+            set_transient(self::ADMIN_TYPO_CSS_TRANSIENT, $css, DAY_IN_SECONDS);
+        }
 
         return $css;
     }
