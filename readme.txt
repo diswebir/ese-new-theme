@@ -4,7 +4,7 @@ Tags: rtl-language-support, custom-colors, custom-menu, featured-images, threade
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 2.9.9
+Stable tag: 2.9.10
 License: GNU General Public License v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,12 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 پوسته از هندلر اختصاصی AJAX (CartHandler) همراه با فیلتر woocommerce_add_to_cart_fragments استفاده می‌کند تا تغییرات سبد خرید، مودال و نشان‌ها را بدون نیاز به رفرش صفحه به‌روزرسانی کند.
 
 == Changelog ==
+
+= 2.9.10 =
+* افزودن تنظیمات کامل بخش‌های استانداردها و فرآیند (`standards_cards` و `standards_process_*`)، مشتریان و کارفرمایان (`clients_cols_desktop` و `clients_items`) و فیلترهای انتخاب محصولات پرچمدار (`featured_source`، `featured_limit`، `featured_orderby`، `featured_cat_id`، `featured_exclude_cats` و `featured_product_ids`).
+* پیاده‌سازی چیدمان تطبیقی ۰، ۱، ۲ و ۳ تصویر برای گالری تایم‌لاین تاریخچه (`timeline_milestones`) بدون بازگشت تصاویر پیش‌فرض پس از حذف.
+* یکپارچه‌سازی پس‌زمینه هدر شفاف و هیرو، ایزوله‌سازی `data-header-is-home` در صفحات داخلی، فشرده‌سازی باکس جستجوی داخل هدر در لپ‌تاپ (`1024px–1279px`) و اصلاح تراز عمودی و نشانگر `.es-select`.
+* انجام دو دور ممیزی جامع امنیتی، PHP 8.4، ووکامرس، قالب‌ها، جاوااسکریپت و CSS (شامل رفع `getManagedThemePagesManifest()`، `$branchesExplicit`، focus trap مودال جستجو، `esc_url_raw()`، `_wp_http_referer`، پاک‌سازی utilityهای تکراری و کلیدهای قدیمی با مایگریشن خودکار).
 
 = 2.9.9 =
 * نمایش یک تصویر شاخص تکی و متعادل در بخش ویژگی‌های صفحه اصلی (`section-features.php`, `OptionsSchema.php`, `HomepageUiPolishRegressionTest.php`): کاهش پیش‌فرض `features_gallery_cards` به ۱ تصویر با برش `array_slice(..., 0, 1)` جهت سازگاری با ردیف‌های ذخیره‌شده قبلی، نمایش وسط‌چین با ابعاد `max-w-md` (`448×290px` دسکتاپ، `208px` موبایل) و ارتقای اندازه تصویر به `large`.
