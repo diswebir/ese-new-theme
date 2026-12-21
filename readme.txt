@@ -4,7 +4,7 @@ Tags: rtl-language-support, custom-colors, custom-menu, featured-images, threade
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 2.9.10
+Stable tag: 2.9.11
 License: GNU General Public License v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,10 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 پوسته از هندلر اختصاصی AJAX (CartHandler) همراه با فیلتر woocommerce_add_to_cart_fragments استفاده می‌کند تا تغییرات سبد خرید، مودال و نشان‌ها را بدون نیاز به رفرش صفحه به‌روزرسانی کند.
 
 == Changelog ==
+
+= 2.9.11 =
+* اعمال فونت Vazirmatn روی تیتر خارجی متاباکس محصول (`#erfansanat_product_details-title`)، هدینگ‌های `h1..h6` و تمام کنترل‌های داخل متاباکس محصول با بازنویسی قاعده Arial هسته وردپرس و حفظ محافظت Dashicons.
+* بازطراحی چیدمان UI تب‌های متاباکس محصول: چیدمان ۵۰/۵۰ زیرعنوان فارسی و انگلیسی با پیل شمارنده داخل ردیف لیبل، نوار ۳ستونه یک‌خطی وضعیت فروش آنلاین با تم زمردی، جداکننده تمیز فیلد اطلاعیه قبل از خرید و فوتر کارت محصول، نوار ابزار و دکمه‌های کپسولی تب روابط و پروژه‌ها، حذف کادر تو‌در‌تو در تب سوالات متداول و ارتقای هدر و شمارنده ریپیترها.
 
 = 2.9.10 =
 * افزودن تنظیمات کامل بخش‌های استانداردها و فرآیند (`standards_cards` و `standards_process_*`)، مشتریان و کارفرمایان (`clients_cols_desktop` و `clients_items`) و فیلترهای انتخاب محصولات پرچمدار (`featured_source`، `featured_limit`، `featured_orderby`، `featured_cat_id`، `featured_exclude_cats` و `featured_product_ids`).

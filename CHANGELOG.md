@@ -2,6 +2,11 @@
 
 تمامی تغییرات مهم و نسخه‌های منتشرشده قالب اختصاصی `ese-new-theme` در این فایل مستند می‌شوند.
 
+## [2.9.11] - 2026-12-21 (اصلاح فونت Vazirmatn و بازطراحی چیدمان UI متاباکس محصول)
+
+- **فونت تیترها و کنترل‌های متاباکس محصول (`inc/Core/FontManager.php`, `assets/css/admin-product-metabox.css`, `assets/css/admin-product-metabox.min.css`):** بازنویسی قاعده `.rtl h1..h6` هسته وردپرس در حالت `all_admin` و محدود به `#erfansanat_product_details` در حالت `theme_only`/`none`، اعمال صریح `var(--es-admin-font, 'Vazirmatn')` روی `#erfansanat_product_details-title`، هدینگ‌های `h1..h6` ریپیترها و تمام فرم‌کنترل‌ها همراه با محافظت کامل از `.dashicons`.
+- **بهبود چیدمان UI تب‌های متاباکس محصول (`inc/Admin/ProductMetaboxes.php`, `assets/css/admin-product-metabox.css`, `assets/css/admin-product-metabox.min.css`):** اصلاح هدر `<fieldset>` و حذف شکستگی خط بالایی، قرار دادن `zireonvan` و `english_titl` کنار هم (۵۰/۵۰) و انتقال شمارنده کاراکتر به پیل داخل ردیف لیبل، تمام‌عرض کردن `before-sale-c` (`rows=2`) و `factory_feature`، تبدیل `true_sale` به شبکه ۳ستونه تک‌ردیفه با دکمه رادیویی زمردی، بازطراحی نوار ابزار و دکمه‌های کپسولی تب روابط و پروژه‌ها و کارت‌های چک‌باکس ۳ستونه، حذف کادر تو‌در‌تو با `es-pmb-repeater--solo` در تب سوالات متداول، جایگزینی توضیح تکراری FAQ و افزودن `.es-pmb-repeater__head` همراه با پیل شمارنده ردیف.
+
 ## [2.9.10] - 2026-12-21 (تنظیمات کامل استانداردها، مشتریان و محصولات ویژه، گالری تطبیقی تایم‌لاین و دو دور دیباگ جامع)
 
 - **تنظیمات کامل بخش استانداردها و فرآیند اجرا (`inc/Admin/OptionsSchema.php`, `template-parts/home/section-standards.php`):** افزودن ریپیتر `standards_cards` و فیلدهای `standards_process_enable`، `standards_process_subtitle`، `standards_process_title`، `standards_process_highlight` و `standards_process_steps` با آیکون‌های Lucide، چیدمان تطبیقی و پشتیبانی از حالت خالی تمیز.
