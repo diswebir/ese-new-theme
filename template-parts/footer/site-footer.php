@@ -168,8 +168,10 @@ $salesLineText = $salesPrefix !== '' ? sprintf('%s: %s', $salesPrefix, $phoneSal
             <!-- Company Info Column -->
             <div class="space-y-4 lg:col-span-4">
                 <div class="flex items-center gap-3">
-                    <?php if ($footerLogoUrl !== '') : ?>
-                        <img src="<?php echo esc_url($footerLogoUrl); ?>" alt="<?php echo esc_attr($footerBrandTitle); ?>" class="h-11 w-auto max-w-[140px] shrink-0 rounded-xl object-contain" />
+                    <?php if ($footerLogoUrl !== '') :
+                        $footerLogoSizeAttrs = function_exists('es_image_size_attributes') ? es_image_size_attributes($footerLogoUrl) : '';
+                    ?>
+                        <img src="<?php echo esc_url($footerLogoUrl); ?>" alt="<?php echo esc_attr($footerBrandTitle); ?>" loading="lazy" decoding="async"<?php echo $footerLogoSizeAttrs; ?> class="h-11 w-auto max-w-[140px] shrink-0 rounded-xl object-contain" />
                     <?php else : ?>
                         <div class="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-emerald-200 bg-emerald-50">
                             <span class="text-sm font-black text-emerald-700"><?php echo esc_html($footerLogoText); ?></span>

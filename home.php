@@ -148,11 +148,13 @@ $skipSliderInGrid  = ($slideCount > 0 && $pagePostsCount > $slideCount && !is_pa
                                 <?php endif; ?>
 
                                 <!-- Slides -->
-                                <?php foreach ($heroSlides as $sIdx => $slidePost) :
+                                <?php
+                                $transparentPx = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+                                foreach ($heroSlides as $sIdx => $slidePost) :
                                     $fId      = $slidePost->ID;
                                     $fTitle   = get_the_title($fId);
                                     $fUrl     = get_permalink($fId);
-                                    $fImg     = get_the_post_thumbnail_url($fId, 'large') ?: es_asset('images/light-tunnel.jpg');
+                                    $fImg     = get_the_post_thumbnail_url($fId, 'large') ?: es_asset('images/light-tunnel.webp');
                                     $fCats    = get_the_category($fId);
                                     $fCatName = (!empty($fCats) && !is_wp_error($fCats)) ? $fCats[0]->name : __('مجله علمی', 'erfansanat');
                                     $fPlain   = trim(wp_strip_all_tags((string) $slidePost->post_content));
@@ -165,7 +167,7 @@ $skipSliderInGrid  = ($slideCount > 0 && $pagePostsCount > $slideCount && !is_pa
                                        aria-hidden="<?php echo $isActive ? 'false' : 'true'; ?>"
                                        <?php echo $isActive ? '' : 'tabindex="-1"'; ?>
                                        class="group absolute inset-0 block h-full w-full transition-opacity duration-700 <?php echo $isActive ? 'opacity-100 z-10' : 'opacity-0 pointer-events-none z-0'; ?>">
-                                        <img src="<?php echo esc_url($fImg); ?>" alt="<?php echo esc_attr($fTitle); ?>" class="h-full w-full object-cover transition-transform duration-[1.4s] group-hover:scale-105" loading="<?php echo $isActive ? 'eager' : 'lazy'; ?>" <?php echo $isActive ? 'fetchpriority="high"' : 'decoding="async"'; ?> <?php echo function_exists('es_image_size_attributes') ? es_image_size_attributes((string) $fImg) : ''; ?> />
+                                        <img src="<?php echo $isActive ? esc_url($fImg) : $transparentPx; ?>"<?php echo $isActive ? '' : ' data-src="' . esc_url($fImg) . '"'; ?> alt="<?php echo esc_attr($fTitle); ?>" class="h-full w-full object-cover transition-transform duration-[1.4s] group-hover:scale-105" loading="<?php echo $isActive ? 'eager' : 'lazy'; ?>" <?php echo $isActive ? 'fetchpriority="high" decoding="sync"' : 'decoding="async"'; ?> <?php echo function_exists('es_image_size_attributes') ? es_image_size_attributes((string) $fImg) : ''; ?> />
                                         <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent"></div>
 
                                         <div class="absolute inset-x-0 bottom-0 p-6">

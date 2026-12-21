@@ -81,14 +81,22 @@ class AssetManager {
         $styleDeps = [];
 
         if (FontManager::isVazirmatnUsed()) {
-            $fontsAsset = $this->resolveAsset('assets/css/fonts.css');
-            wp_enqueue_style(
-                'erfansanat-fonts',
-                $fontsAsset['uri'],
-                [],
-                $fontsAsset['ver']
-            );
-            $styleDeps[] = 'erfansanat-fonts';
+            $builtinFontsCss = FontManager::buildBuiltinFontsCss();
+            if ($builtinFontsCss !== '' && function_exists('wp_register_style') && function_exists('wp_add_inline_style')) {
+                wp_register_style('erfansanat-fonts', false, [], ERFAN_SANAT_VERSION);
+                wp_enqueue_style('erfansanat-fonts');
+                wp_add_inline_style('erfansanat-fonts', $builtinFontsCss);
+                $styleDeps[] = 'erfansanat-fonts';
+            } else {
+                $fontsAsset = $this->resolveAsset('assets/css/fonts.css');
+                wp_enqueue_style(
+                    'erfansanat-fonts',
+                    $fontsAsset['uri'],
+                    [],
+                    $fontsAsset['ver']
+                );
+                $styleDeps[] = 'erfansanat-fonts';
+            }
         }
 
         // Enqueue compiled main stylesheet
@@ -184,7 +192,9 @@ class AssetManager {
                 }
             }
         }
-        if ($isWc || $isProjects || is_front_page() || is_home() || is_search() || is_archive() || is_singular('post')) {
+        // Skip theme-components.css on pure blog views where cards-blog.css provides all card styles.
+        $isPureBlogArchive = is_home() || is_category() || is_tag() || is_author() || is_date();
+        if ($isWc || $isProjects || is_front_page() || is_search() || (is_archive() && !$isPureBlogArchive)) {
             $components = $this->resolveAsset('assets/css/theme-components.css');
             wp_enqueue_style('erfansanat-components', $components['uri'], $styleDeps, $components['ver']);
         }
@@ -333,11 +343,35 @@ class AssetManager {
     }
 
     /**
+     * True when the current request actually uses Elementor (builder post, preview, or Theme Builder location).
+     */
+    protected function shouldLoadElementorCompat(): bool {
+        if (function_exists('es_is_elementor_preview') && es_is_elementor_preview()) {
+            return true;
+        }
+        if (function_exists('es_is_built_with_elementor') && es_is_built_with_elementor()) {
+            return true;
+        }
+        if (function_exists('es_elementor_has_location')) {
+            foreach (['header', 'footer', 'single', 'archive'] as $location) {
+                if (es_elementor_has_location($location)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
      * Enqueue Elementor compatibility stylesheet after theme styles, elementor-frontend,
      * WooCommerce notices, and active Elementor Kit CSS. Idempotent across multiple hooks.
      */
     public function enqueueElementorCompatAssets(): void {
         if (!function_exists('es_is_elementor_active') || !es_is_elementor_active()) {
+            return;
+        }
+
+        if (!$this->shouldLoadElementorCompat()) {
             return;
         }
 
@@ -350,17 +384,17 @@ class AssetManager {
         if (wp_style_is('erfansanat-styles', 'enqueued') || wp_style_is('erfansanat-styles', 'registered')) {
             $deps[] = 'erfansanat-styles';
         }
-        if (wp_style_is('elementor-frontend', 'enqueued') || wp_style_is('elementor-frontend', 'registered')) {
+        if (wp_style_is('elementor-frontend', 'enqueued')) {
             $deps[] = 'elementor-frontend';
         }
-        if (wp_style_is('e-woocommerce-notices', 'enqueued') || wp_style_is('e-woocommerce-notices', 'registered')) {
+        if (wp_style_is('e-woocommerce-notices', 'enqueued')) {
             $deps[] = 'e-woocommerce-notices';
         }
 
         $kitId = (int) get_option('elementor_active_kit', 0);
         if ($kitId > 0) {
             $kitHandle = 'elementor-post-' . $kitId;
-            if (wp_style_is($kitHandle, 'enqueued') || wp_style_is($kitHandle, 'registered')) {
+            if (wp_style_is($kitHandle, 'enqueued')) {
                 $deps[] = $kitHandle;
             }
         }
@@ -393,15 +427,23 @@ class AssetManager {
 
         $styleDeps = [];
         if (FontManager::isVazirmatnUsed() && !wp_style_is('erfansanat-fonts', 'enqueued')) {
-            $fontsAsset = $this->resolveAsset('assets/css/fonts.css');
-            if ($fontsAsset['exists']) {
-                wp_enqueue_style(
-                    'erfansanat-fonts',
-                    $fontsAsset['uri'],
-                    [],
-                    $fontsAsset['ver']
-                );
+            $builtinFontsCss = FontManager::buildBuiltinFontsCss();
+            if ($builtinFontsCss !== '' && function_exists('wp_register_style') && function_exists('wp_add_inline_style')) {
+                wp_register_style('erfansanat-fonts', false, [], ERFAN_SANAT_VERSION);
+                wp_enqueue_style('erfansanat-fonts');
+                wp_add_inline_style('erfansanat-fonts', $builtinFontsCss);
                 $styleDeps[] = 'erfansanat-fonts';
+            } else {
+                $fontsAsset = $this->resolveAsset('assets/css/fonts.css');
+                if ($fontsAsset['exists']) {
+                    wp_enqueue_style(
+                        'erfansanat-fonts',
+                        $fontsAsset['uri'],
+                        [],
+                        $fontsAsset['ver']
+                    );
+                    $styleDeps[] = 'erfansanat-fonts';
+                }
             }
         } elseif (wp_style_is('erfansanat-fonts', 'enqueued') || wp_style_is('erfansanat-fonts', 'registered')) {
             $styleDeps[] = 'erfansanat-fonts';
@@ -443,13 +485,14 @@ class AssetManager {
             $posterUrl = '';
             $posterSrcset = '';
             $posterSizes  = '';
+            $heroLcpSizes = '(max-width: 1300px) calc(100vw - 2rem), 1236px';
             if (ctype_digit(trim($videoPoster)) && (int) $videoPoster > 0) {
                 $posterId = (int) $videoPoster;
                 if (function_exists('wp_get_attachment_image_srcset')) {
                     $srcset = wp_get_attachment_image_srcset($posterId, '1536x1536');
                     if (is_string($srcset) && $srcset !== '') {
                         $posterSrcset = $srcset;
-                        $posterSizes  = '100vw';
+                        $posterSizes  = $heroLcpSizes;
                     }
                 }
                 if (function_exists('wp_get_attachment_image_url')) {
@@ -466,7 +509,7 @@ class AssetManager {
                         $srcset = wp_get_attachment_image_srcset($posterId, '1536x1536');
                         if (is_string($srcset) && $srcset !== '') {
                             $posterSrcset = $srcset;
-                            $posterSizes  = '100vw';
+                            $posterSizes  = $heroLcpSizes;
                         }
                         $largeUrl = wp_get_attachment_image_url($posterId, '1536x1536');
                         if (is_string($largeUrl) && $largeUrl !== '') {
@@ -486,7 +529,7 @@ class AssetManager {
                     }
                     if (count($variants) >= 2) {
                         $posterSrcset = implode(', ', $variants);
-                        $posterSizes  = '100vw';
+                        $posterSizes  = $heroLcpSizes;
                     }
                 }
             }

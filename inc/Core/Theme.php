@@ -752,11 +752,8 @@ class Theme {
             'script',
         ]);
 
-        // Enable full WooCommerce support
+        // Enable WooCommerce support (custom gallery & lightbox handled in gallery.php + single-product.js)
         add_theme_support('woocommerce');
-        add_theme_support('wc-product-gallery-zoom');
-        add_theme_support('wc-product-gallery-lightbox');
-        add_theme_support('wc-product-gallery-slider');
 
         // Enable RSS feeds
         add_theme_support('automatic-feed-links');

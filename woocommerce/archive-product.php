@@ -576,7 +576,9 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                 <div>
                     <div class="es-shop-hero__frame ese-cat-hero-card" data-es-shop-slider="true" data-autoplay-ms="<?php echo (int) $sliderSpeedMs; ?>" role="region" aria-roledescription="اسلایدر" aria-label="<?php echo esc_attr($sliderRegionLabel); ?>">
                         <div class="es-shop-hero__img-wrap es-shop-slider__viewport">
-                            <?php foreach ($heroSlides as $sIdx => $slide) :
+                            <?php
+                            $shopTransparentPx = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+                            foreach ($heroSlides as $sIdx => $slide) :
                                 $isActiveSlide = ($sIdx === 0);
                             ?>
                                 <a
@@ -589,7 +591,8 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                                     <?php echo $isActiveSlide ? '' : 'aria-hidden="true" tabindex="-1"'; ?>
                                 >
                                     <img
-                                        src="<?php echo esc_url($slide['image']); ?>"
+                                        src="<?php echo $isActiveSlide ? esc_url($slide['image']) : $shopTransparentPx; ?>"
+                                        <?php echo $isActiveSlide ? '' : 'data-src="' . esc_url($slide['image']) . '"'; ?>
                                         alt="<?php echo esc_attr($slide['title']); ?>"
                                         class="es-shop-hero__img es-shop-slider__img"
                                         loading="<?php echo $isActiveSlide ? 'eager' : 'lazy'; ?>"

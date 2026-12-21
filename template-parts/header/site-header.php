@@ -318,14 +318,17 @@ if ($showTopbarCta || !empty($topbarQuickItems)) :
     endforeach;
 ?></div><?php endif; ?></div></div>
 <?php endif; ?><div data-header-row="true" data-navbar-row-wrap="true" data-mobile-logo-align="<?php echo esc_attr($mobLogoAlign); ?>" class="relative mx-auto flex <?php echo esc_attr($containerClass . ' ' . $densityClass); ?> items-center justify-between gap-2 px-3 sm:gap-3 sm:px-5 lg:px-8"><a href="<?php echo esc_url(home_url('/')); ?>" data-header-brand="true" class="group flex min-w-0 shrink items-center gap-2 whitespace-nowrap sm:gap-2.5 lg:shrink-0" style="<?php echo esc_attr($logoCssVars); ?>">
-<?php if ($siteLogo !== '' && $siteLogo === $siteLogoMob) : ?>
-    <img src="<?php echo esc_url($siteLogo); ?>" alt="<?php echo esc_attr($siteTitle); ?>" class="es-header-logo-img h-auto shrink-0 object-contain" />
+<?php
+$siteLogoSizeAttrs    = ($siteLogo !== '' && function_exists('es_image_size_attributes')) ? es_image_size_attributes($siteLogo) : '';
+$siteLogoMobSizeAttrs = ($siteLogoMob !== '' && $siteLogoMob !== $siteLogo && function_exists('es_image_size_attributes')) ? es_image_size_attributes($siteLogoMob) : $siteLogoSizeAttrs;
+if ($siteLogo !== '' && $siteLogo === $siteLogoMob) : ?>
+    <img src="<?php echo esc_url($siteLogo); ?>" alt="<?php echo esc_attr($siteTitle); ?>" decoding="async"<?php echo $siteLogoSizeAttrs; ?> class="es-header-logo-img h-auto shrink-0 object-contain" />
 <?php elseif ($siteLogo !== '' || $siteLogoMob !== '') : ?>
     <?php if ($siteLogoMob !== '') : ?>
-        <img src="<?php echo esc_url($siteLogoMob); ?>" alt="<?php echo esc_attr($siteTitle); ?>" class="es-header-logo-img es-header-logo-img--mobile h-auto shrink-0 object-contain" />
+        <img src="<?php echo esc_url($siteLogoMob); ?>" alt="<?php echo esc_attr($siteTitle); ?>" decoding="async"<?php echo $siteLogoMobSizeAttrs; ?> class="es-header-logo-img es-header-logo-img--mobile h-auto shrink-0 object-contain" />
     <?php endif; ?>
     <?php if ($siteLogo !== '') : ?>
-        <img src="<?php echo esc_url($siteLogo); ?>" alt="<?php echo esc_attr($siteTitle); ?>" class="es-header-logo-img es-header-logo-img--desktop h-auto shrink-0 object-contain" />
+        <img src="<?php echo esc_url($siteLogo); ?>" alt="<?php echo esc_attr($siteTitle); ?>" decoding="async"<?php echo $siteLogoSizeAttrs; ?> class="es-header-logo-img es-header-logo-img--desktop h-auto shrink-0 object-contain" />
     <?php else : ?>
         <div class="hidden lg:grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-emerald-200 bg-emerald-50/90 text-sm font-black tracking-tighter text-emerald-800 transition-colors group-hover:bg-emerald-700 group-hover:text-white"><?php echo esc_html($logoText); ?></div>
     <?php endif; ?>
@@ -686,7 +689,7 @@ endforeach;
     $logoMob = $siteLogoMob !== '' ? $siteLogoMob : $siteLogo;
     if (!empty($logoMob)) :
 ?>
-        <img src="<?php echo esc_url($logoMob); ?>" alt="<?php echo esc_attr(function_exists('es_opt') ? es_opt('site_title', 'عرفان صنعت اصفهان') : 'عرفان صنعت اصفهان'); ?>" loading="lazy" decoding="async" class="h-8 max-h-8 w-auto max-w-[96px] shrink-0 object-contain" />
+        <img src="<?php echo esc_url($logoMob); ?>" alt="<?php echo esc_attr(function_exists('es_opt') ? es_opt('site_title', 'عرفان صنعت اصفهان') : 'عرفان صنعت اصفهان'); ?>" loading="lazy" decoding="async"<?php echo $siteLogoMobSizeAttrs; ?> class="h-8 max-h-8 w-auto max-w-[96px] shrink-0 object-contain" />
 <?php else : ?>
         <div class="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-emerald-200 bg-emerald-50 text-xs font-black text-emerald-800"><?php echo esc_html(function_exists('es_opt') ? es_opt('logo_text', 'ESE') : 'ESE'); ?></div>
 <?php endif; ?>

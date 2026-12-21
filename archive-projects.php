@@ -298,7 +298,9 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                 <div>
                     <div class="es-shop-hero__frame ese-cat-hero-card" data-es-shop-slider="true" data-autoplay-ms="<?php echo (int) $prjSliderSpeedMs; ?>" role="region" aria-roledescription="اسلایدر" aria-label="<?php esc_attr_e('نمونه پروژه‌های اجراشده عرفان صنعت', 'erfansanat'); ?>">
                         <div class="es-shop-hero__img-wrap es-shop-slider__viewport">
-                            <?php foreach ($prjHeroSlides as $sIdx => $slide) :
+                            <?php
+                            $prjTransparentPx = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+                            foreach ($prjHeroSlides as $sIdx => $slide) :
                                 $isActiveSlide = ($sIdx === 0);
                             ?>
                                 <a
@@ -311,7 +313,8 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                                     <?php echo $isActiveSlide ? '' : 'aria-hidden="true" tabindex="-1"'; ?>
                                 >
                                     <img
-                                        src="<?php echo esc_url($slide['image']); ?>"
+                                        src="<?php echo $isActiveSlide ? esc_url($slide['image']) : $prjTransparentPx; ?>"
+                                        <?php echo $isActiveSlide ? '' : 'data-src="' . esc_url($slide['image']) . '"'; ?>
                                         alt="<?php echo esc_attr($slide['title']); ?>"
                                         class="es-shop-hero__img es-shop-slider__img"
                                         loading="<?php echo $isActiveSlide ? 'eager' : 'lazy'; ?>"

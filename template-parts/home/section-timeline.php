@@ -159,12 +159,13 @@ if ($totalMilestones === 0) {
 
 $assetFn   = function_exists('es_asset') ? 'es_asset' : static fn(string $p): string => $p;
 $toFaNum   = static fn(int $n): string => function_exists('es_fa_num') ? es_fa_num((string) $n) : (string) $n;
-$renderImg = static function (string $raw, string $alt, int $w, int $h, string $cls, string $size = 'medium_large') use ($assetFn): string {
+$tlBlankPx = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+$renderImg = static function (string $raw, string $alt, int $w, int $h, string $cls, string $size = 'medium_large', bool $defer = false) use ($assetFn, $tlBlankPx): string {
     if ($raw === '') {
         return '';
     }
     if (function_exists('es_render_theme_image')) {
-        return es_render_theme_image($raw, '', $size, [
+        $html = es_render_theme_image($raw, '', $size, [
             'alt'      => $alt,
             'width'    => $w,
             'height'   => $h,
@@ -172,9 +173,15 @@ $renderImg = static function (string $raw, string $alt, int $w, int $h, string $
             'loading'  => 'lazy',
             'decoding' => 'async',
         ]);
+    } else {
+        $src  = $assetFn($raw);
+        $html = '<img src="' . esc_url($src) . '" alt="' . esc_attr($alt) . '" width="' . esc_attr((string) $w) . '" height="' . esc_attr((string) $h) . '" class="' . esc_attr($cls) . '" loading="lazy" decoding="async" />';
     }
-    $src = $assetFn($raw);
-    return '<img src="' . esc_url($src) . '" alt="' . esc_attr($alt) . '" width="' . esc_attr((string) $w) . '" height="' . esc_attr((string) $h) . '" class="' . esc_attr($cls) . '" loading="lazy" decoding="async" />';
+    if ($defer && $html !== '') {
+        $html = (string) preg_replace('/\bsrcset="([^"]*)"/i', 'data-tl-srcset="$1"', $html, 1);
+        $html = (string) preg_replace('/\bsrc="([^"]+)"/i', 'src="' . $tlBlankPx . '" data-tl-src="$1"', $html, 1);
+    }
+    return $html;
 };
 
 $firstYear    = (string) ($milestones[0]['year'] ?? '');
@@ -373,14 +380,16 @@ $tabsLgCols   = $totalMilestones <= 1 ? 'lg:grid-cols-1' : ($totalMilestones <= 
                         </div>
                     </div>
 
-                    <?php if ($imgCount > 0) : ?>
+                    <?php if ($imgCount > 0) :
+                        $deferPanelImgs = ($idx > 0);
+                    ?>
                     <div class="relative z-10 lg:col-span-6">
                         <?php if ($imgCount === 1) :
                             $onlyImg = $milestoneImgs[0];
                         ?>
                         <div class="es-tl-gallery" data-tl-gallery-count="1">
                             <div class="es-tl-img-main relative h-64 w-full overflow-hidden rounded-2xl bg-slate-900 sm:h-80">
-                                <?php echo $renderImg($onlyImg['src'], $onlyImg['alt'], 640, 420, 'h-full w-full object-cover', 'large'); ?>
+                                <?php echo $renderImg($onlyImg['src'], $onlyImg['alt'], 640, 420, 'h-full w-full object-cover', 'large', $deferPanelImgs); ?>
                                 <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/15 to-transparent"></div>
                                 <?php if ($mCaption !== '') : ?>
                                 <div class="es-tl-caption absolute right-3 bottom-3 rounded-xl px-3 py-1.5 text-[11px] font-bold text-white"><?php echo esc_html($mCaption); ?></div>
@@ -393,20 +402,20 @@ $tabsLgCols   = $totalMilestones <= 1 ? 'lg:grid-cols-1' : ($totalMilestones <= 
                         ?>
                         <div class="es-tl-gallery grid grid-cols-12 gap-3.5" data-tl-gallery-count="2">
                             <div class="es-tl-img-main relative col-span-7 h-60 overflow-hidden rounded-2xl bg-slate-900 sm:h-72">
-                                <?php echo $renderImg($firstImg['src'], $firstImg['alt'], 640, 420, 'h-full w-full object-cover'); ?>
+                                <?php echo $renderImg($firstImg['src'], $firstImg['alt'], 640, 420, 'h-full w-full object-cover', 'medium_large', $deferPanelImgs); ?>
                                 <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/15 to-transparent"></div>
                                 <?php if ($mCaption !== '') : ?>
                                 <div class="es-tl-caption absolute right-3 bottom-3 rounded-xl px-3 py-1.5 text-[11px] font-bold text-white"><?php echo esc_html($mCaption); ?></div>
                                 <?php endif; ?>
                             </div>
                             <div class="es-tl-img-sub relative col-span-5 h-60 overflow-hidden rounded-2xl bg-slate-900 sm:h-72">
-                                <?php echo $renderImg($secondImg['src'], $secondImg['alt'], 420, 420, 'h-full w-full object-cover'); ?>
+                                <?php echo $renderImg($secondImg['src'], $secondImg['alt'], 420, 420, 'h-full w-full object-cover', 'medium_large', $deferPanelImgs); ?>
                             </div>
                         </div>
                         <?php else : ?>
                         <div class="es-tl-gallery grid grid-cols-12 gap-3.5" data-tl-gallery-count="3">
                             <div class="es-tl-img-main relative col-span-7 h-60 overflow-hidden rounded-2xl bg-slate-900 sm:h-72">
-                                <?php echo $renderImg($milestoneImgs[0]['src'], $milestoneImgs[0]['alt'], 640, 420, 'h-full w-full object-cover'); ?>
+                                <?php echo $renderImg($milestoneImgs[0]['src'], $milestoneImgs[0]['alt'], 640, 420, 'h-full w-full object-cover', 'medium_large', $deferPanelImgs); ?>
                                 <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/15 to-transparent"></div>
                                 <?php if ($mCaption !== '') : ?>
                                 <div class="es-tl-caption absolute right-3 bottom-3 rounded-xl px-3 py-1.5 text-[11px] font-bold text-white"><?php echo esc_html($mCaption); ?></div>
@@ -414,10 +423,10 @@ $tabsLgCols   = $totalMilestones <= 1 ? 'lg:grid-cols-1' : ($totalMilestones <= 
                             </div>
                             <div class="col-span-5 flex flex-col gap-3.5">
                                 <div class="es-tl-img-sub h-[113px] overflow-hidden rounded-2xl bg-slate-900 sm:h-[137px]">
-                                    <?php echo $renderImg($milestoneImgs[1]['src'], $milestoneImgs[1]['alt'], 320, 240, 'h-full w-full object-cover'); ?>
+                                    <?php echo $renderImg($milestoneImgs[1]['src'], $milestoneImgs[1]['alt'], 320, 240, 'h-full w-full object-cover', 'medium_large', $deferPanelImgs); ?>
                                 </div>
                                 <div class="es-tl-img-sub h-[113px] overflow-hidden rounded-2xl bg-slate-900 sm:h-[137px]">
-                                    <?php echo $renderImg($milestoneImgs[2]['src'], $milestoneImgs[2]['alt'], 320, 240, 'h-full w-full object-cover'); ?>
+                                    <?php echo $renderImg($milestoneImgs[2]['src'], $milestoneImgs[2]['alt'], 320, 240, 'h-full w-full object-cover', 'medium_large', $deferPanelImgs); ?>
                                 </div>
                             </div>
                         </div>

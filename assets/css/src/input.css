@@ -6,10 +6,12 @@
 @source "../../../template-parts/**/*.php";
 @source "../../../woocommerce/**/*.php";
 @source "../../../assets/js/**/*.js";
+@source not "../../../inc/Admin";
+@source not "../../../assets/js/admin-*.js";
 
 @theme {
-    --font-sans: "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
-    --font-mono: "Vazirmatn", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --font-sans: "Vazirmatn", "Vazirmatn-fallback", "Segoe UI", Tahoma, sans-serif;
+    --font-mono: "Vazirmatn", "Vazirmatn-fallback", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     --breakpoint-xs: 30rem;
     --container-7xl: 1300px;
     --animate-marquee: marquee 95s linear infinite;

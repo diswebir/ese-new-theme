@@ -61,6 +61,61 @@ class DeBloat {
         if ($this->isOn('perf_clean_head', true)) {
             $this->cleanupHead();
         }
+
+        // Remove legacy jquery-migrate on frontend (zero modern theme/WC dependency)
+        add_action('wp_default_scripts', [$this, 'removeJqueryMigrate']);
+
+        // WordPress 6.8+ native Speculation Rules API for near-instant hover/pointerdown prefetch
+        add_filter('wp_speculation_rules_configuration', [$this, 'filterSpeculationRulesConfig']);
+        add_filter('wp_speculation_rules_href_exclude_paths', [$this, 'filterSpeculationRulesExclusions']);
+    }
+
+    /**
+     * Strip legacy jquery-migrate from frontend jQuery dependency graph.
+     */
+    public function removeJqueryMigrate(object $scripts): void {
+        if (is_admin()) {
+            return;
+        }
+        if (isset($scripts->registered['jquery']) && is_array($scripts->registered['jquery']->deps)) {
+            $scripts->registered['jquery']->deps = array_values(array_diff(
+                $scripts->registered['jquery']->deps,
+                ['jquery-migrate']
+            ));
+        }
+    }
+
+    /**
+     * Configure native WordPress 6.8+ Speculation Rules for safe moderate prefetching.
+     *
+     * @param array<string, mixed>|null $config
+     * @return array<string, mixed>|null
+     */
+    public function filterSpeculationRulesConfig(?array $config): ?array {
+        if ($config === null) {
+            return null;
+        }
+        return [
+            'mode'      => 'prefetch',
+            'eagerness' => 'moderate',
+        ];
+    }
+
+    /**
+     * Exclude stateful/transactional WooCommerce and admin paths from speculative prefetching.
+     *
+     * @param array<int, string> $excludePaths
+     * @return array<int, string>
+     */
+    public function filterSpeculationRulesExclusions(array $excludePaths): array {
+        $extra = [
+            '/cart/*',
+            '/checkout/*',
+            '/my-account/*',
+            '/*add-to-cart=*',
+            '/wp-admin/*',
+        ];
+        return array_values(array_unique(array_merge($excludePaths, $extra)));
     }
 
     /**
@@ -250,11 +305,6 @@ class DeBloat {
             return;
         }
 
-        // Preserve Gutenberg / WC block styles when singular post/page has blocks
-        if (is_singular() && function_exists('has_blocks') && has_blocks()) {
-            return;
-        }
-
         // Preserve on cart and checkout pages
         $isCart     = function_exists('is_cart') && is_cart();
         $isCheckout = function_exists('is_checkout') && is_checkout();
@@ -262,18 +312,27 @@ class DeBloat {
             return;
         }
 
+        // Preserve Gutenberg core block styles ONLY when singular post/page actually has blocks,
+        // without skipping unused WC blocks, guest dashicons, or non-Elementor CSS cleanup.
+        $hasGutenbergBlocks = is_singular() && function_exists('has_blocks') && has_blocks();
+
         $hasElementorWc = class_exists('\ErfanSanat\Theme\Integrations\Elementor')
             && \ErfanSanat\Theme\Integrations\Elementor::pageHasWooCommerceWidgets();
 
-        // Dequeue block styles on all non-block pages
-        wp_dequeue_style('wp-block-library');
-        wp_dequeue_style('wp-block-library-theme');
-        wp_dequeue_style('classic-theme-styles');
-        wp_dequeue_style('global-styles');
-        wp_dequeue_style('core-block-supports');
+        // Dequeue core Gutenberg block styles on non-block pages
+        if (!$hasGutenbergBlocks) {
+            wp_dequeue_style('wp-block-library');
+            wp_dequeue_style('wp-block-library-theme');
+            wp_dequeue_style('classic-theme-styles');
+            wp_dequeue_style('global-styles');
+            wp_dequeue_style('core-block-supports');
+        }
+
         if (!$hasElementorWc) {
             wp_dequeue_style('wc-blocks-style');
             wp_dequeue_style('wc-blocks-vendors-style');
+            wp_dequeue_style('wc-blocks-packages-style');
+            wp_dequeue_style('brands-styles');
         }
 
         // PLG-03: only drop dashicons when nothing else on the page depends on it.
@@ -326,12 +385,19 @@ class DeBloat {
             wp_dequeue_style('woocommerce-layout');
             wp_dequeue_style('woocommerce-smallscreen');
             wp_dequeue_style('woocommerce-inline');
+            wp_dequeue_style('brands-styles');
+            wp_dequeue_style('wc-blocks-packages-style');
+            wp_dequeue_style('wc-blocks-style');
+            wp_dequeue_style('wc-blocks-vendors-style');
 
             // Dequeue WC frontend scripts
             wp_dequeue_script('wc-add-to-cart');
             wp_dequeue_script('woocommerce');
             wp_dequeue_script('sourcebuster-js');
             wp_dequeue_script('wc-order-attribution');
+            wp_dequeue_script('wc-cart-fragments');
+            wp_dequeue_script('jquery-blockui');
+            wp_dequeue_script('js-cookie');
         }
     }
 

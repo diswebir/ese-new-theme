@@ -16,7 +16,7 @@ if ($overviewImgId > 0) {
     $overviewImageUrl = trim($overviewImageRaw);
 }
 if ($overviewImageUrl === '') {
-    $overviewImageUrl = get_theme_file_uri('assets/images/factory.jpg');
+    $overviewImageUrl = get_theme_file_uri('assets/images/factory.webp');
 }
 
 $logoUrl    = get_theme_file_uri('assets/images/ese-logo.svg');

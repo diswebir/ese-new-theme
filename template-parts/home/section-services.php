@@ -126,11 +126,12 @@ $svc_total = count($svc_items);
 
 				<div class="es-svc__view">
 					<?php
-					$svcImgA = (string) ($svc_items[0]['image'] ?? '');
-					$svcImgB = (string) ($svc_items[min(1, $svc_total - 1)]['image'] ?? '');
+					$svcImgA          = (string) ($svc_items[0]['image'] ?? '');
+					$svcImgB          = (string) ($svc_items[min(1, $svc_total - 1)]['image'] ?? '');
+					$svcTransparentPx = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 					?>
-					<img class="es-svc__img<?php echo $svcImgA !== '' ? ' is-active' : ''; ?>" data-service-img-a="true"<?php echo $svcImgA !== '' ? ' src="' . esc_url($svcImgA) . '"' : ''; ?> alt="<?php echo esc_attr($svc_items[0]['title']); ?>" loading="lazy" />
-					<img class="es-svc__img" data-service-img-b="true"<?php echo $svcImgB !== '' ? ' src="' . esc_url($svcImgB) . '"' : ''; ?> alt="" loading="lazy" />
+					<img class="es-svc__img<?php echo $svcImgA !== '' ? ' is-active' : ''; ?>" data-service-img-a="true"<?php echo $svcImgA !== '' ? ' src="' . esc_url($svcImgA) . '"' : ''; ?> alt="<?php echo esc_attr($svc_items[0]['title']); ?>" loading="lazy" decoding="async"<?php echo ($svcImgA !== '' && function_exists('es_image_size_attributes')) ? es_image_size_attributes($svcImgA) : ''; ?> />
+					<img class="es-svc__img" data-service-img-b="true" src="<?php echo $svcTransparentPx; ?>"<?php echo $svcImgB !== '' ? ' data-src="' . esc_url($svcImgB) . '"' : ''; ?> alt="" loading="lazy" decoding="async" />
 					<div class="es-svc__grad" aria-hidden="true"></div>
 					<span class="es-svc__count" data-service-count="true"><?php echo esc_html($svc_fa(1) . ' / ' . $svc_fa($svc_total)); ?></span>
 					<div class="es-svc__cap" data-service-cap="true">

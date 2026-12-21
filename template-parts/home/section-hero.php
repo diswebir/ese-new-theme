@@ -243,10 +243,10 @@ $renderHeroIcon = static function(string $iconName): string {
           $scene0Cls = 'pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center transition-all duration-700 ease-out z-10 scale-105 opacity-100';
           $scene0Attrs = [
               'alt'                  => $teaserTitle,
-              'loading'              => '',
+              'loading'              => false,
               'fetchpriority'        => 'high',
               'decoding'             => 'sync',
-              'sizes'                => '100vw',
+              'sizes'                => '(max-width: 1300px) calc(100vw - 2rem), 1236px',
               'data-home1-scene-img' => '0',
               'class'                => $scene0Cls,
           ];
@@ -294,7 +294,7 @@ $renderHeroIcon = static function(string $iconName): string {
           }
           if ($resolvedHeroVideo !== '' || $hasSceneVideo) :
           ?>
-<video <?php if ($resolvedHeroVideo !== '') : ?>src="<?php echo esc_url($resolvedHeroVideo); ?>"<?php endif; ?> poster="<?php echo esc_url($resolveMedia($videoPoster, 'images/hero.webp')); ?>" autoplay muted loop playsinline preload="metadata" data-home1-inline-video="true" data-default-video="<?php echo esc_url($resolvedHeroVideo); ?>" class="absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-500 ease-out z-10 <?php echo $resolvedHeroVideo !== '' ? 'opacity-100' : 'opacity-0 pointer-events-none'; ?>"></video>
+<video poster="<?php echo esc_url($resolveMedia($videoPoster, 'images/hero.webp')); ?>" muted loop playsinline preload="none" data-home1-inline-video="true" data-default-video="<?php echo esc_url($resolvedHeroVideo); ?>" class="absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-500 ease-out z-0 opacity-0 pointer-events-none"></video>
           <?php endif; ?>
         </div>
 

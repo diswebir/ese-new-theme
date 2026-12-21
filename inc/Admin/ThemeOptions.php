@@ -955,7 +955,11 @@ class ThemeOptions {
                 'frameborder'     => true,
             ],
         ];
-        return trim(wp_kses($stripped, $allowed));
+        $clean = trim(wp_kses($stripped, $allowed));
+        if ($clean !== '' && stripos($clean, '<iframe') !== false && !preg_match('/\bloading\s*=/i', $clean)) {
+            $clean = (string) preg_replace('/<iframe\b/i', '<iframe loading="lazy"', $clean, 1);
+        }
+        return $clean;
     }
 
     /**

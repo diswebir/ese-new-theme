@@ -17,8 +17,9 @@ class FontManager {
     public const SYSTEM_FONT_STACK = '-apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif';
     public const MONO_FONT_STACK   = 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace';
     public const MAX_FONT_BYTES             = 5242880; // 5 MB
-    public const CUSTOM_FONTS_CSS_TRANSIENT = 'es_custom_fonts_css_v1';
-    public const ADMIN_TYPO_CSS_TRANSIENT   = 'es_admin_typo_css_v1';
+    public const CUSTOM_FONTS_CSS_TRANSIENT  = 'es_custom_fonts_css_v1';
+    public const ADMIN_TYPO_CSS_TRANSIENT    = 'es_admin_typo_css_v1';
+    public const BUILTIN_FONTS_CSS_TRANSIENT = 'es_builtin_fonts_css_v1';
 
     /**
      * Request-scoped memo caches (cleared on font/options mutation).
@@ -41,6 +42,7 @@ class FontManager {
         if (function_exists('delete_transient')) {
             delete_transient(self::CUSTOM_FONTS_CSS_TRANSIENT);
             delete_transient(self::ADMIN_TYPO_CSS_TRANSIENT);
+            delete_transient(self::BUILTIN_FONTS_CSS_TRANSIENT);
         }
     }
 
@@ -1038,6 +1040,45 @@ class FontManager {
     }
 
     /**
+     * Build inline CSS for the built-in Vazirmatn @font-face declarations and metric-adjusted fallback.
+     * Inlining avoids an extra render-blocking network round-trip before WOFF2 discovery while
+     * dynamically applying the configured font-display strategy.
+     *
+     * @param array<string, mixed>|null $options
+     */
+    public static function buildBuiltinFontsCss(?array $options = null): string {
+        $display = self::getFontDisplayMode($options);
+        $baseUri = function_exists('get_theme_file_uri')
+            ? rtrim((string) get_theme_file_uri('assets/fonts/'), '/')
+            : (defined('ERFAN_SANAT_URI') ? rtrim(ERFAN_SANAT_URI, '/') . '/assets/fonts' : 'assets/fonts');
+
+        $useCache = ($options === null) && function_exists('get_transient') && function_exists('set_transient');
+        $cacheSig = md5($display . '|' . $baseUri);
+        if ($useCache) {
+            $cached = get_transient(self::BUILTIN_FONTS_CSS_TRANSIENT);
+            if (is_array($cached) && ($cached['sig'] ?? '') === $cacheSig && isset($cached['css']) && is_string($cached['css'])) {
+                return $cached['css'];
+            }
+        }
+
+        $arabic   = esc_url($baseUri . '/vazirmatn-arabic.woff2');
+        $latinExt = esc_url($baseUri . '/vazirmatn-latin-ext.woff2');
+        $latin    = esc_url($baseUri . '/vazirmatn-latin.woff2');
+
+        $css = "@font-face{font-family:'Vazirmatn';src:url('{$arabic}') format('woff2');font-weight:100 900;font-style:normal;font-display:{$display};unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}"
+            . "@font-face{font-family:'Vazirmatn';src:url('{$latinExt}') format('woff2');font-weight:100 900;font-style:normal;font-display:{$display};unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}"
+            . "@font-face{font-family:'Vazirmatn';src:url('{$latin}') format('woff2');font-weight:100 900;font-style:normal;font-display:{$display};unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}"
+            . "@font-face{font-family:'Vazirmatn-fallback';src:local('Tahoma'),local('Segoe UI'),local('Arial');size-adjust:103%;ascent-override:98%;descent-override:26%;line-gap-override:0%}"
+            . ".es-tabular-nums{font-variant-numeric:tabular-nums}";
+
+        if ($useCache) {
+            set_transient(self::BUILTIN_FONTS_CSS_TRANSIENT, ['sig' => $cacheSig, 'css' => $css], 12 * HOUR_IN_SECONDS);
+        }
+
+        return $css;
+    }
+
+    /**
      * Build CSS font stack string for a selected font key.
      */
     public static function resolveFontStack(string $fontKey, string $fallbackStack = ''): string {
@@ -1045,13 +1086,16 @@ class FontManager {
             return self::SYSTEM_FONT_STACK;
         }
         if ($fontKey === '' || $fontKey === 'inherit') {
-            return $fallbackStack !== '' ? $fallbackStack : '"Vazirmatn", "Segoe UI", Tahoma, sans-serif';
+            return $fallbackStack !== '' ? $fallbackStack : '"Vazirmatn", "Vazirmatn-fallback", "Segoe UI", Tahoma, sans-serif';
         }
         $clean = self::sanitizeFontFamilyIdentifier($fontKey);
         if ($clean === '') {
-            return '"Vazirmatn", "Segoe UI", Tahoma, sans-serif';
+            return '"Vazirmatn", "Vazirmatn-fallback", "Segoe UI", Tahoma, sans-serif';
         }
-        return '"' . $clean . '", "Vazirmatn", "Segoe UI", Tahoma, sans-serif';
+        if ($clean === 'Vazirmatn') {
+            return '"Vazirmatn", "Vazirmatn-fallback", "Segoe UI", Tahoma, sans-serif';
+        }
+        return '"' . $clean . '", "Vazirmatn", "Vazirmatn-fallback", "Segoe UI", Tahoma, sans-serif';
     }
 
     /**
@@ -1116,7 +1160,7 @@ class FontManager {
 
         $monoKey   = self::sanitizeFontFamilyValue((string) self::opt('mono_font_family', 'inherit', $options), true, $options);
         $monoStack = $monoKey === 'inherit'
-            ? ('"Vazirmatn", ' . self::MONO_FONT_STACK)
+            ? ('"Vazirmatn", "Vazirmatn-fallback", ' . self::MONO_FONT_STACK)
             : ($monoKey === 'system' ? self::MONO_FONT_STACK : ('"' . self::sanitizeFontFamilyIdentifier($monoKey) . '", ' . self::MONO_FONT_STACK));
 
         $tabularNums = self::opt('font_tabular_nums', '1', $options);

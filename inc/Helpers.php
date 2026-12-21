@@ -1210,7 +1210,7 @@ if (!function_exists('es_render_project_video')) {
         $typeAttr   = ' type="' . esc_attr($mimeType) . '"';
 
         return sprintf(
-            '<video controls class="h-full w-full rounded-2xl object-cover"%s><source src="%s"%s>%s</video>',
+            '<video controls preload="metadata" playsinline class="h-full w-full rounded-2xl object-cover"%s><source src="%s"%s>%s</video>',
             $posterAttr,
             $safeSrc,
             $typeAttr,
@@ -2599,6 +2599,10 @@ if (!function_exists('es_render_image')) {
             'decoding' => 'async',
         ];
         $merged = array_merge($defaults, $attrs);
+        if (array_key_exists('loading', $attrs) && ($attrs['loading'] === '' || $attrs['loading'] === false)) {
+            // Explicitly pass boolean false so wp_get_attachment_image() never injects loading="lazy" on LCP images.
+            $merged['loading'] = false;
+        }
 
         if ($attachmentId > 0 && function_exists('wp_get_attachment_image')) {
             if (function_exists('get_post_meta')) {
