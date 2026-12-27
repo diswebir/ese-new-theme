@@ -1472,7 +1472,7 @@ body [data-mobile-drawer-header] [data-mobile-close="true"] {
         display: flex;
         flex-direction: column;
         justify-content: center;
-        padding-bottom: 1.25rem;
+        padding-bottom: 1rem;
         box-sizing: border-box;
     }
 
@@ -1483,16 +1483,115 @@ body [data-mobile-drawer-header] [data-mobile-close="true"] {
     }
 }
 
+/* ── Concept 4 Polished: Solar Orbital Dial Shell ── */
+.es-tl-orbital-shell {
+    position: relative;
+    overflow: hidden;
+    border-radius: 28px;
+    padding: 1.5rem 1.15rem 1.35rem;
+    background:
+        radial-gradient(ellipse 68% 58% at 88% 18%, rgba(16, 185, 129, 0.11), transparent 62%),
+        radial-gradient(ellipse 56% 52% at 10% 88%, rgba(5, 150, 105, 0.07), transparent 60%),
+        linear-gradient(180deg, #ffffff 0%, #f6fbf9 100%);
+    border: 1px solid rgba(16, 185, 129, 0.18);
+    box-shadow:
+        0 26px 64px -28px rgba(6, 78, 59, 0.18),
+        0 4px 18px -6px rgba(15, 23, 42, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    transition: border-color 0.55s ease, box-shadow 0.55s ease, background 0.55s ease;
+}
+
+.es-tl-orbital-shell::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(6, 78, 59, 0.055) 1px, transparent 1px);
+    background-size: 24px 24px;
+    mask-image: radial-gradient(ellipse 75% 75% at 50% 45%, #000 18%, transparent 78%);
+    -webkit-mask-image: radial-gradient(ellipse 75% 75% at 50% 45%, #000 18%, transparent 78%);
+    z-index: 0;
+}
+
+@media (min-width: 640px) {
+    .es-tl-orbital-shell {
+        border-radius: 32px;
+        padding: 1.75rem 1.75rem 1.5rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .es-tl-orbital-shell {
+        padding: 1.25rem 1.75rem 1rem;
+    }
+}
+
+.es-tl-orbital-aura {
+    position: absolute;
+    top: -120px;
+    right: -80px;
+    width: 420px;
+    height: 420px;
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.18) 0%, rgba(16, 185, 129, 0) 68%);
+    filter: blur(18px);
+    pointer-events: none;
+    z-index: 0;
+    transition: background 0.6s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.es-tl-orbital-section[data-active-theme="solar"] .es-tl-orbital-shell {
+    background:
+        radial-gradient(ellipse 68% 58% at 88% 18%, rgba(245, 158, 11, 0.16), transparent 62%),
+        radial-gradient(ellipse 56% 52% at 10% 88%, rgba(16, 185, 129, 0.08), transparent 60%),
+        linear-gradient(180deg, #fffdf9 0%, #fffaf0 100%);
+    border-color: rgba(245, 158, 11, 0.32);
+    box-shadow:
+        0 28px 68px -28px rgba(180, 83, 9, 0.22),
+        0 4px 18px -6px rgba(15, 23, 42, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+
+.es-tl-orbital-section[data-active-theme="solar"] .es-tl-orbital-aura {
+    background: radial-gradient(circle, rgba(245, 158, 11, 0.26) 0%, rgba(245, 158, 11, 0) 68%);
+    transform: translate3d(-16px, 14px, 0) scale(1.06);
+}
+
+.es-tl-kicker,
+.es-tl-step-accent {
+    transition: color 0.45s ease;
+}
+
+.es-tl-kicker-bar {
+    transition: background-color 0.45s ease;
+}
+
+.es-tl-orbital-section[data-active-theme="solar"] .es-tl-kicker,
+.es-tl-orbital-section[data-active-theme="solar"] .es-tl-step-accent {
+    color: #b45309;
+}
+
+.es-tl-orbital-section[data-active-theme="solar"] .es-tl-kicker-bar {
+    background-color: #d97706;
+}
+
+/* ── Scroll Cue ── */
 .es-tl-scroll-cue {
     transition: opacity 0.3s ease;
 }
 
 .es-tl-scroll-cue[data-is-last="true"] {
-    opacity: 0.72;
+    opacity: 0.78;
 }
 
 .es-tl-cue-arrow {
     animation: esTlCueBounce 1.9s ease-in-out infinite;
+    transition: color 0.4s ease, border-color 0.4s ease;
+}
+
+.es-tl-orbital-section[data-active-theme="solar"] .es-tl-cue-arrow {
+    color: #b45309;
+    border-color: rgba(251, 191, 36, 0.65);
 }
 
 @keyframes esTlCueBounce {
@@ -1500,24 +1599,36 @@ body [data-mobile-drawer-header] [data-mobile-close="true"] {
     50% { transform: translateY(3px); }
 }
 
+/* ── Slim Telemetry / Progress Strip ── */
 .es-tl-nav-card {
     width: 100%;
     box-sizing: border-box;
-    background: rgba(255, 255, 255, 0.92);
+    background: rgba(255, 255, 255, 0.88);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(226, 232, 240, 0.9);
-    box-shadow: 0 12px 32px -16px rgba(15, 23, 42, 0.12), 0 1px 2px rgba(15, 23, 42, 0.04);
+    box-shadow: 0 10px 26px -18px rgba(15, 23, 42, 0.14), 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: border-color 0.45s ease;
+}
+
+.es-tl-orbital-section[data-active-theme="solar"] .es-tl-nav-card {
+    border-color: rgba(252, 211, 77, 0.55);
 }
 
 .es-tl-pulse-dot {
     display: inline-block;
-    width: 10px;
-    height: 10px;
+    width: 9px;
+    height: 9px;
     border-radius: 9999px;
     background-color: #059669;
     box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55);
     animation: esTlPulse 2.2s ease-out infinite;
+    transition: background-color 0.45s ease;
+}
+
+.es-tl-orbital-section[data-active-theme="solar"] .es-tl-pulse-dot {
+    background-color: #d97706;
+    animation-name: esTlPulseSolar;
 }
 
 @keyframes esTlPulse {
@@ -1526,15 +1637,21 @@ body [data-mobile-drawer-header] [data-mobile-close="true"] {
     100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
 }
 
+@keyframes esTlPulseSolar {
+    0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); }
+    70% { box-shadow: 0 0 0 7px rgba(245, 158, 11, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+}
+
 .es-tl-progress-bar {
     width: 100%;
     transform-origin: right center;
     background: linear-gradient(to left, #10b981, #047857);
-    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background 0.45s ease;
 }
 
-.es-tl-rail-wrap {
-    position: relative;
+.es-tl-orbital-section[data-active-theme="solar"] .es-tl-progress-bar {
+    background: linear-gradient(to left, #fbbf24, #d97706);
 }
 
 .es-tl-rail {
@@ -1544,11 +1661,13 @@ body [data-mobile-drawer-header] [data-mobile-close="true"] {
 @media (min-width: 1024px) {
     .es-tl-rail {
         display: block;
-        position: relative;
+        position: absolute;
+        inset-inline: 0;
+        bottom: 0;
         height: 3px;
-        margin: 0 1.25rem 0.75rem;
-        border-radius: 9999px;
-        background-color: #e2e8f0;
+        margin: 0;
+        border-radius: 0 0 16px 16px;
+        background-color: rgba(226, 232, 240, 0.65);
         overflow: hidden;
     }
 
@@ -1559,100 +1678,445 @@ body [data-mobile-drawer-header] [data-mobile-close="true"] {
         transform-origin: right center;
         border-radius: 9999px;
         background: linear-gradient(to left, #34d399, #059669, #047857);
-        transition: transform 0.16s linear;
+        transition: transform 0.16s linear, background 0.45s ease;
+    }
+
+    .es-tl-orbital-section[data-active-theme="solar"] .es-tl-rail-fill {
+        background: linear-gradient(to left, #fde68a, #f59e0b, #b45309);
     }
 }
 
+/* ── Main Two-Column Orbital Stage ── */
+.es-tl-orbital-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: center;
+}
+
+@media (min-width: 1024px) {
+    .es-tl-orbital-grid {
+        grid-template-columns: 400px minmax(0, 1fr);
+        gap: 2.25rem;
+    }
+}
+
+.es-tl-orbit-col {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.85rem 0 0.5rem;
+}
+
+@media (min-width: 1024px) {
+    .es-tl-orbit-col {
+        padding: 1.5rem 0 0.4rem;
+    }
+}
+
+/* ── Rotating Solar Orbital Dial ── */
+.es-tl-orbit {
+    position: relative;
+    width: 296px;
+    height: 296px;
+    flex-shrink: 0;
+}
+
+@media (min-width: 440px) {
+    .es-tl-orbit {
+        width: 326px;
+        height: 326px;
+    }
+}
+
+@media (min-width: 1024px) {
+    .es-tl-orbit {
+        width: 380px;
+        height: 380px;
+    }
+}
+
+/* Subtle concentric architectural rings inside the dial */
+.es-tl-orbit::before,
+.es-tl-orbit::after {
+    content: "";
+    position: absolute;
+    border-radius: 9999px;
+    pointer-events: none;
+    transition: border-color 0.5s ease, box-shadow 0.5s ease;
+}
+
+.es-tl-orbit::before {
+    inset: -14px;
+    border: 1px solid rgba(16, 185, 129, 0.14);
+    box-shadow: inset 0 0 28px rgba(16, 185, 129, 0.05);
+}
+
+.es-tl-orbit::after {
+    inset: 38px;
+    border: 1px dashed rgba(148, 163, 184, 0.34);
+}
+
+.es-tl-orbital-section[data-active-theme="solar"] .es-tl-orbit::before {
+    border-color: rgba(245, 158, 11, 0.26);
+    box-shadow: inset 0 0 36px rgba(245, 158, 11, 0.09);
+}
+
+.es-tl-orbital-section[data-active-theme="solar"] .es-tl-orbit::after {
+    border-color: rgba(217, 119, 6, 0.28);
+}
+
+/* Outer slowly spinning halo ring */
+.es-tl-orbit-ring-dashed {
+    position: absolute;
+    inset: -6px;
+    border-radius: 9999px;
+    border: 1.5px dashed rgba(16, 185, 129, 0.26);
+    pointer-events: none;
+    animation: esTlOrbitHaloSpin 56s linear infinite;
+    transition: border-color 0.5s ease;
+}
+
+.es-tl-orbital-section[data-active-theme="solar"] .es-tl-orbit-ring-dashed {
+    border-color: rgba(245, 158, 11, 0.4);
+}
+
+@keyframes esTlOrbitHaloSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* Top 12-o'clock active pointer reticle */
+.es-tl-orbit-reticle {
+    position: absolute;
+    top: -33px;
+    left: 50%;
+    width: 11px;
+    height: 11px;
+    margin-left: -5.5px;
+    border-radius: 2.5px;
+    background: linear-gradient(135deg, #10b981, #047857);
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18), 0 4px 10px rgba(4, 120, 87, 0.32);
+    transform: rotate(45deg);
+    z-index: 6;
+    pointer-events: none;
+    transition: background 0.45s ease, box-shadow 0.45s ease;
+}
+
+@media (min-width: 1024px) {
+    .es-tl-orbit-reticle {
+        top: -36px;
+        width: 12px;
+        height: 12px;
+        margin-left: -6px;
+    }
+}
+
+.es-tl-orbital-section[data-active-theme="solar"] .es-tl-orbit-reticle {
+    background: linear-gradient(135deg, #fbbf24, #d97706);
+    box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.22), 0 4px 14px rgba(180, 83, 9, 0.4);
+}
+
+/* SVG Track & Glowing Progress Arc */
+.es-tl-orbit-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.es-tl-orbit-track {
+    color: rgba(148, 163, 184, 0.28);
+}
+
+.es-tl-orbit-arc {
+    color: #059669;
+    filter: drop-shadow(0 0 5px rgba(16, 185, 129, 0.38));
+    transition: stroke-dashoffset 0.32s cubic-bezier(0.22, 1, 0.36, 1), color 0.5s ease, filter 0.5s ease;
+}
+
+.es-tl-orbital-section[data-active-theme="solar"] .es-tl-orbit-arc {
+    color: #d97706;
+    filter: drop-shadow(0 0 7px rgba(245, 158, 11, 0.48));
+}
+
+/* Rotating Ring Container */
+.es-tl-orbit-rotator {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+}
+
+/* Orbit Year Nodes (also retain .es-tl-tab contract) */
 .es-tl-tab {
     position: relative;
-    transition: background-color 0.26s ease,
-                border-color 0.26s ease,
-                color 0.26s ease,
-                transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
-                box-shadow 0.26s ease;
+    transition: background 0.32s ease,
+                background-color 0.32s ease,
+                border-color 0.32s ease,
+                color 0.32s ease,
+                transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.32s ease;
+}
+
+.es-tl-orbit-node {
+    position: absolute;
+    width: 48px;
+    height: 48px;
+    margin: -24px 0 0 -24px;
+    border-radius: 9999px;
+    border: 2px solid #cbd5e1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.74rem;
+    line-height: 1;
+    font-weight: 900;
+    background: #ffffff;
+    color: #334155;
+    box-shadow: 0 8px 18px -10px rgba(15, 23, 42, 0.25), 0 1px 2px rgba(15, 23, 42, 0.06);
+    transform-origin: center center;
+}
+
+@media (min-width: 1024px) {
+    .es-tl-orbit-node {
+        width: 58px;
+        height: 58px;
+        margin: -29px 0 0 -29px;
+        font-size: 0.84rem;
+    }
 }
 
 .es-tl-tab[data-state="upcoming"] {
-    border-color: rgba(226, 232, 240, 0.85);
-    background-color: #f6f8f7;
-    color: #334155;
-}
-
-.es-tl-tab[data-state="upcoming"]:hover {
-    border-color: #a7f3d0;
+    border-color: rgba(203, 213, 225, 0.95);
     background-color: #ffffff;
-    transform: translateY(-1px);
-}
-
-.es-tl-tab[data-state="upcoming"] .es-tl-tab-step {
-    background-color: rgba(226, 232, 240, 0.85);
     color: #475569;
 }
 
-.es-tl-tab[data-state="upcoming"] .es-tl-tab-badge {
-    color: #64748b;
+.es-tl-tab[data-state="upcoming"]:hover {
+    border-color: #10b981;
+    color: #065f46;
+    box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.14), 0 10px 20px -10px rgba(4, 120, 87, 0.3);
 }
 
 .es-tl-tab[data-state="passed"] {
-    border-color: rgba(167, 243, 208, 0.9);
-    background-color: rgba(236, 253, 245, 0.75);
-    color: #064e3b;
+    border-color: #34d399;
+    background-color: #ecfdf5;
+    color: #065f46;
+    box-shadow: 0 6px 16px -8px rgba(5, 150, 105, 0.32);
 }
 
 .es-tl-tab[data-state="passed"]:hover {
-    background-color: rgba(209, 250, 229, 0.8);
-    transform: translateY(-1px);
+    border-color: #059669;
+    background-color: #d1fae5;
+    box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.16), 0 10px 20px -10px rgba(4, 120, 87, 0.35);
 }
 
-.es-tl-tab[data-state="passed"] .es-tl-tab-step {
-    background-color: #059669;
+.es-tl-node-check {
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: #059669;
     color: #ffffff;
+    border: 2px solid #ffffff;
+    box-shadow: 0 2px 6px rgba(4, 120, 87, 0.32);
 }
 
-.es-tl-tab[data-state="passed"] .es-tl-tab-badge {
-    color: #065f46;
-}
-
-.es-tl-tab .es-tl-step-check {
-    display: none;
-}
-
-.es-tl-tab[data-state="passed"] .es-tl-step-num {
-    display: none;
-}
-
-.es-tl-tab[data-state="passed"] .es-tl-step-check {
-    display: block;
+.es-tl-tab[data-state="passed"] .es-tl-node-check {
+    display: inline-flex;
 }
 
 .es-tl-tab[data-state="active"] {
-    border-color: #047857;
-    background: linear-gradient(135deg, #047857 0%, #065f46 100%);
+    border-color: #ffffff;
+    background: linear-gradient(135deg, #059669 0%, #064e3b 100%);
     color: #ffffff;
-    transform: translateY(-2px);
-    box-shadow: 0 10px 20px -10px rgba(4, 120, 87, 0.55), 0 2px 6px rgba(4, 120, 87, 0.2);
-}
-
-.es-tl-tab[data-state="active"] .es-tl-tab-step {
-    background-color: rgba(255, 255, 255, 0.22);
-    color: #ffffff;
-}
-
-.es-tl-tab[data-state="active"] .es-tl-tab-badge {
-    color: #d1fae5;
+    z-index: 4;
+    box-shadow:
+        0 0 0 5px rgba(16, 185, 129, 0.24),
+        0 14px 28px -10px rgba(4, 120, 87, 0.58);
 }
 
 .es-tl-tab[data-theme="solar"][data-state="active"] {
-    border-color: #b45309;
-    background: linear-gradient(135deg, #047857 0%, #b45309 100%);
-    box-shadow: 0 10px 22px -10px rgba(180, 83, 9, 0.45), 0 2px 6px rgba(4, 120, 87, 0.2);
+    border-color: #fef3c7;
+    background: linear-gradient(135deg, #f59e0b 0%, #b45309 100%);
+    box-shadow:
+        0 0 0 6px rgba(245, 158, 11, 0.26),
+        0 14px 30px -10px rgba(180, 83, 9, 0.55);
 }
 
-.es-tl-tab[data-theme="solar"][data-state="active"] .es-tl-tab-badge {
-    color: #fef3c7;
+.es-tl-tab[data-theme="solar"][data-state="upcoming"]:hover {
+    border-color: #f59e0b;
+    color: #b45309;
+    box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.16), 0 10px 20px -10px rgba(180, 83, 9, 0.32);
 }
 
-/* Stage Deck & Directional Transitions */
+/* Central Frosted Compass Core */
+.es-tl-orbit-core {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 176px;
+    height: 176px;
+    border-radius: 9999px;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0.9rem;
+    background: radial-gradient(circle at 50% 24%, #ffffff 0%, #f4faf7 100%);
+    border: 1px solid rgba(16, 185, 129, 0.22);
+    box-shadow:
+        0 20px 44px -18px rgba(6, 78, 59, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        inset 0 -8px 20px rgba(16, 185, 129, 0.05);
+    transition: background 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease;
+}
+
+@media (min-width: 1024px) {
+    .es-tl-orbit-core {
+        width: 214px;
+        height: 214px;
+        padding: 1.25rem;
+    }
+}
+
+.es-tl-orbital-section[data-active-theme="solar"] .es-tl-orbit-core {
+    background: radial-gradient(circle at 50% 24%, #ffffff 0%, #fff8eb 100%);
+    border-color: rgba(245, 158, 11, 0.34);
+    box-shadow:
+        0 22px 48px -18px rgba(180, 83, 9, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96),
+        inset 0 -8px 22px rgba(245, 158, 11, 0.08);
+}
+
+.es-tl-core-step {
+    font-size: 0.65rem;
+    font-weight: 800;
+    color: #059669;
+    letter-spacing: 0.01em;
+    transition: color 0.45s ease;
+}
+
+.es-tl-orbital-section[data-active-theme="solar"] .es-tl-core-step {
+    color: #b45309;
+}
+
+.es-tl-core-year {
+    font-size: 2rem;
+    line-height: 1.1;
+    font-weight: 900;
+    color: #0f172a;
+    margin-top: 0.15rem;
+    letter-spacing: -0.02em;
+}
+
+@media (min-width: 1024px) {
+    .es-tl-core-year {
+        font-size: 2.55rem;
+    }
+}
+
+.es-tl-core-badge {
+    margin-top: 0.3rem;
+    max-width: 146px;
+    font-size: 0.68rem;
+    line-height: 1.35;
+    font-weight: 800;
+    color: #475569;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+@media (min-width: 1024px) {
+    .es-tl-core-badge {
+        max-width: 164px;
+        font-size: 0.75rem;
+    }
+}
+
+.es-tl-core-nav {
+    display: none;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.7rem;
+}
+
+@media (min-width: 1024px) {
+    .es-tl-core-nav {
+        display: inline-flex;
+    }
+}
+
+.es-tl-core-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(203, 213, 225, 0.9);
+    background: #ffffff;
+    color: #334155;
+    transition: border-color 0.25s ease, color 0.25s ease, background 0.35s ease, transform 0.2s ease, box-shadow 0.25s ease;
+}
+
+.es-tl-core-btn:hover {
+    border-color: #10b981;
+    color: #047857;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px -8px rgba(4, 120, 87, 0.38);
+}
+
+.es-tl-core-btn--primary {
+    border-color: transparent;
+    background: linear-gradient(135deg, #059669 0%, #065f46 100%);
+    color: #ffffff;
+    box-shadow: 0 8px 18px -8px rgba(4, 120, 87, 0.5);
+}
+
+.es-tl-core-btn--primary:hover {
+    border-color: transparent;
+    color: #ffffff;
+    background: linear-gradient(135deg, #047857 0%, #064e3b 100%);
+    box-shadow: 0 10px 22px -8px rgba(4, 120, 87, 0.58);
+}
+
+.es-tl-orbital-section[data-active-theme="solar"] .es-tl-core-btn:not(.es-tl-core-btn--primary):hover {
+    border-color: #f59e0b;
+    color: #b45309;
+    box-shadow: 0 6px 14px -8px rgba(180, 83, 9, 0.35);
+}
+
+.es-tl-orbital-section[data-active-theme="solar"] .es-tl-core-btn--primary {
+    background: linear-gradient(135deg, #f59e0b 0%, #b45309 100%);
+    box-shadow: 0 8px 18px -8px rgba(180, 83, 9, 0.5);
+}
+
+.es-tl-orbital-section[data-active-theme="solar"] .es-tl-core-btn--primary:hover {
+    background: linear-gradient(135deg, #d97706 0%, #92400e 100%);
+}
+
+/* ── Story Deck & Directional Transitions ── */
+.es-tl-deck-col {
+    min-width: 0;
+}
+
 .es-tl-deck {
     position: relative;
     display: grid;
@@ -1667,9 +2131,28 @@ body [data-mobile-drawer-header] [data-mobile-close="true"] {
     box-sizing: border-box;
     overflow: hidden;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 0.85rem;
     transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
                 transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
                 visibility 0.42s;
+}
+
+.es-tl-story-card {
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgba(226, 232, 240, 0.95);
+    box-shadow:
+        0 20px 44px -26px rgba(15, 23, 42, 0.16),
+        0 2px 8px -2px rgba(15, 23, 42, 0.04);
+}
+
+.es-tl-story-card[data-history-theme="solar"] {
+    background: linear-gradient(160deg, #ffffff 0%, #fffdf5 65%, #fff7e6 100%);
+    border-color: rgba(252, 211, 77, 0.65);
+    box-shadow:
+        0 22px 48px -26px rgba(180, 83, 9, 0.2),
+        0 2px 8px -2px rgba(180, 83, 9, 0.05);
 }
 
 .es-tl-panel:not(.is-active) {
@@ -1711,9 +2194,9 @@ body [data-mobile-drawer-header] [data-mobile-close="true"] {
 
 .es-tl-watermark {
     position: absolute;
-    top: 0.35rem;
-    left: 1.5rem;
-    font-size: clamp(4.25rem, 8.5vw, 7.25rem);
+    bottom: 0.65rem;
+    left: 1.25rem;
+    font-size: clamp(2.9rem, 5.2vw, 4.35rem);
     line-height: 1;
     font-weight: 900;
     color: #064e3b;
@@ -1725,7 +2208,7 @@ body [data-mobile-drawer-header] [data-mobile-close="true"] {
 
 [data-history-theme="solar"] .es-tl-watermark {
     color: #b45309;
-    opacity: 0.07;
+    opacity: 0.075;
 }
 
 .es-tl-year-pill {
@@ -1761,6 +2244,16 @@ body [data-mobile-drawer-header] [data-mobile-close="true"] {
     transform: translateY(-1px);
 }
 
+[data-history-theme="solar"] .es-tl-kpi {
+    background-color: rgba(255, 251, 235, 0.65);
+    border-color: rgba(253, 230, 138, 0.7);
+}
+
+[data-history-theme="solar"] .es-tl-kpi:hover {
+    border-color: #fbbf24;
+    background-color: #ffffff;
+}
+
 .es-tl-kpi-dot {
     width: 6px;
     height: 6px;
@@ -1771,6 +2264,11 @@ body [data-mobile-drawer-header] [data-mobile-close="true"] {
 
 [data-history-theme="solar"] .es-tl-kpi-dot {
     background-color: #f59e0b;
+}
+
+.es-tl-img-main,
+.es-tl-img-sub {
+    box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08);
 }
 
 .es-tl-img-main img,
@@ -1796,15 +2294,57 @@ body [data-mobile-drawer-header] [data-mobile-close="true"] {
     border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
+@media (max-height: 820px) and (min-width: 1024px) {
+    .es-tl-orbital-shell {
+        padding: 1rem 1.5rem 0.85rem;
+    }
+
+    .es-tl-orbit {
+        width: 332px;
+        height: 332px;
+    }
+
+    .es-tl-orbit-core {
+        width: 186px;
+        height: 186px;
+        padding: 0.9rem;
+    }
+
+    .es-tl-core-year {
+        font-size: 2.15rem;
+    }
+
+    .es-tl-story-media .es-tl-img-main {
+        height: 138px;
+    }
+
+    .es-tl-story-media .es-tl-img-sub {
+        height: 64px;
+    }
+
+    .es-tl-story-media [data-tl-gallery-count="2"] .es-tl-img-sub {
+        height: 138px;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .es-tl-section [data-history-reveal],
+    .es-tl-orbital-shell,
+    .es-tl-orbital-aura,
+    .es-tl-orbit-rotator,
+    .es-tl-orbit-arc,
+    .es-tl-orbit-core,
+    .es-tl-orbit-ring-dashed,
+    .es-tl-orbit-reticle,
     .es-tl-panel,
     .es-tl-panel .es-tl-stagger,
     .es-tl-tab,
     .es-tl-img-main img,
     .es-tl-img-sub img,
     .es-tl-progress-bar,
-    .es-tl-rail-fill {
+    .es-tl-rail-fill,
+    .es-tl-pulse-dot,
+    .es-tl-cue-arrow {
         transition: none !important;
         animation: none !important;
     }
@@ -1822,10 +2362,6 @@ body [data-mobile-drawer-header] [data-mobile-close="true"] {
         position: static !important;
         min-height: auto !important;
         display: block !important;
-    }
-
-    .es-tl-cue-arrow {
-        animation: none !important;
     }
 
     .es-tl-panel .es-tl-stagger {

@@ -595,7 +595,6 @@ if (function_exists('es_clear_options_cache')) {
 }
 
 $tlRenderOk = str_contains($tlHtml, 'data-history-total="2"')
-    && str_contains($tlHtml, 'عنوان سفارشی مسیر')
     && str_contains($tlHtml, 'مرحله قبل')
     && str_contains($tlHtml, 'مرحله بعد')
     && str_contains($tlHtml, 'اسکرول آزمایشی')

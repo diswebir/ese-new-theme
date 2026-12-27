@@ -261,6 +261,27 @@ class AssetManager {
                     $homeServicesAsset['ver']
                 );
             }
+
+            $heroShown    = !function_exists('es_is_on') || es_is_on('section_hero_enabled', true);
+            $heroEseStyle = function_exists('es_opt') ? (string) es_opt('hero_ese_style', 'led_matrix') : 'led_matrix';
+            if (!in_array($heroEseStyle, ['led_matrix', 'led_ese', 'classic'], true)) {
+                $heroEseStyle = 'led_matrix';
+            }
+            if ($heroShown && $heroEseStyle === 'led_matrix') {
+                $heroLogoLedAsset = $this->resolveAsset('assets/js/hero-logo-led.js');
+                if ($heroLogoLedAsset['exists']) {
+                    wp_enqueue_script(
+                        'erfansanat-hero-logo-led',
+                        $heroLogoLedAsset['uri'],
+                        [],
+                        $heroLogoLedAsset['ver'],
+                        [
+                            'strategy'  => 'defer',
+                            'in_footer' => true,
+                        ]
+                    );
+                }
+            }
         }
 
         // Enqueue 404 animation stylesheet conditionally

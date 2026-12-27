@@ -79,10 +79,9 @@ $check(
     && str_contains($rendered, 'data-history-sticky="true"')
     && str_contains($rendered, 'data-history-stage="true"')
     && str_contains($rendered, 'data-history-step-label="true"')
-    && str_contains($rendered, 'data-history-progress-bar="true"')
-    && str_contains($rendered, 'data-history-rail-fill="true"'),
+    && str_contains($rendered, 'data-history-orbit-arc="true"'),
     'TL-06',
-    'section-timeline.php renders all sticky scrollytelling & rail hooks'
+    'section-timeline.php renders all sticky scrollytelling & orbital arc hooks'
 );
 
 $allTabsPresent   = true;
@@ -140,7 +139,7 @@ $check(
 
 // 3. JS checks
 $jsSliceStart = strpos($js, 'data-history-scroll-track="true"');
-$jsSlice      = $jsSliceStart !== false ? substr($js, max(0, $jsSliceStart - 200), 14000) : '';
+$jsSlice      = $jsSliceStart !== false ? substr($js, max(0, $jsSliceStart - 200), 18000) : '';
 
 $check(
     str_contains($jsSlice, 'IntersectionObserver')

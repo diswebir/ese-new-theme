@@ -4068,6 +4068,9 @@
 
     (function initHeroEseLedMatrix() {
       var ledRoot = document.querySelector('[data-hero-ese-led="true"]');
+      if (ledRoot && ledRoot.getAttribute("data-hero-ese-variant") === "logo") {
+        return;
+      }
       var canvas = ledRoot ? ledRoot.querySelector(".ese-hero-ese__canvas") : null;
       if (!ledRoot || !canvas || typeof canvas.getContext !== "function") {
         return;
@@ -5252,6 +5255,12 @@
     var h2HistStepLabel = document.querySelector('[data-history-step-label="true"]');
     var h2HistCue = document.querySelector('[data-history-scroll-cue="true"]');
     var h2HistCueText = document.querySelector('[data-history-scroll-cue-text="true"]');
+    var h2OrbitRotator = document.querySelector('[data-history-orbit-rotator="true"]');
+    var h2OrbitArc = document.querySelector('[data-history-orbit-arc="true"]');
+    var h2CoreStep = document.querySelector('[data-history-core-step="true"]');
+    var h2CoreYear = document.querySelector('[data-history-core-year="true"]');
+    var h2CoreBadge = document.querySelector('[data-history-core-badge="true"]');
+    var h2OrbitCircumference = h2OrbitArc ? (Number(h2OrbitArc.getAttribute("stroke-dasharray")) || 1105.84) : 1105.84;
     var h2CurrentIdx = 0;
     var h2ProgrammaticUntil = 0;
     var faNums = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
@@ -5317,17 +5326,44 @@
           h2HistDeck.setAttribute("data-dir", dir);
         }
 
-        var activeYearText = "۱۳۸۰";
+        var activeYearText = "۱۳۷۸";
+        var activeBadgeText = "";
+        var activeStepText = toFaNum(h2CurrentIdx + 1);
+        var activeTheme = "emerald";
+        var rotDeg = totalHistSteps > 1 ? (-h2CurrentIdx * (360 / totalHistSteps)) : 0;
+        if (h2OrbitRotator) {
+          h2OrbitRotator.style.transform = "rotate(" + rotDeg.toFixed(2) + "deg)";
+        }
         for (var i = 0; i < h2HistBtns.length; i++) {
           var btnIdx = Number(h2HistBtns[i].getAttribute("data-home2-history-btn")) || 0;
           var isAct = btnIdx === h2CurrentIdx;
           var isPassed = btnIdx < h2CurrentIdx;
           h2HistBtns[i].setAttribute("aria-selected", isAct ? "true" : "false");
           h2HistBtns[i].setAttribute("data-state", isAct ? "active" : isPassed ? "passed" : "upcoming");
+          if (h2OrbitRotator) {
+            h2HistBtns[i].style.transform =
+              "rotate(" + (-rotDeg).toFixed(2) + "deg) scale(" + (isAct ? "1.14" : "1") + ")";
+          }
           var yearSpan = h2HistBtns[i].querySelector(".es-tl-tab-year");
           if (yearSpan && isAct) {
             activeYearText = yearSpan.textContent || "";
+            activeBadgeText = h2HistBtns[i].getAttribute("data-badge") || "";
+            activeStepText = h2HistBtns[i].getAttribute("data-step") || activeStepText;
+            activeTheme = h2HistBtns[i].getAttribute("data-theme") || "emerald";
           }
+        }
+
+        if (h2HistTrack) {
+          h2HistTrack.setAttribute("data-active-theme", activeTheme);
+        }
+        if (h2CoreStep) {
+          h2CoreStep.textContent = "گام " + activeStepText + " از " + toFaNum(totalHistSteps);
+        }
+        if (h2CoreYear) {
+          h2CoreYear.textContent = activeYearText;
+        }
+        if (h2CoreBadge) {
+          h2CoreBadge.textContent = activeBadgeText;
         }
 
         if (h2HistStepLabel) {
@@ -5354,6 +5390,10 @@
           if (h2HistRailFill) {
             var railRatio = totalHistSteps > 1 ? Math.max(0, Math.min(1, h2CurrentIdx / (totalHistSteps - 1))) : 1;
             h2HistRailFill.style.transform = "scaleX(" + railRatio.toFixed(4) + ")";
+          }
+          if (h2OrbitArc) {
+            var arcRatio = totalHistSteps > 1 ? Math.max(0, Math.min(1, h2CurrentIdx / (totalHistSteps - 1))) : 1;
+            h2OrbitArc.style.strokeDashoffset = (h2OrbitCircumference * (1 - arcRatio)).toFixed(2);
           }
         }
 
@@ -5442,6 +5482,9 @@
 
         if (h2HistRailFill) {
           h2HistRailFill.style.transform = "scaleX(" + rawProgress.toFixed(4) + ")";
+        }
+        if (h2OrbitArc) {
+          h2OrbitArc.style.strokeDashoffset = (h2OrbitCircumference * (1 - rawProgress)).toFixed(2);
         }
         if (h2HistProgBar) {
           var minRatio = 1 / totalHistSteps;

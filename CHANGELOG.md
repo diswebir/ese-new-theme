@@ -2,6 +2,12 @@
 
 تمامی تغییرات مهم و نسخه‌های منتشرشده قالب اختصاصی `ese-new-theme` در این فایل مستند می‌شوند.
 
+## [2.12.0] - 2026-12-27 (لوگوی پیکسلی LED انیمیشنی شرکت در هیرو و بازطراحی مداری خورشیدی بخش تاریخچه)
+
+- **لوگوی پیکسلی LED انیمیشنی شرکت در هیرو (`assets/js/hero-logo-led.js`, `assets/js/hero-logo-led.min.js`, `template-parts/home/section-hero.php`, `inc/Core/AssetManager.php`, `inc/Admin/OptionsSchema.php`, `assets/css/theme-components.css`):** تبدیل لوگوی رسمی `ESE RFAN` به ماتریس پوینت‌لایت پلی‌کربنات `88×28` (`1,084` پیکسل) با اصلاح ظریف خوانایی حرف `S`، بالشتک سایه‌کنتراست پشت متن، هاله نوری سه‌لایه و هسته سفید پرنور، ۵ افکت انیمیشنی منتخب (پرچم ایران متحرک، موج افقی زمردی، دنباله‌دار دوگانه، طیف RGB مورب و زنجیره‌ای) با انتقال فوق‌نرم `1800ms` (`smootherstep` + `premultiplied-alpha`) و SVG پیش‌نمایش آنی بدون نمایش لحظه‌ای `ESE`؛ همراه با حفظ گزینه `led_ese` و بارگذاری شرطی اسکریپت فقط در صفحه اصلی.
+- **بازطراحی بخش تاریخچه صفحه اصلی به طرح قطب‌نمای مداری خورشیدی (`template-parts/home/section-timeline.php`, `assets/css/src/custom-theme.css`, `assets/js/main.js`):** پیاده‌سازی دایره مداری چرخان سال‌ها با چرخش معکوس اعداد برای حفظ خوانایی افقی، نشانگر الماسی بالای دایره، تیک مراحل طی‌شده، کمان پیشرفت SVG، هسته مرکزی شیشه‌ای با دکمه‌های قبلی/بعدی و تغییر رنگ خودکار کل پوسته از زمردی به کهربایی خورشیدی در سال ۱۴۰۵ (برند سانیرما) همراه با حذف نوار اضافی بالایی، تناسب کامل ارتفاع در قاب `sticky` دسکتاپ و موبایل، حفظ کامل تنظیمات ادمین و گالری تطبیقی `0/1/2/3` تصویر.
+- **پوشش تست و رگرسیون (`tests/HeroVisualStyleVariantsTest.php`, `tests/TimelineScrollUiTest.php`, `tests/PerformancePhase4Test.php`, `tests/HomepageUiPolishRegressionTest.php`, `tests/StorefrontCssSplitTest.php`):** به‌روزرسانی و افزودن چک‌های رگرسیون لوگوی LED (`HVS-12` تا `HVS-14`) و هم‌ترازی تست‌های تایم‌لاین مداری و اسپیلیت CSS.
+
 ## [2.11.0] - 2026-12-21 (سبک شیشه مایع هیرو، ماتریس نقطه‌ای LED نه‌حالته کلمه ESE و مخفی‌سازی خودکار اجزای خالی نوتچ)
 
 - **انتخابگر سبک هیرو و پس‌زمینه خوانای زیرعنوان نوتچ (`inc/Admin/OptionsSchema.php`, `template-parts/home/section-hero.php`, `assets/css/theme-components.css`, `assets/js/main.js`):** افزودن دو فیلد انتخابی `hero_style` (`classic` / `liquid_glass`) و `hero_ese_style` (`led_matrix` / `classic`) در تنظیمات هیرو؛ افزودن طرح شیشه مایع با دنباله‌دار نور همگام روی لبه S-Curve، دکمه پخش موجی و پس‌زمینه کپسولی تیره و خوانا (`rgba(2, 6, 23, 0.48)`) برای نوار زیرعنوان (`ese-hero-glass-pill`) همراه با بازسازی فایل‌های مینیفای‌شده.

@@ -17,7 +17,7 @@ require_once __DIR__ . '/css-fixtures.php';
 use ErfanSanat\Theme\Admin\OptionsSchema;
 
 $passed = 0;
-$total  = 11;
+$total  = 14;
 
 function assertHeroVariant(bool $condition, string $label, int &$passed): void
 {
@@ -274,6 +274,72 @@ $ledMarkupOk = str_contains($liquidHtml, 'data-hero-ese-led="true"')
 assertHeroVariant(
     $ledMarkupOk,
     'HVS-11: led_matrix mode renders data-hero-ese-led, fallback span, and LED canvas in both hero styles',
+    $passed
+);
+
+// 12. led_matrix renders animated company logo variant; led_ese preserves 9-mode LED ESE word
+$ledWordHtml = renderHeroWithOptions([
+    'hero_style'     => 'liquid_glass',
+    'hero_ese_style' => 'led_ese',
+]);
+$variantOk = isset($eseField['choices']['led_ese'])
+    && str_contains($defaultHtml, 'data-hero-ese-variant="logo"')
+    && str_contains($defaultHtml, 'ese-hero-ese--logo')
+    && str_contains($defaultHtml, 'aria-label="ESE RFAN"')
+    && str_contains($ledWordHtml, 'data-hero-ese-variant="word"')
+    && str_contains($ledWordHtml, 'ese-hero-ese--led')
+    && str_contains($ledWordHtml, 'aria-label="ESE"')
+    && !str_contains($ledWordHtml, 'ese-hero-ese--logo');
+
+assertHeroVariant(
+    $variantOk,
+    'HVS-12: led_matrix renders animated company logo variant and led_ese preserves LED ESE word option',
+    $passed
+);
+
+// 13. AssetManager conditionally enqueues hero-logo-led.js and CSS sizes logo container
+$assetMgrSrc  = (string) file_get_contents(dirname(__DIR__) . '/inc/Core/AssetManager.php');
+$heroLogoPath = dirname(__DIR__) . '/assets/js/hero-logo-led.js';
+$heroLogoMin  = dirname(__DIR__) . '/assets/js/hero-logo-led.min.js';
+$enqueueLogoOk = str_contains($assetMgrSrc, 'erfansanat-hero-logo-led')
+    && str_contains($assetMgrSrc, 'assets/js/hero-logo-led.js')
+    && str_contains($assetMgrSrc, "\$heroEseStyle === 'led_matrix'")
+    && is_file($heroLogoPath)
+    && is_file($heroLogoMin)
+    && str_contains($css, '.ese-hero-ese--logo.is-led-ready')
+    && str_contains($css, 'aspect-ratio: 88 / 28');
+
+assertHeroVariant(
+    $enqueueLogoOk,
+    'HVS-13: AssetManager conditionally enqueues hero-logo-led.js (with minified sibling) and CSS sizes logo matrix',
+    $passed
+);
+
+// 14. hero-logo-led.js contains 88x28 grid and exact 5 kept mode IDs (3, 6, 7, 9, 14) with smooth cross-fade; main.js skips logo variant
+$heroLogoJs  = (string) file_get_contents($heroLogoPath);
+$expectedIds = [3, 6, 7, 9, 14];
+$removedIds  = [2, 4, 10, 11, 13, 23];
+$idsOk = str_contains($heroLogoJs, 'GRID_COLS = 88')
+    && str_contains($heroLogoJs, 'GRID_ROWS = 28')
+    && str_contains($heroLogoJs, 'BLEND_MS = 1800')
+    && str_contains($heroLogoJs, 'smootherstep');
+foreach ($expectedIds as $mid) {
+    if (preg_match('/\{\s*id:\s*' . $mid . '\s*,/', $heroLogoJs) !== 1) {
+        $idsOk = false;
+    }
+}
+foreach ($removedIds as $rid) {
+    if (preg_match('/\{\s*id:\s*' . $rid . '\s*,/', $heroLogoJs) === 1) {
+        $idsOk = false;
+    }
+}
+$mainGuardOk = str_contains($mainJs, 'data-hero-ese-variant')
+    && str_contains($mainJs, '=== "logo"')
+    && str_contains($mainJs, 'MODE_COUNT = 9');
+
+assertHeroVariant(
+    $idsOk && $mainGuardOk,
+    'HVS-14: hero-logo-led.js implements 88x28 logo with the 5 kept modes (3,6,7,9,14), 1800ms smootherstep cross-fade, and main.js skips logo variant',
     $passed
 );
 

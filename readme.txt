@@ -4,7 +4,7 @@ Tags: rtl-language-support, custom-colors, custom-menu, featured-images, threade
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 2.11.0
+Stable tag: 2.12.0
 License: GNU General Public License v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,10 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 پوسته از هندلر اختصاصی AJAX (CartHandler) همراه با فیلتر woocommerce_add_to_cart_fragments استفاده می‌کند تا تغییرات سبد خرید، مودال و نشان‌ها را بدون نیاز به رفرش صفحه به‌روزرسانی کند.
 
 == Changelog ==
+
+= 2.12.0 =
+* جایگزینی کلمه `ESE` هیرو با لوگوی پیکسلی LED انیمیشنی شرکت (`ESE RFAN` در ماتریس `88×28` با `1,084` پیکسل، حرف `S` خواناتر، کنتراست و هاله نوری سه‌لایه و پیش‌نمایش آنی SVG بدون پرش اولیه) با ۵ افکت منتخب (پرچم ایران متحرک، موج زمردی، دنباله‌دار دوگانه، طیف RGB و پرشدن زنجیره‌ای) و انتقال نرم `1800ms` همراه با حفظ گزینه کلمه نوری `led_ese` (`hero-logo-led.js`, `section-hero.php`, `AssetManager.php`, `OptionsSchema.php`).
+* بازطراحی کامل بخش تاریخچه صفحه اصلی (`#company-history`) به طرح قطب‌نما / چرخ‌فلک مداری خورشیدی (Solar Orbital Dial) با حلقه چرخان سال‌ها (اعداد همواره افقی)، کمان پیشرفت SVG، تم هوشمند زمردی به کهربایی خورشیدی برای سال ۱۴۰۵ (برند سانیرما)، حذف نوار تکراری بالا و سازگاری کامل با اسکرول `sticky`، موبایل و گالری تطبیقی `0/1/2/3` تصویر (`section-timeline.php`, `custom-theme.css`, `main.js`).
 
 = 2.11.0 =
 * افزودن انتخابگر سبک ظاهری هیرو (`hero_style`) در تنظیمات قالب شامل طرح کلاسیک و طرح شیشه مایع (`liquid_glass`) با نوتچ S-Curve دنباله‌دار نور، دکمه پخش موجی و پس‌زمینه کپسولی تیره و خوانا برای زیرعنوان نوتچ (`OptionsSchema.php`, `section-hero.php`, `theme-components.css`, `main.js`).

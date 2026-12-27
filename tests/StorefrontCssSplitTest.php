@@ -266,6 +266,12 @@ $intentionalDelta = [
     '.ese-hero-ese--led.is-led-ready' => +4,
     '.ese-hero-ese--led.is-led-ready .ese-hero-ese__fallback' => +1,
     '.ese-hero-ese--led.is-led-ready .ese-hero-ese__canvas' => +1,
+    '.ese-hero-ese--logo' => +4,
+    '.ese-hero-ese--logo.is-led-ready' => +4,
+    '.ese-hero-ese--logo .ese-hero-ese__fallback' => +1,
+    '.ese-hero-ese--logo .ese-hero-ese__prepaint' => +1,
+    '.ese-hero-ese--logo.is-led-ready .ese-hero-ese__prepaint' => +1,
+    '.ese-hero-ese--logo .ese-hero-ese__canvas' => +1,
 ];
 
 $expectedCounts = array_count_values($original);

@@ -86,15 +86,15 @@ p4_assert(
     'Carved corner cards and unified S-curve tabs separate DOM reads from writes to prevent layout thrashing'
 );
 
-// P4-05: Timeline scroll IntersectionObserver gate & GPU scaleX progress bars
+// P4-05: Timeline scroll IntersectionObserver gate & GPU scaleX / SVG arc progress
 p4_assert(
     str_contains($mainJs, 'var h2RangeIo = new IntersectionObserver(')
         && str_contains($mainJs, 'h2HistRailFill.style.transform = "scaleX("')
         && str_contains($mainJs, 'h2HistProgBar.style.transform = "scaleX("')
-        && str_contains($timelineTpl, 'transform:scaleX(')
+        && str_contains($timelineTpl, 'data-history-orbit-arc="true"')
         && str_contains($customCss, 'transform-origin: right center'),
     'P4-05',
-    'Timeline scroll handler is gated by IntersectionObserver and animates GPU-composited scaleX() instead of width'
+    'Timeline scroll handler is gated by IntersectionObserver and animates GPU-composited scaleX() / orbital SVG arc'
 );
 
 // P4-06: single-product.js removes paint-heavy filter: blur() and rAF-throttles thumb scroll/resize

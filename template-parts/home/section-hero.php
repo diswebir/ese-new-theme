@@ -23,10 +23,12 @@ if (!in_array($heroStyle, ['classic', 'liquid_glass'], true)) {
 $isLiquidHero = ($heroStyle === 'liquid_glass');
 
 $heroEseStyle = (string) es_opt('hero_ese_style', 'led_matrix');
-if (!in_array($heroEseStyle, ['led_matrix', 'classic'], true)) {
+if (!in_array($heroEseStyle, ['led_matrix', 'led_ese', 'classic'], true)) {
     $heroEseStyle = 'led_matrix';
 }
-$isLedEse = ($heroEseStyle === 'led_matrix');
+$isLedLogo = ($heroEseStyle === 'led_matrix');
+$isLedWord = ($heroEseStyle === 'led_ese');
+$isLedEse  = ($isLedLogo || $isLedWord);
 
 $heroKicker   = trim((string) es_opt('hero_kicker', 'شرکت دانش‌بنیان'));
 $heroTitleL1  = trim((string) es_opt('hero_title_l1', 'عرفان صنعت اصفهان'));
@@ -404,9 +406,12 @@ $renderHeroIcon = static function(string $iconName): string {
         <!-- Center Brand Typography & Video Play Trigger -->
         <div data-home1-overlay-item="true" class="absolute inset-0 z-10 flex items-center justify-center transition-all duration-500 scale-100 opacity-100">
           <div class="relative flex items-center justify-center">
-            <div dir="ltr"<?php if ($isLedEse) : ?> data-hero-ese-led="true" role="img" aria-label="ESE"<?php endif; ?> class="pointer-events-none absolute bottom-[62%] left-1/2 -translate-x-1/2 select-none ps-[0.16em] font-mono text-[68px] xs:text-[84px] leading-none font-black tracking-[0.16em] text-white/95 drop-shadow-[0_18px_42px_rgba(0,0,0,0.7)] sm:text-[124px] lg:text-[148px]<?php echo $isLedEse ? ' ese-hero-ese--led' : ''; ?>">
+            <div dir="ltr"<?php if ($isLedEse) : ?> data-hero-ese-led="true" data-hero-ese-variant="<?php echo $isLedLogo ? 'logo' : 'word'; ?>" role="img" aria-label="<?php echo $isLedLogo ? 'ESE RFAN' : 'ESE'; ?>"<?php endif; ?> class="pointer-events-none absolute bottom-[62%] left-1/2 -translate-x-1/2 select-none ps-[0.16em] font-mono text-[68px] xs:text-[84px] leading-none font-black tracking-[0.16em] text-white/95 drop-shadow-[0_18px_42px_rgba(0,0,0,0.7)] sm:text-[124px] lg:text-[148px]<?php echo $isLedEse ? ' ese-hero-ese--led' : ''; ?><?php echo $isLedLogo ? ' ese-hero-ese--logo' : ''; ?>">
               <?php if ($isLedEse) : ?>
                 <span class="ese-hero-ese__fallback">ESE</span>
+                <?php if ($isLedLogo) : ?>
+                  <svg class="ese-hero-ese__prepaint" xmlns="http://www.w3.org/2000/svg" viewBox="-0.5 -0.5 88 28" fill="none" aria-hidden="true"><path d="M46 0H68.01M39 1H73.01M33 2H75.01M28 3H77.01M24 4H47.01M67 4H79.01M21 5H39.01M72 5H79.01M17 6H33.01M75 6H80.01M14 7H28.01M77 7H80.01M12 8H24.01M77 8H80.01M11 9H29.01M34 9H49.01M78 9H79.01M10 10H29.01M33 10H48.01M78 10H79.01M10 11H29.01M33 11H38.01M78 11H78.01M13 12H18.01M33 12H38.01M77 12H77.01M13 13H18.01M20 13H25.01M32 13H47.01M76 13H76.01M13 14H17.01M20 14H25.01M32 14H47.01M75 14H75.01M12 15H17.01M20 15H24.01M42 15H47.01M12 16H17.01M41 16H46.01M8 17H26.01M29 17H46.01M7 18H26.01M28 18H46.01M7 19H25.01M28 19H45.01" stroke="#020617" stroke-opacity=".92" stroke-width="1.14" stroke-linecap="round" stroke-dasharray=".01 .99"/><path d="M52 9H70.01M51 10H70.01M51 11H70.01M55 12H59.01M54 13H59.01M61 13H65.01M3 14H3.01M54 14H58.01M60 14H65.01M2 15H3.01M53 15H58.01M60 15H64.01M2 16H2.01M53 16H58.01M69 16H72.01M74 16H77.01M80 16H80.01M83 16H84.01M86 16H87.01M1 17H2.01M49 17H67.01M69 17H72.01M74 17H76.01M79 17H80.01M83 17H86.01M0 18H2.01M48 18H67.01M69 18H71.01M74 18H76.01M78 18H81.01M83 18H83.01M85 18H86.01M0 19H3.01M48 19H69.01M71 19H74.01M77 19H78.01M80 19H83.01M86 19H86.01M0 20H4.01M56 20H68.01M0 21H6.01M51 21H66.01M1 22H9.01M45 22H63.01M2 23H15.01M36 23H60.01M3 24H55.01M6 25H51.01M9 26H45.01M13 27H37.01" stroke="#020617" stroke-opacity=".92" stroke-width="1.14" stroke-linecap="round" stroke-dasharray=".01 .99"/><path d="M46 0H68.01M39 1H73.01M33 2H75.01M28 3H77.01M24 4H47.01M67 4H79.01M21 5H39.01M72 5H79.01M17 6H33.01M75 6H80.01M14 7H28.01M77 7H80.01M12 8H24.01M77 8H80.01M11 9H29.01M34 9H49.01M78 9H79.01M10 10H29.01M33 10H48.01M78 10H79.01M10 11H29.01M33 11H38.01M78 11H78.01M13 12H18.01M33 12H38.01M77 12H77.01M13 13H18.01M20 13H25.01M32 13H47.01M76 13H76.01M13 14H17.01M20 14H25.01M32 14H47.01M75 14H75.01M12 15H17.01M20 15H24.01M42 15H47.01M12 16H17.01M41 16H46.01M8 17H26.01M29 17H46.01M7 18H26.01M28 18H46.01M7 19H25.01M28 19H45.01" stroke="#00e866" stroke-width=".66" stroke-linecap="round" stroke-dasharray=".01 .99"/><path d="M52 9H70.01M51 10H70.01M51 11H70.01M55 12H59.01M54 13H59.01M61 13H65.01M3 14H3.01M54 14H58.01M60 14H65.01M2 15H3.01M53 15H58.01M60 15H64.01M2 16H2.01M53 16H58.01M69 16H72.01M74 16H77.01M80 16H80.01M83 16H84.01M86 16H87.01M1 17H2.01M49 17H67.01M69 17H72.01M74 17H76.01M79 17H80.01M83 17H86.01M0 18H2.01M48 18H67.01M69 18H71.01M74 18H76.01M78 18H81.01M83 18H83.01M85 18H86.01M0 19H3.01M48 19H69.01M71 19H74.01M77 19H78.01M80 19H83.01M86 19H86.01M0 20H4.01M56 20H68.01M0 21H6.01M51 21H66.01M1 22H9.01M45 22H63.01M2 23H15.01M36 23H60.01M3 24H55.01M6 25H51.01M9 26H45.01M13 27H37.01" stroke="#f1f5f9" stroke-width=".66" stroke-linecap="round" stroke-dasharray=".01 .99"/></svg>
+                <?php endif; ?>
                 <canvas class="ese-hero-ese__canvas" aria-hidden="true"></canvas>
               <?php else : ?>
                 ESE
