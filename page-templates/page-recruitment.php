@@ -166,9 +166,12 @@ $formPos             = array_search('form', $sectionOrder, true);
 $jobsAndFormGrouped  = $showJobs && $showForm && $jobsPos !== false && $formPos !== false && abs((int) $jobsPos - (int) $formPos) === 1;
 $colSpanClass        = $jobsAndFormGrouped ? 'lg:col-span-6' : 'lg:col-span-12';
 $inGrid              = false;
-$openGrid            = static function () use (&$inGrid): void {
+$hasRenderedFirst    = false;
+$openGrid            = static function () use (&$inGrid, &$hasRenderedFirst): void {
     if (!$inGrid) {
-        echo '<section class="mx-auto max-w-7xl px-5 py-12 lg:px-8 lg:py-16"><div class="grid gap-10 lg:grid-cols-12">';
+        $padCls = $hasRenderedFirst ? 'py-12 lg:py-16' : 'pt-28 pb-12 lg:pt-36 lg:pb-16';
+        $hasRenderedFirst = true;
+        echo '<section class="mx-auto max-w-7xl px-5 ' . $padCls . ' lg:px-8"><div class="grid gap-10 lg:grid-cols-12">';
         $inGrid = true;
     }
 };
@@ -183,7 +186,8 @@ foreach ($sectionOrder as $sectionSlug) :
     switch ($sectionSlug) :
         case 'hero':
             $closeGrid();
-            if ($showHero) : ?>
+            if ($showHero) :
+                $hasRenderedFirst = true; ?>
     <!-- Hero Banner -->
     <section class="relative overflow-hidden bg-[#f6f8f7] pt-28 pb-12 lg:pt-36 lg:pb-16">
         <div aria-hidden="true" class="pointer-events-none absolute inset-0">
@@ -389,7 +393,7 @@ foreach ($sectionOrder as $sectionSlug) :
                                 <a href="<?php echo esc_url($recruitAuthUrl); ?>" class="inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-l from-emerald-700 via-emerald-600 to-emerald-700 px-6 py-3 text-xs font-black text-white shadow-md transition-all hover:from-emerald-800 hover:to-emerald-800">
                                     <span><?php esc_html_e('ثبت‌نام یا ورود به حساب کاربری', 'erfansanat'); ?></span>
                                 </a>
-                                <button type="button" data-auth-modal-open="true" class="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3 text-xs font-extrabold text-slate-700 shadow-2xs transition-colors hover:border-emerald-300 hover:text-emerald-800 cursor-pointer">
+                                <button type="button" data-auth-modal-open="true" data-auth-fallback-url="<?php echo esc_url($recruitAuthUrl); ?>" class="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3 text-xs font-extrabold text-slate-700 shadow-2xs transition-colors hover:border-emerald-300 hover:text-emerald-800 cursor-pointer">
                                     <span><?php esc_html_e('ورود سریع', 'erfansanat'); ?></span>
                                 </button>
                             </div>

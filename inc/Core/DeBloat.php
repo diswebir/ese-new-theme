@@ -115,6 +115,35 @@ class DeBloat {
             '/*add-to-cart=*',
             '/wp-admin/*',
         ];
+
+        $dynamicUrls = [];
+        if (function_exists('wc_get_cart_url')) {
+            $dynamicUrls[] = (string) wc_get_cart_url();
+        }
+        if (function_exists('wc_get_checkout_url')) {
+            $dynamicUrls[] = (string) wc_get_checkout_url();
+        }
+        if (function_exists('wc_get_page_permalink')) {
+            $dynamicUrls[] = (string) wc_get_page_permalink('myaccount');
+        }
+        foreach ($dynamicUrls as $wcUrl) {
+            if ($wcUrl === '') {
+                continue;
+            }
+            $parsedPath = function_exists('wp_parse_url')
+                ? wp_parse_url($wcUrl, PHP_URL_PATH)
+                : parse_url($wcUrl, PHP_URL_PATH);
+            $trimmed = is_string($parsedPath) ? trim($parsedPath, '/') : '';
+            if ($trimmed === '') {
+                continue;
+            }
+            $extra[] = '/' . $trimmed . '/*';
+            $decoded = trim(rawurldecode($trimmed), '/');
+            if ($decoded !== '' && $decoded !== $trimmed) {
+                $extra[] = '/' . $decoded . '/*';
+            }
+        }
+
         return array_values(array_unique(array_merge($excludePaths, $extra)));
     }
 

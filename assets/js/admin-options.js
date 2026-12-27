@@ -787,7 +787,13 @@
             if (!base) {
                 return url;
             }
-            return base.replace(/\/+$/, '') + '/' + url.replace(/^\/+/, '');
+            var clean = String(url).replace(/^\/+/, '');
+            if (/^(images|fonts)\//i.test(clean)) {
+                clean = 'assets/' + clean;
+            } else if (!/^assets\//i.test(clean) && clean.indexOf('/') === -1 && /\.(jpe?g|png|webp|gif|svg|ico|mp4|webm)$/i.test(clean)) {
+                clean = 'assets/images/' + clean;
+            }
+            return base.replace(/\/+$/, '') + '/' + clean;
         }
 
         function setImagePreview($preview, url) {
@@ -1163,9 +1169,15 @@
         // 11. Smart Page URL Status Validator & 1-Click Resolvers
         var pageUrlCheckTimers = {};
         var pageUrlCheckSeq = {};
+        var pageUrlSlotCounter = 0;
 
         function checkPageUrlStatus($input) {
             var key = $input.data('key');
+            var slotKey = $input.data('esPageUrlSlot');
+            if (!slotKey) {
+                slotKey = (key || 'page_url') + '#' + (++pageUrlSlotCounter);
+                $input.data('esPageUrlSlot', slotKey);
+            }
             var val = $input.val();
             var targetTemplate = $input.data('target-template') || '';
             var targetType = $input.data('target-type') || 'template';
@@ -1176,14 +1188,14 @@
             var $statusWrap = $wrap.find('.es-page-url-status-wrap');
             var nonce = $('input[name="es_nonce"]').val();
 
-            if (pageUrlCheckTimers[key]) {
-                clearTimeout(pageUrlCheckTimers[key]);
+            if (pageUrlCheckTimers[slotKey]) {
+                clearTimeout(pageUrlCheckTimers[slotKey]);
             }
 
-            pageUrlCheckTimers[key] = setTimeout(function() {
+            pageUrlCheckTimers[slotKey] = setTimeout(function() {
                 // ADM-21: a stale response must not overwrite a newer one.
-                var seq = (pageUrlCheckSeq[key] || 0) + 1;
-                pageUrlCheckSeq[key] = seq;
+                var seq = (pageUrlCheckSeq[slotKey] || 0) + 1;
+                pageUrlCheckSeq[slotKey] = seq;
 
                 $spinner.show().css('visibility', 'visible');
                 $.post(ajaxurl, {
@@ -1197,7 +1209,7 @@
                     field_key: key
                 })
                 .done(function(res) {
-                    if (pageUrlCheckSeq[key] !== seq) {
+                    if (pageUrlCheckSeq[slotKey] !== seq) {
                         return;
                     }
                     if (res && res.success && res.data && res.data.html) {
@@ -1205,12 +1217,12 @@
                     }
                 })
                 .fail(function() {
-                    if (pageUrlCheckSeq[key] === seq) {
+                    if (pageUrlCheckSeq[slotKey] === seq) {
                         $statusWrap.html('<div class="es-page-status es-page-status--red"><div class="es-page-status__header"><span class="es-page-status__message">خطای ارتباط با سرور در بررسی آدرس برگه.</span></div></div>');
                     }
                 })
                 .always(function() {
-                    if (pageUrlCheckSeq[key] === seq) {
+                    if (pageUrlCheckSeq[slotKey] === seq) {
                         $spinner.hide();
                     }
                 });

@@ -409,7 +409,16 @@ class FormHandler {
         $resumePath = '';
         $resumeName = '';
 
-        if (!empty($_FILES['resume']['name'])) {
+        if (isset($_FILES['resume']) && is_array($_FILES['resume']) && !empty($_FILES['resume']['name'])) {
+            if (
+                !is_string($_FILES['resume']['name'] ?? null)
+                || !is_string($_FILES['resume']['tmp_name'] ?? null)
+                || !is_scalar($_FILES['resume']['error'] ?? null)
+                || !is_scalar($_FILES['resume']['size'] ?? null)
+            ) {
+                wp_send_json_error(['message' => __('ساختار فایل رزومه نامعتبر است.', 'erfansanat')], 400);
+                return;
+            }
             require_once ABSPATH . 'wp-admin/includes/file.php';
 
             $fileErr = (int) ($_FILES['resume']['error'] ?? UPLOAD_ERR_NO_FILE);
@@ -500,6 +509,7 @@ class FormHandler {
             'نوع فرم'           => 'فرصت‌های شغلی و استخدام',
             'نام و نام‌خانوادگی' => $name,
             'شماره تماس'        => $phone,
+            'پست الکترونیکی'    => $email ?: 'ثبت نشده',
             'موقعیت شغلی'       => $position,
             'توضیحات'           => $notes ?: 'ندارد',
             'فایل رزومه'        => $resumeName !== '' ? sprintf('فایل %s پیوست شده و از بخش پیام‌ها در پیشخوان قابل دانلود است.', $resumeName) : 'پیوست نشده',

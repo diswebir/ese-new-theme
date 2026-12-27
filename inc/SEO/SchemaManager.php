@@ -458,7 +458,8 @@ class SchemaManager {
         $paged = max((int) get_query_var('paged'), (int) get_query_var('page'));
         if ($paged > 1 && $url !== '') {
             $cleanUrl = strtok((string) $url, '?');
-            $url      = trailingslashit($cleanUrl !== false ? $cleanUrl : (string) $url) . 'page/' . $paged . '/';
+            $baseUrl  = (string) preg_replace('#/page/\d+/?$#', '', $cleanUrl !== false ? $cleanUrl : (string) $url);
+            $url      = trailingslashit($baseUrl) . 'page/' . $paged . '/';
         }
 
         return [
@@ -477,22 +478,28 @@ class SchemaManager {
      * @return array<int, array<string, mixed>>
      */
     public function getJobPostingSchemas(): array {
-        $jobs = function_exists('es_rows') ? es_rows('recruit_jobs') : [];
+        if (function_exists('es_is_on') && !es_is_on('recruit_jobs_enabled', true)) {
+            return [];
+        }
+        $defaultJobs = [
+            [
+                'title' => 'مهندس الکترونیک و میکروکنترلر (R&D)',
+                'desc'  => 'تسلط بر طراحی مدارهای دیجیتال، برنامه‌نویسی STM32 / ARM و پروتکل‌های نوری DMX512 و SPI.',
+            ],
+            [
+                'title' => 'کارشناس فروش سازمانی و مناقصات',
+                'desc'  => 'آشنا با سامانه تدارکات الکترونیکی دولت (ستاد)، فرآیندهای مناقصات شهرداری‌ها و روابط عمومی قوی.',
+            ],
+            [
+                'title' => 'تکنسین مونتاژ و کنترل کیفیت (QC)',
+                'desc'  => 'آشنا با مونتاژ بردهای الکترونیکی، آزمون‌های تست عایق IP68 و استانداردسازی صنعتی.',
+            ],
+        ];
+        $jobs = function_exists('es_resolve_repeater_rows')
+            ? es_resolve_repeater_rows('recruit_jobs', $defaultJobs)
+            : (function_exists('es_rows') ? es_rows('recruit_jobs') : []);
         if (empty($jobs)) {
-            $jobs = [
-                [
-                    'title' => 'مهندس الکترونیک و میکروکنترلر (R&D)',
-                    'desc'  => 'تسلط بر طراحی مدارهای دیجیتال، برنامه‌نویسی STM32 / ARM و پروتکل‌های نوری DMX512 و SPI.',
-                ],
-                [
-                    'title' => 'کارشناس فروش سازمانی و مناقصات',
-                    'desc'  => 'آشنا با سامانه تدارکات الکترونیکی دولت (ستاد)، فرآیندهای مناقصات شهرداری‌ها و روابط عمومی قوی.',
-                ],
-                [
-                    'title' => 'تکنسین مونتاژ و کنترل کیفیت (QC)',
-                    'desc'  => 'آشنا با مونتاژ بردهای الکترونیکی، آزمون‌های تست عایق IP68 و استانداردسازی صنعتی.',
-                ],
-            ];
+            return [];
         }
 
         $postedDate = is_singular() ? get_the_date('Y-m-d') : gmdate('Y-m-d');
@@ -795,6 +802,24 @@ class SchemaManager {
                 }
 
                 $reviewNodes[] = $reviewNode;
+            }
+        }
+
+        if (count($approvedComments) >= 20 && isset($GLOBALS['wpdb']) && is_object($GLOBALS['wpdb']) && !empty($GLOBALS['wpdb']->comments)) {
+            global $wpdb;
+            $dbTextCount = (int) $wpdb->get_var(
+                $wpdb->prepare(
+                    "SELECT COUNT(comment_ID) FROM {$wpdb->comments}
+                     WHERE comment_post_ID = %d
+                       AND comment_approved = '1'
+                       AND comment_parent = 0
+                       AND comment_type = 'review'
+                       AND TRIM(comment_content) <> ''",
+                    $product->get_id()
+                )
+            );
+            if ($dbTextCount > $textReviewCount) {
+                $textReviewCount = $dbTextCount;
             }
         }
 
@@ -1342,6 +1367,7 @@ class SchemaManager {
             }
         } elseif (is_archive()) {
             $req = isset($GLOBALS['wp']->request) ? trim((string) $GLOBALS['wp']->request, '/') : '';
+            $req = (string) preg_replace('#(?:^|/)page/\d+$#', '', $req);
             $currentUrl = home_url($req !== '' ? '/' . $req . '/' : '/');
             $itemList[] = [
                 '@type'    => 'ListItem',
@@ -1364,7 +1390,8 @@ class SchemaManager {
         if (!is_singular() && function_exists('is_paged') && is_paged()) {
             $paged = max((int) get_query_var('paged'), (int) get_query_var('page'));
             if ($paged > 1) {
-                $currentUrl = trailingslashit(strtok($currentUrl, '?')) . 'page/' . $paged . '/';
+                $baseCurrentUrl = (string) preg_replace('#/page/\d+/?$#', '', (string) strtok($currentUrl, '?'));
+                $currentUrl = trailingslashit($baseCurrentUrl) . 'page/' . $paged . '/';
                 $lastIndex  = count($itemList) - 1;
                 if ($lastIndex >= 0 && isset($itemList[$lastIndex]['item'])) {
                     $itemList[$lastIndex]['item'] = $currentUrl;

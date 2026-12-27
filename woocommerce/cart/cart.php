@@ -123,7 +123,7 @@ do_action('woocommerce_before_cart');
                                         'input_value'  => $cartItem['quantity'],
                                         'max_value'    => $max_quantity,
                                         'min_value'    => $min_quantity,
-                                        'product_name' => $productName,
+                                        'product_name' => $cartItemName,
                                         'classes'      => ['h-10 w-16 rounded-xl border border-slate-200 text-center font-bold text-slate-900 focus:border-emerald-500'],
                                     ], $_product, false);
 
@@ -140,7 +140,7 @@ do_action('woocommerce_before_cart');
                                     echo apply_filters('woocommerce_cart_item_remove_link', sprintf(
                                         '<a role="button" href="%s" class="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 bg-slate-50 text-slate-400 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 transition-colors" aria-label="%s" data-product_id="%s" data-product_sku="%s"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></a>',
                                         esc_url(wc_get_cart_remove_url($cartItemKey)),
-                                        esc_attr(sprintf(__('Remove %s from cart', 'woocommerce'), wp_strip_all_tags($productName))),
+                                        esc_attr(sprintf(__('Remove %s from cart', 'woocommerce'), wp_strip_all_tags($cartItemName))),
                                         esc_attr($product_id),
                                         esc_attr($_product->get_sku())
                                     ), $cartItemKey);
@@ -159,7 +159,7 @@ do_action('woocommerce_before_cart');
                 <!-- Actions / Coupons -->
                 <div class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs">
                     <?php if (wc_coupons_enabled()) : ?>
-                        <div class="flex items-center gap-2">
+                        <div class="coupon flex items-center gap-2">
                             <input type="text" name="coupon_code" id="coupon_code" value="" placeholder="کد تخفیف یا هدیه..." class="h-10 rounded-xl border border-slate-200 px-3 text-xs font-bold text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:outline-none" />
                             <button type="submit" name="apply_coupon" value="اعمال" class="h-10 rounded-xl bg-slate-800 px-4 text-xs font-bold text-white transition-colors hover:bg-slate-900 cursor-pointer">
                                 اعمال کد

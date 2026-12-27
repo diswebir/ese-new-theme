@@ -132,7 +132,7 @@ $esIsCanvas = function_exists('is_page_template') && is_page_template('elementor
         </div>
         <?php endif; ?>
 
-        <div class="relative z-10">
+        <div class="relative">
             <?php
             if (!$esIsCanvas && (!function_exists('es_elementor_do_location') || !es_elementor_do_location('header'))) {
                 get_template_part('template-parts/header/site-header');

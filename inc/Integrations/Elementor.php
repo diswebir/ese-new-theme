@@ -807,6 +807,18 @@ class Elementor {
     }
 
     /**
+     * Public helper so Theme::filterHeaderBodyClasses() respects managed-page protection.
+     */
+    public static function isProtectedManagedPage(): bool {
+        if (function_exists('es_is_on') && !es_is_on('elementor_protect_managed_pages', true)) {
+            return false;
+        }
+        $inst = self::$instance ?? new self();
+        $ctx  = $inst->getManagedPageContext();
+        return !empty($ctx['managed']);
+    }
+
+    /**
      * Determine whether the current request is a theme-managed page that must be
      * protected from stale _elementor_edit_mode or legacy Theme Builder single/archive overrides.
      *

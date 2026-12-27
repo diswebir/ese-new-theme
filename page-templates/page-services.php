@@ -57,10 +57,13 @@ $services = function_exists('es_resolve_repeater_rows')
 
 <?php
 $editorContent = trim((string) get_the_content());
-$inContainer   = false;
-$openContainer = static function () use (&$inContainer): void {
+$inContainer      = false;
+$hasRenderedFirst = false;
+$openContainer    = static function () use (&$inContainer, &$hasRenderedFirst): void {
     if (!$inContainer) {
-        echo '<section class="mx-auto max-w-7xl px-5 py-12 lg:px-8 lg:py-16 space-y-12">';
+        $padCls = $hasRenderedFirst ? 'py-12 lg:py-16' : 'pt-28 pb-12 lg:pt-36 lg:pb-16';
+        $hasRenderedFirst = true;
+        echo '<section class="mx-auto max-w-7xl px-5 ' . $padCls . ' lg:px-8 space-y-12">';
         $inContainer = true;
     }
 };
@@ -75,7 +78,8 @@ foreach ($sectionOrder as $sectionSlug) :
     switch ($sectionSlug) :
         case 'hero':
             $closeContainer();
-            if ($showHero) : ?>
+            if ($showHero) :
+                $hasRenderedFirst = true; ?>
     <!-- Hero Banner -->
     <section class="relative overflow-hidden bg-[#f6f8f7] pt-28 pb-12 lg:pt-36 lg:pb-16">
         <div aria-hidden="true" class="pointer-events-none absolute inset-0">

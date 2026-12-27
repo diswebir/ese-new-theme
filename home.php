@@ -217,7 +217,7 @@ $skipSliderInGrid  = ($slideCount > 0 && $pagePostsCount > $slideCount && !is_pa
     <?php endif; ?>
 
     <!-- Section 2: Articles Grid -->
-    <section id="articles" class="bg-white py-14 lg:py-16">
+    <section id="articles" class="bg-white <?php echo ($showBlogHero && !is_paged()) ? 'py-14 lg:py-16' : 'pt-28 pb-14 lg:pt-36 lg:pb-16'; ?>">
         <div class="mx-auto max-w-7xl scroll-mt-24 px-5 lg:px-8">
             <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
                 <div>

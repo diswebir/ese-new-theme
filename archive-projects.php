@@ -392,7 +392,7 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
 
     <!-- Section 2: Archive & Projects Grid with Smart Dropdown Sidebar (Design 2) -->
     <?php $filtersEnabled = !function_exists('es_is_on') || es_is_on('arc_prj_filters_enabled', true); ?>
-    <section id="archive" class="mx-auto max-w-7xl scroll-mt-24 px-5 py-12 lg:px-8 lg:py-16" data-projects-archive="true">
+    <section id="archive" class="mx-auto max-w-7xl scroll-mt-24 px-5 lg:px-8 <?php echo $showPrjHero ? 'py-12 lg:py-16' : 'pt-28 pb-12 lg:pt-36 lg:pb-16'; ?>" data-projects-archive="true">
         <div class="grid items-start gap-8 lg:grid-cols-12">
 
             <?php if ($filtersEnabled) : ?>
@@ -797,7 +797,7 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
 
         <?php if ($filtersEnabled) : ?>
         <!-- Mobile Floating Action Button (FAB) inside #archive -->
-        <div class="fixed bottom-5 left-1/2 z-40 -translate-x-1/2 lg:hidden">
+        <div data-archive-fab="true" class="fixed bottom-5 left-1/2 z-40 -translate-x-1/2 transition-all duration-300 lg:hidden">
             <button type="button" data-archive-drawer-open="true" class="flex items-center gap-2.5 rounded-full border border-emerald-400/30 bg-slate-950/95 px-5 py-3.5 text-[13px] font-black text-white shadow-[0_18px_40px_-10px_rgba(0,0,0,0.55)] backdrop-blur-md transition-transform active:scale-95 cursor-pointer whitespace-nowrap">
                 <svg class="h-4 w-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
                 <span>فیلتر و دسته‌بندی پروژه‌ها</span>

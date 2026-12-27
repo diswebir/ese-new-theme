@@ -80,6 +80,19 @@ class ShopManager {
         $filters['s'] = $filters['es_q'] ?? '';
         $filters['sort'] = $filters['es_sort'] ?? 'default';
         $filters['category'] = $query->get('product_cat');
+        if (empty($filters['category'])) {
+            $tagSlug = (string) $query->get('product_tag');
+            if ($tagSlug !== '') {
+                $filters['taxonomy'] = 'product_tag';
+                $filters['term']     = $tagSlug;
+            } elseif (function_exists('is_product_taxonomy') && is_product_taxonomy() && function_exists('get_queried_object')) {
+                $queried = get_queried_object();
+                if (is_object($queried) && !empty($queried->taxonomy) && !empty($queried->slug)) {
+                    $filters['taxonomy'] = (string) $queried->taxonomy;
+                    $filters['term']     = (string) $queried->slug;
+                }
+            }
+        }
         [$matches] = (new \ErfanSanat\Theme\Ajax\FilterHandler())->queryProducts($filters, true);
         $ids = array_column($matches, 'id');
         $original = (array) $query->get('post__in');

@@ -61,7 +61,7 @@ class CartHandler {
             : (function_exists('es_fa_num') ? es_fa_num($count) : (string) $count);
 
         // 1. Header Badge
-        $badgeHtml = '<span data-header-cart-badge="true" class="absolute -top-1.5 -right-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-emerald-700 px-1 text-[10.5px] font-black text-white shadow-xs ring-2 ring-white tabular-nums">' . $formattedCount . '</span>';
+        $badgeHtml = '<span data-header-cart-badge="true" data-cart-count="' . $count . '" class="absolute -top-1.5 -right-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-emerald-700 px-1 text-[10.5px] font-black text-white shadow-xs ring-2 ring-white tabular-nums">' . $formattedCount . '</span>';
 
         // 2. Modal Count
         $modalCountHtml = '<span data-cart-modal-count="true" class="rounded-lg bg-emerald-100 px-2 py-0.5 text-[11px] font-black text-emerald-900 tabular-nums">' . $formattedCount . ' کالا</span>';

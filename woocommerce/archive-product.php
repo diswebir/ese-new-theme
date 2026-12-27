@@ -673,6 +673,8 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
     $shopFilterUrl = is_wp_error($shopFilterUrl) ? wc_get_page_permalink('shop') : $shopFilterUrl;
     $shopFilterQuery = wp_parse_url($shopFilterUrl, PHP_URL_QUERY);
     $shopFilterValue = static fn(string $key, string $default = ''): string => isset($_GET[$key]) && is_scalar($_GET[$key]) ? sanitize_text_field(wp_unslash((string) $_GET[$key])) : $default;
+    $archiveTaxonomy = (!$isProductCat && $isTaxCategory && $currentTerm && !empty($currentTerm->taxonomy)) ? (string) $currentTerm->taxonomy : '';
+    $archiveTerm     = (!$isProductCat && $isTaxCategory && $currentTerm && !empty($currentTerm->slug)) ? (string) $currentTerm->slug : '';
     ?>
     <!-- Section 2: Archive & Product Grid (Reference Exact Structure) -->
     <section
@@ -681,6 +683,8 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
         data-products-archive="true"
         data-filters-ready="true"
         data-archive-category="<?php echo ($isProductCat && $currentTerm) ? esc_attr((string) $currentTerm->slug) : ''; ?>"
+        data-archive-taxonomy="<?php echo esc_attr($archiveTaxonomy); ?>"
+        data-archive-term="<?php echo esc_attr($archiveTerm); ?>"
         data-shop-filter-url="<?php echo esc_url($shopFilterUrl); ?>"
         data-per-page="<?php echo (int) $shopPerPage; ?>"
         data-slider-max="<?php echo (int) $sliderMaxPrice; ?>"

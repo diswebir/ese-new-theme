@@ -96,7 +96,7 @@ class CacheManager {
         add_action('delete_category', $onBlogChange, 20);
 
         // Post deletion/trash/untrash routing by post type
-        add_action('deleted_post', [$this, 'handlePostLifecycleChange'], 20);
+        add_action('deleted_post', [$this, 'handlePostLifecycleChange'], 20, 2);
         add_action('trashed_post', [$this, 'handlePostLifecycleChange'], 20);
         add_action('untrashed_post', [$this, 'handlePostLifecycleChange'], 20);
 
@@ -114,11 +114,16 @@ class CacheManager {
     /**
      * Route post delete/trash/untrash events to the matching surgical cache invalidation.
      */
-    public function handlePostLifecycleChange(int $postId): void {
-        if ($postId <= 0 || !function_exists('get_post_type')) {
+    public function handlePostLifecycleChange(int $postId, mixed $post = null): void {
+        if ($postId <= 0) {
             return;
         }
-        $pt = (string) get_post_type($postId);
+        $pt = ($post instanceof \WP_Post)
+            ? (string) $post->post_type
+            : (function_exists('get_post_type') ? (string) get_post_type($postId) : '');
+        if ($pt === '') {
+            return;
+        }
         if ($pt === 'projects') {
             self::bumpGeneration('search');
             self::bumpGeneration('menu');
@@ -225,10 +230,21 @@ class CacheManager {
             return 1;
         }
 
-        $current = (int) (function_exists('get_transient') ? get_transient('es_oc_' . $key) : 0);
-        $next    = $current + 1;
+        $ttl = max(1, $ttl);
+        $now = time();
+        $raw = function_exists('get_transient') ? get_transient('es_oc_' . $key) : false;
+        if (is_array($raw) && isset($raw['count'], $raw['exp']) && (int) $raw['exp'] > $now) {
+            $next = (int) $raw['count'] + 1;
+            $exp  = (int) $raw['exp'];
+        } elseif (is_numeric($raw) && (int) $raw > 0) {
+            $next = (int) $raw + 1;
+            $exp  = $now + $ttl;
+        } else {
+            $next = 1;
+            $exp  = $now + $ttl;
+        }
         if (function_exists('set_transient')) {
-            set_transient('es_oc_' . $key, $next, max(1, $ttl));
+            set_transient('es_oc_' . $key, ['count' => $next, 'exp' => $exp], max(1, $exp - $now));
         }
         self::$requestCache[$key] = $next;
         return $next;

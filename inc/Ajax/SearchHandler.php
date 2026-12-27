@@ -371,6 +371,7 @@ class SearchHandler {
 
         usort($products, $sortByTitle);
         usort($projects, $sortByTitle);
+        usort($posts, $sortByTitle);
 
         $allResults = array_merge($products, $projects, $posts);
 

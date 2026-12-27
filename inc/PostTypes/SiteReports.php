@@ -62,7 +62,7 @@ class SiteReports {
 
             add_action('trashed_post', [$this, 'maybeInvalidateOpenCount']);
             add_action('untrashed_post', [$this, 'maybeInvalidateOpenCount']);
-            add_action('deleted_post', [$this, 'maybeInvalidateOpenCount']);
+            add_action('deleted_post', [$this, 'maybeInvalidateOpenCount'], 10, 2);
         }
     }
 
@@ -176,7 +176,23 @@ class SiteReports {
             'menu_position'       => 26,
             'menu_icon'           => 'dashicons-warning',
             'capability_type'     => 'post',
-            'map_meta_cap'        => true,
+            'map_meta_cap'        => false,
+            'capabilities'        => [
+                'edit_post'              => 'manage_options',
+                'read_post'              => 'manage_options',
+                'delete_post'            => 'manage_options',
+                'edit_posts'             => 'manage_options',
+                'edit_others_posts'      => 'manage_options',
+                'publish_posts'          => 'manage_options',
+                'read_private_posts'     => 'manage_options',
+                'delete_posts'           => 'manage_options',
+                'delete_private_posts'   => 'manage_options',
+                'delete_published_posts' => 'manage_options',
+                'delete_others_posts'    => 'manage_options',
+                'edit_private_posts'     => 'manage_options',
+                'edit_published_posts'   => 'manage_options',
+                'create_posts'           => 'manage_options',
+            ],
             'hierarchical'        => false,
             'has_archive'         => false,
             'rewrite'             => false,
@@ -325,7 +341,7 @@ class SiteReports {
             wp_send_json_error(['message' => __('درخواست نامعتبر است.', 'erfansanat')], 400);
         }
 
-        if (!current_user_can('edit_post', $postId)) {
+        if (!current_user_can('manage_options')) {
             wp_send_json_error(['message' => __('دسترسی غیرمجاز.', 'erfansanat')], 403);
         }
 
@@ -382,7 +398,7 @@ class SiteReports {
                 $current = 'new';
             }
             $meta = $statuses[$current];
-            $canEdit = current_user_can('edit_post', $postId);
+            $canEdit = current_user_can('manage_options');
 
             if ($canEdit) {
                 printf(
@@ -593,7 +609,7 @@ class SiteReports {
         $updated = 0;
         foreach ($postIds as $pid) {
             $pid = (int) $pid;
-            if ($pid > 0 && current_user_can('edit_post', $pid)) {
+            if ($pid > 0 && current_user_can('manage_options')) {
                 update_post_meta($pid, '_es_report_status', $targetStatus);
                 $updated++;
             }
@@ -763,7 +779,7 @@ class SiteReports {
         if (!isset($_POST['es_site_report_meta_nonce']) || !wp_verify_nonce(sanitize_text_field((string) wp_unslash($_POST['es_site_report_meta_nonce'])), self::ADMIN_NONCE_ACTION)) {
             return;
         }
-        if (!current_user_can('edit_post', $postId)) {
+        if (!current_user_can('manage_options')) {
             return;
         }
 
@@ -1007,8 +1023,11 @@ class SiteReports {
     /**
      * Invalidate open count transient when a report is trashed/deleted.
      */
-    public function maybeInvalidateOpenCount(int $postId): void {
-        if (get_post_type($postId) === self::POST_TYPE) {
+    public function maybeInvalidateOpenCount(int $postId, mixed $post = null): void {
+        $pt = ($post instanceof \WP_Post)
+            ? (string) $post->post_type
+            : (function_exists('get_post_type') ? (string) get_post_type($postId) : '');
+        if ($pt === self::POST_TYPE) {
             self::invalidateOpenCount();
         }
     }

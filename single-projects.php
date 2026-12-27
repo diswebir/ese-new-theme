@@ -148,6 +148,9 @@ while (have_posts()) :
     $mainImgUrl  = $mainImgItem['url'];
     $mainImgId   = (int) $mainImgItem['id'];
     $mainImgAlt  = (string) $mainImgItem['alt'];
+    $showProjectGallery = !function_exists('es_is_on') || es_is_on('spr_gallery_enabled', true);
+    $lightboxEnabled    = !function_exists('es_is_on') || es_is_on('spr_lightbox_on', true);
+    $hasMultipleImages  = count($galleryItems) > 1;
 
     // Used Products (mortabet_mahsole_2)
     $rawUsedProds = get_post_meta($projectId, 'mortabet_mahsole_2', true);
@@ -286,10 +289,12 @@ while (have_posts()) :
                             <span><?php echo esc_html($inquiryBtnText); ?></span>
                         </a>
 
+                        <?php if ($showProjectGallery) : ?>
                         <a href="#gallery" class="group inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3.5 text-xs sm:text-[13px] font-extrabold text-slate-700 shadow-2xs transition-all duration-200 hover:border-emerald-400 hover:bg-emerald-50/40 hover:text-emerald-800 hover:shadow-xs hover:-translate-y-0.5 active:translate-y-0">
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-emerald-600 transition-transform duration-200 group-hover:scale-110"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg>
                             <span><?php esc_html_e('مشاهده گالری و تصاویر', 'erfansanat'); ?></span>
                         </a>
+                        <?php endif; ?>
                     </div>
                 </div>
 
@@ -382,7 +387,7 @@ while (have_posts()) :
             <!-- ================= Col 8: Main Content ================= -->
             <div class="space-y-10 lg:col-span-8">
 
-                <?php if (!function_exists('es_is_on') || es_is_on('spr_gallery_enabled', true)) : ?>
+                <?php if ($showProjectGallery) : ?>
                 <!-- 1. Gallery Slider with Expand & Thumbnails (#gallery) -->
                 <div id="gallery" class="scroll-mt-28" data-gallery-urls="<?php echo esc_attr(wp_json_encode(array_values($galleryUrls))); ?>">
                     <div class="group relative overflow-hidden rounded-[1.75rem] border border-emerald-100 shadow-lg bg-slate-900">
@@ -396,7 +401,7 @@ while (have_posts()) :
                                 'alt'      => $mainImgAlt,
                                 'loading'  => 'lazy',
                                 'decoding' => 'async',
-                                'class'    => 'h-72 w-full cursor-zoom-in object-cover sm:h-96 lg:h-[28rem] transition-transform duration-500 hover:scale-105',
+                                'class'    => 'h-72 w-full ' . ($lightboxEnabled ? 'cursor-zoom-in ' : '') . 'object-cover sm:h-96 lg:h-[28rem] transition-transform duration-500 hover:scale-105',
                             ]
                         );
                         ?>
@@ -405,29 +410,32 @@ while (have_posts()) :
                             <?php echo esc_html($typeName); ?>
                         </span>
 
-                        <?php if (!function_exists('es_is_on') || es_is_on('spr_lightbox_on', true)) : ?>
+                        <?php if ($lightboxEnabled) : ?>
                         <button type="button" id="ese-open-lightbox-btn" class="absolute left-5 top-5 grid h-10 w-10 place-items-center rounded-full border border-white/30 bg-emerald-950/70 text-white backdrop-blur-md transition-all hover:bg-emerald-600 cursor-pointer" aria-label="<?php esc_attr_e('نمایش بزرگ‌تر', 'erfansanat'); ?>">
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4.5 w-4.5"><path d="m15 15 6 6m0-6-6 6M9 9 3 3m0 6 6-6"></path><path d="M21 16v5h-5"></path><path d="M21 8V3h-5"></path><path d="M3 16v5h5"></path><path d="M3 8V3h5"></path></svg>
                         </button>
                         <?php endif; ?>
 
-                        <button type="button" id="ese-slider-prev" class="absolute right-4 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-white/25 bg-emerald-950/60 text-white opacity-0 backdrop-blur-md transition-all hover:bg-emerald-600 group-hover:opacity-100 cursor-pointer" aria-label="<?php esc_attr_e('تصویر قبلی', 'erfansanat'); ?>">
+                        <?php if ($hasMultipleImages) : ?>
+                        <button type="button" id="ese-slider-prev" class="absolute right-4 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-white/25 bg-emerald-950/60 text-white opacity-90 lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100 backdrop-blur-md transition-all hover:bg-emerald-600 cursor-pointer" aria-label="<?php esc_attr_e('تصویر قبلی', 'erfansanat'); ?>">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="m9 18 6-6-6-6"></path></svg>
                         </button>
 
-                        <button type="button" id="ese-slider-next" class="absolute left-4 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-white/25 bg-emerald-950/60 text-white opacity-0 backdrop-blur-md transition-all hover:bg-emerald-600 group-hover:opacity-100 cursor-pointer" aria-label="<?php esc_attr_e('تصویر بعدی', 'erfansanat'); ?>">
+                        <button type="button" id="ese-slider-next" class="absolute left-4 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-white/25 bg-emerald-950/60 text-white opacity-90 lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100 backdrop-blur-md transition-all hover:bg-emerald-600 cursor-pointer" aria-label="<?php esc_attr_e('تصویر بعدی', 'erfansanat'); ?>">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="m15 18-6-6 6-6"></path></svg>
                         </button>
+                        <?php endif; ?>
 
+                        <?php $galleryCountDisplay = function_exists('es_fa_num') ? es_fa_num(count($galleryUrls)) : (string) count($galleryUrls); ?>
                         <span id="ese-slider-counter" class="pointer-events-none absolute bottom-4 left-5 rounded-full bg-emerald-950/75 px-3.5 py-1.5 text-[11.5px] font-bold text-white backdrop-blur-md tabular-nums">
-                            ۱ / <?php echo count($galleryUrls); ?>
+                            ۱ / <?php echo esc_html($galleryCountDisplay); ?>
                         </span>
                     </div>
 
-                    <?php if (count($galleryItems) > 1) : ?>
+                    <?php if ($hasMultipleImages) : ?>
                         <div class="mt-4 grid grid-cols-4 gap-3 sm:grid-cols-5 lg:grid-cols-6">
                             <?php foreach ($galleryItems as $idx => $gItem) : ?>
-                                <button type="button" class="relative h-16 sm:h-20 overflow-hidden rounded-xl border-2 transition-all duration-300 cursor-pointer es-proj-thumb-btn <?php echo ($idx === 0) ? 'border-emerald-500 shadow-[0_4px_16px_-4px_rgba(5,150,105,.45)]' : 'border-transparent opacity-65 hover:opacity-100'; ?>" data-img-url="<?php echo esc_url($gItem['url']); ?>" data-index="<?php echo (int) $idx; ?>" aria-label="تصویر <?php echo ($idx + 1); ?>">
+                                <button type="button" aria-pressed="<?php echo ($idx === 0) ? 'true' : 'false'; ?>" class="relative h-16 sm:h-20 overflow-hidden rounded-xl border-2 transition-all duration-300 cursor-pointer es-proj-thumb-btn <?php echo ($idx === 0) ? 'border-emerald-500 ring-1 ring-emerald-400/50 shadow-[0_4px_16px_-4px_rgba(5,150,105,.45)]' : 'border-transparent opacity-65 hover:opacity-100'; ?>" data-img-url="<?php echo esc_url($gItem['url']); ?>" data-index="<?php echo (int) $idx; ?>" aria-label="تصویر <?php echo ($idx + 1); ?>">
                                     <?php
                                     echo es_render_image(
                                         (int) $gItem['id'],
@@ -440,9 +448,6 @@ while (have_posts()) :
                                         ]
                                     );
                                     ?>
-                                    <?php if ($idx === 0) : ?>
-                                        <span class="absolute inset-0 ring-1 ring-inset ring-emerald-400/50"></span>
-                                    <?php endif; ?>
                                 </button>
                             <?php endforeach; ?>
                         </div>
@@ -878,19 +883,21 @@ while (have_posts()) :
 
     </section>
 
-    <?php if (!function_exists('es_is_on') || es_is_on('spr_lightbox_on', true)) : ?>
+    <?php if ($showProjectGallery && $lightboxEnabled) : ?>
     <!-- ================= Lightbox Modal ================= -->
     <div id="ese-lightbox" class="fixed inset-0 z-[100] hidden items-center justify-center" role="dialog" aria-modal="true" aria-label="<?php esc_attr_e('نمایش تصویر پروژه', 'erfansanat'); ?>">
         <div class="absolute inset-0 bg-slate-950/95 backdrop-blur-md ese-lightbox-overlay cursor-pointer"></div>
         <button type="button" class="absolute top-5 end-5 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-emerald-600 cursor-pointer ese-lightbox-close" aria-label="<?php esc_attr_e('بستن', 'erfansanat'); ?>">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-6 w-6"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
+        <?php if ($hasMultipleImages) : ?>
         <button type="button" class="absolute top-1/2 start-4 -translate-y-1/2 z-20 flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-emerald-600 cursor-pointer ese-lightbox-prev" aria-label="<?php esc_attr_e('قبلی', 'erfansanat'); ?>">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6"><path d="m9 18 6-6-6-6"/></svg>
         </button>
         <button type="button" class="absolute top-1/2 end-4 -translate-y-1/2 z-20 flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-emerald-600 cursor-pointer ese-lightbox-next" aria-label="<?php esc_attr_e('بعدی', 'erfansanat'); ?>">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6"><path d="m15 18-6-6 6-6"/></svg>
         </button>
+        <?php endif; ?>
         <div class="relative z-10 max-h-[85vh] max-w-[90vw] p-2">
             <img id="ese-lightbox-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="<?php echo esc_attr($mainImgAlt); ?>" class="ese-lightbox-stage-img max-h-[85vh] max-w-full rounded-2xl object-contain shadow-2xl" />
         </div>

@@ -154,7 +154,7 @@ if (is_array($menuItems) && !empty($menuItems)) {
                     <span class="truncate lg:whitespace-normal lg:leading-5"><?php echo esc_html($item['label']); ?></span>
                 </span>
                 <?php if ($item['badge'] !== null) : ?>
-                    <span class="shrink-0 font-mono text-[10.5px] sm:text-xs font-black tabular-nums <?php echo $isActive ? 'text-white/90' : 'text-slate-400'; ?>"><?php echo esc_html($item['badge']); ?></span>
+                    <span data-account-tab-badge="true" class="shrink-0 font-mono text-[10.5px] sm:text-xs font-black tabular-nums <?php echo $isActive ? 'text-white/90' : 'text-slate-400'; ?>"><?php echo esc_html($item['badge']); ?></span>
                 <?php endif; ?>
             </button>
         <?php else : ?>
@@ -164,7 +164,7 @@ if (is_array($menuItems) && !empty($menuItems)) {
                     <span class="truncate lg:whitespace-normal lg:leading-5"><?php echo esc_html($item['label']); ?></span>
                 </span>
                 <?php if ($item['badge'] !== null) : ?>
-                    <span class="shrink-0 font-mono text-[10.5px] sm:text-xs font-black tabular-nums <?php echo $isActive ? 'text-white/90' : 'text-slate-400'; ?>"><?php echo esc_html($item['badge']); ?></span>
+                    <span data-account-tab-badge="true" class="shrink-0 font-mono text-[10.5px] sm:text-xs font-black tabular-nums <?php echo $isActive ? 'text-white/90' : 'text-slate-400'; ?>"><?php echo esc_html($item['badge']); ?></span>
                 <?php endif; ?>
             </a>
         <?php endif; ?>

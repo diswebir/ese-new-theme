@@ -11,13 +11,17 @@
     const nonce   = window.es_ajax_object ? window.es_ajax_object.nonce : '';
 
     function parseJsonResponse(res) {
-        if (!res.ok) {
-            throw new Error('HTTP ' + res.status);
-        }
         const ct = res.headers && typeof res.headers.get === 'function'
             ? (res.headers.get('content-type') || '')
             : '';
-        if (ct && ct.toLowerCase().indexOf('json') === -1) {
+        const isJson = ct.toLowerCase().indexOf('json') !== -1;
+        if (!res.ok) {
+            if (isJson) {
+                return res.json();
+            }
+            throw new Error('HTTP ' + res.status);
+        }
+        if (ct && !isJson) {
             throw new Error('Unexpected content-type: ' + ct);
         }
         return res.json();
@@ -74,7 +78,10 @@
         const perPage           = parseInt(archiveContainer.getAttribute('data-per-page') || (paginationContainer ? paginationContainer.getAttribute('data-per-page') || '9' : '9'), 10) || 9;
         const sliderMax         = parseInt(archiveContainer.getAttribute('data-slider-max') || '15000000', 10) || 15000000;
         const archiveCategory   = archiveContainer.getAttribute('data-archive-category') || '';
+        const archiveTaxonomy   = archiveContainer.getAttribute('data-archive-taxonomy') || '';
+        const archiveTerm       = archiveContainer.getAttribute('data-archive-term') || '';
         const initialCountValue = archiveContainer.getAttribute('data-total-count') || (countBadges.length ? countBadges[0].textContent : '0');
+        let lastLocationKey     = window.location.pathname + window.location.search;
 
         const initialGridNodes       = gridContainer ? Array.from(gridContainer.childNodes).map(n => n.cloneNode(true)) : [];
         const initialPaginationNodes = paginationContainer ? Array.from(paginationContainer.childNodes).map(n => n.cloneNode(true)) : [];
@@ -163,6 +170,7 @@
                 const cleanUrl = new URL(window.location.href);
                 ['es_q', 'max_price', 'paged', 'ip', 'voltage', 'es_sort', 'purchase_mode'].forEach(key => cleanUrl.searchParams.delete(key));
                 window.history.replaceState({}, '', cleanUrl.toString());
+                lastLocationKey = window.location.pathname + window.location.search;
             }
             syncClearButtonVisibility();
         }
@@ -199,6 +207,10 @@
             formData.append('paged', String(paged || 1));
             formData.append('per_page', String(perPage));
             if (archiveCategory) formData.append('category', archiveCategory);
+            if (!archiveCategory && archiveTaxonomy && archiveTerm) {
+                formData.append('taxonomy', archiveTaxonomy);
+                formData.append('term', archiveTerm);
+            }
             if (currentSearch.trim() !== '') formData.append('s', currentSearch.trim());
             formData.append('purchase_mode', currentPurchaseMode);
             if (hasPriceSlider && currentMaxPrice < sliderMax) formData.append('max_price', String(currentMaxPrice));
@@ -260,6 +272,7 @@
                 }
                 if (baseUrl && window.history && window.history.pushState) {
                     window.history.pushState({}, '', filterUrl(currentPage).toString());
+                    lastLocationKey = window.location.pathname + window.location.search;
                 }
             })
             .catch(err => {
@@ -376,14 +389,23 @@
         if (sortSelect) sortSelect.value = currentSort;
         updatePurchaseButtons(currentPurchaseMode);
         syncClearButtonVisibility();
-        if (baseUrl) window.addEventListener('popstate', () => window.location.reload());
+        if (baseUrl) {
+            window.addEventListener('popstate', () => {
+                const nextLocationKey = window.location.pathname + window.location.search;
+                if (nextLocationKey === lastLocationKey) {
+                    return;
+                }
+                lastLocationKey = nextLocationKey;
+                window.location.reload();
+            });
+        }
 
         if (paginationContainer) {
             paginationContainer.addEventListener('click', function(e) {
                 const link = e.target.closest('a.page-numbers');
                 if (!link || !hasActiveFilters() || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
                 const href = link.getAttribute('href') || '';
-                const match = href.match(/[?&]paged=(\d+)/) || href.match(/\/page\/(\d+)\//);
+                const match = href.match(/[?&]paged=(\d+)/) || href.match(/\/page\/(\d+)(?:\/|$|\?)/);
                 if (match || baseUrl) {
                     e.preventDefault();
                     fetchFilteredProducts(match ? parseInt(match[1], 10) : 1);

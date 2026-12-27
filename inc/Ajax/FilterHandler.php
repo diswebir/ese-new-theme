@@ -46,7 +46,7 @@ class FilterHandler {
         add_action('woocommerce_variation_set_stock', [self::class, 'invalidateProductIndex']);
         add_action('woocommerce_product_set_stock_status', [self::class, 'invalidateProductIndex']);
         add_action('woocommerce_variation_set_stock_status', [self::class, 'invalidateProductIndex']);
-        add_action('deleted_post', [self::class, 'invalidateProductIndexOnPostChange']);
+        add_action('deleted_post', [self::class, 'invalidateProductIndexOnPostChange'], 10, 2);
         add_action('trashed_post', [self::class, 'invalidateProductIndexOnPostChange']);
         add_action('untrashed_post', [self::class, 'invalidateProductIndexOnPostChange']);
         add_action('comment_post', [self::class, 'invalidateProductIndexOnCommentChange'], 10, 3);
@@ -123,8 +123,14 @@ class FilterHandler {
     /**
      * Invalidate index only when a product post is deleted/trashed/untrashed.
      */
-    public static function invalidateProductIndexOnPostChange(int $postId): void {
-        if ($postId > 0 && function_exists('get_post_type') && get_post_type($postId) === 'product') {
+    public static function invalidateProductIndexOnPostChange(int $postId, mixed $post = null): void {
+        if ($postId <= 0) {
+            return;
+        }
+        $pt = ($post instanceof \WP_Post)
+            ? (string) $post->post_type
+            : (function_exists('get_post_type') ? (string) get_post_type($postId) : '');
+        if ($pt === 'product') {
             self::invalidateProductIndex();
         }
     }
@@ -359,6 +365,20 @@ class FilterHandler {
             }
         }
 
+        $taxonomy = isset($request['taxonomy']) && is_scalar($request['taxonomy'])
+            ? sanitize_key(wp_unslash((string) $request['taxonomy']))
+            : '';
+        $term = isset($request['term']) && is_scalar($request['term'])
+            ? sanitize_text_field(wp_unslash((string) $request['term']))
+            : '';
+        if ($taxonomy !== '' && $term !== '' && $term !== 'all' && self::isAllowedProductTaxonomy($taxonomy) && function_exists('get_term_link')) {
+            $termArg  = is_numeric($term) ? (int) $term : $term;
+            $termLink = get_term_link($termArg, $taxonomy);
+            if (!is_wp_error($termLink) && is_string($termLink) && $termLink !== '') {
+                return $termLink;
+            }
+        }
+
         if (function_exists('wc_get_page_permalink')) {
             $shopUrl = (string) wc_get_page_permalink('shop');
             if ($shopUrl !== '') {
@@ -478,6 +498,19 @@ class FilterHandler {
         ];
     }
 
+    /**
+     * Validate that a taxonomy belongs to WooCommerce products (safe offline fallback).
+     */
+    private static function isAllowedProductTaxonomy(string $taxonomy): bool {
+        if ($taxonomy === '' || $taxonomy === 'product_visibility') {
+            return false;
+        }
+        if (function_exists('is_object_in_taxonomy')) {
+            return (bool) is_object_in_taxonomy('product', $taxonomy);
+        }
+        return in_array($taxonomy, ['product_cat', 'product_tag'], true) || str_starts_with($taxonomy, 'pa_');
+    }
+
     /** Resolve product IDs for both AJAX and normal archive requests. */
     public function queryProducts(array $request, bool $allMatches = false): array {
         $request = array_filter($request, 'is_scalar');
@@ -485,6 +518,8 @@ class FilterHandler {
         $perPage        = isset($request['per_page']) ? max(3, min(48, (int) $request['per_page'])) : $defaultPerPage;
         $paged          = isset($request['paged']) ? max(1, (int) $request['paged']) : 1;
         $category       = isset($request['category']) ? sanitize_text_field(wp_unslash($request['category'])) : '';
+        $taxonomy       = isset($request['taxonomy']) ? sanitize_key(wp_unslash($request['taxonomy'])) : '';
+        $term           = isset($request['term']) ? sanitize_text_field(wp_unslash($request['term'])) : '';
         $search         = isset($request['s']) ? trim(sanitize_text_field(wp_unslash($request['s']))) : '';
         $inStock        = isset($request['in_stock']) ? sanitize_text_field(wp_unslash($request['in_stock'])) : '';
         $trueSale       = isset($request['true_sale']) ? sanitize_text_field(wp_unslash($request['true_sale'])) : '';
@@ -531,6 +566,13 @@ class FilterHandler {
                 'taxonomy' => 'product_cat',
                 'field'    => $field,
                 'terms'    => $category,
+            ];
+        } elseif ($taxonomy !== '' && $term !== '' && $term !== 'all' && self::isAllowedProductTaxonomy($taxonomy)) {
+            $field = is_numeric($term) ? 'term_id' : 'slug';
+            $taxQuery[] = [
+                'taxonomy' => $taxonomy,
+                'field'    => $field,
+                'terms'    => is_numeric($term) ? (int) $term : $term,
             ];
         }
         if (!empty($taxQuery)) {

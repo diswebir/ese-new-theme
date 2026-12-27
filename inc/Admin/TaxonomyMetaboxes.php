@@ -121,7 +121,8 @@ class TaxonomyMetaboxes {
     public function renderEditFields(\WP_Term $term): void {
         wp_nonce_field(self::NONCE_ACTION, self::NONCE_NAME);
 
-        $thumbnailId = (int) get_term_meta($term->term_id, 'thumbnail_id', true);
+        $wcInitialThumbId = (int) get_term_meta($term->term_id, 'thumbnail_id', true);
+        $thumbnailId = $wcInitialThumbId;
         if ($thumbnailId <= 0) {
             $thumbnailId = (int) get_term_meta($term->term_id, 'thumbnail', true);
         }
@@ -155,6 +156,7 @@ class TaxonomyMetaboxes {
                 </div>
                 <input type="hidden" name="es_tax_meta[thumbnail]" id="term_thumbnail" value="<?php echo $thumbnailId > 0 ? esc_attr((string) $thumbnailId) : ''; ?>">
                 <input type="hidden" name="es_tax_meta_thumb_dirty" id="term_thumbnail_dirty" value="0">
+                <input type="hidden" name="es_tax_meta_wc_thumb_initial" value="<?php echo esc_attr((string) $wcInitialThumbId); ?>">
                 <div style="display:flex; gap:6px; align-items:center;">
                     <button type="button" class="button es-tax-upload-btn"><?php esc_html_e('انتخاب / تغییر تصویر', 'erfansanat'); ?></button>
                     <button type="button" class="button link-delete es-tax-remove-btn" style="color:#dc2626; <?php echo $thumbnailUrl ? '' : 'display:none;'; ?>"><?php esc_html_e('حذف تصویر', 'erfansanat'); ?></button>
@@ -273,6 +275,14 @@ class TaxonomyMetaboxes {
                 });
             }
 
+            document.querySelectorAll('.remove_image_button').forEach(function(wcRemoveBtn) {
+                wcRemoveBtn.addEventListener('click', function() {
+                    if (thumbInput) thumbInput.value = '';
+                    if (dirtyInput) dirtyInput.value = '1';
+                    setThumbEmpty();
+                });
+            });
+
             // FAQ repeater handler
             const container = document.getElementById('es-cat-faq-container');
             const addBtn = document.querySelector('.es-add-faq-btn');
@@ -376,6 +386,19 @@ class TaxonomyMetaboxes {
                 update_term_meta($termId, 'thumbnail', $thumbnailId);
                 update_term_meta($termId, 'thumbnail_id', $thumbnailId);
             } else {
+                delete_term_meta($termId, 'thumbnail');
+                delete_term_meta($termId, 'thumbnail_id');
+            }
+        } elseif (isset($_POST['product_cat_thumbnail_id'])) {
+            $wcThumbId      = absint(wp_unslash($_POST['product_cat_thumbnail_id']));
+            $initialWcThumb = isset($_POST['es_tax_meta_wc_thumb_initial'])
+                ? absint(wp_unslash($_POST['es_tax_meta_wc_thumb_initial']))
+                : null;
+            if ($wcThumbId > 0) {
+                if ($initialWcThumb === null || $wcThumbId !== $initialWcThumb) {
+                    update_term_meta($termId, 'thumbnail', $wcThumbId);
+                }
+            } elseif ($initialWcThumb !== null && $initialWcThumb > 0) {
                 delete_term_meta($termId, 'thumbnail');
                 delete_term_meta($termId, 'thumbnail_id');
             }

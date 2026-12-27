@@ -12,7 +12,7 @@ if (!$esIsCanvas && (!function_exists('es_elementor_do_location') || !es_element
     get_template_part('template-parts/footer/site-footer');
 }
 ?>
-        </div><!-- /.relative.z-10 -->
+        </div><!-- /.relative -->
     </div><!-- /#site-wrapper -->
 </div><!-- /#root -->
 

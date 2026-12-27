@@ -154,10 +154,13 @@ $ctaSecondaryUrl  = function_exists('es_resolve_url') ? es_resolve_url($ctaSecon
 <main id="main-content" class="min-h-screen bg-slate-50/50">
 
 <?php
-$inContainer   = false;
-$openContainer = static function () use (&$inContainer): void {
+$inContainer      = false;
+$hasRenderedFirst = false;
+$openContainer    = static function () use (&$inContainer, &$hasRenderedFirst): void {
     if (!$inContainer) {
-        echo '<div class="mx-auto max-w-[1300px] px-5 py-12 lg:px-8 lg:py-16 space-y-12 lg:space-y-16">';
+        $padCls = $hasRenderedFirst ? 'py-12 lg:py-16' : 'pt-28 pb-12 lg:pt-36 lg:pb-16';
+        $hasRenderedFirst = true;
+        echo '<div class="mx-auto max-w-[1300px] px-5 ' . $padCls . ' lg:px-8 space-y-12 lg:space-y-16">';
         $inContainer = true;
     }
 };
@@ -178,7 +181,8 @@ foreach ($sectionOrder as $sectionSlug) :
     switch ($sectionSlug) :
         case 'hero':
             $closeContainer();
-            if ($showHero) : ?>
+            if ($showHero) :
+                $hasRenderedFirst = true; ?>
     <!-- Hero Banner -->
     <section class="relative overflow-hidden border-b border-emerald-100 bg-[#f6f8f7] pb-12 pt-28 lg:pb-16 lg:pt-34">
         <div aria-hidden="true" class="pointer-events-none absolute inset-0">

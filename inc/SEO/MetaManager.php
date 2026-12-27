@@ -464,6 +464,7 @@ class MetaManager {
         } else {
             global $wp;
             $req = isset($wp->request) ? trim((string) $wp->request, '/') : '';
+            $req = (string) preg_replace('#(?:^|/)page/\d+$#', '', $req);
             $url = home_url($req ? '/' . $req . '/' : '/');
         }
 
@@ -486,7 +487,8 @@ class MetaManager {
         // Handle pagination (/page/N/)
         $paged = max((int) get_query_var('paged'), (int) get_query_var('page'));
         if ($paged > 1) {
-            $url = trailingslashit($url) . 'page/' . $paged . '/';
+            $baseUrl = (string) preg_replace('#/page/\d+/?$#', '', (string) $url);
+            $url = trailingslashit($baseUrl) . 'page/' . $paged . '/';
         }
 
         $finalUrl = $url ? trailingslashit($url) : null;

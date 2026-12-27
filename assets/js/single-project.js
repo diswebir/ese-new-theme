@@ -36,6 +36,21 @@ document.addEventListener('DOMContentLoaded', function () {
     const nextBtn = document.querySelector('.ese-lightbox-next');
 
     const animTokens = new WeakMap();
+    const FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+    let lastFocusedBeforeLightbox = null;
+
+    function toFa(val) {
+        return String(val).replace(/\d/g, function (d) {
+            return FA_DIGITS[Number(d)] || d;
+        });
+    }
+
+    function getLightboxFocusables() {
+        if (!lightbox) return [];
+        return Array.from(lightbox.querySelectorAll('button, [href], [tabindex]:not([tabindex="-1"])')).filter(function (el) {
+            return !el.disabled && el.offsetParent !== null;
+        });
+    }
 
     function applyGalleryImage(imgEl, nextSrc, altText) {
         if (!imgEl || !nextSrc) return;
@@ -138,15 +153,17 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!galleryUrls.length) return;
         currentIndex = (index + galleryUrls.length) % galleryUrls.length;
         setGalleryImage(mainImg, galleryUrls[currentIndex], dir, getThumbAlt(currentIndex));
-        if (sliderCounter) sliderCounter.textContent = (currentIndex + 1) + ' / ' + galleryUrls.length;
+        if (sliderCounter) sliderCounter.textContent = toFa(currentIndex + 1) + ' / ' + toFa(galleryUrls.length);
 
         thumbBtns.forEach(function (btn, idx) {
             if (idx === currentIndex) {
-                btn.classList.add('border-emerald-500', 'shadow-[0_4px_16px_-4px_rgba(5,150,105,.45)]');
+                btn.classList.add('border-emerald-500', 'ring-1', 'ring-emerald-400/50', 'shadow-[0_4px_16px_-4px_rgba(5,150,105,.45)]');
                 btn.classList.remove('border-transparent', 'opacity-65');
+                btn.setAttribute('aria-pressed', 'true');
             } else {
-                btn.classList.remove('border-emerald-500', 'shadow-[0_4px_16px_-4px_rgba(5,150,105,.45)]');
+                btn.classList.remove('border-emerald-500', 'ring-1', 'ring-emerald-400/50', 'shadow-[0_4px_16px_-4px_rgba(5,150,105,.45)]');
                 btn.classList.add('border-transparent', 'opacity-65');
+                btn.setAttribute('aria-pressed', 'false');
             }
         });
     }
@@ -155,16 +172,20 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!galleryUrls.length) return;
         currentIndex = (index + galleryUrls.length) % galleryUrls.length;
         setGalleryImage(lightboxImg, galleryUrls[currentIndex], dir, getThumbAlt(currentIndex));
-        if (lightboxCounter) lightboxCounter.textContent = (currentIndex + 1) + ' از ' + galleryUrls.length;
+        if (lightboxCounter) lightboxCounter.textContent = toFa(currentIndex + 1) + ' از ' + toFa(galleryUrls.length);
         updateMainImage(currentIndex, 0);
     }
 
     function openLightbox(index) {
         if (!lightbox) return;
+        lastFocusedBeforeLightbox = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         updateLightbox(index, 0);
         lightbox.classList.remove('hidden');
         lightbox.classList.add('flex');
         document.body.style.overflow = 'hidden';
+        if (closeBtn && typeof closeBtn.focus === 'function') {
+            closeBtn.focus();
+        }
     }
 
     function closeLightbox() {
@@ -172,22 +193,28 @@ document.addEventListener('DOMContentLoaded', function () {
         lightbox.classList.remove('flex');
         lightbox.classList.add('hidden');
         document.body.style.overflow = '';
+        if (lastFocusedBeforeLightbox && typeof lastFocusedBeforeLightbox.focus === 'function') {
+            lastFocusedBeforeLightbox.focus();
+        }
+        lastFocusedBeforeLightbox = null;
     }
 
     if (sliderPrev) {
         sliderPrev.addEventListener('click', function (e) {
             e.stopPropagation();
+            if (galleryUrls.length <= 1) return;
             updateMainImage(currentIndex - 1, -1);
         });
     }
     if (sliderNext) {
         sliderNext.addEventListener('click', function (e) {
             e.stopPropagation();
+            if (galleryUrls.length <= 1) return;
             updateMainImage(currentIndex + 1, 1);
         });
     }
 
-    if (mainImg) {
+    if (mainImg && lightbox) {
         mainImg.addEventListener('click', function () {
             openLightbox(currentIndex);
         });
@@ -209,12 +236,36 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (closeBtn) closeBtn.addEventListener('click', closeLightbox);
     if (overlay) overlay.addEventListener('click', closeLightbox);
-    if (prevBtn) prevBtn.addEventListener('click', function () { updateLightbox(currentIndex - 1, -1); });
-    if (nextBtn) nextBtn.addEventListener('click', function () { updateLightbox(currentIndex + 1, 1); });
+    if (prevBtn) prevBtn.addEventListener('click', function () {
+        if (galleryUrls.length <= 1) return;
+        updateLightbox(currentIndex - 1, -1);
+    });
+    if (nextBtn) nextBtn.addEventListener('click', function () {
+        if (galleryUrls.length <= 1) return;
+        updateLightbox(currentIndex + 1, 1);
+    });
 
     document.addEventListener('keydown', function (e) {
         if (!lightbox || lightbox.classList.contains('hidden')) return;
-        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'Escape') {
+            closeLightbox();
+            return;
+        }
+        if (e.key === 'Tab') {
+            const focusables = getLightboxFocusables();
+            if (!focusables.length) return;
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+            if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+            }
+            return;
+        }
+        if (galleryUrls.length <= 1) return;
         if (e.key === 'ArrowRight' || e.key === 'ArrowUp') updateLightbox(currentIndex - 1, -1);
         if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') updateLightbox(currentIndex + 1, 1);
     });

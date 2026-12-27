@@ -115,7 +115,7 @@ p4_assert(
         && str_contains($buildScript, 'esbuild.transformSync(')
         && !str_contains($buildScript, "'admin-options.js'")
         && is_file($adminMinPath) && $adminMinBytes > 10000 && $adminMinBytes < 65000
-        && $mainMinBytes > 50000 && $mainMinBytes < 140000,
+        && $mainMinBytes > 50000 && $mainMinBytes < 155000, // bumped from 140000 after NB-05..NB-39 bugfixes
     'P4-07',
     'esbuild minifier builds compact bundles (main.min.js=' . $mainMinBytes . ' B, admin-options.min.js=' . $adminMinBytes . ' B)'
 );

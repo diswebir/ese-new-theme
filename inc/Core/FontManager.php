@@ -1163,8 +1163,7 @@ class FontManager {
             ? ('"Vazirmatn", "Vazirmatn-fallback", ' . self::MONO_FONT_STACK)
             : ($monoKey === 'system' ? self::MONO_FONT_STACK : ('"' . self::sanitizeFontFamilyIdentifier($monoKey) . '", ' . self::MONO_FONT_STACK));
 
-        $tabularNums = self::opt('font_tabular_nums', '1', $options);
-        $tabularOn   = !in_array(strtolower(trim((string) $tabularNums)), ['0', 'false', 'off', 'no'], true);
+        $tabularOn = self::isTruthyFlag(self::opt('font_tabular_nums', '1', $options), true);
 
         $css  = ":root {\n";
         $css .= "  --es-base-font-size: {$baseFontSize}px;\n";
@@ -1241,8 +1240,7 @@ class FontManager {
                 if (!is_array($rule)) {
                     continue;
                 }
-                $enabled = $rule['enabled'] ?? '1';
-                if (in_array(strtolower(trim((string) $enabled)), ['0', 'false', 'off', 'no'], true)) {
+                if (!self::isTruthyFlag($rule['enabled'] ?? '1', true)) {
                     continue;
                 }
                 $selector = self::sanitizeCssSelectorList((string) ($rule['selector'] ?? ''));
@@ -1252,7 +1250,7 @@ class FontManager {
 
                 $rFont = self::sanitizeFontFamilyValue((string) ($rule['font_family'] ?? ''), false, $options);
                 $rStack = self::resolveFontStack($rFont);
-                $imp    = !in_array(strtolower(trim((string) ($rule['important'] ?? '0'))), ['0', 'false', 'off', 'no', ''], true) ? ' !important' : '';
+                $imp    = self::isTruthyFlag($rule['important'] ?? '0', false) ? ' !important' : '';
 
                 $props = ["font-family: {$rStack}{$imp}"];
 
@@ -1279,6 +1277,19 @@ class FontManager {
     }
 
     /**
+     * Evaluate boolean-like option flags strictly so native PHP false never coerces to truthy ''.
+     */
+    protected static function isTruthyFlag(mixed $val, bool $default = true): bool {
+        if (is_bool($val)) {
+            return $val;
+        }
+        if ($val === null || $val === '') {
+            return $default;
+        }
+        return !in_array(strtolower(trim((string) $val)), ['0', 'false', 'off', 'no'], true);
+    }
+
+    /**
      * Build dynamic admin CSS when custom admin font or scope is selected.
      *
      * @param array<string, mixed>|null $options
@@ -1294,10 +1305,17 @@ class FontManager {
 
         $adminScope = (string) self::opt('admin_font_scope', 'all_admin', $options);
         $adminFont  = self::sanitizeFontFamilyValue((string) self::opt('admin_font_family', 'Vazirmatn', $options), false, $options);
-        $css        = self::buildCustomFontFacesCss($options);
 
         if (!in_array($adminScope, ['all_admin', 'theme_only', 'none'], true)) {
             $adminScope = 'all_admin';
+        }
+
+        $css = '';
+        if ($adminScope !== 'none') {
+            if ($adminFont !== 'system') {
+                $css .= self::buildBuiltinFontsCss($options) . "\n";
+            }
+            $css .= self::buildCustomFontFacesCss($options);
         }
 
         $stack = $adminScope === 'none'
@@ -1365,12 +1383,7 @@ class FontManager {
                 if (!is_array($rule)) {
                     continue;
                 }
-                $enabled = $rule['enabled'] ?? '1';
-                if (is_bool($enabled)) {
-                    if (!$enabled) {
-                        continue;
-                    }
-                } elseif (in_array(strtolower(trim((string) $enabled)), ['0', 'false', 'off', 'no'], true)) {
+                if (!self::isTruthyFlag($rule['enabled'] ?? '1', true)) {
                     continue;
                 }
                 if (($rule['font_family'] ?? '') === 'Vazirmatn') {
@@ -1389,8 +1402,7 @@ class FontManager {
      * @return array<int, string>
      */
     public static function getPreloadFontItems(?array $options = null): array {
-        $preloadOn = self::opt('perf_preload_fonts', '1', $options);
-        if (in_array(strtolower(trim((string) $preloadOn)), ['0', 'false', 'off', 'no'], true)) {
+        if (!self::isTruthyFlag(self::opt('perf_preload_fonts', '1', $options), true)) {
             return [];
         }
 
@@ -1409,7 +1421,7 @@ class FontManager {
         }
 
         $available    = self::getAvailableFonts($options);
-        $preloadLatin = !in_array(strtolower(trim((string) self::opt('perf_preload_latin_subset', '1', $options))), ['0', 'false', 'off', 'no'], true);
+        $preloadLatin = self::isTruthyFlag(self::opt('perf_preload_latin_subset', '1', $options), true);
         $urls         = [];
 
         foreach ($activeKeys as $fontKey) {

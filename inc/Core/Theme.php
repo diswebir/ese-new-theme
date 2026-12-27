@@ -98,22 +98,27 @@ class Theme {
      * @return array<int, string>
      */
     public function filterHeaderBodyClasses(array $classes): array {
-        if (function_exists('is_page_template') && is_page_template('elementor_canvas')) {
+        $isProtectedManaged = class_exists('\ErfanSanat\Theme\Integrations\Elementor')
+            && \ErfanSanat\Theme\Integrations\Elementor::isProtectedManagedPage();
+        if (function_exists('is_page_template') && is_page_template('elementor_canvas') && !$isProtectedManaged) {
             return $classes;
         }
-        $stickyMode = function_exists('es_opt') ? (string) es_opt('header_sticky_mode', 'fixed') : 'fixed';
-        $bgStyle    = function_exists('es_opt') ? (string) es_opt('header_bg_style', 'glass') : 'glass';
-        $isTransparentHome = ($bgStyle === 'transparent_home' && function_exists('is_front_page') && is_front_page());
+        $hasElementorHeader = function_exists('es_elementor_has_location') && es_elementor_has_location('header');
+        if (!$hasElementorHeader) {
+            $stickyMode = function_exists('es_opt') ? (string) es_opt('header_sticky_mode', 'fixed') : 'fixed';
+            $bgStyle    = function_exists('es_opt') ? (string) es_opt('header_bg_style', 'glass') : 'glass';
+            $isTransparentHome = ($bgStyle === 'transparent_home' && function_exists('is_front_page') && is_front_page());
 
-        if ($stickyMode === 'static') {
-            $classes[] = 'es-static-header-active';
-        } elseif (!$isTransparentHome) {
-            $classes[] = 'es-fixed-header-active';
-        }
-        if (function_exists('es_is_on') && es_is_on('topbar_enable', true)) {
-            $classes[] = 'es-topbar-active';
-            if (es_is_on('topbar_mobile_enable', false)) {
-                $classes[] = 'es-topbar-mobile-active';
+            if ($stickyMode === 'static') {
+                $classes[] = 'es-static-header-active';
+            } elseif (!$isTransparentHome) {
+                $classes[] = 'es-fixed-header-active';
+            }
+            if (function_exists('es_is_on') && es_is_on('topbar_enable', true)) {
+                $classes[] = 'es-topbar-active';
+                if (es_is_on('topbar_mobile_enable', false)) {
+                    $classes[] = 'es-topbar-mobile-active';
+                }
             }
         }
         if (!function_exists('es_is_on') || es_is_on('perf_gpu_static_blobs', true)) {
@@ -229,8 +234,10 @@ class Theme {
         add_action('edited_product_cat', $clearProductCatCaches);
         add_action('delete_product_cat', $clearProductCatCaches);
 
-        $clearOnPostLifecycle = static function (int $postId) use ($clearPageUrls, $clearProjectCaches, $clearProductCatCaches): void {
-            $pt = function_exists('get_post_type') ? (string) get_post_type($postId) : '';
+        $clearOnPostLifecycle = static function (int $postId, mixed $post = null) use ($clearPageUrls, $clearProjectCaches, $clearProductCatCaches): void {
+            $pt = ($post instanceof \WP_Post)
+                ? (string) $post->post_type
+                : (function_exists('get_post_type') ? (string) get_post_type($postId) : '');
             if ($pt === 'page') {
                 $clearPageUrls();
             } elseif ($pt === 'projects') {
@@ -239,7 +246,7 @@ class Theme {
                 $clearProductCatCaches();
             }
         };
-        add_action('deleted_post', $clearOnPostLifecycle);
+        add_action('deleted_post', $clearOnPostLifecycle, 10, 2);
         add_action('trashed_post', $clearOnPostLifecycle);
         add_action('untrashed_post', $clearOnPostLifecycle);
 

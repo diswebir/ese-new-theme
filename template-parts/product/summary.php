@@ -142,6 +142,10 @@ $cartUrl             = function_exists('wc_get_cart_url') ? wc_get_cart_url() : 
             <?php if ($product->is_type('variable')) : ?>
                 <div class="ese-variable-product-wrap space-y-4 relative z-[1]">
                     <?php woocommerce_variable_add_to_cart(); ?>
+                    <button type="button" id="ese-prod-inquiry-btn" data-var-oos-inquiry="true" style="display:none" class="hidden ese-pdp-cta ese-pdp-cta--primary h-12 w-full items-center justify-center gap-2 rounded-2xl text-sm font-black cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                        <span><?php esc_html_e('استعلام موجودی و زمان تحویل این مدل', 'erfansanat'); ?></span>
+                    </button>
                 </div>
             <?php else : ?>
                 <?php do_action('woocommerce_before_add_to_cart_form'); ?>

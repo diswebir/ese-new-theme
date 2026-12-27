@@ -513,11 +513,11 @@ document.addEventListener('DOMContentLoaded', function() {
     // 5. Click-to-Copy Product SKU Micro-Interaction
     // =========================================================================
     document.querySelectorAll('.ese-sku-copy-btn[data-copy-sku]').forEach(function(btn) {
-        const sku = btn.dataset.copySku || '';
         const labelEl = btn.querySelector('.sku-label');
         let resetTimer = null;
 
         btn.addEventListener('click', function() {
+            const sku = btn.dataset.copySku || '';
             if (!sku) return;
 
             if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -547,11 +547,132 @@ document.addEventListener('DOMContentLoaded', function() {
                 btn.classList.remove('is-copied');
                 if (labelEl) {
                     labelEl.classList.add('sku-code');
-                    labelEl.textContent = sku;
+                    labelEl.textContent = btn.dataset.copySku || '';
                 }
             }, 1400);
         });
     });
+
+    // =========================================================================
+    // 5.5 Variable Product Sync (Gallery, SKU, Price Stage & Status/Inquiry)
+    // =========================================================================
+    if (window.jQuery && document.querySelector('form.variations_form')) {
+        const jq = window.jQuery;
+        const skuBtn = document.querySelector('.ese-sku-copy-btn[data-copy-sku]');
+        const skuLabel = skuBtn ? skuBtn.querySelector('.sku-label') : null;
+        const heroPriceEl = document.querySelector('.ese-pdp-hero-price');
+        const statusPillEl = document.querySelector('.ese-pdp-status-pill');
+        const statusTextEl = statusPillEl ? statusPillEl.querySelector('span') : null;
+        const varOosInquiryBtn = document.querySelector('[data-var-oos-inquiry="true"]');
+
+        const defaultMainImg = mainImg ? {
+            src: mainImg.getAttribute('src') || '',
+            srcset: mainImg.getAttribute('srcset') || '',
+            sizes: mainImg.getAttribute('sizes') || '',
+            alt: mainImg.getAttribute('alt') || ''
+        } : null;
+        const defaultSku = skuBtn ? {
+            code: skuBtn.dataset.copySku || '',
+            aria: skuBtn.getAttribute('aria-label') || '',
+            label: skuLabel ? skuLabel.textContent : ''
+        } : null;
+        const defaultPriceHtml = heroPriceEl ? heroPriceEl.innerHTML : '';
+        const defaultStatus = statusPillEl ? {
+            isOos: statusPillEl.classList.contains('ese-pdp-status-pill--oos'),
+            text: statusTextEl ? statusTextEl.textContent : ''
+        } : null;
+
+        function setVarOosInquiryVisible(show) {
+            if (!varOosInquiryBtn) return;
+            if (show) {
+                varOosInquiryBtn.classList.remove('hidden');
+                varOosInquiryBtn.style.display = 'flex';
+            } else {
+                varOosInquiryBtn.classList.add('hidden');
+                varOosInquiryBtn.style.display = 'none';
+            }
+        }
+
+        function restoreDefaultMainImg() {
+            if (!mainImg || !defaultMainImg) return;
+            if (productImgs.length > 0) {
+                goToSlide(0, true);
+            } else if (defaultMainImg.src) {
+                mainImg.setAttribute('src', defaultMainImg.src);
+            }
+            if (defaultMainImg.srcset) mainImg.setAttribute('srcset', defaultMainImg.srcset);
+            else mainImg.removeAttribute('srcset');
+            if (defaultMainImg.sizes) mainImg.setAttribute('sizes', defaultMainImg.sizes);
+            else mainImg.removeAttribute('sizes');
+            mainImg.setAttribute('alt', defaultMainImg.alt);
+        }
+
+        jq(document).on('found_variation', 'form.variations_form', function(_evt, variation) {
+            if (!variation || typeof variation !== 'object') return;
+
+            const varImg = variation.image && (variation.image.full_src || variation.image.src);
+            if (mainImg && varImg) {
+                const matchIdx = productImgs.indexOf(varImg);
+                if (matchIdx >= 0) {
+                    goToSlide(matchIdx, true);
+                } else {
+                    mainImg.removeAttribute('srcset');
+                    mainImg.removeAttribute('sizes');
+                    animateGalleryImage(mainImg, varImg, 1, true);
+                }
+                if (variation.image && variation.image.alt) {
+                    mainImg.setAttribute('alt', String(variation.image.alt));
+                }
+            }
+
+            if (skuBtn && variation.sku) {
+                const nextSku = String(variation.sku);
+                skuBtn.dataset.copySku = nextSku;
+                skuBtn.setAttribute('aria-label', 'کپی کد محصول ' + nextSku);
+                if (skuLabel && !skuBtn.classList.contains('is-copied')) {
+                    skuLabel.classList.add('sku-code');
+                    skuLabel.textContent = nextSku;
+                }
+            }
+
+            if (heroPriceEl && typeof variation.price_html === 'string' && variation.price_html.trim() !== '') {
+                heroPriceEl.innerHTML = variation.price_html;
+            }
+
+            const isOos = variation.is_in_stock === false || variation.is_purchasable === false;
+            if (statusPillEl) {
+                statusPillEl.classList.toggle('ese-pdp-status-pill--oos', isOos);
+                if (statusTextEl) {
+                    statusTextEl.textContent = isOos ? 'ناموجود' : 'آماده تحویل و خرید';
+                }
+            }
+            setVarOosInquiryVisible(isOos);
+        });
+
+        jq(document).on('reset_data', 'form.variations_form', function() {
+            restoreDefaultMainImg();
+
+            if (skuBtn && defaultSku) {
+                skuBtn.dataset.copySku = defaultSku.code;
+                if (defaultSku.aria) skuBtn.setAttribute('aria-label', defaultSku.aria);
+                if (skuLabel && !skuBtn.classList.contains('is-copied')) {
+                    skuLabel.textContent = defaultSku.label;
+                }
+            }
+
+            if (heroPriceEl) {
+                heroPriceEl.innerHTML = defaultPriceHtml;
+            }
+
+            if (statusPillEl && defaultStatus) {
+                statusPillEl.classList.toggle('ese-pdp-status-pill--oos', defaultStatus.isOos);
+                if (statusTextEl) {
+                    statusTextEl.textContent = defaultStatus.text;
+                }
+            }
+            setVarOosInquiryVisible(false);
+        });
+    }
 
     // =========================================================================
     // 6. Gated Inquiry CTA -> Existing Auth Modal (Guests) / 2-Step Modal (Logged In)
@@ -759,8 +880,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 body: formData
             })
             .then(resp => {
-                const ct = (resp.headers.get('content-type') || '').toLowerCase();
-                if (!resp.ok || ct.indexOf('application/json') === -1) {
+                const ct = (resp.headers && typeof resp.headers.get === 'function' ? (resp.headers.get('content-type') || '') : '').toLowerCase();
+                const isJson = ct.indexOf('json') !== -1;
+                if (!resp.ok) {
+                    if (isJson) {
+                        return resp.json();
+                    }
+                    throw new Error('HTTP ' + resp.status);
+                }
+                if (ct && !isJson) {
                     throw new Error('HTTP ' + resp.status);
                 }
                 return resp.json();

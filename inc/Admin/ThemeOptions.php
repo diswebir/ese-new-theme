@@ -1725,7 +1725,11 @@ class ThemeOptions {
         $manifest      = [];
 
         foreach ($fieldMap as $key => $field) {
-            if (($field['type'] ?? '') !== 'page_url') {
+            if (
+                ($field['type'] ?? '') !== 'page_url'
+                || !str_starts_with((string) $key, 'page_url_')
+                || (empty($field['target_type']) && empty($field['target_template']))
+            ) {
                 continue;
             }
 

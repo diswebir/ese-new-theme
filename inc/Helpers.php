@@ -689,7 +689,7 @@ if (!function_exists('es_rows')) {
      * Get repeater option rows as array.
      * Respects deliberately emptied repeaters (returns [] rather than reverting to defaults).
      */
-    function es_rows(string $key, array $default = []): array {
+    function es_rows(string $key, ?array $default = null): array {
         $val = es_opt($key, $default);
         if (is_string($val)) {
             if (trim($val) === '') {
@@ -698,7 +698,10 @@ if (!function_exists('es_rows')) {
             $decoded = json_decode($val, true);
             $val = is_array($decoded) ? $decoded : [];
         }
-        return is_array($val) ? array_values($val) : $default;
+        if (is_array($val)) {
+            return array_values($val);
+        }
+        return is_array($default) ? $default : [];
     }
 }
 
@@ -719,6 +722,7 @@ if (!function_exists('es_clean_phone')) {
         if (empty($phone)) {
             return '';
         }
+        $phone   = (string) preg_replace('/\([^)]*\)/u', '', $phone);
         $persian = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
         $arabic  = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
         $latin   = ['0','1','2','3','4','5','6','7','8','9'];

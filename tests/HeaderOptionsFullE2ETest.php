@@ -251,7 +251,12 @@ $htmlCartVisible = renderHeaderWithMock(['header_cart_hide_empty' => 0]);
 assertCondition(str_contains($htmlCartVisible, 'data-cart-modal-open="true"'), 'GATE-ACT-07', 'header_cart_hide_empty=0 renders cart button even when cart is empty');
 
 $htmlCartHidden = renderHeaderWithMock(['header_cart_hide_empty' => 1]);
-assertCondition(!str_contains($htmlCartHidden, 'data-header-cart-badge="true"'), 'GATE-ACT-08', 'header_cart_hide_empty=1 hides cart button when cartCount is 0');
+$cartHiddenBtnMatch = preg_match('/<button[^>]*data-cart-modal-open="true"[^>]*>/s', $htmlCartHidden, $mCartHidden) === 1
+    && str_contains($mCartHidden[0], 'data-hide-when-empty="true"')
+    && str_contains($mCartHidden[0], 'hidden')
+    && !str_contains($mCartHidden[0], 'inline-flex')
+    && str_contains($htmlCartHidden, 'data-header-cart-badge="true"');
+assertCondition($cartHiddenBtnMatch, 'GATE-ACT-08', 'header_cart_hide_empty=1 hides cart button via CSS when cartCount is 0 while keeping badge hook for AJAX/cache hydration');
 
 // 5. header_cta_text & header_cta_url
 $htmlCtaCustom = renderHeaderWithMock([
