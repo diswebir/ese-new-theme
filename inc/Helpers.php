@@ -1201,6 +1201,30 @@ if (!function_exists('es_resolve_url')) {
     }
 }
 
+if (!function_exists('es_filter_upload_output_format')) {
+    /**
+     * Save JPEG/PNG uploads (and their sub-sizes) as WebP when the server's image editor supports it.
+     * Turn off with the theme option img_webp_on_upload or the erfansanat_webp_uploads filter.
+     *
+     * @param array<string, string> $formats
+     * @return array<string, string>
+     */
+    function es_filter_upload_output_format(array $formats): array {
+        $enabled = function_exists('es_is_on') ? es_is_on('img_webp_on_upload', true) : true;
+        if (!apply_filters('erfansanat_webp_uploads', $enabled)
+            || !function_exists('wp_image_editor_supports')
+            || !wp_image_editor_supports(['mime_type' => 'image/webp'])) {
+            return $formats;
+        }
+        $formats['image/jpeg'] = 'image/webp';
+        $formats['image/png']  = 'image/webp';
+        return $formats;
+    }
+    if (function_exists('add_filter')) {
+        add_filter('image_editor_output_format', 'es_filter_upload_output_format');
+    }
+}
+
 if (!function_exists('es_buy_button_text')) {
     /**
      * Label of the online add-to-cart button. One meaning only: it adds to the cart.
