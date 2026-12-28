@@ -289,8 +289,8 @@ $dateReadMeta = implode(' · ', array_filter([
 <?php else : ?>
     <!-- Classic Style (default): Reference Light Blog Card -->
     <article data-post-card-style="classic" class="card-light group relative flex h-full flex-col overflow-hidden rounded-[1.5rem]<?php echo esc_attr($featuredClass); ?>">
-        <div class="relative h-52 overflow-hidden bg-slate-900">
-            <?php echo $renderImg('h-full w-full object-cover transition-transform duration-[1.1s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110'); ?>
+        <div class="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-slate-900">
+            <?php echo $renderImg('absolute inset-0 h-full w-full object-cover object-center transition-transform duration-[1.1s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110'); ?>
             <?php if ($showCategory) : ?>
                 <span class="absolute right-4 top-4 rounded-full bg-emerald-950/80 px-3.5 py-1.5 text-[11px] font-bold text-emerald-100 backdrop-blur-md">
                     <?php echo esc_html($catName); ?>

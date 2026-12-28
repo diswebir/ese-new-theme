@@ -1582,6 +1582,8 @@ body.es-gpu-light-glass .ese-hero-style--liquid .ese-hero-glass-notch__bg {
 
 .ese-card--1__media {
     position: relative;
+    width: 100%;
+    flex-shrink: 0;
     aspect-ratio: 4 / 3;
     border-radius: 0.95rem;
     overflow: hidden;
@@ -1589,9 +1591,13 @@ body.es-gpu-light-glass .ese-hero-style--liquid .ese-hero-glass-notch__bg {
 }
 
 .ese-card--1__media img {
+    position: absolute;
+    inset: 0;
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center;
     transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -1739,6 +1745,7 @@ body.es-gpu-light-glass .ese-hero-style--liquid .ese-hero-glass-notch__bg {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center;
     transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -1868,12 +1875,16 @@ body.es-gpu-light-glass .ese-hero-style--liquid .ese-hero-glass-notch__bg {
 
 .ese-card--3__media {
     position: relative;
+    width: 100%;
+    flex-shrink: 0;
     aspect-ratio: 4 / 3;
     overflow: visible;
     background: transparent;
 }
 
 .ese-card--3__img-wrap {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     border-radius: 1.25rem;
@@ -1882,9 +1893,13 @@ body.es-gpu-light-glass .ese-hero-style--liquid .ese-hero-glass-notch__bg {
 }
 
 .ese-card--3__media img {
+    position: absolute;
+    inset: 0;
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center;
     transition: transform 0.6s ease;
 }
 
@@ -2103,6 +2118,9 @@ body.es-gpu-light-glass .ese-hero-style--liquid .ese-hero-glass-notch__bg {
 }
 
 .ese-card--6__media {
+    position: relative;
+    width: 100%;
+    flex-shrink: 0;
     aspect-ratio: 16 / 10;
     border-radius: 0.7rem;
     overflow: hidden;
@@ -2110,9 +2128,13 @@ body.es-gpu-light-glass .ese-hero-style--liquid .ese-hero-glass-notch__bg {
 }
 
 .ese-card--6__media img {
+    position: absolute;
+    inset: 0;
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center;
     transition: transform 0.5s ease;
 }
 
@@ -2199,6 +2221,8 @@ body.es-gpu-light-glass .ese-hero-style--liquid .ese-hero-glass-notch__bg {
 
 .ese-card--9__media {
     position: relative;
+    width: 100%;
+    flex-shrink: 0;
     aspect-ratio: 4 / 3;
     border-radius: 1.35rem;
     overflow: hidden;
@@ -2206,9 +2230,13 @@ body.es-gpu-light-glass .ese-hero-style--liquid .ese-hero-glass-notch__bg {
 }
 
 .ese-card--9__media img {
+    position: absolute;
+    inset: 0;
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center;
     transition: transform 0.6s ease;
 }
 
@@ -2307,15 +2335,21 @@ body.es-gpu-light-glass .ese-hero-style--liquid .ese-hero-glass-notch__bg {
 
 .ese-card--10__media {
     position: relative;
+    width: 100%;
+    flex-shrink: 0;
     aspect-ratio: 4 / 3;
     overflow: hidden;
     background: #0f172a;
 }
 
 .ese-card--10__media img {
+    position: absolute;
+    inset: 0;
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center;
     transition: transform 0.7s ease;
 }
 

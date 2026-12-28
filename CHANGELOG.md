@@ -2,6 +2,12 @@
 
 تمامی تغییرات مهم و نسخه‌های منتشرشده قالب اختصاصی `ese-new-theme` در این فایل مستند می‌شوند.
 
+## [2.13.0] - 2026-12-28 (لوگوی اختصاصی مشتریان، یکسان‌سازی ابعاد تصویر کارت‌ها و کنترل بافت نقطه‌ای هر سکشن صفحه اصلی)
+
+- **لوگو و تصویر اختصاصی برای بخش مشتریان و شهرداری‌ها (`inc/Admin/OptionsSchema.php`, `template-parts/home/section-clients.php`):** افزودن فیلد تصویری `logo` به هر ردیف `clients_items` برای جایگزینی آیکون با لوگوی سازمان/شهرداری (با پشتیبانی از شناسه رسانه وردپرس و لینک مستقیم امن، کادر سفید و `object-contain` و بازگشت به آیکون در صورت خالی بودن).
+- **یکسان‌سازی ابعاد تصویر در تمام کارت‌های وبلاگ، پروژه و محصول (`assets/css/cards-blog.css`, `assets/css/theme-components.css`, `assets/css/src/custom-theme.css`, `template-parts/cards/card-post.php`, `template-parts/cards/card-product.php`):** قفل کردن نسبت تصویر در تمام استایل‌های کارت (`ese-card--1/3/6/9/10` با `flex-shrink: 0` و `position: absolute; inset: 0; object-fit: cover; object-position: center`)، کارت‌های ماتریسی و کارت‌های کلاسیک/فروشگاهی (`aspect-[4/3]`) تا تصاویر با ابعاد مختلف همواره ارتفاع و کادر کاملاً یکسان داشته باشند.
+- **کنترل مستقل بافت نقطه‌ای پس‌زمینه برای هر سکشن صفحه اصلی (`inc/Admin/OptionsSchema.php`, `inc/Admin/SectionManager.php`, `header.php`, `assets/css/src/custom-theme.css`, `tests/HomepageUiPolishRegressionTest.php`):** افزودن پنل `home-sections-dot-pattern` با ۱۵ کلید مستقل (`home_dot_pattern_*`)، جایگزینی لایه ثابت `.light-dot-grid` در صفحه اصلی با پوشش بدون برش هر سکشن (سازگار با `position: sticky` تایم‌لاین و پنهان‌سازی بافت داخلی شعب/تایم‌لاین هنگام غیرفعال بودن) و افزودن پوشش تست رگرسیون `PASS 22`.
+
 ## [2.12.1] - 2026-12-28 (کاهش سرعت حلقه‌های موجی دکمه پخش هیرو و گزینه مخفی‌سازی کامل لوگوی وسط هیرو)
 
 - **آهسته‌تر کردن حلقه‌های موجی دکمه پخش (`assets/css/theme-components.css`, `assets/css/theme-components.min.css`, `template-parts/home/section-hero.php`):** افزایش مدت چرخه `.ese-hero-play-ripple` از `2.6s` به `4.4s` (با تاخیرهای `1.47s` و `2.93s`) برای حرکت آرام‌تر و افزودن `dir="ltr"` به `<svg>`/`<text>` متن چرخان حالت کلاسیک برای رفع نامرئی‌شدن در صفحات RTL.

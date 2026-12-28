@@ -51,7 +51,7 @@ $contactHtml  = file_get_contents($contactPath);
 $cssContent   = $cssPath;
 
 $passed = 0;
-$total = 21;
+$total = 22;
 
 echo "--- RUNNING HOMEPAGE UI POLISH REGRESSION TESTS (TDD) ---\n";
 
@@ -1121,6 +1121,110 @@ if ($scSchemaOk && $scRenderOk) {
     $passed++;
 } else {
     echo "FAIL 21: Standards/Clients check failed (schema=" . ($scSchemaOk ? 'ok' : 'bad') . ", render=" . ($scRenderOk ? 'ok' : 'bad') . ").\n";
+}
+
+// Test 22: Client custom logo image, uniform card media ratios, and per-section dot pattern toggles
+$cliLogoSchemaOk = isset($pgFieldMap['clients_items']['fields']['logo'])
+    && ($pgFieldMap['clients_items']['fields']['logo']['type'] ?? '') === 'image';
+
+$cliLogoFilter = static function ($val) {
+    $base = is_array($val) ? $val : [];
+    $base['clients_items'] = [
+        ['num' => '۰۱', 'icon' => 'building-2', 'logo' => 'https://example.test/isfahan-logo.png', 'title' => 'شهرداری اصفهان', 'subtitle' => 'تست لوگو', 'url' => ''],
+        ['num' => '۰۲', 'icon' => 'landmark', 'logo' => 'javascript:alert(1)', 'title' => 'شهرداری امن', 'subtitle' => 'تست امنیت', 'url' => ''],
+        ['num' => '۰۳', 'icon' => 'award', 'logo' => '', 'title' => 'شهرداری آیکون', 'subtitle' => 'تست آیکون', 'url' => ''],
+    ];
+    return $base;
+};
+if (function_exists('add_filter')) {
+    add_filter('option_ese_theme_options', $cliLogoFilter, 999);
+    add_filter('option_ese_theme_options_home', $cliLogoFilter, 999);
+}
+if (!ES_TESTS_WP_LIVE) {
+    $GLOBALS['__es_options']['ese_theme_options'] = $cliLogoFilter([]);
+}
+if (function_exists('es_clear_options_cache')) {
+    es_clear_options_cache();
+}
+ob_start();
+include $cliPath;
+$cliLogoHtml = (string) ob_get_clean();
+if (function_exists('remove_filter')) {
+    remove_filter('option_ese_theme_options', $cliLogoFilter, 999);
+    remove_filter('option_ese_theme_options_home', $cliLogoFilter, 999);
+}
+
+$cliLogoRenderOk = str_contains($cliLogoHtml, 'data-client-logo="true"')
+    && str_contains($cliLogoHtml, 'https://example.test/isfahan-logo.png')
+    && !str_contains($cliLogoHtml, 'javascript:alert')
+    && str_contains($cliLogoHtml, 'lucide-award');
+
+$cardsBlogCss = (string) file_get_contents($themeDir . '/assets/css/cards-blog.css');
+$themeCompCss = (string) file_get_contents($themeDir . '/assets/css/theme-components.css');
+$cardPostPhp  = (string) file_get_contents($themeDir . '/template-parts/cards/card-post.php');
+$cardProdPhp  = (string) file_get_contents($themeDir . '/template-parts/cards/card-product.php');
+
+$uniformCardsOk = true;
+foreach ([$cardsBlogCss, $themeCompCss] as $cardCssSrc) {
+    if (!str_contains($cardCssSrc, 'flex-shrink: 0;')
+        || !preg_match('/\.ese-card--3__img-wrap\s*\{[^}]*position:\s*absolute;\s*inset:\s*0;/s', $cardCssSrc)
+        || !preg_match('/\.ese-card--10__media\s+img\s*\{[^}]*position:\s*absolute;\s*inset:\s*0;/s', $cardCssSrc)
+        || !preg_match('/\.ese-card--6__media\s+img\s*\{[^}]*position:\s*absolute;\s*inset:\s*0;/s', $cardCssSrc)) {
+        $uniformCardsOk = false;
+    }
+}
+$uniformCardsOk = $uniformCardsOk
+    && str_contains($cardPostPhp, 'aspect-[4/3]')
+    && str_contains($cardProdPhp, 'aspect-[4/3]');
+
+$dotKeys = \ErfanSanat\Theme\Admin\SectionManager::getHomeSectionDotPatternKeys();
+$dotSchemaOk = count($dotKeys) === 15;
+foreach ($dotKeys as $dSlug => $dKey) {
+    if (!isset($pgFieldMap[$dKey]) || ($pgFieldMap[$dKey]['type'] ?? '') !== 'toggle') {
+        $dotSchemaOk = false;
+    }
+}
+
+$dotFilter = static function ($val) {
+    $base = is_array($val) ? $val : [];
+    $base['grid_overlay']              = '1';
+    $base['home_dot_pattern_hero']     = '0';
+    $base['home_dot_pattern_clients']  = '1';
+    return $base;
+};
+if (function_exists('add_filter')) {
+    add_filter('option_ese_theme_options', $dotFilter, 999);
+    add_filter('option_ese_theme_options_home', $dotFilter, 999);
+}
+if (!ES_TESTS_WP_LIVE) {
+    $GLOBALS['__es_options']['ese_theme_options'] = $dotFilter([]);
+}
+if (function_exists('es_clear_options_cache')) {
+    es_clear_options_cache();
+}
+$dotHeroOff   = !\ErfanSanat\Theme\Admin\SectionManager::isHomeSectionDotPatternEnabled('hero');
+$dotClientsOn = \ErfanSanat\Theme\Admin\SectionManager::isHomeSectionDotPatternEnabled('clients');
+$dotBlogDefOn = \ErfanSanat\Theme\Admin\SectionManager::isHomeSectionDotPatternEnabled('blog-preview');
+if (function_exists('remove_filter')) {
+    remove_filter('option_ese_theme_options', $dotFilter, 999);
+    remove_filter('option_ese_theme_options_home', $dotFilter, 999);
+}
+if (function_exists('es_clear_options_cache')) {
+    es_clear_options_cache();
+}
+
+$headerPhpSrc  = (string) file_get_contents($themeDir . '/header.php');
+$stylesCssFull = (string) file_get_contents($themeDir . '/assets/css/styles.css');
+$dotWiringOk   = $dotHeroOff && $dotClientsOn && $dotBlogDefOn
+    && str_contains($headerPhpSrc, 'is_front_page()')
+    && str_contains($stylesCssFull, '.es-section-dot-pattern::before')
+    && str_contains($stylesCssFull, '[data-section-dot-pattern="0"] .light-dot-grid');
+
+if ($cliLogoSchemaOk && $cliLogoRenderOk && $uniformCardsOk && $dotSchemaOk && $dotWiringOk) {
+    echo "PASS 22: Clients support custom logo uploads, all card media ratios stay uniform, and homepage dot pattern toggles per section.\n";
+    $passed++;
+} else {
+    echo "FAIL 22: UI polish bundle check failed (cliSchema=" . ($cliLogoSchemaOk ? 'ok' : 'bad') . ", cliRender=" . ($cliLogoRenderOk ? 'ok' : 'bad') . ", uniformCards=" . ($uniformCardsOk ? 'ok' : 'bad') . ", dotSchema=" . ($dotSchemaOk ? 'ok' : 'bad') . ", dotWiring=" . ($dotWiringOk ? 'ok' : 'bad') . ").\n";
 }
 
 echo "\nResult: $passed / $total tests passed.\n";

@@ -18,18 +18,18 @@ $cliDesc   = function_exists('es_opt') ? trim((string) es_opt('clients_desc', '�
 $cliCols   = function_exists('es_opt') ? (string) es_opt('clients_cols_desktop', '6') : '6';
 
 $defaultClients = [
-    ['num' => '۰۱', 'icon' => 'landmark', 'title' => 'شهرداری اصفهان', 'subtitle' => 'پروژه‌های تونل و المان نوری', 'url' => ''],
-    ['num' => '۰۲', 'icon' => 'trees', 'title' => 'شهرداری شیراز', 'subtitle' => 'نورپردازی بلوار و بوستان‌ها', 'url' => ''],
-    ['num' => '۰۳', 'icon' => 'sparkles', 'title' => 'شهرداری مشهد', 'subtitle' => 'درختان نوری و ریسه IP68', 'url' => ''],
-    ['num' => '۰۴', 'icon' => 'building-2', 'title' => 'شهرداری کرج', 'subtitle' => 'تامین تجهیزات روشنایی', 'url' => ''],
-    ['num' => '۰۵', 'icon' => 'waves', 'title' => 'شهرداری اهواز', 'subtitle' => 'پروژه‌های ساحلی و پل‌ها', 'url' => ''],
-    ['num' => '۰۶', 'icon' => 'sun', 'title' => 'شهرداری یزد', 'subtitle' => 'المان‌های نوری بافت تاریخی', 'url' => ''],
-    ['num' => '۰۷', 'icon' => 'shield-check', 'title' => 'شهرداری تبریز', 'subtitle' => 'سازه‌های نوری مقاوم به سرما', 'url' => ''],
-    ['num' => '۰۸', 'icon' => 'file-badge-2', 'title' => 'سامانه ستاد دولت', 'subtitle' => 'تامین‌کننده رسمی ثبت‌شده', 'url' => ''],
-    ['num' => '۰۹', 'icon' => 'barcode', 'title' => 'مرکز ملی ایران‌کد', 'subtitle' => 'دارای کد ملی کالا GS1', 'url' => ''],
-    ['num' => '۱۰', 'icon' => 'columns-3', 'title' => 'شهرداری ورامین', 'subtitle' => 'لوسترهای ستون و بلوار', 'url' => ''],
-    ['num' => '۱۱', 'icon' => 'compass', 'title' => 'شهرداری ارومیه', 'subtitle' => 'نورپردازی پارک‌ها و معابر', 'url' => ''],
-    ['num' => '۱۲', 'icon' => 'palette', 'title' => 'سازمان زیباسازی', 'subtitle' => 'طراحی و ساخت المان حجمی', 'url' => ''],
+    ['num' => '۰۱', 'icon' => 'landmark', 'logo' => '', 'title' => 'شهرداری اصفهان', 'subtitle' => 'پروژه‌های تونل و المان نوری', 'url' => ''],
+    ['num' => '۰۲', 'icon' => 'trees', 'logo' => '', 'title' => 'شهرداری شیراز', 'subtitle' => 'نورپردازی بلوار و بوستان‌ها', 'url' => ''],
+    ['num' => '۰۳', 'icon' => 'sparkles', 'logo' => '', 'title' => 'شهرداری مشهد', 'subtitle' => 'درختان نوری و ریسه IP68', 'url' => ''],
+    ['num' => '۰۴', 'icon' => 'building-2', 'logo' => '', 'title' => 'شهرداری کرج', 'subtitle' => 'تامین تجهیزات روشنایی', 'url' => ''],
+    ['num' => '۰۵', 'icon' => 'waves', 'logo' => '', 'title' => 'شهرداری اهواز', 'subtitle' => 'پروژه‌های ساحلی و پل‌ها', 'url' => ''],
+    ['num' => '۰۶', 'icon' => 'sun', 'logo' => '', 'title' => 'شهرداری یزد', 'subtitle' => 'المان‌های نوری بافت تاریخی', 'url' => ''],
+    ['num' => '۰۷', 'icon' => 'shield-check', 'logo' => '', 'title' => 'شهرداری تبریز', 'subtitle' => 'سازه‌های نوری مقاوم به سرما', 'url' => ''],
+    ['num' => '۰۸', 'icon' => 'file-badge-2', 'logo' => '', 'title' => 'سامانه ستاد دولت', 'subtitle' => 'تامین‌کننده رسمی ثبت‌شده', 'url' => ''],
+    ['num' => '۰۹', 'icon' => 'barcode', 'logo' => '', 'title' => 'مرکز ملی ایران‌کد', 'subtitle' => 'دارای کد ملی کالا GS1', 'url' => ''],
+    ['num' => '۱۰', 'icon' => 'columns-3', 'logo' => '', 'title' => 'شهرداری ورامین', 'subtitle' => 'لوسترهای ستون و بلوار', 'url' => ''],
+    ['num' => '۱۱', 'icon' => 'compass', 'logo' => '', 'title' => 'شهرداری ارومیه', 'subtitle' => 'نورپردازی پارک‌ها و معابر', 'url' => ''],
+    ['num' => '۱۲', 'icon' => 'palette', 'logo' => '', 'title' => 'سازمان زیباسازی', 'subtitle' => 'طراحی و ساخت المان حجمی', 'url' => ''],
 ];
 
 $rawClients = function_exists('es_resolve_repeater_rows')
@@ -38,6 +38,40 @@ $rawClients = function_exists('es_resolve_repeater_rows')
 $clientItems = array_values(array_filter($rawClients, static function (array $row): bool {
     return trim((string) ($row['title'] ?? '')) !== '' || trim((string) ($row['subtitle'] ?? '')) !== '';
 }));
+
+$renderClientLogo = static function (string $rawLogo, string $alt): string {
+    $src = trim($rawLogo);
+    if ($src === '' || preg_match('/^(javascript|vbscript|data):/i', $src)) {
+        return '';
+    }
+    $altText = $alt !== '' ? $alt : 'لوگو سازمان همکار';
+    if (ctype_digit($src) && (int) $src > 0) {
+        $attId = (int) $src;
+        if (function_exists('es_render_image')) {
+            return es_render_image($attId, '', 'thumbnail', [
+                'alt'      => $altText,
+                'loading'  => 'lazy',
+                'decoding' => 'async',
+                'class'    => 'h-full w-full object-contain',
+            ]);
+        }
+        $attUrl = function_exists('wp_get_attachment_image_url')
+            ? (string) wp_get_attachment_image_url($attId, 'thumbnail')
+            : '';
+        if ($attUrl === '') {
+            return '';
+        }
+        $src = $attUrl;
+    } else {
+        if (function_exists('es_resolve_url')) {
+            $src = es_resolve_url($src, '');
+        }
+        if ($src === '' || preg_match('/^(javascript|vbscript|data):/i', $src)) {
+            return '';
+        }
+    }
+    return '<img src="' . esc_url($src) . '" alt="' . esc_attr($altText) . '" width="40" height="40" loading="lazy" decoding="async" class="h-full w-full object-contain" />';
+};
 
 $renderClientIcon = static function (string $icon): string {
     return match ($icon) {
@@ -96,18 +130,26 @@ $lgColsClass = match ($cliCols) {
                 ? $rawNum
                 : (function_exists('es_fa_num') ? es_fa_num(sprintf('%02d', $idx + 1)) : sprintf('%02d', $idx + 1));
             $cIcon  = trim((string) ($item['icon'] ?? 'landmark'));
+            $cLogo  = trim((string) ($item['logo'] ?? ''));
             $cTitle = trim((string) ($item['title'] ?? ''));
             $cSub   = trim((string) ($item['subtitle'] ?? ''));
             $cUrl   = trim((string) ($item['url'] ?? ''));
             $cHref  = ($cUrl !== '' && function_exists('es_resolve_url')) ? es_resolve_url($cUrl, '') : '';
             $tag    = $cHref !== '' ? 'a' : 'div';
             $hrefAt = $cHref !== '' ? ' href="' . esc_url($cHref) . '"' : '';
+            $logoHtml = $cLogo !== '' ? $renderClientLogo($cLogo, $cTitle) : '';
         ?>
         <<?php echo $tag . $hrefAt; ?> class="card-light flex flex-col items-start justify-between rounded-2xl p-4 text-right no-underline transition-all hover:border-emerald-300">
             <div class="flex w-full items-center justify-between">
+                <?php if ($logoHtml !== '') : ?>
+                <span data-client-logo="true" class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200/80 bg-white p-1.5 shadow-2xs">
+                    <?php echo $logoHtml; ?>
+                </span>
+                <?php else : ?>
                 <span class="grid h-9 w-9 place-items-center rounded-xl border border-emerald-100 bg-emerald-50/70 text-emerald-700">
                     <?php echo $renderClientIcon($cIcon); ?>
                 </span>
+                <?php endif; ?>
                 <span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums"><?php echo esc_html($cNum); ?></span>
             </div>
             <div class="mt-3">

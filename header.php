@@ -126,7 +126,11 @@ $esIsCanvas = function_exists('is_page_template') && is_page_template('elementor
                 <div class="es-ambient-blob es-ambient-blob--3 absolute bottom-[10%] right-[18%] h-[34rem] w-[34rem] rounded-full bg-[radial-gradient(circle,rgba(220,252,231,0.5)_0%,transparent_70%)]"></div>
             </div>
             <?php endif; ?>
-            <?php if (!function_exists('es_is_on') || es_is_on('grid_overlay', true)) : ?>
+            <?php
+            $esUseGlobalDotGrid = (!function_exists('es_is_on') || es_is_on('grid_overlay', true))
+                && !(function_exists('is_front_page') && is_front_page());
+            if ($esUseGlobalDotGrid) :
+            ?>
             <div class="light-dot-grid absolute inset-0 opacity-60"></div>
             <?php endif; ?>
         </div>

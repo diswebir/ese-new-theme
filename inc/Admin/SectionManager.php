@@ -411,6 +411,45 @@ class SectionManager {
     }
 
     /**
+     * Explicit option keys for per-section dotted background pattern toggles on the homepage.
+     *
+     * @return array<string, string>
+     */
+    public static function getHomeSectionDotPatternKeys(): array {
+        return [
+            'hero'              => 'home_dot_pattern_hero',
+            'projects-filter'   => 'home_dot_pattern_projects_filter',
+            'projects-grid'     => 'home_dot_pattern_projects_grid',
+            'about-intro'       => 'home_dot_pattern_about_intro',
+            'features'          => 'home_dot_pattern_features',
+            'timeline'          => 'home_dot_pattern_timeline',
+            'products-featured' => 'home_dot_pattern_products_featured',
+            'products-catalog'  => 'home_dot_pattern_products_catalog',
+            'services'          => 'home_dot_pattern_services',
+            'standards'         => 'home_dot_pattern_standards',
+            'warranty-support'  => 'home_dot_pattern_warranty_support',
+            'clients'           => 'home_dot_pattern_clients',
+            'blog-preview'      => 'home_dot_pattern_blog_preview',
+            'contact-cta'       => 'home_dot_pattern_contact_cta',
+            'branches-info'     => 'home_dot_pattern_branches_info',
+        ];
+    }
+
+    /**
+     * Determine whether the dotted background pattern is enabled for a given homepage section.
+     */
+    public static function isHomeSectionDotPatternEnabled(string $sectionId): bool {
+        if (function_exists('es_is_on') && !es_is_on('grid_overlay', true)) {
+            return false;
+        }
+        $map = self::getHomeSectionDotPatternKeys();
+        if (!isset($map[$sectionId])) {
+            return true;
+        }
+        return !function_exists('es_is_on') || es_is_on($map[$sectionId], true);
+    }
+
+    /**
      * Render all active sections sequentially for a page.
      *
      * @param string $page
@@ -418,9 +457,18 @@ class SectionManager {
     public static function renderAllActive(string $page = 'home'): void {
         $sections = self::getActiveSections($page);
         foreach ($sections as $sec) {
-            $spacingStyle = ($page === 'home') ? self::getHomeSectionSpacingStyle($sec['id']) : '';
-            if ($spacingStyle !== '') {
-                echo '<div class="es-home-section-spacing" data-home-section="' . esc_attr($sec['id']) . '" style="' . esc_attr($spacingStyle) . '">';
+            if ($page === 'home') {
+                $spacingStyle  = self::getHomeSectionSpacingStyle($sec['id']);
+                $hasDotPattern = self::isHomeSectionDotPatternEnabled($sec['id']);
+                $wrapClasses   = ['es-home-section-wrap'];
+                if ($spacingStyle !== '') {
+                    $wrapClasses[] = 'es-home-section-spacing';
+                }
+                if ($hasDotPattern) {
+                    $wrapClasses[] = 'es-section-dot-pattern';
+                }
+                $styleAttr = $spacingStyle !== '' ? ' style="' . esc_attr($spacingStyle) . '"' : '';
+                echo '<div class="' . esc_attr(implode(' ', $wrapClasses)) . '" data-home-section="' . esc_attr($sec['id']) . '" data-section-dot-pattern="' . ($hasDotPattern ? '1' : '0') . '"' . $styleAttr . '>';
                 self::renderSection($sec['id'], [], $page);
                 echo '</div>';
             } else {

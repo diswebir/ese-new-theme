@@ -1222,9 +1222,10 @@ body [data-mobile-drawer-header] [data-mobile-close="true"] {
 .es-urban-port--matrix .ese-card--3__media,
 .es-urban-port--matrix .ese-card--9__media,
 .es-urban-port--matrix .ese-card--10__media {
+    position: relative;
     width: 118px;
     min-width: 118px;
-    height: auto;
+    height: 102px;
     min-height: 102px;
     aspect-ratio: auto;
     margin: 0;
@@ -1237,9 +1238,12 @@ body [data-mobile-drawer-header] [data-mobile-close="true"] {
 .es-urban-port--matrix .ese-card--3__media img,
 .es-urban-port--matrix .ese-card--9__media img,
 .es-urban-port--matrix .ese-card--10__media img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center;
 }
 
 .es-urban-port--matrix .ese-card--1:hover {
@@ -1427,6 +1431,36 @@ body [data-mobile-drawer-header] [data-mobile-close="true"] {
     .es-urban-dock-fill {
         transition: none;
     }
+}
+
+/* Per-Section Homepage Dotted Background Pattern (non-clipping so sticky timeline works) */
+.es-home-section-wrap {
+    position: relative;
+}
+
+.es-home-section-wrap > * {
+    position: relative;
+    z-index: 1;
+}
+
+.es-section-dot-pattern::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image: radial-gradient(rgba(4, 120, 87, 0.22) 1.35px, transparent 1.35px);
+    background-size: 24px 24px;
+    opacity: 0.6;
+}
+
+.es-home-section-wrap:first-child.es-section-dot-pattern::before {
+    top: -140px;
+}
+
+[data-section-dot-pattern="0"] .es-tl-orbital-shell::before,
+[data-section-dot-pattern="0"] .light-dot-grid {
+    display: none;
 }
 
 .es-tl-section [data-history-reveal] {

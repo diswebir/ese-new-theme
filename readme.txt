@@ -4,7 +4,7 @@ Tags: rtl-language-support, custom-colors, custom-menu, featured-images, threade
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 2.12.1
+Stable tag: 2.13.0
 License: GNU General Public License v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,11 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 پوسته از هندلر اختصاصی AJAX (CartHandler) همراه با فیلتر woocommerce_add_to_cart_fragments استفاده می‌کند تا تغییرات سبد خرید، مودال و نشان‌ها را بدون نیاز به رفرش صفحه به‌روزرسانی کند.
 
 == Changelog ==
+
+= 2.13.0 =
+* افزودن قابلیت بارگذاری تصویر یا لوگوی اختصاصی برای هر شهرداری/سازمان همکار در بخش مشتریان صفحه اصلی به‌جای آیکون، همراه با محافظت امنیتی URL و بازگشت خودکار به آیکون در صورت خالی بودن (`OptionsSchema.php`, `section-clients.php`).
+* یکسان‌سازی کامل ابعاد و نسبت تصویر در تمام استایل‌های کارت‌های وبلاگ، پروژه و محصولات (`ese-card--1/3/6/9/10`، ماتریس پروژه‌ها و کارت‌های کلاسیک/فروشگاهی) برای جلوگیری از اختلاف ارتفاع تصاویر (`cards-blog.css`, `theme-components.css`, `custom-theme.css`, `card-post.php`, `card-product.php`).
+* افزودن کنترل مستقل فعال/غیرفعال‌سازی بافت نقطه‌ای پس‌زمینه (`Dot Pattern`) برای تک‌تک ۱۵ سکشن صفحه اصلی در تنظیمات قالب با حفظ سازگاری کامل با اسکرول استیکی تایم‌لاین و صفحات داخلی (`OptionsSchema.php`, `SectionManager.php`, `header.php`, `custom-theme.css`).
 
 = 2.12.1 =
 * آهسته‌تر و نرم‌تر کردن حرکت ۳ حلقه موجی دور دکمه پخش در حالت شیشه مایع (`4.4s` با تاخیرهای متوازن `1.47s` و `2.93s`) و افزودن `dir="ltr"` به متن چرخان SVG حالت کلاسیک (`theme-components.css`, `section-hero.php`).

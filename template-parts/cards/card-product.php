@@ -369,8 +369,8 @@ if ($hidePrices) {
          data-custom="<?php echo esc_attr($customDelay); ?>">
         
         <a href="<?php echo esc_url($permalink); ?>" class="card-light group flex h-full flex-col overflow-hidden rounded-[1.5rem] hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
-            <div class="relative h-52 overflow-hidden bg-slate-100">
-                <?php echo $renderProdImg('h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110 ' . (($showOosBadge && $isOutOfStock) ? 'opacity-65 grayscale-[40%]' : '')); ?>
+            <div class="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-slate-100">
+                <?php echo $renderProdImg('absolute inset-0 h-full w-full object-cover object-center transition-transform duration-[1.2s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110 ' . (($showOosBadge && $isOutOfStock) ? 'opacity-65 grayscale-[40%]' : '')); ?>
                 
                 <div class="absolute inset-x-3.5 top-3.5 flex items-start justify-between gap-2 pointer-events-none">
                     <?php if (!empty($primaryCatName)) : ?>
