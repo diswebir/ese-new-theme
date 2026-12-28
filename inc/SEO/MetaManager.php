@@ -15,6 +15,18 @@ defined('ABSPATH') || exit;
 class MetaManager {
 
     /**
+     * Query parameters that make a listing a filtered/duplicate view: noindex on the page,
+     * and disallowed in robots.txt (one list, so both always agree). filter_* is a prefix rule.
+     */
+    public const FILTER_QUERY_KEYS = [
+        'orderby', 'min_price', 'max_price', 's', 'purchasable', 'city', 'project_type', 'cat',
+        'product_cat', 'rating_filter', 'add-to-cart',
+        // SEO-30: the shop filter form writes these parameters.
+        'ip', 'voltage', 'purchase_mode', 'es_sort', 'es_q',
+    ];
+
+
+    /**
      * Initialize MetaManager hooks.
      */
     public static function init(): void {
@@ -179,27 +191,7 @@ class MetaManager {
         }
 
         // Combined or parameterized filter queries (Faceted Navigation strategy)
-        $filterKeys = [
-            'orderby',
-            'min_price',
-            'max_price',
-            's',
-            'purchasable',
-            'city',
-            'project_type',
-            'cat',
-            'product_cat',
-            'rating_filter',
-            'add-to-cart',
-            // SEO-30: the shop filter form writes these parameters.
-            'ip',
-            'voltage',
-            'purchase_mode',
-            'es_sort',
-            'es_q',
-        ];
-
-        foreach ($filterKeys as $key) {
+        foreach (self::FILTER_QUERY_KEYS as $key) {
             if (isset($_GET[$key]) && $_GET[$key] !== '') {
                 return true;
             }
@@ -991,7 +983,7 @@ class MetaManager {
         // conflict) and hard-coded English slugs break localized stores.
         // Only genuinely infinite parameter spaces stay disallowed, matching both
         // first (?param=) and subsequent (&param=) query parameters.
-        $params = ['s=', 'orderby=', 'min_price=', 'max_price=', 'purchasable=', 'filter_'];
+        $params = array_merge(array_map(static fn(string $k): string => $k . '=', self::FILTER_QUERY_KEYS), ['filter_']);
         $rules  = [];
         foreach ($params as $param) {
             $rules[] = 'Disallow: /*?' . $param;
