@@ -13,6 +13,13 @@
 defined('ABSPATH') || exit;
 
 $items      = isset($args['items']) && is_array($args['items']) ? $args['items'] : [];
+// One source with the BreadcrumbList schema; template-passed items only cover pages without a trail.
+if (class_exists(\ErfanSanat\Theme\SEO\BreadcrumbTrail::class)) {
+    $sharedTrail = \ErfanSanat\Theme\SEO\BreadcrumbTrail::forCurrentRequest();
+    if ($sharedTrail !== []) {
+        $items = \ErfanSanat\Theme\SEO\BreadcrumbTrail::toVisualItems($sharedTrail);
+    }
+}
 $extraClass = isset($args['class']) ? trim((string) $args['class']) : '';
 $navClass   = trim('es-breadcrumb no-scrollbar ' . $extraClass);
 ?>
