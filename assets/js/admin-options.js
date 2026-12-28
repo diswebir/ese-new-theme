@@ -1851,6 +1851,16 @@
                 }
             }
 
+            if (summary.checked_at_fa) {
+                $('#es-updater-checked-at').text(String(summary.checked_at_fa));
+            }
+            var $ovPill = $('#es-maint-overview-update');
+            if ($ovPill.length) {
+                $ovPill.removeClass('es-maint-pill--ok es-maint-pill--available es-maint-pill--error')
+                    .addClass(hasUpdate ? 'es-maint-pill--available' : (hasErr ? 'es-maint-pill--error' : 'es-maint-pill--ok'))
+                    .text(hasUpdate ? ('نسخه ' + String(summary.latest_version) + ' آماده است') : (hasErr ? 'نیازمند بررسی اتصال' : 'به‌روز است'));
+            }
+
             var displayMsg = message || summary.error || '';
             if (displayMsg) {
                 $msg.removeClass('is-hidden is-error is-success')
@@ -1890,6 +1900,48 @@
                 $checkBtn.prop('disabled', false);
                 $label.text(origLabel);
             });
+        });
+
+        // Maintenance panel: release notes disclosure.
+        $(document).on('click', '.es-updater-notes__toggle', function(e) {
+            e.preventDefault();
+            var $wrap = $(this).closest('.es-updater-notes');
+            var willOpen = $wrap.hasClass('is-collapsed');
+            $wrap.toggleClass('is-collapsed', !willOpen);
+            $(this).attr('aria-expanded', willOpen ? 'true' : 'false');
+        });
+
+        // Maintenance panel: copy the plain-text system report.
+        $(document).on('click', '#es-btn-copy-sysreport', function(e) {
+            e.preventDefault();
+            var $btn = $(this);
+            var $label = $btn.find('span').last();
+            var orig = $btn.data('origLabel') || $label.text();
+            $btn.data('origLabel', orig);
+            var text = String($('#es-sysreport-text').val() || '');
+            var done = function() {
+                $label.text(String($btn.data('done') || 'کپی شد'));
+                setTimeout(function() { $label.text(orig); }, 1800);
+            };
+            var legacyCopy = function() {
+                var $tmp = $('<textarea readonly></textarea>').val(text).css({ position: 'fixed', top: '-1000px' }).appendTo('body');
+                $tmp[0].select();
+                try { document.execCommand('copy'); done(); } catch (err) {}
+                $tmp.remove();
+            };
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(done, legacyCopy);
+                return;
+            }
+            legacyCopy();
+        });
+
+        // Maintenance panel: typed confirmation gates the factory reset button.
+        $(document).on('input', '#es-reset-confirm-input', function() {
+            var word = String($(this).data('word') || 'بازنشانی');
+            var ok = $.trim(String($(this).val() || '')) === word;
+            $(this).toggleClass('is-valid', ok);
+            $('.es-maint .es-btn-reset-trigger').prop('disabled', !ok).attr('aria-disabled', ok ? 'false' : 'true');
         });
 
         $(document).on('keydown', '#es-github-token-input', function(e) {
