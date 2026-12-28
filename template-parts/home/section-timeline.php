@@ -325,9 +325,11 @@ $arcDashInit  = number_format($arcDashTotal * (1 - ($totalMilestones > 1 ? 0 : 1
                                 $isSolar       = ($mTheme === 'solar');
                                 $milestoneImgs = [];
                                 foreach ([
-                                    ['key' => 'img_main',   'alt' => $mTitle, 'w' => 640, 'h' => 420],
-                                    ['key' => 'img_top',    'alt' => trim($mTitle . ($mCaption !== '' ? ' - ' . $mCaption : '')), 'w' => 320, 'h' => 240],
-                                    ['key' => 'img_bottom', 'alt' => trim($mTitle . ($mSubtitle !== '' ? ' - ' . $mSubtitle : '')), 'w' => 320, 'h' => 240],
+                                    // The <h3> already carries the title: the main photo gets the caption (or year),
+                                    // the two side photos are decorative, so the title is not repeated in alt text.
+                                    ['key' => 'img_main',   'alt' => $mCaption !== '' ? $mCaption : 'سال ' . $mYear, 'w' => 640, 'h' => 420],
+                                    ['key' => 'img_top',    'alt' => '', 'w' => 320, 'h' => 240],
+                                    ['key' => 'img_bottom', 'alt' => '', 'w' => 320, 'h' => 240],
                                 ] as $imgDef) {
                                     $rawImgSrc = trim((string) ($m[$imgDef['key']] ?? ''));
                                     if ($rawImgSrc !== '') {
