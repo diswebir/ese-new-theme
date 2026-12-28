@@ -261,6 +261,12 @@ class MetaManager {
      * Generate dynamic meta description (up to 160 chars).
      */
     public function getMetaDescription(): string {
+        // Hand-written description (theme field or legacy Rank Math/Yoast meta) wins.
+        $custom = SeoOverrides::currentValue('description');
+        if ($custom !== '') {
+            return self::truncateDescription($custom, 160);
+        }
+
         $desc = '';
 
         if (is_front_page()) {
