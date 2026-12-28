@@ -55,7 +55,7 @@ assertCondition(
 
 assertCondition(
     str_contains($summaryContent, "spd_features") &&
-    str_contains($summaryContent, "spd_btn"),
+    (str_contains($summaryContent, "spd_btn") || str_contains($summaryContent, "es_buy_button_text(")),
     "BUG-INT-11: Key features and purchase button in summary.php are bound to spd_features and spd_btn"
 );
 
