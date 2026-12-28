@@ -621,6 +621,25 @@ class MetaManager {
             }
         }
 
+        // Any listing (projects/blog/category without its own image): the first listed item's photo.
+        if (empty($imgUrl) && !is_singular() && !is_404() && isset($GLOBALS['wp_query']) && is_object($GLOBALS['wp_query'])) {
+            foreach ((array) ($GLOBALS['wp_query']->posts ?? []) as $listed) {
+                $listedId = is_object($listed) ? (int) ($listed->ID ?? 0) : (int) $listed;
+                $listedThumb = $listedId > 0 ? (int) get_post_thumbnail_id($listedId) : 0;
+                if ($listedThumb <= 0) {
+                    continue;
+                }
+                $src = wp_get_attachment_image_src($listedThumb, 'large');
+                if (is_array($src) && !empty($src[0])) {
+                    $imgUrl  = (string) $src[0];
+                    $width   = (int) ($src[1] ?? 0);
+                    $height  = (int) ($src[2] ?? 0);
+                    $thumbId = $listedThumb;
+                    break;
+                }
+            }
+        }
+
         if (empty($imgUrl) && function_exists('es_option')) {
             $defaultOg = es_option('seo_default_og_image', '');
             if (!empty($defaultOg)) {
@@ -649,6 +668,20 @@ class MetaManager {
 
         if ($imgUrl !== '' && !preg_match('#^https?://#i', $imgUrl)) {
             $imgUrl = function_exists('es_resolve_url') ? es_resolve_url($imgUrl) : home_url('/' . ltrim($imgUrl, '/'));
+        }
+
+        // Theme-bundled image (the hero fallback): read its real size from disk.
+        if (($width <= 0 || $height <= 0) && function_exists('get_template_directory_uri')) {
+            $themeUri = rtrim((string) get_template_directory_uri(), '/') . '/';
+            $bareUrl  = (string) strtok($imgUrl, '?');
+            if (str_starts_with($bareUrl, $themeUri)) {
+                $file = rtrim((string) get_template_directory(), '/') . '/' . substr($bareUrl, strlen($themeUri));
+                $size = is_file($file) ? @getimagesize($file) : false;
+                if (is_array($size)) {
+                    $width  = (int) $size[0];
+                    $height = (int) $size[1];
+                }
+            }
         }
 
         if ($alt === '') {
