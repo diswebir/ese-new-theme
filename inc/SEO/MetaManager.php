@@ -545,6 +545,32 @@ class MetaManager {
             $alt = single_term_title('', false);
         }
 
+        // Shop archive: the shop page's own image, else the newest product photo,
+        // instead of the generic theme hero.
+        if (empty($imgUrl) && function_exists('is_shop') && is_shop()) {
+            $shopThumb = function_exists('wc_get_page_id') ? (int) get_post_thumbnail_id((int) wc_get_page_id('shop')) : 0;
+            if ($shopThumb <= 0) {
+                $latest = get_posts([
+                    'post_type'      => 'product',
+                    'post_status'    => 'publish',
+                    'posts_per_page' => 1,
+                    'fields'         => 'ids',
+                    'meta_key'       => '_thumbnail_id',
+                    'no_found_rows'  => true,
+                ]);
+                $shopThumb = !empty($latest) ? (int) get_post_thumbnail_id((int) $latest[0]) : 0;
+            }
+            if ($shopThumb > 0) {
+                $src = wp_get_attachment_image_src($shopThumb, 'large');
+                if (is_array($src) && !empty($src[0])) {
+                    $imgUrl = (string) $src[0];
+                    $width  = (int) ($src[1] ?? 0);
+                    $height = (int) ($src[2] ?? 0);
+                    $alt    = trim((string) get_post_meta($shopThumb, '_wp_attachment_image_alt', true));
+                }
+            }
+        }
+
         if (empty($imgUrl) && function_exists('es_option')) {
             $defaultOg = es_option('seo_default_og_image', '');
             if (!empty($defaultOg)) {
