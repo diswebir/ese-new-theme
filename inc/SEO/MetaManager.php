@@ -26,6 +26,7 @@ class MetaManager {
      * Register hooks.
      */
     public function registerHooks(): void {
+        add_action('admin_notices', [self::class, 'renderExternalSeoNotice']);
         add_action('wp_head', [$this, 'outputMetaAndOpenGraph'], 2);
         add_action('wp_head', [$this, 'outputRelPrevNext'], 3);
         add_filter('wp_robots', [$this, 'filterRobots'], 10, 1);
@@ -73,6 +74,20 @@ class MetaManager {
             || defined('AIOSEO_VERSION')
             || defined('THE_SEO_FRAMEWORK_VERSION')
             || function_exists('seopress_get_service');
+    }
+
+    /**
+     * Warn admins that an active SEO plugin has switched the theme's own SEO layer off
+     * (meta, Open Graph, schema, robots, sitemap tweaks), so it is never a silent loss.
+     * Hand-written Rank Math / Yoast titles and descriptions are read without the plugin.
+     */
+    public static function renderExternalSeoNotice(): void {
+        if (!self::isExternalSeoActive() || !current_user_can('manage_options')) {
+            return;
+        }
+        echo '<div class="notice notice-warning"><p>'
+            . esc_html__('یک افزونه سئو فعال است؛ سئوی داخلی قالب (متا، Open Graph، اسکیما، robots و نقشه سایت) خاموش شده و همه این‌ها به عهده آن افزونه است. قالب عنوان و توضیحات نوشته‌شده در Rank Math یا Yoast را بدون فعال بودن افزونه هم می‌خواند؛ اگر افزونه را فقط برای این فیلدها فعال کرده‌اید، غیرفعالش کنید.', 'erfansanat')
+            . '</p></div>';
     }
 
     /**
