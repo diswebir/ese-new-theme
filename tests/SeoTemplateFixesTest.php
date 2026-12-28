@@ -211,6 +211,11 @@ if ($hasHelpers) {
     seo_check($S::isInquiryOnlyCart($items) === true, 'catalog mode → every item is inquiry-only');
     update_option('ese_theme_options', []);
     es_option('__CLEAR_CACHE__');
+    $priced = new class { public function is_in_stock(): bool { return true; } };
+    update_post_meta(801, 'true_sale', 'true');
+    update_post_meta(802, 'true_sale', 'false');
+    seo_check($S::isInquiryOnlyCart([['product_id' => 801, 'data' => $priced], ['product_id' => 802, 'data' => $priced]]) === false, 'one sellable item → keeps purchase wording');
+    seo_check($S::isInquiryOnlyCart([['product_id' => 802, 'data' => $priced]]) === true, 'only inquiry items → inquiry wording');
 }
 $modal = (string) file_get_contents($root . '/template-parts/header/cart-modal.php');
 seo_check(str_contains($modal, 'checkoutCtaLabel(') && !str_contains($modal, "esc_html_e('تکمیل خرید و پرداخت'"), 'header cart modal uses the shared label');

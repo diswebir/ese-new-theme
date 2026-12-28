@@ -16,6 +16,6 @@ $wcButtonClass = function_exists('wc_wp_theme_get_element_class_name')
     : '';
 ?>
 <a href="<?php echo esc_url(wc_get_checkout_url()); ?>" class="checkout-button button alt wc-forward<?php echo esc_attr($wcButtonClass ? ' ' . $wcButtonClass : ''); ?> group relative inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-l from-emerald-700 via-emerald-600 to-emerald-700 px-5 py-4 text-sm font-black text-white shadow-md transition-all hover:from-emerald-800 hover:to-emerald-800 cursor-pointer">
-    <span><?php esc_html_e('ثبت اطلاعات و ادامه تسویه‌حساب', 'erfansanat'); ?></span>
+    <span><?php echo esc_html(\ErfanSanat\Theme\WooCommerce\ShopManager::isInquiryOnlyCart() ? __('ثبت درخواست استعلام', 'erfansanat') : __('ثبت اطلاعات و ادامه تسویه‌حساب', 'erfansanat')); ?></span>
     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 transition-transform group-hover:-translate-x-1" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
 </a>
