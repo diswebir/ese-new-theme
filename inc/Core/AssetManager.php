@@ -506,7 +506,10 @@ class AssetManager {
             ? (string) es_opt('hero_video_poster', 'images/hero.webp')
             : '';
 
-        $sig = ($preloadFonts ? '1' : '0') . ($preloadLcp ? '1' : '0') . ($heroShown ? '1' : '0') . ($isFront ? '1' : '0') . '|' . $posterOpt;
+        $singularId = (!$isFront && function_exists('is_singular') && is_singular(['product', 'post', 'projects']))
+            ? (int) get_queried_object_id()
+            : 0;
+        $sig = ($preloadFonts ? '1' : '0') . ($preloadLcp ? '1' : '0') . ($heroShown ? '1' : '0') . ($isFront ? '1' : '0') . '|' . $posterOpt . '|' . $singularId;
         if ($cachedVal !== null && $cachedSig === $sig) {
             return $cachedVal;
         }
@@ -586,6 +589,23 @@ class AssetManager {
                     'url'    => $posterUrl,
                     'srcset' => $posterSrcset,
                     'sizes'  => $posterSizes,
+                ];
+            }
+        }
+
+        // Product / post / project pages: their featured image is the LCP element.
+        if ($preloadLcp && $lcpImage === null && $singularId > 0 && is_singular(['product', 'post', 'projects'])) {
+            $featuredId = (int) get_post_thumbnail_id($singularId);
+            $featured   = $featuredId > 0 && function_exists('wp_get_attachment_image_url')
+                ? (string) wp_get_attachment_image_url($featuredId, 'large')
+                : '';
+            if ($featured !== '') {
+                $srcset = function_exists('wp_get_attachment_image_srcset') ? (string) wp_get_attachment_image_srcset($featuredId, 'large') : '';
+                $sizes  = function_exists('wp_get_attachment_image_sizes') ? (string) wp_get_attachment_image_sizes($featuredId, 'large') : '';
+                $lcpImage = [
+                    'url'    => $featured,
+                    'srcset' => ($srcset !== '' && $sizes !== '') ? $srcset : '',
+                    'sizes'  => ($srcset !== '' && $sizes !== '') ? $sizes : '',
                 ];
             }
         }
