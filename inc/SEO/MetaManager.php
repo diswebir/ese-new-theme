@@ -319,7 +319,15 @@ class MetaManager {
 
             if (!$isTransactional) {
                 $isRecruitmentPage = is_page_template(['page-templates/page-recruitment.php', 'page-templates/recruitment.php']) || is_page('recruitment');
-                if (has_excerpt($postId)) {
+                // Products: the hand-written short description beats the long body text.
+                $productShort = '';
+                if (function_exists('is_product') && is_product() && function_exists('wc_get_product')) {
+                    $wcProduct    = wc_get_product($postId);
+                    $productShort = $wcProduct ? trim((string) $wcProduct->get_short_description()) : '';
+                }
+                if ($productShort !== '') {
+                    $desc = $productShort;
+                } elseif (has_excerpt($postId)) {
                     $desc = get_the_excerpt($postId);
                 } elseif ($isRecruitmentPage && function_exists('es_opt')) {
                     $desc = (string) es_opt('recruit_desc');
@@ -366,7 +374,7 @@ class MetaManager {
             if (empty($desc)) {
                 $termName = single_term_title('', false);
                 $desc = $termName !== ''
-                    ? sprintf('خرید و استعلام قیمت مستقیم %s با استاندارد IP68 و گارانتی ۲۴ ماهه تعویض از کارخانه عرفان صنعت اصفهان.', $termName)
+                    ? sprintf('خرید و استعلام قیمت %s از کارخانه عرفان صنعت اصفهان؛ مشخصات فنی، تصاویر و مشاوره انتخاب.', $termName)
                     : (function_exists('es_opt') ? (string) es_opt('shop_archive_desc') : 'خرید آنلاین انواع ریسه ال‌ای‌دی، پوینت لایت، درختان نوری و کنترلرهای صنعتی با ارسال به سراسر کشور.');
             }
         } elseif (is_tax('city')) {
@@ -440,6 +448,15 @@ class MetaManager {
             $desc = get_the_archive_description();
             if (empty($desc)) {
                 $desc = sprintf('آرشیو %s در وب‌سایت رسمی شرکت دانش‌بنیان عرفان صنعت اصفهان.', wp_strip_all_tags(get_the_archive_title()));
+            }
+        }
+
+        // Singular page with nothing to describe it: name the page so empty pages don't share one description.
+        if (empty($desc) && is_singular()) {
+            $fallbackPost  = get_post((int) get_the_ID());
+            $fallbackTitle = $fallbackPost ? trim(wp_strip_all_tags((string) $fallbackPost->post_title)) : '';
+            if ($fallbackTitle !== '') {
+                $desc = sprintf('%s — %s', $fallbackTitle, get_bloginfo('name') ?: 'عرفان صنعت اصفهان');
             }
         }
 
