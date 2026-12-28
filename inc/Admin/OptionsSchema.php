@@ -2819,7 +2819,7 @@ class OptionsSchema {
                         'fields' => [
                             'shop_archive_title' => ['type' => 'text', 'label' => self::t('تیتر بنر فروشگاه'), 'default' => 'فروشگاه تجهیزات نورپردازی شهری و صنعتی'],
                             'shop_archive_desc'  => ['type' => 'textarea', 'label' => self::t('توضیحات بنر فروشگاه'), 'default' => 'خرید آنلاین انواع ریسه ال‌ای‌دی، پوینت لایت، درختان نوری و کنترلرهای صنعتی با ارسال به سراسر کشور.'],
-                            'btn_buy_text'       => ['type' => 'text', 'label' => self::t('متن دکمه خرید آنلاین'), 'default' => 'افزودن به سبد خرید و پیش‌فاکتور', 'width' => 'half'],
+                            'btn_buy_text'       => ['type' => 'text', 'label' => self::t('متن دکمه خرید آنلاین'), 'default' => 'افزودن به سبد خرید', 'width' => 'half'],
                             'btn_inquiry_text'   => ['type' => 'text', 'label' => self::t('متن دکمه استعلام قیمت و پیش‌فاکتور'), 'default' => 'استعلام قیمت و مشاوره رسمی', 'width' => 'half'],
                             'badge_ip68_text'    => ['type' => 'text', 'label' => self::t('متن برچسب استاندارد ضدآب'), 'default' => 'استاندارد عایق IP68', 'width' => 'half'],
                             'badge_warranty_text'=> ['type' => 'text', 'label' => self::t('متن برچسب گارانتی'), 'default' => '۲۴ ماه گارانتی تعویض', 'width' => 'half'],

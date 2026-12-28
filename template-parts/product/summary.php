@@ -192,7 +192,7 @@ $cartUrl             = function_exists('wc_get_cart_url') ? wc_get_cart_url() : 
                         <span class="ese-pdp-cta-badge">
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></svg>
                         </span>
-                        <span><?php echo esc_html(function_exists('es_opt') ? (es_opt('spd_btn', '') ?: es_opt('btn_buy_text', 'افزودن به سبد خرید و پیش‌فاکتور')) : 'افزودن به سبد خرید و پیش‌فاکتور'); ?></span>
+                        <span><?php echo esc_html(function_exists('es_buy_button_text') ? es_buy_button_text() : 'افزودن به سبد خرید'); ?></span>
                         <svg class="ese-pdp-cta-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
                     </button>
 

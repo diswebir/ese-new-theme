@@ -1201,6 +1201,20 @@ if (!function_exists('es_resolve_url')) {
     }
 }
 
+if (!function_exists('es_buy_button_text')) {
+    /**
+     * Label of the online add-to-cart button. One meaning only: it adds to the cart.
+     * The old default (which mixed cart and pro-forma) is upgraded even when it was saved.
+     */
+    function es_buy_button_text(): string {
+        $label = function_exists('es_opt') ? trim((string) (es_opt('spd_btn', '') ?: es_opt('btn_buy_text', ''))) : '';
+        if ($label === '' || $label === 'افزودن به سبد خرید و ' . 'پیش‌فاکتور') {
+            $label = 'افزودن به سبد خرید';
+        }
+        return $label;
+    }
+}
+
 if (!function_exists('es_repair_doubled_host_urls')) {
     /**
      * Repair URLs saved with a domain glued after another one

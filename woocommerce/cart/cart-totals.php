@@ -96,10 +96,17 @@ $hasCalcShipping = (WC()->customer && method_exists(WC()->customer, 'has_calcula
 
         <?php do_action('woocommerce_cart_totals_before_order_total'); ?>
 
+        <?php if (\ErfanSanat\Theme\WooCommerce\ShopManager::isInquiryOnlyCart()) : ?>
+        <tr class="order-total">
+            <th><?php esc_html_e('مبلغ نهایی:', 'erfansanat'); ?></th>
+            <td data-title="<?php esc_attr_e('مبلغ نهایی', 'erfansanat'); ?>"><?php esc_html_e('پس از استعلام اعلام می‌شود', 'erfansanat'); ?></td>
+        </tr>
+        <?php else : ?>
         <tr class="order-total">
             <th><?php esc_html_e('مبلغ قابل پرداخت:', 'erfansanat'); ?></th>
             <td data-title="<?php esc_attr_e('مبلغ قابل پرداخت', 'erfansanat'); ?>"><?php wc_cart_totals_order_total_html(); ?></td>
         </tr>
+        <?php endif; ?>
 
         <?php do_action('woocommerce_cart_totals_after_order_total'); ?>
 

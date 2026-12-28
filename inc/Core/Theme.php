@@ -431,9 +431,7 @@ class Theme {
      * @return string
      */
     public function filterSingleAddToCartText(): string {
-        return function_exists('es_opt')
-            ? (es_opt('spd_btn', '') ?: es_opt('btn_buy_text', 'افزودن به سبد خرید و پیش‌فاکتور'))
-            : 'افزودن به سبد خرید و پیش‌فاکتور';
+        return function_exists('es_buy_button_text') ? es_buy_button_text() : 'افزودن به سبد خرید';
     }
 
     /**
@@ -684,7 +682,7 @@ class Theme {
             'Note:' => 'یادداشت:',
             'Order again' => 'سفارش مجدد',
             'Reset password' => 'بازنشانی کلمه عبور',
-            'Add to cart' => 'افزودن به سبد خرید و پیش‌فاکتور',
+            'Add to cart' => 'افزودن به سبد خرید',
             'Clear' => 'پاک کردن گزینه‌ها',
             'Choose an option' => 'انتخاب گزینه...',
             'A password reset email has been sent.' => 'لینک بازنشانی کلمه عبور به ایمیل شما ارسال گردید.',
