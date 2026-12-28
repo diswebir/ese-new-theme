@@ -3728,3 +3728,310 @@
     color: #047857;
     opacity: 0.8;
 }
+
+/* ==========================================================================
+   Reset, Update & Server panel (panel-reset-maintenance) — 2026-12-28
+   Scoped to this subpanel only: .es-tool-card / .es-sys-info-* are shared
+   with the other More Settings subpanels and must not change there.
+   ========================================================================== */
+.es-maintenance {
+    --esm-ink: #0f172a;
+    --esm-muted: #64748b;
+    --esm-line: #e2e8f0;
+    --esm-surface: #f8fafc;
+    --esm-brand: #047857;
+    --esm-brand-ink: #065f46;
+    --esm-brand-soft: #ecfdf5;
+    --esm-danger: #dc2626;
+    --esm-danger-ink: #991b1b;
+    --esm-danger-soft: #fef2f2;
+    border-radius: 20px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -16px rgba(15, 23, 42, 0.14);
+}
+
+/* Header: title/desc on the leading edge, live version summary trailing */
+.es-maintenance__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 24px;
+    background: linear-gradient(180deg, #fbfdfc 0%, var(--esm-surface) 100%);
+    padding: 20px 24px;
+}
+.es-maintenance__heading { min-width: 0; }
+.es-maintenance .es-panel__title { font-size: 16px; letter-spacing: -0.01em; }
+.es-maintenance .es-panel__desc { max-width: 62ch; line-height: 1.75; }
+.es-maintenance__summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.es-maintenance__summary li {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 7px;
+    padding: 7px 12px;
+    background: #ffffff;
+    border: 1px solid var(--esm-line);
+    border-radius: 999px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    font-size: 12px;
+    line-height: 1;
+}
+.es-maintenance__summary span { color: var(--esm-muted); font-weight: 600; }
+.es-maintenance__summary strong {
+    color: var(--esm-ink);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    unicode-bidi: plaintext;
+}
+
+/* Body: one column — updater full width, then reset + system side by side */
+.es-maintenance .es-panel__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding: 24px;
+    background: #ffffff;
+}
+.es-maintenance .es-tools-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 0;
+}
+.es-maintenance .es-tool-card {
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 28px -18px rgba(15, 23, 42, 0.18);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.es-maintenance .es-tool-card:hover {
+    transform: none;
+    border-color: #cbd5e1;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 14px 32px -18px rgba(15, 23, 42, 0.22);
+}
+.es-maintenance .es-tool-card__header { align-items: flex-start; margin-bottom: 16px; }
+.es-maintenance .es-tool-card__icon { width: 46px; height: 46px; border-radius: 13px; }
+.es-maintenance .es-tool-card__title { font-size: 15.5px !important; line-height: 1.45 !important; }
+.es-maintenance .es-tool-card__badge { margin-top: 5px; padding: 3px 10px; line-height: 1.5; }
+
+/* Updater meta: four stat tiles instead of four full-width rows */
+.es-maintenance .es-updater-meta-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 4px;
+}
+.es-maintenance .es-updater-meta-grid .es-sys-info-item {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 5px;
+    padding: 14px 16px;
+    border-radius: 13px;
+    background: var(--esm-surface);
+}
+.es-maintenance .es-updater-meta-grid .es-sys-info-item__label { font-size: 11.5px; font-weight: 600; }
+.es-maintenance .es-updater-meta-grid .es-sys-info-item__val {
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+.es-maintenance .es-updater-meta-grid code {
+    font-size: 12.5px;
+    background: transparent;
+    padding: 0;
+}
+
+/* Release notes + alert */
+.es-maintenance .es-updater-notes {
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-radius: 13px;
+    background: var(--esm-brand-soft);
+    border-color: #d1fae5;
+}
+.es-maintenance .es-updater-notes__body { overscroll-behavior: contain; }
+.es-maintenance .es-updater-alert { border-radius: 11px; padding: 11px 14px; line-height: 1.7; }
+
+/* Actions: one primary, sized to content — not three full-width bars */
+.es-maintenance .es-updater-actions { gap: 10px; margin-top: 18px; }
+.es-maintenance .es-updater-actions .es-tool-btn {
+    width: auto !important;
+    height: 42px !important;
+    line-height: 1 !important;
+    padding: 0 18px !important;
+    border-radius: 11px !important;
+    white-space: normal !important;
+    text-align: center;
+}
+.es-maintenance .es-updater-wp-link {
+    display: inline-flex;
+    align-items: center;
+    height: 42px;
+    padding: 0 16px;
+    border-radius: 11px;
+    font-weight: 700;
+    color: #334155;
+    border-color: #cbd5e1;
+    background: #ffffff;
+    box-shadow: none;
+}
+.es-maintenance .es-updater-wp-link:hover { color: var(--esm-brand-ink); border-color: #a7f3d0; background: #f7fefb; }
+
+/* Token box: an inset sub-surface with controls matching the rest */
+.es-maintenance .es-updater-token-box {
+    margin-top: 20px;
+    padding: 16px;
+    border: 1px solid var(--esm-line);
+    border-radius: 14px;
+    background: var(--esm-surface);
+}
+.es-maintenance .es-updater-token-box__head strong { font-size: 13px; color: var(--esm-ink); }
+.es-maintenance .es-updater-token-box__desc { max-width: 78ch; }
+.es-maintenance .es-updater-token-box__controls { gap: 10px; }
+.es-maintenance .es-updater-token-box__controls input[type="password"] {
+    flex: 1 1 260px;
+    min-width: 0;
+    max-width: 420px;
+    height: 42px;
+    padding: 0 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 11px;
+    background: #ffffff;
+    direction: ltr;
+    text-align: left;
+    font-size: 13px;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.es-maintenance .es-updater-token-box__controls input[type="password"]:focus {
+    border-color: var(--esm-brand);
+    box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.16);
+    outline: none;
+}
+.es-maintenance .es-token-save {
+    height: 42px;
+    padding: 0 18px;
+    border-radius: 11px;
+    border: 1px solid var(--esm-brand);
+    background: var(--esm-brand);
+    font-weight: 800;
+    box-shadow: 0 4px 12px rgba(4, 120, 87, 0.18);
+}
+.es-maintenance .es-token-save:hover { background: var(--esm-brand-ink); border-color: var(--esm-brand-ink); }
+.es-maintenance .es-token-delete {
+    height: 42px;
+    padding: 0 12px;
+    border: 0;
+    background: transparent;
+    color: var(--esm-danger);
+    font-weight: 700;
+    box-shadow: none;
+}
+.es-maintenance .es-token-delete:hover { color: var(--esm-danger-ink); background: var(--esm-danger-soft); }
+
+/* Danger zone: reads as a warning surface, not just another card */
+.es-maintenance .es-tool-card--danger {
+    background: linear-gradient(180deg, #fffafa 0%, #ffffff 55%);
+    border-color: #fecaca;
+}
+.es-maintenance .es-tool-card--danger:hover { border-color: #fca5a5; }
+.es-maintenance__warn {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-inline-start: 3px solid #f59e0b;
+    border-radius: 11px;
+    color: #92400e;
+}
+.es-maintenance__warn .dashicons { color: #d97706; }
+
+/* System info: two-column definition grid, dividers instead of six boxes */
+.es-maintenance__sysgrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 22px;
+    margin-top: 2px;
+}
+.es-maintenance__sysgrid .es-sys-info-item {
+    padding: 11px 2px;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid #eef2f6;
+    border-radius: 0;
+    gap: 12px;
+}
+.es-maintenance__sysgrid .es-sys-info-item__label { font-size: 12.5px; font-weight: 600; }
+.es-maintenance__sysgrid .es-sys-info-item__val {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+/* Keyboard focus + touch + reduced motion */
+.es-maintenance a:focus-visible,
+.es-maintenance button:focus-visible {
+    outline: 2px solid var(--esm-brand);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+.es-maintenance .es-tool-btn:active,
+.es-maintenance .es-token-save:active { transform: translateY(1px); }
+@media (hover: none) {
+    .es-maintenance .es-tool-btn:hover,
+    .es-maintenance .es-tool-card:hover { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .es-maintenance .es-tool-card,
+    .es-maintenance .es-tool-btn { transition: none; }
+}
+
+/* Narrow screens: stack in reading order, actions full width */
+@media (max-width: 1100px) {
+    .es-maintenance .es-updater-meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+    .es-maintenance .es-tools-grid { grid-template-columns: minmax(0, 1fr); }
+    .es-maintenance .es-panel__body { padding: 16px; gap: 16px; }
+    .es-maintenance__header { padding: 16px; }
+    .es-maintenance .es-tool-card { padding: 18px; }
+}
+@media (max-width: 560px) {
+    .es-maintenance .es-updater-meta-grid,
+    .es-maintenance__sysgrid { grid-template-columns: minmax(0, 1fr); }
+    .es-maintenance .es-updater-actions .es-tool-btn,
+    .es-maintenance .es-updater-wp-link,
+    .es-maintenance .es-token-save { width: 100% !important; justify-content: center; }
+    .es-maintenance .es-updater-token-box__controls input[type="password"] { max-width: none; }
+}
+
+/* Screenshot review fixes: no space-between stretch inside cards,
+   system values stacked under their labels so nothing wraps mid-phrase. */
+.es-maintenance .es-tool-card { justify-content: flex-start; }
+.es-maintenance__sysgrid .es-sys-info-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding: 12px 2px;
+}
+.es-maintenance__sysgrid .es-sys-info-item__label { font-size: 11.5px; }
+.es-maintenance__sysgrid .es-sys-info-item__val { font-size: 14.5px; text-align: start; }
+.es-maintenance .es-updater-wp-link { text-decoration: none; }
+.es-maintenance__heading { flex: 1 1 420px; }
+
+@media (max-width: 560px) {
+    .es-maintenance .es-updater-meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .es-maintenance .es-tool-btn {
+        white-space: normal !important;
+        height: auto !important;
+        min-height: 44px;
+        line-height: 1.6 !important;
+        padding-top: 10px !important;
+        padding-bottom: 10px !important;
+    }
+}
+@media (max-width: 400px) {
+    .es-maintenance .es-updater-meta-grid { grid-template-columns: minmax(0, 1fr); }
+}

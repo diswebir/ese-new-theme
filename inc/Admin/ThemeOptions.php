@@ -3344,10 +3344,18 @@ class ThemeOptions {
         </div>
 
         <!-- Subpanel 2: Reset & Maintenance -->
-        <div id="panel-more_settings-panel-reset-maintenance" role="tabpanel" class="es-panel es-subpanel <?php echo $activeSubpanel === 'panel-reset-maintenance' ? 'is-active' : 'is-hidden'; ?>" data-subpanel-id="panel-reset-maintenance">
-            <div class="es-panel__header">
-                <h3 class="es-panel__title"><?php esc_html_e('بازنشانی تنظیمات، به‌روزرسانی و نگهداری سیستم', 'erfansanat'); ?></h3>
-                <p class="es-panel__desc"><?php esc_html_e('بررسی و نصب خودکار نسخه‌های جدید قالب از GitHub Releases، بازگردانی تنظیمات به پیش‌فرض کارخانه و مشخصات فنی سرور.', 'erfansanat'); ?></p>
+        <?php $liveThemeVer = function_exists('es_theme_version') ? es_theme_version() : (defined('ERFAN_SANAT_VERSION') ? ERFAN_SANAT_VERSION : ''); ?>
+        <div id="panel-more_settings-panel-reset-maintenance" role="tabpanel" class="es-panel es-subpanel es-maintenance <?php echo $activeSubpanel === 'panel-reset-maintenance' ? 'is-active' : 'is-hidden'; ?>" data-subpanel-id="panel-reset-maintenance">
+            <div class="es-panel__header es-maintenance__header">
+                <div class="es-maintenance__heading">
+                    <h3 class="es-panel__title"><?php esc_html_e('بازنشانی تنظیمات، به‌روزرسانی و نگهداری سیستم', 'erfansanat'); ?></h3>
+                    <p class="es-panel__desc"><?php esc_html_e('بررسی و نصب خودکار نسخه‌های جدید قالب از GitHub Releases، بازگردانی تنظیمات به پیش‌فرض کارخانه و مشخصات فنی سرور.', 'erfansanat'); ?></p>
+                </div>
+                <ul class="es-maintenance__summary" aria-label="<?php esc_attr_e('خلاصه وضعیت سیستم', 'erfansanat'); ?>">
+                    <li><span><?php esc_html_e('قالب', 'erfansanat'); ?></span><strong><?php echo esc_html('v' . $liveThemeVer); ?></strong></li>
+                    <li><span><?php esc_html_e('وردپرس', 'erfansanat'); ?></span><strong><?php echo esc_html($wpVersion); ?></strong></li>
+                    <li><span><?php esc_html_e('PHP', 'erfansanat'); ?></span><strong><?php echo esc_html($phpVersion); ?></strong></li>
+                </ul>
             </div>
             <div class="es-panel__body">
                 <?php $this->renderThemeUpdaterCard(); ?>
@@ -3365,10 +3373,13 @@ class ThemeOptions {
                         </div>
                         <p class="es-tool-card__desc">
                             <?php
-                            $liveThemeVer = function_exists('es_theme_version') ? es_theme_version() : (defined('ERFAN_SANAT_VERSION') ? ERFAN_SANAT_VERSION : '');
                             echo esc_html(sprintf(__('تمامی مقادیر، رنگ‌ها، سکشن‌ها و کدهای سفارشی این پیشخوان به تنظیمات اولیه و استاندارد نسخه %s قالب عرفان صنعت بازگردانده می‌شوند. این عملیات برگشت‌پذیر نیست.', 'erfansanat'), $liveThemeVer));
                             ?>
                         </p>
+                        <div class="es-tool-card__note es-maintenance__warn">
+                            <span class="dashicons dashicons-warning" aria-hidden="true"></span>
+                            <span><?php esc_html_e('پیش از بازنشانی، از زیرتب «پشتیبان‌گیری و انتقال» یک فایل JSON از تنظیمات فعلی بگیرید تا در صورت نیاز بتوانید آن را برگردانید.', 'erfansanat'); ?></span>
+                        </div>
                         <div class="es-tool-card__action">
                             <button type="button" class="button es-tool-btn es-tool-btn--danger es-btn-reset-trigger">
                                 <span class="dashicons dashicons-trash" aria-hidden="true"></span>
@@ -3388,7 +3399,7 @@ class ThemeOptions {
                                 <span class="es-tool-card__badge es-tool-card__badge--slate"><?php echo esc_html('ESE Core v' . $liveThemeVer); ?></span>
                             </div>
                         </div>
-                        <div class="es-sys-info-list">
+                        <div class="es-sys-info-list es-maintenance__sysgrid">
                             <div class="es-sys-info-item">
                                 <span class="es-sys-info-item__label"><?php esc_html_e('نسخه قالب:', 'erfansanat'); ?></span>
                                 <span class="es-sys-info-item__val"><?php echo esc_html(sprintf(__('نسخه %s (ESE Core)', 'erfansanat'), $liveThemeVer)); ?></span>
@@ -3902,17 +3913,17 @@ class ThemeOptions {
                 ? __('نیازمند بررسی اتصال / توکن', 'erfansanat')
                 : __('قالب به‌روز است', 'erfansanat'));
 
-        $iconVariant = $hasUpdate ? 'emerald' : ($hasError ? 'danger' : 'blue');
+        $iconVariant = $hasError ? 'danger' : 'emerald';
         $iconClass   = $hasUpdate ? 'update' : ($hasError ? 'warning' : 'yes-alt');
         ?>
-        <div id="es-theme-updater" class="es-tool-card es-updater-card <?php echo $hasUpdate ? 'es-updater-card--available' : ($hasError ? 'es-updater-card--error' : 'es-updater-card--uptodate'); ?>" style="margin-bottom: 20px;">
+        <div id="es-theme-updater" class="es-tool-card es-updater-card <?php echo $hasUpdate ? 'es-updater-card--available' : ($hasError ? 'es-updater-card--error' : 'es-updater-card--uptodate'); ?>">
             <div class="es-tool-card__header">
                 <div id="es-updater-icon" class="es-tool-card__icon es-tool-card__icon--<?php echo esc_attr($iconVariant); ?>">
                     <span class="dashicons dashicons-<?php echo esc_attr($iconClass); ?>"></span>
                 </div>
                 <div>
                     <h4 class="es-tool-card__title"><?php esc_html_e('به‌روزرسانی خودکار قالب (GitHub Releases)', 'erfansanat'); ?></h4>
-                    <span id="es-updater-badge" class="es-tool-card__badge <?php echo $hasError ? 'es-tool-card__badge--danger' : ($hasUpdate ? '' : 'es-tool-card__badge--blue'); ?>">
+                    <span id="es-updater-badge" class="es-tool-card__badge <?php echo $hasError ? 'es-tool-card__badge--danger' : ''; ?>">
                         <?php echo esc_html($badgeText); ?>
                     </span>
                 </div>
@@ -3977,7 +3988,7 @@ class ThemeOptions {
                     <span><?php esc_html_e('بررسی هم‌اکنون نسخه جدید', 'erfansanat'); ?></span>
                 </button>
 
-                <a href="<?php echo esc_url(admin_url('update-core.php')); ?>" class="button button-secondary">
+                <a href="<?php echo esc_url(admin_url('update-core.php')); ?>" class="button button-secondary es-updater-wp-link">
                     <?php esc_html_e('صفحه به‌روزرسانی‌های وردپرس', 'erfansanat'); ?>
                 </a>
             </div>
@@ -4013,10 +4024,10 @@ class ThemeOptions {
                             autocomplete="new-password"
                             placeholder="<?php echo esc_attr(!empty($upd['has_token']) ? (string) $upd['masked_token'] : 'github_pat_...'); ?>"
                         />
-                        <button type="button" id="es-btn-save-github-token" class="button button-primary">
+                        <button type="button" id="es-btn-save-github-token" class="button button-primary es-token-save">
                             <?php esc_html_e('ذخیره توکن و بررسی اتصال', 'erfansanat'); ?>
                         </button>
-                        <button type="button" id="es-btn-delete-github-token" class="button link-delete <?php echo !empty($upd['has_token']) ? '' : 'is-hidden'; ?>" style="color: #dc2626;">
+                        <button type="button" id="es-btn-delete-github-token" class="button link-delete es-token-delete <?php echo !empty($upd['has_token']) ? '' : 'is-hidden'; ?>">
                             <?php esc_html_e('حذف توکن', 'erfansanat'); ?>
                         </button>
                     </div>

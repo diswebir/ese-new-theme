@@ -1800,7 +1800,7 @@
                 .toggleClass('es-updater-card--uptodate', !hasUpdate && !hasErr);
 
             $icon.removeClass('es-tool-card__icon--emerald es-tool-card__icon--danger es-tool-card__icon--blue')
-                .addClass(hasUpdate ? 'es-tool-card__icon--emerald' : (hasErr ? 'es-tool-card__icon--danger' : 'es-tool-card__icon--blue'));
+                .addClass(hasErr ? 'es-tool-card__icon--danger' : 'es-tool-card__icon--emerald');
             $icon.find('.dashicons')
                 .removeClass('dashicons-update dashicons-warning dashicons-yes-alt')
                 .addClass(hasUpdate ? 'dashicons-update' : (hasErr ? 'dashicons-warning' : 'dashicons-yes-alt'));
@@ -1811,7 +1811,7 @@
             } else if (hasErr) {
                 $badge.addClass('es-tool-card__badge--danger').text('نیازمند بررسی اتصال / توکن');
             } else {
-                $badge.addClass('es-tool-card__badge--blue').text('قالب به‌روز است');
+                $badge.text('قالب به‌روز است');
             }
 
             if (summary.current_version) {
