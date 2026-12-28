@@ -120,7 +120,7 @@ class MetaManager {
      */
     public static function isNoindexRequest(): bool {
         static $memo = [];
-        $isTargetTax = function_exists('is_tax') && is_tax(['city', 'project_type', 'product_cat']);
+        $isTargetTax = function_exists('is_tax') && is_tax(['city', 'project_type', 'product_cat', 'product_brand']);
         $termSig     = '';
         if ($isTargetTax && function_exists('get_queried_object')) {
             $qObj = get_queried_object();
