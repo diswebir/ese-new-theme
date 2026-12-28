@@ -71,8 +71,13 @@ w2_check($hasAr, 'AttachmentRedirects class exists');
 w2_check(str_contains(w2_src('inc/Core/Theme.php'), 'AttachmentRedirects::init()'), 'booted in Theme.php');
 if ($hasAr) {
     $A = \ErfanSanat\Theme\SEO\AttachmentRedirects::class;
-    $withParent = new WP_Post(); $withParent->ID = 10; $withParent->post_parent = 5;
-    $orphan     = new WP_Post(); $orphan->ID = 11; $orphan->post_parent = 0;
+    $mk = static function (int $id, int $parent): WP_Post {
+        $p = new class extends WP_Post { public int $post_parent = 0; };
+        $p->ID = $id; $p->post_parent = $parent;
+        return $p;
+    };
+    $withParent = $mk(10, 5);
+    $orphan     = $mk(11, 0);
     w2_check($A::targetFor($withParent) === get_permalink(5), 'attachment with parent → parent permalink');
     w2_check($A::targetFor($orphan) === (string) wp_get_attachment_url(11), 'orphan attachment → file URL');
     w2_check(str_contains(w2_src('inc/SEO/AttachmentRedirects.php'), 'wp_safe_redirect(') && str_contains(w2_src('inc/SEO/AttachmentRedirects.php'), ', 301'), 'uses a 301');
