@@ -143,9 +143,7 @@ if (empty($excerpt)) {
     $excerpt = get_post_meta($productId, 'about-productt', true) ?: (function_exists('get_the_excerpt') ? get_the_excerpt($productId) : '');
 }
 $excerpt = trim(preg_replace('/\s+/', ' ', (function_exists('wp_strip_all_tags') ? wp_strip_all_tags($excerpt) : strip_tags($excerpt))));
-if (empty($excerpt)) {
-    $excerpt = __('تولید کارخانه دانش‌بنیان عرفان صنعت با استاندارد صنعتی، آب‌بندی التراسونیک و گارانتی تعویض ۲۴ ماهه.', 'erfansanat');
-}
+// No generic fallback sentence: identical text on every card is duplicate content (W4-3).
 
 // Search text for client-side filter
 $searchText = trim($title . ' ' . $excerpt . ' ' . implode(' ', $catNames) . ' ' . $sku . ' ' . $cleanIp . ' ' . $cleanVoltage);
@@ -341,7 +339,7 @@ if ($hidePrices) {
                         <?php endif; ?>
                     </div>
                     <<?php echo $prodHeadingTag; ?> class="ese-card--1__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></<?php echo $prodHeadingTag; ?>>
-                    <?php if ($cardShowExcerpt) : ?>
+                    <?php if ($cardShowExcerpt && $excerpt !== '') : ?>
                         <p class="ese-card--1__desc ese-card__line-clamp-2"><?php echo esc_html($excerpt); ?></p>
                     <?php endif; ?>
                     <div class="ese-card--1__foot">
@@ -445,7 +443,7 @@ if ($hidePrices) {
                     </span>
                 </div>
 
-                <?php if ($cardShowExcerpt) : ?>
+                <?php if ($cardShowExcerpt && $excerpt !== '') : ?>
                     <p class="line-clamp-2 text-[12.5px] leading-6 text-slate-600">
                         <?php echo esc_html($excerpt); ?>
                     </p>

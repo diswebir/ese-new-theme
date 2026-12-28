@@ -168,8 +168,10 @@ while (have_posts()) :
     if ($heroLeadText === '') {
         $heroLeadText = trim((string) $subtitle);
     }
+    $heroUsesShortDesc = false;
     if ($heroLeadText === '' && $product && $product->get_short_description()) {
-        $heroLeadText = wp_trim_words(wp_strip_all_tags($product->get_short_description()), 24, '...');
+        $heroLeadText      = wp_trim_words(wp_strip_all_tags($product->get_short_description()), 24, '...');
+        $heroUsesShortDesc = true;
     }
     $productSku = $product ? trim((string) $product->get_sku()) : '';
     $isInStock  = $product ? $product->is_in_stock() : true;
@@ -374,7 +376,7 @@ while (have_posts()) :
                                 $content = get_the_content();
                                 if (!empty(trim($content))) {
                                     the_content();
-                                } elseif ($product && trim(wp_strip_all_tags((string) $product->get_short_description())) !== '') {
+                                } elseif (!$heroUsesShortDesc && $product && trim(wp_strip_all_tags((string) $product->get_short_description())) !== '') {
                                     echo '<p>' . esc_html(wp_strip_all_tags((string) $product->get_short_description())) . '</p>';
                                 }
                                 ?>

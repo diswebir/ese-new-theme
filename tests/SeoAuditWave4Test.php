@@ -108,7 +108,7 @@ $sp = w4_src('woocommerce/single-product.php');
 w4_check(str_contains($sp, '$heroUsesShortDesc') && (bool) preg_match('/elseif \(!\$heroUsesShortDesc && \$product/', $sp), 'body repeats the short description only when the hero did not');
 $card = w4_src('template-parts/cards/card-product.php');
 w4_check(!str_contains($card, 'آب‌بندی التراسونیک و گارانتی تعویض ۲۴ ماهه'), 'generic card sentence removed');
-w4_check((bool) preg_match('/if \(\$excerpt !== \'\'\) : \?>\s*<p class="ese-card--1__desc/', $card), 'card hides an empty excerpt');
+w4_check((bool) preg_match('/if \(\$cardShowExcerpt && \$excerpt !== \'\'\) : \?>\s*<p class="ese-card--1__desc/', $card), 'card hides an empty excerpt');
 
 echo "\nResult: {$passed} passed, {$failed} failed\n";
 exit($failed > 0 ? 1 : 0);
