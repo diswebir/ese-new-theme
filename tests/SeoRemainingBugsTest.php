@@ -176,7 +176,7 @@ sr_assert(
     && str_contains($archProj, 'data-es-marquee-source="true"')
     && str_contains($archProj, 'data-es-mirror-target=')
     && str_contains($archProd, 'data-es-marquee-source="true"')
-    && str_contains($archProd, 'data-es-mirror-target="shop-cats"')
+    && substr_count($archProd, 'data-archive-filters="true"') === 1
     && !str_contains($archProd, 'Quick Categories Cards'),
     '#51 Header menu, archive filters, marquee ribbons, and WC quick categories eliminate duplicate links'
 );

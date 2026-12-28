@@ -455,3 +455,44 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 });
+
+/*
+ * One copy of the shop filters in the HTML (SEO W4-2): the mobile drawer borrows the
+ * sidebar's filter panel while it is open and hands it back when it closes.
+ */
+(function () {
+    function initFilterPanelMove() {
+        var panel = document.querySelector('[data-archive-filters="true"]');
+        var drawer = document.querySelector('[data-archive-drawer="true"]');
+        var slot = drawer ? drawer.querySelector('[data-archive-drawer-body="true"]') : null;
+        if (!panel || !drawer || !slot || panel.getAttribute('data-move-ready') === 'true') return;
+        panel.setAttribute('data-move-ready', 'true');
+
+        var home = document.createComment('archive-filters-home');
+        panel.parentNode.insertBefore(home, panel);
+
+        function moveIn() {
+            if (panel.parentNode !== slot) slot.appendChild(panel);
+        }
+        function moveBack() {
+            if (home.parentNode && panel.parentNode !== home.parentNode) {
+                home.parentNode.insertBefore(panel, home.nextSibling);
+            }
+        }
+
+        document.addEventListener('click', function (e) {
+            var opener = e.target && e.target.closest ? e.target.closest('[data-archive-drawer-open="true"]') : null;
+            if (opener) moveIn();
+        }, true);
+
+        new MutationObserver(function () {
+            if (drawer.classList.contains('hidden')) moveBack();
+        }).observe(drawer, { attributes: true, attributeFilter: ['class'] });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initFilterPanelMove);
+    } else {
+        initFilterPanelMove();
+    }
+})();

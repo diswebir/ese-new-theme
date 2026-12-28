@@ -740,9 +740,8 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
 
         <div class="grid items-start gap-8 lg:grid-cols-12">
 
-            <?php if ($shopSidebarMode !== 'hidden') : ?>
-            <!-- Sidebar Filters (Desktop) -->
-            <aside aria-label="فیلتر و دسته‌بندی محصولات" class="hidden lg:col-span-4 lg:block xl:col-span-3 <?php echo esc_attr($sidebarOrderClass); ?>">
+            <!-- Sidebar Filters: always in the HTML once; in "hidden" sidebar mode it stays off-screen and only the mobile drawer borrows its panel. -->
+            <aside aria-label="فیلتر و دسته‌بندی محصولات" class="<?php echo esc_attr($shopSidebarMode === 'hidden' ? 'hidden' : 'hidden lg:col-span-4 lg:block xl:col-span-3 ' . $sidebarOrderClass); ?>">
                 <div class="sticky top-28 space-y-5 rounded-[1.75rem] border border-slate-200/90 bg-white p-5 shadow-[0_18px_45px_-28px_rgba(15,23,42,0.10)]">
                     
                     <!-- Sidebar Header -->
@@ -766,6 +765,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                         </button>
                     </div>
 
+                    <div data-archive-filters="true" class="space-y-5">
                     <!-- Search Input -->
                     <div>
                         <label for="product-sidebar-search" class="mb-2 block text-[12px] font-extrabold text-slate-700">جستجو در نام یا کد محصول</label>
@@ -869,6 +869,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                             <?php endif; ?>
                         </div>
                     <?php endif; ?>
+                    </div>
 
                     <!-- Factory Guarantee Callout Box -->
                     <div class="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4">
@@ -894,7 +895,6 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                     </div>
                 </div>
             </aside>
-            <?php endif; ?>
 
             <!-- Main Product Grid & Content -->
             <div class="<?php echo esc_attr($mainColClass); ?>">
@@ -1336,92 +1336,8 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                     </div>
                 </div>
 
-                <!-- Drawer Body -->
-                <div class="flex-1 space-y-5 overflow-y-auto p-5">
-                    <!-- Search -->
-                    <div>
-                        <label for="product-modal-search" class="mb-2 block text-[12px] font-extrabold text-slate-700">جستجو در نام یا کد محصول</label>
-                        <div class="relative">
-                            <svg class="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                            <input type="search" id="product-modal-search" data-product-search="true" placeholder="نام محصول، کد GS1 یا ویژگی..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pr-10 pl-3.5 text-[13px] font-medium text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none" />
-                        </div>
-                    </div>
-
-                    <!-- Purchase Mode -->
-                    <div>
-                        <span class="mb-2 block text-[12px] font-extrabold text-slate-700">وضعیت سفارش کالا</span>
-                        <div class="grid grid-cols-3 gap-1.5 rounded-xl bg-slate-100 p-1 border border-slate-200/60">
-                            <button type="button" data-product-purchase-mode="all" class="es-segmented-pill is-active rounded-lg py-2 text-[11.5px] font-extrabold transition-all duration-200 ease-out cursor-pointer bg-emerald-700 text-white shadow-xs">همه</button>
-                            <button type="button" data-product-purchase-mode="online" class="es-segmented-pill rounded-lg py-2 text-[11.5px] font-extrabold transition-all duration-200 ease-out cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-white/60">خرید آنلاین</button>
-                            <button type="button" data-product-purchase-mode="inquiry" class="es-segmented-pill rounded-lg py-2 text-[11.5px] font-extrabold transition-all duration-200 ease-out cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-white/60">استعلامی</button>
-                        </div>
-                    </div>
-
-                    <?php if (!$hidePriceControls) : ?>
-                    <!-- Price Slider -->
-                    <div>
-                        <div class="mb-2 flex items-center justify-between text-[12px] font-extrabold text-slate-700">
-                            <label for="es-shop-mobile-price-range">سقف بودجه</label>
-                            <span data-product-price-label="true" class="text-[11.5px] font-bold text-emerald-700">همه قیمت‌ها</span>
-                        </div>
-                        <input id="es-shop-mobile-price-range" type="range" dir="ltr" min="<?php echo (int) $sliderMinPrice; ?>" max="<?php echo (int) $sliderMaxPrice; ?>" step="<?php echo (int) $sliderStepPrice; ?>" value="<?php echo (int) $sliderMaxPrice; ?>" data-product-price-range="true" aria-label="سقف بودجه" class="h-2 w-full cursor-pointer appearance-none rounded-lg bg-emerald-100 accent-emerald-700" />
-                        <div dir="ltr" class="mt-1 flex justify-between text-[10.5px] font-semibold text-slate-400">
-                            <span>۵۰۰ هزار تومان</span>
-                            <span><?php echo esc_html($sliderMaxLabel); ?></span>
-                        </div>
-                    </div>
-                    <?php endif; ?>
-
-                    <!-- IP and Voltage Filters -->
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <div>
-                            <label for="es-shop-mobile-ip-filter" class="mb-1.5 block text-[11.5px] font-extrabold text-slate-700">درجه حفاظت (IP)</label>
-                            <select id="es-shop-mobile-ip-filter" data-product-ip-filter="true" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-[12px] font-bold text-slate-700 focus:border-emerald-500 focus:outline-none">
-                                <option value="all" selected>همه استانداردها</option>
-                                <option value="IP68">IP68 (ضد غوطه‌وری)</option>
-                                <option value="IP67">IP67 (ضدآب کامل)</option>
-                                <option value="IP65">IP65 (فضای باز)</option>
-                                <option value="IP44">IP44 (نیمه‌پوشیده)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="es-shop-mobile-voltage-filter" class="mb-1.5 block text-[11.5px] font-extrabold text-slate-700">ولتاژ ورودی</label>
-                            <select id="es-shop-mobile-voltage-filter" data-product-voltage-filter="true" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-[12px] font-bold text-slate-700 focus:border-emerald-500 focus:outline-none">
-                                <option value="all" selected>همه ولتاژها</option>
-                                <option value="24V">۲۴ ولت DC</option>
-                                <option value="12V">۱۲ ولت DC</option>
-                                <option value="220V">۲۲۰ ولت شهری</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- Categories -->
-                    <?php if (!empty($allCategories) && !is_wp_error($allCategories)) : ?>
-                        <div class="border-t border-slate-100 pt-4">
-                            <span class="mb-2 block text-[12px] font-extrabold text-slate-700">دسته‌بندی‌ها</span>
-                            <div class="space-y-1 max-h-60 overflow-y-auto pr-1"<?php echo ($shopSidebarMode !== 'hidden') ? ' data-es-mirror-target="shop-cats"' : ''; ?>>
-                                <a href="<?php echo esc_url(function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/')); ?>" class="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-bold transition-colors <?php echo (!$isTaxCategory) ? 'border border-emerald-600 bg-emerald-50 text-emerald-800 font-extrabold' : 'text-slate-600 hover:bg-slate-50'; ?>">
-                                    <span>همه محصولات</span>
-                                    <span class="text-[11px] text-slate-400"><?php echo (int) (wp_count_posts('product')->publish ?? 0); ?></span>
-                                </a>
-                                <?php if ($shopSidebarMode === 'hidden') : ?>
-                                    <?php foreach ($allCategories as $cat) :
-                                        $isActiveMobile = ($isProductCat && $currentTermId === $cat->term_id);
-                                        $catLinkMobile  = get_term_link($cat);
-                                        if (is_wp_error($catLinkMobile)) {
-                                            continue;
-                                        }
-                                    ?>
-                                        <a href="<?php echo esc_url($catLinkMobile); ?>" class="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-bold transition-colors <?php echo $isActiveMobile ? 'border border-emerald-600 bg-emerald-50 text-emerald-800 font-extrabold' : 'text-slate-600 hover:bg-slate-50'; ?>">
-                                            <span><?php echo esc_html($cat->name); ?></span>
-                                            <span class="text-[11px] text-slate-400"><?php echo esc_html($cat->count); ?></span>
-                                        </a>
-                                    <?php endforeach; ?>
-                                <?php endif; ?>
-                            </div>
-                        </div>
-                    <?php endif; ?>
-                </div>
+                <!-- Drawer Body: the sidebar filter panel (data-archive-filters) moves in here on open, so the HTML has one copy of the filters. -->
+                <div data-archive-drawer-body="true" class="flex-1 space-y-5 overflow-y-auto p-5"></div>
 
                 <!-- Drawer Footer -->
                 <div class="border-t border-slate-100 p-4 bg-slate-50/70 flex items-center gap-3">

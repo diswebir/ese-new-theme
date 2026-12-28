@@ -223,7 +223,7 @@ spvs_assert(
 $rangeOccurrences = substr_count($archiveSrc, 'data-product-price-range="true"');
 $priceGuardMatches = preg_match_all('/if\s*\(\s*!\$hidePriceControls\b|if\s*\(\s*!\$hidePrices\s*&&\s*!\$isCatalogMode\b/', $archiveSrc);
 spvs_assert(
-    $rangeOccurrences === 2 && $priceGuardMatches >= 4,
+    $rangeOccurrences === 1 && $priceGuardMatches >= 4, // one shared filter panel (W4-2)
     'ARC-FLT-01',
     'archive-product.php gates desktop slider, mobile drawer slider, noscript max_price, and price sort options when prices/catalog mode disallow pricing'
 );
