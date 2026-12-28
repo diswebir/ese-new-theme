@@ -66,6 +66,7 @@ class Theme {
         // Boot SEO & Schemas
         \ErfanSanat\Theme\SEO\SchemaManager::init();
         \ErfanSanat\Theme\SEO\MetaManager::init();
+        \ErfanSanat\Theme\SEO\SeoOverrides::init();
 
         // Boot WooCommerce Shop Manager (pricing, catalog mode, stock & ordering options)
         \ErfanSanat\Theme\WooCommerce\ShopManager::init();
