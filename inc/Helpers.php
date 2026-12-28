@@ -1154,7 +1154,7 @@ if (!function_exists('es_resolve_url')) {
             return '';
         }
 
-        if (str_starts_with($trimmed, '#') || str_starts_with($trimmed, 'tel:') || str_starts_with($trimmed, 'mailto:')) {
+        if (str_starts_with($trimmed, '#') || preg_match('/^(tel|mailto|sms|geo|whatsapp|tg):/i', $trimmed)) {
             return $trimmed;
         }
 
@@ -1168,7 +1168,10 @@ if (!function_exists('es_resolve_url')) {
 
         // A full address typed without its scheme (new.erfansanat.com/product_cat/...)
         // must not be glued onto home_url(), which produced /new.erfansanat.com/... 404s.
-        if (preg_match('#^((?:www\.)?(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,})(?::\d+)?/#i', $trimmed, $hostMatch)) {
+        if (
+            preg_match('#^((?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+([a-z]{2,}))(?::\d+)?(?:[/?\#]|$)#i', $trimmed, $hostMatch)
+            && !preg_match('/^(html?|php|jpe?g|png|webp|avif|gif|svg|ico|mp4|webm|pdf|woff2?|ttf|otf|css|js|json|txt|xml|zip|rar|dwg)$/i', $hostMatch[2])
+        ) {
             $homeParts = function_exists('home_url') ? (array) parse_url((string) home_url('/')) : [];
             $sameSite  = strcasecmp(preg_replace('/^www\./i', '', $hostMatch[1]), preg_replace('/^www\./i', '', (string) ($homeParts['host'] ?? ''))) === 0;
             return (($sameSite && !empty($homeParts['scheme'])) ? $homeParts['scheme'] : 'https') . '://' . $trimmed;
@@ -1195,6 +1198,59 @@ if (!function_exists('es_resolve_url')) {
         }
 
         return function_exists('home_url') ? home_url('/' . ltrim($trimmed, '/')) : '/' . ltrim($trimmed, '/');
+    }
+}
+
+if (!function_exists('es_repair_doubled_host_urls')) {
+    /**
+     * Repair URLs saved with a domain glued after another one
+     * (https://site.com/new.erfansanat.com/shop/ → https://new.erfansanat.com/shop/), recursively.
+     *
+     * @param mixed $value Option value (string or nested array).
+     * @return mixed
+     */
+    function es_repair_doubled_host_urls(mixed $value): mixed {
+        if (is_array($value)) {
+            foreach ($value as $k => $v) {
+                $value[$k] = es_repair_doubled_host_urls($v);
+            }
+            return $value;
+        }
+        if (!is_string($value) || !preg_match('#^https?://[^/\s]+/((?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+([a-z]{2,}))(/\S*)?$#i', $value, $m)) {
+            return $value;
+        }
+        if (preg_match('/^(html?|php|jpe?g|png|webp|avif|gif|svg|ico|mp4|webm|pdf|woff2?|ttf|otf|css|js|json|txt|xml|zip|rar|dwg)$/i', $m[2])) {
+            return $value;
+        }
+        return 'https://' . $m[1] . ($m[3] ?? '');
+    }
+}
+
+if (!function_exists('es_repair_saved_doubled_host_urls')) {
+    /**
+     * One-time repair of theme options saved with doubled-host links (runs once, then flags itself done).
+     */
+    function es_repair_saved_doubled_host_urls(): void {
+        if (get_option('ese_doubled_host_repair') === '1') {
+            return;
+        }
+        foreach (['ese_theme_options', 'erfansanat_theme_options', ES_OPTIONS_HOME_KEY, ES_OPTIONS_SUBPAGES_KEY] as $optionKey) {
+            $saved = get_option($optionKey, null);
+            if (!is_array($saved)) {
+                continue;
+            }
+            $repaired = es_repair_doubled_host_urls($saved);
+            if ($repaired !== $saved) {
+                update_option($optionKey, $repaired);
+            }
+        }
+        update_option('ese_doubled_host_repair', '1', false);
+        if (function_exists('es_option')) {
+            es_option('__CLEAR_CACHE__');
+        }
+    }
+    if (function_exists('add_action')) {
+        add_action('admin_init', 'es_repair_saved_doubled_host_urls');
     }
 }
 

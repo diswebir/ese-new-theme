@@ -115,6 +115,16 @@ if (function_exists('es_repair_doubled_host_urls')) {
     w1_check($out['b']['link'] === 'https://new.erfansanat.com/shop/', 'nested doubled host repaired', (string) $out['b']['link']);
     w1_check($out['c'] === $in['c'] && $out['d'] === $in['d'], 'healthy values untouched');
 }
+if (function_exists('es_repair_saved_doubled_host_urls')) {
+    update_option('ese_theme_options', ['footer_link' => 'http://ese-new-theme.test/www.instagram.com/erfansanat/']);
+    delete_option('ese_doubled_host_repair');
+    es_repair_saved_doubled_host_urls();
+    $saved = get_option('ese_theme_options');
+    w1_check(($saved['footer_link'] ?? '') === 'https://www.instagram.com/erfansanat/', 'saved option repaired in place', (string) ($saved['footer_link'] ?? ''));
+    w1_check(get_option('ese_doubled_host_repair') === '1', 'repair flags itself done (runs once)');
+    update_option('ese_theme_options', []);
+    es_option('__CLEAR_CACHE__');
+}
 $helpers = (string) file_get_contents($root . '/inc/Helpers.php');
 w1_check(str_contains($helpers, 'es_repair_saved_doubled_host_urls') && str_contains($helpers, "'ese_doubled_host_repair'"), 'one-time repair of saved options is wired with a done-flag');
 
