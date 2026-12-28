@@ -1225,6 +1225,57 @@ if (!function_exists('es_filter_upload_output_format')) {
     }
 }
 
+if (!function_exists('es_build_llms_txt')) {
+    /**
+     * Contents of /llms.txt (llmstxt.org format): site name, summary, main sections.
+     */
+    function es_build_llms_txt(): string {
+        $name    = trim((string) get_bloginfo('name')) ?: 'عرفان صنعت اصفهان';
+        $summary = function_exists('es_opt') ? trim((string) es_opt('site_tagline', '')) : '';
+        if ($summary === '') {
+            $summary = trim((string) get_bloginfo('description')) ?: 'طراحی و تولید تجهیزات نورپردازی شهری و صنعتی';
+        }
+        $shopUrl = function_exists('wc_get_page_id') && (int) wc_get_page_id('shop') > 0
+            ? (string) get_permalink((int) wc_get_page_id('shop'))
+            : home_url('/shop/');
+        $sections = [
+            'محصولات'       => $shopUrl,
+            'پروژه‌ها'       => (function_exists('get_post_type_archive_link') ? (string) get_post_type_archive_link('projects') : '') ?: home_url('/projects/'),
+            'مقالات'        => ((int) get_option('page_for_posts') > 0 ? (string) get_permalink((int) get_option('page_for_posts')) : '') ?: home_url('/blog/'),
+            'درباره ما'     => home_url('/about/'),
+            'تماس'          => home_url('/contact/'),
+            'سوالات متداول' => home_url('/faq/'),
+        ];
+        $lines = ['# ' . $name, '', '> ' . $summary, '', '## بخش‌های اصلی', ''];
+        foreach ((array) apply_filters('erfansanat_llms_txt_sections', $sections) as $label => $url) {
+            $lines[] = '- [' . $label . '](' . $url . ')';
+        }
+        $lines[] = '';
+        $lines[] = '## نقشه سایت';
+        $lines[] = '';
+        $lines[] = '- [Sitemap](' . home_url('/wp-sitemap.xml') . ')';
+        return implode("\n", $lines) . "\n";
+    }
+
+    /**
+     * Serve /llms.txt when no physical file exists in the web root.
+     */
+    function es_maybe_serve_llms_txt(): void {
+        $path = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH);
+        if ($path !== '/llms.txt') {
+            return;
+        }
+        status_header(200);
+        header('Content-Type: text/plain; charset=utf-8');
+        header('X-Robots-Tag: noindex');
+        echo es_build_llms_txt(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- plain text.
+        exit;
+    }
+    if (function_exists('add_action')) {
+        add_action('parse_request', 'es_maybe_serve_llms_txt', 0);
+    }
+}
+
 if (!function_exists('es_buy_button_text')) {
     /**
      * Label of the online add-to-cart button. One meaning only: it adds to the cart.
