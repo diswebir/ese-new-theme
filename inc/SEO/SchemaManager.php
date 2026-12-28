@@ -204,21 +204,12 @@ class SchemaManager {
             $desc = 'شرکت دانش‌بنیان عرفان صنعت اصفهان؛ طراح و تولیدکننده تجهیزات نورپردازی شهری، درخت نوری هوشمند، پوینت لایت و ریسه‌های صنعتی IP68 از سال ۱۳۷۸.';
         }
 
-        // Raster logo required by Google Search Central (SVG is rejected for Organization.logo)
-        $logo = function_exists('es_option') ? (string) es_option('seo_default_og_image', '') : '';
-        $logoWidth  = 1200;
-        $logoHeight = 630;
-
-        if ($logo !== '' && is_numeric($logo)) {
-            $src = wp_get_attachment_image_src((int) $logo, 'full');
-            if (is_array($src) && !empty($src[0])) {
-                $logo       = (string) $src[0];
-                $logoWidth  = max(112, (int) ($src[1] ?? 1200));
-                $logoHeight = max(112, (int) ($src[2] ?? 630));
-            } else {
-                $logo = '';
-            }
-        }
+        // Raster logo required by Google Search Central (SVG is rejected for Organization.logo).
+        // The OG banner (1200x630 photo) is never a logo: theme logo option first, then the
+        // WordPress custom logo, then the site icon.
+        $logo       = '';
+        $logoWidth  = 512;
+        $logoHeight = 512;
 
         if ($logo === '') {
             $optLogo = function_exists('es_option') ? (string) es_option('logo_image', '') : '';
@@ -234,6 +225,22 @@ class SchemaManager {
                 }
             } elseif ($optLogo !== '' && !str_contains($optLogo, 'logo.png') && !str_ends_with(strtolower($optLogo), '.svg')) {
                 $logo = $optLogo;
+            }
+        }
+
+        if ($logo === '' && function_exists('get_theme_mod')) {
+            $customLogoId = (int) get_theme_mod('custom_logo', 0);
+            $src = $customLogoId > 0 ? wp_get_attachment_image_src($customLogoId, 'full') : false;
+            if (is_array($src) && !empty($src[0]) && !str_ends_with(strtolower((string) strtok((string) $src[0], '?')), '.svg')) {
+                $logo       = (string) $src[0];
+                $logoWidth  = max(112, (int) ($src[1] ?? 512));
+                $logoHeight = max(112, (int) ($src[2] ?? 512));
+            }
+        }
+        if ($logo === '' && function_exists('get_site_icon_url')) {
+            $icon = (string) get_site_icon_url(512);
+            if ($icon !== '') {
+                $logo = $icon;
             }
         }
 
@@ -298,7 +305,9 @@ class SchemaManager {
                 'telephone'         => $phone,
                 'contactType'       => 'customer service',
                 'areaServed'        => 'IR',
-                'availableLanguage' => ['Persian', 'English', 'Arabic'],
+                'availableLanguage' => (bool) apply_filters('erfansanat_has_live_translations', MetaManager::isMultilingualActive())
+                    ? ['Persian', 'English', 'Arabic']
+                    : ['Persian'],
             ];
         }
 
