@@ -71,19 +71,9 @@ defined('ABSPATH') || exit;
             }
         }
 
-        // SEO-01: only absolute http(s) URLs are valid hreflang targets, and a
-        // target that the theme itself marks noindex must not be advertised.
+        // SEO-01: only absolute http(s) URLs, and /en/ /ar/ only while those pages are live.
         $filterAlternate = static function (string $url): string {
-            $url = trim($url);
-            if ($url === '' || !preg_match('#^https?://#i', $url)) {
-                return '';
-            }
-            $path = (string) parse_url($url, PHP_URL_PATH);
-            if (preg_match('#^/(en|ar)(/|$)#i', $path)) {
-                return '';
-            }
-
-            return $url;
+            return \ErfanSanat\Theme\SEO\MetaManager::filterHreflangTarget($url);
         };
 
         $hrefFa = $filterAlternate($hrefFa);

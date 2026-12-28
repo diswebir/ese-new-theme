@@ -68,7 +68,7 @@ function w1_post(int $id, string $title, string $content = '', string $type = 'p
     return (object) ['ID' => $id, 'post_title' => $title, 'post_content' => $content, 'post_type' => $type, 'post_name' => 'p' . $id];
 }
 
-add_filter('erfansanat_enable_meta', '__return_true', 999);
+add_filter('erfansanat_enable_meta', static fn(): bool => true, 999);
 $meta = new \ErfanSanat\Theme\SEO\MetaManager();
 $M    = \ErfanSanat\Theme\SEO\MetaManager::class;
 
@@ -135,9 +135,10 @@ if (method_exists($M, 'filterHreflangTarget')) {
     w1_check($M::filterHreflangTarget('https://erfansanat.com/en/about/') === '', 'no live translations → /en/ dropped');
     w1_check($M::filterHreflangTarget('/en/about/') === '', 'relative target dropped');
     w1_check($M::filterHreflangTarget('https://erfansanat.com/about/') === 'https://erfansanat.com/about/', 'Persian target kept');
-    add_filter('erfansanat_has_live_translations', '__return_true');
+    $live = static fn(): bool => true;
+    add_filter('erfansanat_has_live_translations', $live);
     w1_check($M::filterHreflangTarget('https://erfansanat.com/en/about/') === 'https://erfansanat.com/en/about/', 'live translations → /en/ kept');
-    remove_filter('erfansanat_has_live_translations', '__return_true');
+    remove_filter('erfansanat_has_live_translations', $live);
 }
 $header = (string) file_get_contents($root . '/header.php');
 w1_check(str_contains($header, 'filterHreflangTarget('), 'header.php uses the shared filter');

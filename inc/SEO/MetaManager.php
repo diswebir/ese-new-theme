@@ -91,6 +91,24 @@ class MetaManager {
     }
 
     /**
+     * Valid hreflang target or ''. Only absolute http(s) URLs qualify; /en/ and /ar/ targets
+     * qualify only while those language pages are live (a translation plugin, or the
+     * erfansanat_has_live_translations filter), since the old language sections were removed.
+     */
+    public static function filterHreflangTarget(string $url): string {
+        $url = trim($url);
+        if ($url === '' || !preg_match('#^https?://#i', $url)) {
+            return '';
+        }
+        $path = (string) parse_url($url, PHP_URL_PATH);
+        if (preg_match('#^/(en|ar)(/|$)#i', $path)
+            && !apply_filters('erfansanat_has_live_translations', self::isMultilingualActive())) {
+            return '';
+        }
+        return $url;
+    }
+
+    /**
      * Check if theme SEO meta is allowed to run.
      */
     public function isMetaEnabled(): bool {
