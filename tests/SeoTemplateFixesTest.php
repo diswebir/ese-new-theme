@@ -143,8 +143,10 @@ seo_check(!str_contains($og['url'], 'product-tree.jpg'), 'non-shop pages are not
 seo_goal('SEO-4', 'es_resolve_url() turns "new.erfansanat.com/product_cat/x/" into "http(s)://new.erfansanat.com/product_cat/x/" (one domain), while relative paths and theme assets keep working.');
 $home = home_url('/');
 $r = es_resolve_url('new.erfansanat.com/product_cat/light-tree/');
-seo_check($r === 'http://new.erfansanat.com/product_cat/light-tree/', 'bare own-site address gets a scheme, not home_url()', $r);
+seo_check($r === 'https://new.erfansanat.com/product_cat/light-tree/', 'bare address gets https://, not home_url() in front', $r);
 seo_check(substr_count($r, 'erfansanat.com') === 1, 'domain appears only once', $r);
+$r2 = es_resolve_url('ese-new-theme.test/contact/');
+seo_check($r2 === 'http://ese-new-theme.test/contact/', 'bare address of this site keeps the site scheme', $r2);
 $r = es_resolve_url('www.instagram.com/erfansanat/');
 seo_check($r === 'https://www.instagram.com/erfansanat/', 'bare external address becomes https', $r);
 seo_check(es_resolve_url('/contact/') === home_url('/contact/'), 'root-relative path unchanged');

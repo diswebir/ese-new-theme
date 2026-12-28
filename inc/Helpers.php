@@ -1166,6 +1166,14 @@ if (!function_exists('es_resolve_url')) {
             return function_exists('home_url') ? home_url($trimmed) : $trimmed;
         }
 
+        // A full address typed without its scheme (new.erfansanat.com/product_cat/...)
+        // must not be glued onto home_url(), which produced /new.erfansanat.com/... 404s.
+        if (preg_match('#^((?:www\.)?(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,})(?::\d+)?/#i', $trimmed, $hostMatch)) {
+            $homeParts = function_exists('home_url') ? (array) parse_url((string) home_url('/')) : [];
+            $sameSite  = strcasecmp(preg_replace('/^www\./i', '', $hostMatch[1]), preg_replace('/^www\./i', '', (string) ($homeParts['host'] ?? ''))) === 0;
+            return (($sameSite && !empty($homeParts['scheme'])) ? $homeParts['scheme'] : 'https') . '://' . $trimmed;
+        }
+
         // Asset files inside assets/, fonts/, or images/
         if (
             str_starts_with($trimmed, 'images/') ||
