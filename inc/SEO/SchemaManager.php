@@ -1047,12 +1047,7 @@ class SchemaManager {
                 }
             }
 
-            if (empty($rawFaq)) {
-                $rawFaq = [
-                    ['name_question' => 'شرکت دانش‌بنیان عرفان صنعت اصفهان در چه زمینه‌ای فعالیت می‌کند؟', 'answer_question' => 'طراحی، مهندسی و تولید تجهیزات نورپردازی پیشرفته شهری، صنعتی و سیستم‌های هوشمند کنترل روشنایی.'],
-                    ['name_question' => 'آیا محصولات شامل گارانتی تعویض هستند؟', 'answer_question' => 'بله، تمامی محصولات تولیدی عرفان صنعت دارای ۲۴ ماه گارانتی تعویض و ۵ سال خدمات پس از فروش می‌باشند.'],
-                ];
-            }
+            // No real FAQ data → no FAQPage (never invent questions the page does not show).
         } elseif (is_tax('product_cat')) {
             // SEO-10: the archive renders its FAQ block on page 1 only.
             if (function_exists('is_paged') && is_paged()) {
