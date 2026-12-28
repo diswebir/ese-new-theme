@@ -98,13 +98,14 @@ $check(
 );
 
 $check(
-    'ACC-05: Phase 2 merges sections_order (2) + home_content (15) into 17-child homepage nav item',
+    'ACC-05: Phase 2 merges sections_order (3) + home_content (15) into 18-child homepage nav item',
     $homeNavItem !== null
         && $homeNavItem['tabs'] === ['sections_order', 'home_content']
-        && count($homeNavItem['children']) === 17
+        && count($homeNavItem['children']) === 18
         && ($homeNavItem['children'][0]['tab'] ?? '') === 'sections_order'
         && ($homeNavItem['children'][1]['tab'] ?? '') === 'sections_order'
-        && ($homeNavItem['children'][2]['tab'] ?? '') === 'home_content',
+        && ($homeNavItem['children'][2]['tab'] ?? '') === 'sections_order'
+        && ($homeNavItem['children'][3]['tab'] ?? '') === 'home_content',
     'Homepage merged item mismatch'
 );
 

@@ -2539,8 +2539,9 @@ class ThemeOptions {
                 'menu_seeder_tools'  => 'ساخت و همگام‌سازی خودکار',
             ],
             'sections_order' => [
-                'panel-0'               => 'چیدمان و فعال‌سازی ۱۵ سکشن',
-                'home-sections-spacing' => 'فاصله‌گذاری سکشن‌ها',
+                'panel-0'                   => 'چیدمان و فعال‌سازی ۱۵ سکشن',
+                'home-sections-spacing'     => 'فاصله‌گذاری سکشن‌ها',
+                'home-sections-dot-pattern' => 'بافت نقطه‌ای پس‌زمینه',
             ],
             'home_content' => [
                 'hero'              => ['۱', 'هیرو و اسلایدر اصلی'],
