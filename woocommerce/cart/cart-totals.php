@@ -11,6 +11,7 @@
 
 defined('ABSPATH') || exit;
 
+$cartState = function_exists('es_cart_inquiry_state') ? es_cart_inquiry_state() : 'sale';
 $hasCalcShipping = (WC()->customer && method_exists(WC()->customer, 'has_calculated_shipping') && WC()->customer->has_calculated_shipping())
     ? 'calculated_shipping'
     : '';
@@ -97,8 +98,13 @@ $hasCalcShipping = (WC()->customer && method_exists(WC()->customer, 'has_calcula
         <?php do_action('woocommerce_cart_totals_before_order_total'); ?>
 
         <tr class="order-total">
-            <th><?php esc_html_e('مبلغ قابل پرداخت:', 'erfansanat'); ?></th>
-            <td data-title="<?php esc_attr_e('مبلغ قابل پرداخت', 'erfansanat'); ?>"><?php wc_cart_totals_order_total_html(); ?></td>
+            <?php if ($cartState === 'inquiry') : ?>
+                <th><?php esc_html_e('مبلغ نهایی:', 'erfansanat'); ?></th>
+                <td data-title="<?php esc_attr_e('مبلغ نهایی', 'erfansanat'); ?>"><?php esc_html_e('پس از استعلام و صدور پیش‌فاکتور اعلام می‌شود', 'erfansanat'); ?></td>
+            <?php else : ?>
+                <th><?php esc_html_e('مبلغ قابل پرداخت:', 'erfansanat'); ?></th>
+                <td data-title="<?php esc_attr_e('مبلغ قابل پرداخت', 'erfansanat'); ?>"><?php wc_cart_totals_order_total_html(); ?></td>
+            <?php endif; ?>
         </tr>
 
         <?php do_action('woocommerce_cart_totals_after_order_total'); ?>

@@ -1154,8 +1154,22 @@ if (!function_exists('es_resolve_url')) {
             return '';
         }
 
-        if (str_starts_with($trimmed, '#') || str_starts_with($trimmed, 'tel:') || str_starts_with($trimmed, 'mailto:')) {
+        if (str_starts_with($trimmed, '#') || preg_match('/^(tel|mailto|sms|whatsapp):/i', $trimmed)) {
             return $trimmed;
+        }
+
+        // Domain-like values saved without a scheme (erfansanat.com/contact,
+        // www.example.com) are external/absolute URLs, not internal paths;
+        // treating them as relative produced /erfansanat.com/contact 404s.
+        if (preg_match('~^([a-z0-9][a-z0-9-]*\.)+[a-z]{2,}([/?#].*)?$~i', $trimmed)
+            && !preg_match('/\.(jpg|jpeg|png|webp|gif|svg|ico|mp4|webm|pdf|woff2?|ttf|otf|html?)$/i', $trimmed)) {
+            // Same host as this site: keep only the path so the link stays internal.
+            $homeHost = function_exists('home_url') ? (string) parse_url(home_url('/'), PHP_URL_HOST) : '';
+            if ($homeHost !== '' && preg_match('~^' . preg_quote($homeHost, '~') . '([/?#].*)?$~i', $trimmed, $m)) {
+                $path = ($m[1] ?? '') !== '' ? $m[1] : '/';
+                return home_url(str_starts_with($path, '/') ? $path : '/' . $path);
+            }
+            return 'https://' . $trimmed;
         }
 
         if (preg_match('#^(https?:)?//#i', $trimmed)) {
@@ -3292,5 +3306,36 @@ if (!function_exists('es_resolve_section_order')) {
         }
 
         return $orderArr;
+    }
+}
+
+
+if (!function_exists('es_cart_inquiry_state')) {
+    /**
+     * Classify the WooCommerce cart for honest CTA wording.
+     *
+     * @return string 'empty'|'inquiry' (every item inquiry-only)|'mixed'|'sale'
+     */
+    function es_cart_inquiry_state(): string {
+        if (!function_exists('WC') || !WC() || !WC()->cart || WC()->cart->is_empty()) {
+            return 'empty';
+        }
+        $hasInquiry = false;
+        $hasSale    = false;
+        foreach (WC()->cart->get_cart() as $cartItem) {
+            $productId = (int) ($cartItem['product_id'] ?? 0);
+            $isSale = $productId > 0
+                && class_exists('\\ErfanSanat\\Theme\\Admin\\ProductMetaboxes')
+                && \ErfanSanat\Theme\Admin\ProductMetaboxes::isSaleEnabled($productId);
+            if ($isSale) {
+                $hasSale = true;
+            } else {
+                $hasInquiry = true;
+            }
+        }
+        if ($hasInquiry && $hasSale) {
+            return 'mixed';
+        }
+        return $hasInquiry ? 'inquiry' : 'sale';
     }
 }

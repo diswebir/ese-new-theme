@@ -147,7 +147,7 @@ $hidePriceControls = ($hidePrices || $isCatalogMode);
 $shopGridCols      = function_exists('es_opt') ? (string) es_opt('shop_grid_cols', '3') : '3';
 $shopSidebarMode   = function_exists('es_opt') ? (string) es_opt('shop_sidebar_mode', 'right') : 'right';
 $shopPerPage       = function_exists('es_opt') ? max(3, min(48, (int) es_opt('shop_per_page', 9))) : 9;
-$showSeoGuide      = function_exists('es_is_on') ? es_is_on('shop_show_seo_guide', true) : true;
+$showSeoGuide      = (function_exists('es_is_on') ? es_is_on('shop_show_seo_guide', true) : true) && function_exists('is_shop') && is_shop();
 $showContactCta    = function_exists('es_is_on') ? es_is_on('shop_show_contact_cta', true) : true;
 
 $gridColsClass = match ($shopGridCols) {

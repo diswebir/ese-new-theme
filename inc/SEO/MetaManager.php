@@ -37,6 +37,9 @@ class MetaManager {
         add_filter('wp_sitemaps_posts_query_args', [$this, 'filterSitemapsPostsArgs'], 20, 2);
         add_filter('robots_txt', [$this, 'filterRobotsTxt'], 20, 2);
         add_filter('rest_endpoints', [$this, 'filterRestUserEndpoints'], 20, 1);
+        add_action('template_redirect', [$this, 'redirectLegacyLanguagePaths'], 1);
+        add_action('add_meta_boxes', [$this, 'registerSeoMetabox']);
+        add_action('save_post', [$this, 'saveSeoMetabox']);
     }
 
     /**
@@ -258,9 +261,131 @@ class MetaManager {
     }
 
     /**
+     * Manual per-object SEO title/description.
+     *
+     * Priority: theme fields (_es_seo_title/_es_seo_desc), then legacy
+     * RankMath meta, then legacy Yoast meta — so titles written on the old
+     * site keep working without activating an SEO plugin (which would
+     * switch off this module entirely).
+     */
+    public static function getManualSeoMeta(string $kind): string {
+        $keys = $kind === 'title'
+            ? ['_es_seo_title', 'rank_math_title', '_yoast_wpseo_title']
+            : ['_es_seo_desc', 'rank_math_description', '_yoast_wpseo_metadesc'];
+
+        $objectId = 0;
+        $isTerm = false;
+        if (is_singular()) {
+            $objectId = (int) get_the_ID();
+        } elseif (is_tax() || is_category() || is_tag()) {
+            $objectId = (int) get_queried_object_id();
+            $isTerm = true;
+        } elseif (function_exists('is_shop') && is_shop()) {
+            $objectId = function_exists('wc_get_page_id') ? (int) wc_get_page_id('shop') : 0;
+        } elseif (is_home()) {
+            $objectId = (int) get_option('page_for_posts');
+        }
+        if ($objectId <= 0) {
+            return '';
+        }
+        foreach ($keys as $key) {
+            $value = $isTerm ? get_term_meta($objectId, $key, true) : get_post_meta($objectId, $key, true);
+            $value = trim(wp_strip_all_tags((string) $value));
+            // RankMath/Yoast templates (%title% etc.) cannot be expanded here.
+            if ($value !== '' && !str_contains($value, '%')) {
+                return $value;
+            }
+        }
+        return '';
+    }
+
+    public function registerSeoMetabox(): void {
+        foreach (['post', 'page', 'product', 'projects'] as $postType) {
+            add_meta_box('es_seo_meta', 'سئو (عنوان و توضیحات اختصاصی)', [$this, 'renderSeoMetabox'], $postType, 'normal', 'default');
+        }
+    }
+
+    public function renderSeoMetabox(\WP_Post $post): void {
+        wp_nonce_field('es_seo_meta_save', 'es_seo_meta_nonce');
+        $title = (string) get_post_meta($post->ID, '_es_seo_title', true);
+        $desc  = (string) get_post_meta($post->ID, '_es_seo_desc', true);
+        if ($title === '') {
+            $title = (string) (get_post_meta($post->ID, 'rank_math_title', true) ?: get_post_meta($post->ID, '_yoast_wpseo_title', true));
+        }
+        if ($desc === '') {
+            $desc = (string) (get_post_meta($post->ID, 'rank_math_description', true) ?: get_post_meta($post->ID, '_yoast_wpseo_metadesc', true));
+        }
+        echo '<p><label for="es_seo_title"><strong>عنوان سئو</strong></label><br>';
+        echo '<input type="text" id="es_seo_title" name="es_seo_title" class="large-text" value="' . esc_attr($title) . '" placeholder="خالی = عنوان خودکار"></p>';
+        echo '<p><label for="es_seo_desc"><strong>توضیحات متا</strong></label><br>';
+        echo '<textarea id="es_seo_desc" name="es_seo_desc" class="large-text" rows="3" placeholder="خالی = توضیحات خودکار">' . esc_textarea($desc) . '</textarea></p>';
+        echo '<p class="description">اگر خالی بماند، عنوان و توضیحات RankMath/Yoast قدیمی و در نبود آن‌ها مقدار خودکار قالب استفاده می‌شود.</p>';
+    }
+
+    public function saveSeoMetabox(int $postId): void {
+        if (!isset($_POST['es_seo_meta_nonce'])
+            || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['es_seo_meta_nonce'])), 'es_seo_meta_save')
+            || (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE)
+            || !current_user_can('edit_post', $postId)) {
+            return;
+        }
+        $title = isset($_POST['es_seo_title']) ? sanitize_text_field(wp_unslash($_POST['es_seo_title'])) : '';
+        $desc  = isset($_POST['es_seo_desc']) ? sanitize_textarea_field(wp_unslash($_POST['es_seo_desc'])) : '';
+        if ($title !== '') {
+            update_post_meta($postId, '_es_seo_title', $title);
+        } else {
+            delete_post_meta($postId, '_es_seo_title');
+        }
+        if ($desc !== '') {
+            update_post_meta($postId, '_es_seo_desc', $desc);
+        } else {
+            delete_post_meta($postId, '_es_seo_desc');
+        }
+    }
+
+    /**
+     * 301 legacy /en/ and /ar/ URLs to their Persian equivalents.
+     * The old language versions are gone; without this their inbound links
+     * land on irrelevant pages or 404 and their equity is lost.
+     */
+    public function redirectLegacyLanguagePaths(): void {
+        if (is_admin() || wp_doing_ajax() || (defined('REST_REQUEST') && REST_REQUEST) || self::isMultilingualActive()) {
+            return;
+        }
+        $requestPath = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH);
+        $homePath = (string) parse_url(home_url('/'), PHP_URL_PATH);
+        $relative = '/' . ltrim(str_starts_with($requestPath, $homePath) ? substr($requestPath, strlen($homePath)) : $requestPath, '/');
+        if (!preg_match('#^/(en|ar)(/.*)?$#', $relative, $m)) {
+            return;
+        }
+        $rest = trim((string) ($m[2] ?? ''), '/');
+        $target = home_url('/');
+        while ($rest !== '') {
+            $candidate = home_url('/' . $rest . '/');
+            $postId = url_to_postid($candidate);
+            if ($postId > 0) {
+                $target = (string) get_permalink($postId);
+                break;
+            }
+            $pos = strrpos($rest, '/');
+            if ($pos === false) {
+                break;
+            }
+            $rest = substr($rest, 0, $pos);
+        }
+        wp_safe_redirect($target, 301);
+        exit;
+    }
+
+    /**
      * Generate dynamic meta description (up to 160 chars).
      */
     public function getMetaDescription(): string {
+        $manual = self::getManualSeoMeta('desc');
+        if ($manual !== '') {
+            return self::truncateDescription($manual, 160);
+        }
+
         $desc = '';
 
         if (is_front_page()) {
@@ -278,7 +403,14 @@ class MetaManager {
                 || (class_exists(\ErfanSanat\Theme\WooCommerce\TransactionalPageGuard::class)
                     && \ErfanSanat\Theme\WooCommerce\TransactionalPageGuard::resolveTransactionalPageType($postId) !== '');
 
-            if (!$isTransactional) {
+            if (!$isTransactional && function_exists('is_product') && is_product() && function_exists('wc_get_product')) {
+                $product = wc_get_product($postId);
+                if ($product) {
+                    $desc = (string) $product->get_short_description();
+                }
+            }
+
+            if (!$isTransactional && $desc === '') {
                 $isRecruitmentPage = is_page_template(['page-templates/page-recruitment.php', 'page-templates/recruitment.php']) || is_page('recruitment');
                 if (has_excerpt($postId)) {
                     $desc = get_the_excerpt($postId);
@@ -327,7 +459,7 @@ class MetaManager {
             if (empty($desc)) {
                 $termName = single_term_title('', false);
                 $desc = $termName !== ''
-                    ? sprintf('خرید و استعلام قیمت مستقیم %s با استاندارد IP68 و گارانتی ۲۴ ماهه تعویض از کارخانه عرفان صنعت اصفهان.', $termName)
+                    ? sprintf('مشاهده مشخصات فنی، قیمت و استعلام خرید %s از کارخانه عرفان صنعت اصفهان.', $termName)
                     : (function_exists('es_opt') ? (string) es_opt('shop_archive_desc') : 'خرید آنلاین انواع ریسه ال‌ای‌دی، پوینت لایت، درختان نوری و کنترلرهای صنعتی با ارسال به سراسر کشور.');
             }
         } elseif (is_tax('city')) {
@@ -404,17 +536,16 @@ class MetaManager {
             }
         }
 
-        // Global fallback
-        if (empty($desc)) {
-            if (function_exists('es_opt')) {
-                $desc = (string) es_opt('site_tagline', '');
-            }
-            if (empty($desc)) {
-                $desc = get_bloginfo('description') ?: 'شرکت دانش‌بنیان عرفان صنعت اصفهان - طراحی و تولید تجهیزات نورپردازی شهری و صنعتی';
-            }
+        // No global fallback: repeating the site tagline on every empty page
+        // creates duplicate descriptions. Search engines write a better one.
+        $desc = self::truncateDescription((string) $desc, 160);
+        $paged = max((int) get_query_var('paged'), (int) get_query_var('page'));
+        if ($desc !== '' && $paged > 1 && !is_singular()) {
+            $faPage = function_exists('es_fa_num') ? es_fa_num((string) $paged) : (string) $paged;
+            $desc = self::truncateDescription($desc . sprintf(' — صفحه %s', $faPage), 160);
         }
 
-        return self::truncateDescription((string) $desc, 160);
+        return $desc;
     }
 
     /**
@@ -485,6 +616,13 @@ class MetaManager {
         $url = strtok((string) $url, '?');
 
         // Handle pagination (/page/N/)
+        $manualTitle = self::getManualSeoMeta('title');
+        if ($manualTitle !== '') {
+            $parts['title'] = $manualTitle;
+            unset($parts['tagline']);
+            return $parts;
+        }
+
         $paged = max((int) get_query_var('paged'), (int) get_query_var('page'));
         if ($paged > 1) {
             $baseUrl = (string) preg_replace('#/page/\d+/?$#', '', (string) $url);
@@ -539,6 +677,19 @@ class MetaManager {
             $alt = single_term_title('', false);
         }
 
+        if (empty($imgUrl) && function_exists('is_shop') && is_shop() && function_exists('wc_get_page_id')) {
+            $shopPageId = (int) wc_get_page_id('shop');
+            if ($shopPageId > 0 && has_post_thumbnail($shopPageId)) {
+                $src = wp_get_attachment_image_src((int) get_post_thumbnail_id($shopPageId), 'large');
+                if (is_array($src) && !empty($src[0])) {
+                    $imgUrl = (string) $src[0];
+                    $width  = (int) ($src[1] ?? 0);
+                    $height = (int) ($src[2] ?? 0);
+                }
+            }
+            $alt = $alt !== '' ? $alt : (function_exists('woocommerce_page_title') ? woocommerce_page_title(false) : '');
+        }
+
         if (empty($imgUrl) && function_exists('es_option')) {
             $defaultOg = es_option('seo_default_og_image', '');
             if (!empty($defaultOg)) {
@@ -567,6 +718,31 @@ class MetaManager {
 
         if ($imgUrl !== '' && !preg_match('#^https?://#i', $imgUrl)) {
             $imgUrl = function_exists('es_resolve_url') ? es_resolve_url($imgUrl) : home_url('/' . ltrim($imgUrl, '/'));
+        }
+
+        // Dimensions for fallback/URL-only images so og:image:width/height
+        // are printed and share previews do not wait on a probe fetch.
+        if ($imgUrl !== '' && ($width <= 0 || $height <= 0)) {
+            $attachmentId = function_exists('attachment_url_to_postid') ? (int) attachment_url_to_postid($imgUrl) : 0;
+            if ($attachmentId > 0) {
+                $src = wp_get_attachment_image_src($attachmentId, 'full');
+                if (is_array($src)) {
+                    $width  = (int) ($src[1] ?? 0);
+                    $height = (int) ($src[2] ?? 0);
+                }
+            }
+            if (($width <= 0 || $height <= 0) && function_exists('get_theme_file_path')) {
+                $path = (string) parse_url($imgUrl, PHP_URL_PATH);
+                $pos = strpos($path, '/assets/');
+                if ($pos !== false) {
+                    $file = get_theme_file_path(substr($path, $pos + 1));
+                    $size = is_file($file) ? @getimagesize($file) : false;
+                    if (is_array($size)) {
+                        $width  = (int) ($size[0] ?? 0);
+                        $height = (int) ($size[1] ?? 0);
+                    }
+                }
+            }
         }
 
         if ($alt === '') {
@@ -604,7 +780,7 @@ class MetaManager {
         $type = 'website';
         if (function_exists('is_product') && is_product()) {
             $type = 'product';
-        } elseif (is_singular('post')) {
+        } elseif (is_singular(['post', 'projects'])) {
             $type = 'article';
         }
 
@@ -642,7 +818,7 @@ class MetaManager {
             }
         }
 
-        if ($type === 'article' && is_singular('post')) {
+        if ($type === 'article' && is_singular(['post', 'projects'])) {
             echo '<meta property="article:published_time" content="' . esc_attr(get_the_date('c')) . "\" />\n";
             echo '<meta property="article:modified_time" content="' . esc_attr(get_the_modified_date('c')) . "\" />\n";
         } elseif ($type === 'product' && function_exists('wc_get_product')) {

@@ -14,6 +14,9 @@ $cartSubtotal = $cart ? $cart->get_cart_subtotal() : '۰ تومان';
 $cartUrl = function_exists('wc_get_cart_url') ? wc_get_cart_url() : home_url('/cart/');
 $checkoutUrl = function_exists('wc_get_checkout_url') ? wc_get_checkout_url() : home_url('/checkout/');
 $shopUrl = es_get_page_url('shop');
+$cartState = function_exists('es_cart_inquiry_state') ? es_cart_inquiry_state() : 'sale';
+$checkoutCta = $cartState === 'inquiry' ? 'ثبت درخواست پیش‌فاکتور' : ($cartState === 'mixed' ? 'ادامه و ثبت درخواست' : 'تکمیل خرید و پرداخت');
+$totalLabel = $cartState === 'inquiry' ? 'جمع اقلام استعلامی:' : 'جمع کل اقلام:';
 ?>
 
 <div data-cart-modal="true" aria-hidden="true" class="fixed inset-0 z-[95] items-center justify-center p-3 sm:p-5 hidden">
@@ -144,7 +147,7 @@ $shopUrl = es_get_page_url('shop');
         <div class="shrink-0 border-t border-slate-100 bg-slate-50 px-5 py-4 sm:px-6">
             <div class="mb-3.5 flex items-center justify-between">
                 <div>
-                    <span class="text-xs font-bold text-slate-500"><?php esc_html_e('جمع کل اقلام:', 'erfansanat'); ?></span>
+                    <span class="text-xs font-bold text-slate-500"><?php echo esc_html($totalLabel); ?></span>
                     <span class="mr-2 text-[11px] font-semibold text-slate-400"><?php esc_html_e('(امکان صدور فاکتور رسمی در مرحله بعد)', 'erfansanat'); ?></span>
                 </div>
                 <div data-cart-modal-total="true" class="text-base font-black text-emerald-800 sm:text-lg tabular-nums">
@@ -153,7 +156,7 @@ $shopUrl = es_get_page_url('shop');
             </div>
             <div class="grid grid-cols-1 gap-2 sm:grid-cols-12">
                 <a href="<?php echo esc_url($checkoutUrl); ?>" class="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-4 text-xs font-black text-white shadow-sm transition-colors hover:bg-emerald-800 sm:col-span-5 whitespace-nowrap">
-                    <span><?php esc_html_e('تکمیل خرید و پرداخت', 'erfansanat'); ?></span>
+                    <span><?php echo esc_html($checkoutCta); ?></span>
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left h-3.5 w-3.5" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
                 </a>
                 <a href="<?php echo esc_url(es_get_page_url('contact')); ?>" class="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 text-xs font-extrabold text-emerald-900 transition-colors hover:bg-emerald-100 sm:col-span-4 whitespace-nowrap">
