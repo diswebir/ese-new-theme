@@ -165,7 +165,7 @@ class MetaManager {
             return true;
         }
 
-        if (is_tax(['city', 'project_type', 'product_cat'])) {
+        if (is_tax(['city', 'project_type', 'product_cat', 'product_brand'])) {
             $term = get_queried_object();
             if ($term instanceof \WP_Term && !self::hasIndexableTermContent($term)) {
                 return true;
@@ -888,11 +888,15 @@ class MetaManager {
      */
     public static function hasIndexableTermContent(\WP_Term $term): bool {
         $description = html_entity_decode(wp_strip_all_tags($term->description, true), ENT_QUOTES, 'UTF-8');
-        return (int) $term->count > 0 || preg_match('/[^\s\p{Z}\p{Cf}]/u', $description) === 1;
+        if (preg_match('/[^\s\p{Z}\p{Cf}]/u', $description) === 1) {
+            return true;
+        }
+        // A brand page listing a single product is a thin duplicate of that product.
+        return (int) $term->count >= ($term->taxonomy === 'product_brand' ? 2 : 1);
     }
 
     public function filterSitemapTermArgs(array $args, string $taxonomy): array {
-        if (!$this->isMetaEnabled() || !in_array($taxonomy, ['city', 'project_type', 'product_cat'], true)) {
+        if (!$this->isMetaEnabled() || !in_array($taxonomy, ['city', 'project_type', 'product_cat', 'product_brand'], true)) {
             return $args;
         }
 
