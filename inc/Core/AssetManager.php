@@ -264,7 +264,7 @@ class AssetManager {
 
             $heroShown    = !function_exists('es_is_on') || es_is_on('section_hero_enabled', true);
             $heroEseStyle = function_exists('es_opt') ? (string) es_opt('hero_ese_style', 'led_matrix') : 'led_matrix';
-            if (!in_array($heroEseStyle, ['led_matrix', 'led_ese', 'classic'], true)) {
+            if (!in_array($heroEseStyle, ['led_matrix', 'led_ese', 'classic', 'none'], true)) {
                 $heroEseStyle = 'led_matrix';
             }
             if ($heroShown && $heroEseStyle === 'led_matrix') {

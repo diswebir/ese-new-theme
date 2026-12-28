@@ -4,7 +4,7 @@ Tags: rtl-language-support, custom-colors, custom-menu, featured-images, threade
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 2.12.0
+Stable tag: 2.12.1
 License: GNU General Public License v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,10 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 پوسته از هندلر اختصاصی AJAX (CartHandler) همراه با فیلتر woocommerce_add_to_cart_fragments استفاده می‌کند تا تغییرات سبد خرید، مودال و نشان‌ها را بدون نیاز به رفرش صفحه به‌روزرسانی کند.
 
 == Changelog ==
+
+= 2.12.1 =
+* آهسته‌تر و نرم‌تر کردن حرکت ۳ حلقه موجی دور دکمه پخش در حالت شیشه مایع (`4.4s` با تاخیرهای متوازن `1.47s` و `2.93s`) و افزودن `dir="ltr"` به متن چرخان SVG حالت کلاسیک (`theme-components.css`, `section-hero.php`).
+* افزودن گزینه `none` (عدم نمایش / مخفی کردن کامل) به انتخابگر `hero_ese_style` در تنظیمات هیرو تا کاربر بتواند میان لوگوی پیکسلی LED، کلمه `ESE` پیکسلی، تایپوگرافی سفید ساده `ESE` یا حذف کامل آن انتخاب کند و در حالت مخفی اسکریپت `hero-logo-led.js` بارگذاری نشود (`OptionsSchema.php`, `AssetManager.php`, `section-hero.php`, `HeroVisualStyleVariantsTest.php`).
 
 = 2.12.0 =
 * جایگزینی کلمه `ESE` هیرو با لوگوی پیکسلی LED انیمیشنی شرکت (`ESE RFAN` در ماتریس `88×28` با `1,084` پیکسل، حرف `S` خواناتر، کنتراست و هاله نوری سه‌لایه و پیش‌نمایش آنی SVG بدون پرش اولیه) با ۵ افکت منتخب (پرچم ایران متحرک، موج زمردی، دنباله‌دار دوگانه، طیف RGB و پرشدن زنجیره‌ای) و انتقال نرم `1800ms` همراه با حفظ گزینه کلمه نوری `led_ese` (`hero-logo-led.js`, `section-hero.php`, `AssetManager.php`, `OptionsSchema.php`).

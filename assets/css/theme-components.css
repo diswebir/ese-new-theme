@@ -1321,15 +1321,15 @@ body.es-gpu-light-glass .ese-hero-style--liquid .ese-hero-glass-notch__bg {
     border-radius: 9999px;
     border: 1.5px solid rgba(110, 231, 183, 0.72);
     pointer-events: none;
-    animation: eseHeroPlayRipple 2.6s ease-out infinite;
+    animation: eseHeroPlayRipple 4.4s ease-out infinite;
 }
 
 .ese-hero-play-ripple--d2 {
-    animation-delay: 0.85s;
+    animation-delay: 1.47s;
 }
 
 .ese-hero-play-ripple--d3 {
-    animation-delay: 1.7s;
+    animation-delay: 2.93s;
 }
 
 .ese-hero-play__core {

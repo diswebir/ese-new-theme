@@ -23,12 +23,13 @@ if (!in_array($heroStyle, ['classic', 'liquid_glass'], true)) {
 $isLiquidHero = ($heroStyle === 'liquid_glass');
 
 $heroEseStyle = (string) es_opt('hero_ese_style', 'led_matrix');
-if (!in_array($heroEseStyle, ['led_matrix', 'led_ese', 'classic'], true)) {
+if (!in_array($heroEseStyle, ['led_matrix', 'led_ese', 'classic', 'none'], true)) {
     $heroEseStyle = 'led_matrix';
 }
-$isLedLogo = ($heroEseStyle === 'led_matrix');
-$isLedWord = ($heroEseStyle === 'led_ese');
-$isLedEse  = ($isLedLogo || $isLedWord);
+$showCenterBrand = ($heroEseStyle !== 'none');
+$isLedLogo       = ($heroEseStyle === 'led_matrix');
+$isLedWord       = ($heroEseStyle === 'led_ese');
+$isLedEse        = ($isLedLogo || $isLedWord);
 
 $heroKicker   = trim((string) es_opt('hero_kicker', 'شرکت دانش‌بنیان'));
 $heroTitleL1  = trim((string) es_opt('hero_title_l1', 'عرفان صنعت اصفهان'));
@@ -406,6 +407,7 @@ $renderHeroIcon = static function(string $iconName): string {
         <!-- Center Brand Typography & Video Play Trigger -->
         <div data-home1-overlay-item="true" class="absolute inset-0 z-10 flex items-center justify-center transition-all duration-500 scale-100 opacity-100">
           <div class="relative flex items-center justify-center">
+            <?php if ($showCenterBrand) : ?>
             <div dir="ltr"<?php if ($isLedEse) : ?> data-hero-ese-led="true" data-hero-ese-variant="<?php echo $isLedLogo ? 'logo' : 'word'; ?>" role="img" aria-label="<?php echo $isLedLogo ? 'ESE RFAN' : 'ESE'; ?>"<?php endif; ?> class="pointer-events-none absolute bottom-[62%] left-1/2 -translate-x-1/2 select-none ps-[0.16em] font-mono text-[68px] xs:text-[84px] leading-none font-black tracking-[0.16em] text-white/95 drop-shadow-[0_18px_42px_rgba(0,0,0,0.7)] sm:text-[124px] lg:text-[148px]<?php echo $isLedEse ? ' ese-hero-ese--led' : ''; ?><?php echo $isLedLogo ? ' ese-hero-ese--logo' : ''; ?>">
               <?php if ($isLedEse) : ?>
                 <span class="ese-hero-ese__fallback">ESE</span>
@@ -417,15 +419,16 @@ $renderHeroIcon = static function(string $iconName): string {
                 ESE
               <?php endif; ?>
             </div>
+            <?php endif; ?>
             <button type="button" data-home1-play-trigger="true" aria-label="<?php esc_attr_e('پخش کامل تیزر ویدیویی شرکت در همین بخش', 'erfansanat'); ?>" class="group relative z-10 flex h-24 w-24 items-center justify-center rounded-full border border-white/45 bg-slate-950/60 text-white shadow-[0_16px_45px_rgba(0,0,0,0.55),0_0_50px_rgba(16,185,129,0.45)] backdrop-blur-xl transition-transform duration-300 hover:scale-105 sm:h-28 sm:w-28 cursor-pointer<?php echo $isLiquidHero ? ' ese-hero-play--liquid' : ''; ?><?php echo $resolvedHeroVideo === '' ? ' hidden' : ''; ?>">
               <?php if ($isLiquidHero) : ?>
                 <span class="ese-hero-play-ripple" aria-hidden="true"></span>
                 <span class="ese-hero-play-ripple ese-hero-play-ripple--d2" aria-hidden="true"></span>
                 <span class="ese-hero-play-ripple ese-hero-play-ripple--d3" aria-hidden="true"></span>
               <?php else : ?>
-                <svg viewBox="0 0 100 100" class="pointer-events-none absolute inset-0 m-auto h-[calc(100%-12px)] w-[calc(100%-12px)] animate-[spin_36s_linear_infinite]">
+                <svg viewBox="0 0 100 100" dir="ltr" class="pointer-events-none absolute inset-0 m-auto h-[calc(100%-12px)] w-[calc(100%-12px)] animate-[spin_36s_linear_infinite]">
                   <defs><path id="eseCircleTextPath" d="M 50, 50 m -37, 0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0"></path></defs>
-                  <text class="fill-white/95 font-mono text-[8.2px] font-bold tracking-[2.1px] uppercase"><textPath href="#eseCircleTextPath" startOffset="0%">ERFAN SANAT ESFAHAN • PLAY VIDEO •</textPath></text>
+                  <text dir="ltr" direction="ltr" class="fill-white/95 font-mono text-[8.2px] font-bold tracking-[2.1px] uppercase"><textPath href="#eseCircleTextPath" startOffset="0%">ERFAN SANAT ESFAHAN • PLAY VIDEO •</textPath></text>
                 </svg>
               <?php endif; ?>
               <span class="grid h-11 w-11 place-items-center rounded-full border border-white/45 bg-emerald-500 text-slate-950 shadow-[0_0_25px_rgba(16,185,129,0.75)] transition-transform duration-300 group-hover:scale-110 sm:h-12 sm:w-12<?php echo $isLiquidHero ? ' ese-hero-play__core' : ''; ?>">

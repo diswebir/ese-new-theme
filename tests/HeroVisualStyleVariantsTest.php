@@ -17,7 +17,7 @@ require_once __DIR__ . '/css-fixtures.php';
 use ErfanSanat\Theme\Admin\OptionsSchema;
 
 $passed = 0;
-$total  = 14;
+$total  = 15;
 
 function assertHeroVariant(bool $condition, string $label, int &$passed): void
 {
@@ -340,6 +340,27 @@ $mainGuardOk = str_contains($mainJs, 'data-hero-ese-variant')
 assertHeroVariant(
     $idsOk && $mainGuardOk,
     'HVS-14: hero-logo-led.js implements 88x28 logo with the 5 kept modes (3,6,7,9,14), 1800ms smootherstep cross-fade, and main.js skips logo variant',
+    $passed
+);
+
+// 15. hero_ese_style=none hides center brand completely while keeping play button; ripple animation is slowed to 4.4s
+$noneEseHtml = renderHeroWithOptions([
+    'hero_style'     => 'liquid_glass',
+    'hero_ese_style' => 'none',
+]);
+$noneOk = isset($eseField['choices']['none'])
+    && str_contains($assetMgrSrc, "'none'")
+    && !str_contains($noneEseHtml, 'data-hero-ese-led')
+    && !str_contains($noneEseHtml, 'ese-hero-ese--logo')
+    && !str_contains($noneEseHtml, 'ese-hero-ese__prepaint')
+    && !str_contains($noneEseHtml, 'ese-hero-ese__canvas')
+    && !str_contains($noneEseHtml, 'bottom-[62%]')
+    && str_contains($noneEseHtml, 'data-home1-play-trigger="true"')
+    && str_contains($css, 'animation: eseHeroPlayRipple 4.4s ease-out infinite;');
+
+assertHeroVariant(
+    $noneOk,
+    'HVS-15: hero_ese_style=none hides center hero brand cleanly, AssetManager skips logo script, and play ripples run at 4.4s',
     $passed
 );
 

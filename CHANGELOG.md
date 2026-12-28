@@ -2,6 +2,11 @@
 
 تمامی تغییرات مهم و نسخه‌های منتشرشده قالب اختصاصی `ese-new-theme` در این فایل مستند می‌شوند.
 
+## [2.12.1] - 2026-12-28 (کاهش سرعت حلقه‌های موجی دکمه پخش هیرو و گزینه مخفی‌سازی کامل لوگوی وسط هیرو)
+
+- **آهسته‌تر کردن حلقه‌های موجی دکمه پخش (`assets/css/theme-components.css`, `assets/css/theme-components.min.css`, `template-parts/home/section-hero.php`):** افزایش مدت چرخه `.ese-hero-play-ripple` از `2.6s` به `4.4s` (با تاخیرهای `1.47s` و `2.93s`) برای حرکت آرام‌تر و افزودن `dir="ltr"` به `<svg>`/`<text>` متن چرخان حالت کلاسیک برای رفع نامرئی‌شدن در صفحات RTL.
+- **گزینه عدم نمایش لوگو/ESE وسط هیرو (`inc/Admin/OptionsSchema.php`, `inc/Core/AssetManager.php`, `template-parts/home/section-hero.php`, `tests/HeroVisualStyleVariantsTest.php`):** افزودن حالت `none` به فیلد `hero_ese_style` در تنظیمات هیرو با حذف کامل باکس مرکزی و جلوگیری از بارگذاری اسکریپت `hero-logo-led.js` هنگام مخفی‌بودن، به‌همراه پوشش تست رگرسیون `HVS-15`.
+
 ## [2.12.0] - 2026-12-27 (لوگوی پیکسلی LED انیمیشنی شرکت در هیرو و بازطراحی مداری خورشیدی بخش تاریخچه)
 
 - **لوگوی پیکسلی LED انیمیشنی شرکت در هیرو (`assets/js/hero-logo-led.js`, `assets/js/hero-logo-led.min.js`, `template-parts/home/section-hero.php`, `inc/Core/AssetManager.php`, `inc/Admin/OptionsSchema.php`, `assets/css/theme-components.css`):** تبدیل لوگوی رسمی `ESE RFAN` به ماتریس پوینت‌لایت پلی‌کربنات `88×28` (`1,084` پیکسل) با اصلاح ظریف خوانایی حرف `S`، بالشتک سایه‌کنتراست پشت متن، هاله نوری سه‌لایه و هسته سفید پرنور، ۵ افکت انیمیشنی منتخب (پرچم ایران متحرک، موج افقی زمردی، دنباله‌دار دوگانه، طیف RGB مورب و زنجیره‌ای) با انتقال فوق‌نرم `1800ms` (`smootherstep` + `premultiplied-alpha`) و SVG پیش‌نمایش آنی بدون نمایش لحظه‌ای `ESE`؛ همراه با حفظ گزینه `led_ese` و بارگذاری شرطی اسکریپت فقط در صفحه اصلی.
