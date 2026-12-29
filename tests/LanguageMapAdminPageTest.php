@@ -23,6 +23,7 @@ function add_submenu_page($parent, $pageTitle, $menuTitle, $cap, $slug, $cb = nu
 function _prime_post_caches($ids, $updateTerm = true, $updateMeta = true): void { $GLOBALS['__lm']['primed'][] = ['posts', $ids]; }
 function update_meta_cache($type, $ids) { $GLOBALS['__lm']['primed'][] = [$type . 'meta', $ids]; return []; }
 function _prime_term_caches($ids, $updateMeta = true): void { $GLOBALS['__lm']['primed'][] = ['terms', $ids]; }
+function get_user_locale($user = 0): string { return (string) ($GLOBALS['__lm']['user_locale'] ?? 'fa_IR'); }
 function admin_url($path = '', $scheme = 'admin') { return 'http://ese-new-theme.test/wp-admin/' . ltrim((string) $path, '/'); }
 
 require_once __DIR__ . '/bootstrap.php';
@@ -79,6 +80,13 @@ lmp_check(str_contains($html, 'role="progressbar"'), 'link check progress is a p
 lmp_check(str_contains($html, '<dialog') && substr_count($html, '<dialog') >= 2, 'drawer and import modal are native <dialog>s');
 lmp_check(str_contains($html, 'id="es-lm-f-ir"') && str_contains($html, 'id="es-lm-f-gb"') && str_contains($html, 'id="es-lm-f-sa"'), 'inline SVG flags from the mockup (no emoji flags)');
 lmp_check(!preg_match('/<script\b/i', $html), 'no inline <script> in the screen markup');
+lmp_check((bool) preg_match('/<select id="pgSize">\s*<option value="10" selected>۱۰<\/option>\s*<option value="25">۲۵<\/option>\s*<option value="50">۵۰<\/option>/u', $html), 'B-24 a Persian admin sees the page sizes ۱۰ / ۲۵ / ۵۰');
+$GLOBALS['__lm']['user_locale'] = 'en_US';
+ob_start();
+(new AdminPage())->render();
+$htmlEn = (string) ob_get_clean();
+unset($GLOBALS['__lm']['user_locale']);
+lmp_check((bool) preg_match('/<select id="pgSize">\s*<option value="10" selected>10<\/option>\s*<option value="25">25<\/option>\s*<option value="50">50<\/option>/u', $htmlEn), 'B-24 an en_US admin sees 10 / 25 / 50 (localised, not hard-coded digits)');
 foreach (['ورود از CSV', 'خروجی CSV', 'بررسی لینک‌ها', 'پوشش ترجمه', 'پیشنهاد خودکار', 'لغو انتخاب'] as $label) {
     lmp_check(str_contains($html, $label), "screen shows «{$label}»");
 }

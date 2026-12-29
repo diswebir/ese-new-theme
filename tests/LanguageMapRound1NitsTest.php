@@ -83,5 +83,9 @@ lmn_check($okPl, 'B-23 RowRepository::typeLabelsPlural() carries the mockup plur
 lmn_check(str_contains($apSrc, "'typesPlural'") && str_contains($apSrc, 'RowRepository::typeLabelsPlural()'), 'B-23 the admin config passes typesPlural to the JS');
 lmn_check((bool) preg_match('/function renderFilters\(\)[\s\S]{0,300}CFG\.typesPlural/', $jsSrc), 'B-23 renderFilters() labels the segment with the plurals');
 
+// ---- B-24: page-size options are localised numbers ----
+lmn_check(!preg_match('/<option value="(?:10|25|50)"[^>]*>[۰-۹]+</u', $apSrc), 'B-24 no hard-coded Persian digits in the page-size options');
+lmn_check((bool) preg_match('/number_format_i18n\(\s*\$\w+\s*\)|number_format_i18n\(10\)/', $apSrc) && (bool) preg_match('/RowRepository::PER_PAGE|\[10,\s*25,\s*50\]/', $apSrc), 'B-24 the options are printed with number_format_i18n() from the allowed page sizes');
+
 echo "\nResult: {$passed} passed, {$failed} failed\n";
 exit($failed > 0 ? 1 : 0);
