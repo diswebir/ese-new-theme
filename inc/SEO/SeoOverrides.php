@@ -96,7 +96,15 @@ class SeoOverrides {
      * Raw stored value for a field ('title' or 'description') on an object.
      */
     public static function rawValue(string $field, string $type, int $id): string {
-        foreach (self::LEGACY_KEYS[$field] ?? [] as $key) {
+        $keys = self::LEGACY_KEYS[$field] ?? [];
+        if (defined('RANK_MATH_VERSION') && $keys !== []) {
+            $rankMathKey = $field === 'title' ? 'rank_math_title' : ($field === 'description' ? 'rank_math_description' : '');
+            if ($rankMathKey !== '') {
+                array_unshift($keys, $rankMathKey);
+                $keys = array_values(array_unique($keys));
+            }
+        }
+        foreach ($keys as $key) {
             $val = $type === 'term' ? get_term_meta($id, $key, true) : get_post_meta($id, $key, true);
             $val = is_string($val) ? trim($val) : '';
             if ($val !== '') {
@@ -121,12 +129,44 @@ class SeoOverrides {
         return self::legacyNoindex($type, $id);
     }
 
-    private static function legacyNoindex(string $type, int $id): bool {
-        $rankMath = self::meta($type, $id, 'rank_math_robots');
-        if (is_string($rankMath) && function_exists('maybe_unserialize')) {
-            $rankMath = maybe_unserialize($rankMath);
+    /**
+     * Read and safely decode Rank Math's `rank_math_robots` meta as a list of strings.
+     *
+     * @return array<int, string>
+     */
+    public static function rankMathRobotsFor(string $type, int $id): array {
+        $raw = self::meta($type, $id, 'rank_math_robots');
+        for ($i = 0; $i < 2 && is_string($raw); $i++) {
+            $trimmed = trim($raw);
+            if ($trimmed === '') {
+                return [];
+            }
+            $isSerialized = function_exists('is_serialized')
+                ? is_serialized($trimmed)
+                : (bool) preg_match('/^[aOsibd]:\d+[:;]/', $trimmed);
+            if (!$isSerialized) {
+                break;
+            }
+            $decoded = @unserialize($trimmed, ['allowed_classes' => false]); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize -- allowed_classes is false to safely decode legacy serialized Rank Math robots arrays
+            $raw     = ($decoded === false && $trimmed !== 'b:0;') ? null : $decoded;
         }
-        if (is_array($rankMath) && in_array('noindex', $rankMath, true)) {
+        if (!is_array($raw)) {
+            return [];
+        }
+        $robots = [];
+        foreach ($raw as $entry) {
+            if (is_string($entry)) {
+                $entry = trim($entry);
+                if ($entry !== '') {
+                    $robots[] = $entry;
+                }
+            }
+        }
+        return $robots;
+    }
+
+    private static function legacyNoindex(string $type, int $id): bool {
+        if (in_array('noindex', self::rankMathRobotsFor($type, $id), true)) {
             return true;
         }
         // Yoast: '1' = noindex, '2' = index, '' = post type default.
@@ -221,8 +261,16 @@ class SeoOverrides {
         ];
 
         $out = strtr($template, $map);
-        $out = (string) preg_replace('/%%?[a-z0-9_()\-]+%%?/i', '', $out);
+        if (defined('RANK_MATH_VERSION') && class_exists('\\RankMath\\Helper') && method_exists('\\RankMath\\Helper', 'replace_vars')) {
+            $postOrTerm = $type === 'term' ? get_term($id) : get_post($id);
+            $replaced   = call_user_func(['\\RankMath\\Helper', 'replace_vars'], $out, $postOrTerm);
+            if (is_string($replaced)) {
+                $out = $replaced;
+            }
+        }
+        $out = (string) preg_replace('/%%?[a-z][a-z0-9_]*(?:\([^)]*\))?%%?/i', '', $out);
         $out = (string) preg_replace('/\s+/u', ' ', $out);
+        $out = (string) preg_replace('/\s*([|\-–—])(?:\s*[|\-–—])+\s*/u', ' $1 ', $out);
         $out = trim($out, " \t\n\r\0\x0B|-–—");
         return $out;
     }
