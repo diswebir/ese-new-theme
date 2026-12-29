@@ -78,6 +78,8 @@ class FilterHandler {
         self::$invalidatedThisRequest = true;
         if (function_exists('delete_transient')) {
             delete_transient(self::PRODUCT_INDEX_TRANSIENT);
+            // Price slider max (woocommerce/archive-product.php) follows product changes too.
+            delete_transient('es_shop_max_price_v1');
         }
     }
 

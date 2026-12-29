@@ -47,7 +47,7 @@ $discountDisplay = $discountPct > 0
 
 $isInStock           = !$product || !method_exists($product, 'is_in_stock') || $product->is_in_stock();
 $isOutOfStock        = ($isTrueSale && $product && !$isInStock);
-$isOnlinePurchasable = ($isTrueSale && $product && $product->is_purchasable() && $isInStock);
+$isOnlinePurchasable = (!$hidePrices && $isTrueSale && $product && $product->is_purchasable() && $isInStock);
 $warrantyBadgeText   = function_exists('es_opt') ? (es_opt('badge_warranty_text') ?: '۲۴ ماه گارانتی تعویض') : '۲۴ ماه گارانتی تعویض';
 $cartUrl             = function_exists('wc_get_cart_url') ? wc_get_cart_url() : home_url('/cart/');
 ?>

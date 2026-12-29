@@ -165,6 +165,48 @@
     return res.json();
   }
 
+  /* WOO-R1: a page served from LiteSpeed's cache can carry nonces older than their
+     lifetime. es_get_cart_fragments returns a fresh set; AJAX calls that get a 403
+     refresh the nonces once and retry. */
+  function getAjaxUrl() {
+    return (window.erfanSanatData && window.erfanSanatData.ajaxUrl) ||
+           (window.es_ajax_object && window.es_ajax_object.ajax_url) ||
+           "/wp-admin/admin-ajax.php";
+  }
+
+  function applyAjaxNonces(nonces) {
+    if (!nonces) return;
+    if (nonces.erfansanat_nonce && window.erfanSanatData) window.erfanSanatData.nonce = nonces.erfansanat_nonce;
+    if (nonces.es_ajax_nonce && window.es_ajax_object) window.es_ajax_object.nonce = nonces.es_ajax_nonce;
+  }
+
+  var pendingNonceRefresh = null;
+  function refreshAjaxNonces() {
+    if (pendingNonceRefresh) return pendingNonceRefresh;
+    var body = new FormData();
+    body.append("action", "es_get_cart_fragments");
+    pendingNonceRefresh = fetch(getAjaxUrl(), { method: "POST", body: body, credentials: "same-origin" })
+      .then(parseJsonResponse)
+      .then(function (data) {
+        if (data && data.success && data.data) applyAjaxNonces(data.data.nonces);
+        return data;
+      })
+      .finally(function () { pendingNonceRefresh = null; });
+    return pendingNonceRefresh;
+  }
+  window.esRefreshAjaxNonces = refreshAjaxNonces;
+
+  // buildInit() is called again for the retry so it picks up the refreshed nonce.
+  function fetchWithNonceRetry(url, buildInit) {
+    return fetch(url, buildInit()).then(function (res) {
+      if (res.status !== 403) return res;
+      return refreshAjaxNonces().then(
+        function () { return fetch(url, buildInit()); },
+        function () { return res; }
+      );
+    });
+  }
+
   var closeMobileDrawer = null;
   var ensureMobileNavHydrated = null;
 
@@ -3099,27 +3141,29 @@
       var ajaxUrl = (window.erfanSanatData && window.erfanSanatData.ajaxUrl) ||
                     (window.es_ajax_object && window.es_ajax_object.ajax_url) ||
                     '/wp-admin/admin-ajax.php';
-      var nonce = (window.es_ajax_object && window.es_ajax_object.nonce) ||
-                  (window.erfanSanatData && window.erfanSanatData.nonce) || '';
-
-      var params = new URLSearchParams();
-      params.append('action', 'es_live_search');
-      params.append('term', queryTerm);
-      if (nonce) params.append('nonce', nonce);
-
       var searchContainer = document.querySelector('[data-search-container="true"]');
-      if (searchContainer && searchContainer.getAttribute('data-search-scope')) {
-        params.append('scope', searchContainer.getAttribute('data-search-scope'));
+      var searchSignal = searchAbortCtrl ? searchAbortCtrl.signal : undefined;
+      function buildSearchRequest() {
+        var nonce = (window.es_ajax_object && window.es_ajax_object.nonce) ||
+                    (window.erfanSanatData && window.erfanSanatData.nonce) || '';
+        var params = new URLSearchParams();
+        params.append('action', 'es_live_search');
+        params.append('term', queryTerm);
+        if (nonce) params.append('nonce', nonce);
+        if (searchContainer && searchContainer.getAttribute('data-search-scope')) {
+          params.append('scope', searchContainer.getAttribute('data-search-scope'));
+        }
+        return {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+          },
+          body: params.toString(),
+          signal: searchSignal
+        };
       }
 
-      fetch(ajaxUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
-        },
-        body: params.toString(),
-        signal: searchAbortCtrl ? searchAbortCtrl.signal : undefined
-      })
+      fetchWithNonceRetry(ajaxUrl, buildSearchRequest)
       .then(parseJsonResponse)
       .then(function (data) {
         if (data && data.success && data.data) {
@@ -3210,8 +3254,10 @@
     var ajaxUrl = (window.erfanSanatData && window.erfanSanatData.ajaxUrl) ||
                   (window.es_ajax_object && window.es_ajax_object.ajax_url) ||
                   "/wp-admin/admin-ajax.php";
-    var ajaxNonce = (window.erfanSanatData && window.erfanSanatData.nonce) ||
-                    (window.es_ajax_object && window.es_ajax_object.nonce) || "";
+    function currentNonce() {
+      return (window.erfanSanatData && window.erfanSanatData.nonce) ||
+             (window.es_ajax_object && window.es_ajax_object.nonce) || "";
+    }
 
     var refreshFragmentsTimer = null;
     var isFetchingFragments = false;
@@ -3307,16 +3353,13 @@
       setCartModalError("");
       if (row) row.classList.add("opacity-50", "pointer-events-none");
 
-      var formData = new FormData();
-      formData.append("action", "es_update_cart_quantity");
-      formData.append("cart_item_key", cartItemKey);
-      formData.append("quantity", String(newQty));
-      if (ajaxNonce) formData.append("nonce", ajaxNonce);
-
-      fetch(ajaxUrl, {
-        method: "POST",
-        body: formData,
-        credentials: "same-origin",
+      fetchWithNonceRetry(ajaxUrl, function () {
+        var formData = new FormData();
+        formData.append("action", "es_update_cart_quantity");
+        formData.append("cart_item_key", cartItemKey);
+        formData.append("quantity", String(newQty));
+        if (currentNonce()) formData.append("nonce", currentNonce());
+        return { method: "POST", body: formData, credentials: "same-origin" };
       })
         .then(parseJsonResponse)
         .then(function (data) {
@@ -3346,15 +3389,12 @@
       setCartModalError("");
       if (row) row.classList.add("opacity-50", "pointer-events-none");
 
-      var formData = new FormData();
-      formData.append("action", "es_remove_cart_item");
-      formData.append("cart_item_key", cartItemKey);
-      if (ajaxNonce) formData.append("nonce", ajaxNonce);
-
-      fetch(ajaxUrl, {
-        method: "POST",
-        body: formData,
-        credentials: "same-origin",
+      fetchWithNonceRetry(ajaxUrl, function () {
+        var formData = new FormData();
+        formData.append("action", "es_remove_cart_item");
+        formData.append("cart_item_key", cartItemKey);
+        if (currentNonce()) formData.append("nonce", currentNonce());
+        return { method: "POST", body: formData, credentials: "same-origin" };
       })
         .then(parseJsonResponse)
         .then(function (data) {
@@ -3384,7 +3424,7 @@
       isFetchingFragments = true;
       var formData = new FormData();
       formData.append("action", "es_get_cart_fragments");
-      if (ajaxNonce) formData.append("nonce", ajaxNonce);
+      if (currentNonce()) formData.append("nonce", currentNonce());
 
       fetch(ajaxUrl, {
         method: "POST",
@@ -3393,6 +3433,7 @@
       })
         .then(parseJsonResponse)
         .then(function (data) {
+          if (data && data.success && data.data) applyAjaxNonces(data.data.nonces);
           if (data && data.success && data.data && data.data.fragments) {
             applyCartFragments(data.data.fragments);
           }

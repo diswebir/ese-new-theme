@@ -36,9 +36,11 @@ $totalOrderCount = ($currentUserId > 0 && function_exists('wc_get_customer_order
 $activeOrders    = ($currentUserId > 0 && function_exists('wc_get_orders')) ? wc_get_orders([
     'customer_id' => $currentUserId,
     'status'      => ['processing', 'pending', 'on-hold'],
-    'limit'       => 10,
-]) : [];
-$activeOrderCount = is_array($activeOrders) ? count($activeOrders) : 0;
+    'limit'       => 1,
+    'return'      => 'ids',
+    'paginate'    => true,
+]) : null;
+$activeOrderCount = is_object($activeOrders) && isset($activeOrders->total) ? (int) $activeOrders->total : 0;
 
 $availableDownloads = ($currentUserId > 0 && function_exists('wc_get_customer_available_downloads')) ? wc_get_customer_available_downloads($currentUserId) : [];
 $downloadCount      = is_array($availableDownloads) ? count($availableDownloads) : 0;

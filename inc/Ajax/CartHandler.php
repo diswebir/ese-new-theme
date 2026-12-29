@@ -361,6 +361,19 @@ class CartHandler {
         wp_send_json_success([
             'fragments' => self::getCartFragments(),
             'cart_hash' => (function_exists('WC') && WC()->cart) ? WC()->cart->get_cart_hash() : '',
+            'nonces'    => self::freshNonces(),
         ]);
+    }
+
+    /**
+     * Fresh AJAX nonces for pages served from a full-page cache, whose printed nonces may have expired.
+     *
+     * @return array<string, string>
+     */
+    public static function freshNonces(): array {
+        return [
+            'erfansanat_nonce' => wp_create_nonce('erfansanat_nonce'),
+            'es_ajax_nonce'    => wp_create_nonce('es_ajax_nonce'),
+        ];
     }
 }

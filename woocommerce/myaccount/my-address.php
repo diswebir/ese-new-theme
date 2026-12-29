@@ -12,7 +12,7 @@
  *
  * @see     https://woocommerce.com/document/template-structure/
  * @package WooCommerce\Templates
- * @version 9.3.0
+ * @version 11.4.0
  */
 
 defined('ABSPATH') || exit;
@@ -59,10 +59,23 @@ if (!$shipToBillingOnly && $shippingEnabled) {
         </div>
     </div>
 
+    <?php
+    $formatted_addresses = [];
+    foreach (array_keys($get_addresses) as $name) {
+        $formatted_addresses[$name] = function_exists('wc_get_account_formatted_address') ? wc_get_account_formatted_address($name) : '';
+    }
+    $copyable_from = [
+        'billing'  => 'shipping',
+        'shipping' => 'billing',
+    ];
+    ?>
+
     <!-- Address Cards Grid -->
     <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <?php foreach ($get_addresses as $name => $address_title) :
-            $address = function_exists('wc_get_account_formatted_address') ? wc_get_account_formatted_address($name) : '';
+            $address     = $formatted_addresses[$name];
+            $copy_source = $copyable_from[$name] ?? '';
+            $can_copy    = !$address && $copy_source && !empty($formatted_addresses[$copy_source]) && class_exists('WC_Form_Handler') && method_exists('WC_Form_Handler', 'get_copy_address_url');
             $editUrl = function_exists('wc_get_endpoint_url') ? wc_get_endpoint_url('edit-address', $name) : es_wc_account_url();
             $isShipping = ('shipping' === $name);
         ?>
@@ -84,6 +97,17 @@ if (!$shipToBillingOnly && $shippingEnabled) {
                             <span><?php echo $address ? esc_html__('ویرایش', 'woocommerce') : esc_html__('افزودن', 'woocommerce'); ?></span>
                         </a>
                     </div>
+
+                    <?php if ($can_copy) : ?>
+                        <p class="woocommerce-Address-copy pt-3">
+                            <a href="<?php echo esc_url(WC_Form_Handler::get_copy_address_url($name)); ?>" class="copy no-prefetch inline-flex items-center gap-1 text-xs font-bold text-emerald-700 hover:text-emerald-900 hover:underline" rel="nofollow">
+                                <?php
+                                /* translators: %s: Address title of the address being copied, e.g. "Billing address" */
+                                printf(esc_html__('کپی از %s', 'erfansanat'), esc_html($get_addresses[$copy_source]));
+                                ?>
+                            </a>
+                        </p>
+                    <?php endif; ?>
 
                     <div class="pt-4 text-xs leading-6 text-slate-600 font-medium">
                         <?php if ($address) : ?>

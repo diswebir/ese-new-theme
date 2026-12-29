@@ -13,10 +13,7 @@ if (!defined('ABSPATH')) {
     exit; // Exit if accessed directly
 }
 
-// Neutralize default WooCommerce content wrappers & raw breadcrumb before <main>
-remove_action('woocommerce_before_main_content', 'woocommerce_output_content_wrapper', 10);
-remove_action('woocommerce_before_main_content', 'woocommerce_breadcrumb', 20);
-remove_action('woocommerce_after_main_content', 'woocommerce_output_content_wrapper_end', 10);
+// Default WooCommerce wrappers & breadcrumb are unhooked in Theme::unhookSingleProductSummary().
 
 get_header('shop');
 
@@ -24,6 +21,12 @@ if (!function_exists('es_elementor_do_location') || !es_elementor_do_location('s
 
 while (have_posts()) :
     the_post();
+
+    // Same guard as WC's content-single-product.php: a protected product shows only the password form.
+    if (post_password_required()) {
+        echo '<main id="main-content" class="mx-auto max-w-[1300px] px-5 py-12 lg:px-8">' . get_the_password_form() . '</main>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+        continue;
+    }
 
     $productId    = get_the_ID();
     $product      = function_exists('wc_get_product') ? wc_get_product($productId) : null;
@@ -298,7 +301,14 @@ while (have_posts()) :
     </section>
 
     <!-- Section 2: Product Presentation (Gallery & Summary) -->
-    <section id="product-<?php the_ID(); ?>" class="product mx-auto max-w-[1300px] px-5 py-8 sm:py-10 lg:px-8 lg:py-12">
+    <section id="product-<?php the_ID(); ?>" <?php
+        $productSectionClass = 'mx-auto max-w-[1300px] px-5 py-8 sm:py-10 lg:px-8 lg:py-12';
+        if (function_exists('wc_product_class')) {
+            wc_product_class($productSectionClass, $product);
+        } else {
+            echo 'class="product ' . esc_attr($productSectionClass) . '"';
+        }
+        ?>>
         <?php do_action('woocommerce_before_single_product'); ?>
         <?php do_action('woocommerce_before_single_product_summary'); ?>
         <div class="es-prod-main-grid grid gap-6 lg:grid-cols-12">
@@ -609,6 +619,7 @@ while (have_posts()) :
         'post_type'      => 'projects',
         'posts_per_page' => 3,
         'post_status'    => 'publish',
+        'no_found_rows'  => true,
     ];
     if (!empty($relatedProjectIds)) {
         $projIds = \ErfanSanat\Theme\Admin\ProductMetaboxes::decodeMeta($relatedProjectIds);

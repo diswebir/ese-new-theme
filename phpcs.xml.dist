@@ -35,7 +35,6 @@
             <property name="customEscapingFunctions" type="array">
                 <element value="es_render_image"/>
                 <element value="wc_price"/>
-                <element value="es_wc_cart_subtotal"/>
                 <element value="paginate_links"/>
             </property>
         </properties>

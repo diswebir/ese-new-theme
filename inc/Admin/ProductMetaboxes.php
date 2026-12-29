@@ -247,6 +247,12 @@ class ProductMetaboxes {
     public static function isSaleEnabled(int $productId, ?object $product = null): bool {
         $mode = self::saleMode($productId);
         if ($mode === 'true') {
+            // An explicit "sell online" still needs a price to sell at.
+            $product ??= function_exists('wc_get_product') ? wc_get_product($productId) : null;
+            if (is_object($product) && method_exists($product, 'get_price')) {
+                $price = $product->get_price();
+                return $price !== '' && $price !== null && (float) $price > 0;
+            }
             return true;
         }
         if ($mode === 'false') {

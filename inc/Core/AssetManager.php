@@ -30,6 +30,19 @@ class AssetManager {
         add_action('elementor/frontend/after_enqueue_post_styles', [$this, 'enqueueElementorCompatAssets'], 20);
         add_action('elementor/preview/enqueue_styles', [$this, 'enqueueElementorPreviewAssets'], 20);
         add_action('wp_head', [$this, 'outputPreloadHints'], 1);
+        add_action('init', [$this, 'registerLiteSpeedNonces']);
+    }
+
+    /**
+     * Guest nonces are printed into pages LiteSpeed caches; registering their actions
+     * lets LiteSpeed serve them through ESI so cached pages never carry an expired nonce.
+     */
+    public function registerLiteSpeedNonces(): void {
+        if (!defined('LSCWP_V') && !has_action('litespeed_nonce')) {
+            return;
+        }
+        do_action('litespeed_nonce', 'erfansanat_nonce');
+        do_action('litespeed_nonce', 'es_ajax_nonce');
     }
 
     /**
