@@ -4,7 +4,7 @@
  * standalone HTML file for the browser tests (#33 UI). CLI only.
  *
  *   php render.php admin  <out.html> [enabled=1]
- *   php render.php header <out.html> [switcher=1]
+ *   php render.php header <out.html> [switcher=1] [position=actions_end|actions_start]
  *
  * Assets are linked with file:// URLs (not inlined) so relative font URLs resolve as in
  * production. The admin page is wrapped in WordPress core's forms-rtl.min.css (vendored
@@ -66,7 +66,7 @@ LanguageMap::setUrl('post', 10, 'en', $H . 'en/product/negin/');
 LanguageMap::setUrl('post', 10, 'ar', $H . 'ar/product/negin/');
 LanguageMap::recordCheck('post', 10, 'ar', $H . 'ar/product/negin/', 404, '');
 $GLOBALS['__lm']['qo'] = get_post(10);
-lm_set_options(['lang_map_enable' => '1', 'lang_switcher_enable' => $flag ? '1' : '0', 'lang_switcher_mobile' => '1', 'lang_switcher_position' => 'actions_end']);
+lm_set_options(['lang_map_enable' => '1', 'lang_switcher_enable' => $flag ? '1' : '0', 'lang_switcher_mobile' => '1', 'lang_switcher_position' => ($argv[4] ?? '') === 'actions_start' ? 'actions_start' : 'actions_end']);
 ob_start();
 include $root . '/template-parts/header/site-header.php';
 $frag = (string) ob_get_clean();

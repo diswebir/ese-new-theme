@@ -33,14 +33,16 @@ $tmp    = sys_get_temp_dir() . '/lm-ui-' . getmypid();
 @mkdir($tmp, 0700, true);
 $admin  = $tmp . '/admin.html';
 $header = $tmp . '/header.html';
-foreach ([['admin', $admin], ['header', $header]] as [$mode, $out]) {
-    exec(escapeshellarg($php) . ' ' . escapeshellarg($dir . '/render.php') . ' ' . $mode . ' ' . escapeshellarg($out) . ' 2>&1', $o, $code);
+$start  = $tmp . '/header-start.html';
+foreach ([['admin', $admin, ''], ['header', $header, ''], ['header', $start, ' 1 actions_start']] as [$mode, $out, $extra]) {
+    exec(escapeshellarg($php) . ' ' . escapeshellarg($dir . '/render.php') . ' ' . $mode . ' ' . escapeshellarg($out) . $extra . ' 2>&1', $o, $code);
     if ($code !== 0 || !is_file($out)) {
         echo " [FAIL] render {$mode}: " . implode("\n", $o) . "\n";
         echo "\nResult: 0 passed, 1 failed\n";
         exit(1);
     }
 }
+putenv('LM_UI_HEADER_START=' . $start);
 passthru(escapeshellarg($py) . ' ' . escapeshellarg($dir . '/ui_test.py') . ' ' . escapeshellarg($admin) . ' ' . escapeshellarg($header) . ' 2>&1', $code);
 array_map('unlink', glob($tmp . '/*') ?: []);
 @rmdir($tmp);

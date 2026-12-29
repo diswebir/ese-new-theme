@@ -80,10 +80,11 @@ lsw_check(str_contains($html, '<svg') && !preg_match('/[\x{1F1E6}-\x{1F1FF}]/u',
 lsw_check(substr_count($html, '<svg') === 3 && str_contains($html, '#012169') && str_contains($html, '#006c35') && str_contains($html, '#239f40'), 'default flags: IR, UK, SA');
 lsw_check(!preg_match('/<script\b/i', $html), 'no inline script');
 lsw_check(lsw_render('desktop', 'start') === '', 'position actions_end does not render at the start hook');
-// B-17: the desktop pill sits in a slot that reserves its widest hover/focus width
-lsw_check((bool) preg_match('/<div class="es-lsw-slot es-lsw-slot--at-end"[^>]*>\s*<nav[^>]*data-es-lsw="desktop"/u', $html), 'B-17 the desktop pill sits in a fixed-width slot anchored next to the other actions (end)', $html);
-lsw_check((bool) preg_match('/<span class="es-lsw-slot__sizer" aria-hidden="true">.*>English<.*>العربية<.*<\/span>\s*<\/div>/su', $html), 'B-17 the slot reserves the width of the longest inactive name (aria-hidden sizer)');
-lsw_check(substr_count($html, '<a ') === 3, 'B-17 the sizer adds no links');
+// B-17 / B2-8 (decision, round 2): no reserved slot; an inactive flag's name opens as an
+// overlay over the neighbouring element, growing away from the container edge.
+lsw_check(!str_contains($html, 'es-lsw-slot'), 'B2-8 no reserved slot or sizer around the desktop pill (no empty space at rest)', $html);
+lsw_check((bool) preg_match('/<nav[^>]*class="[^"]*es-lsw--grow-start[^"]*"[^>]*data-es-lsw="desktop"/u', $html), 'B2-8 at the end of the actions the overlay grows toward the start (over the neighbouring action)');
+lsw_check((bool) preg_match('/<a[^>]*class="[^"]*is-flip[^"]*"[^>]*hreflang="en"/u', $html) && !preg_match('/<a[^>]*class="[^"]*is-flip[^"]*"[^>]*hreflang="(fa|ar)"/u', $html), 'B2-8 an item whose dir differs from the page (English on an RTL site) is marked, so the overlay opens on the same side');
 
 // ---- flags configurable ----
 lm_set_options(['lang_switcher_flag_en' => 'us', 'lang_switcher_flag_ar' => 'globe', 'lang_switcher_flag_fa' => 'none']);
@@ -98,9 +99,10 @@ lm_set_options(['lang_switcher_flag_en' => 'gb', 'lang_switcher_flag_ar' => 'sa'
 // ---- position + mobile ----
 lm_set_options(['lang_switcher_position' => 'actions_start']);
 lsw_check(lsw_render('desktop', 'end') === '' && lsw_render('desktop', 'start') !== '', 'position actions_start renders at the start hook only');
-lsw_check(str_contains(lsw_render('desktop', 'start'), 'es-lsw-slot--at-start'), 'B-17 at the start of the actions the pill grows away from its neighbours too');
+lsw_check(str_contains(lsw_render('desktop', 'start'), 'es-lsw--grow-end'), 'B2-8 at the start of the actions the overlay grows toward the end (away from the nav edge)');
 $mob = lsw_render('mobile');
 lsw_check(str_contains($mob, 'es-lsw--sm') && substr_count($mob, '<a ') === 3, 'mobile variant (compact) renders next to the menu button');
+lsw_check(str_contains($mob, 'es-lsw--grow-start'), 'B2-7 the tablet bar pill opens names as an overlay too (toward the other bar actions)');
 // B-3: below ~540px the switcher moves from the bar into the mobile menu drawer
 LanguageMap::resetMemo();
 ob_start();
@@ -146,7 +148,8 @@ $js  = (string) @file_get_contents($root . '/assets/js/lang-switcher.js');
 lsw_check($css !== '' && is_file($root . '/assets/css/lang-switcher.min.css'), 'lang-switcher.css (+ .min) exists');
 lsw_check($js !== '' && is_file($root . '/assets/js/lang-switcher.min.js'), 'lang-switcher.js (+ .min) exists');
 lsw_check(str_contains($css, 'prefers-reduced-motion'), 'CSS turns motion off for prefers-reduced-motion');
-lsw_check(str_contains($css, ':focus-visible') && str_contains($css, '(hover: hover)') || str_contains($css, '(hover:hover)'), 'other flags widen on hover (hover devices) and on keyboard focus');
+lsw_check(str_contains($css, ':focus-visible') && str_contains($css, '(hover: hover)') || str_contains($css, '(hover:hover)'), 'other flags show their name on hover (hover devices) and on keyboard focus');
+lsw_check(!str_contains($css, 'es-lsw-slot'), 'B2-8 no reserved-slot CSS is left');
 lsw_check(!preg_match('/(?<![-\w])(margin|padding)-(left|right)\s*:|(?<![-\w])(left|right)\s*:/', $css), 'RTL-safe: logical properties only (no left/right)');
 lsw_check(str_contains($js, "'ArrowLeft'") && str_contains($js, "'Home'") && str_contains($js, "'End'"), 'JS: arrow keys and Home/End move between the three links');
 lsw_check(!preg_match('/console\.log/', $js), 'no console.log');

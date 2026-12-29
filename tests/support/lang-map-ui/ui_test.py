@@ -17,6 +17,8 @@ from playwright.sync_api import sync_playwright  # noqa: E402
 
 ADMIN = 'file://' + os.path.abspath(sys.argv[1])
 HEADER = 'file://' + os.path.abspath(sys.argv[2])
+# the header with the switcher at the start of the desktop actions (lang_switcher_position = actions_start)
+HEADER_START = 'file://' + os.path.abspath(os.environ.get('LM_UI_HEADER_START') or sys.argv[2])
 ONLY = [x.strip() for x in os.environ.get('LM_UI_ONLY', '').split(',') if x.strip()]
 SHOTS = os.environ.get('LM_UI_SHOTS', '')
 RES = {'p': 0, 'f': 0}
@@ -583,39 +585,95 @@ def t_b8(b):
     c.close()
 
 
+ROW_XS = """(sel) => { const row = document.querySelector(sel);
+  const kids = [...row.children].filter(e => getComputedStyle(e).display !== 'none');
+  const nav = row.querySelector('[data-es-lsw]');
+  const others = kids.filter(e => e !== nav && !e.contains(nav)).map(e => Math.round(e.getBoundingClientRect().x));
+  const items = [...nav.querySelectorAll('.es-lsw__item')].map(e => Math.round(e.getBoundingClientRect().x));
+  const r = nav.getBoundingClientRect();
+  return {others, items, nav: [Math.round(r.x), Math.round(r.width)], brand: Math.round(document.querySelector('[data-header-brand]').getBoundingClientRect().x)}; }"""
+OVERLAY_JS = """([sel, lang]) => { const a = document.querySelector(sel + ' a[hreflang=' + lang + ']'); const n = a.querySelector('.es-lsw__name');
+  const r = n.getBoundingClientRect(), cs = getComputedStyle(n), ia = getComputedStyle(a);
+  const bg = (cs.backgroundColor.match(/[\\d.]+/g) || []).map(Number);
+  return {w: Math.round(r.width), x: Math.round(r.x), op: cs.opacity, vis: cs.visibility, pos: cs.position, solid: bg.length === 3 || (bg.length === 4 && bg[3] === 1),
+          shadow: cs.boxShadow !== 'none', z: parseInt(ia.zIndex, 10) || 0}; }"""
+
+
 @case('B-17')
 def t_b17(b):
-    # Decision (Reza, round 1): keep the approved trait (an inactive flag widens to show its
-    # name on hover / focus) but the expansion goes into width reserved up front, so nothing
-    # else in the header row moves.
-    c, p = fresh(b, url=HEADER)
-    p.add_style_tag(content=HIDE_NAV)
-    xs = """() => { const row = document.querySelector('[data-desktop-header-actions]');
-      const out = [...row.children].filter(e => !e.matches('[data-es-lsw]') && !e.querySelector('[data-es-lsw]')).map(e => Math.round(e.getBoundingClientRect().x));
-      const sw = document.querySelector('[data-es-lsw=desktop]').parentElement.closest('[data-desktop-header-actions] > *') || document.querySelector('[data-es-lsw=desktop]');
-      const r = sw.getBoundingClientRect(); const cur = document.querySelector('[data-es-lsw=desktop] [aria-current=page]').getBoundingClientRect();
-      return {others: out, slot: [Math.round(r.x), Math.round(r.width)], cur: Math.round(cur.x), brand: Math.round(document.querySelector('[data-header-brand]').getBoundingClientRect().x)}; }"""
-    name_w = "(l) => { const n = document.querySelector('[data-es-lsw=desktop] a[hreflang=' + l + '] .es-lsw__name'); const cs = getComputedStyle(n); return [Math.round(n.getBoundingClientRect().width), cs.opacity]; }"
-    before = p.evaluate(xs)
-    shot(p, 'switcher-d.png', clip={'x': 0, 'y': 0, 'width': 1440, 'height': 140})
-    check(len(before['others']) >= 3, 'B-17 the header row has other actions to compare against', before)
-    for lang, label in (('en', 'English'), ('ar', 'العربية')):
-        p.hover('[data-es-lsw=desktop] a[hreflang=%s]' % lang)
-        p.wait_for_timeout(450)
-        after = p.evaluate(xs)
-        nw = p.evaluate(name_w, lang)
-        check(before == after, 'B-17 hovering %s does not move the other header actions, the brand or the switcher box' % label, (before, after))
-        check(nw[0] > 20 and nw[1] == '1', 'B-17 the hovered flag still widens to show «%s» (approved design trait)' % label, nw)
-        shot(p, 'switcher-hover-%s-d.png' % lang, clip={'x': 0, 'y': 0, 'width': 1440, 'height': 140})
-    p.mouse.move(700, 500)
-    p.focus('[data-es-lsw=desktop] a[hreflang=fa]')
-    p.keyboard.press('ArrowLeft')
-    p.wait_for_timeout(450)
-    after2 = p.evaluate(xs)
-    check(before == after2, 'B-17 keyboard focus on a flag does not move them either', (before, after2))
-    check(p.evaluate(name_w, 'en')[0] > 20, 'B-17 the focused flag shows its name')
-    shot(p, 'switcher-focus-d.png', clip={'x': 0, 'y': 0, 'width': 1440, 'height': 140})
-    c.close()
+    # Decision (Reza, round 2): the overlay model. No reserved space; an inactive flag's name
+    # opens absolutely positioned over the neighbouring element, so nothing in the row moves.
+    for url, tag, sel in ((HEADER, 'end', '[data-desktop-header-actions]'), (HEADER_START, 'start', '[data-desktop-header-actions]')):
+        c, p = fresh(b, url=url)
+        p.add_style_tag(content=HIDE_NAV)
+        nav = '[data-es-lsw=desktop]'
+        before = p.evaluate(ROW_XS, sel)
+        shot(p, 'switcher-d.png' if tag == 'end' else 'switcher-d-at-start.png', clip={'x': 0, 'y': 0, 'width': 1440, 'height': 140})
+        check(len(before['others']) >= 3, f'B-17 [{tag}] the header row has other actions to compare against', before)
+        for lang, label in (('en', 'English'), ('ar', 'العربية')):
+            p.hover(nav + ' a[hreflang=%s]' % lang)
+            p.wait_for_timeout(350)
+            after = p.evaluate(ROW_XS, sel)
+            ov = p.evaluate(OVERLAY_JS, [nav, lang])
+            check(before == after, f'B-17 [{tag}] hovering {label} moves nothing in the row (actions, pill items, brand)', (before, after))
+            check(ov['w'] > 40 and ov['op'] == '1' and ov['vis'] == 'visible', f'B-17 [{tag}] the hovered flag still shows «{label}» (approved design trait)', ov)
+            check(ov['pos'] == 'absolute' and ov['solid'] and ov['shadow'] and ov['z'] >= 2, f'B-17 [{tag}] as an overlay: absolute, solid background, shadow, above its neighbours', ov)
+            shot(p, f'switcher-hover-{lang}-d' + ('' if tag == 'end' else '-at-start') + '.png', clip={'x': 0, 'y': 0, 'width': 1440, 'height': 140})
+        p.mouse.move(700, 500)
+        p.focus(nav + ' a[hreflang=fa]')
+        p.keyboard.press('ArrowLeft')
+        p.wait_for_timeout(350)
+        after2 = p.evaluate(ROW_XS, sel)
+        check(before == after2, f'B-17 [{tag}] keyboard focus on a flag moves nothing either', (before, after2))
+        check(p.evaluate(OVERLAY_JS, [nav, 'en'])['w'] > 40, f'B-17 [{tag}] the focused flag shows its name')
+        if tag == 'end':
+            shot(p, 'switcher-focus-d.png', clip={'x': 0, 'y': 0, 'width': 1440, 'height': 140})
+        c.close()
+
+
+@case('B2-8')
+def t_b2_8(b):
+    # No dead space at rest: the pill's box is its real width and it sits flush with the row.
+    for url, tag in ((HEADER, 'end'), (HEADER_START, 'start')):
+        c, p = fresh(b, url=url)
+        p.add_style_tag(content=HIDE_NAV)
+        r = p.evaluate("""() => { const row = document.querySelector('[data-desktop-header-actions]'); const nav = row.querySelector('[data-es-lsw=desktop]');
+          const kid = [...row.children].find(e => e === nav || e.contains(nav)); const k = kid.getBoundingClientRect(), n = nav.getBoundingClientRect(), rr = row.getBoundingClientRect();
+          const w = [...nav.children].reduce((s, a) => s + a.getBoundingClientRect().width, 0);
+          return {kid: Math.round(k.width), nav: Math.round(n.width), items: Math.round(w), left: Math.round(n.left - rr.left), right: Math.round(rr.right - n.right)}; }""")
+        check(abs(r['kid'] - r['nav']) <= 1, f'B2-8 [{tag}] the switcher\'s box in the actions row is the pill itself (no reserved slot)', r)
+        check(r['nav'] - r['items'] <= 12, f'B2-8 [{tag}] the pill at rest is only as wide as its flags (no empty space)', r)
+        edge = r['left'] if tag == 'end' else r['right']
+        check(abs(edge) <= 1, f'B2-8 [{tag}] the pill sits flush with the row edge (lines up with the top bar)', r)
+        c.close()
+
+
+@case('B2-7')
+def t_b2_7(b):
+    # Tablet bar pill (540-1023) with a mouse or trackpad (hover:hover) and with the keyboard.
+    for w in (600, 800, 1000):
+        c, p = fresh(b, w, 700, url=HEADER)
+        nav = '[data-es-lsw=mobile]'
+        sel = 'header [data-es-lsw=mobile]'
+        xs = """() => { const nav = document.querySelector('[data-es-lsw=mobile]'); const bar = nav.parentElement;
+          return [...bar.querySelectorAll('[data-mobile-header-actions] > *, [data-mobile-toggle], [data-header-brand], [data-es-lsw=mobile] .es-lsw__item')]
+            .filter(e => e.getBoundingClientRect().width > 0).map(e => Math.round(e.getBoundingClientRect().x)); }"""
+        before = p.evaluate(xs)
+        for lang in ('en', 'ar'):
+            p.hover(nav + ' a[hreflang=%s]' % lang)
+            p.wait_for_timeout(350)
+            after = p.evaluate(xs)
+            ov = p.evaluate(OVERLAY_JS, [nav, lang])
+            check(before == after, f'B2-7 [{w}px] hovering {lang} in the bar pill moves no other bar item', (before, after))
+            check(ov['op'] == '1' and ov['pos'] == 'absolute' and ov['solid'], f'B2-7 [{w}px] and its name opens as an overlay', ov)
+            if w == 600:
+                shot(p, f'switcher-tablet-hover-{lang}-600.png', clip={'x': 0, 'y': 0, 'width': 600, 'height': 110})
+        p.mouse.move(10, 600)
+        p.focus(nav + ' a[hreflang=fa]')
+        p.keyboard.press('ArrowLeft')
+        p.wait_for_timeout(350)
+        check(before == p.evaluate(xs), f'B2-7 [{w}px] keyboard focus in the bar pill moves nothing either', (before, p.evaluate(xs)))
+        c.close()
 
 
 @case('B-22')
