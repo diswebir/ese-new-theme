@@ -268,8 +268,18 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
+    let lastFocusedBeforeLightbox = null;
+
+    function getLightboxFocusables() {
+        if (!lightbox) return [];
+        return Array.from(lightbox.querySelectorAll('button, [href], [tabindex]:not([tabindex="-1"])')).filter(function (el) {
+            return !el.disabled && el.offsetParent !== null;
+        });
+    }
+
     function openLightbox(index) {
         if (!lightbox) return;
+        lastFocusedBeforeLightbox = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         updateLightbox(index, false);
         lightbox.classList.remove('hidden');
         lightbox.classList.add('flex');
@@ -284,6 +294,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 });
             });
         }
+        if (closeBtn && typeof closeBtn.focus === 'function') {
+            closeBtn.focus();
+        }
     }
 
     function closeLightbox() {
@@ -292,6 +305,10 @@ document.addEventListener('DOMContentLoaded', function() {
         lightbox.classList.add('hidden');
         document.body.style.overflow = '';
         goToSlide(currentIndex, false);
+        if (lastFocusedBeforeLightbox && typeof lastFocusedBeforeLightbox.focus === 'function' && document.contains(lastFocusedBeforeLightbox)) {
+            lastFocusedBeforeLightbox.focus();
+        }
+        lastFocusedBeforeLightbox = null;
     }
 
     // Main Image click opens Lightbox
@@ -427,7 +444,24 @@ document.addEventListener('DOMContentLoaded', function() {
 
     document.addEventListener('keydown', function(e) {
         if (!lightbox || lightbox.classList.contains('hidden')) return;
-        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'Escape') { closeLightbox(); return; }
+        if (e.key === 'Tab') {
+            const focusables = getLightboxFocusables();
+            if (!focusables.length) return;
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+            if (!lightbox.contains(document.activeElement)) {
+                e.preventDefault();
+                first.focus();
+            } else if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+            }
+            return;
+        }
         if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') updateLightbox(currentIndex + 1, true, 1);
         if (e.key === 'ArrowRight' || e.key === 'ArrowDown') updateLightbox(currentIndex - 1, true, -1);
     });
