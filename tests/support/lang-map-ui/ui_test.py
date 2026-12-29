@@ -1027,6 +1027,46 @@ def t_b2_9(b):
     c.close()
 
 
+
+@case('B2-10')
+def t_b2_10(b):
+    for w, tag in ((1440, 'd'), (420, 'm')):
+        c, p = fresh(b, w)
+        p.click('#rows tr:nth-child(2) .t-link')
+        p.wait_for_selector('#drBody .hist li', timeout=3000)
+        r = p.evaluate("""() => [...document.querySelectorAll('#drBody .hist li')].map(li => {
+            const tops = [...li.children].map(ch => Math.round(ch.getBoundingClientRect().top + ch.getBoundingClientRect().height / 2));
+            return {h: Math.round(li.getBoundingClientRect().height), spread: Math.max(...tops) - Math.min(...tops), tnum: !!li.querySelector('time.tnum')}; })""")
+        check(r and all(x['h'] <= 44 and x['spread'] <= 6 for x in r), f'B2-10 [{tag}] each drawer history row is one line (flag, name, time, status)', r)
+        check(r and all(x['tnum'] for x in r), f'B2-10 [{tag}] the time uses tabular digits', r)
+        c.close()
+
+
+@case('B2-11')
+def t_b2_11(b):
+    c, p = fresh(b)
+    imp_open(p)
+    r = p.evaluate("""() => { const tr = [...document.querySelectorAll('#impDiff tbody tr')];
+      const same = tr.find(t => t.dataset.state === 'same'), nw = tr.find(t => t.dataset.state === 'new');
+      return {sameDel: same.querySelectorAll('del').length, sameOld: same.querySelector('td.c-old').textContent.trim(), newOld: nw.querySelector('td.c-old').textContent.trim()}; }""")
+    check(r['sameDel'] == 0 and r['sameOld'].endswith('/en/about-us/'), 'B2-11 an unchanged («بدون تغییر») row shows its current URL as plain text, not struck out', r)
+    check(r['newOld'] == 'خالی', 'B2-11 an empty current value reads «خالی» as in the mockup', r)
+    c.close()
+
+
+@case('B2-21')
+def t_b2_21(b):
+    c, p = fresh(b)
+    js = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'assets', 'js', 'admin-lang-map.js'), encoding='utf-8').read()
+    check("'no link'" not in js, 'B2-21 no hard-coded English «no link» in the admin JS')
+    p.click('#rows tr:nth-child(3) .t-link')
+    p.wait_for_selector('#drBody pre.code', timeout=3000)
+    pre = p.inner_text('#drBody pre.code')
+    want = p.evaluate('window.esLangMap.strings.hlNoLink || ""')
+    check(want != '' and ('ar: ' + want) in pre, 'B2-21 the hreflang preview says why a language is omitted with a translated reason', (want, pre))
+    c.close()
+
+
 @case('B-22')
 def t_b22(b):
     c, p = fresh(b)
