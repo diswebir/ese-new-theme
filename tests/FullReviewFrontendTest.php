@@ -258,6 +258,16 @@ $gate   = strpos($hd, '$hrefEn = $filterAlternate($hrefEn);');
 fe_check($gate !== false && $enEcho !== false && $gate < $enEcho, 'filter runs before the en alternate is printed');
 fe_check(\ErfanSanat\Theme\SEO\MetaManager::filterHreflangTarget('https://example.test/ar/x/') === '', '/ar/ target dropped without live translations');
 
+// -----------------------------------------------------------------------------
+fe_goal('FE-16', 'The release zip does not ship hero.jpg / team/*.jpg, which are never served (es_asset() serves their .webp siblings) but are still named as option defaults, so they stay in the repo.');
+$probe = 'import importlib.util,sys; s=importlib.util.spec_from_file_location("r", sys.argv[1]); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); '
+    . 'f=getattr(m,"superseded_by_webp",None); '
+    . 'print("missing" if f is None else ",".join("1" if f(x) else "0" for x in ["assets/images/hero.jpg","assets/images/team/kamrani.jpg","assets/images/hero.webp","assets/images/light-element.jpg"]))';
+$out = trim((string) shell_exec('python3 -c ' . escapeshellarg($probe) . ' ' . escapeshellarg($root . '/scripts/build-release-zip.py') . ' 2>&1'));
+fe_check($out === '1,1,0,0', 'superseded_by_webp(): hero.jpg and team/*.jpg excluded, webp and other images kept', $out);
+fe_check((bool) preg_match('/if is_excluded\(rel_posix, parts, dirs, globs\) or superseded_by_webp\(rel_posix\):/', fe_src('scripts/build-release-zip.py')), 'build_zip() applies the rule');
+fe_check(is_file($root . '/assets/images/hero.jpg') && is_file($root . '/assets/images/hero.webp'), 'source files kept (still referenced as defaults)');
+
 //@@NEXT@@
 
 echo "\nResult: {$passed} passed, {$failed} failed\n";
