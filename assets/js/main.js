@@ -22,11 +22,6 @@
 
   window.esT = esT;
 
-  function formatToman(num) {
-    var formatted = String(num).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-    return toFa(formatted) + esT(" تومان");
-  }
-
   /* ───────────────────────────────────────────────
      Focus Trap & Accessibility Management Utility
      ─────────────────────────────────────────────── */
@@ -1127,8 +1122,6 @@
 
     var searchInputs = archive.querySelectorAll('[data-product-search="true"]');
     var purchaseRadios = archive.querySelectorAll("[data-product-purchase-mode]");
-    var priceSliders = archive.querySelectorAll('[data-product-price-range="true"]');
-    var priceLabels = archive.querySelectorAll('[data-product-price-label="true"]');
     var ipCheckboxes = archive.querySelectorAll("[data-product-ip-filter]");
     var voltageCheckboxes = archive.querySelectorAll("[data-product-voltage-filter]");
     var sortSelect = archive.querySelector('[data-product-sort="true"]');
@@ -1142,7 +1135,6 @@
       : 9;
 
     var purchaseMode = "all";
-    var maxPrice = 3000000;
     var selectedIps = [];
     var selectedVoltages = [];
     var searchQuery = "";
@@ -1194,7 +1186,6 @@
       for (var i = 0; i < allItems.length; i++) {
         var item = allItems[i];
         var purch = item.getAttribute("data-product-purchasable") === "true";
-        var itemPrice = parseInt(item.getAttribute("data-product-price") || "0", 10) || 0;
         var itemIp = item.getAttribute("data-product-ip") || "";
         var itemVoltage = item.getAttribute("data-product-voltage") || "";
         var pText = item.getAttribute("data-product-search-text") || "";
@@ -1203,8 +1194,6 @@
           purchaseMode === "all" ||
           (purchaseMode === "online" && purch) ||
           (purchaseMode === "call" && !purch);
-
-        var matchPrice = maxPrice >= 3000000 || (purch && itemPrice <= maxPrice);
 
         var matchIp =
           selectedIps.length === 0 ||
@@ -1220,7 +1209,7 @@
 
         var matchQuery = !q || pText.indexOf(q) !== -1;
 
-        if (matchPurch && matchPrice && matchIp && matchVoltage && matchQuery) {
+        if (matchPurch && matchIp && matchVoltage && matchQuery) {
           matchingItems.push(item);
         } else {
           item.classList.add("hidden");
@@ -1276,21 +1265,6 @@
         for (var k = 0; k < purchaseRadios.length; k++) {
           purchaseRadios[k].checked =
             purchaseRadios[k].getAttribute("data-product-purchase-mode") === purchaseMode;
-        }
-        renderProductsFilter();
-      });
-    }
-
-    for (var sl = 0; sl < priceSliders.length; sl++) {
-      priceSliders[sl].addEventListener("input", function () {
-        var val = parseInt(this.value || "3000000", 10);
-        maxPrice = val;
-        currentPage = 1;
-        for (var k = 0; k < priceSliders.length; k++) {
-          if (priceSliders[k] !== this) priceSliders[k].value = String(val);
-        }
-        for (var l = 0; l < priceLabels.length; l++) {
-          priceLabels[l].textContent = esT("تا ") + formatToman(val);
         }
         renderProductsFilter();
       });

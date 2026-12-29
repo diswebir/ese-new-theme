@@ -261,6 +261,21 @@ class AssetManager {
             wp_enqueue_style('erfansanat-woocommerce-custom', $wcCssAsset['uri'], ['erfansanat-components'], $wcCssAsset['ver']);
         }
 
+        // FE-19f: price range slider styles (split out of styles.css) only where woocommerce/archive-product.php renders it.
+        $isShopArchive = (function_exists('is_shop') && is_shop())
+            || (function_exists('is_product_taxonomy') && is_product_taxonomy());
+        if ($isShopArchive) {
+            $priceRangeCssAsset = $this->resolveAsset('assets/css/shop-price-range.css');
+            if ($priceRangeCssAsset['exists']) {
+                wp_enqueue_style(
+                    'erfansanat-shop-price-range',
+                    $priceRangeCssAsset['uri'],
+                    ['erfansanat-styles'],
+                    $priceRangeCssAsset['ver']
+                );
+            }
+        }
+
         // Enqueue dedicated guest My Account auth script conditionally
         if (function_exists('is_account_page') && is_account_page()) {
             $accountAuthAsset = $this->resolveAsset('assets/js/account-auth.js');

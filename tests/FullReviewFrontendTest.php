@@ -459,7 +459,7 @@ fe_check(str_contains(fe_src('assets/css/home-timeline.min.css'), 'es-tl-deck'),
 $baseCustom = (string) shell_exec('git -C ' . escapeshellarg($root) . ' show ed04e05:assets/css/src/custom-theme.css 2>/dev/null');
 if ($baseCustom !== '') {
     $before = es_test_css_selectors($baseCustom);
-    $after = array_merge(es_test_css_selectors(fe_src('assets/css/src/custom-theme.css')), es_test_css_selectors($tlCss));
+    $after = array_merge(es_test_css_selectors(fe_src('assets/css/src/custom-theme.css')), es_test_css_selectors($tlCss), es_test_css_selectors(fe_src('assets/css/shop-price-range.css'))); // FE-19f moved the price slider rules out too
     sort($before);
     sort($after);
     fe_check($before === $after, 'FE-19d: custom-theme.css + home-timeline.css have exactly the selectors custom-theme.css had (nothing lost or duplicated)', count($before) . ' vs ' . count($after));
