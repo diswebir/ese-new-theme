@@ -37,12 +37,19 @@ class CsvTransfer {
             wp_die(esc_html__('نشست منقضی شده است؛ صفحه را دوباره بارگذاری کنید.', 'erfansanat'), '', ['response' => 403]);
         }
         $keysRaw = isset($_GET['keys']) ? sanitize_text_field(wp_unslash($_GET['keys'])) : '';
-        $rows    = [];
+        $fh      = fopen('php://temp', 'w+');
+        if ($fh === false) {
+            wp_die(esc_html__('ساخت فایل CSV ممکن نشد.', 'erfansanat'), '', ['response' => 500]);
+        }
+        fputcsv($fh, self::COLUMNS, ',', '"', '');
+        $write = function (array $row) use ($fh): void {
+            fputcsv($fh, array_map([self::class, 'protectCell'], self::cells($row)), ',', '"', '');
+        };
         if ($keysRaw !== '') {
             foreach (array_slice(explode(',', $keysRaw), 0, AjaxController::MAX_ITEMS) as $key) {
                 $row = self::rowFor(trim($key));
                 if ($row !== null) {
-                    $rows[] = $row;
+                    $write($row);
                 }
             }
         } else {
@@ -50,20 +57,32 @@ class CsvTransfer {
                 'type'   => isset($_GET['type']) ? sanitize_key(wp_unslash($_GET['type'])) : 'all',
                 'status' => isset($_GET['status']) ? sanitize_key(wp_unslash($_GET['status'])) : 'all',
                 'q'      => isset($_GET['q']) ? sanitize_text_field(wp_unslash($_GET['q'])) : '',
-                'per'    => 50,
             ]);
-            $repo = new RowRepository();
-            for ($page = 1; $page <= (int) ceil(self::MAX_ROWS * 4 / 50); $page++) {
-                $query['page'] = $page;
-                $res           = $repo->page($query);
-                $rows          = array_merge($rows, $res['rows']);
-                if (count($rows) >= $res['total'] || $res['rows'] === []) {
-                    break;
-                }
-            }
+            // One keyset pass (A-3): no page() + COUNT(*) per 50 rows.
+            (new RowRepository())->eachRow($query, $write);
         }
-        $this->send('erfansanat-lang-map-' . gmdate('Ymd-His') . '.csv', $this->buildCsv($rows));
+        rewind($fh);
+        $csv = (string) stream_get_contents($fh);
+        fclose($fh);
+        $this->send('erfansanat-lang-map-' . gmdate('Ymd-His') . '.csv', "\xEF\xBB\xBF" . $csv);
         $this->finish();
+    }
+
+    /**
+     * @param array<string, mixed> $r
+     * @return list<string>
+     */
+    private static function cells(array $r): array {
+        return [
+            (string) ($r['key'] ?? ''),
+            (string) ($r['type'] ?? ''),
+            (string) ($r['title'] ?? ''),
+            (string) ($r['fa'] ?? ''),
+            (string) ($r['en']['url'] ?? ''),
+            (string) ($r['ar']['url'] ?? ''),
+            (string) ($r['en']['url'] ?? '') !== '' ? (string) ($r['en']['health'] ?? '') : '',
+            (string) ($r['ar']['url'] ?? '') !== '' ? (string) ($r['ar']['health'] ?? '') : '',
+        ];
     }
 
     /**
@@ -76,17 +95,7 @@ class CsvTransfer {
         }
         fputcsv($fh, self::COLUMNS, ',', '"', '');
         foreach ($rows as $r) {
-            $cells = [
-                (string) ($r['key'] ?? ''),
-                (string) ($r['type'] ?? ''),
-                (string) ($r['title'] ?? ''),
-                (string) ($r['fa'] ?? ''),
-                (string) ($r['en']['url'] ?? ''),
-                (string) ($r['ar']['url'] ?? ''),
-                (string) ($r['en']['url'] ?? '') !== '' ? (string) ($r['en']['health'] ?? '') : '',
-                (string) ($r['ar']['url'] ?? '') !== '' ? (string) ($r['ar']['health'] ?? '') : '',
-            ];
-            fputcsv($fh, array_map([self::class, 'protectCell'], $cells), ',', '"', '');
+            fputcsv($fh, array_map([self::class, 'protectCell'], self::cells($r)), ',', '"', '');
         }
         rewind($fh);
         $csv = (string) stream_get_contents($fh);

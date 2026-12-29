@@ -19,6 +19,8 @@ class RowRepository {
     public const PER_PAGE = [10, 25, 50];
     public const STATUSES = ['all', 'ok', 'miss', 'bad', 'unk'];
     public const SORTS    = ['', 'title', 'type', 'en', 'ar', 'status'];
+    public const EXPORT_CHUNK = 500;
+    public const EXPORT_MAX   = 20000;
 
     /** @var object|null */
     private $db;
@@ -124,6 +126,58 @@ class RowRepository {
             'page'  => $query['page'],
             'per'   => $query['per'],
         ];
+    }
+
+    /**
+     * Every row matching the filters, for the CSV export, in one pass: static rows, then
+     * the SQL rows in keyset chunks of EXPORT_CHUNK ordered by (kind, id). No COUNT and
+     * no OFFSET, so the derived table is scanned once per chunk instead of once per page
+     * plus once per count (A-3). Caches are primed per chunk; $each gets one row at a time.
+     *
+     * @param array{type: string, status: string, q: string, sort: string, dir: string, page: int, per: int} $query
+     * @param callable(array<string, mixed>): void $each
+     */
+    public function eachRow(array $query, callable $each, int $max = self::EXPORT_MAX): int {
+        $n = 0;
+        foreach ($this->staticRows($query) as $row) {
+            $each($row);
+            $n++;
+        }
+        if ($query['type'] === 'static' || $this->db === null) {
+            return $n;
+        }
+        [$fromSql, $whereSql] = $this->baseSql($query);
+        if ($fromSql === '') {
+            return $n;
+        }
+        $kind = '';
+        $id   = 0;
+        while ($n < $max) {
+            $after = $this->db->prepare('(lm.kind > %s OR (lm.kind = %s AND lm.id > %d))', $kind, $kind, $id);
+            $where = $whereSql === '' ? 'WHERE ' . $after : $whereSql . ' AND ' . $after;
+            $chunk = (array) $this->db->get_results(
+                "SELECT * FROM ({$fromSql}) lm {$where} ORDER BY lm.kind ASC, lm.id ASC" . $this->db->prepare(' LIMIT %d', self::EXPORT_CHUNK),
+                ARRAY_A
+            );
+            if ($chunk === []) {
+                break;
+            }
+            $this->primeCaches($chunk);
+            foreach ($chunk as $r) {
+                $r    = (array) $r;
+                $kind = (string) ($r['kind'] ?? '');
+                $id   = (int) ($r['id'] ?? 0);
+                $row  = $this->presentSqlRow($r);
+                if ($row !== null && $n < $max) {
+                    $each($row);
+                    $n++;
+                }
+            }
+            if (count($chunk) < self::EXPORT_CHUNK) {
+                break;
+            }
+        }
+        return $n;
     }
 
     /**
