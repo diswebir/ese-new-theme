@@ -1067,6 +1067,47 @@ def t_b2_21(b):
     c.close()
 
 
+
+@case('B2-15')
+def t_b2_15(b):
+    importlib.reload(fake)
+    c = b.new_context(viewport={'width': 1440, 'height': 900})
+    c.add_init_script("Object.defineProperty(Navigator.prototype, 'clipboard', {get: () => undefined, configurable: true});")
+    p = c.new_page()
+    p.errs = []
+    p.on('pageerror', lambda e: p.errs.append(str(e)))
+    fake.install(p)
+    p.goto(ADMIN)
+    p.wait_for_selector('#rows tr[data-key]', timeout=5000)
+    p.click('#rows tr:nth-child(2) .t-link')
+    p.wait_for_selector('#drBody [data-copy]', timeout=3000)
+    p.click('#drBody [data-copy]')
+    p.wait_for_timeout(400)
+    t = p.evaluate("() => [...document.querySelectorAll('.toast')].map(x => x.textContent).join(' | ')")
+    check(t.strip() != '', 'B2-15 without the Clipboard API «کپی» still answers (copied via a fallback, or a clear error)', t)
+    check(not p.errs, 'B2-15 and throws nothing', p.errs)
+    c.close()
+
+
+@case('B2-22')
+def t_b2_22(b):
+    for plat, want in (('MacIntel', '⌘Z'), ('Win32', 'Ctrl+Z')):
+        importlib.reload(fake)
+        c = b.new_context(viewport={'width': 1440, 'height': 900})
+        c.add_init_script("Object.defineProperty(Navigator.prototype, 'platform', {get: () => '%s', configurable: true});" % plat)
+        p = c.new_page()
+        fake.install(p)
+        p.goto(ADMIN)
+        p.wait_for_selector('#rows tr[data-key]', timeout=5000)
+        p.click(ROW5 + ' td.c-ar [data-act=edit]')
+        p.keyboard.type('http://ese-new-theme.test/ar/certificates/')
+        p.keyboard.press('Enter')
+        p.wait_for_selector('#toasts kbd', timeout=3000)
+        k = p.inner_text('#toasts kbd').strip()
+        check(k == want, f'B2-22 [{plat}] the undo hint shows {want}', k)
+        c.close()
+
+
 @case('B-22')
 def t_b22(b):
     c, p = fresh(b)
