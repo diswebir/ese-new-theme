@@ -47,8 +47,11 @@ if ($cmExists) {
     $cmClass::delete('p5_unit_key');
     $afterDel = $cmClass::get('p5_unit_key', '__MISS__');
 
+    // WOO-R14: without an object cache increment() samples its writes; sample rate 1 = exact counting.
+    add_filter('es_rate_limit_write_sample', static fn(): int => 1);
     $c1 = $cmClass::increment('p5_unit_cnt', 60);
     $c2 = $cmClass::increment('p5_unit_cnt', 60);
+    remove_all_filters('es_rate_limit_write_sample');
     $cmClass::delete('p5_unit_cnt');
 
     $g1 = $cmClass::getGeneration('p5_ns');
