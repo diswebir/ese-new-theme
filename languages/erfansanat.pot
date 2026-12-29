@@ -9,12 +9,12 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-29 09:19+0000\n"
+"POT-Creation-Date: 2026-12-29 10:41+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: Erfan Sanat POT Generator (scripts/make-pot.php)\n"
 "X-Domain: erfansanat\n"
 
-#: inc/Forms/FormHandler.php:692
+#: inc/Forms/FormHandler.php:698
 msgid "\n            <div dir=\"rtl\" style=\"font-family: Tahoma, Arial, sans-serif; font-size: 14px; line-height: 1.8; color: #1e293b; background: #f1f5f9; padding: 24px;\">\n                <div style=\"max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 12px; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);\">\n                    <div style=\"background: #047857; color: #ffffff; padding: 20px 24px;\">\n                        <h2 style=\"margin: 0; font-size: 18px; font-weight: bold;\">%s</h2>\n                        <p style=\"margin: 4px 0 0; font-size: 12px; opacity: 0.9;\">ارسال شده از طریق وب‌سایت عرفان صنعت اصفهان</p>\n                    </div>\n                    <div style=\"padding: 24px;\">\n                        <table style=\"width: 100%%; border-collapse: collapse; font-size: 13px;\">\n                            <tbody>\n                                %s\n                            </tbody>\n                        </table>\n                        <div style=\"margin-top: 24px; text-align: center;\">\n                            <a href=\"%s\" rel=\"noopener noreferrer\" style=\"display: inline-block; background: #047857; color: #ffffff; text-decoration: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; font-size: 13px;\">ورود به پیشخوان پیام‌ها در وردپرس</a>\n                        </div>\n                    </div>\n                    <div style=\"background: #f8fafc; padding: 12px 24px; text-align: center; font-size: 11px; color: #64748b; border-top: 1px solid #e2e8f0;\">\n                        این ایمیل به صورت خودکار توسط سیستم مدیریت فرم‌های قالب عرفان صنعت ارسال شده است.\n                    </div>\n                </div>\n            </div>\n        "
 msgstr ""
 
@@ -58,7 +58,7 @@ msgstr ""
 msgid " تومان"
 msgstr ""
 
-#: inc/WooCommerce/ShopManager.php:259
+#: inc/WooCommerce/ShopManager.php:229
 msgid " تومان</span>"
 msgstr ""
 
@@ -412,7 +412,7 @@ msgstr ""
 msgid "<span style=\"color: #64748b; font-size: 11px;\">خوانده شده</span>"
 msgstr ""
 
-#: inc/Ajax/FilterHandler.php:411 woocommerce/archive-product.php:981
+#: inc/Ajax/FilterHandler.php:420 woocommerce/archive-product.php:981
 msgid "<span>بعدی</span> <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"h-4 w-4 inline\"><polyline points=\"15 18 9 12 15 6\"></polyline></svg>"
 msgstr ""
 
@@ -420,7 +420,7 @@ msgstr ""
 msgid "<strong class=\"text-slate-900\">شرکت دانش‌بنیان عرفان صنعت اصفهان</strong> با بیش از دو دهه سابقه فعالیت، یکی از شرکت‌های پیشرو در حوزه طراحی، تولید و اجرای پروژه‌های نورپردازی شهری و المان‌های نوری در کشور به‌شمار می‌رود. ما با تکیه بر دانش فنی نیروهای متخصص، بهره‌گیری از فناوری‌های نوین و استفاده از متریال باکیفیت، در مسیر ارتقاء کیفیت بصری فضاهای شهری و ایجاد محیط‌هایی جذاب، ایمن و ماندگار گام برداشته‌ایم."
 msgstr ""
 
-#: inc/Ajax/FilterHandler.php:410 woocommerce/archive-product.php:980
+#: inc/Ajax/FilterHandler.php:419 woocommerce/archive-product.php:980
 msgid "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"h-4 w-4 inline\"><polyline points=\"9 18 15 12 9 6\"></polyline></svg> <span>قبلی</span>"
 msgstr ""
 
@@ -608,7 +608,7 @@ msgstr ""
 msgid "آدرس دکمه فوتر ۲"
 msgstr ""
 
-#: inc/Forms/FormHandler.php:648
+#: inc/Forms/FormHandler.php:654
 msgid "آدرس صفحه مبدأ"
 msgstr ""
 
@@ -1216,7 +1216,7 @@ msgstr ""
 msgid "ارسال نقشه پروژه و دریافت پیش‌فاکتور"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4604
+#: inc/Admin/OptionsSchema.php:4605
 msgid "ارسال هدر HTTP Early Hints (لایت‌اسپید)"
 msgstr ""
 
@@ -1248,7 +1248,7 @@ msgstr ""
 msgid "از"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:3004 inc/WooCommerce/ShopManager.php:234 inc/WooCommerce/ShopManager.php:236 inc/WooCommerce/ShopManager.php:291
+#: inc/Admin/OptionsSchema.php:3004 inc/WooCommerce/ShopManager.php:204 inc/WooCommerce/ShopManager.php:206 inc/WooCommerce/ShopManager.php:261
 msgid "از "
 msgstr ""
 
@@ -1292,7 +1292,7 @@ msgstr ""
 msgid "از ۱۳۷۸"
 msgstr ""
 
-#: inc/Forms/FormHandler.php:638
+#: inc/Forms/FormHandler.php:644
 msgid "استان / شهر"
 msgstr ""
 
@@ -1344,7 +1344,7 @@ msgstr ""
 msgid "استاندارد عایق"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:2824 inc/Ajax/FilterHandler.php:223 template-parts/cards/card-product.php:54 woocommerce/archive-product.php:236
+#: inc/Admin/OptionsSchema.php:2824 inc/Ajax/FilterHandler.php:232 inc/Ajax/FilterHandler.php:537 template-parts/cards/card-product.php:54 woocommerce/archive-product.php:236
 msgid "استاندارد عایق IP68"
 msgstr ""
 
@@ -1412,7 +1412,7 @@ msgstr ""
 msgid "استایل کارت‌های محصول و پروژه"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4626
+#: inc/Admin/OptionsSchema.php:4627
 msgid "استایل‌های سفارشی (Custom CSS)"
 msgstr ""
 
@@ -1444,11 +1444,11 @@ msgstr ""
 msgid "استعلام شما با موفقیت ثبت شد"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:2921 inc/Forms/FormHandler.php:566 woocommerce/archive-product.php:238
+#: inc/Admin/OptionsSchema.php:2921 inc/Forms/FormHandler.php:568 woocommerce/archive-product.php:238
 msgid "استعلام قیمت"
 msgstr ""
 
-#: inc/Forms/FormHandler.php:660
+#: inc/Forms/FormHandler.php:666
 msgid "استعلام قیمت جدید"
 msgstr ""
 
@@ -1472,15 +1472,15 @@ msgstr ""
 msgid "استعلام قیمت و مشاوره فنی"
 msgstr ""
 
-#: template-parts/cards/card-product.php:178 template-parts/cards/card-product.php:473
+#: template-parts/cards/card-product.php:180 template-parts/cards/card-product.php:475
 msgid "استعلام قیمت پروژه"
 msgstr ""
 
-#: inc/Admin/SubmissionsManager.php:582 inc/Forms/FormHandler.php:633
+#: inc/Admin/SubmissionsManager.php:582 inc/Forms/FormHandler.php:639
 msgid "استعلام محصول"
 msgstr ""
 
-#: inc/Forms/FormHandler.php:633
+#: inc/Forms/FormHandler.php:639
 msgid "استعلام محصول · "
 msgstr ""
 
@@ -1492,7 +1492,7 @@ msgstr ""
 msgid "استعلام موجودی و زمان تحویل این مدل"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:2881 template-parts/cards/card-product.php:161 template-parts/cards/card-product.php:167
+#: inc/Admin/OptionsSchema.php:2881 template-parts/cards/card-product.php:163 template-parts/cards/card-product.php:169
 msgid "استعلام پروژه"
 msgstr ""
 
@@ -1500,11 +1500,11 @@ msgstr ""
 msgid "استعلام پروژه و پیش‌فاکتور رسمی"
 msgstr ""
 
-#: inc/Forms/FormHandler.php:623
+#: inc/Forms/FormHandler.php:629
 msgid "استعلام: %s - %s (%s)"
 msgstr ""
 
-#: inc/Ajax/SearchHandler.php:157 inc/Ajax/SearchHandler.php:161 inc/Core/ScriptStrings.php:41 inc/WooCommerce/ShopManager.php:203 woocommerce/archive-product.php:736 woocommerce/archive-product.php:790
+#: inc/Ajax/SearchHandler.php:157 inc/Ajax/SearchHandler.php:161 inc/Core/ScriptStrings.php:41 inc/WooCommerce/ShopManager.php:173 woocommerce/archive-product.php:736 woocommerce/archive-product.php:790
 msgid "استعلامی"
 msgstr ""
 
@@ -1620,11 +1620,11 @@ msgstr ""
 msgid "اسکرول نرم در کل سایت"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4628
+#: inc/Admin/OptionsSchema.php:4629
 msgid "اسکریپت‌های فوتر (قبل از </body>)"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4627
+#: inc/Admin/OptionsSchema.php:4628
 msgid "اسکریپت‌های هدر (<head>)"
 msgstr ""
 
@@ -1692,7 +1692,7 @@ msgstr ""
 msgid "اصفهان، شهرستان خمینی‌شهر، شهرک صنعتی برق و الکترونیک، بلوار الکترونیک، فرعی دوم، پلاک ۱۱۹"
 msgstr ""
 
-#: inc/SEO/SchemaManager.php:236
+#: inc/SEO/SchemaManager.php:244
 msgid "اصفهان، شهرک صنعتی برق و الکترونیک"
 msgstr ""
 
@@ -1916,7 +1916,7 @@ msgstr ""
 msgid "افزودن ردیف جدید"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4550
+#: inc/Admin/OptionsSchema.php:4551
 msgid "افزودن روز کاری"
 msgstr ""
 
@@ -2164,7 +2164,7 @@ msgstr ""
 msgid "المان‌های نورپردازی و خورشیدنما"
 msgstr ""
 
-#: inc/SEO/SchemaManager.php:316 template-parts/cards/card-project.php:43
+#: inc/SEO/SchemaManager.php:324 template-parts/cards/card-project.php:43
 msgid "المان‌های نوری"
 msgstr ""
 
@@ -2697,7 +2697,7 @@ msgstr ""
 msgid "بارکد / ایران‌کد (Barcode)"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4578
+#: inc/Admin/OptionsSchema.php:4579
 msgid "بارگذاری با تأخیر jQuery در صفحات فروشگاه"
 msgstr ""
 
@@ -2777,7 +2777,7 @@ msgstr ""
 msgid "بازنشانی فیلترها"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4648
+#: inc/Admin/OptionsSchema.php:4649
 msgid "بازنشانی مقادیر به پیش‌فرض‌های اولیه کارخانه و مشخصات فنی سرور و هاستینگ."
 msgstr ""
 
@@ -2785,7 +2785,7 @@ msgstr ""
 msgid "بازنشانی همه تنظیمات"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4646
+#: inc/Admin/OptionsSchema.php:4647
 msgid "بازنشانی و نگهداری سیستم"
 msgstr ""
 
@@ -2973,7 +2973,7 @@ msgstr ""
 msgid "باکس کنترل هوشمند نورپردازی"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4667
+#: inc/Admin/OptionsSchema.php:4668
 msgid "باگ فیکسر"
 msgstr ""
 
@@ -3069,7 +3069,7 @@ msgstr ""
 msgid "برای انتخاب چند مورد، کلید Ctrl (یا Command در مک) را نگه دارید."
 msgstr ""
 
-#: inc/Forms/FormHandler.php:556
+#: inc/Forms/FormHandler.php:558
 msgid "برای ثبت استعلام رسمی محصول ابتدا وارد حساب کاربری خود شوید."
 msgstr ""
 
@@ -3117,7 +3117,7 @@ msgstr ""
 msgid "برای هر تب، مجموع پروژه‌های یکتای دسته‌بندی اصلی (project_type) + اسلاگ دسته‌های تکمیلی + شناسه‌های دستی به‌صورت خودکار شمارش و نمایش داده می‌شود."
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4549
+#: inc/Admin/OptionsSchema.php:4550
 msgid "برای هر روز کاری یک ردیف اضافه کنید و ساعت‌ها را به شکل 07:00 و 16:30 وارد کنید. روزهای تعطیل را وارد نکنید."
 msgstr ""
 
@@ -3161,7 +3161,7 @@ msgstr ""
 msgid "بررسی ابعاد و اقلیم پروژه"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4662
+#: inc/Admin/OptionsSchema.php:4663
 msgid "بررسی خودکار تمام برگه‌های موردنیاز قالب (مانند گارانتی، سوالات متداول، مجوزها و...)، ساخت برگه‌های مفقود و درون‌ریزی قالب و تنظیمات پیش‌فرض آن‌ها."
 msgstr ""
 
@@ -3169,7 +3169,7 @@ msgstr ""
 msgid "بررسی صندوق ایمیل"
 msgstr ""
 
-#: template-parts/cards/card-product.php:277
+#: template-parts/cards/card-product.php:279
 msgid "بررسی فنی"
 msgstr ""
 
@@ -3181,7 +3181,7 @@ msgstr ""
 msgid "بررسی نسخه جدید"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4660 inc/Admin/ThemeOptions.php:3688
+#: inc/Admin/OptionsSchema.php:4661 inc/Admin/ThemeOptions.php:3688
 msgid "بررسی و ساخت خودکار برگه‌های قالب"
 msgstr ""
 
@@ -3629,7 +3629,7 @@ msgstr ""
 msgid "بلوار الکترونیک، فرعی دوم، پلاک ۱۱۹"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4599
+#: inc/Admin/OptionsSchema.php:4600
 msgid "بلور ناچ هیرو را از 40px به 16px کاهش می‌دهد، بازرسمی مداوم شیمر تیتر را متوقف می‌کند و بلور کارت‌های تکراری را با سطح نیمه‌شفاف شارپ جایگزین می‌کند."
 msgstr ""
 
@@ -3693,11 +3693,11 @@ msgstr ""
 msgid "بهینه‌سازی، ارقام و پیش‌بارگذاری"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4572
+#: inc/Admin/OptionsSchema.php:4573
 msgid "بهینه‌سازی، سرعت و بارگذاری (Performance & DeBloat)"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4593
+#: inc/Admin/OptionsSchema.php:4594
 msgid "به‌جای فیلتر سنگین blur-[130px] در پس‌زمینه فوتر، از گرادیان شعاعی سبک و کم‌مصرف استفاده می‌کند."
 msgstr ""
 
@@ -4269,7 +4269,7 @@ msgstr ""
 msgid "تصویر پوستر ویدیو (Poster)"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4568
+#: inc/Admin/OptionsSchema.php:4569
 msgid "تصویر پیش‌فرض اشتراک‌گذاری شبکه‌های اجتماعی (OG Image)"
 msgstr ""
 
@@ -4365,7 +4365,7 @@ msgstr ""
 msgid "تعداد %s مورد یافت شد."
 msgstr ""
 
-#: inc/Forms/FormHandler.php:645
+#: inc/Forms/FormHandler.php:651
 msgid "تعداد / متراژ"
 msgstr ""
 
@@ -4377,7 +4377,7 @@ msgstr ""
 msgid "تعداد تجهیزات:"
 msgstr ""
 
-#: inc/Ajax/FilterHandler.php:190 inc/Ajax/FilterHandler.php:196
+#: inc/Ajax/FilterHandler.php:199 inc/Ajax/FilterHandler.php:205
 msgid "تعداد درخواست‌ها بیش از حد مجاز است. لطفاً لحظاتی صبر کنید."
 msgstr ""
 
@@ -4609,7 +4609,7 @@ msgstr ""
 msgid "تماس"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:3200 inc/Admin/OptionsSchema.php:3201 inc/Admin/SalesExpertManager.php:235 inc/Forms/FormHandler.php:325 inc/Navigation/MenuSeeder.php:424 inc/SEO/SchemaManager.php:416 inc/SEO/SchemaManager.php:417 template-parts/header/site-header.php:399
+#: inc/Admin/OptionsSchema.php:3200 inc/Admin/OptionsSchema.php:3201 inc/Admin/SalesExpertManager.php:235 inc/Forms/FormHandler.php:325 inc/Navigation/MenuSeeder.php:424 inc/SEO/SchemaManager.php:424 inc/SEO/SchemaManager.php:425 template-parts/header/site-header.php:399
 msgid "تماس با ما"
 msgstr ""
 
@@ -4641,7 +4641,7 @@ msgstr ""
 msgid "تماس با کارشناسان"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:3025 inc/WooCommerce/ShopManager.php:110 inc/WooCommerce/ShopManager.php:112 template-parts/cards/card-product.php:72 template-parts/cards/card-product.php:180 template-parts/cards/card-product.php:457
+#: inc/Admin/OptionsSchema.php:3025 inc/WooCommerce/ShopManager.php:110 inc/WooCommerce/ShopManager.php:112 template-parts/cards/card-product.php:72 template-parts/cards/card-product.php:182 template-parts/cards/card-product.php:459
 msgid "تماس برای قیمت"
 msgstr ""
 
@@ -4809,7 +4809,7 @@ msgstr ""
 msgid "تنظیمات برگه وبلاگ و آرشیو مقالات (Blog Archive)"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4634
+#: inc/Admin/OptionsSchema.php:4635
 msgid "تنظیمات بیشتر"
 msgstr ""
 
@@ -5029,7 +5029,7 @@ msgstr ""
 msgid "توضیح کوتاه گام"
 msgstr ""
 
-#: inc/Forms/FormHandler.php:650
+#: inc/Forms/FormHandler.php:656
 msgid "توضیحات"
 msgstr ""
 
@@ -5209,7 +5209,7 @@ msgstr ""
 msgid "توقف یا پخش خودکار اسلایدر"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4567
+#: inc/Admin/OptionsSchema.php:4568
 msgid "تولید اتوماتیک تگ‌های زبان (Hreflang)"
 msgstr ""
 
@@ -5237,7 +5237,7 @@ msgstr ""
 msgid "تولید صنعتی در کارخانه"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4566
+#: inc/Admin/OptionsSchema.php:4567
 msgid "تولید متاتگ‌های OpenGraph و Twitter Cards"
 msgstr ""
 
@@ -5269,7 +5269,7 @@ msgstr ""
 msgid "تولید و قالب‌سازی"
 msgstr ""
 
-#: template-parts/cards/card-product.php:551
+#: template-parts/cards/card-product.php:553
 msgid "تولید کارخانه با عایق‌بندی تزریق مستقیم پلیمری"
 msgstr ""
 
@@ -5289,7 +5289,7 @@ msgstr ""
 msgid "تولیدکننده تجهیزات نورپردازی شهری"
 msgstr ""
 
-#: inc/WooCommerce/ShopManager.php:223
+#: inc/WooCommerce/ShopManager.php:193
 msgid "تومان"
 msgstr ""
 
@@ -5353,7 +5353,7 @@ msgstr ""
 msgid "تکمیل / تایید (Check Circle)"
 msgstr ""
 
-#: inc/WooCommerce/ShopManager.php:187
+#: template-parts/header/cart-modal.php:157
 msgid "تکمیل خرید و پرداخت"
 msgstr ""
 
@@ -5641,10 +5641,6 @@ msgstr ""
 msgid "ثبت اولیه سفارش"
 msgstr ""
 
-#: inc/WooCommerce/ShopManager.php:187
-msgid "ثبت درخواست استعلام"
-msgstr ""
-
 #: woocommerce/myaccount/dashboard.php:366
 msgid "ثبت درخواست استعلام جدید"
 msgstr ""
@@ -5765,7 +5761,7 @@ msgstr ""
 msgid "جایگاه‌های شغلی قابل انتخاب در فرم استخدام"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4592
+#: inc/Admin/OptionsSchema.php:4593
 msgid "جایگزینی بلور سنگین فوتر (blur-130px) با گرادیان سبک"
 msgstr ""
 
@@ -5821,7 +5817,7 @@ msgstr ""
 msgid "جرقه نور — مناسب المان‌های شهری"
 msgstr ""
 
-#: template-parts/cards/card-product.php:347
+#: template-parts/cards/card-product.php:349
 msgid "جزئیات"
 msgstr ""
 
@@ -5993,7 +5989,7 @@ msgstr ""
 msgid "جمع کل اقلام:"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4554
+#: inc/Admin/OptionsSchema.php:4555
 msgid "جمعه"
 msgstr ""
 
@@ -6101,11 +6097,11 @@ msgstr ""
 msgid "حداقل ۳ حرف بنویسید (در حال حاضر "
 msgstr ""
 
-#: template-parts/cards/card-product.php:153
+#: template-parts/cards/card-product.php:155
 msgid "حداقل: "
 msgstr ""
 
-#: template-parts/cards/card-product.php:153
+#: template-parts/cards/card-product.php:155
 msgid "حداقل: ۵۰ عدد"
 msgstr ""
 
@@ -6133,11 +6129,11 @@ msgstr ""
 msgid "حذف _elementor_edit_mode"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4579
+#: inc/Admin/OptionsSchema.php:4580
 msgid "حذف استایل و اسکریپت ووکامرس در صفحات غیرفروشگاهی (WC Asset Trimming)"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4577
+#: inc/Admin/OptionsSchema.php:4578
 msgid "حذف استایل‌های بلوک در صفحات غیربلوکی (Block Styles DeBloat)"
 msgstr ""
 
@@ -6241,7 +6237,7 @@ msgstr ""
 msgid "حسابدار فروش"
 msgstr ""
 
-#: template-parts/cards/card-product.php:271
+#: template-parts/cards/card-product.php:273
 msgid "حفاظت محیطی"
 msgstr ""
 
@@ -6273,7 +6269,7 @@ msgstr ""
 msgid "حل شده"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4587
+#: inc/Admin/OptionsSchema.php:4588
 msgid "حلقه مداوم حرکت هاله‌های نوری پس‌زمینه (esAmbientFloat) را متوقف می‌کند تا مصرف GPU و باتری در موبایل کاهش یابد؛ ظاهر نرم هاله‌ها حفظ می‌شود."
 msgstr ""
 
@@ -6385,7 +6381,7 @@ msgstr ""
 msgid "خروج از حساب کاربری"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4611
+#: inc/Admin/OptionsSchema.php:4612
 msgid "خروجی HTML مگامنوی اصلی را در کش حافظه (Redis / Memcached) نگهداری می‌کند و هنگام تغییر فهرست یا دسته‌بندی‌ها به‌طور خودکار پاکسازی می‌شود."
 msgstr ""
 
@@ -6401,7 +6397,7 @@ msgstr ""
 msgid "خروجی فعلی برای این کاربر: %1$s (%2$s)"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:2874 template-parts/cards/card-product.php:160 template-parts/cards/card-product.php:164 woocommerce/archive-product.php:735 woocommerce/archive-product.php:789
+#: inc/Admin/OptionsSchema.php:2874 template-parts/cards/card-product.php:162 template-parts/cards/card-product.php:166 woocommerce/archive-product.php:735 woocommerce/archive-product.php:789
 msgid "خرید آنلاین"
 msgstr ""
 
@@ -6417,7 +6413,7 @@ msgstr ""
 msgid "خریدار تأییدشده"
 msgstr ""
 
-#: inc/SEO/SchemaManager.php:777
+#: inc/SEO/SchemaManager.php:798
 msgid "خریدار محصول"
 msgstr ""
 
@@ -6505,7 +6501,7 @@ msgstr ""
 msgid "خطا در ثبت اطلاعات در سامانه. لطفاً بعداً تلاش فرمایید."
 msgstr ""
 
-#: inc/Forms/FormHandler.php:628
+#: inc/Forms/FormHandler.php:634
 msgid "خطا در ثبت اطلاعات."
 msgstr ""
 
@@ -7041,7 +7037,7 @@ msgstr ""
 msgid "درباره شرکت"
 msgstr ""
 
-#: inc/SEO/SchemaManager.php:446 inc/SEO/SchemaManager.php:447
+#: inc/SEO/SchemaManager.php:454 inc/SEO/SchemaManager.php:455
 msgid "درباره شرکت دانش‌بنیان عرفان صنعت اصفهان"
 msgstr ""
 
@@ -7109,7 +7105,7 @@ msgstr ""
 msgid "درخت نوری آرتام\nچراغ خیابانی\nوالواشر\nپوینت لایت\nریسه نوری"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:1627 inc/SEO/SchemaManager.php:317 template-parts/home/section-hero.php:193
+#: inc/Admin/OptionsSchema.php:1627 inc/SEO/SchemaManager.php:325 template-parts/home/section-hero.php:193
 msgid "درخت نوری هوشمند"
 msgstr ""
 
@@ -7165,7 +7161,7 @@ msgstr ""
 msgid "درخواست استعلام شما با موفقیت ثبت شد."
 msgstr ""
 
-#: inc/Forms/FormHandler.php:654
+#: inc/Forms/FormHandler.php:660
 msgid "درخواست استعلام شما با موفقیت ثبت شد. کارشناسان فروش در اسرع وقت با شما تماس می‌گیرند."
 msgstr ""
 
@@ -7257,7 +7253,7 @@ msgstr ""
 msgid "دریافت مستندات و کاتالوگ رسمی"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4641
+#: inc/Admin/OptionsSchema.php:4642
 msgid "دریافت نسخه پشتیبان (JSON)، بازگردانی تنظیمات و انتقال امن داده‌ها بین سایت‌ها."
 msgstr ""
 
@@ -7413,7 +7409,7 @@ msgstr ""
 msgid "دو ستونه (بزرگ)"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4554
+#: inc/Admin/OptionsSchema.php:4555
 msgid "دوشنبه"
 msgstr ""
 
@@ -7721,7 +7717,7 @@ msgstr ""
 msgid "رودخانه / پل (Waves)"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4554
+#: inc/Admin/OptionsSchema.php:4555
 msgid "روز هفته"
 msgstr ""
 
@@ -7781,7 +7777,7 @@ msgstr ""
 msgid "ریسه LED انگشتی ضدآب"
 msgstr ""
 
-#: inc/SEO/SchemaManager.php:319
+#: inc/SEO/SchemaManager.php:327
 msgid "ریسه LED ضدآب IP68"
 msgstr ""
 
@@ -8149,7 +8145,7 @@ msgstr ""
 msgid "سازگار با تمامی قفل‌های برقی و زنجیری موجود در بازار بدون نیاز به تغییر سیم‌کشی."
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4653
+#: inc/Admin/OptionsSchema.php:4654
 msgid "سازگاری با المنتور و عیب‌یابی"
 msgstr ""
 
@@ -8181,7 +8177,7 @@ msgstr ""
 msgid "ساعات کاری کارخانه و دفتر"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4548
+#: inc/Admin/OptionsSchema.php:4549
 msgid "ساعت کاری کارخانه برای اسکیما"
 msgstr ""
 
@@ -8473,7 +8469,7 @@ msgstr ""
 msgid "سبک ۶: پرده تعاملی هاور (Interactive Curtain Reveal)"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4598
+#: inc/Admin/OptionsSchema.php:4599
 msgid "سبک‌سازی افکت شیشه‌ای ناچ هیرو، تیتر و کارت‌ها"
 msgstr ""
 
@@ -8521,7 +8517,7 @@ msgstr ""
 msgid "سرعت اسلاید خودکار"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4578
+#: inc/Admin/OptionsSchema.php:4579
 msgid "سرعت رندر صفحات ووکامرس را بهتر می‌کند. اگر افزونه‌ای به بارگذاری فوری jQuery وابسته بود، خاموشش کنید."
 msgstr ""
 
@@ -8633,7 +8629,7 @@ msgstr ""
 msgid "سه ستونه (استاندارد)"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4554
+#: inc/Admin/OptionsSchema.php:4555
 msgid "سه‌شنبه"
 msgstr ""
 
@@ -8777,7 +8773,7 @@ msgstr ""
 msgid "شرایط احراز و مهارت‌های مورد نیاز (هر مورد در یک خط)"
 msgstr ""
 
-#: template-parts/cards/card-product.php:272
+#: template-parts/cards/card-product.php:274
 msgid "شرایط سفارش"
 msgstr ""
 
@@ -8833,7 +8829,7 @@ msgstr ""
 msgid "شرط‌های کلی و تداخل‌ساز مانند `Entire Site`، `All Singular`، `All Pages` یا `All Products` را حذف کنید یا با افزودن شرط `Exclude` برگه‌های اختصاصی قالب را از آن مستثنی نمایید."
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4555
+#: inc/Admin/OptionsSchema.php:4556
 msgid "شروع"
 msgstr ""
 
@@ -8845,7 +8841,7 @@ msgstr ""
 msgid "شرکت دانش‌بنیان"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:3992 inc/Admin/OptionsSchema.php:4542 inc/Navigation/MenuSeeder.php:387 inc/SEO/SchemaManager.php:219 inc/SEO/SchemaManager.php:222 page-templates/contact.php:230 template-parts/about/section-hero.php:28 template-parts/header/site-header.php:399
+#: inc/Admin/OptionsSchema.php:3992 inc/Admin/OptionsSchema.php:4542 inc/Navigation/MenuSeeder.php:387 inc/SEO/SchemaManager.php:227 inc/SEO/SchemaManager.php:230 page-templates/contact.php:230 template-parts/about/section-hero.php:28 template-parts/header/site-header.php:399
 msgid "شرکت دانش‌بنیان عرفان صنعت اصفهان"
 msgstr ""
 
@@ -8857,7 +8853,7 @@ msgstr ""
 msgid "شرکت دانش‌بنیان عرفان صنعت اصفهان از سال ۱۳۸۲ فعالیت خود را در زمینه الکترونیک، سیستم‌های کنترل دیجیتال و ادوات نورپردازی مدرن آغاز نمود."
 msgstr ""
 
-#: inc/SEO/SchemaManager.php:239
+#: inc/SEO/SchemaManager.php:247
 msgid "شرکت دانش‌بنیان عرفان صنعت اصفهان؛ طراح و تولیدکننده تجهیزات نورپردازی شهری، درخت نوری هوشمند، پوینت لایت و ریسه‌های صنعتی IP68 از سال ۱۳۷۸."
 msgstr ""
 
@@ -9029,7 +9025,7 @@ msgstr ""
 msgid "شماره‌گیری مستقیم"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4669
+#: inc/Admin/OptionsSchema.php:4670
 msgid "شناسایی و رفع خودکار باگ‌های دیتابیس، دسته‌بندی‌های تکراری خالی پروژه‌ها/شهرها، لینک‌های شکسته یا مسطح منوها، قالب‌های قدیمی برگه‌ها و همگام‌سازی پیوندهای یکتا."
 msgstr ""
 
@@ -9129,7 +9125,7 @@ msgstr ""
 msgid "شناسه‌های صنعتی"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4554
+#: inc/Admin/OptionsSchema.php:4555
 msgid "شنبه"
 msgstr ""
 
@@ -9299,7 +9295,7 @@ msgstr ""
 msgid "صفحه <span class=\"font-black text-emerald-800\">%1$s</span> از <span class=\"font-black text-slate-900\">%2$s</span>"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:2728 inc/Admin/ThemeOptions.php:2778 inc/Integrations/Elementor.php:405 inc/Navigation/MenuSeeder.php:186 inc/SEO/SchemaManager.php:1167 template-parts/common/breadcrumb.php:29 template-parts/common/breadcrumb.php:34 template-parts/header/site-header.php:389 woocommerce/myaccount/form-login.php:38
+#: inc/Admin/ThemeOptions.php:2728 inc/Admin/ThemeOptions.php:2778 inc/Integrations/Elementor.php:405 inc/Navigation/MenuSeeder.php:186 inc/SEO/SchemaManager.php:1188 template-parts/common/breadcrumb.php:29 template-parts/common/breadcrumb.php:34 template-parts/header/site-header.php:389 woocommerce/myaccount/form-login.php:38
 msgid "صفحه اصلی"
 msgstr ""
 
@@ -9351,7 +9347,7 @@ msgstr ""
 msgid "صفحه‌بندی دیدگاه‌ها"
 msgstr ""
 
-#: inc/Ajax/FilterHandler.php:470 woocommerce/archive-product.php:982
+#: inc/Ajax/FilterHandler.php:479 woocommerce/archive-product.php:982
 msgid "صفحه‌بندی محصولات"
 msgstr ""
 
@@ -9695,7 +9691,7 @@ msgstr ""
 msgid "عرفان صنعت"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:552 inc/Admin/OptionsSchema.php:1498 inc/Admin/OptionsSchema.php:3989 inc/Admin/OptionsSchema.php:4458 inc/Helpers.php:1183 inc/SEO/MetaManager.php:460 inc/SEO/SchemaManager.php:529 inc/SEO/SchemaManager.php:592 inc/SEO/SchemaManager.php:593 template-parts/about/section-hero.php:13 template-parts/footer/site-footer.php:65 template-parts/header/auth-modal.php:18 template-parts/header/site-header.php:227 template-parts/header/site-header.php:229 template-parts/header/site-header.php:709 template-parts/header/site-header.php:714 template-parts/home/section-branches-info.php:15 woocommerce/myaccount/form-login.php:17
+#: inc/Admin/OptionsSchema.php:552 inc/Admin/OptionsSchema.php:1498 inc/Admin/OptionsSchema.php:3989 inc/Admin/OptionsSchema.php:4458 inc/Helpers.php:1183 inc/SEO/MetaManager.php:460 inc/SEO/SchemaManager.php:537 inc/SEO/SchemaManager.php:600 inc/SEO/SchemaManager.php:601 template-parts/about/section-hero.php:13 template-parts/footer/site-footer.php:65 template-parts/header/auth-modal.php:18 template-parts/header/site-header.php:227 template-parts/header/site-header.php:229 template-parts/header/site-header.php:709 template-parts/header/site-header.php:714 template-parts/home/section-branches-info.php:15 woocommerce/myaccount/form-login.php:17
 msgid "عرفان صنعت اصفهان"
 msgstr ""
 
@@ -10079,15 +10075,15 @@ msgstr ""
 msgid "غیرفعال — فقط استعلام قیمت"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4580
+#: inc/Admin/OptionsSchema.php:4581
 msgid "غیرفعال‌سازی اسکریپت‌های توکار وردپرس (Disable WP Embed)"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4576
+#: inc/Admin/OptionsSchema.php:4577
 msgid "غیرفعال‌سازی ایموجی‌های وردپرس (Disable Emojis)"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4581
+#: inc/Admin/OptionsSchema.php:4582
 msgid "غیرفعال‌سازی کامل پروتکل XML-RPC و پینگ‌بک"
 msgstr ""
 
@@ -10431,7 +10427,7 @@ msgstr ""
 msgid "فروشگاه تجهیزات"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:2820 inc/SEO/SchemaManager.php:480 woocommerce/archive-product.php:38
+#: inc/Admin/OptionsSchema.php:2820 inc/SEO/SchemaManager.php:488 woocommerce/archive-product.php:38
 msgid "فروشگاه تجهیزات نورپردازی شهری و صنعتی"
 msgstr ""
 
@@ -10979,7 +10975,7 @@ msgstr ""
 msgid "لامپ ال ای دی صنعتی و دکوراتیو"
 msgstr ""
 
-#: inc/Forms/FormHandler.php:577
+#: inc/Forms/FormHandler.php:583
 msgid "لطفاً استان و شهر پروژه را وارد فرمایید."
 msgstr ""
 
@@ -11015,7 +11011,7 @@ msgstr ""
 msgid "لطفاً نام نمایشی فونت و نام انگلیسی CSS (font-family) را به درستی وارد نمایید."
 msgstr ""
 
-#: inc/Forms/FormHandler.php:572
+#: inc/Forms/FormHandler.php:578
 msgid "لطفاً نام و شماره تماس خود را وارد فرمایید."
 msgstr ""
 
@@ -11343,7 +11339,7 @@ msgstr ""
 msgid "متادیتا، شبکه‌ها و زبان‌ها"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4564
+#: inc/Admin/OptionsSchema.php:4565
 msgid "متادیتا، شبکه‌های اجتماعی و زبان‌ها"
 msgstr ""
 
@@ -11787,7 +11783,7 @@ msgstr ""
 msgid "مجموع یکتای تمام تب‌ها: %d پروژه"
 msgstr ""
 
-#: inc/Forms/FormHandler.php:641
+#: inc/Forms/FormHandler.php:647
 msgid "مجموعه / سازمان"
 msgstr ""
 
@@ -11871,7 +11867,7 @@ msgstr ""
 msgid "محدودیت نرخ درخواست گیت‌هاب یا عدم دسترسی توکن (کد ۴۰۳)."
 msgstr ""
 
-#: inc/Forms/FormHandler.php:643 woocommerce/archive-product.php:912
+#: inc/Forms/FormHandler.php:649 woocommerce/archive-product.php:912
 msgid "محصول"
 msgstr ""
 
@@ -12099,6 +12095,10 @@ msgstr ""
 msgid "مدت گارانتی"
 msgstr ""
 
+#: inc/Admin/OptionsSchema.php:4546
+msgid "مدت گارانتی و مهلت مرجوعی (روز)"
+msgstr ""
+
 #: page-templates/page-landing-arya.php:51
 msgid "مدل Arya-1000"
 msgstr ""
@@ -12171,7 +12171,7 @@ msgstr ""
 msgid "مدیریت و ثبت نتیجه"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4573
+#: inc/Admin/OptionsSchema.php:4574
 msgid "مدیریت و غیرفعال‌سازی اسکریپت‌ها، استایل‌ها و درخواست‌های غیرضروری برای افزایش سرعت بارگذاری."
 msgstr ""
 
@@ -12233,6 +12233,10 @@ msgstr ""
 
 #: inc/Admin/OptionsSchema.php:4184 template-parts/licenses/section-grid.php:485
 msgid "مرجع صادرکننده"
+msgstr ""
+
+#: inc/Admin/OptionsSchema.php:4546
+msgid "مرجوعی در کل دوره گارانتی و طبق شرایط گارانتی است و هزینه برگشت با مشتری است. بدون مقدار، سیاست بازگشت در اسکیمای محصول منتشر نمی‌شود."
 msgstr ""
 
 #: template-parts/home/section-timeline.php:457
@@ -12355,7 +12359,7 @@ msgstr ""
 msgid "مسیریابی روی نقشه گوگل"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:2082 template-parts/cards/card-product.php:253
+#: inc/Admin/ThemeOptions.php:2082 template-parts/cards/card-product.php:255
 msgid "مشاهده"
 msgstr ""
 
@@ -13263,7 +13267,7 @@ msgstr ""
 msgid "نامحدود"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:2888 inc/Core/ScriptStrings.php:76 template-parts/cards/card-product.php:162 template-parts/cards/card-product.php:170 template-parts/cards/card-product.php:384 template-parts/product/summary.php:68
+#: inc/Admin/OptionsSchema.php:2888 inc/Core/ScriptStrings.php:76 template-parts/cards/card-product.php:164 template-parts/cards/card-product.php:172 template-parts/cards/card-product.php:386 template-parts/product/summary.php:68
 msgid "ناموجود"
 msgstr ""
 
@@ -13295,7 +13299,7 @@ msgstr ""
 msgid "نتایج جستجو برای: %s"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4617
+#: inc/Admin/OptionsSchema.php:4618
 msgid "نتایج جستجوی زنده AJAX را با پاکسازی خودکار هنگام انتشار/ویرایش محصول یا پروژه در حافظه کش می‌کند تا از اسکن مکرر دیتابیس جلوگیری شود."
 msgstr ""
 
@@ -13355,7 +13359,7 @@ msgstr ""
 msgid "نخستین امتیاز کیفی این محصول هنوز ثبت نشده است."
 msgstr ""
 
-#: inc/Forms/FormHandler.php:517 inc/Forms/FormHandler.php:650
+#: inc/Forms/FormHandler.php:517 inc/Forms/FormHandler.php:656
 msgid "ندارد"
 msgstr ""
 
@@ -13515,7 +13519,7 @@ msgstr ""
 msgid "نشست امنیتی نامعتبر است."
 msgstr ""
 
-#: inc/Ajax/FilterHandler.php:181
+#: inc/Ajax/FilterHandler.php:190
 msgid "نشست امنیتی نامعتبر است. لطفاً صفحه را نوسازی کنید."
 msgstr ""
 
@@ -14107,7 +14111,7 @@ msgstr ""
 msgid "نورپردازی ساختمان"
 msgstr ""
 
-#: home.php:92 inc/Admin/OptionsSchema.php:1507 inc/Admin/OptionsSchema.php:1511 inc/Navigation/MenuSeeder.php:306 inc/SEO/SchemaManager.php:315 template-parts/header/site-header.php:395 template-parts/home/section-hero.php:100
+#: home.php:92 inc/Admin/OptionsSchema.php:1507 inc/Admin/OptionsSchema.php:1511 inc/Navigation/MenuSeeder.php:306 inc/SEO/SchemaManager.php:323 template-parts/header/site-header.php:395 template-parts/home/section-hero.php:100
 msgid "نورپردازی شهری"
 msgstr ""
 
@@ -14312,7 +14316,7 @@ msgstr ""
 msgid "نیروی متخصص"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4586
+#: inc/Admin/OptionsSchema.php:4587
 msgid "هاله‌های پس‌زمینه ایستا (توقف انیمیشن مداوم GPU)"
 msgstr ""
 
@@ -14344,7 +14348,7 @@ msgstr ""
 msgid "هدر، منوها و مگامنو"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4605
+#: inc/Admin/OptionsSchema.php:4606
 msgid "هدرهای استاندارد Link Preload را برای فونت اصلی و تصویر LCP ارسال می‌کند تا وب‌سرور LiteSpeed آن‌ها را به‌صورت HTTP 103 Early Hints پیش‌بارگذاری کند."
 msgstr ""
 
@@ -14704,7 +14708,7 @@ msgstr ""
 msgid "والواشر خطی"
 msgstr ""
 
-#: inc/SEO/SchemaManager.php:320
+#: inc/SEO/SchemaManager.php:328
 msgid "والواشر نمای ساختمان"
 msgstr ""
 
@@ -14744,7 +14748,7 @@ msgstr ""
 msgid "وبلاگ و مقالات تخصصی"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:2745 inc/SEO/SchemaManager.php:495
+#: inc/Admin/OptionsSchema.php:2745 inc/SEO/SchemaManager.php:503
 msgid "وبلاگ و مقالات تخصصی عرفان صنعت"
 msgstr ""
 
@@ -15072,7 +15076,7 @@ msgstr ""
 msgid "٪"
 msgstr ""
 
-#: template-parts/cards/card-product.php:399
+#: template-parts/cards/card-product.php:401
 msgid "٪ تخفیف"
 msgstr ""
 
@@ -15232,7 +15236,7 @@ msgstr ""
 msgid "پاکسازی"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4575
+#: inc/Admin/OptionsSchema.php:4576
 msgid "پاکسازی تگ‌های غیرضروری هدر (Clean Head)"
 msgstr ""
 
@@ -15252,7 +15256,7 @@ msgstr ""
 msgid "پاک‌کردن تمام فیلترها"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4556
+#: inc/Admin/OptionsSchema.php:4557
 msgid "پایان"
 msgstr ""
 
@@ -15538,7 +15542,7 @@ msgstr ""
 msgid "پروژه‌های نورپردازی شهری و سازه‌های نوری اجرا شده"
 msgstr ""
 
-#: inc/SEO/MetaManager.php:862 inc/SEO/SchemaManager.php:483
+#: inc/SEO/MetaManager.php:862 inc/SEO/SchemaManager.php:491
 msgid "پروژه‌های نورپردازی شهری و صنعتی"
 msgstr ""
 
@@ -15706,7 +15710,7 @@ msgstr ""
 msgid "پشتیبان‌گیری و انتقال"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4639
+#: inc/Admin/OptionsSchema.php:4640
 msgid "پشتیبان‌گیری و انتقال تنظیمات"
 msgstr ""
 
@@ -15714,7 +15718,7 @@ msgstr ""
 msgid "پشتیبان‌گیری و انتقال تنظیمات قالب"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4554
+#: inc/Admin/OptionsSchema.php:4555
 msgid "پنجشنبه"
 msgstr ""
 
@@ -15758,7 +15762,7 @@ msgstr ""
 msgid "پوینت لایت و پردازنده (CPU)"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:1516 inc/Admin/OptionsSchema.php:1605 inc/Admin/OptionsSchema.php:1613 inc/SEO/SchemaManager.php:318 template-parts/home/section-hero.php:105 template-parts/home/section-hero.php:179
+#: inc/Admin/OptionsSchema.php:1516 inc/Admin/OptionsSchema.php:1605 inc/Admin/OptionsSchema.php:1613 inc/SEO/SchemaManager.php:326 template-parts/home/section-hero.php:105 template-parts/home/section-hero.php:179
 msgid "پوینت لایت پیکسل"
 msgstr ""
 
@@ -15834,11 +15838,11 @@ msgstr ""
 msgid "پیشوند قیمت کوتاه‌شده محصولات متغیر"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4583
+#: inc/Admin/OptionsSchema.php:4584
 msgid "پیش‌بارگذاری تصویر بنر صفحه اصلی (Preload LCP Hero)"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4582
+#: inc/Admin/OptionsSchema.php:4583
 msgid "پیش‌بارگذاری فونت‌های اصلی وزیرمتن (Preload WOFF2)"
 msgstr ""
 
@@ -15990,7 +15994,7 @@ msgstr ""
 msgid "چهار مرحله کنترل کیفیت و ارسال از کارخانه عرفان صنعت"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4554
+#: inc/Admin/OptionsSchema.php:4555
 msgid "چهارشنبه"
 msgstr ""
 
@@ -16486,11 +16490,11 @@ msgstr ""
 msgid "کدهای سفارشی CSS و JS"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4623
+#: inc/Admin/OptionsSchema.php:4624
 msgid "کدهای سفارشی CSS و جاوااسکریپت"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4624
+#: inc/Admin/OptionsSchema.php:4625
 msgid "کدهای مورد نیاز برای گوگل آنالیتیکس، تگ منیجر یا استایل‌های اختصاصی."
 msgstr ""
 
@@ -16514,7 +16518,7 @@ msgstr ""
 msgid "کره‌ها و حجم‌های نوری درخشان در نقطه کانونی میادین و فضاهای باز شهری"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4616
+#: inc/Admin/OptionsSchema.php:4617
 msgid "کش جستجوی زنده هدر در Object Cache (Redis / Memcached)"
 msgstr ""
 
@@ -16522,7 +16526,7 @@ msgstr ""
 msgid "کش شیء"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4610
+#: inc/Admin/OptionsSchema.php:4611
 msgid "کش مگامنوی دسکتاپ در Object Cache (Redis / Memcached)"
 msgstr ""
 
@@ -16634,7 +16638,7 @@ msgstr ""
 msgid "کنترل تعداد ستون‌ها، موقعیت سایدبار، نمایش اجزای کارت محصول و بخش‌های پایینی فروشگاه."
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4655
+#: inc/Admin/OptionsSchema.php:4656
 msgid "کنترل جداسازی CSS، محافظت غیرتخریبی از برگه‌های اختصاصی قالب و گزارش زنده وضعیت متادیتای المنتور در دیتابیس."
 msgstr ""
 
@@ -16790,7 +16794,7 @@ msgstr ""
 msgid "گارانتی و ضمانت (Shield Check)"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:785 inc/Navigation/MenuSeeder.php:435 template-parts/cards/card-product.php:153 template-parts/header/site-header.php:33
+#: inc/Admin/OptionsSchema.php:785 inc/Navigation/MenuSeeder.php:435 template-parts/cards/card-product.php:155 template-parts/header/site-header.php:33
 msgid "گارانتی ۲۴ ماهه"
 msgstr ""
 
@@ -17074,7 +17078,7 @@ msgstr ""
 msgid "یک فهرست تمیز و استاندارد شامل ۴ مگامنو (محصولات تب‌دار، پروژه‌ها بر اساس سازه/شهر، خدمات و کارت‌های درباره شرکت) به همراه منوی نوار بالا ساخته، به جایگاه‌ها متصل و حالت داینامیک را فعال می‌کند. فهرست‌های قدیمی شما دست‌نخورده باقی می‌مانند."
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4554
+#: inc/Admin/OptionsSchema.php:4555
 msgid "یکشنبه"
 msgstr ""
 

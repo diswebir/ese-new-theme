@@ -4543,6 +4543,7 @@ class OptionsSchema {
                             'schema_factory_latitude' => ['type' => 'text', 'label' => self::t('عرض جغرافیایی کارخانه'), 'desc' => self::t('عدد اعشاری از ‎−۹۰ تا ۹۰؛ بدون مقدار، مختصات منتشر نمی‌شود.'), 'default' => '', 'dir' => 'ltr', 'width' => 'half', 'depends_on' => 'schema_enable'],
                             'schema_factory_longitude' => ['type' => 'text', 'label' => self::t('طول جغرافیایی کارخانه'), 'desc' => self::t('عدد اعشاری از ‎−۱۸۰ تا ۱۸۰.'), 'default' => '', 'dir' => 'ltr', 'width' => 'half', 'depends_on' => 'schema_enable'],
                             'schema_factory_phone' => ['type' => 'text', 'label' => self::t('تلفن کارخانه برای اسکیما'), 'desc' => self::t('با کد کشور وارد کنید؛ در صورت خالی بودن از شمارهٔ فروش استفاده می‌شود.'), 'default' => '', 'dir' => 'ltr', 'depends_on' => 'schema_enable'],
+                            'schema_return_warranty_days' => ['type' => 'number', 'label' => self::t('مدت گارانتی و مهلت مرجوعی (روز)'), 'desc' => self::t('مرجوعی در کل دوره گارانتی و طبق شرایط گارانتی است و هزینه برگشت با مشتری است. بدون مقدار، سیاست بازگشت در اسکیمای محصول منتشر نمی‌شود.'), 'default' => 0, 'min' => 0, 'max' => 3650, 'width' => 'half', 'depends_on' => 'schema_enable'],
                             'schema_factory_hours' => [
                                 'type'         => 'repeater',
                                 'label'        => self::t('ساعت کاری کارخانه برای اسکیما'),

@@ -738,6 +738,19 @@ class SchemaManager {
             if ($priceValidUntil !== '' && isset($schema['offers'])) {
                 $schema['offers']['priceValidUntil'] = $priceValidUntil;
             }
+            // #12: returns are accepted during the whole warranty period, return shipping paid by
+            // the customer. Only with a real warranty length. No shippingDetails: shipping cost
+            // depends on size, weight and city, so there is no truthful fixed shippingRate.
+            $returnDays = function_exists('es_opt') ? (int) es_opt('schema_return_warranty_days', 0) : 0;
+            if ($returnDays > 0 && isset($schema['offers'])) {
+                $schema['offers']['hasMerchantReturnPolicy'] = [
+                    '@type'                => 'MerchantReturnPolicy',
+                    'applicableCountry'    => 'IR',
+                    'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow',
+                    'merchantReturnDays'   => $returnDays,
+                    'returnFees'           => 'https://schema.org/ReturnFeesCustomerResponsibility',
+                ];
+            }
         }
 
         // SEO-R7: reviews and the rating summary are only visible inside the reviews tab;
