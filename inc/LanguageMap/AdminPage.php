@@ -226,6 +226,7 @@ class AdminPage {
             'editAria'       => __('ویرایش لینک %s', 'erfansanat'),
             'copied'         => __('آدرس کپی شد', 'erfansanat'),
             'copyFailed'     => __('کپی انجام نشد', 'erfansanat'),
+            'closeMsg'       => __('بستن پیام', 'erfansanat'),
             'notSet'         => __('ثبت نشده', 'erfansanat'),
             'openSite'       => __('باز کردن در سایت', 'erfansanat'),
             'editWp'         => __('ویرایش در وردپرس', 'erfansanat'),

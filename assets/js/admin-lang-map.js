@@ -188,12 +188,18 @@
     var box = $(isErr ? '#toastsAlert' : '#toastsPolite');
     var el = document.createElement('div');
     el.className = 'toast' + (isErr ? ' is-error' : '');
-    el.innerHTML = svg(isErr ? 'i-warn' : 'i-check') + '<span></span>' + (undo ? '<button class="undo" type="button" aria-keyshortcuts="Control+Z Meta+Z"></button><kbd aria-hidden="true">Ctrl+Z</kbd>' : '');
+    el.innerHTML = svg(isErr ? 'i-warn' : 'i-check') + '<span></span>' + (undo ? '<button class="undo" type="button" aria-keyshortcuts="Control+Z Meta+Z"></button><kbd aria-hidden="true">Ctrl+Z</kbd>' : '')
+      + (isErr ? '<button class="close" type="button" aria-label="' + esc(T.closeMsg) + '">' + svg('i-x') + '</button>' : '');
     el.querySelector('span').textContent = msg;
     box.appendChild(el);
-    var ttl = undo ? 10000 : 4200; var t = null;
+    // An error is an instruction the user has to read and act on: it stays until closed (B2-16).
+    var ttl = isErr ? 0 : (undo ? 10000 : 4200); var t = null;
     var drop = function () { el.remove(); if (S.undo && S.undo.el === el) { S.undo = null; } };
-    var start = function () { clearTimeout(t); t = setTimeout(drop, ttl); };
+    var start = function () { clearTimeout(t); if (ttl) { t = setTimeout(drop, ttl); } };
+    if (isErr) {
+      el.querySelector('.close').addEventListener('click', drop);
+      el.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); drop(); } });
+    }
     var stop = function () { clearTimeout(t); };
     el.addEventListener('mouseenter', stop);
     el.addEventListener('mouseleave', function () { if (!el.contains(document.activeElement)) { start(); } });
@@ -542,6 +548,8 @@
       if (opts.inlineError !== false) {
         S.edit = { key: key, l: l, failed: true, value: url ? dec(url) : '', msg: e.message, focus: !!opts.focusOnError };
         render();
+        // The user already left the field (blur): the inline message is not announced, so say it (B2-12).
+        if (!opts.focusOnError) { toast(fmt(T.error, e.message), null, 'error'); }
       } else if (!opts.silent) {
         toast(fmt(T.error, e.message), null, 'error');
       }
