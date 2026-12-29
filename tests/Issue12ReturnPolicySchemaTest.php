@@ -12,8 +12,13 @@
  *         applicableCountry IR, MerchantReturnFiniteReturnWindow, merchantReturnDays =
  *         warranty days, returnFees ReturnFeesCustomerResponsibility, no fee amount.
  * GOAL 3: no OfferShippingDetails / shippingRate is ever emitted (no truthful fixed rate).
- * GOAL 4: warranty days empty → no return policy at all (never a guessed window or the
+ * GOAL 4: warranty days 0 / invalid → no return policy at all (never a guessed window or the
  *         Google-unsupported MerchantReturnUnspecified); products with no Offer get none.
+ * GOAL 5 (Reza 2026-12-29): the warranty is 24 months → the option defaults to 730 days
+ *         (unset or empty falls back to it; 0 disables the policy).
+ * GOAL 6: a per-product `_es_warranty_days` field in the WooCommerce General tab overrides
+ *         the default in merchantReturnDays; empty meta falls back; 0 = no policy for that
+ *         product; saved with absint behind WooCommerce's meta nonce + edit_post.
  *
  * @package ErfanSanat\Theme\Tests
  */
@@ -155,9 +160,10 @@ function rv_product_page(int $id = 77): void {
 function rv_safe(callable $fn) {
     try { return $fn(); } catch (\Throwable $e) { return 'ERR: ' . $e->getMessage(); }
 }
-function i12_schema(array $opts, array $product): mixed {
+function i12_schema(array $opts, array $product, array $meta = []): mixed {
     rv_reset();
     rv_product_page();
+    $GLOBALS['__es_post_meta'][77] = $meta;
     update_option('ese_theme_options', $opts);
     es_option('__CLEAR_CACHE__');
     return rv_safe(fn() => (new SchemaManager())->getProductSchema(new WC_Product($product)));
@@ -168,7 +174,7 @@ echo "=== Issue #12: MerchantReturnPolicy from the warranty period, no invented 
 // GOAL 1 — option.
 $schemaSrc = (string) file_get_contents($root . '/inc/Admin/OptionsSchema.php');
 rv_check((bool) preg_match("/'schema_return_warranty_days'\s*=>\s*\[[^\]]*'type'\s*=>\s*'number'/", $schemaSrc), 'OptionsSchema has a number option schema_return_warranty_days');
-rv_check((bool) preg_match("/'schema_return_warranty_days'\s*=>\s*\[[^\]]*'default'\s*=>\s*(''|0)\s*[,\]]/", $schemaSrc), 'schema_return_warranty_days defaults to empty/0 (no invented number)');
+rv_check((bool) preg_match("/'schema_return_warranty_days'\s*=>\s*\[[^\]]*'default'\s*=>\s*730\s*[,\]]/", $schemaSrc), 'schema_return_warranty_days defaults to 730 (24-month warranty, Reza 2026-12-29)');
 
 // GOAL 2 — policy on the Offer.
 $s      = i12_schema(['schema_return_warranty_days' => '730'], ['price' => '1000']);
@@ -189,7 +195,7 @@ rv_check(!str_contains($json, 'shippingDetails') && !str_contains($json, 'shippi
 rv_check(!str_contains((string) file_get_contents($root . '/inc/SEO/SchemaManager.php'), 'OfferShippingDetails'), 'SchemaManager never builds OfferShippingDetails');
 
 // GOAL 4 — no data, no policy; no offer, no policy.
-foreach (['' => 'empty', '0' => 'zero', 'abc' => 'non-numeric', '-5' => 'negative'] as $val => $label) {
+foreach (['0' => 'zero', 'abc' => 'non-numeric', '-5' => 'negative'] as $val => $label) {
     $s = i12_schema(['schema_return_warranty_days' => $val], ['price' => '1000']);
     $j = json_encode($s, JSON_UNESCAPED_UNICODE) ?: '';
     rv_check(is_array($s) && isset($s['offers']) && !str_contains($j, 'MerchantReturnPolicy') && !str_contains($j, 'MerchantReturnUnspecified'), "warranty days {$label}: Offer kept, no return policy", $j);
@@ -197,6 +203,61 @@ foreach (['' => 'empty', '0' => 'zero', 'abc' => 'non-numeric', '-5' => 'negativ
 $s = i12_schema(['schema_return_warranty_days' => '730'], ['price' => '', 'rating_count' => 1, 'avg' => 5]);
 $j = json_encode($s, JSON_UNESCAPED_UNICODE) ?: '';
 rv_check(!str_contains($j, 'MerchantReturnPolicy'), 'product without an Offer (inquiry) gets no return policy', $j);
+
+// GOAL 5 — default 730 when unset or empty.
+$pol = static function (mixed $s): mixed {
+    return is_array($s) ? ($s['offers']['hasMerchantReturnPolicy']['merchantReturnDays'] ?? null) : $s;
+};
+rv_check($pol(i12_schema([], ['price' => '1000'])) === 730, 'option unset: merchantReturnDays defaults to 730', var_export($pol(i12_schema([], ['price' => '1000'])), true));
+rv_check($pol(i12_schema(['schema_return_warranty_days' => ''], ['price' => '1000'])) === 730, 'option empty: falls back to 730');
+
+// GOAL 6 — per-product override.
+rv_check($pol(i12_schema([], ['price' => '1000'], ['_es_warranty_days' => '365'])) === 365, 'product meta 365 overrides the default', var_export($pol(i12_schema([], ['price' => '1000'], ['_es_warranty_days' => '365'])), true));
+rv_check($pol(i12_schema(['schema_return_warranty_days' => '0'], ['price' => '1000'], ['_es_warranty_days' => '90'])) === 90, 'product meta 90 applies even when the theme default is 0');
+rv_check($pol(i12_schema(['schema_return_warranty_days' => '500'], ['price' => '1000'], ['_es_warranty_days' => ''])) === 500, 'empty product meta falls back to the theme option');
+$j = json_encode(i12_schema([], ['price' => '1000'], ['_es_warranty_days' => '0']), JSON_UNESCAPED_UNICODE) ?: '';
+rv_check(!str_contains($j, 'MerchantReturnPolicy') && str_contains($j, '"offers"'), 'product meta 0: no policy for that product, Offer kept', $j);
+$j = json_encode(i12_schema([], ['price' => ''], ['_es_warranty_days' => '365']), JSON_UNESCAPED_UNICODE) ?: '';
+rv_check(!str_contains($j, 'MerchantReturnPolicy'), 'inquiry product (no price) with meta still gets no policy', $j);
+
+// GOAL 6 — admin field in WooCommerce General tab.
+$GLOBALS['__i12_wc_input'] = [];
+if (!function_exists('woocommerce_wp_text_input')) {
+    function woocommerce_wp_text_input(array $field): void { $GLOBALS['__i12_wc_input'][] = $field; }
+}
+$mb = new \ErfanSanat\Theme\Admin\ProductMetaboxes();
+$GLOBALS['__es_filters'] = [];
+$mb->registerHooks();
+rv_check(has_filter('woocommerce_product_options_general_product_data') !== false, 'field hooked to woocommerce_product_options_general_product_data');
+rv_check(has_filter('woocommerce_process_product_meta') !== false, 'save hooked to woocommerce_process_product_meta');
+rv_safe(function () use ($mb) {
+    rv_reset();
+    rv_product_page();
+    $GLOBALS['post'] = $GLOBALS['__rv']['posts'][77];
+    $GLOBALS['__es_post_meta'][77] = ['_es_warranty_days' => '365'];
+    $mb->renderWarrantyDaysField();
+});
+$field = $GLOBALS['__i12_wc_input'][0] ?? [];
+rv_check(($field['id'] ?? '') === '_es_warranty_days', 'renders a WooCommerce input with id _es_warranty_days', json_encode($field, JSON_UNESCAPED_UNICODE) ?: '');
+rv_check(($field['label'] ?? '') === 'مدت گارانتی این محصول (روز)', 'Persian label «مدت گارانتی این محصول (روز)»');
+rv_check(($field['description'] ?? '') === 'خالی = مقدار پیش‌فرض قالب', 'help text «خالی = مقدار پیش‌فرض قالب»');
+rv_check(($field['type'] ?? '') === 'number' && (string) ($field['value'] ?? '') === '365', 'number input showing the saved value');
+$adminSrc = (string) file_get_contents($root . '/inc/Admin/ProductMetaboxes.php');
+rv_check(str_contains($adminSrc, "__('مدت گارانتی این محصول (روز)', 'erfansanat')") && str_contains($adminSrc, "__('خالی = مقدار پیش‌فرض قالب', 'erfansanat')"), 'label and help text are translatable (erfansanat)');
+
+$save = static function (array $post) use ($mb): mixed {
+    $GLOBALS['__es_post_meta'][77] = ['_es_warranty_days' => '365'];
+    $_POST = $post;
+    rv_safe(fn() => $mb->saveWarrantyDays(77));
+    $_POST = [];
+    return $GLOBALS['__es_post_meta'][77]['_es_warranty_days'] ?? null;
+};
+$nonce = ['woocommerce_meta_nonce' => wp_create_nonce('woocommerce_save_data')];
+rv_check((string) $save($nonce + ['_es_warranty_days' => ' 400 ']) === '400', 'save stores absint value 400');
+rv_check((string) $save($nonce + ['_es_warranty_days' => '-20']) === '20', 'save sanitizes with absint (-20 → 20)');
+rv_check($save($nonce + ['_es_warranty_days' => '']) === null, 'empty input deletes the meta (falls back to the default)');
+rv_check((string) $save(['woocommerce_meta_nonce' => 'bad', '_es_warranty_days' => '10']) === '365', 'bad nonce: meta unchanged');
+rv_check((string) $save($nonce) === '365', 'field absent from POST: meta unchanged');
 
 update_option('ese_theme_options', []);
 es_option('__CLEAR_CACHE__');
