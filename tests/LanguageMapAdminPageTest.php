@@ -214,6 +214,14 @@ lmp_check(str_contains($js, 'aria-sort') && str_contains($js, 'replaceState'), '
 lmp_check(str_contains($js, "'ArrowDown'") && str_contains($js, "'Escape'"), 'JS has arrow-key cell navigation and Escape handling');
 lmp_check(!preg_match('/console\.log/', $js), 'no console.log left in admin JS');
 lmp_check(preg_match('/[\x{0600}-\x{06FF}]/u', $js) === 0, 'admin JS has no hard-coded Persian strings (all come translated from PHP)');
+// B2-20: every string sent to the JS is used there (unused ones cost translators work and bloat esLangMap)
+$lmUnused = [];
+foreach (array_keys(AdminPage::strings()) as $lmKey) {
+    if (!preg_match('/\bT\.' . preg_quote($lmKey, '/') . '\b/', $js)) {
+        $lmUnused[] = $lmKey;
+    }
+}
+lmp_check($lmUnused === [] && !preg_match('/\bT\[/', $js), 'B2-20 every key of AdminPage::strings() is read by the admin JS as T.<key>', implode(', ', $lmUnused));
 
 // ---- A-10 (audit round 1): with the map off, a custom base that the legacy block still reads is said honestly ----
 lm_set_options(['lang_map_enable' => '0', 'lang_map_base_en' => 'https://en.example.com/', 'lang_map_base_ar' => '']);
