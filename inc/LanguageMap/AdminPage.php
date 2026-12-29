@@ -46,6 +46,20 @@ class AdminPage {
         wp_enqueue_style(self::HANDLE, $css['uri'], [], $css['ver']);
         wp_enqueue_script(self::HANDLE, $js['uri'], [], $js['ver'], true);
         wp_localize_script(self::HANDLE, 'esLangMap', self::clientConfig());
+        add_action('admin_head', [self::class, 'printFontPreload']);
+    }
+
+    /**
+     * The Vazirmatn arabic subset the screen's text uses, preloaded so it is usually ready
+     * before first paint (B2-6). The CSS loads it with font-display:optional over a
+     * metric-matched fallback, so a late font never reflows the screen.
+     */
+    public static function fontPreloadTag(): string {
+        return '<link rel="preload" href="' . esc_url(get_theme_file_uri('assets/fonts/vazirmatn-arabic.woff2')) . '" as="font" type="font/woff2" crossorigin>' . "\n";
+    }
+
+    public static function printFontPreload(): void {
+        echo self::fontPreloadTag(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- URL escaped in fontPreloadTag()
     }
 
     /**
