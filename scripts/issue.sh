@@ -3,7 +3,7 @@
 #
 #   scripts/issue.sh start   N ["comment"]   status: open    -> status: active
 #   scripts/issue.sh done    N ["comment"]   status: active  -> status: done, close as completed
-#   scripts/issue.sh blocked N  "reason"     status: active  -> needs-reza, comment the reason
+#   scripts/issue.sh blocked N  "reason"     status: active  -> status: needs-reza, comment the reason
 #
 # Uses the GitHub REST API with $GITHUB_TOKEN when set, else `apicall github`.
 set -uo pipefail
@@ -62,7 +62,7 @@ done)
     comment "$COMMENT"; remove_label "status: active"; add_label "status: done"; close_issue ;;
 blocked)
     [ -n "$COMMENT" ] || { echo "blocked needs a reason" >&2; exit 2; }
-    remove_label "status: active"; add_label "needs-reza"; comment "$COMMENT" ;;
+    remove_label "status: active"; add_label "status: needs-reza"; comment "$COMMENT" ;;
 *)
     usage ;;
 esac
