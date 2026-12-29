@@ -497,6 +497,83 @@ foreach (['theme-components' => 52, 'faq-page' => 0] as $cssName => $maxPhysical
 $tc = fe_src('assets/css/theme-components.css');
 fe_check((bool) preg_match('/\.es-contact-phone\s*\{[^}]*direction:\s*ltr/', $tc) && (bool) preg_match('/\.ese-card--1__badge-bl\s*\{[^}]*\bleft:/', $tc) && (bool) preg_match('/\.ese-filter-search-icon\s*\{[^}]*\bright:[^}]*transform/s', $tc), 'FE-20: LTR-isolated and transform-centred rules keep physical properties');
 
+// -----------------------------------------------------------------------------
+fe_goal('FE-12c (#30)', 'Every role="tab" in the front-end templates sits after a role="tablist", points aria-controls at an id the same template renders, and the JS that owns its group handles ArrowLeft/ArrowRight/Home/End (esTabKeyNav or an equivalent handler).');
+/** Full start tag around $off, skipping embedded <?php ... ?> blocks (their ">" are not the tag end). */
+function fe_tag_at(string $src, int $off): string {
+    $lt = $off;
+    while ($lt > 0) {
+        $lt = strrpos(substr($src, 0, $lt), '<');
+        if ($lt === false) { return ''; }
+        if (substr($src, $lt, 5) !== '<?php' && substr($src, $lt, 2) !== '<?') { break; }
+    }
+    $len = strlen($src);
+    for ($i = $lt + 1; $i < $len; $i++) {
+        if (substr($src, $i, 5) === '<?php') {
+            $end = strpos($src, '?>', $i);
+            if ($end === false) { return ''; }
+            $i = $end + 1;
+            continue;
+        }
+        if ($src[$i] === '>') { return substr($src, $lt, $i - $lt + 1); }
+    }
+    return '';
+}
+$jsFiles = array_values(array_filter(glob($root . '/assets/js/*.js') ?: [], static fn(string $f): bool => !str_ends_with($f, '.min.js')));
+$tabProblems = [];
+$tabGroups = [];
+foreach ($tplFiles as $rel) {
+    if (str_starts_with($rel, 'inc/')) { continue; } // admin screens are not theme templates
+    $src = fe_src($rel);
+    if (!preg_match_all('/\brole="tab"/', $src, $tm, PREG_OFFSET_CAPTURE)) { continue; }
+    foreach ($tm[0] as [, $off]) {
+        $line = substr_count(substr($src, 0, $off), "\n") + 1;
+        $tag = fe_tag_at($src, $off);
+        $where = "{$rel}:{$line}";
+        $listOff = strrpos(substr($src, 0, $off), 'role="tablist"');
+        if ($listOff === false) { $tabProblems[] = "{$where} no role=tablist before it"; }
+        if (!preg_match('/\baria-controls="([^"<]*)/', $tag, $am) || $am[1] === '') {
+            $tabProblems[] = "{$where} no literal aria-controls";
+        } elseif (!str_contains($src, 'id="' . $am[1])) {
+            $tabProblems[] = "{$where} aria-controls={$am[1]}… has no matching id in the template";
+        }
+        if (!preg_match('/\b(data-[a-z0-9-]+)=/', $tag, $dm)) { $tabProblems[] = "{$where} no data-* hook for its JS"; continue; }
+        // JS may select the group by its data-* hook or by its first class name.
+        $hooks = [$dm[1]];
+        if (preg_match('/\bclass="(es[e]?-[\w-]*)/', $tag, $cm2)) { $hooks[] = $cm2[1]; }
+        $tabGroups[$dm[1]] = ['hooks' => $hooks, 'where' => $tabGroups[$dm[1]]['where'] ?? $where];
+    }
+}
+foreach ($tabGroups as $grp) {
+    $ok = false;
+    $owners = [];
+    foreach ($grp['hooks'] as $attr) {
+      $hookOwners = array_values(array_filter($jsFiles, static fn(string $f): bool => str_contains((string) file_get_contents($f), $attr)));
+      $owners = array_merge($owners, $hookOwners);
+      foreach ($hookOwners as $f) {
+        $js = (string) file_get_contents($f);
+        // esTabKeyNav(VAR, …) where VAR was selected by this hook (e.g. tabs = root.querySelectorAll('[data-x]')).
+        if (preg_match_all('/(?<!function )esTabKeyNav\(\s*([A-Za-z_$][\w$]*)/', $js, $vm)) {
+            foreach (array_unique($vm[1]) as $var) {
+                if (preg_match('/\b' . preg_quote($var, '/') . '\s*=\s*[^;]*' . preg_quote($attr, '/') . '/', $js)) { $ok = true; }
+            }
+        }
+        if (str_contains($js, "'ArrowLeft'") || str_contains($js, '"ArrowLeft"')) {
+            $hasAll = true;
+            foreach (['ArrowLeft', 'ArrowRight', 'Home', 'End'] as $k) {
+                if (!str_contains($js, "'{$k}'") && !str_contains($js, "\"{$k}\"")) { $hasAll = false; }
+            }
+            if ($hasAll && preg_match('/' . preg_quote($attr, '/') . '[\s\S]{0,2500}(\'|")Home\1/', $js)) { $ok = true; }
+        }
+      }
+    }
+    if (!$ok) { $tabProblems[] = '[' . implode('|', $grp['hooks']) . '] (' . $grp['where'] . ') no Arrow/Home/End handler in ' . ($owners === [] ? 'any JS' : implode(',', array_unique(array_map('basename', $owners)))); }
+}
+fe_check(count($tabGroups) >= 6, 'scanner found the role="tab" groups', implode(', ', array_keys($tabGroups)));
+fe_check($tabProblems === [], 'every role="tab" group: in a tablist, aria-controls → existing id, Arrow/Home/End keys', count($tabProblems) . ': ' . implode(' | ', $tabProblems));
+$spJs = fe_src('assets/js/single-product.js');
+fe_check((bool) preg_match("/b\.setAttribute\('aria-selected', 'false'\)[\s\S]{0,1200}this\.setAttribute\('aria-selected', 'true'\)/", $spJs), 'product tabs update aria-selected on click');
+
 //@@NEXT@@
 
 echo "\nResult: {$passed} passed, {$failed} failed\n";
