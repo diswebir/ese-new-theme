@@ -76,9 +76,21 @@ final class Switcher {
         $targets = LanguageMap::targetsFor($row);
         $faUrl   = $row !== null ? LanguageMap::faUrl($row[0], $row[1]) : self::currentUrl();
         $langs   = [
-            'fa' => ['name' => __('فارسی', 'erfansanat'), 'short' => __('فا', 'erfansanat'), 'code' => 'FA', 'dir' => 'rtl'],
+            'fa' => [
+                'name'  => __('فارسی', 'erfansanat'),
+                /* translators: one- or two-letter label for Persian in the compact mobile language switcher. */
+                'short' => _x('فا', 'short language label in mobile switcher', 'erfansanat'),
+                'code'  => 'FA',
+                'dir'   => 'rtl',
+            ],
             'en' => ['name' => 'English', 'short' => 'EN', 'code' => 'EN', 'dir' => 'ltr'],
-            'ar' => ['name' => __('العربية', 'erfansanat'), 'short' => __('ع', 'erfansanat'), 'code' => 'AR', 'dir' => 'rtl'],
+            'ar' => [
+                'name'  => __('العربية', 'erfansanat'),
+                /* translators: one-letter label for Arabic in the compact mobile language switcher. */
+                'short' => _x('ع', 'short language label in mobile switcher', 'erfansanat'),
+                'code'  => 'AR',
+                'dir'   => 'rtl',
+            ],
         ];
         $items = [];
         foreach ($langs as $lang => $def) {

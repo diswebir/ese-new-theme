@@ -101,7 +101,8 @@ class AdminPage {
             'stMiss'         => __('ناقص', 'erfansanat'),
             'stBad'          => __('خراب', 'erfansanat'),
             'stUnk'          => __('بررسی‌نشده', 'erfansanat'),
-            'chipOk'         => __('۲۰۰', 'erfansanat'),
+            /* translators: short chip in a link cell: HTTP status 200, the link answered OK. Keep it short. */
+            'chipOk'         => _x('۲۰۰', 'link status chip: HTTP 200 OK', 'erfansanat'),
             'chipRedirect'   => __('ریدایرکت', 'erfansanat'),
             'chipBroken'     => __('خراب', 'erfansanat'),
             'chipUnk'        => __('بررسی‌نشده', 'erfansanat'),
@@ -109,70 +110,107 @@ class AdminPage {
             'faName'         => __('فارسی', 'erfansanat'),
             'enName'         => __('انگلیسی', 'erfansanat'),
             'arName'         => __('عربی', 'erfansanat'),
-            'addLink'        => __('+ افزودن لینک', 'erfansanat'),
+            /* translators: text of the button in an empty link cell; the plus sign is decorative. */
+            'addLink'        => _x('+ افزودن لینک', 'empty link cell button', 'erfansanat'),
+            /* translators: 1: language name in Persian (e.g. انگلیسی), 2: Persian page title. Accessible name of the empty-cell button. */
             'addLinkFor'     => __('افزودن لینک %1$s برای %2$s', 'erfansanat'),
+            /* translators: 1: language name in Persian, 2: the saved URL. Accessible name of a link cell. */
             'editLink'       => __('ویرایش لینک %1$s: %2$s', 'erfansanat'),
+            /* translators: 1: language name in Persian, 2: Persian page title. Label of the inline URL editor. */
             'linkFor'        => __('لینک %1$s برای %2$s', 'erfansanat'),
+            /* translators: %s: Persian page title. Accessible name of the row checkbox. */
             'select'         => __('انتخاب %s', 'erfansanat'),
+            /* translators: %s: row status word (کامل / ناقص / خراب / بررسی‌نشده). */
             'status'         => __('وضعیت: %s', 'erfansanat'),
             'checking'       => __('در حال بررسی', 'erfansanat'),
             'enterSave'      => __('ذخیره', 'erfansanat'),
             'escCancel'      => __('لغو', 'erfansanat'),
             'emptyRemoves'   => __('خالی بگذارید و Enter بزنید تا لینک حذف شود', 'erfansanat'),
             'urlLooksOk'     => __('آدرس درست است', 'erfansanat'),
+            /* translators: %s: example URL, e.g. https://example.com/en/… */
             'errFull'        => __('آدرس کامل لازم است؛ مثل %s', 'erfansanat'),
+            /* translators: %s: expected URL scheme, e.g. https:// */
             'errScheme'      => __('آدرس باید با %s شروع شود.', 'erfansanat'),
+            /* translators: %s: expected host name of that language home. */
             'errHost'        => __('دامنه باید %s باشد.', 'erfansanat'),
+            /* translators: 1: expected path prefix, e.g. /en/, 2: language name in Persian. */
             'errPrefix'      => __('مسیر باید با %1$s شروع شود؛ این خانه %2$s است.', 'erfansanat'),
+            /* translators: 1: language name in Persian, 2: Persian page title. */
             'savedToast'     => __('لینک %1$s «%2$s» ذخیره شد', 'erfansanat'),
+            /* translators: 1: language name in Persian, 2: Persian page title. */
             'removedToast'   => __('لینک %1$s «%2$s» حذف شد', 'erfansanat'),
             'undo'           => __('بازگردانی', 'erfansanat'),
             'undone'         => __('تغییر برگردانده شد', 'erfansanat'),
+            /* translators: %s: error message returned by the server. */
             'error'          => __('خطا: %s', 'erfansanat'),
             'netError'       => __('ارتباط با سرور برقرار نشد. دوباره تلاش کنید.', 'erfansanat'),
             'loadError'      => __('بارگذاری جدول انجام نشد', 'erfansanat'),
+            /* translators: %s: relative time of the last check, e.g. «۵ دقیقه پیش». */
             'tipOk'          => __('پاسخ ۲۰۰؛ صفحه سالم است. آخرین بررسی: %s', 'erfansanat'),
+            /* translators: 1: HTTP status code (or —), 2: language name in its own script, e.g. English. */
             'tipBroken'      => __('صفحه در دسترس نیست (کد %1$s). سوییچر به‌جای آن صفحه اصلی %2$s را نشان می‌دهد.', 'erfansanat'),
+            /* translators: 1: HTTP redirect status code, 2: final URL after the redirect. */
             'tipRedirect'    => __('ریدایرکت %1$s به %2$s؛ آدرس نهایی را جایگزین کنید.', 'erfansanat'),
             'tipUnk'         => __('هنوز بررسی نشده. «بررسی لینک‌ها» را بزنید.', 'erfansanat'),
             'useFinal'       => __('جایگزینی با آدرس نهایی', 'erfansanat'),
+            /* translators: 1: number of healthy links, 2: number of possible links (rows × 2). */
             'covText'        => __('%1$s از %2$s لینک انگلیسی و عربی ثبت شده و سالم است.', 'erfansanat'),
+            /* translators: %s: coverage percentage. */
             'covAria'        => __('پوشش کل %s', 'erfansanat'),
+            /* translators: 1: pages with a link in this language, 2: all pages. */
             'langBarCount'   => __('%1$s از %2$s صفحه', 'erfansanat'),
+            /* translators: 1: language name in Persian, 2: healthy, 3: unchecked, 4: broken, 5: empty (counts of pages). */
             'langBarAria'    => __('%1$s: %2$s سالم، %3$s بررسی‌نشده، %4$s خراب، %5$s خالی', 'erfansanat'),
             'legendOk'       => __('سالم', 'erfansanat'),
             'legendUnk'      => __('بررسی‌نشده', 'erfansanat'),
             'legendBad'      => __('خراب', 'erfansanat'),
             'legendEmpty'    => __('خالی', 'erfansanat'),
+            /* translators: %s: number of suggestions with a slug similarity above 90 percent. */
             'acceptHigh'     => __('پذیرش %s مورد بالای ۹۰٪', 'erfansanat'),
             'lastCheckNever' => __('هنوز بررسی نشده', 'erfansanat'),
+            /* translators: %s: relative time, e.g. «۲ ساعت پیش». */
             'lastCheckAgo'   => __('آخرین بررسی لینک‌ها، %s', 'erfansanat'),
+            /* translators: %s: number of selected rows. */
             'selected'       => __('%s ردیف انتخاب شد', 'erfansanat'),
+            /* translators: 1: first row number, 2: last row number, 3: total rows. */
             'showing'        => __('نمایش %1$s تا %2$s از %3$s ردیف', 'erfansanat'),
             'pagePrev'       => __('صفحه قبل', 'erfansanat'),
             'pageNext'       => __('صفحه بعد', 'erfansanat'),
+            /* translators: %s: page number in the pagination. */
             'pageN'          => __('صفحه %s', 'erfansanat'),
+            /* translators: %s: the search text the user typed. */
             'emptySearch'    => __('برای «%s» چیزی پیدا نشد. املای عبارت یا فیلتر وضعیت را بررسی کنید.', 'erfansanat'),
             'emptyFilter'    => __('با این ترکیب نوع و وضعیت ردیفی وجود ندارد.', 'erfansanat'),
             'checkBtn'       => __('بررسی لینک‌ها', 'erfansanat'),
             'checkingBtn'    => __('در حال بررسی…', 'erfansanat'),
+            /* translators: 1: links checked so far, 2: links to check. */
             'progress'       => __('%1$s از %2$s لینک', 'erfansanat'),
+            /* translators: 1: healthy links, 2: broken or redirected links. */
             'checkDone'      => __('بررسی تمام شد: %1$s سالم، %2$s خراب یا ریدایرکت', 'erfansanat'),
+            /* translators: 1: links checked, 2: links that were queued. */
             'checkStopped'   => __('بررسی متوقف شد: %1$s از %2$s لینک بررسی شد', 'erfansanat'),
             'nothingToCheck' => __('لینکی برای بررسی نیست', 'erfansanat'),
+            /* translators: %s: language name in its own script, e.g. English (whose sitemap gave the suggestion). */
             'sugTip'         => __('شباهت نامک با سایت‌مپ %s', 'erfansanat'),
+            /* translators: 1: language name in Persian, 2: suggested URL. */
             'sugAria'        => __('افزودن لینک %1$s؛ پیشنهاد: %2$s', 'erfansanat'),
             'accept'         => __('پذیرش', 'erfansanat'),
+            /* translators: %s: suggested URL. */
             'acceptAria'     => __('پذیرش پیشنهاد %s', 'erfansanat'),
             /* translators: 1: suggested URL, 2: slug similarity as a percentage */
             'acceptAriaPct'  => __('پذیرش پیشنهاد %1$s (شباهت نامک %2$s)', 'erfansanat'),
             'dismissAria'    => __('رد پیشنهاد', 'erfansanat'),
+            /* translators: 1: language name in Persian, 2: Persian page title. */
             'sugAccepted'    => __('پیشنهاد %1$s «%2$s» پذیرفته شد', 'erfansanat'),
             'sugDismissed'   => __('پیشنهاد رد شد', 'erfansanat'),
+            /* translators: %s: number of accepted suggestions. */
             'sugAcceptedN'   => __('%s پیشنهاد پذیرفته شد', 'erfansanat'),
+            /* translators: %s: number of rows whose links were cleared. */
             'cleared'        => __('لینک‌های %s ردیف پاک شد', 'erfansanat'),
+            /* translators: %s: number of rejected items. */
             'rejectedN'      => __('%s مورد رد شد (دسترسی یا آدرس نامعتبر)', 'erfansanat'),
             'exported'       => __('فایل CSV ساخته شد', 'erfansanat'),
+            /* translators: %s: content type, e.g. برگه or محصول. */
             'drawerType'     => __('نوع: %s', 'erfansanat'),
             'drUrls'         => __('آدرس در سه زبان', 'erfansanat'),
             'drHreflang'     => __('پیش‌نمایش hreflang در head این صفحه', 'erfansanat'),
@@ -195,8 +233,11 @@ class AdminPage {
             'hreflangNone'   => __('برای این صفحه تگ hreflang چاپ نمی‌شود (هیچ لینک سالمی نیست).', 'erfansanat'),
             'impPick'        => __('فایل را انتخاب کنید یا اینجا رها کنید', 'erfansanat'),
             'impReading'     => __('در حال خواندن فایل…', 'erfansanat'),
+            /* translators: 1: new links, 2: changed links, 3: invalid rows, 4: unchanged rows in the CSV. */
             'impSummary'     => __('%1$s جدید، %2$s تغییر، %3$s نامعتبر، %4$s بدون تغییر', 'erfansanat'),
+            /* translators: %s: number of changes to apply. */
             'impApply'       => __('اعمال %s تغییر', 'erfansanat'),
+            /* translators: 1: links applied, 2: links rejected. */
             'impApplied'     => __('%1$s لینک اعمال شد، %2$s رد شد', 'erfansanat'),
             'impNew'         => __('جدید', 'erfansanat'),
             'impFilter'      => __('فیلتر تغییرها', 'erfansanat'),

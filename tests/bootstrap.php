@@ -495,6 +495,9 @@ if (!function_exists('delete_transient')) {
 if (!function_exists('__')) {
     function __(string $text, string $domain = 'default'): string { return $text; }
 }
+if (!function_exists('_x')) {
+    function _x(string $text, string $context, string $domain = 'default'): string { return $text; }
+}
 if (!function_exists('_e')) {
     function _e(string $text, string $domain = 'default'): void { echo $text; }
 }

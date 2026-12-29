@@ -3,7 +3,11 @@
  * Regenerate languages/erfansanat.pot from the theme's gettext calls (text domain 'erfansanat').
  *
  * Usage: php scripts/make-pot.php            (writes languages/erfansanat.pot)
+ *        php scripts/make-pot.php --out=FILE (writes FILE instead, e.g. for tests)
  *        php scripts/make-pot.php --check    (exit 1 when the .pot is missing a string)
+ *
+ * A comment starting with «translators:» just before a call (as in wp i18n make-pot) is
+ * written as a «#.» line above that entry.
  *
  * Reads every theme PHP file except tests/, scripts/, docs/, vendor/, node_modules/.
  * Recognised: __, _e, esc_html__, esc_html_e, esc_attr__, esc_attr_e, _x, _ex, esc_html_x,
@@ -22,6 +26,39 @@ if (PHP_SAPI !== 'cli') {
 $root   = dirname(__DIR__);
 $domain = 'erfansanat';
 $check  = in_array('--check', $argv, true);
+$outArg = '';
+foreach ($argv as $a) {
+    if (str_starts_with($a, '--out=')) {
+        $outArg = substr($a, 6);
+    }
+}
+
+/**
+ * The «translators:» comment that belongs to the gettext call at token $i, if any: walks back
+ * over the tokens that can sit between such a comment and the call (array key, =>, =, (,
+ * sprintf, echo, return …) and stops at anything else.
+ *
+ * @param array<int, mixed> $tokens
+ */
+function pot_translator_comment(array $tokens, int $i): ?string {
+    $skip = [T_WHITESPACE, T_DOUBLE_ARROW, T_CONSTANT_ENCAPSED_STRING, T_VARIABLE, T_STRING, T_RETURN, T_ECHO, T_PRINT, T_DOUBLE_COLON, T_NS_SEPARATOR, T_OPEN_TAG];
+    if (defined('T_NAME_FULLY_QUALIFIED')) {
+        $skip[] = T_NAME_FULLY_QUALIFIED;
+    }
+    for ($k = $i - 1, $steps = 0; $k >= 0 && $steps < 40; $k--, $steps++) {
+        $t = $tokens[$k];
+        if (is_array($t) && in_array($t[0], [T_COMMENT, T_DOC_COMMENT], true)) {
+            $c = trim((string) preg_replace('#^/\*+|\*+/$|^//#', '', trim($t[1])));
+            $c = trim((string) preg_replace('/\s*\n\s*\*?\s*/', ' ', $c));
+            return stripos($c, 'translators:') === 0 ? $c : null;
+        }
+        if (is_array($t) ? in_array($t[0], $skip, true) : in_array($t, ['(', '=', '[', '.'], true)) {
+            continue;
+        }
+        return null;
+    }
+    return null;
+}
 
 /** function => [msgid arg index, plural arg index|null, context arg index|null, domain arg index] */
 $specs = [
@@ -103,7 +140,11 @@ foreach ($files as $rel) {
         $ctxt   = $cxI !== null ? $lit($args[$cxI] ?? []) : null;
         $key = ($ctxt ?? '') . "\x04" . $id;
         if (!isset($entries[$key])) {
-            $entries[$key] = ['ctxt' => $ctxt, 'id' => $id, 'plural' => $plural, 'refs' => []];
+            $entries[$key] = ['ctxt' => $ctxt, 'id' => $id, 'plural' => $plural, 'refs' => [], 'notes' => []];
+        }
+        $note = pot_translator_comment($tokens, $i);
+        if ($note !== null && !in_array($note, $entries[$key]['notes'], true)) {
+            $entries[$key]['notes'][] = $note;
         }
         $ref = $rel . ':' . $t[2];
         if (!in_array($ref, $entries[$key]['refs'], true)) {
@@ -114,7 +155,7 @@ foreach ($files as $rel) {
 
 uasort($entries, static fn(array $a, array $b): int => strcmp($a['id'], $b['id']) ?: strcmp((string) $a['ctxt'], (string) $b['ctxt']));
 
-$potPath = $root . '/languages/erfansanat.pot';
+$potPath = $outArg !== '' ? $outArg : $root . '/languages/erfansanat.pot';
 if ($check) {
     $existing = (string) @file_get_contents($potPath);
     $missing = [];
@@ -149,7 +190,11 @@ $out .= "\"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\\n\"\n";
 $out .= "\"X-Generator: Erfan Sanat POT Generator (scripts/make-pot.php)\\n\"\n";
 $out .= "\"X-Domain: erfansanat\\n\"\n";
 foreach ($entries as $e) {
-    $out .= "\n#: " . implode(' ', $e['refs']) . "\n";
+    $out .= "\n";
+    foreach ($e['notes'] as $note) {
+        $out .= '#. ' . $note . "\n";
+    }
+    $out .= '#: ' . implode(' ', $e['refs']) . "\n";
     if ($e['ctxt'] !== null) {
         $out .= 'msgctxt ' . pot_quote($e['ctxt']) . "\n";
     }
@@ -161,4 +206,4 @@ foreach ($entries as $e) {
     }
 }
 file_put_contents($potPath, $out);
-echo count($entries) . " strings written to languages/erfansanat.pot\n";
+echo count($entries) . ' strings written to ' . ($outArg !== '' ? $outArg : 'languages/erfansanat.pot') . "\n";
