@@ -82,6 +82,13 @@ defined('ABSPATH') || exit;
             if (preg_match('#^/(en|ar)(/|$)#i', $path)) {
                 return '';
             }
+            // No live en/ar version on this host (legacy paths 301 to fa);
+            // only a genuinely external language site may be advertised.
+            $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+            $homeHost = strtolower((string) parse_url(home_url('/'), PHP_URL_HOST));
+            if ($host === $homeHost && preg_match('#^/(en|ar)(/|$)#i', $path)) {
+                return '';
+            }
 
             return $url;
         };
@@ -89,6 +96,12 @@ defined('ABSPATH') || exit;
         $hrefFa = $filterAlternate($hrefFa);
         $hrefEn = $filterAlternate($hrefEn);
         $hrefAr = $filterAlternate($hrefAr);
+        $homeHost = strtolower((string) parse_url(home_url('/'), PHP_URL_HOST));
+        foreach (['hrefEn', 'hrefAr'] as $altVar) {
+            if ($$altVar !== '' && strtolower((string) parse_url($$altVar, PHP_URL_HOST)) === $homeHost) {
+                $$altVar = '';
+            }
+        }
 
         // Only emit hreflang cluster when at least one alternate language URL exists
         if (!empty($hrefEn) || !empty($hrefAr)) {

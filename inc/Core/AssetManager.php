@@ -30,6 +30,42 @@ class AssetManager {
         add_action('elementor/frontend/after_enqueue_post_styles', [$this, 'enqueueElementorCompatAssets'], 20);
         add_action('elementor/preview/enqueue_styles', [$this, 'enqueueElementorPreviewAssets'], 20);
         add_action('wp_head', [$this, 'outputPreloadHints'], 1);
+        add_filter('image_editor_output_format', [$this, 'filterImageOutputFormat']);
+        add_filter('wp_editor_set_quality', [$this, 'filterEditorQuality'], 10, 2);
+        add_filter('style_loader_tag', [$this, 'deferSectionStyles'], 10, 2);
+    }
+
+    /**
+     * Generate WebP sub-sizes for JPEG/PNG uploads. GIF is left alone so
+     * animations survive; the original file is never converted.
+     *
+     * @param array<string, string> $formats
+     * @return array<string, string>
+     */
+    public function filterImageOutputFormat(array $formats): array {
+        $formats['image/jpeg'] = 'image/webp';
+        $formats['image/png']  = 'image/webp';
+        return $formats;
+    }
+
+    public function filterEditorQuality(int $quality, string $mimeType): int {
+        return $mimeType === 'image/webp' ? 82 : $quality;
+    }
+
+    /**
+     * Below-the-fold section styles load async; layout-critical sheets
+     * (styles/components/woocommerce) always stay render-blocking.
+     */
+    public function deferSectionStyles(string $tag, string $handle): string {
+        if (!in_array($handle, ['erfansanat-faq-page', 'erfansanat-home-services', 'erfansanat-page-404'], true)) {
+            return $tag;
+        }
+        if (preg_match('/href=(["\'])(.*?)\1/', $tag, $m)) {
+            $href = $m[2];
+            return '<link rel="preload" as="style" href="' . esc_url($href) . '" onload="this.onload=null;this.rel=\'stylesheet\'">' . "\n"
+                . '<noscript><link rel="stylesheet" href="' . esc_url($href) . '"></noscript>' . "\n";
+        }
+        return $tag;
     }
 
     /**
@@ -506,7 +542,8 @@ class AssetManager {
             ? (string) es_opt('hero_video_poster', 'images/hero.webp')
             : '';
 
-        $sig = ($preloadFonts ? '1' : '0') . ($preloadLcp ? '1' : '0') . ($heroShown ? '1' : '0') . ($isFront ? '1' : '0') . '|' . $posterOpt;
+        $contextId = function_exists('get_queried_object_id') ? (int) get_queried_object_id() : 0;
+        $sig = ($preloadFonts ? '1' : '0') . ($preloadLcp ? '1' : '0') . ($heroShown ? '1' : '0') . ($isFront ? '1' : '0') . '|' . $posterOpt . '|' . $contextId;
         if ($cachedVal !== null && $cachedSig === $sig) {
             return $cachedVal;
         }
@@ -587,6 +624,49 @@ class AssetManager {
                     'srcset' => $posterSrcset,
                     'sizes'  => $posterSizes,
                 ];
+            }
+        }
+
+        // LCP preload beyond the front page: product gallery image and
+        // shop/category hero, matching exactly what those templates render.
+        if ($preloadLcp && $lcpImage === null && !$isFront) {
+            if (function_exists('is_product') && is_product() && function_exists('has_post_thumbnail') && has_post_thumbnail()) {
+                $thumbId = (int) get_post_thumbnail_id();
+                $url = function_exists('wp_get_attachment_image_url') ? (string) wp_get_attachment_image_url($thumbId, 'large') : '';
+                if ($url !== '') {
+                    $srcset = function_exists('wp_get_attachment_image_srcset') ? (string) wp_get_attachment_image_srcset($thumbId, 'large') : '';
+                    $lcpImage = [
+                        'url'    => $url,
+                        'srcset' => $srcset,
+                        'sizes'  => $srcset !== '' ? '(max-width: 1024px) 100vw, 50vw' : '',
+                    ];
+                }
+            } elseif ((function_exists('is_shop') && is_shop()) || (function_exists('is_tax') && is_tax('product_cat'))) {
+                $heroUrl = '';
+                if (function_exists('is_tax') && is_tax('product_cat') && function_exists('es_get_product_cat_image_url')) {
+                    $termId = (int) get_queried_object_id();
+                    $heroUrl = (string) es_get_product_cat_image_url($termId, '', 640);
+                    if ($heroUrl === '') {
+                        $term = get_queried_object();
+                        if ($term instanceof \WP_Term && $term->parent > 0) {
+                            $heroUrl = (string) es_get_product_cat_image_url((int) $term->parent, '', 640);
+                        }
+                    }
+                }
+                if ($heroUrl === '' && function_exists('es_opt')) {
+                    $optHero = es_opt('shop_hero_image');
+                    if (!empty($optHero)) {
+                        $heroUrl = is_numeric($optHero) && function_exists('es_get_square_image_url')
+                            ? (string) es_get_square_image_url((int) $optHero, 640)
+                            : (is_numeric($optHero) ? (string) wp_get_attachment_image_url((int) $optHero, 'large') : (string) $optHero);
+                    }
+                }
+                if ($heroUrl === '' && function_exists('es_asset')) {
+                    $heroUrl = es_asset('images/light-tree.webp');
+                }
+                if ($heroUrl !== '') {
+                    $lcpImage = ['url' => $heroUrl, 'srcset' => '', 'sizes' => ''];
+                }
             }
         }
 

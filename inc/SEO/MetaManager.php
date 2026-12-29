@@ -38,6 +38,7 @@ class MetaManager {
         add_filter('robots_txt', [$this, 'filterRobotsTxt'], 20, 2);
         add_filter('rest_endpoints', [$this, 'filterRestUserEndpoints'], 20, 1);
         add_action('template_redirect', [$this, 'redirectLegacyLanguagePaths'], 1);
+        add_action('template_redirect', [$this, 'redirectAttachmentPages'], 2);
         add_action('add_meta_boxes', [$this, 'registerSeoMetabox']);
         add_action('save_post', [$this, 'saveSeoMetabox']);
     }
@@ -135,7 +136,7 @@ class MetaManager {
             return true;
         }
 
-        if (is_tax(['city', 'project_type', 'product_cat'])) {
+        if (is_tax() || is_category()) {
             $term = get_queried_object();
             if ($term instanceof \WP_Term && !self::hasIndexableTermContent($term)) {
                 return true;
@@ -375,6 +376,23 @@ class MetaManager {
         }
         wp_safe_redirect($target, 301);
         exit;
+    }
+
+    /**
+     * Attachment pages carry no content of their own; send them to the
+     * parent post (or the file itself) instead of letting them be crawled.
+     */
+    public function redirectAttachmentPages(): void {
+        if (!function_exists('is_attachment') || !is_attachment()) {
+            return;
+        }
+        $attachmentId = (int) get_the_ID();
+        $parentId = (int) get_post_field('post_parent', $attachmentId);
+        $target = $parentId > 0 ? (string) get_permalink($parentId) : (string) wp_get_attachment_url($attachmentId);
+        if ($target !== '') {
+            wp_safe_redirect($target, 301);
+            exit;
+        }
     }
 
     /**
@@ -863,6 +881,10 @@ class MetaManager {
             $robots['noindex'] = true;
             $robots['follow']  = true;
             unset($robots['index']);
+        } else {
+            $robots['max-image-preview'] = 'large';
+            $robots['max-snippet'] = '-1';
+            $robots['max-video-preview'] = '-1';
         }
 
         return $robots;
@@ -949,11 +971,14 @@ class MetaManager {
      */
     public static function hasIndexableTermContent(\WP_Term $term): bool {
         $description = html_entity_decode(wp_strip_all_tags($term->description, true), ENT_QUOTES, 'UTF-8');
-        return (int) $term->count > 0 || preg_match('/[^\s\p{Z}\p{Cf}]/u', $description) === 1;
+        $description = trim((string) preg_replace('/\s+/u', ' ', $description));
+        // A term with one or two items and no real description is a thin
+        // archive; keep it out of the index and the sitemap until it grows.
+        return (int) $term->count >= 3 || mb_strlen($description, 'UTF-8') >= 80;
     }
 
     public function filterSitemapTermArgs(array $args, string $taxonomy): array {
-        if (!$this->isMetaEnabled() || !in_array($taxonomy, ['city', 'project_type', 'product_cat'], true)) {
+        if (!$this->isMetaEnabled()) {
             return $args;
         }
 
@@ -1048,7 +1073,9 @@ class MetaManager {
         // conflict) and hard-coded English slugs break localized stores.
         // Only genuinely infinite parameter spaces stay disallowed, matching both
         // first (?param=) and subsequent (&param=) query parameters.
-        $params = ['s=', 'orderby=', 'min_price=', 'max_price=', 'purchasable=', 'filter_'];
+        $params = ['s=', 'orderby=', 'min_price=', 'max_price=', 'purchasable=', 'filter_',
+            'ip=', 'voltage=', 'purchase_mode=', 'es_sort=', 'es_q=', 'city=', 'project_type=',
+            'cat=', 'product_cat=', 'rating_filter=', 'add-to-cart='];
         $rules  = [];
         foreach ($params as $param) {
             $rules[] = 'Disallow: /*?' . $param;

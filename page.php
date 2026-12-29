@@ -52,7 +52,7 @@ if (!function_exists('es_elementor_do_location') || !es_elementor_do_location('s
             </div>
 
             <div class="relative z-10 mx-auto max-w-5xl px-5 lg:px-8">
-                <?php get_template_part('template-parts/common/breadcrumb', null, ['items' => [['label' => get_the_title()]]]); ?>
+                <?php get_template_part('template-parts/common/breadcrumb'); ?>
 
                 <h1 class="entry-title mt-6 text-2xl font-black leading-tight text-slate-900 sm:text-3xl lg:text-4xl">
                     <?php the_title(); ?>

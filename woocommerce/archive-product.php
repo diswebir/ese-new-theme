@@ -199,14 +199,9 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
 
     <?php if (!function_exists('es_is_on') || es_is_on('shop_hero_enabled', true)) : ?>
     <?php
+    // Breadcrumb comes from SchemaManager::getBreadcrumbItems() via the
+    // component, so visible trail and BreadcrumbList schema stay identical.
     $bcItems = [];
-    if ($isTaxCategory && $currentTerm) {
-        $shopBaseUrl = function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/');
-        $bcItems[]   = ['label' => __('فروشگاه محصولات', 'erfansanat'), 'url' => $shopBaseUrl];
-        $bcItems[]   = ['label' => $pageTitle];
-    } else {
-        $bcItems[] = ['label' => __('فروشگاه محصولات', 'erfansanat')];
-    }
 
     $productCountFa = function_exists('es_fa_num') ? es_fa_num((string) (int) $productCount) : (string) (int) $productCount;
     $phoneDisplay   = function_exists('es_fa_num') ? es_fa_num($contactPhone) : $contactPhone;

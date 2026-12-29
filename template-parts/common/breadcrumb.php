@@ -13,6 +13,9 @@
 defined('ABSPATH') || exit;
 
 $items      = isset($args['items']) && is_array($args['items']) ? $args['items'] : [];
+if (empty($items) && class_exists('\\ErfanSanat\\Theme\\SEO\\SchemaManager')) {
+    $items = \ErfanSanat\Theme\SEO\SchemaManager::getBreadcrumbItems();
+}
 $extraClass = isset($args['class']) ? trim((string) $args['class']) : '';
 $navClass   = trim('es-breadcrumb no-scrollbar ' . $extraClass);
 ?>

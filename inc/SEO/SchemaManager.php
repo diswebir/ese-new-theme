@@ -205,31 +205,31 @@ class SchemaManager {
         }
 
         // Raster logo required by Google Search Central (SVG is rejected for Organization.logo)
-        $logo = function_exists('es_option') ? (string) es_option('seo_default_og_image', '') : '';
-        $logoWidth  = 1200;
-        $logoHeight = 630;
+        $logo = function_exists('es_option') ? (string) es_option('logo_image', '') : '';
+        $logoWidth  = 0;
+        $logoHeight = 0;
 
         if ($logo !== '' && is_numeric($logo)) {
             $src = wp_get_attachment_image_src((int) $logo, 'full');
             if (is_array($src) && !empty($src[0])) {
                 $logo       = (string) $src[0];
-                $logoWidth  = max(112, (int) ($src[1] ?? 1200));
-                $logoHeight = max(112, (int) ($src[2] ?? 630));
+                $logoWidth  = (int) ($src[1] ?? 0);
+                $logoHeight = (int) ($src[2] ?? 0);
             } else {
                 $logo = '';
             }
         }
 
         if ($logo === '') {
-            $optLogo = function_exists('es_option') ? (string) es_option('logo_image', '') : '';
+            $optLogo = '';
             if ($optLogo !== '' && is_numeric($optLogo)) {
                 $src = wp_get_attachment_image_src((int) $optLogo, 'full');
                 if (is_array($src) && !empty($src[0])) {
                     $candidateLogo = (string) $src[0];
                     if (!str_contains($candidateLogo, 'logo.png') && !str_ends_with(strtolower((string) strtok($candidateLogo, '?')), '.svg')) {
                         $logo       = $candidateLogo;
-                        $logoWidth  = max(112, (int) ($src[1] ?? 1200));
-                        $logoHeight = max(112, (int) ($src[2] ?? 630));
+                        $logoWidth  = (int) ($src[1] ?? 0);
+                        $logoHeight = (int) ($src[2] ?? 0);
                     }
                 }
             } elseif ($optLogo !== '' && !str_contains($optLogo, 'logo.png') && !str_ends_with(strtolower($optLogo), '.svg')) {
@@ -267,7 +267,6 @@ class SchemaManager {
             'name'         => $name,
             'url'          => home_url('/'),
             'description'  => wp_strip_all_tags($desc),
-            'foundingDate' => '1999', // 1378 SH
             'areaServed'   => 'IR',
             'knowsAbout'   => [
                 'نورپردازی شهری',
@@ -285,10 +284,12 @@ class SchemaManager {
                 '@type'   => 'ImageObject',
                 '@id'     => home_url('/#logo'),
                 'url'     => $logo,
-                'width'   => $logoWidth,
-                'height'  => $logoHeight,
                 'caption' => $name,
             ];
+            if ($logoWidth > 0 && $logoHeight > 0) {
+                $schema['logo']['width']  = $logoWidth;
+                $schema['logo']['height'] = $logoHeight;
+            }
             $schema['image'] = $logo;
         }
 
@@ -298,7 +299,7 @@ class SchemaManager {
                 'telephone'         => $phone,
                 'contactType'       => 'customer service',
                 'areaServed'        => 'IR',
-                'availableLanguage' => ['Persian', 'English', 'Arabic'],
+                'availableLanguage' => ['fa'],
             ];
         }
 
@@ -314,7 +315,6 @@ class SchemaManager {
             $addressNode = [
                 '@type'           => 'PostalAddress',
                 'streetAddress'   => $address,
-                'addressLocality' => 'Isfahan',
                 'addressCountry'  => 'IR',
             ];
             if ($postalCode !== '') {
@@ -528,7 +528,6 @@ class SchemaManager {
                     '@type'   => 'Place',
                     'address' => [
                         '@type'           => 'PostalAddress',
-                        'addressLocality' => 'Isfahan',
                         'addressRegion'   => 'Isfahan',
                         'addressCountry'  => 'IR',
                     ],
@@ -560,6 +559,14 @@ class SchemaManager {
             'inLanguage' => 'fa-IR',
             'publisher'  => [
                 '@id' => home_url('/#organization'),
+            ],
+            'potentialAction' => [
+                '@type'       => 'SearchAction',
+                'target'      => [
+                    '@type'       => 'EntryPoint',
+                    'urlTemplate' => home_url('/?s={search_term_string}'),
+                ],
+                'query-input' => 'required name=search_term_string',
             ],
         ];
     }
@@ -662,7 +669,6 @@ class SchemaManager {
             'url'        => $permalink,
             'inLanguage' => 'fa-IR',
             'name'       => $product->get_name(),
-            'sku'        => $product->get_sku() ?: ('ESE-' . $product->get_id()),
             'brand'      => [
                 '@type' => 'Brand',
                 'name'  => $brandName,
@@ -704,7 +710,6 @@ class SchemaManager {
         $catalogMode   = function_exists('es_is_on') && es_is_on('shop_catalog_mode', false);
         $productId     = (int) $product->get_id();
         $isInquiryOnly = !\ErfanSanat\Theme\Admin\ProductMetaboxes::isSaleEnabled($productId, $product);
-        $priceValidUntil = gmdate('Y-m-d', strtotime('+1 year'));
 
         if (!$hidePrices && !$catalogMode && !$isInquiryOnly) {
             if ($product->is_type('variable')) {
@@ -720,7 +725,6 @@ class SchemaManager {
                         'priceCurrency'   => $lowOffer['currency'],
                         'lowPrice'        => $lowOffer['amount'],
                         'highPrice'       => $highOffer['amount'],
-                        'priceValidUntil' => $priceValidUntil,
                         'offerCount'      => count($children) ?: 1,
                         'availability'    => $product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
                         'itemCondition'   => 'https://schema.org/NewCondition',
@@ -736,7 +740,6 @@ class SchemaManager {
                         'url'             => $permalink,
                         'priceCurrency'   => $offer['currency'],
                         'price'           => $offer['amount'],
-                        'priceValidUntil' => $priceValidUntil,
                         'availability'    => $product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
                         'itemCondition'   => 'https://schema.org/NewCondition',
                         'seller'          => ['@id' => home_url('/#organization')],
@@ -1047,12 +1050,7 @@ class SchemaManager {
                 }
             }
 
-            if (empty($rawFaq)) {
-                $rawFaq = [
-                    ['name_question' => 'شرکت دانش‌بنیان عرفان صنعت اصفهان در چه زمینه‌ای فعالیت می‌کند؟', 'answer_question' => 'طراحی، مهندسی و تولید تجهیزات نورپردازی پیشرفته شهری، صنعتی و سیستم‌های هوشمند کنترل روشنایی.'],
-                    ['name_question' => 'آیا محصولات شامل گارانتی تعویض هستند؟', 'answer_question' => 'بله، تمامی محصولات تولیدی عرفان صنعت دارای ۲۴ ماه گارانتی تعویض و ۵ سال خدمات پس از فروش می‌باشند.'],
-                ];
-            }
+            // No hardcoded FAQ fallback: schema must only describe visible content.
         } elseif (is_tax('product_cat')) {
             // SEO-10: the archive renders its FAQ block on page 1 only.
             if (function_exists('is_paged') && is_paged()) {
@@ -1166,6 +1164,31 @@ class SchemaManager {
      *
      * @return array<string, mixed>|null
      */
+    /**
+     * Visible breadcrumb items (without Home) from the same chain the
+     * BreadcrumbList schema uses, so the two can never diverge.
+     *
+     * @return array<int, array{label: string, url: string}>
+     */
+    public static function getBreadcrumbItems(): array {
+        $schema = (new self())->getBreadcrumbSchema();
+        $items = [];
+        foreach ((array) ($schema['itemListElement'] ?? []) as $element) {
+            if ((int) ($element['position'] ?? 0) <= 1) {
+                continue;
+            }
+            $items[] = [
+                'label' => (string) ($element['name'] ?? ''),
+                'url'   => (string) ($element['item'] ?? ''),
+            ];
+        }
+        // Last item is the current page: no link, aria-current in the component.
+        if (!empty($items)) {
+            $items[count($items) - 1]['url'] = '';
+        }
+        return $items;
+    }
+
     public function getBreadcrumbSchema(): ?array {
         $itemList = [
             [

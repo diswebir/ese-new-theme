@@ -90,6 +90,7 @@ if (!empty($rawFeatures)) {
                     'loading'       => 'eager',
                     'fetchpriority' => 'high',
                     'decoding'      => 'sync',
+                    'sizes'         => '(max-width: 1024px) 100vw, 50vw',
                 ]);
             } else {
             ?>
@@ -157,7 +158,7 @@ if (!empty($rawFeatures)) {
                         <?php
                         if (function_exists('es_render_image')) {
                             echo es_render_image((int) $mainImgId, (string) $mainImgUrl, 'medium', [
-                                'alt'      => $mainTitleAttr . ' - ' . __('تصویر ۱', 'erfansanat'),
+                                'alt'      => '',
                                 'class'    => 'h-full w-full object-cover',
                                 'loading'  => 'lazy',
                                 'decoding' => 'async',
@@ -176,7 +177,7 @@ if (!empty($rawFeatures)) {
                             <?php
                             if (function_exists('es_render_image')) {
                                 echo es_render_image((int) $item['id'], (string) $item['thumb_url'], 'medium', [
-                                    'alt'      => $tAlt,
+                                    'alt'      => '',
                                     'class'    => 'h-full w-full object-cover',
                                     'loading'  => 'lazy',
                                     'decoding' => 'async',
