@@ -35,8 +35,8 @@ $currentTerm   = $isTaxCategory ? get_queried_object() : null;
 $currentTermId = ($currentTerm && isset($currentTerm->term_id)) ? (int) $currentTerm->term_id : 0;
 
 // Shop / Archive Titles
-$customTitle = function_exists('es_opt') ? es_opt('shop_archive_title') : 'فروشگاه تجهیزات نورپردازی شهری و صنعتی';
-$customDesc  = function_exists('es_opt') ? es_opt('shop_archive_desc') : 'خرید آنلاین انواع ریسه ال‌ای‌دی، پوینت لایت، درختان نوری و کنترلرهای صنعتی با ارسال به سراسر کشور.';
+$customTitle = function_exists('es_opt') ? es_opt('shop_archive_title') : __('فروشگاه تجهیزات نورپردازی شهری و صنعتی', 'erfansanat');
+$customDesc  = function_exists('es_opt') ? es_opt('shop_archive_desc') : __('خرید آنلاین انواع ریسه ال‌ای‌دی، پوینت لایت، درختان نوری و کنترلرهای صنعتی با ارسال به سراسر کشور.', 'erfansanat');
 
 $pageTitle = '';
 $pageDesc  = '';
@@ -45,7 +45,7 @@ if ($isTaxCategory && $currentTerm) {
     $pageTitle = single_term_title('', false);
     $pageDesc  = term_description();
 } elseif (function_exists('is_shop') && is_shop()) {
-    $pageTitle = !empty($customTitle) ? $customTitle : (function_exists('woocommerce_page_title') ? woocommerce_page_title(false) : 'فروشگاه محصولات');
+    $pageTitle = !empty($customTitle) ? $customTitle : (function_exists('woocommerce_page_title') ? woocommerce_page_title(false) : __('فروشگاه محصولات', 'erfansanat'));
     $pageDesc  = !empty($customDesc) ? $customDesc : get_the_archive_description();
 } else {
     $pageTitle = get_the_archive_title();
@@ -53,15 +53,15 @@ if ($isTaxCategory && $currentTerm) {
 }
 
 if (empty($pageTitle)) {
-    $pageTitle = 'فروشگاه محصولات';
+    $pageTitle = __('فروشگاه محصولات', 'erfansanat');
 }
 if (empty($pageDesc) && !$isTaxCategory) {
-    $pageDesc = 'مجموعه‌ای کامل از تجهیزات نورپردازی پیشرفته؛ از پوینت لایت پیکسل، ریسه‌های بلوطی، فندقی و سوزنی IP68 تا درختان نوری هوشمند، خورشیدنماها و باکس کنترل مرکزی';
+    $pageDesc = __('مجموعه‌ای کامل از تجهیزات نورپردازی پیشرفته؛ از پوینت لایت پیکسل، ریسه‌های بلوطی، فندقی و سوزنی IP68 تا درختان نوری هوشمند، خورشیدنماها و باکس کنترل مرکزی', 'erfansanat');
 }
 
 // Hero Title Splitting for gradient effect in shop page
-$titleMain      = 'فروشگاه محصولات';
-$titleHighlight = 'نورپردازی شهری و صنعتی';
+$titleMain      = __('فروشگاه محصولات', 'erfansanat');
+$titleHighlight = __('نورپردازی شهری و صنعتی', 'erfansanat');
 
 if ($isTaxCategory && $currentTerm) {
     $titleMain      = $pageTitle;
@@ -191,8 +191,8 @@ $sliderMinPrice  = 500000;
 $sliderStepPrice = 500000;
 $sliderMaxPrice  = $rawMaxPrice > $sliderMinPrice ? (int) (ceil($rawMaxPrice / $sliderStepPrice) * $sliderStepPrice) : 15000000;
 $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
-    ? number_format($sliderMaxPrice / 1000000000, 1) . ' میلیارد تومان'
-    : number_format($sliderMaxPrice / 1000000, 0) . ' میلیون تومان';
+    ? number_format($sliderMaxPrice / 1000000000, 1) . __(' میلیارد تومان', 'erfansanat')
+    : number_format($sliderMaxPrice / 1000000, 0) . __(' میلیون تومان', 'erfansanat');
 ?>
 
 <main id="main-content" class="min-h-screen bg-slate-50/50">
@@ -210,7 +210,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
 
     $productCountFa = function_exists('es_fa_num') ? es_fa_num((string) (int) $productCount) : (string) (int) $productCount;
     $phoneDisplay   = function_exists('es_fa_num') ? es_fa_num($contactPhone) : $contactPhone;
-    $heroKicker     = $isTaxCategory ? ('آرشیو تخصصی ' . $pageTitle) : __('تولید مستقیم کارخانه · بدون واسطه', 'erfansanat');
+    $heroKicker     = $isTaxCategory ? (__('آرشیو تخصصی ', 'erfansanat') . $pageTitle) : __('تولید مستقیم کارخانه · بدون واسطه', 'erfansanat');
     $heroBackUrl    = '';
     $heroBackPrefix = '';
     $heroBackTarget = '';
@@ -236,7 +236,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
     $ipSpecText     = (function_exists('es_opt') ? trim((string) es_opt('badge_ip68_text')) : '') ?: __('استاندارد عایق IP68', 'erfansanat');
     $warrantySpec   = (function_exists('es_opt') ? trim((string) es_opt('badge_warranty_text')) : '') ?: __('۲۴ ماه گارانتی تعویض', 'erfansanat');
     $inquiryBtnText = (function_exists('es_opt') ? trim((string) es_opt('shop_inquiry_btn_text')) : '') ?: __('استعلام قیمت', 'erfansanat');
-    $frameCaption   = $isTaxCategory ? ('مجموعه محصولات ' . $pageTitle) : __('تجهیزات نصب‌شده در پروژه‌های شهری', 'erfansanat');
+    $frameCaption   = $isTaxCategory ? (__('مجموعه محصولات ', 'erfansanat') . $pageTitle) : __('تجهیزات نصب‌شده در پروژه‌های شهری', 'erfansanat');
 
     // Catalog Download Button Options (Admin Theme Options)
     $showCatalogBtn = !function_exists('es_is_on') || es_is_on('shop_show_catalog_btn', true);
@@ -906,7 +906,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                 <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-3.5 shadow-2xs sm:px-5">
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="text-[13.5px] font-black text-slate-900">
-                            <?php echo $isTaxCategory ? ('محصولات دسته ' . esc_html($pageTitle)) : 'همه محصولات تولیدی عرفان صنعت'; ?>
+                            <?php echo $isTaxCategory ? (__('محصولات دسته ', 'erfansanat') . esc_html($pageTitle)) : __('همه محصولات تولیدی عرفان صنعت', 'erfansanat'); ?>
                         </span>
                         <span class="rounded-lg bg-emerald-50 px-2.5 py-1 text-[11.5px] font-extrabold text-emerald-800">
                             <span data-product-count="true"><?php echo esc_html(es_fa_num((int) $productCount)); ?></span> <?php esc_html_e('محصول', 'erfansanat'); ?>
@@ -977,8 +977,8 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                         <?php
                         the_posts_pagination([
                             'mid_size'           => 2,
-                            'prev_text'          => '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 inline"><polyline points="9 18 15 12 9 6"></polyline></svg> <span>قبلی</span>',
-                            'next_text'          => '<span>بعدی</span> <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 inline"><polyline points="15 18 9 12 15 6"></polyline></svg>',
+                            'prev_text'          => __('<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 inline"><polyline points="9 18 15 12 9 6"></polyline></svg> <span>قبلی</span>', 'erfansanat'),
+                            'next_text'          => __('<span>بعدی</span> <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 inline"><polyline points="15 18 9 12 15 6"></polyline></svg>', 'erfansanat'),
                             'screen_reader_text' => __('صفحه‌بندی محصولات', 'erfansanat'),
                         ]);
                         ?>
@@ -1257,20 +1257,20 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                             <?php
                             $shopFaqs = [
                                 [
-                                    'q' => 'حداقل تیراژ سفارش و نحوه ارسال به سراسر کشور چگونه است؟',
-                                    'a' => 'برای سفارش‌های عمده و سازمانی شهرداری‌ها هیچ محدودیتی در تیراژ وجود ندارد. ارسال تجهیزات از مبدا کارخانه در اصفهان از طریق باربری‌های مجاز، تیپاکس و شرکت‌های حمل‌ونقل اختصاصی به تمامی استان‌ها و شهرستان‌های کشور در کوتاه‌ترین زمان ممکن انجام می‌شود.',
+                                    'q' => __('حداقل تیراژ سفارش و نحوه ارسال به سراسر کشور چگونه است؟', 'erfansanat'),
+                                    'a' => __('برای سفارش‌های عمده و سازمانی شهرداری‌ها هیچ محدودیتی در تیراژ وجود ندارد. ارسال تجهیزات از مبدا کارخانه در اصفهان از طریق باربری‌های مجاز، تیپاکس و شرکت‌های حمل‌ونقل اختصاصی به تمامی استان‌ها و شهرستان‌های کشور در کوتاه‌ترین زمان ممکن انجام می‌شود.', 'erfansanat'),
                                 ],
                                 [
-                                    'q' => 'تفاوت محصولات «قابل خرید آنلاین» با محصولات «نیازمند استعلام» در فروشگاه چیست؟',
-                                    'a' => 'تجهیزات تیپ و سری‌تولید کارخانه (مانند ریسه‌های بلوطی، فندقی، سوزنی، پوینت لایت، والواشر، باکس کنترل و لامپ LED) دارای قیمت مصوب بوده و مستقیماً قابل سفارش آنلاین هستند. در مقابل، سازه‌های بزرگ شهری (مانند درختان نوری، خورشیدنماها و لوسترها) به دلیل سفارشی‌سازی ارتفاع، رنگ سازه و تراکم پیکسل، پس از مشاوره فنی قیمت‌گذاری می‌شوند.',
+                                    'q' => __('تفاوت محصولات «قابل خرید آنلاین» با محصولات «نیازمند استعلام» در فروشگاه چیست؟', 'erfansanat'),
+                                    'a' => __('تجهیزات تیپ و سری‌تولید کارخانه (مانند ریسه‌های بلوطی، فندقی، سوزنی، پوینت لایت، والواشر، باکس کنترل و لامپ LED) دارای قیمت مصوب بوده و مستقیماً قابل سفارش آنلاین هستند. در مقابل، سازه‌های بزرگ شهری (مانند درختان نوری، خورشیدنماها و لوسترها) به دلیل سفارشی‌سازی ارتفاع، رنگ سازه و تراکم پیکسل، پس از مشاوره فنی قیمت‌گذاری می‌شوند.', 'erfansanat'),
                                 ],
                                 [
-                                    'q' => 'چرا ریسه‌ها و پوینت لایت‌های عرفان صنعت در بارندگی دچار اتصالی نمی‌شوند؟',
-                                    'a' => 'تمامی ریسه‌های بلوطی و فندقی عرفان صنعت با حباب پلی‌کربنات Anti-UV تولید شده و محل اتصال حباب به سرپیچ توسط «جوش التراسونیک» یکپارچه می‌شود؛ سپس داخل سرپیچ با «رزین صنعتی پلی‌اورتان» پر می‌گردد. این فرآیند دوجداره، گواهی واقعی IP67 و IP68 را تضمین می‌کند.',
+                                    'q' => __('چرا ریسه‌ها و پوینت لایت‌های عرفان صنعت در بارندگی دچار اتصالی نمی‌شوند؟', 'erfansanat'),
+                                    'a' => __('تمامی ریسه‌های بلوطی و فندقی عرفان صنعت با حباب پلی‌کربنات Anti-UV تولید شده و محل اتصال حباب به سرپیچ توسط «جوش التراسونیک» یکپارچه می‌شود؛ سپس داخل سرپیچ با «رزین صنعتی پلی‌اورتان» پر می‌گردد. این فرآیند دوجداره، گواهی واقعی IP67 و IP68 را تضمین می‌کند.', 'erfansanat'),
                                 ],
                                 [
-                                    'q' => 'برای پارک‌ها و فضاهایی که مردم به المان دسترسی دارند چه ولتاژی پیشنهاد می‌شود؟',
-                                    'a' => 'مطابق استانداردهای ایمنی برق شهری، برای تمامی درختان نوری پارکی (مانند مدل دلسا)، ریسه‌بندی تنه درختان و تونل‌های نوری پیاده‌راه، از ولتاژ ایمن ۱۲ یا ۲۴ ولت DC استفاده می‌شود تا خطر برق‌گرفتگی به صفر برسد.',
+                                    'q' => __('برای پارک‌ها و فضاهایی که مردم به المان دسترسی دارند چه ولتاژی پیشنهاد می‌شود؟', 'erfansanat'),
+                                    'a' => __('مطابق استانداردهای ایمنی برق شهری، برای تمامی درختان نوری پارکی (مانند مدل دلسا)، ریسه‌بندی تنه درختان و تونل‌های نوری پیاده‌راه، از ولتاژ ایمن ۱۲ یا ۲۴ ولت DC استفاده می‌شود تا خطر برق‌گرفتگی به صفر برسد.', 'erfansanat'),
                                 ],
                             ];
 
@@ -1446,7 +1446,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                             </span>
                             <div class="min-w-0 flex-1">
                                 <div class="text-[11.5px] font-semibold text-slate-500"><?php esc_html_e('ساعات پاسخگویی کارخانه', 'erfansanat'); ?></div>
-                                <div class="mt-0.5 text-sm sm:text-base font-black text-slate-900 tabular-nums"><?php echo esc_html(function_exists('es_opt') ? (string) es_opt('working_hours', 'شنبه تا پنجشنبه · ۷:۰۰ الی ۱۶:۳۰') : 'شنبه تا پنجشنبه · ۷:۰۰ الی ۱۶:۳۰'); ?></div>
+                                <div class="mt-0.5 text-sm sm:text-base font-black text-slate-900 tabular-nums"><?php echo esc_html(function_exists('es_opt') ? (string) es_opt('working_hours', __('شنبه تا پنجشنبه · ۷:۰۰ الی ۱۶:۳۰', 'erfansanat')) : __('شنبه تا پنجشنبه · ۷:۰۰ الی ۱۶:۳۰', 'erfansanat')); ?></div>
                                 <div class="mt-0.5 text-[11px] font-medium text-slate-500"><?php esc_html_e('پشتیبانی تلفنی پروژه‌ها در تمام ایام هفته', 'erfansanat'); ?></div>
                             </div>
                         </div>

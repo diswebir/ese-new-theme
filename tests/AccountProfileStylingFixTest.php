@@ -172,7 +172,7 @@ $check(
 
 $check(
     !str_contains($myAccountTpl, 'تاییدشده سامانه ستاد')
-    && str_contains($myAccountTpl, "\$rawTitleOpt = 'حساب کاربری'")
+    && str_contains($myAccountTpl, "\$rawTitleOpt = __('حساب کاربری', 'erfansanat')")
     && str_contains($myAccountTpl, '$legacyDesc'),
     'ACC-COPY-2',
     'my-account.php simplifies profile header metadata and suppresses verbose legacy default copy'

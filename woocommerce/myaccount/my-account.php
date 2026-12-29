@@ -26,7 +26,7 @@ $displayName   = trim((string) ($currentUser->display_name ?: $currentUser->user
 $billingOrg    = $currentUserId > 0 ? trim((string) get_user_meta($currentUserId, 'billing_company', true)) : '';
 $rawTitleOpt   = function_exists('es_opt') ? trim((string) es_opt('myaccount_title')) : '';
 if ($rawTitleOpt === '' || $rawTitleOpt === 'میز کار مهندسی و مدیریت سفارشات') {
-    $rawTitleOpt = 'حساب کاربری';
+    $rawTitleOpt = __('حساب کاربری', 'erfansanat');
 }
 $orgLabel      = $billingOrg !== '' ? $billingOrg : $rawTitleOpt;
 $customerCode  = 'ESE-C-' . ($currentUserId > 0 ? (4000 + $currentUserId) : 4000);
@@ -45,7 +45,7 @@ $logoutUrl         = function_exists('wc_logout_url') ? wc_logout_url() : wp_log
 $resolvedExpert     = class_exists('\ErfanSanat\Theme\Admin\SalesExpertManager') ? \ErfanSanat\Theme\Admin\SalesExpertManager::resolveForUser($currentUserId) : [];
 $supportPhone      = (string) ($resolvedExpert['phone'] ?? (function_exists('es_opt') ? (es_opt('myaccount_support_phone', '') ?: es_opt('phone_factory', '۰۳۱-۹۱۰۹۱۰۱۱')) : '۰۳۱-۹۱۰۹۱۰۱۱'));
 $supportPhoneClean = (string) ($resolvedExpert['phone_clean'] ?? (function_exists('es_clean_phone') ? es_clean_phone($supportPhone) : preg_replace('/[^0-9+]/', '', $supportPhone)));
-$salesExpertName   = (string) ($resolvedExpert['name'] ?? (function_exists('es_opt') ? es_opt('sales_manager_name', 'آقای محمدعلی قربانی') : 'آقای محمدعلی قربانی'));
+$salesExpertName   = (string) ($resolvedExpert['name'] ?? (function_exists('es_opt') ? es_opt('sales_manager_name', __('آقای محمدعلی قربانی', 'erfansanat')) : __('آقای محمدعلی قربانی', 'erfansanat')));
 $salesExpertRole   = (string) ($resolvedExpert['role'] ?? '');
 
 $isEndpoint = function_exists('is_wc_endpoint_url') ? is_wc_endpoint_url() : false;
@@ -61,8 +61,8 @@ $isEndpoint = function_exists('is_wc_endpoint_url') ? is_wc_endpoint_url() : fal
                 <?php
                 get_template_part('template-parts/common/breadcrumb', null, [
                     'items' => [
-                        ['label' => 'فروشگاه تجهیزات', 'url' => $shopUrl],
-                        ['label' => 'حساب کاربری و سفارشات'],
+                        ['label' => __('فروشگاه تجهیزات', 'erfansanat'), 'url' => $shopUrl],
+                        ['label' => __('حساب کاربری و سفارشات', 'erfansanat')],
                     ],
                 ]);
                 ?>

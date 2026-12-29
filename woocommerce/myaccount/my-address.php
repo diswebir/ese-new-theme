@@ -134,7 +134,7 @@ if (!$shipToBillingOnly && $shippingEnabled) {
 
                 <div class="pt-2">
                     <a href="<?php echo esc_url($editUrl); ?>" class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 py-2.5 text-xs font-black text-slate-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800">
-                        <span><?php echo $address ? 'تغییر و ویرایش این نشانی' : 'ثبت نشانی جدید'; ?></span>
+                        <span><?php echo $address ? __('تغییر و ویرایش این نشانی', 'erfansanat') : __('ثبت نشانی جدید', 'erfansanat'); ?></span>
                     </a>
                 </div>
             </div>

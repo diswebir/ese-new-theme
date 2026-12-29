@@ -42,7 +42,7 @@ $navItems = [
     [
         'key'      => 'overview',
         'endpoint' => 'dashboard',
-        'label'    => 'پیشخوان کاربری',
+        'label'    => __('پیشخوان کاربری', 'erfansanat'),
         'url'      => $accountUrl,
         'active'   => ($isDashboard && $activeTabQ === 'overview'),
         'is_tab'   => $isDashboard,
@@ -52,7 +52,7 @@ $navItems = [
     [
         'key'      => 'orders',
         'endpoint' => 'orders',
-        'label'    => 'لیست سفارشات',
+        'label'    => __('لیست سفارشات', 'erfansanat'),
         'url'      => function_exists('wc_get_account_endpoint_url') ? wc_get_account_endpoint_url('orders') : add_query_arg('orders', '', $accountUrl),
         'active'   => function_exists('is_wc_endpoint_url') && (is_wc_endpoint_url('orders') || is_wc_endpoint_url('view-order')),
         'is_tab'   => false,
@@ -62,7 +62,7 @@ $navItems = [
     [
         'key'      => 'inquiries',
         'endpoint' => 'inquiries',
-        'label'    => 'استعلام‌ها و پیش‌فاکتور',
+        'label'    => __('استعلام‌ها و پیش‌فاکتور', 'erfansanat'),
         'url'      => add_query_arg('tab', 'inquiries', $accountUrl),
         'active'   => ($isDashboard && $activeTabQ === 'inquiries'),
         'is_tab'   => $isDashboard,
@@ -72,7 +72,7 @@ $navItems = [
     [
         'key'      => 'warranty',
         'endpoint' => 'warranty',
-        'label'    => 'گارانتی و خدمات پس از فروش',
+        'label'    => __('گارانتی و خدمات پس از فروش', 'erfansanat'),
         'url'      => add_query_arg('tab', 'warranty', $accountUrl),
         'active'   => ($isDashboard && $activeTabQ === 'warranty'),
         'is_tab'   => $isDashboard,
@@ -82,7 +82,7 @@ $navItems = [
     [
         'key'      => 'downloads',
         'endpoint' => 'downloads',
-        'label'    => 'نقشه‌های فنی و مستندات',
+        'label'    => __('نقشه‌های فنی و مستندات', 'erfansanat'),
         'url'      => function_exists('wc_get_account_endpoint_url') ? wc_get_account_endpoint_url('downloads') : add_query_arg('downloads', '', $accountUrl),
         'active'   => function_exists('is_wc_endpoint_url') && is_wc_endpoint_url('downloads'),
         'is_tab'   => false,
@@ -92,7 +92,7 @@ $navItems = [
     [
         'key'      => 'edit-address',
         'endpoint' => 'edit-address',
-        'label'    => 'آدرس‌ها',
+        'label'    => __('آدرس‌ها', 'erfansanat'),
         'url'      => function_exists('wc_get_account_endpoint_url') ? wc_get_account_endpoint_url('edit-address') : add_query_arg('edit-address', '', $accountUrl),
         'active'   => function_exists('is_wc_endpoint_url') && is_wc_endpoint_url('edit-address'),
         'is_tab'   => false,
@@ -102,7 +102,7 @@ $navItems = [
     [
         'key'      => 'edit-account',
         'endpoint' => 'edit-account',
-        'label'    => 'حساب کاربری',
+        'label'    => __('حساب کاربری', 'erfansanat'),
         'url'      => function_exists('wc_get_account_endpoint_url') ? wc_get_account_endpoint_url('edit-account') : add_query_arg('edit-account', '', $accountUrl),
         'active'   => function_exists('is_wc_endpoint_url') && is_wc_endpoint_url('edit-account'),
         'is_tab'   => false,

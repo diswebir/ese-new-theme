@@ -77,7 +77,7 @@ do_action('woocommerce_before_account_downloads', $has_downloads);
                                 <?php esc_html_e('مربوط به محصول:', 'erfansanat'); ?> <?php echo esc_html($productName); ?>
                             </p>
                             <div class="mt-2 flex flex-wrap gap-2 text-[11px] text-slate-500 font-medium">
-                                <span><?php esc_html_e('دانلودهای باقیمانده:', 'erfansanat'); ?> <?php echo is_numeric($downloadsRemaining) ? esc_html((string)$downloadsRemaining) : 'نامحدود'; ?></span>
+                                <span><?php esc_html_e('دانلودهای باقیمانده:', 'erfansanat'); ?> <?php echo is_numeric($downloadsRemaining) ? esc_html((string)$downloadsRemaining) : __('نامحدود', 'erfansanat'); ?></span>
                                 <?php
                                 $expiresTs = !empty($accessExpires) ? strtotime((string) $accessExpires) : false;
                                 if ($expiresTs !== false) :

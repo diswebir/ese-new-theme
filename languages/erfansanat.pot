@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-29 09:12+0000\n"
+"POT-Creation-Date: 2026-12-29 09:16+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: Erfan Sanat POT Generator (scripts/make-pot.php)\n"
 "X-Domain: erfansanat\n"
@@ -30,6 +30,10 @@ msgstr ""
 msgid " از ۵ ستاره"
 msgstr ""
 
+#: woocommerce/myaccount/dashboard.php:179
+msgid " استعلام"
+msgstr ""
+
 #: inc/Admin/FieldRenderer.php:425
 msgid " انتخاب از گالری رسانه"
 msgstr ""
@@ -46,8 +50,16 @@ msgstr ""
 msgid " حرف)..."
 msgstr ""
 
+#: woocommerce/myaccount/dashboard.php:185
+msgid " درخواست پاسخ‌داده‌شده"
+msgstr ""
+
 #: template-parts/product/reviews.php:103
 msgid " دیدگاه ثبت‌شده"
+msgstr ""
+
+#: woocommerce/myaccount/dashboard.php:165
+msgid " مرسوله در جریان"
 msgstr ""
 
 #: inc/Core/ScriptStrings.php:88
@@ -62,11 +74,11 @@ msgstr ""
 msgid " مورد)"
 msgstr ""
 
-#: inc/Core/ScriptStrings.php:93
+#: inc/Core/ScriptStrings.php:93 woocommerce/archive-product.php:194
 msgid " میلیارد تومان"
 msgstr ""
 
-#: inc/Core/ScriptStrings.php:94
+#: inc/Core/ScriptStrings.php:94 woocommerce/archive-product.php:195
 msgid " میلیون تومان"
 msgstr ""
 
@@ -324,8 +336,16 @@ msgstr ""
 msgid "900 — سیاه (Black)"
 msgstr ""
 
+#: woocommerce/archive-product.php:981
+msgid "<span>بعدی</span> <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"h-4 w-4 inline\"><polyline points=\"15 18 9 12 15 6\"></polyline></svg>"
+msgstr ""
+
 #: template-parts/about/section-overview.php:27
 msgid "<strong class=\"text-slate-900\">شرکت دانش‌بنیان عرفان صنعت اصفهان</strong> با بیش از دو دهه سابقه فعالیت، یکی از شرکت‌های پیشرو در حوزه طراحی، تولید و اجرای پروژه‌های نورپردازی شهری و المان‌های نوری در کشور به‌شمار می‌رود. ما با تکیه بر دانش فنی نیروهای متخصص، بهره‌گیری از فناوری‌های نوین و استفاده از متریال باکیفیت، در مسیر ارتقاء کیفیت بصری فضاهای شهری و ایجاد محیط‌هایی جذاب، ایمن و ماندگار گام برداشته‌ایم."
+msgstr ""
+
+#: woocommerce/archive-product.php:980
+msgid "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"h-4 w-4 inline\"><polyline points=\"9 18 15 12 9 6\"></polyline></svg> <span>قبلی</span>"
 msgstr ""
 
 #: woocommerce/archive-product.php:818
@@ -572,6 +592,10 @@ msgstr ""
 msgid "آدرسی که وارد کرده‌اید یافت نشد؛ ممکن است نشانی تغییر کرده یا موقتاً در دسترس نباشد. با پیوندهای زیر می‌توانید سریع به مقصد برسید."
 msgstr ""
 
+#: woocommerce/myaccount/navigation.php:95
+msgid "آدرس‌ها"
+msgstr ""
+
 #: template-parts/cards/card-project.php:59
 msgid "آذر"
 msgstr ""
@@ -590,6 +614,10 @@ msgstr ""
 
 #: page-templates/page-warranty.php:53
 msgid "آرامش خاطر مدیران شهری، شهرداری‌ها، پیمانکاران و خریداران با تعهد رسمی کارخانه عرفان صنعت اصفهان؛ از کنترل کیفیت ۴ مرحله‌ای پیش از ارسال تا تعویض بدون معطلی و ۵ سال تأمین قطعات."
+msgstr ""
+
+#: woocommerce/archive-product.php:213
+msgid "آرشیو تخصصی "
 msgstr ""
 
 #: home.php:255
@@ -644,8 +672,16 @@ msgstr ""
 msgid "آشنایی جامع با انواع تونل نوری و راهنمای انتخاب بهترین تونل نوری شهری"
 msgstr ""
 
+#: woocommerce/myaccount/my-account.php:48
+msgid "آقای محمدعلی قربانی"
+msgstr ""
+
 #: inc/Core/ScriptStrings.php:77 template-parts/product/summary.php:66
 msgid "آماده تحویل و خرید"
+msgstr ""
+
+#: woocommerce/myaccount/dashboard.php:165
+msgid "آماده ثبت سفارش جدید"
 msgstr ""
 
 #: inc/Admin/ThemeOptions.php:2031
@@ -964,6 +1000,10 @@ msgstr ""
 msgid "ارسال پیام و درخواست مشاوره"
 msgstr ""
 
+#: woocommerce/myaccount/dashboard.php:258
+msgid "ارسال پیامک بیجک و کد رهگیری مرسوله"
+msgstr ""
+
 #: inc/Admin/OptionsSchema.php:3758 page-templates/page-warranty.php:122
 msgid "ارسال کالا به واحد خدمات کارخانه"
 msgstr ""
@@ -1184,7 +1224,7 @@ msgstr ""
 msgid "استعلامی"
 msgstr ""
 
-#: woocommerce/myaccount/dashboard.php:172
+#: woocommerce/myaccount/dashboard.php:172 woocommerce/myaccount/navigation.php:65
 msgid "استعلام‌ها و پیش‌فاکتور"
 msgstr ""
 
@@ -1336,7 +1376,7 @@ msgstr ""
 msgid "اشتراک‌گذاری در واتساپ"
 msgstr ""
 
-#: page-templates/page-recruitment.php:31 page-templates/page-recruitment.php:43 template-parts/cards/card-project.php:32 template-parts/header/site-header.php:395 template-parts/home/section-hero.php:145 template-parts/home/section-projects-grid.php:158 template-parts/home/section-projects-grid.php:167
+#: page-templates/page-recruitment.php:31 page-templates/page-recruitment.php:43 template-parts/cards/card-project.php:32 template-parts/header/site-header.php:395 template-parts/home/section-hero.php:145 template-parts/home/section-projects-grid.php:158 template-parts/home/section-projects-grid.php:167 woocommerce/myaccount/dashboard.php:52
 msgid "اصفهان"
 msgstr ""
 
@@ -2581,6 +2621,10 @@ msgstr ""
 msgid "برای جستجوی زنده، حداقل ۳ حرف تایپ کنید..."
 msgstr ""
 
+#: woocommerce/archive-product.php:1261
+msgid "برای سفارش‌های عمده و سازمانی شهرداری‌ها هیچ محدودیتی در تیراژ وجود ندارد. ارسال تجهیزات از مبدا کارخانه در اصفهان از طریق باربری‌های مجاز، تیپاکس و شرکت‌های حمل‌ونقل اختصاصی به تمامی استان‌ها و شهرستان‌های کشور در کوتاه‌ترین زمان ممکن انجام می‌شود."
+msgstr ""
+
 #: page-templates/page-warranty.php:118
 msgid "برای صرفه‌جویی در زمان پیمانکاران و شهرداری‌ها، روند بررسی و تعویض قطعات در کوتاه‌ترین زمان انجام می‌شود."
 msgstr ""
@@ -2611,6 +2655,10 @@ msgstr ""
 
 #: inc/Admin/ThemeOptions.php:4023
 msgid "برای ویدیو و کاتالوگ کم است"
+msgstr ""
+
+#: woocommerce/archive-product.php:1272
+msgid "برای پارک‌ها و فضاهایی که مردم به المان دسترسی دارند چه ولتاژی پیشنهاد می‌شود؟"
 msgstr ""
 
 #: inc/Admin/OptionsSchema.php:3797 page-templates/page-warranty.php:139
@@ -3001,6 +3049,10 @@ msgstr ""
 msgid "بسته دانلودشده با آخرین نسخه تاییدشده مطابقت ندارد؛ عملیات به‌روزرسانی متوقف شد."
 msgstr ""
 
+#: woocommerce/myaccount/dashboard.php:257
+msgid "بسته‌بندی صنعتی"
+msgstr ""
+
 #: woocommerce/myaccount/view-order.php:162
 msgid "بسته‌بندی و ارسال باربری"
 msgstr ""
@@ -3209,7 +3261,7 @@ msgstr ""
 msgid "تاریخ تکمیل"
 msgstr ""
 
-#: inc/PostTypes/SiteReports.php:372
+#: inc/PostTypes/SiteReports.php:372 woocommerce/myaccount/orders.php:50
 msgid "تاریخ ثبت"
 msgstr ""
 
@@ -3265,12 +3317,20 @@ msgstr ""
 msgid "تایید مالی و حسابداری"
 msgstr ""
 
-#: inc/Admin/SubmissionsManager.php:55
+#: woocommerce/myaccount/dashboard.php:255
+msgid "تایید مالی و فاکتور"
+msgstr ""
+
+#: inc/Admin/SubmissionsManager.php:55 woocommerce/myaccount/dashboard.php:116
 msgid "تایید نهایی / مختومه"
 msgstr ""
 
 #: woocommerce/myaccount/view-order.php:135
 msgid "تایید پرداخت رسمی"
+msgstr ""
+
+#: woocommerce/myaccount/dashboard.php:255
+msgid "تایید پرداخت شاپرک و ثبت در خط تولید"
 msgstr ""
 
 #: inc/Admin/ThemeOptions.php:3615
@@ -3321,6 +3381,10 @@ msgstr ""
 msgid "تجربه نصب، کیفیت روشنایی و عملکرد این محصول در پروژه خود را بنویسید تا پیمانکاران و خریداران دیگر از دیدگاه شما بهره‌مند شوند."
 msgstr ""
 
+#: woocommerce/archive-product.php:1265
+msgid "تجهیزات تیپ و سری‌تولید کارخانه (مانند ریسه‌های بلوطی، فندقی، سوزنی، پوینت لایت، والواشر، باکس کنترل و لامپ LED) دارای قیمت مصوب بوده و مستقیماً قابل سفارش آنلاین هستند. در مقابل، سازه‌های بزرگ شهری (مانند درختان نوری، خورشیدنماها و لوسترها) به دلیل سفارشی‌سازی ارتفاع، رنگ سازه و تراکم پیکسل، پس از مشاوره فنی قیمت‌گذاری می‌شوند."
+msgstr ""
+
 #: inc/Ajax/SearchHandler.php:262 inc/Core/ScriptStrings.php:40
 msgid "تجهیزات روشنایی"
 msgstr ""
@@ -3341,6 +3405,10 @@ msgstr ""
 msgid "تحویل باربری و اکسپرس پروژه‌ای"
 msgstr ""
 
+#: woocommerce/myaccount/dashboard.php:258
+msgid "تحویل به باربری"
+msgstr ""
+
 #: woocommerce/myaccount/view-order.php:176
 msgid "تحویل به مشتری"
 msgstr ""
@@ -3351,6 +3419,10 @@ msgstr ""
 
 #: woocommerce/myaccount/view-order.php:177
 msgid "تحویل در محل پروژه"
+msgstr ""
+
+#: woocommerce/myaccount/dashboard.php:100
+msgid "تحویل شده به باربری و ارسال نهایی"
 msgstr ""
 
 #: inc/Admin/ThemeOptions.php:4274
@@ -3427,6 +3499,14 @@ msgstr ""
 
 #: template-parts/home/section-products-featured.php:270 template-parts/home/section-timeline.php:53
 msgid "تزریق مستقیم پلیمری"
+msgstr ""
+
+#: woocommerce/myaccount/dashboard.php:98
+msgid "تست IP68 و آماده‌سازی در کارخانه"
+msgstr ""
+
+#: woocommerce/myaccount/dashboard.php:256
+msgid "تست QC و عایق IP68"
 msgstr ""
 
 #: inc/Admin/OptionsSchema.php:4160 template-parts/licenses/section-highlights.php:13
@@ -3817,6 +3897,10 @@ msgstr ""
 msgid "تغییر نام پوشه استخراج‌شده قالب به ese-new-theme ناموفق بود."
 msgstr ""
 
+#: woocommerce/myaccount/my-address.php:137
+msgid "تغییر و ویرایش این نشانی"
+msgstr ""
+
 #: inc/PostTypes/SiteReports.php:410
 msgid "تغییر وضعیت گزارش"
 msgstr ""
@@ -3835,6 +3919,10 @@ msgstr ""
 
 #: inc/Admin/ElementorDiagnosticsFixer.php:112
 msgid "تغییری برای اعمال روی این مورد یافت نشد (احتمالاً قبلاً اصلاح شده است)."
+msgstr ""
+
+#: woocommerce/archive-product.php:1264
+msgid "تفاوت محصولات «قابل خرید آنلاین» با محصولات «نیازمند استعلام» در فروشگاه چیست؟"
 msgstr ""
 
 #: template-parts/header/site-header.php:395
@@ -3869,7 +3957,7 @@ msgstr ""
 msgid "تلفن دفتر فروش (۱۰ خط ویژه)"
 msgstr ""
 
-#: template-parts/home/section-branches-info.php:137
+#: template-parts/home/section-branches-info.php:137 woocommerce/myaccount/dashboard.php:92
 msgid "تلفن مستقیم کارخانه"
 msgstr ""
 
@@ -3967,6 +4055,10 @@ msgstr ""
 
 #: page-templates/page-warranty.php:66
 msgid "تمامی تولیدات روشنایی شهری و تجهیزات الکترونیکی با شناسه رهگیری کارخانه و تضمین اصالت قطعه عرضه می‌شوند."
+msgstr ""
+
+#: woocommerce/archive-product.php:1269
+msgid "تمامی ریسه‌های بلوطی و فندقی عرفان صنعت با حباب پلی‌کربنات Anti-UV تولید شده و محل اتصال حباب به سرپیچ توسط «جوش التراسونیک» یکپارچه می‌شود؛ سپس داخل سرپیچ با «رزین صنعتی پلی‌اورتان» پر می‌گردد. این فرآیند دوجداره، گواهی واقعی IP67 و IP68 را تضمین می‌کند."
 msgstr ""
 
 #: inc/Admin/ThemeOptions.php:3147
@@ -4401,6 +4493,10 @@ msgstr ""
 msgid "توضیحات مشتریان"
 msgstr ""
 
+#: woocommerce/single-product.php:334
+msgid "توضیحات و کاربردهای محصول"
+msgstr ""
+
 #: inc/Admin/OptionsSchema.php:2494
 msgid "توضیحات وبلاگ"
 msgstr ""
@@ -4479,6 +4575,10 @@ msgstr ""
 
 #: inc/Admin/OptionsSchema.php:4566
 msgid "تولید متاتگ‌های OpenGraph و Twitter Cards"
+msgstr ""
+
+#: woocommerce/single-product.php:225
+msgid "تولید مستقیم · آماده ارسال"
 msgstr ""
 
 #: woocommerce/archive-product.php:1203
@@ -4583,6 +4683,10 @@ msgstr ""
 
 #: inc/WooCommerce/ShopManager.php:187
 msgid "تکمیل خرید و پرداخت"
+msgstr ""
+
+#: woocommerce/myaccount/orders.php:76 woocommerce/myaccount/orders.php:183 woocommerce/myaccount/view-order.php:32
+msgid "تکمیل و تحویل شده"
 msgstr ""
 
 #: single-projects.php:700 template-parts/cards/card-project.php:119
@@ -4865,7 +4969,7 @@ msgstr ""
 msgid "ثبت اولیه سفارش"
 msgstr ""
 
-#: inc/WooCommerce/ShopManager.php:187 woocommerce/cart/proceed-to-checkout-button.php:19
+#: inc/WooCommerce/ShopManager.php:187
 msgid "ثبت درخواست استعلام"
 msgstr ""
 
@@ -4911,6 +5015,10 @@ msgstr ""
 
 #: woocommerce/myaccount/form-login.php:86
 msgid "ثبت شماره سریال و مدیریت ضمانت ۲۴ ماهه تعویض کارخانه"
+msgstr ""
+
+#: woocommerce/myaccount/my-address.php:137
+msgid "ثبت نشانی جدید"
 msgstr ""
 
 #: template-parts/product/reviews.php:275
@@ -5277,6 +5385,10 @@ msgstr ""
 msgid "حداقل 8.1 پیشنهاد می‌شود"
 msgstr ""
 
+#: woocommerce/archive-product.php:1260
+msgid "حداقل تیراژ سفارش و نحوه ارسال به سراسر کشور چگونه است؟"
+msgstr ""
+
 #: page-templates/page-recruitment.php:56
 msgid "حداقل ۱ سال سابقه فنی"
 msgstr ""
@@ -5311,6 +5423,10 @@ msgstr ""
 
 #: inc/Ajax/CartHandler.php:293
 msgid "حداکثر موجودی قابل سفارش برای این کالا %d عدد است."
+msgstr ""
+
+#: woocommerce/myaccount/dashboard.php:94
+msgid "حداکثر ۳۰ دقیقه کاری"
 msgstr ""
 
 #: archive-projects.php:574 inc/Admin/SubmissionsManager.php:1052 inc/Admin/TaxonomyMetaboxes.php:102 inc/Admin/TaxonomyMetaboxes.php:184 inc/Admin/TaxonomyMetaboxes.php:308
@@ -5397,12 +5513,20 @@ msgstr ""
 msgid "حساب من"
 msgstr ""
 
+#: woocommerce/myaccount/my-account.php:29 woocommerce/myaccount/navigation.php:105
+msgid "حساب کاربری"
+msgstr ""
+
 #: woocommerce/myaccount/form-login.php:261
 msgid "حساب کاربری ندارید؟"
 msgstr ""
 
 #: template-parts/header/auth-modal.php:151
 msgid "حساب کاربری ندارید؟ ثبت‌نام در صفحه عضویت"
+msgstr ""
+
+#: woocommerce/myaccount/my-account.php:65
+msgid "حساب کاربری و سفارشات"
 msgstr ""
 
 #: inc/Integrations/Elementor.php:410
@@ -5539,6 +5663,10 @@ msgstr ""
 
 #: template-parts/cards/card-product.php:160 template-parts/cards/card-product.php:164 woocommerce/archive-product.php:735 woocommerce/archive-product.php:789
 msgid "خرید آنلاین"
+msgstr ""
+
+#: woocommerce/archive-product.php:39
+msgid "خرید آنلاین انواع ریسه ال‌ای‌دی، پوینت لایت، درختان نوری و کنترلرهای صنعتی با ارسال به سراسر کشور."
 msgstr ""
 
 #: template-parts/product/reviews.php:126
@@ -5813,8 +5941,20 @@ msgstr ""
 msgid "دانلودهای باقیمانده:"
 msgstr ""
 
-#: inc/Admin/SubmissionsManager.php:37
+#: inc/Admin/SubmissionsManager.php:37 woocommerce/myaccount/dashboard.php:113
 msgid "در انتظار بررسی"
+msgstr ""
+
+#: woocommerce/myaccount/dashboard.php:186
+msgid "در انتظار بررسی کارشناس فروش"
+msgstr ""
+
+#: woocommerce/myaccount/dashboard.php:99 woocommerce/myaccount/orders.php:78 woocommerce/myaccount/orders.php:185 woocommerce/myaccount/view-order.php:34
+msgid "در انتظار تایید مالی"
+msgstr ""
+
+#: woocommerce/myaccount/dashboard.php:97 woocommerce/myaccount/orders.php:79 woocommerce/myaccount/orders.php:186 woocommerce/myaccount/view-order.php:35
+msgid "در انتظار پرداخت"
 msgstr ""
 
 #: template-parts/faq/section-hero.php:14
@@ -5837,12 +5977,16 @@ msgstr ""
 msgid "در حال بررسی ("
 msgstr ""
 
-#: inc/Admin/SubmissionsManager.php:43
+#: inc/Admin/SubmissionsManager.php:43 woocommerce/myaccount/dashboard.php:114
 msgid "در حال بررسی و پیگیری"
 msgstr ""
 
 #: inc/Core/ScriptStrings.php:55
 msgid "در حال تایپ... (جستجو پس از ۵۰۰ میلی‌ثانیه توقف)"
+msgstr ""
+
+#: woocommerce/myaccount/dashboard.php:256
+msgid "در حال تست آب‌بندی و کنترل کیفیت نهایی"
 msgstr ""
 
 #: inc/Core/ScriptStrings.php:51
@@ -5867,6 +6011,14 @@ msgstr ""
 
 #: inc/PostTypes/SiteReports.php:127
 msgid "در حال رفع / پیگیری"
+msgstr ""
+
+#: woocommerce/myaccount/orders.php:77 woocommerce/myaccount/orders.php:184
+msgid "در حال ساخت / آماده‌سازی"
+msgstr ""
+
+#: woocommerce/myaccount/view-order.php:33
+msgid "در حال ساخت در کارخانه"
 msgstr ""
 
 #: inc/Admin/OptionsSchema.php:2239
@@ -6161,6 +6313,10 @@ msgstr ""
 msgid "درخواست استعلام شما با موفقیت ثبت شد. کارشناسان فروش در اسرع وقت با شما تماس می‌گیرند."
 msgstr ""
 
+#: woocommerce/single-product.php:594
+msgid "درخواست راهنمای نصب"
+msgstr ""
+
 #: page-templates/contact.php:453
 msgid "درخواست شما با موفقیت ثبت شد!"
 msgstr ""
@@ -6193,6 +6349,10 @@ msgstr ""
 msgid "درخواست پیش‌فاکتور رسمی ستاد"
 msgstr ""
 
+#: woocommerce/single-product.php:558
+msgid "درخواست کاتالوگ فنی"
+msgstr ""
+
 #: inc/Admin/OptionsSchema.php:3032
 msgid "درصد تخفیف واقعی محصولات ساده و متغیر به‌صورت خودکار محاسبه و روی کارت نمایش داده می‌شود."
 msgstr ""
@@ -6209,12 +6369,20 @@ msgstr ""
 msgid "دریافت استعلام فنی و پیش‌فاکتور رسمی"
 msgstr ""
 
+#: woocommerce/single-product.php:594
+msgid "دریافت راهنمای نصب"
+msgstr ""
+
 #: inc/Admin/ThemeOptions.php:3307
 msgid "دریافت فایل پشتیبان تنظیمات (JSON)"
 msgstr ""
 
 #: inc/Core/ThemeUpdater.php:637
 msgid "دریافت فایل چک‌سام SHA-256 ناموفق بود؛ عملیات به‌روزرسانی متوقف شد."
+msgstr ""
+
+#: woocommerce/single-product.php:558
+msgid "دریافت فایل کاتالوگ"
 msgstr ""
 
 #: woocommerce/myaccount/downloads.php:94
@@ -6785,6 +6953,10 @@ msgstr ""
 msgid "زمان پاسخگویی اختصاصی (اختیاری)"
 msgstr ""
 
+#: woocommerce/myaccount/dashboard.php:93
+msgid "زمان پاسخگویی و صدور پیش‌فاکتور"
+msgstr ""
+
 #: inc/Admin/OptionsSchema.php:2223
 msgid "زمانی که منبع روی «محصولات یک دسته‌بندی مشخص» است اعمال می‌شود."
 msgstr ""
@@ -6931,6 +7103,10 @@ msgstr ""
 
 #: template-parts/home/section-products-featured.php:231
 msgid "ساخت سفارشی"
+msgstr ""
+
+#: woocommerce/single-product.php:225
+msgid "ساخت سفارشی در خط تولید"
 msgstr ""
 
 #: inc/Admin/ThemeOptions.php:2047
@@ -7099,6 +7275,10 @@ msgstr ""
 
 #: template-parts/home/section-timeline.php:245
 msgid "سال‌های شاخص تاریخچه شرکت"
+msgstr ""
+
+#: woocommerce/myaccount/dashboard.php:179
+msgid "سامانه RFQ"
 msgstr ""
 
 #: template-parts/home/section-features.php:33
@@ -7745,6 +7925,10 @@ msgstr ""
 msgid "شماره تماس:"
 msgstr ""
 
+#: woocommerce/myaccount/orders.php:49
+msgid "شماره سفارش"
+msgstr ""
+
 #: page-templates/page-warranty.php:129
 msgid "شماره فاکتور رسمی فروش یا نام سازمان/پروژه خریدار\nتصویر واضح از برچسب سریال یا کد رهگیری درج‌شده روی بدنه محصول\nتوضیح کوتاه یا ویدیوی ۱۰ ثانیه‌ای از ایراد مشاهده‌شده در محل نصب\nنام، شماره تماس هماهنگی و نشانی دقیق جهت بازگشت کالا"
 msgstr ""
@@ -7877,7 +8061,7 @@ msgstr ""
 msgid "شنبه"
 msgstr ""
 
-#: page-templates/page-warranty.php:32 template-parts/about/section-cta.php:15 template-parts/home/section-contact-cta.php:14 template-parts/licenses/section-cta.php:15
+#: page-templates/page-warranty.php:32 template-parts/about/section-cta.php:15 template-parts/home/section-contact-cta.php:14 template-parts/licenses/section-cta.php:15 woocommerce/archive-product.php:1449
 msgid "شنبه تا پنجشنبه · ۷:۰۰ الی ۱۶:۳۰"
 msgstr ""
 
@@ -8459,7 +8643,7 @@ msgstr ""
 msgid "علامت‌گذاری: نیاز به بررسی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3516 inc/Admin/ThemeOptions.php:3556 inc/Admin/ThemeOptions.php:3596 inc/Admin/ThemeOptions.php:3637 inc/Admin/ThemeOptions.php:3732 inc/Admin/ThemeOptions.php:3799
+#: inc/Admin/ThemeOptions.php:3516 inc/Admin/ThemeOptions.php:3556 inc/Admin/ThemeOptions.php:3596 inc/Admin/ThemeOptions.php:3637 inc/Admin/ThemeOptions.php:3732 inc/Admin/ThemeOptions.php:3799 woocommerce/myaccount/orders.php:53
 msgid "عملیات"
 msgstr ""
 
@@ -9079,7 +9263,15 @@ msgstr ""
 msgid "فروشگاه آنلاین (ارسال سریع)"
 msgstr ""
 
-#: 404.php:130 inc/Admin/OptionsSchema.php:295 inc/SEO/BreadcrumbTrail.php:31 inc/SEO/BreadcrumbTrail.php:58 inc/SEO/BreadcrumbTrail.php:60 woocommerce/archive-product.php:205 woocommerce/archive-product.php:208 woocommerce/archive-product.php:233
+#: woocommerce/myaccount/my-account.php:64
+msgid "فروشگاه تجهیزات"
+msgstr ""
+
+#: woocommerce/archive-product.php:38
+msgid "فروشگاه تجهیزات نورپردازی شهری و صنعتی"
+msgstr ""
+
+#: 404.php:130 inc/Admin/OptionsSchema.php:295 inc/SEO/BreadcrumbTrail.php:31 inc/SEO/BreadcrumbTrail.php:58 inc/SEO/BreadcrumbTrail.php:60 woocommerce/archive-product.php:48 woocommerce/archive-product.php:56 woocommerce/archive-product.php:63 woocommerce/archive-product.php:205 woocommerce/archive-product.php:208 woocommerce/archive-product.php:233 woocommerce/single-product.php:194
 msgid "فروشگاه محصولات"
 msgstr ""
 
@@ -9611,6 +9803,14 @@ msgstr ""
 msgid "لطفاً یک شماره تماس یا موبایل معتبر وارد کنید."
 msgstr ""
 
+#: woocommerce/myaccount/orders.php:146 woocommerce/myaccount/orders.php:241
+msgid "لغو سفارش"
+msgstr ""
+
+#: woocommerce/myaccount/dashboard.php:101 woocommerce/myaccount/orders.php:80 woocommerce/myaccount/orders.php:187 woocommerce/myaccount/view-order.php:36
+msgid "لغو شده"
+msgstr ""
+
 #: inc/Admin/OptionsSchema.php:3846
 msgid "لندینگ درب‌بازکن آریا (Arya Landing)"
 msgstr ""
@@ -9665,6 +9865,10 @@ msgstr ""
 
 #: inc/Admin/OptionsSchema.php:1491
 msgid "لوگوی پیکسلی LED شرکت (ماتریس پیکسلی — ۵ افکت منتخب)"
+msgstr ""
+
+#: woocommerce/myaccount/navigation.php:55
+msgid "لیست سفارشات"
 msgstr ""
 
 #: inc/Admin/TaxonomyMetaboxes.php:199
@@ -9879,20 +10083,20 @@ msgstr ""
 msgid "ماژول MenuSeeder یافت نشد."
 msgstr ""
 
-#: woocommerce/cart/cart-totals.php:107
+#: woocommerce/cart/cart-totals.php:101
 msgid "مبلغ قابل پرداخت"
 msgstr ""
 
-#: woocommerce/cart/cart-totals.php:106
+#: woocommerce/cart/cart-totals.php:100
 msgid "مبلغ قابل پرداخت:"
 msgstr ""
 
-#: woocommerce/cart/cart-totals.php:102
-msgid "مبلغ نهایی"
+#: woocommerce/myaccount/orders.php:230
+msgid "مبلغ نهایی:"
 msgstr ""
 
-#: woocommerce/cart/cart-totals.php:101 woocommerce/myaccount/orders.php:230
-msgid "مبلغ نهایی:"
+#: woocommerce/myaccount/orders.php:52
+msgid "مبلغ کل"
 msgstr ""
 
 #: inc/Admin/OptionsSchema.php:4564
@@ -10327,8 +10531,16 @@ msgstr ""
 msgid "مجموع یکتای تمام تب‌ها: %d پروژه"
 msgstr ""
 
+#: woocommerce/archive-product.php:239
+msgid "مجموعه محصولات "
+msgstr ""
+
 #: template-parts/product/reviews.php:264
 msgid "مجموعه یا شهر (اختیاری)"
+msgstr ""
+
+#: woocommerce/archive-product.php:59
+msgid "مجموعه‌ای کامل از تجهیزات نورپردازی پیشرفته؛ از پوینت لایت پیکسل، ریسه‌های بلوطی، فندقی و سوزنی IP68 تا درختان نوری هوشمند، خورشیدنماها و باکس کنترل مرکزی"
 msgstr ""
 
 #: inc/Admin/OptionsSchema.php:298 inc/Admin/OptionsSchema.php:784 inc/Admin/OptionsSchema.php:4112 template-parts/header/site-header.php:32 template-parts/licenses/section-hero.php:22
@@ -10455,8 +10667,16 @@ msgstr ""
 msgid "محصولات دارای متادیتا یا قالب المنتور:"
 msgstr ""
 
+#: woocommerce/archive-product.php:909
+msgid "محصولات دسته "
+msgstr ""
+
 #: template-parts/header/site-header.php:651
 msgid "محصولات مرتبط"
+msgstr ""
+
+#: woocommerce/single-product.php:731
+msgid "محصولات مرتبط و مشابه"
 msgstr ""
 
 #: template-parts/home/section-hero.php:169 template-parts/home/section-products-catalog.php:21
@@ -10807,6 +11027,10 @@ msgstr ""
 msgid "مزیت شغلی ۳"
 msgstr ""
 
+#: woocommerce/myaccount/dashboard.php:102 woocommerce/myaccount/orders.php:81 woocommerce/myaccount/orders.php:188 woocommerce/myaccount/view-order.php:37
+msgid "مسترد شده"
+msgstr ""
+
 #: template-parts/home/section-timeline.php:17
 msgid "مسیر تکامل صنعتی شرکت"
 msgstr ""
@@ -10871,6 +11095,10 @@ msgstr ""
 msgid "مشاهده تمام پروژه‌ها"
 msgstr ""
 
+#: woocommerce/myaccount/dashboard.php:241
+msgid "مشاهده جزئیات سفارش"
+msgstr ""
+
 #: inc/Integrations/Elementor.php:769
 msgid "مشاهده جزئیات و تنظیمات سازگاری"
 msgstr ""
@@ -10885,6 +11113,10 @@ msgstr ""
 
 #: page-templates/page-landing-arya.php:103
 msgid "مشاهده در فروشگاه آنلاین"
+msgstr ""
+
+#: woocommerce/myaccount/dashboard.php:241
+msgid "مشاهده سفارش‌ها"
 msgstr ""
 
 #: template-parts/licenses/section-grid.php:387
@@ -10919,7 +11151,11 @@ msgstr ""
 msgid "مشاهده صفحه محصول ↗"
 msgstr ""
 
-#: woocommerce/myaccount/orders.php:261
+#: woocommerce/myaccount/orders.php:144 woocommerce/myaccount/orders.php:150
+msgid "مشاهده فاکتور"
+msgstr ""
+
+#: woocommerce/myaccount/orders.php:239 woocommerce/myaccount/orders.php:245 woocommerce/myaccount/orders.php:261
 msgid "مشاهده فاکتور و پیگیری سفارش"
 msgstr ""
 
@@ -11119,6 +11355,10 @@ msgstr ""
 msgid "مشخصات فنی"
 msgstr ""
 
+#: woocommerce/single-product.php:342
+msgid "مشخصات فنی و شناسه‌ها"
+msgstr ""
+
 #: inc/Admin/ProductMetaboxes.php:658
 msgid "مشخصات متنی تک‌خطی"
 msgstr ""
@@ -11145,6 +11385,10 @@ msgstr ""
 
 #: inc/PostTypes/SiteReports.php:91
 msgid "مشکل ظاهری / نمایشی"
+msgstr ""
+
+#: woocommerce/archive-product.php:1273
+msgid "مطابق استانداردهای ایمنی برق شهری، برای تمامی درختان نوری پارکی (مانند مدل دلسا)، ریسه‌بندی تنه درختان و تونل‌های نوری پیاده‌راه، از ولتاژ ایمن ۱۲ یا ۲۴ ولت DC استفاده می‌شود تا خطر برق‌گرفتگی به صفر برسد."
 msgstr ""
 
 #: template-parts/home/section-products-featured.php:235
@@ -11381,6 +11625,10 @@ msgstr ""
 
 #: inc/Admin/OptionsSchema.php:3538 page-templates/page-recruitment.php:28
 msgid "مهندس الکترونیک و میکروکنترلر (R&D)"
+msgstr ""
+
+#: woocommerce/myaccount/dashboard.php:89
+msgid "مهندس محمدعلی قربانی"
 msgstr ""
 
 #: page-templates/page-services.php:149
@@ -11635,12 +11883,16 @@ msgstr ""
 msgid "نام:"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4016 inc/Admin/ThemeOptions.php:4027
+#: inc/Admin/ThemeOptions.php:4016 inc/Admin/ThemeOptions.php:4027 woocommerce/myaccount/downloads.php:80
 msgid "نامحدود"
 msgstr ""
 
 #: inc/Core/ScriptStrings.php:76 template-parts/cards/card-product.php:162 template-parts/cards/card-product.php:170 template-parts/cards/card-product.php:384 template-parts/product/summary.php:68
 msgid "ناموجود"
+msgstr ""
+
+#: woocommerce/myaccount/dashboard.php:103 woocommerce/myaccount/orders.php:82 woocommerce/myaccount/orders.php:189 woocommerce/myaccount/view-order.php:38
+msgid "ناموفق"
 msgstr ""
 
 #: inc/Admin/ThemeOptions.php:1626
@@ -11913,6 +12165,10 @@ msgstr ""
 
 #: template-parts/home/section-branches-info.php:222
 msgid "نقشه موقعیت %s"
+msgstr ""
+
+#: woocommerce/myaccount/navigation.php:85
+msgid "نقشه‌های فنی و مستندات"
 msgstr ""
 
 #: single-projects.php:122
@@ -12423,6 +12679,10 @@ msgstr ""
 msgid "نورپردازی شهری"
 msgstr ""
 
+#: woocommerce/archive-product.php:64
+msgid "نورپردازی شهری و صنعتی"
+msgstr ""
+
 #: inc/Admin/OptionsSchema.php:2304 template-parts/home/section-services.php:53
 msgid "نورپردازی میادین شهری"
 msgstr ""
@@ -12726,6 +12986,10 @@ msgstr ""
 
 #: woocommerce/archive-product.php:843
 msgid "همه محصولات"
+msgstr ""
+
+#: woocommerce/archive-product.php:909
+msgid "همه محصولات تولیدی عرفان صنعت"
 msgstr ""
 
 #: template-parts/header/site-header.php:652
@@ -13044,7 +13308,7 @@ msgstr ""
 msgid "وصل صدای ویدیو"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3731
+#: inc/Admin/ThemeOptions.php:3731 woocommerce/myaccount/orders.php:51
 msgid "وضعیت"
 msgstr ""
 
@@ -13220,6 +13484,10 @@ msgstr ""
 msgid "ویژه شهرداری‌ها، دهیاری‌ها و دستگاه‌های اجرایی"
 msgstr ""
 
+#: woocommerce/myaccount/dashboard.php:362
+msgid "ویژه پروژه‌های شهرداری‌ها، بلوارها، المان‌های نوری شهری، درختان نوری و صدور پیش‌فاکتور سامانه ستاد."
+msgstr ""
+
 #: inc/Admin/OptionsSchema.php:3676 page-templates/page-warranty.php:83
 msgid "ویژه پروژه‌های شهری و فضای باز"
 msgstr ""
@@ -13296,7 +13564,7 @@ msgstr ""
 msgid "پاسخ به پرسش‌های فنی، خرید آنلاین و نصب"
 msgstr ""
 
-#: inc/Admin/SubmissionsManager.php:49
+#: inc/Admin/SubmissionsManager.php:49 woocommerce/myaccount/dashboard.php:115
 msgid "پاسخ داده شد / پیش‌فاکتور صادر شد"
 msgstr ""
 
@@ -13342,6 +13610,10 @@ msgstr ""
 
 #: template-parts/faq/section-cta.php:77 template-parts/home/section-products-featured.php:248
 msgid "پاسخگویی مستقیم کارخانه"
+msgstr ""
+
+#: woocommerce/myaccount/dashboard.php:188
+msgid "پاسخگویی کارشناس زیر ۳۰ دقیقه"
 msgstr ""
 
 #: woocommerce/myaccount/dashboard.php:433
@@ -13470,6 +13742,10 @@ msgstr ""
 
 #: woocommerce/myaccount/form-login.php:52
 msgid "پرتال مشتریان و سازمان‌ها"
+msgstr ""
+
+#: woocommerce/myaccount/orders.php:145 woocommerce/myaccount/orders.php:240
+msgid "پرداخت سفارش"
 msgstr ""
 
 #: inc/Admin/OptionsSchema.php:3790 template-parts/faq/section-accordions.php:106
@@ -13646,6 +13922,10 @@ msgstr ""
 msgid "پروژه‌های"
 msgstr ""
 
+#: woocommerce/single-product.php:128
+msgid "پروژه‌های "
+msgstr ""
+
 #: archive-projects.php:560
 msgid "پروژه‌های %s"
 msgstr ""
@@ -13704,10 +13984,6 @@ msgstr ""
 
 #: inc/Admin/OptionsSchema.php:3796 page-templates/page-warranty.php:138
 msgid "پس از اتمام دوره ۲۴ ماهه گارانتی، آیا امکان تعمیر یا تأمین قطعه وجود دارد؟"
-msgstr ""
-
-#: woocommerce/cart/cart-totals.php:102
-msgid "پس از استعلام اعلام می‌شود"
 msgstr ""
 
 #: inc/Admin/FieldRenderer.php:269
@@ -13918,6 +14194,10 @@ msgstr ""
 msgid "پیشخوان تنظیمات پوسته"
 msgstr ""
 
+#: woocommerce/myaccount/navigation.php:45
+msgid "پیشخوان کاربری"
+msgstr ""
+
 #: inc/PostTypes/SiteReports.php:85
 msgid "پیشنهاد بهبود"
 msgstr ""
@@ -14004,6 +14284,10 @@ msgstr ""
 
 #: woocommerce/myaccount/view-order.php:100
 msgid "چاپ فاکتور"
+msgstr ""
+
+#: woocommerce/archive-product.php:1268
+msgid "چرا ریسه‌ها و پوینت لایت‌های عرفان صنعت در بارندگی دچار اتصالی نمی‌شوند؟"
 msgstr ""
 
 #: template-parts/home/section-features.php:64
@@ -14178,6 +14462,10 @@ msgstr ""
 msgid "کارت RFID و ریموت کدینگ"
 msgstr ""
 
+#: woocommerce/myaccount/dashboard.php:257
+msgid "کارتن ۵ لایه و پالت‌بندی ضدضربه"
+msgstr ""
+
 #: inc/Admin/OptionsSchema.php:4027
 msgid "کارت‌های آمار زیر بخش معرفی"
 msgstr ""
@@ -14266,7 +14554,7 @@ msgstr ""
 msgid "کارشناس فروش سازمانی و مناقصات"
 msgstr ""
 
-#: inc/Admin/SalesExpertManager.php:395
+#: inc/Admin/SalesExpertManager.php:395 woocommerce/myaccount/dashboard.php:91
 msgid "کارشناس فروش مسئول"
 msgstr ""
 
@@ -14760,6 +15048,10 @@ msgstr ""
 
 #: inc/Admin/OptionsSchema.php:3613 page-templates/page-warranty.php:55 template-parts/home/section-products-featured.php:274
 msgid "گارانتی تعویض طلایی"
+msgstr ""
+
+#: woocommerce/myaccount/navigation.php:75
+msgid "گارانتی و خدمات پس از فروش"
 msgstr ""
 
 #: inc/Navigation/MenuRegistry.php:159
@@ -15694,7 +15986,7 @@ msgstr ""
 msgid "☎ دکمه تماس مستقیم تلفنی"
 msgstr ""
 
-#: woocommerce/cart/cart-totals.php:120
+#: woocommerce/cart/cart-totals.php:113
 msgid "✓ ارسال مستقیم از درب کارخانه با باربری تخصصی و بارنامه رسمی بیمه‌شده به سراسر ایران"
 msgstr ""
 

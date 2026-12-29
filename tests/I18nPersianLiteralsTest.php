@@ -27,7 +27,10 @@ function i18nlit_assert(bool $condition, string $label): void {
 }
 
 /** relative path => exact literal tokens (quotes included) that stay raw on purpose. */
-$allow = [];
+$allow = [
+    // Matched against the stored option value to hide the old default copy.
+    'woocommerce/myaccount/my-account.php' => ["'پیگیری برخط سفارشات، پیش‌فاکتورها، استعلام‌های فنی و اسناد مهندسی'"],
+];
 
 // Scanner sanity: catches a raw literal, ignores wrapped/key/comparison/logic/slug ones.
 $sample = <<<'PHP'

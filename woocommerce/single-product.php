@@ -125,7 +125,7 @@ while (have_posts()) :
                 $tLink = get_term_link($t);
                 if (!is_wp_error($tLink)) {
                     $projectTypes[] = [
-                        'name' => 'پروژه‌های ' . $t->name,
+                        'name' => __('پروژه‌های ', 'erfansanat') . $t->name,
                         'link' => $tLink,
                     ];
                 }
@@ -191,7 +191,7 @@ while (have_posts()) :
                     <?php
                     $shopUrl = function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/');
                     $bcItems = [
-                        ['label' => 'فروشگاه محصولات', 'url' => $shopUrl],
+                        ['label' => __('فروشگاه محصولات', 'erfansanat'), 'url' => $shopUrl],
                     ];
                     if ($primaryCat) {
                         $catAncestors = function_exists('get_ancestors')
@@ -222,7 +222,7 @@ while (have_posts()) :
                         <strong dir="ltr" class="font-mono"><?php echo esc_html($productSku); ?></strong>
                         <span class="es-prod-hero__status-sep" aria-hidden="true">·</span>
                     <?php endif; ?>
-                    <span><?php echo esc_html($isInStock ? 'تولید مستقیم · آماده ارسال' : 'ساخت سفارشی در خط تولید'); ?></span>
+                    <span><?php echo esc_html($isInStock ? __('تولید مستقیم · آماده ارسال', 'erfansanat') : __('ساخت سفارشی در خط تولید', 'erfansanat')); ?></span>
                 </div>
             </div>
 
@@ -331,7 +331,7 @@ while (have_posts()) :
                 <?php if ($showContentTab) : $ui = $tabUi('desc'); ?>
                 <button type="button" role="tab" aria-selected="<?php echo esc_attr($ui['selected']); ?>" aria-controls="tab-panel-desc" data-prod-tab-btn="desc" class="es-pdp-tab-btn flex shrink-0 items-center gap-2 rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-[13px] font-extrabold transition-all cursor-pointer whitespace-nowrap <?php echo esc_attr($ui['btn_class']); ?>" data-tab-target="desc">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-prod-tab-icon="true" class="h-4 w-4 <?php echo esc_attr($ui['icon_class']); ?>" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path><path d="M20 2v4"></path><path d="M22 4h-4"></path><circle cx="4" cy="20" r="2"></circle></svg>
-                    <span><?php echo esc_html(function_exists('es_opt') ? es_opt('spd_content_title') : 'توضیحات و کاربردهای محصول'); ?></span>
+                    <span><?php echo esc_html(function_exists('es_opt') ? es_opt('spd_content_title') : __('توضیحات و کاربردهای محصول', 'erfansanat')); ?></span>
                 </button>
                 <?php endif; ?>
 
@@ -339,7 +339,7 @@ while (have_posts()) :
                 <?php if ($showSpecsTab) : $ui = $tabUi('specs'); ?>
                 <button type="button" role="tab" aria-selected="<?php echo esc_attr($ui['selected']); ?>" aria-controls="tab-panel-specs" data-prod-tab-btn="specs" class="es-pdp-tab-btn flex shrink-0 items-center gap-2 rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-[13px] font-extrabold transition-all cursor-pointer whitespace-nowrap <?php echo esc_attr($ui['btn_class']); ?>" data-tab-target="specs">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-prod-tab-icon="true" class="h-4 w-4 <?php echo esc_attr($ui['icon_class']); ?>" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="M12 11h4"></path><path d="M12 16h4"></path><path d="M8 11h.01"></path><path d="M8 16h.01"></path></svg>
-                    <span><?php echo esc_html(function_exists('es_opt') ? (es_opt('spd_specs', '') ?: es_opt('specs_tab_title', 'مشخصات فنی و شناسه‌ها')) : 'مشخصات فنی و شناسه‌ها'); ?></span>
+                    <span><?php echo esc_html(function_exists('es_opt') ? (es_opt('spd_specs', '') ?: es_opt('specs_tab_title', __('مشخصات فنی و شناسه‌ها', 'erfansanat'))) : __('مشخصات فنی و شناسه‌ها', 'erfansanat')); ?></span>
                 </button>
                 <?php endif; ?>
 
@@ -555,7 +555,7 @@ while (have_posts()) :
                                 </div>
                                 <div class="mt-5 flex items-center gap-1.5 text-xs font-extrabold text-emerald-700">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>
-                                    <span><?php echo esc_html(!empty($catalogUrl) ? (function_exists('es_opt') ? (es_opt('pdf_catalog_text') ?: 'دریافت فایل کاتالوگ') : 'دریافت فایل کاتالوگ') : 'درخواست کاتالوگ فنی'); ?></span>
+                                    <span><?php echo esc_html(!empty($catalogUrl) ? (function_exists('es_opt') ? (es_opt('pdf_catalog_text') ?: __('دریافت فایل کاتالوگ', 'erfansanat')) : __('دریافت فایل کاتالوگ', 'erfansanat')) : __('درخواست کاتالوگ فنی', 'erfansanat')); ?></span>
                                 </div>
                             </a>
 
@@ -591,7 +591,7 @@ while (have_posts()) :
                                 </div>
                                 <div class="mt-5 flex items-center gap-1.5 text-xs font-extrabold text-emerald-700">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>
-                                    <span><?php echo esc_html(!empty($installUrl) ? 'دریافت راهنمای نصب' : 'درخواست راهنمای نصب'); ?></span>
+                                    <span><?php echo esc_html(!empty($installUrl) ? __('دریافت راهنمای نصب', 'erfansanat') : __('درخواست راهنمای نصب', 'erfansanat')); ?></span>
                                 </div>
                             </a>
                         </div>
@@ -728,7 +728,7 @@ while (have_posts()) :
             <div class="mx-auto max-w-[1300px] px-5 lg:px-8">
                 <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
                     <div>
-                        <h2 class="text-xl font-extrabold text-slate-900 sm:text-2xl"><?php echo esc_html(function_exists('es_opt') ? es_opt('sp_related_title') : 'محصولات مرتبط و مشابه'); ?></h2>
+                        <h2 class="text-xl font-extrabold text-slate-900 sm:text-2xl"><?php echo esc_html(function_exists('es_opt') ? es_opt('sp_related_title') : __('محصولات مرتبط و مشابه', 'erfansanat')); ?></h2>
                         <p class="mt-1 text-xs text-slate-500"><?php esc_html_e('پیشنهادات فنی مهندسی متناسب با پروژه شما', 'erfansanat'); ?></p>
                     </div>
                 </div>

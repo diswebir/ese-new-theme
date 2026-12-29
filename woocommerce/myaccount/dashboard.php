@@ -49,7 +49,7 @@ $shippingCity = $currentUserId > 0 ? get_user_meta($currentUserId, 'shipping_cit
 if (empty($shippingCity) && $currentUserId > 0) {
     $shippingCity = get_user_meta($currentUserId, 'billing_city', true);
 }
-$displayCity = !empty($shippingCity) ? $shippingCity : 'اصفهان';
+$displayCity = !empty($shippingCity) ? $shippingCity : __('اصفهان', 'erfansanat');
 
 $recentOrders = ($currentUserId > 0 && function_exists('wc_get_orders')) ? wc_get_orders([
     'customer_id' => $currentUserId,
@@ -86,21 +86,21 @@ $warrantyUrl  = function_exists('es_get_page_url') ? es_get_page_url('warranty')
 $resolvedExpert    = class_exists('\ErfanSanat\Theme\Admin\SalesExpertManager') ? \ErfanSanat\Theme\Admin\SalesExpertManager::resolveForUser($currentUserId) : [];
 $supportPhone      = (string) ($resolvedExpert['phone'] ?? (function_exists('es_opt') ? (es_opt('myaccount_support_phone', '') ?: es_opt('phone_factory', '۰۳۱-۹۱۰۹۱۰۱۱')) : '۰۳۱-۹۱۰۹۱۰۱۱'));
 $supportClean      = (string) ($resolvedExpert['phone_clean'] ?? (function_exists('es_clean_phone') ? es_clean_phone($supportPhone) : preg_replace('/[^0-9+]/', '', $supportPhone)));
-$salesExpert       = (string) ($resolvedExpert['name'] ?? (function_exists('es_opt') ? es_opt('sales_manager_name', 'مهندس محمدعلی قربانی') : 'مهندس محمدعلی قربانی'));
+$salesExpert       = (string) ($resolvedExpert['name'] ?? (function_exists('es_opt') ? es_opt('sales_manager_name', __('مهندس محمدعلی قربانی', 'erfansanat')) : __('مهندس محمدعلی قربانی', 'erfansanat')));
 $salesExpertRole   = (string) ($resolvedExpert['role'] ?? '');
-$salesExpertLabel  = (string) ($resolvedExpert['expert_label'] ?? 'کارشناس فروش مسئول');
-$supportPhoneLabel = (string) ($resolvedExpert['phone_label'] ?? 'تلفن مستقیم کارخانه');
-$responseLabel     = (string) ($resolvedExpert['response_label'] ?? 'زمان پاسخگویی و صدور پیش‌فاکتور');
-$responseTime      = (string) ($resolvedExpert['response_time'] ?? 'حداکثر ۳۰ دقیقه کاری');
+$salesExpertLabel  = (string) ($resolvedExpert['expert_label'] ?? __('کارشناس فروش مسئول', 'erfansanat'));
+$supportPhoneLabel = (string) ($resolvedExpert['phone_label'] ?? __('تلفن مستقیم کارخانه', 'erfansanat'));
+$responseLabel     = (string) ($resolvedExpert['response_label'] ?? __('زمان پاسخگویی و صدور پیش‌فاکتور', 'erfansanat'));
+$responseTime      = (string) ($resolvedExpert['response_time'] ?? __('حداکثر ۳۰ دقیقه کاری', 'erfansanat'));
 
 $statusLabels = [
-    'pending'    => 'در انتظار پرداخت',
-    'processing' => 'تست IP68 و آماده‌سازی در کارخانه',
-    'on-hold'    => 'در انتظار تایید مالی',
-    'completed'  => 'تحویل شده به باربری و ارسال نهایی',
-    'cancelled'  => 'لغو شده',
-    'refunded'   => 'مسترد شده',
-    'failed'     => 'ناموفق',
+    'pending'    => __('در انتظار پرداخت', 'erfansanat'),
+    'processing' => __('تست IP68 و آماده‌سازی در کارخانه', 'erfansanat'),
+    'on-hold'    => __('در انتظار تایید مالی', 'erfansanat'),
+    'completed'  => __('تحویل شده به باربری و ارسال نهایی', 'erfansanat'),
+    'cancelled'  => __('لغو شده', 'erfansanat'),
+    'refunded'   => __('مسترد شده', 'erfansanat'),
+    'failed'     => __('ناموفق', 'erfansanat'),
 ];
 
 // 2. Fetch logged-in user's submitted price inquiries & admin responses
@@ -110,10 +110,10 @@ $inquiryRespondedCount = 0;
 $inquiryStatusMap     = class_exists('\ErfanSanat\Theme\Admin\SubmissionsManager')
     ? \ErfanSanat\Theme\Admin\SubmissionsManager::getInquiryStatuses()
     : [
-        'pending'     => ['label' => 'در انتظار بررسی', 'bg' => '#fef3c7', 'color' => '#b45309', 'border' => '#fde68a'],
-        'in_progress' => ['label' => 'در حال بررسی و پیگیری', 'bg' => '#e0f2fe', 'color' => '#0369a1', 'border' => '#bae6fd'],
-        'quoted'      => ['label' => 'پاسخ داده شد / پیش‌فاکتور صادر شد', 'bg' => '#ecfdf5', 'color' => '#047857', 'border' => '#a7f3d0'],
-        'completed'   => ['label' => 'تایید نهایی / مختومه', 'bg' => '#f1f5f9', 'color' => '#334155', 'border' => '#cbd5e1'],
+        'pending'     => ['label' => __('در انتظار بررسی', 'erfansanat'), 'bg' => '#fef3c7', 'color' => '#b45309', 'border' => '#fde68a'],
+        'in_progress' => ['label' => __('در حال بررسی و پیگیری', 'erfansanat'), 'bg' => '#e0f2fe', 'color' => '#0369a1', 'border' => '#bae6fd'],
+        'quoted'      => ['label' => __('پاسخ داده شد / پیش‌فاکتور صادر شد', 'erfansanat'), 'bg' => '#ecfdf5', 'color' => '#047857', 'border' => '#a7f3d0'],
+        'completed'   => ['label' => __('تایید نهایی / مختومه', 'erfansanat'), 'bg' => '#f1f5f9', 'color' => '#334155', 'border' => '#cbd5e1'],
     ];
 
 if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
@@ -162,7 +162,7 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
             <div class="mt-5">
                 <div data-account-kpi-orders="true" class="text-2xl font-black text-slate-950 tabular-nums"><?php echo esc_html($faNum($totalOrderCount)); ?> <?php esc_html_e('سفارش', 'erfansanat'); ?></div>
                 <div class="mt-1.5 text-xs font-medium text-slate-500">
-                    <?php echo $activeOrderCount > 0 ? esc_html($faNum($activeOrderCount) . ' مرسوله در جریان') : 'آماده ثبت سفارش جدید'; ?>
+                    <?php echo $activeOrderCount > 0 ? esc_html($faNum($activeOrderCount) . __(' مرسوله در جریان', 'erfansanat')) : __('آماده ثبت سفارش جدید', 'erfansanat'); ?>
                 </div>
             </div>
         </a>
@@ -176,16 +176,16 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
             </div>
             <div class="mt-5">
                 <div data-account-kpi-inquiries="true" class="text-2xl font-black text-slate-950 tabular-nums">
-                    <?php echo $inquiryTotalCount > 0 ? esc_html($faNum($inquiryTotalCount) . ' استعلام') : 'سامانه RFQ'; ?>
+                    <?php echo $inquiryTotalCount > 0 ? esc_html($faNum($inquiryTotalCount) . __(' استعلام', 'erfansanat')) : __('سامانه RFQ', 'erfansanat'); ?>
                 </div>
                 <div class="mt-1.5 text-xs font-medium text-slate-500">
                     <?php
                     if ($inquiryTotalCount > 0) {
                         echo $inquiryRespondedCount > 0
-                            ? esc_html($faNum($inquiryRespondedCount) . ' درخواست پاسخ‌داده‌شده')
-                            : 'در انتظار بررسی کارشناس فروش';
+                            ? esc_html($faNum($inquiryRespondedCount) . __(' درخواست پاسخ‌داده‌شده', 'erfansanat'))
+                            : __('در انتظار بررسی کارشناس فروش', 'erfansanat');
                     } else {
-                        echo 'پاسخگویی کارشناس زیر ۳۰ دقیقه';
+                        echo __('پاسخگویی کارشناس زیر ۳۰ دقیقه', 'erfansanat');
                     }
                     ?>
                 </div>
@@ -238,7 +238,7 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
                 <?php endif; ?>
             </div>
             <a href="<?php echo esc_url($latestOrder ? $latestOrder->get_view_order_url() : $ordersUrl); ?>" class="inline-flex items-center gap-2 self-start rounded-xl bg-slate-50 px-4 py-2.5 text-xs font-extrabold text-emerald-800 transition-colors hover:bg-emerald-50 sm:self-auto">
-                <span><?php echo $latestOrder ? 'مشاهده جزئیات سفارش' : 'مشاهده سفارش‌ها'; ?></span>
+                <span><?php echo $latestOrder ? __('مشاهده جزئیات سفارش', 'erfansanat') : __('مشاهده سفارش‌ها', 'erfansanat'); ?></span>
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
             </a>
         </div>
@@ -252,10 +252,10 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
         <div class="mt-8 grid gap-5 sm:grid-cols-4 sm:gap-6">
             <?php
             $steps = [
-                1 => ['num' => '۰۱', 'title' => 'تایید مالی و فاکتور', 'desc' => 'تایید پرداخت شاپرک و ثبت در خط تولید'],
-                2 => ['num' => '۰۲', 'title' => 'تست QC و عایق IP68', 'desc' => 'در حال تست آب‌بندی و کنترل کیفیت نهایی'],
-                3 => ['num' => '۰۳', 'title' => 'بسته‌بندی صنعتی', 'desc' => 'کارتن ۵ لایه و پالت‌بندی ضدضربه'],
-                4 => ['num' => '۰۴', 'title' => 'تحویل به باربری', 'desc' => 'ارسال پیامک بیجک و کد رهگیری مرسوله'],
+                1 => ['num' => '۰۱', 'title' => __('تایید مالی و فاکتور', 'erfansanat'), 'desc' => __('تایید پرداخت شاپرک و ثبت در خط تولید', 'erfansanat')],
+                2 => ['num' => '۰۲', 'title' => __('تست QC و عایق IP68', 'erfansanat'), 'desc' => __('در حال تست آب‌بندی و کنترل کیفیت نهایی', 'erfansanat')],
+                3 => ['num' => '۰۳', 'title' => __('بسته‌بندی صنعتی', 'erfansanat'), 'desc' => __('کارتن ۵ لایه و پالت‌بندی ضدضربه', 'erfansanat')],
+                4 => ['num' => '۰۴', 'title' => __('تحویل به باربری', 'erfansanat'), 'desc' => __('ارسال پیامک بیجک و کد رهگیری مرسوله', 'erfansanat')],
             ];
             foreach ($steps as $idx => $s) :
                 if ($idx < $activeStep) {
@@ -359,7 +359,7 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
                             <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700"><?php esc_html_e('پاسخگویی زیر ۳۰ دقیقه', 'erfansanat'); ?></span>
                         </div>
                         <p class="mt-2 text-xs leading-relaxed text-slate-500">
-                            <?php echo esc_html(function_exists('es_opt') ? (es_opt('myaccount_support_desc', '') ?: 'ویژه پروژه‌های شهرداری‌ها، بلوارها، المان‌های نوری شهری، درختان نوری و صدور پیش‌فاکتور سامانه ستاد.') : 'ویژه پروژه‌های شهرداری‌ها، بلوارها، المان‌های نوری شهری، درختان نوری و صدور پیش‌فاکتور سامانه ستاد.'); ?>
+                            <?php echo esc_html(function_exists('es_opt') ? (es_opt('myaccount_support_desc', '') ?: __('ویژه پروژه‌های شهرداری‌ها، بلوارها، المان‌های نوری شهری، درختان نوری و صدور پیش‌فاکتور سامانه ستاد.', 'erfansanat')) : __('ویژه پروژه‌های شهرداری‌ها، بلوارها، المان‌های نوری شهری، درختان نوری و صدور پیش‌فاکتور سامانه ستاد.', 'erfansanat')); ?>
                         </p>
                         <div class="mt-4 flex flex-wrap gap-2.5">
                             <a href="<?php echo esc_url($inquiryUrl); ?>" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-extrabold text-white hover:bg-emerald-800">

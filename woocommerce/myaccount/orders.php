@@ -46,11 +46,11 @@ do_action('woocommerce_before_account_orders', $has_orders);
                     <tr class="border-b border-slate-100 bg-slate-50/70 text-slate-500 font-extrabold">
                         <?php
                         $persianHeaders = [
-                            'order-number'  => 'شماره سفارش',
-                            'order-date'    => 'تاریخ ثبت',
-                            'order-status'  => 'وضعیت',
-                            'order-total'   => 'مبلغ کل',
-                            'order-actions' => 'عملیات',
+                            'order-number'  => __('شماره سفارش', 'erfansanat'),
+                            'order-date'    => __('تاریخ ثبت', 'erfansanat'),
+                            'order-status'  => __('وضعیت', 'erfansanat'),
+                            'order-total'   => __('مبلغ کل', 'erfansanat'),
+                            'order-actions' => __('عملیات', 'erfansanat'),
                         ];
                         $orderColumns = function_exists('wc_get_account_orders_columns') ? wc_get_account_orders_columns() : [];
                         foreach ($orderColumns as $column_id => $column_name) :
@@ -73,13 +73,13 @@ do_action('woocommerce_before_account_orders', $has_orders);
                         $statusName = function_exists('wc_get_order_status_name') ? wc_get_order_status_name($statusSlug) : $statusSlug;
 
                         $persianStatusMap = [
-                            'completed'  => 'تکمیل و تحویل شده',
-                            'processing' => 'در حال ساخت / آماده‌سازی',
-                            'on-hold'    => 'در انتظار تایید مالی',
-                            'pending'    => 'در انتظار پرداخت',
-                            'cancelled'  => 'لغو شده',
-                            'refunded'   => 'مسترد شده',
-                            'failed'     => 'ناموفق',
+                            'completed'  => __('تکمیل و تحویل شده', 'erfansanat'),
+                            'processing' => __('در حال ساخت / آماده‌سازی', 'erfansanat'),
+                            'on-hold'    => __('در انتظار تایید مالی', 'erfansanat'),
+                            'pending'    => __('در انتظار پرداخت', 'erfansanat'),
+                            'cancelled'  => __('لغو شده', 'erfansanat'),
+                            'refunded'   => __('مسترد شده', 'erfansanat'),
+                            'failed'     => __('ناموفق', 'erfansanat'),
                         ];
                         $displayStatus = $persianStatusMap[$statusSlug] ?? $statusName;
                         ?>
@@ -141,13 +141,13 @@ do_action('woocommerce_before_account_orders', $has_orders);
                                             $actions = function_exists('wc_get_account_orders_actions') ? wc_get_account_orders_actions($order) : [];
                                             if (!empty($actions)) {
                                                 $actionLabels = [
-                                                    'view'   => 'مشاهده فاکتور',
-                                                    'pay'    => 'پرداخت سفارش',
-                                                    'cancel' => 'لغو سفارش',
+                                                    'view'   => __('مشاهده فاکتور', 'erfansanat'),
+                                                    'pay'    => __('پرداخت سفارش', 'erfansanat'),
+                                                    'cancel' => __('لغو سفارش', 'erfansanat'),
                                                 ];
                                                 foreach ($actions as $key => $action) {
                                                     $isView = ('view' === $key);
-                                                    $actionLabel = $actionLabels[$key] ?? ($action['name'] === 'View' ? 'مشاهده فاکتور' : $action['name']);
+                                                    $actionLabel = $actionLabels[$key] ?? ($action['name'] === 'View' ? __('مشاهده فاکتور', 'erfansanat') : $action['name']);
                                                     echo '<a href="' . esc_url($action['url']) . '" class="inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-bold transition-colors ' . ($isView ? 'bg-emerald-50 text-emerald-800 hover:bg-emerald-600 hover:text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200') . ' woocommerce-button button ' . sanitize_html_class($key) . '">';
                                                     if ($isView) {
                                                         echo '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3"><path d="m15 18-6-6 6-6"></path></svg>';
@@ -180,13 +180,13 @@ do_action('woocommerce_before_account_orders', $has_orders);
                 $statusSlug = $order->get_status();
                 $statusName = function_exists('wc_get_order_status_name') ? wc_get_order_status_name($statusSlug) : $statusSlug;
                 $persianStatusMap = [
-                    'completed'  => 'تکمیل و تحویل شده',
-                    'processing' => 'در حال ساخت / آماده‌سازی',
-                    'on-hold'    => 'در انتظار تایید مالی',
-                    'pending'    => 'در انتظار پرداخت',
-                    'cancelled'  => 'لغو شده',
-                    'refunded'   => 'مسترد شده',
-                    'failed'     => 'ناموفق',
+                    'completed'  => __('تکمیل و تحویل شده', 'erfansanat'),
+                    'processing' => __('در حال ساخت / آماده‌سازی', 'erfansanat'),
+                    'on-hold'    => __('در انتظار تایید مالی', 'erfansanat'),
+                    'pending'    => __('در انتظار پرداخت', 'erfansanat'),
+                    'cancelled'  => __('لغو شده', 'erfansanat'),
+                    'refunded'   => __('مسترد شده', 'erfansanat'),
+                    'failed'     => __('ناموفق', 'erfansanat'),
                 ];
                 $displayStatus = $persianStatusMap[$statusSlug] ?? $statusName;
                 $viewUrl    = $order->get_view_order_url();
@@ -236,13 +236,13 @@ do_action('woocommerce_before_account_orders', $has_orders);
                         $mobileActions = function_exists('wc_get_account_orders_actions') ? wc_get_account_orders_actions($order) : [];
                         if (!empty($mobileActions)) {
                             $mobileActionLabels = [
-                                'view'   => 'مشاهده فاکتور و پیگیری سفارش',
-                                'pay'    => 'پرداخت سفارش',
-                                'cancel' => 'لغو سفارش',
+                                'view'   => __('مشاهده فاکتور و پیگیری سفارش', 'erfansanat'),
+                                'pay'    => __('پرداخت سفارش', 'erfansanat'),
+                                'cancel' => __('لغو سفارش', 'erfansanat'),
                             ];
                             foreach ($mobileActions as $key => $action) {
                                 $isView      = ('view' === $key);
-                                $actionLabel = $mobileActionLabels[$key] ?? ($action['name'] === 'View' ? 'مشاهده فاکتور و پیگیری سفارش' : $action['name']);
+                                $actionLabel = $mobileActionLabels[$key] ?? ($action['name'] === 'View' ? __('مشاهده فاکتور و پیگیری سفارش', 'erfansanat') : $action['name']);
                                 $btnClasses  = $isView
                                     ? 'inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-50 px-3 py-2.5 text-xs font-black text-emerald-800 transition-colors hover:bg-emerald-600 hover:text-white'
                                     : ('pay' === $key
