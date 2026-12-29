@@ -20,8 +20,9 @@ final class Flags {
      * Inner drawing of a 60×40 flag. $id makes clipPath ids unique per instance.
      */
     public static function body(string $code, string $id = ''): string {
-        $uk  = 'ukc' . $id;
-        $ukd = 'ukd' . $id;
+        // namespaced: the admin sprite shares wp-admin with other plugins' ids (B-22)
+        $uk  = 'es-lm-ukc' . $id;
+        $ukd = 'es-lm-ukd' . $id;
         switch ($code) {
             case 'ir':
                 return '<rect width="60" height="40" fill="#fff"/><rect width="60" height="13.4" fill="#239f40"/><rect y="26.6" width="60" height="13.4" fill="#da0000"/>'
@@ -61,12 +62,12 @@ final class Flags {
     }
 
     /**
-     * <g id="f-xx"> definitions for an admin <use href="#f-xx"> sprite.
+     * <g id="es-lm-f-xx"> definitions for an admin <use href="#es-lm-f-xx"> sprite.
      */
     public static function spriteDefs(): string {
         $out = '';
         foreach (self::CODES as $code) {
-            $out .= '<g id="f-' . $code . '">' . self::body($code, '-s') . '</g>';
+            $out .= '<g id="es-lm-f-' . $code . '">' . self::body($code, '-s') . '</g>';
         }
         return $out;
     }

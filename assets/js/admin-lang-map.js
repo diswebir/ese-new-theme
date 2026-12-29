@@ -57,11 +57,11 @@
     var b = l === 'fa' ? CFG.home : (CFG.bases[l] ? CFG.bases[l].scheme + '://' + CFG.bases[l].host : '');
     return b && x.origin.toLowerCase() === String(b).toLowerCase() ? dec(x.pathname + x.search + x.hash) : dec(u);
   }
-  function svg(id, cls) { return '<svg class="' + (cls || '') + '" aria-hidden="true"><use href="#' + id + '"/></svg>'; }
+  function svg(id, cls) { return '<svg class="' + (cls || '') + '" aria-hidden="true"><use href="#es-lm-' + id + '"/></svg>'; }
   function flag(l, size) {
     var code = (CFG.flags || {})[l] || 'none';
     if (code === 'none') { return '<span class="flag flag--code" style="--s:' + size + 'px" aria-hidden="true">' + CODE[l] + '</span>'; }
-    return '<span class="flag" style="--s:' + size + 'px" aria-hidden="true"><svg viewBox="0 0 60 40" preserveAspectRatio="xMidYMid slice"><use href="#f-' + esc(code) + '"/></svg></span>';
+    return '<span class="flag" style="--s:' + size + 'px" aria-hidden="true"><svg viewBox="0 0 60 40" preserveAspectRatio="xMidYMid slice"><use href="#es-lm-f-' + esc(code) + '"/></svg></span>';
   }
 
   // ------------------------------------------------------------------ state

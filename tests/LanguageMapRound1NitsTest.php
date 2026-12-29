@@ -70,7 +70,7 @@ $flSrc = (string) file_get_contents($root . '/inc/LanguageMap/Flags.php');
 $jsSrc = (string) file_get_contents($root . '/assets/js/admin-lang-map.js');
 lmn_check(!preg_match('/(?:id="|href="#)(?:i|f)-/', $apSrc), 'B-22 AdminPage.php defines and uses only es-lm-i-* / es-lm-f-* sprite ids', implode(', ', array_slice((preg_match_all('/(?:id="|href="#)(?:i|f)-[a-z-]+/', $apSrc, $mm) ? $mm[0] : []), 0, 6)));
 lmn_check(str_contains($flSrc, "'<g id=\"es-lm-f-'") && str_contains($flSrc, "'es-lm-ukc'") && str_contains($flSrc, "'es-lm-ukd'"), 'B-22 Flags: sprite groups es-lm-f-xx and UK clip paths es-lm-ukc / es-lm-ukd');
-lmn_check(str_contains($jsSrc, "'<use href=\"#es-lm-' + id") && str_contains($jsSrc, '<use href="#es-lm-f-'), 'B-22 admin JS points its <use> at the es-lm-* ids');
+lmn_check(str_contains($jsSrc, '<use href="#es-lm-\' + id') && str_contains($jsSrc, '<use href="#es-lm-f-'), 'B-22 admin JS points its <use> at the es-lm-* ids');
 
 echo "\nResult: {$passed} passed, {$failed} failed\n";
 exit($failed > 0 ? 1 : 0);

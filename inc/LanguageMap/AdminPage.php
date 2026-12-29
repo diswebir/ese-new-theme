@@ -266,22 +266,22 @@ class AdminPage {
 <?php echo self::iconDefs(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG built from constants ?>
 </defs></svg>
 <div class="es-lm-body">
-<div class="es-lm-crumb"><?php esc_html_e('عرفان صنعت', 'erfansanat'); ?> <svg aria-hidden="true"><use href="#i-chev-l"/></svg> <?php esc_html_e('نقشه زبان‌ها', 'erfansanat'); ?></div>
+<div class="es-lm-crumb"><?php esc_html_e('عرفان صنعت', 'erfansanat'); ?> <svg aria-hidden="true"><use href="#es-lm-i-chev-l"/></svg> <?php esc_html_e('نقشه زبان‌ها', 'erfansanat'); ?></div>
 <div class="es-lm-head">
     <div>
         <h1><?php esc_html_e('نقشه زبان‌ها', 'erfansanat'); ?></h1>
         <p><?php esc_html_e('هر صفحه سایت فارسی را به همان صفحه در سایت انگلیسی و عربی وصل کنید. سوییچر زبان هدر و تگ‌های hreflang فقط از همین جدول ساخته می‌شوند.', 'erfansanat'); ?></p>
     </div>
     <div class="es-lm-acts">
-        <button class="es-lm-btn" type="button" id="btnImport" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-up"/></svg><?php esc_html_e('ورود از CSV', 'erfansanat'); ?></button>
-        <button class="es-lm-btn" type="button" id="btnExport"><svg aria-hidden="true"><use href="#i-down"/></svg><?php esc_html_e('خروجی CSV', 'erfansanat'); ?></button>
-        <button class="es-lm-btn es-lm-btn--primary" type="button" id="btnCheck"><svg aria-hidden="true"><use href="#i-refresh"/></svg><span><?php esc_html_e('بررسی لینک‌ها', 'erfansanat'); ?></span></button>
+        <button class="es-lm-btn" type="button" id="btnImport" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#es-lm-i-up"/></svg><?php esc_html_e('ورود از CSV', 'erfansanat'); ?></button>
+        <button class="es-lm-btn" type="button" id="btnExport"><svg aria-hidden="true"><use href="#es-lm-i-down"/></svg><?php esc_html_e('خروجی CSV', 'erfansanat'); ?></button>
+        <button class="es-lm-btn es-lm-btn--primary" type="button" id="btnCheck"><svg aria-hidden="true"><use href="#es-lm-i-refresh"/></svg><span><?php esc_html_e('بررسی لینک‌ها', 'erfansanat'); ?></span></button>
     </div>
 </div>
 <?php if (!$enabled) : ?>
-<div class="es-lm-note" role="note"><svg aria-hidden="true"><use href="#i-info"/></svg><span><?php esc_html_e('نقشه زبان‌ها هنوز روشن نیست: داده‌ها ذخیره می‌شوند ولی سوییچر و hreflang تا روشن کردن آن در «تنظیمات سئو» فعال نمی‌شوند.', 'erfansanat'); ?> <a href="<?php echo esc_url(admin_url('admin.php?page=es-options&tab=seo_scripts')); ?>"><?php esc_html_e('رفتن به تنظیمات', 'erfansanat'); ?></a></span></div>
+<div class="es-lm-note" role="note"><svg aria-hidden="true"><use href="#es-lm-i-info"/></svg><span><?php esc_html_e('نقشه زبان‌ها هنوز روشن نیست: داده‌ها ذخیره می‌شوند ولی سوییچر و hreflang تا روشن کردن آن در «تنظیمات سئو» فعال نمی‌شوند.', 'erfansanat'); ?> <a href="<?php echo esc_url(admin_url('admin.php?page=es-options&tab=seo_scripts')); ?>"><?php esc_html_e('رفتن به تنظیمات', 'erfansanat'); ?></a></span></div>
     <?php if (Settings::legacyBlockReadsBase()) : ?>
-<div class="es-lm-note es-lm-note--legacy" role="note"><svg aria-hidden="true"><use href="#i-warn"/></svg><span><?php esc_html_e('توجه: نشانی پایه انگلیسی یا عربی بیرون از مسیر /en/ و /ar/ همین سایت است؛ بلوک قدیمی hreflang هدر همین حالا لینک‌های ذخیره‌شده این جدول را (بدون بررسی سلامت) چاپ می‌کند.', 'erfansanat'); ?></span></div>
+<div class="es-lm-note es-lm-note--legacy" role="note"><svg aria-hidden="true"><use href="#es-lm-i-warn"/></svg><span><?php esc_html_e('توجه: نشانی پایه انگلیسی یا عربی بیرون از مسیر /en/ و /ar/ همین سایت است؛ بلوک قدیمی hreflang هدر همین حالا لینک‌های ذخیره‌شده این جدول را (بدون بررسی سلامت) چاپ می‌کند.', 'erfansanat'); ?></span></div>
     <?php endif; ?>
 <?php endif; ?>
 
@@ -298,9 +298,9 @@ class AdminPage {
     </div>
     <div class="es-lm-langbars" id="langBars"><?php self::langBarsSkeleton(); ?></div>
     <div class="es-lm-cov-side">
-        <div class="kv"><span class="ic bad"><svg aria-hidden="true"><use href="#i-warn"/></svg></span><span class="tx"><b class="tnum" id="kBad">—</b><?php esc_html_e('لینک خراب یا ریدایرکت', 'erfansanat'); ?></span><button class="es-lm-linkbtn danger" type="button" id="showBad"><?php esc_html_e('نمایش', 'erfansanat'); ?></button></div>
-        <div class="kv"><span class="ic sug"><svg aria-hidden="true"><use href="#i-spark"/></svg></span><span class="tx"><b class="tnum" id="kSug">—</b><?php esc_html_e('پیشنهاد از سایت‌مپ en و ar در این صفحه', 'erfansanat'); ?></span><button class="es-lm-linkbtn" type="button" id="acceptHigh" hidden><?php echo esc_html(sprintf(/* translators: %s: number of suggestions */ __('پذیرش %s مورد بالای ۹۰٪', 'erfansanat'), number_format_i18n(0))); ?></button></div>
-        <div class="kv"><span class="ic time"><svg aria-hidden="true"><use href="#i-clock"/></svg></span><span class="tx"><b class="tnum" id="kTime">—</b><span id="kTimeSub"><?php esc_html_e('آخرین بررسی لینک‌ها', 'erfansanat'); ?></span></span></div>
+        <div class="kv"><span class="ic bad"><svg aria-hidden="true"><use href="#es-lm-i-warn"/></svg></span><span class="tx"><b class="tnum" id="kBad">—</b><?php esc_html_e('لینک خراب یا ریدایرکت', 'erfansanat'); ?></span><button class="es-lm-linkbtn danger" type="button" id="showBad"><?php esc_html_e('نمایش', 'erfansanat'); ?></button></div>
+        <div class="kv"><span class="ic sug"><svg aria-hidden="true"><use href="#es-lm-i-spark"/></svg></span><span class="tx"><b class="tnum" id="kSug">—</b><?php esc_html_e('پیشنهاد از سایت‌مپ en و ar در این صفحه', 'erfansanat'); ?></span><button class="es-lm-linkbtn" type="button" id="acceptHigh" hidden><?php echo esc_html(sprintf(/* translators: %s: number of suggestions */ __('پذیرش %s مورد بالای ۹۰٪', 'erfansanat'), number_format_i18n(0))); ?></button></div>
+        <div class="kv"><span class="ic time"><svg aria-hidden="true"><use href="#es-lm-i-clock"/></svg></span><span class="tx"><b class="tnum" id="kTime">—</b><span id="kTimeSub"><?php esc_html_e('آخرین بررسی لینک‌ها', 'erfansanat'); ?></span></span></div>
     </div>
 </section>
 
@@ -309,16 +309,16 @@ class AdminPage {
         <div class="es-lm-seg" role="group" aria-label="<?php esc_attr_e('نوع محتوا', 'erfansanat'); ?>" id="typeSeg"></div>
     </div>
     <div class="es-lm-tb2" id="filterBar">
-        <label class="es-lm-search"><svg aria-hidden="true"><use href="#i-search"/></svg><span class="es-lm-sr"><?php esc_html_e('جستجو در عنوان یا آدرس', 'erfansanat'); ?></span><input type="search" id="q" placeholder="<?php esc_attr_e('جستجوی عنوان یا آدرس…', 'erfansanat'); ?>" autocomplete="off"><kbd aria-hidden="true">/</kbd></label>
+        <label class="es-lm-search"><svg aria-hidden="true"><use href="#es-lm-i-search"/></svg><span class="es-lm-sr"><?php esc_html_e('جستجو در عنوان یا آدرس', 'erfansanat'); ?></span><input type="search" id="q" placeholder="<?php esc_attr_e('جستجوی عنوان یا آدرس…', 'erfansanat'); ?>" autocomplete="off"><kbd aria-hidden="true">/</kbd></label>
         <div class="es-lm-chips" role="group" aria-label="<?php esc_attr_e('وضعیت', 'erfansanat'); ?>" id="statusChips"></div>
         <div class="es-lm-end"><label class="es-lm-switch"><input type="checkbox" id="sugToggle" checked> <?php esc_html_e('پیشنهاد خودکار', 'erfansanat'); ?></label></div>
     </div>
     <div class="es-lm-bulk" id="bulkBar" hidden role="region" aria-label="<?php esc_attr_e('عملیات گروهی', 'erfansanat'); ?>">
         <span class="cnt tnum" id="bulkCnt"></span>
-        <button class="es-lm-btn es-lm-btn--sm" type="button" id="bulkCheck"><svg aria-hidden="true"><use href="#i-refresh"/></svg><?php esc_html_e('بررسی لینک‌ها', 'erfansanat'); ?></button>
-        <button class="es-lm-btn es-lm-btn--sm" type="button" id="bulkSug"><svg aria-hidden="true"><use href="#i-spark"/></svg><?php esc_html_e('پذیرش پیشنهادها', 'erfansanat'); ?></button>
-        <button class="es-lm-btn es-lm-btn--sm" type="button" id="bulkExport"><svg aria-hidden="true"><use href="#i-down"/></svg><?php esc_html_e('خروجی CSV انتخاب‌شده', 'erfansanat'); ?></button>
-        <button class="es-lm-btn es-lm-btn--sm" type="button" id="bulkClear"><svg aria-hidden="true"><use href="#i-trash"/></svg><?php esc_html_e('پاک کردن لینک‌ها', 'erfansanat'); ?></button>
+        <button class="es-lm-btn es-lm-btn--sm" type="button" id="bulkCheck"><svg aria-hidden="true"><use href="#es-lm-i-refresh"/></svg><?php esc_html_e('بررسی لینک‌ها', 'erfansanat'); ?></button>
+        <button class="es-lm-btn es-lm-btn--sm" type="button" id="bulkSug"><svg aria-hidden="true"><use href="#es-lm-i-spark"/></svg><?php esc_html_e('پذیرش پیشنهادها', 'erfansanat'); ?></button>
+        <button class="es-lm-btn es-lm-btn--sm" type="button" id="bulkExport"><svg aria-hidden="true"><use href="#es-lm-i-down"/></svg><?php esc_html_e('خروجی CSV انتخاب‌شده', 'erfansanat'); ?></button>
+        <button class="es-lm-btn es-lm-btn--sm" type="button" id="bulkClear"><svg aria-hidden="true"><use href="#es-lm-i-trash"/></svg><?php esc_html_e('پاک کردن لینک‌ها', 'erfansanat'); ?></button>
         <button class="es-lm-btn es-lm-btn--sm x" type="button" id="bulkNone"><?php esc_html_e('لغو انتخاب', 'erfansanat'); ?> <kbd>Esc</kbd></button>
     </div>
     <div class="es-lm-prog" id="prog" hidden>
@@ -333,22 +333,22 @@ class AdminPage {
             <colgroup><col class="c-chk"><col class="c-title"><col class="c-type"><col class="c-en"><col class="c-ar"><col class="c-st"></colgroup>
             <thead><tr>
                 <th class="c-chk" scope="col"><input type="checkbox" id="chkAll" aria-label="<?php esc_attr_e('انتخاب همه ردیف‌های این صفحه', 'erfansanat'); ?>"></th>
-                <th class="c-title" scope="col" data-sort="title" aria-sort="none"><button class="sortb" type="button"><?php esc_html_e('صفحه فارسی', 'erfansanat'); ?> <svg aria-hidden="true"><use href="#i-sort"/></svg></button></th>
-                <th class="c-type" scope="col" data-sort="type" aria-sort="none"><button class="sortb" type="button"><?php esc_html_e('نوع', 'erfansanat'); ?> <svg aria-hidden="true"><use href="#i-sort"/></svg></button></th>
-                <th class="c-en" scope="col" data-sort="en" aria-sort="none"><button class="sortb" type="button"><span class="lh" id="hEn"><span class="nm" lang="en">English</span></span><svg aria-hidden="true"><use href="#i-sort"/></svg></button></th>
-                <th class="c-ar" scope="col" data-sort="ar" aria-sort="none"><button class="sortb" type="button"><span class="lh" id="hAr"><span class="nm" lang="ar"><?php echo esc_html__('العربية', 'erfansanat'); ?></span></span><svg aria-hidden="true"><use href="#i-sort"/></svg></button></th>
-                <th class="c-st" scope="col" data-sort="status" aria-sort="none"><button class="sortb" type="button"><?php esc_html_e('وضعیت', 'erfansanat'); ?> <svg aria-hidden="true"><use href="#i-sort"/></svg></button></th>
+                <th class="c-title" scope="col" data-sort="title" aria-sort="none"><button class="sortb" type="button"><?php esc_html_e('صفحه فارسی', 'erfansanat'); ?> <svg aria-hidden="true"><use href="#es-lm-i-sort"/></svg></button></th>
+                <th class="c-type" scope="col" data-sort="type" aria-sort="none"><button class="sortb" type="button"><?php esc_html_e('نوع', 'erfansanat'); ?> <svg aria-hidden="true"><use href="#es-lm-i-sort"/></svg></button></th>
+                <th class="c-en" scope="col" data-sort="en" aria-sort="none"><button class="sortb" type="button"><span class="lh" id="hEn"><span class="nm" lang="en">English</span></span><svg aria-hidden="true"><use href="#es-lm-i-sort"/></svg></button></th>
+                <th class="c-ar" scope="col" data-sort="ar" aria-sort="none"><button class="sortb" type="button"><span class="lh" id="hAr"><span class="nm" lang="ar"><?php echo esc_html__('العربية', 'erfansanat'); ?></span></span><svg aria-hidden="true"><use href="#es-lm-i-sort"/></svg></button></th>
+                <th class="c-st" scope="col" data-sort="status" aria-sort="none"><button class="sortb" type="button"><?php esc_html_e('وضعیت', 'erfansanat'); ?> <svg aria-hidden="true"><use href="#es-lm-i-sort"/></svg></button></th>
             </tr></thead>
             <tbody id="rows" aria-busy="true"><?php echo str_repeat('<tr class="row-skel"><td class="c-chk"><span class="skel" style="width:16px;height:16px"></span></td><td><span class="skel w" style="width:70%"></span></td><td class="c-type"><span class="skel w"></span></td><td><span class="skel w"></span></td><td><span class="skel w"></span></td><td class="c-st"><span class="skel w"></span></td></tr>', 6); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static skeleton markup (B-18) ?></tbody>
         </table>
         <div id="loadError" hidden class="es-lm-empty es-lm-loaderr" role="alert">
-            <div class="ei"><svg aria-hidden="true"><use href="#i-warn"/></svg></div>
+            <div class="ei"><svg aria-hidden="true"><use href="#es-lm-i-warn"/></svg></div>
             <h3><?php esc_html_e('بارگذاری جدول انجام نشد', 'erfansanat'); ?></h3>
             <p id="loadErrorText"></p>
-            <button class="es-lm-btn" type="button" id="loadRetry"><svg aria-hidden="true"><use href="#i-refresh"/></svg><?php esc_html_e('تلاش دوباره', 'erfansanat'); ?></button>
+            <button class="es-lm-btn" type="button" id="loadRetry"><svg aria-hidden="true"><use href="#es-lm-i-refresh"/></svg><?php esc_html_e('تلاش دوباره', 'erfansanat'); ?></button>
         </div>
         <div id="emptyState" hidden class="es-lm-empty">
-            <div class="ei"><svg aria-hidden="true"><use href="#i-empty"/></svg></div>
+            <div class="ei"><svg aria-hidden="true"><use href="#es-lm-i-empty"/></svg></div>
             <h3><?php esc_html_e('هیچ ردیفی با این فیلترها پیدا نشد', 'erfansanat'); ?></h3>
             <p id="emptyText"></p>
             <button class="es-lm-btn" type="button" id="clearFilters"><?php esc_html_e('پاک کردن فیلترها', 'erfansanat'); ?></button>
@@ -372,16 +372,16 @@ class AdminPage {
 </div>
 
 <dialog class="es-lm-drawer" id="drawer" aria-labelledby="drTitle">
-    <div class="dr-h"><h2><?php esc_html_e('جزئیات صفحه', 'erfansanat'); ?></h2><button class="es-lm-icon-btn" type="button" data-close aria-label="<?php esc_attr_e('بستن', 'erfansanat'); ?>"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="dr-h"><h2><?php esc_html_e('جزئیات صفحه', 'erfansanat'); ?></h2><button class="es-lm-icon-btn" type="button" data-close aria-label="<?php esc_attr_e('بستن', 'erfansanat'); ?>"><svg aria-hidden="true"><use href="#es-lm-i-x"/></svg></button></div>
     <div class="dr-b" id="drBody"><h3 class="dr-title" id="drTitle"></h3></div>
-    <div class="dr-f"><a class="es-lm-btn es-lm-btn--primary" id="drOpen" href="#" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-ext"/></svg><?php esc_html_e('باز کردن در سایت', 'erfansanat'); ?></a><a class="es-lm-btn" id="drEdit" href="#"><svg aria-hidden="true"><use href="#i-pen"/></svg><?php esc_html_e('ویرایش در وردپرس', 'erfansanat'); ?></a></div>
+    <div class="dr-f"><a class="es-lm-btn es-lm-btn--primary" id="drOpen" href="#" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#es-lm-i-ext"/></svg><?php esc_html_e('باز کردن در سایت', 'erfansanat'); ?></a><a class="es-lm-btn" id="drEdit" href="#"><svg aria-hidden="true"><use href="#es-lm-i-pen"/></svg><?php esc_html_e('ویرایش در وردپرس', 'erfansanat'); ?></a></div>
 </dialog>
 
 <dialog class="es-lm-modal" id="importDlg" aria-labelledby="impTitle">
-    <div class="mo-h"><div><h2 id="impTitle"><?php esc_html_e('ورود لینک‌ها از CSV', 'erfansanat'); ?></h2><p><?php esc_html_e('قبل از اعمال، تفاوت‌ها را می‌بینید؛ ردیف‌های نامعتبر رد می‌شوند و خانه خالی یعنی «دست نزن».', 'erfansanat'); ?></p></div><button class="es-lm-icon-btn" type="button" data-close aria-label="<?php esc_attr_e('بستن', 'erfansanat'); ?>"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="mo-h"><div><h2 id="impTitle"><?php esc_html_e('ورود لینک‌ها از CSV', 'erfansanat'); ?></h2><p><?php esc_html_e('قبل از اعمال، تفاوت‌ها را می‌بینید؛ ردیف‌های نامعتبر رد می‌شوند و خانه خالی یعنی «دست نزن».', 'erfansanat'); ?></p></div><button class="es-lm-icon-btn" type="button" data-close aria-label="<?php esc_attr_e('بستن', 'erfansanat'); ?>"><svg aria-hidden="true"><use href="#es-lm-i-x"/></svg></button></div>
     <div class="steps" aria-hidden="true"><span class="on" id="impStep1"><i>۱</i><?php esc_html_e('انتخاب فایل', 'erfansanat'); ?></span><span id="impStep2"><i>۲</i><?php esc_html_e('بررسی تفاوت‌ها', 'erfansanat'); ?></span></div>
     <div class="mo-b" id="impBody">
-        <label class="drop" id="impDrop"><svg aria-hidden="true"><use href="#i-up"/></svg><b><?php esc_html_e('فایل CSV را انتخاب کنید یا اینجا رها کنید', 'erfansanat'); ?></b><span><?php esc_html_e('UTF-8، حداکثر ۲ مگابایت', 'erfansanat'); ?></span><input type="file" id="impFile" accept=".csv,text/csv" class="es-lm-sr"></label>
+        <label class="drop" id="impDrop"><svg aria-hidden="true"><use href="#es-lm-i-up"/></svg><b><?php esc_html_e('فایل CSV را انتخاب کنید یا اینجا رها کنید', 'erfansanat'); ?></b><span><?php esc_html_e('UTF-8، حداکثر ۲ مگابایت', 'erfansanat'); ?></span><input type="file" id="impFile" accept=".csv,text/csv" class="es-lm-sr"></label>
         <div class="fmt"><?php esc_html_e('ستون‌ها: key (اختیاری)، fa_url، en_url، ar_url. همان فایل «خروجی CSV» را می‌توانید ویرایش و دوباره وارد کنید.', 'erfansanat'); ?>
 <pre class="code" dir="ltr">key,fa_url,en_url,ar_url
 p:123,https://example.com/product/x/,https://example.com/en/product/x/,</pre></div>
@@ -409,7 +409,7 @@ p:123,https://example.com/product/x/,https://example.com/en/product/x/,</pre></d
             if ($code === 'none') {
                 echo '<span class="flag flag--code" style="--s:24px">' . esc_html(strtoupper($lang)) . '</span>';
             } else {
-                echo '<span class="flag" style="--s:24px"><svg viewBox="0 0 60 40" preserveAspectRatio="xMidYMid slice"><use href="#f-' . esc_attr($code) . '"/></svg></span>';
+                echo '<span class="flag" style="--s:24px"><svg viewBox="0 0 60 40" preserveAspectRatio="xMidYMid slice"><use href="#es-lm-f-' . esc_attr($code) . '"/></svg></span>';
             }
             echo '<span class="nm"><span lang="' . esc_attr($lang) . '">' . esc_html($natives[$lang]) . '</span><small>' . esc_html($names[$lang]) . '</small></span>';
             echo '<span class="cnt tnum"><span class="skel" style="width:64px;height:14px"></span></span>';
@@ -448,7 +448,7 @@ p:123,https://example.com/product/x/,https://example.com/en/product/x/,</pre></d
         ];
         $out = '';
         foreach ($i as $id => $body) {
-            $out .= '<symbol id="i-' . $id . '" viewBox="0 0 24 24">' . $body . '</symbol>';
+            $out .= '<symbol id="es-lm-i-' . $id . '" viewBox="0 0 24 24">' . $body . '</symbol>';
         }
         return $out;
     }
