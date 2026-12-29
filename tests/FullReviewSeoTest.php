@@ -369,6 +369,10 @@ rv_goal('SEO-R14', 'hreflang fa/x-default is the canonical URL, never a stale hr
 $hdr = rv_src('header.php');
 rv_check(!str_contains($hdr, "'hrefmeta_fa'"), 'hrefmeta_fa no longer read');
 rv_check(str_contains($hdr, 'SeoOverrides::currentCanonical()'), 'canonical override reused for the fa entry');
+// #29.1: the dead field is gone from the project metabox (stored meta is left untouched: no delete call).
+$pmb = rv_src('inc/Admin/ProjectMetaboxes.php');
+rv_check(!str_contains($pmb, 'hrefmeta_fa'), '#29.1 ProjectMetaboxes no longer shows/saves hrefmeta_fa');
+rv_check(str_contains($pmb, "'hrefmeta_en'") && str_contains($pmb, "'hrefmeta_ar'"), '#29.1 en/ar hreflang fields kept');
 
 // -----------------------------------------------------------------------------
 rv_goal('SEO-R15', 'Article author = real WP author (Person, no About-page url) or the Organization when none.');

@@ -29,7 +29,6 @@ class ProjectMetaboxes {
         'number2-viewc',
         'hrefmeta_en',
         'hrefmeta_ar',
-        'hrefmeta_fa',
         'project_video',
         'project_client',
         'project_duration',
@@ -119,7 +118,6 @@ class ProjectMetaboxes {
             $projectDuration = get_post_meta($post->ID, 'duration', true);
         }
 
-        $hrefFa       = get_post_meta($post->ID, 'hrefmeta_fa', true);
         $hrefEn       = get_post_meta($post->ID, 'hrefmeta_en', true);
         $hrefAr       = get_post_meta($post->ID, 'hrefmeta_ar', true);
         $sameKeyHrefl = get_post_meta($post->ID, 'same_key_hrefl', true);
@@ -198,10 +196,6 @@ class ProjectMetaboxes {
                 <div>
                     <label for="es-project-meta-hrefmeta_ar" class="es-project-metabox__label">لینک نسخه عربی (hrefmeta_ar):</label>
                     <input id="es-project-meta-hrefmeta_ar" type="url" name="es_project_meta[hrefmeta_ar]" value="<?php echo esc_attr((string) $hrefAr); ?>" class="es-project-metabox__input es-project-metabox__input--ltr">
-                </div>
-                <div>
-                    <label for="es-project-meta-hrefmeta_fa" class="es-project-metabox__label">لینک نسخه فارسی (hrefmeta_fa):</label>
-                    <input id="es-project-meta-hrefmeta_fa" type="url" name="es_project_meta[hrefmeta_fa]" value="<?php echo esc_attr((string) $hrefFa); ?>" class="es-project-metabox__input es-project-metabox__input--ltr">
                 </div>
             </div>
         </div>
@@ -292,7 +286,7 @@ class ProjectMetaboxes {
                 $val = absint($normalized);
                 update_post_meta($postId, $key, $val);
                 update_post_meta($postId, 'number-viewc', $val);
-            } elseif (in_array($key, ['hrefmeta_en', 'hrefmeta_ar', 'hrefmeta_fa'], true)) {
+            } elseif (in_array($key, ['hrefmeta_en', 'hrefmeta_ar'], true)) {
                 // Empty contract matches the product metabox: empty means delete (MBX-04).
                 $cleanHref = esc_url_raw(trim($value));
                 if ($cleanHref !== '') {
