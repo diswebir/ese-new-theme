@@ -1,4 +1,10 @@
 document.addEventListener('DOMContentLoaded', function () {
+    // FE-18: UI strings are gettext msgids; translations come from window.erfanSanatI18n (only entries that differ).
+    function esT(s) {
+        var m = window.erfanSanatI18n;
+        return m && typeof m[s] === 'string' && m[s] !== '' ? m[s] : s;
+    }
+
     const galleryContainer = document.getElementById('gallery');
     const thumbBtns = document.querySelectorAll('.es-proj-thumb-btn');
     let galleryUrls = [];
@@ -172,7 +178,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!galleryUrls.length) return;
         currentIndex = (index + galleryUrls.length) % galleryUrls.length;
         setGalleryImage(lightboxImg, galleryUrls[currentIndex], dir, getThumbAlt(currentIndex));
-        if (lightboxCounter) lightboxCounter.textContent = toFa(currentIndex + 1) + ' از ' + toFa(galleryUrls.length);
+        if (lightboxCounter) lightboxCounter.textContent = toFa(currentIndex + 1) + esT(' از ') + toFa(galleryUrls.length);
         updateMainImage(currentIndex, 0);
     }
 

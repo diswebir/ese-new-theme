@@ -14,9 +14,17 @@
   }
   var toPersianDigits = toFa;
 
+  // FE-18: UI strings are gettext msgids; translations come from window.erfanSanatI18n (only entries that differ).
+  function esT(s) {
+    var m = window.erfanSanatI18n;
+    return m && typeof m[s] === "string" && m[s] !== "" ? m[s] : s;
+  }
+
+  window.esT = esT;
+
   function formatToman(num) {
     var formatted = String(num).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-    return toFa(formatted) + " تومان";
+    return toFa(formatted) + esT(" تومان");
   }
 
   /* ───────────────────────────────────────────────
@@ -856,13 +864,13 @@
     }
     if (summaryEl) {
       summaryEl.textContent =
-        "صفحه " +
+        esT("صفحه ") +
         toFa(safePage) +
-        " از " +
+        esT(" از ") +
         toFa(totalPages) +
         " (" +
         toFa(totalMatches) +
-        " مورد)";
+        esT(" مورد)");
     }
 
     if (paginationRoot.getAttribute("data-pagination-bound") !== "true") {
@@ -1200,7 +1208,7 @@
           if (priceSliders[k] !== this) priceSliders[k].value = String(val);
         }
         for (var l = 0; l < priceLabels.length; l++) {
-          priceLabels[l].textContent = "تا " + formatToman(val);
+          priceLabels[l].textContent = esT("تا ") + formatToman(val);
         }
         renderProductsFilter();
       });
@@ -1530,7 +1538,7 @@
       }
 
       if (headingEl && !window.location.pathname.includes("/category/")) {
-        headingEl.textContent = activeCat === "همه" && !q ? "آخرین مقالات" : "نتایج جستجو";
+        headingEl.textContent = activeCat === "همه" && !q ? esT("آخرین مقالات") : esT("نتایج جستجو");
       }
       if (countEl) {
         countEl.textContent = toFa(matchingItems.length);
@@ -1665,7 +1673,7 @@
         }
         if (label) {
           var orig = label.textContent;
-          label.textContent = "لینک مقاله کپی شد ✓";
+          label.textContent = esT("لینک مقاله کپی شد ✓");
           setTimeout(function () {
             label.textContent = orig;
           }, 2200);
@@ -1680,7 +1688,7 @@
   function initMegaMenuAndSearch() {
     // 14a. Desktop Mega-Menu Triggers (Hover + Click + Escape + Outside Click)
     var headerEl = document.querySelector('[data-navbar-header="true"]');
-    var navEl = headerEl ? headerEl.querySelector('nav[aria-label="منوی اصلی"]') : null;
+    var navEl = headerEl ? headerEl.querySelector('nav[aria-label="' + esT("منوی اصلی") + '"]') : null;
     var triggerMode = navEl ? (navEl.getAttribute("data-mega-trigger-mode") || "hover_click") : "hover_click";
     var megaBackdrop = document.querySelector('[data-mega-backdrop-overlay="true"]');
     var desktopTriggers = document.querySelectorAll("[data-desktop-mega-trigger]");
@@ -1982,7 +1990,7 @@
 
     // 14d. Mobile Off-Canvas Hydration & Accordion Delegation + Archive Marquee/Filter Mirroring
     var mobileNavMirror = document.querySelector('[data-mobile-nav-mirror="true"]');
-    var desktopNavEl = document.querySelector('header nav[aria-label="منوی اصلی"]');
+    var desktopNavEl = document.querySelector('header nav[aria-label="' + esT("منوی اصلی") + '"]');
     var mobileAccContainer = document.querySelector("[data-mobile-accordion-mode]");
     var mobShowTabs = mobileAccContainer ? mobileAccContainer.getAttribute("data-mobile-show-tabs") !== "0" : true;
     var mobShowParentCta = mobileAccContainer ? mobileAccContainer.getAttribute("data-mobile-show-parent-cta") !== "0" : true;
@@ -2269,7 +2277,7 @@
                 var shAll = document.createElement("a");
                 shAll.href = grp.viewAllUrl;
                 shAll.className = "shrink-0 font-black text-emerald-700 hover:text-emerald-800";
-                shAll.textContent = "مشاهده همه ←";
+                shAll.textContent = esT("مشاهده همه ←");
                 subHead.appendChild(shTitle);
                 subHead.appendChild(shAll);
                 mPnl.appendChild(subHead);
@@ -2705,12 +2713,12 @@
             btn.classList.add("border-emerald-500", "bg-emerald-100", "text-emerald-900", "shadow-inner");
             btn.classList.remove("border-slate-200", "bg-slate-50/80", "text-slate-700");
             btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pointer-events-none h-4 w-4"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
-            btn.setAttribute("aria-label", "بستن کادر جستجو");
+            btn.setAttribute("aria-label", esT("بستن کادر جستجو"));
           } else {
             btn.classList.remove("border-emerald-500", "bg-emerald-100", "text-emerald-900", "shadow-inner");
             btn.classList.add("border-slate-200", "bg-slate-50/80", "text-slate-700");
             btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pointer-events-none h-4 w-4"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>';
-            btn.setAttribute("aria-label", "جستجو در محصولات و پروژه‌ها");
+            btn.setAttribute("aria-label", esT("جستجو در محصولات و پروژه‌ها"));
           }
         }
       }
@@ -2893,7 +2901,7 @@
 
       var catDiv = document.createElement("div");
       catDiv.className = "truncate text-[10.5px] font-semibold text-slate-500";
-      catDiv.textContent = item.category || "تجهیزات روشنایی";
+      catDiv.textContent = item.category || esT("تجهیزات روشنایی");
       textWrap.appendChild(catDiv);
 
       leftWrap.appendChild(textWrap);
@@ -2901,7 +2909,7 @@
 
       var priceSpan = document.createElement("span");
       priceSpan.className = "shrink-0 rounded-lg bg-emerald-50 px-2 py-0.5 text-[10.5px] font-black text-emerald-800 border border-emerald-200/60 max-w-[90px] sm:max-w-[120px] truncate text-center";
-      priceSpan.textContent = item.price || "استعلامی";
+      priceSpan.textContent = item.price || esT("استعلامی");
       a.appendChild(priceSpan);
 
       return a;
@@ -2938,7 +2946,7 @@
 
       var extraDiv = document.createElement("div");
       extraDiv.className = "truncate text-[10.5px] font-semibold text-slate-500";
-      extraDiv.textContent = prj.extra || (prj.city ? prj.city + " · پروژه نورپردازی" : "پروژه نورپردازی");
+      extraDiv.textContent = prj.extra || (prj.city ? prj.city + esT(" · پروژه نورپردازی") : esT("پروژه نورپردازی"));
       textWrap.appendChild(extraDiv);
 
       leftWrap.appendChild(textWrap);
@@ -3005,7 +3013,7 @@
 
       var extraDiv = document.createElement("div");
       extraDiv.className = "truncate text-[10.5px] font-semibold text-slate-500";
-      extraDiv.textContent = post.extra || post.category || "وبلاگ و مقالات تخصصی";
+      extraDiv.textContent = post.extra || post.category || esT("وبلاگ و مقالات تخصصی");
       textWrap.appendChild(extraDiv);
 
       leftWrap.appendChild(textWrap);
@@ -3056,28 +3064,28 @@
         if (noResultsEl) noResultsEl.classList.remove("hidden");
         if (productsContainer) {
           productsContainer.textContent = "";
-          productsContainer.appendChild(createEmptyNotice("محصول مرتبطی یافت نشد"));
+          productsContainer.appendChild(createEmptyNotice(esT("محصول مرتبطی یافت نشد")));
         }
         if (projectsContainer) {
           projectsContainer.textContent = "";
-          projectsContainer.appendChild(createEmptyNotice("پروژه مرتبطی یافت نشد"));
+          projectsContainer.appendChild(createEmptyNotice(esT("پروژه مرتبطی یافت نشد")));
         }
         if (postsSection) postsSection.classList.add("hidden");
         if (postsContainer) postsContainer.textContent = "";
-        if (searchHint) searchHint.textContent = 'نتیجه‌ای برای «' + term + '» پیدا نشد.';
+        if (searchHint) searchHint.textContent = esT('نتیجه‌ای برای «') + term + esT('» پیدا نشد.');
         return;
       }
 
       if (noResultsEl) noResultsEl.classList.add("hidden");
       if (searchHint) {
-        searchHint.textContent = 'یافت شد: ' + toFa(total) + ' مورد برای «' + term + '»';
+        searchHint.textContent = esT('یافت شد: ') + toFa(total) + esT(' مورد برای «') + term + '»';
       }
 
       // Render Products safely via DOM APIs
       if (productsContainer) {
         productsContainer.textContent = "";
         if (products.length === 0) {
-          productsContainer.appendChild(createEmptyNotice("محصول مرتبطی یافت نشد"));
+          productsContainer.appendChild(createEmptyNotice(esT("محصول مرتبطی یافت نشد")));
         } else {
           var prodFrag = document.createDocumentFragment();
           for (var p = 0; p < products.length; p++) {
@@ -3091,7 +3099,7 @@
       if (projectsContainer) {
         projectsContainer.textContent = "";
         if (projects.length === 0) {
-          projectsContainer.appendChild(createEmptyNotice("پروژه مرتبطی یافت نشد"));
+          projectsContainer.appendChild(createEmptyNotice(esT("پروژه مرتبطی یافت نشد")));
         } else {
           var projFrag = document.createDocumentFragment();
           for (var j = 0; j < projects.length; j++) {
@@ -3128,7 +3136,7 @@
       if (noResultsEl) noResultsEl.classList.add("hidden");
       if (searchHint) {
         searchHint.classList.remove("hidden");
-        searchHint.textContent = 'در حال جستجوی زنده برای «' + queryTerm + '»...';
+        searchHint.textContent = esT('در حال جستجوی زنده برای «') + queryTerm + '»...';
       }
 
       // Show instant shimmer skeleton placeholders
@@ -3182,7 +3190,7 @@
           searchProgressBar.classList.add("hidden");
           searchProgressBar.classList.remove("block");
         }
-        if (searchHint) searchHint.textContent = 'خطا در برقراری ارتباط با سرور.';
+        if (searchHint) searchHint.textContent = esT('خطا در برقراری ارتباط با سرور.');
       });
     }
 
@@ -3215,7 +3223,7 @@
               searchHint.classList.add("hidden");
             } else {
               searchHint.classList.remove("hidden");
-              searchHint.textContent = 'حداقل ۳ حرف بنویسید (در حال حاضر ' + toFa(rawQuery.length) + ' حرف)...';
+              searchHint.textContent = esT('حداقل ۳ حرف بنویسید (در حال حاضر ') + toFa(rawQuery.length) + esT(' حرف)...');
             }
           }
           if (noResultsEl) noResultsEl.classList.add("hidden");
@@ -3237,7 +3245,7 @@
 
         if (searchHint) {
           searchHint.classList.remove("hidden");
-          searchHint.textContent = 'در حال تایپ... (جستجو پس از ۵۰۰ میلی‌ثانیه توقف)';
+          searchHint.textContent = esT('در حال تایپ... (جستجو پس از ۵۰۰ میلی‌ثانیه توقف)');
         }
 
         // Debounce: Wait 500ms of user inactivity before triggering AJAX search
@@ -3379,7 +3387,7 @@
         })
         .catch(function (err) {
           console.error("Cart quantity update error:", err);
-          setCartModalError("خطا در به‌روزرسانی تعداد محصول. لطفاً دوباره تلاش کنید.");
+          setCartModalError(esT("خطا در به‌روزرسانی تعداد محصول. لطفاً دوباره تلاش کنید."));
         })
         .finally(function () {
           if (row) row.classList.remove("opacity-50", "pointer-events-none");
@@ -3411,13 +3419,13 @@
               applyCartFragments(data.data.fragments);
             }
             setCartModalError(
-              (data.data && data.data.message) || "خطا در حذف محصول از سبد خرید."
+              (data.data && data.data.message) || esT("خطا در حذف محصول از سبد خرید.")
             );
           }
         })
         .catch(function (err) {
           console.error("Cart item remove error:", err);
-          setCartModalError("خطا در حذف محصول از سبد خرید. لطفاً دوباره تلاش کنید.");
+          setCartModalError(esT("خطا در حذف محصول از سبد خرید. لطفاً دوباره تلاش کنید."));
         })
         .finally(function () {
           if (row) row.classList.remove("opacity-50", "pointer-events-none");
@@ -5097,7 +5105,7 @@
       if (!h1MuteBtn || !h1Video) return;
       var isMuted = Boolean(h1Video.muted);
       h1MuteBtn.setAttribute("aria-pressed", isMuted ? "true" : "false");
-      h1MuteBtn.setAttribute("aria-label", isMuted ? "وصل صدای ویدیو" : "قطع صدای ویدیو");
+      h1MuteBtn.setAttribute("aria-label", isMuted ? esT("وصل صدای ویدیو") : esT("قطع صدای ویدیو"));
       var unmutedIcon = h1MuteBtn.querySelector ? h1MuteBtn.querySelector('[data-home1-icon-unmuted="true"]') : null;
       var mutedIcon = h1MuteBtn.querySelector ? h1MuteBtn.querySelector('[data-home1-icon-muted="true"]') : null;
       if (unmutedIcon && unmutedIcon.classList) {
@@ -5402,7 +5410,7 @@
           h2HistTrack.setAttribute("data-active-theme", activeTheme);
         }
         if (h2CoreStep) {
-          h2CoreStep.textContent = "گام " + activeStepText + " از " + toFaNum(totalHistSteps);
+          h2CoreStep.textContent = esT("گام ") + activeStepText + esT(" از ") + toFaNum(totalHistSteps);
         }
         if (h2CoreYear) {
           h2CoreYear.textContent = activeYearText;
@@ -5413,16 +5421,16 @@
 
         if (h2HistStepLabel) {
           h2HistStepLabel.textContent =
-            "گام " + toFaNum(h2CurrentIdx + 1) + " از " + toFaNum(totalHistSteps) + " (سال " + activeYearText + ")";
+            esT("گام ") + toFaNum(h2CurrentIdx + 1) + esT(" از ") + toFaNum(totalHistSteps) + esT(" (سال ") + activeYearText + ")";
         }
 
         if (h2HistCue) {
           var isLastStep = h2CurrentIdx >= totalHistSteps - 1;
           h2HistCue.setAttribute("data-is-last", isLastStep ? "true" : "false");
           if (h2HistCueText) {
-            var defaultCue = h2HistCueText.getAttribute("data-default-cue") || "برای مشاهده سال بعدی اسکرول کنید";
+            var defaultCue = h2HistCueText.getAttribute("data-default-cue") || esT("برای مشاهده سال بعدی اسکرول کنید");
             h2HistCueText.textContent = isLastStep
-              ? "پایان مسیر افتخارات — برای ادامه صفحه اسکرول کنید"
+              ? esT("پایان مسیر افتخارات — برای ادامه صفحه اسکرول کنید")
               : defaultCue;
           }
         }
@@ -5792,13 +5800,13 @@
           var fromP = curIdx * 2 + 1;
           var toP = Math.min(total, (curIdx + perViewCols) * 2);
           if (matCounter) {
-            matCounter.textContent = faDigits(fromP) + "–" + faDigits(toP) + " از " + faDigits(total);
+            matCounter.textContent = faDigits(fromP) + "–" + faDigits(toP) + esT(" از ") + faDigits(total);
           }
         } else {
           var fromD = curIdx + 1;
           var toD = Math.min(total, curIdx + perViewCols);
           if (dockCounter) {
-            dockCounter.textContent = faDigits(fromD) + "–" + faDigits(toD) + " از " + faDigits(total);
+            dockCounter.textContent = faDigits(fromD) + "–" + faDigits(toD) + esT(" از ") + faDigits(total);
           }
           if (progFill) {
             var pct = total > 0 ? Math.round((toD / total) * 100) : 100;
@@ -6418,7 +6426,7 @@
       btn.addEventListener('click', function () {
         var url = btn.getAttribute('data-copy-url') || window.location.href;
         var label = btn.querySelector('[data-copy-label="true"]');
-        var copiedText = btn.getAttribute('data-copied-label') || 'کپی شد!';
+        var copiedText = btn.getAttribute('data-copied-label') || esT('کپی شد!');
         var origText = label ? label.textContent : '';
         var showFeedback = function () {
           if (!label) return;
@@ -6634,7 +6642,7 @@
     var feedbackEl = document.getElementById("ese-sr-feedback");
     var submitBtn = document.getElementById("ese-sr-submit-btn");
     var submitLabel = submitBtn ? submitBtn.querySelector(".ese-sr-submit-label") : null;
-    var defaultBtnText = submitLabel ? submitLabel.textContent : "ارسال گزارش";
+    var defaultBtnText = submitLabel ? submitLabel.textContent : esT("ارسال گزارش");
     var isSubmitting = false;
 
     var showFeedback = function (type, text) {
@@ -6697,7 +6705,7 @@
 
       var msg = messageEl ? messageEl.value.trim() : "";
       if (msg.length < 5) {
-        showFeedback("error", "لطفاً توضیح خطا یا پیشنهاد خود را حداقل در ۵ کاراکتر بنویسید.");
+        showFeedback("error", esT("لطفاً توضیح خطا یا پیشنهاد خود را حداقل در ۵ کاراکتر بنویسید."));
         if (messageEl) messageEl.focus();
         return;
       }
@@ -6708,7 +6716,7 @@
 
       isSubmitting = true;
       if (submitBtn) submitBtn.disabled = true;
-      if (submitLabel) submitLabel.textContent = "در حال ارسال...";
+      if (submitLabel) submitLabel.textContent = esT("در حال ارسال...");
 
       fetch(ajaxUrl, {
         method: "POST",
@@ -6720,19 +6728,19 @@
         })
         .then(function (data) {
           if (data && data.success) {
-            showFeedback("success", (data.data && data.data.message) || "گزارش شما با موفقیت ثبت شد.");
+            showFeedback("success", (data.data && data.data.message) || esT("گزارش شما با موفقیت ثبت شد."));
             if (subjectEl) subjectEl.value = "";
             if (messageEl) messageEl.value = "";
             setTimeout(function () {
               if (!modal.hidden) closeModal();
             }, 2200);
           } else {
-            var errMsg = (data && data.data && data.data.message) || "خطایی در ارسال گزارش رخ داد. لطفاً دوباره تلاش کنید.";
+            var errMsg = (data && data.data && data.data.message) || esT("خطایی در ارسال گزارش رخ داد. لطفاً دوباره تلاش کنید.");
             showFeedback("error", errMsg);
           }
         })
         .catch(function () {
-          showFeedback("error", "ارتباط با سرور برقرار نشد. لطفاً اتصال اینترنت خود را بررسی کنید.");
+          showFeedback("error", esT("ارتباط با سرور برقرار نشد. لطفاً اتصال اینترنت خود را بررسی کنید."));
         })
         .finally(function () {
           isSubmitting = false;

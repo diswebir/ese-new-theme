@@ -5,6 +5,12 @@
  */
 document.addEventListener('DOMContentLoaded', function() {
     'use strict';
+    // FE-18: UI strings are gettext msgids; translations come from window.erfanSanatI18n (only entries that differ).
+    function esT(s) {
+        var m = window.erfanSanatI18n;
+        return m && typeof m[s] === 'string' && m[s] !== '' ? m[s] : s;
+    }
+
 
     // =========================================================================
     // 1. PDP Tab Navigation
@@ -264,7 +270,7 @@ document.addEventListener('DOMContentLoaded', function() {
             animateGalleryImage(lightboxImg, productImgs[currentIndex], dir, animate);
         }
         if (lightboxCounter) {
-            lightboxCounter.textContent = toPersianDigits(currentIndex + 1) + ' از ' + toPersianDigits(productImgs.length);
+            lightboxCounter.textContent = toPersianDigits(currentIndex + 1) + esT(' از ') + toPersianDigits(productImgs.length);
         }
     }
 
@@ -516,7 +522,7 @@ document.addEventListener('DOMContentLoaded', function() {
         starBtns.forEach(btn => {
             btn.addEventListener('click', function() {
                 const val   = parseInt(this.dataset.starValue, 10) || 5;
-                const label = this.dataset.starLabel || (val + ' از ۵ ستاره');
+                const label = this.dataset.starLabel || (val + esT(' از ۵ ستاره'));
                 setStarRating(val, label);
             });
         });
@@ -527,7 +533,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (!(ratingVal >= 1 && ratingVal <= 5)) {
                     e.preventDefault();
                     if (ratingError) {
-                        ratingError.textContent = 'لطفاً پیش از ارسال دیدگاه، امتیاز ستاره‌ای خود را انتخاب کنید.';
+                        ratingError.textContent = esT('لطفاً پیش از ارسال دیدگاه، امتیاز ستاره‌ای خود را انتخاب کنید.');
                         ratingError.classList.remove('hidden');
                     }
                     if (ratingPicker) {
@@ -573,7 +579,7 @@ document.addEventListener('DOMContentLoaded', function() {
             btn.classList.add('is-copied');
             if (labelEl) {
                 labelEl.classList.remove('sku-code');
-                labelEl.textContent = 'کپی شد';
+                labelEl.textContent = esT('کپی شد');
             }
 
             if (resetTimer) clearTimeout(resetTimer);
@@ -662,7 +668,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (skuBtn && variation.sku) {
                 const nextSku = String(variation.sku);
                 skuBtn.dataset.copySku = nextSku;
-                skuBtn.setAttribute('aria-label', 'کپی کد محصول ' + nextSku);
+                skuBtn.setAttribute('aria-label', esT('کپی کد محصول ') + nextSku);
                 if (skuLabel && !skuBtn.classList.contains('is-copied')) {
                     skuLabel.classList.add('sku-code');
                     skuLabel.textContent = nextSku;
@@ -677,7 +683,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (statusPillEl) {
                 statusPillEl.classList.toggle('ese-pdp-status-pill--oos', isOos);
                 if (statusTextEl) {
-                    statusTextEl.textContent = isOos ? 'ناموجود' : 'آماده تحویل و خرید';
+                    statusTextEl.textContent = isOos ? esT('ناموجود') : esT('آماده تحویل و خرید');
                 }
             }
             setVarOosInquiryVisible(isOos);
@@ -844,19 +850,19 @@ document.addEventListener('DOMContentLoaded', function() {
 
             if (nameVal.length < 2) {
                 if (nameInput) nameInput.classList.add('is-invalid');
-                showError('لطفاً نام و نام خانوادگی خود را وارد کنید.');
+                showError(esT('لطفاً نام و نام خانوادگی خود را وارد کنید.'));
                 if (nameInput) nameInput.focus();
                 return false;
             }
             if (phoneDigits.length < 8 || phoneDigits.length > 15) {
                 if (phoneInput) phoneInput.classList.add('is-invalid');
-                showError('لطفاً یک شماره تماس یا موبایل معتبر وارد کنید.');
+                showError(esT('لطفاً یک شماره تماس یا موبایل معتبر وارد کنید.'));
                 if (phoneInput) phoneInput.focus();
                 return false;
             }
             if (cityVal.length < 2) {
                 if (cityInput) cityInput.classList.add('is-invalid');
-                showError('لطفاً استان و شهر پروژه را وارد کنید.');
+                showError(esT('لطفاً استان و شهر پروژه را وارد کنید.'));
                 if (cityInput) cityInput.focus();
                 return false;
             }
@@ -898,13 +904,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
             if (typeof erfanSanatData === 'undefined' || !erfanSanatData.ajaxUrl) {
-                showError('تنظیمات ارتباط با سرور یافت نشد. لطفاً صفحه را تازه‌سازی کنید.');
+                showError(esT('تنظیمات ارتباط با سرور یافت نشد. لطفاً صفحه را تازه‌سازی کنید.'));
                 return;
             }
 
             clearError();
             if (submitBtn) submitBtn.disabled = true;
-            if (submitTextEl) submitTextEl.textContent = 'در حال ارسال...';
+            if (submitTextEl) submitTextEl.textContent = esT('در حال ارسال...');
 
             const formData = new FormData(inquiryForm);
             formData.append('action', 'es_submit_inquiry');
@@ -936,7 +942,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     if (successMsgEl) {
                         successMsgEl.textContent = (data.data && data.data.message)
                             ? data.data.message
-                            : 'درخواست استعلام شما با موفقیت ثبت شد.';
+                            : esT('درخواست استعلام شما با موفقیت ثبت شد.');
                     }
                     if (trackingCodeEl) {
                         trackingCodeEl.textContent = (data.data && data.data.tracking_code)
@@ -946,16 +952,16 @@ document.addEventListener('DOMContentLoaded', function() {
                 } else {
                     const errMsg = (data && data.data && data.data.message)
                         ? data.data.message
-                        : 'خطا در ارسال اطلاعات. لطفاً دوباره تلاش کنید.';
+                        : esT('خطا در ارسال اطلاعات. لطفاً دوباره تلاش کنید.');
                     showError(errMsg);
                 }
             })
             .catch(() => {
-                showError('ارتباط با سرور برقرار نشد. لطفاً اتصال اینترنت خود را بررسی کنید.');
+                showError(esT('ارتباط با سرور برقرار نشد. لطفاً اتصال اینترنت خود را بررسی کنید.'));
             })
             .finally(() => {
                 if (submitBtn) submitBtn.disabled = false;
-                if (submitTextEl) submitTextEl.textContent = 'ثبت و ارسال نهایی استعلام';
+                if (submitTextEl) submitTextEl.textContent = esT('ثبت و ارسال نهایی استعلام');
             });
         });
 

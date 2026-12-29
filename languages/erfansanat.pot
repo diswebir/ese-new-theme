@@ -9,10 +9,26 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-29 07:40+0000\n"
+"POT-Creation-Date: 2026-12-29 07:43+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: Erfan Sanat POT Generator (scripts/make-pot.php)\n"
 "X-Domain: erfansanat\n"
+
+#: inc/Core/ScriptStrings.php:62
+msgid " (سال "
+msgstr ""
+
+#: inc/Core/ScriptStrings.php:42
+msgid " · پروژه نورپردازی"
+msgstr ""
+
+#: inc/Core/ScriptStrings.php:30
+msgid " از "
+msgstr ""
+
+#: inc/Core/ScriptStrings.php:72
+msgid " از ۵ ستاره"
+msgstr ""
 
 #: inc/Admin/FieldRenderer.php:425
 msgid " انتخاب از گالری رسانه"
@@ -20,6 +36,38 @@ msgstr ""
 
 #: inc/Admin/FieldRenderer.php:457
 msgid " انتخاب ویدیو از رسانه"
+msgstr ""
+
+#: inc/Core/ScriptStrings.php:28
+msgid " تومان"
+msgstr ""
+
+#: inc/Core/ScriptStrings.php:54
+msgid " حرف)..."
+msgstr ""
+
+#: inc/Core/ScriptStrings.php:88
+msgid " مورد"
+msgstr ""
+
+#: inc/Core/ScriptStrings.php:50
+msgid " مورد برای «"
+msgstr ""
+
+#: inc/Core/ScriptStrings.php:31
+msgid " مورد)"
+msgstr ""
+
+#: inc/Core/ScriptStrings.php:93
+msgid " میلیارد تومان"
+msgstr ""
+
+#: inc/Core/ScriptStrings.php:94
+msgid " میلیون تومان"
+msgstr ""
+
+#: inc/Core/ScriptStrings.php:89
+msgid " نتیجه مرتبط یافت شد"
 msgstr ""
 
 #: single-projects.php:86
@@ -298,6 +346,10 @@ msgstr ""
 msgid "· انقضا:"
 msgstr ""
 
+#: inc/Core/ScriptStrings.php:48
+msgid "» پیدا نشد."
+msgstr ""
+
 #: archive-projects.php:670
 msgid "» یافت نشد"
 msgstr ""
@@ -320,6 +372,10 @@ msgstr ""
 
 #: woocommerce/myaccount/dashboard.php:308
 msgid "آخرین سفارش‌های خرید آنلاین"
+msgstr ""
+
+#: inc/Core/ScriptStrings.php:33
+msgid "آخرین مقالات"
 msgstr ""
 
 #: home.php:241
@@ -502,7 +558,7 @@ msgstr ""
 msgid "آشنا با مونتاژ بردهای الکترونیکی، آزمون‌های تست عایق IP68 و استانداردسازی صنعتی."
 msgstr ""
 
-#: template-parts/product/summary.php:65
+#: inc/Core/ScriptStrings.php:77 template-parts/product/summary.php:65
 msgid "آماده تحویل و خرید"
 msgstr ""
 
@@ -710,6 +766,10 @@ msgstr ""
 msgid "ارتباط این محصول با پروژه‌های اجراشده و دسته‌بندی کاربرد آن."
 msgstr ""
 
+#: inc/Core/ScriptStrings.php:71
+msgid "ارتباط با سرور برقرار نشد. لطفاً اتصال اینترنت خود را بررسی کنید."
+msgstr ""
+
 #: template-parts/faq/section-accordions.php:69
 msgid "ارتباط با کارشناسان"
 msgstr ""
@@ -798,7 +858,7 @@ msgstr ""
 msgid "ارسال کالا به واحد خدمات کارخانه"
 msgstr ""
 
-#: template-parts/global/site-report-widget.php:163
+#: inc/Core/ScriptStrings.php:66 template-parts/global/site-report-widget.php:163
 msgid "ارسال گزارش"
 msgstr ""
 
@@ -982,7 +1042,7 @@ msgstr ""
 msgid "استعلام پروژه و پیش‌فاکتور رسمی"
 msgstr ""
 
-#: inc/Ajax/SearchHandler.php:157 inc/Ajax/SearchHandler.php:161 inc/WooCommerce/ShopManager.php:203 woocommerce/archive-product.php:734 woocommerce/archive-product.php:788
+#: inc/Ajax/SearchHandler.php:157 inc/Ajax/SearchHandler.php:161 inc/Core/ScriptStrings.php:41 inc/WooCommerce/ShopManager.php:203 woocommerce/archive-product.php:734 woocommerce/archive-product.php:788
 msgid "استعلامی"
 msgstr ""
 
@@ -1963,7 +2023,7 @@ msgstr ""
 msgid "باز کردن منوی موبایل"
 msgstr ""
 
-#: template-parts/faq/section-accordions.php:89
+#: inc/Core/ScriptStrings.php:86 template-parts/faq/section-accordions.php:89
 msgid "باز کردن همه"
 msgstr ""
 
@@ -2281,6 +2341,10 @@ msgstr ""
 
 #: page-templates/page-warranty.php:118
 msgid "برای صرفه‌جویی در زمان پیمانکاران و شهرداری‌ها، روند بررسی و تعویض قطعات در کوتاه‌ترین زمان انجام می‌شود."
+msgstr ""
+
+#: inc/Core/ScriptStrings.php:63
+msgid "برای مشاهده سال بعدی اسکرول کنید"
 msgstr ""
 
 #: inc/Admin/ProductMetaboxes.php:506
@@ -2643,8 +2707,16 @@ msgstr ""
 msgid "بستن مودال سبد خرید"
 msgstr ""
 
+#: inc/Core/ScriptStrings.php:85
+msgid "بستن همه"
+msgstr ""
+
 #: template-parts/product/inquiry-modal.php:251
 msgid "بستن و ادامه بررسی محصول"
+msgstr ""
+
+#: inc/Core/ScriptStrings.php:99
+msgid "بستن و نمایش کمتر"
 msgstr ""
 
 #: template-parts/global/site-report-widget.php:78 template-parts/licenses/section-grid.php:505
@@ -2661,6 +2733,10 @@ msgstr ""
 
 #: template-parts/header/auth-modal.php:39
 msgid "بستن پنجره ورود"
+msgstr ""
+
+#: inc/Core/ScriptStrings.php:38
+msgid "بستن کادر جستجو"
 msgstr ""
 
 #: inc/Core/ThemeUpdater.php:616
@@ -2827,6 +2903,10 @@ msgstr ""
 msgid "تأییدیه مقاومت کامل پوینت لایت‌های پیکسلی و ریسه‌های سوزنی و بلوطی عرفان صنعت در برابر غوطه‌وری در آب، نفوذ ریزگردها و شوک حرارتی."
 msgstr ""
 
+#: inc/Core/ScriptStrings.php:32
+msgid "تا "
+msgstr ""
+
 #: inc/Core/ThemeUpdater.php:992
 msgid "تابع download_url وردپرس در دسترس نیست."
 msgstr ""
@@ -2943,7 +3023,7 @@ msgstr ""
 msgid "تجربه نصب، کیفیت روشنایی و عملکرد این محصول در پروژه خود را بنویسید تا پیمانکاران و خریداران دیگر از دیدگاه شما بهره‌مند شوند."
 msgstr ""
 
-#: inc/Ajax/SearchHandler.php:262
+#: inc/Ajax/SearchHandler.php:262 inc/Core/ScriptStrings.php:40
 msgid "تجهیزات روشنایی"
 msgstr ""
 
@@ -3641,6 +3721,10 @@ msgstr ""
 
 #: inc/Admin/OptionsSchema.php:1253
 msgid "تنظیمات ابعاد پیش‌فرض پنل‌های مگامنو، انیمیشن باز شدن، پس‌زمینه محو و نمایش آیکون‌ها و توضیحات."
+msgstr ""
+
+#: inc/Core/ScriptStrings.php:81
+msgid "تنظیمات ارتباط با سرور یافت نشد. لطفاً صفحه را تازه‌سازی کنید."
 msgstr ""
 
 #: inc/Admin/OptionsSchema.php:585
@@ -4447,7 +4531,7 @@ msgstr ""
 msgid "ثبت نظر و امتیاز شما"
 msgstr ""
 
-#: template-parts/product/inquiry-modal.php:232
+#: inc/Core/ScriptStrings.php:84 template-parts/product/inquiry-modal.php:232
 msgid "ثبت و ارسال نهایی استعلام"
 msgstr ""
 
@@ -4619,7 +4703,7 @@ msgstr ""
 msgid "جستجو در شهر و استان..."
 msgstr ""
 
-#: template-parts/header/site-header.php:449 template-parts/header/site-header.php:459 template-parts/header/site-header.php:471 template-parts/header/site-header.php:480
+#: inc/Core/ScriptStrings.php:39 template-parts/header/site-header.php:449 template-parts/header/site-header.php:459 template-parts/header/site-header.php:471 template-parts/header/site-header.php:480
 msgid "جستجو در محصولات و پروژه‌ها"
 msgstr ""
 
@@ -4773,6 +4857,10 @@ msgstr ""
 
 #: page-templates/page-recruitment.php:32
 msgid "حداقل ۲ سال سابقه مرتبط"
+msgstr ""
+
+#: inc/Core/ScriptStrings.php:53
+msgid "حداقل ۳ حرف بنویسید (در حال حاضر "
 msgstr ""
 
 #: inc/Admin/ThemeOptions.php:3409
@@ -5023,6 +5111,14 @@ msgstr ""
 msgid "خطا در اتصال به GitHub: %s"
 msgstr ""
 
+#: inc/Core/ScriptStrings.php:83
+msgid "خطا در ارسال اطلاعات. لطفاً دوباره تلاش کنید."
+msgstr ""
+
+#: inc/Core/ScriptStrings.php:97
+msgid "خطا در ارسال فرم. لطفاً مجدداً تلاش کنید."
+msgstr ""
+
 #: inc/Admin/ThemeOptions.php:2340
 msgid "خطا در اصلاح آیتم."
 msgstr ""
@@ -5033,6 +5129,14 @@ msgstr ""
 
 #: inc/Admin/ElementorDiagnosticsFixer.php:164
 msgid "خطا در بازگردانی محتوای برگه."
+msgstr ""
+
+#: inc/Core/ScriptStrings.php:52
+msgid "خطا در برقراری ارتباط با سرور."
+msgstr ""
+
+#: inc/Core/ScriptStrings.php:56
+msgid "خطا در به‌روزرسانی تعداد محصول. لطفاً دوباره تلاش کنید."
 msgstr ""
 
 #: inc/Forms/FormHandler.php:491
@@ -5051,6 +5155,14 @@ msgstr ""
 msgid "خطا در حذف فونت."
 msgstr ""
 
+#: inc/Core/ScriptStrings.php:57
+msgid "خطا در حذف محصول از سبد خرید."
+msgstr ""
+
+#: inc/Core/ScriptStrings.php:58
+msgid "خطا در حذف محصول از سبد خرید. لطفاً دوباره تلاش کنید."
+msgstr ""
+
 #: inc/Forms/FormHandler.php:426
 msgid "خطا در دریافت فایل رزومه."
 msgstr ""
@@ -5063,8 +5175,16 @@ msgstr ""
 msgid "خطا در ساخت برگه."
 msgstr ""
 
+#: inc/Core/ScriptStrings.php:98
+msgid "خطای ارتباط با سرور. لطفاً اتصال اینترنت خود را بررسی نمایید."
+msgstr ""
+
 #: inc/Admin/ThemeOptions.php:1954
 msgid "خطای نامشخص"
+msgstr ""
+
+#: inc/Core/ScriptStrings.php:70
+msgid "خطایی در ارسال گزارش رخ داد. لطفاً دوباره تلاش کنید."
 msgstr ""
 
 #: inc/PostTypes/SiteReports.php:300
@@ -5211,12 +5331,28 @@ msgstr ""
 msgid "در بخش بالای صفحه محصول نمایش داده می‌شود؛ اگر خالی باشد از زیرعنوان یا خلاصه محصول استفاده می‌شود."
 msgstr ""
 
+#: inc/Core/ScriptStrings.php:95
+msgid "در حال ارسال اطلاعات، لطفاً شکیبا باشید..."
+msgstr ""
+
+#: inc/Core/ScriptStrings.php:68
+msgid "در حال ارسال..."
+msgstr ""
+
 #: woocommerce/myaccount/dashboard.php:428
 msgid "در حال بررسی ("
 msgstr ""
 
 #: inc/Admin/SubmissionsManager.php:43
 msgid "در حال بررسی و پیگیری"
+msgstr ""
+
+#: inc/Core/ScriptStrings.php:55
+msgid "در حال تایپ... (جستجو پس از ۵۰۰ میلی‌ثانیه توقف)"
+msgstr ""
+
+#: inc/Core/ScriptStrings.php:51
+msgid "در حال جستجوی زنده برای «"
 msgstr ""
 
 #: woocommerce/myaccount/downloads.php:107
@@ -5503,12 +5639,20 @@ msgstr ""
 msgid "درخشش محصولات عرفان صنعت در سراسر ایران، گواهی بر تعهد بی‌چون و چرای ما به کیفیت، نوآوری و زیبایی است. از کلان‌شهرهای پویا تا شهرهای کوچک و صمیمی، نور عرفان صنعت نمادی از پیشرفت، توسعه پایدار و تعهد به آینده‌ای روشن‌تر است. اعتماد شما بزرگ‌ترین سرمایه ماست و تمامی محصولات ما با ۲۴ ماه گارانتی و ۵ سال خدمات پس از فروش ارائه می‌شوند."
 msgstr ""
 
+#: inc/Core/ScriptStrings.php:82
+msgid "درخواست استعلام شما با موفقیت ثبت شد."
+msgstr ""
+
 #: inc/Forms/FormHandler.php:651
 msgid "درخواست استعلام شما با موفقیت ثبت شد. کارشناسان فروش در اسرع وقت با شما تماس می‌گیرند."
 msgstr ""
 
 #: page-templates/contact.php:453
 msgid "درخواست شما با موفقیت ثبت شد!"
+msgstr ""
+
+#: inc/Core/ScriptStrings.php:96
+msgid "درخواست شما با موفقیت ثبت شد."
 msgstr ""
 
 #: inc/Forms/FormHandler.php:365
@@ -7157,6 +7301,10 @@ msgstr ""
 msgid "صفحات:"
 msgstr ""
 
+#: inc/Core/ScriptStrings.php:29
+msgid "صفحه "
+msgstr ""
+
 #: home.php:308
 msgid "صفحه <span class=\"font-black text-emerald-800\">%1$s</span> از <span class=\"font-black text-slate-900\">%2$s</span>"
 msgstr ""
@@ -8573,6 +8721,10 @@ msgstr ""
 msgid "قطره آب (ضدآب IP68)"
 msgstr ""
 
+#: inc/Core/ScriptStrings.php:60
+msgid "قطع صدای ویدیو"
+msgstr ""
+
 #: template-parts/home/section-hero.php:333
 msgid "قطع یا وصل صدای ویدیو"
 msgstr ""
@@ -8633,11 +8785,15 @@ msgstr ""
 msgid "لطفاً استان و شهر پروژه را وارد فرمایید."
 msgstr ""
 
+#: inc/Core/ScriptStrings.php:80
+msgid "لطفاً استان و شهر پروژه را وارد کنید."
+msgstr ""
+
 #: inc/Forms/FormHandler.php:328
 msgid "لطفاً تمام فیلدهای الزامی (نام، شماره تماس و شرح درخواست) را تکمیل فرمایید."
 msgstr ""
 
-#: inc/PostTypes/SiteReports.php:254
+#: inc/Core/ScriptStrings.php:67 inc/PostTypes/SiteReports.php:254
 msgid "لطفاً توضیح خطا یا پیشنهاد خود را حداقل در ۵ کاراکتر بنویسید."
 msgstr ""
 
@@ -8661,8 +8817,20 @@ msgstr ""
 msgid "لطفاً نام و شماره تماس خود را وارد فرمایید."
 msgstr ""
 
+#: inc/Core/ScriptStrings.php:78
+msgid "لطفاً نام و نام خانوادگی خود را وارد کنید."
+msgstr ""
+
+#: inc/Core/ScriptStrings.php:73
+msgid "لطفاً پیش از ارسال دیدگاه، امتیاز ستاره‌ای خود را انتخاب کنید."
+msgstr ""
+
 #: inc/Admin/ThemeOptions.php:2460
 msgid "لطفاً یک توکن معتبر گیت‌هاب وارد کنید."
+msgstr ""
+
+#: inc/Core/ScriptStrings.php:79
+msgid "لطفاً یک شماره تماس یا موبایل معتبر وارد کنید."
 msgstr ""
 
 #: inc/Admin/OptionsSchema.php:3846
@@ -8829,6 +8997,10 @@ msgstr ""
 msgid "لینک مستقیم فایل PDF کاتالوگ. در صورت خالی ماندن، لینک کاتالوگ صفحه اصلی استفاده می‌شود."
 msgstr ""
 
+#: inc/Core/ScriptStrings.php:35
+msgid "لینک مقاله کپی شد ✓"
+msgstr ""
+
 #: inc/Admin/OptionsSchema.php:1177
 msgid "لینک مقصد (اسلاگ برگه یا URL)"
 msgstr ""
@@ -8855,6 +9027,10 @@ msgstr ""
 
 #: inc/Admin/OptionsSchema.php:4524
 msgid "لینک کانال تلگرام"
+msgstr ""
+
+#: inc/Core/ScriptStrings.php:91
+msgid "لینک کپی شد!"
 msgstr ""
 
 #: template-parts/footer/site-footer.php:157
@@ -9433,6 +9609,10 @@ msgstr ""
 msgid "محصول متنوع"
 msgstr ""
 
+#: inc/Core/ScriptStrings.php:45
+msgid "محصول مرتبطی یافت نشد"
+msgstr ""
+
 #: woocommerce/archive-product.php:756
 msgid "محصول منطبق"
 msgstr ""
@@ -9555,6 +9735,10 @@ msgstr ""
 
 #: inc/Admin/OptionsSchema.php:934
 msgid "مخفی‌سازی خودکار سبد خرید در صورت خالی بودن"
+msgstr ""
+
+#: inc/Core/ScriptStrings.php:103
+msgid "مخفی‌سازی کلمه عبور"
 msgstr ""
 
 #: page-templates/page-warranty.php:128
@@ -9821,7 +10005,7 @@ msgstr ""
 msgid "مشاهده بیشتر"
 msgstr ""
 
-#: archive-projects.php:791 woocommerce/archive-product.php:1094
+#: archive-projects.php:791 inc/Core/ScriptStrings.php:100 woocommerce/archive-product.php:1094
 msgid "مشاهده بیشتر و مطالعه راهنما"
 msgstr ""
 
@@ -9937,7 +10121,7 @@ msgstr ""
 msgid "مشاهده همه پروژه‌ها"
 msgstr ""
 
-#: woocommerce/myaccount/dashboard.php:309
+#: inc/Core/ScriptStrings.php:37 woocommerce/myaccount/dashboard.php:309
 msgid "مشاهده همه ←"
 msgstr ""
 
@@ -10277,7 +10461,7 @@ msgstr ""
 msgid "منوی اسکرول لندینگ‌ها (کلید سنتی)"
 msgstr ""
 
-#: template-parts/header/site-header.php:344
+#: inc/Core/ScriptStrings.php:36 template-parts/header/site-header.php:344
 msgid "منوی اصلی"
 msgstr ""
 
@@ -10557,7 +10741,7 @@ msgstr ""
 msgid "نام:"
 msgstr ""
 
-#: template-parts/cards/card-product.php:162 template-parts/cards/card-product.php:170 template-parts/cards/card-product.php:384 template-parts/product/summary.php:67
+#: inc/Core/ScriptStrings.php:76 template-parts/cards/card-product.php:162 template-parts/cards/card-product.php:170 template-parts/cards/card-product.php:384 template-parts/product/summary.php:67
 msgid "ناموجود"
 msgstr ""
 
@@ -10573,7 +10757,7 @@ msgstr ""
 msgid "ناوبری، منوی اصلی و مگامنو (Navigation & Mega)"
 msgstr ""
 
-#: search.php:29
+#: inc/Core/ScriptStrings.php:34 search.php:29
 msgid "نتایج جستجو"
 msgstr ""
 
@@ -10597,8 +10781,16 @@ msgstr ""
 msgid "نتیجه و توضیحات واحد مهندسی فروش"
 msgstr ""
 
+#: inc/Core/ScriptStrings.php:47
+msgid "نتیجه‌ای برای «"
+msgstr ""
+
 #: template-parts/faq/section-accordions.php:22
 msgid "نتیجه‌ای برای جستجوی شما یافت نشد"
+msgstr ""
+
+#: inc/Core/ScriptStrings.php:90
+msgid "نتیجه‌ای یافت نشد"
 msgstr ""
 
 #: inc/Admin/OptionsSchema.php:1224
@@ -11197,7 +11389,7 @@ msgstr ""
 msgid "نمایش هاله‌های نوری شناور (Ambient Glow Blobs)"
 msgstr ""
 
-#: woocommerce/archive-product.php:867
+#: inc/Core/ScriptStrings.php:101 woocommerce/archive-product.php:867
 msgid "نمایش همه دسته‌بندی‌ها ("
 msgstr ""
 
@@ -11225,12 +11417,16 @@ msgstr ""
 msgid "نمایش کد محصول (SKU) روی کارت"
 msgstr ""
 
-#: woocommerce/myaccount/form-edit-account.php:103 woocommerce/myaccount/form-edit-account.php:123 woocommerce/myaccount/form-edit-account.php:142 woocommerce/myaccount/form-login.php:221 woocommerce/myaccount/form-login.php:366 woocommerce/myaccount/form-reset-password.php:120
+#: inc/Core/ScriptStrings.php:104 woocommerce/myaccount/form-edit-account.php:103 woocommerce/myaccount/form-edit-account.php:123 woocommerce/myaccount/form-edit-account.php:142 woocommerce/myaccount/form-login.php:221 woocommerce/myaccount/form-login.php:366 woocommerce/myaccount/form-reset-password.php:120
 msgid "نمایش کلمه عبور"
 msgstr ""
 
 #: inc/Admin/ProductMetaboxes.php:159 inc/Admin/ProductMetaboxes.php:844
 msgid "نمایش کلیدهای متا"
+msgstr ""
+
+#: inc/Core/ScriptStrings.php:102
+msgid "نمایش کمتر"
 msgstr ""
 
 #: inc/Admin/OptionsSchema.php:2656
@@ -11570,7 +11766,7 @@ msgstr ""
 msgid "همه شهرها"
 msgstr ""
 
-#: woocommerce/archive-product.php:797
+#: inc/Core/ScriptStrings.php:92 woocommerce/archive-product.php:797
 msgid "همه قیمت‌ها"
 msgstr ""
 
@@ -11618,7 +11814,7 @@ msgstr ""
 msgid "همه پرسش‌ها"
 msgstr ""
 
-#: template-parts/faq/section-accordions.php:80
+#: inc/Core/ScriptStrings.php:87 template-parts/faq/section-accordions.php:80
 msgid "همه پرسش‌ها و پاسخ‌ها"
 msgstr ""
 
@@ -11798,6 +11994,10 @@ msgstr ""
 msgid "وبلاگ و مقالات"
 msgstr ""
 
+#: inc/Core/ScriptStrings.php:44
+msgid "وبلاگ و مقالات تخصصی"
+msgstr ""
+
 #: inc/Admin/ThemeOptions.php:2035
 msgid "وجود ندارد"
 msgstr ""
@@ -11856,6 +12056,10 @@ msgstr ""
 
 #: inc/Admin/OptionsSchema.php:567
 msgid "وسط‌چین (Center)"
+msgstr ""
+
+#: inc/Core/ScriptStrings.php:59
+msgid "وصل صدای ویدیو"
 msgstr ""
 
 #: inc/Admin/ThemeOptions.php:3809
@@ -12234,6 +12438,10 @@ msgstr ""
 msgid "پایان"
 msgstr ""
 
+#: inc/Core/ScriptStrings.php:64
+msgid "پایان مسیر افتخارات — برای ادامه صفحه اسکرول کنید"
+msgstr ""
+
 #: single-projects.php:595
 msgid "پایداری کامل سازه فلزی در برابر وزش باد شدید و تنش‌های ارتعاشی"
 msgstr ""
@@ -12371,6 +12579,10 @@ msgstr ""
 msgid "پروژه قبلی"
 msgstr ""
 
+#: inc/Core/ScriptStrings.php:46
+msgid "پروژه مرتبطی یافت نشد"
+msgstr ""
+
 #: single-projects.php:759
 msgid "پروژه مشابهی در ذهن دارید؟"
 msgstr ""
@@ -12379,7 +12591,7 @@ msgstr ""
 msgid "پروژه موجود"
 msgstr ""
 
-#: inc/Ajax/SearchHandler.php:298
+#: inc/Ajax/SearchHandler.php:298 inc/Core/ScriptStrings.php:43
 msgid "پروژه نورپردازی"
 msgstr ""
 
@@ -13376,11 +13588,11 @@ msgstr ""
 msgid "کپشن روی تصویر بزرگ"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:157
+#: inc/Admin/ProductMetaboxes.php:157 inc/Core/ScriptStrings.php:74
 msgid "کپی شد"
 msgstr ""
 
-#: single.php:250
+#: inc/Core/ScriptStrings.php:65 single.php:250
 msgid "کپی شد!"
 msgstr ""
 
@@ -13394,6 +13606,10 @@ msgstr ""
 
 #: single.php:250
 msgid "کپی لینک مقاله"
+msgstr ""
+
+#: inc/Core/ScriptStrings.php:75
+msgid "کپی کد محصول "
 msgstr ""
 
 #: template-parts/product/summary.php:85
@@ -13450,6 +13666,10 @@ msgstr ""
 
 #: template-parts/home/section-timeline.php:284 template-parts/home/section-timeline.php:285
 msgid "گام"
+msgstr ""
+
+#: inc/Core/ScriptStrings.php:61
+msgid "گام "
 msgstr ""
 
 #: page-templates/page-warranty.php:471
@@ -13522,6 +13742,10 @@ msgstr ""
 
 #: inc/PostTypes/SiteReports.php:326
 msgid "گزارش شما با موفقیت ثبت شد و برای تیم فنی ارسال گردید. از کمک شما برای بهبود سایت سپاسگزاریم!"
+msgstr ""
+
+#: inc/Core/ScriptStrings.php:69
+msgid "گزارش شما با موفقیت ثبت شد."
 msgstr ""
 
 #: inc/PostTypes/SiteReports.php:220
@@ -13622,6 +13846,10 @@ msgstr ""
 
 #: woocommerce/myaccount/view-order.php:191
 msgid "یادداشت‌ها و تاریخچه پیگیری سفارش"
+msgstr ""
+
+#: inc/Core/ScriptStrings.php:49
+msgid "یافت شد: "
 msgstr ""
 
 #: inc/SEO/MetaManager.php:101

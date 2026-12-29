@@ -296,6 +296,36 @@ foreach (['فیلترهای هوشمند', 'پروژه موجود', 'منوی م
 $potCheck = (string) shell_exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($root . '/scripts/make-pot.php') . ' --check 2>&1');
 fe_check(str_starts_with($potCheck, '0 string(s) missing'), 'scripts/make-pot.php --check: .pot is complete', trim(strtok($potCheck, "\n") ?: ''));
 
+// -----------------------------------------------------------------------------
+fe_goal('FE-18', 'Persian UI strings in front-end JS go through esT(), backed by window.erfanSanatI18n (wp_localize_script on the main bundle, translated entries only) with the Persian literal as fallback; every esT() string is a gettext msgid in ScriptStrings.');
+$jsFiles = ['main', 'single-product', 'faq-page', 'live-filters', 'archive-ui', 'account-auth', 'single-project'];
+$esTStrings = [];
+foreach ($jsFiles as $jf) {
+    $js = fe_src("assets/js/{$jf}.js");
+    $js = (string) preg_replace(['#/\*.*?\*/#s', '#(?<![:"\'\\\\])//[^\n]*#'], '', $js);
+    // Collect and strip complete esT("…") calls first so a wrapped literal nested inside a concatenated selector string is not re-read as raw.
+    $js = (string) preg_replace_callback('/esT\(\s*(["\'])((?:(?!\1)[^\\\\\n])*)\1\s*\)/u', static function (array $c) use (&$esTStrings): string { $esTStrings[$c[2]] = true; return 'esT()'; }, $js);
+    preg_match_all('/(esT\(\s*)?(["\'])((?:(?!\2)[^\\\\\n])*?[\x{0600}-\x{06FF}](?:(?!\2)[^\\\\\n])*?)\2/u', $js, $mm, PREG_SET_ORDER);
+    $raw = [];
+    foreach ($mm as $m) {
+        $text = $m[3];
+        if ($m[1] !== '') { $esTStrings[$text] = true; continue; }
+        if (mb_strlen($text) <= 1 || preg_match('/^[۰-۹٠-٩]+$/u', $text) || $text === 'همه') { continue; } // digits/normalisation/logic sentinel
+        $raw[] = $text;
+    }
+    fe_check($raw === [], "{$jf}.js: no raw Persian UI literal", count($raw) . ': ' . implode(' | ', array_slice($raw, 0, 4)));
+    fe_check(str_contains(fe_src("assets/js/{$jf}.min.js"), 'erfanSanatI18n'), "{$jf}.min.js rebuilt with the i18n helper");
+}
+$ssClass = '\\ErfanSanat\\Theme\\Core\\ScriptStrings';
+fe_check(class_exists($ssClass), 'ScriptStrings class exists');
+if (class_exists($ssClass)) {
+    $map = $ssClass::map();
+    $missing = array_diff(array_keys($esTStrings), array_keys($map));
+    fe_check($esTStrings !== [] && $missing === [], 'every esT() string is listed in ScriptStrings::map()', implode(' | ', array_slice($missing, 0, 4)));
+    fe_check($ssClass::forBrowser() === [], 'untranslated (Persian) site prints an empty object — no payload');
+}
+fe_check(str_contains(fe_src('inc/Core/AssetManager.php'), "wp_localize_script('erfansanat-main', 'erfanSanatI18n', \\ErfanSanat\\Theme\\Core\\ScriptStrings::forBrowser())"), 'AssetManager localizes erfanSanatI18n on the main bundle');
+
 //@@NEXT@@
 
 echo "\nResult: {$passed} passed, {$failed} failed\n";
