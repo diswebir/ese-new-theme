@@ -409,7 +409,7 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                             <div>
                                 <h2 class="text-[14.5px] font-black text-slate-900">فیلترهای هوشمند</h2>
                                 <p class="text-[11.5px] font-semibold text-slate-500">
-                                    <span data-project-count="true"><?php echo (int) $totalProjectsCount; ?></span> پروژه موجود
+                                    <span data-project-count="true"><?php echo esc_html(es_fa_num((int) $totalProjectsCount)); ?></span> پروژه موجود
                                 </p>
                             </div>
                         </div>
@@ -461,7 +461,7 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                                 <div class="ese-filter-scrollbar ese-filter-inline-list space-y-1" data-es-mirror-source="proj-types">
                                     <a href="<?php echo esc_url(get_post_type_archive_link('projects')); ?>" class="ese-filter-item flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold transition-colors <?php echo (!$isTypeTax && !$isCityTax) ? 'bg-emerald-50 text-emerald-800 font-extrabold border border-emerald-200' : 'text-slate-700 hover:bg-white hover:text-emerald-700 border border-transparent'; ?>" data-label="<?php echo esc_attr(mb_strtolower(__('همه موضوعات پروژه‌ها', 'erfansanat'))); ?>">
                                         <span class="truncate">همه موضوعات پروژه‌ها</span>
-                                        <span class="ese-filter-item__count shrink-0 mr-1.5"><?php echo (int) (wp_count_posts('projects')->publish ?? 0); ?></span>
+                                        <span class="ese-filter-item__count shrink-0 mr-1.5"><?php echo esc_html(es_fa_num((int) (wp_count_posts('projects')->publish ?? 0))); ?></span>
                                     </a>
                                     <?php foreach ($projectTypes as $pType) :
                                         $pTypeLink = get_term_link($pType);
@@ -596,7 +596,7 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                 <!-- Mobile Filter Trigger Bar (Visible only on mobile/tablet) -->
                 <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs lg:hidden">
                     <span class="text-xs font-semibold text-slate-500">
-                        نمایش <strong class="font-black text-slate-900" data-project-count="true"><?php echo (int) $totalProjectsCount; ?></strong> پروژه
+                        نمایش <strong class="font-black text-slate-900" data-project-count="true"><?php echo esc_html(es_fa_num((int) $totalProjectsCount)); ?></strong> پروژه
                     </span>
                     <button type="button" data-archive-drawer-open="true" class="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-3.5 py-2 text-[12px] font-extrabold text-white shadow-xs transition-colors hover:bg-emerald-800 cursor-pointer">
                         <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
@@ -715,7 +715,7 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                                         </span>
                                         <span class="leading-tight"><?php echo esc_html($pType->name); ?></span>
                                         <span class="rounded-md border border-slate-200/70 bg-white px-2 py-0.5 text-[10px] font-black text-slate-500 transition-colors group-hover:border-emerald-400 group-hover:text-emerald-700">
-                                            <?php echo (int) $pType->count; ?> پروژه
+                                            <?php echo esc_html(es_fa_num((int) $pType->count)); ?> پروژه
                                         </span>
                                     </a>
                                 <?php endforeach; ?>
@@ -741,7 +741,7 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                                        class="group inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700 transition-all hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-600" aria-hidden="true"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                                         <?php echo esc_html($topC->name); ?>
-                                        <span class="rounded-md border border-slate-200/70 bg-white px-1.5 py-0.5 text-[10px] font-black text-slate-500 transition-colors group-hover:border-emerald-400 group-hover:text-emerald-700"><?php echo (int) $topC->count; ?></span>
+                                        <span class="rounded-md border border-slate-200/70 bg-white px-1.5 py-0.5 text-[10px] font-black text-slate-500 transition-colors group-hover:border-emerald-400 group-hover:text-emerald-700"><?php echo esc_html(es_fa_num((int) $topC->count)); ?></span>
                                     </a>
                                 <?php endforeach; ?>
                             </div>
@@ -802,7 +802,7 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                 <svg class="h-4 w-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
                 <span>فیلتر و دسته‌بندی پروژه‌ها</span>
                 <span class="rounded-full bg-emerald-600 px-2.5 py-0.5 text-[11px] font-extrabold text-white">
-                    <span data-project-count="true"><?php echo (int) $totalProjectsCount; ?></span>
+                    <span data-project-count="true"><?php echo esc_html(es_fa_num((int) $totalProjectsCount)); ?></span>
                 </span>
             </button>
         </div>
@@ -873,7 +873,7 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                                 <div class="ese-filter-scrollbar ese-filter-inline-list ese-filter-inline-list--mobile space-y-1" data-es-mirror-target="proj-types">
                                     <a href="<?php echo esc_url(get_post_type_archive_link('projects')); ?>" class="ese-filter-item flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold <?php echo (!$isTypeTax && !$isCityTax) ? 'bg-emerald-50 text-emerald-800 font-extrabold border border-emerald-200' : 'text-slate-700 hover:bg-white border border-transparent'; ?>">
                                         <span>همه موضوعات</span>
-                                        <span class="ese-filter-item__count shrink-0 mr-1.5"><?php echo (int) (wp_count_posts('projects')->publish ?? 0); ?></span>
+                                        <span class="ese-filter-item__count shrink-0 mr-1.5"><?php echo esc_html(es_fa_num((int) (wp_count_posts('projects')->publish ?? 0))); ?></span>
                                     </a>
                                 </div>
                                 <div class="ese-filter-empty" data-es-filter-empty="true">دسته‌بندی با این عبارت یافت نشد.</div>
@@ -927,7 +927,7 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                 <!-- Drawer Footer -->
                 <div class="border-t border-slate-100 p-4 bg-slate-50/70 flex items-center gap-3">
                     <button type="button" data-archive-drawer-close="true" class="flex-1 rounded-xl bg-emerald-700 py-3 text-center text-xs font-extrabold text-white shadow-md shadow-emerald-700/20 hover:bg-emerald-800 transition-colors cursor-pointer">
-                        مشاهده پروژه‌ها (<span data-project-count="true"><?php echo (int) $totalProjectsCount; ?></span>)
+                        مشاهده پروژه‌ها (<span data-project-count="true"><?php echo esc_html(es_fa_num((int) $totalProjectsCount)); ?></span>)
                     </button>
                     <a href="<?php echo esc_url(get_post_type_archive_link('projects')); ?>" class="rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-xs font-bold text-slate-600 hover:bg-rose-50 hover:text-rose-700 transition-colors cursor-pointer">
                         بازنشانی فیلترها

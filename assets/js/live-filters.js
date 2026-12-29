@@ -10,6 +10,11 @@
     const ajaxUrl = window.es_ajax_object ? window.es_ajax_object.ajax_url : '/wp-admin/admin-ajax.php';
     const nonce   = window.es_ajax_object ? window.es_ajax_object.nonce : '';
 
+    const FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+    function toFa(val) {
+        return String(val).replace(/\d/g, d => FA_DIGITS[Number(d)]);
+    }
+
     function parseJsonResponse(res) {
         const ct = res.headers && typeof res.headers.get === 'function'
             ? (res.headers.get('content-type') || '')
@@ -164,7 +169,7 @@
                 emptyState.classList.add('hidden');
             }
             countBadges.forEach(badge => {
-                badge.textContent = initialCountValue;
+                badge.textContent = toFa(initialCountValue);
             });
             if (window.history && window.history.replaceState) {
                 const cleanUrl = new URL(window.location.href);
@@ -233,7 +238,7 @@
 
                 const totalCount = parseInt(data.data.count || 0, 10);
                 countBadges.forEach(badge => {
-                    badge.textContent = String(totalCount);
+                    badge.textContent = toFa(totalCount);
                 });
 
                 if (gridContainer) {

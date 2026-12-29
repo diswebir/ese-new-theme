@@ -753,7 +753,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                             <div>
                                 <h2 class="text-[14.5px] font-black text-slate-900">فیلترهای هوشمند فروشگاه</h2>
                                 <p class="text-[11.5px] font-semibold text-slate-500">
-                                    <span data-product-count="true"><?php echo (int) $productCount; ?></span> محصول منطبق
+                                    <span data-product-count="true"><?php echo esc_html(es_fa_num((int) $productCount)); ?></span> محصول منطبق
                                 </p>
                             </div>
                         </div>
@@ -839,7 +839,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                                         <span class="h-2 w-2 shrink-0 rounded-full <?php echo (!$isTaxCategory) ? 'bg-emerald-600' : 'bg-emerald-500/70'; ?>"></span>
                                         <span>همه محصولات</span>
                                     </span>
-                                    <span class="rounded-md px-2 py-0.5 text-[11px] font-extrabold <?php echo (!$isTaxCategory) ? 'bg-emerald-200/70 text-emerald-900' : 'bg-slate-100 text-slate-500'; ?>"><?php echo (int) (wp_count_posts('product')->publish ?? 0); ?></span>
+                                    <span class="rounded-md px-2 py-0.5 text-[11px] font-extrabold <?php echo (!$isTaxCategory) ? 'bg-emerald-200/70 text-emerald-900' : 'bg-slate-100 text-slate-500'; ?>"><?php echo esc_html(es_fa_num((int) (wp_count_posts('product')->publish ?? 0))); ?></span>
                                 </a>
                                 <?php
                                 $catIdx = 0;
@@ -906,7 +906,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                             <?php echo $isTaxCategory ? ('محصولات دسته ' . esc_html($pageTitle)) : 'همه محصولات تولیدی عرفان صنعت'; ?>
                         </span>
                         <span class="rounded-lg bg-emerald-50 px-2.5 py-1 text-[11.5px] font-extrabold text-emerald-800">
-                            <span data-product-count="true"><?php echo (int) $productCount; ?></span> محصول
+                            <span data-product-count="true"><?php echo esc_html(es_fa_num((int) $productCount)); ?></span> محصول
                         </span>
                     </div>
 
@@ -1305,7 +1305,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                 <svg class="h-4 w-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
                 <span>فیلتر و دسته‌بندی محصولات</span>
                 <span class="rounded-full bg-emerald-600 px-2.5 py-0.5 text-[11px] font-extrabold text-white">
-                    <span data-product-count="true"><?php echo (int) $productCount; ?></span>
+                    <span data-product-count="true"><?php echo esc_html(es_fa_num((int) $productCount)); ?></span>
                 </span>
             </button>
         </div>
@@ -1342,7 +1342,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                 <!-- Drawer Footer -->
                 <div class="border-t border-slate-100 p-4 bg-slate-50/70 flex items-center gap-3">
                     <button type="button" data-archive-drawer-close="true" class="flex-1 rounded-xl bg-emerald-700 py-3 text-center text-xs font-extrabold text-white shadow-md shadow-emerald-700/20 hover:bg-emerald-800 transition-colors cursor-pointer">
-                        مشاهده کالاها (<span data-product-count="true"><?php echo (int) $productCount; ?></span>)
+                        مشاهده کالاها (<span data-product-count="true"><?php echo esc_html(es_fa_num((int) $productCount)); ?></span>)
                     </button>
                     <button type="button" data-product-clear-filters="true" class="rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-xs font-bold text-slate-600 hover:bg-rose-50 hover:text-rose-700 transition-colors cursor-pointer">
                         بازنشانی فیلترها

@@ -119,6 +119,28 @@ $cm = fe_src('comments.php');
 fe_check((bool) preg_match('/role="img" aria-label="<\?php echo sprintf\(esc_attr__\(\'میانگین امتیاز %1\$s از ۵ بر اساس %2\$s رأی\', \'erfansanat\'\)/u', $cm), 'comments.php average: role=img + translatable label with ordered placeholders');
 fe_check(!str_contains($rv, "'میانگین امتیاز ' . "), 'no concatenated rating sentence');
 
+// -----------------------------------------------------------------------------
+fe_goal('FE-6', 'Counts are always shown in Persian digits: server-printed counts go through es_fa_num(), and live-filters.js converts the count it writes, so digits never flip ۱۲ ↔ 12.');
+fe_check(function_exists('es_fa_num') && es_fa_num(120) === '۱۲۰', 'es_fa_num() exists and converts');
+$visibleIntCounts = [
+    'archive-projects.php' => ['$totalProjectsCount', "wp_count_posts('projects')", '$pType->count', '$topC->count'],
+    'woocommerce/archive-product.php' => ['$productCount; ?></span>', "wp_count_posts('product')"],
+    'single-projects.php' => ['$currentViews'],
+];
+foreach ($visibleIntCounts as $file => $needles) {
+    $src = fe_src($file);
+    foreach ($needles as $n) {
+        $raw = preg_quote($n, '/');
+        $bad = preg_match_all('/<\?php echo \(int\) \(?' . $raw . '/', $src);
+        fe_check($bad === 0, "{$file}: {$n} not echoed as Latin (int)", "{$bad} left");
+    }
+}
+fe_check(!str_contains(fe_src('single-projects.php'), 'aria-label="تصویر <?php echo ($idx + 1); ?>"'), 'single-projects.php thumbnail label uses Persian digits');
+$lf = fe_src('assets/js/live-filters.js');
+fe_check(fe_js_fn($lf, 'toFa') !== '' && str_contains($lf, 'badge.textContent = toFa(totalCount)') && str_contains($lf, 'badge.textContent = toFa(initialCountValue)'), 'live-filters.js writes counts through toFa()');
+fe_check(!str_contains($lf, 'badge.textContent = String(totalCount)'), 'no raw String(totalCount) count');
+fe_check(str_contains(fe_src('assets/js/live-filters.min.js'), '۰'), 'live-filters.min.js rebuilt');
+
 //@@NEXT@@
 
 echo "\nResult: {$passed} passed, {$failed} failed\n";

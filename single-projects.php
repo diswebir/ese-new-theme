@@ -279,7 +279,7 @@ while (have_posts()) :
 
                         <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1 font-mono text-[11.5px] font-bold text-slate-500 shadow-2xs">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3 text-slate-400"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                            <span><?php echo (int) $currentViews; ?> بازدید</span>
+                            <span><?php echo esc_html(es_fa_num((int) $currentViews)); ?> بازدید</span>
                         </span>
                     </div>
 
@@ -435,7 +435,7 @@ while (have_posts()) :
                     <?php if ($hasMultipleImages) : ?>
                         <div class="mt-4 grid grid-cols-4 gap-3 sm:grid-cols-5 lg:grid-cols-6">
                             <?php foreach ($galleryItems as $idx => $gItem) : ?>
-                                <button type="button" aria-pressed="<?php echo ($idx === 0) ? 'true' : 'false'; ?>" class="relative h-16 sm:h-20 overflow-hidden rounded-xl border-2 transition-all duration-300 cursor-pointer es-proj-thumb-btn <?php echo ($idx === 0) ? 'border-emerald-500 ring-1 ring-emerald-400/50 shadow-[0_4px_16px_-4px_rgba(5,150,105,.45)]' : 'border-transparent opacity-65 hover:opacity-100'; ?>" data-img-url="<?php echo esc_url($gItem['url']); ?>" data-index="<?php echo (int) $idx; ?>" aria-label="تصویر <?php echo ($idx + 1); ?>">
+                                <button type="button" aria-pressed="<?php echo ($idx === 0) ? 'true' : 'false'; ?>" class="relative h-16 sm:h-20 overflow-hidden rounded-xl border-2 transition-all duration-300 cursor-pointer es-proj-thumb-btn <?php echo ($idx === 0) ? 'border-emerald-500 ring-1 ring-emerald-400/50 shadow-[0_4px_16px_-4px_rgba(5,150,105,.45)]' : 'border-transparent opacity-65 hover:opacity-100'; ?>" data-img-url="<?php echo esc_url($gItem['url']); ?>" data-index="<?php echo (int) $idx; ?>" aria-label="تصویر <?php echo esc_attr(es_fa_num($idx + 1)); ?>">
                                     <?php
                                     echo es_render_image(
                                         (int) $gItem['id'],
