@@ -255,10 +255,10 @@ class AdminPage {
             <p id="ringText"><?php esc_html_e('از همه خانه‌های English و العربية چند تا لینک سالم دارند.', 'erfansanat'); ?></p>
         </div>
     </div>
-    <div class="es-lm-langbars" id="langBars"></div>
+    <div class="es-lm-langbars" id="langBars"><?php self::langBarsSkeleton(); ?></div>
     <div class="es-lm-cov-side">
         <div class="kv"><span class="ic bad"><svg aria-hidden="true"><use href="#i-warn"/></svg></span><span class="tx"><b class="tnum" id="kBad">—</b><?php esc_html_e('لینک خراب یا ریدایرکت', 'erfansanat'); ?></span><button class="es-lm-linkbtn danger" type="button" id="showBad"><?php esc_html_e('نمایش', 'erfansanat'); ?></button></div>
-        <div class="kv"><span class="ic sug"><svg aria-hidden="true"><use href="#i-spark"/></svg></span><span class="tx"><b class="tnum" id="kSug">—</b><?php esc_html_e('پیشنهاد از سایت‌مپ en و ar در این صفحه', 'erfansanat'); ?></span><button class="es-lm-linkbtn" type="button" id="acceptHigh" hidden></button></div>
+        <div class="kv"><span class="ic sug"><svg aria-hidden="true"><use href="#i-spark"/></svg></span><span class="tx"><b class="tnum" id="kSug">—</b><?php esc_html_e('پیشنهاد از سایت‌مپ en و ar در این صفحه', 'erfansanat'); ?></span><button class="es-lm-linkbtn" type="button" id="acceptHigh" hidden><?php echo esc_html(sprintf(/* translators: %s: number of suggestions */ __('پذیرش %s مورد بالای ۹۰٪', 'erfansanat'), number_format_i18n(0))); ?></button></div>
         <div class="kv"><span class="ic time"><svg aria-hidden="true"><use href="#i-clock"/></svg></span><span class="tx"><b class="tnum" id="kTime">—</b><span id="kTimeSub"><?php esc_html_e('آخرین بررسی لینک‌ها', 'erfansanat'); ?></span></span></div>
     </div>
 </section>
@@ -298,7 +298,7 @@ class AdminPage {
                 <th class="c-ar" scope="col" data-sort="ar" aria-sort="none"><button class="sortb" type="button"><span class="lh" id="hAr"><span class="nm" lang="ar"><?php echo esc_html__('العربية', 'erfansanat'); ?></span></span><svg aria-hidden="true"><use href="#i-sort"/></svg></button></th>
                 <th class="c-st" scope="col" data-sort="status" aria-sort="none"><button class="sortb" type="button"><?php esc_html_e('وضعیت', 'erfansanat'); ?> <svg aria-hidden="true"><use href="#i-sort"/></svg></button></th>
             </tr></thead>
-            <tbody id="rows" aria-busy="true"></tbody>
+            <tbody id="rows" aria-busy="true"><?php echo str_repeat('<tr class="row-skel"><td class="c-chk"><span class="skel" style="width:16px;height:16px"></span></td><td><span class="skel w" style="width:70%"></span></td><td class="c-type"><span class="skel w"></span></td><td><span class="skel w"></span></td><td><span class="skel w"></span></td><td class="c-st"><span class="skel w"></span></td></tr>', 6); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static skeleton markup (B-18) ?></tbody>
         </table>
         <div id="loadError" hidden class="es-lm-empty es-lm-loaderr" role="alert">
             <div class="ei"><svg aria-hidden="true"><use href="#i-warn"/></svg></div>
@@ -353,6 +353,32 @@ p:123,https://example.com/product/x/,https://example.com/en/product/x/,</pre></d
 <div class="es-lm-tip" id="tip" role="tooltip" hidden></div>
 </div>
         <?php
+    }
+
+    /**
+     * Placeholder rows with the final rows' height, so the coverage panel does not jump
+     * when the first list response fills it (B-18). Replaced by admin-lang-map.js.
+     */
+    private static function langBarsSkeleton(): void {
+        $natives = ['en' => 'English', 'ar' => __('العربية', 'erfansanat')];
+        $names   = ['en' => __('انگلیسی', 'erfansanat'), 'ar' => __('عربی', 'erfansanat')];
+        foreach (Settings::LANGS as $lang) {
+            $code = Settings::flag($lang);
+            echo '<div class="lb-row" aria-hidden="true">';
+            if ($code === 'none') {
+                echo '<span class="flag flag--code" style="--s:24px">' . esc_html(strtoupper($lang)) . '</span>';
+            } else {
+                echo '<span class="flag" style="--s:24px"><svg viewBox="0 0 60 40" preserveAspectRatio="xMidYMid slice"><use href="#f-' . esc_attr($code) . '"/></svg></span>';
+            }
+            echo '<span class="nm"><span lang="' . esc_attr($lang) . '">' . esc_html($natives[$lang]) . '</span><small>' . esc_html($names[$lang]) . '</small></span>';
+            echo '<span class="cnt tnum"><span class="skel" style="width:64px;height:14px"></span></span>';
+            echo '<div class="lb-bar"></div></div>';
+        }
+        echo '<div class="lb-legend" aria-hidden="true">';
+        foreach (['var(--accent)' => __('سالم', 'erfansanat'), '#94a3b8' => __('بررسی‌نشده', 'erfansanat'), 'var(--danger)' => __('خراب', 'erfansanat'), '#eef2f6;box-shadow:inset 0 0 0 1px #cbd5e1' => __('خالی', 'erfansanat')] as $bg => $label) {
+            echo '<span><i style="background:' . esc_attr($bg) . '"></i>' . esc_html($label) . '</span>';
+        }
+        echo '</div>';
     }
 
     /**

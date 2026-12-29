@@ -428,3 +428,6 @@
 .es-lm .fb-badge{font-size:11.5px;font-weight:600;color:var(--muted);background:#eef2f6;border-radius:99px;padding:2px 8px}
 .es-lm .fmt[hidden]{display:none}
 .es-lm .toast kbd{font:600 11px/1 ui-monospace,Menlo,Consolas,monospace;color:#94a3b8;background:none;padding:0}
+/* «accept ≥ 90 %» keeps its line while hidden, so the coverage panel does not grow when suggestions arrive (B-18) */
+.es-lm #acceptHigh[hidden]{display:inline-block!important;visibility:hidden}
+.es-lm .es-lm-seg{min-block-size:36px;box-sizing:border-box}
