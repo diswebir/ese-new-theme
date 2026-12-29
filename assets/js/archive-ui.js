@@ -374,12 +374,37 @@ document.addEventListener('DOMContentLoaded', function () {
         drawer.setAttribute('data-drawer-ready', 'true');
 
         var isDrawerClosing = false;
+        var drawerOpener = null; // #42: focus goes back here on close
 
-        function openDrawer() {
+        // #42: keyboard-reachable controls inside the open drawer (for the focus trap).
+        function drawerFocusables() {
+            return Array.prototype.filter.call(
+                drawer.querySelectorAll('a[href], button, input, select, textarea, [tabindex]'),
+                function (el) {
+                    return !el.disabled && el.type !== 'hidden' && el.getAttribute('tabindex') !== '-1' && el.getClientRects().length > 0;
+                }
+            );
+        }
+
+        // #42: aria-expanded / aria-hidden follow the drawer however it was opened or closed.
+        function syncDrawerAria() {
+            var isOpen = !drawer.classList.contains('hidden');
+            drawer.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+            openBtns.forEach(function (btn) { btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false'); });
+        }
+        syncDrawerAria();
+        if (typeof MutationObserver !== 'undefined') {
+            new MutationObserver(syncDrawerAria).observe(drawer, { attributes: true, attributeFilter: ['class'] });
+        }
+
+        function openDrawer(e) {
             isDrawerClosing = false;
+            drawerOpener = (e && e.currentTarget) || document.activeElement || null;
             drawer.classList.remove('hidden');
             drawer.classList.add('flex');
             document.body.style.overflow = 'hidden';
+            var first = drawerFocusables()[0];
+            if (first) first.focus();
 
             requestAnimationFrame(function () {
                 if (backdrop) {
@@ -406,6 +431,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 panel.classList.add('translate-y-full', 'sm:translate-y-6', 'sm:scale-95');
             }
             document.body.style.overflow = '';
+            if (drawerOpener && drawerOpener.focus) drawerOpener.focus();
+            drawerOpener = null;
 
             setTimeout(function () {
                 if (isDrawerClosing) {
@@ -424,7 +451,32 @@ document.addEventListener('DOMContentLoaded', function () {
             if (e.key === 'Escape' && !drawer.classList.contains('hidden')) {
                 closeDrawer();
             }
+            // #42: keep Tab / Shift+Tab inside the open drawer.
+            if (e.key === 'Tab' && !drawer.classList.contains('hidden') && !isDrawerClosing) {
+                var items = drawerFocusables();
+                if (!items.length) return;
+                var first = items[0];
+                var last = items[items.length - 1];
+                var active = document.activeElement;
+                if (e.shiftKey && (active === first || !drawer.contains(active))) {
+                    e.preventDefault();
+                    last.focus();
+                } else if (!e.shiftKey && (active === last || !drawer.contains(active))) {
+                    e.preventDefault();
+                    first.focus();
+                }
+            }
         });
+
+        // #42: growing the window to desktop width closes the mobile drawer.
+        var drawerDesktopMq = window.matchMedia ? window.matchMedia('(min-width: 1024px)') : null;
+        if (drawerDesktopMq) {
+            var onDrawerDesktop = function (ev) {
+                if (ev.matches && !drawer.classList.contains('hidden')) closeDrawer();
+            };
+            if (drawerDesktopMq.addEventListener) drawerDesktopMq.addEventListener('change', onDrawerDesktop);
+            else if (drawerDesktopMq.addListener) drawerDesktopMq.addListener(onDrawerDesktop);
+        }
     }
 
     // 5. Sidebar Extra Categories Toggle
@@ -494,9 +546,19 @@ document.addEventListener('DOMContentLoaded', function () {
             if (opener) moveIn();
         }, true);
 
+        // #42: also move in when the drawer is opened by code, not only by a click.
         new MutationObserver(function () {
             if (drawer.classList.contains('hidden')) moveBack();
+            else moveIn();
         }).observe(drawer, { attributes: true, attributeFilter: ['class'] });
+
+        // #42: at desktop width the sidebar <aside> gets its panel back at once.
+        var desktopMq = window.matchMedia ? window.matchMedia('(min-width: 1024px)') : null;
+        if (desktopMq) {
+            var onDesktop = function (ev) { if (ev.matches) moveBack(); };
+            if (desktopMq.addEventListener) desktopMq.addEventListener('change', onDesktop);
+            else if (desktopMq.addListener) desktopMq.addListener(onDesktop);
+        }
     }
 
     if (document.readyState === 'loading') {
