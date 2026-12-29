@@ -988,6 +988,41 @@ def t_b2_16(b):
     c.close()
 
 
+
+BIDI_JS = """([sel, needle]) => { const out = [];
+  for (const b of document.querySelectorAll(sel + ' bdi[dir=ltr]')) {
+    if (!b.textContent.includes(needle)) continue;
+    const segs = [...b.querySelectorAll('.nobr')].map(s => s.getClientRects().length);
+    out.push({text: b.textContent, rects: b.getClientRects().length, segs});
+  }
+  return out; }"""
+
+
+@case('B2-9')
+def t_b2_9(b):
+    for w, tag in ((1440, 'd'), (420, 'm')):
+        c, p = fresh(b, w)
+        p.click(ROW5 + ' td.c-en [data-act=edit]')
+        p.keyboard.type('http://other.example/en/x/')
+        p.wait_for_timeout(200)
+        r = p.evaluate(BIDI_JS, ['#edMsg', 'ese-new-theme.test'])
+        check(r and r[0]['rects'] == 1 and r[0]['text'] == 'ese-new-theme.test', f'B2-9 [{tag}] the editor\'s host error isolates the host as one LTR run on one line', r)
+        shot(p, f'admin-edit-invalid-{tag}.png', clip={'x': 0, 'y': 300, 'width': w, 'height': 360})
+        p.keyboard.press('Escape')
+        imp_open(p)
+        r = p.evaluate(BIDI_JS, ['#impDiff .why', 'ese-new-theme.test'])
+        check(r and r[0]['rects'] == 1, f'B2-9 [{tag}] the import «نامعتبر» reason keeps the host on one LTR line', r)
+        shot(p, f'admin-import2-{tag}.png')
+        c.close()
+    c, p = fresh(b)
+    p.hover('#rows tr:nth-child(4) td.c-ar .chip')
+    p.wait_for_timeout(300)
+    r = p.evaluate(BIDI_JS, ['#tip', 'theme.test/en/store'])
+    check(r and r[0]['text'].startswith('http://ese-new-theme.test/en/store') and all(x == 1 for x in r[0]['segs']), 'B2-9 the redirect tooltip isolates the target URL (LTR, never broken inside a segment such as «ese-new-»)', r)
+    shot(p, 'admin-tip-redirect-d.png', clip={'x': 0, 'y': 200, 'width': 1440, 'height': 300})
+    c.close()
+
+
 @case('B-22')
 def t_b22(b):
     c, p = fresh(b)
