@@ -162,6 +162,12 @@
     transition: opacity .15s, visibility .15s;
 }
 
+/* the last (inline-end most) flag opens its hint toward the inline-start side, so it stays on screen */
+.es-lsw__item:last-child .es-lsw__hint {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+}
+
 .es-lsw__item.is-fallback:focus-visible .es-lsw__hint {
     opacity: 1;
     visibility: visible;
@@ -200,6 +206,58 @@
 
 .es-lsw--sm .es-lsw__item[aria-current="page"] .es-lsw__name {
     margin-inline-start: 6px;
+}
+
+/*
+ * Desktop slot (B-17): the pill and an invisible sizer share one grid cell. The sizer is as
+ * wide as the pill with its current name AND the longest inactive name open, so a flag that
+ * widens on hover / focus grows into reserved space and nothing else in the header moves.
+ * 144px = pill padding 6 + gaps 4 + current item chrome 50 (4 + flag 26 + 8 + 12)
+ *       + two collapsed items 68 (2 × 34) + the open item's extra chrome 16 (8 + 8).
+ */
+.es-lsw-slot {
+    display: inline-grid;
+    flex: none;
+    align-items: center;
+}
+
+.es-lsw-slot > .es-lsw,
+.es-lsw-slot__sizer {
+    grid-area: 1 / 1;
+}
+
+/* grow away from the neighbouring actions */
+.es-lsw-slot--at-end > .es-lsw {
+    justify-self: start;
+}
+
+.es-lsw-slot--at-start > .es-lsw {
+    justify-self: end;
+}
+
+.es-lsw-slot__sizer {
+    display: inline-flex;
+    visibility: hidden;
+    padding-inline-start: 144px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.es-lsw-slot__cur,
+.es-lsw-slot__max > span {
+    max-inline-size: 90px;
+    overflow: hidden;
+}
+
+.es-lsw-slot__max {
+    display: inline-grid;
+}
+
+.es-lsw-slot__max > span {
+    grid-area: 1 / 1;
 }
 
 /* drawer variant (B-3): top of the mobile menu, full width, every name shown (touch) */

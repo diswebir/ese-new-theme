@@ -20,8 +20,13 @@ if (count($esLswItems) === 0) {
     return;
 }
 $esLswClass = 'es-lsw es-lsw--' . $esLswVariant . ($esLswVariant === 'mobile' ? ' es-lsw--sm' : '');
+$esLswAnchor = isset($args['anchor']) && $args['anchor'] === 'start' ? 'start' : 'end';
 if ($esLswVariant === 'drawer') :
     ?><div class="es-lsw-drawer"><?php
+elseif ($esLswVariant === 'desktop') :
+    // B-17: a slot as wide as the pill with its widest inactive name open, so a flag can widen
+    // on hover / focus without moving anything else in the header row.
+    ?><div class="es-lsw-slot es-lsw-slot--at-<?php echo esc_attr($esLswAnchor); ?>"><?php
 endif;
 ?>
 <nav class="<?php echo esc_attr($esLswClass); ?>" aria-label="<?php esc_attr_e('زبان سایت', 'erfansanat'); ?>" data-es-lsw="<?php echo esc_attr($esLswVariant); ?>">
@@ -61,6 +66,21 @@ endif;
     ?></a><?php
 endforeach; ?>
 </nav><?php
-if ($esLswVariant === 'drawer') :
+if ($esLswVariant === 'desktop') :
+    ?><span class="es-lsw-slot__sizer" aria-hidden="true"><?php
+    foreach ($esLswItems as $esLswItem) :
+        if (!empty($esLswItem['current'])) :
+            ?><span class="es-lsw-slot__cur" dir="<?php echo esc_attr((string) ($esLswItem['dir'] ?? 'rtl')); ?>"><?php echo esc_html((string) ($esLswItem['name'] ?? '')); ?></span><?php
+        endif;
+    endforeach;
+    ?><span class="es-lsw-slot__max"><?php
+    foreach ($esLswItems as $esLswItem) :
+        if (empty($esLswItem['current'])) :
+            ?><span dir="<?php echo esc_attr((string) ($esLswItem['dir'] ?? 'rtl')); ?>"><?php echo esc_html((string) ($esLswItem['name'] ?? '')); ?></span><?php
+        endif;
+    endforeach;
+    ?></span></span><?php
+endif;
+if ($esLswVariant === 'drawer' || $esLswVariant === 'desktop') :
     ?></div><?php
 endif;

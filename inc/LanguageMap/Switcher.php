@@ -33,7 +33,7 @@ final class Switcher {
         if ($position !== $want) {
             return;
         }
-        self::render('desktop');
+        self::render('desktop', $position);
     }
 
     public static function renderMobile(): void {
@@ -95,9 +95,10 @@ final class Switcher {
         return $items;
     }
 
-    private static function render(string $variant): void {
+    private static function render(string $variant, string $anchor = 'end'): void {
         get_template_part('template-parts/header/lang-switcher', null, [
             'variant' => $variant,
+            'anchor'  => $anchor === 'start' ? 'start' : 'end',
             'items'   => self::items(),
         ]);
     }
