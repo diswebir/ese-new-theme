@@ -227,6 +227,65 @@ def t_b6(b):
     c.close()
 
 
+# ------------------------------------------------------------------ B-7 / B-20
+@case('B-7')
+def t_b7(b):
+    importlib.reload(fake)
+    c = b.new_context(viewport={'width': 1440, 'height': 900})
+    p = c.new_page()
+    fake.install(p)
+    fake.STATE['fail'] = 'net'
+    p.goto(ADMIN)
+    p.wait_for_timeout(1000)
+    err_vis = p.locator('#loadError').count() and p.is_visible('#loadError')
+    check(bool(err_vis) and not p.is_visible('#emptyState'), 'B-7 a failed list load shows an error state, not «no rows match these filters»')
+    shot(p, 'admin-neterror-d.png')
+    allt = p.inner_text('.es-lm') + p.inner_text('#toasts')
+    check('Failed to fetch' not in allt and 'TypeError' not in allt, 'B-7 a network failure is reported in Persian, never the browser\'s English TypeError', allt[-300:])
+    alert = p.locator('[role=alert]').all_inner_texts()
+    check(any(t.strip() for t in alert), 'B-7 the error is announced in a role=alert region', alert)
+    fake.STATE['fail'] = None
+    if err_vis:
+        p.click('#loadRetry')
+        p.wait_for_timeout(800)
+    check(p.locator('#rows tr[data-key]').count() > 0 and not p.is_visible('#loadError'), 'B-7 «تلاش دوباره» reloads the table')
+    fake.STATE['fail'] = 'net'
+    fake.STATE['fail_actions'] = ['es_lm_dismiss']
+    p.click('#rows tr:nth-child(3) [data-act=dismiss]')
+    p.wait_for_timeout(600)
+    icon = p.evaluate("() => { const t = document.querySelector('.toast.is-error use'); return t ? t.getAttribute('href') : null; }")
+    check(icon is not None and 'warn' in icon, 'B-7 error toasts use the warning icon, not the success check', icon)
+    in_alert = p.evaluate("() => !!document.querySelector('[role=alert] .toast.is-error')")
+    check(in_alert, 'B-7 and sit in the assertive role=alert region')
+    fake.STATE['fail_actions'] = None
+    fake.STATE['fail'] = 'html'
+    p.click('#statusChips [data-status=bad]')
+    p.wait_for_timeout(800)
+    t = p.inner_text('#toasts') + ' '.join(p.locator('[role=alert]').all_inner_texts())
+    check('Fatal' not in t and t.strip() != '', 'B-7 an HTML 500 answer shows the Persian network message', t[-200:])
+    c.close()
+
+
+@case('B-20')
+def t_b20(b):
+    c, p = fresh(b)
+    p.click('#btnImport')
+    p.set_input_files('#impFile', files=[{'name': 'x.csv', 'mimeType': 'text/csv', 'buffer': b'key,fa_url,en_url,ar_url\n'}])
+    p.wait_for_selector('#impDiff:not([hidden])', timeout=3000)
+    fake.STATE['fail'] = 'nonce'
+    fake.STATE['fail_actions'] = ['es_lm_import_apply']
+    p.click('#impApply')
+    p.wait_for_timeout(800)
+    check(p.is_visible('#impDrop'), 'B-20 after a failed apply the file picker is back, so a new file can be chosen')
+    check('نشست' in p.inner_text('#impMsg'), 'B-20 and the error message is kept', p.inner_text('#impMsg'))
+    check(p.is_disabled('#impApply'), 'B-20 «اعمال» stays disabled until a new preview exists')
+    fake.STATE['fail'] = None
+    p.set_input_files('#impFile', files=[{'name': 'y.csv', 'mimeType': 'text/csv', 'buffer': b'key,fa_url,en_url,ar_url\n'}])
+    p.wait_for_timeout(800)
+    check(not p.is_disabled('#impApply'), 'B-20 a new file gives a new preview without closing the dialog')
+    c.close()
+
+
 def main():
     with sync_playwright() as pw:
         b = pw.chromium.launch()
