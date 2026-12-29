@@ -74,7 +74,7 @@ $cleanMeta = static function (string $key) use ($productId): string {
     return $val;
 };
 $sku          = $product ? $product->get_sku() : '';
-$officialId   = $cleanMeta('product_id') ?: ($sku ?: 'ESE-' . $productId);
+$officialId   = $cleanMeta('product_id') ?: (string) $sku; // #29.2: no invented ESE-{ID}; empty row is filtered out below.
 $gs1Id        = $cleanMeta('gs1_id');
 $nationalCode = $cleanMeta('national_code');
 $hsId         = $cleanMeta('hs_id');

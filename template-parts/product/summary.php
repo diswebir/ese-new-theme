@@ -24,7 +24,8 @@ $beforeSale   = get_post_meta($productId, 'before-sale-c', true);
 $featuresTitle = function_exists('es_opt') ? es_opt('spd_features', 'ویژگی‌های کلیدی و مزیت‌های رقابتی') : 'ویژگی‌های کلیدی و مزیت‌های رقابتی';
 
 $sku        = $product ? $product->get_sku() : '';
-$officialId = get_post_meta($productId, 'product_id', true) ?: ($sku ?: 'ESE-' . $productId);
+// #29.2: show only a real code (product_id meta or SKU); never an invented ESE-{ID}.
+$officialId = (string) (get_post_meta($productId, 'product_id', true) ?: $sku);
 
 $phoneSales = function_exists('es_option') ? es_option('phone_sales', '۰۹۱۳۷۹۷۶۹۱۵') : '۰۹۱۳۷۹۷۶۹۱۵';
 $phoneClean = function_exists('es_clean_phone') ? es_clean_phone($phoneSales) : preg_replace('/[^0-9+]/', '', $phoneSales);
@@ -82,12 +83,14 @@ $cartUrl             = function_exists('wc_get_cart_url') ? wc_get_cart_url() : 
                     </span>
                 <?php endif; ?>
 
+                <?php if ($officialId !== '') : ?>
                 <button type="button" class="ese-sku-copy-btn" data-copy-sku="<?php echo esc_attr($officialId); ?>" aria-label="<?php echo esc_attr('کپی کد کالا ' . $officialId); ?>" title="<?php esc_attr_e('کپی کد کالا', 'erfansanat'); ?>">
                     <svg class="icon-copy" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
                     <svg class="icon-check" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
                     <span class="sr-only"><?php esc_html_e('کد:', 'erfansanat'); ?> </span>
                     <span class="sku-label sku-code"><?php echo esc_html($officialId); ?></span>
                 </button>
+                <?php endif; ?>
             </div>
         </div>
 

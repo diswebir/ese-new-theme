@@ -158,6 +158,13 @@ fe_check((bool) preg_match('/if \(\$complianceText !== \'\'\) : \?>\s*<div class
 fe_check(!str_contains($gal, 'ISO 9001:2015 · GS1'), 'gallery.php: no hard-coded "ISO 9001:2015 · GS1" badge');
 fe_check((bool) preg_match('/if \(\$galleryCerts !== \'\'\) : \?>\s*<span class="es-prod-gallery-badge"/', $gal), 'gallery.php: badge only when the product has certifications');
 
+// #29.2: no invented ESE-{ID} code on the product page when the product has no SKU / product_id.
+foreach (['template-parts/product/summary.php', 'template-parts/product/specs-table.php'] as $tpl) {
+    $html = (string) shell_exec('ES_ROOT=' . escapeshellarg($root) . ' ES_TPL=' . escapeshellarg($tpl) . ' ' . escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/fixtures/render-product-part.php') . ' 2>&1');
+    fe_check($html !== '' && !str_contains($html, 'Fatal') && !str_contains($html, 'ESE-'), "#29.2 {$tpl}: product without SKU renders no invented ESE- code", (string) (preg_match('/ESE-\\S*|Fatal[^\\n]*/', $html, $mm) ? $mm[0] : 'empty output'));
+}
+fe_check(str_contains(fe_src('template-parts/product/summary.php'), 'ese-sku-copy-btn'), '#29.2 summary still has the SKU copy chip for products that have a code');
+
 // -----------------------------------------------------------------------------
 fe_goal('FE-8', 'With prefers-reduced-motion: reduce, no infinite animation keeps running site-wide (ping/pulse/spin/bounce/marquee/float stop; everything else runs at most once).');
 $ct = fe_src('assets/css/src/custom-theme.css');
