@@ -7,7 +7,8 @@
  * - Only URLs that pass UrlValidator (host = language base) are ever requested.
  * - Results cached 24 h per URL (transient); the admin button forces a fresh check.
  * - Batches of at most 20 per AJAX request; a daily cron re-checks a bounded slice
- *   under a lock, moving a cursor through the map.
+ *   under an atomic lock (add_option), moving a cursor through the map; the cron always
+ *   requests fresh (it never re-stamps a cached answer as a new check).
  *
  * @package ErfanSanat\Theme\LanguageMap
  */
@@ -70,7 +71,11 @@ class LinkChecker {
         }
         $final = '';
         if ($code >= 300 && $code < 400 && !is_wp_error($res)) {
-            $location = (string) wp_remote_retrieve_header($res, 'location');
+            $location = wp_remote_retrieve_header($res, 'location');
+            if (is_array($location)) { // a repeated header comes back as an array (A-8)
+                $location = (string) end($location);
+            }
+            $location = trim((string) $location);
             if ($location !== '') {
                 $final = self::absolute($location, $url);
             }
@@ -110,10 +115,17 @@ class LinkChecker {
      * @return int Number of links checked.
      */
     public function runCron(): int {
-        if (!Settings::mapEnabled() || get_transient(self::LOCK) !== false) {
+        if (!Settings::mapEnabled()) {
             return 0;
         }
-        set_transient(self::LOCK, 1, 10 * MINUTE_IN_SECONDS);
+        // Atomic lock (A-7): add_option() is a single INSERT, so two overlapping runs cannot
+        // both take it. A lock older than 10 minutes belongs to a run that died; take it over.
+        if (!add_option(self::LOCK, time(), '', false)) {
+            if ((int) get_option(self::LOCK, 0) > time() - 10 * MINUTE_IN_SECONDS) {
+                return 0;
+            }
+            update_option(self::LOCK, time(), false);
+        }
         $done = 0;
         try {
             $jobs  = (new RowRepository())->checkJobs();
@@ -129,7 +141,8 @@ class LinkChecker {
                 $job = $jobs[($cursor + $i) % $total];
                 $row = LanguageMap::parseKey($job['key']);
                 if ($row !== null) {
-                    $this->checkRow($row[0], $row[1], $job['lang'], false);
+                    // force: the cron's job is the refresh; a cached answer would be re-stamped as new (A-9)
+                    $this->checkRow($row[0], $row[1], $job['lang'], true);
                     $done++;
                 }
             }
@@ -139,7 +152,7 @@ class LinkChecker {
                 LanguageMap::bump();
             }
         } finally {
-            delete_transient(self::LOCK);
+            delete_option(self::LOCK);
         }
         return $done;
     }
