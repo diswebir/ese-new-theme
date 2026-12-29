@@ -850,7 +850,9 @@ def t_b2_3(b):
         p.keyboard.press('Tab')
         f = p.evaluate(FOCUS_JS)
         check('4, 120, 87' in f['shadow'], f'B2-3 keyboard focus on {sel} draws the screen\'s green focus ring', f)
-    shot(p, 'admin-focus-switch-d.png', clip={'x': 160, 'y': 380, 'width': 1280, 'height': 260})
+        if SHOTS and sel != '#rows tr:nth-child(2) [data-act=sel]':
+            os.makedirs(SHOTS, exist_ok=True)
+            p.locator('.es-lm-tb2' if sel == '#sugToggle' else '.es-lm-pg').screenshot(path=os.path.join(SHOTS, 'admin-focus-%s-d.png' % sel.strip('#').lower()))
     p.focus('#btnImport')
     missing = []
     for _ in range(45):
