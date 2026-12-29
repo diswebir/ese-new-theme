@@ -182,6 +182,26 @@ LanguageMap::recordCheck('post', 11, 'en', $HOME . 'en/projects/nazhvan/', 301, 
 $h = LanguageMap::hreflangUrls(['post', 11]);
 lms_check(!isset($h['en']), 'hreflang drops a redirecting link');
 
+// ---- A-13 (audit round 1): one canonical stored form, duplicates found across forms ----
+lm_post(30, 'page', 'الف', 'a30', $HOME . 'a30/');
+lm_post(31, 'page', 'ب', 'b31', $HOME . 'b31/');
+$v = UrlValidator::validate('ar', $HOME . 'ar/منتج/');
+lms_check($v['ok'] && $v['url'] === $HOME . 'ar/%D9%85%D9%86%D8%AA%D8%AC/', 'A-13 a decoded non-ASCII path is stored percent-encoded (uppercase, per segment)', json_encode($v, JSON_UNESCAPED_UNICODE));
+$v2 = UrlValidator::validate('ar', 'HTTP://ESE-NEW-THEME.TEST/ar/%d9%85%d9%86%d8%aa%d8%ac/');
+lms_check($v2['ok'] && $v2['url'] === $v['url'], 'A-13 lowercase hex and upper-case scheme/host give the same canonical string', json_encode($v2));
+LanguageMap::setUrl('post', 30, 'ar', $v['url']);
+$d = UrlValidator::validate('ar', $HOME . 'ar/منتج/', 'p:31');
+lms_check(!$d['ok'] && ($d['code'] ?? '') === 'duplicate', 'A-13 the decoded copy on another row is a duplicate', json_encode($d, JSON_UNESCAPED_UNICODE));
+$d = UrlValidator::validate('ar', $HOME . 'ar/%D9%85%D9%86%D8%AA%D8%AC', 'p:31');
+lms_check(!$d['ok'] && ($d['code'] ?? '') === 'duplicate', 'A-13 the copy without a trailing slash is a duplicate too', json_encode($d));
+update_post_meta(30, 'hrefmeta_en', $HOME . 'en/legacy-دیکد/');
+$d = UrlValidator::validate('en', $HOME . 'en/legacy-%D8%AF%DB%8C%DA%A9%D8%AF/', 'p:31');
+lms_check(!$d['ok'] && ($d['code'] ?? '') === 'duplicate', 'A-13 a legacy decoded value stored by the metabox is found as the owner', json_encode($d));
+LanguageMap::recordCheck('post', 30, 'ar', $v['url'], 200, '');
+$r = UrlValidator::validate('ar', $HOME . 'ar/منتج/', 'p:30');
+LanguageMap::setUrl('post', 30, 'ar', $r['url']);
+lms_check(LanguageMap::health(LanguageMap::getStatus('post', 30, 'ar')) === 'ok', 'A-13 re-saving the decoded form of the stored URL keeps its check result');
+
 // ---- wiring ----
 $theme = (string) file_get_contents(dirname(__DIR__) . '/inc/Core/Theme.php');
 lms_check(str_contains($theme, 'LanguageMap\\Module::init()'), 'Theme boot registers LanguageMap\\Module::init()');

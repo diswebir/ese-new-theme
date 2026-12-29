@@ -149,5 +149,17 @@ $GLOBALS['__lm']['caps'] = ['manage_options' => true, 'edit_post:11' => false];
 $r = lma_call('dismiss', ['nonce' => $nonce, 'key' => 'p:11', 'lang' => 'en', 'url' => $H . 'en/x/']);
 lma_check(($r['status'] ?? 0) === 403, 'dismiss also needs edit rights on the row');
 
+// ---- A-1 (audit round 1): percent-encoded URLs survive save and dismiss ----
+// Real sanitize_text_field() strips every %XX; the URL must not go through it.
+$GLOBALS['__lm']['caps'] = $admin;
+$enc = $H . 'ar/%D9%85%D9%86%D8%AA%D8%AC/';
+lma_check(sanitize_text_field('a%D9%85b') === 'ab', 'test shim strips %XX like WP core _sanitize_text_fields()');
+$r = lma_call('save', ['nonce' => $nonce, 'key' => 'p:11', 'lang' => 'ar', 'url' => $enc]);
+lma_check(($r['ok'] ?? false) === true && LanguageMap::getUrl('post', 11, 'ar') === $enc, 'A-1 an encoded Arabic slug is stored whole', json_encode($r, JSON_UNESCAPED_UNICODE));
+$r = lma_call('save', ['nonce' => $nonce, 'key' => 'p:11', 'lang' => 'ar', 'url' => $H . 'ar/منتج/']);
+lma_check(($r['ok'] ?? false) === true && LanguageMap::getUrl('post', 11, 'ar') === $enc, 'A-13 the decoded form of the same URL is stored in the same canonical encoded form', LanguageMap::getUrl('post', 11, 'ar'));
+$r = lma_call('dismiss', ['nonce' => $nonce, 'key' => 'p:10', 'lang' => 'ar', 'url' => $H . 'ar/%D8%B9%D9%84%D8%A8%D8%A9/']);
+lma_check(($r['ok'] ?? false) && in_array($H . 'ar/%D8%B9%D9%84%D8%A8%D8%A9/', LanguageMap::getDismissed('post', 10)['ar'], true), 'A-1 a dismissed encoded suggestion is remembered whole', json_encode(LanguageMap::getDismissed('post', 10)));
+
 echo "\nResult: {$passed} passed, {$failed} failed\n";
 exit($failed > 0 ? 1 : 0);

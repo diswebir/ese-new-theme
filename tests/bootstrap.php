@@ -545,7 +545,20 @@ if (!function_exists('sanitize_html_class')) {
     }
 }
 if (!function_exists('sanitize_text_field')) {
-    function sanitize_text_field($str): string { return trim(strip_tags((string) $str)); }
+    /** Mirrors WP core _sanitize_text_fields(): strip tags, collapse whitespace, strip every %XX octet. */
+    function sanitize_text_field($str): string {
+        $filtered = (string) $str;
+        if (str_contains($filtered, '<')) {
+            $filtered = strip_tags((string) preg_replace('@<(script|style)[^>]*?>.*?</\\1>@si', '', $filtered));
+        }
+        $filtered = trim((string) preg_replace('/[\r\n\t ]+/', ' ', $filtered));
+        $found    = false;
+        while (preg_match('/%[a-f0-9]{2}/i', $filtered, $match)) {
+            $filtered = str_replace($match[0], '', $filtered);
+            $found    = true;
+        }
+        return $found ? trim((string) preg_replace('/ +/', ' ', $filtered)) : $filtered;
+    }
 }
 if (!function_exists('sanitize_textarea_field')) {
     function sanitize_textarea_field($str): string { return trim(strip_tags((string) $str)); }
