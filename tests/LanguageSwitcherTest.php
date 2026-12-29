@@ -80,6 +80,10 @@ lsw_check(str_contains($html, '<svg') && !preg_match('/[\x{1F1E6}-\x{1F1FF}]/u',
 lsw_check(substr_count($html, '<svg') === 3 && str_contains($html, '#012169') && str_contains($html, '#006c35') && str_contains($html, '#239f40'), 'default flags: IR, UK, SA');
 lsw_check(!preg_match('/<script\b/i', $html), 'no inline script');
 lsw_check(lsw_render('desktop', 'start') === '', 'position actions_end does not render at the start hook');
+// B-17: the desktop pill sits in a slot that reserves its widest hover/focus width
+lsw_check((bool) preg_match('/<div class="es-lsw-slot es-lsw-slot--at-end"[^>]*>\s*<nav[^>]*data-es-lsw="desktop"/u', $html), 'B-17 the desktop pill sits in a fixed-width slot anchored next to the other actions (end)', $html);
+lsw_check((bool) preg_match('/<span class="es-lsw-slot__sizer" aria-hidden="true">.*>English<.*>العربية<.*<\/span>\s*<\/div>/su', $html), 'B-17 the slot reserves the width of the longest inactive name (aria-hidden sizer)');
+lsw_check(substr_count($html, '<a ') === 3, 'B-17 the sizer adds no links');
 
 // ---- flags configurable ----
 lm_set_options(['lang_switcher_flag_en' => 'us', 'lang_switcher_flag_ar' => 'globe', 'lang_switcher_flag_fa' => 'none']);
@@ -94,6 +98,7 @@ lm_set_options(['lang_switcher_flag_en' => 'gb', 'lang_switcher_flag_ar' => 'sa'
 // ---- position + mobile ----
 lm_set_options(['lang_switcher_position' => 'actions_start']);
 lsw_check(lsw_render('desktop', 'end') === '' && lsw_render('desktop', 'start') !== '', 'position actions_start renders at the start hook only');
+lsw_check(str_contains(lsw_render('desktop', 'start'), 'es-lsw-slot--at-start'), 'B-17 at the start of the actions the pill grows away from its neighbours too');
 $mob = lsw_render('mobile');
 lsw_check(str_contains($mob, 'es-lsw--sm') && substr_count($mob, '<a ') === 3, 'mobile variant (compact) renders next to the menu button');
 // B-3: below ~540px the switcher moves from the bar into the mobile menu drawer

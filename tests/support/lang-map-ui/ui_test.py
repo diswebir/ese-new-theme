@@ -585,26 +585,34 @@ def t_b8(b):
 
 @case('B-17')
 def t_b17(b):
+    # Decision (Reza, round 1): keep the approved trait (an inactive flag widens to show its
+    # name on hover / focus) but the expansion goes into width reserved up front, so nothing
+    # else in the header row moves.
     c, p = fresh(b, url=HEADER)
     p.add_style_tag(content=HIDE_NAV)
-    xs = "() => [...document.querySelector('[data-desktop-header-actions]').children].filter(e => !e.matches('[data-es-lsw]')).map(e => Math.round(e.getBoundingClientRect().x))"
+    xs = """() => { const row = document.querySelector('[data-desktop-header-actions]');
+      const out = [...row.children].filter(e => !e.matches('[data-es-lsw]') && !e.querySelector('[data-es-lsw]')).map(e => Math.round(e.getBoundingClientRect().x));
+      const sw = document.querySelector('[data-es-lsw=desktop]').parentElement.closest('[data-desktop-header-actions] > *') || document.querySelector('[data-es-lsw=desktop]');
+      const r = sw.getBoundingClientRect(); const cur = document.querySelector('[data-es-lsw=desktop] [aria-current=page]').getBoundingClientRect();
+      return {others: out, slot: [Math.round(r.x), Math.round(r.width)], cur: Math.round(cur.x), brand: Math.round(document.querySelector('[data-header-brand]').getBoundingClientRect().x)}; }"""
+    name_w = "(l) => { const n = document.querySelector('[data-es-lsw=desktop] a[hreflang=' + l + '] .es-lsw__name'); const cs = getComputedStyle(n); return [Math.round(n.getBoundingClientRect().width), cs.opacity]; }"
     before = p.evaluate(xs)
-    p.hover('[data-es-lsw=desktop] a[hreflang=en]')
-    p.wait_for_timeout(450)
-    after = p.evaluate(xs)
-    check(before == after, 'B-17 hovering a flag does not move the other header actions', (before, after))
-    tip = p.evaluate("() => { const t = document.querySelector('[data-es-lsw=desktop] a[hreflang=en] .es-lsw__tip'); return t ? [getComputedStyle(t).visibility, t.textContent] : null; }")
-    check(tip and tip[0] == 'visible' and 'English' in tip[1], 'B-17 the hovered language name shows as a label instead', tip)
-    shot(p, 'switcher-hover-en-d.png', clip={'x': 0, 'y': 0, 'width': 1440, 'height': 140})
-    p.hover('[data-es-lsw=desktop] a[hreflang=ar]')
-    p.wait_for_timeout(450)
-    shot(p, 'switcher-hover-ar-d.png', clip={'x': 0, 'y': 0, 'width': 1440, 'height': 140})
+    check(len(before['others']) >= 3, 'B-17 the header row has other actions to compare against', before)
+    for lang, label in (('en', 'English'), ('ar', 'العربية')):
+        p.hover('[data-es-lsw=desktop] a[hreflang=%s]' % lang)
+        p.wait_for_timeout(450)
+        after = p.evaluate(xs)
+        nw = p.evaluate(name_w, lang)
+        check(before == after, 'B-17 hovering %s does not move the other header actions, the brand or the switcher box' % label, (before, after))
+        check(nw[0] > 20 and nw[1] == '1', 'B-17 the hovered flag still widens to show «%s» (approved design trait)' % label, nw)
+        shot(p, 'switcher-hover-%s-d.png' % lang, clip={'x': 0, 'y': 0, 'width': 1440, 'height': 140})
     p.mouse.move(700, 500)
     p.focus('[data-es-lsw=desktop] a[hreflang=fa]')
     p.keyboard.press('ArrowLeft')
     p.wait_for_timeout(450)
     after2 = p.evaluate(xs)
     check(before == after2, 'B-17 keyboard focus on a flag does not move them either', (before, after2))
+    check(p.evaluate(name_w, 'en')[0] > 20, 'B-17 the focused flag shows its name')
     shot(p, 'switcher-focus-d.png', clip={'x': 0, 'y': 0, 'width': 1440, 'height': 140})
     c.close()
 
