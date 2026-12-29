@@ -98,7 +98,12 @@ if (!empty($rawFeatures)) {
 
             <!-- Top Frosted Badges & Zoom Trigger -->
             <div class="es-prod-gallery-top">
-                <span class="es-prod-gallery-badge" dir="ltr">ISO 9001:2015 · GS1</span>
+                <?php
+                // FE-7: badge shows the product's own certifications only; hidden when it has none.
+                $galleryCerts = function_exists('es_product_compliance') ? es_product_compliance((int) $productId, $product ?: null)['certs'] : '';
+                if ($galleryCerts !== '') : ?>
+                <span class="es-prod-gallery-badge" dir="ltr"><?php echo esc_html($galleryCerts); ?></span>
+                <?php endif; ?>
                 <button type="button" id="ese-prod-open-lightbox-btn" class="es-prod-gallery-zoom" aria-label="<?php esc_attr_e('مشاهده تصویر بزرگ', 'erfansanat'); ?>" title="<?php esc_attr_e('مشاهده تصویر بزرگ', 'erfansanat'); ?>">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
                 </button>

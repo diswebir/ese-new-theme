@@ -141,6 +141,23 @@ fe_check(fe_js_fn($lf, 'toFa') !== '' && str_contains($lf, 'badge.textContent = 
 fe_check(!str_contains($lf, 'badge.textContent = String(totalCount)'), 'no raw String(totalCount) count');
 fe_check(str_contains(fe_src('assets/js/live-filters.min.js'), '۰'), 'live-filters.min.js rebuilt');
 
+// -----------------------------------------------------------------------------
+fe_goal('FE-7', 'The product page makes no fixed compliance claims: the IP rating and certifications shown come from the product (attributes/meta) and the cell/badge is hidden when the product has none.');
+fe_check(function_exists('es_product_compliance'), 'es_product_compliance() helper exists');
+if (function_exists('es_product_compliance')) {
+    $mk = static fn(array $attrs) => new class($attrs) { public function __construct(private array $a) {} public function get_attribute(string $k): string { return $this->a[$k] ?? ''; } };
+    $c = es_product_compliance(990001, $mk(['pa_ip-rating' => 'IP68', 'pa_certification' => 'ISO 9001, CE']));
+    fe_check($c === ['ip' => 'IP68', 'certs' => 'ISO 9001 · CE'], 'reads IP and certifications from attributes', json_encode($c, JSON_UNESCAPED_UNICODE));
+    $c = es_product_compliance(990002, $mk([]));
+    fe_check($c === ['ip' => '', 'certs' => ''], 'empty when the product has no data', json_encode($c, JSON_UNESCAPED_UNICODE));
+}
+$sum = fe_src('template-parts/product/summary.php');
+$gal = fe_src('template-parts/product/gallery.php');
+fe_check(!str_contains($sum, 'IP67 · ISO 9001'), 'summary.php: no hard-coded "IP67 · ISO 9001"');
+fe_check((bool) preg_match('/if \(\$complianceText !== \'\'\) : \?>\s*<div class="ese-pdp-spec-cell">/', $sum), 'summary.php: standard cell only when the product has data');
+fe_check(!str_contains($gal, 'ISO 9001:2015 · GS1'), 'gallery.php: no hard-coded "ISO 9001:2015 · GS1" badge');
+fe_check((bool) preg_match('/if \(\$galleryCerts !== \'\'\) : \?>\s*<span class="es-prod-gallery-badge"/', $gal), 'gallery.php: badge only when the product has certifications');
+
 //@@NEXT@@
 
 echo "\nResult: {$passed} passed, {$failed} failed\n";

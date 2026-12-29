@@ -207,15 +207,22 @@ $cartUrl             = function_exists('wc_get_cart_url') ? wc_get_cart_url() : 
                 </div>
             <?php else : ?>
                 <!-- Engineering Spec Matrix (t2-spec-matrix) + Primary Inquiry CTA -->
-                <div class="ese-pdp-spec-matrix" aria-label="مشخصات سفارش پروژه‌ای">
+                <?php
+                // FE-7: only what this product declares (IP attribute + certifications); no fixed claims.
+                $compliance     = function_exists('es_product_compliance') ? es_product_compliance((int) $productId, $product) : ['ip' => '', 'certs' => ''];
+                $complianceText = implode(' · ', array_filter([$compliance['ip'], $compliance['certs']], static fn(string $v): bool => $v !== ''));
+                ?>
+                <div class="ese-pdp-spec-matrix" aria-label="مشخصات سفارش پروژه‌ای"<?php echo $complianceText === '' ? ' style="grid-template-columns:repeat(2,minmax(0,1fr))"' : ''; ?>>
                     <div class="ese-pdp-spec-cell">
                         <span>نوع فروش</span>
                         <strong>تیراژ و پروژه‌ای</strong>
                     </div>
+                    <?php if ($complianceText !== '') : ?>
                     <div class="ese-pdp-spec-cell">
                         <span>استاندارد</span>
-                        <strong>IP67 · ISO 9001</strong>
+                        <strong dir="ltr"><?php echo esc_html($complianceText); ?></strong>
                     </div>
+                    <?php endif; ?>
                     <div class="ese-pdp-spec-cell">
                         <span>اسناد مناقصه</span>
                         <strong>ستاد و فاکتور رسمی</strong>
