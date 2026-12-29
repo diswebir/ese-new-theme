@@ -876,7 +876,8 @@ class MetaManager {
     }
 
     /**
-     * Use the live term count; adding or publishing an item restores eligibility.
+     * Use the live term count (including child terms for product_cat / project_type);
+     * adding or publishing an item restores eligibility.
      */
     public static function hasIndexableTermContent(\WP_Term $term): bool {
         $description = html_entity_decode(wp_strip_all_tags($term->description, true), ENT_QUOTES, 'UTF-8');
@@ -884,7 +885,26 @@ class MetaManager {
             return true;
         }
         // A brand page listing a single product is a thin duplicate of that product.
-        return (int) $term->count >= ($term->taxonomy === 'product_brand' ? 2 : 1);
+        if ((int) $term->count >= ($term->taxonomy === 'product_brand' ? 2 : 1)) {
+            return true;
+        }
+        // SEO-R1: term->count holds only directly assigned items; a hub term lists its children's too.
+        if ($term->taxonomy === 'product_cat') {
+            $wcCount = get_term_meta((int) $term->term_id, 'product_count_product_cat', true);
+            if ($wcCount !== '' && $wcCount !== false && $wcCount !== null) {
+                return (int) $wcCount >= 1;
+            }
+        }
+        if (in_array($term->taxonomy, ['product_cat', 'project_type'], true) && function_exists('get_term_children')) {
+            $children = get_term_children((int) $term->term_id, $term->taxonomy);
+            foreach (is_array($children) ? $children : [] as $childId) {
+                $child = get_term((int) $childId, $term->taxonomy);
+                if ($child instanceof \WP_Term && (int) $child->count >= 1) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     public function filterSitemapTermArgs(array $args, string $taxonomy): array {
