@@ -168,5 +168,27 @@ $r = lma_call('rowDetails', ['nonce' => $nonce, 'key' => 'p:10']);
 lma_check(($r['data']['type'] ?? '') === 'product' && ($r['data']['id'] ?? 0) === 10, 'B-12 es_lm_row returns the row type key and the WordPress id', json_encode($r['data'] ?? null));
 lma_check(($r['data']['modified'] ?? 0) === strtotime('2026-12-20 10:00:00 UTC'), 'B-12 es_lm_row returns the last-edited time (GMT timestamp)');
 
+// ---- A2-6 (audit round 2): non-scalar fields inside items/jobs are rejected without a PHP warning ----
+$GLOBALS['__lm']['caps'] = $admin;
+set_error_handler(static function (int $no, string $msg, string $file = '', int $line = 0) { throw new \ErrorException($msg . ' @' . basename($file) . ':' . $line, 0, $no); });
+$warn26 = '';
+try {
+    $r1 = lma_call('bulk', ['nonce' => $nonce, 'op' => 'set', 'items' => json_encode([
+        ['key' => 'p:11', 'lang' => 'en', 'url' => ['x']],
+        ['key' => ['p:11'], 'lang' => 'en', 'url' => $H . 'en/x/'],
+        ['key' => 'p:11', 'lang' => ['en'], 'url' => $H . 'en/x/'],
+    ])]);
+    $r2 = lma_call('check', ['nonce' => $nonce, 'jobs' => json_encode([['key' => ['p:10'], 'lang' => 'en'], ['key' => 'p:10', 'lang' => ['en']]])]);
+} catch (\ErrorException $e) {
+    $warn26 = $e->getMessage();
+    $r1 = $r2 = [];
+}
+restore_error_handler();
+lma_check($warn26 === '', 'A2-6 no «Array to string conversion» warning for array-valued key / lang / url', $warn26);
+$codes = array_column((array) ($r1['data']['rejected'] ?? []), 'code');
+lma_check(count($codes) === 3 && LanguageMap::getUrl('post', 11, 'en') !== $H . 'en/x/', 'A2-6 and each such item is rejected, nothing is saved', json_encode($codes));
+$sk = array_column((array) ($r2['data']['results'] ?? []), 'skipped');
+lma_check($sk === ['bad_job', 'bad_job'], 'A2-6 check jobs with array fields are skipped as bad_job', json_encode($r2['data'] ?? null));
+
 echo "\nResult: {$passed} passed, {$failed} failed\n";
 exit($failed > 0 ? 1 : 0);
