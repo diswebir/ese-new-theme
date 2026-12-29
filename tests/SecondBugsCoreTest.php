@@ -76,8 +76,9 @@ unset($_SERVER['REMOTE_ADDR'], $_SERVER['HTTP_CF_CONNECTING_IP'], $_SERVER['HTTP
 $updaterSrc = str_replace("\r\n", "\n", file_get_contents($rootDir . '/inc/Core/ThemeUpdater.php') ?: '');
 $assertCore(
     str_contains($updaterSrc, "new \\WP_Error(\n                'es_package_mismatch'")
-    && str_contains($updaterSrc, "new \\WP_Error(\n                    'es_checksum_fetch_failed'")
-    && str_contains($updaterSrc, "new \\WP_Error(\n                    'es_checksum_invalid'"),
+    && str_contains($updaterSrc, "new \\WP_Error(\n                'es_checksum_missing'")
+    && str_contains($updaterSrc, "new \\WP_Error(\n                'es_checksum_fetch_failed'")
+    && str_contains($updaterSrc, "new \\WP_Error(\n                'es_checksum_invalid'"),
     'CORE-03',
     'ThemeUpdater::handlePrivatePackageDownload() fails closed on package mismatch, checksum fetch failure, and invalid checksum'
 );
