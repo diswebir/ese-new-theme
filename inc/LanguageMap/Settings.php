@@ -79,6 +79,20 @@ final class Settings {
         ];
     }
 
+    /**
+     * While the map is off, header.php's legacy hreflang block still prints hrefmeta_* URLs
+     * whose path MetaManager::filterHreflangTarget() does not hold back (anything outside
+     * /en and /ar, e.g. a subdomain base). True when a configured base is such a path (A-10).
+     */
+    public static function legacyBlockReadsBase(): bool {
+        foreach (self::LANGS as $lang) {
+            if (!preg_match('#^/(en|ar)(/|$)#i', self::baseParts($lang)['path'])) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static function switcherEnabled(): bool {
         return self::mapEnabled() && self::isOn('lang_switcher_enable', false);
     }

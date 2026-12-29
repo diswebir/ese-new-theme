@@ -10,7 +10,8 @@
  *  - the SEO-5 legacy /en and /ar → Persian redirect is off, unless the admin keeps it
  *    with lang_map_keep_legacy_redirects for a transition period;
  *  - wp_head prints fa + x-default (the Persian page) and only stored, valid, healthy or
- *    unchecked en / ar alternates; noindex pages and archive page 2+ get none.
+ *    unchecked en / ar alternates; noindex pages (theme rules, or per page in Rank Math /
+ *    Yoast) and archive page 2+ get none.
  * MetaManager and SchemaManager are only read, never changed.
  *
  * @package ErfanSanat\Theme\LanguageMap
@@ -101,6 +102,31 @@ class Hreflang {
         }
     }
 
+    /**
+     * A page noindexed per post / term in Rank Math or Yoast (A-11). The theme's own rules
+     * do not see those settings, and an hreflang cluster on a noindex page is noise.
+     */
+    private function isPluginNoindex(): bool {
+        if (!MetaManager::isExternalSeoActive()) {
+            return false;
+        }
+        $qo = function_exists('get_queried_object') ? get_queried_object() : null;
+        if ($qo instanceof \WP_Post) {
+            $rm = get_post_meta((int) $qo->ID, 'rank_math_robots', true);
+            return (is_array($rm) && in_array('noindex', $rm, true))
+                || (string) get_post_meta((int) $qo->ID, '_yoast_wpseo_meta-robots-noindex', true) === '1';
+        }
+        if ($qo instanceof \WP_Term) {
+            $rm = get_term_meta((int) $qo->term_id, 'rank_math_robots', true);
+            if (is_array($rm) && in_array('noindex', $rm, true)) {
+                return true;
+            }
+            $yoast = get_option('wpseo_taxonomy_meta', []);
+            return is_array($yoast) && (string) ($yoast[$qo->taxonomy][$qo->term_id]['wpseo_noindex'] ?? '') === 'noindex';
+        }
+        return false;
+    }
+
     private function isExcludedRequest(): bool {
         if ((function_exists('is_404') && is_404())
             || (function_exists('is_search') && is_search())
@@ -109,7 +135,7 @@ class Hreflang {
             || (function_exists('is_account_page') && is_account_page())) {
             return true;
         }
-        if (MetaManager::isNoindexRequest()) {
+        if (MetaManager::isNoindexRequest() || $this->isPluginNoindex()) {
             return true;
         }
         $paged = max((int) get_query_var('paged'), (int) get_query_var('page'));

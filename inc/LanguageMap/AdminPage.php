@@ -204,6 +204,9 @@ class AdminPage {
 </div>
 <?php if (!$enabled) : ?>
 <div class="es-lm-note" role="note"><svg aria-hidden="true"><use href="#i-info"/></svg><span><?php esc_html_e('نقشه زبان‌ها هنوز روشن نیست: داده‌ها ذخیره می‌شوند ولی سوییچر و hreflang تا روشن کردن آن در «تنظیمات سئو» فعال نمی‌شوند.', 'erfansanat'); ?> <a href="<?php echo esc_url(admin_url('admin.php?page=es-options&tab=seo_scripts')); ?>"><?php esc_html_e('رفتن به تنظیمات', 'erfansanat'); ?></a></span></div>
+    <?php if (Settings::legacyBlockReadsBase()) : ?>
+<div class="es-lm-note es-lm-note--legacy" role="note"><svg aria-hidden="true"><use href="#i-warn"/></svg><span><?php esc_html_e('توجه: نشانی پایه انگلیسی یا عربی بیرون از مسیر /en/ و /ar/ همین سایت است؛ بلوک قدیمی hreflang هدر همین حالا لینک‌های ذخیره‌شده این جدول را (بدون بررسی سلامت) چاپ می‌کند.', 'erfansanat'); ?></span></div>
+    <?php endif; ?>
 <?php endif; ?>
 
 <section class="es-lm-cov" aria-label="<?php esc_attr_e('خلاصه پوشش ترجمه', 'erfansanat'); ?>">
