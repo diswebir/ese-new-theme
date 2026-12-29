@@ -199,12 +199,14 @@ function lm_http(string $url, array $args, string $method) {
     if ($r === 'error') {
         return new WP_Error('http_request_failed', 'timeout');
     }
-    return ['response' => ['code' => (int) $r['code']], 'headers' => ['location' => (string) ($r['location'] ?? '')], 'body' => (string) ($r['body'] ?? '')];
+    $loc = $r['location'] ?? '';
+    return ['response' => ['code' => (int) $r['code']], 'headers' => ['location' => is_array($loc) ? $loc : (string) $loc], 'body' => (string) ($r['body'] ?? '')];
 }
 function wp_safe_remote_head($url, $args = []) { return lm_http((string) $url, (array) $args, 'HEAD'); }
 function wp_safe_remote_get($url, $args = []) { return lm_http((string) $url, (array) $args, 'GET'); }
 function wp_remote_retrieve_response_code($response) { return is_array($response) ? (int) ($response['response']['code'] ?? 0) : ''; }
-function wp_remote_retrieve_header($response, $header) { return is_array($response) ? (string) ($response['headers'][strtolower((string) $header)] ?? '') : ''; }
+// Like WP_HTTP_Requests_Response: a header sent more than once comes back as an array.
+function wp_remote_retrieve_header($response, $header) { return is_array($response) ? ($response['headers'][strtolower((string) $header)] ?? '') : ''; }
 function wp_remote_retrieve_body($response) { return is_array($response) ? (string) ($response['body'] ?? '') : ''; }
 function wp_next_scheduled($hook, $args = []) { return $GLOBALS['__lm']['cron'][$hook] ?? false; }
 function wp_schedule_event($timestamp, $recurrence, $hook, $args = [], $wpError = false) { $GLOBALS['__lm']['cron'][$hook] = $timestamp; return true; }

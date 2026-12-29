@@ -126,18 +126,50 @@ lm_set_options(['lang_map_enable' => '0']);
 LinkChecker::maybeSchedule();
 lmc_check(!isset($GLOBALS['__lm']['cron'][LinkChecker::CRON_HOOK]), 'and cleared when it is switched off');
 lm_set_options(['lang_map_enable' => '1']);
-set_transient(LinkChecker::LOCK, 1, 600);
+// A-7 (audit round 1): the lock is taken atomically with add_option(), not get-then-set.
+update_option(LinkChecker::LOCK, time(), false);
 $GLOBALS['__lm']['http_log'] = [];
 $n = (new LinkChecker())->runCron();
-lmc_check($n === 0 && $GLOBALS['__lm']['http_log'] === [], 'a running cron (lock) is never run twice');
-delete_transient(LinkChecker::LOCK);
+lmc_check($n === 0 && $GLOBALS['__lm']['http_log'] === [], 'A-7 a fresh lock option (running cron) is never run twice');
+$src7 = (string) file_get_contents(dirname(__DIR__) . '/inc/LanguageMap/LinkChecker.php');
+lmc_check(str_contains($src7, 'add_option(self::LOCK'), 'A-7 the lock is taken with add_option (atomic insert)');
+update_option(LinkChecker::LOCK, time() - 700, false);
+LanguageMap::setUrl('static', 'home', 'en', $H . 'en/');
+$GLOBALS['__lm']['http'][$H . 'en/'] = ['code' => 200];
+$n = (new LinkChecker())->runCron();
+lmc_check($n >= 1, 'A-7 a lock older than 10 minutes (crashed run) does not block the next run', (string) $n);
+delete_option(LinkChecker::LOCK);
 LanguageMap::setUrl('static', 'home', 'en', $H . 'en/');
 $GLOBALS['__lm']['http'][$H . 'en/'] = ['code' => 200];
 $GLOBALS['__lm']['http_log'] = [];
 $GLOBALS['__es_transients'] = [];
 $n = (new LinkChecker())->runCron();
 lmc_check($n >= 1 && $n <= LinkChecker::CRON_MAX, 'cron checks a bounded slice', (string) $n);
-lmc_check(get_transient(LinkChecker::LOCK) === false, 'cron releases its lock');
+lmc_check(get_option(LinkChecker::LOCK, false) === false && get_transient(LinkChecker::LOCK) === false, 'cron releases its lock');
+
+// ---- A-8 (audit round 1): a repeated Location header comes back as an array ----
+$GLOBALS['__lm']['http'][$H . 'en/twice/'] = ['code' => 301, 'location' => ['/a', '/en/b/']];
+set_error_handler(static function (int $no, string $msg) { throw new \ErrorException($msg, 0, $no); });
+try {
+    $r = (new LinkChecker())->check($H . 'en/twice/', true);
+    $warn = '';
+} catch (\ErrorException $e) {
+    $r = ['final' => ''];
+    $warn = $e->getMessage();
+}
+restore_error_handler();
+lmc_check($warn === '' && str_ends_with((string) $r['final'], '/en/b/'), 'A-8 the last of repeated Location headers is the final URL, without an Array-to-string warning', $warn . ' ' . json_encode($r));
+
+// ---- A-9 (audit round 1): the daily cron re-checks for real instead of re-stamping a cached result ----
+LanguageMap::setUrl('static', 'home', 'en', $H . 'en/');
+$GLOBALS['__lm']['http'][$H . 'en/'] = ['code' => 200];
+(new LinkChecker())->checkRow('static', 'home', 'en', true);
+lmc_check(LanguageMap::health(LanguageMap::getStatus('static', 'home', 'en')) === 'ok', 'A-9 setup: the manual check recorded 200');
+$GLOBALS['__lm']['http'][$H . 'en/'] = ['code' => 404];
+delete_option(LinkChecker::CURSOR);
+(new LinkChecker())->runCron();
+$st = LanguageMap::getStatus('static', 'home', 'en');
+lmc_check(($st['code'] ?? 0) === 404, 'A-9 a link that broke after a manual check shows 404 after the next cron run', json_encode($st));
 $src = (string) file_get_contents(dirname(__DIR__) . '/inc/LanguageMap/LinkChecker.php');
 lmc_check(str_contains($src, 'wp_safe_remote_head') && !str_contains($src, 'wp_remote_head('), 'only the wp_safe_remote_* API is used');
 

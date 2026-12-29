@@ -346,6 +346,16 @@ if (!function_exists('update_option')) {
         return true;
     }
 }
+if (!function_exists('add_option')) {
+    /** Like core: inserts only when the option does not exist yet (atomic INSERT IGNORE). */
+    function add_option(string $option, $value = '', $deprecated = '', $autoload = null): bool {
+        if (array_key_exists($option, $GLOBALS['__es_options'])) {
+            return false;
+        }
+        $GLOBALS['__es_options'][$option] = $value;
+        return true;
+    }
+}
 if (!function_exists('delete_option')) {
     function delete_option(string $option): bool {
         unset($GLOBALS['__es_options'][$option]);
