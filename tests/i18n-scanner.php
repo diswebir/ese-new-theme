@@ -3,11 +3,14 @@
  * Issue #26: scanner for Persian string literals in PHP that bypass gettext.
  *
  * A literal counts when it holds at least one Persian/Arabic letter and is not:
- *  - an argument of a gettext call (__, _e, esc_html__, _x, … or self::t / self::tr),
+ *  - an argument of a gettext call (__, _e, esc_html__, _x, … or self::t / self::tr, or the
+ *    local `$tr` guard closure in inc/Helpers.php, whose strings are extracted via OptionsSchema),
  *  - an array key or match-arm condition (followed by =>),
  *  - one side of a comparison (==, ===, !=, !==, <=>) or a `case` label,
  *  - an argument of a string-logic function (str_contains, preg_*, in_array, …),
  *    including inside an array literal passed to one,
+ *  - a URL slug: the value of a 'url'/'slug'/'slugs'/'href'/'link'/'key'/'id' array key, or a
+ *    hyphen-joined token with no spaces (e.g. 'ریسه-بلوطی'),
  *  - a compile-time initialiser (class const, property default, parameter default,
  *    static variable), where a function call is not allowed,
  *  - listed in the explicit allow-list passed to es_i18n_scan().
@@ -23,6 +26,8 @@ const ES_I18N_WRAPPERS = [
     '__', '_e', 'esc_html__', 'esc_html_e', 'esc_attr__', 'esc_attr_e', '_x', '_ex',
     'esc_html_x', 'esc_attr_x', '_n', '_nx', '_n_noop', '_nx_noop',
 ];
+
+const ES_I18N_LOGIC_KEYS = ['url', 'slug', 'slugs', 'href', 'link', 'key', 'id'];
 
 const ES_I18N_LOGIC_FUNCTIONS = [
     'str_contains', 'str_starts_with', 'str_ends_with', 'strpos', 'stripos', 'strrpos', 'mb_strpos',
@@ -66,6 +71,17 @@ function es_i18n_scan_source(string $source): array {
         if ($id($next) === T_DOUBLE_ARROW) {
             continue; // array key / match arm
         }
+        if (preg_match('/^([\'"])[\p{L}\p{N}_]+(?:-[\p{L}\p{N}_]+)+\1$/u', $t[1])) {
+            continue; // slug
+        }
+        $isLogicKey = static function (int $arrowPos) use ($tok, $id): bool {
+            $key = $tok($arrowPos - 1);
+            return $id($tok($arrowPos)) === T_DOUBLE_ARROW && is_array($key) && $key[0] === T_CONSTANT_ENCAPSED_STRING
+                && in_array(trim($key[1], '\'"'), ES_I18N_LOGIC_KEYS, true);
+        };
+        if ($isLogicKey($s - 1)) {
+            continue;
+        }
         $cmp = [T_IS_EQUAL, T_IS_IDENTICAL, T_IS_NOT_EQUAL, T_IS_NOT_IDENTICAL, T_SPACESHIP];
         if (in_array($id($prev), $cmp, true) || in_array($id($next), $cmp, true) || $id($prev) === T_CASE) {
             continue;
@@ -97,11 +113,18 @@ function es_i18n_scan_source(string $source): array {
                         if ($first && (in_array($name, ES_I18N_WRAPPERS, true) || $isStaticT)) { $skip = true; break; }
                         if ($isFnDecl) { $skip = true; break; } // parameter default
                         if (in_array(strtolower($name), ES_I18N_LOGIC_FUNCTIONS, true)) { $skip = true; break; }
+                    } elseif ($first && $pi === T_VARIABLE && $p[1] === '$tr') {
+                        $skip = true; break; // Helpers' local __() guard closure
                     } elseif ($pi === T_FUNCTION || $pi === T_FN) {
                         $skip = true; break; // closure parameter default
                     }
-                    if ($pi === T_ARRAY) { $first = false; continue; }
+                    if ($pi === T_ARRAY) {
+                        if ($isLogicKey($j - 2)) { $skip = true; break; }
+                        $first = false;
+                        continue;
+                    }
                 }
+                if ($xi === '[' && $isLogicKey($j - 1)) { $skip = true; break; }
                 $first = false;
                 continue;
             }

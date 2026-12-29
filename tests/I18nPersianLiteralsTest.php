@@ -29,7 +29,7 @@ function i18nlit_assert(bool $condition, string $label): void {
 /** relative path => exact literal tokens (quotes included) that stay raw on purpose. */
 $allow = [];
 
-// Scanner sanity: catches a raw literal, ignores wrapped/key/comparison/logic ones.
+// Scanner sanity: catches a raw literal, ignores wrapped/key/comparison/logic/slug ones.
 $sample = <<<'PHP'
 <?php
 $a = ['label' => 'برچسب'];
@@ -41,9 +41,11 @@ $e = self::t('متن');
 class K { const C = 'ثابت'; private string $p = 'پیش‌فرض'; public function f($v = 'پارامتر') {} }
 $f = in_array($z, ['شهر', 'روستا'], true);
 $g = '۱۲۳';
+$h = ['title' => 'عنوان', 'url' => 'آدرس', 'slugs' => ['خدمات', 'درباره-ما']];
+$i = 'ریسه-بلوطی';
 PHP;
 $sampleHits = array_map(static fn(array $h): string => $h['literal'], es_i18n_scan_source($sample));
-i18nlit_assert($sampleHits === ["'برچسب'"], 'scanner flags only the raw label in the sample (got ' . implode(', ', $sampleHits) . ')');
+i18nlit_assert($sampleHits === ["'برچسب'", "'عنوان'"], 'scanner flags only the raw labels in the sample (got ' . implode(', ', $sampleHits) . ')');
 
 foreach (['template-parts', 'woocommerce', 'inc'] as $dir) {
     $found = es_i18n_scan($root, [$dir], $allow);
