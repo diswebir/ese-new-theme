@@ -1,0 +1,201 @@
+<?php
+/**
+ * #33 slice (c): the «نقشه زبان‌ها» admin screen and its server-side list query.
+ *
+ * GOAL: the screen sits under «عرفان صنعت» for admins only, loads its CSS/JS only on
+ * itself, renders an accessible table shell matching the approved mockup, and the list
+ * endpoint pages rows in SQL (one prepared query + one count, caches primed: no N+1),
+ * with allow-listed sort/filter input and the static rows first.
+ *
+ * @package ErfanSanat\Theme\Tests
+ */
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/support-lang-map-shims.php';
+
+$GLOBALS['__lm']['submenus'] = [];
+$GLOBALS['__lm']['primed']   = [];
+function add_submenu_page($parent, $pageTitle, $menuTitle, $cap, $slug, $cb = null, $pos = null) {
+    $GLOBALS['__lm']['submenus'][] = compact('parent', 'pageTitle', 'menuTitle', 'cap', 'slug');
+    return $parent . '_page_' . $slug;
+}
+function _prime_post_caches($ids, $updateTerm = true, $updateMeta = true): void { $GLOBALS['__lm']['primed'][] = ['posts', $ids]; }
+function update_meta_cache($type, $ids) { $GLOBALS['__lm']['primed'][] = [$type . 'meta', $ids]; return []; }
+function _prime_term_caches($ids, $updateMeta = true): void { $GLOBALS['__lm']['primed'][] = ['terms', $ids]; }
+function admin_url($path = '', $scheme = 'admin') { return 'http://ese-new-theme.test/wp-admin/' . ltrim((string) $path, '/'); }
+
+require_once __DIR__ . '/bootstrap.php';
+
+use ErfanSanat\Theme\LanguageMap\AdminPage;
+use ErfanSanat\Theme\LanguageMap\LanguageMap;
+use ErfanSanat\Theme\LanguageMap\RowRepository;
+
+$passed = 0;
+$failed = 0;
+function lmp_check(bool $ok, string $label, string $detail = ''): void {
+    global $passed, $failed;
+    $ok ? $passed++ : $failed++;
+    echo ($ok ? ' [PASS] ' : ' [FAIL] ') . $label . (!$ok && $detail !== '' ? " — {$detail}" : '') . "\n";
+}
+
+echo "=== #33 (c) language map admin screen ===\n";
+
+if (!class_exists(AdminPage::class) || !class_exists(RowRepository::class)) {
+    lmp_check(false, 'AdminPage and RowRepository classes exist');
+    echo "\nResult: {$passed} passed, {$failed} failed\n";
+    exit(1);
+}
+
+$root = dirname(__DIR__);
+$H    = 'http://ese-new-theme.test/';
+
+// ---- menu ----
+(new AdminPage())->registerMenu();
+$menu = $GLOBALS['__lm']['submenus'][0] ?? [];
+lmp_check(($menu['parent'] ?? '') === 'es-options' && ($menu['slug'] ?? '') === 'es-lang-map', 'submenu es-lang-map under the theme menu es-options', json_encode($menu, JSON_UNESCAPED_UNICODE));
+lmp_check(($menu['cap'] ?? '') === 'manage_options', 'screen requires manage_options');
+lmp_check(($menu['menuTitle'] ?? '') === 'نقشه زبان‌ها', 'menu title is «نقشه زبان‌ها»');
+
+// ---- assets only on this screen ----
+$GLOBALS['__es_scripts'] = [];
+$GLOBALS['__es_styles']  = [];
+(new AdminPage())->enqueue('toplevel_page_es-options');
+lmp_check(!isset($GLOBALS['__es_scripts']['es-admin-lang-map']) && !isset($GLOBALS['__es_styles']['es-admin-lang-map']), 'nothing is enqueued on other admin screens');
+(new AdminPage())->enqueue('erfan-sanat_page_es-lang-map');
+lmp_check(isset($GLOBALS['__es_scripts']['es-admin-lang-map']) && isset($GLOBALS['__es_styles']['es-admin-lang-map']), 'CSS and JS are enqueued on the language map screen', json_encode(array_keys($GLOBALS['__es_scripts'])));
+
+// ---- render ----
+$GLOBALS['__lm']['caps'] = ['manage_options' => true];
+ob_start();
+(new AdminPage())->render();
+$html = (string) ob_get_clean();
+lmp_check(str_contains($html, 'class="wrap es-lm'), 'screen is wrapped in a scoped .es-lm container');
+lmp_check(str_contains($html, '<table') && str_contains($html, '<caption'), 'a real <table> with a caption');
+lmp_check(substr_count($html, 'aria-sort="none"') >= 5, 'sortable headers expose aria-sort');
+lmp_check((bool) preg_match('/id="chkAll"[^>]*aria-label="[^"]+"/u', $html), 'select-all checkbox has a label');
+lmp_check(str_contains($html, 'aria-live="polite"'), 'progress / toasts announce through aria-live');
+lmp_check(str_contains($html, 'role="progressbar"'), 'link check progress is a progressbar');
+lmp_check(str_contains($html, '<dialog') && substr_count($html, '<dialog') >= 2, 'drawer and import modal are native <dialog>s');
+lmp_check(str_contains($html, 'id="f-ir"') && str_contains($html, 'id="f-gb"') && str_contains($html, 'id="f-sa"'), 'inline SVG flags from the mockup (no emoji flags)');
+lmp_check(!preg_match('/<script\b/i', $html), 'no inline <script> in the screen markup');
+foreach (['ورود از CSV', 'خروجی CSV', 'بررسی لینک‌ها', 'پوشش ترجمه', 'پیشنهاد خودکار', 'لغو انتخاب'] as $label) {
+    lmp_check(str_contains($html, $label), "screen shows «{$label}»");
+}
+$GLOBALS['__lm']['caps'] = [];
+try {
+    ob_start();
+    (new AdminPage())->render();
+    ob_end_clean();
+    lmp_check(false, 'render without manage_options dies');
+} catch (LmJsonSent $e) {
+    ob_end_clean();
+    lmp_check(str_starts_with($e->getMessage(), 'die:'), 'render without manage_options dies');
+}
+
+// ---- query normalization ----
+$q = RowRepository::normalizeQuery(['type' => 'product', 'status' => 'bad', 'q' => '  نگین  ', 'sort' => 'title; DROP TABLE', 'dir' => 'sideways', 'page' => '-3', 'per' => '1000']);
+lmp_check($q['sort'] === '' && $q['dir'] === 'asc', 'unknown sort/dir fall back to defaults', json_encode($q));
+lmp_check($q['page'] === 1 && $q['per'] === 10, 'page ≥ 1 and per-page only 10/25/50');
+lmp_check($q['status'] === 'bad' && $q['type'] === 'product' && $q['q'] === 'نگین', 'valid filters are kept (search trimmed)');
+$q = RowRepository::normalizeQuery(['type' => 'x"y', 'status' => 'evil', 'per' => '25']);
+lmp_check($q['type'] === 'all' && $q['status'] === 'all' && $q['per'] === 25, 'unknown type/status → all');
+
+// ---- list query with a recording $wpdb ----
+final class LmFakeWpdb {
+    public string $posts = 'wp_posts';
+    public string $postmeta = 'wp_postmeta';
+    public string $terms = 'wp_terms';
+    public string $term_taxonomy = 'wp_term_taxonomy';
+    public string $termmeta = 'wp_termmeta';
+    public array $queries = [];
+    public array $prepared = [];
+    public array $rows = [];
+    public int $total = 0;
+    public function prepare($query, ...$args) {
+        $args = (count($args) === 1 && is_array($args[0])) ? $args[0] : $args;
+        $this->prepared[] = [$query, $args];
+        $i = 0;
+        return preg_replace_callback('/%[dsf]/', static function ($m) use (&$i, $args) {
+            $v = $args[$i++] ?? '';
+            return $m[0] === '%d' ? (string) (int) $v : "'" . addslashes((string) $v) . "'";
+        }, $query);
+    }
+    public function esc_like($text) { return addcslashes((string) $text, '_%\\'); }
+    public function get_results($sql, $output = OBJECT) { $this->queries[] = $sql; return $this->rows; }
+    public function get_var($sql) { $this->queries[] = $sql; return $this->total; }
+    public function get_row($sql, $output = OBJECT) { $this->queries[] = $sql; return []; }
+}
+$db = new LmFakeWpdb();
+lm_post(10, 'product', 'نگین', 'negin', $H . 'product/negin/');
+lm_post(11, 'product', 'آوا', 'ava', $H . 'product/ava/');
+lm_term(20, 'product_cat', 'پارکی', 'park', $H . 'product-category/park/');
+LanguageMap::setUrl('post', 10, 'en', $H . 'en/product/negin/');
+LanguageMap::recordCheck('post', 10, 'en', $H . 'en/product/negin/', 404, '');
+$db->rows = [
+    ['kind' => 'p', 'id' => '10', 'title' => 'نگین', 'otype' => 'product', 'slug' => 'negin', 'en' => $H . 'en/product/negin/', 'ar' => null, 'code_en' => '404', 'code_ar' => null],
+    ['kind' => 'p', 'id' => '11', 'title' => 'آوا', 'otype' => 'product', 'slug' => 'ava', 'en' => null, 'ar' => null, 'code_en' => null, 'code_ar' => null],
+    ['kind' => 't', 'id' => '20', 'title' => 'پارکی', 'otype' => 'product_cat', 'slug' => 'park', 'en' => null, 'ar' => null, 'code_en' => null, 'code_ar' => null],
+];
+$db->total = 3;
+$repo = new RowRepository($db);
+$res  = $repo->page(RowRepository::normalizeQuery(['type' => 'all', 'q' => "x%' OR 1=1 -- ", 'per' => '10', 'page' => '1', 'sort' => 'status', 'dir' => 'desc']));
+$rowsSql = implode("\n", $db->queries);
+lmp_check(count($db->queries) === 2, 'exactly two SQL queries for a page (rows + count): no N+1', (string) count($db->queries));
+lmp_check(str_contains($rowsSql, 'LIMIT 10 OFFSET 0') || str_contains($rowsSql, 'LIMIT 0, 10') || preg_match('/LIMIT\s+\d+\s+OFFSET\s+\d+/', $rowsSql) === 1, 'rows are paged in SQL (LIMIT/OFFSET)');
+lmp_check(str_contains($rowsSql, 'UNION ALL'), 'posts and terms come from one UNION query');
+lmp_check(!str_contains($rowsSql, "x%' OR 1=1"), 'search text never reaches SQL unescaped');
+lmp_check(count($db->prepared) >= 2, 'queries are built with $wpdb->prepare');
+lmp_check(str_contains($rowsSql, 'ORDER BY') && !str_contains($rowsSql, 'DROP'), 'ORDER BY comes from an allow-list');
+$primedKinds = array_column($GLOBALS['__lm']['primed'], 0);
+lmp_check(in_array('posts', $primedKinds, true) && in_array('postmeta', $primedKinds, true) && in_array('termmeta', $primedKinds, true), 'post, post-meta and term-meta caches are primed in one go', json_encode($primedKinds));
+$keys = array_column($res['rows'], 'key');
+lmp_check(in_array('p:10', $keys, true) && in_array('t:20', $keys, true), 'rows carry p:/t: keys', json_encode($keys));
+$p10 = array_values(array_filter($res['rows'], static fn($r) => $r['key'] === 'p:10'))[0] ?? [];
+lmp_check(($p10['en']['health'] ?? '') === 'broken' && ($p10['type'] ?? '') === 'product' && ($p10['fa'] ?? '') === $H . 'product/negin/', 'row has type, Persian URL and per-language health', json_encode($p10, JSON_UNESCAPED_UNICODE));
+lmp_check(($p10['state'] ?? '') === 'bad', 'row state: bad > miss > unk > ok');
+
+// static rows first, paging math
+$db->queries = [];
+$res = $repo->page(RowRepository::normalizeQuery(['type' => 'all', 'per' => '10', 'page' => '1']));
+$first = $res['rows'][0]['key'] ?? '';
+lmp_check($first === 's:home', 'static rows (home, ...) come first on page 1', $first);
+lmp_check($res['total'] === 3 + count(LanguageMap::staticRows()), 'total = SQL count + static rows', (string) $res['total']);
+$db->queries = [];
+$res = $repo->page(RowRepository::normalizeQuery(['type' => 'product', 'per' => '10', 'page' => '1']));
+lmp_check(!in_array('s:home', array_column($res['rows'], 'key'), true), 'a type filter hides static rows');
+$sqlP = implode("\n", $db->queries);
+lmp_check(str_contains($sqlP, "'product'") && !str_contains($sqlP, "'product_cat'"), 'type filter narrows the SQL to that post type', $sqlP);
+$db->queries = [];
+$res = $repo->page(RowRepository::normalizeQuery(['type' => 'static']));
+lmp_check(count($db->queries) === 0 && ($res['rows'][0]['key'] ?? '') === 's:home', 'type=static needs no SQL at all');
+
+// ---- assets ----
+$css = (string) @file_get_contents($root . '/assets/css/admin-lang-map.css');
+$js  = (string) @file_get_contents($root . '/assets/js/admin-lang-map.js');
+lmp_check($css !== '' && is_file($root . '/assets/css/admin-lang-map.min.css'), 'admin-lang-map.css (+ .min) exists');
+lmp_check($js !== '' && is_file($root . '/assets/js/admin-lang-map.min.js'), 'admin-lang-map.js (+ .min) exists');
+lmp_check(str_contains($css, '@container') && str_contains($css, 'container-type') || str_contains($css, 'container:'), 'CSS responds to the panel width with container queries');
+lmp_check(str_contains($css, 'prefers-reduced-motion'), 'CSS honours prefers-reduced-motion');
+$unscoped = [];
+foreach (preg_split('/}/', (string) preg_replace('#/\*.*?\*/#s', '', $css)) as $block) {
+    $sel = trim((string) strstr($block, '{', true));
+    if ($sel === '' || str_starts_with($sel, '@') || str_contains($sel, '%') || in_array($sel, ['from', 'to'], true)) {
+        continue;
+    }
+    foreach (explode(',', $sel) as $one) {
+        $one = trim($one);
+        if ($one !== '' && !str_contains($one, '.es-lm') && !preg_match('/^(from|to|\d+%)$/', $one)) {
+            $unscoped[] = $one;
+        }
+    }
+}
+lmp_check($unscoped === [], 'every admin CSS selector is scoped under .es-lm', implode(' | ', array_slice($unscoped, 0, 5)));
+lmp_check(str_contains($js, 'es_lm_list') && str_contains($js, 'es_lm_save') && str_contains($js, 'nonce'), 'JS talks to es_lm_list / es_lm_save with the nonce');
+lmp_check(str_contains($js, 'aria-sort') && str_contains($js, 'replaceState'), 'JS keeps aria-sort and the filter state in the URL');
+lmp_check(str_contains($js, "'ArrowDown'") && str_contains($js, "'Escape'"), 'JS has arrow-key cell navigation and Escape handling');
+lmp_check(!preg_match('/console\.log/', $js), 'no console.log left in admin JS');
+lmp_check(preg_match('/[\x{0600}-\x{06FF}]/u', $js) === 0, 'admin JS has no hard-coded Persian strings (all come translated from PHP)');
+
+echo "\nResult: {$passed} passed, {$failed} failed\n";
+exit($failed > 0 ? 1 : 0);
