@@ -25,6 +25,12 @@ if (!function_exists('es_elementor_do_location') || !es_elementor_do_location('s
 while (have_posts()) :
     the_post();
 
+    // Same guard as WC's content-single-product.php: a protected product shows only the password form.
+    if (post_password_required()) {
+        echo '<main id="main-content" class="mx-auto max-w-[1300px] px-5 py-12 lg:px-8">' . get_the_password_form() . '</main>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+        continue;
+    }
+
     $productId    = get_the_ID();
     $product      = function_exists('wc_get_product') ? wc_get_product($productId) : null;
     $englishTitle = get_post_meta($productId, 'english_titl', true);
