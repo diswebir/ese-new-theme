@@ -212,6 +212,29 @@ class AssetManager {
             }
         }
 
+        // FE-19e: auth modal JS only where template-parts/header/site-header.php renders auth-modal.php (same conditions).
+        $needAuthModal = !is_user_logged_in() && (
+            (function_exists('es_opt') && es_opt('header_account_action', 'direct_link') === 'modal_login')
+            || (function_exists('is_product') && is_product())
+            || (function_exists('is_page_template') && is_page_template('page-templates/page-recruitment.php'))
+            || (function_exists('is_page') && is_page('recruitment'))
+        );
+        if ($needAuthModal) {
+            $authJsAsset = $this->resolveAsset('assets/js/auth-modal.js');
+            if ($authJsAsset['exists']) {
+                wp_enqueue_script(
+                    'erfansanat-auth-modal',
+                    $authJsAsset['uri'],
+                    ['erfansanat-main'],
+                    $authJsAsset['ver'],
+                    [
+                        'strategy'  => 'defer',
+                        'in_footer' => true,
+                    ]
+                );
+            }
+        }
+
         // Keep WooCommerce-only styles off pages that only use shared components.
         $isProjects = is_post_type_archive('projects') || is_tax('project_type') || is_tax('city') || is_singular('projects');
         $isWc = (function_exists('is_woocommerce') && is_woocommerce())

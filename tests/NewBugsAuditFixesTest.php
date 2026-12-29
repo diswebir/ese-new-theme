@@ -129,7 +129,7 @@ $recruitPhp = $read('page-templates/page-recruitment.php');
 $check(
     str_contains($siteHeaderPhp, "page-templates/page-recruitment.php")
     && str_contains($recruitPhp, 'data-auth-fallback-url=')
-    && str_contains($mainJs, 'data-auth-fallback-url'),
+    && str_contains($mainJs . $read('assets/js/auth-modal.js'), 'data-auth-fallback-url'), // FE-19e moved the auth modal out of main.js
     'NB-11',
     'Recruitment quick-login button loads auth modal or falls back to login URL'
 );

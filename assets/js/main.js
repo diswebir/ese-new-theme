@@ -190,6 +190,8 @@
       document.body.style.overflow = "";
     }
   }
+  // FE-19e: shared with assets/js/auth-modal.js (loaded only where the auth modal renders).
+  window.esUnlockBodyScroll = unlockBodyScrollIfNoneOpen;
 
   function parseJsonResponse(res) {
     var ct = res.headers && typeof res.headers.get === "function"
@@ -251,6 +253,9 @@
   }
 
   var closeMobileDrawer = null;
+  window.esCloseMobileDrawer = function () {
+    if (typeof closeMobileDrawer === "function") closeMobileDrawer();
+  };
   var ensureMobileNavHydrated = null;
 
   /* ───────────────────────────────────────────────
@@ -3583,63 +3588,6 @@
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && cartModal && !cartModal.classList.contains("hidden")) {
         closeCartModal();
-      }
-    });
-
-    // 15.0b Auth Modal (Open/Close, Focus Management)
-    var authModal = document.querySelector('[data-auth-modal="true"]');
-    var authOpenBtns = document.querySelectorAll(
-      '[data-auth-modal-open="true"], [data-account-action="modal_login"]'
-    );
-    var authCloseBtns = document.querySelectorAll(
-      '[data-auth-modal-close="true"], [data-auth-modal-backdrop="true"]'
-    );
-
-    function openAuthModal() {
-      if (!authModal) return;
-      authModal.classList.remove("hidden");
-      authModal.classList.add("flex");
-      authModal.setAttribute("aria-hidden", "false");
-      document.body.style.overflow = "hidden";
-      enableModalFocusTrap(authModal, { initialFocus: "#ese-modal-username" });
-    }
-
-    function closeAuthModal() {
-      if (!authModal) return;
-      authModal.classList.add("hidden");
-      authModal.classList.remove("flex");
-      authModal.setAttribute("aria-hidden", "true");
-      unlockBodyScrollIfNoneOpen();
-      disableModalFocusTrap(authModal);
-    }
-
-    for (var ao = 0; ao < authOpenBtns.length; ao++) {
-      authOpenBtns[ao].addEventListener("click", function (e) {
-        if (!authModal) {
-          var isAnchor = this.tagName === "A" && this.getAttribute("href") && this.getAttribute("href") !== "#";
-          if (isAnchor) {
-            return;
-          }
-          var fallbackUrl = this.getAttribute("data-auth-fallback-url");
-          if (fallbackUrl) {
-            e.preventDefault();
-            window.location.href = fallbackUrl;
-          }
-          return;
-        }
-        e.preventDefault();
-        if (typeof closeMobileDrawer === "function") {
-          closeMobileDrawer();
-        }
-        openAuthModal();
-      });
-    }
-    for (var ac = 0; ac < authCloseBtns.length; ac++) {
-      authCloseBtns[ac].addEventListener("click", closeAuthModal);
-    }
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && authModal && !authModal.classList.contains("hidden")) {
-        closeAuthModal();
       }
     });
 
