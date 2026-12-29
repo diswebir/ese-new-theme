@@ -158,6 +158,16 @@ fe_check((bool) preg_match('/if \(\$complianceText !== \'\'\) : \?>\s*<div class
 fe_check(!str_contains($gal, 'ISO 9001:2015 · GS1'), 'gallery.php: no hard-coded "ISO 9001:2015 · GS1" badge');
 fe_check((bool) preg_match('/if \(\$galleryCerts !== \'\'\) : \?>\s*<span class="es-prod-gallery-badge"/', $gal), 'gallery.php: badge only when the product has certifications');
 
+// -----------------------------------------------------------------------------
+fe_goal('FE-8', 'With prefers-reduced-motion: reduce, no infinite animation keeps running site-wide (ping/pulse/spin/bounce/marquee/float stop; everything else runs at most once).');
+$ct = fe_src('assets/css/src/custom-theme.css');
+$ok = (bool) preg_match('/@media \(prefers-reduced-motion: reduce\) \{\s*\/\* FE-8[^*]*\*\/\s*\*,\s*\*::before,\s*\*::after \{\s*animation-iteration-count: 1 !important;/', $ct);
+fe_check($ok, 'global rule caps every animation at one iteration');
+foreach (['animate-ping', 'animate-pulse', 'animate-spin', 'animate-bounce', 'animate-marquee', 'animate-float', 'animate-spin-slow'] as $cls) {
+    fe_check((bool) preg_match('/\.' . preg_quote($cls, '/') . '\b[^{]*\{\s*animation: none !important;/', substr($ct, (int) strpos($ct, '/* FE-8')) ?: ''), ".{$cls} stopped under reduced motion");
+}
+fe_check(str_contains(fe_src('assets/css/styles.min.css'), 'animation-iteration-count:1!important'), 'styles.min.css rebuilt');
+
 //@@NEXT@@
 
 echo "\nResult: {$passed} passed, {$failed} failed\n";

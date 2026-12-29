@@ -3382,3 +3382,23 @@ section#contact .lg\:col-span-5 .rounded-2xl > span:first-child {
 }
 
 
+
+@media (prefers-reduced-motion: reduce) {
+    /* FE-8 (WCAG 2.2.2 / 2.3.3): no infinite animation for users who asked for less motion. */
+    *,
+    *::before,
+    *::after {
+        animation-iteration-count: 1 !important;
+    }
+
+    .animate-ping,
+    .animate-pulse,
+    .animate-spin,
+    .animate-bounce,
+    .animate-marquee,
+    .animate-marquee-reverse,
+    .animate-float,
+    .animate-spin-slow {
+        animation: none !important;
+    }
+}
