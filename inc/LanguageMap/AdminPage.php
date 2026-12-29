@@ -164,6 +164,8 @@ class AdminPage {
             'sugAria'        => __('افزودن لینک %1$s؛ پیشنهاد: %2$s', 'erfansanat'),
             'accept'         => __('پذیرش', 'erfansanat'),
             'acceptAria'     => __('پذیرش پیشنهاد %s', 'erfansanat'),
+            /* translators: 1: suggested URL, 2: slug similarity as a percentage */
+            'acceptAriaPct'  => __('پذیرش پیشنهاد %1$s (شباهت نامک %2$s)', 'erfansanat'),
             'dismissAria'    => __('رد پیشنهاد', 'erfansanat'),
             'sugAccepted'    => __('پیشنهاد %1$s «%2$s» پذیرفته شد', 'erfansanat'),
             'sugDismissed'   => __('پیشنهاد رد شد', 'erfansanat'),

@@ -172,27 +172,49 @@
   }
 
   // ------------------------------------------------------------------ toasts + tooltip
-  /** kind 'error': warning icon, red, in the role=alert region (B-7); others are polite. */
+  /**
+   * Toasts. kind 'error': warning icon, red, in the role=alert region (B-7); others polite.
+   * An undo toast (B-15) lives 10 s, pauses while hovered or focused, answers Ctrl/⌘+Z,
+   * and while a dialog is open the host moves into it so it is not under the backdrop.
+   */
+  function toastHost() {
+    var box = $('#toasts'); var host = document.querySelector('.es-lm dialog[open]') || root;
+    if (box.parentNode !== host) { host.appendChild(box); }
+    return box;
+  }
   function toast(msg, undo, kind) {
     var isErr = kind === 'error';
+    toastHost();
     var box = $(isErr ? '#toastsAlert' : '#toastsPolite');
     var el = document.createElement('div');
     el.className = 'toast' + (isErr ? ' is-error' : '');
-    el.innerHTML = svg(isErr ? 'i-warn' : 'i-check') + '<span></span>' + (undo ? '<button class="undo" type="button"></button>' : '');
+    el.innerHTML = svg(isErr ? 'i-warn' : 'i-check') + '<span></span>' + (undo ? '<button class="undo" type="button" aria-keyshortcuts="Control+Z Meta+Z"></button><kbd aria-hidden="true">Ctrl+Z</kbd>' : '');
     el.querySelector('span').textContent = msg;
     box.appendChild(el);
-    var t = setTimeout(function () { el.remove(); }, undo ? 6000 : 4200);
+    var ttl = undo ? 10000 : 4200; var t = null;
+    var drop = function () { el.remove(); if (S.undo && S.undo.el === el) { S.undo = null; } };
+    var start = function () { clearTimeout(t); t = setTimeout(drop, ttl); };
+    var stop = function () { clearTimeout(t); };
+    el.addEventListener('mouseenter', stop);
+    el.addEventListener('mouseleave', function () { if (!el.contains(document.activeElement)) { start(); } });
+    el.addEventListener('focusin', stop);
+    el.addEventListener('focusout', function (e) { if (!el.contains(e.relatedTarget)) { start(); } });
+    start();
     if (undo) {
       var b = el.querySelector('.undo');
       b.textContent = T.undo;
-      b.addEventListener('click', function () { clearTimeout(t); el.remove(); undo(); });
+      var run = function () { stop(); drop(); undo(); };
+      b.addEventListener('click', run);
+      S.undo = { el: el, run: run };
     }
     var all = $$('#toasts .toast');
     for (var i = 0; i < all.length - 3; i++) { all[i].remove(); }
   }
   var tip = $('#tip'); var tipEl = null;
   function showTip(el) {
+    if (tipEl && tipEl !== el) { tipEl.removeAttribute('aria-describedby'); }
     tipEl = el;
+    if (!el.hasAttribute('aria-describedby')) { el.setAttribute('aria-describedby', 'tip'); }
     var host = el.closest('dialog[open]') || root;
     if (tip.parentNode !== host) { host.appendChild(tip); }
     tip.textContent = el.getAttribute('data-tip');
@@ -202,7 +224,10 @@
     var y = r.top - h - 8; if (y < 40) { y = r.bottom + 8; }
     tip.style.left = x + 'px'; tip.style.top = y + 'px';
   }
-  function hideTip() { tip.hidden = true; tipEl = null; }
+  function hideTip() {
+    if (tipEl && tipEl.getAttribute('aria-describedby') === 'tip') { tipEl.removeAttribute('aria-describedby'); }
+    tip.hidden = true; tipEl = null;
+  }
   root.addEventListener('mouseover', function (e) {
     var t = e.target.closest('[data-tip]');
     if (t) { if (t !== tipEl) { showTip(t); } } else if (tipEl) { hideTip(); }
@@ -294,8 +319,8 @@
     var s = S.showSug && S.sug[r.key] && S.sug[r.key][l];
     if (s) {
       return '<div class="lc">' + lab + '<div class="sug"><button type="button" class="lc-url" data-act="edit" data-key="' + esc(r.key) + '" data-l="' + l + '" aria-label="' + esc(fmt(T.sugAria, FANAME[l], dec(s.url))) + '" data-tip="' + esc(dec(s.url)) + '"><span class="u" dir="ltr">' + esc(rel(s.url, l)) + '</span></button>'
-        + '<span class="m tnum" data-tip="' + esc(fmt(T.sugTip, NATIVE[l])) + '" tabindex="0">' + pct(s.score) + '</span>'
-        + '<button type="button" class="acc" data-act="accept" data-key="' + esc(r.key) + '" data-l="' + l + '" aria-label="' + esc(fmt(T.acceptAria, dec(s.url))) + '">' + esc(T.accept) + '</button>'
+        + '<span class="m tnum" data-tip="' + esc(fmt(T.sugTip, NATIVE[l])) + '" aria-hidden="true">' + pct(s.score) + '</span>'
+        + '<button type="button" class="acc" data-act="accept" data-key="' + esc(r.key) + '" data-l="' + l + '" aria-label="' + esc(fmt(T.acceptAriaPct, dec(s.url), pct(s.score))) + '">' + esc(T.accept) + '</button>'
         + '<button type="button" class="x" data-act="dismiss" data-key="' + esc(r.key) + '" data-l="' + l + '" aria-label="' + esc(T.dismissAria) + '">' + svg('i-x') + '</button></div></div>';
     }
     return '<div class="lc">' + lab + '<button type="button" class="lc-url add" data-act="edit" data-key="' + esc(r.key) + '" data-l="' + l + '" aria-label="' + esc(fmt(T.addLinkFor, FANAME[l], r.title)) + '"><span class="u">' + esc(T.addLink) + '</span></button></div>';
@@ -652,6 +677,7 @@
   });
   [drawer, $('#importDlg')].forEach(function (dlg) {
     dlg.addEventListener('click', function (e) { if (e.target === dlg) { dlg.close(); } });
+    dlg.addEventListener('close', function () { var box = $('#toasts'); if (box.parentNode !== root) { root.appendChild(box); } });
   });
 
   // ------------------------------------------------------------------ CSV import
@@ -834,6 +860,9 @@
     var itype = tag === 'input' ? (e.target.type || '').toLowerCase() : '';
     var typing = (tag === 'input' && ['checkbox', 'radio', 'button', 'submit'].indexOf(itype) < 0) || tag === 'textarea' || tag === 'select' || e.target.isContentEditable;
     if (e.key === '/' && !typing && !document.querySelector('dialog[open]')) { e.preventDefault(); $('#q').focus(); }
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 'z' || e.key === 'Z') && !typing && S.undo && document.contains(S.undo.el)) {
+      e.preventDefault(); S.undo.run(); return;
+    }
     if (e.key === 'Escape') {
       if (tipEl) { hideTip(); }
       if (!typing && S.sel.size && !document.querySelector('dialog[open]')) { clearSelection(); }
