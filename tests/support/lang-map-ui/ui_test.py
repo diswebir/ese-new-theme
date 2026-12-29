@@ -893,6 +893,59 @@ def t_b2_24(b):
     c.close()
 
 
+
+@case('B2-4')
+def t_b2_4(b):
+    c, p = fresh(b)
+    p.click('#acceptHigh')
+    p.wait_for_selector('#toasts .undo', timeout=3000)
+    p.wait_for_timeout(500)
+    fake.STATE['fail'] = 'net'
+    fake.STATE['calls'].clear()
+    p.click('#toasts .undo')
+    p.wait_for_timeout(900)
+    errs = p.locator('#toastsAlert .toast.is-error').count()
+    check(errs >= 1, 'B2-4 a failed undo of a bulk accept says so in a red alert toast', p.inner_text('#toasts'))
+    check(not p.errs, 'B2-4 and leaves no unhandled promise rejection', p.errs)
+    check('es_lm_list' in fake.STATE['calls'], 'B2-4 and reloads the table to the server truth', fake.STATE['calls'])
+    c.close()
+    c, p = fresh(b)
+    p.check('#rows tr:nth-child(2) [data-act=sel]')
+    p.wait_for_timeout(100)
+    p.click('#bulkClear')
+    p.wait_for_selector('#toasts .undo', timeout=3000)
+    p.wait_for_timeout(300)
+    fake.STATE['fail'] = 'nonce'
+    p.focus('#q')
+    p.keyboard.press('Escape')
+    p.click('body', position={'x': 5, 'y': 600})
+    p.keyboard.press('Control+z')
+    p.wait_for_timeout(900)
+    t = p.inner_text('#toastsAlert')
+    check('نشست' in t, 'B2-4 a failed undo of «پاک کردن لینک‌ها» (Ctrl+Z, expired nonce) is reported', t)
+    check(not p.errs, 'B2-4 without an unhandled rejection', p.errs)
+    c.close()
+
+
+@case('B2-14')
+def t_b2_14(b):
+    c, p = fresh(b)
+    fake.STATE['delay'] = 0.3
+    p.evaluate("() => { const b = document.querySelector('#rows tr:nth-child(3) [data-act=accept]'); b.click(); b.click(); }")
+    p.wait_for_timeout(1800)
+    check(saves() == 1, 'B2-14 a double click on a row\'s «پذیرش» saves once', saves())
+    n = p.locator('#toastsPolite .toast .undo').count()
+    check(n == 1, 'B2-14 and shows one undo toast', n)
+    c.close()
+    c, p = fresh(b)
+    fake.STATE['delay'] = 0.3
+    p.evaluate("() => { const b = document.querySelector('#rows tr:nth-child(3) [data-act=dismiss]'); b.click(); b.click(); }")
+    p.wait_for_timeout(1500)
+    n = fake.STATE['calls'].count('es_lm_dismiss')
+    check(n == 1, 'B2-14 a double click on «رد» dismisses once', n)
+    c.close()
+
+
 @case('B-22')
 def t_b22(b):
     c, p = fresh(b)
