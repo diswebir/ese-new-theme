@@ -1007,7 +1007,8 @@ def t_b2_9(b):
         p.wait_for_timeout(200)
         r = p.evaluate(BIDI_JS, ['#edMsg', 'ese-new-theme.test'])
         check(r and r[0]['rects'] == 1 and r[0]['text'] == 'ese-new-theme.test', f'B2-9 [{tag}] the editor\'s host error isolates the host as one LTR run on one line', r)
-        shot(p, f'admin-edit-invalid-{tag}.png', clip={'x': 0, 'y': 300, 'width': w, 'height': 360})
+        if SHOTS:
+            p.locator(ROW5).screenshot(path=os.path.join(SHOTS, f'admin-edit-invalid-{tag}.png'))
         p.keyboard.press('Escape')
         imp_open(p)
         r = p.evaluate(BIDI_JS, ['#impDiff .why', 'ese-new-theme.test'])
@@ -1019,7 +1020,10 @@ def t_b2_9(b):
     p.wait_for_timeout(300)
     r = p.evaluate(BIDI_JS, ['#tip', 'theme.test/en/store'])
     check(r and r[0]['text'].startswith('http://ese-new-theme.test/en/store') and all(x == 1 for x in r[0]['segs']), 'B2-9 the redirect tooltip isolates the target URL (LTR, never broken inside a segment such as «ese-new-»)', r)
-    shot(p, 'admin-tip-redirect-d.png', clip={'x': 0, 'y': 200, 'width': 1440, 'height': 300})
+    if SHOTS:
+        bb = p.locator('#tip').bounding_box()
+        if bb:
+            p.screenshot(path=os.path.join(SHOTS, 'admin-tip-redirect-d.png'), clip={'x': max(0, bb['x'] - 40), 'y': max(0, bb['y'] - 60), 'width': bb['width'] + 80, 'height': bb['height'] + 120})
     c.close()
 
 

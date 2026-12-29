@@ -436,3 +436,6 @@
 .es-lm .es-lm-seg{min-block-size:36px;box-sizing:border-box}
 /* B2-3: the B-11 resets (box-shadow:none on the switch and the select) out-rank .es-lm :focus-visible; give them, and WP's blue ring on the row checkboxes, the screen's ring back */
 .es-lm .es-lm-switch input:focus-visible,.es-lm .es-lm-pg select:focus-visible,.es-lm .es-lm-table input[type=checkbox]:focus-visible,.es-lm input[type=checkbox]:focus-visible{box-shadow:var(--focus);outline:2px solid transparent;outline-offset:2px}
+/* B2-9: URLs and hosts in Persian sentences: isolated LTR, unbreakable host and path segments, a break only after «/» */
+.es-lm bdi.ltr{unicode-bidi:isolate;direction:ltr}
+.es-lm bdi.ltr .nobr{white-space:nowrap}

@@ -47,6 +47,32 @@
   }
   function dec(u) { try { return decodeURI(u); } catch (e) { return u; } }
   /**
+   * Text with URLs and hosts isolated (B2-9): every URL or host run in a Persian sentence
+   * becomes <bdi dir="ltr" class="ltr">, its host and each path segment unbreakable, with a
+   * break opportunity only after a «/», so «ese-new-theme.test» is never split at a hyphen
+   * nor reordered. Everything is escaped; returns HTML.
+   */
+  var LTR_RUN = /[a-z][a-z0-9+.\-]*:\/\/[^\s\u060c\u061b]+|[a-z0-9][a-z0-9\-]*(?:\.[a-z0-9\-]+)*\.[a-z]{2,}(?:[\/:][^\s\u060c\u061b]*)?/gi;
+  function ltrRun(m) {
+    var head = m.match(/^(?:[a-z][a-z0-9+.\-]*:\/\/)?[^\/]*/i)[0];
+    var rest = m.slice(head.length).split('/');
+    var html = '<span class="nobr">' + esc(head) + '</span>';
+    for (var i = 1; i < rest.length; i++) { html += '/<wbr>' + (rest[i] ? '<span class="nobr">' + esc(rest[i]) + '</span>' : ''); }
+    return '<bdi dir="ltr" class="ltr">' + html + '</bdi>';
+  }
+  function ltrHtml(text) {
+    text = String(text == null ? '' : text);
+    var out = ''; var last = 0; var m;
+    LTR_RUN.lastIndex = 0;
+    while ((m = LTR_RUN.exec(text)) !== null) {
+      var run = m[0]; var tail = '';
+      while (run.length > 1 && /[.,)!?]$/.test(run)) { tail = run.slice(-1) + tail; run = run.slice(0, -1); }
+      out += esc(text.slice(last, m.index)) + ltrRun(run) + esc(tail);
+      last = m.index + m[0].length;
+    }
+    return out + esc(text.slice(last));
+  }
+  /**
    * Display form of a URL (B-2): the path (decoded) when it sits on that language's own
    * host, which the column header already names; otherwise the full URL. Display only:
    * names, tips and the editor keep the full URL.
@@ -190,7 +216,7 @@
     el.className = 'toast' + (isErr ? ' is-error' : '');
     el.innerHTML = svg(isErr ? 'i-warn' : 'i-check') + '<span></span>' + (undo ? '<button class="undo" type="button" aria-keyshortcuts="Control+Z Meta+Z"></button><kbd aria-hidden="true">Ctrl+Z</kbd>' : '')
       + (isErr ? '<button class="close" type="button" aria-label="' + esc(T.closeMsg) + '">' + svg('i-x') + '</button>' : '');
-    el.querySelector('span').textContent = msg;
+    el.querySelector('span').innerHTML = ltrHtml(msg);
     box.appendChild(el);
     // An error is an instruction the user has to read and act on: it stays until closed (B2-16).
     var ttl = isErr ? 0 : (undo ? 10000 : 4200); var t = null;
@@ -223,7 +249,7 @@
     if (!el.hasAttribute('aria-describedby')) { el.setAttribute('aria-describedby', 'tip'); }
     var host = el.closest('dialog[open]') || root;
     if (tip.parentNode !== host) { host.appendChild(tip); }
-    tip.textContent = el.getAttribute('data-tip');
+    tip.innerHTML = ltrHtml(el.getAttribute('data-tip'));
     tip.hidden = false;
     var r = el.getBoundingClientRect(); var w = tip.offsetWidth; var h = tip.offsetHeight;
     var x = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2));
@@ -312,7 +338,7 @@
     if (S.edit && S.edit.key === r.key && S.edit.l === l) {
       var ev = S.edit.value != null ? S.edit.value : (cell.url ? dec(cell.url) : '');
       var bad = S.edit.failed ? ' aria-invalid="true"' : '';
-      return '<div class="lc">' + lab + '<div class="lc-edit"><input type="url" dir="ltr" spellcheck="false" data-editor value="' + esc(ev) + '"' + bad + ' placeholder="' + esc(CFG.bases[l].url) + '…" aria-label="' + esc(fmt(T.linkFor, FANAME[l], r.title)) + '" aria-describedby="edMsg"><div class="ef"><span id="edMsg" aria-live="polite"' + (S.edit.failed ? ' class="err"' : '') + '>' + (S.edit.failed ? esc(S.edit.msg || '') : '') + '</span><span class="keys"><kbd>Enter</kbd>' + esc(T.enterSave) + ' <kbd>Esc</kbd>' + esc(T.escCancel) + '</span></div></div></div>';
+      return '<div class="lc">' + lab + '<div class="lc-edit"><input type="url" dir="ltr" spellcheck="false" data-editor value="' + esc(ev) + '"' + bad + ' placeholder="' + esc(CFG.bases[l].url) + '…" aria-label="' + esc(fmt(T.linkFor, FANAME[l], r.title)) + '" aria-describedby="edMsg"><div class="ef"><span id="edMsg" aria-live="polite"' + (S.edit.failed ? ' class="err"' : '') + '>' + (S.edit.failed ? ltrHtml(S.edit.msg || '') : '') + '</span><span class="keys"><kbd>Enter</kbd>' + esc(T.enterSave) + ' <kbd>Esc</kbd>' + esc(T.escCancel) + '</span></div></div></div>';
     }
     var pending = S.check && S.check.pending.has(key);
     if (cell.url) {
@@ -361,7 +387,7 @@
     var keep = focusDesc();
     tb.innerHTML = S.error ? '' : S.rows.map(rowHTML).join('');
     // A failed load is an error state with a retry, never «no rows match these filters» (B-7).
-    var le = $('#loadError'); le.hidden = !S.error; if (S.error) { $('#loadErrorText').textContent = S.error; }
+    var le = $('#loadError'); le.hidden = !S.error; if (S.error) { $('#loadErrorText').innerHTML = ltrHtml(S.error); }
     $('#emptyState').hidden = !!S.rows.length || !!S.error;
     $('#lmTable').hidden = !S.rows.length || !!S.error;
     $('#emptyText').textContent = S.q ? fmt(T.emptySearch, S.q) : T.emptyFilter;
@@ -449,7 +475,7 @@
       var v = inp.value.trim(); var res = validate(v, l);
       inp.setAttribute('aria-invalid', res.err ? 'true' : 'false');
       msg.className = res.err ? 'err' : (v ? 'ok' : '');
-      msg.textContent = res.err || (v ? T.urlLooksOk : T.emptyRemoves);
+      msg.innerHTML = ltrHtml(res.err || (v ? T.urlLooksOk : T.emptyRemoves));
     };
     if (inp.value && !ed.failed) { live(); }
     inp.addEventListener('input', function () { ed.value = inp.value; ed.failed = false; live(); });
@@ -484,7 +510,7 @@
     var res = validate(inp.value.trim(), ed.l);
     if (res.err) {
       inp.setAttribute('aria-invalid', 'true');
-      var msg = $('#edMsg'); if (msg) { msg.className = 'err'; msg.textContent = res.err; }
+      var msg = $('#edMsg'); if (msg) { msg.className = 'err'; msg.innerHTML = ltrHtml(res.err); }
       inp.focus();
       return false;
     }
@@ -733,7 +759,7 @@
   function drawerError(msg) {
     var body = $('#drBody'); var el = $('.dr-err', body);
     if (!el) { el = document.createElement('p'); el.className = 'dr-err'; el.setAttribute('role', 'alert'); body.insertBefore(el, body.firstChild); }
-    el.textContent = fmt(T.error, msg);
+    el.innerHTML = ltrHtml(fmt(T.error, msg));
   }
   $$('dialog [data-close]').forEach(function (b) { b.addEventListener('click', function () { b.closest('dialog').close(); }); });
   // The opener is usually re-rendered while the drawer is open: find it again by row key (B-4).
@@ -760,7 +786,7 @@
   function impMessage(text, isError) {
     var m = $('#impMsg');
     if (isError) { m.setAttribute('role', 'alert'); } else { m.removeAttribute('role'); }
-    m.textContent = text;
+    m.innerHTML = ltrHtml(text);
   }
   /** Diff table in the mockup's column order, filtered by the summary chips (B-13). */
   function impRender() {
@@ -775,7 +801,7 @@
         + '<td class="c-old">' + (r.old ? '<del class="u" dir="ltr">' + esc(rel(r.old, r.lang)) + '</del>' : '<span class="none">—</span>') + '</td>'
         + '<td>' + (r.state === 'chg' && r.old ? '<del class="u old-m" dir="ltr">' + esc(rel(r.old, r.lang)) + '</del>' : '')
         + (r.url ? (r.state === 'new' || r.state === 'chg' ? '<ins class="u" dir="ltr">' + esc(rel(r.url, r.lang)) + '</ins>' : '<bdi class="u" dir="ltr">' + esc(rel(r.url, r.lang)) + '</bdi>') : '')
-        + (r.why ? '<span class="why">' + esc(r.why) + '</span>' : '') + '</td>'
+        + (r.why ? '<span class="why">' + ltrHtml(r.why) + '</span>' : '') + '</td>'
         + '<td><span class="tag ' + esc(r.state) + '">' + esc(tags[r.state] || r.state) + '</span></td></tr>';
     }).join('');
     $('#impDiff').innerHTML = '<div class="dsum" role="group" aria-label="' + esc(T.impFilter) + '">' + ['all', 'new', 'chg', 'bad', 'same'].map(function (k) {
