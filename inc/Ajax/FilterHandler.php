@@ -182,7 +182,7 @@ class FilterHandler {
      * Verify AJAX nonce and apply lightweight IP rate limiting.
      */
     protected function verifyRequest(): void {
-        $nonce = isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+        $nonce = isset($_POST['nonce']) && is_string($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
         if ($nonce === '' || (!wp_verify_nonce($nonce, 'es_ajax_nonce') && !wp_verify_nonce($nonce, 'erfansanat_nonce'))) {
             wp_send_json_error(['message' => __('نشست امنیتی نامعتبر است. لطفاً صفحه را نوسازی کنید.', 'erfansanat')], 403);
         }
@@ -573,7 +573,7 @@ class FilterHandler {
             $taxQuery[] = [
                 'taxonomy' => 'product_cat',
                 'field'    => $field,
-                'terms'    => $category,
+                'terms'    => is_numeric($category) ? (int) $category : $category,
             ];
         } elseif ($taxonomy !== '' && $term !== '' && $term !== 'all' && self::isAllowedProductTaxonomy($taxonomy)) {
             $field = is_numeric($term) ? 'term_id' : 'slug';
