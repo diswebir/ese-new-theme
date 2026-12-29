@@ -286,6 +286,37 @@ def t_b20(b):
     c.close()
 
 
+# ------------------------------------------------------------------ B-2
+@case('B-2')
+def t_b2(b):
+    for w, tag in ((1440, 'd'), (420, 'm')):
+        c, p = fresh(b, w)
+        r2 = '#rows tr:nth-child(2)'
+        u = p.inner_text(r2 + ' td.c-en .lc-url .u').strip()
+        check(u == '/en/about-us/', f'B-2 [{tag}] an EN cell shows only the path on the language host', repr(u))
+        lab = p.get_attribute(r2 + ' td.c-en .lc-url', 'aria-label') or ''
+        check('http://ese-new-theme.test/en/about-us/' in lab, f'B-2 [{tag}] the full URL stays in the accessible name', lab)
+        tip = p.get_attribute(r2 + ' td.c-en .lc-url', 'data-tip') or ''
+        check('http://ese-new-theme.test/en/about-us/' in tip, f'B-2 [{tag}] and in the hover tip', tip)
+        slug = p.inner_text(r2 + ' .slug').strip()
+        check(slug == '/about-us/', f'B-2 [{tag}] the Persian slug under the title is the path', repr(slug))
+        sg = p.inner_text('#rows tr:nth-child(3) td.c-ar .sug .u').strip()
+        check(sg == '/ar/contact/', f'B-2 [{tag}] a suggestion shows the path', repr(sg))
+        shot(p, f'admin-{tag}.png', full_page=True)
+        p.click('#rows tr:nth-child(2) .t-link')
+        p.wait_for_selector('#drBody .uu', timeout=3000)
+        uu = p.locator('#drBody .uu').all_inner_texts()
+        check(any(x.strip() == '/en/about-us/' for x in uu), f'B-2 [{tag}] drawer URLs show paths', uu)
+        c.close()
+    c, p = fresh(b, 420)
+    p.click('#btnImport')
+    p.set_input_files('#impFile', files=[{'name': 'x.csv', 'mimeType': 'text/csv', 'buffer': b'key,fa_url,en_url,ar_url\n'}])
+    p.wait_for_selector('#impDiff:not([hidden])', timeout=3000)
+    t = p.inner_text('#impDiff')
+    check('/ar/store/' in t and 'http://ese-new-theme.test/ar/store/' not in t, 'B-2 the import diff shows paths', t[:300])
+    c.close()
+
+
 def main():
     with sync_playwright() as pw:
         b = pw.chromium.launch()
