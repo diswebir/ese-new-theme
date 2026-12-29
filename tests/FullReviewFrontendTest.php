@@ -461,6 +461,35 @@ $onFront = fe_enqueued(['is_front_page' => true], '')['styles'];
 fe_check(isset($onFront['erfansanat-home-timeline']) && in_array('erfansanat-styles', $onFront['erfansanat-home-timeline']['deps'], true), 'FE-19d: enqueued (after erfansanat-styles) on the front page');
 fe_check(!isset(fe_enqueued([], '')['styles']['erfansanat-home-timeline']) && !isset(fe_enqueued([], 'page-templates/page-licenses.php')['styles']['erfansanat-home-timeline']), 'FE-19d: not enqueued on other pages');
 
+// -----------------------------------------------------------------------------
+fe_goal('FE-20', 'theme-components.css and faq-page.css use logical properties (margin/padding-inline-*, inset-inline-*, border-inline-*, text-align:start/end) wherever the RTL output is identical; physically named parts, decorative shape geometry (gradients/masks/clip/offset shadows), transforms, direction-specific rules and LTR-isolated elements keep physical properties.');
+/** Resolve a stylesheet to RTL physical properties, comments stripped and whitespace normalised. */
+function fe_rtl_physical(string $css): string {
+    $css = (string) preg_replace('#/\*.*?\*/#s', '', $css);
+    $map = [
+        'inset-inline-start' => 'right', 'inset-inline-end' => 'left',
+        'margin-inline-start' => 'margin-right', 'margin-inline-end' => 'margin-left',
+        'padding-inline-start' => 'padding-right', 'padding-inline-end' => 'padding-left',
+        'border-inline-start' => 'border-right', 'border-inline-end' => 'border-left',
+    ];
+    $css = (string) preg_replace_callback('/(?<![\w-])(inset|margin|padding|border)-inline-(start|end)(?=[-\s:])/', static fn(array $m): string => $map[$m[1] . '-inline-' . $m[2]], $css);
+    $css = (string) preg_replace_callback('/text-align(\s*:\s*)(start|end)\b/', static fn(array $m): string => 'text-align' . $m[1] . ($m[2] === 'start' ? 'right' : 'left'), $css);
+    return trim((string) preg_replace('/\s+/', ' ', $css));
+}
+$physRe = '/(?<![\w-])(margin-(left|right)|padding-(left|right)|left|right|border-(left|right)(-color|-width|-style)?)\s*:|text-align\s*:\s*(left|right)\b/';
+foreach (['theme-components' => 52, 'faq-page' => 0] as $cssName => $maxPhysical) {
+    $now = fe_src("assets/css/{$cssName}.css");
+    $base = (string) shell_exec('git -C ' . escapeshellarg($root) . ' show 77b04f5:' . escapeshellarg("assets/css/{$cssName}.css") . ' 2>/dev/null');
+    if ($base !== '') {
+        fe_check(fe_rtl_physical($now) === fe_rtl_physical($base), "FE-20: {$cssName}.css resolves to exactly the pre-FE-20 rules in RTL (right=inline-start, left=inline-end)");
+    }
+    $physical = preg_match_all($physRe, (string) preg_replace('#/\*.*?\*/#s', '', $now));
+    fe_check($physical <= $maxPhysical, "FE-20: {$cssName}.css keeps at most {$maxPhysical} physical left/right declarations (the documented skips)", "{$physical} left");
+    fe_check(preg_match('/inset-inline-(start|end)|margin-inline-(start|end)|text-align:\s*start/', $now) === 1 && preg_match('/inset-inline-(start|end)|margin-inline-(start|end)|text-align:start/', fe_src("assets/css/{$cssName}.min.css")) === 1, "FE-20: {$cssName}.css and its .min.css use logical properties");
+}
+$tc = fe_src('assets/css/theme-components.css');
+fe_check((bool) preg_match('/\.es-contact-phone\s*\{[^}]*direction:\s*ltr/', $tc) && (bool) preg_match('/\.ese-card--1__badge-bl\s*\{[^}]*\bleft:/', $tc) && (bool) preg_match('/\.ese-filter-search-icon\s*\{[^}]*\bright:[^}]*transform/s', $tc), 'FE-20: LTR-isolated and transform-centred rules keep physical properties');
+
 //@@NEXT@@
 
 echo "\nResult: {$passed} passed, {$failed} failed\n";
