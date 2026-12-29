@@ -518,6 +518,23 @@ def t_b11(b):
     c.close()
 
 
+# ------------------------------------------------------------------ B-18
+@case('B-18')
+def t_b18(b):
+    importlib.reload(fake)
+    c = b.new_context(viewport={'width': 1440, 'height': 900})
+    p = c.new_page()
+    p.add_init_script("window.__cls = 0; new PerformanceObserver(l => { for (const e of l.getEntries()) { if (!e.hadRecentInput) window.__cls += e.value; } }).observe({type: 'layout-shift', buffered: true});")
+    fake.install(p)
+    fake.STATE['delay'] = 0.6
+    p.goto(ADMIN)
+    p.wait_for_selector('#rows tr[data-key]', timeout=5000)
+    p.wait_for_timeout(500)
+    cls = p.evaluate('window.__cls')
+    check(cls < 0.05, 'B-18 layout shift while the first list loads stays under 0.05', round(cls, 3))
+    c.close()
+
+
 def main():
     with sync_playwright() as pw:
         b = pw.chromium.launch()
