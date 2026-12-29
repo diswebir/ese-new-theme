@@ -191,7 +191,7 @@ fr_check((bool) preg_match("/\\\$projQueryArgs = \[[^\]]*'no_found_rows'\s*=>\s*
 
 // -----------------------------------------------------------------------------
 fr_goal('WOO-R12', 'Product wrapper uses wc_product_class() so instock/sale/type classes reach CSS and plugins.');
-fr_check(str_contains($sp, "wc_product_class('', \$product)") && !str_contains($sp, 'class="product mx-auto'), 'single-product.php uses wc_product_class');
+fr_check(str_contains($sp, 'wc_product_class($productSectionClass, $product)') && !str_contains($sp, 'class="product mx-auto'), 'single-product.php uses wc_product_class (layout classes passed through)');
 
 // -----------------------------------------------------------------------------
 fr_goal('WOO-R13', 'Wrapper/breadcrumb unhooking lives only in Theme::unhookSingleProductSummary.');

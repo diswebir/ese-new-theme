@@ -304,7 +304,14 @@ while (have_posts()) :
     </section>
 
     <!-- Section 2: Product Presentation (Gallery & Summary) -->
-    <section id="product-<?php the_ID(); ?>" class="product mx-auto max-w-[1300px] px-5 py-8 sm:py-10 lg:px-8 lg:py-12">
+    <section id="product-<?php the_ID(); ?>" <?php
+        $productSectionClass = 'mx-auto max-w-[1300px] px-5 py-8 sm:py-10 lg:px-8 lg:py-12';
+        if (function_exists('wc_product_class')) {
+            wc_product_class($productSectionClass, $product);
+        } else {
+            echo 'class="product ' . esc_attr($productSectionClass) . '"';
+        }
+        ?>>
         <?php do_action('woocommerce_before_single_product'); ?>
         <?php do_action('woocommerce_before_single_product_summary'); ?>
         <div class="es-prod-main-grid grid gap-6 lg:grid-cols-12">
