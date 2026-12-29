@@ -49,6 +49,7 @@ def fresh(b, w=1440, h=900, url=None, **ctx):
     importlib.reload(fake)
     c = b.new_context(viewport={'width': w, 'height': h}, **ctx)
     p = c.new_page()
+    p.set_default_timeout(5000)
     p.errs = []
     p.on('pageerror', lambda e: p.errs.append(str(e)))
     fake.install(p)
@@ -349,6 +350,46 @@ def t_b12(b):
             closed = not p.evaluate("document.getElementById('drawer').open")
             ed = p.locator(f'#rows tr[data-key="{key4}"] td.c-en [data-editor]').count()
             check(closed and ed == 1, 'B-12 edit closes the drawer and opens that cell\'s editor', (closed, ed))
+        c.close()
+
+
+# ------------------------------------------------------------------ B-13
+def imp_open(p):
+    p.click('#btnImport')
+    p.set_input_files('#impFile', files=[{'name': 'x.csv', 'mimeType': 'text/csv', 'buffer': b'key,fa_url,en_url,ar_url\n'}])
+    p.wait_for_selector('#impDiff:not([hidden])', timeout=3000)
+
+
+@case('B-13')
+def t_b13(b):
+    for w, tag in ((1440, 'd'), (420, 'm')):
+        c, p = fresh(b, w)
+        imp_open(p)
+        ths = p.locator('#impDiff thead th[scope=col]').all_inner_texts()
+        check([t.strip() for t in ths] == ['صفحه فارسی', 'زبان', 'فعلی', 'تازه', 'نتیجه'] or (tag == 'm' and len(ths) >= 4), f'B-13 [{tag}] the diff has labelled column headers in the mockup order', ths)
+        chips = p.locator('#impDiff .dsum button[aria-pressed]')
+        check(chips.count() == 5, f'B-13 [{tag}] the summary chips are toggle buttons (همه + 4 states)', chips.count())
+        check(p.locator('#impDiff .dsum span[aria-pressed]').count() == 0, f'B-13 [{tag}] no aria-pressed on a non-button')
+        check(not p.is_visible('#importDlg .fmt'), f'B-13 [{tag}] the format help is hidden in step 2')
+        if tag == 'm':
+            chg = p.locator('#impDiff tbody tr', has=p.locator('.tag.chg'))
+            olds = chg.locator('del:visible')
+            check(olds.count() == 1 and olds.first.is_visible(), 'B-13 [m] a change row still shows the old value on mobile')
+            wb = p.evaluate("getComputedStyle(document.querySelector('#impDiff .u')).wordBreak")
+            check(wb != 'break-all', 'B-13 [m] URLs wrap with overflow-wrap:anywhere, not break-all', wb)
+            shot(p, 'admin-import2-m.png')
+        else:
+            shot(p, 'admin-import2-d.png')
+            p.click('#impDiff .dsum button:has(.d.bad)')
+            p.wait_for_timeout(200)
+            rows = p.locator('#impDiff tbody tr:visible').count()
+            check(rows == 1, 'B-13 [d] the «نامعتبر» chip filters the diff to invalid rows', rows)
+            check(p.get_attribute('#impDiff .dsum button:has(.d.bad)', 'aria-pressed') == 'true', 'B-13 [d] the pressed chip says so')
+            check(p.locator('#impBack').count() == 1 and p.is_visible('#impBack'), 'B-13 [d] a «بازگشت» button is shown in step 2')
+            if p.locator('#impBack').count():
+                p.click('#impBack')
+                p.wait_for_timeout(200)
+                check(p.is_visible('#impDrop') and not p.is_visible('#impDiff'), 'B-13 [d] «بازگشت» returns to step 1')
         c.close()
 
 
