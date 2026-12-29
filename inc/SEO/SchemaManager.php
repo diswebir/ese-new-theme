@@ -640,12 +640,17 @@ class SchemaManager {
             'mainEntityOfPage' => ['@id' => $permalink . '#webpage'],
             'inLanguage' => 'fa-IR',
             'name'       => $product->get_name(),
-            'sku'        => $product->get_sku() ?: ('ESE-' . $product->get_id()),
             'brand'      => [
                 '@type' => 'Brand',
                 'name'  => $brandName,
             ],
         ];
+
+        // SEO-R11: only a real SKU (no invented ESE-{ID}).
+        $sku = trim((string) $product->get_sku());
+        if ($sku !== '') {
+            $schema['sku'] = $sku;
+        }
 
         if ($desc !== '') {
             $schema['description'] = $desc;
@@ -683,7 +688,9 @@ class SchemaManager {
         $catalogMode   = function_exists('es_is_on') && es_is_on('shop_catalog_mode', false);
         $productId     = (int) $product->get_id();
         $isInquiryOnly = !\ErfanSanat\Theme\Admin\ProductMetaboxes::isSaleEnabled($productId, $product);
-        $priceValidUntil = gmdate('Y-m-d', strtotime('+1 year'));
+        // SEO-R11: priceValidUntil only from a real sale end date.
+        $saleTo          = method_exists($product, 'get_date_on_sale_to') ? $product->get_date_on_sale_to() : null;
+        $priceValidUntil = is_object($saleTo) && method_exists($saleTo, 'date') ? (string) $saleTo->date('Y-m-d') : '';
 
         if (!$hidePrices && !$catalogMode && !$isInquiryOnly) {
             if ($product->is_type('variable')) {
@@ -699,7 +706,6 @@ class SchemaManager {
                         'priceCurrency'   => $lowOffer['currency'],
                         'lowPrice'        => $lowOffer['amount'],
                         'highPrice'       => $highOffer['amount'],
-                        'priceValidUntil' => $priceValidUntil,
                         'offerCount'      => count($children) ?: 1,
                         'availability'    => $product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
                         'itemCondition'   => 'https://schema.org/NewCondition',
@@ -715,12 +721,14 @@ class SchemaManager {
                         'url'             => $permalink,
                         'priceCurrency'   => $offer['currency'],
                         'price'           => $offer['amount'],
-                        'priceValidUntil' => $priceValidUntil,
                         'availability'    => $product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
                         'itemCondition'   => 'https://schema.org/NewCondition',
                         'seller'          => ['@id' => home_url('/#organization')],
                     ];
                 }
+            }
+            if ($priceValidUntil !== '' && isset($schema['offers'])) {
+                $schema['offers']['priceValidUntil'] = $priceValidUntil;
             }
         }
 
