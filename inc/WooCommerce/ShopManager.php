@@ -311,7 +311,7 @@ class ShopManager {
     }
 
     /**
-     * Disable online purchasing across the store when catalog mode is active.
+     * Disable online purchasing across the store when catalog mode or hide-prices is active.
      *
      * @param bool  $purchasable Current state.
      * @param mixed $product     WC_Product instance.
@@ -322,6 +322,10 @@ class ShopManager {
             return false;
         }
         if (function_exists('es_is_on') && es_is_on('shop_catalog_mode', false)) {
+            return false;
+        }
+        // Hidden prices must never reach a paid checkout (the cart shows them as inquiry items).
+        if (function_exists('es_is_on') && es_is_on('shop_hide_prices', false)) {
             return false;
         }
         if (is_object($product) && class_exists('\ErfanSanat\Theme\Admin\ProductMetaboxes')) {
