@@ -303,7 +303,7 @@
 .es-lm .es-lm-howto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:16px;border-top:1px solid #dcdcde;padding-top:14px;font-size:12.5px;color:var(--ink-2)}
 .es-lm .es-lm-howto div{padding-inline-end:18px}
 .es-lm .es-lm-howto h4{margin:0 0 4px;font-size:13px}
-.es-lm .es-lm-howto p{margin:0;color:var(--muted)}
+.es-lm .es-lm-howto p{margin:0;color:#526077}
 @container lm (max-width:760px){
 .es-lm .es-lm-howto{grid-template-columns:1fr;gap:12px}
 }
