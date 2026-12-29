@@ -153,9 +153,9 @@ w1_check($guidePos !== false && (bool) preg_match('/elseif \(\$showSeoGuide[^)]*
 w1_check((bool) preg_match('/<\?php if \(!is_paged\(\)\) : \?>\s*<div[^>]*>\s*<\?php if \(\$isTaxCategory\) : \?>/s', $arc), 'category block is checked first, page 1 only');
 
 // -----------------------------------------------------------------------------
-w1_goal('W1-5', 'In an inquiry-only cart the totals table says the price comes after the inquiry instead of a "مبلغ قابل پرداخت" row; the add button reads "افزودن به سبد خرید" everywhere (old saved default is upgraded).');
+w1_goal('W1-5', 'Inquiry-only cart branch removed per #14; the add button reads "افزودن به سبد خرید" everywhere (old saved default is upgraded).');
 $totals = (string) file_get_contents($root . '/woocommerce/cart/cart-totals.php');
-w1_check(str_contains($totals, 'isInquiryOnlyCart(') && str_contains($totals, 'پس از استعلام'), 'totals switch to "پس از استعلام" for inquiry-only carts');
+w1_check(!str_contains($totals, 'isInquiryOnlyCart('), 'dead inquiry-only totals row removed (Reza\'s decision on #14, 2026-12-29)');
 w1_check(function_exists('es_buy_button_text'), 'es_buy_button_text() exists');
 if (function_exists('es_buy_button_text')) {
     w1_check(es_buy_button_text() === 'افزودن به سبد خرید', 'default label');

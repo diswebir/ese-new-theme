@@ -179,8 +179,8 @@ if ($hasRedirects) {
 // -----------------------------------------------------------------------------
 seo_goal('SEO-6', 'Catalog and installation cards say "download" only when a file URL exists; otherwise they say "request" (they lead to the contact page).');
 $sp = (string) file_get_contents($root . '/woocommerce/single-product.php');
-seo_check((bool) preg_match('/!empty\(\$catalogUrl\)\s*\?[^;]*:\s*\'درخواست کاتالوگ فنی\'/u', $sp), 'catalog label switches to "درخواست کاتالوگ فنی" without a file');
-seo_check((bool) preg_match('/!empty\(\$installUrl\)\s*\?\s*\'دریافت راهنمای نصب\'\s*:\s*\'درخواست راهنمای نصب\'/u', $sp), 'install label switches to "درخواست راهنمای نصب" without a file');
+seo_check((bool) preg_match('/!empty\(\$catalogUrl\)\s*\?[^;]*:\s*(?:__\(\s*)?\'درخواست کاتالوگ فنی\'/u', $sp), 'catalog label switches to "درخواست کاتالوگ فنی" without a file');
+seo_check((bool) preg_match('/!empty\(\$installUrl\)\s*\?\s*(?:__\(\s*)?\'دریافت راهنمای نصب\'(?:\s*,\s*\'erfansanat\'\s*\))?\s*:\s*(?:__\(\s*)?\'درخواست راهنمای نصب\'/u', $sp), 'install label switches to "درخواست راهنمای نصب" without a file');
 seo_check(str_contains($sp, 'درخواست فایل DWG'), 'DWG card already says "request"');
 
 // -----------------------------------------------------------------------------
@@ -197,30 +197,13 @@ seo_check($altsWithTitles === [], 'no image alt repeats a milestone title', impl
 seo_check(substr_count($tl, '<h3') >= 6, 'every milestone keeps its heading');
 
 // -----------------------------------------------------------------------------
-seo_goal('SEO-8', 'When every item in the cart is inquiry-only (no public price), the cart buttons say "ثبت درخواست استعلام" instead of "تکمیل خرید و پرداخت"; carts with priced items keep the purchase wording.');
+seo_goal('SEO-8', 'Superseded by Reza\'s decision on #14 (2026-12-29): inquiry products never reach the cart, so the dead inquiry-only cart branch and its helpers are removed; the cart keeps the purchase wording.');
 $S = \ErfanSanat\Theme\WooCommerce\ShopManager::class;
-$hasHelpers = method_exists($S, 'isInquiryOnlyCart') && method_exists($S, 'checkoutCtaLabel');
-seo_check($hasHelpers, 'ShopManager::isInquiryOnlyCart() and checkoutCtaLabel() exist');
-if ($hasHelpers) {
-    seo_check($S::checkoutCtaLabel(true) === 'ثبت درخواست استعلام', 'inquiry-only label');
-    seo_check($S::checkoutCtaLabel(false) === 'تکمیل خرید و پرداخت', 'purchase label unchanged');
-    seo_check($S::isInquiryOnlyCart([]) === false, 'empty cart is not inquiry-only');
-    update_option('ese_theme_options', ['shop_catalog_mode' => '1']);
-    es_option('__CLEAR_CACHE__');
-    $items = [['product_id' => 1, 'data' => new stdClass()], ['product_id' => 2, 'data' => new stdClass()]];
-    seo_check($S::isInquiryOnlyCart($items) === true, 'catalog mode → every item is inquiry-only');
-    update_option('ese_theme_options', []);
-    es_option('__CLEAR_CACHE__');
-    $priced = new class { public function is_in_stock(): bool { return true; } };
-    update_post_meta(801, 'true_sale', 'true');
-    update_post_meta(802, 'true_sale', 'false');
-    seo_check($S::isInquiryOnlyCart([['product_id' => 801, 'data' => $priced], ['product_id' => 802, 'data' => $priced]]) === false, 'one sellable item → keeps purchase wording');
-    seo_check($S::isInquiryOnlyCart([['product_id' => 802, 'data' => $priced]]) === true, 'only inquiry items → inquiry wording');
-}
+seo_check(!method_exists($S, 'isInquiryOnlyCart') && !method_exists($S, 'checkoutCtaLabel'), 'dead ShopManager::isInquiryOnlyCart()/checkoutCtaLabel() removed (#14)');
 $modal = (string) file_get_contents($root . '/template-parts/header/cart-modal.php');
-seo_check(str_contains($modal, 'checkoutCtaLabel(') && !str_contains($modal, "esc_html_e('تکمیل خرید و پرداخت'"), 'header cart modal uses the shared label');
+seo_check(!str_contains($modal, 'checkoutCtaLabel(') && !str_contains($modal, 'isInquiryOnlyCart('), 'header cart modal has no inquiry-only branch');
 $btn = (string) file_get_contents($root . '/woocommerce/cart/proceed-to-checkout-button.php');
-seo_check(str_contains($btn, 'isInquiryOnlyCart('), 'cart page button switches wording for inquiry-only carts');
+seo_check(!str_contains($btn, 'isInquiryOnlyCart(') && !str_contains($btn, 'ثبت درخواست استعلام'), 'cart page button keeps the purchase wording only');
 
 echo "\nResult: {$passed} passed, {$failed} failed\n";
 exit($failed > 0 ? 1 : 0);
