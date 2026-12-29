@@ -189,7 +189,7 @@ class SalesExpertManager {
         $list   = [];
         $usedId = [];
 
-        $appendFromRows = static function (array $rows, string $source, string $sourceLabel) use (&$list, &$usedId): void {
+        $appendFromRows = static function (array $rows, string $source, ?string $sourceLabel) use (&$list, &$usedId): void {
             foreach ($rows as $idx => $row) {
                 if (!is_array($row)) {
                     continue;
@@ -219,7 +219,7 @@ class SalesExpertManager {
                     'phone'         => $phone,
                     'response_time' => $responseTime,
                     'source'        => $source,
-                    'source_label'  => $sourceLabel,
+                    'source_label'  => (string) $sourceLabel,
                 ];
             }
         };
