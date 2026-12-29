@@ -259,6 +259,20 @@ rv_check($save($nonce + ['_es_warranty_days' => '']) === null, 'empty input dele
 rv_check((string) $save(['woocommerce_meta_nonce' => 'bad', '_es_warranty_days' => '10']) === '365', 'bad nonce: meta unchanged');
 rv_check((string) $save($nonce) === '365', 'field absent from POST: meta unchanged');
 
+
+// Saving the theme options form with the warranty field emptied must not store 0 (which disables
+// the policy); an empty submit keeps the 730-day default. 0 typed explicitly still disables it.
+$to     = (new ReflectionClass(\ErfanSanat\Theme\Admin\ThemeOptions::class))->newInstanceWithoutConstructor();
+$san    = new ReflectionMethod($to, 'sanitizeFieldBySchema');
+$san->setAccessible(true);
+$wField = ['type' => 'number', 'default' => 730, 'min' => 0, 'max' => 3650, 'empty_as_default' => true];
+rv_check(preg_match("/'schema_return_warranty_days'\s*=>\s*\[[^\]]*'empty_as_default'\s*=>\s*true/", $schemaSrc) === 1, 'warranty option is marked empty_as_default');
+rv_check($san->invoke($to, 'schema_return_warranty_days', '', $wField, []) === 730, 'empty submit saves 730, not 0');
+rv_check($san->invoke($to, 'schema_return_warranty_days', '  ', $wField, []) === 730, 'blank submit saves 730');
+rv_check($san->invoke($to, 'schema_return_warranty_days', '0', $wField, []) === 0, 'explicit 0 still saves 0 (policy off)');
+rv_check($san->invoke($to, 'schema_return_warranty_days', '365', $wField, []) === 365, '365 saves 365');
+rv_check($san->invoke($to, 'other_number', '', ['type' => 'number', 'default' => 5, 'min' => 0], []) === 0, 'other number fields keep old behaviour (empty -> 0)');
+
 update_option('ese_theme_options', []);
 es_option('__CLEAR_CACHE__');
 
