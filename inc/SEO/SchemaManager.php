@@ -1002,7 +1002,8 @@ class SchemaManager {
             }
             $termId = get_queried_object_id();
             if ($termId) {
-                $catFaq = get_term_meta($termId, 'faq', true);
+                // SEO-R8: decode exactly like woocommerce/archive-product.php (JSON / serialized).
+                $catFaq = \ErfanSanat\Theme\Admin\TaxonomyMetaboxes::decodeMeta(get_term_meta($termId, 'faq', true));
                 if (is_array($catFaq) && !empty($catFaq)) {
                     $rawFaq = $catFaq;
                 }
@@ -1012,7 +1013,8 @@ class SchemaManager {
             if (function_exists('es_is_on') && !es_is_on('spd_faq_enabled', true)) {
                 return null;
             }
-            $prodFaq = get_post_meta($postId, 'faq', true);
+            // SEO-R8: decode exactly like template-parts/product/faq.php (JSON / serialized).
+            $prodFaq = \ErfanSanat\Theme\Admin\ProductMetaboxes::decodeMeta(get_post_meta($postId, 'faq', true));
             if (is_array($prodFaq) && !empty($prodFaq)) {
                 $rawFaq = $prodFaq;
             }
@@ -1024,15 +1026,12 @@ class SchemaManager {
 
         $questions = [];
         foreach ($rawFaq as $item) {
-            $q = '';
-            $a = '';
-            if (isset($item['name_question'])) {
-                $q = (string) $item['name_question'];
-                $a = (string) ($item['answer_question'] ?? '');
-            } elseif (isset($item['question'])) {
-                $q = (string) $item['question'];
-                $a = (string) ($item['answer'] ?? '');
+            if (!is_array($item)) {
+                continue;
             }
+            // Same key fallbacks as template-parts/product/faq.php.
+            $q = (string) ($item['name_question'] ?? ($item['question'] ?? ($item['title'] ?? '')));
+            $a = (string) ($item['answer_question'] ?? ($item['answer'] ?? ($item['desc'] ?? '')));
 
             $q = trim(wp_strip_all_tags($q));
             $a = trim(wp_strip_all_tags($a));
