@@ -14,13 +14,15 @@ $productId    = get_the_ID();
 $product      = function_exists('wc_get_product') ? wc_get_product($productId) : null;
 $productTitle = get_the_title($productId);
 
-// Fetch approved product reviews (fallback to all approved comments for compatibility)
+// Fetch the newest approved product reviews (fallback to all approved comments for compatibility).
+$reviewsLimit = 20;
 $comments = get_comments([
     'post_id' => $productId,
     'status'  => 'approve',
     'type'    => 'review',
     'orderby' => 'comment_date_gmt',
     'order'   => 'DESC',
+    'number'  => $reviewsLimit,
 ]);
 
 if (empty($comments)) {
@@ -29,6 +31,7 @@ if (empty($comments)) {
         'status'  => 'approve',
         'orderby' => 'comment_date_gmt',
         'order'   => 'DESC',
+        'number'  => $reviewsLimit,
     ]);
 }
 
@@ -54,7 +57,9 @@ $averageRating = ($wcRatingCount > 0 && $wcAvgRating > 0)
     : ($ratedCountRaw > 0 ? ($ratedSum / $ratedCountRaw) : 0.0);
 $hasRatings    = $ratingCount > 0 && $averageRating > 0;
 
-$totalVisibleComments  = !empty($comments) ? count($comments) : $ratingCount;
+// The list is capped, so the total comes from WooCommerce's stored review count when it is larger.
+$wcReviewCount         = ($product && method_exists($product, 'get_review_count')) ? (int) $product->get_review_count() : 0;
+$totalVisibleComments  = !empty($comments) ? max(count($comments), $wcReviewCount) : $ratingCount;
 $ratingDisplay         = $hasRatings ? number_format($averageRating, 1) : '-';
 $ratingDisplayFa       = ($hasRatings && function_exists('es_fa_num')) ? es_fa_num($ratingDisplay) : ($hasRatings ? $ratingDisplay : '-');
 $reviewsCountDisplayFa = function_exists('es_fa_num') ? es_fa_num((string) max($ratingCount, $totalVisibleComments)) : (string) max($ratingCount, $totalVisibleComments);
@@ -73,7 +78,7 @@ $reviewsCountDisplayFa = function_exists('es_fa_num') ? es_fa_num((string) max($
                     <h2 id="es-reviews-section-title" class="text-sm font-black text-slate-900">
                         <?php echo esc_html(sprintf('دیدگاه‌ها و امتیاز خریداران %s', $productTitle)); ?>
                     </h2>
-                    <div class="mt-1 flex items-center gap-1" aria-label="<?php echo $hasRatings ? esc_attr('میانگین امتیاز ' . $ratingDisplayFa . ' از ۵') : esc_attr('بدون امتیاز ثبت‌شده'); ?>">
+                    <div class="mt-1 flex items-center gap-1" role="img" aria-label="<?php echo $hasRatings ? sprintf(esc_attr__('میانگین امتیاز %s از ۵', 'erfansanat'), esc_attr($ratingDisplayFa)) : esc_attr__('بدون امتیاز ثبت‌شده', 'erfansanat'); ?>">
                         <?php
                         $roundedScore = $hasRatings ? (int) round($averageRating) : 0;
                         for ($s = 1; $s <= 5; $s++) :
@@ -88,7 +93,8 @@ $reviewsCountDisplayFa = function_exists('es_fa_num') ? es_fa_num((string) max($
                         <?php if ($hasRatings) : ?>
                             <?php echo esc_html(sprintf('میانگین %s از ۵ بر اساس دیدگاه‌های ثبت‌شده خریداران', $ratingDisplayFa)); ?>
                         <?php else : ?>
-                            نخستین امتیاز کیفی این محصول هنوز ثبت نشده است.
+                            <?php esc_html_e('نخستین امتیاز کیفی این محصول هنوز ثبت نشده است.', 'erfansanat'); ?>
+
                         <?php endif; ?>
                     </p>
                 </div>
@@ -124,7 +130,7 @@ $reviewsCountDisplayFa = function_exists('es_fa_num') ? es_fa_num((string) max($
                             </div>
                             <div class="flex items-center gap-3">
                                 <?php if ($commentRating >= 1 && $commentRating <= 5) : ?>
-                                    <div class="flex items-center gap-0.5" aria-label="<?php echo esc_attr(sprintf('امتیاز %s از ۵', $commentRatingFa)); ?>">
+                                    <div class="flex items-center gap-0.5" role="img" aria-label="<?php echo sprintf(esc_attr__('امتیاز %s از ۵', 'erfansanat'), esc_attr($commentRatingFa)); ?>">
                                         <?php for ($star = 1; $star <= 5; $star++) : ?>
                                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 <?php echo ($star <= $commentRating) ? 'fill-amber-400 text-amber-400' : 'text-slate-200'; ?>" aria-hidden="true">
                                                 <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
@@ -147,9 +153,10 @@ $reviewsCountDisplayFa = function_exists('es_fa_num') ? es_fa_num((string) max($
                     <div class="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-emerald-50 text-emerald-700 mb-3">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
                     </div>
-                    <h3 class="text-sm font-black text-slate-900">اولین نظر درباره <?php echo esc_html($productTitle); ?> را ثبت کنید</h3>
+                    <h3 class="text-sm font-black text-slate-900"><?php esc_html_e('اولین نظر درباره', 'erfansanat'); ?> <?php echo esc_html($productTitle); ?> <?php esc_html_e('را ثبت کنید', 'erfansanat'); ?></h3>
                     <p class="mt-1.5 text-xs text-slate-500 leading-relaxed max-w-md mx-auto">
-                        تجربه نصب، کیفیت روشنایی و عملکرد این محصول در پروژه خود را بنویسید تا پیمانکاران و خریداران دیگر از دیدگاه شما بهره‌مند شوند.
+                        <?php esc_html_e('تجربه نصب، کیفیت روشنایی و عملکرد این محصول در پروژه خود را بنویسید تا پیمانکاران و خریداران دیگر از دیدگاه شما بهره‌مند شوند.', 'erfansanat'); ?>
+
                     </p>
                 </div>
             <?php endif; ?>
@@ -177,7 +184,7 @@ $reviewsCountDisplayFa = function_exists('es_fa_num') ? es_fa_num((string) max($
         ?>
         <?php if (!$commentsOpen) : ?>
             <div class="rounded-3xl border border-slate-200 bg-slate-50/70 p-6 text-center">
-                <p class="text-xs font-extrabold text-slate-600">ارسال دیدگاه برای این کالا در حال حاضر بسته شده است.</p>
+                <p class="text-xs font-extrabold text-slate-600"><?php esc_html_e('ارسال دیدگاه برای این کالا در حال حاضر بسته شده است.', 'erfansanat'); ?></p>
             </div>
         <?php elseif ($mustLoginToReview) :
             $reviewLoginUrl = function_exists('wc_get_page_permalink')
@@ -185,12 +192,12 @@ $reviewsCountDisplayFa = function_exists('es_fa_num') ? es_fa_num((string) max($
                 : (function_exists('wp_login_url') ? wp_login_url((string) get_permalink($productId)) : '#');
         ?>
             <div class="rounded-3xl border border-slate-200 bg-slate-50/70 p-6 text-center space-y-3">
-                <p class="text-xs font-extrabold text-slate-700">برای ثبت دیدگاه و امتیاز درباره این محصول، ابتدا وارد حساب کاربری خود شوید.</p>
-                <a href="<?php echo esc_url($reviewLoginUrl); ?>" class="inline-flex items-center justify-center rounded-xl bg-emerald-700 px-4 py-2 text-xs font-black text-white hover:bg-emerald-800 transition-colors">ورود / ثبت‌نام</a>
+                <p class="text-xs font-extrabold text-slate-700"><?php esc_html_e('برای ثبت دیدگاه و امتیاز درباره این محصول، ابتدا وارد حساب کاربری خود شوید.', 'erfansanat'); ?></p>
+                <a href="<?php echo esc_url($reviewLoginUrl); ?>" class="inline-flex items-center justify-center rounded-xl bg-emerald-700 px-4 py-2 text-xs font-black text-white hover:bg-emerald-800 transition-colors"><?php esc_html_e('ورود / ثبت‌نام', 'erfansanat'); ?></a>
             </div>
         <?php elseif (!$canReviewVerified) : ?>
             <div class="rounded-3xl border border-slate-200 bg-slate-50/70 p-6 text-center">
-                <p class="text-xs font-extrabold text-slate-600">فقط مشتریان واردشده که این محصول را خریداری کرده‌اند می‌توانند دیدگاه ثبت کنند.</p>
+                <p class="text-xs font-extrabold text-slate-600"><?php esc_html_e('فقط مشتریان واردشده که این محصول را خریداری کرده‌اند می‌توانند دیدگاه ثبت کنند.', 'erfansanat'); ?></p>
             </div>
         <?php else : ?>
             <form action="<?php echo esc_url(site_url('/wp-comments-post.php')); ?>" method="post" id="es-product-review-form" data-rating-required="<?php echo $ratingRequired ? 'true' : 'false'; ?>" class="rounded-3xl border border-emerald-200/80 bg-emerald-50/35 p-5 sm:p-6">
@@ -201,10 +208,11 @@ $reviewsCountDisplayFa = function_exists('es_fa_num') ? es_fa_num((string) max($
                 <div class="mb-4 border-b border-emerald-100/80 pb-3.5">
                     <h3 class="flex items-center gap-2 text-base font-black text-slate-900">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-emerald-700" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></svg>
-                        <span>ثبت نظر و امتیاز شما</span>
+                        <span><?php esc_html_e('ثبت نظر و امتیاز شما', 'erfansanat'); ?></span>
                     </h3>
                     <p class="mt-1 text-xs font-medium text-slate-500">
-                        دیدگاه و ارزیابی فنی خود درباره <?php echo esc_html($productTitle); ?> را ثبت کنید
+                        <?php esc_html_e('دیدگاه و ارزیابی فنی خود درباره', 'erfansanat'); ?> <?php echo esc_html($productTitle); ?> <?php esc_html_e('را ثبت کنید', 'erfansanat'); ?>
+
                     </p>
                 </div>
 
@@ -216,7 +224,7 @@ $reviewsCountDisplayFa = function_exists('es_fa_num') ? es_fa_num((string) max($
                             <span id="es-review-rating-label" class="font-bold text-slate-500 tabular-nums"><?php echo $ratingRequired ? 'الزامی (انتخاب ستاره)' : 'اختیاری (انتخاب ستاره)'; ?></span>
                         </div>
                         <input type="hidden" id="es-review-rating-input" name="rating" value="" />
-                        <div class="mt-2.5 flex items-center justify-center gap-2" role="radiogroup" aria-label="انتخاب تعداد ستاره از ۱ تا ۵"<?php echo $ratingRequired ? ' aria-required="true"' : ''; ?>>
+                        <div class="mt-2.5 flex items-center justify-center gap-2" role="radiogroup" aria-label="<?php esc_attr_e('انتخاب تعداد ستاره از ۱ تا ۵', 'erfansanat'); ?>"<?php echo $ratingRequired ? ' aria-required="true"' : ''; ?>>
                             <?php
                             $ratingLabels = [
                                 1 => '۱ از ۵ ستاره (ضعیف)',
@@ -243,28 +251,28 @@ $reviewsCountDisplayFa = function_exists('es_fa_num') ? es_fa_num((string) max($
                 <div class="space-y-3">
                     <?php if (!is_user_logged_in()) : ?>
                         <div>
-                            <label class="mb-1 block text-xs font-extrabold text-slate-700" for="author">نام و نام خانوادگی *</label>
-                            <input type="text" id="author" name="author" required autocomplete="name" placeholder="مثلاً: مهندس رضا محمدی" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none" />
+                            <label class="mb-1 block text-xs font-extrabold text-slate-700" for="author"><?php esc_html_e('نام و نام خانوادگی *', 'erfansanat'); ?></label>
+                            <input type="text" id="author" name="author" required autocomplete="name" placeholder="<?php esc_attr_e('مثلاً: مهندس رضا محمدی', 'erfansanat'); ?>" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none" />
                         </div>
                         <div>
-                            <label class="mb-1 block text-xs font-extrabold text-slate-700" for="email">ایمیل (جهت اطلاع‌رسانی پاسخ) *</label>
+                            <label class="mb-1 block text-xs font-extrabold text-slate-700" for="email"><?php esc_html_e('ایمیل (جهت اطلاع‌رسانی پاسخ) *', 'erfansanat'); ?></label>
                             <input type="email" id="email" name="email" required autocomplete="email" dir="ltr" placeholder="name@example.com" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 text-left placeholder:text-right placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none" />
                         </div>
                     <?php endif; ?>
 
                     <div>
-                        <label class="mb-1 block text-xs font-extrabold text-slate-700" for="comment_org">مجموعه یا شهر (اختیاری)</label>
-                        <input type="text" id="comment_org" name="comment_org" autocomplete="organization" placeholder="مثلاً: شهرداری اصفهان / پیمانکار پروژه" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none" />
+                        <label class="mb-1 block text-xs font-extrabold text-slate-700" for="comment_org"><?php esc_html_e('مجموعه یا شهر (اختیاری)', 'erfansanat'); ?></label>
+                        <input type="text" id="comment_org" name="comment_org" autocomplete="organization" placeholder="<?php esc_attr_e('مثلاً: شهرداری اصفهان / پیمانکار پروژه', 'erfansanat'); ?>" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none" />
                     </div>
 
                     <div>
-                        <label class="mb-1 block text-xs font-extrabold text-slate-700" for="comment">متن دیدگاه شما *</label>
-                        <textarea id="comment" name="comment" rows="3" required placeholder="نظر خود را درباره کیفیت، نوردهی یا تجربه خرید این محصول بنویسید..." class="w-full rounded-xl border border-slate-200 bg-white p-3.5 text-xs leading-6 font-semibold text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"></textarea>
+                        <label class="mb-1 block text-xs font-extrabold text-slate-700" for="comment"><?php esc_html_e('متن دیدگاه شما *', 'erfansanat'); ?></label>
+                        <textarea id="comment" name="comment" rows="3" required placeholder="<?php esc_attr_e('نظر خود را درباره کیفیت، نوردهی یا تجربه خرید این محصول بنویسید...', 'erfansanat'); ?>" class="w-full rounded-xl border border-slate-200 bg-white p-3.5 text-xs leading-6 font-semibold text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"></textarea>
                     </div>
 
                     <button type="submit" class="group relative inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-l from-emerald-700 via-emerald-600 to-emerald-700 px-5 py-3.5 text-xs sm:text-sm font-black text-white shadow-md transition-all duration-300 hover:from-emerald-800 hover:via-emerald-700 hover:to-emerald-800 cursor-pointer">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4.5 w-4.5 shrink-0 transition-transform duration-300 group-hover:scale-110" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-                        <span>ثبت نظر و امتیاز</span>
+                        <span><?php esc_html_e('ثبت نظر و امتیاز', 'erfansanat'); ?></span>
                     </button>
                 </div>
             </form>

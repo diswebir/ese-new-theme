@@ -30,6 +30,19 @@ class AssetManager {
         add_action('elementor/frontend/after_enqueue_post_styles', [$this, 'enqueueElementorCompatAssets'], 20);
         add_action('elementor/preview/enqueue_styles', [$this, 'enqueueElementorPreviewAssets'], 20);
         add_action('wp_head', [$this, 'outputPreloadHints'], 1);
+        add_action('init', [$this, 'registerLiteSpeedNonces']);
+    }
+
+    /**
+     * Guest nonces are printed into pages LiteSpeed caches; registering their actions
+     * lets LiteSpeed serve them through ESI so cached pages never carry an expired nonce.
+     */
+    public function registerLiteSpeedNonces(): void {
+        if (!defined('LSCWP_V') && !has_action('litespeed_nonce')) {
+            return;
+        }
+        do_action('litespeed_nonce', 'erfansanat_nonce');
+        do_action('litespeed_nonce', 'es_ajax_nonce');
     }
 
     /**
@@ -153,6 +166,9 @@ class AssetManager {
             ]);
         }
 
+        // FE-18: translated JS UI strings (only those a translation changes; empty on the Persian site).
+        wp_localize_script('erfansanat-main', 'erfanSanatI18n', \ErfanSanat\Theme\Core\ScriptStrings::forBrowser());
+
         // Localize script data for AJAX and theme configuration
         wp_localize_script('erfansanat-main', 'erfanSanatData', [
             'ajaxUrl'   => admin_url('admin-ajax.php'),
@@ -175,6 +191,25 @@ class AssetManager {
                     'in_footer' => true,
                 ]
             );
+        }
+
+        // FE-19a: licenses & honors lightbox (template-parts/licenses/section-grid.php) only on the licenses page.
+        $isLicensesPage = (function_exists('is_page_template') && is_page_template('page-templates/page-licenses.php'))
+            || (function_exists('is_page') && is_page('licenses-and-honors'));
+        if ($isLicensesPage) {
+            $licenseJsAsset = $this->resolveAsset('assets/js/license-lightbox.js');
+            if ($licenseJsAsset['exists']) {
+                wp_enqueue_script(
+                    'erfansanat-license-lightbox',
+                    $licenseJsAsset['uri'],
+                    ['erfansanat-main'],
+                    $licenseJsAsset['ver'],
+                    [
+                        'strategy'  => 'defer',
+                        'in_footer' => true,
+                    ]
+                );
+            }
         }
 
         // Keep WooCommerce-only styles off pages that only use shared components.
@@ -259,6 +294,47 @@ class AssetManager {
                     $homeServicesAsset['uri'],
                     ['erfansanat-styles'],
                     $homeServicesAsset['ver']
+                );
+            }
+
+            // FE-19d: history timeline styles (split out of styles.css) for the front-page timeline section.
+            $timelineCssAsset = $this->resolveAsset('assets/css/home-timeline.css');
+            if ($timelineCssAsset['exists']) {
+                wp_enqueue_style(
+                    'erfansanat-home-timeline',
+                    $timelineCssAsset['uri'],
+                    ['erfansanat-styles'],
+                    $timelineCssAsset['ver']
+                );
+            }
+
+            // FE-19c: home hero scene switcher / inline video / LED matrix (template-parts/home/section-hero.php) is a front-page section only.
+            $heroJsAsset = $this->resolveAsset('assets/js/home-hero.js');
+            if ($heroJsAsset['exists']) {
+                wp_enqueue_script(
+                    'erfansanat-home-hero',
+                    $heroJsAsset['uri'],
+                    ['erfansanat-main'],
+                    $heroJsAsset['ver'],
+                    [
+                        'strategy'  => 'defer',
+                        'in_footer' => true,
+                    ]
+                );
+            }
+
+            // FE-19b: history timeline (template-parts/home/section-timeline.php) is a front-page section only.
+            $timelineJsAsset = $this->resolveAsset('assets/js/home-timeline.js');
+            if ($timelineJsAsset['exists']) {
+                wp_enqueue_script(
+                    'erfansanat-home-timeline',
+                    $timelineJsAsset['uri'],
+                    ['erfansanat-main'],
+                    $timelineJsAsset['ver'],
+                    [
+                        'strategy'  => 'defer',
+                        'in_footer' => true,
+                    ]
                 );
             }
 

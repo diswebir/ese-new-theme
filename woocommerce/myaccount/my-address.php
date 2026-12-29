@@ -12,7 +12,7 @@
  *
  * @see     https://woocommerce.com/document/template-structure/
  * @package WooCommerce\Templates
- * @version 9.3.0
+ * @version 11.4.0
  */
 
 defined('ABSPATH') || exit;
@@ -51,7 +51,7 @@ if (!$shipToBillingOnly && $shippingEnabled) {
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4.5 w-4.5"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
             </span>
             <div>
-                <h2 class="text-base font-black text-slate-900 sm:text-lg">نشانی‌ها و اطلاعات ارسال بار</h2>
+                <h2 class="text-base font-black text-slate-900 sm:text-lg"><?php esc_html_e('نشانی‌ها و اطلاعات ارسال بار', 'erfansanat'); ?></h2>
                 <p class="text-xs text-slate-500">
                     <?php echo apply_filters('woocommerce_my_account_my_address_description', esc_html__('نشانی‌های ثبت‌شده پیش‌فرض برای صدور فاکتور رسمی و ارسال قطعات به کارگاه‌های شهری', 'woocommerce')); ?>
                 </p>
@@ -59,10 +59,23 @@ if (!$shipToBillingOnly && $shippingEnabled) {
         </div>
     </div>
 
+    <?php
+    $formatted_addresses = [];
+    foreach (array_keys($get_addresses) as $name) {
+        $formatted_addresses[$name] = function_exists('wc_get_account_formatted_address') ? wc_get_account_formatted_address($name) : '';
+    }
+    $copyable_from = [
+        'billing'  => 'shipping',
+        'shipping' => 'billing',
+    ];
+    ?>
+
     <!-- Address Cards Grid -->
     <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <?php foreach ($get_addresses as $name => $address_title) :
-            $address = function_exists('wc_get_account_formatted_address') ? wc_get_account_formatted_address($name) : '';
+            $address     = $formatted_addresses[$name];
+            $copy_source = $copyable_from[$name] ?? '';
+            $can_copy    = !$address && $copy_source && !empty($formatted_addresses[$copy_source]) && class_exists('WC_Form_Handler') && method_exists('WC_Form_Handler', 'get_copy_address_url');
             $editUrl = function_exists('wc_get_endpoint_url') ? wc_get_endpoint_url('edit-address', $name) : es_wc_account_url();
             $isShipping = ('shipping' === $name);
         ?>
@@ -85,13 +98,24 @@ if (!$shipToBillingOnly && $shippingEnabled) {
                         </a>
                     </div>
 
+                    <?php if ($can_copy) : ?>
+                        <p class="woocommerce-Address-copy pt-3">
+                            <a href="<?php echo esc_url(WC_Form_Handler::get_copy_address_url($name)); ?>" class="copy no-prefetch inline-flex items-center gap-1 text-xs font-bold text-emerald-700 hover:text-emerald-900 hover:underline" rel="nofollow">
+                                <?php
+                                /* translators: %s: Address title of the address being copied, e.g. "Billing address" */
+                                printf(esc_html__('کپی از %s', 'erfansanat'), esc_html($get_addresses[$copy_source]));
+                                ?>
+                            </a>
+                        </p>
+                    <?php endif; ?>
+
                     <div class="pt-4 text-xs leading-6 text-slate-600 font-medium">
                         <?php if ($address) : ?>
                             <address class="not-italic">
                                 <?php echo wp_kses_post($address); ?>
                             </address>
                         <?php else : ?>
-                            <p class="text-slate-400 italic">
+                            <p class="text-slate-500 italic">
                                 <?php esc_html_e('You have not set up this type of address yet.', 'woocommerce'); ?>
                             </p>
                         <?php endif; ?>

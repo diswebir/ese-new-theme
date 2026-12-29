@@ -156,7 +156,7 @@ foreach ($orderArr as $sectionSlug):
             <div class="absolute -right-32 bottom-0 h-80 w-80 rounded-full bg-teal-100/70 blur-[110px]"></div>
             <div class="absolute left-[8%] top-0 h-full w-px bg-gradient-to-b from-transparent via-emerald-300/30 to-transparent"></div>
             <div class="absolute right-[12%] top-0 h-full w-px bg-gradient-to-b from-transparent via-teal-300/25 to-transparent"></div>
-            <span class="absolute -bottom-10 left-0 select-none whitespace-nowrap text-[10rem] font-black leading-none text-emerald-950/[0.03] lg:text-[14rem]">عرفان صنعت</span>
+            <span class="absolute -bottom-10 left-0 select-none whitespace-nowrap text-[10rem] font-black leading-none text-emerald-950/[0.03] lg:text-[14rem]"><?php esc_html_e('عرفان صنعت', 'erfansanat'); ?></span>
         </div>
 
         <div class="relative z-10 mx-auto max-w-7xl px-5 lg:px-8">
@@ -176,7 +176,7 @@ foreach ($orderArr as $sectionSlug):
 
                     <h1 class="text-[2.5rem] font-black leading-[1.25] tracking-[-0.015em] text-slate-950 sm:text-[3.3rem] lg:text-[4rem] lg:leading-[1.18]">
                         <?php if ($heroTitleSub !== ''): ?>
-                            <?php echo esc_html($heroTitleMain); ?>؛<br/>
+                            <?php echo esc_html($heroTitleMain); ?><?php esc_html_e('؛', 'erfansanat'); ?><br/>
                             <span class="bg-gradient-to-l from-emerald-800 via-emerald-600 to-teal-700 bg-clip-text text-transparent"><?php echo esc_html($heroTitleSub); ?></span>
                         <?php else: ?>
                             <?php echo esc_html($heroTitleMain); ?>
@@ -194,12 +194,12 @@ foreach ($orderArr as $sectionSlug):
                                     <path d="M13 2a9 9 0 0 1 9 9"></path>
                                     <path d="M13 6a5 5 0 0 1 5 5"></path>
                                     <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"></path>
-                                </svg><?php echo esc_html(es_fa_num($phoneOffice)); ?> (۱۰ خط ویژه)</a>
+                                </svg><?php echo esc_html(es_fa_num($phoneOffice)); ?> <?php esc_html_e('(۱۰ خط ویژه)', 'erfansanat'); ?></a>
 
                             <a href="tel:<?php echo esc_attr($phoneMobileClean); ?>" class="flex items-center gap-2.5 rounded-full border border-emerald-200 bg-white px-7 py-3.5 text-[14.5px] font-bold text-emerald-800 shadow-sm transition-all hover:border-emerald-400 hover:bg-emerald-50">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-circle h-4.5 w-4.5" aria-hidden="true">
                                     <path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path>
-                                </svg>همراه فروش (<?php echo esc_html(es_fa_num($phoneMobile)); ?>)</a>
+                                </svg><?php esc_html_e('همراه فروش (', 'erfansanat'); ?><?php echo esc_html(es_fa_num($phoneMobile)); ?>)</a>
                         </div>
                     </div>
                 </div>
@@ -227,12 +227,12 @@ foreach ($orderArr as $sectionSlug):
                             ?>
                             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent"></div>
                             <div class="absolute inset-x-4 bottom-4 flex items-center justify-between rounded-2xl border border-white/80 bg-white/95 px-4 py-3 shadow-lg backdrop-blur-md">
-                                <span class="text-[12.5px] font-bold text-slate-900">شرکت دانش‌بنیان عرفان صنعت اصفهان</span>
+                                <span class="text-[12.5px] font-bold text-slate-900"><?php esc_html_e('شرکت دانش‌بنیان عرفان صنعت اصفهان', 'erfansanat'); ?></span>
                                 <span class="flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-extrabold text-emerald-800 border border-emerald-200">
                                     <span class="relative flex h-2 w-2">
                                         <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75"></span>
                                         <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-600"></span>
-                                    </span>از ۱۳۷۸</span>
+                                    </span><?php esc_html_e('از ۱۳۷۸', 'erfansanat'); ?></span>
                             </div>
                         </div>
                     </div>
@@ -247,7 +247,7 @@ foreach ($orderArr as $sectionSlug):
                                 </svg>
                             </span>
                             <span class="flex flex-col leading-tight">
-                                <span class="text-[13px] font-extrabold text-slate-900">۱۰ خط ویژه فروش</span>
+                                <span class="text-[13px] font-extrabold text-slate-900"><?php esc_html_e('۱۰ خط ویژه فروش', 'erfansanat'); ?></span>
                                 <span class="mt-0.5 text-[11px] font-medium text-slate-500"><?php echo esc_html(es_fa_num($phoneOffice)); ?></span>
                             </span>
                         </div>
@@ -344,15 +344,15 @@ foreach ($orderArr as $sectionSlug):
                                 <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"></path>
                             </svg>
                         </span>
-                        <span class="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-800">۱۰ خط ویژه</span>
+                        <span class="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-800"><?php esc_html_e('۱۰ خط ویژه', 'erfansanat'); ?></span>
                     </div>
                     <div class="mt-5 text-right">
-                        <span class="block text-[12px] font-bold text-slate-500">تماس مستقیم با فروش</span>
+                        <span class="block text-[12px] font-bold text-slate-500"><?php esc_html_e('تماس مستقیم با فروش', 'erfansanat'); ?></span>
                         <span class="mt-1.5 block text-[17px] font-black text-slate-900 transition-colors group-hover:text-emerald-700" dir="ltr"><?php echo esc_html(es_fa_num($phoneOffice)); ?></span>
                     </div>
                 </div>
                 <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-3.5 text-[12px] font-extrabold text-emerald-700">
-                    <span>شماره‌گیری مستقیم</span>
+                    <span><?php esc_html_e('شماره‌گیری مستقیم', 'erfansanat'); ?></span>
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-left h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:-translate-x-0.5" aria-hidden="true"><path d="M7 17V7h10"></path><path d="M17 17 7 7"></path></svg>
                 </div>
             </a>
@@ -367,15 +367,15 @@ foreach ($orderArr as $sectionSlug):
                                 <rect x="2" y="4" width="20" height="16" rx="2"></rect>
                             </svg>
                         </span>
-                        <span class="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-bold text-slate-600">پاسخ سریع</span>
+                        <span class="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-bold text-slate-600"><?php esc_html_e('پاسخ سریع', 'erfansanat'); ?></span>
                     </div>
                     <div class="mt-5 text-right">
-                        <span class="block text-[12px] font-bold text-slate-500">ایمیل رسمی شرکت</span>
+                        <span class="block text-[12px] font-bold text-slate-500"><?php esc_html_e('ایمیل رسمی شرکت', 'erfansanat'); ?></span>
                         <span dir="ltr" class="mt-1.5 block truncate text-[15px] font-black text-slate-900 transition-colors group-hover:text-emerald-700"><?php echo esc_html($email); ?></span>
                     </div>
                 </div>
                 <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-3.5 text-[12px] font-extrabold text-emerald-700">
-                    <span>ارسال ایمیل</span>
+                    <span><?php esc_html_e('ارسال ایمیل', 'erfansanat'); ?></span>
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-left h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:-translate-x-0.5" aria-hidden="true"><path d="M7 17V7h10"></path><path d="M17 17 7 7"></path></svg>
                 </div>
             </a>
@@ -393,13 +393,13 @@ foreach ($orderArr as $sectionSlug):
                         <span class="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-800"><?php echo esc_html($workDays); ?></span>
                     </div>
                     <div class="mt-5 text-right">
-                        <span class="block text-[12px] font-bold text-slate-500">ساعات پاسخگویی</span>
+                        <span class="block text-[12px] font-bold text-slate-500"><?php esc_html_e('ساعات پاسخگویی', 'erfansanat'); ?></span>
                         <span class="mt-1.5 block text-[15px] font-black leading-7 text-slate-900"><?php echo esc_html($workHours); ?></span>
                     </div>
                 </div>
                 <div class="mt-5 flex items-center gap-2 border-t border-slate-100 pt-3.5 text-[11.5px] font-bold text-slate-500">
                     <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
-                    <span>ثبت استعلام آنلاین ۲۴ ساعته</span>
+                    <span><?php esc_html_e('ثبت استعلام آنلاین ۲۴ ساعته', 'erfansanat'); ?></span>
                 </div>
             </div>
 
@@ -413,15 +413,16 @@ foreach ($orderArr as $sectionSlug):
                                 <circle cx="12" cy="10" r="3"></circle>
                             </svg>
                         </span>
-                        <span class="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-bold text-slate-600">کدپستی <?php echo esc_html(es_fa_num($postalCode)); ?></span>
+                        <span class="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-bold text-slate-600"><?php esc_html_e('کدپستی', 'erfansanat'); ?> <?php echo esc_html(es_fa_num($postalCode)); ?></span>
                     </div>
                     <div class="mt-5 text-right">
-                        <span class="block text-[12px] font-bold text-slate-500">آدرس کارخانه</span>
+                        <span class="block text-[12px] font-bold text-slate-500"><?php esc_html_e('آدرس کارخانه', 'erfansanat'); ?></span>
                         <span class="mt-1.5 block text-[14.5px] font-black leading-7 text-slate-900"><?php echo esc_html($factoryShort); ?></span>
                     </div>
                 </div>
                 <div class="mt-5 border-t border-slate-100 pt-3.5 text-[11.5px] font-semibold leading-6 text-slate-500">
-                    بلوار الکترونیک، فرعی دوم، پلاک ۱۱۹
+                    <?php esc_html_e('بلوار الکترونیک، فرعی دوم، پلاک ۱۱۹', 'erfansanat'); ?>
+
                 </div>
             </div>
         </div>
@@ -449,9 +450,9 @@ foreach ($orderArr as $sectionSlug):
                                 <path d="m21.854 2.147-10.94 10.939"></path>
                             </svg>
                         </span>
-                        <h3 class="text-lg font-extrabold text-emerald-900">درخواست شما با موفقیت ثبت شد!</h3>
-                        <p class="text-[13.5px] leading-7 text-emerald-800">کارشناسان فروش عرفان صنعت به‌زودی با شما تماس خواهند گرفت.</p>
-                        <button type="button" data-contact-reset="true" class="mt-2 rounded-full border border-emerald-300 bg-white px-5 py-2 text-xs font-extrabold text-emerald-800 transition-colors hover:bg-emerald-100 cursor-pointer">ارسال پیام جدید</button>
+                        <h3 class="text-lg font-extrabold text-emerald-900"><?php esc_html_e('درخواست شما با موفقیت ثبت شد!', 'erfansanat'); ?></h3>
+                        <p class="text-[13.5px] leading-7 text-emerald-800"><?php esc_html_e('کارشناسان فروش عرفان صنعت به‌زودی با شما تماس خواهند گرفت.', 'erfansanat'); ?></p>
+                        <button type="button" data-contact-reset="true" class="mt-2 rounded-full border border-emerald-300 bg-white px-5 py-2 text-xs font-extrabold text-emerald-800 transition-colors hover:bg-emerald-100 cursor-pointer"><?php esc_html_e('ارسال پیام جدید', 'erfansanat'); ?></button>
                     </div>
 
                     <form id="contact-form" data-contact-form="true" class="flex mt-8 flex-col gap-5">
@@ -462,49 +463,49 @@ foreach ($orderArr as $sectionSlug):
 
                         <div class="grid gap-5 sm:grid-cols-2">
                             <label class="flex flex-col gap-2">
-                                <span class="text-[13px] font-bold text-slate-700">نام و نام خانوادگی *</span>
+                                <span class="text-[13px] font-bold text-slate-700"><?php esc_html_e('نام و نام خانوادگی *', 'erfansanat'); ?></span>
                                 <div class="relative">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user absolute right-4 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-slate-400" aria-hidden="true">
                                         <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
                                         <circle cx="12" cy="7" r="4"></circle>
                                     </svg>
-                                    <input id="es_contact_name" name="name" required type="text" placeholder="نام شما" class="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pr-11 pl-4 text-[14px] text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10" />
+                                    <input id="es_contact_name" name="name" required type="text" placeholder="<?php esc_attr_e('نام شما', 'erfansanat'); ?>" class="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pr-11 pl-4 text-[14px] text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10" />
                                 </div>
                             </label>
 
                             <label class="flex flex-col gap-2">
-                                <span class="text-[13px] font-bold text-slate-700">شماره تماس *</span>
+                                <span class="text-[13px] font-bold text-slate-700"><?php esc_html_e('شماره تماس *', 'erfansanat'); ?></span>
                                 <div class="relative">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-phone-call absolute right-4 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-slate-400" aria-hidden="true">
                                         <path d="M13 2a9 9 0 0 1 9 9"></path>
                                         <path d="M13 6a5 5 0 0 1 5 5"></path>
                                         <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"></path>
                                     </svg>
-                                    <input id="es_contact_phone" name="phone" required type="tel" dir="rtl" placeholder="۰۹۱۲ ..." class="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pr-11 pl-4 text-[14px] text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10" />
+                                    <input id="es_contact_phone" name="phone" required type="tel" dir="rtl" placeholder="<?php esc_attr_e('۰۹۱۲ ...', 'erfansanat'); ?>" class="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pr-11 pl-4 text-[14px] text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10" />
                                 </div>
                             </label>
                         </div>
 
                         <div class="grid gap-5 sm:grid-cols-2">
                             <label class="flex flex-col gap-2">
-                                <span class="text-[13px] font-bold text-slate-700">سازمان / شهرداری</span>
-                                <input id="es_contact_organization" name="organization" type="text" placeholder="نام سازمان یا شرکت (اختیاری)" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-[14px] text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10" />
+                                <span class="text-[13px] font-bold text-slate-700"><?php esc_html_e('سازمان / شهرداری', 'erfansanat'); ?></span>
+                                <input id="es_contact_organization" name="organization" type="text" placeholder="<?php esc_attr_e('نام سازمان یا شرکت (اختیاری)', 'erfansanat'); ?>" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-[14px] text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10" />
                             </label>
 
                             <label class="flex flex-col gap-2">
-                                <span class="text-[13px] font-bold text-slate-700">پست الکترونیکی (اختیاری)</span>
+                                <span class="text-[13px] font-bold text-slate-700"><?php esc_html_e('پست الکترونیکی (اختیاری)', 'erfansanat'); ?></span>
                                 <input id="es_contact_email" name="email" type="email" dir="ltr" placeholder="name@company.com" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-[14px] text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10" />
                             </label>
                         </div>
 
                         <label class="flex flex-col gap-2">
-                            <span class="text-[13px] font-bold text-slate-700">توضیحات پروژه *</span>
-                            <textarea id="es_contact_message" name="message" required rows="4" placeholder="نوع پروژه (میدان، خیابان، تونل نوری و...)، محل اجرا و توضیحات لازم" class="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-[14px] leading-7 text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10"></textarea>
+                            <span class="text-[13px] font-bold text-slate-700"><?php esc_html_e('توضیحات پروژه *', 'erfansanat'); ?></span>
+                            <textarea id="es_contact_message" name="message" required rows="4" placeholder="<?php esc_attr_e('نوع پروژه (میدان، خیابان، تونل نوری و...)، محل اجرا و توضیحات لازم', 'erfansanat'); ?>" class="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-[14px] leading-7 text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10"></textarea>
                         </label>
 
                         <div id="contact-form-feedback" class="hidden" aria-live="polite" role="status"></div>
 
-                        <button type="submit" class="group flex items-center justify-center gap-2.5 rounded-full bg-emerald-600 px-8 py-4 text-[15px] font-extrabold text-white transition-all hover:bg-emerald-700 hover:shadow-[0_10px_36px_-10px_rgba(5,150,105,.6)] cursor-pointer">ارسال درخواست مشاوره<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-send h-4.5 w-4.5 transition-transform group-hover:-translate-x-1" aria-hidden="true">
+                        <button type="submit" class="group flex items-center justify-center gap-2.5 rounded-full bg-emerald-600 px-8 py-4 text-[15px] font-extrabold text-white transition-all hover:bg-emerald-700 hover:shadow-[0_10px_36px_-10px_rgba(5,150,105,.6)] cursor-pointer"><?php esc_html_e('ارسال درخواست مشاوره', 'erfansanat'); ?><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-send h-4.5 w-4.5 transition-transform group-hover:-translate-x-1" aria-hidden="true">
                             <path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"></path>
                             <path d="m21.854 2.147-10.94 10.939"></path>
                         </svg></button>
@@ -520,7 +521,7 @@ foreach ($orderArr as $sectionSlug):
                         <div class="absolute inset-0 bg-gradient-to-t from-emerald-950/90 via-emerald-950/25 to-transparent"></div>
                         <div class="absolute right-4 top-4 inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/95 px-3.5 py-1.5 text-[11.5px] font-extrabold text-emerald-800 shadow-sm backdrop-blur-md">
                             <span class="h-2 w-2 rounded-full bg-emerald-600"></span>
-                            <span>کارخانه و خط تولید عرفان صنعت</span>
+                            <span><?php esc_html_e('کارخانه و خط تولید عرفان صنعت', 'erfansanat'); ?></span>
                         </div>
                         <div class="absolute inset-x-0 bottom-0 flex items-start gap-3 p-6">
                             <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/15 text-emerald-300 backdrop-blur-md">
@@ -531,7 +532,7 @@ foreach ($orderArr as $sectionSlug):
                             </span>
                             <p class="text-[13.5px] font-semibold leading-7 text-white">
                                 <?php echo esc_html($factoryFull); ?>
-                                <span class="mt-1 block text-[12px] font-medium text-white/75">کدپستی: <?php echo esc_html(es_fa_num($postalCode)); ?></span>
+                                <span class="mt-1 block text-[12px] font-medium text-white/75"><?php esc_html_e('کدپستی:', 'erfansanat'); ?> <?php echo esc_html(es_fa_num($postalCode)); ?></span>
                             </p>
                         </div>
                     </div>
@@ -553,10 +554,12 @@ foreach ($orderArr as $sectionSlug):
                     <p class="mt-4 text-[13.5px] leading-8 text-slate-600"><?php echo esc_html($faqDesc); ?></p>
                     <div class="mt-5 flex flex-wrap items-center gap-2.5 border-t border-emerald-200/70 pt-4">
                         <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-white px-3.5 py-1 text-[11.5px] font-bold text-emerald-800">
-                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>طراحی روشنایی رایگان
+                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span><?php esc_html_e('طراحی روشنایی رایگان', 'erfansanat'); ?>
+
                         </span>
                         <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-white px-3.5 py-1 text-[11.5px] font-bold text-emerald-800">
-                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>اجرای طرح‌های اختصاصی
+                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span><?php esc_html_e('اجرای طرح‌های اختصاصی', 'erfansanat'); ?>
+
                         </span>
                     </div>
                 </div>
@@ -634,7 +637,7 @@ foreach ($orderArr as $sectionSlug):
                                 <a href="<?php echo esc_url($waUrl); ?>" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-[12.5px] font-bold text-emerald-800 transition-colors hover:bg-emerald-100">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-circle h-4 w-4" aria-hidden="true">
                                         <path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path>
-                                    </svg>پیام‌رسان</a>
+                                    </svg><?php esc_html_e('پیام‌رسان', 'erfansanat'); ?></a>
                             <?php endif; ?>
                         </div>
                     <?php endif; ?>
@@ -659,7 +662,7 @@ foreach ($orderArr as $sectionSlug):
                         </svg>
                     </span>
                     <div>
-                        <h2 class="text-base font-extrabold text-slate-900">موقعیت کارخانه روی نقشه</h2>
+                        <h2 class="text-base font-extrabold text-slate-900"><?php esc_html_e('موقعیت کارخانه روی نقشه', 'erfansanat'); ?></h2>
                         <p class="text-[12.5px] text-slate-500"><?php echo esc_html($factoryShort); ?></p>
                     </div>
                 </div>
@@ -673,7 +676,7 @@ foreach ($orderArr as $sectionSlug):
                     <span class="grid h-14 w-14 place-items-center rounded-2xl bg-emerald-600 text-white shadow-lg shadow-emerald-600/25 ring-8 ring-emerald-500/15">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path><circle cx="12" cy="10" r="3"></circle></svg>
                     </span>
-                    <p class="mt-4 text-sm font-black text-slate-900">مشاهده موقعیت کارخانه روی نقشه گوگل</p>
+                    <p class="mt-4 text-sm font-black text-slate-900"><?php esc_html_e('مشاهده موقعیت کارخانه روی نقشه گوگل', 'erfansanat'); ?></p>
                     <p class="mt-1.5 text-xs leading-6 font-medium text-slate-600"><?php echo esc_html($factoryShort); ?></p>
                     <button
                         type="button"
@@ -681,7 +684,7 @@ foreach ($orderArr as $sectionSlug):
                         class="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-xs font-extrabold text-white shadow-md shadow-emerald-900/15 transition hover:bg-emerald-800"
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon><line x1="9" x2="9" y1="3" y2="18"></line><line x1="15" x2="15" y1="6" y2="21"></line></svg>
-                        <span>نمایش نقشه تعاملی گوگل</span>
+                        <span><?php esc_html_e('نمایش نقشه تعاملی گوگل', 'erfansanat'); ?></span>
                     </button>
                 </div>
                 <template data-es-map-template="true"><?php echo $mapIframe; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Sanitized via ThemeOptions::sanitizeMapIframe() ?></template>

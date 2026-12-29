@@ -272,6 +272,8 @@ $intentionalDelta = [
     '.ese-hero-ese--logo .ese-hero-ese__prepaint' => +1,
     '.ese-hero-ese--logo.is-led-ready .ese-hero-ese__prepaint' => +1,
     '.ese-hero-ese--logo .ese-hero-ese__canvas' => +1,
+    // FE-3 (2026-12-29): keyboard focus ring for gallery thumbnails.
+    '.ese-prod-thumbs-track .es-thumb-btn:focus-visible' => +1,
 ];
 
 $expectedCounts = array_count_values($original);

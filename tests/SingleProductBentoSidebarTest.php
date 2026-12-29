@@ -48,9 +48,11 @@ eseAssert(
     str_contains($summaryContent, 'ese-pdp-spec-matrix') &&
     str_contains($summaryContent, 'ese-pdp-spec-cell') &&
     str_contains($summaryContent, 'تیراژ و پروژه‌ای') &&
-    str_contains($summaryContent, 'IP67') &&
+    // FE-7 (2026-12-29): the standard cell now shows the product's own IP/certifications
+    // (es_product_compliance) and is hidden when empty, instead of a fixed "IP67 · ISO 9001" claim.
+    str_contains($summaryContent, 'es_product_compliance') &&
     str_contains($summaryContent, 'ستاد و فاکتور رسمی'),
-    'Summary includes 3-cell technical spec matrix in inquiry mode'
+    'Summary includes 3-cell technical spec matrix in inquiry mode (standard cell from product data)'
 );
 
 // 3. SKU copy button, discount badge via ShopManager, and unified split capsule

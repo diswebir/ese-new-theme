@@ -6,7 +6,7 @@
  *
  * @see     https://woocommerce.com/document/template-structure/
  * @package WooCommerce\Templates
- * @version 10.1.0
+ * @version 11.4.0
  *
  * @var bool   $readonly If the input should be set to readonly.
  * @var string $type     The input type attribute.

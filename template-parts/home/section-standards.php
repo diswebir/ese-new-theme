@@ -111,7 +111,7 @@ $stepGridCols = match ($stepCount) {
 };
 $toFaNum = static fn (int $n): string => function_exists('es_fa_num') ? es_fa_num((string) $n) : (string) $n;
 ?>
-<section aria-label="استانداردها و فرآیند اجرای پروژه عرفان صنعت" class="relative z-10 py-12 sm:py-16 lg:py-20">
+<section aria-label="<?php esc_attr_e('استانداردها و فرآیند اجرای پروژه عرفان صنعت', 'erfansanat'); ?>" class="relative z-10 py-12 sm:py-16 lg:py-20">
     <div class="mx-auto max-w-[1300px] px-4 sm:px-6 lg:px-8">
         <?php if ($stdKicker !== '' || $stdTitle !== '' || $stdDesc !== '') : ?>
         <div class="mx-auto flex max-w-2xl flex-col items-center gap-3 text-center">

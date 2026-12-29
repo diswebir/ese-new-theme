@@ -150,7 +150,7 @@ $svc_total = count($svc_items);
 			<?php endif; ?>
 
 			<?php if ('1' === $svc_autoplay && $svc_total > 1) : ?>
-				<p class="es-svc__note"><span class="es-svc__pulse" aria-hidden="true"></span>اسلاید خودکار فعال است — با نگه‌داشتن ماوس روی بخش خدمات متوقف می‌شود</p>
+				<p class="es-svc__note"><span class="es-svc__pulse" aria-hidden="true"></span><?php esc_html_e('اسلاید خودکار فعال است — با نگه‌داشتن ماوس روی بخش خدمات متوقف می‌شود', 'erfansanat'); ?></p>
 			<?php endif; ?>
 		</div>
 	</div>

@@ -213,10 +213,11 @@ $metaPhp   = $read('inc/SEO/MetaManager.php');
 $check(
     str_contains($schemaPhp, 'page/\\d+')
     && str_contains($metaPhp, 'page/\\d+')
-    && str_contains($schemaPhp, 'recruit_jobs_enabled')
+    // SEO-R2: JobPosting (and its recruit_jobs toggle) left the listing page entirely.
+    && !str_contains($schemaPhp, "'JobPosting'")
     && str_contains($schemaPhp, 'SELECT COUNT(comment_ID)'),
     'NB-19/20/35',
-    'SchemaManager/MetaManager deduplicate /page/N/, honor recruit_jobs toggle, and count exact reviews'
+    'SchemaManager/MetaManager deduplicate /page/N/, no JobPosting on the listing page, and count exact reviews'
 );
 
 // NB-22: es_rows defaults to null to consult schema defaults
@@ -279,7 +280,7 @@ $heroPhp = $read('template-parts/home/section-hero.php');
 $check(
     str_contains($heroPhp, 'data-home1-icon-unmuted')
     && str_contains($heroPhp, 'data-home1-icon-muted')
-    && str_contains($mainJs, 'syncH1MuteUI'),
+    && str_contains($read('assets/js/home-hero.js'), 'syncH1MuteUI'), // FE-19c: hero JS split out of main.js
     'NB-29',
     'Hero video mute control toggles aria-pressed and icon state cleanly'
 );

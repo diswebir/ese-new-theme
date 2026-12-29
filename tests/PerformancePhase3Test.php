@@ -178,7 +178,7 @@ p3_assert(
         && str_contains($headerPhp, 'es_image_size_attributes(')
         && str_contains($footerPhp, 'es_image_size_attributes(')
         && str_contains($archiveJs, 'hydrateSlideImg(')
-        && str_contains($mainJs, 'hydrateTimelinePanelImgs')
+        && str_contains((string) file_get_contents($root . '/assets/js/home-timeline.js'), 'hydrateTimelinePanelImgs') // FE-19b: timeline split out of main.js
         && str_contains($mainJs, 'bHydrateSlide')
         && !str_contains($lcpRendered, 'loading=') && str_contains($lcpRendered, 'fetchpriority="high"')
         && str_contains($vidHtml, 'preload="metadata"'),

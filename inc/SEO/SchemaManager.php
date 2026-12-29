@@ -84,6 +84,10 @@ class SchemaManager {
             $graph[] = $webSchema;
         }
 
+        $breadcrumbSchema = null;
+        $productSchema    = null;
+        $articleSchema    = null;
+
         // 3. BreadcrumbList Schema on all pages except front page
         if (!is_front_page()) {
             $breadcrumbSchema = $this->getBreadcrumbSchema();
@@ -106,6 +110,19 @@ class SchemaManager {
             if ($articleSchema) {
                 $graph[] = $articleSchema;
             }
+        }
+
+        // 5b. SEO-R10: a WebPage / ItemPage node ties the page's entities together.
+        $isProductPage = function_exists('is_product') && is_product();
+        if ($isProductPage || is_singular('post')) {
+            $mainNode = $isProductPage ? $productSchema : $articleSchema;
+            $graph[] = $this->getWebPageSchema(
+                $isProductPage ? 'ItemPage' : 'WebPage',
+                (string) get_permalink(),
+                (string) get_the_title(),
+                (string) ($mainNode['@id'] ?? ''),
+                (string) ($breadcrumbSchema['@id'] ?? '')
+            );
         }
 
         // 6. CreativeWork Schema on Single Projects
@@ -132,13 +149,8 @@ class SchemaManager {
             $graph[] = $this->getAboutPageSchema();
         }
 
-        // 10. JobPosting Schemas on Recruitment template (only with a visible jobs list)
-        if ((is_page_template('page-templates/page-recruitment.php') || is_page('recruitment'))
-            && (!function_exists('es_is_on') || es_is_on('recruit_jobs_enabled', true))) {
-            foreach ($this->getJobPostingSchemas() as $jobNode) {
-                $graph[] = $jobNode;
-            }
-        }
+        // 10. No JobPosting on the recruitment page: it is a listing, and Google allows
+        // JobPosting only on a single job's own page with real dates (SEO-R2).
 
         // 11. CollectionPage Schema on Archives (Shop, Categories, Projects, Blog)
         if (!is_front_page() && (
@@ -172,6 +184,29 @@ class SchemaManager {
             echo "\n<!-- JSON-LD Structured Data: Erfan Sanat -->\n";
             echo '<script type="application/ld+json">' . $json . "</script>\n";
         }
+    }
+
+    /**
+     * SEO-R10: the page node ({url}#webpage) linking #website, the breadcrumb and the main entity.
+     *
+     * @return array<string, mixed>
+     */
+    public function getWebPageSchema(string $type, string $url, string $name, string $mainEntityId = '', string $breadcrumbId = ''): array {
+        $node = [
+            '@type'      => $type,
+            '@id'        => $url . '#webpage',
+            'url'        => $url,
+            'name'       => wp_strip_all_tags(html_entity_decode($name, ENT_QUOTES, 'UTF-8')),
+            'isPartOf'   => ['@id' => home_url('/#website')],
+            'inLanguage' => 'fa-IR',
+        ];
+        if ($breadcrumbId !== '') {
+            $node['breadcrumb'] = ['@id' => $breadcrumbId];
+        }
+        if ($mainEntityId !== '') {
+            $node['mainEntity'] = ['@id' => $mainEntityId];
+        }
+        return $node;
     }
 
     /**
@@ -482,73 +517,6 @@ class SchemaManager {
     }
 
     /**
-     * Get JobPosting Schemas for the Recruitment template.
-     *
-     * @return array<int, array<string, mixed>>
-     */
-    public function getJobPostingSchemas(): array {
-        if (function_exists('es_is_on') && !es_is_on('recruit_jobs_enabled', true)) {
-            return [];
-        }
-        $defaultJobs = [
-            [
-                'title' => 'مهندس الکترونیک و میکروکنترلر (R&D)',
-                'desc'  => 'تسلط بر طراحی مدارهای دیجیتال، برنامه‌نویسی STM32 / ARM و پروتکل‌های نوری DMX512 و SPI.',
-            ],
-            [
-                'title' => 'کارشناس فروش سازمانی و مناقصات',
-                'desc'  => 'آشنا با سامانه تدارکات الکترونیکی دولت (ستاد)، فرآیندهای مناقصات شهرداری‌ها و روابط عمومی قوی.',
-            ],
-            [
-                'title' => 'تکنسین مونتاژ و کنترل کیفیت (QC)',
-                'desc'  => 'آشنا با مونتاژ بردهای الکترونیکی، آزمون‌های تست عایق IP68 و استانداردسازی صنعتی.',
-            ],
-        ];
-        $jobs = function_exists('es_resolve_repeater_rows')
-            ? es_resolve_repeater_rows('recruit_jobs', $defaultJobs)
-            : (function_exists('es_rows') ? es_rows('recruit_jobs') : []);
-        if (empty($jobs)) {
-            return [];
-        }
-
-        $postedDate = is_singular() ? get_the_date('Y-m-d') : gmdate('Y-m-d');
-        $out = [];
-        foreach ($jobs as $job) {
-            $title = trim((string) ($job['title'] ?? ''));
-            $desc  = trim((string) ($job['desc'] ?? ''));
-            if ($title === '' || $desc === '') {
-                continue;
-            }
-            $out[] = [
-                '@type'              => 'JobPosting',
-                'title'              => wp_strip_all_tags($title),
-                'description'        => wp_strip_all_tags($desc),
-                'datePosted'         => $postedDate,
-                // SEO-13: Google expects validThrough on JobPosting; keep a rolling window.
-                'validThrough'       => gmdate('Y-m-d', strtotime('+90 days')),
-                'employmentType'     => 'FULL_TIME',
-                'identifier'         => [
-                    '@type' => 'PropertyValue',
-                    'name'  => 'ErfanSanat',
-                    'value' => md5($title . $postedDate),
-                ],
-                'hiringOrganization' => ['@id' => home_url('/#organization')],
-                'jobLocation'        => [
-                    '@type'   => 'Place',
-                    'address' => [
-                        '@type'           => 'PostalAddress',
-                        'addressLocality' => 'Isfahan',
-                        'addressRegion'   => 'Isfahan',
-                        'addressCountry'  => 'IR',
-                    ],
-                ],
-            ];
-        }
-
-        return $out;
-    }
-
-    /**
      * Get WebSite Schema with Sitelinks Searchbox.
      *
      * @return array<string, mixed>
@@ -669,22 +637,29 @@ class SchemaManager {
             '@type'      => 'Product',
             '@id'        => $permalink . '#product',
             'url'        => $permalink,
+            'mainEntityOfPage' => ['@id' => $permalink . '#webpage'],
             'inLanguage' => 'fa-IR',
             'name'       => $product->get_name(),
-            'sku'        => $product->get_sku() ?: ('ESE-' . $product->get_id()),
             'brand'      => [
                 '@type' => 'Brand',
                 'name'  => $brandName,
             ],
         ];
 
+        // SEO-R11: only a real SKU (no invented ESE-{ID}).
+        $sku = trim((string) $product->get_sku());
+        if ($sku !== '') {
+            $schema['sku'] = $sku;
+        }
+
         if ($desc !== '') {
             $schema['description'] = $desc;
         }
 
-        $catTerms = get_the_terms($product->get_id(), 'product_cat');
-        if (!empty($catTerms) && !is_wp_error($catTerms)) {
-            $schema['category'] = $catTerms[0]->name;
+        // SEO-R9: same category as the breadcrumb (primary, else deepest).
+        $primaryCat = BreadcrumbTrail::primaryTerm((int) $product->get_id(), 'product_cat');
+        if ($primaryCat) {
+            $schema['category'] = $primaryCat->name;
         }
 
         if (!empty($images)) {
@@ -713,7 +688,9 @@ class SchemaManager {
         $catalogMode   = function_exists('es_is_on') && es_is_on('shop_catalog_mode', false);
         $productId     = (int) $product->get_id();
         $isInquiryOnly = !\ErfanSanat\Theme\Admin\ProductMetaboxes::isSaleEnabled($productId, $product);
-        $priceValidUntil = gmdate('Y-m-d', strtotime('+1 year'));
+        // SEO-R11: priceValidUntil only from a real sale end date.
+        $saleTo          = method_exists($product, 'get_date_on_sale_to') ? $product->get_date_on_sale_to() : null;
+        $priceValidUntil = is_object($saleTo) && method_exists($saleTo, 'date') ? (string) $saleTo->date('Y-m-d') : '';
 
         if (!$hidePrices && !$catalogMode && !$isInquiryOnly) {
             if ($product->is_type('variable')) {
@@ -729,7 +706,6 @@ class SchemaManager {
                         'priceCurrency'   => $lowOffer['currency'],
                         'lowPrice'        => $lowOffer['amount'],
                         'highPrice'       => $highOffer['amount'],
-                        'priceValidUntil' => $priceValidUntil,
                         'offerCount'      => count($children) ?: 1,
                         'availability'    => $product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
                         'itemCondition'   => 'https://schema.org/NewCondition',
@@ -745,17 +721,26 @@ class SchemaManager {
                         'url'             => $permalink,
                         'priceCurrency'   => $offer['currency'],
                         'price'           => $offer['amount'],
-                        'priceValidUntil' => $priceValidUntil,
                         'availability'    => $product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
                         'itemCondition'   => 'https://schema.org/NewCondition',
                         'seller'          => ['@id' => home_url('/#organization')],
                     ];
                 }
             }
+            if ($priceValidUntil !== '' && isset($schema['offers'])) {
+                $schema['offers']['priceValidUntil'] = $priceValidUntil;
+            }
         }
 
+        // SEO-R7: reviews and the rating summary are only visible inside the reviews tab;
+        // never mark up what the page does not show.
+        $reviewsShown = !function_exists('es_is_on') || es_is_on('spd_reviews_tab_enabled', true);
+        $ratingsShown = $reviewsShown && (function_exists('wc_review_ratings_enabled')
+            ? wc_review_ratings_enabled()
+            : get_option('woocommerce_enable_review_rating', 'yes') !== 'no');
+
         // Collect genuine approved top-level reviews (capped & meta-primed to avoid N+1 commentmeta queries)
-        $approvedComments = $product->get_id() > 0 ? get_comments([
+        $approvedComments = $reviewsShown && $product->get_id() > 0 ? get_comments([
             'post_id' => $product->get_id(),
             'status'  => 'approve',
             'parent'  => 0,
@@ -840,7 +825,7 @@ class SchemaManager {
             ? $wcAvgRating
             : ($ratedCountRaw > 0 ? ($ratedSum / $ratedCountRaw) : 0.0);
 
-        if ($finalRatingCount > 0 && $finalAvgRating > 0) {
+        if ($ratingsShown && $finalRatingCount > 0 && $finalAvgRating > 0) {
             $schema['aggregateRating'] = [
                 '@type'       => 'AggregateRating',
                 'ratingValue' => number_format($finalAvgRating, 1, '.', ''),
@@ -859,9 +844,12 @@ class SchemaManager {
             $schema['review'] = $reviewNodes;
         }
 
-        // An inquiry-only product legitimately has no offer. The bare Product node
-        // still tells Google and AI engines name/brand/gtin/image, while a
-        // fabricated offer would be a structured-data violation (SEO-06).
+        // SEO-R3: Google rejects a Product snippet with none of offers / review /
+        // aggregateRating ("Invalid item"), and a fabricated offer is a violation (SEO-06).
+        // Inquiry-only products therefore get no Product node; Breadcrumb/FAQ stay.
+        if (!isset($schema['offers']) && !isset($schema['review']) && !isset($schema['aggregateRating'])) {
+            return null;
+        }
 
         return $schema;
     }
@@ -893,10 +881,13 @@ class SchemaManager {
             $image = es_fallback_image();
         }
 
+        // SEO-R15: the real WP author as a Person; author archives are noindex (not public),
+        // so no url. No author → the Organization itself (never the About page).
         $authorId   = (int) $post->post_author;
-        $authorName = get_the_author_meta('display_name', $authorId) ?: 'عرفان صنعت اصفهان';
-        // SEO-16: author archives are noindex, so the entity links to the About page.
-        $authorUrl  = function_exists('es_get_page_url') ? es_get_page_url('about') : home_url('/about/');
+        $authorName = $authorId > 0 ? trim((string) get_the_author_meta('display_name', $authorId)) : '';
+        $author     = $authorName !== ''
+            ? ['@type' => 'Person', 'name' => $authorName]
+            : ['@id' => home_url('/#organization')];
 
         $schema = [
             '@type'            => 'Article',
@@ -904,20 +895,13 @@ class SchemaManager {
             'headline'         => $title,
             'description'      => $desc,
             'inLanguage'       => 'fa-IR',
-            'mainEntityOfPage' => [
-                '@type' => 'WebPage',
-                '@id'   => $permalink,
-            ],
+            'mainEntityOfPage' => ['@id' => $permalink . '#webpage'],
             'datePublished'    => get_the_date('c', $post),
             'dateModified'     => get_the_modified_date('c', $post),
             'publisher'        => [
                 '@id' => home_url('/#organization'),
             ],
-            'author'           => [
-                '@type' => 'Person',
-                'name'  => $authorName,
-                'url'   => $authorUrl ?: home_url('/about/'),
-            ],
+            'author'           => $author,
         ];
 
         if ($wordCount > 0) {
@@ -1064,7 +1048,8 @@ class SchemaManager {
             }
             $termId = get_queried_object_id();
             if ($termId) {
-                $catFaq = get_term_meta($termId, 'faq', true);
+                // SEO-R8: decode exactly like woocommerce/archive-product.php (JSON / serialized).
+                $catFaq = \ErfanSanat\Theme\Admin\TaxonomyMetaboxes::decodeMeta(get_term_meta($termId, 'faq', true));
                 if (is_array($catFaq) && !empty($catFaq)) {
                     $rawFaq = $catFaq;
                 }
@@ -1074,7 +1059,8 @@ class SchemaManager {
             if (function_exists('es_is_on') && !es_is_on('spd_faq_enabled', true)) {
                 return null;
             }
-            $prodFaq = get_post_meta($postId, 'faq', true);
+            // SEO-R8: decode exactly like template-parts/product/faq.php (JSON / serialized).
+            $prodFaq = \ErfanSanat\Theme\Admin\ProductMetaboxes::decodeMeta(get_post_meta($postId, 'faq', true));
             if (is_array($prodFaq) && !empty($prodFaq)) {
                 $rawFaq = $prodFaq;
             }
@@ -1086,15 +1072,12 @@ class SchemaManager {
 
         $questions = [];
         foreach ($rawFaq as $item) {
-            $q = '';
-            $a = '';
-            if (isset($item['name_question'])) {
-                $q = (string) $item['name_question'];
-                $a = (string) ($item['answer_question'] ?? '');
-            } elseif (isset($item['question'])) {
-                $q = (string) $item['question'];
-                $a = (string) ($item['answer'] ?? '');
+            if (!is_array($item)) {
+                continue;
             }
+            // Same key fallbacks as template-parts/product/faq.php.
+            $q = (string) ($item['name_question'] ?? ($item['question'] ?? ($item['title'] ?? '')));
+            $a = (string) ($item['answer_question'] ?? ($item['answer'] ?? ($item['desc'] ?? '')));
 
             $q = trim(wp_strip_all_tags($q));
             $a = trim(wp_strip_all_tags($a));
@@ -1120,11 +1103,16 @@ class SchemaManager {
             $currentUrl = home_url();
         }
 
-        return [
+        $faqNode = [
             '@type'      => 'FAQPage',
             '@id'        => trailingslashit((string) $currentUrl) . '#faq',
             'mainEntity' => $questions,
         ];
+        // SEO-R10: on a product the FAQ belongs to the product's ItemPage.
+        if (!$isFaqPage && function_exists('is_product') && is_product()) {
+            $faqNode['isPartOf'] = ['@id' => get_permalink() . '#webpage'];
+        }
+        return $faqNode;
     }
 
     /**

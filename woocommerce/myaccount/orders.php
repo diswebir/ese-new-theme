@@ -31,8 +31,8 @@ do_action('woocommerce_before_account_orders', $has_orders);
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4.5 w-4.5"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
             </span>
             <div>
-                <h2 class="text-base font-black text-slate-900 sm:text-lg">تاریخچه و وضعیت سفارشات</h2>
-                <p class="text-xs text-slate-500">لیست کلیه تجهیزات نوری و پروژه‌های ثبت‌شده توسط شما</p>
+                <h2 class="text-base font-black text-slate-900 sm:text-lg"><?php esc_html_e('تاریخچه و وضعیت سفارشات', 'erfansanat'); ?></h2>
+                <p class="text-xs text-slate-500"><?php esc_html_e('لیست کلیه تجهیزات نوری و پروژه‌های ثبت‌شده توسط شما', 'erfansanat'); ?></p>
             </div>
         </div>
     </div>
@@ -129,8 +129,9 @@ do_action('woocommerce_before_account_orders', $has_orders);
                                             /* translators: 1: formatted order total 2: total order items */
                                             echo wp_kses_post($order->get_formatted_order_total());
                                             ?>
-                                            <span class="block text-[10px] text-slate-400 font-normal">
-                                                (<?php echo esc_html((string) $item_count); ?> قلم کالا)
+                                            <span class="block text-[10px] text-slate-500 font-normal">
+                                                (<?php echo esc_html((string) $item_count); ?> <?php esc_html_e('قلم کالا)', 'erfansanat'); ?>
+
                                             </span>
                                         </div>
 
@@ -221,12 +222,12 @@ do_action('woocommerce_before_account_orders', $has_orders);
                         : '—';
                     ?>
                     <div class="flex items-center justify-between text-xs">
-                        <span class="text-slate-400">تاریخ:</span>
+                        <span class="text-slate-500"><?php esc_html_e('تاریخ:', 'erfansanat'); ?></span>
                         <span class="font-medium text-slate-700"><?php echo esc_html($mobileDateText); ?></span>
                     </div>
 
                     <div class="flex items-center justify-between text-xs">
-                        <span class="text-slate-400">مبلغ نهایی:</span>
+                        <span class="text-slate-500"><?php esc_html_e('مبلغ نهایی:', 'erfansanat'); ?></span>
                         <span class="font-black text-slate-900"><?php echo wp_kses_post($order->get_formatted_order_total()); ?></span>
                     </div>
 
@@ -257,7 +258,7 @@ do_action('woocommerce_before_account_orders', $has_orders);
                         } else {
                             ?>
                             <a href="<?php echo esc_url($viewUrl); ?>" class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-50 py-2.5 text-xs font-black text-emerald-800 transition-colors hover:bg-emerald-600 hover:text-white">
-                                <span>مشاهده فاکتور و پیگیری سفارش</span>
+                                <span><?php esc_html_e('مشاهده فاکتور و پیگیری سفارش', 'erfansanat'); ?></span>
                                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5"><path d="m15 18-6-6 6-6"></path></svg>
                             </a>
                             <?php
@@ -274,13 +275,15 @@ do_action('woocommerce_before_account_orders', $has_orders);
             <div class="woocommerce-pagination woocommerce-pagination--without-numbers woocommerce-Pagination flex justify-center gap-2 pt-4">
                 <?php if (1 !== $current_page) : ?>
                     <a class="woocommerce-button woocommerce-button--previous woocommerce-Button woocommerce-Button--previous button rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50" href="<?php echo esc_url(function_exists('wc_get_endpoint_url') ? wc_get_endpoint_url('orders', $current_page - 1) : es_wc_account_url()); ?>">
-                        صفحه قبلی
+                        <?php esc_html_e('صفحه قبلی', 'erfansanat'); ?>
+
                     </a>
                 <?php endif; ?>
 
                 <?php if (intval($customer_orders->max_num_pages) !== $current_page) : ?>
                     <a class="woocommerce-button woocommerce-button--next woocommerce-Button woocommerce-Button--next button rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50" href="<?php echo esc_url(function_exists('wc_get_endpoint_url') ? wc_get_endpoint_url('orders', $current_page + 1) : es_wc_account_url()); ?>">
-                        صفحه بعدی
+                        <?php esc_html_e('صفحه بعدی', 'erfansanat'); ?>
+
                     </a>
                 <?php endif; ?>
             </div>
@@ -291,11 +294,11 @@ do_action('woocommerce_before_account_orders', $has_orders);
             <span class="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-white text-slate-400 border border-slate-200">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
             </span>
-            <p class="text-xs font-bold text-slate-700">هنوز سفارشی توسط شما ثبت نگردیده است.</p>
-            <p class="text-[11px] text-slate-400 mt-1">می‌توانید از بخش فروشگاه محصولات نوری مورد نظر خود را انتخاب فرمایید.</p>
+            <p class="text-xs font-bold text-slate-700"><?php esc_html_e('هنوز سفارشی توسط شما ثبت نگردیده است.', 'erfansanat'); ?></p>
+            <p class="text-[11px] text-slate-500 mt-1"><?php esc_html_e('می‌توانید از بخش فروشگاه محصولات نوری مورد نظر خود را انتخاب فرمایید.', 'erfansanat'); ?></p>
             <div class="mt-5">
                 <a href="<?php echo esc_url(function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/')); ?>" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-5 py-2.5 text-xs font-black text-white transition-colors hover:bg-emerald-800 shadow-sm">
-                    <span>مشاهده محصولات و ثبت سفارش</span>
+                    <span><?php esc_html_e('مشاهده محصولات و ثبت سفارش', 'erfansanat'); ?></span>
                 </a>
             </div>
         </div>

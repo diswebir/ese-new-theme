@@ -15,7 +15,7 @@ require_once __DIR__ . '/bootstrap.php';
 
 $themeDir     = dirname(__DIR__);
 $heroTemplate = $themeDir . '/template-parts/home/section-hero.php';
-$mainJsPath   = $themeDir . '/assets/js/main.js';
+$mainJsPath   = $themeDir . '/assets/js/home-hero.js'; // FE-19c: hero JS split out of main.js
 
 ob_start();
 include $heroTemplate;
@@ -112,7 +112,7 @@ if ($otherScenesOk) {
 
 // 5. assets/js/main.js updates aria-selected inside activateH1
 $activateH1Pos = strpos($mainJs, 'var activateH1');
-$activateH1End = $activateH1Pos !== false ? strpos($mainJs, '/* Home 2:', $activateH1Pos) : false;
+$activateH1End = $activateH1Pos !== false ? (strpos($mainJs, '/* Home 2:', $activateH1Pos) ?: strlen($mainJs)) : false;
 $activateH1Src = ($activateH1Pos !== false && $activateH1End !== false)
     ? substr($mainJs, $activateH1Pos, $activateH1End - $activateH1Pos)
     : '';

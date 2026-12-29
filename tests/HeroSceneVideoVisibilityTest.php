@@ -19,8 +19,9 @@ require_once __DIR__ . '/bootstrap.php';
 echo "--- RUNNING HERO SCENE VIDEO VISIBILITY TEST ---\n";
 
 $rootDir  = dirname(__DIR__);
-$mainJs   = $rootDir . '/assets/js/main.js';
-$mainMin  = $rootDir . '/assets/js/main.min.js';
+// FE-19c: the home hero moved out of main.js into home-hero.js (front page only).
+$mainJs   = $rootDir . '/assets/js/home-hero.js';
+$mainMin  = $rootDir . '/assets/js/home-hero.min.js';
 
 if (!is_file($mainJs) || !is_file($mainMin)) {
     echo "[FAIL] main.js or main.min.js not found.\n";
@@ -302,7 +303,7 @@ file_put_contents($tmpJsPath, $runnerJs);
 
 $failures = 0;
 
-foreach (['main.js' => $mainJs, 'main.min.js' => $mainMin] as $label => $filePath) {
+foreach (['home-hero.js' => $mainJs, 'home-hero.min.js' => $mainMin] as $label => $filePath) {
     $src = (string) file_get_contents($filePath);
     if (str_contains($src, 'h1IsFullVideo||Boolean(h1ActiveVideoUrl)') || str_contains($src, 'h1IsFullVideo || Boolean(h1ActiveVideoUrl)')) {
         echo "[FAIL] {$label} still contains redundant '|| Boolean(h1ActiveVideoUrl)' tautology.\n";

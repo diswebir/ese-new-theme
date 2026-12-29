@@ -765,6 +765,57 @@ if (!function_exists('es_set_option')) {
     }
 }
 
+if (!function_exists('es_product_compliance')) {
+    /**
+     * IP rating and certifications a product actually declares (no theme-wide defaults).
+     *
+     * IP: attribute pa_ip-rating / pa_ip, else meta ip_rating (same order as the shop filter index).
+     * Certifications: attribute pa_certification / pa_certifications / pa_standard, else meta
+     * certifications / _es_certifications. Comma, pipe, slash or Persian comma separated lists are
+     * joined with " · ". Each value is '' when the product has none, so callers hide the UI.
+     *
+     * @param object|null $product WC_Product (anything with get_attribute()).
+     * @return array{ip: string, certs: string}
+     */
+    function es_product_compliance(int $productId, ?object $product = null): array {
+        $attr = static function (array $keys) use ($product): string {
+            if (!$product || !method_exists($product, 'get_attribute')) {
+                return '';
+            }
+            foreach ($keys as $key) {
+                $val = (string) $product->get_attribute($key);
+                if (trim($val) !== '') {
+                    return $val;
+                }
+            }
+            return '';
+        };
+        $meta = static function (array $keys) use ($productId): string {
+            if ($productId <= 0 || !function_exists('get_post_meta')) {
+                return '';
+            }
+            foreach ($keys as $key) {
+                $val = get_post_meta($productId, $key, true);
+                if (is_scalar($val) && trim((string) $val) !== '') {
+                    return (string) $val;
+                }
+            }
+            return '';
+        };
+        $clean = static function (string $raw): string {
+            $raw   = function_exists('wp_strip_all_tags') ? wp_strip_all_tags($raw) : strip_tags($raw);
+            $parts = preg_split('/\s*(?:[,|،]|\s\/\s)\s*/u', trim($raw)) ?: [];
+            $parts = array_values(array_filter(array_map('trim', $parts), static fn(string $p): bool => $p !== ''));
+            return implode(' · ', $parts);
+        };
+
+        $ip    = $attr(['pa_ip-rating', 'pa_ip']) ?: $meta(['ip_rating']);
+        $certs = $attr(['pa_certification', 'pa_certifications', 'pa_standard']) ?: $meta(['certifications', '_es_certifications']);
+
+        return ['ip' => $clean($ip), 'certs' => $clean($certs)];
+    }
+}
+
 if (!function_exists('es_fa_num')) {
     /**
      * Convert Latin or Arabic digits in string/number to Persian digits.
@@ -860,45 +911,6 @@ if (!function_exists('es_is_wc_active')) {
     }
 }
 
-if (!function_exists('es_wc_cart_count')) {
-    /**
-     * Safely get current WooCommerce cart items count.
-     */
-    function es_wc_cart_count(): int {
-        return (function_exists('WC') && WC()->cart) ? (int) WC()->cart->get_cart_contents_count() : 0;
-    }
-}
-
-if (!function_exists('es_wc_cart_subtotal')) {
-    /**
-     * Safely get formatted WooCommerce cart subtotal.
-     */
-    function es_wc_cart_subtotal(): string {
-        if (function_exists('WC') && WC()->cart) {
-            return (string) WC()->cart->get_cart_subtotal();
-        }
-        return '۰ تومان';
-    }
-}
-
-if (!function_exists('es_wc_cart_url')) {
-    /**
-     * Safely get WooCommerce cart URL.
-     */
-    function es_wc_cart_url(): string {
-        return function_exists('wc_get_cart_url') ? wc_get_cart_url() : (function_exists('home_url') ? home_url('/cart/') : '/cart/');
-    }
-}
-
-if (!function_exists('es_wc_checkout_url')) {
-    /**
-     * Safely get WooCommerce checkout URL.
-     */
-    function es_wc_checkout_url(): string {
-        return function_exists('wc_get_checkout_url') ? wc_get_checkout_url() : (function_exists('home_url') ? home_url('/checkout/') : '/checkout/');
-    }
-}
-
 if (!function_exists('es_wc_account_url')) {
     /**
      * Safely get WooCommerce My Account URL or specific endpoint URL.
@@ -931,68 +943,6 @@ if (!function_exists('es_wc_page_url')) {
             return $fallback;
         }
         return function_exists('home_url') ? home_url('/' . ltrim($page, '/') . '/') : '/' . ltrim($page, '/');
-    }
-}
-
-if (!function_exists('es_wc_product')) {
-    /**
-     * Safely get a WooCommerce product instance.
-     */
-    function es_wc_product(int|WP_Post|null $product = null): mixed {
-        if (function_exists('wc_get_product')) {
-            return wc_get_product($product);
-        }
-        return null;
-    }
-}
-
-if (!function_exists('es_wc_endpoint_url')) {
-    /**
-     * Safely get endpoint URL for WooCommerce endpoints.
-     */
-    function es_wc_endpoint_url(string $endpoint, string $value = '', string $permalink = ''): string {
-        if (function_exists('wc_get_endpoint_url')) {
-            return wc_get_endpoint_url($endpoint, $value, $permalink);
-        }
-        if ($permalink === '') {
-            $permalink = function_exists('home_url') ? home_url('/my-account/') : '/my-account/';
-        }
-        return rtrim($permalink, '/') . '/' . trim($endpoint, '/') . ($value !== '' ? '/' . trim($value, '/') : '');
-    }
-}
-
-if (!function_exists('es_wc_format_price')) {
-    /**
-     * Safely format price using WooCommerce or fallback.
-     */
-    function es_wc_format_price(float|int|string $price, array $args = []): string {
-        if (function_exists('wc_price') && is_numeric($price)) {
-            return wc_price((float) $price, $args);
-        }
-        $val = is_numeric($price) ? number_format((float) $price) : (string) $price;
-        return (function_exists('es_to_persian_digits') ? es_to_persian_digits($val) : $val) . ' تومان';
-    }
-}
-
-if (!function_exists('es_wc_order_status_name')) {
-    /**
-     * Safely get localized order status name.
-     */
-    function es_wc_order_status_name(string $status): string {
-        if (function_exists('wc_get_order_status_name')) {
-            return wc_get_order_status_name($status);
-        }
-        $map = [
-            'completed'  => 'تکمیل شده',
-            'processing' => 'در حال انجام',
-            'on-hold'    => 'در انتظار بررسی',
-            'pending'    => 'در انتظار پرداخت',
-            'cancelled'  => 'لغو شده',
-            'refunded'   => 'مسترد شده',
-            'failed'     => 'ناموفق',
-        ];
-        $clean = str_replace('wc-', '', $status);
-        return $map[$clean] ?? $status;
     }
 }
 
@@ -1557,7 +1507,7 @@ if (!function_exists('es_render_project_video')) {
             }
 
             return sprintf(
-                '<div class="flex h-full w-full items-center justify-center p-4 text-center text-xs text-slate-400"><a href="%s" target="_blank" rel="noopener noreferrer" class="text-emerald-400 underline">%s</a></div>',
+                '<div class="flex h-full w-full items-center justify-center p-4 text-center text-xs text-slate-500"><a href="%s" target="_blank" rel="noopener noreferrer" class="text-emerald-400 underline">%s</a></div>',
                 esc_url($safeUrl),
                 esc_html__('مشاهده ویدیو در سرویس اشتراک ویدیو', 'erfansanat')
             );
@@ -3163,6 +3113,16 @@ if (!function_exists('es_resolve_urban_order_args')) {
     }
 }
 
+if (!function_exists('es_urban_projects_query_cap')) {
+    /**
+     * Upper bound for the urban-projects id queries (they were unbounded); far above any real tab size.
+     */
+    function es_urban_projects_query_cap(): int {
+        $cap = function_exists('apply_filters') ? (int) apply_filters('es_urban_projects_query_cap', 500) : 500;
+        return max(1, $cap);
+    }
+}
+
 if (!function_exists('es_resolve_urban_tab_project_ids')) {
     /**
      * Resolve ALL unique published project IDs for one urban portfolio tab by combining:
@@ -3213,7 +3173,7 @@ if (!function_exists('es_resolve_urban_tab_project_ids')) {
                 'post_type'              => 'projects',
                 'post_status'            => 'publish',
                 'fields'                 => 'ids',
-                'posts_per_page'         => -1,
+                'posts_per_page'         => es_urban_projects_query_cap(),
                 'no_found_rows'          => true,
                 'update_post_meta_cache' => false,
                 'update_post_term_cache' => false,
@@ -3371,7 +3331,7 @@ if (!function_exists('es_compute_urban_projects_counts')) {
                 'post_type'              => 'projects',
                 'post_status'            => 'publish',
                 'fields'                 => 'ids',
-                'posts_per_page'         => -1,
+                'posts_per_page'         => es_urban_projects_query_cap(),
                 'no_found_rows'          => true,
                 'update_post_meta_cache' => false,
                 'update_post_term_cache' => false,

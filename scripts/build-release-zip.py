@@ -155,6 +155,18 @@ def load_distignore() -> tuple[set[str], list[str]]:
     return dirs, globs
 
 
+# FE-16: theme JPGs that es_asset() never serves (it swaps to the .webp sibling) but that are still
+# named as option defaults, so they stay in the repo and only leave the release zip.
+SUPERSEDED_BY_WEBP_GLOBS = ("assets/images/hero.jpg", "assets/images/team/*.jpg")
+
+
+def superseded_by_webp(rel_posix: str) -> bool:
+    if not any(fnmatch.fnmatch(rel_posix, pat) for pat in SUPERSEDED_BY_WEBP_GLOBS):
+        return False
+    webp = THEME_ROOT / (rel_posix.rsplit(".", 1)[0] + ".webp")
+    return webp.is_file()
+
+
 def is_excluded(rel_posix: str, parts: tuple[str, ...], dirs: set[str], globs: list[str]) -> bool:
     for part in parts:
         if part in dirs:
@@ -198,7 +210,7 @@ def build_zip(version: str) -> Path:
             rel = item.relative_to(THEME_ROOT)
             parts = rel.parts
             rel_posix = "/".join(parts)
-            if is_excluded(rel_posix, parts, dirs, globs):
+            if is_excluded(rel_posix, parts, dirs, globs) or superseded_by_webp(rel_posix):
                 continue
 
             # Ensure parent directory entries carry 0755 Unix permissions

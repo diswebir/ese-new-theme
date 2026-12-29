@@ -106,7 +106,7 @@ $renderAddressCard = static function (string $type, WC_Order $order) use ($resol
 
                 <?php if ($postcode !== '') : ?>
                     <div class="flex items-center justify-between gap-2 border-t border-slate-200/70 pt-2 text-[11.5px]">
-                        <span class="font-bold text-slate-500">کد پستی:</span>
+                        <span class="font-bold text-slate-500"><?php esc_html_e('کد پستی:', 'erfansanat'); ?></span>
                         <span dir="ltr" class="font-mono font-extrabold text-slate-800 tabular-nums"><?php echo esc_html($postcode); ?></span>
                     </div>
                 <?php endif; ?>
@@ -124,14 +124,14 @@ $renderAddressCard = static function (string $type, WC_Order $order) use ($resol
                         <a href="tel:<?php echo esc_attr($cleanPhoneTel); ?>" class="flex items-center justify-between gap-2 rounded-xl border border-emerald-200/70 bg-emerald-50/50 px-3 py-2 text-xs transition-colors hover:bg-emerald-50">
                             <span class="flex items-center gap-2 font-bold text-slate-600">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 shrink-0 text-emerald-700" aria-hidden="true"><path d="M13 2a9 9 0 0 1 9 9"></path><path d="M13 6a5 5 0 0 1 5 5"></path><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"></path></svg>
-                                <span>تلفن تماس</span>
+                                <span><?php esc_html_e('تلفن تماس', 'erfansanat'); ?></span>
                             </span>
                             <span dir="ltr" class="font-mono font-extrabold text-emerald-900 tabular-nums"><?php echo esc_html($phone); ?></span>
                         </a>
                     </p>
                 <?php elseif ($phone !== '') : ?>
                     <p class="woocommerce-customer-details--phone flex items-center justify-between gap-2 rounded-xl border border-emerald-200/70 bg-emerald-50/50 px-3 py-2 text-xs">
-                        <span class="font-bold text-slate-600">تلفن تماس</span>
+                        <span class="font-bold text-slate-600"><?php esc_html_e('تلفن تماس', 'erfansanat'); ?></span>
                         <span dir="ltr" class="font-mono font-extrabold text-emerald-900 tabular-nums"><?php echo esc_html($phone); ?></span>
                     </p>
                 <?php endif; ?>
@@ -141,7 +141,7 @@ $renderAddressCard = static function (string $type, WC_Order $order) use ($resol
                         <a href="mailto:<?php echo esc_attr($email); ?>" class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-white px-3 py-2 text-xs transition-colors hover:border-slate-300 hover:bg-slate-50">
                             <span class="flex items-center gap-2 font-bold text-slate-600">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
-                                <span>ایمیل</span>
+                                <span><?php esc_html_e('ایمیل', 'erfansanat'); ?></span>
                             </span>
                             <span dir="ltr" class="font-mono font-semibold text-slate-700 break-all"><?php echo esc_html($email); ?></span>
                         </a>

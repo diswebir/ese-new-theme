@@ -130,7 +130,7 @@ $check(
 $check(
     str_contains($archiveRaw, 'data-products-archive="true"')
     && str_contains($archiveRaw, 'data-filters-ready="true"')
-    && str_contains($archiveRaw, 'aria-label="فیلتر و دسته‌بندی محصولات"')
+    && str_contains($archiveRaw, 'aria-label="<?php esc_attr_e(\'فیلتر و دسته‌بندی محصولات\', \'erfansanat\'); ?>"') // FE-17: translatable label
     && str_contains($archiveRaw, 'data-product-grid="true"'),
     'HERO4-08',
     'Sidebar filters and #archive product grid markup remain intact'

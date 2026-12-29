@@ -98,7 +98,7 @@ $lgColsClass = match ($cliCols) {
     default => 'lg:grid-cols-6',
 };
 ?>
-<section aria-label="مشتریان و سازمان‌های همکار عرفان صنعت" class="mx-auto max-w-[1300px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+<section aria-label="<?php esc_attr_e('مشتریان و سازمان‌های همکار عرفان صنعت', 'erfansanat'); ?>" class="mx-auto max-w-[1300px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
     <?php if ($cliKicker !== '' || $cliTitle !== '' || $cliDesc !== '') : ?>
     <div class="mx-auto flex max-w-2xl flex-col items-center gap-3 text-center">
         <?php if ($cliKicker !== '') : ?>
@@ -150,7 +150,7 @@ $lgColsClass = match ($cliCols) {
                     <?php echo $renderClientIcon($cIcon); ?>
                 </span>
                 <?php endif; ?>
-                <span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums"><?php echo esc_html($cNum); ?></span>
+                <span class="font-mono text-[11px] font-bold text-slate-500 tabular-nums"><?php echo esc_html($cNum); ?></span>
             </div>
             <div class="mt-3">
                 <?php if ($cTitle !== '') : ?>

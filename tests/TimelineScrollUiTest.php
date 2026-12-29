@@ -26,12 +26,12 @@ $check = function (bool $cond, string $tag, string $desc) use (&$pass, &$fail): 
 
 $themeRoot    = dirname(__DIR__);
 $templateFile = $themeRoot . '/template-parts/home/section-timeline.php';
-$cssFile      = $themeRoot . '/assets/css/styles.css';
-$jsFile       = $themeRoot . '/assets/js/main.js';
+$cssFile      = $themeRoot . '/assets/css/home-timeline.css'; // FE-19d: timeline styles split out of styles.css (front page only)
+$jsFile       = $themeRoot . '/assets/js/home-timeline.js'; // FE-19b: split out of main.js (front page only)
 
 $check(file_exists($templateFile), 'TL-01', 'section-timeline.php exists');
-$check(file_exists($cssFile), 'TL-02', 'assets/css/styles.css exists');
-$check(file_exists($jsFile), 'TL-03', 'assets/js/main.js exists');
+$check(file_exists($cssFile), 'TL-02', 'assets/css/home-timeline.css exists');
+$check(file_exists($jsFile), 'TL-03', 'assets/js/home-timeline.js exists');
 
 $tpl = (string) file_get_contents($templateFile);
 $css = (string) file_get_contents($cssFile);
@@ -52,6 +52,13 @@ if (!function_exists('esc_url')) {
 }
 if (!function_exists('wp_kses_post')) {
     function wp_kses_post($text) { return (string) $text; }
+}
+// i18n shims: the template's UI strings go through the erfansanat text domain (FE-17).
+if (!function_exists('esc_html_e')) {
+    function esc_html_e($text, $domain = 'default') { echo esc_html($text); }
+}
+if (!function_exists('esc_attr_e')) {
+    function esc_attr_e($text, $domain = 'default') { echo esc_attr($text); }
 }
 ob_start();
 include $templateFile;

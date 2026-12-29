@@ -117,7 +117,8 @@ $hasCalcShipping = (WC()->customer && method_exists(WC()->customer, 'has_calcula
     </div>
 
     <div class="rounded-xl border border-emerald-100 bg-emerald-50/60 p-3 text-[11px] leading-5 text-emerald-950">
-        ✓ ارسال مستقیم از درب کارخانه با باربری تخصصی و بارنامه رسمی بیمه‌شده به سراسر ایران
+        <?php esc_html_e('✓ ارسال مستقیم از درب کارخانه با باربری تخصصی و بارنامه رسمی بیمه‌شده به سراسر ایران', 'erfansanat'); ?>
+
     </div>
 
     <?php do_action('woocommerce_after_cart_totals'); ?>

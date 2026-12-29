@@ -86,7 +86,7 @@ $renderSpecIcon = static function (string $icon): string {
 $galleryCount = count($galleryCards);
 $textColClass = $galleryCount > 0 ? 'lg:col-span-6' : 'lg:col-span-12';
 ?>
-<section aria-label="درباره تاسیس شرکت دانش‌بنیان عرفان صنعت اصفهان" class="mx-auto max-w-[1300px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+<section aria-label="<?php esc_attr_e('درباره تاسیس شرکت دانش‌بنیان عرفان صنعت اصفهان', 'erfansanat'); ?>" class="mx-auto max-w-[1300px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
     <div class="ese-carved-card relative rounded-[2.25rem] border-0 text-white shadow-[0_24px_60px_-24px_rgba(4,120,87,0.38)] sm:rounded-[2.5rem]">
         <div class="ese-card-shadow-wrap pointer-events-none absolute inset-0" aria-hidden="true">
             <div class="ese-card-bg-layer pointer-events-none absolute inset-0 overflow-hidden rounded-[2.25rem] bg-gradient-to-l from-[#064e3b] via-[#065f46] to-[#047857] sm:rounded-[2.5rem]">

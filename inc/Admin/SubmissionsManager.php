@@ -664,6 +664,10 @@ class SubmissionsManager {
 
         $fileName = sanitize_file_name(wp_basename($safePath));
         $checked  = wp_check_filetype($fileName);
+        $origName = sanitize_file_name((string) get_post_meta($id, '_es_resume_name', true));
+        if ($origName !== '' && strtolower(pathinfo($origName, PATHINFO_EXTENSION)) === strtolower(pathinfo($fileName, PATHINFO_EXTENSION))) {
+            $fileName = $origName;
+        }
         $mimeType = !empty($checked['type']) ? $checked['type'] : 'application/octet-stream';
 
         while (ob_get_level() > 0) {

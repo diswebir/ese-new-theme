@@ -28,10 +28,12 @@ $themeButtonClass = function_exists('wc_wp_theme_get_element_class_name') ? wc_w
 
         <div class="space-y-2">
             <h2 class="text-xl font-black text-slate-900 sm:text-2xl">
-                سبد خرید شما در حال حاضر خالی است
+                <?php esc_html_e('سبد خرید شما در حال حاضر خالی است', 'erfansanat'); ?>
+
             </h2>
             <p class="text-xs text-slate-500 max-w-md mx-auto leading-6">
-                شما می‌توانید محصولات مورد نظر خود را از فروشگاه یا کاتالوگ محصولات انتخاب کرده و به سبد خرید اضافه نمایید.
+                <?php esc_html_e('شما می‌توانید محصولات مورد نظر خود را از فروشگاه یا کاتالوگ محصولات انتخاب کرده و به سبد خرید اضافه نمایید.', 'erfansanat'); ?>
+
             </p>
         </div>
 

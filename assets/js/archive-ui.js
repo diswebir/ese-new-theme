@@ -3,6 +3,12 @@
  * Unifies shop (archive-product.php) and projects (archive-projects.php) archive interactions.
  */
 document.addEventListener('DOMContentLoaded', function () {
+    // FE-18: UI strings are gettext msgids; translations come from window.erfanSanatI18n (only entries that differ).
+    function esT(s) {
+        var m = window.erfanSanatI18n;
+        return m && typeof m[s] === 'string' && m[s] !== '' ? m[s] : s;
+    }
+
     // 0. Archive Hero Showcase Slider (Shop categories & Featured projects)
     var sliderRoots = document.querySelectorAll('[data-es-shop-slider="true"]');
     sliderRoots.forEach(function (root) {
@@ -192,14 +198,14 @@ document.addEventListener('DOMContentLoaded', function () {
                         wrapper.style.maxHeight = (content.scrollHeight + 80) + 'px';
                         if (fade) fade.style.opacity = '0';
                         if (btnWrap) btnWrap.classList.add('is-expanded');
-                        if (toggleText) toggleText.textContent = 'بستن و نمایش کمتر';
+                        if (toggleText) toggleText.textContent = esT('بستن و نمایش کمتر');
                         if (toggleIcon) toggleIcon.classList.add('rotate-180');
                         toggleBtn.setAttribute('aria-expanded', 'true');
                     } else {
                         wrapper.style.maxHeight = COLLAPSED_HEIGHT + 'px';
                         if (fade) fade.style.opacity = '1';
                         if (btnWrap) btnWrap.classList.remove('is-expanded');
-                        if (toggleText) toggleText.textContent = 'مشاهده بیشتر و مطالعه راهنما';
+                        if (toggleText) toggleText.textContent = esT('مشاهده بیشتر و مطالعه راهنما');
                         if (toggleIcon) toggleIcon.classList.remove('rotate-180');
                         toggleBtn.setAttribute('aria-expanded', 'false');
                         descCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -430,7 +436,7 @@ document.addEventListener('DOMContentLoaded', function () {
             toggleCatsBtn.setAttribute('data-expanded', isExpanded ? 'false' : 'true');
             var span = toggleCatsBtn.querySelector('span');
             var svg = toggleCatsBtn.querySelector('svg');
-            if (span) span.textContent = isExpanded ? 'نمایش همه دسته‌بندی‌ها (' + (extraCats.length + 8) + ')' : 'نمایش کمتر';
+            if (span) span.textContent = isExpanded ? esT('نمایش همه دسته‌بندی‌ها (') + (extraCats.length + 8) + ')' : esT('نمایش کمتر');
             if (svg) svg.classList.toggle('rotate-180', !isExpanded);
         });
     }
