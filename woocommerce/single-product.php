@@ -615,6 +615,7 @@ while (have_posts()) :
         'post_type'      => 'projects',
         'posts_per_page' => 3,
         'post_status'    => 'publish',
+        'no_found_rows'  => true,
     ];
     if (!empty($relatedProjectIds)) {
         $projIds = \ErfanSanat\Theme\Admin\ProductMetaboxes::decodeMeta($relatedProjectIds);
