@@ -210,6 +210,31 @@ foreach (['en/../wp-login.php', 'en/./x/', 'en/%2E%2E/wp-admin/', 'en/x/..'] as 
 $js = (string) file_get_contents(dirname(__DIR__) . '/assets/js/admin-lang-map.js');
 lms_check(str_contains($js, 'dotSeg'), 'A-5 the admin JS validate() mirrors the dot-segment rule');
 
+// ---- A-4 (audit round 1): the meta hooks really clear the SQL-facing code from any write path ----
+\ErfanSanat\Theme\LanguageMap\Module::init();
+lm_post(40, 'product', 'چهل', 'p40', $HOME . 'product/p40/');
+lm_term(41, 'product_cat', 'چهل‌ویک', 't41', $HOME . 'product-category/t41/');
+$cases = [
+    'external update_post_meta' => ['post', 40, static fn() => update_post_meta(40, 'hrefmeta_en', $HOME . 'en/product/p40-new/')],
+    'external delete_post_meta' => ['post', 40, static fn() => delete_post_meta(40, 'hrefmeta_en')],
+    'external update_term_meta' => ['term', 41, static fn() => update_term_meta(41, 'hrefmeta_en', $HOME . 'en/c/t41-new/')],
+    'external delete_term_meta' => ['term', 41, static fn() => delete_term_meta(41, 'hrefmeta_en')],
+];
+foreach ($cases as $label => [$kind, $oid, $write]) {
+    $url = $HOME . 'en/x' . $oid . '/';
+    LanguageMap::setUrl($kind, $oid, 'en', $url);
+    LanguageMap::recordCheck($kind, $oid, 'en', $url, 404, '');
+    $code = $kind === 'term' ? get_term_meta($oid, '_es_lang_code_en', true) : get_post_meta($oid, '_es_lang_code_en', true);
+    $before = LanguageMap::version();
+    $write();
+    $after = $kind === 'term' ? get_term_meta($oid, '_es_lang_code_en', true) : get_post_meta($oid, '_es_lang_code_en', true);
+    lms_check((int) $code === 404 && $after === '', "A-4 {$label} clears _es_lang_code_en (filters/coverage/sort read it)", var_export([$code, $after], true));
+    lms_check(LanguageMap::version() > $before, "A-4 {$label} bumps es_lang_map_ver so cached counters refresh");
+    $state = \ErfanSanat\Theme\LanguageMap\AjaxController::rowState($kind, $oid);
+    $flags = \ErfanSanat\Theme\LanguageMap\RowRepository::statusFlags($state);
+    lms_check(!in_array('bad', $flags, true), "A-4 after the {$label} the row no longer counts as bad", json_encode($flags));
+}
+
 // ---- wiring ----
 $theme = (string) file_get_contents(dirname(__DIR__) . '/inc/Core/Theme.php');
 lms_check(str_contains($theme, 'LanguageMap\\Module::init()'), 'Theme boot registers LanguageMap\\Module::init()');
