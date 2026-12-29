@@ -193,8 +193,11 @@ class RowRepository {
         $types['static'] = count($static);
         $types['all']    = count($static);
 
-        $cacheKey = 'es_lm_types_' . LanguageMap::version();
-        $cached   = get_transient($cacheKey);
+        // One fixed key checked against the version (A-14): a key per version left a new
+        // pair of wp_options rows behind on every save without a persistent object cache.
+        $ver    = LanguageMap::version();
+        $stored = get_transient('es_lm_types');
+        $cached = is_array($stored) && ($stored['v'] ?? null) === $ver && is_array($stored['d'] ?? null) ? $stored['d'] : null;
         if (is_array($cached)) {
             foreach ($cached as $k => $n) {
                 $types[(string) $k] = (int) $n;
@@ -209,7 +212,7 @@ class RowRepository {
                     $byType[$key] = ($byType[$key] ?? 0) + (int) ($r['n'] ?? 0);
                 }
             }
-            set_transient($cacheKey, $byType, HOUR_IN_SECONDS);
+            set_transient('es_lm_types', ['v' => $ver, 'd' => $byType], HOUR_IN_SECONDS);
             foreach ($byType as $k => $n) {
                 $types[$k]     = $n;
                 $types['all'] += $n;
@@ -244,10 +247,10 @@ class RowRepository {
      * @return array{rows: int, en: array<string, int>, ar: array<string, int>}
      */
     public function coverage(): array {
-        $cacheKey = 'es_lm_cov_' . LanguageMap::version();
-        $cached   = get_transient($cacheKey);
-        if (is_array($cached) && isset($cached['rows'])) {
-            return $cached;
+        $ver    = LanguageMap::version();
+        $stored = get_transient('es_lm_cov');
+        if (is_array($stored) && ($stored['v'] ?? null) === $ver && is_array($stored['d'] ?? null) && isset($stored['d']['rows'])) {
+            return $stored['d'];
         }
         $empty = ['set' => 0, 'ok' => 0, 'unk' => 0, 'bad' => 0];
         $cov   = ['rows' => 0, 'en' => $empty, 'ar' => $empty];
@@ -281,7 +284,7 @@ class RowRepository {
                 }
             }
         }
-        set_transient($cacheKey, $cov, HOUR_IN_SECONDS);
+        set_transient('es_lm_cov', ['v' => $ver, 'd' => $cov], HOUR_IN_SECONDS);
         return $cov;
     }
 
