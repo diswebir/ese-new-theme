@@ -1557,7 +1557,7 @@ if (!function_exists('es_render_project_video')) {
             }
 
             return sprintf(
-                '<div class="flex h-full w-full items-center justify-center p-4 text-center text-xs text-slate-400"><a href="%s" target="_blank" rel="noopener noreferrer" class="text-emerald-400 underline">%s</a></div>',
+                '<div class="flex h-full w-full items-center justify-center p-4 text-center text-xs text-slate-500"><a href="%s" target="_blank" rel="noopener noreferrer" class="text-emerald-400 underline">%s</a></div>',
                 esc_url($safeUrl),
                 esc_html__('مشاهده ویدیو در سرویس اشتراک ویدیو', 'erfansanat')
             );

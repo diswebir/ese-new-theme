@@ -322,7 +322,7 @@ $skipSliderInGrid  = ($slideCount > 0 && $pagePostsCount > $slideCount && !is_pa
                             foreach ($pagesToShow as $p) :
                                 if ($prevPrinted > 0 && $p - $prevPrinted > 1) :
                             ?>
-                                    <span class="px-1.5 text-xs font-bold text-slate-400">…</span>
+                                    <span class="px-1.5 text-xs font-bold text-slate-500">…</span>
                             <?php
                                 endif;
                                 $prevPrinted = $p;

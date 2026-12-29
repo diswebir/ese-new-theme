@@ -76,7 +76,7 @@ do_action('woocommerce_before_account_downloads', $has_downloads);
                             <p class="text-xs text-slate-500 truncate mt-0.5">
                                 مربوط به محصول: <?php echo esc_html($productName); ?>
                             </p>
-                            <div class="mt-2 flex flex-wrap gap-2 text-[11px] text-slate-400 font-medium">
+                            <div class="mt-2 flex flex-wrap gap-2 text-[11px] text-slate-500 font-medium">
                                 <span>دانلودهای باقیمانده: <?php echo is_numeric($downloadsRemaining) ? esc_html((string)$downloadsRemaining) : 'نامحدود'; ?></span>
                                 <?php
                                 $expiresTs = !empty($accessExpires) ? strtotime((string) $accessExpires) : false;
@@ -105,7 +105,7 @@ do_action('woocommerce_before_account_downloads', $has_downloads);
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
             </span>
             <p class="text-xs font-bold text-slate-700">در حال حاضر سند یا فایلی برای دانلود در حساب شما فعال نیست.</p>
-            <p class="text-[11px] text-slate-400 mt-1">با خرید تجهیزات نوری دارای اسناد دیجیتال یا دانلود کاتالوگ‌های عمومی، فایل‌ها در این بخش درج می‌گردند.</p>
+            <p class="text-[11px] text-slate-500 mt-1">با خرید تجهیزات نوری دارای اسناد دیجیتال یا دانلود کاتالوگ‌های عمومی، فایل‌ها در این بخش درج می‌گردند.</p>
             <div class="mt-5">
                 <a href="<?php echo esc_url(function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/')); ?>" class="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-5 py-2.5 text-xs font-black text-white transition-colors hover:bg-teal-800 shadow-sm">
                     <span>مشاهده محصولات و دانلود کاتالوگ</span>

@@ -129,7 +129,7 @@ do_action('woocommerce_before_account_orders', $has_orders);
                                             /* translators: 1: formatted order total 2: total order items */
                                             echo wp_kses_post($order->get_formatted_order_total());
                                             ?>
-                                            <span class="block text-[10px] text-slate-400 font-normal">
+                                            <span class="block text-[10px] text-slate-500 font-normal">
                                                 (<?php echo esc_html((string) $item_count); ?> قلم کالا)
                                             </span>
                                         </div>
@@ -221,12 +221,12 @@ do_action('woocommerce_before_account_orders', $has_orders);
                         : '—';
                     ?>
                     <div class="flex items-center justify-between text-xs">
-                        <span class="text-slate-400">تاریخ:</span>
+                        <span class="text-slate-500">تاریخ:</span>
                         <span class="font-medium text-slate-700"><?php echo esc_html($mobileDateText); ?></span>
                     </div>
 
                     <div class="flex items-center justify-between text-xs">
-                        <span class="text-slate-400">مبلغ نهایی:</span>
+                        <span class="text-slate-500">مبلغ نهایی:</span>
                         <span class="font-black text-slate-900"><?php echo wp_kses_post($order->get_formatted_order_total()); ?></span>
                     </div>
 
@@ -292,7 +292,7 @@ do_action('woocommerce_before_account_orders', $has_orders);
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
             </span>
             <p class="text-xs font-bold text-slate-700">هنوز سفارشی توسط شما ثبت نگردیده است.</p>
-            <p class="text-[11px] text-slate-400 mt-1">می‌توانید از بخش فروشگاه محصولات نوری مورد نظر خود را انتخاب فرمایید.</p>
+            <p class="text-[11px] text-slate-500 mt-1">می‌توانید از بخش فروشگاه محصولات نوری مورد نظر خود را انتخاب فرمایید.</p>
             <div class="mt-5">
                 <a href="<?php echo esc_url(function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/')); ?>" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-5 py-2.5 text-xs font-black text-white transition-colors hover:bg-emerald-800 shadow-sm">
                     <span>مشاهده محصولات و ثبت سفارش</span>

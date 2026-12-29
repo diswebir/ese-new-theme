@@ -91,7 +91,7 @@ if (!$shipToBillingOnly && $shippingEnabled) {
                                 <?php echo wp_kses_post($address); ?>
                             </address>
                         <?php else : ?>
-                            <p class="text-slate-400 italic">
+                            <p class="text-slate-500 italic">
                                 <?php esc_html_e('You have not set up this type of address yet.', 'woocommerce'); ?>
                             </p>
                         <?php endif; ?>

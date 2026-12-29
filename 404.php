@@ -133,7 +133,7 @@ $blogUrl     = function_exists('es_get_page_url') ? es_get_page_url('blog') : (f
         <?php if (!function_exists('es_is_on') || es_is_on('p404_quick_links_enabled', true)) : ?>
         <!-- Quick Navigation Links (مسیریابی سریع) -->
         <div class="ese-quick-links pt-6 border-t border-slate-200/70 max-w-md mx-auto">
-            <span class="block text-[11px] font-bold text-slate-400 mb-3">
+            <span class="block text-[11px] font-bold text-slate-500 mb-3">
                 <?php esc_html_e('دسته‌بندی‌های پرکاربرد برای مسیریابی سریع:', 'erfansanat'); ?>
             </span>
             <div class="flex flex-wrap items-center justify-center gap-2">

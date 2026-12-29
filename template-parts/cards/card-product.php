@@ -409,7 +409,7 @@ if ($hidePrices) {
 
             <div class="flex flex-1 flex-col gap-2.5 p-5">
                 <?php if ($cardShowSku || $cardShowRating || $cardShowViews) : ?>
-                    <div class="flex items-center justify-between text-[11px] font-bold text-slate-400">
+                    <div class="flex items-center justify-between text-[11px] font-bold text-slate-500">
                         <?php if ($cardShowSku) : ?>
                             <span class="font-mono text-slate-500" dir="ltr">
                                 <?php echo esc_html($sku); ?>
@@ -457,7 +457,7 @@ if ($hidePrices) {
                                     <span><?php echo esc_html($hidePriceText ?: 'تماس برای قیمت'); ?></span>
                                 </div>
                             <?php elseif ($regularPrice > 0 && $salePrice > 0 && $regularPrice > $salePrice && function_exists('wc_price')) : ?>
-                                <div class="text-[11px] font-semibold text-slate-400 line-through">
+                                <div class="text-[11px] font-semibold text-slate-500 line-through">
                                     <?php echo wc_price($regularPrice); ?>
                                 </div>
                                 <div class="text-[14px] font-black text-emerald-700">

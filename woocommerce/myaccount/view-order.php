@@ -105,71 +105,71 @@ if (in_array($statusSlug, ['on-hold', 'pending'], true)) {
     <!-- Production & Delivery Timeline (BUG-ACC-03) -->
     <?php if ($stage > 0) : ?>
         <div class="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-xs es-order-timeline">
-            <h3 class="mb-5 text-xs font-black text-slate-400 tracking-wider">مراحل آماده‌سازی و ارسال سفارش</h3>
+            <h3 class="mb-5 text-xs font-black text-slate-500 tracking-wider">مراحل آماده‌سازی و ارسال سفارش</h3>
             <div class="grid grid-cols-2 gap-4 sm:grid-cols-5 relative">
                 <!-- Step 1 -->
                 <div class="flex flex-col items-center text-center space-y-2">
-                    <span class="grid h-10 w-10 place-items-center rounded-2xl <?php echo ($stage >= 1) ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-400'; ?> font-bold text-xs">
+                    <span class="grid h-10 w-10 place-items-center rounded-2xl <?php echo ($stage >= 1) ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-500'; ?> font-bold text-xs">
                         <?php if ($stage > 1) : ?>
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><polyline points="20 6 9 17 4 12"></polyline></svg>
                         <?php else : ?>
                             ۱
                         <?php endif; ?>
                     </span>
-                    <span class="text-xs font-extrabold <?php echo ($stage >= 1) ? 'text-emerald-900' : 'text-slate-400'; ?>">ثبت اولیه سفارش</span>
-                    <span class="text-[10.5px] text-slate-400">دریافت و صدور فاکتور</span>
+                    <span class="text-xs font-extrabold <?php echo ($stage >= 1) ? 'text-emerald-900' : 'text-slate-500'; ?>">ثبت اولیه سفارش</span>
+                    <span class="text-[10.5px] text-slate-500">دریافت و صدور فاکتور</span>
                 </div>
 
                 <!-- Step 2 -->
                 <div class="flex flex-col items-center text-center space-y-2">
-                    <span class="grid h-10 w-10 place-items-center rounded-2xl <?php echo ($stage >= 2) ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-400'; ?> font-bold text-xs">
+                    <span class="grid h-10 w-10 place-items-center rounded-2xl <?php echo ($stage >= 2) ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-500'; ?> font-bold text-xs">
                         <?php if ($stage > 2) : ?>
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><polyline points="20 6 9 17 4 12"></polyline></svg>
                         <?php else : ?>
                             ۲
                         <?php endif; ?>
                     </span>
-                    <span class="text-xs font-extrabold <?php echo ($stage >= 2) ? 'text-emerald-900' : 'text-slate-400'; ?>">تایید مالی و حسابداری</span>
-                    <span class="text-[10.5px] text-slate-400">تایید پرداخت رسمی</span>
+                    <span class="text-xs font-extrabold <?php echo ($stage >= 2) ? 'text-emerald-900' : 'text-slate-500'; ?>">تایید مالی و حسابداری</span>
+                    <span class="text-[10.5px] text-slate-500">تایید پرداخت رسمی</span>
                 </div>
 
                 <!-- Step 3 -->
                 <div class="flex flex-col items-center text-center space-y-2">
-                    <span class="grid h-10 w-10 place-items-center rounded-2xl <?php echo ($stage >= 3) ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-400'; ?> font-bold text-xs">
+                    <span class="grid h-10 w-10 place-items-center rounded-2xl <?php echo ($stage >= 3) ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-500'; ?> font-bold text-xs">
                         <?php if ($stage > 3) : ?>
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><polyline points="20 6 9 17 4 12"></polyline></svg>
                         <?php else : ?>
                             ۳
                         <?php endif; ?>
                     </span>
-                    <span class="text-xs font-extrabold <?php echo ($stage >= 3) ? 'text-emerald-900' : 'text-slate-400'; ?>">کنترل کیفیت و عایق IP68</span>
-                    <span class="text-[10.5px] text-slate-400">خط مونتاژ و آزمایشگاه</span>
+                    <span class="text-xs font-extrabold <?php echo ($stage >= 3) ? 'text-emerald-900' : 'text-slate-500'; ?>">کنترل کیفیت و عایق IP68</span>
+                    <span class="text-[10.5px] text-slate-500">خط مونتاژ و آزمایشگاه</span>
                 </div>
 
                 <!-- Step 4 -->
                 <div class="flex flex-col items-center text-center space-y-2">
-                    <span class="grid h-10 w-10 place-items-center rounded-2xl <?php echo ($stage >= 4) ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-400'; ?> font-bold text-xs">
+                    <span class="grid h-10 w-10 place-items-center rounded-2xl <?php echo ($stage >= 4) ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-500'; ?> font-bold text-xs">
                         <?php if ($stage > 4) : ?>
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><polyline points="20 6 9 17 4 12"></polyline></svg>
                         <?php else : ?>
                             ۴
                         <?php endif; ?>
                     </span>
-                    <span class="text-xs font-extrabold <?php echo ($stage >= 4) ? 'text-emerald-900' : 'text-slate-400'; ?>">بسته‌بندی و ارسال باربری</span>
-                    <span class="text-[10.5px] text-slate-400">صدور بارنامه رسمی</span>
+                    <span class="text-xs font-extrabold <?php echo ($stage >= 4) ? 'text-emerald-900' : 'text-slate-500'; ?>">بسته‌بندی و ارسال باربری</span>
+                    <span class="text-[10.5px] text-slate-500">صدور بارنامه رسمی</span>
                 </div>
 
                 <!-- Step 5 -->
                 <div class="flex flex-col items-center text-center space-y-2">
-                    <span class="grid h-10 w-10 place-items-center rounded-2xl <?php echo ($stage >= 5) ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-400'; ?> font-bold text-xs">
+                    <span class="grid h-10 w-10 place-items-center rounded-2xl <?php echo ($stage >= 5) ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-500'; ?> font-bold text-xs">
                         <?php if ($stage >= 5) : ?>
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><polyline points="20 6 9 17 4 12"></polyline></svg>
                         <?php else : ?>
                             ۵
                         <?php endif; ?>
                     </span>
-                    <span class="text-xs font-extrabold <?php echo ($stage >= 5) ? 'text-emerald-900' : 'text-slate-400'; ?>">تحویل به مشتری</span>
-                    <span class="text-[10.5px] text-slate-400">تحویل در محل پروژه</span>
+                    <span class="text-xs font-extrabold <?php echo ($stage >= 5) ? 'text-emerald-900' : 'text-slate-500'; ?>">تحویل به مشتری</span>
+                    <span class="text-[10.5px] text-slate-500">تحویل در محل پروژه</span>
                 </div>
             </div>
         </div>
@@ -183,7 +183,7 @@ if (in_array($statusSlug, ['on-hold', 'pending'], true)) {
     <!-- Customer Order Notes (if any) -->
     <?php if (!empty($notes)) : ?>
         <div class="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-xs">
-            <h3 class="mb-4 text-xs font-black text-slate-400 tracking-wider">یادداشت‌ها و تاریخچه پیگیری سفارش</h3>
+            <h3 class="mb-4 text-xs font-black text-slate-500 tracking-wider">یادداشت‌ها و تاریخچه پیگیری سفارش</h3>
             <ol class="woocommerce-OrderUpdate commentlist notes divide-y divide-slate-100">
                 <?php
                 foreach ($notes as $note) :
@@ -202,7 +202,7 @@ if (in_array($statusSlug, ['on-hold', 'pending'], true)) {
                             <?php echo wp_kses_post(wpautop(wptexturize($noteContent))); ?>
                         </div>
                         <?php if ($noteDateText !== '') : ?>
-                            <time class="woocommerce-OrderUpdate-date date text-[11px] text-slate-400 mt-1 block">
+                            <time class="woocommerce-OrderUpdate-date date text-[11px] text-slate-500 mt-1 block">
                                 <?php echo esc_html($noteDateText); ?>
                             </time>
                         <?php endif; ?>

@@ -159,7 +159,7 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
             </div>
             <div class="mt-5">
                 <div data-account-kpi-orders="true" class="text-2xl font-black text-slate-950 tabular-nums"><?php echo esc_html($faNum($totalOrderCount)); ?> سفارش</div>
-                <div class="mt-1.5 text-xs font-medium text-slate-400">
+                <div class="mt-1.5 text-xs font-medium text-slate-500">
                     <?php echo $activeOrderCount > 0 ? esc_html($faNum($activeOrderCount) . ' مرسوله در جریان') : 'آماده ثبت سفارش جدید'; ?>
                 </div>
             </div>
@@ -176,7 +176,7 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
                 <div data-account-kpi-inquiries="true" class="text-2xl font-black text-slate-950 tabular-nums">
                     <?php echo $inquiryTotalCount > 0 ? esc_html($faNum($inquiryTotalCount) . ' استعلام') : 'سامانه RFQ'; ?>
                 </div>
-                <div class="mt-1.5 text-xs font-medium text-slate-400">
+                <div class="mt-1.5 text-xs font-medium text-slate-500">
                     <?php
                     if ($inquiryTotalCount > 0) {
                         echo $inquiryRespondedCount > 0
@@ -199,7 +199,7 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
             </div>
             <div class="mt-5">
                 <div class="text-2xl font-black text-slate-950 tabular-nums">۲۴ ماهه</div>
-                <div class="mt-1.5 text-xs font-medium text-slate-400">ضمانت تعویض بی‌قیدوشرط کارخانه</div>
+                <div class="mt-1.5 text-xs font-medium text-slate-500">ضمانت تعویض بی‌قیدوشرط کارخانه</div>
             </div>
         </button>
 
@@ -212,7 +212,7 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
             </div>
             <div class="mt-5">
                 <div class="text-xl font-black text-emerald-800 truncate"><?php echo esc_html($displayCity); ?></div>
-                <div class="mt-1.5 text-xs font-medium text-slate-400">ویرایش نشانی و سامانه ستاد</div>
+                <div class="mt-1.5 text-xs font-medium text-slate-500">ویرایش نشانی و سامانه ستاد</div>
             </div>
         </a>
     </div>
@@ -396,14 +396,14 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
     <div data-account-inquiries-list="true" class="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-2xs space-y-6">
         <div class="grid gap-4 rounded-2xl bg-[#f8faf9] p-5 sm:grid-cols-3">
             <div>
-                <div class="text-[11px] font-semibold text-slate-400"><?php echo esc_html($salesExpertLabel); ?></div>
+                <div class="text-[11px] font-semibold text-slate-500"><?php echo esc_html($salesExpertLabel); ?></div>
                 <div class="mt-1 text-xs font-black text-slate-900"><?php echo esc_html($salesExpert); ?></div>
                 <?php if ($salesExpertRole !== '') : ?>
                     <div class="mt-0.5 text-[11px] font-medium text-slate-500"><?php echo esc_html($salesExpertRole); ?></div>
                 <?php endif; ?>
             </div>
             <div>
-                <div class="text-[11px] font-semibold text-slate-400"><?php echo esc_html($supportPhoneLabel); ?></div>
+                <div class="text-[11px] font-semibold text-slate-500"><?php echo esc_html($supportPhoneLabel); ?></div>
                 <?php if ($supportClean !== '') : ?>
                     <a href="tel:<?php echo esc_attr($supportClean); ?>" dir="ltr" class="mt-1 inline-block text-right font-mono text-xs font-black text-emerald-800 hover:underline tabular-nums"><?php echo esc_html($supportPhone); ?></a>
                 <?php else : ?>
@@ -411,7 +411,7 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
                 <?php endif; ?>
             </div>
             <div>
-                <div class="text-[11px] font-semibold text-slate-400"><?php echo esc_html($responseLabel); ?></div>
+                <div class="text-[11px] font-semibold text-slate-500"><?php echo esc_html($responseLabel); ?></div>
                 <div class="mt-1 text-xs font-extrabold text-emerald-700"><?php echo esc_html($responseTime); ?></div>
             </div>
         </div>
@@ -457,7 +457,7 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
                                 <span dir="ltr" class="rounded-lg bg-slate-100 px-2.5 py-1 font-mono text-[11px] font-black text-slate-700">
                                     ES-RFQ-<?php echo esc_html((string) $inqId); ?>
                                 </span>
-                                <span class="text-xs font-bold text-slate-400 tabular-nums"><?php echo esc_html($faNum($inqDateDisp)); ?></span>
+                                <span class="text-xs font-bold text-slate-500 tabular-nums"><?php echo esc_html($faNum($inqDateDisp)); ?></span>
                             </div>
                             <span
                                 class="inline-flex items-center rounded-full px-3 py-1 text-[11.5px] font-extrabold"

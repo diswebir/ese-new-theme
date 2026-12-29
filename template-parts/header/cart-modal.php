@@ -91,7 +91,7 @@ $shopUrl = es_get_page_url('shop');
                                         <div class="mt-0.5 truncate text-[11px] font-medium text-slate-500"><?php echo esc_html($catName); ?></div>
                                     <?php endif; ?>
                                     <div class="mt-1 flex items-center gap-2 text-[11px]">
-                                        <span class="font-semibold text-slate-400"><?php esc_html_e('فی واحد:', 'erfansanat'); ?></span>
+                                        <span class="font-semibold text-slate-500"><?php esc_html_e('فی واحد:', 'erfansanat'); ?></span>
                                         <span class="font-bold text-slate-700 tabular-nums"><?php echo wp_kses_post($productPrice); ?></span>
                                     </div>
                                 </div>
@@ -145,7 +145,7 @@ $shopUrl = es_get_page_url('shop');
             <div class="mb-3.5 flex items-center justify-between">
                 <div>
                     <span class="text-xs font-bold text-slate-500"><?php esc_html_e('جمع کل اقلام:', 'erfansanat'); ?></span>
-                    <span class="mr-2 text-[11px] font-semibold text-slate-400"><?php esc_html_e('(امکان صدور فاکتور رسمی در مرحله بعد)', 'erfansanat'); ?></span>
+                    <span class="mr-2 text-[11px] font-semibold text-slate-500"><?php esc_html_e('(امکان صدور فاکتور رسمی در مرحله بعد)', 'erfansanat'); ?></span>
                 </div>
                 <div data-cart-modal-total="true" class="text-base font-black text-emerald-800 sm:text-lg tabular-nums">
                     <?php echo wp_kses_post($cartSubtotal); ?>

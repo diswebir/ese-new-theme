@@ -35,7 +35,7 @@ do_action('woocommerce_before_edit_account_form');
 
         <!-- Basic User Information -->
         <div class="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-xs space-y-4">
-            <h3 class="text-xs font-black text-slate-400 tracking-wider">اطلاعات هویتی و ارتباطی</h3>
+            <h3 class="text-xs font-black text-slate-500 tracking-wider">اطلاعات هویتی و ارتباطی</h3>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div class="space-y-1.5">
@@ -59,7 +59,7 @@ do_action('woocommerce_before_edit_account_form');
                         <?php esc_html_e('نام نمایشی در سامانه', 'woocommerce'); ?> <span class="required text-rose-500" aria-hidden="true">*</span>
                     </label>
                     <input type="text" class="woocommerce-Input woocommerce-Input--text input-text w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm font-medium text-slate-800 transition-colors focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20" name="account_display_name" id="account_display_name" value="<?php echo esc_attr($user->display_name); ?>" required aria-required="true" aria-describedby="account_display_name_description" />
-                    <span id="account_display_name_description" class="text-[11px] text-slate-400 block">این نام در پیشخوان و دیدگاه‌های شما نمایش داده می‌شود.</span>
+                    <span id="account_display_name_description" class="text-[11px] text-slate-500 block">این نام در پیشخوان و دیدگاه‌های شما نمایش داده می‌شود.</span>
                 </div>
 
                 <div class="space-y-1.5">

@@ -65,6 +65,49 @@ $wc = fe_src('assets/css/woocommerce-custom.css');
 fe_check((bool) preg_match('/\.es-thumb-btn:focus-visible\s*\{[^}]*outline:\s*2px solid/', $wc), 'woocommerce-custom.css has .es-thumb-btn:focus-visible outline');
 fe_check(str_contains(fe_src('assets/css/woocommerce-custom.min.css'), '.es-thumb-btn:focus-visible'), 'minified CSS rebuilt');
 
+// -----------------------------------------------------------------------------
+fe_goal('FE-4', 'No real text is coloured slate-400 (#94a3b8, 2.56:1 on white) or lighter: text uses slate-500 or darker; icons/separators/placeholders/disabled controls may stay light.');
+$tplFiles = [];
+$it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS));
+foreach ($it as $f) {
+    $rel = substr($f->getPathname(), strlen($root) + 1);
+    if ($f->getExtension() !== 'php' || preg_match('#^(tests|node_modules|vendor|docs|scripts)/#', $rel)) { continue; }
+    $tplFiles[] = $rel;
+}
+$offenders = [];
+foreach ($tplFiles as $rel) {
+    $src = fe_src($rel);
+    if (!preg_match_all('/(?<![\w:-])text-slate-400\b/', $src, $mm, PREG_OFFSET_CAPTURE)) { continue; }
+    foreach ($mm[0] as [, $off]) {
+        $lineStart = strrpos(substr($src, 0, $off), "\n");
+        $lineText  = substr($src, $lineStart === false ? 0 : $lineStart, 400);
+        $lt = strrpos(substr($src, 0, $off), '<');
+        $tag = $lt === false ? '' : substr($src, $lt, $off - $lt);
+        $gt = strpos($src, '>', $off);
+        $after = $gt === false ? '' : ltrim(substr($src, $gt + 1, 120));
+        $isIcon = (bool) preg_match('/^<svg\b/', $tag)
+            || str_starts_with($after, '<svg')
+            || (bool) preg_match('/\$(arrowCls|iconCls|iconHtml)\b/', $lineText)
+            || (bool) preg_match('/^(·|—)\s*</u', $after);
+        if (!$isIcon) {
+            $offenders[] = $rel . ':' . (substr_count(substr($src, 0, $off), "\n") + 1);
+        }
+    }
+}
+fe_check($offenders === [], 'no text-slate-400 on text in templates', count($offenders) . ' left, e.g. ' . implode(', ', array_slice($offenders, 0, 6)));
+$cssText = [
+    'assets/css/home-services.css' => '.es-svc__num',
+    'assets/css/src/custom-theme.css' => '#ese-site-report-modal .ese-sr-optional',
+    'assets/css/woocommerce-custom.css' => '.ese-pdp-hero-price del',
+];
+foreach ($cssText as $file => $sel) {
+    $css = fe_src($file);
+    $ok = (bool) preg_match('/' . preg_quote($sel, '/') . '\s*\{([^}]*)\}/', $css, $cm) && !preg_match('/(^|[^-])color:\s*#(94a3b8|cbd5e1)/', $cm[1]);
+    fe_check($ok, "{$sel} text colour is not #94a3b8/#cbd5e1 ({$file})");
+}
+fe_check(!preg_match('/\.woocommerce-table del\s*\{[^}]*color:\s*#94a3b8/', fe_src('assets/css/woocommerce-custom.css')), 'order table struck-through price is not #94a3b8');
+fe_check(!str_contains(fe_src('assets/css/styles.min.css'), 'ese-sr-optional{color:#94a3b8'), 'compiled styles.min.css rebuilt');
+
 //@@NEXT@@
 
 echo "\nResult: {$passed} passed, {$failed} failed\n";

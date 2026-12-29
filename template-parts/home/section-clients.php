@@ -150,7 +150,7 @@ $lgColsClass = match ($cliCols) {
                     <?php echo $renderClientIcon($cIcon); ?>
                 </span>
                 <?php endif; ?>
-                <span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums"><?php echo esc_html($cNum); ?></span>
+                <span class="font-mono text-[11px] font-bold text-slate-500 tabular-nums"><?php echo esc_html($cNum); ?></span>
             </div>
             <div class="mt-3">
                 <?php if ($cTitle !== '') : ?>

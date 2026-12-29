@@ -111,7 +111,7 @@ if ($lat !== '' && $lng !== '' && is_numeric($lat) && is_numeric($lng)) {
                             <?php echo esc_html($kicker); ?>
                         </span>
                         <?php if ($workSummary !== '') : ?>
-                            <span class="text-[11px] font-bold text-slate-400"><?php echo esc_html($workSummary); ?></span>
+                            <span class="text-[11px] font-bold text-slate-500"><?php echo esc_html($workSummary); ?></span>
                         <?php endif; ?>
                     </div>
 
@@ -127,14 +127,14 @@ if ($lat !== '' && $lng !== '' && is_numeric($lat) && is_numeric($lng)) {
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path><circle cx="12" cy="10" r="3"></circle></svg>
                             </span>
                             <div class="text-right">
-                                <div class="text-[11px] font-bold text-slate-400">نشانی کارخانه دانش‌بنیان</div>
+                                <div class="text-[11px] font-bold text-slate-500">نشانی کارخانه دانش‌بنیان</div>
                                 <p class="mt-0.5 text-xs font-extrabold leading-6 text-slate-800"><?php echo esc_html($address); ?></p>
                             </div>
                         </div>
 
                         <div class="mt-3 grid grid-cols-2 gap-2 border-t border-slate-200/70 pt-3 text-xs">
                             <div>
-                                <span class="block text-[10.5px] text-slate-400">تلفن مستقیم کارخانه</span>
+                                <span class="block text-[10.5px] text-slate-500">تلفن مستقیم کارخانه</span>
                                 <?php if ($phoneClean !== '') : ?>
                                     <a href="<?php echo esc_url('tel:' . $phoneClean); ?>" class="mt-0.5 inline-block font-black text-emerald-700 tabular-nums hover:underline" dir="ltr"><?php echo esc_html($phoneRaw); ?></a>
                                 <?php elseif ($phoneRaw !== '') : ?>
@@ -142,7 +142,7 @@ if ($lat !== '' && $lng !== '' && is_numeric($lat) && is_numeric($lng)) {
                                 <?php endif; ?>
                             </div>
                             <div>
-                                <span class="block text-[10.5px] text-slate-400">کدپستی</span>
+                                <span class="block text-[10.5px] text-slate-500">کدپستی</span>
                                 <span class="mt-0.5 inline-block font-black text-slate-800 tabular-nums"><?php echo esc_html($postalCode); ?></span>
                             </div>
                         </div>

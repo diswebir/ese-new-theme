@@ -54,7 +54,7 @@ $ratingCountFa   = $hasRatings ? (function_exists('es_fa_num') ? es_fa_num((stri
                         }
                         ?>
                     </h2>
-                    <p class="text-xs font-semibold text-slate-400 mt-0.5">
+                    <p class="text-xs font-semibold text-slate-500 mt-0.5">
                         <?php esc_html_e('نظرات، تجربیات و سوالات تخصصی در مورد این بخش', 'erfansanat'); ?>
                     </p>
                 </div>

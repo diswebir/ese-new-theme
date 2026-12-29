@@ -796,7 +796,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                             <span data-product-price-label="true" class="text-[11.5px] font-bold text-emerald-700">همه قیمت‌ها</span>
                         </div>
                         <input id="es-shop-price-range" type="range" dir="ltr" min="<?php echo (int) $sliderMinPrice; ?>" max="<?php echo (int) $sliderMaxPrice; ?>" step="<?php echo (int) $sliderStepPrice; ?>" value="<?php echo (int) $sliderMaxPrice; ?>" data-product-price-range="true" aria-label="سقف بودجه (فیلتر قیمت)" class="h-2 w-full cursor-pointer appearance-none rounded-lg bg-emerald-100 accent-emerald-700" />
-                        <div dir="ltr" class="mt-1 flex justify-between text-[10.5px] font-semibold text-slate-400">
+                        <div dir="ltr" class="mt-1 flex justify-between text-[10.5px] font-semibold text-slate-500">
                             <span>۵۰۰ هزار تومان</span>
                             <span><?php echo esc_html($sliderMaxLabel); ?></span>
                         </div>

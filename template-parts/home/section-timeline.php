@@ -474,7 +474,7 @@ $arcDashInit  = number_format($arcDashTotal * (1 - ($totalMilestones > 1 ? 0 : 1
                 </div>
 
                 <?php if ($totalMilestones > 1) : ?>
-                <div data-history-scroll-cue="true" data-is-last="false" class="es-tl-scroll-cue relative z-10 mt-2.5 hidden lg:flex items-center justify-center gap-2 text-xs font-bold text-slate-400">
+                <div data-history-scroll-cue="true" data-is-last="false" class="es-tl-scroll-cue relative z-10 mt-2.5 hidden lg:flex items-center justify-center gap-2 text-xs font-bold text-slate-500">
                     <span data-history-scroll-cue-text="true" data-default-cue="<?php echo esc_attr($timelineScrollCueText); ?>"><?php echo esc_html($timelineScrollCueText); ?></span>
                     <span class="es-tl-cue-arrow inline-flex h-6 w-6 items-center justify-center rounded-full border border-slate-200/80 bg-white/85 text-emerald-700" aria-hidden="true">
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>

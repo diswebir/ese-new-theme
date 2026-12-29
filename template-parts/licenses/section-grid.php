@@ -505,7 +505,7 @@ foreach ($normalizedItems as $ni) {
                             <?php esc_html_e('بستن پنجره', 'erfansanat'); ?>
                         </button>
                     </div>
-                    <span class="text-[11px] font-medium text-slate-400"><?php esc_html_e('کلید Esc برای بستن', 'erfansanat'); ?></span>
+                    <span class="text-[11px] font-medium text-slate-500"><?php esc_html_e('کلید Esc برای بستن', 'erfansanat'); ?></span>
                 </div>
             </div>
         </div>

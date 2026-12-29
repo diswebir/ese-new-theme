@@ -119,7 +119,7 @@ $isEndpoint = function_exists('is_wc_endpoint_url') ? is_wc_endpoint_url() : fal
             <!-- Sidebar Navigation (Col 4 on lg, Col 3 on xl) -->
             <aside class="min-w-0 lg:col-span-4 xl:col-span-3 lg:sticky lg:top-28">
                 <div class="rounded-3xl border border-slate-200/80 bg-white p-3 sm:p-4 lg:p-5 shadow-2xs">
-                    <div class="mb-2.5 px-2 text-[11px] font-extrabold text-slate-400 lg:mb-3 lg:px-3">
+                    <div class="mb-2.5 px-2 text-[11px] font-extrabold text-slate-500 lg:mb-3 lg:px-3">
                         مدیریت حساب و سفارش‌ها
                     </div>
 
@@ -128,7 +128,7 @@ $isEndpoint = function_exists('is_wc_endpoint_url') ? is_wc_endpoint_url() : fal
                     <!-- Dedicated Sales Expert Card -->
                     <div class="mt-6 hidden border-t border-slate-100 pt-6 lg:block">
                         <div class="rounded-2xl bg-[#f8faf9] p-5">
-                            <div class="text-[11px] font-bold text-slate-400">کارشناس فروش اختصاصی شما</div>
+                            <div class="text-[11px] font-bold text-slate-500">کارشناس فروش اختصاصی شما</div>
                             <div class="mt-1.5 text-xs font-black text-slate-900"><?php echo esc_html($salesExpertName); ?></div>
                             <?php if ($salesExpertRole !== '') : ?>
                                 <div class="mt-0.5 text-[11px] font-medium text-slate-500"><?php echo esc_html($salesExpertRole); ?></div>
