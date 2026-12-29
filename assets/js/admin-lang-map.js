@@ -572,11 +572,28 @@
       (d.rows || []).forEach(replaceRow); render();
       toast(fmt(T.sugAcceptedN, n(d.done)), function () {
         var undoItems = items.map(function (it) { return { key: it.key, lang: it.lang, url: '' }; });
-        post('es_lm_bulk', { op: 'set', items: undoItems }).then(function () { load({ quiet: true }); toast(T.undone); });
+        bulkOnce(function () { return undoBulk(undoItems); });
       });
       if (d.rejected && d.rejected.length) { toast(fmt(T.rejectedN, n(d.rejected.length))); }
       load({ quiet: true });
     }).catch(function (e) { toast(fmt(T.error, e.message), null, 'error'); });
+  }
+
+  /** Undo of a bulk accept / clear (B2-4): a failure is reported and the table reloads to the server truth. */
+  function undoBulk(items) {
+    return post('es_lm_bulk', { op: 'set', items: items }).then(function () {
+      toast(T.undone); return load({ quiet: true });
+    }).catch(function (e) {
+      toast(fmt(T.error, e.message), null, 'error'); return load({ quiet: true });
+    });
+  }
+  /** One request per row action at a time (B2-14): a second click while it is in flight does nothing. */
+  var rowBusy = new Set();
+  function rowOnce(id, fn) {
+    if (rowBusy.has(id)) { return; }
+    rowBusy.add(id);
+    var end = function () { rowBusy.delete(id); };
+    fn().then(end, end);
   }
 
   // ------------------------------------------------------------------ link check
@@ -814,14 +831,16 @@
     if (act === 'accept') {
       var s = S.sug[key] && S.sug[key][l];
       var ai = rowIdx(key);
-      if (s) { saveCell(key, l, s.url, true, { focusOnError: true }).then(function () { focusCell(key, l, ai); }, noop); }
+      if (s) { rowOnce('acc:' + key + ':' + l, function () { return saveCell(key, l, s.url, true, { focusOnError: true }).then(function () { focusCell(key, l, ai); }, noop); }); }
     }
     if (act === 'dismiss') {
       var sd = S.sug[key] && S.sug[key][l];
       if (!sd) { return; }
-      post('es_lm_dismiss', { key: key, lang: l, url: sd.url }).then(function () {
-        delete S.sug[key][l]; render(); toast(T.sugDismissed); focusCell(key, l);
-      }).catch(function (er) { toast(fmt(T.error, er.message), null, 'error'); });
+      rowOnce('dis:' + key + ':' + l, function () {
+        return post('es_lm_dismiss', { key: key, lang: l, url: sd.url }).then(function () {
+          if (S.sug[key]) { delete S.sug[key][l]; } render(); toast(T.sugDismissed); focusCell(key, l);
+        }).catch(function (er) { toast(fmt(T.error, er.message), null, 'error'); });
+      });
     }
   });
   $('#rows').addEventListener('keydown', function (e) {
@@ -896,7 +915,7 @@
       toast(fmt(T.cleared, n(d.done)), function () {
         var items = [];
         Object.keys(prev).forEach(function (k) { LANGS.forEach(function (l) { if (prev[k][l]) { items.push({ key: k, lang: l, url: prev[k][l] }); } }); });
-        post('es_lm_bulk', { op: 'set', items: items }).then(function () { load({ quiet: true }); toast(T.undone); });
+        bulkOnce(function () { return undoBulk(items); });
       });
       if (d.rejected && d.rejected.length) { toast(fmt(T.rejectedN, n(d.rejected.length))); }
       load({ quiet: true });
