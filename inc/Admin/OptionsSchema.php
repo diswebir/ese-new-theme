@@ -981,6 +981,44 @@ class OptionsSchema {
                             ],
                             'phone_sales'              => ['type' => 'text', 'label' => self::t('شماره همراه مدیر فروش'), 'default' => '۰۹۱۳۷۹۷۶۹۱۵', 'width' => 'half', 'depends_on' => 'header_show_phone_button'],
                             'phone_factory'            => ['type' => 'text', 'label' => self::t('تلفن ثابت کارخانه (۱۰ خط)'), 'default' => '۰۳۱ - ۹۱۰۹۱۰۱۱', 'width' => 'half', 'depends_on' => 'header_show_phone_button'],
+                            // #33 language switcher (model 2 «flag pill»); needs the language map flag in SEO settings.
+                            'lang_switcher_enable'     => ['type' => 'toggle', 'label' => self::t('سوییچر زبان (فارسی / English / العربية) در هدر'), 'desc' => self::t('لینک‌ها از «عرفان صنعت › نقشه زبان‌ها» خوانده می‌شوند و فقط وقتی «نقشه زبان‌ها» در تنظیمات سئو روشن باشد نمایش داده می‌شود. صفحه بدون ترجمه به صفحه اصلی آن زبان می‌رود.'), 'default' => 0],
+                            'lang_switcher_position'   => [
+                                'type'       => 'select',
+                                'label'      => self::t('جای سوییچر زبان در هدر دسکتاپ'),
+                                'default'    => 'actions_end',
+                                'width'      => 'half',
+                                'depends_on' => 'lang_switcher_enable',
+                                'choices'    => [
+                                    'actions_end'   => self::t('بعد از دکمه‌های هدر'),
+                                    'actions_start' => self::t('قبل از دکمه‌های هدر'),
+                                ],
+                            ],
+                            'lang_switcher_mobile'     => ['type' => 'toggle', 'label' => self::t('نمایش سوییچر زبان در موبایل (کنار دکمه منو)'), 'default' => 1, 'width' => 'half', 'depends_on' => 'lang_switcher_enable'],
+                            'lang_switcher_flag_fa'    => [
+                                'type'       => 'select',
+                                'label'      => self::t('پرچم فارسی'),
+                                'default'    => 'ir',
+                                'width'      => 'half',
+                                'depends_on' => 'lang_switcher_enable',
+                                'choices'    => ['ir' => self::t('ایران'), 'none' => self::t('بدون پرچم (کد FA)')],
+                            ],
+                            'lang_switcher_flag_en'    => [
+                                'type'       => 'select',
+                                'label'      => self::t('پرچم English'),
+                                'default'    => 'gb',
+                                'width'      => 'half',
+                                'depends_on' => 'lang_switcher_enable',
+                                'choices'    => ['gb' => self::t('بریتانیا'), 'us' => self::t('آمریکا'), 'globe' => self::t('کره زمین (خنثی)'), 'none' => self::t('بدون پرچم (کد EN)')],
+                            ],
+                            'lang_switcher_flag_ar'    => [
+                                'type'       => 'select',
+                                'label'      => self::t('پرچم العربية'),
+                                'default'    => 'sa',
+                                'width'      => 'half',
+                                'depends_on' => 'lang_switcher_enable',
+                                'choices'    => ['sa' => self::t('عربستان'), 'ae' => self::t('امارات'), 'globe' => self::t('کره زمین (خنثی)'), 'none' => self::t('بدون پرچم (کد AR)')],
+                            ],
                         ],
                     ],
                     [
@@ -4566,6 +4604,11 @@ class OptionsSchema {
                         'fields' => [
                             'meta_og_enable'       => ['type' => 'toggle', 'label' => self::t('تولید متاتگ‌های OpenGraph و Twitter Cards'), 'default' => 1],
                             'hreflang_enable'      => ['type' => 'toggle', 'label' => self::t('تولید اتوماتیک تگ‌های زبان (Hreflang)'), 'default' => 1],
+                            // #33 language map: /en and /ar are separate WordPress installs, linked per page.
+                            'lang_map_enable'      => ['type' => 'toggle', 'label' => self::t('نقشه زبان‌ها (سایت‌های جدای /en و /ar)'), 'desc' => self::t('روشن: تگ‌های hreflang از جدول «عرفان صنعت › نقشه زبان‌ها» ساخته می‌شوند، ریدایرکت قدیمی /en و /ar به فارسی خاموش می‌شود و سوییچر زبان هدر قابل استفاده است. قبل از روشن کردن، جدول را پر و لینک‌ها را بررسی کنید.'), 'default' => 0],
+                            'lang_map_base_en'     => ['type' => 'text', 'label' => self::t('آدرس پایه سایت انگلیسی'), 'desc' => self::t('مثل https://erfansanat.com/en/ ؛ خالی یعنی همین دامنه با /en/'), 'default' => '', 'dir' => 'ltr', 'width' => 'half'],
+                            'lang_map_base_ar'     => ['type' => 'text', 'label' => self::t('آدرس پایه سایت عربی'), 'desc' => self::t('مثل https://erfansanat.com/ar/ ؛ خالی یعنی همین دامنه با /ar/'), 'default' => '', 'dir' => 'ltr', 'width' => 'half'],
+                            'lang_map_keep_legacy_redirects' => ['type' => 'toggle', 'label' => self::t('نگه‌داشتن ریدایرکت قدیمی /en و /ar به فارسی'), 'desc' => self::t('فقط برای دوره گذار. وقتی سایت‌های انگلیسی و عربی بالا هستند خاموش بماند.'), 'default' => 0, 'depends_on' => 'lang_map_enable'],
                             'seo_default_og_image' => ['type' => 'image', 'label' => self::t('تصویر پیش‌فرض اشتراک‌گذاری شبکه‌های اجتماعی (OG Image)'), 'default' => ''],
                         ],
                     ],

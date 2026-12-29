@@ -108,7 +108,7 @@ function is_tax($taxonomy = '', $term = ''): bool {
 function is_category($category = ''): bool { $qo = $GLOBALS['__lm']['qo']; return $qo instanceof WP_Term && $qo->taxonomy === 'category'; }
 function is_tag($tag = ''): bool { $qo = $GLOBALS['__lm']['qo']; return $qo instanceof WP_Term && $qo->taxonomy === 'post_tag'; }
 function is_singular($postTypes = ''): bool { return $GLOBALS['__lm']['qo'] instanceof WP_Post; }
-function is_post_type_archive($postTypes = ''): bool { return (bool) ($GLOBALS['wp_query']->is_post_type_archive ?? false) && in_array((string) ($GLOBALS['wp_query']->archive_type ?? ''), (array) $postTypes, true); }
+function is_post_type_archive($postTypes = ''): bool { $a = (string) ($GLOBALS['__lm']['pta'] ?? ''); return $a !== '' && ($postTypes === '' || in_array($a, (array) $postTypes, true)); }
 
 function lm_meta_hook(string $type, string $action, int $id, string $key, $value): void {
     $GLOBALS['__lm']['meta_hooks'][] = "{$action}_{$type}_meta:{$id}:{$key}";

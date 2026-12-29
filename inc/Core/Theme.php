@@ -70,6 +70,9 @@ class Theme {
         \ErfanSanat\Theme\SEO\LegacyLanguageRedirects::init();
         \ErfanSanat\Theme\SEO\AttachmentRedirects::init();
 
+        // Language map: /en and /ar twins, header switcher, hreflang (#33)
+        \ErfanSanat\Theme\LanguageMap\Module::init();
+
         // Boot WooCommerce Shop Manager (pricing, catalog mode, stock & ordering options)
         \ErfanSanat\Theme\WooCommerce\ShopManager::init();
 

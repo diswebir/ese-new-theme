@@ -155,10 +155,10 @@ $GLOBALS['__lm']['is_shop'] = true;
 LanguageMap::resetMemo();
 lms_check(LanguageMap::resolveCurrent() === ['static', 'shop'], 'shop resolves to static shop');
 $GLOBALS['__lm']['is_shop'] = false;
-lm_query(['is_post_type_archive' => true, 'archive_type' => 'projects']);
+$GLOBALS['__lm']['pta'] = 'projects';
 LanguageMap::resetMemo();
 lms_check(LanguageMap::resolveCurrent() === ['static', 'archive_projects'], 'projects archive resolves to static archive_projects');
-lm_query([]);
+$GLOBALS['__lm']['pta'] = '';
 
 // targets: broken → home fallback; unchecked → own URL; missing → home
 LanguageMap::setUrl('post', 11, 'en', $HOME . 'en/projects/nazhvan/');
