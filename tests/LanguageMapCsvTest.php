@@ -139,6 +139,50 @@ lmv_check(is_wp_error($up), 'a path that was not uploaded through PHP is refused
 $up = CsvTransfer::readUpload(['tmp_name' => '', 'size' => 3 * 1024 * 1024, 'error' => 0, 'name' => 'x.csv']);
 lmv_check(is_wp_error($up), 'files over 2 MB are refused');
 
+// ---- A-3 (audit round 1): a full export is one keyset pass, not page() + COUNT per 50 rows ----
+final class LmCsvKeysetDb {
+    public string $posts = 'wp_posts';
+    public string $postmeta = 'wp_postmeta';
+    public string $terms = 'wp_terms';
+    public string $term_taxonomy = 'wp_term_taxonomy';
+    public string $termmeta = 'wp_termmeta';
+    public array $queries = [];
+    public int $n = 1200;
+    public function prepare($query, ...$args) {
+        $args = (count($args) === 1 && is_array($args[0])) ? $args[0] : $args;
+        $i = 0;
+        return preg_replace_callback('/%[dsf]/', static function ($m) use (&$i, $args) {
+            $v = $args[$i++] ?? '';
+            return $m[0] === '%d' ? (string) (int) $v : "'" . addslashes((string) $v) . "'";
+        }, $query);
+    }
+    public function esc_like($text) { return addcslashes((string) $text, '_%\\'); }
+    public function get_results($sql, $output = OBJECT) {
+        $this->queries[] = $sql;
+        $after = preg_match("/lm\.id > (\d+)/", $sql, $m) ? (int) $m[1] : 0;
+        $limit = preg_match('/LIMIT (\d+)\s*$/', $sql, $m) ? (int) $m[1] : 10;
+        $out = [];
+        for ($id = $after + 1; $id <= $this->n && count($out) < $limit; $id++) {
+            $out[] = ['kind' => 'p', 'id' => (string) $id, 'title' => "row {$id}", 'otype' => 'product', 'slug' => "r{$id}", 'en' => null, 'ar' => null, 'code_en' => null, 'code_ar' => null];
+        }
+        return $out;
+    }
+    public function get_var($sql) { $this->queries[] = $sql; return $this->n; }
+    public function get_row($sql, $output = OBJECT) { $this->queries[] = $sql; return []; }
+}
+$GLOBALS['wpdb'] = new LmCsvKeysetDb();
+$GLOBALS['__lm']['caps'] = ['manage_options' => true];
+$_GET = ['_wpnonce' => wp_create_nonce('es_lang_map'), 'type' => 'all', 'status' => 'all', 'q' => ''];
+$probe = new LmCsvProbe();
+$probe->handleExport();
+$q = $GLOBALS['wpdb']->queries;
+$counts = count(array_filter($q, static fn($s) => stripos($s, 'COUNT(') !== false));
+lmv_check(count($q) <= (int) ceil(1200 / 500) + 1, 'A-3 exporting 1,200 rows runs ≤ ceil(N/500)+1 queries', count($q) . ' queries');
+lmv_check($counts <= 1, 'A-3 at most one COUNT query for the whole export', (string) $counts);
+lmv_check(!preg_grep('/OFFSET\s+[1-9]/', $q), 'A-3 no growing OFFSET scans (keyset chunks instead)');
+$lines = array_filter(explode("\n", trim(substr($probe->sent, 3))));
+lmv_check(count($lines) === 1 + count(LanguageMap::staticRows()) + 1200, 'A-3 the CSV still holds every row (header + static + 1,200)', (string) count($lines));
+
 $src = (string) file_get_contents(dirname(__DIR__) . '/inc/LanguageMap/CsvTransfer.php');
 lmv_check(str_contains($src, "'admin_post_es_lm_export'"), 'export is an admin-post download');
 
