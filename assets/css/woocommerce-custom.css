@@ -1000,6 +1000,11 @@ input[type="number"] {
     outline: none !important;
 }
 
+.ese-prod-thumbs-track .es-thumb-btn:focus-visible {
+    outline: 2px solid #047857 !important;
+    outline-offset: 2px !important;
+}
+
 .ese-prod-thumbs-track .es-thumb-btn:hover {
     transform: translateY(-2px) !important;
 }

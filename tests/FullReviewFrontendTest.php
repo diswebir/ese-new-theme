@@ -59,6 +59,12 @@ fe_check(str_contains(fe_js_fn($sp, 'openInquiryModal'), 'esFocusTrap.enable(inq
 fe_check(str_contains(fe_js_fn($sp, 'closeInquiryModal'), 'esFocusTrap.disable(inquiryModal'), 'closeInquiryModal disables it (restores focus)');
 fe_check(fe_min_has('assets/js/main.min.js', 'esFocusTrap') && fe_min_has('assets/js/single-product.min.js', 'esFocusTrap'), 'minified bundles rebuilt');
 
+// -----------------------------------------------------------------------------
+fe_goal('FE-3', 'Gallery thumbnails keep a visible keyboard focus ring (outline:none is paired with a :focus-visible style).');
+$wc = fe_src('assets/css/woocommerce-custom.css');
+fe_check((bool) preg_match('/\.es-thumb-btn:focus-visible\s*\{[^}]*outline:\s*2px solid/', $wc), 'woocommerce-custom.css has .es-thumb-btn:focus-visible outline');
+fe_check(str_contains(fe_src('assets/css/woocommerce-custom.min.css'), '.es-thumb-btn:focus-visible'), 'minified CSS rebuilt');
+
 //@@NEXT@@
 
 echo "\nResult: {$passed} passed, {$failed} failed\n";
