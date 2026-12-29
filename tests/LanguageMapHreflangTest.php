@@ -122,6 +122,7 @@ lmh_check(str_contains(lmh_head(), 'hreflang="en"'), 'A-11 setup: with Rank Math
 update_post_meta(10, 'rank_math_robots', ['noindex', 'nofollow']);
 lmh_check(lmh_head() === '', 'A-11 a page noindexed in Rank Math gets no hreflang cluster');
 delete_post_meta(10, 'rank_math_robots');
+define('WPSEO_VERSION', '23.0'); // each plugin's settings are read only while that plugin is active (A2-3)
 update_post_meta(10, '_yoast_wpseo_meta-robots-noindex', '1');
 lmh_check(lmh_head() === '', 'A-11 a page noindexed in Yoast gets no hreflang cluster');
 delete_post_meta(10, '_yoast_wpseo_meta-robots-noindex');
@@ -134,6 +135,44 @@ lmh_check(lmh_head() === '', 'A-11 a term noindexed in Yoast gets no hreflang cl
 delete_option('wpseo_taxonomy_meta');
 lmh_check(str_contains(lmh_head(), 'hreflang="en"'), 'A-11 the same term without the noindex keeps its alternates');
 $GLOBALS['__lm']['qo'] = get_post(10);
+
+// ---- A2-3 (audit round 2): a post type / taxonomy set to noindex as a whole in the SEO plugin ----
+$GLOBALS['__lm']['qo'] = get_post(10);
+update_option('rank-math-options-titles', ['pt_product_custom_robots' => 'on', 'pt_product_robots' => ['noindex']]);
+lmh_check(lmh_head() === '', 'A2-3 Rank Math: a post type set to noindex in Titles & Meta gets no hreflang cluster');
+update_post_meta(10, 'rank_math_robots', ['index']);
+lmh_check(str_contains(lmh_head(), 'hreflang="en"'), 'A2-3 Rank Math: the page\'s own «index» overrides the post-type default');
+delete_post_meta(10, 'rank_math_robots');
+update_option('rank-math-options-titles', ['pt_product_custom_robots' => 'off', 'pt_product_robots' => ['noindex'], 'robots_global' => ['index']]);
+lmh_check(str_contains(lmh_head(), 'hreflang="en"'), 'A2-3 Rank Math: post-type robots are ignored while «custom robots» is off');
+update_option('rank-math-options-titles', ['pt_product_custom_robots' => 'off', 'robots_global' => ['noindex']]);
+lmh_check(lmh_head() === '', 'A2-3 Rank Math: then the global robots default applies');
+$GLOBALS['__lm']['qo'] = get_term(20);
+update_option('rank-math-options-titles', ['tax_product_cat_custom_robots' => 'on', 'tax_product_cat_robots' => ['noindex']]);
+lmh_check(lmh_head() === '', 'A2-3 Rank Math: a taxonomy set to noindex gets no hreflang cluster');
+delete_option('rank-math-options-titles');
+lmh_check(str_contains(lmh_head(), 'hreflang="en"'), 'A2-3 the same term without it keeps its alternates');
+update_option('wpseo_titles', ['noindex-tax-product_cat' => true]);
+lmh_check(lmh_head() === '', 'A2-3 Yoast: a taxonomy set to noindex (noindex-tax-*) gets no hreflang cluster');
+update_option('wpseo_taxonomy_meta', ['product_cat' => [20 => ['wpseo_noindex' => 'index']]]);
+lmh_check(str_contains(lmh_head(), 'hreflang="en"'), 'A2-3 Yoast: the term\'s own «index» overrides the taxonomy default');
+delete_option('wpseo_taxonomy_meta');
+$GLOBALS['__lm']['qo'] = get_post(10);
+update_option('wpseo_titles', ['noindex-product' => true]);
+lmh_check(lmh_head() === '', 'A2-3 Yoast: a post type set to noindex (noindex-*) gets no hreflang cluster');
+update_post_meta(10, '_yoast_wpseo_meta-robots-noindex', '2');
+lmh_check(str_contains(lmh_head(), 'hreflang="en"'), 'A2-3 Yoast: the page\'s own «index» (2) overrides the post-type default');
+delete_post_meta(10, '_yoast_wpseo_meta-robots-noindex');
+delete_option('wpseo_titles');
+lmh_check(str_contains(lmh_head(), 'hreflang="en"'), 'A2-3 without any plugin noindex the page keeps its alternates');
+define('SEOPRESS_VERSION', '8.0');
+update_post_meta(10, '_seopress_robots_index', 'yes');
+lmh_check(lmh_head() === '', 'A2-3 SEOPress: a page noindexed in SEOPress gets no hreflang cluster');
+delete_post_meta(10, '_seopress_robots_index');
+update_option('seopress_titles_option_name', ['seopress_titles_single_titles' => ['product' => ['noindex' => '1']]]);
+lmh_check(lmh_head() === '', 'A2-3 SEOPress: a post type set to noindex gets no hreflang cluster');
+delete_option('seopress_titles_option_name');
+lmh_check(str_contains(lmh_head(), 'hreflang="en"'), 'A2-3 and without it the page keeps its alternates');
 
 define('ICL_SITEPRESS_VERSION', '4.6');
 lmh_check(lmh_head() === '', 'a multilingual plugin active → the map prints nothing');
