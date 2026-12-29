@@ -2,7 +2,7 @@
 
 Serves es_lm_list / save / row / check_queue / check / bulk / dismiss / import_preview /
 import_apply with the response shapes of inc/LanguageMap/AjaxController.php over the
-mockup's 26 sample rows. STATE controls latency ('delay'), failures ('fail': 'net' |
+mockup's 26 sample rows. STATE controls latency ('delay', only for 'delay_actions' when set), failures ('fail': 'net' |
 'nonce' | 'html', or 'fail_actions' to fail only some actions) and records 'calls'.
 """
 import json, time, re, urllib.parse
@@ -47,7 +47,7 @@ for i,t,ti,fa,en,es,ar,as_ in RAW:
         h,c,f=H[s]
         r[l]={'url':B+u if u else '','health':h,'code':c,'final':f,'checked':(NOW-3*3600) if s not in ('unk','') else 0}
     ROWS[r['key']]=r
-STATE={'delay':0,'fail':None,'fail_actions':None,'lastCheck':NOW-3*3600,'calls':[]}
+STATE={'delay':0,'delay_actions':None,'fail':None,'fail_actions':None,'lastCheck':NOW-3*3600,'calls':[]}
 def st(r):
     bad=any(r[l]['url'] and r[l]['health'] in('broken','redirect') for l in('en','ar'))
     miss=any(not r[l]['url'] for l in('en','ar'))
@@ -150,7 +150,8 @@ def install(page, b=None):
     def route(rt):
         req=rt.request
         res=handle(req)
-        if STATE['delay']: time.sleep(STATE['delay'])
+        act=STATE['calls'][-1] if STATE['calls'] else ''
+        if STATE['delay'] and (not STATE['delay_actions'] or act in STATE['delay_actions']): time.sleep(STATE['delay'])
         if res is None: return rt.abort('failed')
         code,body=res
         rt.fulfill(status=code, content_type='application/json' if not isinstance(body,str) else 'text/html', body=json.dumps(body,ensure_ascii=False) if not isinstance(body,str) else body)

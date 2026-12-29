@@ -1108,6 +1108,42 @@ def t_b2_22(b):
         c.close()
 
 
+
+@case('B2-19')
+def t_b2_19(b):
+    c, p = fresh(b)
+    fake.STATE['delay'] = 2.0
+    fake.STATE['delay_actions'] = ['es_lm_list']
+    label = p.evaluate('window.esLangMap.strings.checkBtn')
+    p.click('#btnCheck')
+    seen = None
+    for _ in range(120):
+        p.wait_for_timeout(50)
+        if p.evaluate("() => /\\u062a\\u0645\\u0627\\u0645/.test(document.getElementById('toasts').innerText)"):
+            seen = p.evaluate("() => [document.querySelector('#btnCheck span').textContent, document.getElementById('btnCheck').disabled]")
+            break
+    check(seen is not None and seen[0] == label and not seen[1], 'B2-19 when the check ends the button is back to «بررسی لینک‌ها» at the same moment as the «done» toast (not after the reload)', (seen, label))
+    c.close()
+
+
+@case('B2-25')
+def t_b2_25(b):
+    c, p = fresh(b)
+    cdp = c.new_cdp_session(p)
+    p.focus('#q')
+    fake.STATE['calls'].clear()
+    for t in ('چ', 'چر', 'چرا'):
+        cdp.send('Input.imeSetComposition', {'text': t, 'selectionStart': len(t), 'selectionEnd': len(t)})
+        p.wait_for_timeout(400)
+    during = fake.STATE['calls'].count('es_lm_list')
+    check(during == 0, 'B2-25 no search request while an IME composition is in progress', during)
+    cdp.send('Input.insertText', {'text': 'چراغ'})
+    p.wait_for_timeout(800)
+    after = fake.STATE['calls'].count('es_lm_list')
+    check(after == 1 and p.input_value('#q') == 'چراغ', 'B2-25 one search when the composition is committed', (after, p.input_value('#q')))
+    c.close()
+
+
 @case('B-22')
 def t_b22(b):
     c, p = fresh(b)
