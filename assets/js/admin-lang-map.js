@@ -494,17 +494,32 @@
     if (!flushEdit()) { return; }
     S.edit = { key: key, l: l, focus: true }; hideTip(); render();
   }
-  function focusCell(key, l) {
-    var b = l === 't' ? $('#rows tr[data-key="' + cssEsc(key) + '"] .t-link') : $('#rows [data-act="edit"][data-key="' + cssEsc(key) + '"][data-l="' + l + '"]');
+  /**
+   * Focus a row's title ('t') or a language cell. When the row has left the list (a save
+   * moved it out of the active filter, B2-2), focus the same column in the row now at its
+   * old index (or the last row); with no rows left, «clear filters» (B-4).
+   */
+  function focusCell(key, l, idx) {
+    var pick = function (tr) {
+      if (!tr) { return null; }
+      return l === 't' ? $('.t-link', tr) : ($('[data-act="edit"][data-l="' + l + '"]', tr) || $('.t-link', tr));
+    };
+    var b = pick($('#rows tr[data-key="' + cssEsc(key) + '"]'));
+    if (!b && typeof idx === 'number' && idx >= 0) {
+      var trs = $$('#rows tr[data-key]');
+      b = trs.length ? pick(trs[Math.min(idx, trs.length - 1)]) : null;
+      if (!b && !$('#emptyState').hidden) { b = $('#clearFilters'); }
+    }
     if (b) { b.focus(); }
   }
+  function rowIdx(key) { return S.rows.findIndex(function (r) { return r.key === key; }); }
   function cssEsc(s) { return window.CSS && CSS.escape ? CSS.escape(s) : String(s).replace(/["\\]/g, '\\$&'); }
   function cancelEdit(refocus) { var e = S.edit; S.edit = null; render(); if (refocus && e) { focusCell(e.key, e.l); } }
   function noop() {}
   function commit(key, l, url, refocus) {
-    var r = byKey(key); S.edit = null;
-    if (!r || url === (r[l].url || '')) { render(); if (refocus) { focusCell(key, l); } return; }
-    saveCell(key, l, url, true, { focusOnError: refocus }).then(function () { if (refocus) { focusCell(key, l); } }, noop);
+    var r = byKey(key); var idx = rowIdx(key); S.edit = null;
+    if (!r || url === (r[l].url || '')) { render(); if (refocus) { focusCell(key, l, idx); } return; }
+    saveCell(key, l, url, true, { focusOnError: refocus }).then(function () { if (refocus) { focusCell(key, l, idx); } }, noop);
   }
   /**
    * Save one cell. Resolves after the quiet table reload; rejects on error (B-19) after
@@ -617,9 +632,9 @@
   }
 
   // ------------------------------------------------------------------ drawer
-  var drawer = $('#drawer'); var drawerOpener = null; var drawerKey = '';
+  var drawer = $('#drawer'); var drawerOpener = null; var drawerKey = ''; var drawerIdx = -1;
   function openDrawer(key, opener) {
-    drawerOpener = opener; drawerKey = key;
+    drawerOpener = opener; drawerKey = key; drawerIdx = rowIdx(key);
     post('es_lm_row', { key: key }).then(function (d) {
       var body = $('#drBody');
       var thumb = d.thumb ? '<div class="thumb"><img src="' + esc(d.thumb) + '" alt=""></div>' : '';
@@ -698,8 +713,8 @@
   $$('dialog [data-close]').forEach(function (b) { b.addEventListener('click', function () { b.closest('dialog').close(); }); });
   // The opener is usually re-rendered while the drawer is open: find it again by row key (B-4).
   drawer.addEventListener('close', function () {
-    if (drawerKey && $('#rows tr[data-key="' + cssEsc(drawerKey) + '"] .t-link')) { focusCell(drawerKey, 't'); }
-    else if (drawerOpener && document.contains(drawerOpener)) { drawerOpener.focus(); }
+    if (drawerKey) { focusCell(drawerKey, 't', drawerIdx); }
+    if ((!document.activeElement || document.activeElement === document.body) && drawerOpener && document.contains(drawerOpener)) { drawerOpener.focus(); }
   });
   [drawer, $('#importDlg')].forEach(function (dlg) {
     dlg.addEventListener('click', function (e) { if (e.target === dlg) { dlg.close(); } });
@@ -712,10 +727,16 @@
     impToken = ''; impRows = []; impSum = null; impFilter = 'all';
     $('#impDiff').hidden = true; $('#impDiff').innerHTML = ''; $('#impDrop').hidden = false;
     $('#importDlg .fmt').hidden = false; $('#impBack').hidden = true;
-    $('#impApply').disabled = true; $('#impMsg').textContent = ''; $('#impFile').value = '';
+    $('#impApply').disabled = true; impMessage(''); $('#impFile').value = '';
     $('#impStep1').className = 'on'; $('#impStep2').className = '';
   }
   var impRows = []; var impSum = null; var impFilter = 'all';
+  /** Import status line; an error is announced assertively (B2-13). */
+  function impMessage(text, isError) {
+    var m = $('#impMsg');
+    if (isError) { m.setAttribute('role', 'alert'); } else { m.removeAttribute('role'); }
+    m.textContent = text;
+  }
   /** Diff table in the mockup's column order, filtered by the summary chips (B-13). */
   function impRender() {
     var s = impSum || { new: 0, chg: 0, bad: 0, same: 0 };
@@ -745,7 +766,7 @@
   });
   function impUpload(file) {
     if (!file) { return; }
-    $('#impMsg').textContent = T.impReading;
+    impMessage(T.impReading);
     var fd = new FormData(); fd.append('file', file);
     post('es_lm_import_preview', fd).then(function (d) {
       impToken = d.token || '';
@@ -756,11 +777,11 @@
       impRender();
       $('#importDlg .fmt').hidden = true; $('#impBack').hidden = false;
       $('#impDiff').hidden = false;
-      $('#impMsg').textContent = fmt(T.impSummary, n(s.new), n(s.chg), n(s.bad), n(s.same));
+      impMessage(fmt(T.impSummary, n(s.new), n(s.chg), n(s.bad), n(s.same)));
       var applyN = (s.new || 0) + (s.chg || 0);
       $('#impApply').disabled = !applyN || !impToken;
       $('#impApply').textContent = fmt(T.impApply, n(applyN));
-    }).catch(function (e) { $('#impMsg').textContent = fmt(T.error, e.message); });
+    }).catch(function (e) { impMessage(fmt(T.error, e.message), true); });
   }
   $('#btnImport').addEventListener('click', function () { impOpener = this; impReset(); imp.showModal(); });
   imp.addEventListener('close', function () { if (impOpener) { impOpener.focus(); } });
@@ -777,7 +798,8 @@
       imp.close(); toast(fmt(T.impApplied, n(d.applied), n(d.rejected))); load({ quiet: true });
     }).catch(function (e) {
       // The server consumed the plan: back to the file picker, keeping the message (B-20).
-      impReset(); $('#impMsg').textContent = fmt(T.error, e.message);
+      // Focus goes to the file picker: the focused «اعمال» is now disabled and hidden (B2-13).
+      impReset(); impMessage(fmt(T.error, e.message), true); $('#impFile').focus();
     });
   });
 
@@ -791,7 +813,8 @@
     if (act === 'drawer') { if (flushEdit()) { openDrawer(key, b); } }
     if (act === 'accept') {
       var s = S.sug[key] && S.sug[key][l];
-      if (s) { saveCell(key, l, s.url, true, { focusOnError: true }).then(function () { focusCell(key, l); }, noop); }
+      var ai = rowIdx(key);
+      if (s) { saveCell(key, l, s.url, true, { focusOnError: true }).then(function () { focusCell(key, l, ai); }, noop); }
     }
     if (act === 'dismiss') {
       var sd = S.sug[key] && S.sug[key][l];
