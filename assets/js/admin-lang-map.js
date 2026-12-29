@@ -331,7 +331,7 @@
     pb += '<button type="button" data-pg="' + (S.page + 1) + '" ' + (S.page >= pages ? 'disabled' : '') + ' aria-label="' + esc(T.pageNext) + '">' + svg('i-chev-l') + '</button>';
     $('#pgBtns').innerHTML = pb;
     $('#pgSize').value = String(S.per);
-    var cb = $('#btnCheck'); cb.disabled = !!S.check; cb.querySelector('span').textContent = S.check ? T.checkingBtn : T.checkBtn;
+    var cb = $('#btnCheck'); cb.disabled = !!S.check || !!S.checkStarting; cb.querySelector('span').textContent = S.check ? T.checkingBtn : T.checkBtn;
     if (S.edit) { mountEditor(); }
     restoreFocus(keep);
   }
@@ -468,10 +468,20 @@
   }
 
   // ------------------------------------------------------------------ suggestions
+  /** One bulk write at a time: a second click while one is in flight does nothing (B-6). */
+  function bulkOnce(fn) {
+    if (S.bulkBusy) { return; }
+    S.bulkBusy = true;
+    var end = function () { S.bulkBusy = false; };
+    fn().then(end, end);
+  }
   function acceptMany(list) {
     if (!list.length) { return; }
+    bulkOnce(function () { return acceptManyNow(list); });
+  }
+  function acceptManyNow(list) {
     var items = list.map(function (s) { return { key: s.row.key, lang: s.l, url: s.url }; });
-    post('es_lm_bulk', { op: 'set', items: items }).then(function (d) {
+    return post('es_lm_bulk', { op: 'set', items: items }).then(function (d) {
       (d.rows || []).forEach(replaceRow); render();
       toast(fmt(T.sugAcceptedN, n(d.done)), function () {
         var undoItems = items.map(function (it) { return { key: it.key, lang: it.lang, url: '' }; });
@@ -484,10 +494,13 @@
 
   // ------------------------------------------------------------------ link check
   function runCheck(keys) {
-    if (S.check) { return; }
+    // Guard before the request: S.check only exists once the queue has answered (B-6).
+    if (S.check || S.checkStarting) { return; }
+    S.checkStarting = true; $('#btnCheck').disabled = true;
     post('es_lm_check_queue', { keys: keys || [] }).then(function (d) {
+      S.checkStarting = false;
       var jobs = d.jobs || [];
-      if (!jobs.length) { toast(T.nothingToCheck); return; }
+      if (!jobs.length) { render(); toast(T.nothingToCheck); return; }
       S.check = { total: jobs.length, done: 0, pending: new Set(jobs.map(function (j) { return j.key + ':' + j.lang; })), stop: false, ok: 0, bad: 0 };
       $('#prog').hidden = false; $('#progBar').setAttribute('aria-valuemax', String(jobs.length)); updProg(); render();
       var step = function () {
@@ -506,7 +519,7 @@
         }).catch(function (e) { toast(fmt(T.error, e.message)); finishCheck(); });
       };
       step();
-    }).catch(function (e) { toast(fmt(T.error, e.message)); });
+    }).catch(function (e) { S.checkStarting = false; render(); toast(fmt(T.error, e.message), null, 'error'); });
   }
   function updProg() {
     var c = S.check; if (!c) { return; }
@@ -718,7 +731,10 @@
   $('#bulkExport').addEventListener('click', function () { exportCSV(Array.from(S.sel)); });
   $('#bulkClear').addEventListener('click', function () {
     var keys = Array.from(S.sel);
-    post('es_lm_bulk', { op: 'clear', keys: keys }).then(function (d) {
+    bulkOnce(function () { return bulkClearNow(keys); });
+  });
+  function bulkClearNow(keys) {
+    return post('es_lm_bulk', { op: 'clear', keys: keys }).then(function (d) {
       var prev = d.previous || {};
       S.sel.clear(); render(); $('#chkAll').focus();
       toast(fmt(T.cleared, n(d.done)), function () {
@@ -728,8 +744,8 @@
       });
       if (d.rejected && d.rejected.length) { toast(fmt(T.rejectedN, n(d.rejected.length))); }
       load({ quiet: true });
-    }).catch(function (e) { toast(fmt(T.error, e.message)); });
-  });
+    }).catch(function (e) { toast(fmt(T.error, e.message), null, 'error'); });
+  }
   // The bulk bar hides when the selection is cleared: focus moves to «select all» (B-4).
   function clearSelection() { S.sel.clear(); render(); $('#chkAll').focus(); }
   $('#bulkNone').addEventListener('click', clearSelection);
