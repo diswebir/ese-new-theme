@@ -769,6 +769,71 @@ def t_b2_1(b):
     c.close()
 
 
+
+@case('B2-2')
+def t_b2_2(b):
+    # B-4 residual: a save that makes the row leave the active filter must not drop focus to <body>.
+    c, p = fresh(b)
+    p.click('#statusChips [data-status=miss]')
+    p.wait_for_timeout(700)
+    idx = p.evaluate("""() => [...document.querySelectorAll('#rows tr[data-key]')].findIndex(tr =>
+        tr.querySelector('td.c-en .chip') && !tr.querySelector('td.c-ar .chip') && tr.querySelector('td.c-ar [data-act=edit]'))""")
+    check(idx >= 0, 'B2-2 setup: a «ناقص» row with only its Arabic link missing', idx)
+    row = '#rows tr:nth-child(%d)' % (idx + 1)
+    key = p.get_attribute(row, 'data-key')
+    p.click(row + ' td.c-ar [data-act=edit]')
+    p.keyboard.type('http://ese-new-theme.test/ar/filled/')
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(2200)
+    a = active(p)
+    gone = p.locator('#rows tr[data-key="%s"]' % key).count() == 0
+    nk = p.evaluate("(i) => { const r = document.querySelectorAll('#rows tr[data-key]'); const t = r[Math.min(i, r.length - 1)]; return t ? t.getAttribute('data-key') : null; }", idx)
+    check(gone and a and a['tag'] != 'BODY' and a['key'] == nk and a['l'] == 'ar', 'B2-2 filling the last link in «ناقص»: the row leaves and focus goes to the same cell of the row now in its place', (gone, a, nk))
+    c.close()
+    c, p = fresh(b)
+    p.click('#statusChips [data-status=bad]')
+    p.wait_for_timeout(700)
+    idx = p.evaluate("() => [...document.querySelectorAll('#rows tr[data-key]')].findIndex(tr => /shop/.test(tr.querySelector('.slug').textContent))")
+    row = '#rows tr:nth-child(%d)' % (idx + 1)
+    p.click(row + ' .t-link')
+    p.wait_for_selector('#drBody [data-final]', timeout=3000)
+    p.focus('#drBody [data-final]')
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(2200)
+    a = active(p)
+    check(a and a['tag'] != 'BODY' and 't-link' in (a['cls'] or ''), 'B2-2 «جایگزینی با آدرس نهایی» in the «خراب» filter: focus goes to the next row\'s title, not <body>', a)
+    c.close()
+    c, p = fresh(b)
+    p.click('#statusChips [data-status=bad]')
+    p.wait_for_timeout(500)
+    p.fill('#q', 'فروشگاه')
+    p.wait_for_timeout(900)
+    p.click('#rows tr:nth-child(1) .t-link')
+    p.wait_for_selector('#drBody [data-final]', timeout=3000)
+    p.focus('#drBody [data-final]')
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(2200)
+    a = active(p)
+    check(a and a['id'] == 'clearFilters', 'B2-2 when the list is left empty focus goes to «پاک کردن فیلترها»', a)
+    c.close()
+
+
+@case('B2-13')
+def t_b2_13(b):
+    c, p = fresh(b)
+    imp_open(p)
+    fake.STATE['fail'] = 'nonce'
+    fake.STATE['fail_actions'] = ['es_lm_import_apply']
+    p.focus('#impApply')
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(800)
+    a = active(p)
+    check(a and a['id'] == 'impFile', 'B2-13 after a failed import apply focus moves to the file picker, not <body>', a)
+    role = p.get_attribute('#impMsg', 'role')
+    check(role == 'alert', 'B2-13 and the error message is announced (role=alert)', role)
+    c.close()
+
+
 @case('B-22')
 def t_b22(b):
     c, p = fresh(b)
