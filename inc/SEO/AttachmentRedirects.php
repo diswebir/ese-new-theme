@@ -19,11 +19,12 @@ class AttachmentRedirects {
     }
 
     /**
-     * Where an attachment page should go: its parent's permalink, else the file URL.
+     * Where an attachment page should go: its published parent's permalink, else the file URL.
+     * #43: a draft/private/trashed parent would send visitors to a 404 or login page.
      */
     public static function targetFor(\WP_Post $attachment): string {
         $parentId = (int) ($attachment->post_parent ?? 0);
-        if ($parentId > 0) {
+        if ($parentId > 0 && get_post_status($parentId) === 'publish') {
             $parentUrl = (string) get_permalink($parentId);
             if ($parentUrl !== '') {
                 return $parentUrl;
