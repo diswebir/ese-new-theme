@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-29 13:30+0000\n"
+"POT-Creation-Date: 2026-12-29 13:32+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: Erfan Sanat POT Generator (scripts/make-pot.php)\n"
 "X-Domain: erfansanat\n"
@@ -1112,11 +1112,11 @@ msgstr ""
 msgid "اجازه دسترسی به این صفحه را ندارید."
 msgstr ""
 
-#: inc/LanguageMap/AjaxController.php:252
+#: inc/LanguageMap/AjaxController.php:254
 msgid "اجازه دسترسی به نقشه زبان‌ها را ندارید."
 msgstr ""
 
-#: inc/LanguageMap/AjaxController.php:40 inc/LanguageMap/AjaxController.php:129 inc/LanguageMap/AjaxController.php:294
+#: inc/LanguageMap/AjaxController.php:40 inc/LanguageMap/AjaxController.php:129 inc/LanguageMap/AjaxController.php:296
 msgid "اجازه ویرایش این ردیف را ندارید."
 msgstr ""
 
@@ -2753,7 +2753,7 @@ msgstr ""
 msgid "این انتخاب در دکمه خرید صفحه محصول، نشان کارت، فیلترها و داده ساختاریافته قیمت اثر می‌گذارد."
 msgstr ""
 
-#: inc/LanguageMap/AjaxController.php:266 inc/LanguageMap/AjaxController.php:290
+#: inc/LanguageMap/AjaxController.php:268 inc/LanguageMap/AjaxController.php:292
 msgid "این ردیف پیدا نشد."
 msgstr ""
 
@@ -4621,7 +4621,7 @@ msgstr ""
 msgid "تعداد درخواست‌های ارسالی بیش از حد مجاز است. لطفاً چند دقیقه دیگر تلاش کنید."
 msgstr ""
 
-#: inc/LanguageMap/AjaxController.php:320
+#: inc/LanguageMap/AjaxController.php:322
 msgid "تعداد ردیف‌ها در یک درخواست زیاد است."
 msgstr ""
 
@@ -7357,7 +7357,7 @@ msgstr ""
 msgid "در فیلد لینک می‌توانید اسلاگ دسته‌بندی محصول (مانند point-light, light-tree) برای پیوند خودکار یا آدرس سفارشی وارد کنید."
 msgstr ""
 
-#: inc/LanguageMap/AjaxController.php:197
+#: inc/LanguageMap/AjaxController.php:199
 msgid "در هر درخواست حداکثر ۲۰ لینک بررسی می‌شود."
 msgstr ""
 
@@ -7949,7 +7949,7 @@ msgstr ""
 msgid "ردیف جدید"
 msgstr ""
 
-#: inc/LanguageMap/AjaxController.php:263 inc/LanguageMap/AjaxController.php:286
+#: inc/LanguageMap/AjaxController.php:265 inc/LanguageMap/AjaxController.php:288
 msgid "ردیف نامعتبر است."
 msgstr ""
 
@@ -8261,7 +8261,7 @@ msgstr ""
 msgid "ریلیز معتبر با بسته ZIP قالب در آخرین انتشار یافت نشد."
 msgstr ""
 
-#: inc/LanguageMap/AjaxController.php:95 inc/LanguageMap/AjaxController.php:274 inc/LanguageMap/UrlValidator.php:27
+#: inc/LanguageMap/AjaxController.php:95 inc/LanguageMap/AjaxController.php:276 inc/LanguageMap/UrlValidator.php:27
 msgid "زبان نامعتبر است."
 msgstr ""
 
@@ -14055,7 +14055,7 @@ msgstr ""
 msgid "نشست امنیتی نامعتبر است. لطفاً صفحه را نوسازی کنید."
 msgstr ""
 
-#: inc/LanguageMap/AjaxController.php:249
+#: inc/LanguageMap/AjaxController.php:251
 msgid "نشست منقضی شده است؛ صفحه را دوباره بارگذاری کنید."
 msgstr ""
 

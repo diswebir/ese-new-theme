@@ -149,7 +149,9 @@ class AjaxController {
         ]);
         $repo   = new RowRepository();
         $result = $repo->page($query);
-        $result['suggestions'] = [];
+        $result['suggestions'] = $this->str('sug') === '1'
+            ? (new SitemapSuggester())->forRows($result['rows'])
+            : [];
         $result['counts']      = $repo->counts($query);
         $result['coverage']    = $repo->coverage();
         $result['lastCheck']   = (int) get_option(LanguageMap::LAST_CHECK, 0);
