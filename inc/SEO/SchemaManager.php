@@ -11,7 +11,10 @@ namespace ErfanSanat\Theme\SEO;
 defined('ABSPATH') || exit;
 
 class SchemaManager {
-
+    /**
+     * Memoized result of isThemeSchemaEnabled() for the current request.
+     */
+    private static ?bool $themeSchemaEnabledCache = null;
     /**
      * Initialize SchemaManager hooks.
      */
@@ -25,6 +28,9 @@ class SchemaManager {
      */
     public function registerHooks(): void {
         add_action('wp_head', [$this, 'outputJsonLdSchemas'], 20);
+        if (self::isRankMathActive() && function_exists('add_filter')) {
+            add_filter('rank_math/json_ld', [$this, 'suppressRankMathJsonLd'], 999, 1);
+        }
     }
 
     /**
@@ -41,16 +47,122 @@ class SchemaManager {
     }
 
     /**
+     * Detect if Rank Math is active.
+     */
+    public static function isRankMathActive(): bool {
+        return defined('RANK_MATH_VERSION');
+    }
+
+    /**
+     * Detect if any external SEO plugin other than Rank Math is active.
+     */
+    public static function hasOtherExternalSeoPlugin(): bool {
+        return defined('SEOPRESS_VERSION')
+            || defined('SEOPRESS_PRO_VERSION')
+            || defined('WPSEO_VERSION')
+            || defined('AIOSEO_VERSION')
+            || defined('THE_SEO_FRAMEWORK_VERSION')
+            || function_exists('seopress_get_service');
+    }
+
+    /**
+     * Whether the theme's own JSON-LD schema engine should run.
+     * Hybrid mode (Option 3): stays on with Rank Math alone, off with other/multi SEO plugins.
+     */
+    public static function isThemeSchemaEnabled(): bool {
+        if (self::$themeSchemaEnabledCache !== null) {
+            return self::$themeSchemaEnabledCache;
+        }
+        if (function_exists('es_is_on') && !es_is_on('schema_enable', true)) {
+            self::$themeSchemaEnabledCache = false;
+            return false;
+        }
+        $default = !self::isExternalSeoActive()
+            || (self::isRankMathActive() && !self::hasOtherExternalSeoPlugin());
+        self::$themeSchemaEnabledCache = (bool) (function_exists('apply_filters')
+            ? apply_filters('erfansanat_enable_schema', $default)
+            : $default);
+        return self::$themeSchemaEnabledCache;
+    }
+
+    /**
+     * Clear the memoized isThemeSchemaEnabled() value (for unit tests).
+     */
+    public static function resetSchemaEnabledCache(): void {
+        self::$themeSchemaEnabledCache = null;
+    }
+
+    /**
+     * Suppress Rank Math's JSON-LD graph while the theme's schema engine is active.
+     *
+     * @param mixed $data
+     * @return mixed
+     */
+    public function suppressRankMathJsonLd($data) {
+        return self::isThemeSchemaEnabled() ? [] : $data;
+    }
+
+    /**
+     * Whether the current request should skip schema output due to noindex.
+     * Always evaluates MetaManager::isNoindexRequest() first so Rank Math never overrides it.
+     */
+    public static function isCurrentRequestNoindex(): bool {
+        if (MetaManager::isNoindexRequest()) {
+            return true;
+        }
+        if (self::isRankMathActive()) {
+            $obj = SeoOverrides::currentObject();
+            if ($obj !== null && in_array('noindex', SeoOverrides::rankMathRobotsFor($obj['type'], $obj['id']), true)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Decode HTML entities, strip tags, normalize UTF-8 and whitespace, and optionally truncate.
+     */
+    public static function cleanText(string $text, int $maxLen = 0): string {
+        $clean = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $clean = wp_strip_all_tags($clean);
+        if (function_exists('wp_check_invalid_utf8')) {
+            $clean = (string) wp_check_invalid_utf8($clean);
+        }
+        $clean = trim((string) (preg_replace('/\s+/u', ' ', $clean) ?? $clean));
+        if ($maxLen > 0 && $clean !== '') {
+            $clean = mb_substr($clean, 0, $maxLen, 'UTF-8');
+        }
+        return $clean;
+    }
+
+    /**
+     * Build a canonical JSON-LD @id using a trailing-slashed URL and fragment.
+     */
+    public static function nodeId(string $url, string $fragment): string {
+        return trailingslashit($url) . '#' . ltrim($fragment, '#');
+    }
+
+    /**
+     * Resolve per-object SEO text override via SeoOverrides, falling back to $fallback.
+     */
+    public static function resolveSeoText(string $field, string $fallback): string {
+        $override = SeoOverrides::currentValue($field);
+        return $override !== '' ? self::cleanText($override) : self::cleanText($fallback);
+    }
+    
+    /**
      * Output JSON-LD Schemas in head.
      */
     public function outputJsonLdSchemas(): void {
-        if (function_exists('es_is_on') && !es_is_on('schema_enable', true)) {
+        if (!self::isThemeSchemaEnabled()) {
             return;
         }
 
-        $seoPluginActive = self::isExternalSeoActive();
-        if (!apply_filters('erfansanat_enable_schema', !$seoPluginActive)) {
-            return;
+        // Prevent duplicate WooCommerce WC_Structured_Data before any noindex early return.
+        if (function_exists('is_woocommerce') && is_woocommerce()) {
+            if (function_exists('WC') && WC() && isset(WC()->structured_data)) {
+                remove_action('wp_footer', [WC()->structured_data, 'output_structured_data'], 10);
+            }
         }
 
         // Never emit JSON-LD schemas on 404, search, WooCommerce transactional pages, or noindex requests
@@ -59,15 +171,8 @@ class SchemaManager {
             || (function_exists('is_cart') && is_cart())
             || (function_exists('is_checkout') && is_checkout())
             || (function_exists('is_account_page') && is_account_page())
-            || MetaManager::isNoindexRequest()) {
+            || self::isCurrentRequestNoindex()) {
             return;
-        }
-
-        // Prevent duplicate WooCommerce WC_Structured_Data on all WooCommerce pages (shop, category, product)
-        if (function_exists('is_woocommerce') && is_woocommerce()) {
-            if (function_exists('WC') && WC() && isset(WC()->structured_data)) {
-                remove_action('wp_footer', [WC()->structured_data, 'output_structured_data'], 10);
-            }
         }
 
         $graph = [];
@@ -96,58 +201,85 @@ class SchemaManager {
             }
         }
 
-        // 4. Product Schema on Single Product
-        if (function_exists('is_product') && is_product()) {
+        // 4-9. Mutually exclusive primary page / #webpage node so no URL emits two #webpage nodes.
+        $isContactPage = is_page_template(['page-templates/contact.php', 'page-templates/page-contact.php']) || is_page('contact');
+        $isAboutPage   = is_page_template('page-templates/page-about.php') || is_page('about');
+        if (is_front_page()) {
+            $frontUrl = home_url('/');
+            $graph[]  = $this->getWebPageSchema(
+                'WebPage',
+                $frontUrl,
+                self::resolveSeoText('title', (string) get_bloginfo('name')),
+                self::nodeId($frontUrl, 'organization')
+            );
+        } elseif ($isContactPage) {
+            $graph[] = $this->getContactPageSchema();
+        } elseif ($isAboutPage) {
+            $graph[] = $this->getAboutPageSchema();
+        } elseif (function_exists('is_product') && is_product()) {
             $productSchema = $this->getProductSchema();
             if ($productSchema) {
                 $graph[] = $productSchema;
             }
-        }
-
-        // 5. Article Schema on Single Post (no CreativeWorkSeries rating spam)
-        if (is_singular('post')) {
+            $permalink = get_permalink();
+            if (is_string($permalink) && $permalink !== '') {
+                $graph[] = $this->getWebPageSchema(
+                    'ItemPage',
+                    $permalink,
+                    (string) get_the_title(),
+                    (string) ($productSchema['@id'] ?? ''),
+                    (string) ($breadcrumbSchema['@id'] ?? '')
+                );
+            }
+        } elseif (is_singular('post')) {
             $articleSchema = $this->getArticleSchema();
             if ($articleSchema) {
                 $graph[] = $articleSchema;
             }
-        }
-
-        // 5b. SEO-R10: a WebPage / ItemPage node ties the page's entities together.
-        $isProductPage = function_exists('is_product') && is_product();
-        if ($isProductPage || is_singular('post')) {
-            $mainNode = $isProductPage ? $productSchema : $articleSchema;
-            $graph[] = $this->getWebPageSchema(
-                $isProductPage ? 'ItemPage' : 'WebPage',
-                (string) get_permalink(),
-                (string) get_the_title(),
-                (string) ($mainNode['@id'] ?? ''),
-                (string) ($breadcrumbSchema['@id'] ?? '')
-            );
-        }
-
-        // 6. CreativeWork Schema on Single Projects
-        if (is_singular('projects')) {
+            $permalink = get_permalink();
+            if (is_string($permalink) && $permalink !== '') {
+                $graph[] = $this->getWebPageSchema(
+                    'WebPage',
+                    $permalink,
+                    (string) get_the_title(),
+                    (string) ($articleSchema['@id'] ?? ''),
+                    (string) ($breadcrumbSchema['@id'] ?? '')
+                );
+            }
+        } elseif (is_singular('projects')) {
             $creativeWorkSchema = $this->getCreativeWorkSchema();
             if ($creativeWorkSchema) {
                 $graph[] = $creativeWorkSchema;
+                $cwUrl   = (string) ($creativeWorkSchema['url'] ?? '');
+                if ($cwUrl !== '') {
+                    $graph[] = $this->getWebPageSchema(
+                        'WebPage',
+                        $cwUrl,
+                        (string) get_the_title(),
+                        (string) ($creativeWorkSchema['@id'] ?? ''),
+                        (string) ($breadcrumbSchema['@id'] ?? '')
+                    );
+                }
+            }
+        } elseif (is_page()) {
+            $permalink = get_permalink();
+            if (is_string($permalink) && $permalink !== '') {
+                $graph[] = $this->getWebPageSchema(
+                    'WebPage',
+                    $permalink,
+                    self::resolveSeoText('title', (string) get_the_title()),
+                    '',
+                    (string) ($breadcrumbSchema['@id'] ?? '')
+                );
             }
         }
 
-        // 7. FAQPage Schema (page-faq, product_cat, single-product)
+        // FAQPage Schema (page-faq, product_cat, single-product)
         $faqSchema = $this->getFaqSchema();
         if ($faqSchema) {
             $graph[] = $faqSchema;
         }
 
-        // 8. ContactPage Schema on Contact template
-        if (is_page_template(['page-templates/contact.php', 'page-templates/page-contact.php']) || is_page('contact')) {
-            $graph[] = $this->getContactPageSchema();
-        }
-
-        // 9. AboutPage Schema on About template
-        if (is_page_template('page-templates/page-about.php') || is_page('about')) {
-            $graph[] = $this->getAboutPageSchema();
-        }
 
         // 10. No JobPosting on the recruitment page: it is a listing, and Google allows
         // JobPosting only on a single job's own page with real dates (SEO-R2).
@@ -194,9 +326,9 @@ class SchemaManager {
     public function getWebPageSchema(string $type, string $url, string $name, string $mainEntityId = '', string $breadcrumbId = ''): array {
         $node = [
             '@type'      => $type,
-            '@id'        => $url . '#webpage',
+            '@id'        => self::nodeId($url, 'webpage'),
             'url'        => $url,
-            'name'       => wp_strip_all_tags(html_entity_decode($name, ENT_QUOTES, 'UTF-8')),
+            'name'       => self::cleanText($name),
             'isPartOf'   => ['@id' => home_url('/#website')],
             'inLanguage' => 'fa-IR',
         ];
@@ -629,7 +761,10 @@ class SchemaManager {
         $desc    = trim((string) preg_replace('/\s+/', ' ', wp_strip_all_tags(strip_shortcodes((string) $rawDesc))));
 
         $permalink = get_permalink($product->get_id());
-
+        if (!is_string($permalink) || $permalink === '') {
+            return null;
+        }
+        
         // SEO-12: prefer the product's real brand term; the organization name is
         // only a fallback for products without a brand taxonomy value.
         $brandName   = $orgName;
@@ -643,9 +778,9 @@ class SchemaManager {
 
         $schema = [
             '@type'      => 'Product',
-            '@id'        => $permalink . '#product',
-            'url'        => $permalink,
-            'mainEntityOfPage' => ['@id' => $permalink . '#webpage'],
+            '@id'              => self::nodeId($permalink, 'product'),
+            'url'              => $permalink,
+            'mainEntityOfPage' => ['@id' => self::nodeId($permalink, 'webpage')],
             'inLanguage' => 'fa-IR',
             'name'       => $product->get_name(),
             'brand'      => [
@@ -804,7 +939,7 @@ class SchemaManager {
                 $authorName = trim((string) $commentObj->comment_author) ?: __('خریدار محصول', 'erfansanat');
                 $reviewNode = [
                     '@type'         => 'Review',
-                    '@id'           => $permalink . '#review-' . (int) $commentObj->comment_ID,
+                    '@id'           => self::nodeId($permalink, 'review-' . (int) $commentObj->comment_ID),
                     'author'        => [
                         '@type' => 'Person',
                         'name'  => $authorName,
@@ -897,9 +1032,12 @@ class SchemaManager {
         }
 
         $permalink = get_permalink($post);
-        $title     = wp_strip_all_tags(html_entity_decode(get_the_title($post), ENT_QUOTES, 'UTF-8'));
-        $rawDesc   = has_excerpt($post) ? get_the_excerpt($post) : wp_strip_all_tags(strip_shortcodes($post->post_content));
-        $desc      = mb_substr(trim((string) preg_replace('/\s+/', ' ', $rawDesc)), 0, 200);
+        if (!is_string($permalink) || $permalink === '') {
+            return null;
+        }
+        $title     = self::cleanText((string) get_the_title($post));
+        $rawDesc   = has_excerpt($post) ? get_the_excerpt($post) : strip_shortcodes($post->post_content);
+        $desc      = self::cleanText((string) $rawDesc, 200);
         $wordCount = count(preg_split('/\s+/u', trim(wp_strip_all_tags(strip_shortcodes($post->post_content))), -1, PREG_SPLIT_NO_EMPTY) ?: []);
 
         $thumbId = get_post_thumbnail_id($post);
@@ -918,11 +1056,11 @@ class SchemaManager {
 
         $schema = [
             '@type'            => 'Article',
-            '@id'              => $permalink . '#article',
+            '@id'              => self::nodeId($permalink, 'article'),
             'headline'         => $title,
             'description'      => $desc,
             'inLanguage'       => 'fa-IR',
-            'mainEntityOfPage' => ['@id' => $permalink . '#webpage'],
+            'mainEntityOfPage' => ['@id' => self::nodeId($permalink, 'webpage')],
             'datePublished'    => get_the_date('c', $post),
             'dateModified'     => get_the_modified_date('c', $post),
             'publisher'        => [
@@ -967,21 +1105,26 @@ class SchemaManager {
             return null;
         }
 
-        $title = wp_strip_all_tags(html_entity_decode(get_the_title($post), ENT_QUOTES, 'UTF-8'));
-        $rawDesc = has_excerpt($post) ? get_the_excerpt($post) : wp_strip_all_tags(strip_shortcodes($post->post_content));
-        $desc    = mb_substr(trim((string) preg_replace('/\s+/', ' ', $rawDesc)), 0, 200);
+        $permalink = get_permalink($post);
+        if (!is_string($permalink) || $permalink === '') {
+            return null;
+        }
+        $title     = self::cleanText((string) get_the_title($post));
+        $rawDesc   = has_excerpt($post) ? get_the_excerpt($post) : strip_shortcodes($post->post_content);
+        $desc      = self::cleanText((string) $rawDesc, 200);
 
         $thumbId = get_post_thumbnail_id($post);
         $image   = $thumbId ? wp_get_attachment_image_url($thumbId, 'full') : '';
 
         $schema = [
             '@type'         => 'CreativeWork',
-            '@id'           => get_permalink($post) . '#creativework',
-            'name'          => $title,
-            'headline'      => $title,
-            'description'   => $desc,
-            'inLanguage'    => 'fa-IR',
-            'url'           => get_permalink($post),
+            '@id'              => self::nodeId($permalink, 'creativework'),
+            'name'             => $title,
+            'headline'         => $title,
+            'description'      => $desc,
+            'inLanguage'       => 'fa-IR',
+            'mainEntityOfPage' => ['@id' => self::nodeId($permalink, 'webpage')],
+            'url'              => $permalink,
             'datePublished' => get_the_date('c', $post),
             'dateModified'  => get_the_modified_date('c', $post),
             'creator'       => [
