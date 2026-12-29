@@ -291,7 +291,10 @@ class FormHandler {
         $htaccess = trailingslashit($dir) . '.htaccess';
         if (!file_exists($htaccess)) {
             $rules = "<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nOrder deny,allow\nDeny from all\n</IfModule>\n";
-            @file_put_contents($htaccess, $rules);
+            if (@file_put_contents($htaccess, $rules) === false) {
+                // Files stay unguessable (random names), but surface the missing deny rule to the site owner.
+                error_log(sprintf('[erfansanat] Could not write résumé .htaccess guard: %s', $htaccess));
+            }
         }
 
         $indexFile = trailingslashit($dir) . 'index.php';
@@ -462,8 +465,10 @@ class FormHandler {
             add_filter('upload_dir', $dirFilter);
             try {
                 $movefile = wp_handle_upload($_FILES['resume'], [
-                    'test_form' => false,
-                    'mimes'     => $allowedMimes,
+                    'test_form'                => false,
+                    'mimes'                    => $allowedMimes,
+                    // Unguessable stored name; the applicant's name is kept only in submission meta.
+                    'unique_filename_callback' => static fn(string $dir, string $name, string $ext): string => wp_generate_password(32, false) . strtolower($ext),
                 ]);
             } finally {
                 remove_filter('upload_dir', $dirFilter);
@@ -471,7 +476,7 @@ class FormHandler {
 
             if ($movefile && !isset($movefile['error']) && !empty($movefile['file'])) {
                 $resumePath = (string) $movefile['file'];
-                $resumeName = wp_basename($resumePath);
+                $resumeName = $rawName;
             } else {
                 wp_send_json_error(['message' => sprintf(__('خطا در آپلود فایل رزومه: %s', 'erfansanat'), esc_html($movefile['error'] ?? 'فرمت فایل مجاز نیست'))], 400);
                 return;
