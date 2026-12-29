@@ -317,6 +317,41 @@ def t_b2(b):
     c.close()
 
 
+# ------------------------------------------------------------------ B-12
+@case('B-12')
+def t_b12(b):
+    for w, tag in ((1440, 'd'), (420, 'm')):
+        c, p = fresh(b, w, permissions=['clipboard-read', 'clipboard-write'])
+        key4 = p.get_attribute('#rows tr:nth-child(4)', 'data-key')
+        p.click('#rows tr:nth-child(4) .t-link')
+        p.wait_for_selector('#drBody .urlrow', timeout=3000)
+        hs = [x.strip() for x in p.locator('#drBody h3').all_inner_texts()]
+        for h in ('آدرس در سه زبان', 'پیش‌نمایش hreflang در head این صفحه', 'تاریخچه بررسی'):
+            check(h in hs, f'B-12 [{tag}] drawer section heading «{h}»', hs)
+        check(p.locator('#drBody .type').count() == 1, f'B-12 [{tag}] type badge above the title')
+        meta = p.inner_text('#drBody .dr-meta')
+        check('شناسه' in meta and 'ویرایش' in meta, f'B-12 [{tag}] id and last-edited meta', meta)
+        check(p.locator('#drBody [data-copy]').count() == 3, f'B-12 [{tag}] a copy button per stored URL', p.locator('#drBody [data-copy]').count())
+        check(p.locator('#drBody [data-dedit]').count() == 2, f'B-12 [{tag}] an edit button for en and ar')
+        ws = p.evaluate("getComputedStyle(document.querySelector('#drBody pre.code')).whiteSpace")
+        check(ws == 'pre-wrap', f'B-12 [{tag}] the hreflang preview wraps', ws)
+        pre = p.inner_text('#drBody pre.code')
+        check('<!-- ar:' in pre and 'omitted' in pre, f'B-12 [{tag}] omitted languages get a comment line', pre)
+        check('es-lm-btn--primary' in (p.get_attribute('#drOpen', 'class') or ''), f'B-12 [{tag}] «باز کردن در سایت» is the primary action')
+        shot(p, f'admin-drawer-{tag}.png')
+        if tag == 'd':
+            p.click('#drBody [data-copy]')
+            p.wait_for_timeout(300)
+            clip = p.evaluate('navigator.clipboard.readText()')
+            check(clip.startswith('http://ese-new-theme.test/'), 'B-12 copy puts the full URL on the clipboard', clip)
+            p.click('#drBody [data-dedit="en"]')
+            p.wait_for_timeout(400)
+            closed = not p.evaluate("document.getElementById('drawer').open")
+            ed = p.locator(f'#rows tr[data-key="{key4}"] td.c-en [data-editor]').count()
+            check(closed and ed == 1, 'B-12 edit closes the drawer and opens that cell\'s editor', (closed, ed))
+        c.close()
+
+
 def main():
     with sync_playwright() as pw:
         b = pw.chromium.launch()

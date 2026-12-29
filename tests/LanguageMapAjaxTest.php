@@ -161,5 +161,12 @@ lma_check(($r['ok'] ?? false) === true && LanguageMap::getUrl('post', 11, 'ar') 
 $r = lma_call('dismiss', ['nonce' => $nonce, 'key' => 'p:10', 'lang' => 'ar', 'url' => $H . 'ar/%D8%B9%D9%84%D8%A8%D8%A9/']);
 lma_check(($r['ok'] ?? false) && in_array($H . 'ar/%D8%B9%D9%84%D8%A8%D8%A9/', LanguageMap::getDismissed('post', 10)['ar'], true), 'A-1 a dismissed encoded suggestion is remembered whole', json_encode(LanguageMap::getDismissed('post', 10)));
 
+// ---- B-12 (audit round 1): the drawer gets the row type, id and last-edited time ----
+$GLOBALS['__lm']['caps'] = $admin;
+$GLOBALS['__lm']['posts'][10]->post_modified_gmt = '2026-12-20 10:00:00';
+$r = lma_call('rowDetails', ['nonce' => $nonce, 'key' => 'p:10']);
+lma_check(($r['data']['type'] ?? '') === 'product' && ($r['data']['id'] ?? 0) === 10, 'B-12 es_lm_row returns the row type key and the WordPress id', json_encode($r['data'] ?? null));
+lma_check(($r['data']['modified'] ?? 0) === strtotime('2026-12-20 10:00:00 UTC'), 'B-12 es_lm_row returns the last-edited time (GMT timestamp)');
+
 echo "\nResult: {$passed} passed, {$failed} failed\n";
 exit($failed > 0 ? 1 : 0);
