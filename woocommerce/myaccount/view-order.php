@@ -60,12 +60,12 @@ if (in_array($statusSlug, ['on-hold', 'pending'], true)) {
     <div class="flex flex-col justify-between gap-4 border-b border-slate-100 pb-5 sm:flex-row sm:items-center">
         <div>
             <div class="flex items-center gap-3">
-                <a href="<?php echo esc_url($ordersUrl); ?>" class="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 text-slate-500 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 transition-colors" title="بازگشت به لیست سفارشات">
+                <a href="<?php echo esc_url($ordersUrl); ?>" class="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 text-slate-500 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 transition-colors" title="<?php esc_attr_e('بازگشت به لیست سفارشات', 'erfansanat'); ?>">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 rotate-180"><polyline points="9 18 15 12 9 6"></polyline></svg>
                 </a>
                 <div>
                     <h2 class="text-base font-black text-slate-900 sm:text-xl flex items-center gap-2">
-                        <span>سفارش شماره</span>
+                        <span><?php esc_html_e('سفارش شماره', 'erfansanat'); ?></span>
                         <span class="font-mono text-emerald-800">#<?php echo esc_html($order->get_order_number()); ?></span>
                     </h2>
                     <p class="text-xs text-slate-500 mt-0.5">
@@ -75,7 +75,7 @@ if (in_array($statusSlug, ['on-hold', 'pending'], true)) {
                             ? (function_exists('wc_format_datetime') ? wc_format_datetime($orderDateObj) : $orderDateObj->date_i18n(get_option('date_format')))
                             : '—';
                         ?>
-                        ثبت شده در تاریخ <?php echo esc_html($orderDateStr); ?>
+                        <?php esc_html_e('ثبت شده در تاریخ', 'erfansanat'); ?> <?php echo esc_html($orderDateStr); ?>
                     </p>
                 </div>
             </div>
@@ -93,11 +93,11 @@ if (in_array($statusSlug, ['on-hold', 'pending'], true)) {
                     echo 'bg-slate-100 text-slate-700';
                 }
             ?>">
-                وضعیت: <?php echo esc_html($displayStatus); ?>
+                <?php esc_html_e('وضعیت:', 'erfansanat'); ?> <?php echo esc_html($displayStatus); ?>
             </span>
             <button type="button" onclick="window.print()" class="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors cursor-pointer">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect width="12" height="8" x="6" y="14"></rect></svg>
-                <span>چاپ فاکتور</span>
+                <span><?php esc_html_e('چاپ فاکتور', 'erfansanat'); ?></span>
             </button>
         </div>
     </div>
@@ -105,7 +105,7 @@ if (in_array($statusSlug, ['on-hold', 'pending'], true)) {
     <!-- Production & Delivery Timeline (BUG-ACC-03) -->
     <?php if ($stage > 0) : ?>
         <div class="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-xs es-order-timeline">
-            <h3 class="mb-5 text-xs font-black text-slate-500 tracking-wider">مراحل آماده‌سازی و ارسال سفارش</h3>
+            <h3 class="mb-5 text-xs font-black text-slate-500 tracking-wider"><?php esc_html_e('مراحل آماده‌سازی و ارسال سفارش', 'erfansanat'); ?></h3>
             <div class="grid grid-cols-2 gap-4 sm:grid-cols-5 relative">
                 <!-- Step 1 -->
                 <div class="flex flex-col items-center text-center space-y-2">
@@ -113,11 +113,12 @@ if (in_array($statusSlug, ['on-hold', 'pending'], true)) {
                         <?php if ($stage > 1) : ?>
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><polyline points="20 6 9 17 4 12"></polyline></svg>
                         <?php else : ?>
-                            ۱
+                            <?php esc_html_e('۱', 'erfansanat'); ?>
+
                         <?php endif; ?>
                     </span>
-                    <span class="text-xs font-extrabold <?php echo ($stage >= 1) ? 'text-emerald-900' : 'text-slate-500'; ?>">ثبت اولیه سفارش</span>
-                    <span class="text-[10.5px] text-slate-500">دریافت و صدور فاکتور</span>
+                    <span class="text-xs font-extrabold <?php echo ($stage >= 1) ? 'text-emerald-900' : 'text-slate-500'; ?>"><?php esc_html_e('ثبت اولیه سفارش', 'erfansanat'); ?></span>
+                    <span class="text-[10.5px] text-slate-500"><?php esc_html_e('دریافت و صدور فاکتور', 'erfansanat'); ?></span>
                 </div>
 
                 <!-- Step 2 -->
@@ -126,11 +127,12 @@ if (in_array($statusSlug, ['on-hold', 'pending'], true)) {
                         <?php if ($stage > 2) : ?>
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><polyline points="20 6 9 17 4 12"></polyline></svg>
                         <?php else : ?>
-                            ۲
+                            <?php esc_html_e('۲', 'erfansanat'); ?>
+
                         <?php endif; ?>
                     </span>
-                    <span class="text-xs font-extrabold <?php echo ($stage >= 2) ? 'text-emerald-900' : 'text-slate-500'; ?>">تایید مالی و حسابداری</span>
-                    <span class="text-[10.5px] text-slate-500">تایید پرداخت رسمی</span>
+                    <span class="text-xs font-extrabold <?php echo ($stage >= 2) ? 'text-emerald-900' : 'text-slate-500'; ?>"><?php esc_html_e('تایید مالی و حسابداری', 'erfansanat'); ?></span>
+                    <span class="text-[10.5px] text-slate-500"><?php esc_html_e('تایید پرداخت رسمی', 'erfansanat'); ?></span>
                 </div>
 
                 <!-- Step 3 -->
@@ -139,11 +141,12 @@ if (in_array($statusSlug, ['on-hold', 'pending'], true)) {
                         <?php if ($stage > 3) : ?>
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><polyline points="20 6 9 17 4 12"></polyline></svg>
                         <?php else : ?>
-                            ۳
+                            <?php esc_html_e('۳', 'erfansanat'); ?>
+
                         <?php endif; ?>
                     </span>
-                    <span class="text-xs font-extrabold <?php echo ($stage >= 3) ? 'text-emerald-900' : 'text-slate-500'; ?>">کنترل کیفیت و عایق IP68</span>
-                    <span class="text-[10.5px] text-slate-500">خط مونتاژ و آزمایشگاه</span>
+                    <span class="text-xs font-extrabold <?php echo ($stage >= 3) ? 'text-emerald-900' : 'text-slate-500'; ?>"><?php esc_html_e('کنترل کیفیت و عایق IP68', 'erfansanat'); ?></span>
+                    <span class="text-[10.5px] text-slate-500"><?php esc_html_e('خط مونتاژ و آزمایشگاه', 'erfansanat'); ?></span>
                 </div>
 
                 <!-- Step 4 -->
@@ -152,11 +155,12 @@ if (in_array($statusSlug, ['on-hold', 'pending'], true)) {
                         <?php if ($stage > 4) : ?>
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><polyline points="20 6 9 17 4 12"></polyline></svg>
                         <?php else : ?>
-                            ۴
+                            <?php esc_html_e('۴', 'erfansanat'); ?>
+
                         <?php endif; ?>
                     </span>
-                    <span class="text-xs font-extrabold <?php echo ($stage >= 4) ? 'text-emerald-900' : 'text-slate-500'; ?>">بسته‌بندی و ارسال باربری</span>
-                    <span class="text-[10.5px] text-slate-500">صدور بارنامه رسمی</span>
+                    <span class="text-xs font-extrabold <?php echo ($stage >= 4) ? 'text-emerald-900' : 'text-slate-500'; ?>"><?php esc_html_e('بسته‌بندی و ارسال باربری', 'erfansanat'); ?></span>
+                    <span class="text-[10.5px] text-slate-500"><?php esc_html_e('صدور بارنامه رسمی', 'erfansanat'); ?></span>
                 </div>
 
                 <!-- Step 5 -->
@@ -165,11 +169,12 @@ if (in_array($statusSlug, ['on-hold', 'pending'], true)) {
                         <?php if ($stage >= 5) : ?>
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><polyline points="20 6 9 17 4 12"></polyline></svg>
                         <?php else : ?>
-                            ۵
+                            <?php esc_html_e('۵', 'erfansanat'); ?>
+
                         <?php endif; ?>
                     </span>
-                    <span class="text-xs font-extrabold <?php echo ($stage >= 5) ? 'text-emerald-900' : 'text-slate-500'; ?>">تحویل به مشتری</span>
-                    <span class="text-[10.5px] text-slate-500">تحویل در محل پروژه</span>
+                    <span class="text-xs font-extrabold <?php echo ($stage >= 5) ? 'text-emerald-900' : 'text-slate-500'; ?>"><?php esc_html_e('تحویل به مشتری', 'erfansanat'); ?></span>
+                    <span class="text-[10.5px] text-slate-500"><?php esc_html_e('تحویل در محل پروژه', 'erfansanat'); ?></span>
                 </div>
             </div>
         </div>
@@ -183,7 +188,7 @@ if (in_array($statusSlug, ['on-hold', 'pending'], true)) {
     <!-- Customer Order Notes (if any) -->
     <?php if (!empty($notes)) : ?>
         <div class="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-xs">
-            <h3 class="mb-4 text-xs font-black text-slate-500 tracking-wider">یادداشت‌ها و تاریخچه پیگیری سفارش</h3>
+            <h3 class="mb-4 text-xs font-black text-slate-500 tracking-wider"><?php esc_html_e('یادداشت‌ها و تاریخچه پیگیری سفارش', 'erfansanat'); ?></h3>
             <ol class="woocommerce-OrderUpdate commentlist notes divide-y divide-slate-100">
                 <?php
                 foreach ($notes as $note) :

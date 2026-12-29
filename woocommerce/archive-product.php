@@ -574,7 +574,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
 
                 <!-- Clean Museum Category / Product Slider Frame Column (Left in RTL) -->
                 <div>
-                    <div class="es-shop-hero__frame ese-cat-hero-card" data-es-shop-slider="true" data-autoplay-ms="<?php echo (int) $sliderSpeedMs; ?>" role="region" aria-roledescription="اسلایدر" aria-label="<?php echo esc_attr($sliderRegionLabel); ?>">
+                    <div class="es-shop-hero__frame ese-cat-hero-card" data-es-shop-slider="true" data-autoplay-ms="<?php echo (int) $sliderSpeedMs; ?>" role="region" aria-roledescription="<?php esc_attr_e('اسلایدر', 'erfansanat'); ?>" aria-label="<?php echo esc_attr($sliderRegionLabel); ?>">
                         <div class="es-shop-hero__img-wrap es-shop-slider__viewport">
                             <?php
                             $shopTransparentPx = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
@@ -741,7 +741,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
         <div class="grid items-start gap-8 lg:grid-cols-12">
 
             <!-- Sidebar Filters: always in the HTML once; in "hidden" sidebar mode it stays off-screen and only the mobile drawer borrows its panel. -->
-            <aside aria-label="فیلتر و دسته‌بندی محصولات" class="<?php echo esc_attr($shopSidebarMode === 'hidden' ? 'hidden' : 'hidden lg:col-span-4 lg:block xl:col-span-3 ' . $sidebarOrderClass); ?>">
+            <aside aria-label="<?php esc_attr_e('فیلتر و دسته‌بندی محصولات', 'erfansanat'); ?>" class="<?php echo esc_attr($shopSidebarMode === 'hidden' ? 'hidden' : 'hidden lg:col-span-4 lg:block xl:col-span-3 ' . $sidebarOrderClass); ?>">
                 <div class="sticky top-28 space-y-5 rounded-[1.75rem] border border-slate-200/90 bg-white p-5 shadow-[0_18px_45px_-28px_rgba(15,23,42,0.10)]">
                     
                     <!-- Sidebar Header -->
@@ -751,27 +751,28 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                                 <svg class="h-4.5 w-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
                             </span>
                             <div>
-                                <h2 class="text-[14.5px] font-black text-slate-900">فیلترهای هوشمند فروشگاه</h2>
+                                <h2 class="text-[14.5px] font-black text-slate-900"><?php esc_html_e('فیلترهای هوشمند فروشگاه', 'erfansanat'); ?></h2>
                                 <p class="text-[11.5px] font-semibold text-slate-500">
-                                    <span data-product-count="true"><?php echo esc_html(es_fa_num((int) $productCount)); ?></span> محصول منطبق
+                                    <span data-product-count="true"><?php echo esc_html(es_fa_num((int) $productCount)); ?></span> <?php esc_html_e('محصول منطبق', 'erfansanat'); ?>
+
                                 </p>
                             </div>
                         </div>
 
                         <!-- Clear Filters Button -->
-                        <button type="button" data-product-clear-filters="true" class="hidden items-center gap-1.5 rounded-xl border border-rose-100 bg-rose-50/80 px-2.5 py-1.5 text-[11px] font-extrabold text-rose-700 transition-all duration-200 hover:border-rose-200 hover:bg-rose-100 hover:text-rose-800 active:scale-95 cursor-pointer shadow-2xs" title="پاکسازی همه فیلترها">
+                        <button type="button" data-product-clear-filters="true" class="hidden items-center gap-1.5 rounded-xl border border-rose-100 bg-rose-50/80 px-2.5 py-1.5 text-[11px] font-extrabold text-rose-700 transition-all duration-200 hover:border-rose-200 hover:bg-rose-100 hover:text-rose-800 active:scale-95 cursor-pointer shadow-2xs" title="<?php esc_attr_e('پاکسازی همه فیلترها', 'erfansanat'); ?>">
                             <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                            <span>پاکسازی فیلترها</span>
+                            <span><?php esc_html_e('پاکسازی فیلترها', 'erfansanat'); ?></span>
                         </button>
                     </div>
 
                     <div data-archive-filters="true" class="space-y-5">
                     <!-- Search Input -->
                     <div>
-                        <label for="product-sidebar-search" class="mb-2 block text-[12px] font-extrabold text-slate-700">جستجو در نام یا کد محصول</label>
+                        <label for="product-sidebar-search" class="mb-2 block text-[12px] font-extrabold text-slate-700"><?php esc_html_e('جستجو در نام یا کد محصول', 'erfansanat'); ?></label>
                         <div class="relative">
                             <svg class="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                            <input type="search" id="product-sidebar-search" data-product-search="true" placeholder="نام محصول، کد GS1 یا ویژگی..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pr-10 pl-3.5 text-[13px] font-medium text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none" />
+                            <input type="search" id="product-sidebar-search" data-product-search="true" placeholder="<?php esc_attr_e('نام محصول، کد GS1 یا ویژگی...', 'erfansanat'); ?>" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pr-10 pl-3.5 text-[13px] font-medium text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none" />
                         </div>
                     </div>
 
@@ -779,12 +780,12 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                     <div class="border-t border-slate-100 pt-4">
                         <div class="mb-2.5 flex items-center gap-2 text-[12px] font-extrabold text-slate-800">
                             <svg class="h-3.5 w-3.5 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></svg>
-                            <span>وضعیت خرید و استعلام</span>
+                            <span><?php esc_html_e('وضعیت خرید و استعلام', 'erfansanat'); ?></span>
                         </div>
                         <div class="grid grid-cols-3 gap-1.5 rounded-xl bg-slate-100 p-1 border border-slate-200/60">
-                            <button type="button" data-product-purchase-mode="all" class="es-segmented-pill is-active rounded-lg py-2 text-[11.5px] font-extrabold transition-all duration-200 ease-out cursor-pointer bg-emerald-700 text-white shadow-xs">همه</button>
-                            <button type="button" data-product-purchase-mode="online" class="es-segmented-pill rounded-lg py-2 text-[11.5px] font-extrabold transition-all duration-200 ease-out cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-white/60">خرید آنلاین</button>
-                            <button type="button" data-product-purchase-mode="inquiry" class="es-segmented-pill rounded-lg py-2 text-[11.5px] font-extrabold transition-all duration-200 ease-out cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-white/60">استعلامی</button>
+                            <button type="button" data-product-purchase-mode="all" class="es-segmented-pill is-active rounded-lg py-2 text-[11.5px] font-extrabold transition-all duration-200 ease-out cursor-pointer bg-emerald-700 text-white shadow-xs"><?php esc_html_e('همه', 'erfansanat'); ?></button>
+                            <button type="button" data-product-purchase-mode="online" class="es-segmented-pill rounded-lg py-2 text-[11.5px] font-extrabold transition-all duration-200 ease-out cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-white/60"><?php esc_html_e('خرید آنلاین', 'erfansanat'); ?></button>
+                            <button type="button" data-product-purchase-mode="inquiry" class="es-segmented-pill rounded-lg py-2 text-[11.5px] font-extrabold transition-all duration-200 ease-out cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-white/60"><?php esc_html_e('استعلامی', 'erfansanat'); ?></button>
                         </div>
                     </div>
 
@@ -792,12 +793,12 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                     <!-- Price Slider -->
                     <div class="border-t border-slate-100 pt-4">
                         <div class="mb-2 flex items-center justify-between text-[12px] font-extrabold text-slate-800">
-                            <label for="es-shop-price-range">سقف بودجه (فیلتر قیمت)</label>
-                            <span data-product-price-label="true" class="text-[11.5px] font-bold text-emerald-700">همه قیمت‌ها</span>
+                            <label for="es-shop-price-range"><?php esc_html_e('سقف بودجه (فیلتر قیمت)', 'erfansanat'); ?></label>
+                            <span data-product-price-label="true" class="text-[11.5px] font-bold text-emerald-700"><?php esc_html_e('همه قیمت‌ها', 'erfansanat'); ?></span>
                         </div>
-                        <input id="es-shop-price-range" type="range" dir="ltr" min="<?php echo (int) $sliderMinPrice; ?>" max="<?php echo (int) $sliderMaxPrice; ?>" step="<?php echo (int) $sliderStepPrice; ?>" value="<?php echo (int) $sliderMaxPrice; ?>" data-product-price-range="true" aria-label="سقف بودجه (فیلتر قیمت)" class="h-2 w-full cursor-pointer appearance-none rounded-lg bg-emerald-100 accent-emerald-700" />
+                        <input id="es-shop-price-range" type="range" dir="ltr" min="<?php echo (int) $sliderMinPrice; ?>" max="<?php echo (int) $sliderMaxPrice; ?>" step="<?php echo (int) $sliderStepPrice; ?>" value="<?php echo (int) $sliderMaxPrice; ?>" data-product-price-range="true" aria-label="<?php esc_attr_e('سقف بودجه (فیلتر قیمت)', 'erfansanat'); ?>" class="h-2 w-full cursor-pointer appearance-none rounded-lg bg-emerald-100 accent-emerald-700" />
                         <div dir="ltr" class="mt-1 flex justify-between text-[10.5px] font-semibold text-slate-500">
-                            <span>۵۰۰ هزار تومان</span>
+                            <span><?php esc_html_e('۵۰۰ هزار تومان', 'erfansanat'); ?></span>
                             <span><?php echo esc_html($sliderMaxLabel); ?></span>
                         </div>
                     </div>
@@ -806,22 +807,22 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                     <!-- IP and Voltage Filters (2 Columns) -->
                     <div class="grid grid-cols-2 gap-2.5 border-t border-slate-100 pt-4">
                         <div>
-                            <label for="es-shop-ip-filter" class="mb-1.5 block text-[11.5px] font-extrabold text-slate-700">درجه حفاظت (IP)</label>
+                            <label for="es-shop-ip-filter" class="mb-1.5 block text-[11.5px] font-extrabold text-slate-700"><?php esc_html_e('درجه حفاظت (IP)', 'erfansanat'); ?></label>
                             <select id="es-shop-ip-filter" data-product-ip-filter="true" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-[12px] font-bold text-slate-700 focus:border-emerald-500 focus:outline-none">
-                                <option value="all" selected>همه استانداردها</option>
-                                <option value="IP68">IP68 (ضد غوطه‌وری)</option>
-                                <option value="IP67">IP67 (ضدآب کامل)</option>
-                                <option value="IP65">IP65 (فضای باز)</option>
-                                <option value="IP44">IP44 (نیمه‌پوشیده)</option>
+                                <option value="all" selected><?php esc_html_e('همه استانداردها', 'erfansanat'); ?></option>
+                                <option value="IP68"><?php esc_html_e('IP68 (ضد غوطه‌وری)', 'erfansanat'); ?></option>
+                                <option value="IP67"><?php esc_html_e('IP67 (ضدآب کامل)', 'erfansanat'); ?></option>
+                                <option value="IP65"><?php esc_html_e('IP65 (فضای باز)', 'erfansanat'); ?></option>
+                                <option value="IP44"><?php esc_html_e('IP44 (نیمه‌پوشیده)', 'erfansanat'); ?></option>
                             </select>
                         </div>
                         <div>
-                            <label for="es-shop-voltage-filter" class="mb-1.5 block text-[11.5px] font-extrabold text-slate-700">ولتاژ ورودی</label>
+                            <label for="es-shop-voltage-filter" class="mb-1.5 block text-[11.5px] font-extrabold text-slate-700"><?php esc_html_e('ولتاژ ورودی', 'erfansanat'); ?></label>
                             <select id="es-shop-voltage-filter" data-product-voltage-filter="true" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-[12px] font-bold text-slate-700 focus:border-emerald-500 focus:outline-none">
-                                <option value="all" selected>همه ولتاژها</option>
-                                <option value="24V">۲۴ ولت DC (ایمن)</option>
-                                <option value="12V">۱۲ ولت DC</option>
-                                <option value="220V">۲۲۰ ولت شهری</option>
+                                <option value="all" selected><?php esc_html_e('همه ولتاژها', 'erfansanat'); ?></option>
+                                <option value="24V"><?php esc_html_e('۲۴ ولت DC (ایمن)', 'erfansanat'); ?></option>
+                                <option value="12V"><?php esc_html_e('۱۲ ولت DC', 'erfansanat'); ?></option>
+                                <option value="220V"><?php esc_html_e('۲۲۰ ولت شهری', 'erfansanat'); ?></option>
                             </select>
                         </div>
                     </div>
@@ -830,14 +831,14 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                     <?php if (!empty($allCategories) && !is_wp_error($allCategories)) : ?>
                         <div class="border-t border-slate-100 pt-4">
                             <div class="mb-2 flex items-center justify-between text-[12px] font-extrabold text-slate-800">
-                                <span>دسته‌بندی محصولات</span>
-                                <a href="<?php echo esc_url(function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/')); ?>" class="text-[11px] font-bold text-emerald-700 hover:underline">مشاهده همه</a>
+                                <span><?php esc_html_e('دسته‌بندی محصولات', 'erfansanat'); ?></span>
+                                <a href="<?php echo esc_url(function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/')); ?>" class="text-[11px] font-bold text-emerald-700 hover:underline"><?php esc_html_e('مشاهده همه', 'erfansanat'); ?></a>
                             </div>
-                            <nav aria-label="دسته‌بندی‌های محصولات" class="space-y-1" data-es-mirror-source="shop-cats">
+                            <nav aria-label="<?php esc_attr_e('دسته‌بندی‌های محصولات', 'erfansanat'); ?>" class="space-y-1" data-es-mirror-source="shop-cats">
                                 <a href="<?php echo esc_url(function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/')); ?>" class="flex items-center justify-between rounded-xl px-3.5 py-2 text-[12.5px] font-bold transition-all <?php echo (!$isTaxCategory) ? 'bg-emerald-50 text-emerald-900 border border-emerald-200/80 shadow-2xs font-extrabold' : 'text-slate-700 hover:bg-emerald-50/70 hover:text-emerald-800'; ?>">
                                     <span class="flex items-center gap-2">
                                         <span class="h-2 w-2 shrink-0 rounded-full <?php echo (!$isTaxCategory) ? 'bg-emerald-600' : 'bg-emerald-500/70'; ?>"></span>
-                                        <span>همه محصولات</span>
+                                        <span><?php esc_html_e('همه محصولات', 'erfansanat'); ?></span>
                                     </span>
                                     <span class="rounded-md px-2 py-0.5 text-[11px] font-extrabold <?php echo (!$isTaxCategory) ? 'bg-emerald-200/70 text-emerald-900' : 'bg-slate-100 text-slate-500'; ?>"><?php echo esc_html(es_fa_num((int) (wp_count_posts('product')->publish ?? 0))); ?></span>
                                 </a>
@@ -863,7 +864,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                             </nav>
                             <?php if (count($allCategories) > 8) : ?>
                                 <button type="button" data-toggle-extra-cats="true" class="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/80 py-2 text-[11.5px] font-extrabold text-emerald-700 transition-colors hover:bg-emerald-50 cursor-pointer">
-                                    <span>نمایش همه دسته‌بندی‌ها (<?php echo count($allCategories); ?>)</span>
+                                    <span><?php esc_html_e('نمایش همه دسته‌بندی‌ها (', 'erfansanat'); ?><?php echo count($allCategories); ?>)</span>
                                     <svg class="h-3.5 w-3.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                                 </button>
                             <?php endif; ?>
@@ -873,19 +874,19 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
 
                     <!-- Factory Guarantee Callout Box -->
                     <div class="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4">
-                        <div class="mb-2.5 text-[12px] font-extrabold text-emerald-950">ضمانت خرید مستقیم از کارخانه</div>
+                        <div class="mb-2.5 text-[12px] font-extrabold text-emerald-950"><?php esc_html_e('ضمانت خرید مستقیم از کارخانه', 'erfansanat'); ?></div>
                         <ul class="space-y-2 text-[11.5px] font-bold text-slate-700">
                             <li class="flex items-center gap-2">
                                 <svg class="h-4 w-4 shrink-0 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                                <span>۲۴ ماه گارانتی تعویض بی‌قید و شرط</span>
+                                <span><?php esc_html_e('۲۴ ماه گارانتی تعویض بی‌قید و شرط', 'erfansanat'); ?></span>
                             </li>
                             <li class="flex items-center gap-2">
                                 <svg class="h-4 w-4 shrink-0 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                                <span>۵ سال خدمات پس از فروش و تأمین قطعات</span>
+                                <span><?php esc_html_e('۵ سال خدمات پس از فروش و تأمین قطعات', 'erfansanat'); ?></span>
                             </li>
                             <li class="flex items-center gap-2">
                                 <svg class="h-4 w-4 shrink-0 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                                <span>عرضه رسمی در سامانه ستاد دولت</span>
+                                <span><?php esc_html_e('عرضه رسمی در سامانه ستاد دولت', 'erfansanat'); ?></span>
                             </li>
                         </ul>
                         <a href="tel:<?php echo esc_attr($contactPhoneClean); ?>" class="mt-3.5 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-800 px-3.5 py-2.5 text-[12px] font-black text-white transition-colors hover:bg-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2">
@@ -906,21 +907,22 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                             <?php echo $isTaxCategory ? ('محصولات دسته ' . esc_html($pageTitle)) : 'همه محصولات تولیدی عرفان صنعت'; ?>
                         </span>
                         <span class="rounded-lg bg-emerald-50 px-2.5 py-1 text-[11.5px] font-extrabold text-emerald-800">
-                            <span data-product-count="true"><?php echo esc_html(es_fa_num((int) $productCount)); ?></span> محصول
+                            <span data-product-count="true"><?php echo esc_html(es_fa_num((int) $productCount)); ?></span> <?php esc_html_e('محصول', 'erfansanat'); ?>
+
                         </span>
                     </div>
 
                     <div class="flex w-full flex-nowrap items-center justify-between gap-2 sm:w-auto">
                         <div class="flex min-w-0 flex-1 items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 sm:flex-initial sm:px-3">
                             <svg class="h-3.5 w-3.5 shrink-0 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
-                            <label for="product-sort-select" class="sr-only shrink-0 text-[11.5px] font-bold text-slate-500 sm:not-sr-only">مرتب‌سازی:</label>
+                            <label for="product-sort-select" class="sr-only shrink-0 text-[11.5px] font-bold text-slate-500 sm:not-sr-only"><?php esc_html_e('مرتب‌سازی:', 'erfansanat'); ?></label>
                             <select id="product-sort-select" data-product-sort="true" class="min-w-0 flex-1 bg-transparent text-[11.5px] font-extrabold text-slate-800 focus:outline-none sm:flex-initial sm:text-[12px] cursor-pointer">
-                                <option value="default" selected>پیش‌فرض کارخانه</option>
-                                <option value="popular">پربازدیدترین</option>
-                                <option value="rating">بالاترین امتیاز</option>
+                                <option value="default" selected><?php esc_html_e('پیش‌فرض کارخانه', 'erfansanat'); ?></option>
+                                <option value="popular"><?php esc_html_e('پربازدیدترین', 'erfansanat'); ?></option>
+                                <option value="rating"><?php esc_html_e('بالاترین امتیاز', 'erfansanat'); ?></option>
                                 <?php if (!$hidePriceControls) : ?>
-                                <option value="price-asc">ارزان‌ترین</option>
-                                <option value="price-desc">گران‌ترین</option>
+                                <option value="price-asc"><?php esc_html_e('ارزان‌ترین', 'erfansanat'); ?></option>
+                                <option value="price-desc"><?php esc_html_e('گران‌ترین', 'erfansanat'); ?></option>
                                 <?php endif; ?>
                             </select>
                         </div>
@@ -928,8 +930,8 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                         <!-- Mobile Filter Button Trigger -->
                         <button type="button" data-archive-drawer-open="true" class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-emerald-700 px-3 py-1.5 text-[11.5px] font-extrabold text-white shadow-xs transition-colors hover:bg-emerald-800 sm:gap-2 sm:px-3.5 sm:py-2 sm:text-[12px] lg:hidden cursor-pointer">
                             <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
-                            <span class="sm:hidden">فیلترها</span>
-                            <span class="hidden sm:inline">فیلتر و دسته‌بندی</span>
+                            <span class="sm:hidden"><?php esc_html_e('فیلترها', 'erfansanat'); ?></span>
+                            <span class="hidden sm:inline"><?php esc_html_e('فیلتر و دسته‌بندی', 'erfansanat'); ?></span>
                         </button>
                     </div>
                 </div>
@@ -1069,9 +1071,9 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                             </span>
                             <div>
                                 <h2 class="text-base font-black text-slate-900 sm:text-lg">
-                                    راهنمای جامع و مشخصات فنی <?php echo esc_html($pageTitle); ?>
+                                    <?php esc_html_e('راهنمای جامع و مشخصات فنی', 'erfansanat'); ?> <?php echo esc_html($pageTitle); ?>
                                 </h2>
-                                <p class="mt-0.5 text-xs font-semibold text-slate-500">نکات کلیدی خرید، استانداردها و تکنولوژی تولید مستقیم</p>
+                                <p class="mt-0.5 text-xs font-semibold text-slate-500"><?php esc_html_e('نکات کلیدی خرید، استانداردها و تکنولوژی تولید مستقیم', 'erfansanat'); ?></p>
                             </div>
                         </div>
                     </div>
@@ -1089,7 +1091,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                         <!-- Read More / Read Less Toggle Button -->
                         <div class="es-cat-desc-btn-wrap text-center">
                             <button type="button" class="es-cat-desc-toggle" aria-expanded="false">
-                                <span class="es-cat-desc-toggle-text">مشاهده بیشتر و مطالعه راهنما</span>
+                                <span class="es-cat-desc-toggle-text"><?php esc_html_e('مشاهده بیشتر و مطالعه راهنما', 'erfansanat'); ?></span>
                                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="es-cat-desc-icon h-4 w-4 transition-transform duration-300"><polyline points="6 9 12 15 18 9"></polyline></svg>
                             </button>
                         </div>
@@ -1133,7 +1135,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                                     <span class="text-xs font-black tracking-wide text-emerald-800"><?php esc_html_e('راهنمای خریداران و کارفرمایان', 'erfansanat'); ?></span>
                                 </div>
                                 <h2 class="mt-1 text-xl font-black text-slate-900 sm:text-2xl">
-                                    سوالات متداول درباره <?php echo esc_html($pageTitle); ?>
+                                    <?php esc_html_e('سوالات متداول درباره', 'erfansanat'); ?> <?php echo esc_html($pageTitle); ?>
                                 </h2>
                                 <p class="mt-1 text-xs text-slate-500 sm:text-[13px]"><?php esc_html_e('پاسخ به پرتکرارترین پرسش‌های فنی، شرایط استعلام و ضمانت کارخانه', 'erfansanat'); ?></p>
                             </div>
@@ -1187,23 +1189,27 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                         <div class="space-y-5 lg:col-span-7">
                             <div class="inline-flex items-center gap-2 rounded-xl bg-emerald-50 px-3.5 py-1.5 text-[12px] font-extrabold text-emerald-800">
                                 <svg class="h-4 w-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-                                <span>راهنمای تخصصی خرید تجهیزات نورپردازی شهری</span>
+                                <span><?php esc_html_e('راهنمای تخصصی خرید تجهیزات نورپردازی شهری', 'erfansanat'); ?></span>
                             </div>
 
                             <h2 id="products-seo-guide" class="text-xl font-black leading-[1.45] text-slate-950 sm:text-2xl">
-                                راهنمای جامع خرید تجهیزات نورپردازی شهری و المان‌های نوری عرفان صنعت
+                                <?php esc_html_e('راهنمای جامع خرید تجهیزات نورپردازی شهری و المان‌های نوری عرفان صنعت', 'erfansanat'); ?>
+
                             </h2>
 
                             <p class="text-[14px] font-bold leading-7 text-emerald-800 sm:text-[14.5px]">
-                                تولید مستقیم در کارخانه دانش‌بنیان عرفان صنعت اصفهان با استاندارد <span dir="ltr" class="inline-block font-mono">IP67 / IP68</span> و ۲۴ ماه گارانتی تعویض
+                                <?php esc_html_e('تولید مستقیم در کارخانه دانش‌بنیان عرفان صنعت اصفهان با استاندارد', 'erfansanat'); ?> <span dir="ltr" class="inline-block font-mono">IP67 / IP68</span> <?php esc_html_e('و ۲۴ ماه گارانتی تعویض', 'erfansanat'); ?>
+
                             </p>
 
                             <div class="space-y-4 text-[14.5px] leading-9 text-slate-600 sm:text-[15px]">
                                 <p>
-                                    انتخاب و خرید تجهیزات نورپردازی شهری نیازمند بررسی دقیق استانداردهای مهندسی، کیفیت قطعات الکترونیکی و مقاومت سازه‌ای در برابر شرایط جوی مختلف است. شرکت دانش‌بنیان عرفان صنعت اصفهان با بیش از دو دهه تجربه و استقرار خطوط تولید پیشرفته، مجموعه‌ای کامل از درختان نوری هوشمند، خورشیدنماهای شهری، لوسترهای نوری، ریسه‌های LED فندقی، بلوطی، سوزنی، انگشتی و ستاره‌ای، پوینت لایت‌های پیکسلی، والواشرها و باکس‌های کنترل هوشمند را بدون واسطه عرضه می‌کند.
+                                    <?php esc_html_e('انتخاب و خرید تجهیزات نورپردازی شهری نیازمند بررسی دقیق استانداردهای مهندسی، کیفیت قطعات الکترونیکی و مقاومت سازه‌ای در برابر شرایط جوی مختلف است. شرکت دانش‌بنیان عرفان صنعت اصفهان با بیش از دو دهه تجربه و استقرار خطوط تولید پیشرفته، مجموعه‌ای کامل از درختان نوری هوشمند، خورشیدنماهای شهری، لوسترهای نوری، ریسه‌های LED فندقی، بلوطی، سوزنی، انگشتی و ستاره‌ای، پوینت لایت‌های پیکسلی، والواشرها و باکس‌های کنترل هوشمند را بدون واسطه عرضه می‌کند.', 'erfansanat'); ?>
+
                                 </p>
                                 <p>
-                                    تمامی محصولات تولیدی این مجموعه با بهره‌گیری از چیپ‌های اورجینال اپیستار <span dir="ltr" class="inline-block font-medium">(Epistar)</span>، فرآیند آب‌بندی التراسونیک، تزریق رزین صنعتی پلی‌اورتان و سازه‌های فلزی با پوشش رنگ الکترواستاتیک کوره‌ای ساخته می‌شوند تا در اقلیم‌های مرطوب شمالی، شرجی جنوبی، کویری و کوهستانی سردسیر بدون افت کیفیت نور کار کنند.
+                                    <?php esc_html_e('تمامی محصولات تولیدی این مجموعه با بهره‌گیری از چیپ‌های اورجینال اپیستار', 'erfansanat'); ?> <span dir="ltr" class="inline-block font-medium">(Epistar)</span><?php esc_html_e('، فرآیند آب‌بندی التراسونیک، تزریق رزین صنعتی پلی‌اورتان و سازه‌های فلزی با پوشش رنگ الکترواستاتیک کوره‌ای ساخته می‌شوند تا در اقلیم‌های مرطوب شمالی، شرجی جنوبی، کویری و کوهستانی سردسیر بدون افت کیفیت نور کار کنند.', 'erfansanat'); ?>
+
                                 </p>
                             </div>
                         </div>
@@ -1213,25 +1219,25 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                             <div class="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-6">
                                 <h3 class="mb-4 flex items-center gap-2 text-[15px] font-extrabold text-slate-900 sm:text-base">
                                     <svg class="h-5 w-5 shrink-0 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
-                                    <span>مزایای استعلام قیمت و خرید مستقیم از کارخانه عرفان صنعت</span>
+                                    <span><?php esc_html_e('مزایای استعلام قیمت و خرید مستقیم از کارخانه عرفان صنعت', 'erfansanat'); ?></span>
                                 </h3>
 
                                 <ul class="space-y-3.5">
                                     <li class="flex items-start gap-2.5 text-[13.5px] font-medium leading-7 text-slate-700">
                                         <svg class="mt-1 h-4.5 w-4.5 shrink-0 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                        <span>حذف کامل واسطه‌ها و خرید با قیمت مصوب کارخانه همراه با صدور پیش‌فاکتور رسمی ویژه شهرداری‌ها و سامانه ستاد</span>
+                                        <span><?php esc_html_e('حذف کامل واسطه‌ها و خرید با قیمت مصوب کارخانه همراه با صدور پیش‌فاکتور رسمی ویژه شهرداری‌ها و سامانه ستاد', 'erfansanat'); ?></span>
                                     </li>
                                     <li class="flex items-start gap-2.5 text-[13.5px] font-medium leading-7 text-slate-700">
                                         <svg class="mt-1 h-4.5 w-4.5 shrink-0 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                        <span>۲۴ ماه گارانتی تعویض بی‌قید و شرط و ۵ سال خدمات پس از فروش و تأمین قطعات اصلی در سراسر کشور</span>
+                                        <span><?php esc_html_e('۲۴ ماه گارانتی تعویض بی‌قید و شرط و ۵ سال خدمات پس از فروش و تأمین قطعات اصلی در سراسر کشور', 'erfansanat'); ?></span>
                                     </li>
                                     <li class="flex items-start gap-2.5 text-[13.5px] font-medium leading-7 text-slate-700">
                                         <svg class="mt-1 h-4.5 w-4.5 shrink-0 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                        <span>مشاوره فنی رایگان و شبیه‌سازی نوری پیش از خرید برای پروژه‌های شهری و میادین</span>
+                                        <span><?php esc_html_e('مشاوره فنی رایگان و شبیه‌سازی نوری پیش از خرید برای پروژه‌های شهری و میادین', 'erfansanat'); ?></span>
                                     </li>
                                     <li class="flex items-start gap-2.5 text-[13.5px] font-medium leading-7 text-slate-700">
                                         <svg class="mt-1 h-4.5 w-4.5 shrink-0 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                        <span>امکان سفارشی‌سازی ارتفاع، رنگ بدنه، برنامه‌های نوری هوشمند و تراکم پیکسل در کارخانه</span>
+                                        <span><?php esc_html_e('امکان سفارشی‌سازی ارتفاع، رنگ بدنه، برنامه‌های نوری هوشمند و تراکم پیکسل در کارخانه', 'erfansanat'); ?></span>
                                     </li>
                                 </ul>
                             </div>
@@ -1242,7 +1248,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                     <div class="mt-10 border-t border-slate-100 pt-8">
                         <h3 class="mb-6 flex items-center gap-2 text-base font-extrabold text-slate-900">
                             <svg class="h-5 w-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg>
-                            <span>سوالات متداول درباره خرید محصولات عرفان صنعت</span>
+                            <span><?php esc_html_e('سوالات متداول درباره خرید محصولات عرفان صنعت', 'erfansanat'); ?></span>
                         </h3>
 
                         <div class="space-y-3" data-faq-accordion="true">
@@ -1303,7 +1309,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
         <div data-archive-fab="true" class="fixed bottom-5 left-1/2 z-40 -translate-x-1/2 lg:hidden transition-all duration-300">
             <button type="button" data-archive-drawer-open="true" class="flex items-center gap-2.5 rounded-full border border-emerald-400/30 bg-slate-950/95 px-5 py-3.5 text-[13px] font-black text-white shadow-[0_18px_40px_-10px_rgba(0,0,0,0.55)] backdrop-blur-md transition-transform active:scale-95 cursor-pointer whitespace-nowrap">
                 <svg class="h-4 w-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
-                <span>فیلتر و دسته‌بندی محصولات</span>
+                <span><?php esc_html_e('فیلتر و دسته‌بندی محصولات', 'erfansanat'); ?></span>
                 <span class="rounded-full bg-emerald-600 px-2.5 py-0.5 text-[11px] font-extrabold text-white">
                     <span data-product-count="true"><?php echo esc_html(es_fa_num((int) $productCount)); ?></span>
                 </span>
@@ -1311,7 +1317,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
         </div>
 
         <!-- Mobile Filter Drawer / Modal inside #archive -->
-        <div data-archive-drawer="true" aria-label="فیلتر و دسته‌بندی محصولات" aria-modal="true" role="dialog" class="hidden fixed inset-0 z-50 items-end justify-center p-0 sm:items-center sm:p-4 lg:hidden">
+        <div data-archive-drawer="true" aria-label="<?php esc_attr_e('فیلتر و دسته‌بندی محصولات', 'erfansanat'); ?>" aria-modal="true" role="dialog" class="hidden fixed inset-0 z-50 items-end justify-center p-0 sm:items-center sm:p-4 lg:hidden">
             <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-xs transition-opacity duration-300 ease-out opacity-0" data-archive-drawer-backdrop="true"></div>
             <div data-archive-drawer-panel="true" class="relative z-10 flex max-h-[86vh] w-full max-w-lg flex-col overflow-hidden rounded-t-[2rem] bg-white shadow-2xl sm:rounded-[2rem] transition-transform duration-300 ease-out transform translate-y-full sm:translate-y-6 sm:scale-95">
                 
@@ -1322,15 +1328,15 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                             <svg class="h-4.5 w-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
                         </span>
                         <div>
-                            <p class="text-[15px] font-black text-slate-900">فیلتر و دسته‌بندی محصولات</p>
-                            <p class="text-[11.5px] font-semibold text-slate-500">انتخاب دسته‌بندی تخصصی، استاندارد IP یا وضعیت خرید</p>
+                            <p class="text-[15px] font-black text-slate-900"><?php esc_html_e('فیلتر و دسته‌بندی محصولات', 'erfansanat'); ?></p>
+                            <p class="text-[11.5px] font-semibold text-slate-500"><?php esc_html_e('انتخاب دسته‌بندی تخصصی، استاندارد IP یا وضعیت خرید', 'erfansanat'); ?></p>
                         </div>
                     </div>
                     <div class="flex items-center gap-2">
                         <button type="button" data-product-clear-filters="true" class="hidden items-center gap-1 rounded-lg border border-rose-100 bg-rose-50/80 px-2.5 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-100 cursor-pointer">
-                            <span>پاکسازی</span>
+                            <span><?php esc_html_e('پاکسازی', 'erfansanat'); ?></span>
                         </button>
-                        <button type="button" data-archive-drawer-close="true" class="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 cursor-pointer" aria-label="بستن پنجره فیلتر">
+                        <button type="button" data-archive-drawer-close="true" class="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 cursor-pointer" aria-label="<?php esc_attr_e('بستن پنجره فیلتر', 'erfansanat'); ?>">
                             <svg class="h-4.5 w-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                         </button>
                     </div>
@@ -1342,10 +1348,11 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                 <!-- Drawer Footer -->
                 <div class="border-t border-slate-100 p-4 bg-slate-50/70 flex items-center gap-3">
                     <button type="button" data-archive-drawer-close="true" class="flex-1 rounded-xl bg-emerald-700 py-3 text-center text-xs font-extrabold text-white shadow-md shadow-emerald-700/20 hover:bg-emerald-800 transition-colors cursor-pointer">
-                        مشاهده کالاها (<span data-product-count="true"><?php echo esc_html(es_fa_num((int) $productCount)); ?></span>)
+                        <?php esc_html_e('مشاهده کالاها (', 'erfansanat'); ?><span data-product-count="true"><?php echo esc_html(es_fa_num((int) $productCount)); ?></span>)
                     </button>
                     <button type="button" data-product-clear-filters="true" class="rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-xs font-bold text-slate-600 hover:bg-rose-50 hover:text-rose-700 transition-colors cursor-pointer">
-                        بازنشانی فیلترها
+                        <?php esc_html_e('بازنشانی فیلترها', 'erfansanat'); ?>
+
                     </button>
                 </div>
             </div>
@@ -1364,33 +1371,36 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                     <div>
                         <div class="inline-flex items-center gap-2 text-xs font-extrabold tracking-wide text-emerald-700 sm:text-[13px]">
                             <span aria-hidden="true" class="h-3.5 w-1 rounded-full bg-emerald-600"></span>
-                            <span>مشاوره مهندسی و استعلام قیمت مستقیم از کارخانه</span>
+                            <span><?php esc_html_e('مشاوره مهندسی و استعلام قیمت مستقیم از کارخانه', 'erfansanat'); ?></span>
                         </div>
                     </div>
 
                     <div>
                         <h2 class="text-2xl font-black leading-[1.35] tracking-tight text-slate-900 sm:text-3xl lg:text-[2.25rem]">
-                            روشنایی و هویت بصری متمایز را به
-                            <span class="text-emerald-700">شهر خود</span>
-                            دعوت کنید
+                            <?php esc_html_e('روشنایی و هویت بصری متمایز را به', 'erfansanat'); ?>
+
+                            <span class="text-emerald-700"><?php esc_html_e('شهر خود', 'erfansanat'); ?></span>
+                            <?php esc_html_e('دعوت کنید', 'erfansanat'); ?>
+
                         </h2>
                     </div>
 
                     <div>
                         <p class="max-w-xl text-sm leading-7 font-medium text-slate-600 sm:text-[15px] sm:leading-8">
-                            واحد مهندسی فروش عرفان صنعت اصفهان آماده ارائه مشاوره تخصصی، طراحی سه‌بعدی المان‌های نوری، صدور پیش‌فاکتور رسمی سامانه تدارکات الکترونیکی دولت (ستاد) و ارسال مستقیم به سراسر کشور است.
+                            <?php esc_html_e('واحد مهندسی فروش عرفان صنعت اصفهان آماده ارائه مشاوره تخصصی، طراحی سه‌بعدی المان‌های نوری، صدور پیش‌فاکتور رسمی سامانه تدارکات الکترونیکی دولت (ستاد) و ارسال مستقیم به سراسر کشور است.', 'erfansanat'); ?>
+
                         </p>
                     </div>
 
                     <div class="flex w-full flex-col gap-3 pt-2 sm:w-auto sm:flex-row sm:items-center">
                         <a href="tel:<?php echo esc_attr($contactPhoneClean); ?>" class="group inline-flex w-full sm:w-auto items-center justify-center gap-2.5 rounded-xl bg-emerald-700 px-5 py-3 text-xs sm:text-sm font-black text-white shadow-xs transition-all hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2">
                             <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
-                            <span class="whitespace-nowrap">تماس مستقیم با کارشناسان فروش</span>
+                            <span class="whitespace-nowrap"><?php esc_html_e('تماس مستقیم با کارشناسان فروش', 'erfansanat'); ?></span>
                             <svg class="h-4 w-4 shrink-0 transition-transform group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 17V7h10M17 17 7 7"/></svg>
                         </a>
                         <a href="<?php echo esc_url(home_url('/contact/')); ?>" class="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-slate-200 bg-[#f6f8f7] px-5 py-3 text-xs sm:text-sm font-extrabold text-slate-800 shadow-2xs transition-all hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2">
                             <svg class="h-4 w-4 shrink-0 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                            <span class="whitespace-nowrap">درخواست پیش‌فاکتور رسمی ستاد</span>
+                            <span class="whitespace-nowrap"><?php esc_html_e('درخواست پیش‌فاکتور رسمی ستاد', 'erfansanat'); ?></span>
                         </a>
                     </div>
                 </div>
@@ -1403,11 +1413,11 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
                             </span>
                             <div class="min-w-0 flex-1">
-                                <div class="text-[11.5px] font-semibold text-slate-500">تماس مستقیم با واحد فروش و مهندسی</div>
+                                <div class="text-[11.5px] font-semibold text-slate-500"><?php esc_html_e('تماس مستقیم با واحد فروش و مهندسی', 'erfansanat'); ?></div>
                                 <a href="tel:<?php echo esc_attr($contactPhoneClean); ?>" dir="ltr" class="mt-0.5 inline-block max-w-full truncate text-sm sm:text-base font-black font-mono tabular-nums text-slate-900 transition-colors hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-1 rounded-sm">
                                     <?php echo esc_html($contactPhone); ?>
                                 </a>
-                                <div class="mt-0.5 text-[11px] font-medium text-slate-500">۱۰ خط ویژه کارخانه</div>
+                                <div class="mt-0.5 text-[11px] font-medium text-slate-500"><?php esc_html_e('۱۰ خط ویژه کارخانه', 'erfansanat'); ?></div>
                             </div>
                         </div>
                     </div>
@@ -1418,11 +1428,11 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                             </span>
                             <div class="min-w-0 flex-1">
-                                <div class="text-[11.5px] font-semibold text-slate-500">پست الکترونیک سازمانی</div>
+                                <div class="text-[11.5px] font-semibold text-slate-500"><?php esc_html_e('پست الکترونیک سازمانی', 'erfansanat'); ?></div>
                                 <a href="mailto:<?php echo esc_attr($contactEmail); ?>" dir="ltr" class="mt-0.5 inline-block max-w-full truncate text-sm sm:text-base font-black font-mono tabular-nums text-slate-900 transition-colors hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-1 rounded-sm">
                                     <?php echo esc_html($contactEmail); ?>
                                 </a>
-                                <div class="mt-0.5 text-[11px] font-medium text-slate-500">دریافت استعلام فنی و پیش‌فاکتور رسمی</div>
+                                <div class="mt-0.5 text-[11px] font-medium text-slate-500"><?php esc_html_e('دریافت استعلام فنی و پیش‌فاکتور رسمی', 'erfansanat'); ?></div>
                             </div>
                         </div>
                     </div>
@@ -1433,9 +1443,9 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
                             </span>
                             <div class="min-w-0 flex-1">
-                                <div class="text-[11.5px] font-semibold text-slate-500">ساعات پاسخگویی کارخانه</div>
+                                <div class="text-[11.5px] font-semibold text-slate-500"><?php esc_html_e('ساعات پاسخگویی کارخانه', 'erfansanat'); ?></div>
                                 <div class="mt-0.5 text-sm sm:text-base font-black text-slate-900 tabular-nums"><?php echo esc_html(function_exists('es_opt') ? (string) es_opt('working_hours', 'شنبه تا پنجشنبه · ۷:۰۰ الی ۱۶:۳۰') : 'شنبه تا پنجشنبه · ۷:۰۰ الی ۱۶:۳۰'); ?></div>
-                                <div class="mt-0.5 text-[11px] font-medium text-slate-500">پشتیبانی تلفنی پروژه‌ها در تمام ایام هفته</div>
+                                <div class="mt-0.5 text-[11px] font-medium text-slate-500"><?php esc_html_e('پشتیبانی تلفنی پروژه‌ها در تمام ایام هفته', 'erfansanat'); ?></div>
                             </div>
                         </div>
                     </div>

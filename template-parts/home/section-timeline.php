@@ -193,7 +193,7 @@ $orbitStepDeg = $totalMilestones > 0 ? (360 / $totalMilestones) : 360;
 $arcDashTotal = 2 * M_PI * 176; // r=176 SVG orbital ring circumference (~1105.84)
 $arcDashInit  = number_format($arcDashTotal * (1 - ($totalMilestones > 1 ? 0 : 1)), 2, '.', '');
 ?>
-<section id="company-history" data-history-scroll-track="true" data-history-total="<?php echo esc_attr((string) $totalMilestones); ?>" data-active-theme="<?php echo esc_attr($firstTheme); ?>" aria-label="تاریخچه شرکت دانش‌بنیان عرفان صنعت اصفهان" class="es-tl-section es-tl-orbital-section relative mx-auto max-w-[1300px] px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-4">
+<section id="company-history" data-history-scroll-track="true" data-history-total="<?php echo esc_attr((string) $totalMilestones); ?>" data-active-theme="<?php echo esc_attr($firstTheme); ?>" aria-label="<?php esc_attr_e('تاریخچه شرکت دانش‌بنیان عرفان صنعت اصفهان', 'erfansanat'); ?>" class="es-tl-section es-tl-orbital-section relative mx-auto max-w-[1300px] px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-4">
     <div data-history-runway="true" class="es-tl-runway<?php echo $totalMilestones <= 1 ? ' es-tl-runway--single' : ''; ?>">
         <div data-history-sticky="true" data-history-stage="true" class="es-tl-sticky">
             <div class="es-tl-orbital-shell">
@@ -242,7 +242,7 @@ $arcDashInit  = number_format($arcDashTotal * (1 - ($totalMilestones > 1 ? 0 : 1
                             </svg>
 
                             <!-- Rotating Ring of Year Nodes -->
-                            <div class="es-tl-orbit-rotator" data-history-orbit-rotator="true" style="transform:rotate(0deg)" role="tablist" aria-label="سال‌های شاخص تاریخچه شرکت">
+                            <div class="es-tl-orbit-rotator" data-history-orbit-rotator="true" style="transform:rotate(0deg)" role="tablist" aria-label="<?php esc_attr_e('سال‌های شاخص تاریخچه شرکت', 'erfansanat'); ?>">
                                 <?php foreach ($milestones as $idx => $m) :
                                     $isFirst  = ($idx === 0);
                                     $state    = $isFirst ? 'active' : 'upcoming';
@@ -281,16 +281,16 @@ $arcDashInit  = number_format($arcDashTotal * (1 - ($totalMilestones > 1 ? 0 : 1
 
                             <!-- Central Frosted Compass Core -->
                             <div class="es-tl-orbit-core">
-                                <span class="es-tl-core-step tabular-nums" data-history-core-step="true">گام <?php echo esc_html($firstStep); ?> از <?php echo esc_html($toFaNum($totalMilestones)); ?></span>
-                                <span class="sr-only" aria-live="polite" data-history-step-label="true">گام <?php echo esc_html($firstStep); ?> از <?php echo esc_html($toFaNum($totalMilestones)); ?> (سال <?php echo esc_html($firstYear); ?>)</span>
+                                <span class="es-tl-core-step tabular-nums" data-history-core-step="true"><?php esc_html_e('گام', 'erfansanat'); ?> <?php echo esc_html($firstStep); ?> <?php esc_html_e('از', 'erfansanat'); ?> <?php echo esc_html($toFaNum($totalMilestones)); ?></span>
+                                <span class="sr-only" aria-live="polite" data-history-step-label="true"><?php esc_html_e('گام', 'erfansanat'); ?> <?php echo esc_html($firstStep); ?> <?php esc_html_e('از', 'erfansanat'); ?> <?php echo esc_html($toFaNum($totalMilestones)); ?> <?php esc_html_e('(سال', 'erfansanat'); ?> <?php echo esc_html($firstYear); ?>)</span>
                                 <div class="es-tl-core-year tabular-nums" data-history-core-year="true"><?php echo esc_html($firstYear); ?></div>
                                 <div class="es-tl-core-badge" data-history-core-badge="true"><?php echo esc_html($firstBadge); ?></div>
                                 <?php if ($totalMilestones > 1) : ?>
                                 <div class="es-tl-core-nav">
-                                    <button type="button" data-home2-history-prev="true" aria-label="سال قبل" class="es-tl-core-btn cursor-pointer">
+                                    <button type="button" data-home2-history-prev="true" aria-label="<?php esc_attr_e('سال قبل', 'erfansanat'); ?>" class="es-tl-core-btn cursor-pointer">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
                                     </button>
-                                    <button type="button" data-home2-history-next="true" aria-label="سال بعد" class="es-tl-core-btn es-tl-core-btn--primary cursor-pointer">
+                                    <button type="button" data-home2-history-next="true" aria-label="<?php esc_attr_e('سال بعد', 'erfansanat'); ?>" class="es-tl-core-btn es-tl-core-btn--primary cursor-pointer">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
                                     </button>
                                 </div>
@@ -408,7 +408,7 @@ $arcDashInit  = number_format($arcDashTotal * (1 - ($totalMilestones > 1 ? 0 : 1
                                             <?php else : ?>
                                             <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-600" aria-hidden="true"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"></path><circle cx="12" cy="8" r="6"></circle></svg>
                                             <?php endif; ?>
-                                            <span>سال <?php echo esc_html($mYear); ?> خورشیدی</span>
+                                            <span><?php esc_html_e('سال', 'erfansanat'); ?> <?php echo esc_html($mYear); ?> <?php esc_html_e('خورشیدی', 'erfansanat'); ?></span>
                                         </span>
                                         <?php if ($mBadge !== '') : ?>
                                         <span class="es-tl-phase-pill rounded-full px-3 py-1 text-[11px] font-extrabold"><?php echo esc_html($mBadge); ?></span>
@@ -452,14 +452,14 @@ $arcDashInit  = number_format($arcDashTotal * (1 - ($totalMilestones > 1 ? 0 : 1
                                     </div>
 
                                     <div class="es-tl-stagger es-tl-stagger-4 mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-2.5">
-                                        <span class="text-xs font-extrabold text-slate-500 tabular-nums">مرحله <?php echo esc_html($mStep); ?> از <?php echo esc_html($toFaNum($totalMilestones)); ?><?php if ($mFooter !== '') : ?> · <span class="<?php echo $isSolar ? 'text-amber-700' : 'text-emerald-700'; ?>"><?php echo esc_html($mFooter); ?></span><?php endif; ?></span>
+                                        <span class="text-xs font-extrabold text-slate-500 tabular-nums"><?php esc_html_e('مرحله', 'erfansanat'); ?> <?php echo esc_html($mStep); ?> <?php esc_html_e('از', 'erfansanat'); ?> <?php echo esc_html($toFaNum($totalMilestones)); ?><?php if ($mFooter !== '') : ?> · <span class="<?php echo $isSolar ? 'text-amber-700' : 'text-emerald-700'; ?>"><?php echo esc_html($mFooter); ?></span><?php endif; ?></span>
                                         <?php if ($totalMilestones > 1) : ?>
                                         <div class="flex items-center gap-2 lg:hidden">
-                                            <button type="button" data-home2-history-prev="true" aria-label="سال قبل" class="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-extrabold text-slate-700 transition-colors hover:border-emerald-400 hover:text-emerald-700 cursor-pointer">
+                                            <button type="button" data-home2-history-prev="true" aria-label="<?php esc_attr_e('سال قبل', 'erfansanat'); ?>" class="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-extrabold text-slate-700 transition-colors hover:border-emerald-400 hover:text-emerald-700 cursor-pointer">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
                                                 <span><?php echo esc_html($timelinePrevText); ?></span>
                                             </button>
-                                            <button type="button" data-home2-history-next="true" aria-label="سال بعد" class="inline-flex items-center gap-1 rounded-xl bg-emerald-700 px-3 py-1.5 text-xs font-extrabold text-white transition-colors hover:bg-emerald-800 cursor-pointer">
+                                            <button type="button" data-home2-history-next="true" aria-label="<?php esc_attr_e('سال بعد', 'erfansanat'); ?>" class="inline-flex items-center gap-1 rounded-xl bg-emerald-700 px-3 py-1.5 text-xs font-extrabold text-white transition-colors hover:bg-emerald-800 cursor-pointer">
                                                 <span><?php echo esc_html($timelineNextText); ?></span>
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
                                             </button>

@@ -268,6 +268,34 @@ fe_check($out === '1,1,0,0', 'superseded_by_webp(): hero.jpg and team/*.jpg excl
 fe_check((bool) preg_match('/if is_excluded\(rel_posix, parts, dirs, globs\) or superseded_by_webp\(rel_posix\):/', fe_src('scripts/build-release-zip.py')), 'build_zip() applies the rule');
 fe_check(is_file($root . '/assets/images/hero.jpg') && is_file($root . '/assets/images/hero.webp'), 'source files kept (still referenced as defaults)');
 
+// -----------------------------------------------------------------------------
+fe_goal('FE-17', 'Template UI text and a11y attributes are translatable (esc_html_e/esc_attr_e, domain erfansanat) and listed in languages/erfansanat.pot; output unchanged. cart.php is left to the WooCommerce branch (merge-conflict risk).');
+$tplList = array_merge(glob($root . '/*.php') ?: [], glob($root . '/page-templates/*.php') ?: []);
+foreach (['template-parts', 'woocommerce'] as $dir) {
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root . '/' . $dir, FilesystemIterator::SKIP_DOTS)) as $f) {
+        if ($f->getExtension() === 'php') { $tplList[] = $f->getPathname(); }
+    }
+}
+$hardCoded = [];
+foreach ($tplList as $path) {
+    $rel = substr($path, strlen($root) + 1);
+    if ($rel === 'woocommerce/cart/cart.php') { continue; }
+    foreach (token_get_all((string) file_get_contents($path)) as $tk) {
+        if (!is_array($tk) || $tk[0] !== T_INLINE_HTML) { continue; }
+        $h = (string) preg_replace(['#<script\b.*?</script>#is', '#<!--.*?-->#s', '#\s(data-[\w-]+|value|content|class|href)="[^"]*"#u'], '', $tk[1]);
+        if (preg_match_all('/[\x{0600}-\x{06FF}][^<>]*/u', $h, $hm)) {
+            foreach ($hm[0] as $txt) { $hardCoded[] = $rel . ': ' . mb_substr(trim($txt), 0, 30); }
+        }
+    }
+}
+fe_check(count($hardCoded) <= 2, 'at most 2 hard-coded Persian text nodes/attributes left in templates (excluding cart.php)', count($hardCoded) . ': ' . implode(' | ', array_slice($hardCoded, 0, 5)));
+$pot = fe_src('languages/erfansanat.pot');
+foreach (['فیلترهای هوشمند', 'پروژه موجود', 'منوی موبایل', 'مرتب‌سازی:'] as $msg) {
+    fe_check(str_contains($pot, 'msgid "' . $msg . '"'), "erfansanat.pot lists \"{$msg}\"");
+}
+$potCheck = (string) shell_exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($root . '/scripts/make-pot.php') . ' --check 2>&1');
+fe_check(str_starts_with($potCheck, '0 string(s) missing'), 'scripts/make-pot.php --check: .pot is complete', trim(strtok($potCheck, "\n") ?: ''));
+
 //@@NEXT@@
 
 echo "\nResult: {$passed} passed, {$failed} failed\n";

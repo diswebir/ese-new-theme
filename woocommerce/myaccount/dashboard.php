@@ -152,13 +152,13 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
     <div class="es-account-metrics grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 sm:gap-5">
         <a href="<?php echo esc_url($ordersUrl); ?>" class="group flex flex-col justify-between rounded-3xl border border-slate-200/80 bg-white p-6 text-right shadow-2xs transition-all hover:border-emerald-300">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-500">سفارش‌های خرید آنلاین</span>
+                <span class="text-xs font-bold text-slate-500"><?php esc_html_e('سفارش‌های خرید آنلاین', 'erfansanat'); ?></span>
                 <div class="grid h-10 w-10 place-items-center rounded-2xl bg-emerald-50 text-emerald-700 transition-colors group-hover:bg-emerald-700 group-hover:text-white">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M16 10a4 4 0 0 1-8 0"></path><path d="M3.103 6.034h17.794"></path><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"></path></svg>
                 </div>
             </div>
             <div class="mt-5">
-                <div data-account-kpi-orders="true" class="text-2xl font-black text-slate-950 tabular-nums"><?php echo esc_html($faNum($totalOrderCount)); ?> سفارش</div>
+                <div data-account-kpi-orders="true" class="text-2xl font-black text-slate-950 tabular-nums"><?php echo esc_html($faNum($totalOrderCount)); ?> <?php esc_html_e('سفارش', 'erfansanat'); ?></div>
                 <div class="mt-1.5 text-xs font-medium text-slate-500">
                     <?php echo $activeOrderCount > 0 ? esc_html($faNum($activeOrderCount) . ' مرسوله در جریان') : 'آماده ثبت سفارش جدید'; ?>
                 </div>
@@ -167,7 +167,7 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
 
         <button type="button" data-account-jump-tab="inquiries" class="group flex flex-col justify-between rounded-3xl border border-slate-200/80 bg-white p-6 text-right shadow-2xs transition-all hover:border-emerald-300 cursor-pointer">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-500">استعلام‌ها و پیش‌فاکتور</span>
+                <span class="text-xs font-bold text-slate-500"><?php esc_html_e('استعلام‌ها و پیش‌فاکتور', 'erfansanat'); ?></span>
                 <div class="grid h-10 w-10 place-items-center rounded-2xl bg-emerald-50 text-emerald-700 transition-colors group-hover:bg-emerald-700 group-hover:text-white">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>
                 </div>
@@ -192,27 +192,27 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
 
         <button type="button" data-account-jump-tab="warranty" class="group flex flex-col justify-between rounded-3xl border border-slate-200/80 bg-white p-6 text-right shadow-2xs transition-all hover:border-emerald-300 cursor-pointer">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-500">ضمانت‌نامه ۲۴ ماهه</span>
+                <span class="text-xs font-bold text-slate-500"><?php esc_html_e('ضمانت‌نامه ۲۴ ماهه', 'erfansanat'); ?></span>
                 <div class="grid h-10 w-10 place-items-center rounded-2xl bg-emerald-50 text-emerald-700 transition-colors group-hover:bg-emerald-700 group-hover:text-white">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>
                 </div>
             </div>
             <div class="mt-5">
-                <div class="text-2xl font-black text-slate-950 tabular-nums">۲۴ ماهه</div>
-                <div class="mt-1.5 text-xs font-medium text-slate-500">ضمانت تعویض بی‌قیدوشرط کارخانه</div>
+                <div class="text-2xl font-black text-slate-950 tabular-nums"><?php esc_html_e('۲۴ ماهه', 'erfansanat'); ?></div>
+                <div class="mt-1.5 text-xs font-medium text-slate-500"><?php esc_html_e('ضمانت تعویض بی‌قیدوشرط کارخانه', 'erfansanat'); ?></div>
             </div>
         </button>
 
         <a href="<?php echo esc_url($addressUrl); ?>" class="group flex flex-col justify-between rounded-3xl border border-slate-200/80 bg-white p-6 text-right shadow-2xs transition-all hover:border-emerald-300">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-500">مقصد تحویل بار</span>
+                <span class="text-xs font-bold text-slate-500"><?php esc_html_e('مقصد تحویل بار', 'erfansanat'); ?></span>
                 <div class="grid h-10 w-10 place-items-center rounded-2xl bg-emerald-50 text-emerald-700 transition-colors group-hover:bg-emerald-700 group-hover:text-white">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M10 12h4"></path><path d="M10 8h4"></path><path d="M14 21v-3a2 2 0 0 0-4 0v3"></path><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"></path><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"></path></svg>
                 </div>
             </div>
             <div class="mt-5">
                 <div class="text-xl font-black text-emerald-800 truncate"><?php echo esc_html($displayCity); ?></div>
-                <div class="mt-1.5 text-xs font-medium text-slate-500">ویرایش نشانی و سامانه ستاد</div>
+                <div class="mt-1.5 text-xs font-medium text-slate-500"><?php esc_html_e('ویرایش نشانی و سامانه ستاد', 'erfansanat'); ?></div>
             </div>
         </a>
     </div>
@@ -221,16 +221,17 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
     <div class="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 lg:p-9 shadow-2xs">
         <div class="flex flex-col justify-between gap-4 border-b border-slate-100 pb-6 sm:flex-row sm:items-center">
             <div>
-                <div class="text-xs font-bold text-emerald-700">رهگیری لحظه‌ای آخرین سفارش در کارخانه</div>
+                <div class="text-xs font-bold text-emerald-700"><?php esc_html_e('رهگیری لحظه‌ای آخرین سفارش در کارخانه', 'erfansanat'); ?></div>
                 <?php if ($latestOrder) : ?>
                     <h2 class="mt-1.5 text-base font-black text-slate-950 sm:text-lg">
-                        سفارش <span dir="ltr" class="font-mono text-emerald-800 tabular-nums">#<?php echo esc_html($faNum($latestOrder->get_order_number())); ?></span>
+                        <?php esc_html_e('سفارش', 'erfansanat'); ?> <span dir="ltr" class="font-mono text-emerald-800 tabular-nums">#<?php echo esc_html($faNum($latestOrder->get_order_number())); ?></span>
                         <span class="font-medium text-slate-400">·</span>
-                        مقصد: <?php echo esc_html($latestOrder->get_shipping_city() ?: $latestOrder->get_billing_city() ?: $displayCity); ?>
+                        <?php esc_html_e('مقصد:', 'erfansanat'); ?> <?php echo esc_html($latestOrder->get_shipping_city() ?: $latestOrder->get_billing_city() ?: $displayCity); ?>
                     </h2>
                 <?php else : ?>
                     <h2 class="mt-1.5 text-base font-black text-slate-950 sm:text-lg">
-                        چهار مرحله کنترل کیفیت و ارسال از کارخانه عرفان صنعت
+                        <?php esc_html_e('چهار مرحله کنترل کیفیت و ارسال از کارخانه عرفان صنعت', 'erfansanat'); ?>
+
                     </h2>
                 <?php endif; ?>
             </div>
@@ -242,7 +243,8 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
 
         <?php if ($activeStep === -1) : ?>
             <div class="mt-6 rounded-2xl border border-rose-200 bg-rose-50/70 p-4 text-xs font-bold text-rose-800">
-                وضعیت فعلی سفارش: <?php echo esc_html($statusLabels[$latestOrderStatus] ?? $latestOrderStatus); ?> — فرآیند تولید و ارسال برای این سفارش متوقف شده است.
+                <?php esc_html_e('وضعیت فعلی سفارش:', 'erfansanat'); ?> <?php echo esc_html($statusLabels[$latestOrderStatus] ?? $latestOrderStatus); ?> <?php esc_html_e('— فرآیند تولید و ارسال برای این سفارش متوقف شده است.', 'erfansanat'); ?>
+
             </div>
         <?php else : ?>
         <div class="mt-8 grid gap-5 sm:grid-cols-4 sm:gap-6">
@@ -303,8 +305,8 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
         <div class="flex flex-col justify-between rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-2xs">
             <div>
                 <div class="mb-6 flex items-center justify-between border-b border-slate-100 pb-4">
-                    <h3 class="text-base font-black text-slate-950">آخرین سفارش‌های خرید آنلاین</h3>
-                    <a href="<?php echo esc_url($ordersUrl); ?>" class="text-xs font-extrabold text-emerald-700 transition-colors hover:text-emerald-900">مشاهده همه ←</a>
+                    <h3 class="text-base font-black text-slate-950"><?php esc_html_e('آخرین سفارش‌های خرید آنلاین', 'erfansanat'); ?></h3>
+                    <a href="<?php echo esc_url($ordersUrl); ?>" class="text-xs font-extrabold text-emerald-700 transition-colors hover:text-emerald-900"><?php esc_html_e('مشاهده همه ←', 'erfansanat'); ?></a>
                 </div>
                 <div data-account-overview-orders="true" class="divide-y divide-slate-100">
                     <?php if (!empty($recentOrders)) : ?>
@@ -324,16 +326,16 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
                                     </span>
                                 </div>
                                 <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-                                    <span><?php echo esc_html($dateStr); ?> · <?php echo esc_html($faNum($itemCount)); ?> قلم کالا</span>
+                                    <span><?php echo esc_html($dateStr); ?> · <?php echo esc_html($faNum($itemCount)); ?> <?php esc_html_e('قلم کالا', 'erfansanat'); ?></span>
                                     <span class="font-bold text-emerald-700"><?php echo esc_html($stLabel); ?></span>
                                 </div>
                             </div>
                         <?php endforeach; ?>
                     <?php else : ?>
                         <div class="py-8 text-center">
-                            <p class="text-xs font-bold text-slate-500">هنوز سفارشی در حساب شما ثبت نشده است.</p>
+                            <p class="text-xs font-bold text-slate-500"><?php esc_html_e('هنوز سفارشی در حساب شما ثبت نشده است.', 'erfansanat'); ?></p>
                             <a href="<?php echo esc_url(function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/')); ?>" class="mt-4 inline-flex items-center gap-2 rounded-2xl bg-emerald-50 px-4 py-2.5 text-xs font-extrabold text-emerald-800 hover:bg-emerald-100">
-                                <span>مشاهده فروشگاه تجهیزات نوری</span>
+                                <span><?php esc_html_e('مشاهده فروشگاه تجهیزات نوری', 'erfansanat'); ?></span>
                             </a>
                         </div>
                     <?php endif; ?>
@@ -345,31 +347,31 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
         <div class="flex flex-col justify-between rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-2xs">
             <div>
                 <div class="mb-6 flex items-center justify-between border-b border-slate-100 pb-4">
-                    <h3 class="text-base font-black text-slate-950">استعلام‌های قیمت و پشتیبانی (RFQ)</h3>
-                    <button type="button" data-account-jump-tab="inquiries" class="text-xs font-extrabold text-emerald-700 transition-colors hover:text-emerald-900 cursor-pointer">مشاهده بخش استعلام ←</button>
+                    <h3 class="text-base font-black text-slate-950"><?php esc_html_e('استعلام‌های قیمت و پشتیبانی (RFQ)', 'erfansanat'); ?></h3>
+                    <button type="button" data-account-jump-tab="inquiries" class="text-xs font-extrabold text-emerald-700 transition-colors hover:text-emerald-900 cursor-pointer"><?php esc_html_e('مشاهده بخش استعلام ←', 'erfansanat'); ?></button>
                 </div>
                 <div data-account-overview-inquiries="true" class="divide-y divide-slate-100">
                     <div class="py-5 first:pt-0">
                         <div class="flex items-center justify-between gap-3">
-                            <span class="text-sm font-black text-slate-900">استعلام پروژه و پیش‌فاکتور رسمی</span>
-                            <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700">پاسخگویی زیر ۳۰ دقیقه</span>
+                            <span class="text-sm font-black text-slate-900"><?php esc_html_e('استعلام پروژه و پیش‌فاکتور رسمی', 'erfansanat'); ?></span>
+                            <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700"><?php esc_html_e('پاسخگویی زیر ۳۰ دقیقه', 'erfansanat'); ?></span>
                         </div>
                         <p class="mt-2 text-xs leading-relaxed text-slate-500">
                             <?php echo esc_html(function_exists('es_opt') ? (es_opt('myaccount_support_desc', '') ?: 'ویژه پروژه‌های شهرداری‌ها، بلوارها، المان‌های نوری شهری، درختان نوری و صدور پیش‌فاکتور سامانه ستاد.') : 'ویژه پروژه‌های شهرداری‌ها، بلوارها، المان‌های نوری شهری، درختان نوری و صدور پیش‌فاکتور سامانه ستاد.'); ?>
                         </p>
                         <div class="mt-4 flex flex-wrap gap-2.5">
                             <a href="<?php echo esc_url($inquiryUrl); ?>" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-extrabold text-white hover:bg-emerald-800">
-                                <span>ثبت درخواست استعلام جدید</span>
+                                <span><?php esc_html_e('ثبت درخواست استعلام جدید', 'erfansanat'); ?></span>
                             </a>
                             <a href="tel:<?php echo esc_attr($supportClean); ?>" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-extrabold text-slate-700 hover:border-emerald-300 hover:text-emerald-800">
-                                <span>تماس: <?php echo esc_html($supportPhone); ?></span>
+                                <span><?php esc_html_e('تماس:', 'erfansanat'); ?> <?php echo esc_html($supportPhone); ?></span>
                             </a>
                         </div>
                     </div>
                     <div class="pt-5">
                         <div class="flex items-center justify-between gap-3">
-                            <span class="text-xs font-extrabold text-slate-800">اسناد فنی و کاتالوگ‌ها (<?php echo esc_html($faNum($downloadCount)); ?> فایل)</span>
-                            <a href="<?php echo esc_url((function_exists('es_opt') ? es_opt('myaccount_catalog_url', '') : '') ?: $downloadsUrl); ?>" class="text-xs font-extrabold text-emerald-700 hover:underline">بخش دانلودها ←</a>
+                            <span class="text-xs font-extrabold text-slate-800"><?php esc_html_e('اسناد فنی و کاتالوگ‌ها (', 'erfansanat'); ?><?php echo esc_html($faNum($downloadCount)); ?> <?php esc_html_e('فایل)', 'erfansanat'); ?></span>
+                            <a href="<?php echo esc_url((function_exists('es_opt') ? es_opt('myaccount_catalog_url', '') : '') ?: $downloadsUrl); ?>" class="text-xs font-extrabold text-emerald-700 hover:underline"><?php esc_html_e('بخش دانلودها ←', 'erfansanat'); ?></a>
                         </div>
                     </div>
                 </div>
@@ -384,12 +386,12 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
 <div data-account-panel="inquiries" class="space-y-6 <?php echo $activeTab === 'inquiries' ? 'block' : 'hidden'; ?>">
     <div class="flex flex-col justify-between gap-4 rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 sm:flex-row sm:items-center shadow-2xs">
         <div>
-            <h2 class="text-lg font-black text-slate-950">استعلام‌های قیمت و پیش‌فاکتورهای سازمانی (RFQ)</h2>
-            <p class="mt-1.5 text-xs text-slate-500">ویژه المان‌های نوری شهری، درختان نوری، خورشیدنما و پروژه‌های شهرداری‌ها و سامانه ستاد</p>
+            <h2 class="text-lg font-black text-slate-950"><?php esc_html_e('استعلام‌های قیمت و پیش‌فاکتورهای سازمانی (RFQ)', 'erfansanat'); ?></h2>
+            <p class="mt-1.5 text-xs text-slate-500"><?php esc_html_e('ویژه المان‌های نوری شهری، درختان نوری، خورشیدنما و پروژه‌های شهرداری‌ها و سامانه ستاد', 'erfansanat'); ?></p>
         </div>
         <a href="<?php echo esc_url($inquiryUrl); ?>" class="inline-flex items-center justify-center gap-2 self-start rounded-2xl bg-emerald-700 px-5 py-3 text-xs font-extrabold text-white transition-colors hover:bg-emerald-800 sm:self-auto whitespace-nowrap">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
-            <span>ثبت استعلام جدید</span>
+            <span><?php esc_html_e('ثبت استعلام جدید', 'erfansanat'); ?></span>
         </a>
     </div>
 
@@ -418,15 +420,15 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
 
         <?php if (!empty($userInquiries)) : ?>
             <div class="flex flex-wrap items-center justify-between gap-3">
-                <div class="flex flex-wrap items-center gap-2" role="group" aria-label="فیلتر وضعیت استعلام‌ها">
+                <div class="flex flex-wrap items-center gap-2" role="group" aria-label="<?php esc_attr_e('فیلتر وضعیت استعلام‌ها', 'erfansanat'); ?>">
                     <button type="button" data-inq-filter="all" class="rounded-full bg-emerald-700 px-3.5 py-1.5 text-xs font-extrabold text-white cursor-pointer transition-colors">
-                        همه (<?php echo esc_html($faNum($inquiryTotalCount)); ?>)
+                        <?php esc_html_e('همه (', 'erfansanat'); ?><?php echo esc_html($faNum($inquiryTotalCount)); ?>)
                     </button>
                     <button type="button" data-inq-filter="pending" class="rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-extrabold text-slate-600 hover:border-emerald-300 cursor-pointer transition-colors">
-                        در حال بررسی (<?php echo esc_html($faNum(max(0, $inquiryTotalCount - $inquiryRespondedCount))); ?>)
+                        <?php esc_html_e('در حال بررسی (', 'erfansanat'); ?><?php echo esc_html($faNum(max(0, $inquiryTotalCount - $inquiryRespondedCount))); ?>)
                     </button>
                     <button type="button" data-inq-filter="responded" class="rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-extrabold text-slate-600 hover:border-emerald-300 cursor-pointer transition-colors">
-                        پاسخ‌داده‌شده (<?php echo esc_html($faNum($inquiryRespondedCount)); ?>)
+                        <?php esc_html_e('پاسخ‌داده‌شده (', 'erfansanat'); ?><?php echo esc_html($faNum($inquiryRespondedCount)); ?>)
                     </button>
                 </div>
             </div>
@@ -475,26 +477,26 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
                                         <span class="rounded-lg bg-emerald-50 px-2.5 py-1 text-emerald-800"><?php echo esc_html($inqType); ?></span>
                                     <?php endif; ?>
                                     <?php if ($inqCity !== '') : ?>
-                                        <span class="rounded-lg bg-slate-100 px-2.5 py-1">شهر: <?php echo esc_html($inqCity); ?></span>
+                                        <span class="rounded-lg bg-slate-100 px-2.5 py-1"><?php esc_html_e('شهر:', 'erfansanat'); ?> <?php echo esc_html($inqCity); ?></span>
                                     <?php endif; ?>
                                     <?php if ($inqOrg !== '') : ?>
                                         <span class="rounded-lg bg-slate-100 px-2.5 py-1"><?php echo esc_html($inqOrg); ?></span>
                                     <?php endif; ?>
                                     <?php if ($inqQty !== '') : ?>
-                                        <span class="rounded-lg bg-slate-100 px-2.5 py-1">تعداد/متراژ: <?php echo esc_html($inqQty); ?></span>
+                                        <span class="rounded-lg bg-slate-100 px-2.5 py-1"><?php esc_html_e('تعداد/متراژ:', 'erfansanat'); ?> <?php echo esc_html($inqQty); ?></span>
                                     <?php endif; ?>
                                 </div>
                             </div>
                             <?php if ($inqPageUrl !== '') : ?>
                                 <a href="<?php echo esc_url($inqPageUrl); ?>" class="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-[11.5px] font-extrabold text-emerald-800 transition-colors hover:border-emerald-300 hover:bg-emerald-50">
-                                    <span>مشاهده صفحه محصول ↗</span>
+                                    <span><?php esc_html_e('مشاهده صفحه محصول ↗', 'erfansanat'); ?></span>
                                 </a>
                             <?php endif; ?>
                         </div>
 
                         <?php if ($inqUserMsg !== '') : ?>
                             <div class="mt-3 rounded-xl bg-slate-50/80 px-4 py-3 text-xs leading-6 text-slate-600">
-                                <span class="font-extrabold text-slate-700">توضیحات ثبت‌شده شما:</span>
+                                <span class="font-extrabold text-slate-700"><?php esc_html_e('توضیحات ثبت‌شده شما:', 'erfansanat'); ?></span>
                                 <?php echo nl2br(esc_html($inqUserMsg)); ?>
                             </div>
                         <?php endif; ?>
@@ -503,10 +505,11 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
                         <div class="mt-4 rounded-2xl border <?php echo $inqAdminNote !== '' ? 'border-emerald-200 bg-emerald-50/50' : 'border-slate-200/80 bg-slate-50/60'; ?> p-4">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <span class="text-xs font-black <?php echo $inqAdminNote !== '' ? 'text-emerald-900' : 'text-slate-700'; ?>">
-                                    نتیجه و توضیحات واحد مهندسی فروش
+                                    <?php esc_html_e('نتیجه و توضیحات واحد مهندسی فروش', 'erfansanat'); ?>
+
                                 </span>
                                 <?php if ($inqRespAt !== '') : ?>
-                                    <span class="text-[11px] font-bold text-slate-500 tabular-nums">به‌روزرسانی: <?php echo esc_html($faNum($inqRespAt)); ?></span>
+                                    <span class="text-[11px] font-bold text-slate-500 tabular-nums"><?php esc_html_e('به‌روزرسانی:', 'erfansanat'); ?> <?php echo esc_html($faNum($inqRespAt)); ?></span>
                                 <?php endif; ?>
                             </div>
                             <p class="mt-1.5 text-xs leading-6 <?php echo $inqAdminNote !== '' ? 'font-semibold text-slate-800 whitespace-pre-wrap' : 'text-slate-500'; ?>">
@@ -525,15 +528,16 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
         <?php else : ?>
             <div class="rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 p-6 text-center space-y-3">
                 <p class="text-xs font-bold text-slate-600 leading-6">
-                    هنوز درخواست استعلام قیمتی با حساب کاربری شما ثبت نشده است. برای دریافت پیش‌فاکتور رسمی قابل ارائه در سامانه تدارکات الکترونیکی دولت (ستاد) یا استعلام قیمت پروژه‌ها، از صفحه محصول یا فرم استعلام اقدام کنید.
+                    <?php esc_html_e('هنوز درخواست استعلام قیمتی با حساب کاربری شما ثبت نشده است. برای دریافت پیش‌فاکتور رسمی قابل ارائه در سامانه تدارکات الکترونیکی دولت (ستاد) یا استعلام قیمت پروژه‌ها، از صفحه محصول یا فرم استعلام اقدام کنید.', 'erfansanat'); ?>
+
                 </p>
                 <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
                     <a href="<?php echo esc_url($inquiryUrl); ?>" class="inline-flex items-center gap-2 rounded-2xl bg-emerald-700 px-5 py-3 text-xs font-extrabold text-white hover:bg-emerald-800">
-                        <span>ورود به فرم ثبت استعلام قیمت</span>
+                        <span><?php esc_html_e('ورود به فرم ثبت استعلام قیمت', 'erfansanat'); ?></span>
                     </a>
                     <?php if ($supportClean !== '') : ?>
                         <a href="tel:<?php echo esc_attr($supportClean); ?>" class="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3 text-xs font-extrabold text-slate-700 hover:border-emerald-300 hover:text-emerald-800">
-                            <span>تماس با واحد فروش: <?php echo esc_html($supportPhone); ?></span>
+                            <span><?php esc_html_e('تماس با واحد فروش:', 'erfansanat'); ?> <?php echo esc_html($supportPhone); ?></span>
                         </a>
                     <?php endif; ?>
                 </div>
@@ -546,17 +550,17 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
 <div data-account-panel="warranty" class="space-y-6 <?php echo $activeTab === 'warranty' ? 'block' : 'hidden'; ?>">
     <div class="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 lg:p-9 shadow-2xs">
         <div class="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
-            <h3 class="text-base font-black text-slate-950">ضوابط گارانتی ۲۴ ماهه و کدهای GS1</h3>
-            <a href="<?php echo esc_url($warrantyUrl); ?>" class="text-xs font-extrabold text-emerald-700 hover:underline">مشاهده شرایط کامل گارانتی ←</a>
+            <h3 class="text-base font-black text-slate-950"><?php esc_html_e('ضوابط گارانتی ۲۴ ماهه و کدهای GS1', 'erfansanat'); ?></h3>
+            <a href="<?php echo esc_url($warrantyUrl); ?>" class="text-xs font-extrabold text-emerald-700 hover:underline"><?php esc_html_e('مشاهده شرایط کامل گارانتی ←', 'erfansanat'); ?></a>
         </div>
         <div class="grid gap-4 sm:grid-cols-2">
             <div class="rounded-2xl border border-slate-200/70 bg-[#f8faf9] p-5">
-                <div class="text-xs font-black text-emerald-800">تعویض بی‌قید و شرط ۲۴ ماهه</div>
-                <p class="mt-2 text-xs leading-6 text-slate-600">کلیه تجهیزات نوری دارای کد رهگیری GS1 و شماره سریال کارخانه مشمول ۲۴ ماه ضمانت تعویض قطعه هستند.</p>
+                <div class="text-xs font-black text-emerald-800"><?php esc_html_e('تعویض بی‌قید و شرط ۲۴ ماهه', 'erfansanat'); ?></div>
+                <p class="mt-2 text-xs leading-6 text-slate-600"><?php esc_html_e('کلیه تجهیزات نوری دارای کد رهگیری GS1 و شماره سریال کارخانه مشمول ۲۴ ماه ضمانت تعویض قطعه هستند.', 'erfansanat'); ?></p>
             </div>
             <div class="rounded-2xl border border-slate-200/70 bg-[#f8faf9] p-5">
-                <div class="text-xs font-black text-emerald-800">۶۰ ماه خدمات پس از فروش</div>
-                <p class="mt-2 text-xs leading-6 text-slate-600">پشتیبانی فنی، تامین قطعات یدکی، درایورها و به‌روزرسانی نرم‌افزاری باکس‌های کنترل مرکزی تا ۵ سال.</p>
+                <div class="text-xs font-black text-emerald-800"><?php esc_html_e('۶۰ ماه خدمات پس از فروش', 'erfansanat'); ?></div>
+                <p class="mt-2 text-xs leading-6 text-slate-600"><?php esc_html_e('پشتیبانی فنی، تامین قطعات یدکی، درایورها و به‌روزرسانی نرم‌افزاری باکس‌های کنترل مرکزی تا ۵ سال.', 'erfansanat'); ?></p>
             </div>
         </div>
     </div>

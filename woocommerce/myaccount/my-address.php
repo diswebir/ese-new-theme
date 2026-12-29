@@ -51,7 +51,7 @@ if (!$shipToBillingOnly && $shippingEnabled) {
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4.5 w-4.5"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
             </span>
             <div>
-                <h2 class="text-base font-black text-slate-900 sm:text-lg">نشانی‌ها و اطلاعات ارسال بار</h2>
+                <h2 class="text-base font-black text-slate-900 sm:text-lg"><?php esc_html_e('نشانی‌ها و اطلاعات ارسال بار', 'erfansanat'); ?></h2>
                 <p class="text-xs text-slate-500">
                     <?php echo apply_filters('woocommerce_my_account_my_address_description', esc_html__('نشانی‌های ثبت‌شده پیش‌فرض برای صدور فاکتور رسمی و ارسال قطعات به کارگاه‌های شهری', 'woocommerce')); ?>
                 </p>

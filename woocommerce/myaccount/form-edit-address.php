@@ -25,12 +25,12 @@ do_action('woocommerce_before_edit_account_address_form');
 
         <div class="flex items-center justify-between border-b border-slate-100 pb-4">
             <div class="flex items-center gap-3">
-                <a href="<?php echo esc_url(es_wc_account_url('edit-address')); ?>" class="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 text-slate-500 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 transition-colors" title="بازگشت به نشانی‌ها">
+                <a href="<?php echo esc_url(es_wc_account_url('edit-address')); ?>" class="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 text-slate-500 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 transition-colors" title="<?php esc_attr_e('بازگشت به نشانی‌ها', 'erfansanat'); ?>">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 rotate-180"><polyline points="9 18 15 12 9 6"></polyline></svg>
                 </a>
                 <div>
                     <h2 class="text-base font-black text-slate-900 sm:text-lg"><?php echo esc_html($page_title); ?></h2>
-                    <p class="text-xs text-slate-500">اطلاعات این نشانی برای صدور فاکتور و ترخیص بار استفاده می‌گردد</p>
+                    <p class="text-xs text-slate-500"><?php esc_html_e('اطلاعات این نشانی برای صدور فاکتور و ترخیص بار استفاده می‌گردد', 'erfansanat'); ?></p>
                 </div>
             </div>
         </div>
@@ -56,7 +56,8 @@ do_action('woocommerce_before_edit_account_address_form');
                         <span><?php esc_html_e('Save address', 'woocommerce'); ?></span>
                     </button>
                     <a href="<?php echo esc_url(es_wc_account_url('edit-address')); ?>" class="rounded-2xl border border-slate-200 bg-white px-5 py-3 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors">
-                        انصراف
+                        <?php esc_html_e('انصراف', 'erfansanat'); ?>
+
                     </a>
                     <?php wp_nonce_field('woocommerce-edit_address', 'woocommerce-edit-address-nonce'); ?>
                     <input type="hidden" name="action" value="edit_address" />

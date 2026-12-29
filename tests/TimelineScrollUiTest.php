@@ -53,6 +53,13 @@ if (!function_exists('esc_url')) {
 if (!function_exists('wp_kses_post')) {
     function wp_kses_post($text) { return (string) $text; }
 }
+// i18n shims: the template's UI strings go through the erfansanat text domain (FE-17).
+if (!function_exists('esc_html_e')) {
+    function esc_html_e($text, $domain = 'default') { echo esc_html($text); }
+}
+if (!function_exists('esc_attr_e')) {
+    function esc_attr_e($text, $domain = 'default') { echo esc_attr($text); }
+}
 ob_start();
 include $templateFile;
 $rendered = (string) ob_get_clean();

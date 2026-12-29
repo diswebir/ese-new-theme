@@ -40,13 +40,13 @@ $hasToolbarBlock = (bool) preg_match(
 assertFat($hasToolbarBlock, 'FAT-ARC-01', 'Archive toolbar controls wrapper uses w-full, flex-nowrap, and sm:w-auto');
 
 $hasCompactSortLabel = (bool) preg_match(
-    '/<div class="[^"]*\bmin-w-0\b[^"]*\bflex-1\b[^"]*\bsm:flex-initial\b[^"]*">.*?<label for="product-sort-select" class="[^"]*\bsr-only\b[^"]*\bsm:not-sr-only\b[^"]*">مرتب‌سازی:<\/label>/s',
+    '/<div class="[^"]*\bmin-w-0\b[^"]*\bflex-1\b[^"]*\bsm:flex-initial\b[^"]*">.*?<label for="product-sort-select" class="[^"]*\bsr-only\b[^"]*\bsm:not-sr-only\b[^"]*"><\?php esc_html_e\(\'مرتب‌سازی:\', \'erfansanat\'\); \?><\/label>/s', // FE-17: label text now goes through esc_html_e()
     $archiveRaw
 );
 assertFat($hasCompactSortLabel, 'FAT-ARC-02', 'Sort pill shrinks cleanly on mobile with accessible sr-only sm:not-sr-only label');
 
 $hasCompactFilterBtn = (bool) preg_match(
-    '/data-archive-drawer-open="true"[^>]*class="[^"]*\bshrink-0\b[^"]*\bwhitespace-nowrap\b[^"]*">.*?<span class="sm:hidden">فیلترها<\/span>\s*<span class="hidden sm:inline">فیلتر و دسته‌بندی<\/span>/s',
+    '/data-archive-drawer-open="true"[^>]*class="[^"]*\bshrink-0\b[^"]*\bwhitespace-nowrap\b[^"]*">.*?<span class="sm:hidden"><\?php esc_html_e\(\'فیلترها\', \'erfansanat\'\); \?><\/span>\s*<span class="hidden sm:inline"><\?php esc_html_e\(\'فیلتر و دسته‌بندی\', \'erfansanat\'\); \?><\/span>/s', // FE-17: translatable labels
     $archiveRaw
 );
 assertFat($hasCompactFilterBtn, 'FAT-ARC-03', 'Mobile filter trigger uses compact "فیلترها" on <sm and "فیلتر و دسته‌بندی" on sm+');

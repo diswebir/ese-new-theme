@@ -30,8 +30,8 @@ do_action('woocommerce_before_account_downloads', $has_downloads);
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4.5 w-4.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
             </span>
             <div>
-                <h2 class="text-base font-black text-slate-900 sm:text-lg">اسناد مهندسی و کاتالوگ‌های دانلودی</h2>
-                <p class="text-xs text-slate-500">فایل‌های شبیه‌سازی نور (IES)، نقشه‌های نصب و کاتالوگ‌های اختصاصی محصولات</p>
+                <h2 class="text-base font-black text-slate-900 sm:text-lg"><?php esc_html_e('اسناد مهندسی و کاتالوگ‌های دانلودی', 'erfansanat'); ?></h2>
+                <p class="text-xs text-slate-500"><?php esc_html_e('فایل‌های شبیه‌سازی نور (IES)، نقشه‌های نصب و کاتالوگ‌های اختصاصی محصولات', 'erfansanat'); ?></p>
             </div>
         </div>
     </div>
@@ -74,15 +74,15 @@ do_action('woocommerce_before_account_downloads', $has_downloads);
                                 <?php echo esc_html($fileName); ?>
                             </h3>
                             <p class="text-xs text-slate-500 truncate mt-0.5">
-                                مربوط به محصول: <?php echo esc_html($productName); ?>
+                                <?php esc_html_e('مربوط به محصول:', 'erfansanat'); ?> <?php echo esc_html($productName); ?>
                             </p>
                             <div class="mt-2 flex flex-wrap gap-2 text-[11px] text-slate-500 font-medium">
-                                <span>دانلودهای باقیمانده: <?php echo is_numeric($downloadsRemaining) ? esc_html((string)$downloadsRemaining) : 'نامحدود'; ?></span>
+                                <span><?php esc_html_e('دانلودهای باقیمانده:', 'erfansanat'); ?> <?php echo is_numeric($downloadsRemaining) ? esc_html((string)$downloadsRemaining) : 'نامحدود'; ?></span>
                                 <?php
                                 $expiresTs = !empty($accessExpires) ? strtotime((string) $accessExpires) : false;
                                 if ($expiresTs !== false) :
                                 ?>
-                                    <span>· انقضا: <?php echo esc_html(date_i18n(get_option('date_format'), $expiresTs)); ?></span>
+                                    <span><?php esc_html_e('· انقضا:', 'erfansanat'); ?> <?php echo esc_html(date_i18n(get_option('date_format'), $expiresTs)); ?></span>
                                 <?php endif; ?>
                             </div>
                         </div>
@@ -91,7 +91,7 @@ do_action('woocommerce_before_account_downloads', $has_downloads);
                     <div>
                         <a href="<?php echo esc_url($downloadUrl); ?>" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-xs font-black text-white transition-colors hover:bg-teal-700 shadow-sm">
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                            <span>دریافت مستقیم فایل</span>
+                            <span><?php esc_html_e('دریافت مستقیم فایل', 'erfansanat'); ?></span>
                         </a>
                     </div>
                 </div>
@@ -104,11 +104,11 @@ do_action('woocommerce_before_account_downloads', $has_downloads);
             <span class="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-white text-slate-400 border border-slate-200">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
             </span>
-            <p class="text-xs font-bold text-slate-700">در حال حاضر سند یا فایلی برای دانلود در حساب شما فعال نیست.</p>
-            <p class="text-[11px] text-slate-500 mt-1">با خرید تجهیزات نوری دارای اسناد دیجیتال یا دانلود کاتالوگ‌های عمومی، فایل‌ها در این بخش درج می‌گردند.</p>
+            <p class="text-xs font-bold text-slate-700"><?php esc_html_e('در حال حاضر سند یا فایلی برای دانلود در حساب شما فعال نیست.', 'erfansanat'); ?></p>
+            <p class="text-[11px] text-slate-500 mt-1"><?php esc_html_e('با خرید تجهیزات نوری دارای اسناد دیجیتال یا دانلود کاتالوگ‌های عمومی، فایل‌ها در این بخش درج می‌گردند.', 'erfansanat'); ?></p>
             <div class="mt-5">
                 <a href="<?php echo esc_url(function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/')); ?>" class="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-5 py-2.5 text-xs font-black text-white transition-colors hover:bg-teal-800 shadow-sm">
-                    <span>مشاهده محصولات و دانلود کاتالوگ</span>
+                    <span><?php esc_html_e('مشاهده محصولات و دانلود کاتالوگ', 'erfansanat'); ?></span>
                 </a>
             </div>
         </div>

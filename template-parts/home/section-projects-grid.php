@@ -257,7 +257,7 @@ if ($initSliderActive) {
 }
 ?>
 <section
-    aria-label="گالری نمونه‌کارها و پروژه‌های اجراشده عرفان صنعت"
+    aria-label="<?php esc_attr_e('گالری نمونه‌کارها و پروژه‌های اجراشده عرفان صنعت', 'erfansanat'); ?>"
     class="<?php echo esc_attr($sectionClasses); ?>"
     data-urban-slider-root="true"
     data-urban-slider-style="<?php echo esc_attr($sliderStyle); ?>"
@@ -281,7 +281,7 @@ if ($initSliderActive) {
         </div>
         <div class="flex w-full flex-col items-stretch gap-2.5 max-w-full sm:w-auto sm:flex-row sm:flex-nowrap sm:items-center lg:shrink-0">
             <?php if ($showAllTab || !empty($renderedTabs)) : ?>
-            <div role="tablist" aria-label="دسته‌بندی نمونه‌کارها" class="inline-flex min-w-0 flex-nowrap items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar scroll-px-1.5 rounded-2xl border border-slate-200/85 bg-[#f6f8f7] p-1 sm:p-1.5 w-full sm:w-auto max-w-full after:content-[''] after:block after:w-0 after:shrink-0 sm:after:hidden">
+            <div role="tablist" aria-label="<?php esc_attr_e('دسته‌بندی نمونه‌کارها', 'erfansanat'); ?>" class="inline-flex min-w-0 flex-nowrap items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar scroll-px-1.5 rounded-2xl border border-slate-200/85 bg-[#f6f8f7] p-1 sm:p-1.5 w-full sm:w-auto max-w-full after:content-[''] after:block after:w-0 after:shrink-0 sm:after:hidden">
                 <?php if ($showAllTab) : ?>
                 <button type="button" role="tab" aria-selected="<?php echo $activeTabKey === 'all' ? 'true' : 'false'; ?>" data-home2-port-tab="all" class="inline-flex shrink-0 items-center gap-1 sm:gap-1.5 rounded-xl px-2.5 sm:px-3 lg:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-extrabold transition-colors duration-150 cursor-pointer whitespace-nowrap <?php echo $activeTabKey === 'all' ? 'bg-emerald-700 text-white shadow-xs' : 'text-slate-600 hover:bg-white/80 hover:text-slate-900'; ?>">
                     <span><?php echo esc_html($allTabLabel); ?></span>
@@ -300,17 +300,17 @@ if ($initSliderActive) {
             <?php endif; ?>
 
             <div class="es-urban-matrix-ctrl self-center sm:self-auto<?php echo ($initSliderActive && $sliderStyle === 'matrix_2row') ? '' : ' hidden'; ?>" data-urban-matrix-ctrl="true">
-                <span class="es-urban-counter tabular-nums" data-urban-counter="matrix"><?php echo esc_html($toFaDigits($initVisibleCount)); ?> پروژه</span>
+                <span class="es-urban-counter tabular-nums" data-urban-counter="matrix"><?php echo esc_html($toFaDigits($initVisibleCount)); ?> <?php esc_html_e('پروژه', 'erfansanat'); ?></span>
                 <?php if ($sliderAutoplay) : ?>
-                <button type="button" class="es-urban-nav-btn es-urban-nav-btn--sq" data-urban-autoplay-toggle="true" aria-label="توقف یا پخش خودکار اسلایدر" aria-pressed="false" title="توقف / پخش خودکار">
+                <button type="button" class="es-urban-nav-btn es-urban-nav-btn--sq" data-urban-autoplay-toggle="true" aria-label="<?php esc_attr_e('توقف یا پخش خودکار اسلایدر', 'erfansanat'); ?>" aria-pressed="false" title="<?php esc_attr_e('توقف / پخش خودکار', 'erfansanat'); ?>">
                     <svg class="es-urban-ico-pause" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
                     <svg class="es-urban-ico-play" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
                 </button>
                 <?php endif; ?>
-                <button type="button" class="es-urban-nav-btn es-urban-nav-btn--sq" data-urban-prev="true" aria-label="پروژه‌های قبلی">
+                <button type="button" class="es-urban-nav-btn es-urban-nav-btn--sq" data-urban-prev="true" aria-label="<?php esc_attr_e('پروژه‌های قبلی', 'erfansanat'); ?>">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
                 </button>
-                <button type="button" class="es-urban-nav-btn es-urban-nav-btn--sq" data-urban-next="true" aria-label="پروژه‌های بعدی">
+                <button type="button" class="es-urban-nav-btn es-urban-nav-btn--sq" data-urban-next="true" aria-label="<?php esc_attr_e('پروژه‌های بعدی', 'erfansanat'); ?>">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
                 </button>
             </div>
@@ -385,20 +385,20 @@ if ($initSliderActive) {
     <!-- Model 6: Floating Glass Control Dock (shown automatically when visible projects > 5 & style=glass_dock) -->
     <div class="es-urban-dock-wrap<?php echo ($initSliderActive && $sliderStyle === 'glass_dock') ? '' : ' hidden'; ?>" data-urban-dock="true">
         <div class="es-urban-glass-dock">
-            <button type="button" class="es-urban-nav-btn" data-urban-prev="true" aria-label="پروژه‌های قبلی">
+            <button type="button" class="es-urban-nav-btn" data-urban-prev="true" aria-label="<?php esc_attr_e('پروژه‌های قبلی', 'erfansanat'); ?>">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
             </button>
-            <span class="es-urban-counter tabular-nums" data-urban-counter="dock">۱–۵ از <?php echo esc_html($toFaDigits($initVisibleCount)); ?></span>
+            <span class="es-urban-counter tabular-nums" data-urban-counter="dock"><?php esc_html_e('۱–۵ از', 'erfansanat'); ?> <?php echo esc_html($toFaDigits($initVisibleCount)); ?></span>
             <div class="es-urban-dock-track" aria-hidden="true">
                 <div class="es-urban-dock-fill" data-urban-progress="true"></div>
             </div>
             <?php if ($sliderAutoplay) : ?>
-            <button type="button" class="es-urban-nav-btn" data-urban-autoplay-toggle="true" aria-label="توقف یا پخش خودکار اسلایدر" aria-pressed="false" title="توقف / پخش خودکار">
+            <button type="button" class="es-urban-nav-btn" data-urban-autoplay-toggle="true" aria-label="<?php esc_attr_e('توقف یا پخش خودکار اسلایدر', 'erfansanat'); ?>" aria-pressed="false" title="<?php esc_attr_e('توقف / پخش خودکار', 'erfansanat'); ?>">
                 <svg class="es-urban-ico-pause" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
                 <svg class="es-urban-ico-play" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
             </button>
             <?php endif; ?>
-            <button type="button" class="es-urban-nav-btn" data-urban-next="true" aria-label="پروژه‌های بعدی">
+            <button type="button" class="es-urban-nav-btn" data-urban-next="true" aria-label="<?php esc_attr_e('پروژه‌های بعدی', 'erfansanat'); ?>">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
             </button>
         </div>

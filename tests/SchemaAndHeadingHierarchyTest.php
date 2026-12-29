@@ -130,7 +130,8 @@ sh_assert(
     'archive-product.php renders a fallback <h1> inside #archive when shop_hero_enabled is off'
 );
 
-$faqTitlePos  = strpos($archiveProdSrc, 'سوالات متداول درباره <?php echo esc_html($pageTitle); ?>');
+// FE-17: the heading's text now goes through esc_html_e().
+$faqTitlePos  = strpos($archiveProdSrc, "<?php esc_html_e('سوالات متداول درباره', 'erfansanat'); ?> <?php echo esc_html(\$pageTitle); ?>");
 $faqSnippet   = $faqTitlePos !== false ? substr($archiveProdSrc, max(0, $faqTitlePos - 140), 220) : '';
 sh_assert(
     $faqSnippet !== '' && str_contains($faqSnippet, '<h2') && !str_contains($faqSnippet, '<h3'),

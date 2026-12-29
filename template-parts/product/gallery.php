@@ -142,7 +142,7 @@ if (!empty($rawFeatures)) {
                                 aria-label="<?php echo esc_attr(sprintf(__('تصویر %s', 'erfansanat'), $dotNumFa)); ?>"
                             ><span aria-hidden="true"></span></button>
                         <?php endforeach; ?>
-                        <span id="ese-prod-slider-counter" class="es-prod-gallery-counter" dir="rtl">۱ / <?php echo esc_html($prodImgCountFa); ?></span>
+                        <span id="ese-prod-slider-counter" class="es-prod-gallery-counter" dir="rtl"><?php esc_html_e('۱ /', 'erfansanat'); ?> <?php echo esc_html($prodImgCountFa); ?></span>
                     </div>
                 </div>
             <?php endif; ?>
@@ -235,16 +235,16 @@ if (!empty($rawFeatures)) {
 </div>
 
 <!-- Product Lightbox Modal -->
-<div id="ese-prod-lightbox" class="fixed inset-0 z-[100] hidden items-center justify-center" role="dialog" aria-modal="true" aria-label="نمایش تصویر محصول" data-gallery-images="<?php echo esc_attr(wp_json_encode(array_values($allProductImgs))); ?>">
+<div id="ese-prod-lightbox" class="fixed inset-0 z-[100] hidden items-center justify-center" role="dialog" aria-modal="true" aria-label="<?php esc_attr_e('نمایش تصویر محصول', 'erfansanat'); ?>" data-gallery-images="<?php echo esc_attr(wp_json_encode(array_values($allProductImgs))); ?>">
     <div class="absolute inset-0 bg-slate-950/95 backdrop-blur-md ese-prod-lightbox-overlay cursor-pointer"></div>
-    <button type="button" class="absolute top-5 end-5 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-emerald-600 cursor-pointer ese-prod-lightbox-close" aria-label="بستن">
+    <button type="button" class="absolute top-5 end-5 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-emerald-600 cursor-pointer ese-prod-lightbox-close" aria-label="<?php esc_attr_e('بستن', 'erfansanat'); ?>">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-6 w-6"><path d="M18 6 6 18M6 6l12 12"/></svg>
     </button>
     <?php if (count($allProductImgs) > 1) : ?>
-        <button type="button" class="absolute top-1/2 start-4 -translate-y-1/2 z-20 flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-emerald-600 cursor-pointer ese-prod-lightbox-prev" aria-label="قبلی">
+        <button type="button" class="absolute top-1/2 start-4 -translate-y-1/2 z-20 flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-emerald-600 cursor-pointer ese-prod-lightbox-prev" aria-label="<?php esc_attr_e('قبلی', 'erfansanat'); ?>">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-6 w-6"><path d="m9 18 6-6-6-6"/></svg>
         </button>
-        <button type="button" class="absolute top-1/2 end-4 -translate-y-1/2 z-20 flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-emerald-600 cursor-pointer ese-prod-lightbox-next" aria-label="بعدی">
+        <button type="button" class="absolute top-1/2 end-4 -translate-y-1/2 z-20 flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-emerald-600 cursor-pointer ese-prod-lightbox-next" aria-label="<?php esc_attr_e('بعدی', 'erfansanat'); ?>">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-6 w-6"><path d="m15 18-6-6 6-6"/></svg>
         </button>
     <?php endif; ?>
