@@ -237,5 +237,27 @@ lmp_check(count(preg_grep('/^es_lm_cov/', $tk)) === 1, 'A-14 one es_lm_cov trans
 $GLOBALS['__es_transients']['es_lm_cov'] = ['v' => LanguageMap::version() - 1, 'd' => ['rows' => 999, 'en' => [], 'ar' => []]];
 lmp_check(($repo14->coverage()['rows'] ?? 0) !== 999, 'A-14 a cache entry from an older version is ignored');
 
+// ---- A2-2 (audit round 2): search finds a row by its Arabic/Persian URL, typed decoded or encoded ----
+$GLOBALS['__es_transients'] = [];
+$q22 = RowRepository::normalizeQuery(['q' => '%D9%85%D9%86']);
+lmp_check($q22['q'] !== '', 'A2-2 an encoded search is not erased to an empty query (which would list every row)', json_encode($q22));
+$q22 = RowRepository::normalizeQuery(['q' => " <b>منتج</b>\n "]);
+lmp_check($q22['q'] === 'منتج', 'A2-2 the search text is still stripped of tags and whitespace', json_encode($q22, JSON_UNESCAPED_UNICODE));
+LanguageMap::setUrl('static', 'home', 'ar', $H . 'ar/%D9%85%D9%86%D8%AA%D8%AC/');
+$repo22 = new RowRepository(new LmFakeWpdb());
+$found = static fn(string $q): array => array_column($repo22->page(RowRepository::normalizeQuery(['type' => 'static', 'q' => $q]))['rows'], 'key');
+lmp_check($found('منتج') === ['s:home'], 'A2-2 the decoded text the table shows finds the static row with an encoded Arabic URL', json_encode($found('منتج')));
+lmp_check($found('%D9%85%D9%86%D8%AA%D8%AC') === ['s:home'], 'A2-2 the encoded form finds it too, and only it', json_encode($found('%D9%85%D9%86%D8%AA%D8%AC')));
+$db22 = new LmFakeWpdb();
+(new RowRepository($db22))->page(RowRepository::normalizeQuery(['type' => 'all', 'q' => 'منتج']));
+$sql22 = implode("\n", $db22->queries);
+lmp_check(str_contains($sql22, 'D9') && str_contains($sql22, '%D9') || str_contains($sql22, '\\\\%D9'), 'A2-2 the SQL search also matches the percent-encoded (uppercase) form stored in en/ar', $sql22);
+lmp_check(str_contains($sql22, 'd9'), 'A2-2 and the lowercase form WordPress keeps in post_name', '');
+$ajaxSrc = (string) file_get_contents($root . '/inc/LanguageMap/AjaxController.php');
+lmp_check(preg_match("/'q'\s*=>\s*\\\$this->str\('q'\)/", $ajaxSrc) === 0, 'A2-2 es_lm_list does not read q through sanitize_text_field (it strips %XX)');
+$csvSrc = (string) file_get_contents($root . '/inc/LanguageMap/CsvTransfer.php');
+lmp_check(!str_contains($csvSrc, "sanitize_text_field(wp_unslash(\$_GET['q']))"), 'A2-2 nor does the CSV export');
+LanguageMap::setUrl('static', 'home', 'ar', '');
+
 echo "\nResult: {$passed} passed, {$failed} failed\n";
 exit($failed > 0 ? 1 : 0);
