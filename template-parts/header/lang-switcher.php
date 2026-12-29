@@ -28,6 +28,7 @@ $esLswAnchor = isset($args['anchor']) && $args['anchor'] === 'start' ? 'start' :
 $esLswGrow  = $esLswVariant === 'desktop' && $esLswAnchor === 'start' ? 'end' : 'start';
 $esLswClass = 'es-lsw es-lsw--' . $esLswVariant . ($esLswVariant === 'mobile' ? ' es-lsw--sm' : '') . ($esLswVariant !== 'drawer' ? ' es-lsw--grow-' . $esLswGrow : '');
 $esLswPageDir = function_exists('is_rtl') && is_rtl() ? 'rtl' : 'ltr';
+$esLswLegend  = [];
 if ($esLswVariant === 'drawer') :
     ?><div class="es-lsw-drawer"><?php
 endif;
@@ -47,11 +48,14 @@ endif;
     else :
         ?><span class="es-lsw__code" aria-hidden="true"><?php echo esc_html((string) ($esLswItem['code'] ?? '')); ?></span><?php
     endif;
-    $esLswName = $esLswVariant === 'mobile' ? (string) ($esLswItem['short'] ?? $esLswItem['name'] ?? '') : (string) ($esLswItem['name'] ?? '');
+    $esLswName  = $esLswVariant === 'mobile' ? (string) ($esLswItem['short'] ?? $esLswItem['name'] ?? '') : (string) ($esLswItem['name'] ?? '');
     $esLswShort = $esLswName !== (string) ($esLswItem['name'] ?? '');
-    ?><span class="es-lsw__name"<?php echo $esLswShort ? ' aria-hidden="true"' : ''; ?>><?php echo esc_html($esLswName); ?></span><?php
+    // B2-23: for a fallback link the «،» that joins the name and the reason sits inside the name
+    // span (transparent, not hidden), so the accessible name reads «العربية، …» with no stray space.
+    $esLswComma = $esLswFallback ? '<span class="es-lsw__comma" lang="fa">،</span>' : '';
+    ?><span class="es-lsw__name"<?php echo $esLswShort ? ' aria-hidden="true"' : ''; ?>><?php echo esc_html($esLswName); echo $esLswShort ? '' : $esLswComma; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- constant markup above ?></span><?php
     if ($esLswShort) :
-        ?><span class="es-lsw__sr"><?php echo esc_html((string) ($esLswItem['name'] ?? '')); ?></span><?php
+        ?><span class="es-lsw__sr"><?php echo esc_html((string) ($esLswItem['name'] ?? '')); echo $esLswComma; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- constant markup above ?></span><?php
     endif;
     if ($esLswFallback) :
         $esLswReason = (string) ($esLswItem['reason'] ?? '');
@@ -62,16 +66,20 @@ endif;
         } else {
             $esLswWhy = __('ترجمه این صفحه موجود نیست', 'erfansanat');
         }
-        /* translators: %s: why the translated page is not linked, e.g. «ترجمه این صفحه موجود نیست». Read by screen readers after the language name. */
-        $esLswSr = sprintf(__('، %s؛ صفحه اصلی', 'erfansanat'), $esLswWhy);
-        /* translators: %s: why the translated page is not linked. Visual hint under the flag on hover/focus; the link goes to that language's home page. */
+        /* translators: %s: why the translated page is not linked, e.g. «ترجمه این صفحه موجود نیست». Read by screen readers after the language name, and shown as a hint under the flag on hover, focus or a first tap; the link goes to that language's home page. */
         $esLswHint = sprintf(__('%s؛ صفحه اصلی', 'erfansanat'), $esLswWhy);
-        // B-8: the reason is always in the accessible name; the dot and the hover/focus hint are visual only.
-        ?><span class="es-lsw__sr" lang="fa" dir="rtl"><?php echo esc_html($esLswSr); ?></span><span class="es-lsw__dot" aria-hidden="true"></span><span class="es-lsw__hint" lang="fa" dir="rtl" aria-hidden="true"><?php echo esc_html($esLswHint); ?></span><?php
+        $esLswLegend[] = ['lang' => $esLswLang, 'name' => (string) ($esLswItem['name'] ?? ''), 'dir' => $esLswItemDir, 'hint' => $esLswHint];
+        // B-8: the reason is always in the accessible name; the dot and the hint are visual only.
+        ?><span class="es-lsw__sr" lang="fa" dir="rtl"><?php echo esc_html($esLswHint); ?></span><span class="es-lsw__dot" aria-hidden="true"></span><span class="es-lsw__hint" lang="fa" dir="rtl" aria-hidden="true"><?php echo esc_html($esLswHint); ?></span><?php
     endif;
     ?></a><?php
 endforeach; ?>
 </nav><?php
 if ($esLswVariant === 'drawer') :
+    // B2-17: on touch there is no hover or focus hint, so the drawer spells out what each dot
+    // means. Visual only: every link's accessible name already says it.
+    foreach ($esLswLegend as $esLswLine) :
+        ?><p class="es-lsw__legend" lang="fa" dir="rtl" aria-hidden="true"><span class="es-lsw__legend-dot"></span><span><bdi lang="<?php echo esc_attr($esLswLine['lang']); ?>" dir="<?php echo esc_attr($esLswLine['dir']); ?>"><?php echo esc_html($esLswLine['name']); ?></bdi>: <?php echo esc_html($esLswLine['hint']); ?></span></p><?php
+    endforeach;
     ?></div><?php
 endif;

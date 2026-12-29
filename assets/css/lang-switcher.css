@@ -128,8 +128,9 @@
     position: absolute;
     z-index: -1;
     inset-block: 0;
-    display: flex;
-    align-items: center;
+    /* block + line-height, not flex: flex would blockify the «،» span and put a space before it in the name (B2-23) */
+    display: block;
+    line-height: 34px;
     box-sizing: border-box;
     max-inline-size: none;
     margin: 0;
@@ -162,6 +163,7 @@
 
 .es-lsw--sm .es-lsw__item:not([aria-current="page"]) .es-lsw__name {
     --es-lsw-flag-zone: 28px;
+    line-height: 30px;
 }
 
 .es-lsw--grow-start .es-lsw__item:not([aria-current="page"]):focus-visible,
@@ -234,6 +236,32 @@
     visibility: visible;
 }
 
+/* the «،» between the name and the reason: read, not seen (B2-23) */
+.es-lsw__comma {
+    opacity: 0;
+}
+
+/* first tap on a fallback flag on touch (B2-17): show the name and what the dot means */
+.es-lsw__item.is-hint-open {
+    z-index: 70;
+}
+
+.es-lsw__item.is-hint-open .es-lsw__name,
+.es-lsw__item.is-hint-open .es-lsw__hint {
+    opacity: 1;
+    visibility: visible;
+}
+
+@media (forced-colors: active) {
+    /* B2-18: keep the dot (its background would be forced to Canvas, the ring dropped) */
+    .es-lsw__dot,
+    .es-lsw__legend-dot {
+        forced-color-adjust: none;
+        background: Mark;
+        box-shadow: 0 0 0 2px CanvasText;
+    }
+}
+
 /* visually hidden full language name (mobile shows a short label) */
 .es-lsw__sr {
     position: absolute;
@@ -300,6 +328,27 @@
 
 .es-lsw--drawer .es-lsw__item:not([aria-current="page"]) {
     color: var(--es-lsw-ink);
+}
+
+/* B2-17: what the orange dot means, spelled out under the drawer pill (touch has no hover) */
+.es-lsw__legend {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 8px 0 0;
+    color: #92400e;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.es-lsw__legend-dot {
+    flex: none;
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 50%;
+    background: var(--es-lsw-dot, #f59e0b);
+    box-shadow: 0 0 0 1px #b45309;
 }
 
 /* below 540px the bar has no room next to the brand: the drawer carries the switcher */
