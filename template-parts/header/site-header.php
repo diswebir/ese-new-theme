@@ -462,7 +462,7 @@ $renderHeaderAction = static function (string $actionKey, string $context) use (
            name="s"
            value="<?php echo esc_attr($inlineSearchValue); ?>"
            placeholder="<?php echo esc_attr($searchPlaceholder); ?>"
-           class="w-full min-w-0 appearance-none border-0 bg-transparent pr-3 pl-9 py-1.5 text-xs font-bold text-slate-800 placeholder:text-slate-400 outline-none shadow-none focus:ring-0"
+           class="w-full min-w-0 appearance-none border-0 bg-transparent pr-3 pl-9 py-1.5 text-xs font-bold text-slate-800 placeholder:text-slate-500 outline-none shadow-none focus:ring-0"
            autocomplete="off" />
     <?php if ($inlineScopePostType !== '') : ?>
         <input type="hidden" name="post_type" value="<?php echo esc_attr($inlineScopePostType); ?>" />
@@ -568,7 +568,7 @@ endforeach;
                data-inline-mobile-search-input="true"
                value="<?php echo esc_attr($inlineSearchValue); ?>"
                placeholder="<?php echo esc_attr($searchPlaceholder); ?>"
-               class="w-full min-w-0 appearance-none border-0 bg-transparent pr-3 pl-10 py-2 text-xs font-bold text-slate-800 placeholder:text-slate-400 outline-none focus:ring-0"
+               class="w-full min-w-0 appearance-none border-0 bg-transparent pr-3 pl-10 py-2 text-xs font-bold text-slate-800 placeholder:text-slate-500 outline-none focus:ring-0"
                autocomplete="off" />
         <?php if ($inlineScopePostType !== '') : ?>
             <input type="hidden" name="post_type" value="<?php echo esc_attr($inlineScopePostType); ?>" />
@@ -725,7 +725,7 @@ endforeach;
     ?>
     <form role="search" method="get" action="<?php echo esc_url(home_url('/')); ?>" data-mobile-inline-search="true" class="relative flex w-full items-center rounded-xl border border-slate-200 bg-slate-50 focus-within:border-emerald-500 focus-within:bg-white overflow-hidden">
         <label for="es-drawer-inline-search" class="sr-only"><?php echo esc_html($mobSearchPlaceholder); ?></label>
-        <input id="es-drawer-inline-search" type="search" name="s" value="<?php echo esc_attr($inlineSearchValue); ?>" placeholder="<?php echo esc_attr($mobSearchPlaceholder); ?>" class="w-full min-w-0 appearance-none border-0 bg-transparent pr-3.5 pl-10 py-2.5 text-xs font-bold text-slate-700 placeholder:text-slate-400 outline-none focus:ring-0" autocomplete="off" />
+        <input id="es-drawer-inline-search" type="search" name="s" value="<?php echo esc_attr($inlineSearchValue); ?>" placeholder="<?php echo esc_attr($mobSearchPlaceholder); ?>" class="w-full min-w-0 appearance-none border-0 bg-transparent pr-3.5 pl-10 py-2.5 text-xs font-bold text-slate-700 placeholder:text-slate-500 outline-none focus:ring-0" autocomplete="off" />
         <?php if ($inlineScopePostType !== '') : ?>
             <input type="hidden" name="post_type" value="<?php echo esc_attr($inlineScopePostType); ?>" />
         <?php endif; ?>

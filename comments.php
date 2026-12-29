@@ -139,12 +139,12 @@ $ratingCountFa   = $hasRatings ? (function_exists('es_fa_num') ? es_fa_num((stri
             $author_field  = '<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 mb-4">' .
                 '<div>' .
                 '<label for="author" class="block text-xs font-extrabold text-slate-700 mb-1.5">' . esc_html__('نام و نام خانوادگی', 'erfansanat') . ($req ? ' <span class="text-rose-600">*</span>' : '') . '</label>' .
-                '<input id="author" name="author" type="text" value="' . esc_attr($commenter['comment_author']) . '" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none transition-all" placeholder="' . esc_attr__('مثال: علی احمدی', 'erfansanat') . '"' . $aria_req . ' />' .
+                '<input id="author" name="author" type="text" value="' . esc_attr($commenter['comment_author']) . '" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs font-medium text-slate-800 placeholder:text-slate-500 focus:border-emerald-500 focus:bg-white focus:outline-none transition-all" placeholder="' . esc_attr__('مثال: علی احمدی', 'erfansanat') . '"' . $aria_req . ' />' .
                 '</div>';
 
             $email_field = '<div>' .
                 '<label for="email" class="block text-xs font-extrabold text-slate-700 mb-1.5">' . esc_html__('پست الکترونیک (ایمیل)', 'erfansanat') . ($req ? ' <span class="text-rose-600">*</span>' : '') . '</label>' .
-                '<input id="email" name="email" type="email" value="' . esc_attr($commenter['comment_author_email']) . '" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none transition-all" placeholder="' . esc_attr__('name@example.com', 'erfansanat') . '" dir="ltr"' . $aria_req . ' />' .
+                '<input id="email" name="email" type="email" value="' . esc_attr($commenter['comment_author_email']) . '" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs font-medium text-slate-800 placeholder:text-slate-500 focus:border-emerald-500 focus:bg-white focus:outline-none transition-all" placeholder="' . esc_attr__('name@example.com', 'erfansanat') . '" dir="ltr"' . $aria_req . ' />' .
                 '</div>' .
                 '</div>';
 
@@ -192,7 +192,7 @@ $ratingCountFa   = $hasRatings ? (function_exists('es_fa_num') ? es_fa_num((stri
                 'comment_notes_before' => '<p class="text-xs font-medium text-slate-500 mb-4">' . esc_html__('نشانی ایمیل شما منتشر نخواهد شد. بخش‌های موردنیاز علامت‌گذاری شده‌اند.', 'erfansanat') . '</p>',
                 'comment_field'        => $ratingPickerHtml . '<div class="mb-4">' .
                     '<label for="comment" class="block text-xs font-extrabold text-slate-700 mb-1.5">' . esc_html__('متن دیدگاه یا سوال فنی', 'erfansanat') . ' <span class="text-rose-600">*</span></label>' .
-                    '<textarea id="comment" name="comment" rows="5" class="w-full rounded-2xl border border-slate-200 bg-slate-50/70 p-4 text-xs font-medium leading-6 text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none transition-all" placeholder="' . esc_attr__('پرسش، نظر یا تجربه خود را در خصوص این موضوع بنویسید...', 'erfansanat') . '" required></textarea>' .
+                    '<textarea id="comment" name="comment" rows="5" class="w-full rounded-2xl border border-slate-200 bg-slate-50/70 p-4 text-xs font-medium leading-6 text-slate-800 placeholder:text-slate-500 focus:border-emerald-500 focus:bg-white focus:outline-none transition-all" placeholder="' . esc_attr__('پرسش، نظر یا تجربه خود را در خصوص این موضوع بنویسید...', 'erfansanat') . '" required></textarea>' .
                     '</div>',
                 'fields'               => [
                     'author'  => $author_field,

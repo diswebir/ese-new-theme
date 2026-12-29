@@ -774,7 +774,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                         <label for="product-sidebar-search" class="mb-2 block text-[12px] font-extrabold text-slate-700"><?php esc_html_e('جستجو در نام یا کد محصول', 'erfansanat'); ?></label>
                         <div class="relative">
                             <svg class="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                            <input type="search" id="product-sidebar-search" data-product-search="true" placeholder="<?php esc_attr_e('نام محصول، کد GS1 یا ویژگی...', 'erfansanat'); ?>" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pr-10 pl-3.5 text-[13px] font-medium text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none" />
+                            <input type="search" id="product-sidebar-search" data-product-search="true" placeholder="<?php esc_attr_e('نام محصول، کد GS1 یا ویژگی...', 'erfansanat'); ?>" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pr-10 pl-3.5 text-[13px] font-medium text-slate-800 placeholder:text-slate-500 focus:border-emerald-500 focus:bg-white focus:outline-none" />
                         </div>
                     </div>
 

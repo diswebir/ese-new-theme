@@ -469,7 +469,7 @@ foreach ($orderArr as $sectionSlug):
                                         <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
                                         <circle cx="12" cy="7" r="4"></circle>
                                     </svg>
-                                    <input id="es_contact_name" name="name" required type="text" placeholder="<?php esc_attr_e('نام شما', 'erfansanat'); ?>" class="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pr-11 pl-4 text-[14px] text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10" />
+                                    <input id="es_contact_name" name="name" required type="text" placeholder="<?php esc_attr_e('نام شما', 'erfansanat'); ?>" class="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pr-11 pl-4 text-[14px] text-slate-800 outline-none transition-all placeholder:text-slate-500 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10" />
                                 </div>
                             </label>
 
@@ -481,7 +481,7 @@ foreach ($orderArr as $sectionSlug):
                                         <path d="M13 6a5 5 0 0 1 5 5"></path>
                                         <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"></path>
                                     </svg>
-                                    <input id="es_contact_phone" name="phone" required type="tel" dir="rtl" placeholder="<?php esc_attr_e('۰۹۱۲ ...', 'erfansanat'); ?>" class="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pr-11 pl-4 text-[14px] text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10" />
+                                    <input id="es_contact_phone" name="phone" required type="tel" dir="rtl" placeholder="<?php esc_attr_e('۰۹۱۲ ...', 'erfansanat'); ?>" class="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pr-11 pl-4 text-[14px] text-slate-800 outline-none transition-all placeholder:text-slate-500 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10" />
                                 </div>
                             </label>
                         </div>
@@ -489,18 +489,18 @@ foreach ($orderArr as $sectionSlug):
                         <div class="grid gap-5 sm:grid-cols-2">
                             <label class="flex flex-col gap-2">
                                 <span class="text-[13px] font-bold text-slate-700"><?php esc_html_e('سازمان / شهرداری', 'erfansanat'); ?></span>
-                                <input id="es_contact_organization" name="organization" type="text" placeholder="<?php esc_attr_e('نام سازمان یا شرکت (اختیاری)', 'erfansanat'); ?>" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-[14px] text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10" />
+                                <input id="es_contact_organization" name="organization" type="text" placeholder="<?php esc_attr_e('نام سازمان یا شرکت (اختیاری)', 'erfansanat'); ?>" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-[14px] text-slate-800 outline-none transition-all placeholder:text-slate-500 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10" />
                             </label>
 
                             <label class="flex flex-col gap-2">
                                 <span class="text-[13px] font-bold text-slate-700"><?php esc_html_e('پست الکترونیکی (اختیاری)', 'erfansanat'); ?></span>
-                                <input id="es_contact_email" name="email" type="email" dir="ltr" placeholder="name@company.com" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-[14px] text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10" />
+                                <input id="es_contact_email" name="email" type="email" dir="ltr" placeholder="name@company.com" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-[14px] text-slate-800 outline-none transition-all placeholder:text-slate-500 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10" />
                             </label>
                         </div>
 
                         <label class="flex flex-col gap-2">
                             <span class="text-[13px] font-bold text-slate-700"><?php esc_html_e('توضیحات پروژه *', 'erfansanat'); ?></span>
-                            <textarea id="es_contact_message" name="message" required rows="4" placeholder="<?php esc_attr_e('نوع پروژه (میدان، خیابان، تونل نوری و...)، محل اجرا و توضیحات لازم', 'erfansanat'); ?>" class="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-[14px] leading-7 text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10"></textarea>
+                            <textarea id="es_contact_message" name="message" required rows="4" placeholder="<?php esc_attr_e('نوع پروژه (میدان، خیابان، تونل نوری و...)، محل اجرا و توضیحات لازم', 'erfansanat'); ?>" class="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-[14px] leading-7 text-slate-800 outline-none transition-all placeholder:text-slate-500 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10"></textarea>
                         </label>
 
                         <div id="contact-form-feedback" class="hidden" aria-live="polite" role="status"></div>

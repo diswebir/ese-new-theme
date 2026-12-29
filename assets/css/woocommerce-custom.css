@@ -967,7 +967,7 @@ input[type="number"] {
 .ese-variable-product-wrap button.single_add_to_cart_button.disabled,
 .ese-variable-product-wrap button.single_add_to_cart_button:disabled {
     background: #e2e8f0 !important;
-    color: #94a3b8 !important;
+    color: #475569 !important;
     box-shadow: none !important;
     cursor: not-allowed !important;
     transform: none !important;
@@ -1803,7 +1803,7 @@ input[type="number"] {
 
 .woocommerce #customer_login.ese-auth-card input.ese-auth-input::placeholder,
 .ese-auth-card input.ese-auth-input::placeholder {
-    color: #94a3b8 !important;
+    color: #64748b !important;
     font-weight: 400 !important;
 }
 

@@ -166,7 +166,7 @@ do_action('woocommerce_before_cart');
                     <?php if (wc_coupons_enabled()) : ?>
                         <div class="coupon flex items-center gap-2">
                             <label for="coupon_code" class="sr-only"><?php esc_html_e('کد تخفیف', 'erfansanat'); ?></label>
-                            <input type="text" name="coupon_code" id="coupon_code" value="" placeholder="<?php esc_attr_e('کد تخفیف یا هدیه...', 'erfansanat'); ?>" class="h-10 rounded-xl border border-slate-200 px-3 text-xs font-bold text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:outline-none" />
+                            <input type="text" name="coupon_code" id="coupon_code" value="" placeholder="<?php esc_attr_e('کد تخفیف یا هدیه...', 'erfansanat'); ?>" class="h-10 rounded-xl border border-slate-200 px-3 text-xs font-bold text-slate-800 placeholder-slate-500 focus:border-emerald-500 focus:outline-none" />
                             <button type="submit" name="apply_coupon" value="<?php esc_attr_e('اعمال', 'erfansanat'); ?>" class="h-10 rounded-xl bg-slate-800 px-4 text-xs font-bold text-white transition-colors hover:bg-slate-900 cursor-pointer">
                                 <?php esc_html_e('اعمال کد', 'erfansanat'); ?>
                             </button>

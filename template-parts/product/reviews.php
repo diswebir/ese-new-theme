@@ -252,22 +252,22 @@ $reviewsCountDisplayFa = function_exists('es_fa_num') ? es_fa_num((string) max($
                     <?php if (!is_user_logged_in()) : ?>
                         <div>
                             <label class="mb-1 block text-xs font-extrabold text-slate-700" for="author"><?php esc_html_e('نام و نام خانوادگی *', 'erfansanat'); ?></label>
-                            <input type="text" id="author" name="author" required autocomplete="name" placeholder="<?php esc_attr_e('مثلاً: مهندس رضا محمدی', 'erfansanat'); ?>" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none" />
+                            <input type="text" id="author" name="author" required autocomplete="name" placeholder="<?php esc_attr_e('مثلاً: مهندس رضا محمدی', 'erfansanat'); ?>" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none" />
                         </div>
                         <div>
                             <label class="mb-1 block text-xs font-extrabold text-slate-700" for="email"><?php esc_html_e('ایمیل (جهت اطلاع‌رسانی پاسخ) *', 'erfansanat'); ?></label>
-                            <input type="email" id="email" name="email" required autocomplete="email" dir="ltr" placeholder="name@example.com" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 text-left placeholder:text-right placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none" />
+                            <input type="email" id="email" name="email" required autocomplete="email" dir="ltr" placeholder="name@example.com" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 text-left placeholder:text-right placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none" />
                         </div>
                     <?php endif; ?>
 
                     <div>
                         <label class="mb-1 block text-xs font-extrabold text-slate-700" for="comment_org"><?php esc_html_e('مجموعه یا شهر (اختیاری)', 'erfansanat'); ?></label>
-                        <input type="text" id="comment_org" name="comment_org" autocomplete="organization" placeholder="<?php esc_attr_e('مثلاً: شهرداری اصفهان / پیمانکار پروژه', 'erfansanat'); ?>" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none" />
+                        <input type="text" id="comment_org" name="comment_org" autocomplete="organization" placeholder="<?php esc_attr_e('مثلاً: شهرداری اصفهان / پیمانکار پروژه', 'erfansanat'); ?>" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none" />
                     </div>
 
                     <div>
                         <label class="mb-1 block text-xs font-extrabold text-slate-700" for="comment"><?php esc_html_e('متن دیدگاه شما *', 'erfansanat'); ?></label>
-                        <textarea id="comment" name="comment" rows="3" required placeholder="<?php esc_attr_e('نظر خود را درباره کیفیت، نوردهی یا تجربه خرید این محصول بنویسید...', 'erfansanat'); ?>" class="w-full rounded-xl border border-slate-200 bg-white p-3.5 text-xs leading-6 font-semibold text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"></textarea>
+                        <textarea id="comment" name="comment" rows="3" required placeholder="<?php esc_attr_e('نظر خود را درباره کیفیت، نوردهی یا تجربه خرید این محصول بنویسید...', 'erfansanat'); ?>" class="w-full rounded-xl border border-slate-200 bg-white p-3.5 text-xs leading-6 font-semibold text-slate-800 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"></textarea>
                     </div>
 
                     <button type="submit" class="group relative inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-l from-emerald-700 via-emerald-600 to-emerald-700 px-5 py-3.5 text-xs sm:text-sm font-black text-white shadow-md transition-all duration-300 hover:from-emerald-800 hover:via-emerald-700 hover:to-emerald-800 cursor-pointer">

@@ -431,7 +431,7 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                         <label for="project-sidebar-search" class="mb-2 block text-[12px] font-extrabold text-slate-700"><?php esc_html_e('جستجو در پروژه‌ها', 'erfansanat'); ?></label>
                         <form role="search" method="get" action="<?php echo esc_url(home_url('/')); ?>" class="relative">
                             <input type="hidden" name="post_type" value="projects" />
-                            <input type="text" id="project-sidebar-search" name="s" value="<?php echo esc_attr(get_search_query(false)); ?>" placeholder="<?php esc_attr_e('نام پروژه، شهر، کارفرما...', 'erfansanat'); ?>" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pr-10 pl-3.5 text-xs font-bold text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none transition-all" />
+                            <input type="text" id="project-sidebar-search" name="s" value="<?php echo esc_attr(get_search_query(false)); ?>" placeholder="<?php esc_attr_e('نام پروژه، شهر، کارفرما...', 'erfansanat'); ?>" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pr-10 pl-3.5 text-xs font-bold text-slate-800 placeholder-slate-500 focus:border-emerald-500 focus:bg-white focus:outline-none transition-all" />
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                         </form>
                     </div>
@@ -849,7 +849,7 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                         <form role="search" method="get" action="<?php echo esc_url(home_url('/')); ?>" class="relative">
                             <input type="hidden" name="post_type" value="projects" />
                             <svg class="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                            <input type="search" id="project-modal-search" name="s" value="<?php echo esc_attr(get_search_query(false)); ?>" placeholder="<?php esc_attr_e('نام پروژه، شهر، کارفرما...', 'erfansanat'); ?>" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pr-10 pl-3.5 text-[13px] font-medium text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none" />
+                            <input type="search" id="project-modal-search" name="s" value="<?php echo esc_attr(get_search_query(false)); ?>" placeholder="<?php esc_attr_e('نام پروژه، شهر، کارفرما...', 'erfansanat'); ?>" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pr-10 pl-3.5 text-[13px] font-medium text-slate-800 placeholder:text-slate-500 focus:border-emerald-500 focus:bg-white focus:outline-none" />
                         </form>
                     </div>
 

@@ -488,6 +488,9 @@ foreach (['theme-components' => 52, 'faq-page' => 0] as $cssName => $maxPhysical
     $now = fe_src("assets/css/{$cssName}.css");
     $base = (string) shell_exec('git -C ' . escapeshellarg($root) . ' show 77b04f5:' . escapeshellarg("assets/css/{$cssName}.css") . ' 2>/dev/null');
     if ($base !== '') {
+        // Later, intentional edits to the same files are applied to the snapshot so this stays a
+        // logical-properties equivalence check: #25 placeholder colour #94a3b8 → #64748b (4.5:1).
+        $base = (string) preg_replace_callback('/(::placeholder\s*\{[^}]*?(?<![-\w])color\s*:\s*)#94a3b8/', static fn(array $m): string => $m[1] . '#64748b', $base);
         fe_check(fe_rtl_physical($now) === fe_rtl_physical($base), "FE-20: {$cssName}.css resolves to exactly the pre-FE-20 rules in RTL (right=inline-start, left=inline-end)");
     }
     $physical = preg_match_all($physRe, (string) preg_replace('#/\*.*?\*/#s', '', $now));
