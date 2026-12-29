@@ -538,6 +538,72 @@ def t_b18(b):
     c.close()
 
 
+# ------------------------------------------------------------------ B2-6: CLS over http with a late font
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
+
+
+def _serve_theme(font_delay):
+    """Serves the theme root over local http; .woff2 answers after font_delay seconds."""
+    import functools
+    import http.server
+    import threading
+
+    class H(http.server.SimpleHTTPRequestHandler):
+        def do_GET(self):
+            if self.path.split('?')[0].endswith('.woff2'):
+                time.sleep(font_delay)
+            return super().do_GET()
+
+        def log_message(self, *a):
+            pass
+
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=ROOT))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv
+
+
+def _admin_over_http(port):
+    html = open(os.path.abspath(sys.argv[1]), encoding='utf-8').read().replace('file://' + ROOT, 'http://127.0.0.1:%d' % port)
+    out = os.path.join(ROOT, '.lm-ui-http-%d.html' % os.getpid())
+    with open(out, 'w', encoding='utf-8') as f:
+        f.write(html)
+    return out
+
+
+CLS_JS = ("window.__cls = 0; window.__sh = []; new PerformanceObserver(l => { for (const e of l.getEntries()) { if (!e.hadRecentInput) {"
+          " window.__cls += e.value; window.__sh.push(Math.round(e.startTime) + 'ms ' + e.value.toFixed(3) + ' ' + e.sources.map(s => s.node && (s.node.id || s.node.className || s.node.nodeName)).join(',')); } } })"
+          ".observe({type: 'layout-shift', buffered: true});")
+
+
+@case('B2-6')
+def t_b2_6(b):
+    srv = _serve_theme(0.8)
+    port = srv.server_address[1]
+    page = _admin_over_http(port)
+    url = 'http://127.0.0.1:%d/%s' % (port, os.path.basename(page))
+    try:
+        # the screen preloads the arabic subset it uses (served from the theme's own assets/fonts)
+        pre = open(page, encoding='utf-8').read()
+        check('rel="preload"' in pre and 'vazirmatn-arabic.woff2' in pre and 'as="font"' in pre and 'crossorigin' in pre,
+              'B2-6 the admin screen preloads the Vazirmatn arabic subset (as=font, crossorigin)')
+        for w in (1440, 420):
+            importlib.reload(fake)
+            c = b.new_context(viewport={'width': w, 'height': 900})
+            p = c.new_page()
+            p.add_init_script(CLS_JS)
+            fake.install(p)
+            fake.STATE['delay'] = 0.6
+            p.goto(url)
+            p.wait_for_selector('#rows tr[data-key]', timeout=8000)
+            p.wait_for_timeout(1500)  # past the late font
+            cls, sh = p.evaluate('[window.__cls, window.__sh]')
+            check(cls < 0.05, 'B2-6 at %d: CLS with a 0.6 s list and the font 0.8 s late stays under 0.05' % w, '%.3f %s' % (cls, sh))
+            c.close()
+    finally:
+        srv.shutdown()
+        os.unlink(page)
+
+
 # ------------------------------------------------------------------ switcher: B-3 / B-8 / B-17
 HIDE_NAV = 'nav[aria-label="منوی اصلی"]{display:none!important}'
 BRAND_JS = """() => { const t = document.querySelector('[data-header-brand] .es-header-brand-text .truncate');

@@ -50,6 +50,7 @@ if ($mode === 'admin') {
         . '#fakebar{position:fixed;top:0;inset-inline:0;height:32px;background:#1d2327;z-index:99}#fakemenu{position:fixed;top:32px;bottom:0;right:0;width:160px;background:#1d2327}'
         . '#wpcontent{margin-right:160px;padding-right:20px;padding-left:20px}'
         . '@media(max-width:782px){body{padding-top:46px}#fakebar{height:46px}#fakemenu{display:none}#wpcontent{margin-right:0;padding-right:10px;padding-left:10px}}</style>'
+        . str_replace(get_template_directory_uri() . '/', $file(''), method_exists(AdminPage::class, 'fontPreloadTag') ? AdminPage::fontPreloadTag() : '')
         . '<link rel="stylesheet" href="' . $file('assets/css/admin-lang-map.css') . '"></head>'
         . '<body class="wp-admin rtl wp-core-ui"><div id="fakebar"></div><div id="fakemenu"></div><div id="wpwrap"><div id="wpcontent"><div id="wpbody"><div id="wpbody-content">'
         . $html . '</div></div></div></div>'

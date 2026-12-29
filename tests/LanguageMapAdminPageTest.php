@@ -66,6 +66,16 @@ lmp_check(!isset($GLOBALS['__es_scripts']['es-admin-lang-map']) && !isset($GLOBA
 (new AdminPage())->enqueue('erfan-sanat_page_es-lang-map');
 lmp_check(isset($GLOBALS['__es_scripts']['es-admin-lang-map']) && isset($GLOBALS['__es_styles']['es-admin-lang-map']), 'CSS and JS are enqueued on the language map screen', json_encode(array_keys($GLOBALS['__es_scripts'])));
 
+// ---- B2-6: the screen preloads the arabic Vazirmatn subset, and only on this screen ----
+$GLOBALS['__es_filters']['admin_head'] = [];
+(new AdminPage())->enqueue('toplevel_page_es-options');
+lmp_check(!has_filter('admin_head'), 'B2-6 no font preload is hooked on other admin screens');
+(new AdminPage())->enqueue('erfan-sanat_page_es-lang-map');
+lmp_check((bool) has_filter('admin_head'), 'B2-6 the language map screen hooks its font preload into admin_head');
+$pre = method_exists(AdminPage::class, 'fontPreloadTag') ? AdminPage::fontPreloadTag() : '';
+lmp_check((bool) preg_match('#^<link rel="preload" href="[^"]+/assets/fonts/vazirmatn-arabic\.woff2" as="font" type="font/woff2" crossorigin>$#', trim($pre)), 'B2-6 the preload is one <link rel=preload as=font crossorigin> for assets/fonts/vazirmatn-arabic.woff2', $pre);
+lmp_check(is_file($root . '/assets/fonts/vazirmatn-arabic.woff2'), 'B2-6 the preloaded file exists in the theme');
+
 // ---- render ----
 $GLOBALS['__lm']['caps'] = ['manage_options' => true];
 ob_start();
