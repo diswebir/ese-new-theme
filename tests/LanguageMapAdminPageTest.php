@@ -211,5 +211,23 @@ ob_start();
 $offHtml = (string) ob_get_clean();
 lmp_check(!str_contains($offHtml, 'es-lm-note--legacy'), 'A-10 with the default /en /ar bases no such note');
 
+// ---- A-14 (audit round 1): counter/coverage caches use one fixed key, checked against the version ----
+$GLOBALS['__es_transients'] = [];
+$repo14 = new RowRepository(new LmFakeWpdb());
+$q14 = RowRepository::normalizeQuery([]);
+$repo14->counts($q14);
+$repo14->coverage();
+LanguageMap::bump();
+$repo14->counts($q14);
+$repo14->coverage();
+LanguageMap::bump();
+$repo14->counts($q14);
+$repo14->coverage();
+$tk = array_keys($GLOBALS['__es_transients']);
+lmp_check(count(preg_grep('/^es_lm_types/', $tk)) === 1, 'A-14 one es_lm_types transient after two version bumps (no per-version rows in wp_options)', json_encode($tk));
+lmp_check(count(preg_grep('/^es_lm_cov/', $tk)) === 1, 'A-14 one es_lm_cov transient after two version bumps', json_encode($tk));
+$GLOBALS['__es_transients']['es_lm_cov'] = ['v' => LanguageMap::version() - 1, 'd' => ['rows' => 999, 'en' => [], 'ar' => []]];
+lmp_check(($repo14->coverage()['rows'] ?? 0) !== 999, 'A-14 a cache entry from an older version is ignored');
+
 echo "\nResult: {$passed} passed, {$failed} failed\n";
 exit($failed > 0 ? 1 : 0);
