@@ -25,6 +25,7 @@ final class Module {
         }
 
         LinkChecker::init();
+        Switcher::init();
 
         if (is_admin()) {
             AjaxController::init();

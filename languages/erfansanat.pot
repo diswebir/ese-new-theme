@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-29 13:35+0000\n"
+"POT-Creation-Date: 2026-12-29 13:40+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: Erfan Sanat POT Generator (scripts/make-pot.php)\n"
 "X-Domain: erfansanat\n"
@@ -944,7 +944,7 @@ msgstr ""
 msgid "آموزش گام‌به‌گام برطرف کردن:"
 msgstr ""
 
-#: template-parts/header/site-header.php:832 template-parts/header/site-header.php:833
+#: template-parts/header/site-header.php:835 template-parts/header/site-header.php:836
 msgid "آپارات"
 msgstr ""
 
@@ -2220,7 +2220,7 @@ msgstr ""
 msgid "الزامی (انتخاب ستاره)"
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:74 inc/LanguageMap/AdminPage.php:260
+#: inc/LanguageMap/AdminPage.php:74 inc/LanguageMap/AdminPage.php:260 inc/LanguageMap/Switcher.php:68
 msgid "العربية"
 msgstr ""
 
@@ -2805,7 +2805,7 @@ msgstr ""
 msgid "این گواهینامه پس از ارزیابی فنی خط تولید، آزمایشگاه‌های کنترل کیفیت و بررسی مدارهای طراحی‌شده بومی توسط کارگزاران معاونت علمی ریاست جمهوری صادر شده و امکان عقد قراردادهای مستقیم با دستگاه‌های اجرایی و استفاده از تسهیلات حمایتی مناقصات دانش‌بنیان را فراهم می‌سازد."
 msgstr ""
 
-#: template-parts/header/site-header.php:827
+#: template-parts/header/site-header.php:830
 msgid "اینستاگرام"
 msgstr ""
 
@@ -2909,7 +2909,7 @@ msgstr ""
 msgid "باز کردن صفحه محصول ↗"
 msgstr ""
 
-#: template-parts/header/site-header.php:560
+#: template-parts/header/site-header.php:563
 msgid "باز کردن منوی موبایل"
 msgstr ""
 
@@ -3293,7 +3293,7 @@ msgstr ""
 msgid "برای ثبت سفارش، کافی است با تیم فروش شرکت با تلفن ۰۳۱-۹۱۰۹۱۰۱۱ تماس بگیرید یا از طریق واتساپ، ایمیل یا فرم تماس موجود در سایت، اطلاعات مورد نیاز را ارسال کنید. پس از بررسی نیاز شما، کارشناسان ما با شما تماس می‌گیرند. راحت‌ترین و سریع‌ترین راه برای خرید محصولات و ثبت سفارش، تماس با تلفن شرکت است."
 msgstr ""
 
-#: template-parts/header/site-header.php:638
+#: template-parts/header/site-header.php:641
 msgid "برای جستجوی زنده، حداقل ۳ حرف تایپ کنید..."
 msgstr ""
 
@@ -3733,15 +3733,15 @@ msgstr ""
 msgid "بستن"
 msgstr ""
 
-#: template-parts/header/site-header.php:596
+#: template-parts/header/site-header.php:599
 msgid "بستن جستجو"
 msgstr ""
 
-#: template-parts/header/site-header.php:719
+#: template-parts/header/site-header.php:722
 msgid "بستن منو"
 msgstr ""
 
-#: template-parts/header/site-header.php:560
+#: template-parts/header/site-header.php:563
 msgid "بستن منوی موبایل"
 msgstr ""
 
@@ -4853,7 +4853,7 @@ msgstr ""
 msgid "تلفن کارخانه برای اسکیما"
 msgstr ""
 
-#: template-parts/header/site-header.php:822
+#: template-parts/header/site-header.php:825
 msgid "تلگرام"
 msgstr ""
 
@@ -6125,7 +6125,7 @@ msgstr ""
 msgid "جزئیات پروژه و ارسال"
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:277 template-parts/header/site-header.php:576 template-parts/header/site-header.php:589 template-parts/header/site-header.php:732
+#: inc/LanguageMap/AdminPage.php:277 template-parts/header/site-header.php:579 template-parts/header/site-header.php:592 template-parts/header/site-header.php:735
 msgid "جستجو"
 msgstr ""
 
@@ -6145,7 +6145,7 @@ msgstr ""
 msgid "جستجو در دسته‌بندی‌های پروژه (موبایل)"
 msgstr ""
 
-#: template-parts/header/site-header.php:564
+#: template-parts/header/site-header.php:567
 msgid "جستجو در سایت"
 msgstr ""
 
@@ -6209,7 +6209,7 @@ msgstr ""
 msgid "جستجوهای پرتکرار"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:1063 template-parts/header/site-header.php:607 template-parts/header/site-header.php:629
+#: inc/Admin/OptionsSchema.php:1063 template-parts/header/site-header.php:610 template-parts/header/site-header.php:632
 msgid "جستجوهای پرطرفدار:"
 msgstr ""
 
@@ -7465,7 +7465,7 @@ msgstr ""
 msgid "درخت نوری"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:1072 template-parts/header/site-header.php:608
+#: inc/Admin/OptionsSchema.php:1072 template-parts/header/site-header.php:611
 msgid "درخت نوری آرتام\nچراغ خیابانی\nوالواشر\nپوینت لایت\nریسه نوری"
 msgstr ""
 
@@ -8275,6 +8275,10 @@ msgstr ""
 
 #: inc/Core/ThemeUpdater.php:435
 msgid "ریلیز معتبر با بسته ZIP قالب در آخرین انتشار یافت نشد."
+msgstr ""
+
+#: template-parts/header/lang-switcher.php:24
+msgid "زبان سایت"
 msgstr ""
 
 #: inc/LanguageMap/AjaxController.php:97 inc/LanguageMap/AjaxController.php:302 inc/LanguageMap/UrlValidator.php:27
@@ -9281,7 +9285,7 @@ msgstr ""
 msgid "شرکت دانش‌بنیان عرفان صنعت اصفهان؛ طراح و تولیدکننده تجهیزات نورپردازی شهری، درخت نوری هوشمند، پوینت لایت و ریسه‌های صنعتی IP68 از سال ۱۳۷۸."
 msgstr ""
 
-#: template-parts/header/site-header.php:715
+#: template-parts/header/site-header.php:718
 msgid "شرکت دانش‌بنیان نورپردازی شهری"
 msgstr ""
 
@@ -9719,7 +9723,7 @@ msgstr ""
 msgid "صفحه <span class=\"font-black text-emerald-800\">%1$s</span> از <span class=\"font-black text-slate-900\">%2$s</span>"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:2733 inc/Admin/ThemeOptions.php:2783 inc/Integrations/Elementor.php:405 inc/LanguageMap/LanguageMap.php:69 inc/Navigation/MenuSeeder.php:186 inc/SEO/SchemaManager.php:1340 template-parts/common/breadcrumb.php:29 template-parts/common/breadcrumb.php:34 template-parts/header/site-header.php:389 woocommerce/myaccount/form-login.php:38
+#: inc/Admin/ThemeOptions.php:2733 inc/Admin/ThemeOptions.php:2783 inc/Integrations/Elementor.php:405 inc/LanguageMap/LanguageMap.php:69 inc/Navigation/MenuSeeder.php:186 inc/SEO/SchemaManager.php:1340 template-parts/common/breadcrumb.php:29 template-parts/common/breadcrumb.php:34 template-parts/header/lang-switcher.php:43 template-parts/header/site-header.php:389 woocommerce/myaccount/form-login.php:38
 msgid "صفحه اصلی"
 msgstr ""
 
@@ -10055,6 +10059,10 @@ msgstr ""
 msgid "ظرفیت خط تولید"
 msgstr ""
 
+#: inc/LanguageMap/Switcher.php:68
+msgid "ع"
+msgstr ""
+
 #: inc/Admin/OptionsSchema.php:2393 template-parts/home/section-standards.php:30
 msgid "عایق‌بندی تزریق مستقیم"
 msgstr ""
@@ -10151,7 +10159,7 @@ msgstr ""
 msgid "عرفان صنعت"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:552 inc/Admin/OptionsSchema.php:1536 inc/Admin/OptionsSchema.php:4027 inc/Admin/OptionsSchema.php:4496 inc/Helpers.php:1183 inc/SEO/MetaManager.php:470 inc/SEO/SchemaManager.php:669 inc/SEO/SchemaManager.php:732 inc/SEO/SchemaManager.php:733 template-parts/about/section-hero.php:13 template-parts/footer/site-footer.php:65 template-parts/header/auth-modal.php:18 template-parts/header/site-header.php:227 template-parts/header/site-header.php:229 template-parts/header/site-header.php:709 template-parts/header/site-header.php:714 template-parts/home/section-branches-info.php:15 woocommerce/myaccount/form-login.php:17
+#: inc/Admin/OptionsSchema.php:552 inc/Admin/OptionsSchema.php:1536 inc/Admin/OptionsSchema.php:4027 inc/Admin/OptionsSchema.php:4496 inc/Helpers.php:1183 inc/SEO/MetaManager.php:470 inc/SEO/SchemaManager.php:669 inc/SEO/SchemaManager.php:732 inc/SEO/SchemaManager.php:733 template-parts/about/section-hero.php:13 template-parts/footer/site-footer.php:65 template-parts/header/auth-modal.php:18 template-parts/header/site-header.php:227 template-parts/header/site-header.php:229 template-parts/header/site-header.php:712 template-parts/header/site-header.php:717 template-parts/home/section-branches-info.php:15 woocommerce/myaccount/form-login.php:17
 msgid "عرفان صنعت اصفهان"
 msgstr ""
 
@@ -10555,7 +10563,11 @@ msgstr ""
 msgid "غیرمخرب (ایمن)"
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:74 inc/LanguageMap/AdminPage.php:97
+#: inc/LanguageMap/Switcher.php:66
+msgid "فا"
+msgstr ""
+
+#: inc/LanguageMap/AdminPage.php:74 inc/LanguageMap/AdminPage.php:97 inc/LanguageMap/Switcher.php:66
 msgid "فارسی"
 msgstr ""
 
@@ -12499,7 +12511,7 @@ msgstr ""
 msgid "محصولات دسته "
 msgstr ""
 
-#: template-parts/header/site-header.php:651
+#: template-parts/header/site-header.php:654
 msgid "محصولات مرتبط"
 msgstr ""
 
@@ -13359,7 +13371,7 @@ msgstr ""
 msgid "مقالات تخصصی، راهنمای خرید و آموزش‌های فنی دسته‌بندی %s در مجله علمی عرفان صنعت اصفهان."
 msgstr ""
 
-#: template-parts/header/site-header.php:673
+#: template-parts/header/site-header.php:676
 msgid "مقالات مرتبط"
 msgstr ""
 
@@ -13475,7 +13487,7 @@ msgstr ""
 msgid "منتشر نشده"
 msgstr ""
 
-#: template-parts/header/site-header.php:560
+#: template-parts/header/site-header.php:563
 msgid "منو"
 msgstr ""
 
@@ -13511,7 +13523,7 @@ msgstr ""
 msgid "منوی لینک‌های سریع نوار بالایی (Top Bar)"
 msgstr ""
 
-#: template-parts/header/site-header.php:697
+#: template-parts/header/site-header.php:700
 msgid "منوی موبایل"
 msgstr ""
 
@@ -15072,7 +15084,7 @@ msgstr ""
 msgid "همه محصولات تولیدی عرفان صنعت"
 msgstr ""
 
-#: template-parts/header/site-header.php:652
+#: template-parts/header/site-header.php:655
 msgid "همه محصولات ←"
 msgstr ""
 
@@ -15084,7 +15096,7 @@ msgstr ""
 msgid "همه مقالات"
 msgstr ""
 
-#: template-parts/header/site-header.php:674
+#: template-parts/header/site-header.php:677
 msgid "همه مقالات ←"
 msgstr ""
 
@@ -15120,7 +15132,7 @@ msgstr ""
 msgid "همه پروژه‌ها"
 msgstr ""
 
-#: template-parts/header/site-header.php:663
+#: template-parts/header/site-header.php:666
 msgid "همه پروژه‌ها ←"
 msgstr ""
 
@@ -15268,7 +15280,7 @@ msgstr ""
 msgid "هیچ موردی مطابق با جستجوی شما یافت نشد"
 msgstr ""
 
-#: template-parts/header/site-header.php:682
+#: template-parts/header/site-header.php:685
 msgid "هیچ نتیجه‌ای متناسب با جستجوی شما یافت نشد."
 msgstr ""
 
@@ -16174,7 +16186,7 @@ msgstr ""
 msgid "پروژه‌های اجرا شده"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:296 template-parts/header/site-header.php:662
+#: inc/Admin/OptionsSchema.php:296 template-parts/header/site-header.php:665
 msgid "پروژه‌های اجراشده"
 msgstr ""
 

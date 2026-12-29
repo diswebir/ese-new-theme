@@ -1,0 +1,97 @@
+<?php
+/**
+ * Header language switcher, model 2 «قرص پرچم‌ها» (#33).
+ *
+ * Rendered server-side into the header through hooks in template-parts/header/site-header.php
+ * (works with full-page caching); assets load only while the switcher is enabled.
+ *
+ * @package ErfanSanat\Theme\LanguageMap
+ */
+
+namespace ErfanSanat\Theme\LanguageMap;
+
+use ErfanSanat\Theme\Admin\ThemeOptions;
+
+defined('ABSPATH') || exit;
+
+final class Switcher {
+
+    public const HANDLE = 'es-lang-switcher';
+
+    public static function init(): void {
+        add_action('erfansanat_header_desktop_actions', [self::class, 'renderDesktop'], 10, 1);
+        add_action('erfansanat_header_mobile_actions', [self::class, 'renderMobile'], 10, 0);
+        add_action('wp_enqueue_scripts', [self::class, 'enqueue']);
+    }
+
+    public static function renderDesktop(string $position = 'end'): void {
+        if (!Settings::switcherEnabled()) {
+            return;
+        }
+        $want = Settings::switcherPosition() === 'actions_start' ? 'start' : 'end';
+        if ($position !== $want) {
+            return;
+        }
+        self::render('desktop');
+    }
+
+    public static function renderMobile(): void {
+        if (!Settings::switcherEnabled() || !Settings::switcherMobile()) {
+            return;
+        }
+        self::render('mobile');
+    }
+
+    public static function enqueue(): void {
+        if (!Settings::switcherEnabled()) {
+            return;
+        }
+        $ver = defined('ERFAN_SANAT_VERSION') ? (string) ERFAN_SANAT_VERSION : '1';
+        $css = ThemeOptions::resolveAdminAsset('assets/css/lang-switcher.css', $ver);
+        $js  = ThemeOptions::resolveAdminAsset('assets/js/lang-switcher.js', $ver);
+        wp_enqueue_style(self::HANDLE, $css['uri'], [], $css['ver']);
+        wp_enqueue_script(self::HANDLE, $js['uri'], [], $js['ver'], true);
+    }
+
+    /**
+     * The three links of the switcher for the current request.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function items(): array {
+        $row     = LanguageMap::resolveCurrent();
+        $targets = LanguageMap::targetsFor($row);
+        $faUrl   = $row !== null ? LanguageMap::faUrl($row[0], $row[1]) : self::currentUrl();
+        $langs   = [
+            'fa' => ['name' => __('فارسی', 'erfansanat'), 'short' => __('فا', 'erfansanat'), 'code' => 'FA', 'dir' => 'rtl'],
+            'en' => ['name' => 'English', 'short' => 'EN', 'code' => 'EN', 'dir' => 'ltr'],
+            'ar' => ['name' => __('العربية', 'erfansanat'), 'short' => __('ع', 'erfansanat'), 'code' => 'AR', 'dir' => 'rtl'],
+        ];
+        $items = [];
+        foreach ($langs as $lang => $def) {
+            $t       = $lang === 'fa' ? ['url' => $faUrl !== '' ? $faUrl : home_url('/'), 'fallback' => false, 'reason' => ''] : $targets[$lang];
+            $items[] = $def + [
+                'lang'     => $lang,
+                'url'      => (string) $t['url'],
+                'current'  => $lang === 'fa',
+                'fallback' => (bool) $t['fallback'],
+                'reason'   => (string) $t['reason'],
+                'flag'     => Settings::flag($lang),
+            ];
+        }
+        return $items;
+    }
+
+    private static function render(string $variant): void {
+        get_template_part('template-parts/header/lang-switcher', null, [
+            'variant' => $variant,
+            'items'   => self::items(),
+        ]);
+    }
+
+    private static function currentUrl(): string {
+        global $wp;
+        $req = is_object($wp) && isset($wp->request) ? trim((string) $wp->request, '/') : '';
+        return home_url($req !== '' ? '/' . $req . '/' : '/');
+    }
+}

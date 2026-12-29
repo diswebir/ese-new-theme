@@ -15,6 +15,10 @@ if (!defined('ABSPATH')) {
 global $mock_theme_options;
 $mock_theme_options = [];
 
+if (!function_exists('do_action')) {
+    // #33: site-header.php fires header action hooks (language switcher); no listeners here.
+    function do_action($hookName, ...$args): void {}
+}
 if (!function_exists('__')) {
     function __($text, $domain = 'default') {
         return (string) $text;

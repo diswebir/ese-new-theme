@@ -541,11 +541,13 @@ $mobileVisibility = [
 ?>
 <div data-desktop-header-actions="true" class="hidden lg:flex lg:items-center lg:gap-2">
 <?php
+do_action('erfansanat_header_desktop_actions', 'start');
 foreach ($actionsOrder as $actionKey) :
     if (!empty($desktopVisibility[$actionKey])) :
         $renderHeaderAction($actionKey, 'desktop');
     endif;
 endforeach;
+do_action('erfansanat_header_desktop_actions', 'end');
 ?>
 </div>
 <div data-mobile-header-actions="true" class="flex items-center gap-1 min-[380px]:gap-1.5 sm:gap-2 lg:hidden">
@@ -557,6 +559,7 @@ foreach ($mobHeaderActions as $mobActionKey) :
 endforeach;
 ?>
 </div>
+<?php do_action('erfansanat_header_mobile_actions'); ?>
 <button type="button" data-mobile-toggle="true" class="inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/80 text-xs font-extrabold text-emerald-900 shadow-2xs transition-colors hover:bg-emerald-100 min-[400px]:w-auto min-[400px]:px-2.5 sm:h-10 sm:px-3 lg:hidden cursor-pointer" aria-label="<?php esc_attr_e('باز کردن منوی موبایل', 'erfansanat'); ?>" data-label-open="<?php esc_attr_e('باز کردن منوی موبایل', 'erfansanat'); ?>" data-label-close="<?php esc_attr_e('بستن منوی موبایل', 'erfansanat'); ?>" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu h-4.5 w-4.5 text-emerald-700 sm:h-5 sm:w-5" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg><span class="hidden text-[11.5px] font-black min-[400px]:inline sm:text-[12px]"><?php esc_html_e('منو', 'erfansanat'); ?></span></button></div></div></div>
 <?php if ($searchMode === 'inline') : ?>
 <div data-inline-mobile-search-bar="true" class="hidden lg:hidden border-t border-slate-100 bg-white/95 px-3 py-2">
