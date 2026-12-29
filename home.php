@@ -161,13 +161,29 @@ $skipSliderInGrid  = ($slideCount > 0 && $pagePostsCount > $slideCount && !is_pa
                                     $fMins    = max(1, (int) ceil(mb_strlen($fPlain, 'UTF-8') / 700));
                                     $fFaMins  = function_exists('es_fa_num') ? es_fa_num($fMins) : (string) $fMins;
                                     $isActive = ($sIdx === 0);
+                                    // FE-14: reserve the slide's space and give the LCP slide a srcset.
+                                    $fThumbId   = (int) get_post_thumbnail_id($fId);
+                                    $fSizeAttrs = '';
+                                    $fSrcset    = '';
+                                    $fSizes     = '';
+                                    if ($fThumbId > 0 && function_exists('wp_get_attachment_image_src')) {
+                                        $fSrcData = wp_get_attachment_image_src($fThumbId, 'large');
+                                        if (is_array($fSrcData) && (int) ($fSrcData[1] ?? 0) > 0 && (int) ($fSrcData[2] ?? 0) > 0) {
+                                            $fSizeAttrs = ' width="' . (int) $fSrcData[1] . '" height="' . (int) $fSrcData[2] . '"';
+                                        }
+                                        $fSrcset = function_exists('wp_get_attachment_image_srcset') ? (string) wp_get_attachment_image_srcset($fThumbId, 'large') : '';
+                                        $fSizes  = function_exists('wp_get_attachment_image_sizes') ? (string) wp_get_attachment_image_sizes($fThumbId, 'large') : '';
+                                    }
+                                    if ($fSizeAttrs === '' && function_exists('es_image_size_attributes')) {
+                                        $fSizeAttrs = es_image_size_attributes((string) $fImg);
+                                    }
                                 ?>
                                     <a href="<?php echo esc_url($fUrl); ?>"
                                        data-hero-slide="<?php echo esc_attr((string) $sIdx); ?>"
                                        aria-hidden="<?php echo $isActive ? 'false' : 'true'; ?>"
                                        <?php echo $isActive ? '' : 'tabindex="-1"'; ?>
                                        class="group absolute inset-0 block h-full w-full transition-opacity duration-700 <?php echo $isActive ? 'opacity-100 z-10' : 'opacity-0 pointer-events-none z-0'; ?>">
-                                        <img src="<?php echo $isActive ? esc_url($fImg) : $transparentPx; ?>"<?php echo $isActive ? '' : ' data-src="' . esc_url($fImg) . '"'; ?> alt="<?php echo esc_attr($fTitle); ?>" class="h-full w-full object-cover transition-transform duration-[1.4s] group-hover:scale-105" loading="<?php echo $isActive ? 'eager' : 'lazy'; ?>" <?php echo $isActive ? 'fetchpriority="high" decoding="sync"' : 'decoding="async"'; ?> <?php echo function_exists('es_image_size_attributes') ? es_image_size_attributes((string) $fImg) : ''; ?> />
+                                        <img src="<?php echo $isActive ? esc_url($fImg) : $transparentPx; ?>"<?php echo $isActive ? '' : ' data-src="' . esc_url($fImg) . '"'; ?><?php echo $fSizeAttrs; ?><?php if ($isActive && $fSrcset !== '') : ?> srcset="<?php echo esc_attr($fSrcset); ?>"<?php if ($fSizes !== '') : ?> sizes="<?php echo esc_attr($fSizes); ?>"<?php endif; ?><?php endif; ?> alt="<?php echo esc_attr($fTitle); ?>" class="h-full w-full object-cover transition-transform duration-[1.4s] group-hover:scale-105" loading="<?php echo $isActive ? 'eager' : 'lazy'; ?>" <?php echo $isActive ? 'fetchpriority="high" decoding="sync"' : 'decoding="async"'; ?> <?php echo function_exists('es_image_size_attributes') ? es_image_size_attributes((string) $fImg) : ''; ?> />
                                         <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent"></div>
 
                                         <div class="absolute inset-x-0 bottom-0 p-6">

@@ -209,6 +209,46 @@ $fj = fe_src('assets/js/faq-page.js');
 fe_check(str_contains($fj, "btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');") && !str_contains($fj, 'aria-selected'), 'faq-page.js keeps aria-pressed in sync');
 fe_check(str_contains(fe_src('assets/js/faq-page.min.js'), 'aria-pressed'), 'faq-page.min.js rebuilt');
 
+// -----------------------------------------------------------------------------
+fe_goal('FE-14', 'Every <img> on these templates reserves its space (width/height from the attachment or the local file) so it causes no layout shift; the blog hero LCP image also has srcset.');
+$imgFiles = [
+    'home.php', 'template-parts/home/section-about-intro.php', 'template-parts/home/section-projects-filter.php',
+    'template-parts/licenses/section-grid.php', 'template-parts/about/section-overview.php', 'template-parts/about/section-hero.php',
+    'template-parts/home/section-products-catalog.php', 'template-parts/cards/card-post.php', 'template-parts/cards/card-product.php',
+    'template-parts/cards/card-project.php',
+];
+foreach ($imgFiles as $file) {
+    $src = fe_src($file);
+    $tags = [];
+    $pos = 0;
+    while (($start = strpos($src, '<img', $pos)) !== false) {
+        $i = $start + 4;
+        $n = strlen($src);
+        while ($i < $n) {
+            if (substr($src, $i, 5) === '<?php') { $e = strpos($src, '?>', $i); $i = $e === false ? $n : $e + 2; continue; }
+            $two = substr($src, $i, 2);
+            if ($two === '->' || $two === '=>') { $i += 2; continue; }
+            if ($src[$i] === '>') { break; }
+            $i++;
+        }
+        $tags[] = substr($src, $start, $i - $start + 1);
+        $pos = $i + 1;
+    }
+    $bad = [];
+    foreach ($tags as $tag) {
+        if (str_contains($tag, ' hidden ')) { continue; } // JS-filled modal image, not in the layout flow
+        if (!preg_match('/width=|es_image_size_attributes|\$\w*[Ss]izeAttrs?\b/', $tag)) {
+            $bad[] = trim(substr(preg_replace('/\s+/', ' ', $tag), 0, 70));
+        }
+    }
+    fe_check($bad === [], "{$file}: every <img> has width/height", implode(' | ', $bad));
+}
+$home = fe_src('home.php');
+fe_check(str_contains($home, 'wp_get_attachment_image_srcset('), 'home.php blog hero slide uses the attachment srcset');
+if (function_exists('es_image_size_attributes')) {
+    fe_check((bool) preg_match('/^ width="\d+" height="\d+"$/', es_image_size_attributes(es_asset('images/light-element.jpg'))), 'es_image_size_attributes() reads a theme asset');
+}
+
 //@@NEXT@@
 
 echo "\nResult: {$passed} passed, {$failed} failed\n";

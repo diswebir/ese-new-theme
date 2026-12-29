@@ -89,7 +89,7 @@ $renderImg     = static function (string $extraClass = '') use ($thumbId, $imgUr
         return es_render_image($thumbId, (string) $imgUrl, 'medium_large', $attrs);
     }
     $clsAttr = $extraClass !== '' ? ' class="' . esc_attr($extraClass) . '"' : '';
-    return '<img src="' . esc_url((string) $imgUrl) . '" alt="' . esc_attr($title) . '" loading="lazy" decoding="async"' . $clsAttr . ' />';
+    return '<img src="' . esc_url((string) $imgUrl) . '"' . (function_exists('es_image_size_attributes') ? es_image_size_attributes((string) $imgUrl) : '') . ' alt="' . esc_attr($title) . '" loading="lazy" decoding="async"' . $clsAttr . ' />';
 };
 $excerptHtml = ($showExcerpt && !empty($excerpt))
     ? '<p class="ese-card--1__desc ese-card__line-clamp-2">' . esc_html($excerpt) . '</p>'

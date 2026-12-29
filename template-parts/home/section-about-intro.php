@@ -147,7 +147,7 @@ $toCounterTarget = static function (string $val): string {
                             'class'   => 'h-56 w-full object-cover sm:h-64',
                         ]);
                     } else {
-                        echo '<img src="' . esc_url(es_asset('images/light-element.jpg')) . '" alt="' . esc_attr($storyImgAlt) . '" loading="lazy" class="h-56 w-full object-cover sm:h-64"/>';
+                        echo '<img src="' . esc_url(es_asset('images/light-element.jpg')) . '"' . es_image_size_attributes(es_asset('images/light-element.jpg')) . ' alt="' . esc_attr($storyImgAlt) . '" loading="lazy" class="h-56 w-full object-cover sm:h-64"/>';
                     }
                     ?>
                     <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent"></div>
