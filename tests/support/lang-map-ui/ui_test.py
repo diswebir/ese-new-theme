@@ -443,6 +443,55 @@ def t_b16(b):
     c.close()
 
 
+# ------------------------------------------------------------------ B-9 / B-14
+CONTRAST_JS = """(sel) => {
+  const el = document.querySelector(sel); if (!el) return null;
+  const rgb = (c) => (c.match(/[\\d.]+/g) || []).map(Number);
+  const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+  let bg = null, n = el;
+  while (n && n.nodeType === 1) { const c = rgb(getComputedStyle(n).backgroundColor); if (c.length >= 3 && (c.length < 4 || c[3] > 0.5)) { bg = c; break; } n = n.parentElement; }
+  bg = bg || [255, 255, 255];
+  const fg = rgb(getComputedStyle(el).color);
+  const a = lum(fg), b = lum(bg);
+  return Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100;
+}"""
+
+
+@case('B-9')
+def t_b9(b):
+    c, p = fresh(b, forced_colors='active')
+    p.focus('#q')
+    p.keyboard.press('Shift+Tab')
+    for sel in ('#btnImport', '#btnCheck', '#rows tr:nth-child(1) .t-link', '#rows tr:nth-child(2) td.c-en .lc-url'):
+        p.focus(sel)
+        p.keyboard.press('Shift+Tab')
+        p.keyboard.press('Tab')
+        st = p.evaluate("() => { const s = getComputedStyle(document.activeElement); return [s.outlineStyle, s.outlineWidth]; }")
+        check(st[0] != 'none' and st[1] != '0px', f'B-9 forced colors: focused {sel} shows an outline', st)
+    shot(p, 'admin-forced-colors-focus-d.png')
+    c.close()
+    c, p = fresh(b, url=HEADER, forced_colors='active')
+    p.add_style_tag(content='nav[aria-label="منوی اصلی"]{display:none!important}')
+    p.focus('[data-es-lsw=desktop] a[hreflang=en]')
+    p.keyboard.press('ArrowRight')
+    p.keyboard.press('ArrowLeft')
+    st = p.evaluate("() => { const s = getComputedStyle(document.activeElement); return [s.outlineStyle, s.outlineWidth, document.activeElement.getAttribute('hreflang')]; }")
+    check(st[0] != 'none' and st[1] != '0px', 'B-9 forced colors: a focused switcher link shows an outline', st)
+    c.close()
+
+
+@case('B-14')
+def t_b14(b):
+    c, p = fresh(b)
+    r = p.evaluate(CONTRAST_JS, '#typeSeg button[aria-pressed=false] .c')
+    check(r is not None and r >= 4.5, 'B-14 type segment count badges reach 4.5:1', r)
+    p.check('#rows tr:nth-child(2) [data-act=sel]')
+    p.wait_for_timeout(150)
+    r = p.evaluate(CONTRAST_JS, '#rows tr.is-sel .slug')
+    check(r is not None and r >= 4.5, 'B-14 the slug of a selected row reaches 4.5:1', r)
+    c.close()
+
+
 def main():
     with sync_playwright() as pw:
         b = pw.chromium.launch()
