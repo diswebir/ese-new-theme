@@ -441,7 +441,7 @@ class SalesExpertManager {
         if (!function_exists('current_user_can') || !current_user_can('edit_users')) {
             return;
         }
-        $nonce = isset($_POST[self::NONCE_NAME]) ? (string) wp_unslash($_POST[self::NONCE_NAME]) : '';
+        $nonce = isset($_POST[self::NONCE_NAME]) ? (string) wp_unslash($_POST[self::NONCE_NAME]) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce string only passed to wp_verify_nonce()
         if ($nonce === '' || !function_exists('wp_verify_nonce') || !wp_verify_nonce($nonce, self::NONCE_ACTION)) {
             return;
         }

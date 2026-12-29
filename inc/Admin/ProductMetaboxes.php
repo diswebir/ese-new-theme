@@ -873,8 +873,8 @@ class ProductMetaboxes {
                 esc_attr((string) $tab['icon']),
                 esc_html((string) $tab['label']),
                 ($total > 0 && $filled >= $total) ? ' is-complete' : '',
-                $filled,
-                $total
+                (int) $filled,
+                (int) $total
             );
         }
         echo '</div>';
@@ -951,7 +951,7 @@ class ProductMetaboxes {
 
         printf(
             '<div class="es-pmb-field%s" data-es-pmb-field="%s"%s>',
-            in_array($width, ['half', 'third'], true) ? ' es-pmb-field--' . $width : '',
+            esc_attr(in_array($width, ['half', 'third'], true) ? ' es-pmb-field--' . $width : ''),
             esc_attr($key),
             $check !== '' ? ' data-es-pmb-validate="' . esc_attr($check) . '"' : ''
         );
@@ -966,8 +966,8 @@ class ProductMetaboxes {
         if ($counter > 0) {
             printf(
                 '<span class="es-pmb-field__count" data-es-pmb-count="%d" data-es-pmb-count-min="%d" aria-live="polite"></span>',
-                $counter,
-                $min
+                (int) $counter,
+                (int) $min
             );
         }
         echo '</div>';
@@ -1026,7 +1026,7 @@ class ProductMetaboxes {
         }
 
         if ($control === 'select') {
-            printf('<select class="es-pmb-input es-pmb-select" id="%s" name="%s"%s>', esc_attr($id), esc_attr($name), $descId);
+            printf('<select class="es-pmb-input es-pmb-select" id="%s" name="%s"%s>', esc_attr($id), esc_attr($name), $descId); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped attribute fragment (built with esc_attr() or a fixed literal)
             foreach ((array) ($args['options'] ?? []) as $optionValue => $optionLabel) {
                 printf(
                     '<option value="%s"%s>%s</option>',
@@ -1044,10 +1044,10 @@ class ProductMetaboxes {
                 '<textarea class="es-pmb-input es-pmb-textarea" id="%s" name="%s" rows="%d"%s%s%s>%s</textarea>',
                 esc_attr($id),
                 esc_attr($name),
-                max(2, (int) ($args['rows'] ?? 3)),
-                $place,
-                $dir,
-                $descId,
+                (int) max(2, (int) ($args['rows'] ?? 3)),
+                $place, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped attribute fragment (built with esc_attr() or a fixed literal)
+                $dir, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped attribute fragment (built with esc_attr() or a fixed literal)
+                $descId, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped attribute fragment (built with esc_attr() or a fixed literal)
                 esc_textarea($text)
             );
             return;
@@ -1064,9 +1064,9 @@ class ProductMetaboxes {
             esc_attr($id),
             esc_attr($name),
             esc_attr($text),
-            $place,
-            $dir,
-            $descId
+            $place, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped attribute fragment (built with esc_attr() or a fixed literal)
+            $dir, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped attribute fragment (built with esc_attr() or a fixed literal)
+            $descId // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped attribute fragment (built with esc_attr() or a fixed literal)
         );
     }
 
@@ -1085,7 +1085,7 @@ class ProductMetaboxes {
             esc_attr($id),
             esc_attr($key),
             esc_attr($value),
-            $descId
+            $descId // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped attribute fragment (built with esc_attr() or a fixed literal)
         );
         echo '<div class="es-pmb-media__actions">';
         printf('<button type="button" class="button es-pmb-media__pick">%s</button>', esc_html__('انتخاب از کتابخانه', 'erfansanat'));
@@ -1339,7 +1339,7 @@ class ProductMetaboxes {
         $emptyClass = $indexed === [] ? '' : ' is-hidden';
         printf(
             '<p class="es-pmb-repeater__empty%s" data-es-pmb-empty>%s</p>',
-            $emptyClass,
+            $emptyClass, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped attribute fragment (built with esc_attr() or a fixed literal)
             esc_html__('هنوز ردیفی ثبت نشده است.', 'erfansanat')
         );
 
@@ -1360,7 +1360,7 @@ class ProductMetaboxes {
         printf(
             '<template data-es-pmb-template="%s">%s</template>',
             esc_attr($key),
-            $this->renderRowMarkup($key, $columns, '__INDEX__', $type, [])
+            $this->renderRowMarkup($key, $columns, '__INDEX__', $type, []) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- renderRowMarkup() escapes every value it builds
         );
 
         echo '</div>';
@@ -1481,9 +1481,9 @@ class ProductMetaboxes {
             return;
         }
 
-        $raw         = (isset($_POST['es_meta']) && is_array($_POST['es_meta'])) ? wp_unslash($_POST['es_meta']) : [];
-        $pickerSeen  = (isset($_POST['es_meta_picker_present']) && is_array($_POST['es_meta_picker_present'])) ? wp_unslash($_POST['es_meta_picker_present']) : [];
-        $repeaterSeen = (isset($_POST['es_meta_repeater_present']) && is_array($_POST['es_meta_repeater_present'])) ? wp_unslash($_POST['es_meta_repeater_present']) : [];
+        $raw         = (isset($_POST['es_meta']) && is_array($_POST['es_meta'])) ? wp_unslash($_POST['es_meta']) : []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- array is sanitized per field by sanitizeScalar()/sanitizeIdList()/sanitizeRows() below
+        $pickerSeen  = (isset($_POST['es_meta_picker_present']) && is_array($_POST['es_meta_picker_present'])) ? wp_unslash($_POST['es_meta_picker_present']) : []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- array is sanitized per field by sanitizeScalar()/sanitizeIdList()/sanitizeRows() below
+        $repeaterSeen = (isset($_POST['es_meta_repeater_present']) && is_array($_POST['es_meta_repeater_present'])) ? wp_unslash($_POST['es_meta_repeater_present']) : []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- array is sanitized per field by sanitizeScalar()/sanitizeIdList()/sanitizeRows() below
         // phpcs:enable WordPress.Security.NonceVerification.Missing
 
         foreach (self::scalarFields() as $key => $args) {

@@ -1211,7 +1211,7 @@ if (!function_exists('es_build_llms_txt')) {
      * Serve /llms.txt when no physical file exists in the web root.
      */
     function es_maybe_serve_llms_txt(): void {
-        $path = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH);
+        $path = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- path only compared with known slugs, never output or stored
         if ($path !== '/llms.txt') {
             return;
         }
@@ -2712,7 +2712,7 @@ if (!function_exists('es_get_client_ip')) {
      */
     function es_get_client_ip(): string {
         $rawRemote = isset($_SERVER['REMOTE_ADDR']) && is_string($_SERVER['REMOTE_ADDR'])
-            ? trim((string) wp_unslash($_SERVER['REMOTE_ADDR']))
+            ? trim((string) wp_unslash($_SERVER['REMOTE_ADDR'])) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- validated with filter_var(FILTER_VALIDATE_IP) before use
             : '';
         $remoteIp  = filter_var($rawRemote, FILTER_VALIDATE_IP) ? $rawRemote : '';
 
@@ -2734,21 +2734,21 @@ if (!function_exists('es_get_client_ip')) {
                 : false);
 
             if ($trustCloudflare && !empty($_SERVER['HTTP_CF_CONNECTING_IP']) && is_string($_SERVER['HTTP_CF_CONNECTING_IP'])) {
-                $cfIp = trim((string) wp_unslash($_SERVER['HTTP_CF_CONNECTING_IP']));
+                $cfIp = trim((string) wp_unslash($_SERVER['HTTP_CF_CONNECTING_IP'])); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- validated with filter_var(FILTER_VALIDATE_IP) before use
                 if (filter_var($cfIp, FILTER_VALIDATE_IP)) {
                     return $cfIp;
                 }
             }
 
             if (!empty($_SERVER['HTTP_X_REAL_IP']) && is_string($_SERVER['HTTP_X_REAL_IP'])) {
-                $realIp = trim((string) wp_unslash($_SERVER['HTTP_X_REAL_IP']));
+                $realIp = trim((string) wp_unslash($_SERVER['HTTP_X_REAL_IP'])); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- validated with filter_var(FILTER_VALIDATE_IP) before use
                 if (filter_var($realIp, FILTER_VALIDATE_IP)) {
                     return $realIp;
                 }
             }
 
             if (!empty($_SERVER['HTTP_X_FORWARDED_FOR']) && is_string($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-                $parts = array_reverse(explode(',', (string) wp_unslash($_SERVER['HTTP_X_FORWARDED_FOR'])));
+                $parts = array_reverse(explode(',', (string) wp_unslash($_SERVER['HTTP_X_FORWARDED_FOR']))); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- validated with filter_var(FILTER_VALIDATE_IP) before use
                 foreach ($parts as $candidate) {
                     $candidate = trim($candidate);
                     if (

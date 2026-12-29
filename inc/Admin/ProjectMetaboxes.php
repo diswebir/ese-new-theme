@@ -269,7 +269,7 @@ class ProjectMetaboxes {
             return;
         }
 
-        $rawMeta = wp_unslash($_POST['es_project_meta']);
+        $rawMeta = wp_unslash($_POST['es_project_meta']); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- array is sanitized per field by the metabox schema below
         foreach (self::ALLOWED_KEYS as $key) {
             if (!array_key_exists($key, $rawMeta)) {
                 continue;

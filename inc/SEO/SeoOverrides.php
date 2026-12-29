@@ -265,19 +265,19 @@ class SeoOverrides {
         $legacyDesc  = $desc === '' ? self::rawValue('description', 'post', (int) $post->ID) : '';
         wp_nonce_field('es_seo_overrides_save', 'es_seo_overrides_nonce');
 
-        echo __('<p><label for="es-seo-title"><strong>عنوان سئو</strong> (حدود ۶۰ کاراکتر؛ خالی = عنوان خودکار)</label><br />', 'erfansanat');
+        echo wp_kses_post(__('<p><label for="es-seo-title"><strong>عنوان سئو</strong> (حدود ۶۰ کاراکتر؛ خالی = عنوان خودکار)</label><br />', 'erfansanat'));
         printf('<input type="text" id="es-seo-title" name="es_seo_title" class="widefat" value="%s" placeholder="%s" /></p>', esc_attr($title), esc_attr($legacyTitle));
-        echo __('<p><label for="es-seo-desc"><strong>توضیحات متا</strong> (حدود ۱۵۰ کاراکتر؛ خالی = خلاصه خودکار)</label><br />', 'erfansanat');
+        echo wp_kses_post(__('<p><label for="es-seo-desc"><strong>توضیحات متا</strong> (حدود ۱۵۰ کاراکتر؛ خالی = خلاصه خودکار)</label><br />', 'erfansanat'));
         printf('<textarea id="es-seo-desc" name="es_seo_description" class="widefat" rows="3" placeholder="%s">%s</textarea></p>', esc_attr($legacyDesc), esc_textarea($desc));
         if ($legacyTitle !== '' || $legacyDesc !== '') {
-            echo __('<p class="description">مقدار کم‌رنگ از سایت قبلی (Rank Math) آمده و همین الان روی سایت استفاده می‌شود؛ برای تغییرش، مقدار جدید را بنویسید.</p>', 'erfansanat');
+            echo wp_kses_post(__('<p class="description">مقدار کم‌رنگ از سایت قبلی (Rank Math) آمده و همین الان روی سایت استفاده می‌شود؛ برای تغییرش، مقدار جدید را بنویسید.</p>', 'erfansanat'));
         }
 
         $noindex   = self::noindexFor('post', (int) $post->ID);
         $canonical = (string) get_post_meta($post->ID, self::META_CANONICAL, true);
         $legacyCanonical = $canonical === '' ? self::canonicalFor('post', (int) $post->ID) : '';
-        printf(__('<p><label><input type="checkbox" name="es_seo_noindex" value="1"%s /> <strong>noindex</strong> (این صفحه در نتایج گوگل نیاید)</label></p>', 'erfansanat'), $noindex ? ' checked="checked"' : '');
-        echo __('<p><label for="es-seo-canonical"><strong>آدرس canonical</strong> (خالی = آدرس خود صفحه)</label><br />', 'erfansanat');
+        printf(__('<p><label><input type="checkbox" name="es_seo_noindex" value="1"%s /> <strong>noindex</strong> (این صفحه در نتایج گوگل نیاید)</label></p>', 'erfansanat'), $noindex ? ' checked="checked"' : ''); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- translatable admin label markup; the only argument is a fixed checked attribute
+        echo wp_kses_post(__('<p><label for="es-seo-canonical"><strong>آدرس canonical</strong> (خالی = آدرس خود صفحه)</label><br />', 'erfansanat'));
         printf('<input type="url" id="es-seo-canonical" name="es_seo_canonical" class="widefat" dir="ltr" value="%s" placeholder="%s" /></p>', esc_attr($canonical), esc_attr($legacyCanonical));
     }
 

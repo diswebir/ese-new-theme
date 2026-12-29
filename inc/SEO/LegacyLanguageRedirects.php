@@ -44,14 +44,14 @@ class LegacyLanguageRedirects {
         if (!self::enabled()) {
             return $doGuess;
         }
-        return self::strippedPath((string) ($_SERVER['REQUEST_URI'] ?? '')) === null ? $doGuess : false;
+        return self::strippedPath((string) ($_SERVER['REQUEST_URI'] ?? '')) === null ? $doGuess : false; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- path only matched against legacy language prefixes, redirect target rebuilt with home_url()
     }
 
     public function maybeRedirect(): void {
         if (!self::enabled() || !function_exists('is_404') || !is_404()) {
             return;
         }
-        $target = self::strippedPath((string) ($_SERVER['REQUEST_URI'] ?? ''));
+        $target = self::strippedPath((string) ($_SERVER['REQUEST_URI'] ?? '')); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- path only matched against legacy language prefixes, redirect target rebuilt with home_url()
         if ($target === null) {
             return;
         }

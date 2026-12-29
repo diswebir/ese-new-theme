@@ -182,7 +182,7 @@ class SchemaManager {
 
         if (is_string($json) && $json !== '') {
             echo "\n<!-- JSON-LD Structured Data: Erfan Sanat -->\n";
-            echo '<script type="application/ld+json">' . $json . "</script>\n";
+            echo '<script type="application/ld+json">' . $json . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON-LD from wp_json_encode() with JSON_HEX_TAG
         }
     }
 

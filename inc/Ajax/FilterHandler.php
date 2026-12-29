@@ -446,7 +446,7 @@ class FilterHandler {
             return;
         }
 
-        [$pageSlice, $totalFound, $maxPages, $safePage] = $this->queryProducts($_POST);
+        [$pageSlice, $totalFound, $maxPages, $safePage] = $this->queryProducts($_POST); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by verifyRequest(); queryProducts() sanitizes each field
 
         $html = '';
         if (!empty($pageSlice)) {
@@ -475,7 +475,7 @@ class FilterHandler {
             $html = (string) ob_get_clean();
         }
 
-        $paginationBase = self::resolvePaginationBaseUrl($_POST);
+        $paginationBase = self::resolvePaginationBaseUrl($_POST); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by verifyRequest(); queryProducts() sanitizes each field
         $pagination     = $this->buildThemePaginationHtml($maxPages, $safePage, __('صفحه‌بندی محصولات', 'erfansanat'), $paginationBase);
 
         wp_send_json_success([

@@ -373,7 +373,7 @@ class CacheManager {
         if ((defined('REST_REQUEST') && REST_REQUEST) || is_feed() || is_robots() || is_preview() || is_404()) {
             return;
         }
-        $method = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+        $method = strtoupper(sanitize_text_field(wp_unslash((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'))));
         if ($method !== 'GET' && $method !== 'HEAD') {
             return;
         }

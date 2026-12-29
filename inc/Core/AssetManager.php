@@ -749,7 +749,7 @@ class AssetManager {
             if (!empty($lcp['srcset'])) {
                 $attrs .= ' imagesrcset="' . esc_attr($lcp['srcset']) . '" imagesizes="' . esc_attr($lcp['sizes']) . '"';
             }
-            echo '<link ' . $attrs . '>' . "\n";
+            echo '<link ' . $attrs . '>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- attributes built with esc_url()/esc_attr() above
         }
     }
 }

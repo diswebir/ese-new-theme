@@ -56,7 +56,7 @@ class ShopManager {
             return;
         }
 
-        $filters = array_filter(array_intersect_key($_GET, array_flip(['es_q', 'purchase_mode', 'max_price', 'ip', 'voltage', 'es_sort'])), 'is_scalar');
+        $filters = array_filter(array_intersect_key($_GET, array_flip(['es_q', 'purchase_mode', 'max_price', 'ip', 'voltage', 'es_sort'])), 'is_scalar'); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only shop filter parameters, no state change
         foreach (['purchase_mode', 'ip', 'voltage', 'es_sort'] as $key) {
             if (in_array(strtolower((string) ($filters[$key] ?? '')), ['', 'all', 'default'], true)) {
                 unset($filters[$key]);

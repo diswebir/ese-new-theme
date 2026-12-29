@@ -468,7 +468,7 @@ class SectionManager {
                     $wrapClasses[] = 'es-section-dot-pattern';
                 }
                 $styleAttr = $spacingStyle !== '' ? ' style="' . esc_attr($spacingStyle) . '"' : '';
-                echo '<div class="' . esc_attr(implode(' ', $wrapClasses)) . '" data-home-section="' . esc_attr($sec['id']) . '" data-section-dot-pattern="' . ($hasDotPattern ? '1' : '0') . '"' . $styleAttr . '>';
+                echo '<div class="' . esc_attr(implode(' ', $wrapClasses)) . '" data-home-section="' . esc_attr($sec['id']) . '" data-section-dot-pattern="' . ($hasDotPattern ? '1' : '0') . '"' . $styleAttr . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- class/id escaped inline; $styleAttr is built with esc_attr()
                 self::renderSection($sec['id'], [], $page);
                 echo '</div>';
             } else {

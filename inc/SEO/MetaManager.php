@@ -145,8 +145,8 @@ class MetaManager {
                 $termSig = (int) $qObj->term_id . ':' . (int) $qObj->count . ':' . md5((string) $qObj->description);
             }
         }
-        $sig = (string) ($_SERVER['REQUEST_URI'] ?? '')
-            . '|' . md5(serialize($_GET))
+        $sig = (string) ($_SERVER['REQUEST_URI'] ?? '') // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only hashed into a cache signature
+            . '|' . md5(serialize($_GET)) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only query parameters used to choose robots/canonical, no state change
             . '|' . (function_exists('get_queried_object_id') ? (int) get_queried_object_id() : 0)
             . '|' . (int) (function_exists('is_404') && is_404())
             . '|' . (int) (function_exists('is_search') && is_search())
@@ -194,20 +194,20 @@ class MetaManager {
         }
 
         // #77: Mark untranslated /en/ and /ar/ prefix URLs as noindex until real multilingual routing exists
-        $requestPath = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH);
+        $requestPath = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- path only compared, never output or stored
         if (preg_match('#^/(en|ar)(/|$)#i', $requestPath)) {
             return true;
         }
 
         // Combined or parameterized filter queries (Faceted Navigation strategy)
         foreach (self::FILTER_QUERY_KEYS as $key) {
-            if (isset($_GET[$key]) && $_GET[$key] !== '') {
+            if (isset($_GET[$key]) && $_GET[$key] !== '') { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only query parameters used to choose robots/canonical, no state change
                 return true;
             }
         }
 
-        if (!empty($_GET)) {
-            foreach (array_keys($_GET) as $queryKey) {
+        if (!empty($_GET)) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only query parameters used to choose robots/canonical, no state change
+            foreach (array_keys($_GET) as $queryKey) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only query parameters used to choose robots/canonical, no state change
                 if (str_starts_with((string) $queryKey, 'filter_')) {
                     return true;
                 }
@@ -550,8 +550,8 @@ class MetaManager {
 
         // Preserve active language query parameter only when a multilingual plugin is active
         $activeLang = '';
-        if (self::isMultilingualActive() && isset($_GET['lang']) && is_string($_GET['lang'])) {
-            $candidate = sanitize_key($_GET['lang']);
+        if (self::isMultilingualActive() && isset($_GET['lang']) && is_string($_GET['lang'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only query parameters used to choose robots/canonical, no state change
+            $candidate = sanitize_key($_GET['lang']); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only query parameters used to choose robots/canonical, no state change
             if (in_array($candidate, ['fa', 'en', 'ar'], true)) {
                 $activeLang = $candidate;
             }

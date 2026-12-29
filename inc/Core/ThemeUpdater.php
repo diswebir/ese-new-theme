@@ -525,8 +525,10 @@ class ThemeUpdater {
      * Detect whether the current admin request is executing `update.php?action=upgrade-theme` for this theme.
      */
     private static function isDirectThemeUpgradeRequest(string $slug): bool {
-        $action = isset($_GET['action']) && is_string($_GET['action']) ? trim($_GET['action']) : '';
-        $theme  = isset($_GET['theme']) && is_string($_GET['theme']) ? trim($_GET['theme']) : '';
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only check of core's update.php request; core verifies its own nonce.
+        $action = isset($_GET['action']) && is_string($_GET['action']) ? sanitize_text_field(wp_unslash($_GET['action'])) : '';
+        $theme  = isset($_GET['theme']) && is_string($_GET['theme']) ? sanitize_text_field(wp_unslash($_GET['theme'])) : '';
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
         return $action === 'upgrade-theme' && $theme === $slug;
     }
 

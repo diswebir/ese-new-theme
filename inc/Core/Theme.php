@@ -474,14 +474,14 @@ class Theme {
         if (!in_array($postType, ['product', 'post', 'projects'], true)) {
             return;
         }
-        if ($postType === 'product' && isset($_POST['comment_org']) && is_string($_POST['comment_org'])) {
-            $org = sanitize_text_field(wp_unslash($_POST['comment_org']));
+        if ($postType === 'product' && isset($_POST['comment_org']) && is_string($_POST['comment_org'])) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- comment_post hook: core comment submissions carry no nonce; values are sanitized
+            $org = sanitize_text_field(wp_unslash($_POST['comment_org'])); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- comment_post hook: core comment submissions carry no nonce; values are sanitized
             if (!empty($org)) {
                 update_comment_meta($commentId, 'comment_org', $org);
             }
         }
-        if (isset($_POST['rating']) && is_numeric($_POST['rating'])) {
-            $rating = (int) $_POST['rating'];
+        if (isset($_POST['rating']) && is_numeric($_POST['rating'])) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- comment_post hook: core comment submissions carry no nonce; values are sanitized
+            $rating = (int) $_POST['rating']; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- comment_post hook: core comment submissions carry no nonce; values are sanitized
             if ($rating >= 1 && $rating <= 5) {
                 update_comment_meta($commentId, 'rating', $rating);
                 if ($postType === 'product') {

@@ -254,8 +254,8 @@ class CartHandler {
             return;
         }
 
-        $cartItemKey = isset($_POST['cart_item_key']) ? sanitize_text_field(wp_unslash($_POST['cart_item_key'])) : '';
-        $quantity    = isset($_POST['quantity']) ? (int) $_POST['quantity'] : 1;
+        $cartItemKey = isset($_POST['cart_item_key']) ? sanitize_text_field(wp_unslash($_POST['cart_item_key'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by verifyNonce() at the top of the handler
+        $quantity    = isset($_POST['quantity']) ? (int) $_POST['quantity'] : 1; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by verifyNonce() at the top of the handler
 
         if ($cartItemKey === '') {
             self::sendCartErrorResponse(__('شناسه کالا ارسال نشده است.', 'erfansanat'), 400, false);
@@ -338,7 +338,7 @@ class CartHandler {
             return;
         }
 
-        $cartItemKey = isset($_POST['cart_item_key']) ? sanitize_text_field(wp_unslash($_POST['cart_item_key'])) : '';
+        $cartItemKey = isset($_POST['cart_item_key']) ? sanitize_text_field(wp_unslash($_POST['cart_item_key'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by verifyNonce() at the top of the handler
 
         if ($cartItemKey === '') {
             wp_send_json_error(['message' => __('شناسه کالا ارسال نشده است.', 'erfansanat')], 400);
