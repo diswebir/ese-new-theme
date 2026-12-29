@@ -1,0 +1,145 @@
+<?php
+/**
+ * #33 slice (d): server-side link checker for the English / Arabic counterparts.
+ *
+ * GOAL: links are checked from the server with short HEAD requests that never follow
+ * redirects (so a 301 and its target are recorded), cached for 24 hours unless the admin
+ * forces a re-check, batched (max 20 per request), never sent to a host outside the
+ * language base (no SSRF), and a daily cron re-checks a bounded slice under a lock.
+ *
+ * @package ErfanSanat\Theme\Tests
+ */
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/support-lang-map-shims.php';
+require_once __DIR__ . '/bootstrap.php';
+
+use ErfanSanat\Theme\LanguageMap\AjaxController;
+use ErfanSanat\Theme\LanguageMap\LanguageMap;
+use ErfanSanat\Theme\LanguageMap\LinkChecker;
+
+$passed = 0;
+$failed = 0;
+function lmc_check(bool $ok, string $label, string $detail = ''): void {
+    global $passed, $failed;
+    $ok ? $passed++ : $failed++;
+    echo ($ok ? ' [PASS] ' : ' [FAIL] ') . $label . (!$ok && $detail !== '' ? " — {$detail}" : '') . "\n";
+}
+
+echo "=== #33 (d) link checker ===\n";
+
+if (!class_exists(LinkChecker::class)) {
+    lmc_check(false, 'LinkChecker class exists');
+    echo "\nResult: {$passed} passed, {$failed} failed\n";
+    exit(1);
+}
+
+function lmc_call(string $method, array $post): array {
+    $_POST = $post;
+    $_REQUEST = $post;
+    $GLOBALS['__lm']['json'] = null;
+    try {
+        (new AjaxController())->{$method}();
+    } catch (LmJsonSent $e) {
+        // expected
+    }
+    return (array) $GLOBALS['__lm']['json'];
+}
+
+$H = 'http://ese-new-theme.test/';
+lm_post(10, 'product', 'نگین', 'negin', $H . 'product/negin/');
+lm_post(11, 'product', 'آوا', 'ava', $H . 'product/ava/');
+lm_post(12, 'page', 'درباره', 'about', $H . 'about/');
+LanguageMap::setUrl('post', 10, 'en', $H . 'en/product/negin/');
+LanguageMap::setUrl('post', 10, 'ar', $H . 'ar/product/negin/');
+LanguageMap::setUrl('post', 11, 'en', $H . 'en/product/ava/');
+$GLOBALS['__lm']['http'] = [
+    $H . 'en/product/negin/' => ['code' => 200],
+    $H . 'ar/product/negin/' => ['code' => 301, 'location' => $H . 'ar/product/negin-light/'],
+    $H . 'en/product/ava/'   => 'error',
+];
+$checker = new LinkChecker();
+
+$r = $checker->checkRow('post', 10, 'en', false);
+lmc_check(($r['health'] ?? '') === 'ok' && ($r['code'] ?? 0) === 200, '200 → ok', json_encode($r));
+$log = $GLOBALS['__lm']['http_log'][0] ?? [];
+lmc_check(($log[0] ?? '') === 'HEAD', 'uses a HEAD request first');
+lmc_check(isset($log[2]['redirection']) && (int) $log[2]['redirection'] === 0, 'never follows redirects (redirection = 0)');
+lmc_check(isset($log[2]['timeout']) && (float) $log[2]['timeout'] <= 5, 'short timeout (≤ 5s)');
+lmc_check(LanguageMap::health(LanguageMap::getStatus('post', 10, 'en')) === 'ok', 'result is stored on the row');
+
+$r = $checker->checkRow('post', 10, 'ar', false);
+lmc_check(($r['health'] ?? '') === 'redirect' && ($r['final'] ?? '') === $H . 'ar/product/negin-light/', '301 → redirect with its Location as final URL', json_encode($r));
+
+$r = $checker->checkRow('post', 11, 'en', false);
+lmc_check(($r['health'] ?? '') === 'broken' && ($r['code'] ?? -1) === 0, 'network error → code 0, broken');
+
+$GLOBALS['__lm']['http'][$H . 'en/x405/'] = ['code' => 405];
+LanguageMap::setUrl('post', 12, 'en', $H . 'en/x405/');
+$GLOBALS['__lm']['http_log'] = [];
+$checker->checkRow('post', 12, 'en', true);
+$methods = array_column($GLOBALS['__lm']['http_log'], 0);
+lmc_check($methods === ['HEAD', 'GET'], 'a 405 to HEAD falls back to a small GET', json_encode($methods));
+$getArgs = $GLOBALS['__lm']['http_log'][1][2] ?? [];
+lmc_check(isset($getArgs['limit_response_size']) && (int) $getArgs['limit_response_size'] <= 4096, 'the GET fallback caps the response size');
+
+// cache
+$GLOBALS['__lm']['http_log'] = [];
+$checker->checkRow('post', 10, 'en', false);
+lmc_check($GLOBALS['__lm']['http_log'] === [], 'a second check within 24h comes from the cache (no HTTP)');
+$checker->checkRow('post', 10, 'en', true);
+lmc_check(count($GLOBALS['__lm']['http_log']) === 1, 'force=1 bypasses the cache');
+
+// SSRF: stored URL that is not on the base host is never requested
+$GLOBALS['__es_post_meta'][12]['hrefmeta_ar'] = 'http://169.254.169.254/ar/latest/';
+$GLOBALS['__lm']['http_log'] = [];
+$r = $checker->checkRow('post', 12, 'ar', true);
+lmc_check($GLOBALS['__lm']['http_log'] === [] && ($r['skipped'] ?? '') === 'invalid', 'a URL off the language base is never requested (no SSRF)', json_encode($r));
+
+// ---- AJAX ----
+$nonce = wp_create_nonce('es_lang_map');
+$GLOBALS['__lm']['caps'] = ['manage_options' => true, 'edit_post' => true];
+$jobs = array_fill(0, 21, ['key' => 'p:10', 'lang' => 'en']);
+$res = lmc_call('check', ['nonce' => $nonce, 'jobs' => json_encode($jobs)]);
+lmc_check(($res['status'] ?? 0) === 400, 'more than 20 jobs in one request → 400');
+$GLOBALS['__lm']['caps'] = ['manage_options' => true, 'edit_post:10' => true, 'edit_post:11' => false];
+$res = lmc_call('check', ['nonce' => $nonce, 'force' => '1', 'jobs' => json_encode([['key' => 'p:10', 'lang' => 'en'], ['key' => 'p:11', 'lang' => 'en'], ['key' => 'p:10', 'lang' => 'xx']])]);
+$results = (array) ($res['data']['results'] ?? []);
+lmc_check(($results[0]['health'] ?? '') === 'ok', 'AJAX check returns the health per job', json_encode($results));
+lmc_check(($results[1]['skipped'] ?? '') === 'forbidden', 'rows the user cannot edit are not checked');
+lmc_check(($results[2]['skipped'] ?? '') === 'bad_job', 'bad language → skipped');
+lmc_check((int) get_option('es_lang_map_last_check', 0) > 0, 'last check time is recorded');
+$res = lmc_call('check', ['nonce' => 'nope', 'jobs' => '[]']);
+lmc_check(($res['status'] ?? 0) === 403, 'check needs the nonce');
+
+$GLOBALS['__lm']['caps'] = ['manage_options' => true, 'edit_post' => true];
+$res = lmc_call('checkQueue', ['nonce' => $nonce, 'keys' => json_encode(['p:10', 'p:11', 'p:999'])]);
+$q = (array) ($res['data']['jobs'] ?? []);
+lmc_check(count($q) === 3 && $q[0] === ['key' => 'p:10', 'lang' => 'en'], 'check queue lists one job per stored link of the selected rows', json_encode($q));
+
+// ---- cron ----
+lm_set_options(['lang_map_enable' => '1']);
+LinkChecker::maybeSchedule();
+lmc_check(isset($GLOBALS['__lm']['cron'][LinkChecker::CRON_HOOK]), 'daily cron is scheduled when the map is enabled');
+lm_set_options(['lang_map_enable' => '0']);
+LinkChecker::maybeSchedule();
+lmc_check(!isset($GLOBALS['__lm']['cron'][LinkChecker::CRON_HOOK]), 'and cleared when it is switched off');
+lm_set_options(['lang_map_enable' => '1']);
+set_transient(LinkChecker::LOCK, 1, 600);
+$GLOBALS['__lm']['http_log'] = [];
+$n = (new LinkChecker())->runCron();
+lmc_check($n === 0 && $GLOBALS['__lm']['http_log'] === [], 'a running cron (lock) is never run twice');
+delete_transient(LinkChecker::LOCK);
+LanguageMap::setUrl('static', 'home', 'en', $H . 'en/');
+$GLOBALS['__lm']['http'][$H . 'en/'] = ['code' => 200];
+$GLOBALS['__lm']['http_log'] = [];
+$GLOBALS['__es_transients'] = [];
+$n = (new LinkChecker())->runCron();
+lmc_check($n >= 1 && $n <= LinkChecker::CRON_MAX, 'cron checks a bounded slice', (string) $n);
+lmc_check(get_transient(LinkChecker::LOCK) === false, 'cron releases its lock');
+$src = (string) file_get_contents(dirname(__DIR__) . '/inc/LanguageMap/LinkChecker.php');
+lmc_check(str_contains($src, 'wp_safe_remote_head') && !str_contains($src, 'wp_remote_head('), 'only the wp_safe_remote_* API is used');
+
+echo "\nResult: {$passed} passed, {$failed} failed\n";
+exit($failed > 0 ? 1 : 0);
