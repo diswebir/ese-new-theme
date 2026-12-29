@@ -389,12 +389,86 @@ class RowRepository {
         if ($fromSql === '') {
             return $jobs;
         }
-        $sql = "SELECT kind, id, en, ar FROM ({$fromSql}) lm WHERE COALESCE(lm.en, '') <> '' OR COALESCE(lm.ar, '') <> '' LIMIT 5000";
+        $sql = "SELECT kind, id, en, ar FROM ({$fromSql}) lm WHERE COALESCE(lm.en, '') <> '' OR COALESCE(lm.ar, '') <> '' ORDER BY lm.kind ASC, lm.id ASC LIMIT 5000";
         foreach ((array) $this->db->get_results($sql, ARRAY_A) as $r) {
             $key = ($r['kind'] === 't' ? 't:' : 'p:') . (int) $r['id'];
             foreach (Settings::LANGS as $lang) {
                 if ((string) ($r[$lang] ?? '') !== '') {
                     $jobs[] = ['key' => $key, 'lang' => $lang];
+                }
+            }
+        }
+        return $jobs;
+    }
+
+    /**
+     * The daily cron's next slice (A2-8): up to $limit jobs strictly after the cursor job
+     * ("s:home|en", "p:12|ar"; '' = from the start), in one fixed order: static rows in
+     * their own order, then posts and terms by (kind, id). A keyset query reads only the
+     * slice it needs, so every row is reached however large the map is.
+     *
+     * @return list<array{key: string, lang: string}>
+     */
+    public function cronJobs(string $cursor, int $limit): array {
+        $limit = max(1, $limit);
+        [$ck, $cl] = array_pad(explode('|', $cursor, 2), 2, '');
+        $cRow   = LanguageMap::parseKey($ck);
+        $langAt = array_flip(Settings::LANGS);
+        $jobs   = [];
+        $kind   = '';
+        $id     = 0;
+        $statics = array_keys(LanguageMap::staticRows());
+        if ($cRow === null || $cRow[0] === 'static') {
+            // An unknown or missing cursor starts at the beginning.
+            $past = $cRow === null || !in_array((string) $cRow[1], array_map('strval', $statics), true) || !isset($langAt[$cl]);
+            foreach ($statics as $sKey) {
+                $key = 's:' . $sKey;
+                foreach (Settings::LANGS as $lang) {
+                    if (!$past) {
+                        $past = $key === $ck && $lang === $cl;
+                        continue;
+                    }
+                    if (LanguageMap::getUrl('static', (string) $sKey, $lang) !== '') {
+                        $jobs[] = ['key' => $key, 'lang' => $lang];
+                        if (count($jobs) >= $limit) {
+                            return $jobs;
+                        }
+                    }
+                }
+            }
+        } else {
+            $kind = $cRow[0] === 'term' ? 't' : 'p';
+            $id   = (int) $cRow[1];
+        }
+        if ($this->db === null) {
+            return $jobs;
+        }
+        [$fromSql] = $this->baseSql(['type' => 'all', 'status' => 'all', 'q' => '', 'sort' => '', 'dir' => 'asc', 'page' => 1, 'per' => 10]);
+        if ($fromSql === '') {
+            return $jobs;
+        }
+        $where = "(COALESCE(lm.en, '') <> '' OR COALESCE(lm.ar, '') <> '')";
+        if ($kind !== '') {
+            // >= on the cursor row: its later languages are still due.
+            $where .= ' AND ' . $this->db->prepare('(lm.kind > %s OR (lm.kind = %s AND lm.id >= %d))', $kind, $kind, $id);
+        }
+        $rows = (array) $this->db->get_results(
+            "SELECT kind, id, en, ar FROM ({$fromSql}) lm WHERE {$where} ORDER BY lm.kind ASC, lm.id ASC" . $this->db->prepare(' LIMIT %d', $limit + 1),
+            ARRAY_A
+        );
+        foreach ($rows as $r) {
+            $r   = (array) $r;
+            $key = ($r['kind'] === 't' ? 't:' : 'p:') . (int) $r['id'];
+            foreach (Settings::LANGS as $lang) {
+                if ((string) ($r[$lang] ?? '') === '') {
+                    continue;
+                }
+                if ($key === $ck && isset($langAt[$cl]) && $langAt[$lang] <= $langAt[$cl]) {
+                    continue;
+                }
+                $jobs[] = ['key' => $key, 'lang' => $lang];
+                if (count($jobs) >= $limit) {
+                    return $jobs;
                 }
             }
         }

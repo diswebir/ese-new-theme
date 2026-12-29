@@ -124,25 +124,42 @@ class LinkChecker {
         }
         $done = 0;
         try {
-            $jobs  = (new RowRepository())->checkJobs();
-            $total = count($jobs);
-            if ($total === 0) {
+            // A2-8: a keyset cursor over a fixed (kind, id) order, not a position in an
+            // unordered list capped at 5000 rows.
+            $max    = (int) apply_filters('erfansanat_lang_map_cron_max', self::CRON_MAX);
+            $max    = max(1, min($max, self::CRON_MAX * 5));
+            $repo   = new RowRepository();
+            $cursor = get_option(self::CURSOR, '');
+            $cursor = is_string($cursor) && str_contains($cursor, '|') ? $cursor : '';
+            $jobs   = $repo->cronJobs($cursor, $max);
+            if (count($jobs) < $max && $cursor !== '') {
+                // Reached the end: wrap to the start in the same run, without repeating a job.
+                $seen = array_map(static fn(array $j): string => $j['key'] . '|' . $j['lang'], $jobs);
+                foreach ($repo->cronJobs('', $max - count($jobs)) as $job) {
+                    if (in_array($job['key'] . '|' . $job['lang'], $seen, true)) {
+                        break;
+                    }
+                    $jobs[] = $job;
+                }
+            }
+            if ($jobs === []) {
                 return 0;
             }
-            $cursor   = (int) get_option(self::CURSOR, 0) % $total;
             $deadline = time() + self::CRON_BUDGET;
-            $max      = (int) apply_filters('erfansanat_lang_map_cron_max', self::CRON_MAX);
-            $max      = max(1, min($max, self::CRON_MAX * 5));
-            for ($i = 0; $i < min($max, $total) && time() < $deadline; $i++) {
-                $job = $jobs[($cursor + $i) % $total];
+            $last     = $cursor;
+            foreach ($jobs as $job) {
+                if (time() >= $deadline) {
+                    break;
+                }
                 $row = LanguageMap::parseKey($job['key']);
                 if ($row !== null) {
                     // force: the cron's job is the refresh; a cached answer would be re-stamped as new (A-9)
                     $this->checkRow($row[0], $row[1], $job['lang'], true);
                     $done++;
                 }
+                $last = $job['key'] . '|' . $job['lang'];
             }
-            update_option(self::CURSOR, ($cursor + $done) % $total, false);
+            update_option(self::CURSOR, $last, false);
             if ($done > 0) {
                 update_option(LanguageMap::LAST_CHECK, time(), false);
                 LanguageMap::bump();
