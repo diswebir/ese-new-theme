@@ -230,6 +230,16 @@ class DeBloat {
             return;
         }
 
+        // #35: handles that need jQuery synchronously (e.g. a plugin that also prints raw
+        // jQuery(...) <script> tags the theme cannot detect). If any is registered on this
+        // request, jQuery stays undeferred.
+        $exclude = (array) apply_filters('erfansanat_jquery_defer_exclude', []);
+        foreach ($exclude as $excluded) {
+            if (is_string($excluded) && isset($scripts->registered[$excluded])) {
+                return;
+            }
+        }
+
         foreach ($handles as $handle) {
             // Aliases belong to the dependency graph but have no script tag to defer.
             if (empty($scripts->registered[$handle]->src)) {
