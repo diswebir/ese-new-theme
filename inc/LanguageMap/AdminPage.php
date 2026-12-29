@@ -343,8 +343,8 @@ class AdminPage {
                 <th class="c-chk" scope="col"><input type="checkbox" id="chkAll" aria-label="<?php esc_attr_e('انتخاب همه ردیف‌های این صفحه', 'erfansanat'); ?>"></th>
                 <th class="c-title" scope="col" data-sort="title" aria-sort="none"><button class="sortb" type="button"><?php esc_html_e('صفحه فارسی', 'erfansanat'); ?> <svg aria-hidden="true"><use href="#es-lm-i-sort"/></svg></button></th>
                 <th class="c-type" scope="col" data-sort="type" aria-sort="none"><button class="sortb" type="button"><?php esc_html_e('نوع', 'erfansanat'); ?> <svg aria-hidden="true"><use href="#es-lm-i-sort"/></svg></button></th>
-                <th class="c-en" scope="col" data-sort="en" aria-sort="none"><button class="sortb" type="button"><span class="lh" id="hEn"><span class="nm" lang="en">English</span></span><svg aria-hidden="true"><use href="#es-lm-i-sort"/></svg></button></th>
-                <th class="c-ar" scope="col" data-sort="ar" aria-sort="none"><button class="sortb" type="button"><span class="lh" id="hAr"><span class="nm" lang="ar"><?php echo esc_html__('العربية', 'erfansanat'); ?></span></span><svg aria-hidden="true"><use href="#es-lm-i-sort"/></svg></button></th>
+                <th class="c-en" scope="col" data-sort="en" aria-sort="none"><button class="sortb" type="button"><span class="lh" id="hEn"><?php self::columnHead('en'); ?></span><svg aria-hidden="true"><use href="#es-lm-i-sort"/></svg></button></th>
+                <th class="c-ar" scope="col" data-sort="ar" aria-sort="none"><button class="sortb" type="button"><span class="lh" id="hAr"><?php self::columnHead('ar'); ?></span><svg aria-hidden="true"><use href="#es-lm-i-sort"/></svg></button></th>
                 <th class="c-st" scope="col" data-sort="status" aria-sort="none"><button class="sortb" type="button"><?php esc_html_e('وضعیت', 'erfansanat'); ?> <svg aria-hidden="true"><use href="#es-lm-i-sort"/></svg></button></th>
             </tr></thead>
             <tbody id="rows" aria-busy="true"><?php echo str_repeat('<tr class="row-skel"><td class="c-chk"><span class="skel" style="width:16px;height:16px"></span></td><td><span class="skel w" style="width:70%"></span></td><td class="c-type"><span class="skel w"></span></td><td><span class="skel w"></span></td><td><span class="skel w"></span></td><td class="c-st"><span class="skel w"></span></td></tr>', 6); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static skeleton markup (B-18) ?></tbody>
@@ -402,6 +402,23 @@ p:123,https://example.com/product/x/,https://example.com/en/product/x/,</pre></d
 <div class="es-lm-tip" id="tip" role="tooltip" hidden></div>
 </div>
         <?php
+    }
+
+    /**
+     * A language column head: flag, native name and the language home's host + path. Rendered
+     * here, not by the script, so the header row has its final size at first paint (B2-6).
+     */
+    private static function columnHead(string $lang): void {
+        $natives = ['en' => 'English', 'ar' => __('العربية', 'erfansanat')];
+        $parts   = Settings::baseParts($lang);
+        $code    = Settings::flag($lang);
+        if ($code === 'none') {
+            echo '<span class="flag flag--code" style="--s:22px" aria-hidden="true">' . esc_html(strtoupper($lang)) . '</span>';
+        } else {
+            echo '<span class="flag" style="--s:22px" aria-hidden="true"><svg viewBox="0 0 60 40" preserveAspectRatio="xMidYMid slice"><use href="#es-lm-f-' . esc_attr($code) . '"/></svg></span>';
+        }
+        $host = $parts['host'] . ($parts['port'] ? ':' . $parts['port'] : '') . $parts['path'];
+        echo '<span><span class="nm" lang="' . esc_attr($lang) . '">' . esc_html($natives[$lang] ?? $lang) . '</span><span class="dm">' . esc_html($host) . '</span></span>';
     }
 
     /**

@@ -999,10 +999,7 @@
     }
   });
 
-  LANGS.forEach(function (l) {
-    var h = $(l === 'en' ? '#hEn' : '#hAr');
-    if (h) { h.innerHTML = flag(l, 22) + '<span><span class="nm" lang="' + l + '">' + esc(NATIVE[l]) + '</span><span class="dm">' + esc(CFG.bases[l].host + CFG.bases[l].path) + '</span></span>'; }
-  });
+  // The English / Arabic column heads are server-rendered (AdminPage::columnHead, B2-6).
 
   // The search box is written only here and by «clear filters»: render() never writes it
   // back, so a slow response cannot overwrite what is being typed (B-5).
