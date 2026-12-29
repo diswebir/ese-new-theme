@@ -469,6 +469,41 @@ fe_check(isset($onFront['erfansanat-home-timeline']) && in_array('erfansanat-sty
 fe_check(!isset(fe_enqueued([], '')['styles']['erfansanat-home-timeline']) && !isset(fe_enqueued([], 'page-templates/page-licenses.php')['styles']['erfansanat-home-timeline']), 'FE-19d: not enqueued on other pages');
 
 // -----------------------------------------------------------------------------
+// FE-19e/f helpers: page conditionals the shared bootstrap does not stub (read from the test wp_query).
+foreach (['is_shop', 'is_product'] as $fn) {
+    if (!function_exists($fn)) { eval('function ' . $fn . '(): bool { return (bool) ($GLOBALS[\'wp_query\']->' . $fn . ' ?? false); }'); }
+}
+/** Enqueued scripts/styles with the header account action option set, for a given user. */
+function fe_enqueued_as(int $userId, string $accountAction, array $query = [], string $template = ''): array {
+    $prevUser = $GLOBALS['__es_current_user'] ?? 0;
+    $GLOBALS['__es_current_user'] = $userId;
+    add_filter('pre_option_ese_theme_options', static fn() => ['header_account_action' => $accountAction]);
+    es_option('__CLEAR_CACHE__');
+    $out = fe_enqueued($query, $template);
+    remove_all_filters('pre_option_ese_theme_options');
+    es_option('__CLEAR_CACHE__');
+    $GLOBALS['__es_current_user'] = $prevUser;
+    return $out;
+}
+
+// -----------------------------------------------------------------------------
+fe_goal('FE-19e', 'The auth (quick login) modal JS loads only where template-parts/header/auth-modal.php renders: for guests when the header account action is modal_login, on single product pages, or on the recruitment page (page-recruitment.php or the recruitment slug). Never for logged-in users. Shared helpers (esFocusTrap, body-scroll unlock, mobile drawer close) stay in main.js.');
+fe_check_split_js('FE-19e', 'auth-modal', ['data-auth-modal-backdrop', 'openAuthModal', 'closeAuthModal', 'data-auth-fallback-url'],
+    ['a guest on the recruitment template' => [[], 'page-templates/page-recruitment.php'], 'a guest on a single product page' => [['is_product' => true], '']],
+    ['a guest on a plain page (direct_link account action)' => [[], ''], 'a guest on the front page' => [['is_front_page' => true], '']]);
+$authHandle = 'erfansanat-auth-modal';
+$sc = fe_enqueued_as(0, 'modal_login')['scripts'];
+fe_check(isset($sc[$authHandle]) && in_array('erfansanat-main', $sc[$authHandle]['deps'], true), 'FE-19e: enqueued for a guest on any page when the header account action is modal_login');
+fe_check(!isset(fe_enqueued_as(1, 'modal_login')['scripts'][$authHandle]), 'FE-19e: not enqueued for a logged-in user (modal_login)');
+fe_check(!isset(fe_enqueued_as(1, 'direct_link', [], 'page-templates/page-recruitment.php')['scripts'][$authHandle]) && !isset(fe_enqueued_as(1, 'direct_link', ['is_product' => true])['scripts'][$authHandle]), 'FE-19e: not enqueued for a logged-in user on recruitment / product pages');
+fe_check((bool) preg_match("/\\\$needAuthModal\s*=[^;]*is_page\('recruitment'\)/", fe_src('inc/Core/AssetManager.php')), 'FE-19e: the recruitment slug is gated too, like site-header.php');
+$authJs = fe_src('assets/js/auth-modal.js');
+fe_check(str_contains($authJs, 'window.esFocusTrap') && str_contains($authJs, 'window.esUnlockBodyScroll') && str_contains($authJs, 'window.esCloseMobileDrawer'), 'FE-19e: auth-modal.js uses the main.js helpers (focus trap, body-scroll unlock, mobile drawer close)');
+$main = fe_src('assets/js/main.js');
+fe_check(str_contains($main, 'window.esUnlockBodyScroll = unlockBodyScrollIfNoneOpen') && (bool) preg_match('/window\.esCloseMobileDrawer\s*=\s*function/', $main) && str_contains($main, 'function hasOpenBlockingOverlay()'), 'FE-19e: main.js exposes those helpers and still counts the auth modal as a blocking overlay');
+fe_check(fe_min_has('assets/js/main.min.js', 'esUnlockBodyScroll') && fe_min_has('assets/js/auth-modal.min.js', 'esUnlockBodyScroll'), 'FE-19e: minified bundles rebuilt');
+
+// -----------------------------------------------------------------------------
 fe_goal('FE-20', 'theme-components.css and faq-page.css use logical properties (margin/padding-inline-*, inset-inline-*, border-inline-*, text-align:start/end) wherever the RTL output is identical; physically named parts, decorative shape geometry (gradients/masks/clip/offset shadows), transforms, direction-specific rules and LTR-isolated elements keep physical properties.');
 /** Resolve a stylesheet to RTL physical properties, comments stripped and whitespace normalised. */
 function fe_rtl_physical(string $css): string {
