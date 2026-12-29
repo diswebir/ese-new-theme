@@ -3163,6 +3163,16 @@ if (!function_exists('es_resolve_urban_order_args')) {
     }
 }
 
+if (!function_exists('es_urban_projects_query_cap')) {
+    /**
+     * Upper bound for the urban-projects id queries (they were unbounded); far above any real tab size.
+     */
+    function es_urban_projects_query_cap(): int {
+        $cap = function_exists('apply_filters') ? (int) apply_filters('es_urban_projects_query_cap', 500) : 500;
+        return max(1, $cap);
+    }
+}
+
 if (!function_exists('es_resolve_urban_tab_project_ids')) {
     /**
      * Resolve ALL unique published project IDs for one urban portfolio tab by combining:
@@ -3213,7 +3223,7 @@ if (!function_exists('es_resolve_urban_tab_project_ids')) {
                 'post_type'              => 'projects',
                 'post_status'            => 'publish',
                 'fields'                 => 'ids',
-                'posts_per_page'         => -1,
+                'posts_per_page'         => es_urban_projects_query_cap(),
                 'no_found_rows'          => true,
                 'update_post_meta_cache' => false,
                 'update_post_term_cache' => false,
@@ -3371,7 +3381,7 @@ if (!function_exists('es_compute_urban_projects_counts')) {
                 'post_type'              => 'projects',
                 'post_status'            => 'publish',
                 'fields'                 => 'ids',
-                'posts_per_page'         => -1,
+                'posts_per_page'         => es_urban_projects_query_cap(),
                 'no_found_rows'          => true,
                 'update_post_meta_cache' => false,
                 'update_post_term_cache' => false,
