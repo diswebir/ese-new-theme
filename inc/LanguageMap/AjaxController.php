@@ -25,6 +25,8 @@ class AjaxController {
         add_action('wp_ajax_es_lm_dismiss', [$self, 'dismiss']);
         add_action('wp_ajax_es_lm_list', [$self, 'listRows']);
         add_action('wp_ajax_es_lm_row', [$self, 'rowDetails']);
+        add_action('wp_ajax_es_lm_check_queue', [$self, 'checkQueue']);
+        add_action('wp_ajax_es_lm_check', [$self, 'check']);
     }
 
     // ------------------------------------------------------------------ endpoints
@@ -177,6 +179,47 @@ class AjaxController {
             'history'  => LanguageMap::getHistory($kind, $id),
             'hreflang' => $hreflang,
         ]);
+    }
+
+    public function checkQueue(): void {
+        $this->guard();
+        $keys = array_values(array_filter(array_map(
+            static fn($k): string => is_scalar($k) ? sanitize_text_field((string) $k) : '',
+            $this->list('keys')
+        )));
+        wp_send_json_success(['jobs' => (new RowRepository())->checkJobs($keys)]);
+    }
+
+    public function check(): void {
+        $this->guard();
+        $jobs = $this->list('jobs');
+        if (count($jobs) > LinkChecker::BATCH) {
+            $this->error('too_many', __('در هر درخواست حداکثر ۲۰ لینک بررسی می‌شود.', 'erfansanat'), 400);
+        }
+        $force   = $this->str('force') === '1';
+        $checker = new LinkChecker();
+        $results = [];
+        foreach ($jobs as $job) {
+            if (!is_array($job)) {
+                continue;
+            }
+            $key  = sanitize_text_field((string) ($job['key'] ?? ''));
+            $lang = (string) ($job['lang'] ?? '');
+            $row  = LanguageMap::parseKey($key);
+            if ($row === null || !in_array($lang, Settings::LANGS, true) || !LanguageMap::exists($row[0], $row[1])) {
+                $results[] = ['key' => $key, 'lang' => $lang, 'skipped' => 'bad_job'];
+                continue;
+            }
+            if (!LanguageMap::userCanEdit($row[0], $row[1])) {
+                $results[] = ['key' => $key, 'lang' => $lang, 'skipped' => 'forbidden'];
+                continue;
+            }
+            $res       = $checker->checkRow($row[0], $row[1], $lang, $force);
+            $results[] = ['key' => $key, 'lang' => $lang] + $res;
+        }
+        update_option(LanguageMap::LAST_CHECK, time(), false);
+        LanguageMap::bump();
+        wp_send_json_success(['results' => $results, 'lastCheck' => time()]);
     }
 
     // ------------------------------------------------------------------ shared

@@ -24,6 +24,8 @@ final class Module {
             add_action("{$action}_term_meta", [self::class, 'onTermMeta'], 10, 3);
         }
 
+        LinkChecker::init();
+
         if (is_admin()) {
             AjaxController::init();
             AdminPage::init();
