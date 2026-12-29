@@ -181,7 +181,20 @@ final class LmcOptionsDb {
         return false;
     }
     public function esc_like($text) { return addcslashes((string) $text, '_%\\'); }
-    public function get_results($sql, $output = OBJECT) { $this->queries[] = $sql; return $this->rows; }
+    public function get_results($sql, $output = OBJECT) {
+        $this->queries[] = $sql;
+        $rows = $this->rows;
+        if (str_contains($sql, 'ORDER BY lm.kind ASC, lm.id ASC')) {
+            usort($rows, static fn($a, $b) => [$a['kind'], (int) $a['id']] <=> [$b['kind'], (int) $b['id']]);
+        }
+        if (preg_match("/lm\.kind > '([pt])' OR \(lm\.kind = '[pt]' AND lm\.id >= (\d+)\)/", $sql, $m)) {
+            $rows = array_values(array_filter($rows, static fn($r) => $r['kind'] > $m[1] || ($r['kind'] === $m[1] && (int) $r['id'] >= (int) $m[2])));
+        }
+        if (preg_match('/LIMIT (\d+)\s*$/', $sql, $m)) {
+            $rows = array_slice($rows, 0, (int) $m[1]);
+        }
+        return $rows;
+    }
     public function get_var($sql) {
         $this->queries[] = $sql;
         if (preg_match("/^SELECT option_value FROM wp_options WHERE option_name = '([^']+)'/", $sql, $m)) {
@@ -249,6 +262,48 @@ $st = LanguageMap::getStatus('static', 'home', 'en');
 lmc_check(($st['code'] ?? 0) === 404, 'A-9 a link that broke after a manual check shows 404 after the next cron run', json_encode($st));
 $src = (string) file_get_contents(dirname(__DIR__) . '/inc/LanguageMap/LinkChecker.php');
 lmc_check(str_contains($src, 'wp_safe_remote_head') && !str_contains($src, 'wp_remote_head('), 'only the wp_safe_remote_* API is used');
+
+// ---- A2-8 (audit round 2): the cron walks the map in key order with a keyset cursor, past any list limit ----
+LanguageMap::setUrl('static', 'home', 'en', '');
+foreach (array_keys(LanguageMap::staticRows()) as $sk) {
+    foreach (['en', 'ar'] as $l) {
+        LanguageMap::setUrl('static', $sk, $l, '');
+    }
+}
+$GLOBALS['wpdb']->rows = [];
+for ($i = 1; $i <= 12; $i++) {
+    $k8 = $i % 2 ? 'p' : 't';
+    $GLOBALS['wpdb']->rows[] = ['kind' => $k8, 'id' => (string) (100 + $i), 'en' => $H . "en/x{$i}/", 'ar' => null];
+    $GLOBALS['__lm']['http'][$H . "en/x{$i}/"] = ['code' => 200];
+    if ($k8 === 'p') {
+        lm_post(100 + $i, 'product', "x{$i}", "x{$i}", $H . "product/x{$i}/");
+        LanguageMap::setUrl('post', 100 + $i, 'en', $H . "en/x{$i}/");
+    } else {
+        lm_term(100 + $i, 'product_cat', "x{$i}", "x{$i}", $H . "product-category/x{$i}/");
+        LanguageMap::setUrl('term', 100 + $i, 'en', $H . "en/x{$i}/");
+    }
+}
+shuffle($GLOBALS['wpdb']->rows); // MySQL guarantees no order without ORDER BY
+$checked8 = [];
+$GLOBALS['__lm']['on_http'] = static function (string $url) use (&$checked8) { $checked8[] = $url; };
+add_filter('erfansanat_lang_map_cron_max', static fn() => 5);
+delete_option(LinkChecker::CURSOR);
+$GLOBALS['wpdb']->queries = [];
+$runs = [];
+for ($r = 0; $r < 3; $r++) {
+    $checked8 = [];
+    (new LinkChecker())->runCron();
+    $runs[] = array_map(static fn($u) => (int) preg_replace('#\D#', '', basename($u)), $checked8);
+}
+remove_all_filters('erfansanat_lang_map_cron_max');
+$GLOBALS['__lm']['on_http'] = null;
+$jobSql = implode("\n", array_filter($GLOBALS['wpdb']->queries, static fn($q) => str_contains($q, 'SELECT kind, id')));
+lmc_check(str_contains($jobSql, 'ORDER BY lm.kind ASC, lm.id ASC'), 'A2-8 the cron job list has a deterministic ORDER BY (kind, id)', $jobSql);
+lmc_check(str_contains($jobSql, 'lm.kind = '), 'A2-8 and continues from a keyset cursor, not a position in an unordered list');
+$order = [1, 3, 5, 7, 9, 11, 2, 4, 6, 8, 10, 12]; // p:101,103,… then t:102,104,…
+lmc_check($runs[0] === array_slice($order, 0, 5) && $runs[1] === array_slice($order, 5, 5), 'A2-8 consecutive runs advance by key', json_encode($runs));
+lmc_check($runs[2] === array_merge(array_slice($order, 10, 2), array_slice($order, 0, 3)), 'A2-8 the end of the list wraps to the start in the same run', json_encode($runs[2]));
+lmc_check(!preg_match('/LIMIT 5000/', $jobSql), 'A2-8 rows beyond a fixed 5000 are reachable (the cron reads a slice after the cursor)', $jobSql);
 
 echo "\nResult: {$passed} passed, {$failed} failed\n";
 exit($failed > 0 ? 1 : 0);
