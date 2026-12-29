@@ -84,6 +84,10 @@ class SchemaManager {
             $graph[] = $webSchema;
         }
 
+        $breadcrumbSchema = null;
+        $productSchema    = null;
+        $articleSchema    = null;
+
         // 3. BreadcrumbList Schema on all pages except front page
         if (!is_front_page()) {
             $breadcrumbSchema = $this->getBreadcrumbSchema();
@@ -106,6 +110,19 @@ class SchemaManager {
             if ($articleSchema) {
                 $graph[] = $articleSchema;
             }
+        }
+
+        // 5b. SEO-R10: a WebPage / ItemPage node ties the page's entities together.
+        $isProductPage = function_exists('is_product') && is_product();
+        if ($isProductPage || is_singular('post')) {
+            $mainNode = $isProductPage ? $productSchema : $articleSchema;
+            $graph[] = $this->getWebPageSchema(
+                $isProductPage ? 'ItemPage' : 'WebPage',
+                (string) get_permalink(),
+                (string) get_the_title(),
+                (string) ($mainNode['@id'] ?? ''),
+                (string) ($breadcrumbSchema['@id'] ?? '')
+            );
         }
 
         // 6. CreativeWork Schema on Single Projects
@@ -167,6 +184,29 @@ class SchemaManager {
             echo "\n<!-- JSON-LD Structured Data: Erfan Sanat -->\n";
             echo '<script type="application/ld+json">' . $json . "</script>\n";
         }
+    }
+
+    /**
+     * SEO-R10: the page node ({url}#webpage) linking #website, the breadcrumb and the main entity.
+     *
+     * @return array<string, mixed>
+     */
+    public function getWebPageSchema(string $type, string $url, string $name, string $mainEntityId = '', string $breadcrumbId = ''): array {
+        $node = [
+            '@type'      => $type,
+            '@id'        => $url . '#webpage',
+            'url'        => $url,
+            'name'       => wp_strip_all_tags(html_entity_decode($name, ENT_QUOTES, 'UTF-8')),
+            'isPartOf'   => ['@id' => home_url('/#website')],
+            'inLanguage' => 'fa-IR',
+        ];
+        if ($breadcrumbId !== '') {
+            $node['breadcrumb'] = ['@id' => $breadcrumbId];
+        }
+        if ($mainEntityId !== '') {
+            $node['mainEntity'] = ['@id' => $mainEntityId];
+        }
+        return $node;
     }
 
     /**
@@ -597,6 +637,7 @@ class SchemaManager {
             '@type'      => 'Product',
             '@id'        => $permalink . '#product',
             'url'        => $permalink,
+            'mainEntityOfPage' => ['@id' => $permalink . '#webpage'],
             'inLanguage' => 'fa-IR',
             'name'       => $product->get_name(),
             'sku'        => $product->get_sku() ?: ('ESE-' . $product->get_id()),
@@ -843,10 +884,7 @@ class SchemaManager {
             'headline'         => $title,
             'description'      => $desc,
             'inLanguage'       => 'fa-IR',
-            'mainEntityOfPage' => [
-                '@type' => 'WebPage',
-                '@id'   => $permalink,
-            ],
+            'mainEntityOfPage' => ['@id' => $permalink . '#webpage'],
             'datePublished'    => get_the_date('c', $post),
             'dateModified'     => get_the_modified_date('c', $post),
             'publisher'        => [
@@ -1058,11 +1096,16 @@ class SchemaManager {
             $currentUrl = home_url();
         }
 
-        return [
+        $faqNode = [
             '@type'      => 'FAQPage',
             '@id'        => trailingslashit((string) $currentUrl) . '#faq',
             'mainEntity' => $questions,
         ];
+        // SEO-R10: on a product the FAQ belongs to the product's ItemPage.
+        if (!$isFaqPage && function_exists('is_product') && is_product()) {
+            $faqNode['isPartOf'] = ['@id' => get_permalink() . '#webpage'];
+        }
+        return $faqNode;
     }
 
     /**
