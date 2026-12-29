@@ -90,6 +90,10 @@ lmp_check(str_contains($html, 'role="progressbar"'), 'link check progress is a p
 lmp_check(str_contains($html, '<dialog') && substr_count($html, '<dialog') >= 2, 'drawer and import modal are native <dialog>s');
 lmp_check(str_contains($html, 'id="es-lm-f-ir"') && str_contains($html, 'id="es-lm-f-gb"') && str_contains($html, 'id="es-lm-f-sa"'), 'inline SVG flags from the mockup (no emoji flags)');
 lmp_check(!preg_match('/<script\b/i', $html), 'no inline <script> in the screen markup');
+// B2-6: the English / Arabic column heads (flag, name, base host + path) come from the server, so
+// the script does not widen the header row after first paint
+lmp_check((bool) preg_match('#id="hEn"><span class="flag"[^>]*aria-hidden="true"><svg[^>]*><use href="\#es-lm-f-gb"/></svg></span><span><span class="nm" lang="en">English</span><span class="dm">ese-new-theme\.test/en/</span></span></span>#u', $html), 'B2-6 the English column head is server-rendered with its flag and base host', (string) (preg_match('#id="hEn".{0,400}#us', $html, $mm) ? $mm[0] : ''));
+lmp_check((bool) preg_match('#id="hAr"><span class="flag"[^>]*><svg[^>]*><use href="\#es-lm-f-sa"/></svg></span><span><span class="nm" lang="ar">العربية</span><span class="dm">ese-new-theme\.test/ar/</span></span></span>#u', $html), 'B2-6 the Arabic column head is server-rendered with its flag and base host');
 lmp_check((bool) preg_match('/<select id="pgSize">\s*<option value="10" selected>۱۰<\/option>\s*<option value="25">۲۵<\/option>\s*<option value="50">۵۰<\/option>/u', $html), 'B-24 a Persian admin sees the page sizes ۱۰ / ۲۵ / ۵۰');
 $GLOBALS['__lm']['user_locale'] = 'en_US';
 ob_start();
@@ -213,6 +217,7 @@ lmp_check(str_contains($js, 'es_lm_list') && str_contains($js, 'es_lm_save') && 
 lmp_check(str_contains($js, 'aria-sort') && str_contains($js, 'replaceState'), 'JS keeps aria-sort and the filter state in the URL');
 lmp_check(str_contains($js, "'ArrowDown'") && str_contains($js, "'Escape'"), 'JS has arrow-key cell navigation and Escape handling');
 lmp_check(!preg_match('/console\.log/', $js), 'no console.log left in admin JS');
+lmp_check(!str_contains($js, "'#hEn'") && !str_contains($js, "'#hAr'"), 'B2-6 the admin JS does not rewrite the server-rendered column heads');
 lmp_check(preg_match('/[\x{0600}-\x{06FF}]/u', $js) === 0, 'admin JS has no hard-coded Persian strings (all come translated from PHP)');
 // B2-20: every string sent to the JS is used there (unused ones cost translators work and bloat esLangMap)
 $lmUnused = [];
