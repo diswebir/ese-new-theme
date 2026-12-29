@@ -154,7 +154,7 @@ $shopUrl = es_get_page_url('shop');
             </div>
             <div class="grid grid-cols-1 gap-2 sm:grid-cols-12">
                 <a href="<?php echo esc_url($checkoutUrl); ?>" class="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-4 text-xs font-black text-white shadow-sm transition-colors hover:bg-emerald-800 sm:col-span-5 whitespace-nowrap">
-                    <span><?php echo esc_html(\ErfanSanat\Theme\WooCommerce\ShopManager::checkoutCtaLabel($hasWc && \ErfanSanat\Theme\WooCommerce\ShopManager::isInquiryOnlyCart())); ?></span>
+                    <span><?php esc_html_e('تکمیل خرید و پرداخت', 'erfansanat'); ?></span>
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left h-3.5 w-3.5" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
                 </a>
                 <a href="<?php echo esc_url(es_get_page_url('contact')); ?>" class="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 text-xs font-extrabold text-emerald-900 transition-colors hover:bg-emerald-100 sm:col-span-4 whitespace-nowrap">
