@@ -113,6 +113,28 @@ lmh_check(str_contains($src, "add_action('wp_head'"), 'printed from wp_head');
 lmh_check(str_contains($src, 'isMultilingualActive'), 'stays out of the way of WPML / Polylang / TranslatePress');
 lmh_check(str_contains($src, 'filterHreflangTarget'), 'every alternate still goes through MetaManager::filterHreflangTarget');
 
+// ---- A-11 (audit round 1): per-page noindex set in Rank Math / Yoast also drops the cluster ----
+lm_set_options(['lang_map_enable' => '1', 'hreflang_enable' => '1']);
+lm_query([]);
+$GLOBALS['__lm']['qo'] = get_post(10);
+define('RANK_MATH_VERSION', '1.0.230');
+lmh_check(str_contains(lmh_head(), 'hreflang="en"'), 'A-11 setup: with Rank Math active an indexable page still gets its alternates');
+update_post_meta(10, 'rank_math_robots', ['noindex', 'nofollow']);
+lmh_check(lmh_head() === '', 'A-11 a page noindexed in Rank Math gets no hreflang cluster');
+delete_post_meta(10, 'rank_math_robots');
+update_post_meta(10, '_yoast_wpseo_meta-robots-noindex', '1');
+lmh_check(lmh_head() === '', 'A-11 a page noindexed in Yoast gets no hreflang cluster');
+delete_post_meta(10, '_yoast_wpseo_meta-robots-noindex');
+$GLOBALS['__lm']['qo'] = get_term(20);
+update_term_meta(20, 'rank_math_robots', ['noindex']);
+lmh_check(lmh_head() === '', 'A-11 a term noindexed in Rank Math gets no hreflang cluster');
+delete_term_meta(20, 'rank_math_robots');
+update_option('wpseo_taxonomy_meta', ['product_cat' => [20 => ['wpseo_noindex' => 'noindex']]]);
+lmh_check(lmh_head() === '', 'A-11 a term noindexed in Yoast gets no hreflang cluster');
+delete_option('wpseo_taxonomy_meta');
+lmh_check(str_contains(lmh_head(), 'hreflang="en"'), 'A-11 the same term without the noindex keeps its alternates');
+$GLOBALS['__lm']['qo'] = get_post(10);
+
 define('ICL_SITEPRESS_VERSION', '4.6');
 lmh_check(lmh_head() === '', 'a multilingual plugin active → the map prints nothing');
 

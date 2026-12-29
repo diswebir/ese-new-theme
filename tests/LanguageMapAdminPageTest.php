@@ -197,5 +197,19 @@ lmp_check(str_contains($js, "'ArrowDown'") && str_contains($js, "'Escape'"), 'JS
 lmp_check(!preg_match('/console\.log/', $js), 'no console.log left in admin JS');
 lmp_check(preg_match('/[\x{0600}-\x{06FF}]/u', $js) === 0, 'admin JS has no hard-coded Persian strings (all come translated from PHP)');
 
+// ---- A-10 (audit round 1): with the map off, a custom base that the legacy block still reads is said honestly ----
+lm_set_options(['lang_map_enable' => '0', 'lang_map_base_en' => 'https://en.example.com/', 'lang_map_base_ar' => '']);
+$GLOBALS['__lm']['caps'] = ['manage_options' => true];
+ob_start();
+(new AdminPage())->render();
+$offHtml = (string) ob_get_clean();
+lmp_check(str_contains($offHtml, 'es-lm-note--legacy'), 'A-10 map off + a base outside /en /ar: the note says the old header hreflang already uses these links');
+lmp_check(apply_filters('erfansanat_enable_hreflang', true) === true || !has_filter('erfansanat_enable_hreflang'), 'A-10 the legacy block itself is left as is while the map is off (no silent SEO change)');
+lm_set_options(['lang_map_base_en' => '']);
+ob_start();
+(new AdminPage())->render();
+$offHtml = (string) ob_get_clean();
+lmp_check(!str_contains($offHtml, 'es-lm-note--legacy'), 'A-10 with the default /en /ar bases no such note');
+
 echo "\nResult: {$passed} passed, {$failed} failed\n";
 exit($failed > 0 ? 1 : 0);
