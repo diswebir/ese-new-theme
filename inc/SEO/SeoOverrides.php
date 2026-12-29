@@ -262,7 +262,7 @@ class SeoOverrides {
 
         $out = strtr($template, $map);
         $rankMathHelper = 'RankMath\\Helper';
-        if (defined('RANK_MATH_VERSION') && class_exists($rankMathHelper) && method_exists($rankMathHelper, 'replace_vars')) {
+        if (defined('RANK_MATH_VERSION') && class_exists($rankMathHelper) && method_exists($rankMathHelper, 'replace_vars')) { // @phpstan-ignore function.impossibleType
             $postOrTerm = $type === 'term' ? get_term($id) : get_post($id);
             $replaced   = call_user_func([$rankMathHelper, 'replace_vars'], $out, $postOrTerm);
             if (is_string($replaced)) {
