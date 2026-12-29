@@ -340,8 +340,10 @@
     if (u.protocol !== 'http:' && u.protocol !== 'https:') { return { err: fmt(T.errScheme, b.scheme + '://') }; }
     if (u.host.toLowerCase() !== b.host) { return { err: fmt(T.errHost, b.host) }; }
     if (u.protocol !== b.scheme + ':') { return { err: fmt(T.errScheme, b.scheme + '://') }; }
+    var raw = v.replace(/^[a-z]+:\/\/[^/]*/i, '').split(/[?#]/)[0];
+    var dotSeg = /(^|\/)\.\.?(\/|$)/.test(dec(raw).replace(/%2e/gi, '.'));
     var path = dec(u.pathname); if (path.slice(-1) !== '/') { path += '/'; }
-    if (path.toLowerCase().indexOf(dec(b.path).toLowerCase()) !== 0) { return { err: fmt(T.errPrefix, b.path, FANAME[l]) }; }
+    if (dotSeg || path.toLowerCase().indexOf(dec(b.path).toLowerCase()) !== 0) { return { err: fmt(T.errPrefix, b.path, FANAME[l]) }; }
     return { ok: true, url: v.trim() };
   }
   function mountEditor() {

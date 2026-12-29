@@ -57,7 +57,9 @@ final class UrlValidator {
             $path = '/';
         }
         $basePath = $base['path'];
-        if (stripos(trailingslashit(rawurldecode($path)), rawurldecode($basePath)) !== 0) {
+        $decoded  = rawurldecode($path);
+        // A dot segment (/en/../wp-login.php) passes a string prefix test but resolves outside the base.
+        if (preg_match('#(^|/)\.\.?(/|$)#', $decoded) || stripos(trailingslashit($decoded), rawurldecode($basePath)) !== 0) {
             $label = $lang === 'en' ? __('انگلیسی', 'erfansanat') : __('عربی', 'erfansanat');
             /* translators: 1: required path prefix such as /en/, 2: language name in Persian */
             return self::fail('prefix', sprintf(__('مسیر باید با %1$s شروع شود؛ این خانه %2$s است.', 'erfansanat'), $basePath, $label));
