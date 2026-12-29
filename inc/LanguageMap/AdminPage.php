@@ -118,6 +118,7 @@ class AdminPage {
             'undone'         => __('تغییر برگردانده شد', 'erfansanat'),
             'error'          => __('خطا: %s', 'erfansanat'),
             'netError'       => __('ارتباط با سرور برقرار نشد. دوباره تلاش کنید.', 'erfansanat'),
+            'loadError'      => __('بارگذاری جدول انجام نشد', 'erfansanat'),
             'tipOk'          => __('پاسخ ۲۰۰؛ صفحه سالم است. آخرین بررسی: %s', 'erfansanat'),
             'tipBroken'      => __('صفحه در دسترس نیست (کد %1$s). سوییچر به‌جای آن صفحه اصلی %2$s را نشان می‌دهد.', 'erfansanat'),
             'tipRedirect'    => __('ریدایرکت %1$s به %2$s؛ آدرس نهایی را جایگزین کنید.', 'erfansanat'),
@@ -265,6 +266,12 @@ class AdminPage {
             </tr></thead>
             <tbody id="rows" aria-busy="true"></tbody>
         </table>
+        <div id="loadError" hidden class="es-lm-empty es-lm-loaderr" role="alert">
+            <div class="ei"><svg aria-hidden="true"><use href="#i-warn"/></svg></div>
+            <h3><?php esc_html_e('بارگذاری جدول انجام نشد', 'erfansanat'); ?></h3>
+            <p id="loadErrorText"></p>
+            <button class="es-lm-btn" type="button" id="loadRetry"><svg aria-hidden="true"><use href="#i-refresh"/></svg><?php esc_html_e('تلاش دوباره', 'erfansanat'); ?></button>
+        </div>
         <div id="emptyState" hidden class="es-lm-empty">
             <div class="ei"><svg aria-hidden="true"><use href="#i-empty"/></svg></div>
             <h3><?php esc_html_e('هیچ ردیفی با این فیلترها پیدا نشد', 'erfansanat'); ?></h3>
@@ -308,7 +315,7 @@ p:123,https://example.com/product/x/,https://example.com/en/product/x/,</pre></d
     <div class="mo-f"><span class="sp" id="impMsg" aria-live="polite"></span><button class="es-lm-btn" type="button" data-close><?php esc_html_e('انصراف', 'erfansanat'); ?></button><button class="es-lm-btn es-lm-btn--primary" type="button" id="impApply" disabled><?php esc_html_e('اعمال تغییرات', 'erfansanat'); ?></button></div>
 </dialog>
 
-<div class="es-lm-toasts" id="toasts" aria-live="polite" role="status"></div>
+<div class="es-lm-toasts" id="toasts"><div class="es-lm-toast-live" id="toastsPolite" role="status" aria-live="polite"></div><div class="es-lm-toast-live" id="toastsAlert" role="alert"></div></div>
 <div class="es-lm-tip" id="tip" role="tooltip" hidden></div>
 </div>
         <?php

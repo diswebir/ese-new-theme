@@ -89,6 +89,11 @@
     fd.append('action', action);
     fd.append('nonce', CFG.nonce);
     return fetch(CFG.ajaxUrl, { method: 'POST', body: fd, credentials: 'same-origin', signal: signal })
+      .catch(function (e) {
+        // fetch() rejects with the browser's English TypeError: never show that (B-7).
+        if (e && e.name === 'AbortError') { throw e; }
+        var err = new Error(T.netError); err.code = 'network'; throw err;
+      })
       .then(function (r) { return r.json().catch(function () { return { success: false, data: { message: T.netError } }; }); })
       .then(function (j) {
         if (!j || !j.success) {
@@ -111,7 +116,7 @@
       type: S.type, status: S.status, q: S.q, sort: S.sort.key, dir: S.sort.dir < 0 ? 'desc' : 'asc',
       page: S.page, per: S.per, sug: S.showSug ? '1' : '0'
     }, listCtl ? listCtl.signal : undefined).then(function (d) {
-      S.loading = false;
+      S.loading = false; S.error = null;
       S.rows = d.rows || []; S.total = d.total || 0; S.counts = d.counts || S.counts;
       S.coverage = d.coverage || null; S.sug = d.suggestions || {}; S.lastCheck = d.lastCheck || 0;
       var pages = Math.max(1, Math.ceil(S.total / S.per));
@@ -119,7 +124,7 @@
       render();
     }).catch(function (e) {
       if (e && e.name === 'AbortError') { return; }
-      S.loading = false; render(); toast(fmt(T.error, e.message));
+      S.loading = false; S.error = e.message || T.netError; render();
     });
   }
 
@@ -156,11 +161,13 @@
   }
 
   // ------------------------------------------------------------------ toasts + tooltip
-  function toast(msg, undo) {
-    var box = $('#toasts');
+  /** kind 'error': warning icon, red, in the role=alert region (B-7); others are polite. */
+  function toast(msg, undo, kind) {
+    var isErr = kind === 'error';
+    var box = $(isErr ? '#toastsAlert' : '#toastsPolite');
     var el = document.createElement('div');
-    el.className = 'toast';
-    el.innerHTML = svg('i-check') + '<span></span>' + (undo ? '<button class="undo" type="button"></button>' : '');
+    el.className = 'toast' + (isErr ? ' is-error' : '');
+    el.innerHTML = svg(isErr ? 'i-warn' : 'i-check') + '<span></span>' + (undo ? '<button class="undo" type="button"></button>' : '');
     el.querySelector('span').textContent = msg;
     box.appendChild(el);
     var t = setTimeout(function () { el.remove(); }, undo ? 6000 : 4200);
@@ -169,7 +176,8 @@
       b.textContent = T.undo;
       b.addEventListener('click', function () { clearTimeout(t); el.remove(); undo(); });
     }
-    while (box.children.length > 3) { box.firstElementChild.remove(); }
+    var all = $$('#toasts .toast');
+    for (var i = 0; i < all.length - 3; i++) { all[i].remove(); }
   }
   var tip = $('#tip'); var tipEl = null;
   function showTip(el) {
@@ -297,7 +305,7 @@
   function render() {
     renderSummary(); renderFilters();
     var tb = $('#rows');
-    if (S.loading && !S.rows.length) {
+    if (S.loading && !S.rows.length && !S.error) {
       var sk = '';
       for (var i = 0; i < 6; i++) {
         sk += '<tr class="row-skel"><td class="c-chk"><span class="skel" style="width:16px;height:16px"></span></td><td><span class="skel w" style="width:70%"></span></td><td class="c-type"><span class="skel w"></span></td><td><span class="skel w"></span></td><td><span class="skel w"></span></td><td class="c-st"><span class="skel w"></span></td></tr>';
@@ -309,9 +317,11 @@
     var ae = document.activeElement;
     if (S.edit && ae && ae.matches && ae.matches('[data-editor]')) { S.edit.focus = true; }
     var keep = focusDesc();
-    tb.innerHTML = S.rows.map(rowHTML).join('');
-    $('#emptyState').hidden = !!S.rows.length;
-    $('#lmTable').hidden = !S.rows.length;
+    tb.innerHTML = S.error ? '' : S.rows.map(rowHTML).join('');
+    // A failed load is an error state with a retry, never «no rows match these filters» (B-7).
+    var le = $('#loadError'); le.hidden = !S.error; if (S.error) { $('#loadErrorText').textContent = S.error; }
+    $('#emptyState').hidden = !!S.rows.length || !!S.error;
+    $('#lmTable').hidden = !S.rows.length || !!S.error;
     $('#emptyText').textContent = S.q ? fmt(T.emptySearch, S.q) : T.emptyFilter;
     $$('#lmTable thead th[data-sort]').forEach(function (th) {
       th.setAttribute('aria-sort', S.sort.key === th.getAttribute('data-sort') ? (S.sort.dir > 0 ? 'ascending' : 'descending') : 'none');
@@ -489,7 +499,7 @@
       });
       if (d.rejected && d.rejected.length) { toast(fmt(T.rejectedN, n(d.rejected.length))); }
       load({ quiet: true });
-    }).catch(function (e) { toast(fmt(T.error, e.message)); });
+    }).catch(function (e) { toast(fmt(T.error, e.message), null, 'error'); });
   }
 
   // ------------------------------------------------------------------ link check
@@ -516,7 +526,7 @@
           });
           S.lastCheck = res.lastCheck || S.lastCheck;
           updProg(); render(); step();
-        }).catch(function (e) { toast(fmt(T.error, e.message)); finishCheck(); });
+        }).catch(function (e) { toast(fmt(T.error, e.message), null, 'error'); finishCheck(); });
       };
       step();
     }).catch(function (e) { S.checkStarting = false; render(); toast(fmt(T.error, e.message), null, 'error'); });
@@ -584,7 +594,7 @@
       });
       if (!drawer.open) { drawer.showModal(); }
       var closeBtn = $('[data-close]', drawer); if (closeBtn) { closeBtn.focus(); }
-    }).catch(function (e) { toast(fmt(T.error, e.message)); });
+    }).catch(function (e) { toast(fmt(T.error, e.message), null, 'error'); });
   }
   /** An error inside the open drawer (B-19), announced assertively. */
   function drawerError(msg) {
@@ -647,7 +657,10 @@
     this.disabled = true;
     post('es_lm_import_apply', { token: impToken }).then(function (d) {
       imp.close(); toast(fmt(T.impApplied, n(d.applied), n(d.rejected))); load({ quiet: true });
-    }).catch(function (e) { $('#impMsg').textContent = fmt(T.error, e.message); });
+    }).catch(function (e) {
+      // The server consumed the plan: back to the file picker, keeping the message (B-20).
+      impReset(); $('#impMsg').textContent = fmt(T.error, e.message);
+    });
   });
 
   // ------------------------------------------------------------------ events
@@ -667,7 +680,7 @@
       if (!sd) { return; }
       post('es_lm_dismiss', { key: key, lang: l, url: sd.url }).then(function () {
         delete S.sug[key][l]; render(); toast(T.sugDismissed); focusCell(key, l);
-      }).catch(function (er) { toast(fmt(T.error, er.message)); });
+      }).catch(function (er) { toast(fmt(T.error, er.message), null, 'error'); });
     }
   });
   $('#rows').addEventListener('keydown', function (e) {
@@ -710,6 +723,7 @@
     var v = e.target.value.trim(); // trimmed for the server only; the input keeps what was typed
     qTimer = setTimeout(function () { S.q = v; S.page = 1; load({ quiet: true }); }, 250);
   });
+  $('#loadRetry').addEventListener('click', function () { S.error = null; load().then(function () { var f = $('#rows .t-link'); if (f) { f.focus(); } }); });
   $('#sugToggle').addEventListener('change', function (e) { S.showSug = e.target.checked; load({ quiet: true }); });
   $('#pgSize').addEventListener('change', function (e) { S.per = parseInt(e.target.value, 10) || 10; S.page = 1; load(); });
   $('#pgBtns').addEventListener('click', function (e) {
