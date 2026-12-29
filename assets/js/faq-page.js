@@ -101,7 +101,7 @@
                 var cat = btn.getAttribute('data-faq-cat');
                 var isMatch = cat === activeCategory;
                 btn.classList.toggle('is-active', isMatch);
-                btn.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+                btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
                 if (isMatch && cat !== 'all') {
                     var labelEl = btn.querySelector('.es-faq-cat-label');
                     if (labelEl) {

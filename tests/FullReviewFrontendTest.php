@@ -200,6 +200,15 @@ fe_check(str_contains($act, 'btn.setAttribute("aria-selected", String(isActive))
 fe_check((bool) preg_match('/prodTabs\[i\]\.setAttribute\("role", "tab"\);[\s\S]{0,600}setAttribute\("aria-controls", /', $main) && str_contains($main, 'setAttribute("role", "tabpanel")'), 'tabs wired to panels with role=tab/tabpanel and aria-controls');
 fe_check(str_contains(fe_src('assets/js/main.min.js'), 'tabpanel'), 'main.min.js rebuilt');
 
+// -----------------------------------------------------------------------------
+fe_goal('FE-13', 'FAQ category filters are toggle buttons (aria-pressed) in a labelled group, not an incomplete ARIA tab pattern.');
+$acc = fe_src('template-parts/faq/section-accordions.php');
+fe_check(!str_contains($acc, 'role="tab"') && !str_contains($acc, 'role="tablist"') && !str_contains($acc, 'aria-selected'), 'no role=tab/tablist/aria-selected on the filters');
+fe_check(str_contains($acc, '<div class="es-faq-cat-list" role="group"') && substr_count($acc, 'aria-pressed=') >= 2, 'filters are a role=group of aria-pressed buttons');
+$fj = fe_src('assets/js/faq-page.js');
+fe_check(str_contains($fj, "btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');") && !str_contains($fj, 'aria-selected'), 'faq-page.js keeps aria-pressed in sync');
+fe_check(str_contains(fe_src('assets/js/faq-page.min.js'), 'aria-pressed'), 'faq-page.min.js rebuilt');
+
 //@@NEXT@@
 
 echo "\nResult: {$passed} passed, {$failed} failed\n";
