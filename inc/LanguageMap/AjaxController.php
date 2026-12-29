@@ -143,7 +143,7 @@ class AjaxController {
         $query = RowRepository::normalizeQuery([
             'type'   => $this->str('type'),
             'status' => $this->str('status'),
-            'q'      => $this->str('q'),
+            'q'      => $this->rawUrl('q'), // RowRepository::searchText() sanitizes it (A2-2)
             'sort'   => $this->str('sort'),
             'dir'    => $this->str('dir'),
             'page'   => $this->str('page'),

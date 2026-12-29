@@ -56,7 +56,8 @@ class CsvTransfer {
             $query = RowRepository::normalizeQuery([
                 'type'   => isset($_GET['type']) ? sanitize_key(wp_unslash($_GET['type'])) : 'all',
                 'status' => isset($_GET['status']) ? sanitize_key(wp_unslash($_GET['status'])) : 'all',
-                'q'      => isset($_GET['q']) ? sanitize_text_field(wp_unslash($_GET['q'])) : '',
+                // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- RowRepository::searchText() sanitizes it; sanitize_text_field() would strip the %XX of an encoded URL (A2-2)
+                'q'      => isset($_GET['q']) && is_scalar($_GET['q']) ? (string) wp_unslash($_GET['q']) : '',
             ]);
             // One keyset pass (A-3): no page() + COUNT(*) per 50 rows.
             (new RowRepository())->eachRow($query, $write);

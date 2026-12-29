@@ -44,7 +44,7 @@ class RowRepository {
         $status = (string) ($in['status'] ?? 'all');
         $sort   = (string) ($in['sort'] ?? '');
         $per    = (int) ($in['per'] ?? 10);
-        $q      = trim(sanitize_text_field((string) ($in['q'] ?? '')));
+        $q      = self::searchText((string) ($in['q'] ?? ''));
         return [
             'type'   => in_array($type, $types, true) ? $type : 'all',
             'status' => in_array($status, self::STATUSES, true) ? $status : 'all',
@@ -54,6 +54,34 @@ class RowRepository {
             'page'   => max(1, (int) ($in['page'] ?? 1)),
             'per'    => in_array($per, self::PER_PAGE, true) ? $per : 10,
         ];
+    }
+
+    /**
+     * Search text, sanitized without sanitize_text_field(): core strips every %XX octet,
+     * which erased an encoded URL to '' and listed every row (A2-2). Tags, line breaks and
+     * invalid UTF-8 are still removed; the value only ever reaches SQL through
+     * esc_like() + prepare().
+     */
+    public static function searchText(string $raw): string {
+        $q = wp_strip_all_tags(wp_check_invalid_utf8($raw), true);
+        return trim((string) preg_replace('/[\x00-\x1F\x7F]+/', '', $q));
+    }
+
+    /**
+     * The spellings of a search under which a URL or slug may be stored (A2-2): as typed,
+     * decoded, percent-encoded with uppercase hex (how en/ar URLs are stored) and with
+     * lowercase hex (how WordPress keeps a Persian post_name / term slug).
+     *
+     * @return list<string>
+     */
+    public static function searchForms(string $q): array {
+        if ($q === '') {
+            return [];
+        }
+        $dec   = rawurldecode($q);
+        $enc   = UrlValidator::canonicalPath($dec);
+        $lower = (string) preg_replace_callback('/%[0-9A-F]{2}/', static fn(array $m): string => strtolower($m[0]), $enc);
+        return array_values(array_unique([$q, $dec, $enc, $lower]));
     }
 
     /**
@@ -413,8 +441,17 @@ class RowRepository {
         $from  = implode(' UNION ALL ', $parts);
         $where = [];
         if ($query['q'] !== '') {
-            $like    = '%' . $db->esc_like($query['q']) . '%';
-            $where[] = $db->prepare('(lm.title LIKE %s OR lm.slug LIKE %s OR lm.en LIKE %s OR lm.ar LIKE %s)', $like, $like, $like, $like);
+            $or   = [];
+            $args = [];
+            foreach (self::searchForms($query['q']) as $i => $form) {
+                $like = '%' . $db->esc_like($form) . '%';
+                $cols = $i === 0 ? ['title', 'slug', 'en', 'ar'] : ['slug', 'en', 'ar'];
+                foreach ($cols as $col) {
+                    $or[]   = "lm.{$col} LIKE %s";
+                    $args[] = $like;
+                }
+            }
+            $where[] = $db->prepare('(' . implode(' OR ', $or) . ')', $args);
         }
         if ($query['status'] !== 'all') {
             $where[] = $this->predicates()[$query['status']];
@@ -484,11 +521,8 @@ class RowRepository {
                 'slug'  => (string) wp_parse_url($def['url'], PHP_URL_PATH),
             ] + array_diff_key(AjaxController::rowState('static', $sKey), ['key' => 1]);
             $row['state'] = self::stateOf($row);
-            if ($query['q'] !== '') {
-                $hay = $row['title'] . ' ' . $row['fa'] . ' ' . $row['en']['url'] . ' ' . $row['ar']['url'];
-                if (!str_contains(function_exists('mb_strtolower') ? mb_strtolower($hay) : strtolower($hay), function_exists('mb_strtolower') ? mb_strtolower($query['q']) : strtolower($query['q']))) {
-                    continue;
-                }
+            if ($query['q'] !== '' && !self::staticMatches($row, $query['q'])) {
+                continue;
             }
             if ($query['status'] !== 'all' && !in_array($query['status'], self::statusFlags($row), true)) {
                 continue;
@@ -496,6 +530,24 @@ class RowRepository {
             $out[] = $row;
         }
         return $out;
+    }
+
+    /**
+     * A static row matches when the title or any of its URLs, read decoded as the table
+     * shows them, contains the search in either spelling (A2-2).
+     *
+     * @param array<string, mixed> $row
+     */
+    private static function staticMatches(array $row, string $q): bool {
+        $low = static fn(string $s): string => function_exists('mb_strtolower') ? mb_strtolower($s) : strtolower($s);
+        $hay = $row['title'] . ' ' . rawurldecode($row['fa'] . ' ' . $row['en']['url'] . ' ' . $row['ar']['url']);
+        $hay = $low($hay);
+        foreach ([$q, rawurldecode($q)] as $needle) {
+            if ($needle !== '' && str_contains($hay, $low($needle))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
