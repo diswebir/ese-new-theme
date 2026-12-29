@@ -202,6 +202,14 @@ $r = UrlValidator::validate('ar', $HOME . 'ar/منتج/', 'p:30');
 LanguageMap::setUrl('post', 30, 'ar', $r['url']);
 lms_check(LanguageMap::health(LanguageMap::getStatus('post', 30, 'ar')) === 'ok', 'A-13 re-saving the decoded form of the stored URL keeps its check result');
 
+// ---- A-5 (audit round 1): dot segments cannot climb out of the language base ----
+foreach (['en/../wp-login.php', 'en/./x/', 'en/%2E%2E/wp-admin/', 'en/x/..'] as $tail) {
+    $v = UrlValidator::validate('en', $HOME . $tail, null, false);
+    lms_check(!$v['ok'] && ($v['code'] ?? '') === 'prefix', "A-5 /{$tail} is rejected (prefix)", json_encode($v));
+}
+$js = (string) file_get_contents(dirname(__DIR__) . '/assets/js/admin-lang-map.js');
+lms_check(str_contains($js, 'dotSeg'), 'A-5 the admin JS validate() mirrors the dot-segment rule');
+
 // ---- wiring ----
 $theme = (string) file_get_contents(dirname(__DIR__) . '/inc/Core/Theme.php');
 lms_check(str_contains($theme, 'LanguageMap\\Module::init()'), 'Theme boot registers LanguageMap\\Module::init()');
