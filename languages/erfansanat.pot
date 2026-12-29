@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-29 10:41+0000\n"
+"POT-Creation-Date: 2026-12-29 11:44+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: Erfan Sanat POT Generator (scripts/make-pot.php)\n"
 "X-Domain: erfansanat\n"
@@ -146,7 +146,7 @@ msgstr ""
 msgid "%d برگه/نوشته/پروژه با محتوای المنتور"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:1273
+#: inc/Admin/ProductMetaboxes.php:1307
 msgid "%d تصویر در کلید قدیمی «galerry_produ» باقی مانده است؛ با اجرای مهاجرت به گالری ووکامرس منتقل می‌شود."
 msgstr ""
 
@@ -170,11 +170,11 @@ msgstr ""
 msgid "%d دسته محصول"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:1329
+#: inc/Admin/ProductMetaboxes.php:1363
 msgid "%d ردیف"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:99
+#: inc/Admin/ProductMetaboxes.php:133
 msgid "%d ردیف ناقص بود؛ تغییرات فهرست مربوط ذخیره نشد. همه ستون‌ها را پر کنید و دوباره ذخیره کنید."
 msgstr ""
 
@@ -230,7 +230,7 @@ msgstr ""
 msgid "%s محصول در این زیردسته"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:165
+#: inc/Admin/ProductMetaboxes.php:199
 msgid "%s مورد انتخاب شده"
 msgstr ""
 
@@ -612,7 +612,7 @@ msgstr ""
 msgid "آدرس صفحه مبدأ"
 msgstr ""
 
-#: inc/Core/ThemeUpdater.php:628
+#: inc/Core/ThemeUpdater.php:630
 msgid "آدرس فایل چک‌سام SHA-256 معتبر نیست؛ عملیات به‌روزرسانی متوقف شد."
 msgstr ""
 
@@ -1112,7 +1112,7 @@ msgstr ""
 msgid "ارائه پیش‌فاکتور رسمی ممهور در کمتر از ۲ ساعت کاری"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:385
+#: inc/Admin/ProductMetaboxes.php:419
 msgid "ارتباط این محصول با پروژه‌های اجراشده و دسته‌بندی کاربرد آن."
 msgstr ""
 
@@ -1784,7 +1784,7 @@ msgstr ""
 msgid "اطلاعات پروژه خود را ثبت کنید؛ کارشناسان ما در سریع‌ترین زمان با شما تماس می‌گیرند. اگر طرح خاص و موردنظر خودتان را دارید، می‌توانیم آن را به صورت کامل پیاده‌سازی کنیم."
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:536
+#: inc/Admin/ProductMetaboxes.php:570
 msgid "اطلاعیه قبل از خرید"
 msgstr ""
 
@@ -1800,7 +1800,7 @@ msgstr ""
 msgid "اعتبار:"
 msgstr ""
 
-#: inc/Core/ThemeUpdater.php:654
+#: inc/Core/ThemeUpdater.php:656
 msgid "اعتبارسنجی امنیتی SHA-256 بسته دانلودشده ناموفق بود؛ عملیات به‌روزرسانی متوقف شد."
 msgstr ""
 
@@ -1908,7 +1908,7 @@ msgstr ""
 msgid "افزودن دکمه جدید به منوی موبایل"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:1356
+#: inc/Admin/ProductMetaboxes.php:1390
 msgid "افزودن ردیف"
 msgstr ""
 
@@ -1924,7 +1924,7 @@ msgstr ""
 msgid "افزودن سازمان / کارفرما جدید"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:688
+#: inc/Admin/ProductMetaboxes.php:722
 msgid "افزودن سوال"
 msgstr ""
 
@@ -1976,7 +1976,7 @@ msgstr ""
 msgid "افزودن مزیت جدید"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:660
+#: inc/Admin/ProductMetaboxes.php:694
 msgid "افزودن مشخصه"
 msgstr ""
 
@@ -2012,7 +2012,7 @@ msgstr ""
 msgid "افزودن و آپلود فونت جدید در پوشه قالب (assets/fonts/custom/)"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:641
+#: inc/Admin/ProductMetaboxes.php:675
 msgid "افزودن ویژگی"
 msgstr ""
 
@@ -2028,7 +2028,7 @@ msgstr ""
 msgid "افزودن پروژه جدید"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:674
+#: inc/Admin/ProductMetaboxes.php:708
 msgid "افزودن کاربرد"
 msgstr ""
 
@@ -2280,7 +2280,7 @@ msgstr ""
 msgid "انتخاب / تغییر تصویر"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:1091
+#: inc/Admin/ProductMetaboxes.php:1125
 msgid "انتخاب از کتابخانه"
 msgstr ""
 
@@ -2340,7 +2340,7 @@ msgstr ""
 msgid "انتخاب میان طرح فعلی (نوتچ شیشه‌ای روشن و دکمه چرخان) یا طرح شیشه مایع (Liquid Glass) با دنباله‌دار نور و دکمه موجی."
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:155
+#: inc/Admin/ProductMetaboxes.php:189
 msgid "انتخاب همه نتایج"
 msgstr ""
 
@@ -2384,11 +2384,11 @@ msgstr ""
 msgid "انتقال خودکار محصولات ناموجود به انتهای لیست"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:153
+#: inc/Admin/ProductMetaboxes.php:187
 msgid "انتقال ردیف به بالا"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:154
+#: inc/Admin/ProductMetaboxes.php:188
 msgid "انتقال ردیف به پایین"
 msgstr ""
 
@@ -2481,11 +2481,11 @@ msgstr ""
 msgid "اگر برگه قبلاً با المنتور بوده و پس از خروج هنوز در این فهرست دیده می‌شود (متادیتای یتیم قدیمی)، ابتدا از دیتابیس بکاپ بگیرید؛ سپس در ابزار دیتابیس (مانند phpMyAdmin) در جدول `wp_postmeta` رکورد با `post_id` همان برگه و `meta_key = _elementor_edit_mode` (و در صورت عدم نیاز `_elementor_data`) را حذف کنید."
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:609
+#: inc/Admin/ProductMetaboxes.php:643
 msgid "اگر خالی باشد، کارت «دستورالعمل نصب» از کاتالوگ اصلی استفاده می‌کند."
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:503
+#: inc/Admin/ProductMetaboxes.php:537
 msgid "اگر خالی باشد، کارت محصول متن پیش‌فرض قالب را نشان می‌دهد."
 msgstr ""
 
@@ -2593,7 +2593,7 @@ msgstr ""
 msgid "این ابزار صرفاً حالت خواندنی (Read-Only) دارد و هیچ تغییری در جدول‌های دیتابیس ایجاد نمی‌کند."
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:533
+#: inc/Admin/ProductMetaboxes.php:567
 msgid "این انتخاب در دکمه خرید صفحه محصول، نشان کارت، فیلترها و داده ساختاریافته قیمت اثر می‌گذارد."
 msgstr ""
 
@@ -2609,7 +2609,7 @@ msgstr ""
 msgid "این محصول در حال حاضر ناموجود است"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:835
+#: inc/Admin/ProductMetaboxes.php:869
 msgid "این مقادیر در صفحه محصول، کارت محصول، فیلترها، نقشه سایت و داده ساختاریافته استفاده می‌شوند."
 msgstr ""
 
@@ -2621,11 +2621,11 @@ msgstr ""
 msgid "این نام فونت رزرو شده است. لطفاً نام دیگری انتخاب کنید."
 msgstr ""
 
-#: inc/Core/ThemeUpdater.php:620
+#: inc/Core/ThemeUpdater.php:622
 msgid "این نسخه فایل چک‌سام SHA-256 ندارد و بدون اعتبارسنجی نصب نمی‌شود؛ عملیات به‌روزرسانی متوقف شد."
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:363
+#: inc/Admin/ProductMetaboxes.php:397
 msgid "این کدها در داده ساختاریافته، فیلترها و نقشه سایت استفاده می‌شوند. اعداد را با ارقام انگلیسی وارد کنید."
 msgstr ""
 
@@ -2937,7 +2937,7 @@ msgstr ""
 msgid "بالاترین امتیاز"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:542
+#: inc/Admin/ProductMetaboxes.php:576
 msgid "بالای دکمه خرید در ستون کنار نمایش داده می‌شود."
 msgstr ""
 
@@ -3061,11 +3061,11 @@ msgstr ""
 msgid "برای استفاده از فهرست‌های وردپرس، از زیرتب «ساخت و همگام‌سازی خودکار» دکمه راه‌اندازی را بزنید یا از تب هدر گزینه منبع ناوبری را روی فهرست وردپرس بگذارید."
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:567
+#: inc/Admin/ProductMetaboxes.php:601
 msgid "برای اظهارنامه گمرکی و قیمت‌گذاری صادراتی."
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:1179
+#: inc/Admin/ProductMetaboxes.php:1213
 msgid "برای انتخاب چند مورد، کلید Ctrl (یا Command در مک) را نگه دارید."
 msgstr ""
 
@@ -3109,7 +3109,7 @@ msgstr ""
 msgid "برای مشاهده سال بعدی اسکرول کنید"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:512
+#: inc/Admin/ProductMetaboxes.php:546
 msgid "برای نمایش در پنل انگلیسی و داده‌های ساختاریافته."
 msgstr ""
 
@@ -3549,7 +3549,7 @@ msgstr ""
 msgid "بستن کادر جستجو"
 msgstr ""
 
-#: inc/Core/ThemeUpdater.php:608
+#: inc/Core/ThemeUpdater.php:610
 msgid "بسته دانلودشده با آخرین نسخه تاییدشده مطابقت ندارد؛ عملیات به‌روزرسانی متوقف شد."
 msgstr ""
 
@@ -3821,7 +3821,7 @@ msgstr ""
 msgid "تا زمانی که سوییچ «محافظت غیرتخریبی از برگه‌های اختصاصی قالب» روشن است، سایت بدون نیاز به حذف فوری دیتابیس به‌درستی نمایش داده می‌شود."
 msgstr ""
 
-#: inc/Core/ThemeUpdater.php:990
+#: inc/Core/ThemeUpdater.php:992
 msgid "تابع download_url وردپرس در دسترس نیست."
 msgstr ""
 
@@ -4161,7 +4161,7 @@ msgstr ""
 msgid "تصاویر محصول"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:1259
+#: inc/Admin/ProductMetaboxes.php:1293
 msgid "تصاویر گالری ووکامرس:"
 msgstr ""
 
@@ -4237,7 +4237,7 @@ msgstr ""
 msgid "تصویر شاخص پروژه"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:1264
+#: inc/Admin/ProductMetaboxes.php:1298
 msgid "تصویر شاخص:"
 msgstr ""
 
@@ -4513,7 +4513,7 @@ msgstr ""
 msgid "تعیین محل قرارگیری لوگو و عنوان شرکت در نوار هدر موبایل."
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:356
+#: inc/Admin/ProductMetaboxes.php:390
 msgid "تعیین می‌کند در فروشگاه دکمه «افزودن به سبد» نمایش داده شود یا فقط استعلام قیمت."
 msgstr ""
 
@@ -4525,7 +4525,7 @@ msgstr ""
 msgid "تغییر قالب برگه به %s"
 msgstr ""
 
-#: inc/Core/ThemeUpdater.php:697
+#: inc/Core/ThemeUpdater.php:699
 msgid "تغییر نام پوشه استخراج‌شده قالب به ese-new-theme ناموفق بود."
 msgstr ""
 
@@ -4545,7 +4545,7 @@ msgstr ""
 msgid "تغییرات آخرین نسخه"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:161
+#: inc/Admin/ProductMetaboxes.php:195
 msgid "تغییرات ذخیره‌نشده"
 msgstr ""
 
@@ -5769,7 +5769,7 @@ msgstr ""
 msgid "جدول مدت گارانتی گروه‌های محصول"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:376
+#: inc/Admin/ProductMetaboxes.php:410
 msgid "جدول مشخصات فنی"
 msgstr ""
 
@@ -5965,11 +5965,11 @@ msgstr ""
 msgid "جست‌وجوی محصول"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:1150
+#: inc/Admin/ProductMetaboxes.php:1184
 msgid "جست‌وجوی نام پروژه…"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:1151
+#: inc/Admin/ProductMetaboxes.php:1185
 msgid "جست‌وجوی پروژه"
 msgstr ""
 
@@ -6137,7 +6137,7 @@ msgstr ""
 msgid "حذف استایل‌های بلوک در صفحات غیربلوکی (Block Styles DeBloat)"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:1420
+#: inc/Admin/ProductMetaboxes.php:1454
 msgid "حذف این ردیف"
 msgstr ""
 
@@ -6293,6 +6293,10 @@ msgstr ""
 msgid "حوزه فعالیت عرفان صنعت شامل طراحی و ساخت المان‌های نوری تزئینی، اجرای پروژه‌های نورپردازی محوطه‌ای، پارکی، خیابانی و میدانی، تولید تجهیزات تعاملی نوری و ارائه راهکارهای خلاقانه برای زیباسازی محیط‌های عمومی است."
 msgstr ""
 
+#: inc/Admin/ProductMetaboxes.php:88
+msgid "خالی = مقدار پیش‌فرض قالب"
+msgstr ""
+
 #: inc/Admin/ThemeOptions.php:4033
 msgid "خاموش"
 msgstr ""
@@ -6413,7 +6417,7 @@ msgstr ""
 msgid "خریدار تأییدشده"
 msgstr ""
 
-#: inc/SEO/SchemaManager.php:798
+#: inc/SEO/SchemaManager.php:804
 msgid "خریدار محصول"
 msgstr ""
 
@@ -6585,11 +6589,11 @@ msgstr ""
 msgid "خودکار"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:529
+#: inc/Admin/ProductMetaboxes.php:563
 msgid "خودکار (ووکامرس)"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:142 inc/Admin/ProductMetaboxes.php:820
+#: inc/Admin/ProductMetaboxes.php:176 inc/Admin/ProductMetaboxes.php:854
 msgid "خودکار — بر اساس ووکامرس"
 msgstr ""
 
@@ -6625,7 +6629,7 @@ msgstr ""
 msgid "خوش آمدید"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:834
+#: inc/Admin/ProductMetaboxes.php:868
 msgid "داده‌های تخصصی محصول"
 msgstr ""
 
@@ -6685,7 +6689,7 @@ msgstr ""
 msgid "دانلود امن رزومه متقاضی"
 msgstr ""
 
-#: inc/Core/ThemeUpdater.php:982
+#: inc/Core/ThemeUpdater.php:984
 msgid "دانلود بسته از مخزن خصوصی گیت‌هاب ناموفق بود (کد HTTP %d)."
 msgstr ""
 
@@ -6693,7 +6697,7 @@ msgstr ""
 msgid "دانلود رزومه (قدیمی)"
 msgstr ""
 
-#: inc/Core/ThemeUpdater.php:596
+#: inc/Core/ThemeUpdater.php:598
 msgid "دانلود فایل بسته به‌روزرسانی از گیت‌هاب ناموفق بود."
 msgstr ""
 
@@ -6745,7 +6749,7 @@ msgstr ""
 msgid "در این بخش، تمامی سوالات پرتکرار مشتریان عرفان صنعت درباره محصولات، خدمات، استانداردهای کیفیت، نحوه خرید و پروژه‌های شهری و صنعتی را پیدا خواهید کرد."
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:521
+#: inc/Admin/ProductMetaboxes.php:555
 msgid "در بخش بالای صفحه محصول نمایش داده می‌شود؛ اگر خالی باشد از زیرعنوان یا خلاصه محصول استفاده می‌شود."
 msgstr ""
 
@@ -6997,11 +7001,11 @@ msgstr ""
 msgid "در صورتی که مایل به تغییر رمز عبور خود نیستید، این بخش را خالی بگذارید."
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:135 inc/Admin/ProductMetaboxes.php:146 inc/Admin/ProductMetaboxes.php:828
+#: inc/Admin/ProductMetaboxes.php:169 inc/Admin/ProductMetaboxes.php:180 inc/Admin/ProductMetaboxes.php:862
 msgid "در فروشگاه: استعلامی"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:135 inc/Admin/ProductMetaboxes.php:145 inc/Admin/ProductMetaboxes.php:828
+#: inc/Admin/ProductMetaboxes.php:169 inc/Admin/ProductMetaboxes.php:179 inc/Admin/ProductMetaboxes.php:862
 msgid "در فروشگاه: قابل خرید"
 msgstr ""
 
@@ -7237,7 +7241,7 @@ msgstr ""
 msgid "دریافت فایل پشتیبان تنظیمات (JSON)"
 msgstr ""
 
-#: inc/Core/ThemeUpdater.php:637
+#: inc/Core/ThemeUpdater.php:639
 msgid "دریافت فایل چک‌سام SHA-256 ناموفق بود؛ عملیات به‌روزرسانی متوقف شد."
 msgstr ""
 
@@ -7369,7 +7373,7 @@ msgstr ""
 msgid "دسته‌بندی و نوع سازه"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:625
+#: inc/Admin/ProductMetaboxes.php:659
 msgid "دسته‌بندی کاربرد محصول بر اساس نوع پروژه."
 msgstr ""
 
@@ -7413,7 +7417,7 @@ msgstr ""
 msgid "دوشنبه"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:600
+#: inc/Admin/ProductMetaboxes.php:634
 msgid "دکمه «دانلود کاتالوگ» در صفحه محصول از این آدرس استفاده می‌کند."
 msgstr ""
 
@@ -7577,7 +7581,7 @@ msgstr ""
 msgid "ردیف #%d"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:152
+#: inc/Admin/ProductMetaboxes.php:186
 msgid "ردیف %s"
 msgstr ""
 
@@ -7585,7 +7589,7 @@ msgstr ""
 msgid "ردیف جدید"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:377
+#: inc/Admin/ProductMetaboxes.php:411
 msgid "ردیف‌های جدول مشخصات و فهرست کاربردها در صفحه محصول."
 msgstr ""
 
@@ -7709,7 +7713,7 @@ msgstr ""
 msgid "روابط عمومی قوی و فن بیان حرفه‌ای در مذاکرات B2B\nآشنایی با سامانه تدارکات الکترونیکی دولت (ستاد) و نرم‌افزار CRM\nتوانایی پیگیری هم‌زمان چند پرونده پروژه‌ای"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:329
+#: inc/Admin/ProductMetaboxes.php:363
 msgid "روابط و پروژه‌ها"
 msgstr ""
 
@@ -7909,7 +7913,7 @@ msgstr ""
 msgid "زمردی ملایم (پیش‌فرض برند)"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:620
+#: inc/Admin/ProductMetaboxes.php:654
 msgid "زمینه‌های کاربرد"
 msgstr ""
 
@@ -7965,7 +7969,7 @@ msgstr ""
 msgid "زیرعنوان سمت چپ فرآیند"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:490
+#: inc/Admin/ProductMetaboxes.php:524
 msgid "زیرعنوان فارسی محصول"
 msgstr ""
 
@@ -7977,7 +7981,7 @@ msgstr ""
 msgid "زیرعنوان کارت کاتالوگ"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:495
+#: inc/Admin/ProductMetaboxes.php:529
 msgid "زیرعنوان کوتاه زیر نام محصول؛ در هیرو و کارت‌ها هم استفاده می‌شود."
 msgstr ""
 
@@ -8285,7 +8289,7 @@ msgstr ""
 msgid "سایر تخصص‌ها (رزومه آزاد)"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:789
+#: inc/Admin/ProductMetaboxes.php:823
 msgid "سایر فیلدها"
 msgstr ""
 
@@ -8637,7 +8641,7 @@ msgstr ""
 msgid "سوابق پروژه‌های شهری، همکاری با شهرداری‌ها و حضور در نمایشگاه‌ها"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:692 template-parts/faq/section-highlights.php:101
+#: inc/Admin/ProductMetaboxes.php:726 template-parts/faq/section-highlights.php:101
 msgid "سوال"
 msgstr ""
 
@@ -8645,7 +8649,7 @@ msgstr ""
 msgid "سوال پاسخ داده شده"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:299 inc/Admin/OptionsSchema.php:3302 inc/Admin/OptionsSchema.php:3303 inc/Admin/OptionsSchema.php:4334 inc/Admin/ProductMetaboxes.php:333 inc/Helpers.php:2303 template-parts/faq/section-hero.php:12 template-parts/faq/section-hero.php:44
+#: inc/Admin/OptionsSchema.php:299 inc/Admin/OptionsSchema.php:3302 inc/Admin/OptionsSchema.php:3303 inc/Admin/OptionsSchema.php:4334 inc/Admin/ProductMetaboxes.php:367 inc/Helpers.php:2303 template-parts/faq/section-hero.php:12 template-parts/faq/section-hero.php:44
 msgid "سوالات متداول"
 msgstr ""
 
@@ -8657,7 +8661,7 @@ msgstr ""
 msgid "سوالات متداول اختصاصی صفحه گارانتی"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:686
+#: inc/Admin/ProductMetaboxes.php:720
 msgid "سوالات متداول این محصول"
 msgstr ""
 
@@ -9057,11 +9061,11 @@ msgstr ""
 msgid "شناسه تنظیمات سراسری کیت المنتور (`elementor_active_kit`) است که رنگ‌ها، فونت‌ها و متغیرهای عمومی ویجت‌های المنتور در آن ذخیره می‌شوند."
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:550
+#: inc/Admin/ProductMetaboxes.php:584
 msgid "شناسه جهانی کالا (بارکد). در داده ساختاریافته به‌عنوان gtin استفاده می‌شود."
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:591
+#: inc/Admin/ProductMetaboxes.php:625
 msgid "شناسه داخلی عرفان صنعت؛ در صورت خالی بودن از SKU استفاده می‌شود."
 msgstr ""
 
@@ -9081,7 +9085,7 @@ msgstr ""
 msgid "شناسه فونت نامعتبر است."
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:586
+#: inc/Admin/ProductMetaboxes.php:620
 msgid "شناسه محصول"
 msgstr ""
 
@@ -9101,7 +9105,7 @@ msgstr ""
 msgid "شناسه کالا ارسال نشده است."
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:559
+#: inc/Admin/ProductMetaboxes.php:593
 msgid "شناسه کالای ایران‌کد؛ مقدار «0» به معنی ثبت‌نشده است."
 msgstr ""
 
@@ -9121,7 +9125,7 @@ msgstr ""
 msgid "شناسه‌های رسمی کالا (ویژه سامانه ستاد، تدارکات دولتی و ایران‌کد)"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:317
+#: inc/Admin/ProductMetaboxes.php:351
 msgid "شناسه‌های صنعتی"
 msgstr ""
 
@@ -9295,7 +9299,7 @@ msgstr ""
 msgid "صفحه <span class=\"font-black text-emerald-800\">%1$s</span> از <span class=\"font-black text-slate-900\">%2$s</span>"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:2728 inc/Admin/ThemeOptions.php:2778 inc/Integrations/Elementor.php:405 inc/Navigation/MenuSeeder.php:186 inc/SEO/SchemaManager.php:1188 template-parts/common/breadcrumb.php:29 template-parts/common/breadcrumb.php:34 template-parts/header/site-header.php:389 woocommerce/myaccount/form-login.php:38
+#: inc/Admin/ThemeOptions.php:2728 inc/Admin/ThemeOptions.php:2778 inc/Integrations/Elementor.php:405 inc/Navigation/MenuSeeder.php:186 inc/SEO/SchemaManager.php:1194 template-parts/common/breadcrumb.php:29 template-parts/common/breadcrumb.php:34 template-parts/header/site-header.php:389 woocommerce/myaccount/form-login.php:38
 msgid "صفحه اصلی"
 msgstr ""
 
@@ -9451,11 +9455,11 @@ msgstr ""
 msgid "ضوابط گارانتی ۲۴ ماهه و کدهای GS1"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:575
+#: inc/Admin/ProductMetaboxes.php:609
 msgid "طبقه‌بندی استاندارد بین‌المللی فعالیت‌های اقتصادی."
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:583
+#: inc/Admin/ProductMetaboxes.php:617
 msgid "طبقه‌بندی مرکزی محصولات سازمان ملل."
 msgstr ""
 
@@ -9767,11 +9771,11 @@ msgstr ""
 msgid "عمومی و برندینگ"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:313
+#: inc/Admin/ProductMetaboxes.php:347
 msgid "عناوین و فروش"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4031 inc/Admin/OptionsSchema.php:4154 inc/Admin/ProductMetaboxes.php:645 inc/Admin/ThemeOptions.php:3593
+#: inc/Admin/OptionsSchema.php:4031 inc/Admin/OptionsSchema.php:4154 inc/Admin/ProductMetaboxes.php:679 inc/Admin/ThemeOptions.php:3593
 msgid "عنوان"
 msgstr ""
 
@@ -9787,7 +9791,7 @@ msgstr ""
 msgid "عنوان اصلی صفحه وبلاگ"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:506
+#: inc/Admin/ProductMetaboxes.php:540
 msgid "عنوان انگلیسی محصول"
 msgstr ""
 
@@ -10067,11 +10071,11 @@ msgstr ""
 msgid "غیرفعال کردن این گزینه فقط در صورتی توصیه می‌شود که کل طراحی سایت را یکپارچه با Site Settings المنتور مدیریت می‌کنید."
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:531
+#: inc/Admin/ProductMetaboxes.php:565
 msgid "غیرفعال — استعلام قیمت"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:141 inc/Admin/ProductMetaboxes.php:819
+#: inc/Admin/ProductMetaboxes.php:175 inc/Admin/ProductMetaboxes.php:853
 msgid "غیرفعال — فقط استعلام قیمت"
 msgstr ""
 
@@ -10287,11 +10291,11 @@ msgstr ""
 msgid "فایل «%s» ساختار باینری معتبر %s ندارد."
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:1094
+#: inc/Admin/ProductMetaboxes.php:1128
 msgid "فایل انتخاب شده است."
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:603
+#: inc/Admin/ProductMetaboxes.php:637
 msgid "فایل دستورالعمل نصب PDF"
 msgstr ""
 
@@ -10311,7 +10315,7 @@ msgstr ""
 msgid "فایل فونت متغیر (100–900)"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:594
+#: inc/Admin/ProductMetaboxes.php:628
 msgid "فایل کاتالوگ PDF"
 msgstr ""
 
@@ -10319,15 +10323,15 @@ msgstr ""
 msgid "فایل)"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:1094
+#: inc/Admin/ProductMetaboxes.php:1128
 msgid "فایلی انتخاب نشده است."
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:370
+#: inc/Admin/ProductMetaboxes.php:404
 msgid "فایل‌های PDF که در صفحه محصول به‌عنوان کاتالوگ و دستورالعمل نصب نمایش داده می‌شوند."
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:369
+#: inc/Admin/ProductMetaboxes.php:403
 msgid "فایل‌های دانلودی"
 msgstr ""
 
@@ -10399,7 +10403,7 @@ msgstr ""
 msgid "فرمت فایل مجاز نیست"
 msgstr ""
 
-#: inc/Core/ThemeUpdater.php:646
+#: inc/Core/ThemeUpdater.php:648
 msgid "فرمت فایل چک‌سام SHA-256 نامعتبر است؛ عملیات به‌روزرسانی متوقف شد."
 msgstr ""
 
@@ -10479,7 +10483,7 @@ msgstr ""
 msgid "فعال یا غیرفعال‌سازی نمایش عبارت‌های پیشنهادی پیش از شروع تایپ کاربر در مودال جستجوی زنده"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:140 inc/Admin/ProductMetaboxes.php:530 inc/Admin/ProductMetaboxes.php:818
+#: inc/Admin/ProductMetaboxes.php:174 inc/Admin/ProductMetaboxes.php:564 inc/Admin/ProductMetaboxes.php:852
 msgid "فعال — خرید آنلاین"
 msgstr ""
 
@@ -10559,7 +10563,7 @@ msgstr ""
 msgid "فهرست مشتریان، شهرداری‌ها و سازمان‌های همکار"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:659
+#: inc/Admin/ProductMetaboxes.php:693
 msgid "فهرست مشخصات کوتاه محصول؛ هر ردیف یک جمله."
 msgstr ""
 
@@ -10943,7 +10947,7 @@ msgstr ""
 msgid "قیمت تمام کالاها مخفی شده و متن جایگزین زیر نمایش داده می‌شود."
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:149
+#: inc/Admin/ProductMetaboxes.php:183
 msgid "قیمت ثبت نشده است؛ در حالت فعال دکمه خرید بدون قیمت نمایش داده می‌شود."
 msgstr ""
 
@@ -11591,7 +11595,7 @@ msgstr ""
 msgid "متن مزیت"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:515
+#: inc/Admin/ProductMetaboxes.php:549
 msgid "متن معرفی بخش هیرو"
 msgstr ""
 
@@ -11651,7 +11655,7 @@ msgstr ""
 msgid "متن کپی‌رایت انتهای فوتر"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:351
+#: inc/Admin/ProductMetaboxes.php:385
 msgid "متن‌هایی که در هیرو صفحه محصول، کارت محصول و نتایج جست‌وجو دیده می‌شوند."
 msgstr ""
 
@@ -11659,23 +11663,23 @@ msgstr ""
 msgid "متوسط (۷۴۰ پیکسل)"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:665
+#: inc/Admin/ProductMetaboxes.php:699
 msgid "مثال: بدنه آلومینیومی با آب‌بندی IP66"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:520
+#: inc/Admin/ProductMetaboxes.php:554
 msgid "مثال: تولید مستقیم کارخانه با رزین صنعتی و مقاومت کامل در برابر رطوبت."
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:502
+#: inc/Admin/ProductMetaboxes.php:536
 msgid "مثال: تولید کارخانه با عایق‌بندی تزریق مستقیم پلیمری"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:679
+#: inc/Admin/ProductMetaboxes.php:713
 msgid "مثال: روشنایی محوطه کارخانه"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:541
+#: inc/Admin/ProductMetaboxes.php:575
 msgid "مثال: زمان تحویل ۳ تا ۵ روز کاری پس از تأیید سفارش."
 msgstr ""
 
@@ -11683,7 +11687,7 @@ msgstr ""
 msgid "مثال: علی احمدی"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:494
+#: inc/Admin/ProductMetaboxes.php:528
 msgid "مثال: چراغ خیابانی LED ۱۰۰ وات با لنز SMD"
 msgstr ""
 
@@ -11691,15 +11695,15 @@ msgstr ""
 msgid "مثال: کارشناس فروش"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:646
+#: inc/Admin/ProductMetaboxes.php:680
 msgid "مثال: گارانتی"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:693
+#: inc/Admin/ProductMetaboxes.php:727
 msgid "مثال: گارانتی این محصول چند سال است؟"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:651
+#: inc/Admin/ProductMetaboxes.php:685
 msgid "مثال: ۲۴ ماهه"
 msgstr ""
 
@@ -12095,6 +12099,10 @@ msgstr ""
 msgid "مدت گارانتی"
 msgstr ""
 
+#: inc/Admin/ProductMetaboxes.php:87
+msgid "مدت گارانتی این محصول (روز)"
+msgstr ""
+
 #: inc/Admin/OptionsSchema.php:4546
 msgid "مدت گارانتی و مهلت مرجوعی (روز)"
 msgstr ""
@@ -12236,7 +12244,7 @@ msgid "مرجع صادرکننده"
 msgstr ""
 
 #: inc/Admin/OptionsSchema.php:4546
-msgid "مرجوعی در کل دوره گارانتی و طبق شرایط گارانتی است و هزینه برگشت با مشتری است. بدون مقدار، سیاست بازگشت در اسکیمای محصول منتشر نمی‌شود."
+msgid "مرجوعی در کل دوره گارانتی و طبق شرایط گارانتی است و هزینه برگشت با مشتری است. پیش‌فرض ۷۳۰ روز (۲۴ ماه)؛ عدد ۰ سیاست بازگشت را در اسکیمای محصول منتشر نمی‌کند. هر محصول می‌تواند در تب «همگانی» ووکامرس مقدار خودش را داشته باشد."
 msgstr ""
 
 #: template-parts/home/section-timeline.php:457
@@ -12463,7 +12471,7 @@ msgstr ""
 msgid "مشاهده فاکتور و پیگیری سفارش"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:166
+#: inc/Admin/ProductMetaboxes.php:200
 msgid "مشاهده فایل"
 msgstr ""
 
@@ -12659,7 +12667,7 @@ msgstr ""
 msgid "مشخص کنید کدام محصولات در ویترین صفحه اصلی نمایش داده شوند."
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:177
+#: inc/Admin/ProductMetaboxes.php:211
 msgid "مشخصات تخصصی و اطلاعات تکمیلی محصول (عرفان صنعت)"
 msgstr ""
 
@@ -12671,7 +12679,7 @@ msgstr ""
 msgid "مشخصات سفارش پروژه‌ای"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:325
+#: inc/Admin/ProductMetaboxes.php:359
 msgid "مشخصات فنی"
 msgstr ""
 
@@ -12687,7 +12695,7 @@ msgstr ""
 msgid "مشخصات فنی و شناسه‌ها"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:658
+#: inc/Admin/ProductMetaboxes.php:692
 msgid "مشخصات متنی تک‌خطی"
 msgstr ""
 
@@ -12703,7 +12711,7 @@ msgstr ""
 msgid "مشخصات کامل، استانداردها و رنگ‌بندی — PDF"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:664
+#: inc/Admin/ProductMetaboxes.php:698
 msgid "مشخصه"
 msgstr ""
 
@@ -12835,7 +12843,7 @@ msgstr ""
 msgid "مقاومت کامل در برابر نفوذ آب، رطوبت شدید، گرد و غبار و تابش مستقیم UV خورشید"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:650
+#: inc/Admin/ProductMetaboxes.php:684
 msgid "مقدار"
 msgstr ""
 
@@ -12907,7 +12915,7 @@ msgstr ""
 msgid "منتخب سردبیر"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:1241
+#: inc/Admin/ProductMetaboxes.php:1275
 msgid "منتشر نشده"
 msgstr ""
 
@@ -13003,7 +13011,7 @@ msgstr ""
 msgid "موارد مصرف و زمینه‌های کاربرد:"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:672
+#: inc/Admin/ProductMetaboxes.php:706
 msgid "موارد مصرف و کاربردها"
 msgstr ""
 
@@ -13211,7 +13219,7 @@ msgstr ""
 msgid "نام نوع پروژه جدید"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:350
+#: inc/Admin/ProductMetaboxes.php:384
 msgid "نام و متن معرفی"
 msgstr ""
 
@@ -13475,7 +13483,7 @@ msgstr ""
 msgid "نشانی دفتر مرکزی و بازرگانی"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:164
+#: inc/Admin/ProductMetaboxes.php:198
 msgid "نشانی معتبر نیست؛ باید با http یا https شروع شود."
 msgstr ""
 
@@ -14011,7 +14019,7 @@ msgstr ""
 msgid "نمایش کلمه عبور"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:159 inc/Admin/ProductMetaboxes.php:850
+#: inc/Admin/ProductMetaboxes.php:193 inc/Admin/ProductMetaboxes.php:884
 msgid "نمایش کلیدهای متا"
 msgstr ""
 
@@ -14352,7 +14360,7 @@ msgstr ""
 msgid "هدرهای استاندارد Link Preload را برای فونت اصلی و تصویر LCP ارسال می‌کند تا وب‌سرور LiteSpeed آن‌ها را به‌صورت HTTP 103 Early Hints پیش‌بارگذاری کند."
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:687
+#: inc/Admin/ProductMetaboxes.php:721
 msgid "هر ردیف شامل عنوان سوال و پاسخ کوتاه آن است؛ ترتیب نمایش را می‌توانید با دکمه‌های بالا و پایین تغییر دهید."
 msgstr ""
 
@@ -14360,7 +14368,7 @@ msgstr ""
 msgid "هر ردیف یک تب سال و پنل دستاوردها را همراه با شاخص‌ها و ۱ تا ۳ تصویر گالری (با چیدمان خودکار بر اساس تعداد تصاویر پرشده) می‌سازد."
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:640
+#: inc/Admin/ProductMetaboxes.php:674
 msgid "هر ردیف یک ویژگی با عنوان و مقدار است؛ در جدول مشخصات بالای صفحه محصول نمایش داده می‌شود."
 msgstr ""
 
@@ -14548,7 +14556,7 @@ msgstr ""
 msgid "هنوز دیدگاهی برای این مطلب ثبت نشده است. اولین نفری باشید که دیدگاه خود را به اشتراک می‌گذارد."
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:1343
+#: inc/Admin/ProductMetaboxes.php:1377
 msgid "هنوز ردیفی ثبت نشده است."
 msgstr ""
 
@@ -14572,7 +14580,7 @@ msgstr ""
 msgid "هنوز مقاله‌ای در این دسته‌بندی منتشر نشده است"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:1157
+#: inc/Admin/ProductMetaboxes.php:1191
 msgid "هنوز پروژه‌ای منتشر نشده است."
 msgstr ""
 
@@ -14632,7 +14640,7 @@ msgstr ""
 msgid "هیچ تنظیم معتبری در فایل یافت نشد."
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:1119
+#: inc/Admin/ProductMetaboxes.php:1153
 msgid "هیچ دسته‌ای برای نوع پروژه ساخته نشده است."
 msgstr ""
 
@@ -14892,15 +14900,15 @@ msgstr ""
 msgid "وضعیت رسیدگی"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:355
+#: inc/Admin/ProductMetaboxes.php:389
 msgid "وضعیت فروش"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:524
+#: inc/Admin/ProductMetaboxes.php:558
 msgid "وضعیت فروش آنلاین"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:844
+#: inc/Admin/ProductMetaboxes.php:878
 msgid "وضعیت فروش در فروشگاه"
 msgstr ""
 
@@ -15036,7 +15044,7 @@ msgstr ""
 msgid "ویژه پروژه‌های شهری و فضای باز"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:498
+#: inc/Admin/ProductMetaboxes.php:532
 msgid "ویژگی فوتر کارت محصول"
 msgstr ""
 
@@ -15060,7 +15068,7 @@ msgstr ""
 msgid "ویژگی‌های پروژه"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:639
+#: inc/Admin/ProductMetaboxes.php:673
 msgid "ویژگی‌های کلیدی دوتایی (عنوان / مقدار)"
 msgstr ""
 
@@ -15096,7 +15104,7 @@ msgstr ""
 msgid "پاراگراف دوم معرفی"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:3791 inc/Admin/ProductMetaboxes.php:697
+#: inc/Admin/OptionsSchema.php:3791 inc/Admin/ProductMetaboxes.php:731
 msgid "پاسخ"
 msgstr ""
 
@@ -15148,7 +15156,7 @@ msgstr ""
 msgid "پاسخ کامل (answer_question):"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:698
+#: inc/Admin/ProductMetaboxes.php:732
 msgid "پاسخ کامل و کوتاه..."
 msgstr ""
 
@@ -15216,11 +15224,11 @@ msgstr ""
 msgid "پاک و بدون تداخل"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:1092
+#: inc/Admin/ProductMetaboxes.php:1126
 msgid "پاک کردن"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:156
+#: inc/Admin/ProductMetaboxes.php:190
 msgid "پاک کردن انتخاب"
 msgstr ""
 
@@ -15320,7 +15328,7 @@ msgstr ""
 msgid "پرسش و پاسخ‌ها و فیلترها"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:391
+#: inc/Admin/ProductMetaboxes.php:425
 msgid "پرسش و پاسخ‌های متداول"
 msgstr ""
 
@@ -15332,7 +15340,7 @@ msgstr ""
 msgid "پرسش، نظر یا تجربه خود را در خصوص این موضوع بنویسید..."
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:392
+#: inc/Admin/ProductMetaboxes.php:426
 msgid "پرسش‌ها در برگه محصول و در داده ساختاریافته FAQ نمایش داده می‌شوند."
 msgstr ""
 
@@ -15470,7 +15478,7 @@ msgstr ""
 msgid "پروژه‌ها را بر اساس استان و شهر ببینید"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:384
+#: inc/Admin/ProductMetaboxes.php:418
 msgid "پروژه‌ها و زمینه‌های کاربرد"
 msgstr ""
 
@@ -15526,7 +15534,7 @@ msgstr ""
 msgid "پروژه‌های قبلی"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:612
+#: inc/Admin/ProductMetaboxes.php:646
 msgid "پروژه‌های مرتبط"
 msgstr ""
 
@@ -15550,7 +15558,7 @@ msgstr ""
 msgid "پروژه‌های نورپردازی شهری و صنعتی در سراسر کشور"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:617
+#: inc/Admin/ProductMetaboxes.php:651
 msgid "پروژه‌هایی که این محصول در آن‌ها اجرا شده است؛ در برگه محصول نمایش داده می‌شود."
 msgstr ""
 
@@ -15730,7 +15738,7 @@ msgstr ""
 msgid "پنل کاربری و سفارشات"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:160
+#: inc/Admin/ProductMetaboxes.php:194
 msgid "پنهان کردن کلیدهای متا"
 msgstr ""
 
@@ -16114,7 +16122,7 @@ msgstr ""
 msgid "کاتالوگ و فایل‌ها"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:321
+#: inc/Admin/ProductMetaboxes.php:355
 msgid "کاتالوگ و گالری"
 msgstr ""
 
@@ -16134,7 +16142,7 @@ msgstr ""
 msgid "کاربر مهمان"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:678
+#: inc/Admin/ProductMetaboxes.php:712
 msgid "کاربرد"
 msgstr ""
 
@@ -16142,7 +16150,7 @@ msgstr ""
 msgid "کاربرد این محصول در انواع پروژه‌های نورپردازی شهری:"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:673
+#: inc/Admin/ProductMetaboxes.php:707
 msgid "کاربردهای محصول؛ هر ردیف یک مورد مصرف."
 msgstr ""
 
@@ -16378,11 +16386,11 @@ msgstr ""
 msgid "کد / شماره گواهی"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:545
+#: inc/Admin/ProductMetaboxes.php:579
 msgid "کد GS1 / GTIN"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:163
+#: inc/Admin/ProductMetaboxes.php:197
 msgid "کد GS1 معمولاً ۸ تا ۱۴ رقم است."
 msgstr ""
 
@@ -16422,11 +16430,11 @@ msgstr ""
 msgid "کد تعرفه هماهنگ گمرکی (HS Code)"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:562
+#: inc/Admin/ProductMetaboxes.php:596
 msgid "کد تعرفه گمرکی HS"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:578
+#: inc/Admin/ProductMetaboxes.php:612
 msgid "کد طبقه‌بندی CPC"
 msgstr ""
 
@@ -16434,11 +16442,11 @@ msgstr ""
 msgid "کد طبقه‌بندی مرکزی محصول (CPC)"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:570
+#: inc/Admin/ProductMetaboxes.php:604
 msgid "کد فعالیت صنعتی ISIC"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:553
+#: inc/Admin/ProductMetaboxes.php:587
 msgid "کد ملی کالا"
 msgstr ""
 
@@ -16446,7 +16454,7 @@ msgstr ""
 msgid "کد ملی کالا (ایران‌کد)"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:162
+#: inc/Admin/ProductMetaboxes.php:196
 msgid "کد ملی کالا باید ۱۳ رقم باشد (یا «0» برای ثبت‌نشده)."
 msgstr ""
 
@@ -16478,7 +16486,7 @@ msgstr ""
 msgid "کد:"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:362
+#: inc/Admin/ProductMetaboxes.php:396
 msgid "کدهای استاندارد و شناسه‌ها"
 msgstr ""
 
@@ -16598,7 +16606,7 @@ msgstr ""
 msgid "کلید Hreflang"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:807
+#: inc/Admin/ProductMetaboxes.php:841
 msgid "کلید متای هر فیلد به‌صورت پیش‌فرض پنهان است؛ با دکمهٔ «نمایش کلیدهای متا» در بالای همین باکس می‌توانید آن‌ها را ببینید و با یک کلیک کپی کنید تا در کوئری‌ها، فیلترها و قالب‌ها استفاده شود."
 msgstr ""
 
@@ -16706,7 +16714,7 @@ msgstr ""
 msgid "کپی از %s"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:157 inc/Admin/ThemeOptions.php:3906 inc/Core/ScriptStrings.php:74
+#: inc/Admin/ProductMetaboxes.php:191 inc/Admin/ThemeOptions.php:3906 inc/Core/ScriptStrings.php:74
 msgid "کپی شد"
 msgstr ""
 
@@ -16738,7 +16746,7 @@ msgstr ""
 msgid "کپی کد کالا "
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:158 inc/Admin/ProductMetaboxes.php:965
+#: inc/Admin/ProductMetaboxes.php:192 inc/Admin/ProductMetaboxes.php:999
 msgid "کپی کلید متا"
 msgstr ""
 
@@ -16802,11 +16810,11 @@ msgstr ""
 msgid "گارانتی ۲۴ ماهه طلایی"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:1280
+#: inc/Admin/ProductMetaboxes.php:1314
 msgid "گالری از «محصولات ← ویرایش محصول ← تصویر محصول» مدیریت می‌شود؛ کلید قدیمی حذف شده است."
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:1256
+#: inc/Admin/ProductMetaboxes.php:1290
 msgid "گالری تصاویر محصول"
 msgstr ""
 
@@ -17230,7 +17238,7 @@ msgstr ""
 msgid "۱۲. مشتریان، شهرداری‌ها و سازمان‌های همکار"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:558
+#: inc/Admin/ProductMetaboxes.php:592
 msgid "۱۳ رقم"
 msgstr ""
 

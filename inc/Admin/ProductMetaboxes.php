@@ -73,6 +73,40 @@ class ProductMetaboxes {
         add_action('admin_enqueue_scripts', [$this, 'enqueueAdminAssets']);
         add_action('save_post_product', [$this, 'saveProductMeta']);
         add_action('admin_notices', [$this, 'renderDroppedRowsNotice']);
+        add_action('woocommerce_product_options_general_product_data', [$this, 'renderWarrantyDaysField']);
+        add_action('woocommerce_process_product_meta', [$this, 'saveWarrantyDays']);
+    }
+
+    /**
+     * #12: per-product warranty length (days) for MerchantReturnPolicy; empty = theme default.
+     */
+    public function renderWarrantyDaysField(): void {
+        global $post;
+        woocommerce_wp_text_input([
+            'id'                => '_es_warranty_days',
+            'label'             => __('مدت گارانتی این محصول (روز)', 'erfansanat'),
+            'description'       => __('خالی = مقدار پیش‌فرض قالب', 'erfansanat'),
+            'desc_tip'          => true,
+            'type'              => 'number',
+            'value'             => (string) get_post_meta((int) ($post->ID ?? 0), '_es_warranty_days', true),
+            'custom_attributes' => ['min' => '0', 'step' => '1'],
+        ]);
+    }
+
+    /**
+     * Save `_es_warranty_days` behind WooCommerce's product meta nonce and edit_post.
+     */
+    public function saveWarrantyDays(int $postId): void {
+        $nonce = isset($_POST['woocommerce_meta_nonce']) ? sanitize_text_field(wp_unslash((string) $_POST['woocommerce_meta_nonce'])) : '';
+        if (!wp_verify_nonce($nonce, 'woocommerce_save_data') || !current_user_can('edit_post', $postId) || !isset($_POST['_es_warranty_days'])) {
+            return;
+        }
+        $days = trim(sanitize_text_field(wp_unslash((string) $_POST['_es_warranty_days'])));
+        if ($days === '') {
+            delete_post_meta($postId, '_es_warranty_days');
+            return;
+        }
+        update_post_meta($postId, '_es_warranty_days', absint($days));
     }
 
     /**

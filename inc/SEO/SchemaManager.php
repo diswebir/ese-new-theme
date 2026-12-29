@@ -741,7 +741,13 @@ class SchemaManager {
             // #12: returns are accepted during the whole warranty period, return shipping paid by
             // the customer. Only with a real warranty length. No shippingDetails: shipping cost
             // depends on size, weight and city, so there is no truthful fixed shippingRate.
-            $returnDays = function_exists('es_opt') ? (int) es_opt('schema_return_warranty_days', 0) : 0;
+            // Per product `_es_warranty_days` overrides the theme default (730 = 24 months); empty
+            // falls back, 0 disables the policy.
+            $returnDays = trim((string) get_post_meta($productId, '_es_warranty_days', true));
+            if ($returnDays === '') {
+                $returnDays = function_exists('es_opt') ? trim((string) es_opt('schema_return_warranty_days')) : '';
+            }
+            $returnDays = $returnDays === '' ? 730 : (int) $returnDays;
             if ($returnDays > 0 && isset($schema['offers'])) {
                 $schema['offers']['hasMerchantReturnPolicy'] = [
                     '@type'                => 'MerchantReturnPolicy',
