@@ -689,7 +689,7 @@ class SchemaManager {
         $productId     = (int) $product->get_id();
         $isInquiryOnly = !\ErfanSanat\Theme\Admin\ProductMetaboxes::isSaleEnabled($productId, $product);
         // SEO-R11: priceValidUntil only from a real sale end date.
-        $saleTo          = method_exists($product, 'get_date_on_sale_to') ? $product->get_date_on_sale_to() : null;
+        $saleTo          = is_callable([$product, 'get_date_on_sale_to']) ? $product->get_date_on_sale_to() : null;
         $priceValidUntil = is_object($saleTo) && method_exists($saleTo, 'date') ? (string) $saleTo->date('Y-m-d') : '';
 
         if (!$hidePrices && !$catalogMode && !$isInquiryOnly) {
