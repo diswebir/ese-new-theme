@@ -89,6 +89,7 @@ $assetFile = var_export($root . '/inc/Core/AssetManager.php', true);
 define('ABSPATH', '/tmp/');
 function is_front_page() { return false; }
 function is_singular(\$t = '') { return true; }
+function es_is_on(\$k, \$d = false) { return \$k !== 'perf_preload_fonts'; } // theme helper; fonts are not under test
 require {$assetFile};
 \$r = \\ErfanSanat\\Theme\\Core\\AssetManager::collectPreloadResources(true);
 echo (\$r['lcp_image'] === null ? 'NULL_LCP' : 'HAS_LCP'), "\\n";
@@ -137,10 +138,13 @@ define('ABSPATH', '/tmp/');
 function es_option(\$k, \$d = '') { return \$k === 'logo_image' ? '910' : \$d; }
 function es_opt(\$k, \$d = '') { return \$k === 'phone_sales' ? '+983133800000' : \$d; }
 function es_clean_phone(\$p) { return (string) \$p; }
+function es_ascii_digits(\$s) { return (string) \$s; }
+function es_rows(\$k) { return []; }
 function es_resolve_url(\$u, \$f = '') { return \$u; }
 function __(\$s, \$d = '') { return \$s; }
 function home_url(\$p = '') { return 'https://ese.test' . \$p; }
 function get_bloginfo(\$k = '') { return 'ESE'; }
+function wp_strip_all_tags(\$t, \$b = false) { return strip_tags((string) \$t); } // not under test
 require {$metaFile};
 require {$schemaFile};
 \$o = (new \\ErfanSanat\\Theme\\SEO\\SchemaManager())->getOrganizationSchema();

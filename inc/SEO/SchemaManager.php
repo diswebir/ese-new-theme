@@ -210,6 +210,14 @@ class SchemaManager {
     }
 
     /**
+     * #45: whether a URL points at an SVG file, ignoring its ?query and #fragment.
+     */
+    private static function isSvgUrl(string $url): bool {
+        $path = parse_url($url, PHP_URL_PATH);
+        return str_ends_with(strtolower(is_string($path) ? $path : $url), '.svg');
+    }
+
+    /**
      * Get Organization Schema (with raster logo + GEO entity signals).
      *
      * @return array<string, mixed>
@@ -249,24 +257,24 @@ class SchemaManager {
         if ($logo === '') {
             $optLogo = function_exists('es_option') ? (string) es_option('logo_image', '') : '';
             if ($optLogo !== '' && is_numeric($optLogo)) {
-                $src = wp_get_attachment_image_src((int) $optLogo, 'full');
+                $src = function_exists('wp_get_attachment_image_src') ? wp_get_attachment_image_src((int) $optLogo, 'full') : false;
                 if (is_array($src) && !empty($src[0])) {
                     $candidateLogo = (string) $src[0];
-                    if (!str_contains($candidateLogo, 'logo.png') && !str_ends_with(strtolower((string) strtok($candidateLogo, '?')), '.svg')) {
+                    if (!str_contains($candidateLogo, 'logo.png') && !self::isSvgUrl($candidateLogo)) {
                         $logo       = $candidateLogo;
                         $logoWidth  = max(112, (int) ($src[1] ?? 1200));
                         $logoHeight = max(112, (int) ($src[2] ?? 630));
                     }
                 }
-            } elseif ($optLogo !== '' && !str_contains($optLogo, 'logo.png') && !str_ends_with(strtolower($optLogo), '.svg')) {
+            } elseif ($optLogo !== '' && !str_contains($optLogo, 'logo.png') && !self::isSvgUrl($optLogo)) {
                 $logo = $optLogo;
             }
         }
 
         if ($logo === '' && function_exists('get_theme_mod')) {
             $customLogoId = (int) get_theme_mod('custom_logo', 0);
-            $src = $customLogoId > 0 ? wp_get_attachment_image_src($customLogoId, 'full') : false;
-            if (is_array($src) && !empty($src[0]) && !str_ends_with(strtolower((string) strtok((string) $src[0], '?')), '.svg')) {
+            $src = ($customLogoId > 0 && function_exists('wp_get_attachment_image_src')) ? wp_get_attachment_image_src($customLogoId, 'full') : false;
+            if (is_array($src) && !empty($src[0]) && !self::isSvgUrl((string) $src[0])) {
                 $logo       = (string) $src[0];
                 $logoWidth  = max(112, (int) ($src[1] ?? 512));
                 $logoHeight = max(112, (int) ($src[2] ?? 512));
@@ -279,7 +287,7 @@ class SchemaManager {
             }
         }
 
-        if ($logo !== '' && str_ends_with(strtolower((string) strtok($logo, '?')), '.svg')) {
+        if ($logo !== '' && self::isSvgUrl($logo)) {
             // Google rejects SVG logos; drop the node rather than substituting a photo.
             $logo = '';
         }
@@ -340,7 +348,7 @@ class SchemaManager {
                 'telephone'         => $phone,
                 'contactType'       => 'customer service',
                 'areaServed'        => 'IR',
-                'availableLanguage' => (bool) apply_filters('erfansanat_has_live_translations', MetaManager::isMultilingualActive())
+                'availableLanguage' => (bool) (function_exists('apply_filters') ? apply_filters('erfansanat_has_live_translations', MetaManager::isMultilingualActive()) : MetaManager::isMultilingualActive())
                     ? ['Persian', 'English', 'Arabic']
                     : ['Persian'],
             ];

@@ -620,7 +620,7 @@ class AssetManager {
             ? (string) es_opt('hero_video_poster', 'images/hero.webp')
             : '';
 
-        $singularId = (!$isFront && function_exists('is_singular') && is_singular(['product', 'post', 'projects']))
+        $singularId = (!$isFront && function_exists('is_singular') && function_exists('get_queried_object_id') && is_singular(['product', 'post', 'projects']))
             ? (int) get_queried_object_id()
             : 0;
         $sig = ($preloadFonts ? '1' : '0') . ($preloadLcp ? '1' : '0') . ($heroShown ? '1' : '0') . ($isFront ? '1' : '0') . '|' . $posterOpt . '|' . $singularId;
@@ -708,7 +708,7 @@ class AssetManager {
         }
 
         // Product / post / project pages: their featured image is the LCP element.
-        if ($preloadLcp && $lcpImage === null && $singularId > 0 && is_singular(['product', 'post', 'projects'])) {
+        if ($preloadLcp && $lcpImage === null && $singularId > 0 && function_exists('get_post_thumbnail_id') && is_singular(['product', 'post', 'projects'])) {
             $featuredId = (int) get_post_thumbnail_id($singularId);
             $featured   = $featuredId > 0 && function_exists('wp_get_attachment_image_url')
                 ? (string) wp_get_attachment_image_url($featuredId, 'large')

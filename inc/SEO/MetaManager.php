@@ -921,7 +921,11 @@ class MetaManager {
      * adding or publishing an item restores eligibility.
      */
     public static function hasIndexableTermContent(\WP_Term $term): bool {
-        $description = html_entity_decode(wp_strip_all_tags($term->description, true), ENT_QUOTES, 'UTF-8');
+        // #45: a brand with no products is an empty page; its description alone does not make it indexable.
+        if ($term->taxonomy === 'product_brand' && (int) $term->count === 0) {
+            return false;
+        }
+        $description = html_entity_decode(wp_strip_all_tags((string) $term->description, true), ENT_QUOTES, 'UTF-8');
         if (preg_match('/[^\s\p{Z}\p{Cf}]/u', $description) === 1) {
             return true;
         }
