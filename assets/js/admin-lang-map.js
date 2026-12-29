@@ -309,6 +309,7 @@
     tb.setAttribute('aria-busy', S.loading ? 'true' : 'false');
     var ae = document.activeElement;
     if (S.edit && ae && ae.matches && ae.matches('[data-editor]')) { S.edit.focus = true; }
+    var keep = focusDesc();
     tb.innerHTML = S.rows.map(rowHTML).join('');
     $('#emptyState').hidden = !!S.rows.length;
     $('#lmTable').hidden = !S.rows.length;
@@ -333,6 +334,35 @@
     $('#pgSize').value = String(S.per);
     var cb = $('#btnCheck'); cb.disabled = !!S.check; cb.querySelector('span').textContent = S.check ? T.checkingBtn : T.checkBtn;
     if (S.edit) { mountEditor(); }
+    restoreFocus(keep);
+  }
+
+  /**
+   * Focus survives a re-render of the table body (B-4): what had focus inside #rows is
+   * described by row key + action + language before the replace and found again after,
+   * falling back to the cell's link button, then the row title.
+   */
+  function focusDesc() {
+    var a = document.activeElement; var tb = $('#rows');
+    if (!a || !tb || !tb.contains(a)) { return null; }
+    var tr = a.closest('tr'); var td = a.closest('td');
+    if (!tr) { return null; }
+    var l = a.getAttribute('data-l') || (td && td.classList.contains('c-en') ? 'en' : (td && td.classList.contains('c-ar') ? 'ar' : ''));
+    return { key: tr.getAttribute('data-key'), act: a.getAttribute('data-act') || (a.matches('[data-editor]') ? 'edit' : ''), l: l, chip: a.classList.contains('chip') };
+  }
+  function restoreFocus(d) {
+    var a = document.activeElement;
+    if (!d || (a && a !== document.body && document.contains(a))) { return; }
+    var tr = $('#rows tr[data-key="' + cssEsc(d.key) + '"]'); if (!tr) { return; }
+    var sel = [];
+    if (d.chip && d.l) { sel.push('td.c-' + d.l + ' .chip[tabindex]'); }
+    if (d.act) { sel.push('[data-act="' + d.act + '"]' + (d.l ? '[data-l="' + d.l + '"]' : '')); }
+    if (d.l) { sel.push('[data-act="edit"][data-l="' + d.l + '"]'); }
+    sel.push('.t-link');
+    for (var i = 0; i < sel.length; i++) {
+      var el = tr.querySelector(sel[i]);
+      if (el) { el.focus({ preventScroll: true }); return; }
+    }
   }
 
   // ------------------------------------------------------------------ inline edit
@@ -503,9 +533,9 @@
   }
 
   // ------------------------------------------------------------------ drawer
-  var drawer = $('#drawer'); var drawerOpener = null;
+  var drawer = $('#drawer'); var drawerOpener = null; var drawerKey = '';
   function openDrawer(key, opener) {
-    drawerOpener = opener;
+    drawerOpener = opener; drawerKey = key;
     post('es_lm_row', { key: key }).then(function (d) {
       var body = $('#drBody');
       var thumb = d.thumb ? '<div class="thumb"><img src="' + esc(d.thumb) + '" alt=""></div>' : '';
@@ -551,7 +581,11 @@
     el.textContent = fmt(T.error, msg);
   }
   $$('dialog [data-close]').forEach(function (b) { b.addEventListener('click', function () { b.closest('dialog').close(); }); });
-  drawer.addEventListener('close', function () { if (drawerOpener) { drawerOpener.focus(); } });
+  // The opener is usually re-rendered while the drawer is open: find it again by row key (B-4).
+  drawer.addEventListener('close', function () {
+    if (drawerKey && $('#rows tr[data-key="' + cssEsc(drawerKey) + '"] .t-link')) { focusCell(drawerKey, 't'); }
+    else if (drawerOpener && document.contains(drawerOpener)) { drawerOpener.focus(); }
+  });
   [drawer, $('#importDlg')].forEach(function (dlg) {
     dlg.addEventListener('click', function (e) { if (e.target === dlg) { dlg.close(); } });
   });
@@ -687,7 +721,7 @@
     var keys = Array.from(S.sel);
     post('es_lm_bulk', { op: 'clear', keys: keys }).then(function (d) {
       var prev = d.previous || {};
-      S.sel.clear();
+      S.sel.clear(); render(); $('#chkAll').focus();
       toast(fmt(T.cleared, n(d.done)), function () {
         var items = [];
         Object.keys(prev).forEach(function (k) { LANGS.forEach(function (l) { if (prev[k][l]) { items.push({ key: k, lang: l, url: prev[k][l] }); } }); });
@@ -697,14 +731,17 @@
       load({ quiet: true });
     }).catch(function (e) { toast(fmt(T.error, e.message)); });
   });
-  $('#bulkNone').addEventListener('click', function () { S.sel.clear(); render(); });
+  // The bulk bar hides when the selection is cleared: focus moves to «select all» (B-4).
+  function clearSelection() { S.sel.clear(); render(); $('#chkAll').focus(); }
+  $('#bulkNone').addEventListener('click', clearSelection);
   document.addEventListener('keydown', function (e) {
     var tag = (e.target.tagName || '').toLowerCase();
-    var typing = tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable;
+    var itype = tag === 'input' ? (e.target.type || '').toLowerCase() : '';
+    var typing = (tag === 'input' && ['checkbox', 'radio', 'button', 'submit'].indexOf(itype) < 0) || tag === 'textarea' || tag === 'select' || e.target.isContentEditable;
     if (e.key === '/' && !typing && !document.querySelector('dialog[open]')) { e.preventDefault(); $('#q').focus(); }
     if (e.key === 'Escape') {
       if (tipEl) { hideTip(); }
-      if (!typing && S.sel.size && !document.querySelector('dialog[open]')) { S.sel.clear(); render(); }
+      if (!typing && S.sel.size && !document.querySelector('dialog[open]')) { clearSelection(); }
     }
   });
 
