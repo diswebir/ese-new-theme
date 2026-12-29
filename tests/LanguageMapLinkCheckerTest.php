@@ -126,18 +126,95 @@ lm_set_options(['lang_map_enable' => '0']);
 LinkChecker::maybeSchedule();
 lmc_check(!isset($GLOBALS['__lm']['cron'][LinkChecker::CRON_HOOK]), 'and cleared when it is switched off');
 lm_set_options(['lang_map_enable' => '1']);
-// A-7 (audit round 1): the lock is taken atomically with add_option(), not get-then-set.
+// A-7 / A2-4: the lock is one INSERT IGNORE that reports whether *this* call inserted it,
+// and a stale lock is taken over with a compare-and-swap UPDATE (core add_option() is
+// check-then-insert with ON DUPLICATE KEY UPDATE, so it is not a lock).
+final class LmcOptionsDb {
+    public string $options = 'wp_options';
+    public string $posts = 'wp_posts';
+    public string $postmeta = 'wp_postmeta';
+    public string $terms = 'wp_terms';
+    public string $term_taxonomy = 'wp_term_taxonomy';
+    public string $termmeta = 'wp_termmeta';
+    public array $rows = []; // rows the map's job query returns
+    public ?int $insertResult = null; // force the INSERT IGNORE answer (another runner won the race)
+    public ?int $casResult = null;    // force the takeover UPDATE answer
+    public array $queries = [];
+    public function prepare($query, ...$args) {
+        $args = (count($args) === 1 && is_array($args[0])) ? $args[0] : $args;
+        $i = 0;
+        return preg_replace_callback('/%[dsf]/', static function ($m) use (&$i, $args) {
+            $v = $args[$i++] ?? '';
+            return $m[0] === '%d' ? (string) (int) $v : "'" . addslashes((string) $v) . "'";
+        }, $query);
+    }
+    public function query($sql) {
+        $this->queries[] = $sql;
+        $o = &$GLOBALS['__es_options'];
+        if (preg_match("/^INSERT IGNORE INTO wp_options \(option_name, option_value, autoload\) VALUES \('([^']+)', '([^']*)'/", $sql, $m)) {
+            if ($this->insertResult !== null) {
+                return $this->insertResult;
+            }
+            if (array_key_exists($m[1], $o)) {
+                return 0;
+            }
+            $o[$m[1]] = $m[2];
+            return 1;
+        }
+        if (preg_match("/^UPDATE wp_options SET option_value = '([^']*)' WHERE option_name = '([^']+)' AND option_value = '([^']*)'/", $sql, $m)) {
+            if ($this->casResult !== null) {
+                return $this->casResult;
+            }
+            if (array_key_exists($m[2], $o) && (string) $o[$m[2]] === $m[3]) {
+                $o[$m[2]] = $m[1];
+                return 1;
+            }
+            return 0;
+        }
+        if (preg_match("/^DELETE FROM wp_options WHERE option_name = '([^']+)' AND option_value = '([^']*)'/", $sql, $m)) {
+            if (array_key_exists($m[1], $o) && (string) $o[$m[1]] === $m[2]) {
+                unset($o[$m[1]]);
+                return 1;
+            }
+            return 0;
+        }
+        return false;
+    }
+    public function esc_like($text) { return addcslashes((string) $text, '_%\\'); }
+    public function get_results($sql, $output = OBJECT) { $this->queries[] = $sql; return $this->rows; }
+    public function get_var($sql) {
+        $this->queries[] = $sql;
+        if (preg_match("/^SELECT option_value FROM wp_options WHERE option_name = '([^']+)'/", $sql, $m)) {
+            return array_key_exists($m[1], $GLOBALS['__es_options']) ? (string) $GLOBALS['__es_options'][$m[1]] : null;
+        }
+        return null;
+    }
+}
+$GLOBALS['wpdb'] = new LmcOptionsDb();
+LanguageMap::setUrl('static', 'home', 'en', $H . 'en/');
+$GLOBALS['__lm']['http'][$H . 'en/'] = ['code' => 200];
 update_option(LinkChecker::LOCK, time(), false);
 $GLOBALS['__lm']['http_log'] = [];
 $n = (new LinkChecker())->runCron();
 lmc_check($n === 0 && $GLOBALS['__lm']['http_log'] === [], 'A-7 a fresh lock option (running cron) is never run twice');
-$src7 = (string) file_get_contents(dirname(__DIR__) . '/inc/LanguageMap/LinkChecker.php');
-lmc_check(str_contains($src7, 'add_option(self::LOCK'), 'A-7 the lock is taken with add_option (atomic insert)');
-update_option(LinkChecker::LOCK, time() - 700, false);
-LanguageMap::setUrl('static', 'home', 'en', $H . 'en/');
-$GLOBALS['__lm']['http'][$H . 'en/'] = ['code' => 200];
+delete_option(LinkChecker::LOCK);
+$GLOBALS['wpdb']->insertResult = 0; // the row did not exist when read, but another runner inserted it first
+$GLOBALS['__lm']['http_log'] = [];
+$n = (new LinkChecker())->runCron();
+lmc_check($n === 0 && $GLOBALS['__lm']['http_log'] === [], 'A2-4 when the INSERT IGNORE inserts nothing (another runner won the race) the cron does not run', (string) $n);
+$GLOBALS['wpdb']->insertResult = null;
+update_option(LinkChecker::LOCK, (string) (time() - 700), false);
+$GLOBALS['wpdb']->casResult = 0; // two runners saw the same stale lock; the other one swapped it first
+$GLOBALS['__lm']['http_log'] = [];
+$n = (new LinkChecker())->runCron();
+lmc_check($n === 0 && $GLOBALS['__lm']['http_log'] === [], 'A2-4 a stale lock taken over by another runner first (CAS UPDATE affects 0 rows) → no run', (string) $n);
+lmc_check(array_key_exists(LinkChecker::LOCK, $GLOBALS['__es_options']), 'A2-4 and the loser does not delete the winner\'s lock');
+$GLOBALS['wpdb']->casResult = null;
+update_option(LinkChecker::LOCK, (string) (time() - 700), false);
 $n = (new LinkChecker())->runCron();
 lmc_check($n >= 1, 'A-7 a lock older than 10 minutes (crashed run) does not block the next run', (string) $n);
+$sql4 = implode("\n", $GLOBALS['wpdb']->queries);
+lmc_check(str_contains($sql4, 'INSERT IGNORE INTO wp_options') && str_contains($sql4, 'AND option_value ='), 'A2-4 the lock is one INSERT IGNORE plus a compare-and-swap takeover', $sql4);
 delete_option(LinkChecker::LOCK);
 LanguageMap::setUrl('static', 'home', 'en', $H . 'en/');
 $GLOBALS['__lm']['http'][$H . 'en/'] = ['code' => 200];

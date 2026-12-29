@@ -347,7 +347,12 @@ if (!function_exists('update_option')) {
     }
 }
 if (!function_exists('add_option')) {
-    /** Like core: inserts only when the option does not exist yet (atomic INSERT IGNORE). */
+    /**
+     * Returns false when the option exists, like core. Core add_option() is NOT atomic
+     * (it reads the option, then INSERT … ON DUPLICATE KEY UPDATE, which reports success
+     * even when a racing request inserted the row first), so never use it as a lock;
+     * LinkChecker takes its lock with its own INSERT IGNORE (A2-4).
+     */
     function add_option(string $option, $value = '', $deprecated = '', $autoload = null): bool {
         if (array_key_exists($option, $GLOBALS['__es_options'])) {
             return false;
