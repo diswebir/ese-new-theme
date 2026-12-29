@@ -946,6 +946,48 @@ def t_b2_14(b):
     c.close()
 
 
+
+@case('B2-12')
+def t_b2_12(b):
+    c, p = fresh(b)
+    p.click(ROW5 + ' td.c-en [data-act=edit]')
+    p.keyboard.type('http://ese-new-theme.test/en/certificates/')
+    fake.STATE['fail'] = 'nonce'
+    fake.STATE['fail_actions'] = ['es_lm_save']
+    p.click('.es-lm-head h1')
+    p.wait_for_timeout(1000)
+    t = p.inner_text('#toastsAlert')
+    check('نشست' in t, 'B2-12 a save that fails after the user left the field is announced in the alert region', repr(t))
+    check(saves() == 1, 'B2-12 and is still not retried by itself', saves())
+    c.close()
+
+
+@case('B2-16')
+def t_b2_16(b):
+    c, p = fresh(b)
+    fake.STATE['fail'] = 'nonce'
+    fake.STATE['fail_actions'] = ['es_lm_dismiss']
+    p.click('#rows tr:nth-child(3) [data-act=dismiss]')
+    p.wait_for_selector('#toastsAlert .toast.is-error', timeout=3000)
+    p.wait_for_timeout(6500)
+    check(p.locator('#toastsAlert .toast.is-error').count() == 1, 'B2-16 an error toast does not disappear on its own after a few seconds')
+    cb = p.locator('#toastsAlert .toast.is-error button.close')
+    check(cb.count() == 1 and (cb.first.get_attribute('aria-label') or '') != '', 'B2-16 it has a labelled close button')
+    shot(p, 'admin-error-toast-d.png')
+    if cb.count():
+        cb.first.click()
+        p.wait_for_timeout(200)
+    check(p.locator('#toastsAlert .toast.is-error').count() == 0, 'B2-16 the close button removes it')
+    p.click('#rows tr:nth-child(3) [data-act=dismiss]')
+    p.wait_for_selector('#toastsAlert .toast.is-error', timeout=3000)
+    if p.locator('#toastsAlert .toast.is-error button.close').count():
+        p.focus('#toastsAlert .toast.is-error button.close')
+    p.keyboard.press('Escape')
+    p.wait_for_timeout(200)
+    check(p.locator('#toastsAlert .toast.is-error').count() == 0, 'B2-16 Esc removes it too')
+    c.close()
+
+
 @case('B-22')
 def t_b22(b):
     c, p = fresh(b)
