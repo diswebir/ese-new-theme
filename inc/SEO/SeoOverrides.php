@@ -13,6 +13,10 @@
  *   3. Legacy Yoast meta `_yoast_wpseo_title` / `_yoast_wpseo_metadesc`.
  * Template variables from those plugins (%title%, %sep%, %sitename%, ...) are resolved.
  *
+ * SEO-R6: per-object noindex and canonical follow the same idea: theme meta
+ * `_es_seo_noindex` / `_es_seo_canonical` first, then `rank_math_robots` /
+ * `rank_math_canonical_url`, then `_yoast_wpseo_meta-robots-noindex` / `_yoast_wpseo_canonical`.
+ *
  * Runs only while the theme's own SEO layer is active (no external SEO plugin).
  *
  * @package ErfanSanat\Theme\SEO
@@ -26,6 +30,8 @@ class SeoOverrides {
 
     public const META_TITLE = '_es_seo_title';
     public const META_DESC  = '_es_seo_description';
+    public const META_NOINDEX   = '_es_seo_noindex';
+    public const META_CANONICAL = '_es_seo_canonical';
 
     /** @var array<string, array<int, string>> */
     private const LEGACY_KEYS = [
@@ -98,6 +104,57 @@ class SeoOverrides {
             }
         }
         return '';
+    }
+
+    private static function meta(string $type, int $id, string $key): mixed {
+        return $type === 'term' ? get_term_meta($id, $key, true) : get_post_meta($id, $key, true);
+    }
+
+    /**
+     * Noindex chosen for this object in the metabox ('1' / '0'), else in Rank Math or Yoast.
+     */
+    public static function noindexFor(string $type, int $id): bool {
+        $theme = (string) self::meta($type, $id, self::META_NOINDEX);
+        if ($theme === '1' || $theme === '0') {
+            return $theme === '1';
+        }
+        return self::legacyNoindex($type, $id);
+    }
+
+    private static function legacyNoindex(string $type, int $id): bool {
+        $rankMath = self::meta($type, $id, 'rank_math_robots');
+        if (is_string($rankMath) && function_exists('maybe_unserialize')) {
+            $rankMath = maybe_unserialize($rankMath);
+        }
+        if (is_array($rankMath) && in_array('noindex', $rankMath, true)) {
+            return true;
+        }
+        // Yoast: '1' = noindex, '2' = index, '' = post type default.
+        return (string) self::meta($type, $id, '_yoast_wpseo_meta-robots-noindex') === '1';
+    }
+
+    /**
+     * Hand-written canonical URL for this object (absolute http(s) only), or ''.
+     */
+    public static function canonicalFor(string $type, int $id): string {
+        foreach ([self::META_CANONICAL, 'rank_math_canonical_url', '_yoast_wpseo_canonical'] as $key) {
+            $val = self::meta($type, $id, $key);
+            $val = is_string($val) ? trim($val) : '';
+            if ($val !== '' && preg_match('#^https?://#i', $val)) {
+                return $val;
+            }
+        }
+        return '';
+    }
+
+    public static function currentNoindex(): bool {
+        $obj = self::enabled() ? self::currentObject() : null;
+        return $obj !== null && self::noindexFor($obj['type'], $obj['id']);
+    }
+
+    public static function currentCanonical(): string {
+        $obj = self::enabled() ? self::currentObject() : null;
+        return $obj !== null ? self::canonicalFor($obj['type'], $obj['id']) : '';
     }
 
     /**
@@ -215,6 +272,13 @@ class SeoOverrides {
         if ($legacyTitle !== '' || $legacyDesc !== '') {
             echo '<p class="description">مقدار کم‌رنگ از سایت قبلی (Rank Math) آمده و همین الان روی سایت استفاده می‌شود؛ برای تغییرش، مقدار جدید را بنویسید.</p>';
         }
+
+        $noindex   = self::noindexFor('post', (int) $post->ID);
+        $canonical = (string) get_post_meta($post->ID, self::META_CANONICAL, true);
+        $legacyCanonical = $canonical === '' ? self::canonicalFor('post', (int) $post->ID) : '';
+        printf('<p><label><input type="checkbox" name="es_seo_noindex" value="1"%s /> <strong>noindex</strong> (این صفحه در نتایج گوگل نیاید)</label></p>', $noindex ? ' checked="checked"' : '');
+        echo '<p><label for="es-seo-canonical"><strong>آدرس canonical</strong> (خالی = آدرس خود صفحه)</label><br />';
+        printf('<input type="url" id="es-seo-canonical" name="es_seo_canonical" class="widefat" dir="ltr" value="%s" placeholder="%s" /></p>', esc_attr($canonical), esc_attr($legacyCanonical));
     }
 
     public function saveMetabox(int $postId, \WP_Post $post): void {
@@ -229,6 +293,12 @@ class SeoOverrides {
             self::META_TITLE => sanitize_text_field(wp_unslash((string) ($_POST['es_seo_title'] ?? ''))),
             self::META_DESC  => sanitize_textarea_field(wp_unslash((string) ($_POST['es_seo_description'] ?? ''))),
         ];
+        $canonical = trim(esc_url_raw(wp_unslash((string) ($_POST['es_seo_canonical'] ?? ''))));
+        $fields[self::META_CANONICAL] = preg_match('#^https?://#i', $canonical) ? $canonical : '';
+        // Unchecked stores '0' only to override a legacy Rank Math / Yoast noindex.
+        $fields[self::META_NOINDEX] = !empty($_POST['es_seo_noindex'])
+            ? '1'
+            : (self::legacyNoindex('post', $postId) ? '0' : '');
         foreach ($fields as $key => $value) {
             if ($value === '') {
                 delete_post_meta($postId, $key);

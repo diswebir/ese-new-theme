@@ -47,6 +47,7 @@ class MetaManager {
         add_action('wp_head', [$this, 'outputMetaAndOpenGraph'], 2);
         add_action('wp_head', [$this, 'outputRelPrevNext'], 3);
         add_filter('wp_robots', [$this, 'filterRobots'], 10, 1);
+        add_filter('get_canonical_url', [$this, 'filterCanonicalUrl'], 20, 2);
         add_filter('document_title_parts', [$this, 'filterDocumentTitleParts'], 20, 1);
         add_filter('document_title_separator', [$this, 'filterDocumentTitleSeparator'], 20, 1);
         add_filter('wp_sitemaps_add_provider', [$this, 'filterSitemapsProvider'], 20, 2);
@@ -171,6 +172,10 @@ class MetaManager {
         if ((function_exists('is_cart') && is_cart())
             || (function_exists('is_checkout') && is_checkout())
             || (function_exists('is_account_page') && is_account_page())) {
+            return true;
+        }
+        // SEO-R6: noindex chosen per object (metabox, or legacy Rank Math / Yoast).
+        if (SeoOverrides::currentNoindex()) {
             return true;
         }
         if ((function_exists('is_attachment') && is_attachment())
@@ -488,6 +493,12 @@ class MetaManager {
             return null;
         }
 
+        // SEO-R6: a hand-written / legacy canonical wins (used as-is, like Rank Math / Yoast).
+        $override = SeoOverrides::currentCanonical();
+        if ($override !== '') {
+            return $override;
+        }
+
         $url = '';
 
         if (is_front_page()) {
@@ -801,6 +812,19 @@ class MetaManager {
         }
 
         return $robots;
+    }
+
+    /**
+     * SEO-R6: core rel=canonical on singular pages uses the per-post canonical when set.
+     */
+    public function filterCanonicalUrl(string $url, mixed $post = null): string {
+        if (!$this->isMetaEnabled()) {
+            return $url;
+        }
+        $override = $post instanceof \WP_Post
+            ? SeoOverrides::canonicalFor('post', (int) $post->ID)
+            : SeoOverrides::currentCanonical();
+        return $override !== '' ? $override : $url;
     }
 
     /**
