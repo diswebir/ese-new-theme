@@ -118,13 +118,9 @@ class LinkChecker {
         if (!Settings::mapEnabled()) {
             return 0;
         }
-        // Atomic lock (A-7): add_option() is a single INSERT, so two overlapping runs cannot
-        // both take it. A lock older than 10 minutes belongs to a run that died; take it over.
-        if (!add_option(self::LOCK, time(), '', false)) {
-            if ((int) get_option(self::LOCK, 0) > time() - 10 * MINUTE_IN_SECONDS) {
-                return 0;
-            }
-            update_option(self::LOCK, time(), false);
+        $token = self::takeLock();
+        if ($token === null) {
+            return 0;
         }
         $done = 0;
         try {
@@ -152,9 +148,67 @@ class LinkChecker {
                 LanguageMap::bump();
             }
         } finally {
-            delete_option(self::LOCK);
+            self::releaseLock($token);
         }
         return $done;
+    }
+
+    /**
+     * Take the cron lock (A-7, A2-4). Core add_option() is not a lock: it reads the option
+     * and then runs INSERT … ON DUPLICATE KEY UPDATE, which reports success even when a
+     * racing request inserted the row first. So the lock is one INSERT IGNORE whose
+     * affected-row count says whether *this* call inserted it. A lock older than 10
+     * minutes belongs to a run that died; it is taken over with a compare-and-swap
+     * UPDATE on the stale value, so of two runners that saw it only one wins.
+     *
+     * @return string|null The lock value this run owns, or null when another run holds it.
+     */
+    private static function takeLock(): ?string {
+        global $wpdb;
+        if (!is_object($wpdb) || !method_exists($wpdb, 'query')) {
+            return null;
+        }
+        $token = time() . ':' . wp_generate_password(8, false);
+        $taken = $wpdb->query($wpdb->prepare(
+            "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')",
+            self::LOCK,
+            $token
+        ));
+        if ($taken === 1) {
+            self::forgetCachedLock();
+            return $token;
+        }
+        $held = $wpdb->get_var($wpdb->prepare("SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", self::LOCK));
+        if ($held === null || (int) $held > time() - 10 * MINUTE_IN_SECONDS) {
+            return null; // held by a live run (or released between the two statements: next run)
+        }
+        $swapped = $wpdb->query($wpdb->prepare(
+            "UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value = %s",
+            $token,
+            self::LOCK,
+            (string) $held
+        ));
+        self::forgetCachedLock();
+        return $swapped === 1 ? $token : null;
+    }
+
+    /** Release only our own lock: a run that lost it to a takeover must not free the winner's. */
+    private static function releaseLock(string $token): void {
+        global $wpdb;
+        if (is_object($wpdb) && method_exists($wpdb, 'query')) {
+            $wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->options} WHERE option_name = %s AND option_value = %s", self::LOCK, $token));
+        }
+        self::forgetCachedLock();
+    }
+
+    /** The raw writes bypass the options API; drop any cached copy so get_option() stays truthful. */
+    private static function forgetCachedLock(): void {
+        wp_cache_delete(self::LOCK, 'options');
+        $not = wp_cache_get('notoptions', 'options');
+        if (is_array($not) && isset($not[self::LOCK])) {
+            unset($not[self::LOCK]);
+            wp_cache_set('notoptions', $not, 'options');
+        }
     }
 
     private static function absolute(string $location, string $base): string {
