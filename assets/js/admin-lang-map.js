@@ -467,7 +467,33 @@
       }, 140);
     });
   }
-  function startEdit(key, l) { S.edit = { key: key, l: l, focus: true }; hideTip(); render(); }
+  /**
+   * Settle an open editor before the user acts elsewhere (B2-1): a valid changed value is
+   * saved, an unchanged one is closed, an invalid one keeps its editor and error open and
+   * returns false so the caller does nothing. A failed editor is left for an explicit Enter.
+   */
+  function flushEdit() {
+    var ed = S.edit; var inp = $('[data-editor]');
+    if (!ed || !inp || ed.failed) { return true; }
+    var res = validate(inp.value.trim(), ed.l);
+    if (res.err) {
+      inp.setAttribute('aria-invalid', 'true');
+      var msg = $('#edMsg'); if (msg) { msg.className = 'err'; msg.textContent = res.err; }
+      inp.focus();
+      return false;
+    }
+    var r = byKey(ed.key); S.edit = null;
+    if (r && res.url !== dec(r[ed.l].url || '') && res.url !== (r[ed.l].url || '')) {
+      // The user has moved on: a failure is reported as an alert toast, not by reopening this editor.
+      saveCell(ed.key, ed.l, res.url, true, { inlineError: false }).catch(noop);
+    }
+    return true;
+  }
+  function startEdit(key, l) {
+    if (S.edit && S.edit.key === key && S.edit.l === l) { return; }
+    if (!flushEdit()) { return; }
+    S.edit = { key: key, l: l, focus: true }; hideTip(); render();
+  }
   function focusCell(key, l) {
     var b = l === 't' ? $('#rows tr[data-key="' + cssEsc(key) + '"] .t-link') : $('#rows [data-act="edit"][data-key="' + cssEsc(key) + '"][data-l="' + l + '"]');
     if (b) { b.focus(); }
@@ -762,7 +788,7 @@
     var act = b.getAttribute('data-act'); var l = b.getAttribute('data-l');
     if (act === 'edit') { startEdit(key, l); }
     if (act === 'sel') { if (b.checked) { S.sel.add(key); } else { S.sel.delete(key); } render(); var c = $('#rows tr[data-key="' + cssEsc(key) + '"] [data-act=sel]'); if (c) { c.focus(); } }
-    if (act === 'drawer') { openDrawer(key, b); }
+    if (act === 'drawer') { if (flushEdit()) { openDrawer(key, b); } }
     if (act === 'accept') {
       var s = S.sug[key] && S.sug[key][l];
       if (s) { saveCell(key, l, s.url, true, { focusOnError: true }).then(function () { focusCell(key, l); }, noop); }
@@ -794,18 +820,19 @@
   });
   $$('#lmTable thead th[data-sort] .sortb').forEach(function (b) {
     b.addEventListener('click', function () {
+      if (!flushEdit()) { return; }
       var k = b.closest('th').getAttribute('data-sort');
       S.sort = S.sort.key === k ? { key: k, dir: -S.sort.dir } : { key: k, dir: 1 };
       S.page = 1; load().then(function () { var nb = $('#lmTable thead th[data-sort="' + k + '"] .sortb'); if (nb) { nb.focus(); } });
     });
   });
   $('#typeSeg').addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) { return; }
+    var b = e.target.closest('button'); if (!b || !flushEdit()) { return; }
     S.type = b.getAttribute('data-type'); S.page = 1; S.sel.clear();
     load().then(function () { var nb = $('#typeSeg [data-type="' + cssEsc(S.type) + '"]'); if (nb) { nb.focus(); } });
   });
   $('#statusChips').addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) { return; }
+    var b = e.target.closest('button'); if (!b || !flushEdit()) { return; }
     S.status = b.getAttribute('data-status'); S.page = 1;
     load().then(function () { var nb = $('#statusChips [data-status="' + S.status + '"]'); if (nb) { nb.focus(); } });
   });
@@ -817,9 +844,9 @@
   });
   $('#loadRetry').addEventListener('click', function () { S.error = null; load().then(function () { var f = $('#rows .t-link'); if (f) { f.focus(); } }); });
   $('#sugToggle').addEventListener('change', function (e) { S.showSug = e.target.checked; load({ quiet: true }); });
-  $('#pgSize').addEventListener('change', function (e) { S.per = parseInt(e.target.value, 10) || 10; S.page = 1; load(); });
+  $('#pgSize').addEventListener('change', function (e) { if (!flushEdit()) { e.target.value = String(S.per); return; } S.per = parseInt(e.target.value, 10) || 10; S.page = 1; load(); });
   $('#pgBtns').addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b || b.disabled) { return; }
+    var b = e.target.closest('button'); if (!b || b.disabled || !flushEdit()) { return; }
     S.page = parseInt(b.getAttribute('data-pg'), 10) || 1;
     load().then(function () { var c = $('#pgBtns [aria-current=page]'); if (c) { c.focus(); } });
   });
