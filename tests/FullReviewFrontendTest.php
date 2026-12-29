@@ -574,6 +574,59 @@ fe_check($tabProblems === [], 'every role="tab" group: in a tablist, aria-contro
 $spJs = fe_src('assets/js/single-product.js');
 fe_check((bool) preg_match("/b\.setAttribute\('aria-selected', 'false'\)[\s\S]{0,1200}this\.setAttribute\('aria-selected', 'true'\)/", $spJs), 'product tabs update aria-selected on click');
 
+// -----------------------------------------------------------------------------
+fe_goal('FE-4b (#25)', 'Placeholders, disabled controls and light text on dark backgrounds reach 4.5:1: no #94a3b8/#cbd5e1 placeholder (CSS ::placeholder or placeholder:text-slate-300/400 classes), the disabled add-to-cart text reaches 4.5:1 on its background, and no CSS rule with a dark background sets text below 4.5:1.');
+function fe_hex(string $v): ?string {
+    $v = strtolower(trim(str_replace('!important', '', $v)));
+    if (preg_match('/^#([0-9a-f]{6})$/', $v, $m)) { return '#' . $m[1]; }
+    if (preg_match('/^#([0-9a-f])([0-9a-f])([0-9a-f])$/', $v, $m)) { return '#' . $m[1] . $m[1] . $m[2] . $m[2] . $m[3] . $m[3]; }
+    return null;
+}
+function fe_lum(string $hex): float {
+    $c = array_map(static fn(string $h): float => hexdec($h) / 255, str_split(substr($hex, 1), 2));
+    $c = array_map(static fn(float $x): float => $x <= 0.03928 ? $x / 12.92 : (($x + 0.055) / 1.055) ** 2.4, $c);
+    return 0.2126 * $c[0] + 0.7152 * $c[1] + 0.0722 * $c[2];
+}
+function fe_contrast(string $a, string $b): float {
+    $la = fe_lum($a); $lb = fe_lum($b);
+    return (max($la, $lb) + 0.05) / (min($la, $lb) + 0.05);
+}
+$feCss = array_values(array_filter(array_merge(glob($root . '/assets/css/*.css') ?: [], glob($root . '/assets/css/src/*.css') ?: []), static fn(string $f): bool => !str_ends_with($f, '.min.css') && !str_contains(basename($f), 'admin-') && basename($f) !== 'styles.css'));
+$phBad = []; $disBad = []; $darkBad = [];
+foreach ($feCss as $f) {
+    $css = (string) preg_replace('#/\*.*?\*/#s', '', (string) file_get_contents($f));
+    if (!preg_match_all('/([^{}]+)\{([^{}]*)\}/', $css, $rm, PREG_SET_ORDER)) { continue; }
+    foreach ($rm as [, $sel, $body]) {
+        $sel = trim((string) preg_replace('/\s+/', ' ', $sel));
+        if (!preg_match('/(?<![-\w])color\s*:\s*([^;]+)/', $body, $cm3) || ($fg = fe_hex($cm3[1])) === null) { continue; }
+        $bg = preg_match('/background(?:-color)?\s*:\s*(#[0-9a-fA-F]{3,6})\b/', $body, $bm) ? fe_hex($bm[1]) : null;
+        $tag = basename($f) . ' ' . substr($sel, -70);
+        if (str_contains($sel, '::placeholder')) {
+            // Inputs sit on white or slate-50: take the worse of the two when the rule has no background.
+            $r = $bg !== null ? fe_contrast($fg, $bg) : min(fe_contrast($fg, '#ffffff'), fe_contrast($fg, '#f8fafc'));
+            if ($r < 4.5) { $phBad[] = "{$tag} {$fg} " . round($r, 2); }
+        } elseif (preg_match('/:disabled|\.disabled\b/', $sel) && !str_contains($sel, ':not(:disabled)') && $bg !== null) {
+            $r = fe_contrast($fg, $bg);
+            if ($r < 4.5) { $disBad[] = "{$tag} {$fg}/{$bg} " . round($r, 2); }
+        } elseif ($bg !== null && fe_lum($bg) < 0.1) {
+            $r = fe_contrast($fg, $bg);
+            if ($r < 4.5) { $darkBad[] = "{$tag} {$fg}/{$bg} " . round($r, 2); }
+        }
+    }
+}
+$phClass = [];
+foreach ($tplFiles as $rel) {
+    if (str_starts_with($rel, 'inc/Admin/')) { continue; }
+    if (preg_match_all('/(?<![\w-])placeholder(?::text-|-)slate-(?:300|400)\b/', fe_src($rel), $pm, PREG_OFFSET_CAPTURE)) {
+        foreach ($pm[0] as [, $off]) { $phClass[] = $rel . ':' . (substr_count(substr(fe_src($rel), 0, $off), "\n") + 1); }
+    }
+}
+fe_check($phBad === [], '::placeholder colours reach 4.5:1 on the input background', implode(' | ', $phBad));
+fe_check($phClass === [], 'no placeholder:text-slate-300/400 (or placeholder-slate-*) classes in templates', count($phClass) . ': ' . implode(', ', array_slice($phClass, 0, 6)));
+fe_check($disBad === [], 'disabled control text reaches 4.5:1 on its own background', implode(' | ', $disBad));
+fe_check($darkBad === [], 'no CSS rule with a dark background sets text below 4.5:1', implode(' | ', $darkBad));
+fe_check(!str_contains(fe_src('assets/css/woocommerce-custom.min.css'), 'color:#94a3b8!important;box-shadow:none'), 'woocommerce-custom.min.css rebuilt');
+
 //@@NEXT@@
 
 echo "\nResult: {$passed} passed, {$failed} failed\n";
