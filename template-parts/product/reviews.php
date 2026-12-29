@@ -73,7 +73,7 @@ $reviewsCountDisplayFa = function_exists('es_fa_num') ? es_fa_num((string) max($
                     <h2 id="es-reviews-section-title" class="text-sm font-black text-slate-900">
                         <?php echo esc_html(sprintf('دیدگاه‌ها و امتیاز خریداران %s', $productTitle)); ?>
                     </h2>
-                    <div class="mt-1 flex items-center gap-1" aria-label="<?php echo $hasRatings ? esc_attr('میانگین امتیاز ' . $ratingDisplayFa . ' از ۵') : esc_attr('بدون امتیاز ثبت‌شده'); ?>">
+                    <div class="mt-1 flex items-center gap-1" role="img" aria-label="<?php echo $hasRatings ? sprintf(esc_attr__('میانگین امتیاز %s از ۵', 'erfansanat'), esc_attr($ratingDisplayFa)) : esc_attr__('بدون امتیاز ثبت‌شده', 'erfansanat'); ?>">
                         <?php
                         $roundedScore = $hasRatings ? (int) round($averageRating) : 0;
                         for ($s = 1; $s <= 5; $s++) :
@@ -124,7 +124,7 @@ $reviewsCountDisplayFa = function_exists('es_fa_num') ? es_fa_num((string) max($
                             </div>
                             <div class="flex items-center gap-3">
                                 <?php if ($commentRating >= 1 && $commentRating <= 5) : ?>
-                                    <div class="flex items-center gap-0.5" aria-label="<?php echo esc_attr(sprintf('امتیاز %s از ۵', $commentRatingFa)); ?>">
+                                    <div class="flex items-center gap-0.5" role="img" aria-label="<?php echo sprintf(esc_attr__('امتیاز %s از ۵', 'erfansanat'), esc_attr($commentRatingFa)); ?>">
                                         <?php for ($star = 1; $star <= 5; $star++) : ?>
                                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 <?php echo ($star <= $commentRating) ? 'fill-amber-400 text-amber-400' : 'text-slate-200'; ?>" aria-hidden="true">
                                                 <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>

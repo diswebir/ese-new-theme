@@ -62,7 +62,7 @@ $ratingCountFa   = $hasRatings ? (function_exists('es_fa_num') ? es_fa_num((stri
 
             <div class="flex flex-wrap items-center gap-2.5">
                 <?php if ($hasRatings) : ?>
-                    <div class="inline-flex items-center gap-2 rounded-xl bg-amber-50/70 px-3 py-2 text-xs font-extrabold text-amber-800" aria-label="<?php echo esc_attr(sprintf('میانگین امتیاز %s از ۵ بر اساس %s رأی', $avgRatingFa, $ratingCountFa)); ?>">
+                    <div class="inline-flex items-center gap-2 rounded-xl bg-amber-50/70 px-3 py-2 text-xs font-extrabold text-amber-800" role="img" aria-label="<?php echo sprintf(esc_attr__('میانگین امتیاز %1$s از ۵ بر اساس %2$s رأی', 'erfansanat'), esc_attr($avgRatingFa), esc_attr($ratingCountFa)); ?>">
                         <div class="flex items-center gap-0.5">
                             <?php
                             $roundedAvg = (int) round($ratingStats['average']);

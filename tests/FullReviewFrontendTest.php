@@ -108,6 +108,17 @@ foreach ($cssText as $file => $sel) {
 fe_check(!preg_match('/\.woocommerce-table del\s*\{[^}]*color:\s*#94a3b8/', fe_src('assets/css/woocommerce-custom.css')), 'order table struck-through price is not #94a3b8');
 fe_check(!str_contains(fe_src('assets/css/styles.min.css'), 'ese-sr-optional{color:#94a3b8'), 'compiled styles.min.css rebuilt');
 
+// -----------------------------------------------------------------------------
+fe_goal('FE-5', 'Star ratings are exposed to screen readers (role="img" + aria-label) and the label is a translatable sprintf string in the erfansanat domain.');
+$rv = fe_src('template-parts/product/reviews.php');
+fe_check((bool) preg_match('/role="img" aria-label="<\?php echo \$hasRatings \? sprintf\(esc_attr__\(\'میانگین امتیاز %s از ۵\', \'erfansanat\'\)/u', $rv), 'reviews.php summary stars: role=img + translatable label');
+fe_check((bool) preg_match('/role="img" aria-label="<\?php echo sprintf\(esc_attr__\(\'امتیاز %s از ۵\', \'erfansanat\'\)/u', $rv), 'reviews.php per-review stars: role=img + translatable label');
+$th = fe_src('inc/Core/Theme.php');
+fe_check((bool) preg_match('/es-comment-rating[^\']*" role="img" aria-label="\' \. sprintf\(esc_attr__\(\'امتیاز %s از ۵\', \'erfansanat\'\)/u', $th), 'Theme.php comment rating: role=img + translatable label');
+$cm = fe_src('comments.php');
+fe_check((bool) preg_match('/role="img" aria-label="<\?php echo sprintf\(esc_attr__\(\'میانگین امتیاز %1\$s از ۵ بر اساس %2\$s رأی\', \'erfansanat\'\)/u', $cm), 'comments.php average: role=img + translatable label with ordered placeholders');
+fe_check(!str_contains($rv, "'میانگین امتیاز ' . "), 'no concatenated rating sentence');
+
 //@@NEXT@@
 
 echo "\nResult: {$passed} passed, {$failed} failed\n";

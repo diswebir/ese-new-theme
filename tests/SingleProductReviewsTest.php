@@ -14,6 +14,12 @@ function get_the_title($id = 0) { return 'درخت نوری آرتام'; }
 function esc_html($s) { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); }
 function esc_attr($s) { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); }
 function esc_url($s) { return $s; }
+// i18n shims: the template's strings go through the erfansanat text domain (FE-5/FE-17).
+function __($s, $d = 'default') { return $s; }
+function esc_html__($s, $d = 'default') { return esc_html($s); }
+function esc_attr__($s, $d = 'default') { return esc_attr($s); }
+function esc_html_e($s, $d = 'default') { echo esc_html($s); }
+function esc_attr_e($s, $d = 'default') { echo esc_attr($s); }
 function site_url($p) { return 'http://localhost' . $p; }
 function wp_nonce_field($a, $n, $r) { echo '<input type="hidden" name="' . $n . '" value="mock_nonce" />'; }
 function is_user_logged_in() { return false; }

@@ -543,7 +543,7 @@ class Theme {
         }
 
         $faRating = function_exists('es_fa_num') ? es_fa_num((string) $rating) : (string) $rating;
-        $starsHtml = '<div class="es-comment-rating mb-2 inline-flex items-center gap-1" aria-label="' . esc_attr(sprintf('امتیاز %s از ۵', $faRating)) . '">';
+        $starsHtml = '<div class="es-comment-rating mb-2 inline-flex items-center gap-1" role="img" aria-label="' . sprintf(esc_attr__('امتیاز %s از ۵', 'erfansanat'), esc_attr($faRating)) . '">';
         for ($i = 1; $i <= 5; $i++) {
             $isFilled = ($i <= $rating);
             $fillAttr = $isFilled ? '#f59e0b' : 'none';
