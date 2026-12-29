@@ -7,7 +7,7 @@
  * 2. Product category FAQ heading level (<h2> instead of <h3>) in archive-product.php
  * 3. es_is_valid_gtin() rejecting all-zero strings
  * 4. SchemaManager::getCollectionPageSchema() preserving /page/N/ pagination
- * 5. SchemaManager fallback SKU ('ESE-' prefix) & single-product/single-projects breadcrumb hierarchy parity
+ * 5. SchemaManager: no Product node without offer/reviews (SEO-R3) & single-product/single-projects breadcrumb hierarchy parity
  *
  * @package ErfanSanat\Theme
  */
@@ -52,7 +52,7 @@ sh_assert(
     'es_is_valid_gtin() still accepts valid EAN-13 and UPC-A codes'
 );
 
-// 2. SchemaManager fallback SKU uses ESE- prefix matching summary.php
+// 2. SchemaManager: no Product node for an offer-less, review-less product (SEO-R3)
 if (!class_exists('WC_Product')) {
     class WC_Product {
         public function get_id(): int { return 42; }
@@ -96,17 +96,17 @@ if (class_exists('WC_Product_Simple')) {
     $noSkuProduct->set_name('محصول بدون SKU');
 }
 $prodSchema = $schemaMgr->getProductSchema($noSkuProduct);
-$expectedSku = 'ESE-' . (string) $noSkuProduct->get_id();
+// SEO-R3: a product with no offer and no reviews gets no Product node (so no SKU is published).
 sh_assert(
-    is_array($prodSchema) && ($prodSchema['sku'] ?? '') === $expectedSku,
-    "SchemaManager::getProductSchema() falls back to '{$expectedSku}' when product SKU is empty",
-    'got: ' . (string) ($prodSchema['sku'] ?? 'null')
+    $prodSchema === null,
+    'SchemaManager::getProductSchema() outputs no Product node for an offer-less, review-less product',
+    'got: ' . json_encode($prodSchema)
 );
 
 // 3. SchemaManager::getCollectionPageSchema() includes /page/N/ when paged > 1
 $schemaSrc = (string) file_get_contents($themeDir . '/inc/SEO/SchemaManager.php');
 $colMethodStart = strpos($schemaSrc, 'public function getCollectionPageSchema');
-$colMethodEnd   = strpos($schemaSrc, 'public function getJobPostingSchemas');
+$colMethodEnd   = strpos($schemaSrc, 'public function getWebsiteSchema');
 $colMethodBody  = ($colMethodStart !== false && $colMethodEnd !== false)
     ? substr($schemaSrc, $colMethodStart, $colMethodEnd - $colMethodStart)
     : '';

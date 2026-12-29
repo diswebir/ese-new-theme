@@ -2,7 +2,7 @@
 /**
  * SEO & Meta Manager Module.
  * Generates dynamic meta descriptions, canonical URLs, OpenGraph, Twitter Cards,
- * rel=prev/next, document titles, XML sitemap hygiene, robots.txt rules,
+ * rel=prev/next, document titles, XML sitemap hygiene
  * and wp_robots directives when no external SEO plugin is active.
  *
  * @package ErfanSanat\Theme\SEO
@@ -15,8 +15,13 @@ defined('ABSPATH') || exit;
 class MetaManager {
 
     /**
-     * Query parameters that make a listing a filtered/duplicate view: noindex on the page,
-     * and disallowed in robots.txt (one list, so both always agree). filter_* is a prefix rule.
+     * Query parameters that make a listing a filtered/duplicate view: noindex,follow on the
+     * page. filter_* is a prefix rule.
+     *
+     * SEO-02 / SEO-R5: these URLs are NOT disallowed in robots.txt. A Disallow stops
+     * crawlers from ever fetching the page and seeing its noindex (robots/noindex
+     * conflict), so linked parameter URLs could stay indexed as URL-only results.
+     * noindex,follow is the single mechanism; the same holds for cart/checkout/account.
      */
     public const FILTER_QUERY_KEYS = [
         'orderby', 'min_price', 'max_price', 's', 'purchasable', 'city', 'project_type', 'cat',
@@ -42,13 +47,13 @@ class MetaManager {
         add_action('wp_head', [$this, 'outputMetaAndOpenGraph'], 2);
         add_action('wp_head', [$this, 'outputRelPrevNext'], 3);
         add_filter('wp_robots', [$this, 'filterRobots'], 10, 1);
+        add_filter('get_canonical_url', [$this, 'filterCanonicalUrl'], 20, 2);
         add_filter('document_title_parts', [$this, 'filterDocumentTitleParts'], 20, 1);
         add_filter('document_title_separator', [$this, 'filterDocumentTitleSeparator'], 20, 1);
         add_filter('wp_sitemaps_add_provider', [$this, 'filterSitemapsProvider'], 20, 2);
         add_filter('wp_sitemaps_taxonomies', [$this, 'filterSitemapsTaxonomies'], 20, 1);
         add_filter('wp_sitemaps_taxonomies_query_args', [$this, 'filterSitemapTermArgs'], 20, 2);
         add_filter('wp_sitemaps_posts_query_args', [$this, 'filterSitemapsPostsArgs'], 20, 2);
-        add_filter('robots_txt', [$this, 'filterRobotsTxt'], 20, 2);
         add_filter('rest_endpoints', [$this, 'filterRestUserEndpoints'], 20, 1);
     }
 
@@ -167,6 +172,10 @@ class MetaManager {
         if ((function_exists('is_cart') && is_cart())
             || (function_exists('is_checkout') && is_checkout())
             || (function_exists('is_account_page') && is_account_page())) {
+            return true;
+        }
+        // SEO-R6: noindex chosen per object (metabox, or legacy Rank Math / Yoast).
+        if (SeoOverrides::currentNoindex()) {
             return true;
         }
         if ((function_exists('is_attachment') && is_attachment())
@@ -289,7 +298,7 @@ class MetaManager {
         // Hand-written description (theme field or legacy Rank Math/Yoast meta) wins.
         $custom = SeoOverrides::currentValue('description');
         if ($custom !== '') {
-            return self::truncateDescription($custom, 160);
+            return self::finishDescription($custom);
         }
 
         $desc = '';
@@ -462,7 +471,20 @@ class MetaManager {
             }
         }
 
-        return self::truncateDescription((string) $desc, 160);
+        return self::finishDescription((string) $desc);
+    }
+
+    /**
+     * Truncate to 160 chars; SEO-R12: paginated archives get " — صفحه N" so they
+     * do not all share the page-1 description.
+     */
+    private static function finishDescription(string $desc): string {
+        $paged = max(1, (int) get_query_var('paged'), (int) get_query_var('page'));
+        if ($paged > 1 && !is_singular()) {
+            $suffix = ' — ' . sprintf('صفحه %s', function_exists('es_fa_num') ? es_fa_num((string) $paged) : (string) $paged);
+            return self::truncateDescription($desc, 160 - mb_strlen($suffix, 'UTF-8')) . $suffix;
+        }
+        return self::truncateDescription($desc, 160);
     }
 
     /**
@@ -482,6 +504,12 @@ class MetaManager {
     public function getCanonicalUrl(): ?string {
         if (is_singular() || is_404() || is_search()) {
             return null;
+        }
+
+        // SEO-R6: a hand-written / legacy canonical wins (used as-is, like Rank Math / Yoast).
+        $override = SeoOverrides::currentCanonical();
+        if ($override !== '') {
+            return $override;
         }
 
         $url = '';
@@ -800,6 +828,19 @@ class MetaManager {
     }
 
     /**
+     * SEO-R6: core rel=canonical on singular pages uses the per-post canonical when set.
+     */
+    public function filterCanonicalUrl(string $url, mixed $post = null): string {
+        if (!$this->isMetaEnabled()) {
+            return $url;
+        }
+        $override = $post instanceof \WP_Post
+            ? SeoOverrides::canonicalFor('post', (int) $post->ID)
+            : SeoOverrides::currentCanonical();
+        return $override !== '' ? $override : $url;
+    }
+
+    /**
      * Format document_title_parts cleanly for archives, CPTs, and paginated pages.
      *
      * @param array<string, string> $parts
@@ -876,7 +917,8 @@ class MetaManager {
     }
 
     /**
-     * Use the live term count; adding or publishing an item restores eligibility.
+     * Use the live term count (including child terms for product_cat / project_type);
+     * adding or publishing an item restores eligibility.
      */
     public static function hasIndexableTermContent(\WP_Term $term): bool {
         $description = html_entity_decode(wp_strip_all_tags($term->description, true), ENT_QUOTES, 'UTF-8');
@@ -884,7 +926,26 @@ class MetaManager {
             return true;
         }
         // A brand page listing a single product is a thin duplicate of that product.
-        return (int) $term->count >= ($term->taxonomy === 'product_brand' ? 2 : 1);
+        if ((int) $term->count >= ($term->taxonomy === 'product_brand' ? 2 : 1)) {
+            return true;
+        }
+        // SEO-R1: term->count holds only directly assigned items; a hub term lists its children's too.
+        if ($term->taxonomy === 'product_cat') {
+            $wcCount = get_term_meta((int) $term->term_id, 'product_count_product_cat', true);
+            if ($wcCount !== '' && $wcCount !== false && $wcCount !== null) {
+                return (int) $wcCount >= 1;
+            }
+        }
+        if (in_array($term->taxonomy, ['product_cat', 'project_type'], true) && function_exists('get_term_children')) {
+            $children = get_term_children((int) $term->term_id, $term->taxonomy);
+            foreach (is_array($children) ? $children : [] as $childId) {
+                $child = get_term((int) $childId, $term->taxonomy);
+                if ($child instanceof \WP_Term && (int) $child->count >= 1) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     public function filterSitemapTermArgs(array $args, string $taxonomy): array {
@@ -968,49 +1029,5 @@ class MetaManager {
             'amount'   => (string) $amount,
             'currency' => $currency,
         ];
-    }
-
-    /**
-     * Append crawl-budget protection rules to virtual robots.txt when theme SEO is active.
-     */
-    public function filterRobotsTxt(string $output, bool $public): string {
-        if (!$this->isMetaEnabled() || !$public) {
-            return $output;
-        }
-
-        // SEO-02: transaction pages are handled with a noindex meta tag. Disallowing
-        // them here prevents crawlers from ever seeing that tag (robots/noindex
-        // conflict) and hard-coded English slugs break localized stores.
-        // Only genuinely infinite parameter spaces stay disallowed, matching both
-        // first (?param=) and subsequent (&param=) query parameters.
-        $params = array_merge(array_map(static fn(string $k): string => $k . '=', self::FILTER_QUERY_KEYS), ['filter_']);
-        $rules  = [];
-        foreach ($params as $param) {
-            $rules[] = 'Disallow: /*?' . $param;
-            $rules[] = 'Disallow: /*&' . $param;
-        }
-
-        $missing = [];
-        foreach ($rules as $rule) {
-            if (!str_contains($output, $rule)) {
-                $missing[] = $rule;
-            }
-        }
-
-        if (empty($missing)) {
-            return $output;
-        }
-
-        $block = implode("\n", $missing) . "\n";
-
-        if (preg_match('/^Sitemap:/mi', $output, $match, PREG_OFFSET_CAPTURE)) {
-            $offset = (int) $match[0][1];
-            $before = rtrim(substr($output, 0, $offset), "\r\n");
-            $after  = ltrim(substr($output, $offset), "\r\n");
-            return ($before !== '' ? $before . "\n" : '') . $block . "\n" . $after;
-        }
-
-        $output = rtrim($output, "\r\n");
-        return ($output !== '' ? $output . "\n" : '') . $block;
     }
 }

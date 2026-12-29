@@ -82,8 +82,8 @@ seo_assert(
 );
 
 seo_assert(
-    str_contains($metaSrc, 'wp_sitemaps_add_provider') && str_contains($metaSrc, 'wp_sitemaps_taxonomies') && str_contains($metaSrc, 'wp_sitemaps_posts_query_args') && str_contains($metaSrc, 'robots_txt'),
-    '#4/#78 MetaManager filters wp_sitemaps (users/tags/cart) and robots_txt'
+    str_contains($metaSrc, 'wp_sitemaps_add_provider') && str_contains($metaSrc, 'wp_sitemaps_taxonomies') && str_contains($metaSrc, 'wp_sitemaps_posts_query_args') && !str_contains($metaSrc, "'robots_txt'"),
+    '#4/#78 MetaManager filters wp_sitemaps (users/tags/cart); no robots_txt Disallow rules (SEO-R5)'
 );
 
 // #5 is_front_page() before is_singular()
@@ -170,8 +170,8 @@ seo_assert(
     '#15 SchemaManager emits WebSite node on all indexable pages (no dangling #website @id)'
 );
 seo_assert(
-    str_contains($schemaSrc, 'AboutPage') && str_contains($schemaSrc, 'CollectionPage') && str_contains($schemaSrc, 'JobPosting'),
-    '#17 SchemaManager includes AboutPage, CollectionPage, and JobPosting schemas'
+    str_contains($schemaSrc, 'AboutPage') && str_contains($schemaSrc, 'CollectionPage') && !str_contains($schemaSrc, "'JobPosting'"),
+    '#17 SchemaManager includes AboutPage and CollectionPage schemas (JobPosting removed from the listing page, SEO-R2)'
 );
 seo_assert(
     str_contains($schemaSrc, 'faq_page_accordions_enabled'),
@@ -240,12 +240,10 @@ if (class_exists('WC_Product_Simple')) {
     $mockNoPrice = new \WC_Product_Simple();
     $mockNoPrice->set_name('محصول استعلامی تست');
     $noPriceSchema = $schema->getProductSchema($mockNoPrice);
+    // SEO-R3: no offer and no reviews → no Product node at all (never a fabricated offer).
     seo_assert(
-        is_array($noPriceSchema)
-            && empty($noPriceSchema['offers'])
-            && ($noPriceSchema['@type'] ?? '') === 'Product'
-            && ($noPriceSchema['name'] ?? '') === 'محصول استعلامی تست',
-        '#10 getProductSchema() keeps a bare Product node without a fabricated offer (SEO-06)'
+        $noPriceSchema === null,
+        '#10 getProductSchema() outputs no Product node and no fabricated offer for an inquiry product (SEO-06, SEO-R3)'
     );
 } else {
     $mockPriced = new WC_Product();
@@ -258,9 +256,10 @@ if (class_exists('WC_Product_Simple')) {
     $mockNoPrice = new WC_Product();
     $mockNoPrice->price = '';
     $noPriceSchema = $schema->getProductSchema($mockNoPrice);
+    // SEO-R3: no offer and no reviews → no Product node at all (never a fabricated offer).
     seo_assert(
-        is_array($noPriceSchema) && empty($noPriceSchema['offers']),
-        '#10 getProductSchema() keeps a bare Product node without a fabricated offer (SEO-06)'
+        $noPriceSchema === null,
+        '#10 getProductSchema() outputs no Product node and no fabricated offer for an inquiry product (SEO-06, SEO-R3)'
     );
 }
 
