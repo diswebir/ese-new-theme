@@ -610,9 +610,10 @@ class SchemaManager {
             $schema['description'] = $desc;
         }
 
-        $catTerms = get_the_terms($product->get_id(), 'product_cat');
-        if (!empty($catTerms) && !is_wp_error($catTerms)) {
-            $schema['category'] = $catTerms[0]->name;
+        // SEO-R9: same category as the breadcrumb (primary, else deepest).
+        $primaryCat = BreadcrumbTrail::primaryTerm((int) $product->get_id(), 'product_cat');
+        if ($primaryCat) {
+            $schema['category'] = $primaryCat->name;
         }
 
         if (!empty($images)) {
