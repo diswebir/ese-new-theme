@@ -504,6 +504,32 @@ fe_check(str_contains($main, 'window.esUnlockBodyScroll = unlockBodyScrollIfNone
 fe_check(fe_min_has('assets/js/main.min.js', 'esUnlockBodyScroll') && fe_min_has('assets/js/auth-modal.min.js', 'esUnlockBodyScroll'), 'FE-19e: minified bundles rebuilt');
 
 // -----------------------------------------------------------------------------
+fe_goal('FE-19f', 'The shop price range slider ([data-product-price-range], rendered only by woocommerce/archive-product.php) ships nothing on other pages: its JS lives only in live-filters.js (main.js carried a second copy inside initProductsArchive, which the archive skips via data-filters-ready), and its CSS moves out of styles.css into shop-price-range.css, loaded only on the shop / product taxonomy archives; no rule is lost or duplicated.');
+$main = fe_src('assets/js/main.js');
+fe_check(!str_contains($main, 'data-product-price-range') && !str_contains($main, 'data-product-price-label'), 'FE-19f: main.js no longer carries the price slider handler');
+fe_check(str_contains(fe_src('assets/js/live-filters.js'), 'data-product-price-range'), 'FE-19f: live-filters.js still drives the slider');
+fe_check(!fe_min_has('assets/js/main.min.js', 'data-product-price-range'), 'FE-19f: main.min.js rebuilt');
+$sc = fe_enqueued(['is_shop' => true], '')['scripts'];
+fe_check(isset($sc['erfansanat-live-filters']) && !isset(fe_enqueued([], '')['scripts']['erfansanat-live-filters']), 'FE-19f: live-filters.js is enqueued on the shop and not on a plain page');
+$stylesCss = fe_src('assets/css/styles.css');
+$prCss = fe_src('assets/css/shop-price-range.css');
+fe_check(!str_contains($stylesCss, 'data-product-price-range') && !str_contains(fe_src('assets/css/src/custom-theme.css'), 'data-product-price-range'), 'FE-19f: styles.css / custom-theme.css no longer carry the slider rules');
+fe_check(str_contains($prCss, 'input[type="range"][data-product-price-range="true"]::-webkit-slider-thumb') && str_contains($prCss, '::-moz-range-thumb') && str_contains($prCss, ':focus-visible'), 'FE-19f: assets/css/shop-price-range.css holds them');
+fe_check(str_contains(fe_src('assets/css/shop-price-range.min.css'), 'data-product-price-range'), 'FE-19f: shop-price-range.min.css built');
+$baseCustom = (string) shell_exec('git -C ' . escapeshellarg($root) . ' show 35ed482:assets/css/src/custom-theme.css 2>/dev/null');
+if ($baseCustom !== '') {
+    $before = es_test_css_selectors($baseCustom);
+    $after = array_merge(es_test_css_selectors(fe_src('assets/css/src/custom-theme.css')), es_test_css_selectors($prCss));
+    sort($before);
+    sort($after);
+    fe_check($before === $after, 'FE-19f: custom-theme.css + shop-price-range.css have exactly the selectors custom-theme.css had (nothing lost or duplicated)', count($before) . ' vs ' . count($after));
+}
+$onShop = fe_enqueued(['is_shop' => true], '')['styles'];
+fe_check(isset($onShop['erfansanat-shop-price-range']) && in_array('erfansanat-styles', $onShop['erfansanat-shop-price-range']['deps'], true), 'FE-19f: enqueued (after erfansanat-styles) on the shop');
+fe_check(!isset(fe_enqueued([], '')['styles']['erfansanat-shop-price-range']) && !isset(fe_enqueued(['is_front_page' => true], '')['styles']['erfansanat-shop-price-range']) && !isset(fe_enqueued(['is_product' => true], '')['styles']['erfansanat-shop-price-range']), 'FE-19f: not enqueued on a plain page, the front page or a single product');
+fe_check((bool) preg_match("/is_product_taxonomy\(\)[\s\S]{0,300}erfansanat-shop-price-range|\\\$isShopArchive\s*=[^;]*is_product_taxonomy\(\)/", fe_src('inc/Core/AssetManager.php')), 'FE-19f: product category / tag archives are gated too');
+
+// -----------------------------------------------------------------------------
 fe_goal('FE-20', 'theme-components.css and faq-page.css use logical properties (margin/padding-inline-*, inset-inline-*, border-inline-*, text-align:start/end) wherever the RTL output is identical; physically named parts, decorative shape geometry (gradients/masks/clip/offset shadows), transforms, direction-specific rules and LTR-isolated elements keep physical properties.');
 /** Resolve a stylesheet to RTL physical properties, comments stripped and whitespace normalised. */
 function fe_rtl_physical(string $css): string {
