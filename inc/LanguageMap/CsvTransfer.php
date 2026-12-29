@@ -60,7 +60,15 @@ class CsvTransfer {
                 'q'      => isset($_GET['q']) && is_scalar($_GET['q']) ? (string) wp_unslash($_GET['q']) : '',
             ]);
             // One keyset pass (A-3): no page() + COUNT(*) per 50 rows.
-            (new RowRepository())->eachRow($query, $write);
+            $repo = new RowRepository();
+            $max  = max(1, (int) apply_filters('erfansanat_lang_map_export_max', RowRepository::EXPORT_MAX));
+            $n    = $repo->eachRow($query, $write, $max);
+            if ($repo->truncated) {
+                // A2-7: never a file that looks complete. Import skips rows whose key starts with #.
+                /* translators: %s: number of rows in the exported file */
+                $note = sprintf(__('خروجی پس از %s ردیف قطع شد؛ با فیلتر نوع یا وضعیت، بقیه را جداگانه بگیرید.', 'erfansanat'), number_format_i18n($n));
+                fputcsv($fh, ['#truncated', '', $note, '', '', '', '', ''], ',', '"', '');
+            }
         }
         rewind($fh);
         $csv = (string) stream_get_contents($fh);
@@ -198,6 +206,9 @@ class CsvTransfer {
             $get = static function (string $col) use ($cols, $cells): string {
                 return isset($cols[$col]) ? self::unprotect(trim((string) ($cells[$cols[$col]] ?? ''))) : '';
             };
+            if (str_starts_with($get('key'), '#')) {
+                continue; // a note row such as the export's #truncated marker (A2-7)
+            }
             $fa  = $get('fa_url');
             $key = self::resolveRow($get('key'), $fa);
             if ($key === null) {

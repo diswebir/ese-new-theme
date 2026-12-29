@@ -25,6 +25,9 @@ class RowRepository {
     /** @var object|null */
     private $db;
 
+    /** Set by eachRow() when rows were left out because of the cap (A2-7). */
+    public bool $truncated = false;
+
     /**
      * @param object|null $db A wpdb instance (injectable for tests).
      */
@@ -195,6 +198,7 @@ class RowRepository {
      */
     public function eachRow(array $query, callable $each, int $max = self::EXPORT_MAX): int {
         $n = 0;
+        $this->truncated = false;
         foreach ($this->staticRows($query) as $row) {
             $each($row);
             $n++;
@@ -208,7 +212,7 @@ class RowRepository {
         }
         $kind = '';
         $id   = 0;
-        while ($n < $max) {
+        while (true) {
             $after = $this->db->prepare('(lm.kind > %s OR (lm.kind = %s AND lm.id > %d))', $kind, $kind, $id);
             $where = $whereSql === '' ? 'WHERE ' . $after : $whereSql . ' AND ' . $after;
             $chunk = (array) $this->db->get_results(
@@ -224,10 +228,15 @@ class RowRepository {
                 $kind = (string) ($r['kind'] ?? '');
                 $id   = (int) ($r['id'] ?? 0);
                 $row  = $this->presentSqlRow($r);
-                if ($row !== null && $n < $max) {
-                    $each($row);
-                    $n++;
+                if ($row === null) {
+                    continue;
                 }
+                if ($n >= $max) {
+                    $this->truncated = true; // one more row exists: say so instead of a silent cut
+                    break 2;
+                }
+                $each($row);
+                $n++;
             }
             if (count($chunk) < self::EXPORT_CHUNK) {
                 break;
