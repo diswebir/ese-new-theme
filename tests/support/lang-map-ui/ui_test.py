@@ -553,6 +553,16 @@ def t_b3(b):
         check(r['bar'] or (r['drawer'] and r['drawerShown']), f'B-3 [{w}px] the switcher is still reachable (bar or mobile menu)', r)
         shot(p, f'switcher-m{w}.png', clip={'x': 0, 'y': 0, 'width': w, 'height': 120})
         c.close()
+    c, p = fresh(b, 360, 700, url=HEADER, is_mobile=True, has_touch=True)
+    p.evaluate("() => { const m = document.querySelector('[data-mobile-menu]'); m.classList.remove('hidden'); m.setAttribute('aria-hidden', 'false'); }")
+    p.wait_for_timeout(100)
+    d = p.evaluate("""() => { const n = document.querySelector('[data-mobile-menu] [data-es-lsw=drawer]'); const a = document.querySelector('[data-mobile-sidebar]');
+      if (!n) return null; const r = n.getBoundingClientRect(), s = a.getBoundingClientRect(), h = document.querySelector('[data-mobile-drawer-header]').getBoundingClientRect();
+      return {w: Math.round(r.width), aw: Math.round(s.width), top: Math.round(r.top), hb: Math.round(h.bottom), names: [...n.querySelectorAll('.es-lsw__name')].map(e => e.getBoundingClientRect().width > 0)}; }""")
+    check(d and d['w'] >= d['aw'] - 40 and d['top'] >= d['hb'] - 1 and d['top'] - d['hb'] < 40 and all(d['names']),
+          'B-3 [360px] the drawer switcher sits right under the drawer header, full width, all names shown', d)
+    shot(p, 'switcher-drawer-m360.png', clip={'x': 0, 'y': 0, 'width': 360, 'height': 260})
+    c.close()
     c, p = fresh(b, 768, 700, url=HEADER, is_mobile=True, has_touch=True)
     r = p.evaluate(BRAND_JS)
     check(r['bar'] and r['sw'] <= r['cw'] + 1, 'B-3 [768px] tablet keeps the pill in the bar next to the full brand name', r)

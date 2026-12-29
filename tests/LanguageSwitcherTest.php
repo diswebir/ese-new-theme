@@ -96,8 +96,19 @@ lm_set_options(['lang_switcher_position' => 'actions_start']);
 lsw_check(lsw_render('desktop', 'end') === '' && lsw_render('desktop', 'start') !== '', 'position actions_start renders at the start hook only');
 $mob = lsw_render('mobile');
 lsw_check(str_contains($mob, 'es-lsw--sm') && substr_count($mob, '<a ') === 3, 'mobile variant (compact) renders next to the menu button');
+// B-3: below ~540px the switcher moves from the bar into the mobile menu drawer
+LanguageMap::resetMemo();
+ob_start();
+do_action('erfansanat_mobile_menu_top');
+$drw = (string) ob_get_clean();
+lsw_check(str_contains($drw, 'es-lsw-drawer') && str_contains($drw, 'data-es-lsw="drawer"') && substr_count($drw, '<a ') === 3, 'B-3 drawer variant renders at the top of the mobile menu', $drw);
+lsw_check(str_contains($drw, '>English<') && str_contains($drw, '>العربية<') && str_contains($drw, '>فارسی<'), 'B-3 the drawer variant shows the full language names (touch, full width)');
+lsw_check(str_contains($drw, 'es-lsw__dot'), 'B-3 the drawer variant keeps the missing-translation dot');
 lm_set_options(['lang_switcher_mobile' => '0']);
 lsw_check(lsw_render('mobile') === '', 'mobile switcher can be turned off');
+ob_start();
+do_action('erfansanat_mobile_menu_top');
+lsw_check((string) ob_get_clean() === '', 'B-3 turning the mobile switcher off removes the drawer variant too');
 lm_set_options(['lang_switcher_mobile' => '1', 'lang_switcher_position' => 'actions_end']);
 
 // ---- unmapped page ----
@@ -110,6 +121,9 @@ $GLOBALS['__lm']['qo'] = get_post(10);
 $header = (string) file_get_contents($root . '/template-parts/header/site-header.php');
 lsw_check(str_contains($header, "do_action('erfansanat_header_desktop_actions', 'start')") && str_contains($header, "do_action('erfansanat_header_desktop_actions', 'end')"), 'site-header.php exposes start/end desktop action hooks');
 lsw_check((bool) preg_match("/do_action\('erfansanat_header_mobile_actions'\);\s*\?>\s*<button type=\"button\" data-mobile-toggle/", $header), 'mobile hook sits right before the menu button');
+lsw_check((bool) preg_match('/data-mobile-drawer-header=.*?<\/div>\s*<\?php\s+do_action\(\'erfansanat_mobile_menu_top\'\);/s', $header), 'B-3 site-header.php exposes erfansanat_mobile_menu_top right after the drawer header');
+$css0 = (string) @file_get_contents($root . '/assets/css/lang-switcher.css');
+lsw_check((bool) preg_match('/@media\s*\(max-width:\s*539\.98px\)\s*\{[^@]*\.es-lsw--mobile\s*\{\s*display:\s*none/s', $css0), 'B-3 below 540px the bar pill is hidden (the drawer carries it)');
 
 // ---- assets ----
 $GLOBALS['__es_scripts'] = [];
