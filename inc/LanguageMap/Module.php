@@ -26,6 +26,7 @@ final class Module {
 
         LinkChecker::init();
         Switcher::init();
+        Hreflang::init();
 
         if (is_admin()) {
             AjaxController::init();
