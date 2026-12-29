@@ -676,12 +676,31 @@ class SubmissionsManager {
 
         header('Content-Type: ' . $mimeType);
         header('X-Content-Type-Options: nosniff');
-        header('Content-Disposition: attachment; filename="' . $fileName . '"');
+        header('Content-Disposition: ' . self::contentDispositionHeader($fileName));
         header('Content-Length: ' . (string) filesize($safePath));
         header('Cache-Control: private, no-store, max-age=0');
 
         readfile($safePath);
         exit;
+    }
+
+    /**
+     * Content-Disposition value for a download name (RFC 6266 / RFC 5987):
+     * an ASCII-only filename="" fallback for old clients plus filename*=UTF-8''
+     * with the percent-encoded original, so Persian names survive in every browser.
+     */
+    public static function contentDispositionHeader(string $fileName): string {
+        $ext      = strtolower((string) pathinfo($fileName, PATHINFO_EXTENSION));
+        $base     = (string) pathinfo($fileName, PATHINFO_FILENAME);
+        $fallback = trim((string) preg_replace('/[^A-Za-z0-9._-]+/', '-', $base), '-.');
+        if ($fallback === '') {
+            $fallback = 'resume';
+        }
+        if ($ext !== '' && preg_match('/^[a-z0-9]+$/', $ext) === 1) {
+            $fallback .= '.' . $ext;
+        }
+
+        return 'attachment; filename="' . $fallback . '"; filename*=UTF-8\'\'' . rawurlencode($fileName);
     }
 
     /**

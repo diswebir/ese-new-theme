@@ -188,6 +188,17 @@ sec_check(is_file($resumeDir . '/index.php'), 'index.php guard present in résum
 $smSrc = sec_src('inc/Admin/SubmissionsManager.php');
 sec_check((bool) preg_match("/function handleDownloadResume.*?_es_resume_name.*?Content-Disposition/s", $smSrc), 'download proxy names the file after the original name from meta');
 
+// SEC-2 follow-up (#28): a Persian original name is sent RFC 6266/5987 style —
+// an ASCII-only filename="" fallback plus filename*=UTF-8''<percent-encoded>.
+sec_check((bool) preg_match("/function handleDownloadResume.*?filename\\*=UTF-8''.*?rawurlencode/s", $smSrc), '#28 download header carries filename*=UTF-8\'\' with rawurlencode (source)');
+$cd = method_exists(\ErfanSanat\Theme\Admin\SubmissionsManager::class, 'contentDispositionHeader')
+    ? (string) \ErfanSanat\Theme\Admin\SubmissionsManager::contentDispositionHeader('رزومه-علی.pdf')
+    : '';
+sec_check(str_contains($cd, "filename*=UTF-8''" . rawurlencode('رزومه-علی.pdf')), '#28 Persian name → filename*=UTF-8\'\'<rawurlencode(name)>', $cd === '' ? 'helper missing' : $cd);
+sec_check((bool) preg_match('/filename="([\x20-\x7E]+)"/', $cd, $mm) && !str_contains($mm[1], '"') && str_ends_with($mm[1], '.pdf'), '#28 plain filename="" fallback is printable ASCII and keeps .pdf', $cd);
+$cdAscii = $cd === '' ? '' : (string) \ErfanSanat\Theme\Admin\SubmissionsManager::contentDispositionHeader('cv-ali.pdf');
+sec_check(str_contains($cdAscii, 'filename="cv-ali.pdf"'), '#28 ASCII name is kept as-is in the fallback', $cdAscii);
+
 // Failed .htaccess write is logged, not silently ignored.
 $roDir = ABSPATH . 'uploads-ro';
 @mkdir($roDir . '/' . FormHandler::RESUME_SUBDIR, 0777, true);
