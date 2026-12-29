@@ -297,6 +297,21 @@ class AssetManager {
                 );
             }
 
+            // FE-19b: history timeline (template-parts/home/section-timeline.php) is a front-page section only.
+            $timelineJsAsset = $this->resolveAsset('assets/js/home-timeline.js');
+            if ($timelineJsAsset['exists']) {
+                wp_enqueue_script(
+                    'erfansanat-home-timeline',
+                    $timelineJsAsset['uri'],
+                    ['erfansanat-main'],
+                    $timelineJsAsset['ver'],
+                    [
+                        'strategy'  => 'defer',
+                        'in_footer' => true,
+                    ]
+                );
+            }
+
             $heroShown    = !function_exists('es_is_on') || es_is_on('section_hero_enabled', true);
             $heroEseStyle = function_exists('es_opt') ? (string) es_opt('hero_ese_style', 'led_matrix') : 'led_matrix';
             if (!in_array($heroEseStyle, ['led_matrix', 'led_ese', 'classic', 'none'], true)) {

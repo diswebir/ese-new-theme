@@ -87,10 +87,11 @@ p4_assert(
 );
 
 // P4-05: Timeline scroll IntersectionObserver gate & GPU scaleX / SVG arc progress
+$timelineJs = (string) file_get_contents($root . '/assets/js/home-timeline.js'); // FE-19b: timeline split out of main.js
 p4_assert(
-    str_contains($mainJs, 'var h2RangeIo = new IntersectionObserver(')
-        && str_contains($mainJs, 'h2HistRailFill.style.transform = "scaleX("')
-        && str_contains($mainJs, 'h2HistProgBar.style.transform = "scaleX("')
+    str_contains($timelineJs, 'var h2RangeIo = new IntersectionObserver(')
+        && str_contains($timelineJs, 'h2HistRailFill.style.transform = "scaleX("')
+        && str_contains($timelineJs, 'h2HistProgBar.style.transform = "scaleX("')
         && str_contains($timelineTpl, 'data-history-orbit-arc="true"')
         && str_contains($customCss, 'transform-origin: right center'),
     'P4-05',

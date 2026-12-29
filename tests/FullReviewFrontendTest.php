@@ -298,7 +298,7 @@ fe_check(str_starts_with($potCheck, '0 string(s) missing'), 'scripts/make-pot.ph
 
 // -----------------------------------------------------------------------------
 fe_goal('FE-18', 'Persian UI strings in front-end JS go through esT(), backed by window.erfanSanatI18n (wp_localize_script on the main bundle, translated entries only) with the Persian literal as fallback; every esT() string is a gettext msgid in ScriptStrings.');
-$jsFiles = ['main', 'single-product', 'faq-page', 'live-filters', 'archive-ui', 'account-auth', 'single-project'];
+$jsFiles = ['main', 'single-product', 'faq-page', 'live-filters', 'archive-ui', 'account-auth', 'single-project', 'home-timeline'];
 $esTStrings = [];
 foreach ($jsFiles as $jf) {
     $js = fe_src("assets/js/{$jf}.js");
@@ -425,6 +425,13 @@ fe_check_split_js('FE-19a', 'license-lightbox', ['ese-license-lightbox', 'openLi
     ['the page-licenses.php template' => [[], 'page-templates/page-licenses.php']],
     ['a plain page' => [[], ''], 'the front page' => [['is_front_page' => true], '']]);
 fe_check((bool) preg_match("/is_page\('licenses-and-honors'\)[\s\S]{0,400}erfansanat-license-lightbox|erfansanat-license-lightbox[\s\S]{0,400}is_page\('licenses-and-honors'\)/", fe_src('inc/Core/AssetManager.php')) || (bool) preg_match("/\\\$isLicensesPage\s*=[^;]*is_page\('licenses-and-honors'\)/", fe_src('inc/Core/AssetManager.php')), 'FE-19a: the licenses-and-honors slug (page-licenses-and-honors.php) is gated too');
+
+// -----------------------------------------------------------------------------
+fe_goal('FE-19b', 'The home history timeline JS (template-parts/home/section-timeline.php, rendered only by the front page section manager) loads only on the front page, not in main.js on every page.');
+fe_check_split_js('FE-19b', 'home-timeline', ['data-history-scroll-track', 'activateH2History', 'data-home2-history-btn'],
+    ['the front page' => [['is_front_page' => true], '']],
+    ['a plain page' => [[], ''], 'the licenses page' => [[], 'page-templates/page-licenses.php']]);
+fe_check(str_contains(fe_src('assets/js/main.js'), '/* Home 2: Portfolio Category Filter Tabs') && str_contains(fe_src('assets/js/main.js'), 'function initHomeHeroVariants()'), 'FE-19b: the rest of initHomeHeroVariants (portfolio, Home 3) stays in main.js');
 
 //@@NEXT@@
 
