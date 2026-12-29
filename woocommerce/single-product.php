@@ -531,7 +531,7 @@ while (have_posts()) :
                         <h2 class="mb-5 text-lg font-extrabold text-slate-900">فایل‌های فنی، کاتالوگ و نقشه‌های اجرایی</h2>
                         <div class="grid gap-4 md:grid-cols-3">
                             <!-- Catalog Card -->
-                            <a href="<?php echo esc_url($catalogUrl ?: home_url('/contact/')); ?>" <?php echo !empty($catalogUrl) ? 'target="_blank" rel="noopener noreferrer" download' : ''; ?> class="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50/60 p-5 transition-all hover:border-emerald-400 hover:bg-white hover:shadow-md">
+                            <a href="<?php echo esc_url($catalogUrl ?: es_get_page_url('contact')); ?>" <?php echo !empty($catalogUrl) ? 'target="_blank" rel="noopener noreferrer" download' : ''; ?> class="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50/60 p-5 transition-all hover:border-emerald-400 hover:bg-white hover:shadow-md">
                                 <div>
                                     <div class="mb-4 flex items-center justify-between">
                                         <span class="grid h-11 w-11 place-items-center rounded-xl bg-emerald-100 text-emerald-800 transition-colors group-hover:bg-emerald-700 group-hover:text-white">
@@ -549,7 +549,7 @@ while (have_posts()) :
                             </a>
 
                             <!-- DWG Execution Drawings Card -->
-                            <a href="<?php echo esc_url(home_url('/contact/')); ?>" class="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50/60 p-5 transition-all hover:border-emerald-400 hover:bg-white hover:shadow-md">
+                            <a href="<?php echo esc_url(es_get_page_url('contact')); ?>" class="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50/60 p-5 transition-all hover:border-emerald-400 hover:bg-white hover:shadow-md">
                                 <div>
                                     <div class="mb-4 flex items-center justify-between">
                                         <span class="grid h-11 w-11 place-items-center rounded-xl bg-emerald-100 text-emerald-800 transition-colors group-hover:bg-emerald-700 group-hover:text-white">
@@ -567,7 +567,7 @@ while (have_posts()) :
                             </a>
 
                             <!-- Installation Guide PDF Card -->
-                            <a href="<?php echo esc_url($installUrl ?: home_url('/contact/')); ?>" <?php echo !empty($installUrl) ? 'target="_blank" rel="noopener noreferrer" download' : ''; ?> class="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50/60 p-5 transition-all hover:border-emerald-400 hover:bg-white hover:shadow-md">
+                            <a href="<?php echo esc_url($installUrl ?: es_get_page_url('contact')); ?>" <?php echo !empty($installUrl) ? 'target="_blank" rel="noopener noreferrer" download' : ''; ?> class="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50/60 p-5 transition-all hover:border-emerald-400 hover:bg-white hover:shadow-md">
                                 <div>
                                     <div class="mb-4 flex items-center justify-between">
                                         <span class="grid h-11 w-11 place-items-center rounded-xl bg-emerald-100 text-emerald-800 transition-colors group-hover:bg-emerald-700 group-hover:text-white">
