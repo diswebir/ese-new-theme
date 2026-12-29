@@ -84,6 +84,34 @@ class RowRepository {
     }
 
     /**
+     * Type key → plural label for the segmented type filter («برگه‌ها، محصولات …», as in the
+     * approved mockup). Row badges keep the singular typeLabels().
+     *
+     * @return array<string, string>
+     */
+    public static function typeLabelsPlural(): array {
+        $labels = [
+            'page'         => _x('برگه‌ها', 'language map type filter, plural', 'erfansanat'),
+            'product'      => _x('محصولات', 'language map type filter, plural', 'erfansanat'),
+            'cat'          => _x('دسته‌ها', 'language map type filter, plural: product categories', 'erfansanat'),
+            'brand'        => _x('برندها', 'language map type filter, plural', 'erfansanat'),
+            'project'      => _x('پروژه‌ها', 'language map type filter, plural', 'erfansanat'),
+            'project_type' => _x('انواع پروژه', 'language map type filter, plural', 'erfansanat'),
+            'city'         => _x('شهرها', 'language map type filter, plural', 'erfansanat'),
+            'post'         => _x('مقالات', 'language map type filter, plural', 'erfansanat'),
+            'job'          => _x('فرصت‌های شغلی', 'language map type filter, plural', 'erfansanat'),
+            'static'       => _x('صفحه‌های ثابت', 'language map type filter, plural', 'erfansanat'),
+        ];
+        foreach (Settings::postTypes() as $name => $key) {
+            if (!isset($labels[$key])) {
+                $obj          = get_post_type_object($name);
+                $labels[$key] = $obj && isset($obj->labels->name) ? (string) $obj->labels->name : $name;
+            }
+        }
+        return $labels;
+    }
+
+    /**
      * @param array{type: string, status: string, q: string, sort: string, dir: string, page: int, per: int} $query
      * @return array{rows: list<array<string, mixed>>, total: int, page: int, per: int}
      */

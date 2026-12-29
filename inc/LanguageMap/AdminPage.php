@@ -72,6 +72,7 @@ class AdminPage {
             'bases'       => $bases,
             'flags'       => ['fa' => Settings::flag('fa'), 'en' => Settings::flag('en'), 'ar' => Settings::flag('ar')],
             'types'       => RowRepository::typeLabels(),
+            'typesPlural' => RowRepository::typeLabelsPlural(),
             'natives'     => ['fa' => __('فارسی', 'erfansanat'), 'en' => 'English', 'ar' => __('العربية', 'erfansanat')],
             'strings'     => self::strings(),
         ];

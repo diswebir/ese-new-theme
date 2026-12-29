@@ -286,7 +286,7 @@
 
   function renderFilters() {
     var tc = S.counts.types || {}; var sc = S.counts.statuses || {};
-    var labels = CFG.types || {};
+    var labels = CFG.typesPlural || CFG.types || {};
     var keys = ['all'].concat(Object.keys(tc).filter(function (k) { return k !== 'all' && tc[k] > 0; }));
     if (keys.indexOf(S.type) < 0) { keys.push(S.type); }
     $('#typeSeg').innerHTML = keys.map(function (k) {
