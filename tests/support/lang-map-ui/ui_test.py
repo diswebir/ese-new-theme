@@ -393,6 +393,56 @@ def t_b13(b):
         c.close()
 
 
+# ------------------------------------------------------------------ B-15 / B-16
+@case('B-15')
+def t_b15(b):
+    c, p = fresh(b)
+    p.click(ROW5 + ' td.c-ar [data-act=edit]')
+    p.keyboard.type('http://ese-new-theme.test/ar/certificates/')
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(1500)
+    ub = p.locator('#toasts .undo')
+    check(ub.count() == 1 and (ub.first.get_attribute('aria-keyshortcuts') or '') != '', 'B-15 the undo button announces its keyboard shortcut', ub.count())
+    p.keyboard.press('Control+z')
+    p.wait_for_timeout(1200)
+    check(saves() == 2, 'B-15 Ctrl+Z while the undo toast is visible undoes the save', saves())
+    p.click(ROW5 + ' td.c-en [data-act=edit]')
+    p.keyboard.type('http://ese-new-theme.test/en/certificates/')
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(1000)
+    p.focus('#toasts .undo')
+    p.wait_for_timeout(7500)
+    check(p.locator('#toasts .undo').count() == 1, 'B-15 an undo toast stays while it has focus (no 6 s timeout)')
+    p.focus('#q')
+    p.click('#rows tr:nth-child(2) .t-link')
+    p.wait_for_selector('#drBody [data-copy]')
+    c.grant_permissions(['clipboard-read', 'clipboard-write'])
+    p.click('#drBody [data-copy]')
+    p.wait_for_timeout(300)
+    inside = p.evaluate("() => !!document.querySelector('dialog[open] .toast')")
+    check(inside, 'B-15 while a dialog is open toasts are shown inside it (not under the backdrop)')
+    c.close()
+
+
+@case('B-16')
+def t_b16(b):
+    c, p = fresh(b)
+    p.focus('#rows tr:nth-child(1) td.c-en [data-act=edit]')
+    p.keyboard.press('Tab')
+    p.wait_for_timeout(200)
+    a = p.evaluate("() => ({cls: document.activeElement.className, d: document.activeElement.getAttribute('aria-describedby'), tip: document.getElementById('tip').textContent, hid: document.getElementById('tip').hidden})")
+    check('chip' in a['cls'] and a['d'] == 'tip' and a['tip'] and not a['hid'], 'B-16 a focused status chip is described by the visible tip', a)
+    p.keyboard.press('Tab')
+    p.wait_for_timeout(100)
+    d = p.evaluate("() => document.querySelector('#rows tr:nth-child(1) td.c-en .chip').getAttribute('aria-describedby')")
+    check(d is None, 'B-16 the description is removed from the chip when its tip hides', d)
+    m = p.evaluate("() => [...document.querySelectorAll('.sug .m')].filter(x => x.hasAttribute('tabindex') && !x.getAttribute('role')).length")
+    check(m == 0, 'B-16 no focusable element without a role (the similarity %)', m)
+    lab = p.get_attribute('#rows tr:nth-child(3) [data-act=accept]', 'aria-label') or ''
+    check('٪' in lab or '%' in lab, 'B-16 the accept button names the similarity', lab)
+    c.close()
+
+
 def main():
     with sync_playwright() as pw:
         b = pw.chromium.launch()
