@@ -358,7 +358,7 @@ class AdminPage {
     <div class="es-lm-pg" id="pager">
         <span class="tnum" id="pgInfo"></span>
         <label class="size"><?php esc_html_e('تعداد در صفحه', 'erfansanat'); ?>
-            <select id="pgSize"><option value="10" selected>۱۰</option><option value="25">۲۵</option><option value="50">۵۰</option></select>
+            <select id="pgSize"><?php foreach (RowRepository::PER_PAGE as $esLmPer) : ?><option value="<?php echo esc_attr((string) $esLmPer); ?>"<?php echo $esLmPer === 10 ? ' selected' : ''; ?>><?php echo esc_html(self::localNumber($esLmPer)); ?></option><?php endforeach; ?></select>
         </label>
         <span class="kb"><span><kbd>/</kbd> <?php esc_html_e('جستجو', 'erfansanat'); ?></span><span><kbd>↑</kbd><kbd>↓</kbd> <?php esc_html_e('جابه‌جایی بین خانه‌ها', 'erfansanat'); ?></span><span><kbd>Enter</kbd> <?php esc_html_e('ویرایش', 'erfansanat'); ?></span></span>
         <nav class="pages" id="pgBtns" aria-label="<?php esc_attr_e('صفحه‌بندی', 'erfansanat'); ?>"></nav>
@@ -421,6 +421,16 @@ p:123,https://example.com/product/x/,https://example.com/en/product/x/,</pre></d
             echo '<span><i style="background:' . esc_attr($bg) . '"></i>' . esc_html($label) . '</span>';
         }
         echo '</div>';
+    }
+
+    /**
+     * A number in the admin user's locale: number_format_i18n(), with Persian digits for a
+     * Persian (fa*) admin as in the rest of the screen (B-24).
+     */
+    private static function localNumber(int $n): string {
+        $out    = number_format_i18n($n);
+        $locale = function_exists('get_user_locale') ? (string) get_user_locale() : (string) determine_locale();
+        return str_starts_with($locale, 'fa') && function_exists('es_fa_num') ? es_fa_num($out) : $out;
     }
 
     /**
