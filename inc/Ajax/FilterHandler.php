@@ -15,6 +15,12 @@ class FilterHandler {
     private const PRODUCT_INDEX_LOCK      = 'es_prod_flt_idx_lock_v1';
 
     /**
+     * #41: most candidate product IDs the PHP-side filter path reads (25 batches of 200),
+     * so a growing catalog cannot exhaust memory or time out on shared hosting.
+     */
+    public const MAX_FILTER_CANDIDATES = 5000;
+
+    /**
      * Request-level dedup guard so multi-hook product saves only delete the index transient once.
      */
     private static bool $invalidatedThisRequest = false;
@@ -645,7 +651,8 @@ class FilterHandler {
             $queryArgs['update_post_meta_cache'] = false;
             $queryArgs['update_post_term_cache'] = false;
             $candidateIds = [];
-            for ($candidatePage = 1; ; $candidatePage++) {
+            $maxCandidatePages = (int) ceil(self::MAX_FILTER_CANDIDATES / $queryArgs['posts_per_page']);
+            for ($candidatePage = 1; $candidatePage <= $maxCandidatePages; $candidatePage++) {
                 $queryArgs['paged'] = $candidatePage;
                 $batch = get_posts($queryArgs);
                 $candidateIds = array_merge($candidateIds, $batch);
