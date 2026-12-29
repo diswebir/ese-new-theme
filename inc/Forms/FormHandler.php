@@ -567,6 +567,10 @@ class FormHandler {
         $inquiryType  = $this->getPostText('inquiry_type');
         $product      = $this->getPostText('product', __('استعلام قیمت', 'erfansanat'));
         $rawPageUrl   = $this->getPostUrl('page_url');
+        // #44: keep only a page of this site; an external link is never stored or emailed to the admin.
+        if ($rawPageUrl !== '' && strtolower((string) wp_parse_url($rawPageUrl, PHP_URL_HOST)) !== strtolower((string) wp_parse_url(home_url(), PHP_URL_HOST))) {
+            $rawPageUrl = '';
+        }
         $pageUrl      = ($rawPageUrl !== '') ? $rawPageUrl : ($productId > 0 ? (string) get_permalink($productId) : '');
         $message      = $this->getPostTextarea('message');
 
