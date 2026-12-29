@@ -881,10 +881,13 @@ class SchemaManager {
             $image = es_fallback_image();
         }
 
+        // SEO-R15: the real WP author as a Person; author archives are noindex (not public),
+        // so no url. No author → the Organization itself (never the About page).
         $authorId   = (int) $post->post_author;
-        $authorName = get_the_author_meta('display_name', $authorId) ?: 'عرفان صنعت اصفهان';
-        // SEO-16: author archives are noindex, so the entity links to the About page.
-        $authorUrl  = function_exists('es_get_page_url') ? es_get_page_url('about') : home_url('/about/');
+        $authorName = $authorId > 0 ? trim((string) get_the_author_meta('display_name', $authorId)) : '';
+        $author     = $authorName !== ''
+            ? ['@type' => 'Person', 'name' => $authorName]
+            : ['@id' => home_url('/#organization')];
 
         $schema = [
             '@type'            => 'Article',
@@ -898,11 +901,7 @@ class SchemaManager {
             'publisher'        => [
                 '@id' => home_url('/#organization'),
             ],
-            'author'           => [
-                '@type' => 'Person',
-                'name'  => $authorName,
-                'url'   => $authorUrl ?: home_url('/about/'),
-            ],
+            'author'           => $author,
         ];
 
         if ($wordCount > 0) {
