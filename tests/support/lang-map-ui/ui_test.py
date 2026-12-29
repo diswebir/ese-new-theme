@@ -617,6 +617,17 @@ def t_b17(b):
     c.close()
 
 
+@case('B-22')
+def t_b22(b):
+    c, p = fresh(b)
+    r = p.evaluate("""() => { const ids = [...document.querySelectorAll('.es-lm-sprite [id]')].map(e => e.id);
+      const uses = [...document.querySelectorAll('.es-lm use')].map(u => u.getAttribute('href'));
+      return {bad: ids.filter(i => !i.startsWith('es-lm-')), n: ids.length, dangling: [...new Set(uses.filter(h => !document.getElementById(h.slice(1))))], nuse: uses.length}; }""")
+    check(r['n'] > 10 and not r['bad'], 'B-22 every sprite id on the admin screen starts with es-lm-', r)
+    check(r['nuse'] > 10 and not r['dangling'], 'B-22 every <use> on the screen (server and JS rendered) points at an existing sprite id', r)
+    c.close()
+
+
 def main():
     with sync_playwright() as pw:
         b = pw.chromium.launch()

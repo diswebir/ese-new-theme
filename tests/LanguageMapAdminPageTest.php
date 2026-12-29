@@ -77,7 +77,7 @@ lmp_check((bool) preg_match('/id="chkAll"[^>]*aria-label="[^"]+"/u', $html), 'th
 lmp_check(str_contains($html, 'aria-live="polite"'), 'progress / toasts announce through aria-live');
 lmp_check(str_contains($html, 'role="progressbar"'), 'link check progress is a progressbar');
 lmp_check(str_contains($html, '<dialog') && substr_count($html, '<dialog') >= 2, 'drawer and import modal are native <dialog>s');
-lmp_check(str_contains($html, 'id="f-ir"') && str_contains($html, 'id="f-gb"') && str_contains($html, 'id="f-sa"'), 'inline SVG flags from the mockup (no emoji flags)');
+lmp_check(str_contains($html, 'id="es-lm-f-ir"') && str_contains($html, 'id="es-lm-f-gb"') && str_contains($html, 'id="es-lm-f-sa"'), 'inline SVG flags from the mockup (no emoji flags)');
 lmp_check(!preg_match('/<script\b/i', $html), 'no inline <script> in the screen markup');
 foreach (['ورود از CSV', 'خروجی CSV', 'بررسی لینک‌ها', 'پوشش ترجمه', 'پیشنهاد خودکار', 'لغو انتخاب'] as $label) {
     lmp_check(str_contains($html, $label), "screen shows «{$label}»");
