@@ -25,6 +25,7 @@
   var DTF = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   var TF = new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit' });
   var RTF = new Intl.RelativeTimeFormat('fa', { numeric: 'auto' });
+  var IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || '');
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function n(x) { return NF.format(x || 0); }
@@ -214,7 +215,7 @@
     var box = $(isErr ? '#toastsAlert' : '#toastsPolite');
     var el = document.createElement('div');
     el.className = 'toast' + (isErr ? ' is-error' : '');
-    el.innerHTML = svg(isErr ? 'i-warn' : 'i-check') + '<span></span>' + (undo ? '<button class="undo" type="button" aria-keyshortcuts="Control+Z Meta+Z"></button><kbd aria-hidden="true">Ctrl+Z</kbd>' : '')
+    el.innerHTML = svg(isErr ? 'i-warn' : 'i-check') + '<span></span>' + (undo ? '<button class="undo" type="button" aria-keyshortcuts="Control+Z Meta+Z"></button><kbd aria-hidden="true">' + (IS_MAC ? '\u2318Z' : 'Ctrl+Z') + '</kbd>' : '')
       + (isErr ? '<button class="close" type="button" aria-label="' + esc(T.closeMsg) + '">' + svg('i-x') + '</button>' : '');
     el.querySelector('span').innerHTML = ltrHtml(msg);
     box.appendChild(el);
@@ -735,7 +736,9 @@
         b.addEventListener('click', function () {
           var t = b.getAttribute('data-copy');
           var done = function () { toast(T.copied); };
-          if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(done, function () { toast(fmt(T.error, T.copyFailed), null, 'error'); }); }
+          var fail = function () { toast(fmt(T.error, T.copyFailed), null, 'error'); };
+          if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(done, fail); }
+          else { if (legacyCopy(t, b)) { done(); } else { fail(); } }
         });
       });
       $$('[data-dedit]', body).forEach(function (b) {
@@ -755,6 +758,20 @@
       if (!drawer.open) { drawer.showModal(); }
       var closeBtn = $('[data-close]', drawer); if (closeBtn) { closeBtn.focus(); }
     }).catch(function (e) { toast(fmt(T.error, e.message), null, 'error'); });
+  }
+  /**
+   * Copy without the Clipboard API (http admin, older Safari): a hidden textarea and
+   * execCommand('copy'); focus returns to the button (B2-15).
+   */
+  function legacyCopy(text, back) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.className = 'es-lm-sr';
+    (back.closest('dialog') || document.body).appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove(); back.focus();
+    return ok;
   }
   /** An error inside the open drawer (B-19), announced assertively. */
   function drawerError(msg) {
