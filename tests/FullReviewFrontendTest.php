@@ -249,6 +249,15 @@ if (function_exists('es_image_size_attributes')) {
     fe_check((bool) preg_match('/^ width="\d+" height="\d+"$/', es_image_size_attributes(es_asset('images/light-element.jpg'))), 'es_image_size_attributes() reads a theme asset');
 }
 
+// -----------------------------------------------------------------------------
+fe_goal('FE-15', 'header.php cannot emit en/ar hreflang alternates for pages that do not exist: every alternate passes MetaManager::filterHreflangTarget (verified already fixed by SEO-01/W1-3; locked here).');
+$hd = fe_src('header.php');
+fe_check(str_contains($hd, '$hrefEn = $filterAlternate($hrefEn);') && str_contains($hd, '$hrefAr = $filterAlternate($hrefAr);'), 'en/ar alternates pass the shared filter before output');
+$enEcho = strpos($hd, 'hreflang="en"');
+$gate   = strpos($hd, '$hrefEn = $filterAlternate($hrefEn);');
+fe_check($gate !== false && $enEcho !== false && $gate < $enEcho, 'filter runs before the en alternate is printed');
+fe_check(\ErfanSanat\Theme\SEO\MetaManager::filterHreflangTarget('https://example.test/ar/x/') === '', '/ar/ target dropped without live translations');
+
 //@@NEXT@@
 
 echo "\nResult: {$passed} passed, {$failed} failed\n";
