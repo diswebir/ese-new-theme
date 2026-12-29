@@ -227,6 +227,9 @@ class AdminPage {
             'copied'         => __('آدرس کپی شد', 'erfansanat'),
             'copyFailed'     => __('کپی انجام نشد', 'erfansanat'),
             'closeMsg'       => __('بستن پیام', 'erfansanat'),
+            /* translators: reason in the hreflang preview comment for a language that has no stored link. */
+            'hlNoLink'       => __('بدون لینک', 'erfansanat'),
+            'impEmpty'       => _x('خالی', 'empty current value in the CSV import diff', 'erfansanat'),
             'notSet'         => __('ثبت نشده', 'erfansanat'),
             'openSite'       => __('باز کردن در سایت', 'erfansanat'),
             'editWp'         => __('ویرایش در وردپرس', 'erfansanat'),

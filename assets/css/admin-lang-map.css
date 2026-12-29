@@ -343,7 +343,7 @@
 .es-lm pre.code .v{color:#fde68a}
 .es-lm pre.code .c{color:#94a3b8;font-style:italic}
 .es-lm .hist{list-style:none;margin:0;padding:0}
-.es-lm .hist li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:7px 0;font-size:12.5px}
+.es-lm .hist li{display:grid;grid-template-columns:auto auto 1fr auto;gap:10px;align-items:center;padding:7px 0;font-size:12.5px}
 .es-lm .hist li+li{border-top:1px solid #f1f5f9}
 .es-lm .hist time{color:var(--muted)}
 .es-lm .es-lm-modal{width:min(820px,calc(100vw - 24px));max-height:calc(100vh - 40px);border-radius:16px;box-shadow:0 30px 80px rgba(15,23,42,.35)}

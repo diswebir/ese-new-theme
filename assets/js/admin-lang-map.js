@@ -711,13 +711,14 @@
       if (alt.length) {
         pre = [tag('fa', hl.fa)].concat(LANGS.map(function (l) {
           if (hl[l]) { return tag(l, hl[l]); }
-          var st = d.state[l]; var why = !st.url ? 'no link' : (st.code ? String(st.code) : st.health);
-          return '<span class="c">&lt;!-- ' + l + ': ' + esc(why) + ' → omitted --&gt;</span>';
+          var st = d.state[l];
+          var why = !st.url ? '<bdi dir="rtl">' + esc(T.hlNoLink) + '</bdi>' : esc(st.code ? String(st.code) : st.health);
+          return '<span class="c">&lt;!-- ' + l + ': ' + why + ' → omitted --&gt;</span>';
         })).concat([tag('x-default', hl.fa)]).join('\n');
       }
       var hist = (d.history || []).map(function (h) {
         var c = chipOf({ health: h.code >= 200 && h.code < 300 ? 'ok' : (h.code >= 300 && h.code < 400 ? 'redirect' : 'broken'), code: h.code });
-        return '<li>' + flag(h.l, 18) + '<span lang="' + esc(h.l) + '">' + esc(NATIVE[h.l] || h.l) + '</span><time>' + esc(DTF.format(h.t * 1000)) + '</time><span class="chip s-' + c.cls + '">' + esc(c.txt) + '</span></li>';
+        return '<li>' + flag(h.l, 18) + '<span lang="' + esc(h.l) + '">' + esc(NATIVE[h.l] || h.l) + '</span><time class="tnum">' + esc(DTF.format(h.t * 1000)) + '</time><span class="chip s-' + c.cls + '">' + esc(c.txt) + '</span></li>';
       }).join('');
       var type = d.type || (byKey(key) || {}).type || '';
       var meta = [];
@@ -798,7 +799,8 @@
       var lang = r.lang && NATIVE[r.lang] ? flag(r.lang, 18) + '<span class="es-lm-sr" lang="' + esc(r.lang) + '">' + esc(NATIVE[r.lang]) + '</span>' : '—';
       return '<tr data-state="' + esc(r.state) + '"><td><b>' + esc(r.title || '') + '</b><bdi class="u" dir="ltr">' + esc(rel(r.fa, 'fa')) + '</bdi></td>'
         + '<td>' + lang + '</td>'
-        + '<td class="c-old">' + (r.old ? '<del class="u" dir="ltr">' + esc(rel(r.old, r.lang)) + '</del>' : '<span class="none">—</span>') + '</td>'
+        // Only a change strikes out the current value; an unchanged row shows it plain (B2-11).
+        + '<td class="c-old">' + (r.old ? (r.state === 'chg' ? '<del class="u" dir="ltr">' + esc(rel(r.old, r.lang)) + '</del>' : '<bdi class="u" dir="ltr">' + esc(rel(r.old, r.lang)) + '</bdi>') : '<span class="none">' + esc(T.impEmpty) + '</span>') + '</td>'
         + '<td>' + (r.state === 'chg' && r.old ? '<del class="u old-m" dir="ltr">' + esc(rel(r.old, r.lang)) + '</del>' : '')
         + (r.url ? (r.state === 'new' || r.state === 'chg' ? '<ins class="u" dir="ltr">' + esc(rel(r.url, r.lang)) + '</ins>' : '<bdi class="u" dir="ltr">' + esc(rel(r.url, r.lang)) + '</bdi>') : '')
         + (r.why ? '<span class="why">' + ltrHtml(r.why) + '</span>' : '') + '</td>'
