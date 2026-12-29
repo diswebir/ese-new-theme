@@ -23,6 +23,10 @@ final class Module {
             add_action("{$action}_post_meta", [self::class, 'onPostMeta'], 10, 3);
             add_action("{$action}_term_meta", [self::class, 'onTermMeta'], 10, 3);
         }
+
+        if (is_admin()) {
+            AjaxController::init();
+        }
     }
 
     /**

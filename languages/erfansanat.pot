@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-29 13:18+0000\n"
+"POT-Creation-Date: 2026-12-29 13:20+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: Erfan Sanat POT Generator (scripts/make-pot.php)\n"
 "X-Domain: erfansanat\n"
@@ -668,7 +668,7 @@ msgstr ""
 msgid "آدرس مستقیماً به صفحه آرشیو پست‌تایپ اشاره می‌کند."
 msgstr ""
 
-#: inc/LanguageMap/UrlValidator.php:70
+#: inc/LanguageMap/AjaxController.php:129 inc/LanguageMap/UrlValidator.php:70
 msgid "آدرس معتبر نیست."
 msgstr ""
 
@@ -1050,6 +1050,14 @@ msgstr ""
 
 #: inc/Admin/ThemeOptions.php:2054
 msgid "اتصال قالب"
+msgstr ""
+
+#: inc/LanguageMap/AjaxController.php:162
+msgid "اجازه دسترسی به نقشه زبان‌ها را ندارید."
+msgstr ""
+
+#: inc/LanguageMap/AjaxController.php:36 inc/LanguageMap/AjaxController.php:125 inc/LanguageMap/AjaxController.php:204
+msgid "اجازه ویرایش این ردیف را ندارید."
 msgstr ""
 
 #: inc/Admin/OptionsSchema.php:3955
@@ -2643,6 +2651,10 @@ msgstr ""
 
 #: inc/Admin/ProductMetaboxes.php:567
 msgid "این انتخاب در دکمه خرید صفحه محصول، نشان کارت، فیلترها و داده ساختاریافته قیمت اثر می‌گذارد."
+msgstr ""
+
+#: inc/LanguageMap/AjaxController.php:176 inc/LanguageMap/AjaxController.php:200
+msgid "این ردیف پیدا نشد."
 msgstr ""
 
 #: inc/Admin/OptionsSchema.php:4300 template-parts/licenses/section-grid.php:83
@@ -4455,6 +4467,10 @@ msgstr ""
 
 #: inc/Forms/FormHandler.php:317 inc/Forms/FormHandler.php:395 inc/Forms/FormHandler.php:543
 msgid "تعداد درخواست‌های ارسالی بیش از حد مجاز است. لطفاً چند دقیقه دیگر تلاش کنید."
+msgstr ""
+
+#: inc/LanguageMap/AjaxController.php:230
+msgid "تعداد ردیف‌ها در یک درخواست زیاد است."
 msgstr ""
 
 #: inc/Admin/OptionsSchema.php:2467 inc/Admin/OptionsSchema.php:2548
@@ -7669,6 +7685,10 @@ msgstr ""
 msgid "ردیف جدید"
 msgstr ""
 
+#: inc/LanguageMap/AjaxController.php:173 inc/LanguageMap/AjaxController.php:196
+msgid "ردیف نامعتبر است."
+msgstr ""
+
 #: inc/Admin/ProductMetaboxes.php:411
 msgid "ردیف‌های جدول مشخصات و فهرست کاربردها در صفحه محصول."
 msgstr ""
@@ -7961,7 +7981,7 @@ msgstr ""
 msgid "ریلیز معتبر با بسته ZIP قالب در آخرین انتشار یافت نشد."
 msgstr ""
 
-#: inc/LanguageMap/UrlValidator.php:27
+#: inc/LanguageMap/AjaxController.php:91 inc/LanguageMap/AjaxController.php:184 inc/LanguageMap/UrlValidator.php:27
 msgid "زبان نامعتبر است."
 msgstr ""
 
@@ -9863,7 +9883,7 @@ msgstr ""
 msgid "عملیات"
 msgstr ""
 
-#: inc/Admin/SubmissionsManager.php:464
+#: inc/Admin/SubmissionsManager.php:464 inc/LanguageMap/AjaxController.php:58
 msgid "عملیات نامعتبر است."
 msgstr ""
 
@@ -13653,6 +13673,10 @@ msgstr ""
 
 #: inc/Ajax/FilterHandler.php:190
 msgid "نشست امنیتی نامعتبر است. لطفاً صفحه را نوسازی کنید."
+msgstr ""
+
+#: inc/LanguageMap/AjaxController.php:159
+msgid "نشست منقضی شده است؛ صفحه را دوباره بارگذاری کنید."
 msgstr ""
 
 #: page-templates/page-landing-arya.php:54
