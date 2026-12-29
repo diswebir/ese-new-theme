@@ -152,6 +152,13 @@ class CsvTransfer {
      * @return array<string, mixed>|\WP_Error
      */
     public function preview(string $text, int $userId) {
+        return LanguageMap::withOwnerIndex(fn() => $this->buildPreview($text, $userId));
+    }
+
+    /**
+     * @return array<string, mixed>|\WP_Error
+     */
+    private function buildPreview(string $text, int $userId) {
         if (str_starts_with($text, "\xEF\xBB\xBF")) {
             $text = substr($text, 3);
         }
@@ -253,6 +260,14 @@ class CsvTransfer {
             return new \WP_Error('token', __('پیش‌نمایش منقضی شده است؛ فایل را دوباره انتخاب کنید.', 'erfansanat'));
         }
         delete_transient($key);
+        return LanguageMap::withOwnerIndex(static fn() => self::applyPlan($plan));
+    }
+
+    /**
+     * @param array<int, mixed> $plan
+     * @return array{applied: int, rejected: int}
+     */
+    private static function applyPlan(array $plan): array {
         $applied  = 0;
         $rejected = 0;
         foreach ($plan as $cell) {

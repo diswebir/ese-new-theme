@@ -173,9 +173,11 @@ final class LanguageMap {
             return;
         }
         $url = trim($url);
-        if ($url === self::getUrl($kind, $id, $lang)) {
+        $old = self::getUrl($kind, $id, $lang);
+        if ($url === $old) {
             return;
         }
+        self::reindexOwner($lang, self::rowKey($kind, $id), $old, $url);
         if ($kind === 'static') {
             $all = self::staticData();
             $key = (string) $id;
@@ -347,29 +349,135 @@ final class LanguageMap {
     }
 
     /**
-     * The row that already owns this URL for the language, or null.
+     * Owner index preloaded for a bulk run (CSV preview / apply): "lang|normalized url" →
+     * row keys. Null outside a bulk run (A2-5).
+     *
+     * @var array<string, list<string>>|null
+     */
+    private static ?array $ownerIndex = null;
+
+    /**
+     * Run $fn with every stored en/ar URL loaded once (two SQL queries), so a 5,000-row
+     * CSV does not run two meta queries per cell and spelling variant (A2-5). Without
+     * $wpdb the per-URL queries are used.
+     *
+     * @template T
+     * @param callable(): T $fn
+     * @return T
+     */
+    public static function withOwnerIndex(callable $fn) {
+        $outer = self::$ownerIndex;
+        self::$ownerIndex = self::loadOwnerIndex();
+        try {
+            return $fn();
+        } finally {
+            self::$ownerIndex = $outer;
+        }
+    }
+
+    /**
+     * The spelling-independent form a URL is indexed under: decoded, no trailing slash.
+     * Covers every form UrlValidator::variants() lists (and lowercase hex).
+     */
+    private static function ownerNorm(string $lang, string $url): string {
+        return $lang . '|' . rtrim(rawurldecode($url), '/');
+    }
+
+    /**
+     * @return array<string, list<string>>|null
+     */
+    private static function loadOwnerIndex(): ?array {
+        global $wpdb;
+        if (!is_object($wpdb) || !method_exists($wpdb, 'get_results') || !method_exists($wpdb, 'prepare')) {
+            return null;
+        }
+        $index = [];
+        $add   = static function (string $lang, string $url, string $key) use (&$index): void {
+            if ($url !== '') {
+                $index[self::ownerNorm($lang, $url)][] = $key;
+            }
+        };
+        $byKey = array_flip(self::META);
+        $types = array_keys(Settings::postTypes());
+        if ($types !== []) {
+            $args = array_merge(array_values(self::META), $types);
+            $rows = $wpdb->get_results($wpdb->prepare(
+                "SELECT m.post_id AS id, m.meta_key, m.meta_value FROM {$wpdb->postmeta} m INNER JOIN {$wpdb->posts} p ON p.ID = m.post_id "
+                . 'WHERE m.meta_key IN (' . implode(', ', array_fill(0, count(self::META), '%s')) . ') '
+                . 'AND p.post_type IN (' . implode(', ', array_fill(0, count($types), '%s')) . ')',
+                $args
+            ), ARRAY_A);
+            foreach ((array) $rows as $r) {
+                $lang = $byKey[(string) ($r['meta_key'] ?? '')] ?? null;
+                if ($lang !== null) {
+                    $add($lang, (string) ($r['meta_value'] ?? ''), self::rowKey('post', (int) ($r['id'] ?? 0)));
+                }
+            }
+        }
+        $taxes = array_keys(Settings::taxonomies());
+        if ($taxes !== []) {
+            $args = array_merge(array_values(self::META), $taxes);
+            $rows = $wpdb->get_results($wpdb->prepare(
+                "SELECT m.term_id AS id, m.meta_key, m.meta_value FROM {$wpdb->termmeta} m INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_id = m.term_id "
+                . 'WHERE m.meta_key IN (' . implode(', ', array_fill(0, count(self::META), '%s')) . ') '
+                . 'AND tt.taxonomy IN (' . implode(', ', array_fill(0, count($taxes), '%s')) . ')',
+                $args
+            ), ARRAY_A);
+            foreach ((array) $rows as $r) {
+                $lang = $byKey[(string) ($r['meta_key'] ?? '')] ?? null;
+                if ($lang !== null) {
+                    $add($lang, (string) ($r['meta_value'] ?? ''), self::rowKey('term', (int) ($r['id'] ?? 0)));
+                }
+            }
+        }
+        foreach (self::staticData() as $sKey => $row) {
+            foreach (array_keys(self::META) as $lang) {
+                if (is_array($row) && is_string($row[$lang] ?? null)) {
+                    $add($lang, $row[$lang], self::rowKey('static', (string) $sKey));
+                }
+            }
+        }
+        return $index;
+    }
+
+    /** Keep a preloaded index true while a bulk run writes (A2-5). */
+    private static function reindexOwner(string $lang, string $key, string $old, string $new): void {
+        if (self::$ownerIndex === null) {
+            return;
+        }
+        if ($old !== '') {
+            $n = self::ownerNorm($lang, $old);
+            self::$ownerIndex[$n] = array_values(array_diff(self::$ownerIndex[$n] ?? [], [$key]));
+        }
+        if ($new !== '') {
+            self::$ownerIndex[self::ownerNorm($lang, $new)][] = $key;
+        }
+    }
+
+    /**
+     * The row that already owns this URL for the language, or null. One query per object
+     * type for every spelling variant at once (A2-5), or a lookup in the preloaded index.
      */
     public static function findOwner(string $lang, string $url, ?string $exceptKey = null): ?string {
         if (!isset(self::META[$lang]) || $url === '') {
             return null;
         }
-        foreach (UrlValidator::variants($url) as $candidate) {
-            $owner = self::findExactOwner($lang, $candidate, $exceptKey);
-            if ($owner !== null) {
-                return $owner;
+        if (self::$ownerIndex !== null) {
+            foreach (self::$ownerIndex[self::ownerNorm($lang, $url)] ?? [] as $key) {
+                if ($key !== $exceptKey) {
+                    return $key;
+                }
             }
+            return null;
         }
-        return null;
-    }
-
-    private static function findExactOwner(string $lang, string $url, ?string $exceptKey): ?string {
-        $types = array_keys(Settings::postTypes());
+        $variants = UrlValidator::variants($url);
+        $match    = [['key' => self::META[$lang], 'value' => $variants, 'compare' => 'IN']];
+        $types    = array_keys(Settings::postTypes());
         if ($types !== []) {
             $ids = get_posts([
                 'post_type'        => $types,
                 'post_status'      => 'any',
-                'meta_key'         => self::META[$lang], // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- exact-match duplicate check on save only
-                'meta_value'       => $url, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- exact-match duplicate check on save only
+                'meta_query'       => $match, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- exact-match duplicate check on save only
                 'fields'           => 'ids',
                 'posts_per_page'   => 3,
                 'no_found_rows'    => true,
@@ -387,8 +495,7 @@ final class LanguageMap {
             $tids = get_terms([
                 'taxonomy'   => $taxes,
                 'hide_empty' => false,
-                'meta_key'   => self::META[$lang], // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- exact-match duplicate check on save only
-                'meta_value' => $url, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- exact-match duplicate check on save only
+                'meta_query' => $match, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- exact-match duplicate check on save only
                 'fields'     => 'ids',
                 'number'     => 3,
             ]);
@@ -403,7 +510,7 @@ final class LanguageMap {
         }
         foreach (self::staticData() as $sKey => $row) {
             $key = self::rowKey('static', (string) $sKey);
-            if (is_array($row) && ($row[$lang] ?? '') === $url && $key !== $exceptKey) {
+            if (is_array($row) && in_array($row[$lang] ?? null, $variants, true) && $key !== $exceptKey) {
                 return $key;
             }
         }
