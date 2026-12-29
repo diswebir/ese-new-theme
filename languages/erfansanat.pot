@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-29 13:32+0000\n"
+"POT-Creation-Date: 2026-12-29 13:35+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: Erfan Sanat POT Generator (scripts/make-pot.php)\n"
 "X-Domain: erfansanat\n"
@@ -724,7 +724,7 @@ msgstr ""
 msgid "آدرس مستقیماً به صفحه آرشیو پست‌تایپ اشاره می‌کند."
 msgstr ""
 
-#: inc/LanguageMap/AjaxController.php:133 inc/LanguageMap/UrlValidator.php:70
+#: inc/LanguageMap/AjaxController.php:135 inc/LanguageMap/UrlValidator.php:70
 msgid "آدرس معتبر نیست."
 msgstr ""
 
@@ -1108,15 +1108,15 @@ msgstr ""
 msgid "اتصال قالب"
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:183
+#: inc/LanguageMap/AdminPage.php:183 inc/LanguageMap/CsvTransfer.php:33
 msgid "اجازه دسترسی به این صفحه را ندارید."
 msgstr ""
 
-#: inc/LanguageMap/AjaxController.php:254
+#: inc/LanguageMap/AjaxController.php:280
 msgid "اجازه دسترسی به نقشه زبان‌ها را ندارید."
 msgstr ""
 
-#: inc/LanguageMap/AjaxController.php:40 inc/LanguageMap/AjaxController.php:129 inc/LanguageMap/AjaxController.php:296
+#: inc/LanguageMap/AjaxController.php:42 inc/LanguageMap/AjaxController.php:131 inc/LanguageMap/AjaxController.php:322 inc/LanguageMap/CsvTransfer.php:204
 msgid "اجازه ویرایش این ردیف را ندارید."
 msgstr ""
 
@@ -2741,6 +2741,10 @@ msgstr ""
 msgid "ایمیل:"
 msgstr ""
 
+#: inc/LanguageMap/CsvTransfer.php:210
+msgid "این آدرس در فایل برای ردیف دیگری هم آمده است."
+msgstr ""
+
 #: inc/LanguageMap/UrlValidator.php:78
 msgid "این آدرس قبلاً برای «%s» ثبت شده."
 msgstr ""
@@ -2753,7 +2757,11 @@ msgstr ""
 msgid "این انتخاب در دکمه خرید صفحه محصول، نشان کارت، فیلترها و داده ساختاریافته قیمت اثر می‌گذارد."
 msgstr ""
 
-#: inc/LanguageMap/AjaxController.php:268 inc/LanguageMap/AjaxController.php:292
+#: inc/LanguageMap/CsvTransfer.php:206
+msgid "این خانه در فایل تکراری است."
+msgstr ""
+
+#: inc/LanguageMap/AjaxController.php:294 inc/LanguageMap/AjaxController.php:318
 msgid "این ردیف پیدا نشد."
 msgstr ""
 
@@ -4621,7 +4629,7 @@ msgstr ""
 msgid "تعداد درخواست‌های ارسالی بیش از حد مجاز است. لطفاً چند دقیقه دیگر تلاش کنید."
 msgstr ""
 
-#: inc/LanguageMap/AjaxController.php:322
+#: inc/LanguageMap/AjaxController.php:348
 msgid "تعداد ردیف‌ها در یک درخواست زیاد است."
 msgstr ""
 
@@ -6337,6 +6345,10 @@ msgstr ""
 msgid "حالت کاتالوگ (غیرفعال‌سازی خرید آنلاین)"
 msgstr ""
 
+#: inc/LanguageMap/CsvTransfer.php:126
+msgid "حجم فایل بیشتر از ۲ مگابایت است."
+msgstr ""
+
 #: inc/Forms/FormHandler.php:432
 msgid "حجم فایل رزومه نمی‌تواند بیشتر از ۵ مگابایت باشد."
 msgstr ""
@@ -6391,6 +6403,10 @@ msgstr ""
 
 #: template-parts/cards/card-product.php:155
 msgid "حداقل: ۵۰ عدد"
+msgstr ""
+
+#: inc/LanguageMap/CsvTransfer.php:179
+msgid "حداکثر %d ردیف در هر فایل."
 msgstr ""
 
 #: inc/Admin/ThemeOptions.php:4028
@@ -7357,7 +7373,7 @@ msgstr ""
 msgid "در فیلد لینک می‌توانید اسلاگ دسته‌بندی محصول (مانند point-light, light-tree) برای پیوند خودکار یا آدرس سفارشی وارد کنید."
 msgstr ""
 
-#: inc/LanguageMap/AjaxController.php:199
+#: inc/LanguageMap/AjaxController.php:201
 msgid "در هر درخواست حداکثر ۲۰ لینک بررسی می‌شود."
 msgstr ""
 
@@ -7949,7 +7965,7 @@ msgstr ""
 msgid "ردیف جدید"
 msgstr ""
 
-#: inc/LanguageMap/AjaxController.php:265 inc/LanguageMap/AjaxController.php:288
+#: inc/LanguageMap/AjaxController.php:291 inc/LanguageMap/AjaxController.php:314
 msgid "ردیف نامعتبر است."
 msgstr ""
 
@@ -8261,7 +8277,7 @@ msgstr ""
 msgid "ریلیز معتبر با بسته ZIP قالب در آخرین انتشار یافت نشد."
 msgstr ""
 
-#: inc/LanguageMap/AjaxController.php:95 inc/LanguageMap/AjaxController.php:276 inc/LanguageMap/UrlValidator.php:27
+#: inc/LanguageMap/AjaxController.php:97 inc/LanguageMap/AjaxController.php:302 inc/LanguageMap/UrlValidator.php:27
 msgid "زبان نامعتبر است."
 msgstr ""
 
@@ -8875,6 +8891,10 @@ msgstr ""
 
 #: inc/Admin/OptionsSchema.php:2499
 msgid "ستون / بلوار (Columns)"
+msgstr ""
+
+#: inc/LanguageMap/CsvTransfer.php:164
+msgid "ستون fa_url یا key در فایل نیست."
 msgstr ""
 
 #: inc/Admin/ThemeOptions.php:2619
@@ -9735,6 +9755,10 @@ msgstr ""
 msgid "صفحه فارسی"
 msgstr ""
 
+#: inc/LanguageMap/CsvTransfer.php:187
+msgid "صفحه فارسی این ردیف پیدا نشد."
+msgstr ""
+
 #: inc/LanguageMap/AdminPage.php:139
 msgid "صفحه قبل"
 msgstr ""
@@ -10195,7 +10219,7 @@ msgstr ""
 msgid "عملیات"
 msgstr ""
 
-#: inc/Admin/SubmissionsManager.php:464 inc/LanguageMap/AjaxController.php:62
+#: inc/Admin/SubmissionsManager.php:464 inc/LanguageMap/AjaxController.php:64
 msgid "عملیات نامعتبر است."
 msgstr ""
 
@@ -10743,6 +10767,14 @@ msgstr ""
 msgid "فایل انتخاب شده است."
 msgstr ""
 
+#: inc/LanguageMap/CsvTransfer.php:149
+msgid "فایل باید UTF-8 باشد."
+msgstr ""
+
+#: inc/LanguageMap/CsvTransfer.php:134 inc/LanguageMap/CsvTransfer.php:153
+msgid "فایل خوانده نشد."
+msgstr ""
+
 #: inc/Admin/ProductMetaboxes.php:637
 msgid "فایل دستورالعمل نصب PDF"
 msgstr ""
@@ -10767,6 +10799,10 @@ msgstr ""
 msgid "فایل فونت متغیر (100–900)"
 msgstr ""
 
+#: inc/LanguageMap/CsvTransfer.php:130
+msgid "فایل معتبر نیست."
+msgstr ""
+
 #: inc/Admin/ProductMetaboxes.php:628
 msgid "فایل کاتالوگ PDF"
 msgstr ""
@@ -10777,6 +10813,10 @@ msgstr ""
 
 #: inc/Admin/ProductMetaboxes.php:1128
 msgid "فایلی انتخاب نشده است."
+msgstr ""
+
+#: inc/LanguageMap/CsvTransfer.php:123
+msgid "فایلی دریافت نشد."
 msgstr ""
 
 #: inc/Admin/ProductMetaboxes.php:404
@@ -14055,7 +14095,7 @@ msgstr ""
 msgid "نشست امنیتی نامعتبر است. لطفاً صفحه را نوسازی کنید."
 msgstr ""
 
-#: inc/LanguageMap/AjaxController.php:251
+#: inc/LanguageMap/AjaxController.php:277 inc/LanguageMap/CsvTransfer.php:37
 msgid "نشست منقضی شده است؛ صفحه را دوباره بارگذاری کنید."
 msgstr ""
 
@@ -16572,6 +16612,10 @@ msgstr ""
 
 #: inc/Admin/OptionsSchema.php:3950 inc/Admin/OptionsSchema.php:3953
 msgid "پیش‌نمایش دقیق نورپردازی ساختمان‌ها، بلوارها و میادین پیش از اجرا با نرم‌افزارهای تخصصی مهندسی نور."
+msgstr ""
+
+#: inc/LanguageMap/CsvTransfer.php:243
+msgid "پیش‌نمایش منقضی شده است؛ فایل را دوباره انتخاب کنید."
 msgstr ""
 
 #: inc/Admin/ThemeOptions.php:2564

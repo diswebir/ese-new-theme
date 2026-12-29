@@ -27,6 +27,8 @@ class AjaxController {
         add_action('wp_ajax_es_lm_row', [$self, 'rowDetails']);
         add_action('wp_ajax_es_lm_check_queue', [$self, 'checkQueue']);
         add_action('wp_ajax_es_lm_check', [$self, 'check']);
+        add_action('wp_ajax_es_lm_import_preview', [$self, 'importPreview']);
+        add_action('wp_ajax_es_lm_import_apply', [$self, 'importApply']);
     }
 
     // ------------------------------------------------------------------ endpoints
@@ -222,6 +224,30 @@ class AjaxController {
         update_option(LanguageMap::LAST_CHECK, time(), false);
         LanguageMap::bump();
         wp_send_json_success(['results' => $results, 'lastCheck' => time()]);
+    }
+
+    public function importPreview(): void {
+        $this->guard();
+        $file = isset($_FILES['file']) && is_array($_FILES['file']) ? $_FILES['file'] : null; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- guard() verified the nonce; upload array; only tmp_name/size/error are read and validated in CsvTransfer::readUpload()
+        $text = CsvTransfer::readUpload($file);
+        if (is_wp_error($text)) {
+            $this->error('bad_file', $text->get_error_message(), 400);
+        }
+        $preview = (new CsvTransfer())->preview((string) $text, get_current_user_id());
+        if (is_wp_error($preview)) {
+            $this->error('bad_csv', $preview->get_error_message(), 400);
+        }
+        wp_send_json_success($preview);
+    }
+
+    public function importApply(): void {
+        $this->guard();
+        $token = preg_replace('/[^a-zA-Z0-9]/', '', $this->str('token'));
+        $res   = (new CsvTransfer())->apply((string) $token, get_current_user_id());
+        if (is_wp_error($res)) {
+            $this->error('bad_token', $res->get_error_message(), 400);
+        }
+        wp_send_json_success($res);
     }
 
     // ------------------------------------------------------------------ shared
