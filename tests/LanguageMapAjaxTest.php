@@ -1,0 +1,153 @@
+<?php
+/**
+ * #33 slice (b): admin AJAX save / clear / bulk / dismiss for the language map.
+ *
+ * GOAL: only a logged-in admin with a valid es_lang_map nonce reaches the endpoints;
+ * each row is written only when the user can edit THAT row (edit_post per post,
+ * manage_categories per term, manage_options for static rows); every URL passes the
+ * server validator; bulk operations report what they rejected instead of failing silently.
+ *
+ * @package ErfanSanat\Theme\Tests
+ */
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/support-lang-map-shims.php';
+require_once __DIR__ . '/bootstrap.php';
+
+use ErfanSanat\Theme\LanguageMap\AjaxController;
+use ErfanSanat\Theme\LanguageMap\LanguageMap;
+
+$passed = 0;
+$failed = 0;
+function lma_check(bool $ok, string $label, string $detail = ''): void {
+    global $passed, $failed;
+    $ok ? $passed++ : $failed++;
+    echo ($ok ? ' [PASS] ' : ' [FAIL] ') . $label . (!$ok && $detail !== '' ? " — {$detail}" : '') . "\n";
+}
+
+echo "=== #33 (b) language map AJAX ===\n";
+
+if (!class_exists(AjaxController::class)) {
+    lma_check(false, 'AjaxController class exists');
+    echo "\nResult: {$passed} passed, {$failed} failed\n";
+    exit(1);
+}
+
+/** Call a handler with POST data; returns the captured JSON envelope. */
+function lma_call(string $method, array $post): array {
+    $_POST = $post;
+    $_REQUEST = $post;
+    $GLOBALS['__lm']['json'] = null;
+    try {
+        (new AjaxController())->{$method}();
+    } catch (LmJsonSent $e) {
+        // expected
+    }
+    return (array) $GLOBALS['__lm']['json'];
+}
+
+$H     = 'http://ese-new-theme.test/';
+$nonce = wp_create_nonce('es_lang_map');
+lm_post(10, 'product', 'نگین', 'negin', $H . 'product/negin/');
+lm_post(11, 'page', 'درباره ما', 'about', $H . 'about/');
+lm_term(20, 'product_cat', 'چراغ پارکی', 'park', $H . 'product-category/park/');
+
+$admin = ['manage_options' => true, 'edit_post' => true, 'manage_categories' => true];
+
+// ---- registration ----
+$src = (string) file_get_contents(dirname(__DIR__) . '/inc/LanguageMap/AjaxController.php');
+foreach (['es_lm_save', 'es_lm_bulk', 'es_lm_dismiss'] as $action) {
+    lma_check(str_contains($src, "'wp_ajax_{$action}'"), "{$action} is registered for logged-in users");
+}
+lma_check(!str_contains($src, 'wp_ajax_nopriv_'), 'no nopriv endpoint exists');
+lma_check(str_contains($src, 'wp_unslash('), 'request values are unslashed before sanitizing');
+
+// ---- nonce + page capability ----
+$GLOBALS['__lm']['caps'] = $admin;
+$r = lma_call('save', ['nonce' => 'bad', 'key' => 'p:10', 'lang' => 'en', 'url' => $H . 'en/p/negin/']);
+lma_check(($r['ok'] ?? true) === false && ($r['status'] ?? 0) === 403, 'bad nonce → 403', json_encode($r));
+lma_check(LanguageMap::getUrl('post', 10, 'en') === '', 'and nothing is saved');
+
+$GLOBALS['__lm']['caps'] = ['edit_post' => true];
+$r = lma_call('save', ['nonce' => $nonce, 'key' => 'p:10', 'lang' => 'en', 'url' => $H . 'en/p/negin/']);
+lma_check(($r['ok'] ?? true) === false && ($r['status'] ?? 0) === 403, 'without manage_options (screen access) → 403');
+
+// ---- per-row capability ----
+$GLOBALS['__lm']['caps'] = ['manage_options' => true, 'edit_post:10' => false];
+$r = lma_call('save', ['nonce' => $nonce, 'key' => 'p:10', 'lang' => 'en', 'url' => $H . 'en/p/negin/']);
+lma_check(($r['status'] ?? 0) === 403, 'admin screen access is not enough: edit_post on that post is required');
+$GLOBALS['__lm']['caps'] = ['manage_options' => true, 'edit_post:10' => true];
+$r = lma_call('save', ['nonce' => $nonce, 'key' => 'p:10', 'lang' => 'en', 'url' => '  ' . $H . 'en/p/negin/ ']);
+lma_check(($r['ok'] ?? false) === true && LanguageMap::getUrl('post', 10, 'en') === $H . 'en/p/negin/', 'with edit_post the URL is saved (trimmed)', json_encode($r));
+lma_check(($r['data']['row']['key'] ?? '') === 'p:10' && ($r['data']['row']['en']['url'] ?? '') === $H . 'en/p/negin/', 'response carries the updated row');
+lma_check(($r['data']['row']['en']['health'] ?? '') === 'unchecked', 'a new URL is unchecked');
+lma_check(($r['data']['previous'] ?? null) === '', 'response returns the previous value for undo');
+
+$GLOBALS['__lm']['caps'] = ['manage_options' => true, 'manage_categories' => false];
+$r = lma_call('save', ['nonce' => $nonce, 'key' => 't:20', 'lang' => 'ar', 'url' => $H . 'ar/c/park/']);
+lma_check(($r['status'] ?? 0) === 403, 'term rows need manage_categories');
+$GLOBALS['__lm']['caps'] = ['manage_options' => true, 'manage_categories' => true];
+$r = lma_call('save', ['nonce' => $nonce, 'key' => 't:20', 'lang' => 'ar', 'url' => $H . 'ar/c/park/']);
+lma_check(($r['ok'] ?? false) && get_term_meta(20, 'hrefmeta_ar', true) === $H . 'ar/c/park/', 'term saved with manage_categories');
+
+$GLOBALS['__lm']['caps'] = ['manage_options' => true];
+$r = lma_call('save', ['nonce' => $nonce, 'key' => 's:home', 'lang' => 'en', 'url' => $H . 'en/']);
+lma_check(($r['ok'] ?? false) && LanguageMap::getUrl('static', 'home', 'en') === $H . 'en/', 'static rows save with manage_options');
+
+// ---- input validation ----
+$GLOBALS['__lm']['caps'] = $admin;
+$r = lma_call('save', ['nonce' => $nonce, 'key' => 'p:10', 'lang' => 'de', 'url' => $H . 'en/x/']);
+lma_check(($r['status'] ?? 0) === 400, 'unknown language → 400');
+$r = lma_call('save', ['nonce' => $nonce, 'key' => "p:10' OR 1=1", 'lang' => 'en', 'url' => $H . 'en/x/']);
+lma_check(($r['status'] ?? 0) === 400, 'malformed row key → 400');
+$r = lma_call('save', ['nonce' => $nonce, 'key' => 'p:999', 'lang' => 'en', 'url' => $H . 'en/x/']);
+lma_check(($r['status'] ?? 0) === 404, 'unknown row → 404');
+$r = lma_call('save', ['nonce' => $nonce, 'key' => 'p:11', 'lang' => 'en', 'url' => 'https://evil.example/en/x/']);
+lma_check(($r['status'] ?? 0) === 400 && in_array($r['data']['code'] ?? '', ['host', 'scheme'], true), 'foreign host → 400 with the validator code', json_encode($r));
+lma_check(LanguageMap::getUrl('post', 11, 'en') === '', 'invalid URL is not stored');
+$r = lma_call('save', ['nonce' => $nonce, 'key' => 'p:11', 'lang' => 'en', 'url' => $H . 'en/p/negin/']);
+lma_check(($r['data']['code'] ?? '') === 'duplicate', 'duplicate URL on another row → duplicate');
+$r = lma_call('save', ['nonce' => $nonce, 'key' => 'p:11', 'lang' => 'en', 'url' => '<script>x</script>']);
+lma_check(($r['status'] ?? 0) === 400, 'markup is rejected');
+
+// ---- clear ----
+$r = lma_call('save', ['nonce' => $nonce, 'key' => 'p:10', 'lang' => 'en', 'url' => '']);
+lma_check(($r['ok'] ?? false) && LanguageMap::getUrl('post', 10, 'en') === '' && ($r['data']['previous'] ?? '') === $H . 'en/p/negin/', 'empty URL clears the link and returns the previous one');
+
+// ---- bulk ----
+LanguageMap::setUrl('post', 10, 'en', $H . 'en/p/negin/');
+LanguageMap::setUrl('post', 10, 'ar', $H . 'ar/p/negin/');
+LanguageMap::setUrl('post', 11, 'en', $H . 'en/about/');
+$GLOBALS['__lm']['caps'] = ['manage_options' => true, 'edit_post:10' => true, 'edit_post:11' => false];
+$r = lma_call('bulk', ['nonce' => $nonce, 'op' => 'clear', 'keys' => ['p:10', 'p:11', 'p:999', 'bad']]);
+lma_check(($r['ok'] ?? false) === true, 'bulk clear answers success', json_encode($r));
+lma_check(LanguageMap::getUrl('post', 10, 'en') === '' && LanguageMap::getUrl('post', 10, 'ar') === '', 'bulk clear removes both languages on allowed rows');
+lma_check(LanguageMap::getUrl('post', 11, 'en') === $H . 'en/about/', 'rows without edit_post are left untouched');
+$rej = array_column((array) ($r['data']['rejected'] ?? []), 'code', 'key');
+lma_check(($rej['p:11'] ?? '') === 'forbidden' && ($rej['p:999'] ?? '') === 'not_found' && ($rej['bad'] ?? '') === 'bad_key', 'rejected rows are reported with a reason', json_encode($rej));
+$prev = (array) ($r['data']['previous'] ?? []);
+lma_check(($prev['p:10']['en'] ?? '') === $H . 'en/p/negin/', 'bulk clear returns previous values for undo');
+
+$GLOBALS['__lm']['caps'] = $admin;
+$r = lma_call('bulk', ['nonce' => $nonce, 'op' => 'set', 'items' => [
+    ['key' => 'p:10', 'lang' => 'en', 'url' => $H . 'en/p/negin/'],
+    ['key' => 'p:10', 'lang' => 'ar', 'url' => 'https://evil.example/ar/'],
+]]);
+lma_check(LanguageMap::getUrl('post', 10, 'en') === $H . 'en/p/negin/', 'bulk set (accept suggestions / undo) saves valid items');
+lma_check(LanguageMap::getUrl('post', 10, 'ar') === '' && count((array) ($r['data']['rejected'] ?? [])) === 1, 'and rejects invalid ones');
+$r = lma_call('bulk', ['nonce' => $nonce, 'op' => 'drop_table', 'keys' => ['p:10']]);
+lma_check(($r['status'] ?? 0) === 400, 'unknown bulk op → 400');
+$many = array_fill(0, 600, 'p:10');
+$r = lma_call('bulk', ['nonce' => $nonce, 'op' => 'clear', 'keys' => $many]);
+lma_check(($r['status'] ?? 0) === 400, 'more than 500 items in one request → 400');
+
+// ---- dismiss ----
+$r = lma_call('dismiss', ['nonce' => $nonce, 'key' => 'p:11', 'lang' => 'ar', 'url' => $H . 'ar/about-us/']);
+lma_check(($r['ok'] ?? false) && in_array($H . 'ar/about-us/', LanguageMap::getDismissed('post', 11)['ar'], true), 'dismissed suggestion is remembered');
+$GLOBALS['__lm']['caps'] = ['manage_options' => true, 'edit_post:11' => false];
+$r = lma_call('dismiss', ['nonce' => $nonce, 'key' => 'p:11', 'lang' => 'en', 'url' => $H . 'en/x/']);
+lma_check(($r['status'] ?? 0) === 403, 'dismiss also needs edit rights on the row');
+
+echo "\nResult: {$passed} passed, {$failed} failed\n";
+exit($failed > 0 ? 1 : 0);
