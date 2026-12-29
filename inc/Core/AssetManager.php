@@ -193,6 +193,25 @@ class AssetManager {
             );
         }
 
+        // FE-19a: licenses & honors lightbox (template-parts/licenses/section-grid.php) only on the licenses page.
+        $isLicensesPage = (function_exists('is_page_template') && is_page_template('page-templates/page-licenses.php'))
+            || (function_exists('is_page') && is_page('licenses-and-honors'));
+        if ($isLicensesPage) {
+            $licenseJsAsset = $this->resolveAsset('assets/js/license-lightbox.js');
+            if ($licenseJsAsset['exists']) {
+                wp_enqueue_script(
+                    'erfansanat-license-lightbox',
+                    $licenseJsAsset['uri'],
+                    ['erfansanat-main'],
+                    $licenseJsAsset['ver'],
+                    [
+                        'strategy'  => 'defer',
+                        'in_footer' => true,
+                    ]
+                );
+            }
+        }
+
         // Keep WooCommerce-only styles off pages that only use shared components.
         $isProjects = is_post_type_archive('projects') || is_tax('project_type') || is_tax('city') || is_singular('projects');
         $isWc = (function_exists('is_woocommerce') && is_woocommerce())

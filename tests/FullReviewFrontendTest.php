@@ -186,7 +186,7 @@ fe_check(str_contains(fe_src('assets/js/main.min.js'), 'data-label-close'), 'mai
 
 // -----------------------------------------------------------------------------
 fe_goal('FE-11', 'License lightbox traps Tab while open and returns focus to the card that opened it.');
-$main = fe_src('assets/js/main.js');
+$main = fe_src('assets/js/main.js') . fe_src('assets/js/license-lightbox.js'); // FE-19a moved the lightbox out of main.js
 fe_check((bool) preg_match("/licenseModal\.classList\.add\('flex'\);\s*document\.body\.style\.overflow = 'hidden';\s*enableModalFocusTrap\(licenseModal, \{ initialFocus: '#ese-license-lightbox-close' \}\);/", $main), 'openLicenseItem enables the focus trap');
 fe_check((bool) preg_match("/var closeLicenseModal = function \(\) \{[^}]*disableModalFocusTrap\(licenseModal\);/", $main), 'closeLicenseModal disables it (restores focus)');
 
@@ -379,6 +379,52 @@ fe_check((bool) preg_match('/esTabKeyNav\(prodTabs/', $main) && str_contains(fe_
 $walker = fe_src('inc/Navigation/MegaMenuWalker.php') . fe_src('template-parts/header/site-header.php');
 fe_check(!preg_match('/<button[^>]*role="tab"[^>]*data-mega-(proj-)?tab=|<button[^>]*data-mega-(proj-)?tab=[^>]*role="tab"/', $walker) && !preg_match('/projTabs\[[^\]]+\]\.setAttribute\("role", "tab"\)|\[data-mega-tab\][\s\S]{0,80}setAttribute\("role", "tab"\)/', $main), 'data-mega-tab / data-mega-proj-tab are plain buttons (no role=tab), so no arrow-key pattern is owed');
 fe_check(fe_min_has('assets/js/main.min.js', 'esTabKeyNav') && fe_min_has('assets/js/single-product.min.js', 'esTabKeyNav'), 'minified bundles rebuilt');
+
+// -----------------------------------------------------------------------------
+// FE-19 helpers: run AssetManager::enqueueFrontendAssets() for real against the test WP stubs.
+foreach (['is_author', 'is_date'] as $fn) {
+    if (!function_exists($fn)) { eval('function ' . $fn . '(...$a): bool { return false; }'); }
+}
+/** @return array{scripts: array<string, array>, styles: array<string, array>} */
+function fe_enqueued(array $query = [], string $template = ''): array {
+    $GLOBALS['__es_scripts'] = [];
+    $GLOBALS['__es_styles'] = [];
+    $prevQuery = $GLOBALS['wp_query'] ?? null;
+    $prevTpl = $GLOBALS['__es_test_page_template'] ?? null;
+    $GLOBALS['wp_query'] = (object) $query;
+    $GLOBALS['__es_test_page_template'] = $template;
+    (new \ErfanSanat\Theme\Core\AssetManager())->enqueueFrontendAssets();
+    $out = ['scripts' => $GLOBALS['__es_scripts'], 'styles' => $GLOBALS['__es_styles']];
+    $GLOBALS['wp_query'] = $prevQuery;
+    $GLOBALS['__es_test_page_template'] = $prevTpl;
+    return $out;
+}
+/** A page module split out of main.js: gone from main, lives in its own built file, initialises on DOM ready, enqueued only where its markup renders. */
+function fe_check_split_js(string $id, string $file, array $mustMove, array $onPages, array $offPages): void {
+    $main = fe_src('assets/js/main.js');
+    $mod = fe_src("assets/js/{$file}.js");
+    $left = array_values(array_filter($mustMove, static fn(string $n): bool => str_contains($main, $n)));
+    fe_check($left === [], "{$id}: main.js no longer contains the module code", implode(' | ', $left));
+    $missing = array_values(array_filter($mustMove, static fn(string $n): bool => !str_contains($mod, $n)));
+    fe_check($mod !== '' && $missing === [], "{$id}: assets/js/{$file}.js holds it", implode(' | ', $missing));
+    fe_check((bool) preg_match('/document\.readyState === "loading"[\s\S]{0,120}DOMContentLoaded/', $mod), "{$id}: {$file}.js initialises on DOM ready like main.js did");
+    fe_check(fe_src("assets/js/{$file}.min.js") !== '' && str_contains(fe_src("assets/js/{$file}.min.js"), $mustMove[0]), "{$id}: {$file}.min.js built");
+    $handle = 'erfansanat-' . $file;
+    foreach ($onPages as $label => [$q, $t]) {
+        $sc = fe_enqueued($q, $t)['scripts'];
+        fe_check(isset($sc[$handle]) && in_array('erfansanat-main', $sc[$handle]['deps'], true), "{$id}: enqueued (after erfansanat-main) on {$label}");
+    }
+    foreach ($offPages as $label => [$q, $t]) {
+        fe_check(!isset(fe_enqueued($q, $t)['scripts'][$handle]), "{$id}: not enqueued on {$label}");
+    }
+}
+
+// -----------------------------------------------------------------------------
+fe_goal('FE-19a', 'The licenses & honors lightbox JS loads only on the licenses page (page-templates/page-licenses.php, or the licenses-and-honors slug that requires it), not in main.js on every page.');
+fe_check_split_js('FE-19a', 'license-lightbox', ['ese-license-lightbox', 'openLicenseItem', 'data-license-zoom'],
+    ['the page-licenses.php template' => [[], 'page-templates/page-licenses.php']],
+    ['a plain page' => [[], ''], 'the front page' => [['is_front_page' => true], '']]);
+fe_check((bool) preg_match("/is_page\('licenses-and-honors'\)[\s\S]{0,400}erfansanat-license-lightbox|erfansanat-license-lightbox[\s\S]{0,400}is_page\('licenses-and-honors'\)/", fe_src('inc/Core/AssetManager.php')) || (bool) preg_match("/\\\$isLicensesPage\s*=[^;]*is_page\('licenses-and-honors'\)/", fe_src('inc/Core/AssetManager.php')), 'FE-19a: the licenses-and-honors slug (page-licenses-and-honors.php) is gated too');
 
 //@@NEXT@@
 
