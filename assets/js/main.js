@@ -130,6 +130,38 @@
   // Shared with page scripts (single-product.js) so every modal uses one focus trap.
   window.esFocusTrap = { enable: enableModalFocusTrap, disable: disableModalFocusTrap };
 
+  // FE-12b: ARIA tabs keyboard pattern — roving tabindex + Left/Right/Home/End (RTL-aware:
+  // in RTL ArrowLeft moves to the next tab). Returns sync() to re-run after other activations.
+  function esTabKeyNav(tabs, onActivate) {
+    tabs = Array.prototype.slice.call(tabs);
+    var sync = function () {
+      var sel = 0;
+      for (var i = 0; i < tabs.length; i++) {
+        if (tabs[i].getAttribute("aria-selected") === "true") { sel = i; break; }
+      }
+      for (var j = 0; j < tabs.length; j++) tabs[j].tabIndex = j === sel ? 0 : -1;
+    };
+    var onKey = function (e) {
+      var i = tabs.indexOf(this);
+      var rtl = (window.getComputedStyle(this).direction || document.documentElement.dir) === "rtl";
+      var n;
+      if (e.key === "ArrowLeft") n = rtl ? i + 1 : i - 1;
+      else if (e.key === "ArrowRight") n = rtl ? i - 1 : i + 1;
+      else if (e.key === "Home") n = 0;
+      else if (e.key === "End") n = tabs.length - 1;
+      else return;
+      e.preventDefault();
+      var next = tabs[(n + tabs.length) % tabs.length];
+      next.focus();
+      if (onActivate) onActivate(next);
+      sync();
+    };
+    for (var k = 0; k < tabs.length; k++) tabs[k].addEventListener("keydown", onKey);
+    sync();
+    return sync;
+  }
+  window.esTabKeyNav = esTabKeyNav;
+
   function prefersReducedMotion() {
     return typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1955,6 +1987,7 @@
           panel.classList.remove("block");
         }
       }
+      if (prodTabSync) prodTabSync();
     }
     // FE-12: tab semantics — each tab names its panel and reports its selected state.
     for (var i = 0; i < prodTabs.length; i++) {
@@ -1971,6 +2004,8 @@
         }
       }
     }
+    // FE-12b: arrow keys move focus; the focus listener below activates the tab.
+    var prodTabSync = prodTabs.length ? esTabKeyNav(prodTabs, null) : null;
     for (var i = 0; i < prodTabs.length; i++) {
       prodTabs[i].addEventListener("mouseenter", function () {
         activateProdTab(this.getAttribute("data-mega-prod-tab"));

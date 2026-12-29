@@ -355,6 +355,31 @@ foreach (['۱. بررسی سبد خرید', 'اقلام موجود در سبد �
 $potCheck = (string) shell_exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($root . '/scripts/make-pot.php') . ' --check 2>&1');
 fe_check(str_starts_with($potCheck, '0 string(s) missing'), 'scripts/make-pot.php --check: .pot is complete after FE-17b', trim(strtok($potCheck, "\n") ?: ''));
 
+// -----------------------------------------------------------------------------
+fe_goal('FE-12b', 'Product tabs and the products mega-menu tabs follow the ARIA tabs keyboard pattern: one roving tabindex=0 tab, Left/Right/Home/End move focus (RTL-aware: in RTL ArrowLeft goes to the next tab) and activate it. The other mega groups (data-mega-tab, data-mega-proj-tab) are not role=tab, so they keep plain button keyboard behaviour.');
+$main = fe_src('assets/js/main.js');
+$nav = fe_js_fn($main, 'esTabKeyNav');
+fe_check($nav !== '' && str_contains($main, 'window.esTabKeyNav = esTabKeyNav'), 'main.js defines and exposes esTabKeyNav()');
+// Behaviour: run the real helper in node against a minimal DOM stub (RTL, then LTR).
+$nodeJs = 'var window={getComputedStyle:function(el){return {direction:el.dir};}};var document={documentElement:{dir:"rtl"}};'
+    . 'function mk(dir,sel){var h={};return {dir:dir,tabIndex:0,focused:false,attrs:{"aria-selected":sel?"true":"false"},getAttribute:function(k){return this.attrs[k];},setAttribute:function(k,v){this.attrs[k]=String(v);},addEventListener:function(t,f){h[t]=f;},fire:function(k){var pd=false;h.keydown.call(this,{key:k,preventDefault:function(){pd=true;}});return pd;},focus:function(){out.focus=this.id;}};}'
+    . 'var out={};function esTabKeyNav(tabs, onActivate){' . $nav . '}'
+    . 'function run(dir){var t=[mk(dir,false),mk(dir,true),mk(dir,false)];t.forEach(function(x,i){x.id=i;});var act=[];esTabKeyNav(t,function(n){act.push(n.id);t.forEach(function(x){x.setAttribute("aria-selected",x===n?"true":"false");});});'
+    . 'var r={ti:t.map(function(x){return x.tabIndex;}).join(",")};t[1].fire("ArrowLeft");r.left=out.focus;t[1].fire("ArrowRight");r.right=out.focus;t[0].fire("End");r.end=out.focus;t[2].fire("Home");r.home=out.focus;t[0].fire(dir==="rtl"?"ArrowRight":"ArrowLeft");r.wrap=out.focus;r.ti2=t.map(function(x){return x.tabIndex;}).join(",");r.act=act.join(",");r.pd=t[1].fire("Tab");return r;}'
+    . 'console.log(JSON.stringify({rtl:run("rtl"),ltr:run("ltr")}));';
+$res = $nav !== '' ? json_decode((string) shell_exec('node -e ' . escapeshellarg($nodeJs) . ' 2>&1'), true) : null;
+fe_check(is_array($res) && $res['rtl']['ti'] === '-1,0,-1', 'roving tabindex: only the selected tab is in the Tab order', json_encode($res['rtl']['ti'] ?? $res));
+fe_check(is_array($res) && $res['rtl']['left'] === 2 && $res['rtl']['right'] === 0, 'RTL: ArrowLeft moves to the next tab, ArrowRight to the previous', json_encode($res['rtl'] ?? null));
+fe_check(is_array($res) && $res['ltr']['left'] === 0 && $res['ltr']['right'] === 2, 'LTR: ArrowRight moves to the next tab, ArrowLeft to the previous', json_encode($res['ltr'] ?? null));
+fe_check(is_array($res) && $res['rtl']['end'] === 2 && $res['rtl']['home'] === 0 && $res['rtl']['wrap'] === 2, 'Home/End jump to first/last; arrows wrap around', json_encode($res['rtl'] ?? null));
+fe_check(is_array($res) && $res['rtl']['act'] !== '' && $res['rtl']['ti2'] === '-1,-1,0' && $res['rtl']['pd'] === false, 'arrow keys activate the focused tab and move tabindex=0 with it; Tab is left alone', json_encode($res['rtl'] ?? null));
+$sp = fe_src('assets/js/single-product.js');
+fe_check((bool) preg_match('/window\.esTabKeyNav\(tabBtns/', $sp) && str_contains($sp, 'syncTabs()'), 'single-product.js wires the PDP tabs (.es-pdp-tab-btn) and re-syncs tabindex after a click');
+fe_check((bool) preg_match('/esTabKeyNav\(prodTabs/', $main) && str_contains(fe_js_fn($main, 'activateProdTab'), 'prodTabSync'), 'main.js wires the products mega-menu tabs and re-syncs tabindex after hover/click activation');
+$walker = fe_src('inc/Navigation/MegaMenuWalker.php') . fe_src('template-parts/header/site-header.php');
+fe_check(!preg_match('/<button[^>]*role="tab"[^>]*data-mega-(proj-)?tab=|<button[^>]*data-mega-(proj-)?tab=[^>]*role="tab"/', $walker) && !preg_match('/projTabs\[[^\]]+\]\.setAttribute\("role", "tab"\)|\[data-mega-tab\][\s\S]{0,80}setAttribute\("role", "tab"\)/', $main), 'data-mega-tab / data-mega-proj-tab are plain buttons (no role=tab), so no arrow-key pattern is owed');
+fe_check(fe_min_has('assets/js/main.min.js', 'esTabKeyNav') && fe_min_has('assets/js/single-product.min.js', 'esTabKeyNav'), 'minified bundles rebuilt');
+
 //@@NEXT@@
 
 echo "\nResult: {$passed} passed, {$failed} failed\n";

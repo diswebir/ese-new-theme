@@ -19,6 +19,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const panels  = document.querySelectorAll('.es-tab-panel');
 
     if (tabBtns.length && panels.length) {
+        let syncTabs = null;
         tabBtns.forEach(btn => {
             btn.addEventListener('click', function() {
                 const target = this.dataset.tabTarget;
@@ -54,8 +55,11 @@ document.addEventListener('DOMContentLoaded', function() {
                     activePanel.classList.remove('hidden');
                     activePanel.classList.add('block');
                 }
+                if (syncTabs) syncTabs();
             });
         });
+        // FE-12b: roving tabindex + Left/Right/Home/End (RTL-aware) from main.js.
+        if (window.esTabKeyNav) syncTabs = window.esTabKeyNav(tabBtns, b => b.click());
     }
 
     // =========================================================================
