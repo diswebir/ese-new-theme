@@ -257,6 +257,24 @@ $metaQ = $GLOBALS['__lm']['n_get_posts'] + $GLOBALS['__lm']['n_get_terms'] + cou
 lmv_check($metaQ <= 4, 'A2-5 applying 40 cells runs O(1) meta queries for the duplicate check', $metaQ . ' queries');
 lmv_check(is_array($res6) && ($res6['applied'] ?? 0) === 39 && ($res6['rejected'] ?? 0) === 1, 'A2-5 apply re-reads the owners: a URL taken since the preview is still refused', json_encode($res6));
 
+// ---- A2-7 (audit round 2): an export cut at the row cap says so in the file ----
+$GLOBALS['wpdb'] = new LmCsvKeysetDb();
+add_filter('erfansanat_lang_map_export_max', static fn() => 5);
+$_GET = ['_wpnonce' => wp_create_nonce('es_lang_map'), 'type' => 'all', 'status' => 'all', 'q' => ''];
+$probe7 = new LmCsvProbe();
+$probe7->handleExport();
+$lines7 = array_values(array_filter(explode("\n", trim(substr($probe7->sent, 3)))));
+$last7  = (string) end($lines7);
+lmv_check(count($lines7) === 1 + 5 + 1, 'A2-7 with a cap of 5 the file has the header, 5 rows and one marker row', (string) count($lines7));
+lmv_check(str_starts_with($last7, '#truncated') && preg_match('/5/', $last7) === 1, 'A2-7 the last row says the export was cut after 5 rows', $last7);
+$prev7 = (new CsvTransfer())->preview($probe7->sent, 7);
+$marker = array_filter((array) ($prev7['rows'] ?? []), static fn($r) => str_contains((string) ($r['fa'] ?? '') . (string) ($r['key'] ?? ''), 'truncated'));
+lmv_check(is_array($prev7) && $marker === [], 'A2-7 re-importing that file ignores the marker row', json_encode($marker, JSON_UNESCAPED_UNICODE));
+remove_all_filters('erfansanat_lang_map_export_max');
+$probe8 = new LmCsvProbe();
+$probe8->handleExport();
+lmv_check(!str_contains($probe8->sent, '#truncated'), 'A2-7 a complete export has no marker');
+
 $src = (string) file_get_contents(dirname(__DIR__) . '/inc/LanguageMap/CsvTransfer.php');
 lmv_check(str_contains($src, "'admin_post_es_lm_export'"), 'export is an admin-post download');
 
