@@ -118,5 +118,50 @@ lmg_check(str_contains($src, 'SitemapSuggester') && str_contains($src, "'sug'"),
 $code = (string) file_get_contents(dirname(__DIR__) . '/inc/LanguageMap/SitemapSuggester.php');
 lmg_check(str_contains($code, 'LIBXML_NONET'), 'XML is parsed with LIBXML_NONET (no network entities)');
 
+// ---- A-2 (audit round 1): a total time budget per request, failure cached before fetching ----
+class LmgClockSuggester extends SitemapSuggester {
+    protected function now(): float { return (float) $GLOBALS['lmg_clock']; }
+}
+$GLOBALS['lmg_clock'] = 1000.0;
+$children = [];
+for ($i = 1; $i <= 30; $i++) {
+    $children[] = $H . "en/slow{$i}-sitemap.xml";
+}
+$GLOBALS['__lm']['http'] = [$H . 'en/sitemap_index.xml' => ['code' => 200, 'body' => $idx($children)]];
+foreach ($children as $c) {
+    $GLOBALS['__lm']['http'][$c] = ['code' => 200, 'body' => $set([])];
+}
+$GLOBALS['__lm']['http_log'] = [];
+$GLOBALS['lmg_cached_first'] = null;
+$GLOBALS['__lm']['on_http'] = static function (string $url, array $args) {
+    if ($GLOBALS['lmg_cached_first'] === null) {
+        $GLOBALS['lmg_cached_first'] = preg_grep('/^es_lm_sitemap_en_/', array_keys($GLOBALS['__es_transients'] ?? [])) !== [];
+    }
+    $GLOBALS['lmg_timeouts'][] = (int) ($args['timeout'] ?? 0);
+    $GLOBALS['lmg_clock'] += 8.0; // every request takes the full 8 s timeout
+};
+$GLOBALS['__es_transients'] = [];
+(new LmgClockSuggester())->fetchUrls('en', true);
+$calls = count($GLOBALS['__lm']['http_log']);
+lmg_check($calls <= 4, 'A-2 a slow sitemap stops after the 20 s budget (≤ 4 requests, not 31)', (string) $calls);
+lmg_check(max($GLOBALS['lmg_timeouts']) <= 8 && end($GLOBALS['lmg_timeouts']) <= 4, 'A-2 the last request gets only the time left in the budget', json_encode($GLOBALS['lmg_timeouts']));
+lmg_check($GLOBALS['lmg_cached_first'] === true, 'A-2 a short negative cache is written before the first request, so a killed run is not repeated on every reload');
+lmg_check(preg_grep('/^es_lm_sitemap_en_/', array_keys($GLOBALS['__es_transients'])) !== [], 'A-2 the run that hit the budget leaves a cache entry');
+
+// ---- A-6 (audit round 1): no blind redirects; only an on-base Location is followed, once ----
+$GLOBALS['__lm']['on_http'] = null;
+$GLOBALS['__es_transients'] = [];
+$GLOBALS['__lm']['http'] = [
+    $H . 'en/sitemap_index.xml' => ['code' => 301, 'location' => 'https://evil.example/en/sitemap_index.xml'],
+    $H . 'en/wp-sitemap.xml' => ['code' => 302, 'location' => $H . 'en/moved-sitemap.xml'],
+    $H . 'en/moved-sitemap.xml' => ['code' => 200, 'body' => $set([$H . 'en/product/moved/'])],
+];
+$GLOBALS['__lm']['http_log'] = [];
+$urls = (new SitemapSuggester())->fetchUrls('en', true);
+$hosts = array_map(static fn($l) => (string) parse_url($l[1], PHP_URL_HOST), $GLOBALS['__lm']['http_log']);
+lmg_check(!in_array('evil.example', $hosts, true), 'A-6 a redirect to another host is never requested', json_encode($hosts));
+lmg_check(array_unique(array_map(static fn($l) => (int) ($l[2]['redirection'] ?? -1), $GLOBALS['__lm']['http_log'])) === [0], 'A-6 every sitemap request uses redirection 0');
+lmg_check(in_array($H . 'en/product/moved/', $urls['other'] ?? [], true), 'A-6 a redirect that stays on the language base is followed once', json_encode($urls));
+
 echo "\nResult: {$passed} passed, {$failed} failed\n";
 exit($failed > 0 ? 1 : 0);

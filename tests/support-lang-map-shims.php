@@ -192,6 +192,9 @@ function time_now_lm(): int { return (int) $GLOBALS['__lm']['now']; }
 
 function lm_http(string $url, array $args, string $method) {
     $GLOBALS['__lm']['http_log'][] = [$method, $url, $args];
+    if (isset($GLOBALS['__lm']['on_http']) && is_callable($GLOBALS['__lm']['on_http'])) {
+        ($GLOBALS['__lm']['on_http'])($url, $args, $method);
+    }
     $r = $GLOBALS['__lm']['http'][$url] ?? ['code' => 404];
     if ($r === 'error') {
         return new WP_Error('http_request_failed', 'timeout');
