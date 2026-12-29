@@ -2,6 +2,27 @@
 
 تمامی تغییرات مهم و نسخه‌های منتشرشده قالب اختصاصی `ese-new-theme` در این فایل مستند می‌شوند.
 
+## [Unreleased] (بررسی کامل قالب ۲۰۲۶-۱۲-۲۹ و دور ایشوها، برنچ hark-edite-version)
+
+> **نکته انتشار:** هر ریلیز باید `erfansanat-theme-{version}.zip` و `erfansanat-theme-{version}.zip.sha256` داشته باشد (CI فعلی هر دو را می‌سازد). ریلیز بدون چک‌سام دیگر نصب نمی‌شود.
+
+### بررسی کامل (PR #23)
+- **امنیت:** SEC-1 آپدیت قالب فقط با فایل `.sha256` و فقط asset دقیق ریلیز؛ SEC-2 رزومه‌ها با نام تصادفی ذخیره می‌شوند.
+- **سئو و اسکیما (SEO-R1 تا SEO-R15):** شمارش محصولات زیردسته برای noindex دسته‌های والد؛ حذف JobPosting از صفحه لیست؛ Product بدون offer/review چاپ نمی‌شود؛ پسوند «صفحه N» در عنوان و توضیحات؛ فقط noindex برای پارامترهای فیلتر (بدون Disallow)؛ انتقال noindex/canonical از Rank Math/Yoast و فیلد متاباکس؛ اسکیمای نظرات فقط با تب نظرات؛ FAQ با decodeMeta؛ دسته اصلی در Product.category؛ گره WebPage/ItemPage؛ بدون SKU و priceValidUntil ساختگی؛ hreflang فارسی برابر canonical؛ نویسنده واقعی مقاله.
+- **ووکامرس (WOO-R1 تا WOO-R16):** رفرش nonce مهمان روی صفحات کش LiteSpeed و retry روی ۴۰۳؛ حالت مخفی‌کردن قیمت قابل خرید نیست؛ چک رمز محصول؛ سه override به WC 11.4.0؛ defer امن jQuery؛ پاک شدن transient حداکثر قیمت؛ کوئری‌های محدود؛ rate limiter کم‌نوشت؛ حذف توابع مرده؛ استاب‌های PHPStan.
+- **فرانت، دسترس‌پذیری، ترجمه، سرعت (FE-1 تا FE-20):** focus trap در لایت‌باکس‌ها و مودال‌ها؛ کنتراست؛ ستاره‌ها role=img؛ ارقام فارسی یکدست؛ حذف نشان‌های ثابت IP67/ISO؛ reduced-motion؛ کشوی موبایل dialog؛ width/height تصاویر؛ رشته‌های قالب و JS قابل ترجمه و `scripts/make-pot.php`؛ FE-19 جداسازی لایت‌باکس مجوز، تایم‌لاین و صحنه hero از main.js؛ FE-20 CSS منطقی RTL.
+
+### دور ایشوها (hark-edite-version)
+- **#14** (تصمیم رضا): شاخه مرده سبد «فقط استعلامی» و توابع `isInquiryOnlyCart`/`checkoutCtaLabel` حذف شد؛ تست‌های SEO-8 و W1-5 با این تصمیم هم‌سو شدند.
+- **#24** جداسازی مودال ورود (`auth-modal.js`، فقط جایی که مودال رندر می‌شود) و CSS اسلایدر قیمت (`shop-price-range.css`، فقط فروشگاه و آرشیوها)؛ ویجت گزارش سایت منتظر تصمیم.
+- **#25** کنتراست placeholderها و دکمه غیرفعال به حداقل ۴.۵:۱.
+- **#26** حدود ۱۷۰۰ رشته فارسی در متغیرها و آرایه‌های PHP قابل ترجمه شد؛ اسکنر `tests/I18nPersianLiteralsTest.php`.
+- **#27** رفع ۱۷ هشدار واقعی PHPStan و کوچک شدن baseline؛ تست `PhpstanBaselineHygieneTest`.
+- **#28** نام فارسی فایل رزومه در هدر دانلود (`filename*=UTF-8''`).
+- **#29** حذف فیلد `hrefmeta_fa`، بدون کد ساختگی `ESE-{ID}` روی صفحه محصول، FAQ قدیمی با decodeMeta، سخت‌گیری ThemeUpdater.
+- **#30** کیبورد (Arrow/Home/End) و `aria-controls` برای همه گروه‌های تب.
+- **#35** فیلتر `erfansanat_jquery_defer_exclude` برای استثنا کردن اسکریپت‌ها از defer شدن jQuery.
+
 ## [Unreleased] (رفع ۸ مشکل سئوی قالب از ممیزی ۲۰۲۶-۱۲-۲۸، با تست هدف‌دار)
 
 - **SEO-1 عنوان سئوی دستی (`inc/SEO/SeoOverrides.php`):** عنوان از فیلد جدید قالب، یا `rank_math_title` / `_yoast_wpseo_title` سایت قبلی خوانده می‌شود (متغیرهای `%title%`، `%sep%`، `%sitename%` جایگزین می‌شوند) و جعبه «سئو: عنوان و توضیحات متا» برای نوشته، برگه، محصول و پروژه اضافه شد.
