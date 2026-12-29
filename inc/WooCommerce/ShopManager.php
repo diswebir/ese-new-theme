@@ -158,36 +158,6 @@ class ShopManager {
     }
 
     /**
-     * Whether every item in the cart is inquiry-only (no public price), so the cart is a
-     * request for a quote rather than a purchase.
-     *
-     * @param iterable<array<string, mixed>>|null $cartItems Cart items; defaults to the live WC cart.
-     */
-    public static function isInquiryOnlyCart(?iterable $cartItems = null): bool {
-        if ($cartItems === null) {
-            $cart      = function_exists('WC') && WC() && isset(WC()->cart) ? WC()->cart : null;
-            $cartItems = ($cart && method_exists($cart, 'get_cart')) ? $cart->get_cart() : [];
-        }
-        $hasItems = false;
-        foreach ($cartItems as $item) {
-            $hasItems  = true;
-            $productId = (int) ($item['product_id'] ?? 0);
-            $product   = (isset($item['data']) && is_object($item['data'])) ? $item['data'] : null;
-            if (self::shouldExposeProductPrice($productId, $product)) {
-                return false;
-            }
-        }
-        return $hasItems;
-    }
-
-    /**
-     * Wording for the cart's main button: inquiry carts submit a request, priced carts pay.
-     */
-    public static function checkoutCtaLabel(bool $inquiryOnly): string {
-        return $inquiryOnly ? __('ثبت درخواست استعلام', 'erfansanat') : __('تکمیل خرید و پرداخت', 'erfansanat');
-    }
-
-    /**
      * Format a compact plain-text price (e.g. "۱,۵۰۰,۰۰۰ تومان" or "از ۱,۲۰۰,۰۰۰ تومان")
      * for live search items and hero sliders, while strictly hiding restricted prices.
      *
