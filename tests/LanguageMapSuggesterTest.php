@@ -163,5 +163,52 @@ lmg_check(!in_array('evil.example', $hosts, true), 'A-6 a redirect to another ho
 lmg_check(array_unique(array_map(static fn($l) => (int) ($l[2]['redirection'] ?? -1), $GLOBALS['__lm']['http_log'])) === [0], 'A-6 every sitemap request uses redirection 0');
 lmg_check(in_array($H . 'en/product/moved/', $urls['other'] ?? [], true), 'A-6 a redirect that stays on the language base is followed once', json_encode($urls));
 
+// ---- A2-1 (audit round 2): a run cut short by the budget is cached briefly, and one language never eats the other's budget ----
+$GLOBALS['lmg_clock'] = 5000.0;
+$GLOBALS['__lm']['http'] = [
+    $H . 'en/sitemap_index.xml' => ['code' => 200, 'body' => $idx([$H . 'en/page-sitemap.xml', $H . 'en/post-sitemap.xml', $H . 'en/product-sitemap.xml'])],
+    $H . 'en/page-sitemap.xml' => ['code' => 200, 'body' => $set([$H . 'en/about/'])],
+    $H . 'en/post-sitemap.xml' => ['code' => 200, 'body' => $set([$H . 'en/blog-a/'])],
+    $H . 'en/product-sitemap.xml' => ['code' => 200, 'body' => $set([$H . 'en/product/negin/'])],
+    $H . 'ar/sitemap_index.xml' => ['code' => 200, 'body' => $idx([$H . 'ar/product-sitemap.xml'])],
+    $H . 'ar/product-sitemap.xml' => ['code' => 200, 'body' => $set([$H . 'ar/product/negin/'])],
+];
+$GLOBALS['lmg_slow'] = 'post-sitemap';
+$GLOBALS['__lm']['on_http'] = static function (string $url) {
+    $GLOBALS['lmg_clock'] += str_contains($url, (string) $GLOBALS['lmg_slow']) ? 19.0 : 0.5;
+};
+$GLOBALS['__es_transients'] = [];
+$GLOBALS['__es_transient_ttl'] = [];
+$GLOBALS['__lm']['http_log'] = [];
+$s21 = new LmgClockSuggester();
+$en = $s21->fetchUrls('en', true);
+$ar = $s21->fetchUrls('ar', true);
+$lmgKey = static fn(string $l): string => (string) (array_values(preg_grep('/^es_lm_sitemap_' . $l . '_/', array_keys($GLOBALS['__es_transients'])) ?: [''])[0]);
+$enKey = $lmgKey('en');
+$arKey = $lmgKey('ar');
+lmg_check(!isset($en['product']), 'A2-1 setup: the slow child sitemap ate the English budget before the product sitemap', json_encode($en));
+$ttl = (int) ($GLOBALS['__es_transient_ttl'][$enKey] ?? -1);
+lmg_check($ttl > 0 && $ttl <= SitemapSuggester::PENDING_TTL, 'A2-1 a partial result (budget hit) is cached for minutes, not a day', (string) $ttl);
+$arCalls = count(array_filter($GLOBALS['__lm']['http_log'], static fn($l) => str_contains($l[1], '/ar/')));
+lmg_check($arCalls >= 1 && in_array($H . 'ar/product/negin/', $ar['product'] ?? [], true), 'A2-1 English using its whole budget does not leave Arabic with zero requests', $arCalls . ' ' . json_encode($ar));
+lmg_check((int) ($GLOBALS['__es_transient_ttl'][$arKey] ?? 0) !== HOUR_IN_SECONDS || ($ar !== []), 'A2-1 Arabic is not cached as a one-hour failure without being tried');
+// the partial entry expires; the next run fetches the child it missed
+unset($GLOBALS['__es_transients'][$enKey]);
+$GLOBALS['lmg_slow'] = 'nothing-is-slow';
+$GLOBALS['__lm']['http_log'] = [];
+$en2 = (new LmgClockSuggester())->fetchUrls('en');
+lmg_check(in_array($H . 'en/product/negin/', $en2['product'] ?? [], true), 'A2-1 a later run fetches the child sitemap the cut-short run missed', json_encode($en2));
+lmg_check((int) ($GLOBALS['__es_transient_ttl'][$enKey] ?? 0) === DAY_IN_SECONDS, 'A2-1 a complete result is cached for a day');
+// budget gone before the first request: no one-hour failure entry
+$GLOBALS['__es_transients'] = [];
+$GLOBALS['__es_transient_ttl'] = [];
+$GLOBALS['lmg_slow'] = 'sitemap_index';
+$GLOBALS['__lm']['http'][$H . 'en/sitemap_index.xml'] = ['code' => 200, 'body' => $idx([$H . 'en/page-sitemap.xml'])];
+$s22 = new LmgClockSuggester();
+$s22->fetchUrls('en', true);
+$ttlE = $GLOBALS['__es_transient_ttl'];
+lmg_check(!in_array(HOUR_IN_SECONDS, $ttlE, true), 'A2-1 a run that hit the budget is never cached as a one-hour failure', json_encode($ttlE));
+$GLOBALS['__lm']['on_http'] = null;
+
 echo "\nResult: {$passed} passed, {$failed} failed\n";
 exit($failed > 0 ? 1 : 0);

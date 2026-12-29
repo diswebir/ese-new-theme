@@ -479,6 +479,7 @@ if (!function_exists('get_transient')) {
 if (!function_exists('set_transient')) {
     function set_transient(string $key, $value, int $expiration = 0): bool {
         $GLOBALS['__es_transients'][$key] = $value;
+        $GLOBALS['__es_transient_ttl'][$key] = $expiration; // lets tests assert cache lifetimes
         return true;
     }
 }
