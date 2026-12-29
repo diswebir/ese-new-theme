@@ -860,45 +860,6 @@ if (!function_exists('es_is_wc_active')) {
     }
 }
 
-if (!function_exists('es_wc_cart_count')) {
-    /**
-     * Safely get current WooCommerce cart items count.
-     */
-    function es_wc_cart_count(): int {
-        return (function_exists('WC') && WC()->cart) ? (int) WC()->cart->get_cart_contents_count() : 0;
-    }
-}
-
-if (!function_exists('es_wc_cart_subtotal')) {
-    /**
-     * Safely get formatted WooCommerce cart subtotal.
-     */
-    function es_wc_cart_subtotal(): string {
-        if (function_exists('WC') && WC()->cart) {
-            return (string) WC()->cart->get_cart_subtotal();
-        }
-        return '۰ تومان';
-    }
-}
-
-if (!function_exists('es_wc_cart_url')) {
-    /**
-     * Safely get WooCommerce cart URL.
-     */
-    function es_wc_cart_url(): string {
-        return function_exists('wc_get_cart_url') ? wc_get_cart_url() : (function_exists('home_url') ? home_url('/cart/') : '/cart/');
-    }
-}
-
-if (!function_exists('es_wc_checkout_url')) {
-    /**
-     * Safely get WooCommerce checkout URL.
-     */
-    function es_wc_checkout_url(): string {
-        return function_exists('wc_get_checkout_url') ? wc_get_checkout_url() : (function_exists('home_url') ? home_url('/checkout/') : '/checkout/');
-    }
-}
-
 if (!function_exists('es_wc_account_url')) {
     /**
      * Safely get WooCommerce My Account URL or specific endpoint URL.
@@ -931,68 +892,6 @@ if (!function_exists('es_wc_page_url')) {
             return $fallback;
         }
         return function_exists('home_url') ? home_url('/' . ltrim($page, '/') . '/') : '/' . ltrim($page, '/');
-    }
-}
-
-if (!function_exists('es_wc_product')) {
-    /**
-     * Safely get a WooCommerce product instance.
-     */
-    function es_wc_product(int|WP_Post|null $product = null): mixed {
-        if (function_exists('wc_get_product')) {
-            return wc_get_product($product);
-        }
-        return null;
-    }
-}
-
-if (!function_exists('es_wc_endpoint_url')) {
-    /**
-     * Safely get endpoint URL for WooCommerce endpoints.
-     */
-    function es_wc_endpoint_url(string $endpoint, string $value = '', string $permalink = ''): string {
-        if (function_exists('wc_get_endpoint_url')) {
-            return wc_get_endpoint_url($endpoint, $value, $permalink);
-        }
-        if ($permalink === '') {
-            $permalink = function_exists('home_url') ? home_url('/my-account/') : '/my-account/';
-        }
-        return rtrim($permalink, '/') . '/' . trim($endpoint, '/') . ($value !== '' ? '/' . trim($value, '/') : '');
-    }
-}
-
-if (!function_exists('es_wc_format_price')) {
-    /**
-     * Safely format price using WooCommerce or fallback.
-     */
-    function es_wc_format_price(float|int|string $price, array $args = []): string {
-        if (function_exists('wc_price') && is_numeric($price)) {
-            return wc_price((float) $price, $args);
-        }
-        $val = is_numeric($price) ? number_format((float) $price) : (string) $price;
-        return (function_exists('es_to_persian_digits') ? es_to_persian_digits($val) : $val) . ' تومان';
-    }
-}
-
-if (!function_exists('es_wc_order_status_name')) {
-    /**
-     * Safely get localized order status name.
-     */
-    function es_wc_order_status_name(string $status): string {
-        if (function_exists('wc_get_order_status_name')) {
-            return wc_get_order_status_name($status);
-        }
-        $map = [
-            'completed'  => 'تکمیل شده',
-            'processing' => 'در حال انجام',
-            'on-hold'    => 'در انتظار بررسی',
-            'pending'    => 'در انتظار پرداخت',
-            'cancelled'  => 'لغو شده',
-            'refunded'   => 'مسترد شده',
-            'failed'     => 'ناموفق',
-        ];
-        $clean = str_replace('wc-', '', $status);
-        return $map[$clean] ?? $status;
     }
 }
 
