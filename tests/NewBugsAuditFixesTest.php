@@ -280,7 +280,7 @@ $heroPhp = $read('template-parts/home/section-hero.php');
 $check(
     str_contains($heroPhp, 'data-home1-icon-unmuted')
     && str_contains($heroPhp, 'data-home1-icon-muted')
-    && str_contains($mainJs, 'syncH1MuteUI'),
+    && str_contains($read('assets/js/home-hero.js'), 'syncH1MuteUI'), // FE-19c: hero JS split out of main.js
     'NB-29',
     'Hero video mute control toggles aria-pressed and icon state cleanly'
 );

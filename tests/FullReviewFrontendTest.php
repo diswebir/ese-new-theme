@@ -298,7 +298,7 @@ fe_check(str_starts_with($potCheck, '0 string(s) missing'), 'scripts/make-pot.ph
 
 // -----------------------------------------------------------------------------
 fe_goal('FE-18', 'Persian UI strings in front-end JS go through esT(), backed by window.erfanSanatI18n (wp_localize_script on the main bundle, translated entries only) with the Persian literal as fallback; every esT() string is a gettext msgid in ScriptStrings.');
-$jsFiles = ['main', 'single-product', 'faq-page', 'live-filters', 'archive-ui', 'account-auth', 'single-project', 'home-timeline'];
+$jsFiles = ['main', 'single-product', 'faq-page', 'live-filters', 'archive-ui', 'account-auth', 'single-project', 'home-timeline', 'home-hero'];
 $esTStrings = [];
 foreach ($jsFiles as $jf) {
     $js = fe_src("assets/js/{$jf}.js");
@@ -432,6 +432,14 @@ fe_check_split_js('FE-19b', 'home-timeline', ['data-history-scroll-track', 'acti
     ['the front page' => [['is_front_page' => true], '']],
     ['a plain page' => [[], ''], 'the licenses page' => [[], 'page-templates/page-licenses.php']]);
 fe_check(str_contains(fe_src('assets/js/main.js'), '/* Home 2: Portfolio Category Filter Tabs') && str_contains(fe_src('assets/js/main.js'), 'function initHomeHeroVariants()'), 'FE-19b: the rest of initHomeHeroVariants (portfolio, Home 3) stays in main.js');
+
+// -----------------------------------------------------------------------------
+fe_goal('FE-19c', 'The home hero (Home 1 scene switcher + inline video, glass notch, LED matrix; template-parts/home/section-hero.php, a front-page section only) loads only on the front page. Shared pieces stay in main.js: carved-corner cards (also on other sections) and the unified S-curve tabs (window.esSyncUnifiedTabs, used by live-filters.js on archives).');
+fe_check_split_js('FE-19c', 'home-hero', ['data-home1-scene-btn', 'warmHeroVideo', 'initHeroGlassNotchClip', 'initHeroEseLedMatrix', 'syncH1VideoUI', 'exitH1FullVideo'],
+    ['the front page' => [['is_front_page' => true], '']],
+    ['a plain page' => [[], ''], 'the licenses page' => [[], 'page-templates/page-licenses.php']]);
+$main = fe_src('assets/js/main.js');
+fe_check(str_contains($main, 'function initCarvedCornerCards()') && str_contains($main, 'window.esSyncUnifiedTabs = bindTabs') && str_contains($main, '/* Home 2: Portfolio Category Filter Tabs'), 'FE-19c: carved cards, unified tabs and the portfolio block stay in main.js');
 
 //@@NEXT@@
 

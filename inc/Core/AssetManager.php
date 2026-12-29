@@ -297,6 +297,21 @@ class AssetManager {
                 );
             }
 
+            // FE-19c: home hero scene switcher / inline video / LED matrix (template-parts/home/section-hero.php) is a front-page section only.
+            $heroJsAsset = $this->resolveAsset('assets/js/home-hero.js');
+            if ($heroJsAsset['exists']) {
+                wp_enqueue_script(
+                    'erfansanat-home-hero',
+                    $heroJsAsset['uri'],
+                    ['erfansanat-main'],
+                    $heroJsAsset['ver'],
+                    [
+                        'strategy'  => 'defer',
+                        'in_footer' => true,
+                    ]
+                );
+            }
+
             // FE-19b: history timeline (template-parts/home/section-timeline.php) is a front-page section only.
             $timelineJsAsset = $this->resolveAsset('assets/js/home-timeline.js');
             if ($timelineJsAsset['exists']) {

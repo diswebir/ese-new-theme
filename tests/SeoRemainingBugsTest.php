@@ -77,7 +77,7 @@ sr_assert(
 sr_assert(
     preg_match('/<a\b[\s\S]{0,400}data-home1-scene-btn/', $secHero) === 1
     && str_contains($secHero, "if (\$resolvedHeroVideo !== '' || \$hasSceneVideo)")
-    && str_contains($mainJs, 'data-home1-scene-btn') && str_contains($mainJs, 'e.preventDefault()'),
+    && str_contains($heroJs = (string) file_get_contents($themeDir . '/assets/js/home-hero.js'), 'data-home1-scene-btn') && str_contains($heroJs, 'e.preventDefault()'), // FE-19c: hero JS split out of main.js
     '#26/#47 Hero video is conditional and scene tabs are real crawlable <a> links with preventDefault'
 );
 

@@ -175,7 +175,7 @@ assertHeroVariant(
 
 // 6. CSS & JS hooks exist (including 9-mode LED canvas engine and liquid pill backdrop)
 $css    = es_test_storefront_css();
-$mainJs = (string) file_get_contents(dirname(__DIR__) . '/assets/js/main.js');
+$mainJs = (string) file_get_contents(dirname(__DIR__) . '/assets/js/home-hero.js'); // FE-19c: hero JS split out of main.js
 $assetsOk = str_contains($css, '.ese-hero-style--liquid .ese-hero-glass-notch__bg')
     && str_contains($css, '.ese-hero-liquid-svg__comet')
     && str_contains($css, '.ese-hero-play--liquid')
