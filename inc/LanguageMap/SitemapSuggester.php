@@ -4,7 +4,8 @@
  *
  * - Sitemaps: {base}sitemap_index.xml (Rank Math / Yoast), then {base}wp-sitemap.xml
  *   (core), then {base}sitemap.xml. Child sitemaps only on the language base; at most
- *   30 files and 10,000 URLs; 8 s timeout, 5 MB cap; cached a day (an hour on failure).
+ *   30 files and 10,000 URLs; 8 s timeout per file and 20 s in total per request, no
+ *   off-base redirects, 5 MB cap; cached a day (an hour on failure, 5 min while fetching).
  * - Matching: same content type only (type read from the child sitemap's name), score =
  *   best of token Jaccard and normalized edit distance on the last path segment, keys =
  *   slug, english_titl (projects) and a simple Persian transliteration.
@@ -26,6 +27,12 @@ class SitemapSuggester {
     public const MAX_ROWS     = 50;
     public const TIMEOUT      = 8;
     public const MAX_BYTES    = 5242880;
+    /** Seconds all sitemap requests of one PHP request may take together (A-2). */
+    public const BUDGET       = 20;
+    /** Negative cache written before fetching, so a run killed by the PHP limit is not repeated on every reload. */
+    public const PENDING_TTL  = 300;
+
+    private ?float $deadline = null;
 
     /**
      * Counterpart URLs of a language grouped by row type key.
@@ -46,8 +53,10 @@ class SitemapSuggester {
         }
         $out   = [];
         $count = 0;
+        $this->deadline ??= $this->now() + self::BUDGET;
+        set_transient($cacheKey, [], self::PENDING_TTL);
         foreach (['sitemap_index.xml', 'wp-sitemap.xml', 'sitemap.xml'] as $file) {
-            $xml = $this->load($base . $file);
+            $xml = $this->load($base . $file, $lang);
             if ($xml === null) {
                 continue;
             }
@@ -62,7 +71,7 @@ class SitemapSuggester {
                         continue;
                     }
                     $files++;
-                    $child = $this->load($loc);
+                    $child = $this->load($loc, $lang);
                     if ($child === null || $child->getName() !== 'urlset') {
                         continue;
                     }
@@ -235,14 +244,41 @@ class SitemapSuggester {
         }
     }
 
-    private function load(string $url): ?\SimpleXMLElement {
+    protected function now(): float {
+        return microtime(true);
+    }
+
+    /**
+     * GET a sitemap within the remaining budget. Redirects are not followed by the HTTP
+     * API (wp_safe_remote_get only blocks private hosts, not other public ones); one
+     * Location that stays on the language base is followed by hand (A-6).
+     */
+    private function load(string $url, string $lang, int $hops = 0): ?\SimpleXMLElement {
+        $left = ($this->deadline ?? ($this->now() + self::BUDGET)) - $this->now();
+        if ($left < 1) {
+            return null;
+        }
         $res = wp_safe_remote_get($url, [
-            'timeout'             => self::TIMEOUT,
-            'redirection'         => 2,
+            'timeout'             => max(1, min(self::TIMEOUT, (int) $left)),
+            'redirection'         => 0,
             'limit_response_size' => self::MAX_BYTES,
             'user-agent'          => 'ErfanSanat-LangMap/1.0; ' . home_url('/'),
         ]);
-        if (is_wp_error($res) || (int) wp_remote_retrieve_response_code($res) !== 200) {
+        if (is_wp_error($res)) {
+            return null;
+        }
+        $code = (int) wp_remote_retrieve_response_code($res);
+        if (in_array($code, [301, 302, 303, 307, 308], true) && $hops === 0) {
+            $loc = wp_remote_retrieve_header($res, 'location');
+            $loc = trim((string) (is_array($loc) ? end($loc) : $loc));
+            if ($loc !== '' && str_starts_with($loc, '/')) {
+                $p   = Settings::baseParts($lang);
+                $loc = $p['scheme'] . '://' . $p['host'] . ($p['port'] ? ':' . $p['port'] : '') . $loc;
+            }
+            $check = $loc !== '' ? UrlValidator::validate($lang, $loc, null, false) : ['ok' => false];
+            return $check['ok'] ? $this->load($check['url'], $lang, 1) : null;
+        }
+        if ($code !== 200) {
             return null;
         }
         $body = (string) wp_remote_retrieve_body($res);
