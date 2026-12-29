@@ -298,7 +298,7 @@ class MetaManager {
         // Hand-written description (theme field or legacy Rank Math/Yoast meta) wins.
         $custom = SeoOverrides::currentValue('description');
         if ($custom !== '') {
-            return self::truncateDescription($custom, 160);
+            return self::finishDescription($custom);
         }
 
         $desc = '';
@@ -471,7 +471,20 @@ class MetaManager {
             }
         }
 
-        return self::truncateDescription((string) $desc, 160);
+        return self::finishDescription((string) $desc);
+    }
+
+    /**
+     * Truncate to 160 chars; SEO-R12: paginated archives get " — صفحه N" so they
+     * do not all share the page-1 description.
+     */
+    private static function finishDescription(string $desc): string {
+        $paged = max(1, (int) get_query_var('paged'), (int) get_query_var('page'));
+        if ($paged > 1 && !is_singular()) {
+            $suffix = ' — ' . sprintf('صفحه %s', function_exists('es_fa_num') ? es_fa_num((string) $paged) : (string) $paged);
+            return self::truncateDescription($desc, 160 - mb_strlen($suffix, 'UTF-8')) . $suffix;
+        }
+        return self::truncateDescription($desc, 160);
     }
 
     /**

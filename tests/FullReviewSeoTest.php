@@ -350,6 +350,12 @@ $GLOBALS['wp_query']->query_vars['paged'] = 2;
 $d2 = $mm->getMetaDescription();
 rv_check($d1 !== $d2 && str_ends_with($d2, ' — صفحه ' . es_fa_num('2')), 'page 2 description suffix', $d2);
 rv_check(!str_contains($d1, 'صفحه ' . es_fa_num('2')), 'page 1 unchanged');
+rv_reset();
+$GLOBALS['__rv']['tax'] = 'product_cat'; $GLOBALS['__rv']['qid'] = 33;
+$GLOBALS['__es_term_meta'][33]['rank_math_description'] = 'توضیح دستی دسته';
+$GLOBALS['wp_query']->query_vars['paged'] = 4;
+$d4 = $mm->getMetaDescription();
+rv_check($d4 === 'توضیح دستی دسته — صفحه ' . es_fa_num('4'), 'hand-written description also gets the suffix', $d4);
 
 // -----------------------------------------------------------------------------
 rv_goal('SEO-R13', 'Contact links resolve through es_get_page_url("contact").');
