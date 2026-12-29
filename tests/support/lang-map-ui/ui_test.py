@@ -113,6 +113,52 @@ def t_b19(b):
     c.close()
 
 
+# ------------------------------------------------------------------ B-4
+@case('B-4')
+def t_b4(b):
+    for w, tag in ((1440, 'd'), (420, 'm')):
+        c, p = fresh(b, w)
+        key5 = p.get_attribute(ROW5, 'data-key')
+        p.click(ROW5 + ' td.c-ar [data-act=edit]')
+        p.keyboard.type('http://ese-new-theme.test/ar/certificates/')
+        p.keyboard.press('Enter')
+        p.wait_for_timeout(2000)
+        a = active(p)
+        check(a and a['key'] == key5 and a['l'] == 'ar' and a['act'] == 'edit', f'B-4 [{tag}] after Enter-save (and the reload + flash) focus is back on the same cell', a)
+        c.close()
+    c, p = fresh(b)
+    key3 = p.get_attribute('#rows tr:nth-child(3)', 'data-key')
+    p.focus('#rows tr:nth-child(3) [data-act=accept]')
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(2000)
+    a = active(p)
+    check(a and a['key'] == key3 and a['l'] == 'ar', 'B-4 after «پذیرش» focus is on the accepted cell', a)
+    key4 = p.get_attribute('#rows tr:nth-child(4)', 'data-key')
+    p.focus('#rows tr:nth-child(4) .t-link')
+    p.keyboard.press('Enter')
+    p.wait_for_selector('#drBody [data-final]', timeout=3000)
+    p.focus('#drBody [data-final]')
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(2000)
+    a = active(p)
+    check(a and a['key'] == key4 and 't-link' in (a['cls'] or ''), 'B-4 after «جایگزینی با آدرس نهایی» focus returns to the row title', a)
+    for btn in ('#bulkNone', '#bulkClear'):
+        p.check('#rows tr:nth-child(2) [data-act=sel]')
+        p.wait_for_timeout(100)
+        p.focus(btn)
+        p.keyboard.press('Enter')
+        p.wait_for_timeout(1500)
+        a = active(p)
+        check(a and a['id'] == 'chkAll', f'B-4 after {btn} hides the bulk bar focus moves to «select all»', a)
+    p.check('#rows tr:nth-child(2) [data-act=sel]')
+    p.wait_for_timeout(100)
+    p.keyboard.press('Escape')
+    p.wait_for_timeout(300)
+    a = active(p)
+    check(a and a['id'] == 'chkAll', 'B-4 Esc clears the selection and focus moves to «select all»', a)
+    c.close()
+
+
 def main():
     with sync_playwright() as pw:
         b = pw.chromium.launch()
