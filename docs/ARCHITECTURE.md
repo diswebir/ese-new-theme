@@ -41,6 +41,7 @@ tags: [architecture, cpt, taxonomy, meta-keys, options-schema]
 | `inc/Taxonomies/` | `ProjectTaxonomies` | ثبت تکسونومی‌های `project_type` و `city` و فیلترهای ستون ادمین |
 | `inc/SEO/` | `MetaManager`, `SchemaManager` | مدیریت تگ‌های متا، OpenGraph، Twitter Cards، Hreflang و JSON-LD `@graph` با گارد افزونه‌های سئو |
 | `inc/WooCommerce/` | `ShopManager` | مدیریت نمایش قیمت، حالت کاتالوگ، موجودی و تنظیمات سفارش ووکامرس |
+| `inc/LanguageMap/` | `Module`, `LanguageMap`, `UrlValidator`, `Settings`, `RowRepository`, `AdminPage`, `AjaxController`, `LinkChecker`, `SitemapSuggester`, `CsvTransfer`, `Switcher`, `Hreflang`, `Flags` | نقشه زبان‌ها (#33): اتصال هر صفحه فارسی به معادلش در وردپرس‌های جدای `/en` و `/ar`، صفحه «عرفان صنعت › نقشه زبان‌ها»، بررسی لینک، پیشنهاد از سایت‌مپ، CSV، سوییچر مدل ۲ هدر و hreflang (پلن: `docs/plans/language-map.md`) |
 
 ---
 
@@ -88,6 +89,7 @@ tags: [architecture, cpt, taxonomy, meta-keys, options-schema]
 
 ### ج) متادیتاهای عمومی (Hreflang و بازدید)
 - **چندزبانه:** `hrefmeta_fa`، `hrefmeta_en`، `hrefmeta_ar`، `same_key_hrefl`
+- **نقشه زبان‌ها (#33):** `hrefmeta_en` / `hrefmeta_ar` روی همه پست‌تایپ‌های عمومی و term meta دسته/برند/نوع پروژه/شهر؛ وضعیت بررسی `_es_lang_status` + کد مسطح `_es_lang_code_en` / `_es_lang_code_ar`؛ تاریخچه `_es_lang_history` (۱۰ مورد)؛ پیشنهاد ردشده `_es_lang_dismissed`؛ گزینه‌ها: `es_lang_map_static` (صفحه اصلی، فروشگاه، بلاگ، آرشیو پروژه‌ها)، `es_lang_map_last_check`، `es_lang_map_ver`، `es_lang_map_cron_cursor`
 - **شمارنده بازدید:** `number2-viewc` (با Fallback خواندن از `number-viewc`)
 
 ---
