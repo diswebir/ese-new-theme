@@ -597,6 +597,7 @@ def t_b17(b):
       return {others: out, slot: [Math.round(r.x), Math.round(r.width)], cur: Math.round(cur.x), brand: Math.round(document.querySelector('[data-header-brand]').getBoundingClientRect().x)}; }"""
     name_w = "(l) => { const n = document.querySelector('[data-es-lsw=desktop] a[hreflang=' + l + '] .es-lsw__name'); const cs = getComputedStyle(n); return [Math.round(n.getBoundingClientRect().width), cs.opacity]; }"
     before = p.evaluate(xs)
+    shot(p, 'switcher-d.png', clip={'x': 0, 'y': 0, 'width': 1440, 'height': 140})
     check(len(before['others']) >= 3, 'B-17 the header row has other actions to compare against', before)
     for lang, label in (('en', 'English'), ('ar', 'العربية')):
         p.hover('[data-es-lsw=desktop] a[hreflang=%s]' % lang)
