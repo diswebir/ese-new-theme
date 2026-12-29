@@ -682,8 +682,15 @@ class SchemaManager {
             }
         }
 
+        // SEO-R7: reviews and the rating summary are only visible inside the reviews tab;
+        // never mark up what the page does not show.
+        $reviewsShown = !function_exists('es_is_on') || es_is_on('spd_reviews_tab_enabled', true);
+        $ratingsShown = $reviewsShown && (function_exists('wc_review_ratings_enabled')
+            ? wc_review_ratings_enabled()
+            : get_option('woocommerce_enable_review_rating', 'yes') !== 'no');
+
         // Collect genuine approved top-level reviews (capped & meta-primed to avoid N+1 commentmeta queries)
-        $approvedComments = $product->get_id() > 0 ? get_comments([
+        $approvedComments = $reviewsShown && $product->get_id() > 0 ? get_comments([
             'post_id' => $product->get_id(),
             'status'  => 'approve',
             'parent'  => 0,
@@ -768,7 +775,7 @@ class SchemaManager {
             ? $wcAvgRating
             : ($ratedCountRaw > 0 ? ($ratedSum / $ratedCountRaw) : 0.0);
 
-        if ($finalRatingCount > 0 && $finalAvgRating > 0) {
+        if ($ratingsShown && $finalRatingCount > 0 && $finalAvgRating > 0) {
             $schema['aggregateRating'] = [
                 '@type'       => 'AggregateRating',
                 'ratingValue' => number_format($finalAvgRating, 1, '.', ''),
