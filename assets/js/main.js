@@ -548,6 +548,7 @@
         tabs[t].classList.toggle("is-active", t === i);
         tabs[t].setAttribute("aria-selected", t === i ? "true" : "false");
       }
+      if (svcTabSync) svcTabSync();
 
       /* Crossfade preview image */
       var nextImg = useA ? imgB : imgA;
@@ -598,6 +599,8 @@
         });
       })(i);
     }
+    // #30: ARIA tabs keyboard pattern (roving tabindex, Arrow/Home/End, RTL-aware).
+    var svcTabSync = esTabKeyNav(tabs, function (b) { b.click(); });
 
     /* Auto-advance is driven by the active tab's progress bar animation,
        so pausing CSS animations also pauses the rotation. */
@@ -4729,6 +4732,9 @@
           });
         })(h2PortTabs[pt]);
       }
+      // #30: ARIA tabs keyboard pattern (roving tabindex, Arrow/Home/End, RTL-aware); a click re-syncs below.
+      var h2PortTabSync = esTabKeyNav(h2PortTabs, function (b) { b.click(); });
+      for (var ps = 0; ps < h2PortTabs.length; ps++) h2PortTabs[ps].addEventListener("click", h2PortTabSync);
     }
 
     /* Home 3: "Get to Know ESE Better" Interactive Feature Rows & Video */

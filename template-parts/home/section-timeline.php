@@ -262,6 +262,7 @@ $arcDashInit  = number_format($arcDashTotal * (1 - ($totalMilestones > 1 ? 0 : 1
                                     aria-label="<?php echo esc_attr('سال ' . $mYear . ($mBadge !== '' ? ' - ' . $mBadge : '')); ?>"
                                     title="<?php echo esc_attr($mYear . ($mBadge !== '' ? ' · ' . $mBadge : '')); ?>"
                                     data-home2-history-btn="<?php echo esc_attr((string) $idx); ?>"
+                                    aria-controls="es-tl-panel-<?php echo esc_attr((string) $idx); ?>"
                                     data-state="<?php echo esc_attr($state); ?>"
                                     data-theme="<?php echo esc_attr($mTheme); ?>"
                                     data-badge="<?php echo esc_attr($mBadge); ?>"
@@ -345,6 +346,7 @@ $arcDashInit  = number_format($arcDashTotal * (1 - ($totalMilestones > 1 ? 0 : 1
                                 $deferPanelImgs = ($idx > 0);
                             ?>
                             <div
+                                id="es-tl-panel-<?php echo esc_attr((string) $idx); ?>"
                                 data-home2-history-panel="<?php echo esc_attr((string) $idx); ?>"
                                 data-history-theme="<?php echo esc_attr($mTheme); ?>"
                                 class="<?php echo esc_attr($panelClass); ?>"

@@ -1058,6 +1058,7 @@
                 : "border-slate-200 bg-slate-50 text-slate-700");
           }
         }
+        if (h1TabSync) h1TabSync();
         if (h1Video) {
           h1Video.pause();
           h1Video.muted = true;
@@ -1101,6 +1102,9 @@
           });
         })(h1Btns[s1]);
       }
+      // #30: ARIA tabs keyboard pattern on the desktop scene tablist (roving tabindex, Arrow/Home/End, RTL-aware).
+      var h1Tabs = document.querySelectorAll('[role="tablist"] > [role="tab"][data-home1-scene-btn]');
+      var h1TabSync = (window.esTabKeyNav && h1Tabs.length) ? window.esTabKeyNav(h1Tabs, function (b) { b.click(); }) : null;
     }
   }
 

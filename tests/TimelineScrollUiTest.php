@@ -167,8 +167,10 @@ $check(
 $check(
     str_contains($jsSlice, 'touchstart')
     && str_contains($jsSlice, 'touchend')
-    && str_contains($jsSlice, 'ArrowLeft')
-    && str_contains($jsSlice, 'ArrowRight'),
+    // #30: arrow keys now come from the shared RTL-aware ARIA tabs helper (main.js esTabKeyNav,
+    // behaviour-tested in FullReviewFrontendTest FE-12b) instead of a local Arrow-only handler.
+    && ((str_contains($jsSlice, 'ArrowLeft') && str_contains($jsSlice, 'ArrowRight'))
+        || (bool) preg_match('/esTabKeyNav\(h2HistBtns,/', $jsSlice)),
     'TL-14',
     'main.js supports mobile touch swipe and RTL keyboard navigation'
 );

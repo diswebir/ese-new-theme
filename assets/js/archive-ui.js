@@ -92,6 +92,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 dots[current].setAttribute('aria-selected', 'true');
             }
 
+            if (dotSync) dotSync();
             updateCaption(slides[current]);
         }
 
@@ -128,6 +129,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 startAutoplay();
             });
         });
+        // #30: ARIA tabs keyboard pattern on the dots (roving tabindex, Arrow/Home/End, RTL-aware).
+        var dotSync = (window.esTabKeyNav && dots.length) ? window.esTabKeyNav(dots, function (d) { d.click(); }) : null;
 
         root.addEventListener('mouseenter', function () { paused = true; stopAutoplay(); });
         root.addEventListener('mouseleave', function () { paused = false; startAutoplay(); });

@@ -75,6 +75,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const thumbsNext    = document.getElementById('ese-prod-thumbs-next');
     const thumbBtns     = document.querySelectorAll('.es-thumb-btn');
     const galleryDots   = document.querySelectorAll('[data-es-gallery-dot]');
+    let galleryDotSync  = null; // #30: roving tabindex re-sync after any slide change
 
     const lightbox        = document.getElementById('ese-prod-lightbox');
     const lightboxImg     = document.getElementById('ese-prod-lightbox-img');
@@ -230,6 +231,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 dot.classList.toggle('is-active', isCur);
                 dot.setAttribute('aria-selected', isCur ? 'true' : 'false');
             });
+            if (galleryDotSync) galleryDotSync();
         }
 
         // 3. Update Thumbnail Highlight and Auto-scroll Horizontally Without Vertical Page Jump
@@ -362,6 +364,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             });
         });
+        // #30: ARIA tabs keyboard pattern on the dots (roving tabindex, Arrow/Home/End, RTL-aware).
+        if (window.esTabKeyNav) galleryDotSync = window.esTabKeyNav(galleryDots, d => d.click());
     }
 
     // Thumbnail Buttons click

@@ -137,6 +137,7 @@ if (!empty($rawFeatures)) {
                                 type="button"
                                 class="es-shop-hero__dot es-prod-gallery-dot<?php echo $isFirstDot ? ' is-active' : ''; ?>"
                                 data-es-gallery-dot="<?php echo (int) $dIdx; ?>"
+                                aria-controls="es-product-main-img"
                                 role="tab"
                                 aria-selected="<?php echo $isFirstDot ? 'true' : 'false'; ?>"
                                 aria-label="<?php echo esc_attr(sprintf(__('تصویر %s', 'erfansanat'), $dotNumFa)); ?>"

@@ -126,6 +126,8 @@
           }
         }
 
+        if (h2HistTabSync) h2HistTabSync();
+
         if (h2HistTrack) {
           h2HistTrack.setAttribute("data-active-theme", activeTheme);
         }
@@ -304,24 +306,11 @@
             scrollToHistoryStep(idx);
           });
 
-          btn.addEventListener("keydown", function (e) {
-            if (totalHistSteps <= 1) return;
-            if (e.key === "ArrowLeft") {
-              e.preventDefault();
-              var nextIdx = h2CurrentIdx < totalHistSteps - 1 ? h2CurrentIdx + 1 : 0;
-              activateH2History(nextIdx, "next", false);
-              scrollToHistoryStep(nextIdx);
-              if (h2HistBtns[nextIdx]) h2HistBtns[nextIdx].focus();
-            } else if (e.key === "ArrowRight") {
-              e.preventDefault();
-              var prevIdx = h2CurrentIdx > 0 ? h2CurrentIdx - 1 : totalHistSteps - 1;
-              activateH2History(prevIdx, "prev", false);
-              scrollToHistoryStep(prevIdx);
-              if (h2HistBtns[prevIdx]) h2HistBtns[prevIdx].focus();
-            }
-          });
         })(h2HistBtns[hb]);
       }
+      // #30: ARIA tabs keyboard pattern (roving tabindex, Arrow/Home/End, RTL-aware) via the shared
+      // main.js helper; replaces the Arrow-only handler. Activation goes through the click handler.
+      var h2HistTabSync = (window.esTabKeyNav && totalHistSteps > 1) ? window.esTabKeyNav(h2HistBtns, function (b) { b.click(); }) : null;
 
       for (var pv = 0; pv < h2HistPrevBtns.length; pv++) {
         h2HistPrevBtns[pv].addEventListener("click", function () {

@@ -584,6 +584,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                                 <a
                                     href="<?php echo esc_url($slide['url']); ?>"
                                     class="es-shop-slider__slide<?php echo $isActiveSlide ? ' is-active' : ''; ?>"
+                                    id="es-shop-slide-<?php echo (int) $sIdx; ?>"
                                     data-es-slider-slide="<?php echo (int) $sIdx; ?>"
                                     data-slide-title="<?php echo esc_attr($slide['title']); ?>"
                                     data-slide-year="<?php echo esc_attr($slide['year_label']); ?>"
@@ -629,6 +630,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                                                 type="button"
                                                 class="es-shop-hero__dot<?php echo $isActiveDot ? ' is-active' : ''; ?>"
                                                 data-es-slider-dot="<?php echo (int) $dIdx; ?>"
+                                                aria-controls="es-shop-slide-<?php echo (int) $dIdx; ?>"
                                                 role="tab"
                                                 aria-selected="<?php echo $isActiveDot ? 'true' : 'false'; ?>"
                                                 aria-label="<?php echo esc_attr(sprintf(__('اسلاید %s: %s', 'erfansanat'), $dotNumFa, $slide['title'])); ?>"

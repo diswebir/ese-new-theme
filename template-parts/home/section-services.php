@@ -113,7 +113,7 @@ $svc_total = count($svc_items);
 			<div class="es-svc__body">
 				<div class="es-svc__tabs" data-services-tabs="true" role="tablist" aria-label="<?php echo esc_attr($svc_kicker); ?>">
 					<?php foreach ($svc_items as $i => $item) : ?>
-						<button type="button" class="es-svc__tab<?php echo 0 === $i ? ' is-active' : ''; ?>" data-service-tab="true" data-index="<?php echo esc_attr((string) $i); ?>" data-img="<?php echo esc_url($item['image']); ?>" data-title="<?php echo esc_attr($item['title']); ?>" data-desc="<?php echo esc_attr($item['desc']); ?>" role="tab" aria-selected="<?php echo 0 === $i ? 'true' : 'false'; ?>">
+						<button type="button" class="es-svc__tab<?php echo 0 === $i ? ' is-active' : ''; ?>" data-service-tab="true" aria-controls="es-svc-view" data-index="<?php echo esc_attr((string) $i); ?>" data-img="<?php echo esc_url($item['image']); ?>" data-title="<?php echo esc_attr($item['title']); ?>" data-desc="<?php echo esc_attr($item['desc']); ?>" role="tab" aria-selected="<?php echo 0 === $i ? 'true' : 'false'; ?>">
 							<span class="es-svc__num" aria-hidden="true"><?php echo esc_html($svc_fa($i + 1)); ?></span>
 							<span class="es-svc__tabmain">
 								<span class="es-svc__tt"><?php echo $svc_icon_svg($item['icon'], 'es-svc__ttico'); // phpcs:ignore WordPress.Security.EscapeOutput -- static SVG map ?><span><?php echo esc_html($item['title']); ?></span></span>
@@ -124,7 +124,7 @@ $svc_total = count($svc_items);
 					<?php endforeach; ?>
 				</div>
 
-				<div class="es-svc__view">
+				<div class="es-svc__view" id="es-svc-view">
 					<?php
 					$svcImgA          = (string) ($svc_items[0]['image'] ?? '');
 					$svcImgB          = (string) ($svc_items[min(1, $svc_total - 1)]['image'] ?? '');
