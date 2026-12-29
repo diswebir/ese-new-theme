@@ -216,15 +216,15 @@ class SubmissionsManager {
      * Build a return URL that preserves the submissions tab, inquiry status filter, and pagination.
      */
     protected function getActionReturnUrl(string $notice = 'updated'): string {
-        $type = isset($_POST['return_type']) ? sanitize_key(wp_unslash($_POST['return_type'])) : '';
+        $type = isset($_POST['return_type']) ? sanitize_key(wp_unslash($_POST['return_type'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- only called from the POST row action after wp_verify_nonce('es_sub_action_' . $id)
         if (!in_array($type, ['contact', 'recruitment', 'inquiry'], true)) {
             $type = '';
         }
-        $inqStatus = isset($_POST['return_inq_status']) ? sanitize_key(wp_unslash($_POST['return_inq_status'])) : '';
+        $inqStatus = isset($_POST['return_inq_status']) ? sanitize_key(wp_unslash($_POST['return_inq_status'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- only called from the POST row action after wp_verify_nonce('es_sub_action_' . $id)
         if ($type !== 'inquiry' || !array_key_exists($inqStatus, self::getInquiryStatuses())) {
             $inqStatus = '';
         }
-        $paged = isset($_POST['return_paged']) ? max(1, (int) $_POST['return_paged']) : 1;
+        $paged = isset($_POST['return_paged']) ? max(1, (int) $_POST['return_paged']) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- only called from the POST row action after wp_verify_nonce('es_sub_action_' . $id)
         $args  = [];
         if ($type !== '') {
             $args['type'] = $type;
@@ -407,21 +407,21 @@ class SubmissionsManager {
         }
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('دسترسی غیرمجاز.', 'erfansanat'), '', ['response' => 403]);
+            wp_die(esc_html__('دسترسی غیرمجاز.', 'erfansanat'), '', ['response' => 403]);
         }
 
         // Handle POST row mutations with strict per-item nonce & post_type guard
-        if (strtoupper($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['es_sub_action'])) {
+        if (strtoupper(sanitize_text_field(wp_unslash($_SERVER['REQUEST_METHOD'] ?? ''))) === 'POST' && isset($_POST['es_sub_action'])) {
             $action = sanitize_key(wp_unslash($_POST['es_sub_action']));
             $id     = isset($_POST['id']) ? (int) $_POST['id'] : 0;
             $nonce  = isset($_POST['_wpnonce']) ? sanitize_text_field(wp_unslash($_POST['_wpnonce'])) : '';
 
             if ($id <= 0 || !wp_verify_nonce($nonce, 'es_sub_action_' . $id)) {
-                wp_die(__('اعتبارسنجی امنیتی نامعتبر است.', 'erfansanat'), '', ['response' => 403]);
+                wp_die(esc_html__('اعتبارسنجی امنیتی نامعتبر است.', 'erfansanat'), '', ['response' => 403]);
             }
 
             if (get_post_type($id) !== FormHandler::POST_TYPE) {
-                wp_die(__('شناسه پیام نامعتبر است.', 'erfansanat'), '', ['response' => 403]);
+                wp_die(esc_html__('شناسه پیام نامعتبر است.', 'erfansanat'), '', ['response' => 403]);
             }
 
             if ($action === 'delete') {
@@ -461,7 +461,7 @@ class SubmissionsManager {
                 exit;
             }
 
-            wp_die(__('عملیات نامعتبر است.', 'erfansanat'), '', ['response' => 400]);
+            wp_die(esc_html__('عملیات نامعتبر است.', 'erfansanat'), '', ['response' => 400]);
         }
 
         // Export CSV action
@@ -469,7 +469,7 @@ class SubmissionsManager {
         if ($getAction === 'export_csv') {
             $nonce = isset($_GET['_wpnonce']) ? sanitize_text_field(wp_unslash($_GET['_wpnonce'])) : '';
             if (!wp_verify_nonce($nonce, self::NONCE_ACTION . '_export_csv')) {
-                wp_die(__('اعتبارسنجی امنیتی نامعتبر است.', 'erfansanat'), '', ['response' => 403]);
+                wp_die(esc_html__('اعتبارسنجی امنیتی نامعتبر است.', 'erfansanat'), '', ['response' => 403]);
             }
             $this->exportCsv();
             exit;
@@ -643,23 +643,23 @@ class SubmissionsManager {
      */
     public function handleDownloadResume(): void {
         if (!is_user_logged_in() || !current_user_can('manage_options')) {
-            wp_die(__('دسترسی غیرمجاز.', 'erfansanat'), '', ['response' => 403]);
+            wp_die(esc_html__('دسترسی غیرمجاز.', 'erfansanat'), '', ['response' => 403]);
         }
 
         $id    = isset($_GET['id']) ? (int) $_GET['id'] : 0;
         $nonce = isset($_GET['_wpnonce']) ? sanitize_text_field(wp_unslash($_GET['_wpnonce'])) : '';
 
         if ($id <= 0 || !wp_verify_nonce($nonce, 'es_download_resume_' . $id)) {
-            wp_die(__('اعتبارسنجی امنیتی نامعتبر است.', 'erfansanat'), '', ['response' => 403]);
+            wp_die(esc_html__('اعتبارسنجی امنیتی نامعتبر است.', 'erfansanat'), '', ['response' => 403]);
         }
 
         if (get_post_type($id) !== FormHandler::POST_TYPE) {
-            wp_die(__('شناسه پیام نامعتبر است.', 'erfansanat'), '', ['response' => 403]);
+            wp_die(esc_html__('شناسه پیام نامعتبر است.', 'erfansanat'), '', ['response' => 403]);
         }
 
         $safePath = $this->resolveProtectedResumePath($id);
         if ($safePath === '' || !is_readable($safePath)) {
-            wp_die(__('فایل رزومه یافت نشد.', 'erfansanat'), '', ['response' => 404]);
+            wp_die(esc_html__('فایل رزومه یافت نشد.', 'erfansanat'), '', ['response' => 404]);
         }
 
         $fileName = sanitize_file_name(wp_basename($safePath));
@@ -708,11 +708,11 @@ class SubmissionsManager {
      */
     public function exportCsv(): void {
         if (!current_user_can('manage_options')) {
-            wp_die(__('دسترسی غیرمجاز.', 'erfansanat'), '', ['response' => 403]);
+            wp_die(esc_html__('دسترسی غیرمجاز.', 'erfansanat'), '', ['response' => 403]);
         }
 
-        $type      = isset($_GET['type']) ? sanitize_key(wp_unslash($_GET['type'])) : '';
-        $inqStatus = isset($_GET['inq_status']) ? sanitize_key(wp_unslash($_GET['inq_status'])) : '';
+        $type      = isset($_GET['type']) ? sanitize_key(wp_unslash($_GET['type'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only list filter / notice flag, no state change
+        $inqStatus = isset($_GET['inq_status']) ? sanitize_key(wp_unslash($_GET['inq_status'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only list filter / notice flag, no state change
         $metaQuery = $this->buildSubmissionsMetaQuery($type, $inqStatus);
 
         $submissions = get_posts([
@@ -780,19 +780,19 @@ class SubmissionsManager {
      */
     public function renderPage(): void {
         if (!current_user_can('manage_options')) {
-            wp_die(__('دسترسی غیرمجاز.', 'erfansanat'), '', ['response' => 403]);
+            wp_die(esc_html__('دسترسی غیرمجاز.', 'erfansanat'), '', ['response' => 403]);
         }
 
-        $currentTab = isset($_GET['type']) ? sanitize_key(wp_unslash($_GET['type'])) : 'all';
+        $currentTab = isset($_GET['type']) ? sanitize_key(wp_unslash($_GET['type'])) : 'all'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only list filter / notice flag, no state change
         if (!in_array($currentTab, ['all', 'contact', 'recruitment', 'inquiry'], true)) {
             $currentTab = 'all';
         }
         $inquiryStatuses = self::getInquiryStatuses();
-        $inqFilter       = isset($_GET['inq_status']) ? sanitize_key(wp_unslash($_GET['inq_status'])) : '';
+        $inqFilter       = isset($_GET['inq_status']) ? sanitize_key(wp_unslash($_GET['inq_status'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only list filter / notice flag, no state change
         if ($inqFilter !== '' && !array_key_exists($inqFilter, $inquiryStatuses)) {
             $inqFilter = '';
         }
-        $paged   = max(1, (int) ($_GET['paged'] ?? 1));
+        $paged   = max(1, (int) ($_GET['paged'] ?? 1)); // phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.MissingUnslash,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- read-only page number, (int) cast
         $perPage = 20;
 
         $metaQuery = $this->buildSubmissionsMetaQuery($currentTab, $inqFilter);
@@ -830,9 +830,9 @@ class SubmissionsManager {
                 </div>
             </div>
 
-            <?php if (isset($_GET['deleted'])): ?>
+            <?php if (isset($_GET['deleted'])): // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only list filter / notice flag, no state change ?>
                 <div class="notice notice-success is-dismissible"><p><?php esc_html_e('پیام با موفقیت حذف گردید.', 'erfansanat'); ?></p></div>
-            <?php elseif (isset($_GET['updated'])): ?>
+            <?php elseif (isset($_GET['updated'])): // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only list filter / notice flag, no state change ?>
                 <div class="notice notice-success is-dismissible"><p><?php esc_html_e('وضعیت پیام با موفقیت به‌روزرسانی شد.', 'erfansanat'); ?></p></div>
             <?php endif; ?>
 
@@ -857,7 +857,7 @@ class SubmissionsManager {
 
             <div class="tablenav top">
                 <div class="alignleft actions">
-                    <span class="displaying-num"><?php printf(esc_html__('%d مورد', 'erfansanat'), $totalSubmissions); ?></span>
+                    <span class="displaying-num"><?php printf(esc_html__('%d مورد', 'erfansanat'), (int) $totalSubmissions); ?></span>
                 </div>
             </div>
 
@@ -964,7 +964,7 @@ class SubmissionsManager {
                                         </span>
                                     <?php endif; ?>
                                 </td>
-                                <td style="text-align: center;"><?php echo $typeBadge; ?></td>
+                                <td style="text-align: center;"><?php echo wp_kses_post($typeBadge); ?></td>
                                 <td>
                                     <span style="font-size: 12px; font-weight: bold; color: #334155;"><?php echo esc_html((string) $subject); ?></span>
                                     <?php if ($inquiryType): ?>
@@ -1025,7 +1025,7 @@ class SubmissionsManager {
                                     <?php endif; ?>
                                 </td>
                                 <td style="text-align: center; font-size: 11px; color: #64748b;"><?php echo esc_html($this->formatPersianDateTime((int) get_post_time('U', true))); ?></td>
-                                <td style="text-align: center;" data-es-read-badge><?php echo $statusBadge; ?></td>
+                                <td style="text-align: center;" data-es-read-badge><?php echo wp_kses_post($statusBadge); ?></td>
                                 <td style="text-align: center;">
                                     <form method="post" action="<?php echo esc_url(admin_url('admin.php?page=' . self::MENU_SLUG)); ?>" style="display:inline-block;margin:0 2px;">
                                         <?php wp_nonce_field('es_sub_action_' . $id, '_wpnonce', false); ?>
