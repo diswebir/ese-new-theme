@@ -101,7 +101,7 @@ if (!is_array($stats) || empty($stats)) {
                                 'class'         => 'h-[21rem] w-full object-cover sm:h-[24rem] lg:h-[27rem]',
                             ]);
                         } else {
-                            echo '<img src="' . esc_url($heroImageUrl) . '" alt="' . esc_attr($imgCaption) . '" fetchpriority="high" decoding="sync" class="h-[21rem] w-full object-cover sm:h-[24rem] lg:h-[27rem]"/>';
+                            echo '<img src="' . esc_url($heroImageUrl) . '"' . es_image_size_attributes((string) $heroImageUrl) . ' alt="' . esc_attr($imgCaption) . '" fetchpriority="high" decoding="sync" class="h-[21rem] w-full object-cover sm:h-[24rem] lg:h-[27rem]"/>';
                         }
                         ?>
                         <div class="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent"></div>

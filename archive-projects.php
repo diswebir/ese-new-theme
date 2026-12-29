@@ -296,7 +296,7 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
 
                 <!-- Clean Museum Project Slider Frame Column (Left in RTL) -->
                 <div>
-                    <div class="es-shop-hero__frame ese-cat-hero-card" data-es-shop-slider="true" data-autoplay-ms="<?php echo (int) $prjSliderSpeedMs; ?>" role="region" aria-roledescription="اسلایدر" aria-label="<?php esc_attr_e('نمونه پروژه‌های اجراشده عرفان صنعت', 'erfansanat'); ?>">
+                    <div class="es-shop-hero__frame ese-cat-hero-card" data-es-shop-slider="true" data-autoplay-ms="<?php echo (int) $prjSliderSpeedMs; ?>" role="region" aria-roledescription="<?php esc_attr_e('اسلایدر', 'erfansanat'); ?>" aria-label="<?php esc_attr_e('نمونه پروژه‌های اجراشده عرفان صنعت', 'erfansanat'); ?>">
                         <div class="es-shop-hero__img-wrap es-shop-slider__viewport">
                             <?php
                             $prjTransparentPx = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
@@ -397,7 +397,7 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
 
             <?php if ($filtersEnabled) : ?>
             <!-- Sidebar Filters (Desktop - Inline Searchable Cards, Non-Sticky) -->
-            <aside aria-label="فیلتر و دسته‌بندی پروژه‌ها" class="hidden lg:col-span-4 lg:block xl:col-span-3">
+            <aside aria-label="<?php esc_attr_e('فیلتر و دسته‌بندی پروژه‌ها', 'erfansanat'); ?>" class="hidden lg:col-span-4 lg:block xl:col-span-3">
                 <div class="space-y-5 rounded-[1.75rem] border border-slate-200/90 bg-white p-5 shadow-xs">
                     
                     <!-- Sidebar Header -->
@@ -407,28 +407,29 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4.5 w-4.5" aria-hidden="true"><path d="M10 5H3"></path><path d="M12 19H3"></path><path d="M14 3v4"></path><path d="M16 17v4"></path><path d="M21 12h-9"></path><path d="M21 19h-5"></path><path d="M21 5h-7"></path><path d="M8 10v4"></path><path d="M8 12H3"></path></svg>
                             </span>
                             <div>
-                                <h2 class="text-[14.5px] font-black text-slate-900">فیلترهای هوشمند</h2>
+                                <h2 class="text-[14.5px] font-black text-slate-900"><?php esc_html_e('فیلترهای هوشمند', 'erfansanat'); ?></h2>
                                 <p class="text-[11.5px] font-semibold text-slate-500">
-                                    <span data-project-count="true"><?php echo (int) $totalProjectsCount; ?></span> پروژه موجود
+                                    <span data-project-count="true"><?php echo esc_html(es_fa_num((int) $totalProjectsCount)); ?></span> <?php esc_html_e('پروژه موجود', 'erfansanat'); ?>
+
                                 </p>
                             </div>
                         </div>
                         <?php if ($hasActiveFilters) : ?>
-                            <a href="<?php echo esc_url(get_post_type_archive_link('projects')); ?>" class="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2.5 py-1.5 text-[11px] font-bold text-rose-700 transition-colors hover:bg-rose-100" title="پاک‌کردن تمام فیلترها">
+                            <a href="<?php echo esc_url(get_post_type_archive_link('projects')); ?>" class="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2.5 py-1.5 text-[11px] font-bold text-rose-700 transition-colors hover:bg-rose-100" title="<?php esc_attr_e('پاک‌کردن تمام فیلترها', 'erfansanat'); ?>">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                                <span>بازنشانی</span>
+                                <span><?php esc_html_e('بازنشانی', 'erfansanat'); ?></span>
                             </a>
                         <?php else : ?>
-                            <span class="rounded-lg bg-slate-100 px-2 py-1 text-[11px] font-bold text-slate-500">پیش‌فرض</span>
+                            <span class="rounded-lg bg-slate-100 px-2 py-1 text-[11px] font-bold text-slate-500"><?php esc_html_e('پیش‌فرض', 'erfansanat'); ?></span>
                         <?php endif; ?>
                     </div>
 
                     <!-- Search Box -->
                     <div>
-                        <label for="project-sidebar-search" class="mb-2 block text-[12px] font-extrabold text-slate-700">جستجو در پروژه‌ها</label>
+                        <label for="project-sidebar-search" class="mb-2 block text-[12px] font-extrabold text-slate-700"><?php esc_html_e('جستجو در پروژه‌ها', 'erfansanat'); ?></label>
                         <form role="search" method="get" action="<?php echo esc_url(home_url('/')); ?>" class="relative">
                             <input type="hidden" name="post_type" value="projects" />
-                            <input type="text" id="project-sidebar-search" name="s" value="<?php echo esc_attr(get_search_query(false)); ?>" placeholder="نام پروژه، شهر، کارفرما..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pr-10 pl-3.5 text-xs font-bold text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none transition-all" />
+                            <input type="text" id="project-sidebar-search" name="s" value="<?php echo esc_attr(get_search_query(false)); ?>" placeholder="<?php esc_attr_e('نام پروژه، شهر، کارفرما...', 'erfansanat'); ?>" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pr-10 pl-3.5 text-xs font-bold text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none transition-all" />
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                         </form>
                     </div>
@@ -439,10 +440,10 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                             <div class="mb-2 flex items-center justify-between text-[12px] font-extrabold text-slate-700">
                                 <span class="flex items-center gap-1.5">
                                     <svg class="h-3.5 w-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-                                    <span>دسته‌بندی موضوعی</span>
+                                    <span><?php esc_html_e('دسته‌بندی موضوعی', 'erfansanat'); ?></span>
                                 </span>
                                 <?php if ($isTypeTax && $currentTerm) : ?>
-                                    <a href="<?php echo esc_url(get_post_type_archive_link('projects')); ?>" class="text-[10.5px] font-bold text-rose-600 hover:underline">حذف فیلتر</a>
+                                    <a href="<?php echo esc_url(get_post_type_archive_link('projects')); ?>" class="text-[10.5px] font-bold text-rose-600 hover:underline"><?php esc_html_e('حذف فیلتر', 'erfansanat'); ?></a>
                                 <?php endif; ?>
                             </div>
 
@@ -451,8 +452,8 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                                 <div class="ese-filter-inline-card__search">
                                     <div class="ese-filter-search-wrap">
                                         <svg class="ese-filter-search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                                        <input type="text" placeholder="جستجو در دسته‌بندی‌ها..." aria-label="جستجو در دسته‌بندی‌های پروژه" class="ese-filter-search-box" />
-                                        <button type="button" class="ese-filter-search-clear" data-es-clear-filter-search="true" aria-label="پاک کردن جستجو">
+                                        <input type="text" placeholder="<?php esc_attr_e('جستجو در دسته‌بندی‌ها...', 'erfansanat'); ?>" aria-label="<?php esc_attr_e('جستجو در دسته‌بندی‌های پروژه', 'erfansanat'); ?>" class="ese-filter-search-box" />
+                                        <button type="button" class="ese-filter-search-clear" data-es-clear-filter-search="true" aria-label="<?php esc_attr_e('پاک کردن جستجو', 'erfansanat'); ?>">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
                                         </button>
                                     </div>
@@ -460,8 +461,8 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
 
                                 <div class="ese-filter-scrollbar ese-filter-inline-list space-y-1" data-es-mirror-source="proj-types">
                                     <a href="<?php echo esc_url(get_post_type_archive_link('projects')); ?>" class="ese-filter-item flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold transition-colors <?php echo (!$isTypeTax && !$isCityTax) ? 'bg-emerald-50 text-emerald-800 font-extrabold border border-emerald-200' : 'text-slate-700 hover:bg-white hover:text-emerald-700 border border-transparent'; ?>" data-label="<?php echo esc_attr(mb_strtolower(__('همه موضوعات پروژه‌ها', 'erfansanat'))); ?>">
-                                        <span class="truncate">همه موضوعات پروژه‌ها</span>
-                                        <span class="ese-filter-item__count shrink-0 mr-1.5"><?php echo (int) (wp_count_posts('projects')->publish ?? 0); ?></span>
+                                        <span class="truncate"><?php esc_html_e('همه موضوعات پروژه‌ها', 'erfansanat'); ?></span>
+                                        <span class="ese-filter-item__count shrink-0 mr-1.5"><?php echo esc_html(es_fa_num((int) (wp_count_posts('projects')->publish ?? 0))); ?></span>
                                     </a>
                                     <?php foreach ($projectTypes as $pType) :
                                         $pTypeLink = get_term_link($pType);
@@ -476,7 +477,7 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                                         </a>
                                     <?php endforeach; ?>
                                 </div>
-                                <div class="ese-filter-empty" data-es-filter-empty="true">دسته‌بندی با این عبارت یافت نشد.</div>
+                                <div class="ese-filter-empty" data-es-filter-empty="true"><?php esc_html_e('دسته‌بندی با این عبارت یافت نشد.', 'erfansanat'); ?></div>
                             </div>
 
                             <!-- Quick Chips for top categories -->
@@ -504,10 +505,10 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                             <div class="mb-2 flex items-center justify-between text-[12px] font-extrabold text-slate-700">
                                 <span class="flex items-center gap-1.5">
                                     <svg class="h-3.5 w-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                    <span>شهر و استان اجرا</span>
+                                    <span><?php esc_html_e('شهر و استان اجرا', 'erfansanat'); ?></span>
                                 </span>
                                 <?php if ($isCityTax && $currentTerm) : ?>
-                                    <a href="<?php echo esc_url(get_post_type_archive_link('projects')); ?>" class="text-[10.5px] font-bold text-rose-600 hover:underline">حذف فیلتر</a>
+                                    <a href="<?php echo esc_url(get_post_type_archive_link('projects')); ?>" class="text-[10.5px] font-bold text-rose-600 hover:underline"><?php esc_html_e('حذف فیلتر', 'erfansanat'); ?></a>
                                 <?php endif; ?>
                             </div>
 
@@ -516,8 +517,8 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                                 <div class="ese-filter-inline-card__search">
                                     <div class="ese-filter-search-wrap">
                                         <svg class="ese-filter-search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                                        <input type="text" placeholder="جستجو در شهر و استان..." aria-label="جستجو در شهر و استان" class="ese-filter-search-box" />
-                                        <button type="button" class="ese-filter-search-clear" data-es-clear-filter-search="true" aria-label="پاک کردن جستجو">
+                                        <input type="text" placeholder="<?php esc_attr_e('جستجو در شهر و استان...', 'erfansanat'); ?>" aria-label="<?php esc_attr_e('جستجو در شهر و استان', 'erfansanat'); ?>" class="ese-filter-search-box" />
+                                        <button type="button" class="ese-filter-search-clear" data-es-clear-filter-search="true" aria-label="<?php esc_attr_e('پاک کردن جستجو', 'erfansanat'); ?>">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
                                         </button>
                                     </div>
@@ -525,8 +526,8 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
 
                                 <div class="ese-filter-scrollbar ese-filter-inline-list space-y-1" data-es-mirror-source="proj-cities">
                                     <a href="<?php echo esc_url(get_post_type_archive_link('projects')); ?>" class="ese-filter-item flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold transition-colors <?php echo (!$isTypeTax && !$isCityTax) ? 'bg-emerald-50 text-emerald-800 font-extrabold border border-emerald-200' : 'text-slate-700 hover:bg-white hover:text-emerald-700 border border-transparent'; ?>" data-label="<?php echo esc_attr(mb_strtolower(__('همه استان‌ها و شهرها', 'erfansanat'))); ?>">
-                                        <span class="truncate">همه استان‌ها و شهرها</span>
-                                        <span class="ese-filter-item__count shrink-0 mr-1.5"><?php echo count($cities); ?> شهر</span>
+                                        <span class="truncate"><?php esc_html_e('همه استان‌ها و شهرها', 'erfansanat'); ?></span>
+                                        <span class="ese-filter-item__count shrink-0 mr-1.5"><?php echo count($cities); ?> <?php esc_html_e('شهر', 'erfansanat'); ?></span>
                                     </a>
                                     <?php foreach ($cities as $c) :
                                         $cityLink = get_term_link($c);
@@ -536,12 +537,12 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                                         $isCityActive = ($isCityTax && $currentTerm && $currentTerm->term_id === $c->term_id);
                                     ?>
                                         <a href="<?php echo esc_url($cityLink); ?>" class="ese-filter-item flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold transition-colors <?php echo $isCityActive ? 'bg-emerald-50 text-emerald-800 font-extrabold border border-emerald-200' : 'text-slate-700 hover:bg-white hover:text-emerald-700 border border-transparent'; ?>" data-label="<?php echo esc_attr(mb_strtolower($c->name)); ?>">
-                                            <span class="truncate">پروژه‌های <?php echo esc_html($c->name); ?></span>
+                                            <span class="truncate"><?php esc_html_e('پروژه‌های', 'erfansanat'); ?> <?php echo esc_html($c->name); ?></span>
                                             <span class="ese-filter-item__count shrink-0 mr-1.5"><?php echo esc_html($c->count); ?></span>
                                         </a>
                                     <?php endforeach; ?>
                                 </div>
-                                <div class="ese-filter-empty" data-es-filter-empty="true">شهر یا استانی با این نام یافت نشد.</div>
+                                <div class="ese-filter-empty" data-es-filter-empty="true"><?php esc_html_e('شهر یا استانی با این نام یافت نشد.', 'erfansanat'); ?></div>
                             </div>
 
                             <!-- Quick Chips for top cities -->
@@ -567,8 +568,8 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                     <?php if ($hasActiveFilters) : ?>
                         <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs">
                             <div class="flex items-center justify-between mb-1.5">
-                                <span class="font-bold text-emerald-900">فیلتر فعال:</span>
-                                <a href="<?php echo esc_url(get_post_type_archive_link('projects')); ?>" class="text-[11px] font-bold text-rose-600 hover:underline">حذف</a>
+                                <span class="font-bold text-emerald-900"><?php esc_html_e('فیلتر فعال:', 'erfansanat'); ?></span>
+                                <a href="<?php echo esc_url(get_post_type_archive_link('projects')); ?>" class="text-[11px] font-bold text-rose-600 hover:underline"><?php esc_html_e('حذف', 'erfansanat'); ?></a>
                             </div>
                             <div class="flex flex-wrap gap-1">
                                 <?php if ($currentTerm) : ?>
@@ -578,7 +579,7 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                                 <?php endif; ?>
                                 <?php if (get_search_query(false)) : ?>
                                     <span class="inline-flex items-center gap-1 rounded-md bg-white border border-emerald-300 px-2 py-0.5 text-[11px] font-extrabold text-emerald-800">
-                                        جستجو: <?php echo esc_html(get_search_query(false)); ?>
+                                        <?php esc_html_e('جستجو:', 'erfansanat'); ?> <?php echo esc_html(get_search_query(false)); ?>
                                     </span>
                                 <?php endif; ?>
                             </div>
@@ -596,11 +597,12 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                 <!-- Mobile Filter Trigger Bar (Visible only on mobile/tablet) -->
                 <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs lg:hidden">
                     <span class="text-xs font-semibold text-slate-500">
-                        نمایش <strong class="font-black text-slate-900" data-project-count="true"><?php echo (int) $totalProjectsCount; ?></strong> پروژه
+                        <?php esc_html_e('نمایش', 'erfansanat'); ?> <strong class="font-black text-slate-900" data-project-count="true"><?php echo esc_html(es_fa_num((int) $totalProjectsCount)); ?></strong> <?php esc_html_e('پروژه', 'erfansanat'); ?>
+
                     </span>
                     <button type="button" data-archive-drawer-open="true" class="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-3.5 py-2 text-[12px] font-extrabold text-white shadow-xs transition-colors hover:bg-emerald-800 cursor-pointer">
                         <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
-                        <span>فیلتر و دسته‌بندی</span>
+                        <span><?php esc_html_e('فیلتر و دسته‌بندی', 'erfansanat'); ?></span>
                         <?php if ($hasActiveFilters) : ?>
                             <span class="h-2 w-2 rounded-full bg-emerald-300"></span>
                         <?php endif; ?>
@@ -665,7 +667,8 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                                 <!-- Title -->
                                 <h2 class="text-2xl font-black text-slate-900 sm:text-3xl">
                                     <?php if ($currentTerm) : ?>
-                                        پروژه‌ای در دسته «<span class="text-emerald-700"><?php echo esc_html($rawTermTitle); ?></span>» یافت نشد
+                                        <?php esc_html_e('پروژه‌ای در دسته «', 'erfansanat'); ?><span class="text-emerald-700"><?php echo esc_html($rawTermTitle); ?></span><?php esc_html_e('» یافت نشد', 'erfansanat'); ?>
+
                                     <?php else : ?>
                                         <?php esc_html_e('پروژه‌ای در این بخش یافت نشد', 'erfansanat'); ?>
                                     <?php endif; ?>
@@ -715,7 +718,8 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                                         </span>
                                         <span class="leading-tight"><?php echo esc_html($pType->name); ?></span>
                                         <span class="rounded-md border border-slate-200/70 bg-white px-2 py-0.5 text-[10px] font-black text-slate-500 transition-colors group-hover:border-emerald-400 group-hover:text-emerald-700">
-                                            <?php echo (int) $pType->count; ?> پروژه
+                                            <?php echo esc_html(es_fa_num((int) $pType->count)); ?> <?php esc_html_e('پروژه', 'erfansanat'); ?>
+
                                         </span>
                                     </a>
                                 <?php endforeach; ?>
@@ -741,7 +745,7 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                                        class="group inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700 transition-all hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-600" aria-hidden="true"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                                         <?php echo esc_html($topC->name); ?>
-                                        <span class="rounded-md border border-slate-200/70 bg-white px-1.5 py-0.5 text-[10px] font-black text-slate-500 transition-colors group-hover:border-emerald-400 group-hover:text-emerald-700"><?php echo (int) $topC->count; ?></span>
+                                        <span class="rounded-md border border-slate-200/70 bg-white px-1.5 py-0.5 text-[10px] font-black text-slate-500 transition-colors group-hover:border-emerald-400 group-hover:text-emerald-700"><?php echo esc_html(es_fa_num((int) $topC->count)); ?></span>
                                     </a>
                                 <?php endforeach; ?>
                             </div>
@@ -761,9 +765,9 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                                 </span>
                                 <div>
                                     <h2 class="text-base font-black text-slate-900 sm:text-lg">
-                                        راهنمای جامع و مشخصات فنی <?php echo esc_html($rawTermTitle ?: $pageTitle); ?>
+                                        <?php esc_html_e('راهنمای جامع و مشخصات فنی', 'erfansanat'); ?> <?php echo esc_html($rawTermTitle ?: $pageTitle); ?>
                                     </h2>
-                                    <p class="mt-0.5 text-xs font-semibold text-slate-500">نکات کلیدی طراحی، استانداردها و تکنولوژی اجرای مستقیم</p>
+                                    <p class="mt-0.5 text-xs font-semibold text-slate-500"><?php esc_html_e('نکات کلیدی طراحی، استانداردها و تکنولوژی اجرای مستقیم', 'erfansanat'); ?></p>
                                 </div>
                             </div>
                         </div>
@@ -784,7 +788,7 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                             <!-- Read More / Read Less Toggle Button -->
                             <div class="es-cat-desc-btn-wrap text-center">
                                 <button type="button" class="es-cat-desc-toggle" aria-expanded="false">
-                                    <span class="es-cat-desc-toggle-text">مشاهده بیشتر و مطالعه راهنما</span>
+                                    <span class="es-cat-desc-toggle-text"><?php esc_html_e('مشاهده بیشتر و مطالعه راهنما', 'erfansanat'); ?></span>
                                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="es-cat-desc-icon h-4 w-4 transition-transform duration-300"><polyline points="6 9 12 15 18 9"></polyline></svg>
                                 </button>
                             </div>
@@ -800,15 +804,15 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
         <div data-archive-fab="true" class="fixed bottom-5 left-1/2 z-40 -translate-x-1/2 transition-all duration-300 lg:hidden">
             <button type="button" data-archive-drawer-open="true" class="flex items-center gap-2.5 rounded-full border border-emerald-400/30 bg-slate-950/95 px-5 py-3.5 text-[13px] font-black text-white shadow-[0_18px_40px_-10px_rgba(0,0,0,0.55)] backdrop-blur-md transition-transform active:scale-95 cursor-pointer whitespace-nowrap">
                 <svg class="h-4 w-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
-                <span>فیلتر و دسته‌بندی پروژه‌ها</span>
+                <span><?php esc_html_e('فیلتر و دسته‌بندی پروژه‌ها', 'erfansanat'); ?></span>
                 <span class="rounded-full bg-emerald-600 px-2.5 py-0.5 text-[11px] font-extrabold text-white">
-                    <span data-project-count="true"><?php echo (int) $totalProjectsCount; ?></span>
+                    <span data-project-count="true"><?php echo esc_html(es_fa_num((int) $totalProjectsCount)); ?></span>
                 </span>
             </button>
         </div>
 
         <!-- Mobile Filter Drawer / Modal inside #archive -->
-        <div data-archive-drawer="true" aria-label="فیلتر و دسته‌بندی پروژه‌ها" aria-modal="true" role="dialog" class="hidden fixed inset-0 z-50 items-end justify-center p-0 sm:items-center sm:p-4 lg:hidden">
+        <div data-archive-drawer="true" aria-label="<?php esc_attr_e('فیلتر و دسته‌بندی پروژه‌ها', 'erfansanat'); ?>" aria-modal="true" role="dialog" class="hidden fixed inset-0 z-50 items-end justify-center p-0 sm:items-center sm:p-4 lg:hidden">
             <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-xs transition-opacity duration-300 ease-out opacity-0" data-archive-drawer-backdrop="true"></div>
             <div data-archive-drawer-panel="true" class="relative z-10 flex max-h-[86vh] w-full max-w-lg flex-col overflow-hidden rounded-t-[2rem] bg-white shadow-2xl sm:rounded-[2rem] transition-transform duration-300 ease-out transform translate-y-full sm:translate-y-6 sm:scale-95">
 
@@ -819,17 +823,17 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                             <svg class="h-4.5 w-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
                         </span>
                         <div>
-                            <p class="text-[15px] font-black text-slate-900">فیلتر و دسته‌بندی پروژه‌ها</p>
-                            <p class="text-[11.5px] font-semibold text-slate-500">انتخاب دسته‌بندی موضوعی یا شهر و استان اجرا</p>
+                            <p class="text-[15px] font-black text-slate-900"><?php esc_html_e('فیلتر و دسته‌بندی پروژه‌ها', 'erfansanat'); ?></p>
+                            <p class="text-[11.5px] font-semibold text-slate-500"><?php esc_html_e('انتخاب دسته‌بندی موضوعی یا شهر و استان اجرا', 'erfansanat'); ?></p>
                         </div>
                     </div>
                     <div class="flex items-center gap-2">
                         <?php if ($hasActiveFilters) : ?>
                             <a href="<?php echo esc_url(get_post_type_archive_link('projects')); ?>" class="inline-flex items-center gap-1 rounded-lg border border-rose-100 bg-rose-50/80 px-2.5 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-100">
-                                <span>پاکسازی</span>
+                                <span><?php esc_html_e('پاکسازی', 'erfansanat'); ?></span>
                             </a>
                         <?php endif; ?>
-                        <button type="button" data-archive-drawer-close="true" class="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 cursor-pointer" aria-label="بستن پنجره فیلتر">
+                        <button type="button" data-archive-drawer-close="true" class="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 cursor-pointer" aria-label="<?php esc_attr_e('بستن پنجره فیلتر', 'erfansanat'); ?>">
                             <svg class="h-4.5 w-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                         </button>
                     </div>
@@ -839,11 +843,11 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                 <div class="flex-1 space-y-5 overflow-y-auto p-5">
                     <!-- Search -->
                     <div>
-                        <label for="project-modal-search" class="mb-2 block text-[12px] font-extrabold text-slate-700">جستجو در پروژه‌ها</label>
+                        <label for="project-modal-search" class="mb-2 block text-[12px] font-extrabold text-slate-700"><?php esc_html_e('جستجو در پروژه‌ها', 'erfansanat'); ?></label>
                         <form role="search" method="get" action="<?php echo esc_url(home_url('/')); ?>" class="relative">
                             <input type="hidden" name="post_type" value="projects" />
                             <svg class="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                            <input type="search" id="project-modal-search" name="s" value="<?php echo esc_attr(get_search_query(false)); ?>" placeholder="نام پروژه، شهر، کارفرما..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pr-10 pl-3.5 text-[13px] font-medium text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none" />
+                            <input type="search" id="project-modal-search" name="s" value="<?php echo esc_attr(get_search_query(false)); ?>" placeholder="<?php esc_attr_e('نام پروژه، شهر، کارفرما...', 'erfansanat'); ?>" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pr-10 pl-3.5 text-[13px] font-medium text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none" />
                         </form>
                     </div>
 
@@ -853,10 +857,10 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                             <div class="mb-2 flex items-center justify-between text-[12px] font-extrabold text-slate-700">
                                 <span class="flex items-center gap-1.5">
                                     <svg class="h-3.5 w-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-                                    <span>دسته‌بندی موضوعی</span>
+                                    <span><?php esc_html_e('دسته‌بندی موضوعی', 'erfansanat'); ?></span>
                                 </span>
                                 <?php if ($isTypeTax && $currentTerm) : ?>
-                                    <a href="<?php echo esc_url(get_post_type_archive_link('projects')); ?>" class="text-[11px] font-bold text-rose-600 hover:underline">حذف فیلتر</a>
+                                    <a href="<?php echo esc_url(get_post_type_archive_link('projects')); ?>" class="text-[11px] font-bold text-rose-600 hover:underline"><?php esc_html_e('حذف فیلتر', 'erfansanat'); ?></a>
                                 <?php endif; ?>
                             </div>
 
@@ -864,19 +868,19 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                                 <div class="ese-filter-inline-card__search">
                                     <div class="ese-filter-search-wrap">
                                         <svg class="ese-filter-search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                                        <input type="text" placeholder="جستجو در دسته‌بندی‌ها..." aria-label="جستجو در دسته‌بندی‌های پروژه (موبایل)" class="ese-filter-search-box" />
-                                        <button type="button" class="ese-filter-search-clear" data-es-clear-filter-search="true" aria-label="پاک کردن جستجو">
+                                        <input type="text" placeholder="<?php esc_attr_e('جستجو در دسته‌بندی‌ها...', 'erfansanat'); ?>" aria-label="<?php esc_attr_e('جستجو در دسته‌بندی‌های پروژه (موبایل)', 'erfansanat'); ?>" class="ese-filter-search-box" />
+                                        <button type="button" class="ese-filter-search-clear" data-es-clear-filter-search="true" aria-label="<?php esc_attr_e('پاک کردن جستجو', 'erfansanat'); ?>">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
                                         </button>
                                     </div>
                                 </div>
                                 <div class="ese-filter-scrollbar ese-filter-inline-list ese-filter-inline-list--mobile space-y-1" data-es-mirror-target="proj-types">
                                     <a href="<?php echo esc_url(get_post_type_archive_link('projects')); ?>" class="ese-filter-item flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold <?php echo (!$isTypeTax && !$isCityTax) ? 'bg-emerald-50 text-emerald-800 font-extrabold border border-emerald-200' : 'text-slate-700 hover:bg-white border border-transparent'; ?>">
-                                        <span>همه موضوعات</span>
-                                        <span class="ese-filter-item__count shrink-0 mr-1.5"><?php echo (int) (wp_count_posts('projects')->publish ?? 0); ?></span>
+                                        <span><?php esc_html_e('همه موضوعات', 'erfansanat'); ?></span>
+                                        <span class="ese-filter-item__count shrink-0 mr-1.5"><?php echo esc_html(es_fa_num((int) (wp_count_posts('projects')->publish ?? 0))); ?></span>
                                     </a>
                                 </div>
-                                <div class="ese-filter-empty" data-es-filter-empty="true">دسته‌بندی با این عبارت یافت نشد.</div>
+                                <div class="ese-filter-empty" data-es-filter-empty="true"><?php esc_html_e('دسته‌بندی با این عبارت یافت نشد.', 'erfansanat'); ?></div>
                             </div>
 
                             <?php if (!empty($topProjectTypes)) : ?>
@@ -891,10 +895,10 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                             <div class="mb-2 flex items-center justify-between text-[12px] font-extrabold text-slate-700">
                                 <span class="flex items-center gap-1.5">
                                     <svg class="h-3.5 w-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                    <span>شهر و استان</span>
+                                    <span><?php esc_html_e('شهر و استان', 'erfansanat'); ?></span>
                                 </span>
                                 <?php if ($isCityTax && $currentTerm) : ?>
-                                    <a href="<?php echo esc_url(get_post_type_archive_link('projects')); ?>" class="text-[11px] font-bold text-rose-600 hover:underline">حذف فیلتر</a>
+                                    <a href="<?php echo esc_url(get_post_type_archive_link('projects')); ?>" class="text-[11px] font-bold text-rose-600 hover:underline"><?php esc_html_e('حذف فیلتر', 'erfansanat'); ?></a>
                                 <?php endif; ?>
                             </div>
 
@@ -902,19 +906,19 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                                 <div class="ese-filter-inline-card__search">
                                     <div class="ese-filter-search-wrap">
                                         <svg class="ese-filter-search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                                        <input type="text" placeholder="جستجو در شهر و استان..." aria-label="جستجو در شهر و استان (موبایل)" class="ese-filter-search-box" />
-                                        <button type="button" class="ese-filter-search-clear" data-es-clear-filter-search="true" aria-label="پاک کردن جستجو">
+                                        <input type="text" placeholder="<?php esc_attr_e('جستجو در شهر و استان...', 'erfansanat'); ?>" aria-label="<?php esc_attr_e('جستجو در شهر و استان (موبایل)', 'erfansanat'); ?>" class="ese-filter-search-box" />
+                                        <button type="button" class="ese-filter-search-clear" data-es-clear-filter-search="true" aria-label="<?php esc_attr_e('پاک کردن جستجو', 'erfansanat'); ?>">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
                                         </button>
                                     </div>
                                 </div>
                                 <div class="ese-filter-scrollbar ese-filter-inline-list ese-filter-inline-list--mobile space-y-1" data-es-mirror-target="proj-cities">
                                     <a href="<?php echo esc_url(get_post_type_archive_link('projects')); ?>" class="ese-filter-item flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold <?php echo (!$isTypeTax && !$isCityTax) ? 'bg-emerald-50 text-emerald-800 font-extrabold border border-emerald-200' : 'text-slate-700 hover:bg-white border border-transparent'; ?>">
-                                        <span>همه شهرها</span>
-                                        <span class="ese-filter-item__count shrink-0 mr-1.5"><?php echo count($cities); ?> شهر</span>
+                                        <span><?php esc_html_e('همه شهرها', 'erfansanat'); ?></span>
+                                        <span class="ese-filter-item__count shrink-0 mr-1.5"><?php echo count($cities); ?> <?php esc_html_e('شهر', 'erfansanat'); ?></span>
                                     </a>
                                 </div>
-                                <div class="ese-filter-empty" data-es-filter-empty="true">شهر یا استانی با این نام یافت نشد.</div>
+                                <div class="ese-filter-empty" data-es-filter-empty="true"><?php esc_html_e('شهر یا استانی با این نام یافت نشد.', 'erfansanat'); ?></div>
                             </div>
 
                             <?php if (!empty($topCities)) : ?>
@@ -927,10 +931,11 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                 <!-- Drawer Footer -->
                 <div class="border-t border-slate-100 p-4 bg-slate-50/70 flex items-center gap-3">
                     <button type="button" data-archive-drawer-close="true" class="flex-1 rounded-xl bg-emerald-700 py-3 text-center text-xs font-extrabold text-white shadow-md shadow-emerald-700/20 hover:bg-emerald-800 transition-colors cursor-pointer">
-                        مشاهده پروژه‌ها (<span data-project-count="true"><?php echo (int) $totalProjectsCount; ?></span>)
+                        <?php esc_html_e('مشاهده پروژه‌ها (', 'erfansanat'); ?><span data-project-count="true"><?php echo esc_html(es_fa_num((int) $totalProjectsCount)); ?></span>)
                     </button>
                     <a href="<?php echo esc_url(get_post_type_archive_link('projects')); ?>" class="rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-xs font-bold text-slate-600 hover:bg-rose-50 hover:text-rose-700 transition-colors cursor-pointer">
-                        بازنشانی فیلترها
+                        <?php esc_html_e('بازنشانی فیلترها', 'erfansanat'); ?>
+
                     </a>
                 </div>
             </div>

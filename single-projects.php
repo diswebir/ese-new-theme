@@ -274,12 +274,12 @@ while (have_posts()) :
                                 $finishYearIso = (string) get_the_date('Y-01-01', $projectId);
                             }
                             ?>
-                            <time datetime="<?php echo esc_attr($finishYearIso); ?>">سال <?php echo esc_html($finishYear); ?></time>
+                            <time datetime="<?php echo esc_attr($finishYearIso); ?>"><?php esc_html_e('سال', 'erfansanat'); ?> <?php echo esc_html($finishYear); ?></time>
                         </span>
 
                         <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1 font-mono text-[11.5px] font-bold text-slate-500 shadow-2xs">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3 text-slate-400"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                            <span><?php echo (int) $currentViews; ?> بازدید</span>
+                            <span><?php echo esc_html(es_fa_num((int) $currentViews)); ?> <?php esc_html_e('بازدید', 'erfansanat'); ?></span>
                         </span>
                     </div>
 
@@ -337,7 +337,7 @@ while (have_posts()) :
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4.5 w-4.5"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                         </span>
                         <span class="flex min-w-0 flex-col">
-                            <span class="text-[11px] font-bold text-slate-400"><?php esc_html_e('موقعیت پروژه', 'erfansanat'); ?></span>
+                            <span class="text-[11px] font-bold text-slate-500"><?php esc_html_e('موقعیت پروژه', 'erfansanat'); ?></span>
                             <span class="truncate text-[13.5px] font-extrabold text-slate-800"><?php echo esc_html($cityName); ?></span>
                         </span>
                     </div>
@@ -348,7 +348,7 @@ while (have_posts()) :
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4.5 w-4.5"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"></path><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"></path><path d="M10 6h4"></path><path d="M10 10h4"></path><path d="M10 14h4"></path><path d="M10 18h4"></path></svg>
                         </span>
                         <span class="flex min-w-0 flex-col">
-                            <span class="text-[11px] font-bold text-slate-400"><?php esc_html_e('کارفرما', 'erfansanat'); ?></span>
+                            <span class="text-[11px] font-bold text-slate-500"><?php esc_html_e('کارفرما', 'erfansanat'); ?></span>
                             <span class="truncate text-[13.5px] font-extrabold text-slate-800"><?php echo esc_html($client); ?></span>
                         </span>
                     </div>
@@ -359,7 +359,7 @@ while (have_posts()) :
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4.5 w-4.5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
                         </span>
                         <span class="flex min-w-0 flex-col">
-                            <span class="text-[11px] font-bold text-slate-400"><?php esc_html_e('نوع پروژه و سازه', 'erfansanat'); ?></span>
+                            <span class="text-[11px] font-bold text-slate-500"><?php esc_html_e('نوع پروژه و سازه', 'erfansanat'); ?></span>
                             <span class="truncate text-[13.5px] font-extrabold text-slate-800"><?php echo esc_html($typeName); ?></span>
                         </span>
                     </div>
@@ -370,8 +370,8 @@ while (have_posts()) :
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4.5 w-4.5"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path></svg>
                         </span>
                         <span class="flex min-w-0 flex-col">
-                            <span class="text-[11px] font-bold text-slate-400"><?php esc_html_e('سال بهره‌برداری', 'erfansanat'); ?></span>
-                            <span class="truncate text-[13.5px] font-extrabold text-slate-800">سال <?php echo esc_html($finishYear); ?></span>
+                            <span class="text-[11px] font-bold text-slate-500"><?php esc_html_e('سال بهره‌برداری', 'erfansanat'); ?></span>
+                            <span class="truncate text-[13.5px] font-extrabold text-slate-800"><?php esc_html_e('سال', 'erfansanat'); ?> <?php echo esc_html($finishYear); ?></span>
                         </span>
                     </div>
                 </div>
@@ -428,14 +428,14 @@ while (have_posts()) :
 
                         <?php $galleryCountDisplay = function_exists('es_fa_num') ? es_fa_num(count($galleryUrls)) : (string) count($galleryUrls); ?>
                         <span id="ese-slider-counter" class="pointer-events-none absolute bottom-4 left-5 rounded-full bg-emerald-950/75 px-3.5 py-1.5 text-[11.5px] font-bold text-white backdrop-blur-md tabular-nums">
-                            ۱ / <?php echo esc_html($galleryCountDisplay); ?>
+                            <?php esc_html_e('۱ /', 'erfansanat'); ?> <?php echo esc_html($galleryCountDisplay); ?>
                         </span>
                     </div>
 
                     <?php if ($hasMultipleImages) : ?>
                         <div class="mt-4 grid grid-cols-4 gap-3 sm:grid-cols-5 lg:grid-cols-6">
                             <?php foreach ($galleryItems as $idx => $gItem) : ?>
-                                <button type="button" aria-pressed="<?php echo ($idx === 0) ? 'true' : 'false'; ?>" class="relative h-16 sm:h-20 overflow-hidden rounded-xl border-2 transition-all duration-300 cursor-pointer es-proj-thumb-btn <?php echo ($idx === 0) ? 'border-emerald-500 ring-1 ring-emerald-400/50 shadow-[0_4px_16px_-4px_rgba(5,150,105,.45)]' : 'border-transparent opacity-65 hover:opacity-100'; ?>" data-img-url="<?php echo esc_url($gItem['url']); ?>" data-index="<?php echo (int) $idx; ?>" aria-label="تصویر <?php echo ($idx + 1); ?>">
+                                <button type="button" aria-pressed="<?php echo ($idx === 0) ? 'true' : 'false'; ?>" class="relative h-16 sm:h-20 overflow-hidden rounded-xl border-2 transition-all duration-300 cursor-pointer es-proj-thumb-btn <?php echo ($idx === 0) ? 'border-emerald-500 ring-1 ring-emerald-400/50 shadow-[0_4px_16px_-4px_rgba(5,150,105,.45)]' : 'border-transparent opacity-65 hover:opacity-100'; ?>" data-img-url="<?php echo esc_url($gItem['url']); ?>" data-index="<?php echo (int) $idx; ?>" aria-label="تصویر <?php echo esc_attr(es_fa_num($idx + 1)); ?>">
                                     <?php
                                     echo es_render_image(
                                         (int) $gItem['id'],
@@ -493,7 +493,7 @@ while (have_posts()) :
                                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                                 </span>
                                 <div>
-                                    <span class="block text-[11.5px] font-bold text-slate-400"><?php esc_html_e('محل اجرای پروژه', 'erfansanat'); ?></span>
+                                    <span class="block text-[11.5px] font-bold text-slate-500"><?php esc_html_e('محل اجرای پروژه', 'erfansanat'); ?></span>
                                     <span class="text-[13.5px] font-extrabold text-slate-800"><?php echo esc_html($cityName); ?></span>
                                 </div>
                             </div>
@@ -503,7 +503,7 @@ while (have_posts()) :
                                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"></path><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"></path></svg>
                                 </span>
                                 <div>
-                                    <span class="block text-[11.5px] font-bold text-slate-400"><?php esc_html_e('کارفرما / سازمان سفارش‌دهنده', 'erfansanat'); ?></span>
+                                    <span class="block text-[11.5px] font-bold text-slate-500"><?php esc_html_e('کارفرما / سازمان سفارش‌دهنده', 'erfansanat'); ?></span>
                                     <span class="text-[13.5px] font-extrabold text-slate-800"><?php echo esc_html($client); ?></span>
                                 </div>
                             </div>
@@ -513,7 +513,7 @@ while (have_posts()) :
                                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
                                 </span>
                                 <div>
-                                    <span class="block text-[11.5px] font-bold text-slate-400"><?php esc_html_e('دسته‌بندی و نوع سازه', 'erfansanat'); ?></span>
+                                    <span class="block text-[11.5px] font-bold text-slate-500"><?php esc_html_e('دسته‌بندی و نوع سازه', 'erfansanat'); ?></span>
                                     <span class="text-[13.5px] font-extrabold text-slate-800"><?php echo esc_html($typeName); ?></span>
                                 </div>
                             </div>
@@ -523,7 +523,7 @@ while (have_posts()) :
                                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"></rect><line x1="16" x2="16" y1="2" y2="6"></line><line x1="8" x2="8" y1="2" y2="6"></line><line x1="3" x2="21" y1="10" y2="10"></line></svg>
                                 </span>
                                 <div>
-                                    <span class="block text-[11.5px] font-bold text-slate-400"><?php esc_html_e('سال تحویل نهایی', 'erfansanat'); ?></span>
+                                    <span class="block text-[11.5px] font-bold text-slate-500"><?php esc_html_e('سال تحویل نهایی', 'erfansanat'); ?></span>
                                     <span class="font-mono text-[13.5px] font-extrabold text-slate-800"><?php echo esc_html($finishYear); ?></span>
                                 </div>
                             </div>
@@ -535,7 +535,7 @@ while (have_posts()) :
                                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"></path><path d="m9 12 2 2 4-4"></path></svg>
                                 </span>
                                 <div>
-                                    <span class="block text-[11.5px] font-bold text-slate-400"><?php esc_html_e('استاندارد محافظت فیزیکی', 'erfansanat'); ?></span>
+                                    <span class="block text-[11.5px] font-bold text-slate-500"><?php esc_html_e('استاندارد محافظت فیزیکی', 'erfansanat'); ?></span>
                                     <span class="font-mono text-[13.5px] font-extrabold text-emerald-800"><?php echo esc_html($projectIpRating); ?></span>
                                 </div>
                             </div>
@@ -545,7 +545,7 @@ while (have_posts()) :
                                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
                                 </span>
                                 <div>
-                                    <span class="block text-[11.5px] font-bold text-slate-400"><?php esc_html_e('مدت زمان اجرای پروژه', 'erfansanat'); ?></span>
+                                    <span class="block text-[11.5px] font-bold text-slate-500"><?php esc_html_e('مدت زمان اجرای پروژه', 'erfansanat'); ?></span>
                                     <span class="text-[13.5px] font-extrabold text-slate-800"><?php echo esc_html($duration); ?></span>
                                 </div>
                             </div>
@@ -555,7 +555,7 @@ while (have_posts()) :
                                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"></rect><rect width="8" height="8" x="8" y="8" rx="1"></rect></svg>
                                 </span>
                                 <div>
-                                    <span class="block text-[11.5px] font-bold text-slate-400"><?php esc_html_e('سیستم کنترل و پردازش', 'erfansanat'); ?></span>
+                                    <span class="block text-[11.5px] font-bold text-slate-500"><?php esc_html_e('سیستم کنترل و پردازش', 'erfansanat'); ?></span>
                                     <span class="text-[13.5px] font-extrabold text-slate-800"><?php echo esc_html($projectControlSys); ?></span>
                                 </div>
                             </div>
@@ -565,8 +565,8 @@ while (have_posts()) :
                                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20"></path><path d="m5 20 5-15h4l5 15"></path></svg>
                                 </span>
                                 <div>
-                                    <span class="block text-[11.5px] font-bold text-slate-400"><?php esc_html_e('مجری و طراح صنعتی', 'erfansanat'); ?></span>
-                                    <span class="text-[13.5px] font-extrabold text-emerald-800">عرفان صنعت اصفهان (ESE)</span>
+                                    <span class="block text-[11.5px] font-bold text-slate-500"><?php esc_html_e('مجری و طراح صنعتی', 'erfansanat'); ?></span>
+                                    <span class="text-[13.5px] font-extrabold text-emerald-800"><?php esc_html_e('عرفان صنعت اصفهان (ESE)', 'erfansanat'); ?></span>
                                 </div>
                             </div>
                         </div>
@@ -649,7 +649,7 @@ while (have_posts()) :
                                 <span class="h-6 w-1 rounded-full bg-emerald-600"></span>
                                 <?php echo esc_html($usedProductsTitle); ?>
                             </h2>
-                            <span class="text-xs font-bold text-slate-400"><?php printf(esc_html__('%d محصول برگزیده', 'erfansanat'), $usedProdCount); ?></span>
+                            <span class="text-xs font-bold text-slate-500"><?php printf(esc_html__('%d محصول برگزیده', 'erfansanat'), $usedProdCount); ?></span>
                         </div>
 
                         <div class="grid gap-5 sm:grid-cols-2">
@@ -731,7 +731,7 @@ while (have_posts()) :
                                 <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 text-emerald-600/80"><rect width="18" height="18" x="3" y="4" rx="2"></rect><line x1="16" x2="16" y1="2" y2="6"></line><line x1="8" x2="8" y1="2" y2="6"></line><line x1="3" x2="21" y1="10" y2="10"></line></svg>
                                 <?php esc_html_e('سال بهره‌برداری:', 'erfansanat'); ?>
                             </span>
-                            <span class="rounded-lg border border-emerald-200/60 bg-emerald-50 px-2.5 py-0.5 font-mono text-[12.5px] font-black text-emerald-800">سال <?php echo esc_html($finishYear); ?></span>
+                            <span class="rounded-lg border border-emerald-200/60 bg-emerald-50 px-2.5 py-0.5 font-mono text-[12.5px] font-black text-emerald-800"><?php esc_html_e('سال', 'erfansanat'); ?> <?php echo esc_html($finishYear); ?></span>
                         </div>
 
                         <?php if ($usedProdCount > 0) : ?>
@@ -767,7 +767,7 @@ while (have_posts()) :
                             <span class="grid h-7 w-7 place-items-center rounded-xl bg-emerald-100 text-emerald-700 transition-transform group-hover:scale-110">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
                             </span>
-                            <span>تماس مستقیم: <span dir="ltr" class="font-mono tracking-wide"><?php echo esc_html($phoneSales); ?></span></span>
+                            <span><?php esc_html_e('تماس مستقیم:', 'erfansanat'); ?> <span dir="ltr" class="font-mono tracking-wide"><?php echo esc_html($phoneSales); ?></span></span>
                         </a>
 
                         <a href="<?php echo esc_url(es_get_page_url('contact')); ?>" class="flex items-center justify-center gap-2 rounded-2xl border border-emerald-300/40 bg-emerald-300/10 px-5 py-2.5 text-[13px] font-bold text-white backdrop-blur-xs transition-all hover:bg-emerald-300/20">
@@ -826,7 +826,7 @@ while (have_posts()) :
 
                     <!-- Compact Slider Dots Indicator -->
                     <div class="mt-2 flex items-center justify-between border-t border-slate-100 pt-2">
-                        <span class="text-[10px] font-bold text-slate-400"><?php esc_html_e('تضمین کیفیت عرفان صنعت', 'erfansanat'); ?></span>
+                        <span class="text-[10px] font-bold text-slate-500"><?php esc_html_e('تضمین کیفیت عرفان صنعت', 'erfansanat'); ?></span>
                         <div class="flex items-center gap-1.5">
                             <?php foreach ($sidebarFeatures as $fIdx => $feat) : ?>
                                 <button type="button" class="ese-feature-dot h-1.5 rounded-full transition-all duration-300 cursor-pointer <?php echo $fIdx === 0 ? 'w-4 bg-emerald-600' : 'w-1.5 bg-slate-300'; ?>" data-target-index="<?php echo (int) $fIdx; ?>" aria-label="<?php echo esc_attr($feat['title']); ?>"></button>

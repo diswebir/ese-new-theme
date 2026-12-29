@@ -5,6 +5,12 @@
  */
 (function () {
     'use strict';
+    // FE-18: UI strings are gettext msgids; translations come from window.erfanSanatI18n (only entries that differ).
+    function esT(s) {
+        var m = window.erfanSanatI18n;
+        return m && typeof m[s] === 'string' && m[s] !== '' ? m[s] : s;
+    }
+
 
     function normalizeFa(input) {
         if (!input) {
@@ -92,16 +98,16 @@
                 return item.classList.contains('is-open');
             });
             toggleAllBtn.setAttribute('data-state', allOpen ? 'expanded' : 'collapsed');
-            toggleAllLabel.textContent = allOpen ? 'بستن همه' : 'باز کردن همه';
+            toggleAllLabel.textContent = allOpen ? esT('بستن همه') : esT('باز کردن همه');
         }
 
         function updateActiveCategoryUI() {
-            var activeLabelText = 'همه پرسش‌ها و پاسخ‌ها';
+            var activeLabelText = esT('همه پرسش‌ها و پاسخ‌ها');
             catBtns.forEach(function (btn) {
                 var cat = btn.getAttribute('data-faq-cat');
                 var isMatch = cat === activeCategory;
                 btn.classList.toggle('is-active', isMatch);
-                btn.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+                btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
                 if (isMatch && cat !== 'all') {
                     var labelEl = btn.querySelector('.es-faq-cat-label');
                     if (labelEl) {
@@ -152,7 +158,7 @@
 
             if (visibleCountEl) {
                 visibleCountEl.setAttribute('data-faq-visible-count', String(visibleTotal));
-                visibleCountEl.textContent = toFaDigits(visibleTotal) + ' مورد';
+                visibleCountEl.textContent = toFaDigits(visibleTotal) + esT(' مورد');
             }
 
             if (emptyState) {
@@ -167,8 +173,8 @@
                 if (normQ !== '') {
                     searchStatus.hidden = false;
                     searchStatus.textContent = visibleTotal > 0
-                        ? toFaDigits(visibleTotal) + ' نتیجه مرتبط یافت شد'
-                        : 'نتیجه‌ای یافت نشد';
+                        ? toFaDigits(visibleTotal) + esT(' نتیجه مرتبط یافت شد')
+                        : esT('نتیجه‌ای یافت نشد');
                 } else {
                     searchStatus.hidden = true;
                     searchStatus.textContent = '';
@@ -307,7 +313,7 @@
                 function markCopied() {
                     btn.classList.add('is-copied');
                     if (labelSpan) {
-                        labelSpan.textContent = 'لینک کپی شد!';
+                        labelSpan.textContent = esT('لینک کپی شد!');
                     }
                     setTimeout(function () {
                         btn.classList.remove('is-copied');

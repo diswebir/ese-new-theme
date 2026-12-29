@@ -33,14 +33,14 @@ do_action('woocommerce_before_cart');
             <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-slate-200 bg-slate-50 text-xs font-black text-slate-600">۲</span>
             <div>
                 <div class="text-xs font-bold text-slate-700 sm:text-sm">۲. اطلاعات ارسال و فاکتور</div>
-                <div class="hidden text-[11px] font-medium text-slate-400 sm:block">مشخصات خریدار و نشانی تحویل</div>
+                <div class="hidden text-[11px] font-medium text-slate-500 sm:block">مشخصات خریدار و نشانی تحویل</div>
             </div>
         </div>
         <div class="flex items-center gap-3 opacity-60">
             <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-slate-200 bg-slate-50 text-xs font-black text-slate-500">۳</span>
             <div>
                 <div class="text-xs font-bold text-slate-600 sm:text-sm">۳. پرداخت و کد پیگیری</div>
-                <div class="hidden text-[11px] font-medium text-slate-400 sm:block">ارسال از کارخانه با باربری بیمه</div>
+                <div class="hidden text-[11px] font-medium text-slate-500 sm:block">ارسال از کارخانه با باربری بیمه</div>
             </div>
         </div>
     </div>
@@ -108,7 +108,7 @@ do_action('woocommerce_before_cart');
 
                             <div class="flex items-center justify-between sm:justify-end gap-4 border-t border-slate-100 pt-3 sm:border-t-0 sm:pt-0">
                                 <div class="flex items-center gap-2">
-                                    <span class="text-xs text-slate-400">تعداد:</span>
+                                    <span class="text-xs text-slate-500">تعداد:</span>
                                     <?php
                                     if ($_product->is_sold_individually()) {
                                         $min_quantity = 1;
@@ -160,9 +160,10 @@ do_action('woocommerce_before_cart');
                 <div class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs">
                     <?php if (wc_coupons_enabled()) : ?>
                         <div class="coupon flex items-center gap-2">
-                            <input type="text" name="coupon_code" id="coupon_code" value="" placeholder="کد تخفیف یا هدیه..." class="h-10 rounded-xl border border-slate-200 px-3 text-xs font-bold text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:outline-none" />
+                            <label for="coupon_code" class="sr-only"><?php esc_html_e('کد تخفیف', 'erfansanat'); ?></label>
+                            <input type="text" name="coupon_code" id="coupon_code" value="" placeholder="<?php esc_attr_e('کد تخفیف یا هدیه...', 'erfansanat'); ?>" class="h-10 rounded-xl border border-slate-200 px-3 text-xs font-bold text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:outline-none" />
                             <button type="submit" name="apply_coupon" value="اعمال" class="h-10 rounded-xl bg-slate-800 px-4 text-xs font-bold text-white transition-colors hover:bg-slate-900 cursor-pointer">
-                                اعمال کد
+                                <?php esc_html_e('اعمال کد', 'erfansanat'); ?>
                             </button>
                             <?php do_action('woocommerce_cart_coupon'); ?>
                         </div>

@@ -465,7 +465,7 @@ foreach ($sectionOrder as $sectionSlug) :
                             <span class="grid h-10 w-10 place-items-center rounded-2xl bg-emerald-700 text-sm font-black text-white tabular-nums">
                                 <?php echo esc_html($sNum); ?>
                             </span>
-                            <span class="text-[11px] font-bold text-slate-400">
+                            <span class="text-[11px] font-bold text-slate-500">
                                 <?php
                                 /* translators: %s: step number */
                                 echo esc_html(sprintf(__('گام %s', 'erfansanat'), $sNum));

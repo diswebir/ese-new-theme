@@ -303,7 +303,7 @@ class MobileMenuWalker extends \Walker_Nav_Menu {
                 $subHeaderHtml = '';
                 if (count($grp['links']) > 1 && !empty($grp['url']) && $grp['url'] !== '#') {
                     $subHeaderHtml = sprintf(
-                        '<div class="col-span-full flex items-center justify-between px-1 pb-0.5 text-[10.5px]"><span class="font-bold text-slate-400">%s</span><a href="%s" class="font-black text-emerald-700 hover:text-emerald-800">%s ←</a></div>',
+                        '<div class="col-span-full flex items-center justify-between px-1 pb-0.5 text-[10.5px]"><span class="font-bold text-slate-500">%s</span><a href="%s" class="font-black text-emerald-700 hover:text-emerald-800">%s ←</a></div>',
                         esc_html($grp['title']),
                         esc_url($grp['url']),
                         esc_html__('مشاهده همه', 'erfansanat')

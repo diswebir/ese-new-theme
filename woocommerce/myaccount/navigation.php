@@ -133,7 +133,7 @@ if (is_array($menuItems) && !empty($menuItems)) {
 }
 ?>
 
-<nav class="woocommerce-MyAccount-navigation grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap sm:gap-2 lg:flex lg:flex-col lg:gap-1.5" aria-label="منوی پنل کاربری">
+<nav class="woocommerce-MyAccount-navigation grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap sm:gap-2 lg:flex lg:flex-col lg:gap-1.5" aria-label="<?php esc_attr_e('منوی پنل کاربری', 'erfansanat'); ?>">
     <?php foreach ($navItems as $item) :
         $isActive = (bool) $item['active'];
         $cls = 'woocommerce-MyAccount-navigation-link woocommerce-MyAccount-navigation-link--' . esc_attr($item['endpoint']) . ' flex min-w-0 items-center justify-between gap-2 rounded-2xl px-3 py-2.5 sm:px-3.5 lg:px-4 lg:py-3.5 text-right text-[11px] sm:text-xs font-extrabold transition-all cursor-pointer lg:w-full ' . (
@@ -143,7 +143,7 @@ if (is_array($menuItems) && !empty($menuItems)) {
         );
         $iconHtml = str_replace(
             'class="',
-            'class="' . ($isActive ? 'text-white ' : 'text-slate-400 '),
+            'class="' . ($isActive ? 'text-white ' : 'text-slate-500 '),
             $item['icon']
         );
     ?>
@@ -154,7 +154,7 @@ if (is_array($menuItems) && !empty($menuItems)) {
                     <span class="truncate lg:whitespace-normal lg:leading-5"><?php echo esc_html($item['label']); ?></span>
                 </span>
                 <?php if ($item['badge'] !== null) : ?>
-                    <span data-account-tab-badge="true" class="shrink-0 font-mono text-[10.5px] sm:text-xs font-black tabular-nums <?php echo $isActive ? 'text-white/90' : 'text-slate-400'; ?>"><?php echo esc_html($item['badge']); ?></span>
+                    <span data-account-tab-badge="true" class="shrink-0 font-mono text-[10.5px] sm:text-xs font-black tabular-nums <?php echo $isActive ? 'text-white/90' : 'text-slate-500'; ?>"><?php echo esc_html($item['badge']); ?></span>
                 <?php endif; ?>
             </button>
         <?php else : ?>
@@ -164,7 +164,7 @@ if (is_array($menuItems) && !empty($menuItems)) {
                     <span class="truncate lg:whitespace-normal lg:leading-5"><?php echo esc_html($item['label']); ?></span>
                 </span>
                 <?php if ($item['badge'] !== null) : ?>
-                    <span data-account-tab-badge="true" class="shrink-0 font-mono text-[10.5px] sm:text-xs font-black tabular-nums <?php echo $isActive ? 'text-white/90' : 'text-slate-400'; ?>"><?php echo esc_html($item['badge']); ?></span>
+                    <span data-account-tab-badge="true" class="shrink-0 font-mono text-[10.5px] sm:text-xs font-black tabular-nums <?php echo $isActive ? 'text-white/90' : 'text-slate-500'; ?>"><?php echo esc_html($item['badge']); ?></span>
                 <?php endif; ?>
             </a>
         <?php endif; ?>

@@ -765,6 +765,57 @@ if (!function_exists('es_set_option')) {
     }
 }
 
+if (!function_exists('es_product_compliance')) {
+    /**
+     * IP rating and certifications a product actually declares (no theme-wide defaults).
+     *
+     * IP: attribute pa_ip-rating / pa_ip, else meta ip_rating (same order as the shop filter index).
+     * Certifications: attribute pa_certification / pa_certifications / pa_standard, else meta
+     * certifications / _es_certifications. Comma, pipe, slash or Persian comma separated lists are
+     * joined with " · ". Each value is '' when the product has none, so callers hide the UI.
+     *
+     * @param object|null $product WC_Product (anything with get_attribute()).
+     * @return array{ip: string, certs: string}
+     */
+    function es_product_compliance(int $productId, ?object $product = null): array {
+        $attr = static function (array $keys) use ($product): string {
+            if (!$product || !method_exists($product, 'get_attribute')) {
+                return '';
+            }
+            foreach ($keys as $key) {
+                $val = (string) $product->get_attribute($key);
+                if (trim($val) !== '') {
+                    return $val;
+                }
+            }
+            return '';
+        };
+        $meta = static function (array $keys) use ($productId): string {
+            if ($productId <= 0 || !function_exists('get_post_meta')) {
+                return '';
+            }
+            foreach ($keys as $key) {
+                $val = get_post_meta($productId, $key, true);
+                if (is_scalar($val) && trim((string) $val) !== '') {
+                    return (string) $val;
+                }
+            }
+            return '';
+        };
+        $clean = static function (string $raw): string {
+            $raw   = function_exists('wp_strip_all_tags') ? wp_strip_all_tags($raw) : strip_tags($raw);
+            $parts = preg_split('/\s*(?:[,|،]|\s\/\s)\s*/u', trim($raw)) ?: [];
+            $parts = array_values(array_filter(array_map('trim', $parts), static fn(string $p): bool => $p !== ''));
+            return implode(' · ', $parts);
+        };
+
+        $ip    = $attr(['pa_ip-rating', 'pa_ip']) ?: $meta(['ip_rating']);
+        $certs = $attr(['pa_certification', 'pa_certifications', 'pa_standard']) ?: $meta(['certifications', '_es_certifications']);
+
+        return ['ip' => $clean($ip), 'certs' => $clean($certs)];
+    }
+}
+
 if (!function_exists('es_fa_num')) {
     /**
      * Convert Latin or Arabic digits in string/number to Persian digits.
@@ -1456,7 +1507,7 @@ if (!function_exists('es_render_project_video')) {
             }
 
             return sprintf(
-                '<div class="flex h-full w-full items-center justify-center p-4 text-center text-xs text-slate-400"><a href="%s" target="_blank" rel="noopener noreferrer" class="text-emerald-400 underline">%s</a></div>',
+                '<div class="flex h-full w-full items-center justify-center p-4 text-center text-xs text-slate-500"><a href="%s" target="_blank" rel="noopener noreferrer" class="text-emerald-400 underline">%s</a></div>',
                 esc_url($safeUrl),
                 esc_html__('مشاهده ویدیو در سرویس اشتراک ویدیو', 'erfansanat')
             );

@@ -79,7 +79,7 @@ $renderShowcaseImage = static function (string $rawImage, string $alt, string $f
         if (function_exists('wp_get_attachment_image_url')) {
             $attUrl = (string) wp_get_attachment_image_url($attId, 'large');
             if ($attUrl !== '') {
-                return '<img src="' . esc_url($attUrl) . '" alt="' . esc_attr($alt) . '" loading="lazy" class="' . esc_attr($imgAttrs['class']) . '"/>';
+                return '<img src="' . esc_url($attUrl) . '"' . es_image_size_attributes($attUrl) . ' alt="' . esc_attr($alt) . '" loading="lazy" class="' . esc_attr($imgAttrs['class']) . '"/>';
             }
         }
     }
@@ -98,7 +98,7 @@ $renderShowcaseImage = static function (string $rawImage, string $alt, string $f
         }
     }
 
-    return '<img src="' . esc_url($resolvedUrl) . '" alt="' . esc_attr($alt) . '" loading="lazy" class="' . esc_attr($imgAttrs['class']) . '"/>';
+    return '<img src="' . esc_url($resolvedUrl) . '"' . es_image_size_attributes($resolvedUrl) . ' alt="' . esc_attr($alt) . '" loading="lazy" class="' . esc_attr($imgAttrs['class']) . '"/>';
 };
 
 $renderShowcaseCard = static function (array $card, int $idx, string $variant = 'grid') use ($resolveShowcaseUrl, $renderShowcaseImage, $defaultShowcaseCards): string {

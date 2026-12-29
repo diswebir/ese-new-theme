@@ -179,8 +179,9 @@ $check(
 );
 
 $check(
-    str_contains($myAccountTpl, '<span>فروشگاه</span>')
-    && str_contains($myAccountTpl, '<span>استعلام جدید</span>')
+    // FE-17: the labels now go through esc_html_e().
+    str_contains($myAccountTpl, "<span><?php esc_html_e('فروشگاه', 'erfansanat'); ?></span>")
+    && str_contains($myAccountTpl, "<span><?php esc_html_e('استعلام جدید', 'erfansanat'); ?></span>")
     && !str_contains($myAccountTpl, '<span>فروشگاه محصولات</span>')
     && !str_contains($myAccountTpl, '<span>ثبت استعلام قیمت جدید</span>'),
     'ACC-COPY-3',

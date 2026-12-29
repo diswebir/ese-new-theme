@@ -53,10 +53,10 @@ if (!is_array($stats) || empty($stats)) {
                         ]);
                     } else {
                     ?>
-                        <img src="<?php echo esc_url($overviewImageUrl); ?>" alt="<?php esc_attr_e('نمای بیرونی کارخانه عرفان صنعت اصفهان', 'erfansanat'); ?>" class="h-80 w-full object-cover lg:h-[26rem]" loading="lazy" decoding="async"/>
+                        <img src="<?php echo esc_url($overviewImageUrl); ?>"<?php echo es_image_size_attributes((string) $overviewImageUrl); ?> alt="<?php esc_attr_e('نمای بیرونی کارخانه عرفان صنعت اصفهان', 'erfansanat'); ?>" class="h-80 w-full object-cover lg:h-[26rem]" loading="lazy" decoding="async"/>
                     <?php } ?>
                     <div class="absolute left-5 top-5 px-3.5 py-2">
-                        <img src="<?php echo esc_url($logoUrl); ?>" alt="ESE ERFAN" class="h-10 w-28 object-contain" loading="lazy" decoding="async"/>
+                        <img src="<?php echo esc_url($logoUrl); ?>"<?php echo es_image_size_attributes((string) $logoUrl); ?> alt="ESE ERFAN" class="h-10 w-28 object-contain" loading="lazy" decoding="async"/>
                     </div>
                 </div>
                 <?php if ($badgeTitle !== '' || $badgeSub !== '') : ?>

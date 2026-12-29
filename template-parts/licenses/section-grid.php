@@ -246,7 +246,7 @@ foreach ($normalizedItems as $ni) {
                                 ]);
                             } else {
                                 ?>
-                                <img src="<?php echo esc_url($featuredItem['img_url']); ?>" alt="<?php echo esc_attr($featuredItem['title']); ?>" class="h-full w-full rounded-xl object-contain bg-white" decoding="async" />
+                                <img src="<?php echo esc_url($featuredItem['img_url']); ?>"<?php echo es_image_size_attributes((string) $featuredItem['img_url']); ?> alt="<?php echo esc_attr($featuredItem['title']); ?>" class="h-full w-full rounded-xl object-contain bg-white" decoding="async" />
                             <?php } ?>
                         <?php else : ?>
                             <?php $renderCertPlaceholder($featuredItem['code'], $featuredItem['year']); ?>
@@ -375,7 +375,7 @@ foreach ($normalizedItems as $ni) {
                                         ]);
                                     } else {
                                         ?>
-                                        <img src="<?php echo esc_url($item['img_url']); ?>" alt="<?php echo esc_attr($item['title']); ?>" class="h-full w-full rounded-xl object-contain bg-white" loading="lazy" decoding="async" />
+                                        <img src="<?php echo esc_url($item['img_url']); ?>"<?php echo es_image_size_attributes((string) $item['img_url']); ?> alt="<?php echo esc_attr($item['title']); ?>" class="h-full w-full rounded-xl object-contain bg-white" loading="lazy" decoding="async" />
                                     <?php } ?>
                                 <?php else : ?>
                                     <?php $renderCertPlaceholder($item['code'], $item['year']); ?>
@@ -505,7 +505,7 @@ foreach ($normalizedItems as $ni) {
                             <?php esc_html_e('بستن پنجره', 'erfansanat'); ?>
                         </button>
                     </div>
-                    <span class="text-[11px] font-medium text-slate-400"><?php esc_html_e('کلید Esc برای بستن', 'erfansanat'); ?></span>
+                    <span class="text-[11px] font-medium text-slate-500"><?php esc_html_e('کلید Esc برای بستن', 'erfansanat'); ?></span>
                 </div>
             </div>
         </div>

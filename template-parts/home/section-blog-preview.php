@@ -57,7 +57,7 @@ $layoutClasses = function_exists('es_blog_layout_classes')
     : 'ese-blog-layout ese-blog-layout--grid ese-blog-cols-4';
 ?>
 <section id="blog-preview"
-         aria-label="ویترین مقالات کاربردی عرفان صنعت"
+         aria-label="<?php esc_attr_e('ویترین مقالات کاربردی عرفان صنعت', 'erfansanat'); ?>"
          class="mx-auto max-w-[1300px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8"
          <?php if ($blogLayout === 'carousel') : ?>
              data-blog-carousel="true"

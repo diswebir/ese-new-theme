@@ -37,7 +37,7 @@ $assetManager   = (string) file_get_contents($themeDir . '/inc/Core/AssetManager
 prj_filter_assert(
     !str_contains($archivePrjPhp, 'es-archive-sticky-aside')
         && !str_contains($archivePrjPhp, 'lg:sticky')
-        && str_contains($archivePrjPhp, '<aside aria-label="فیلتر و دسته‌بندی پروژه‌ها" class="hidden lg:col-span-4 lg:block xl:col-span-3">'),
+        && str_contains($archivePrjPhp, '<aside aria-label="<?php esc_attr_e(\'فیلتر و دسته‌بندی پروژه‌ها\', \'erfansanat\'); ?>" class="hidden lg:col-span-4 lg:block xl:col-span-3">'),
     'Desktop projects filter aside is non-sticky and omits es-archive-sticky-aside'
 );
 

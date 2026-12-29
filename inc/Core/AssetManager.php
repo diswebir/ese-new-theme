@@ -166,6 +166,9 @@ class AssetManager {
             ]);
         }
 
+        // FE-18: translated JS UI strings (only those a translation changes; empty on the Persian site).
+        wp_localize_script('erfansanat-main', 'erfanSanatI18n', \ErfanSanat\Theme\Core\ScriptStrings::forBrowser());
+
         // Localize script data for AJAX and theme configuration
         wp_localize_script('erfansanat-main', 'erfanSanatData', [
             'ajaxUrl'   => admin_url('admin-ajax.php'),
