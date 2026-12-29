@@ -240,12 +240,10 @@ if (class_exists('WC_Product_Simple')) {
     $mockNoPrice = new \WC_Product_Simple();
     $mockNoPrice->set_name('محصول استعلامی تست');
     $noPriceSchema = $schema->getProductSchema($mockNoPrice);
+    // SEO-R3: no offer and no reviews → no Product node at all (never a fabricated offer).
     seo_assert(
-        is_array($noPriceSchema)
-            && empty($noPriceSchema['offers'])
-            && ($noPriceSchema['@type'] ?? '') === 'Product'
-            && ($noPriceSchema['name'] ?? '') === 'محصول استعلامی تست',
-        '#10 getProductSchema() keeps a bare Product node without a fabricated offer (SEO-06)'
+        $noPriceSchema === null,
+        '#10 getProductSchema() outputs no Product node and no fabricated offer for an inquiry product (SEO-06, SEO-R3)'
     );
 } else {
     $mockPriced = new WC_Product();
@@ -258,9 +256,10 @@ if (class_exists('WC_Product_Simple')) {
     $mockNoPrice = new WC_Product();
     $mockNoPrice->price = '';
     $noPriceSchema = $schema->getProductSchema($mockNoPrice);
+    // SEO-R3: no offer and no reviews → no Product node at all (never a fabricated offer).
     seo_assert(
-        is_array($noPriceSchema) && empty($noPriceSchema['offers']),
-        '#10 getProductSchema() keeps a bare Product node without a fabricated offer (SEO-06)'
+        $noPriceSchema === null,
+        '#10 getProductSchema() outputs no Product node and no fabricated offer for an inquiry product (SEO-06, SEO-R3)'
     );
 }
 

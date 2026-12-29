@@ -787,9 +787,12 @@ class SchemaManager {
             $schema['review'] = $reviewNodes;
         }
 
-        // An inquiry-only product legitimately has no offer. The bare Product node
-        // still tells Google and AI engines name/brand/gtin/image, while a
-        // fabricated offer would be a structured-data violation (SEO-06).
+        // SEO-R3: Google rejects a Product snippet with none of offers / review /
+        // aggregateRating ("Invalid item"), and a fabricated offer is a violation (SEO-06).
+        // Inquiry-only products therefore get no Product node; Breadcrumb/FAQ stay.
+        if (!isset($schema['offers']) && !isset($schema['review']) && !isset($schema['aggregateRating'])) {
+            return null;
+        }
 
         return $schema;
     }
