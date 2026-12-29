@@ -37,7 +37,7 @@ class AjaxController {
         $this->guard();
         [$kind, $id, $key] = $this->rowFromRequest('key');
         $lang = $this->langFromRequest();
-        $raw  = $this->str('url');
+        $raw  = $this->rawUrl('url');
         if (!LanguageMap::userCanEdit($kind, $id)) {
             $this->error('forbidden', __('اجازه ویرایش این ردیف را ندارید.', 'erfansanat'), 403);
         }
@@ -130,11 +130,11 @@ class AjaxController {
         if (!LanguageMap::userCanEdit($kind, $id)) {
             $this->error('forbidden', __('اجازه ویرایش این ردیف را ندارید.', 'erfansanat'), 403);
         }
-        $url = esc_url_raw($this->str('url'));
-        if ($url === '') {
+        $check = UrlValidator::validate($lang, $this->rawUrl('url'), null, false);
+        if (!$check['ok'] || $check['url'] === '') {
             $this->error('invalid_url', __('آدرس معتبر نیست.', 'erfansanat'), 400);
         }
-        LanguageMap::dismiss($kind, $id, $lang, $url);
+        LanguageMap::dismiss($kind, $id, $lang, $check['url']);
         wp_send_json_success(['key' => LanguageMap::rowKey($kind, $id), 'lang' => $lang]);
     }
 
@@ -329,6 +329,17 @@ class AjaxController {
         // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- guard() (check_ajax_referer) runs first; the value is sanitized on the next line
         $val = isset($_POST[$name]) ? wp_unslash($_POST[$name]) : '';
         return is_scalar($val) ? trim(sanitize_text_field((string) $val)) : '';
+    }
+
+    /**
+     * A URL field. Not sanitize_text_field(): core strips every %XX octet, which cuts a
+     * percent-encoded Arabic/Persian slug down to the language base. UrlValidator
+     * (wp_parse_url + esc_url_raw + the base/host/prefix rules) is the sanitizer.
+     */
+    protected function rawUrl(string $name): string {
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- guard() verified the nonce; UrlValidator::validate() sanitizes the URL
+        $val = isset($_POST[$name]) ? wp_unslash($_POST[$name]) : '';
+        return is_scalar($val) ? trim(wp_check_invalid_utf8((string) $val)) : '';
     }
 
     /**

@@ -63,7 +63,7 @@ final class UrlValidator {
             return self::fail('prefix', sprintf(__('مسیر باید با %1$s شروع شود؛ این خانه %2$s است.', 'erfansanat'), $basePath, $label));
         }
 
-        $url = $scheme . '://' . $host . ($port ? ':' . $port : '') . $path
+        $url = $scheme . '://' . $host . ($port ? ':' . $port : '') . self::canonicalPath($path)
             . (isset($parts['query']) && $parts['query'] !== '' ? '?' . $parts['query'] : '');
         $url = esc_url_raw($url);
         if ($url === '') {
@@ -82,6 +82,37 @@ final class UrlValidator {
         }
 
         return ['ok' => true, 'url' => $url];
+    }
+
+    /**
+     * One stored form per path, so the same page pasted decoded (browser bar, inline
+     * editor) or percent-encoded (sitemap, CSV) is the same string: each segment is
+     * decoded once and re-encoded with rawurlencode (uppercase hex), keeping the
+     * RFC 3986 sub-delims that are legal in a path segment readable.
+     */
+    public static function canonicalPath(string $path): string {
+        static $keep = ['%3A' => ':', '%40' => '@', '%21' => '!', '%24' => '$', '%2A' => '*', '%28' => '(', '%29' => ')', '%2B' => '+', '%2C' => ',', '%3B' => ';', '%3D' => '='];
+        $segments = explode('/', $path);
+        foreach ($segments as $i => $segment) {
+            $segments[$i] = strtr(rawurlencode(rawurldecode($segment)), $keep);
+        }
+        return implode('/', $segments);
+    }
+
+    /**
+     * The spellings under which an already stored copy of $url may sit: the canonical
+     * form, its decoded form (legacy metabox values) and each with or without the
+     * trailing slash. Used by the duplicate check only.
+     *
+     * @return list<string>
+     */
+    public static function variants(string $url): array {
+        $out = [];
+        foreach ([$url, rawurldecode($url)] as $u) {
+            $out[] = $u;
+            $out[] = str_ends_with($u, '/') ? rtrim($u, '/') : $u . '/';
+        }
+        return array_values(array_unique(array_filter($out, static fn(string $u): bool => $u !== '' && $u !== '/')));
     }
 
     /**

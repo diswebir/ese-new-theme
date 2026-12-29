@@ -560,6 +560,15 @@ if (!function_exists('sanitize_text_field')) {
         return $found ? trim((string) preg_replace('/ +/', ' ', $filtered)) : $filtered;
     }
 }
+if (!function_exists('wp_check_invalid_utf8')) {
+    function wp_check_invalid_utf8($text, bool $strip = false): string {
+        $text = (string) $text;
+        if ($text === '' || preg_match('//u', $text)) {
+            return $text;
+        }
+        return $strip && function_exists('mb_convert_encoding') ? (string) mb_convert_encoding($text, 'UTF-8', 'UTF-8') : '';
+    }
+}
 if (!function_exists('sanitize_textarea_field')) {
     function sanitize_textarea_field($str): string { return trim(strip_tags((string) $str)); }
 }

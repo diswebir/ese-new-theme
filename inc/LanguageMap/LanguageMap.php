@@ -353,6 +353,16 @@ final class LanguageMap {
         if (!isset(self::META[$lang]) || $url === '') {
             return null;
         }
+        foreach (UrlValidator::variants($url) as $candidate) {
+            $owner = self::findExactOwner($lang, $candidate, $exceptKey);
+            if ($owner !== null) {
+                return $owner;
+            }
+        }
+        return null;
+    }
+
+    private static function findExactOwner(string $lang, string $url, ?string $exceptKey): ?string {
         $types = array_keys(Settings::postTypes());
         if ($types !== []) {
             $ids = get_posts([
