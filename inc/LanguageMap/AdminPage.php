@@ -159,7 +159,6 @@ class AdminPage {
             /* translators: %s: error message returned by the server. */
             'error'          => __('خطا: %s', 'erfansanat'),
             'netError'       => __('ارتباط با سرور برقرار نشد. دوباره تلاش کنید.', 'erfansanat'),
-            'loadError'      => __('بارگذاری جدول انجام نشد', 'erfansanat'),
             /* translators: %s: relative time of the last check, e.g. «۵ دقیقه پیش». */
             'tipOk'          => __('پاسخ ۲۰۰؛ صفحه سالم است. آخرین بررسی: %s', 'erfansanat'),
             /* translators: 1: HTTP status code (or —), 2: language name in its own script, e.g. English. */
@@ -210,13 +209,9 @@ class AdminPage {
             /* translators: 1: language name in Persian, 2: suggested URL. */
             'sugAria'        => __('افزودن لینک %1$s؛ پیشنهاد: %2$s', 'erfansanat'),
             'accept'         => __('پذیرش', 'erfansanat'),
-            /* translators: %s: suggested URL. */
-            'acceptAria'     => __('پذیرش پیشنهاد %s', 'erfansanat'),
             /* translators: 1: suggested URL, 2: slug similarity as a percentage */
             'acceptAriaPct'  => __('پذیرش پیشنهاد %1$s (شباهت نامک %2$s)', 'erfansanat'),
             'dismissAria'    => __('رد پیشنهاد', 'erfansanat'),
-            /* translators: 1: language name in Persian, 2: Persian page title. */
-            'sugAccepted'    => __('پیشنهاد %1$s «%2$s» پذیرفته شد', 'erfansanat'),
             'sugDismissed'   => __('پیشنهاد رد شد', 'erfansanat'),
             /* translators: %s: number of accepted suggestions. */
             'sugAcceptedN'   => __('%s پیشنهاد پذیرفته شد', 'erfansanat'),
@@ -225,8 +220,6 @@ class AdminPage {
             /* translators: %s: number of rejected items. */
             'rejectedN'      => __('%s مورد رد شد (دسترسی یا آدرس نامعتبر)', 'erfansanat'),
             'exported'       => __('فایل CSV ساخته شد', 'erfansanat'),
-            /* translators: %s: content type, e.g. برگه or محصول. */
-            'drawerType'     => __('نوع: %s', 'erfansanat'),
             'drUrls'         => __('آدرس در سه زبان', 'erfansanat'),
             'drHreflang'     => __('پیش‌نمایش hreflang در head این صفحه', 'erfansanat'),
             'drHistory'      => __('تاریخچه بررسی', 'erfansanat'),
@@ -245,12 +238,9 @@ class AdminPage {
             'hlNoLink'       => __('بدون لینک', 'erfansanat'),
             'impEmpty'       => _x('خالی', 'empty current value in the CSV import diff', 'erfansanat'),
             'notSet'         => __('ثبت نشده', 'erfansanat'),
-            'openSite'       => __('باز کردن در سایت', 'erfansanat'),
-            'editWp'         => __('ویرایش در وردپرس', 'erfansanat'),
             'noLink'         => __('ثبت نشده؛ سوییچر صفحه اصلی این زبان را نشان می‌دهد', 'erfansanat'),
             'noHistory'      => __('هنوز بررسی نشده است.', 'erfansanat'),
             'hreflangNone'   => __('برای این صفحه تگ hreflang چاپ نمی‌شود (هیچ لینک سالمی نیست).', 'erfansanat'),
-            'impPick'        => __('فایل را انتخاب کنید یا اینجا رها کنید', 'erfansanat'),
             'impReading'     => __('در حال خواندن فایل…', 'erfansanat'),
             /* translators: 1: new links, 2: changed links, 3: invalid rows, 4: unchanged rows in the CSV. */
             'impSummary'     => __('%1$s جدید، %2$s تغییر، %3$s نامعتبر، %4$s بدون تغییر', 'erfansanat'),
@@ -269,7 +259,6 @@ class AdminPage {
             'impBad'         => __('نامعتبر', 'erfansanat'),
             'impSame'        => __('بدون تغییر', 'erfansanat'),
             'impNoChanges'   => __('تغییری برای اعمال نیست.', 'erfansanat'),
-            'disabledNote'   => __('نقشه زبان‌ها هنوز روشن نیست: داده‌ها ذخیره می‌شوند ولی سوییچر و hreflang تا روشن کردن آن در «تنظیمات سئو» فعال نمی‌شوند.', 'erfansanat'),
         ];
     }
 
