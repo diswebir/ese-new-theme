@@ -736,6 +736,39 @@ def t_b2_23(b):
     c.close()
 
 
+# ------------------------------------------------------------------ round 2 (admin)
+@case('B2-1')
+def t_b2_1(b):
+    c, p = fresh(b)
+    k5 = p.get_attribute(ROW5, 'data-key')
+    k7 = p.get_attribute('#rows tr:nth-child(7)', 'data-key')
+    p.click(ROW5 + ' td.c-en [data-act=edit]')
+    p.keyboard.type('http://ese-new-theme.test/en/certificates/')
+    p.click('#rows tr:nth-child(7) td.c-en [data-act=edit]')
+    p.wait_for_timeout(1200)
+    check(saves() == 1, 'B2-1 typing a URL and clicking another cell saves the first cell (not silently dropped)', fake.STATE['calls'])
+    en5 = fake.ROWS[k5]['en']['url']
+    check(en5.endswith('/en/certificates/'), 'B2-1 the saved value is the typed one', en5)
+    ed = p.evaluate("() => { const i = document.querySelector('[data-editor]'); return i ? i.closest('tr').getAttribute('data-key') + ':' + (i.closest('td.c-en') ? 'en' : 'ar') : null; }")
+    check(ed == k7 + ':en', 'B2-1 and the clicked cell\'s editor opens', ed)
+    c.close()
+    c, p = fresh(b)
+    p.click(ROW5 + ' td.c-ar [data-act=edit]')
+    p.keyboard.type('http://ese-new-theme.test/ar/certificates/')
+    p.click('#typeSeg button[data-type=cat]')
+    p.wait_for_timeout(1200)
+    check(saves() == 1, 'B2-1 clicking a type segment while editing saves the edit first', fake.STATE['calls'])
+    c.close()
+    c, p = fresh(b)
+    p.click(ROW5 + ' td.c-en [data-act=edit]')
+    p.keyboard.type('http://other.example/en/x/')
+    p.click('#rows tr:nth-child(7) td.c-en [data-act=edit]')
+    p.wait_for_timeout(600)
+    r = p.evaluate("() => { const i = document.querySelector('[data-editor]'); return i ? [i.closest('tr').getAttribute('data-key'), i.getAttribute('aria-invalid'), document.activeElement === i] : null; }")
+    check(saves() == 0 and r and r[0] == k5 and r[1] == 'true', 'B2-1 an invalid value keeps its editor open with the error instead of opening the next one', (saves(), r))
+    c.close()
+
+
 @case('B-22')
 def t_b22(b):
     c, p = fresh(b)
