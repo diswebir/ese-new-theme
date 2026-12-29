@@ -159,30 +159,43 @@ function delete_term_meta(int $termId, string $key, $value = ''): bool {
     lm_meta_hook('term', 'deleted', $termId, $key, $value);
     return true;
 }
+/** meta_key/meta_value or a one-clause meta_query (= or IN), like WP_Meta_Query for these args. */
+function lm_meta_match(array $args, array $store, int $id): bool {
+    if (isset($args['meta_query'][0]['key'])) {
+        $c = $args['meta_query'][0];
+        $v = $store[$id][$c['key']] ?? null;
+        if ($v === null) {
+            return false;
+        }
+        $want = array_map('strval', (array) ($c['value'] ?? []));
+        return strtoupper((string) ($c['compare'] ?? '=')) === 'IN' ? in_array((string) $v, $want, true) : (string) $v === ($want[0] ?? '');
+    }
+    if (isset($args['meta_key'])) {
+        $v = $store[$id][$args['meta_key']] ?? null;
+        return !($v === null || (isset($args['meta_value']) && (string) $v !== (string) $args['meta_value']));
+    }
+    return true;
+}
 function get_posts(array $args = []): array {
+    $GLOBALS['__lm']['n_get_posts'] = ($GLOBALS['__lm']['n_get_posts'] ?? 0) + 1;
     $out = [];
     foreach ($GLOBALS['__lm']['posts'] as $id => $p) {
-        if (isset($args['meta_key'])) {
-            $v = $GLOBALS['__es_post_meta'][$id][$args['meta_key']] ?? null;
-            if ($v === null || (isset($args['meta_value']) && (string) $v !== (string) $args['meta_value'])) {
-                continue;
-            }
+        if (!lm_meta_match($args, $GLOBALS['__es_post_meta'] ?? [], (int) $id)) {
+            continue;
         }
         $out[] = ($args['fields'] ?? '') === 'ids' ? $id : $p;
     }
     return $out;
 }
 function get_terms($args = []) {
+    $GLOBALS['__lm']['n_get_terms'] = ($GLOBALS['__lm']['n_get_terms'] ?? 0) + 1;
     $out = [];
     foreach ($GLOBALS['__lm']['terms'] as $id => $t) {
         if (!empty($args['taxonomy']) && !in_array($t->taxonomy, (array) $args['taxonomy'], true)) {
             continue;
         }
-        if (isset($args['meta_key'])) {
-            $v = $GLOBALS['__es_term_meta'][$id][$args['meta_key']] ?? null;
-            if ($v === null || (isset($args['meta_value']) && (string) $v !== (string) $args['meta_value'])) {
-                continue;
-            }
+        if (!lm_meta_match($args, $GLOBALS['__es_term_meta'] ?? [], (int) $id)) {
+            continue;
         }
         $out[] = ($args['fields'] ?? '') === 'ids' ? $id : $t;
     }

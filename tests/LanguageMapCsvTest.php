@@ -183,6 +183,80 @@ lmv_check(!preg_grep('/OFFSET\s+[1-9]/', $q), 'A-3 no growing OFFSET scans (keys
 $lines = array_filter(explode("\n", trim(substr($probe->sent, 3))));
 lmv_check(count($lines) === 1 + count(LanguageMap::staticRows()) + 1200, 'A-3 the CSV still holds every row (header + static + 1,200)', (string) count($lines));
 
+// ---- A2-5 (audit round 2): duplicate detection costs one query per object type, and none per CSV cell ----
+$GLOBALS['wpdb'] = null;
+$GLOBALS['__lm']['n_get_posts'] = 0;
+$GLOBALS['__lm']['n_get_terms'] = 0;
+LanguageMap::setUrl('post', 10, 'ar', $H . 'ar/%D9%85%D9%86%D8%AA%D8%AC/');
+$owner = LanguageMap::findOwner('ar', $H . 'ar/%D9%85%D9%86%D8%AA%D8%AC', 'p:11');
+lmv_check($owner === 'p:10', 'A2-5 setup: a variant spelling still finds the owner', (string) $owner);
+$n = $GLOBALS['__lm']['n_get_posts'] + $GLOBALS['__lm']['n_get_terms'];
+lmv_check($GLOBALS['__lm']['n_get_posts'] <= 1 && $GLOBALS['__lm']['n_get_terms'] <= 1, 'A2-5 one findOwner() on an Arabic URL runs ≤ 1 get_posts + 1 get_terms (not one pair per variant)', $GLOBALS['__lm']['n_get_posts'] . ' + ' . $GLOBALS['__lm']['n_get_terms']);
+$GLOBALS['__lm']['n_get_posts'] = 0;
+$GLOBALS['__lm']['n_get_terms'] = 0;
+lmv_check(LanguageMap::findOwner('ar', $H . 'ar/%D9%85%D9%86%D8%AA%D8%AC/x/', null) === null, 'A2-5 an unused URL has no owner');
+lmv_check($GLOBALS['__lm']['n_get_posts'] <= 1 && $GLOBALS['__lm']['n_get_terms'] <= 1, 'A2-5 and costs the same single pair of queries');
+final class LmOwnerIndexDb {
+    public string $posts = 'wp_posts';
+    public string $postmeta = 'wp_postmeta';
+    public string $terms = 'wp_terms';
+    public string $term_taxonomy = 'wp_term_taxonomy';
+    public string $termmeta = 'wp_termmeta';
+    public array $queries = [];
+    public function prepare($query, ...$args) {
+        $args = (count($args) === 1 && is_array($args[0])) ? $args[0] : $args;
+        $i = 0;
+        return preg_replace_callback('/%[dsf]/', static function ($m) use (&$i, $args) {
+            $v = $args[$i++] ?? '';
+            return $m[0] === '%d' ? (string) (int) $v : "'" . addslashes((string) $v) . "'";
+        }, $query);
+    }
+    public function esc_like($text) { return addcslashes((string) $text, '_%\\'); }
+    public function get_results($sql, $output = OBJECT) {
+        $this->queries[] = $sql;
+        $out   = [];
+        $term  = str_contains($sql, 'wp_termmeta');
+        $store = $term ? ($GLOBALS['__es_term_meta'] ?? []) : ($GLOBALS['__es_post_meta'] ?? []);
+        foreach ($store as $id => $meta) {
+            foreach (['hrefmeta_en', 'hrefmeta_ar'] as $k) {
+                if (isset($meta[$k]) && $meta[$k] !== '') {
+                    $out[] = ['id' => (string) $id, 'meta_key' => $k, 'meta_value' => (string) $meta[$k]];
+                }
+            }
+        }
+        return $out;
+    }
+}
+$GLOBALS['wpdb'] = new LmOwnerIndexDb();
+$GLOBALS['__lm']['caps'] = ['manage_options' => true, 'edit_post' => true, 'manage_categories' => true];
+$csv = "key,en_url\n";
+for ($i = 0; $i < 100; $i++) {
+    $csv .= "p:11,{$H}en/product/bulk-{$i}/\n";
+}
+$csv .= "p:11,{$H}en/product/negin/\n"; // owned by p:10 → duplicate
+$GLOBALS['__lm']['n_get_posts'] = 0;
+$GLOBALS['__lm']['n_get_terms'] = 0;
+$prev5 = (new CsvTransfer())->preview($csv, 7);
+$metaQ = $GLOBALS['__lm']['n_get_posts'] + $GLOBALS['__lm']['n_get_terms'] + count($GLOBALS['wpdb']->queries);
+lmv_check($metaQ <= 4, 'A2-5 a 101-row preview runs O(1) meta queries for the duplicate check, not one pair per cell', $metaQ . ' queries');
+$dup = array_values(array_filter((array) ($prev5['rows'] ?? []), static fn($r) => str_contains((string) ($r['url'] ?? ''), 'en/product/negin/')));
+lmv_check(($dup[0]['state'] ?? '') === 'bad', 'A2-5 the preloaded index still flags a URL owned by another row', json_encode($dup, JSON_UNESCAPED_UNICODE));
+$csv2 = "key,en_url\n";
+for ($i = 100; $i < 140; $i++) {
+    lm_post($i, 'product', "p{$i}", "p{$i}", $H . "product/p{$i}/");
+    $csv2 .= "p:{$i},{$H}en/product/fresh-{$i}/\n";
+}
+$GLOBALS['__lm']['caps'] = ['manage_options' => true, 'edit_post' => true];
+$prev6 = (new CsvTransfer())->preview($csv2, 7);
+LanguageMap::setUrl('post', 12, 'en', $H . 'en/product/fresh-139/'); // taken by another row after the preview
+$GLOBALS['__lm']['n_get_posts'] = 0;
+$GLOBALS['__lm']['n_get_terms'] = 0;
+$GLOBALS['wpdb']->queries = [];
+$res6 = (new CsvTransfer())->apply((string) ($prev6['token'] ?? ''), 7);
+$metaQ = $GLOBALS['__lm']['n_get_posts'] + $GLOBALS['__lm']['n_get_terms'] + count($GLOBALS['wpdb']->queries);
+lmv_check($metaQ <= 4, 'A2-5 applying 40 cells runs O(1) meta queries for the duplicate check', $metaQ . ' queries');
+lmv_check(is_array($res6) && ($res6['applied'] ?? 0) === 39 && ($res6['rejected'] ?? 0) === 1, 'A2-5 apply re-reads the owners: a URL taken since the preview is still refused', json_encode($res6));
+
 $src = (string) file_get_contents(dirname(__DIR__) . '/inc/LanguageMap/CsvTransfer.php');
 lmv_check(str_contains($src, "'admin_post_es_lm_export'"), 'export is an admin-post download');
 
