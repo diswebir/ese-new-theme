@@ -102,6 +102,16 @@ class MetaManager {
         if (!self::isExternalSeoActive() || !current_user_can('manage_options')) {
             return;
         }
+        $hybridSchema = defined('RANK_MATH_VERSION')
+                && class_exists(SchemaManager::class)
+            && SchemaManager::isThemeSchemaEnabled();
+        if ($hybridSchema) {
+echo '<div class="notice notice-info"><p>'
+        . esc_html__('حالت ترکیبی (Rank Math + اسکیمای قالب) فعال است: مدیریت عنوان، توضیحات متا، canonical، robots، Open Graph و نقشه سایت بر عهده Rank Math است و اسکیمای JSON-LD قالب به‌صورت خودکار فعال می‌ماند (خروجی rank_math/json_ld مهار می‌شود). لطفاً برای جلوگیری از تداخل، ماژول‌های Schema، Local SEO، Breadcrumbs و llms.txt را در تنظیمات Rank Math خاموش نگه دارید.', 'erfansanat')
+    . '</p></div>';
+return;
+        }
+        
         echo '<div class="notice notice-warning"><p>'
             . esc_html__('یک افزونه سئو فعال است؛ سئوی داخلی قالب (متا، Open Graph، اسکیما، robots و نقشه سایت) خاموش شده و همه این‌ها به عهده آن افزونه است. قالب عنوان و توضیحات نوشته‌شده در Rank Math یا Yoast را بدون فعال بودن افزونه هم می‌خواند؛ اگر افزونه را فقط برای این فیلدها فعال کرده‌اید، غیرفعالش کنید.', 'erfansanat')
             . '</p></div>';
