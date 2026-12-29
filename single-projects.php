@@ -435,7 +435,7 @@ while (have_posts()) :
                     <?php if ($hasMultipleImages) : ?>
                         <div class="mt-4 grid grid-cols-4 gap-3 sm:grid-cols-5 lg:grid-cols-6">
                             <?php foreach ($galleryItems as $idx => $gItem) : ?>
-                                <button type="button" aria-pressed="<?php echo ($idx === 0) ? 'true' : 'false'; ?>" class="relative h-16 sm:h-20 overflow-hidden rounded-xl border-2 transition-all duration-300 cursor-pointer es-proj-thumb-btn <?php echo ($idx === 0) ? 'border-emerald-500 ring-1 ring-emerald-400/50 shadow-[0_4px_16px_-4px_rgba(5,150,105,.45)]' : 'border-transparent opacity-65 hover:opacity-100'; ?>" data-img-url="<?php echo esc_url($gItem['url']); ?>" data-index="<?php echo (int) $idx; ?>" aria-label="تصویر <?php echo esc_attr(es_fa_num($idx + 1)); ?>">
+                                <button type="button" aria-pressed="<?php echo ($idx === 0) ? 'true' : 'false'; ?>" class="relative h-16 sm:h-20 overflow-hidden rounded-xl border-2 transition-all duration-300 cursor-pointer es-proj-thumb-btn <?php echo ($idx === 0) ? 'border-emerald-500 ring-1 ring-emerald-400/50 shadow-[0_4px_16px_-4px_rgba(5,150,105,.45)]' : 'border-transparent opacity-65 hover:opacity-100'; ?>" data-img-url="<?php echo esc_url($gItem['url']); ?>" data-index="<?php echo (int) $idx; ?>" aria-label="<?php /* translators: %s: image number. */ echo esc_attr(sprintf(__('تصویر %s', 'erfansanat'), es_fa_num($idx + 1))); ?>">
                                     <?php
                                     echo es_render_image(
                                         (int) $gItem['id'],

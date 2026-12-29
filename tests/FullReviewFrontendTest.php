@@ -326,6 +326,35 @@ if (class_exists($ssClass)) {
 }
 fe_check(str_contains(fe_src('inc/Core/AssetManager.php'), "wp_localize_script('erfansanat-main', 'erfanSanatI18n', \\ErfanSanat\\Theme\\Core\\ScriptStrings::forBrowser())"), 'AssetManager localizes erfanSanatI18n on the main bundle');
 
+// -----------------------------------------------------------------------------
+fe_goal('FE-17b', 'cart.php UI text is translatable too (esc_html_e/esc_attr_e, domain erfansanat), and the two concatenated template strings ("پروژه‌های X", "تصویر N") are sprintf-translatable; no hard-coded Persian text node/attribute is left in any template.');
+// value="" is skipped globally (inquiry-modal.php radio values are stored submission data, not UI text) but checked on cart.php, whose button values are labels.
+$hardAll = [];
+$hardCart = [];
+foreach ($tplList as $path) {
+    $rel = substr($path, strlen($root) + 1);
+    foreach (token_get_all((string) file_get_contents($path)) as $tk) {
+        if (!is_array($tk) || $tk[0] !== T_INLINE_HTML) { continue; }
+        foreach ([false, true] as $withValue) {
+            if ($withValue && $rel !== 'woocommerce/cart/cart.php') { continue; }
+            $h = (string) preg_replace(['#<script\b.*?</script>#is', '#<!--.*?-->#s', '#\s(data-[\w-]+|content|class|href' . ($withValue ? '' : '|value') . ')="[^"]*"#u'], '', $tk[1]);
+            if (preg_match_all('/[\x{0600}-\x{06FF}][^<>]*/u', $h, $hm)) {
+                foreach ($hm[0] as $txt) {
+                    if ($withValue) { $hardCart[] = mb_substr(trim($txt), 0, 30); } else { $hardAll[] = $rel . ': ' . mb_substr(trim($txt), 0, 30); }
+                }
+            }
+        }
+    }
+}
+fe_check($hardCart === [], 'woocommerce/cart/cart.php: no hard-coded Persian text node/attribute (button value="" included)', count($hardCart) . ': ' . implode(' | ', array_slice($hardCart, 0, 5)));
+fe_check($hardAll === [], 'no hard-coded Persian text node/attribute left in any template', count($hardAll) . ': ' . implode(' | ', array_slice($hardAll, 0, 5)));
+$pot = fe_src('languages/erfansanat.pot');
+foreach (['۱. بررسی سبد خرید', 'اقلام موجود در سبد سفارش شما', 'بروزرسانی سبد خرید', 'تعداد:', '%s کالا', 'پروژه‌های %s', 'تصویر %s'] as $msg) {
+    fe_check(str_contains($pot, 'msgid "' . $msg . '"'), "erfansanat.pot lists \"{$msg}\"");
+}
+$potCheck = (string) shell_exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($root . '/scripts/make-pot.php') . ' --check 2>&1');
+fe_check(str_starts_with($potCheck, '0 string(s) missing'), 'scripts/make-pot.php --check: .pot is complete after FE-17b', trim(strtok($potCheck, "\n") ?: ''));
+
 //@@NEXT@@
 
 echo "\nResult: {$passed} passed, {$failed} failed\n";

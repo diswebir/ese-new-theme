@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-29 07:45+0000\n"
+"POT-Creation-Date: 2026-12-29 07:47+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: Erfan Sanat POT Generator (scripts/make-pot.php)\n"
 "X-Domain: erfansanat\n"
@@ -173,6 +173,12 @@ msgstr ""
 #: inc/Admin/ProductMetaboxes.php:165
 msgid "%s مورد انتخاب شده"
 msgstr ""
+
+#: woocommerce/cart/cart.php:62
+msgid "%s کالا"
+msgid_plural "%s کالا"
+msgstr[0] ""
+msgstr[1] ""
 
 #: inc/Admin/SubmissionsManager.php:1057
 msgid "&laquo; قبلی"
@@ -790,6 +796,10 @@ msgstr ""
 msgid "ارزان‌ترین به گران‌ترین"
 msgstr ""
 
+#: woocommerce/cart/cart.php:43
+msgid "ارسال از کارخانه با باربری بیمه"
+msgstr ""
+
 #: page-templates/contact.php:378
 msgid "ارسال ایمیل"
 msgstr ""
@@ -1322,6 +1332,10 @@ msgstr ""
 msgid "اعلام درخواست و استعلام سریال"
 msgstr ""
 
+#: woocommerce/cart/cart.php:170
+msgid "اعمال"
+msgstr ""
+
 #: inc/Admin/OptionsSchema.php:663
 msgid "اعمال اولویت (!important)"
 msgstr ""
@@ -1330,7 +1344,7 @@ msgstr ""
 msgid "اعمال فیلترها"
 msgstr ""
 
-#: woocommerce/cart/cart.php:166
+#: woocommerce/cart/cart.php:171
 msgid "اعمال کد"
 msgstr ""
 
@@ -1562,6 +1576,10 @@ msgstr ""
 msgid "افکت باز شدن پنل مگامنو"
 msgstr ""
 
+#: woocommerce/cart/cart.php:57
+msgid "اقلام موجود در سبد سفارش شما"
+msgstr ""
+
 #: inc/Admin/OptionsSchema.php:1571
 msgid "المان حجمی و نیم‌هرم نوری اهواز"
 msgstr ""
@@ -1696,6 +1714,10 @@ msgstr ""
 
 #: template-parts/product/reviews.php:227
 msgid "انتخاب تعداد ستاره از ۱ تا ۵"
+msgstr ""
+
+#: woocommerce/cart/cart.php:29
+msgid "انتخاب تعداد و ویژگی‌های فنی"
 msgstr ""
 
 #: template-parts/home/section-hero.php:454
@@ -2425,6 +2447,10 @@ msgstr ""
 
 #: inc/Admin/OptionsSchema.php:3714 page-templates/page-warranty.php:98
 msgid "بروز نقص فنی در برد الکترونیکی، کنترلر یا درایور ناشی از ایراد مونتاژ و تولید کارخانه"
+msgstr ""
+
+#: woocommerce/cart/cart.php:177 woocommerce/cart/cart.php:178
+msgid "بروزرسانی سبد خرید"
 msgstr ""
 
 #: inc/Admin/ThemeOptions.php:3301
@@ -3183,7 +3209,7 @@ msgstr ""
 msgid "تصویر"
 msgstr ""
 
-#: template-parts/product/gallery.php:142 template-parts/product/gallery.php:178 template-parts/product/gallery.php:180
+#: single-projects.php:438 template-parts/product/gallery.php:142 template-parts/product/gallery.php:178 template-parts/product/gallery.php:180
 msgid "تصویر %s"
 msgstr ""
 
@@ -3453,6 +3479,10 @@ msgstr ""
 
 #: inc/Admin/SubmissionsManager.php:1106 woocommerce/myaccount/dashboard.php:488
 msgid "تعداد/متراژ:"
+msgstr ""
+
+#: woocommerce/cart/cart.php:116
+msgid "تعداد:"
 msgstr ""
 
 #: inc/Admin/OptionsSchema.php:4081 template-parts/about/section-principles.php:13
@@ -10249,6 +10279,10 @@ msgstr ""
 msgid "مشخصات تخصصی و اطلاعات تکمیلی محصول (عرفان صنعت)"
 msgstr ""
 
+#: woocommerce/cart/cart.php:36
+msgid "مشخصات خریدار و نشانی تحویل"
+msgstr ""
+
 #: template-parts/product/summary.php:215
 msgid "مشخصات سفارش پروژه‌ای"
 msgstr ""
@@ -12652,6 +12686,10 @@ msgstr ""
 msgid "پروژه‌های"
 msgstr ""
 
+#: archive-projects.php:558
+msgid "پروژه‌های %s"
+msgstr ""
+
 #: inc/Admin/OptionsSchema.php:296 template-parts/header/site-header.php:662
 msgid "پروژه‌های اجراشده"
 msgstr ""
@@ -13344,11 +13382,11 @@ msgstr ""
 msgid "کد بین‌المللی GS1"
 msgstr ""
 
-#: woocommerce/cart/cart.php:163
+#: woocommerce/cart/cart.php:168
 msgid "کد تخفیف"
 msgstr ""
 
-#: woocommerce/cart/cart.php:164
+#: woocommerce/cart/cart.php:169
 msgid "کد تخفیف یا هدیه..."
 msgstr ""
 
@@ -13884,7 +13922,7 @@ msgstr ""
 msgid "۰۹۱۲ ..."
 msgstr ""
 
-#: template-parts/product/inquiry-modal.php:76 woocommerce/myaccount/view-order.php:116 woocommerce/single-product.php:473
+#: template-parts/product/inquiry-modal.php:76 woocommerce/cart/cart.php:26 woocommerce/myaccount/view-order.php:116 woocommerce/single-product.php:473
 msgid "۱"
 msgstr ""
 
@@ -13906,6 +13944,10 @@ msgstr ""
 
 #: inc/Admin/OptionsSchema.php:3343
 msgid "۱. بخش هیرو، دکمه‌های تماس و نوار آمار"
+msgstr ""
+
+#: woocommerce/cart/cart.php:28
+msgid "۱. بررسی سبد خرید"
 msgstr ""
 
 #: inc/Admin/OptionsSchema.php:4124
@@ -14040,7 +14082,7 @@ msgstr ""
 msgid "۱–۵ از"
 msgstr ""
 
-#: template-parts/product/inquiry-modal.php:81 woocommerce/myaccount/view-order.php:130 woocommerce/single-product.php:477
+#: template-parts/product/inquiry-modal.php:81 woocommerce/cart/cart.php:33 woocommerce/myaccount/view-order.php:130 woocommerce/single-product.php:477
 msgid "۲"
 msgstr ""
 
@@ -14058,6 +14100,10 @@ msgstr ""
 
 #: inc/Admin/OptionsSchema.php:3105
 msgid "۲ ستونه (بزرگ)"
+msgstr ""
+
+#: woocommerce/cart/cart.php:35
+msgid "۲. اطلاعات ارسال و فاکتور"
 msgstr ""
 
 #: inc/Admin/OptionsSchema.php:1368
@@ -14176,7 +14222,7 @@ msgstr ""
 msgid "۲۴ ولت DC (ایمن)"
 msgstr ""
 
-#: woocommerce/myaccount/view-order.php:144 woocommerce/single-product.php:481
+#: woocommerce/cart/cart.php:40 woocommerce/myaccount/view-order.php:144 woocommerce/single-product.php:481
 msgid "۳"
 msgstr ""
 
@@ -14226,6 +14272,10 @@ msgstr ""
 
 #: inc/Admin/OptionsSchema.php:1715
 msgid "۳. محتوای المان‌های شهری و خورشیدنما (Projects Grid)"
+msgstr ""
+
+#: woocommerce/cart/cart.php:42
+msgid "۳. پرداخت و کد پیگیری"
 msgstr ""
 
 #: inc/Admin/OptionsSchema.php:4167

@@ -555,7 +555,7 @@ $hasActiveFilters = ($currentTerm !== null || !empty(get_search_query(false)));
                                         }
                                         $isTopCityActive = ($isCityTax && $currentTerm && $currentTerm->term_id === $topC->term_id);
                                     ?>
-                                        <a href="<?php echo esc_url($topCLink); ?>" class="rounded-lg px-2 py-1 text-[11px] font-bold transition-all <?php echo $isTopCityActive ? 'bg-emerald-600 text-white shadow-2xs font-extrabold' : 'bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-800 border border-slate-200/60'; ?>" title="پروژه‌های <?php echo esc_attr($topC->name); ?>">
+                                        <a href="<?php echo esc_url($topCLink); ?>" class="rounded-lg px-2 py-1 text-[11px] font-bold transition-all <?php echo $isTopCityActive ? 'bg-emerald-600 text-white shadow-2xs font-extrabold' : 'bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-800 border border-slate-200/60'; ?>" title="<?php /* translators: %s: city name. */ echo esc_attr(sprintf(__('پروژه‌های %s', 'erfansanat'), $topC->name)); ?>">
                                             <?php echo esc_html($topC->name); ?>
                                         </a>
                                     <?php endforeach; ?>
