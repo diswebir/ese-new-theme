@@ -550,7 +550,9 @@ class FormHandler {
         $productId = isset($_POST['product_id']) && is_scalar($_POST['product_id'])
             ? absint(wp_unslash($_POST['product_id']))
             : 0;
-        $requiresAuthAndCity = ($productId > 0 || $inquirySource === 'product_modal');
+        // #40: a named product makes this a product inquiry whatever product_id/inquiry_source say,
+        // so a guest cannot skip the login and city rule by forging those two hints.
+        $requiresAuthAndCity = ($productId > 0 || $inquirySource === 'product_modal' || $this->getPostText('product') !== '');
 
         if ($requiresAuthAndCity && !is_user_logged_in()) {
             wp_send_json_error(['message' => __('برای ثبت استعلام رسمی محصول ابتدا وارد حساب کاربری خود شوید.', 'erfansanat')], 401);

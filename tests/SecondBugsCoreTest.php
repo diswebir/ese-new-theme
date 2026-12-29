@@ -29,7 +29,8 @@ $rootDir = dirname(__DIR__);
 // -----------------------------------------------------------------------------
 $formHandlerSrc = file_get_contents($rootDir . '/inc/Forms/FormHandler.php') ?: '';
 $assertCore(
-    str_contains($formHandlerSrc, '$requiresAuthAndCity = ($productId > 0 || $inquirySource === \'product_modal\');')
+    // #40: the rule also applies when a product is named; both original conditions must remain.
+    str_contains($formHandlerSrc, '$requiresAuthAndCity = ($productId > 0 || $inquirySource === \'product_modal\' || $this->getPostText(\'product\') !== \'\');')
     && str_contains($formHandlerSrc, 'if ($requiresAuthAndCity && !is_user_logged_in())')
     && str_contains($formHandlerSrc, 'if ($requiresAuthAndCity && empty($city))'),
     'CORE-01',
