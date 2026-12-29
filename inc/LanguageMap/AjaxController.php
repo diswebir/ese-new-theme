@@ -23,6 +23,8 @@ class AjaxController {
         add_action('wp_ajax_es_lm_save', [$self, 'save']);
         add_action('wp_ajax_es_lm_bulk', [$self, 'bulk']);
         add_action('wp_ajax_es_lm_dismiss', [$self, 'dismiss']);
+        add_action('wp_ajax_es_lm_list', [$self, 'listRows']);
+        add_action('wp_ajax_es_lm_row', [$self, 'rowDetails']);
     }
 
     // ------------------------------------------------------------------ endpoints
@@ -130,6 +132,51 @@ class AjaxController {
         }
         LanguageMap::dismiss($kind, $id, $lang, $url);
         wp_send_json_success(['key' => LanguageMap::rowKey($kind, $id), 'lang' => $lang]);
+    }
+
+    public function listRows(): void {
+        $this->guard();
+        $query = RowRepository::normalizeQuery([
+            'type'   => $this->str('type'),
+            'status' => $this->str('status'),
+            'q'      => $this->str('q'),
+            'sort'   => $this->str('sort'),
+            'dir'    => $this->str('dir'),
+            'page'   => $this->str('page'),
+            'per'    => $this->str('per'),
+        ]);
+        $repo   = new RowRepository();
+        $result = $repo->page($query);
+        $result['suggestions'] = [];
+        $result['counts']      = $repo->counts($query);
+        $result['coverage']    = $repo->coverage();
+        $result['lastCheck']   = (int) get_option(LanguageMap::LAST_CHECK, 0);
+        wp_send_json_success($result);
+    }
+
+    public function rowDetails(): void {
+        $this->guard();
+        [$kind, $id, $key] = $this->rowFromRequest('key');
+        $state = self::rowState($kind, $id);
+        $thumb = '';
+        $edit  = '';
+        if ($kind === 'post') {
+            $thumb = (string) (get_the_post_thumbnail_url((int) $id, 'medium') ?: '');
+            $edit  = (string) (get_edit_post_link((int) $id, 'raw') ?: '');
+        } elseif ($kind === 'term' && function_exists('get_edit_term_link')) {
+            $edit = (string) (get_edit_term_link((int) $id) ?: '');
+        }
+        $hreflang = ['fa' => LanguageMap::faUrl($kind, $id)] + LanguageMap::hreflangUrls([$kind, $id]);
+        wp_send_json_success([
+            'key'      => $key,
+            'title'    => LanguageMap::titleFor($key),
+            'fa'       => LanguageMap::faUrl($kind, $id),
+            'thumb'    => $thumb,
+            'edit'     => $edit,
+            'state'    => $state,
+            'history'  => LanguageMap::getHistory($kind, $id),
+            'hreflang' => $hreflang,
+        ]);
     }
 
     // ------------------------------------------------------------------ shared

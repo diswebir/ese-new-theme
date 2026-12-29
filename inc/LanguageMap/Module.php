@@ -26,6 +26,7 @@ final class Module {
 
         if (is_admin()) {
             AjaxController::init();
+            AdminPage::init();
         }
     }
 

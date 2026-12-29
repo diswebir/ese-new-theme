@@ -1,0 +1,522 @@
+<?php
+/**
+ * Rows of the language map table (#33): one paged SQL query over posts + terms
+ * (UNION ALL, counterpart URLs and check codes read by correlated sub-selects so a
+ * duplicated meta row can never duplicate a table row), plus the static rows in PHP.
+ *
+ * Per page: 1 rows query + 1 count query, then post/term/meta caches are primed in
+ * bulk before permalinks and statuses are read — no N+1.
+ *
+ * @package ErfanSanat\Theme\LanguageMap
+ */
+
+namespace ErfanSanat\Theme\LanguageMap;
+
+defined('ABSPATH') || exit;
+
+class RowRepository {
+
+    public const PER_PAGE = [10, 25, 50];
+    public const STATUSES = ['all', 'ok', 'miss', 'bad', 'unk'];
+    public const SORTS    = ['', 'title', 'type', 'en', 'ar', 'status'];
+
+    /** @var object|null */
+    private $db;
+
+    /**
+     * @param object|null $db A wpdb instance (injectable for tests).
+     */
+    public function __construct($db = null) {
+        $this->db = $db ?? ($GLOBALS['wpdb'] ?? null);
+    }
+
+    /**
+     * Allow-list every request value.
+     *
+     * @param array<string, mixed> $in
+     * @return array{type: string, status: string, q: string, sort: string, dir: string, page: int, per: int}
+     */
+    public static function normalizeQuery(array $in): array {
+        $types  = array_merge(['all', 'static'], array_values(Settings::postTypes()), array_values(Settings::taxonomies()));
+        $type   = (string) ($in['type'] ?? 'all');
+        $status = (string) ($in['status'] ?? 'all');
+        $sort   = (string) ($in['sort'] ?? '');
+        $per    = (int) ($in['per'] ?? 10);
+        $q      = trim(sanitize_text_field((string) ($in['q'] ?? '')));
+        return [
+            'type'   => in_array($type, $types, true) ? $type : 'all',
+            'status' => in_array($status, self::STATUSES, true) ? $status : 'all',
+            'q'      => function_exists('mb_substr') ? mb_substr($q, 0, 100) : substr($q, 0, 100),
+            'sort'   => in_array($sort, self::SORTS, true) ? $sort : '',
+            'dir'    => ($in['dir'] ?? '') === 'desc' ? 'desc' : 'asc',
+            'page'   => max(1, (int) ($in['page'] ?? 1)),
+            'per'    => in_array($per, self::PER_PAGE, true) ? $per : 10,
+        ];
+    }
+
+    /**
+     * Type key → label pairs for the segmented filter.
+     *
+     * @return array<string, string>
+     */
+    public static function typeLabels(): array {
+        $labels = [
+            'page'         => __('برگه', 'erfansanat'),
+            'product'      => __('محصول', 'erfansanat'),
+            'cat'          => __('دسته محصول', 'erfansanat'),
+            'brand'        => __('برند', 'erfansanat'),
+            'project'      => __('پروژه', 'erfansanat'),
+            'project_type' => __('نوع پروژه', 'erfansanat'),
+            'city'         => __('شهر', 'erfansanat'),
+            'post'         => __('مقاله', 'erfansanat'),
+            'job'          => __('فرصت شغلی', 'erfansanat'),
+            'static'       => __('صفحه ثابت', 'erfansanat'),
+        ];
+        foreach (Settings::postTypes() as $name => $key) {
+            if (!isset($labels[$key])) {
+                $obj          = get_post_type_object($name);
+                $labels[$key] = $obj && isset($obj->labels->singular_name) ? (string) $obj->labels->singular_name : $name;
+            }
+        }
+        return $labels;
+    }
+
+    /**
+     * @param array{type: string, status: string, q: string, sort: string, dir: string, page: int, per: int} $query
+     * @return array{rows: list<array<string, mixed>>, total: int, page: int, per: int}
+     */
+    public function page(array $query): array {
+        $offset  = ($query['page'] - 1) * $query['per'];
+        $static  = $this->staticRows($query);
+        $sCount  = count($static);
+        $rows    = [];
+        $sqlRows = [];
+        $sqlTotal = 0;
+
+        if ($offset < $sCount) {
+            $rows = array_slice($static, $offset, $query['per']);
+        }
+        $need = $query['per'] - count($rows);
+        if ($query['type'] !== 'static' && $this->db !== null) {
+            $sqlOffset = max(0, $offset - $sCount);
+            [$fromSql, $whereSql] = $this->baseSql($query);
+            if ($fromSql !== '') {
+                if ($need > 0) {
+                    $sql     = "SELECT * FROM ({$fromSql}) lm {$whereSql} " . $this->orderSql($query)
+                        . $this->db->prepare(' LIMIT %d OFFSET %d', $need, $sqlOffset);
+                    $sqlRows = (array) $this->db->get_results($sql, ARRAY_A);
+                }
+                $sqlTotal = (int) $this->db->get_var("SELECT COUNT(*) FROM ({$fromSql}) lm {$whereSql}");
+            }
+        }
+
+        $this->primeCaches($sqlRows);
+        foreach ($sqlRows as $r) {
+            $row = $this->presentSqlRow((array) $r);
+            if ($row !== null) {
+                $rows[] = $row;
+            }
+        }
+
+        return [
+            'rows'  => $rows,
+            'total' => $sCount + $sqlTotal,
+            'page'  => $query['page'],
+            'per'   => $query['per'],
+        ];
+    }
+
+    /**
+     * Counters for the type segment (whole map) and status chips (current type + search).
+     *
+     * @param array{type: string, status: string, q: string, sort: string, dir: string, page: int, per: int} $query
+     * @return array{types: array<string, int>, statuses: array<string, int>}
+     */
+    public function counts(array $query): array {
+        $types    = ['all' => 0];
+        $statuses = array_fill_keys(self::STATUSES, 0);
+        $static   = $this->staticRows(['type' => 'all', 'status' => 'all', 'q' => ''] + $query);
+        $types['static'] = count($static);
+        $types['all']    = count($static);
+
+        $cacheKey = 'es_lm_types_' . LanguageMap::version();
+        $cached   = get_transient($cacheKey);
+        if (is_array($cached)) {
+            foreach ($cached as $k => $n) {
+                $types[(string) $k] = (int) $n;
+                $types['all'] += (int) $n;
+            }
+        } elseif ($this->db !== null) {
+            [$fromSql] = $this->baseSql(['type' => 'all', 'status' => 'all', 'q' => ''] + $query);
+            $byType = [];
+            if ($fromSql !== '') {
+                foreach ((array) $this->db->get_results("SELECT otype, COUNT(*) AS n FROM ({$fromSql}) lm GROUP BY otype", ARRAY_A) as $r) {
+                    $key          = $this->typeKey((string) ($r['otype'] ?? ''));
+                    $byType[$key] = ($byType[$key] ?? 0) + (int) ($r['n'] ?? 0);
+                }
+            }
+            set_transient($cacheKey, $byType, HOUR_IN_SECONDS);
+            foreach ($byType as $k => $n) {
+                $types[$k]     = $n;
+                $types['all'] += $n;
+            }
+        }
+
+        // status chips inside the current type + search
+        $base = ['status' => 'all'] + $query;
+        foreach ($this->staticRows($base) as $row) {
+            $statuses['all']++;
+            foreach (self::statusFlags($row) as $flag) {
+                $statuses[$flag]++;
+            }
+        }
+        if ($query['type'] !== 'static' && $this->db !== null) {
+            [$fromSql, $whereSql] = $this->baseSql($base);
+            if ($fromSql !== '') {
+                $p   = $this->predicates();
+                $sql = "SELECT COUNT(*) AS n_all, SUM({$p['ok']}) AS n_ok, SUM({$p['miss']}) AS n_miss, SUM({$p['bad']}) AS n_bad, SUM({$p['unk']}) AS n_unk FROM ({$fromSql}) lm {$whereSql}";
+                $r   = (array) $this->db->get_row($sql, ARRAY_A);
+                foreach (self::STATUSES as $s) {
+                    $statuses[$s] += (int) ($r['n_' . $s] ?? 0);
+                }
+            }
+        }
+        return ['types' => $types, 'statuses' => $statuses];
+    }
+
+    /**
+     * Coverage strip: per language, how many rows are set / ok / unchecked / bad.
+     *
+     * @return array{rows: int, en: array<string, int>, ar: array<string, int>}
+     */
+    public function coverage(): array {
+        $cacheKey = 'es_lm_cov_' . LanguageMap::version();
+        $cached   = get_transient($cacheKey);
+        if (is_array($cached) && isset($cached['rows'])) {
+            return $cached;
+        }
+        $empty = ['set' => 0, 'ok' => 0, 'unk' => 0, 'bad' => 0];
+        $cov   = ['rows' => 0, 'en' => $empty, 'ar' => $empty];
+        foreach ($this->staticRows(['type' => 'all', 'status' => 'all', 'q' => '', 'sort' => '', 'dir' => 'asc', 'page' => 1, 'per' => 10]) as $row) {
+            $cov['rows']++;
+            foreach (Settings::LANGS as $lang) {
+                if ($row[$lang]['url'] !== '') {
+                    $cov[$lang]['set']++;
+                    $h = $row[$lang]['health'];
+                    $cov[$lang][$h === 'ok' ? 'ok' : ($h === 'unchecked' ? 'unk' : 'bad')]++;
+                }
+            }
+        }
+        if ($this->db !== null) {
+            [$fromSql] = $this->baseSql(['type' => 'all', 'status' => 'all', 'q' => '', 'sort' => '', 'dir' => 'asc', 'page' => 1, 'per' => 10]);
+            if ($fromSql !== '') {
+                $parts = ['COUNT(*) AS n_rows'];
+                foreach (Settings::LANGS as $l) {
+                    $set     = "(COALESCE(lm.{$l}, '') <> '')";
+                    $parts[] = "SUM({$set}) AS {$l}_set";
+                    $parts[] = "SUM({$set} AND lm.code_{$l} IS NOT NULL AND lm.code_{$l} + 0 BETWEEN 200 AND 299) AS {$l}_ok";
+                    $parts[] = "SUM({$set} AND lm.code_{$l} IS NULL) AS {$l}_unk";
+                    $parts[] = "SUM({$set} AND lm.code_{$l} IS NOT NULL AND (lm.code_{$l} + 0 < 200 OR lm.code_{$l} + 0 >= 300)) AS {$l}_bad";
+                }
+                $r = (array) $this->db->get_row('SELECT ' . implode(', ', $parts) . " FROM ({$fromSql}) lm", ARRAY_A);
+                $cov['rows'] += (int) ($r['n_rows'] ?? 0);
+                foreach (Settings::LANGS as $l) {
+                    foreach (['set', 'ok', 'unk', 'bad'] as $k) {
+                        $cov[$l][$k] += (int) ($r[$l . '_' . $k] ?? 0);
+                    }
+                }
+            }
+        }
+        set_transient($cacheKey, $cov, HOUR_IN_SECONDS);
+        return $cov;
+    }
+
+    /**
+     * Link-check jobs (row key + language) for the given rows, or for every row with a URL.
+     *
+     * @param list<string> $keys
+     * @return list<array{key: string, lang: string}>
+     */
+    public function checkJobs(array $keys = []): array {
+        $jobs = [];
+        if ($keys !== []) {
+            foreach (array_slice($keys, 0, AjaxController::MAX_ITEMS) as $key) {
+                $row = LanguageMap::parseKey($key);
+                if ($row === null || !LanguageMap::exists($row[0], $row[1])) {
+                    continue;
+                }
+                foreach (Settings::LANGS as $lang) {
+                    if (LanguageMap::getUrl($row[0], $row[1], $lang) !== '') {
+                        $jobs[] = ['key' => $key, 'lang' => $lang];
+                    }
+                }
+            }
+            return $jobs;
+        }
+        foreach (array_keys(LanguageMap::staticRows()) as $sKey) {
+            foreach (Settings::LANGS as $lang) {
+                if (LanguageMap::getUrl('static', $sKey, $lang) !== '') {
+                    $jobs[] = ['key' => 's:' . $sKey, 'lang' => $lang];
+                }
+            }
+        }
+        if ($this->db === null) {
+            return $jobs;
+        }
+        [$fromSql] = $this->baseSql(['type' => 'all', 'status' => 'all', 'q' => '', 'sort' => '', 'dir' => 'asc', 'page' => 1, 'per' => 10]);
+        if ($fromSql === '') {
+            return $jobs;
+        }
+        $sql = "SELECT kind, id, en, ar FROM ({$fromSql}) lm WHERE COALESCE(lm.en, '') <> '' OR COALESCE(lm.ar, '') <> '' LIMIT 5000";
+        foreach ((array) $this->db->get_results($sql, ARRAY_A) as $r) {
+            $key = ($r['kind'] === 't' ? 't:' : 'p:') . (int) $r['id'];
+            foreach (Settings::LANGS as $lang) {
+                if ((string) ($r[$lang] ?? '') !== '') {
+                    $jobs[] = ['key' => $key, 'lang' => $lang];
+                }
+            }
+        }
+        return $jobs;
+    }
+
+    // ------------------------------------------------------------------ internals
+
+    /**
+     * @param array{type: string, status: string, q: string} $query
+     * @return array{0: string, 1: string} [derived table SQL, outer WHERE]
+     */
+    private function baseSql(array $query): array {
+        $db       = $this->db;
+        $postTypes = [];
+        foreach (Settings::postTypes() as $name => $key) {
+            if ($query['type'] === 'all' || $query['type'] === $key) {
+                $postTypes[] = $name;
+            }
+        }
+        $taxes = [];
+        foreach (Settings::taxonomies() as $tax => $key) {
+            if ($query['type'] === 'all' || $query['type'] === $key) {
+                $taxes[] = $tax;
+            }
+        }
+        $parts = [];
+        if ($postTypes !== []) {
+            $in  = implode(', ', array_fill(0, count($postTypes), '%s'));
+            $sub = static fn(string $key): string => "(SELECT m.meta_value FROM {$db->postmeta} m WHERE m.post_id = p.ID AND m.meta_key = '{$key}' LIMIT 1)";
+            $parts[] = $db->prepare(
+                "SELECT 'p' AS kind, p.ID AS id, p.post_title AS title, p.post_type AS otype, p.post_name AS slug, "
+                . $sub('hrefmeta_en') . ' AS en, ' . $sub('hrefmeta_ar') . ' AS ar, '
+                . $sub('_es_lang_code_en') . ' AS code_en, ' . $sub('_es_lang_code_ar') . ' AS code_ar '
+                . "FROM {$db->posts} p WHERE p.post_status = 'publish' AND p.post_type IN ({$in})",
+                $postTypes
+            );
+        }
+        if ($taxes !== []) {
+            $in  = implode(', ', array_fill(0, count($taxes), '%s'));
+            $sub = static fn(string $key): string => "(SELECT m.meta_value FROM {$db->termmeta} m WHERE m.term_id = t.term_id AND m.meta_key = '{$key}' LIMIT 1)";
+            $parts[] = $db->prepare(
+                "SELECT 't' AS kind, t.term_id AS id, t.name AS title, tt.taxonomy AS otype, t.slug AS slug, "
+                . $sub('hrefmeta_en') . ' AS en, ' . $sub('hrefmeta_ar') . ' AS ar, '
+                . $sub('_es_lang_code_en') . ' AS code_en, ' . $sub('_es_lang_code_ar') . ' AS code_ar '
+                . "FROM {$db->terms} t INNER JOIN {$db->term_taxonomy} tt ON tt.term_id = t.term_id WHERE tt.taxonomy IN ({$in})",
+                $taxes
+            );
+        }
+        if ($parts === []) {
+            return ['', ''];
+        }
+        $from  = implode(' UNION ALL ', $parts);
+        $where = [];
+        if ($query['q'] !== '') {
+            $like    = '%' . $db->esc_like($query['q']) . '%';
+            $where[] = $db->prepare('(lm.title LIKE %s OR lm.slug LIKE %s OR lm.en LIKE %s OR lm.ar LIKE %s)', $like, $like, $like, $like);
+        }
+        if ($query['status'] !== 'all') {
+            $where[] = $this->predicates()[$query['status']];
+        }
+        return [$from, $where === [] ? '' : 'WHERE ' . implode(' AND ', $where)];
+    }
+
+    /**
+     * SQL boolean expressions over the derived table `lm`.
+     *
+     * @return array<string, string>
+     */
+    private function predicates(): array {
+        $bad = static fn(string $l): string => "(COALESCE(lm.{$l}, '') <> '' AND lm.code_{$l} IS NOT NULL AND (lm.code_{$l} + 0 < 200 OR lm.code_{$l} + 0 >= 300))";
+        $unk = static fn(string $l): string => "(COALESCE(lm.{$l}, '') <> '' AND lm.code_{$l} IS NULL)";
+        $miss = "(COALESCE(lm.en, '') = '' OR COALESCE(lm.ar, '') = '')";
+        return [
+            'bad'  => '(' . $bad('en') . ' OR ' . $bad('ar') . ')',
+            'unk'  => '(' . $unk('en') . ' OR ' . $unk('ar') . ')',
+            'miss' => $miss,
+            'ok'   => "(NOT {$miss} AND NOT " . $bad('en') . ' AND NOT ' . $bad('ar') . ' AND NOT ' . $unk('en') . ' AND NOT ' . $unk('ar') . ')',
+        ];
+    }
+
+    /**
+     * @param array{sort: string, dir: string} $query
+     */
+    private function orderSql(array $query): string {
+        $dir  = $query['dir'] === 'desc' ? 'DESC' : 'ASC';
+        $rank = static fn(string $l): string => "CASE WHEN COALESCE(lm.{$l}, '') = '' THEN 2 WHEN lm.code_{$l} IS NULL THEN 3 "
+            . "WHEN lm.code_{$l} + 0 BETWEEN 200 AND 299 THEN 4 WHEN lm.code_{$l} + 0 BETWEEN 300 AND 399 THEN 1 ELSE 0 END";
+        $p = $this->predicates();
+        switch ($query['sort']) {
+            case 'title':
+                return "ORDER BY lm.title {$dir}, lm.id ASC";
+            case 'type':
+                return "ORDER BY lm.otype {$dir}, lm.title ASC";
+            case 'en':
+                return 'ORDER BY ' . $rank('en') . " {$dir}, lm.title ASC";
+            case 'ar':
+                return 'ORDER BY ' . $rank('ar') . " {$dir}, lm.title ASC";
+            case 'status':
+                return "ORDER BY CASE WHEN {$p['bad']} THEN 0 WHEN {$p['miss']} THEN 1 WHEN {$p['unk']} THEN 2 ELSE 3 END {$dir}, lm.title ASC";
+            default:
+                return 'ORDER BY lm.kind ASC, lm.otype ASC, lm.title ASC';
+        }
+    }
+
+    /**
+     * Static rows filtered and sorted in PHP (at most a handful).
+     *
+     * @param array{type: string, status: string, q: string} $query
+     * @return list<array<string, mixed>>
+     */
+    private function staticRows(array $query): array {
+        if (!in_array($query['type'], ['all', 'static'], true)) {
+            return [];
+        }
+        $out = [];
+        foreach (LanguageMap::staticRows() as $sKey => $def) {
+            $row = [
+                'key'   => 's:' . $sKey,
+                'kind'  => 'static',
+                'type'  => 'static',
+                'title' => $def['title'],
+                'fa'    => $def['url'],
+                'slug'  => (string) wp_parse_url($def['url'], PHP_URL_PATH),
+            ] + array_diff_key(AjaxController::rowState('static', $sKey), ['key' => 1]);
+            $row['state'] = self::stateOf($row);
+            if ($query['q'] !== '') {
+                $hay = $row['title'] . ' ' . $row['fa'] . ' ' . $row['en']['url'] . ' ' . $row['ar']['url'];
+                if (!str_contains(function_exists('mb_strtolower') ? mb_strtolower($hay) : strtolower($hay), function_exists('mb_strtolower') ? mb_strtolower($query['q']) : strtolower($query['q']))) {
+                    continue;
+                }
+            }
+            if ($query['status'] !== 'all' && !in_array($query['status'], self::statusFlags($row), true)) {
+                continue;
+            }
+            $out[] = $row;
+        }
+        return $out;
+    }
+
+    /**
+     * @param array<string, mixed> $r
+     * @return array<string, mixed>|null
+     */
+    private function presentSqlRow(array $r): ?array {
+        $id    = (int) ($r['id'] ?? 0);
+        $kind  = ($r['kind'] ?? '') === 't' ? 'term' : 'post';
+        $otype = (string) ($r['otype'] ?? '');
+        if ($id <= 0) {
+            return null;
+        }
+        $row = [
+            'key'   => LanguageMap::rowKey($kind, $id),
+            'kind'  => $kind,
+            'type'  => $this->typeKey($otype),
+            'title' => (string) ($r['title'] ?? ''),
+            'fa'    => LanguageMap::faUrl($kind, $id),
+            'slug'  => rawurldecode((string) ($r['slug'] ?? '')),
+        ] + array_diff_key(AjaxController::rowState($kind, $id), ['key' => 1]);
+        $row['state'] = self::stateOf($row);
+        return $row;
+    }
+
+    private function typeKey(string $otype): string {
+        $posts = Settings::postTypes();
+        if (isset($posts[$otype])) {
+            return $posts[$otype];
+        }
+        return Settings::taxonomies()[$otype] ?? sanitize_key($otype);
+    }
+
+    /**
+     * @param list<array<string, mixed>> $rows
+     */
+    private function primeCaches(array $rows): void {
+        $postIds = [];
+        $termIds = [];
+        foreach ($rows as $r) {
+            if (($r['kind'] ?? '') === 't') {
+                $termIds[] = (int) $r['id'];
+            } else {
+                $postIds[] = (int) ($r['id'] ?? 0);
+            }
+        }
+        $postIds = array_values(array_filter(array_unique($postIds)));
+        $termIds = array_values(array_filter(array_unique($termIds)));
+        if ($postIds !== []) {
+            if (function_exists('_prime_post_caches')) {
+                _prime_post_caches($postIds, false, false);
+            }
+            if (function_exists('update_meta_cache')) {
+                update_meta_cache('post', $postIds);
+            }
+        }
+        if ($termIds !== []) {
+            if (function_exists('_prime_term_caches')) {
+                _prime_term_caches($termIds, false);
+            }
+            if (function_exists('update_meta_cache')) {
+                update_meta_cache('term', $termIds);
+            }
+        }
+    }
+
+    /**
+     * bad > miss > unk > ok.
+     *
+     * @param array<string, mixed> $row
+     */
+    public static function stateOf(array $row): string {
+        $flags = self::statusFlags($row);
+        foreach (['bad', 'miss', 'unk'] as $s) {
+            if (in_array($s, $flags, true)) {
+                return $s;
+            }
+        }
+        return 'ok';
+    }
+
+    /**
+     * Every status chip a row counts under (miss, bad, unk can overlap; ok is exclusive).
+     *
+     * @param array<string, mixed> $row
+     * @return list<string>
+     */
+    public static function statusFlags(array $row): array {
+        $flags = [];
+        $miss  = false;
+        foreach (Settings::LANGS as $lang) {
+            $cell = is_array($row[$lang] ?? null) ? $row[$lang] : ['url' => '', 'health' => 'unchecked'];
+            if ((string) $cell['url'] === '') {
+                $miss = true;
+                continue;
+            }
+            if (in_array($cell['health'], ['broken', 'redirect'], true)) {
+                $flags[] = 'bad';
+            } elseif ($cell['health'] === 'unchecked') {
+                $flags[] = 'unk';
+            }
+        }
+        if ($miss) {
+            $flags[] = 'miss';
+        }
+        $flags = array_values(array_unique($flags));
+        return $flags === [] ? ['ok'] : $flags;
+    }
+}

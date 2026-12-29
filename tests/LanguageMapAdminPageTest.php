@@ -73,7 +73,7 @@ $html = (string) ob_get_clean();
 lmp_check(str_contains($html, 'class="wrap es-lm'), 'screen is wrapped in a scoped .es-lm container');
 lmp_check(str_contains($html, '<table') && str_contains($html, '<caption'), 'a real <table> with a caption');
 lmp_check(substr_count($html, 'aria-sort="none"') >= 5, 'sortable headers expose aria-sort');
-lmp_check((bool) preg_match('/id="chkAll"[^>]*aria-label="[^"]+"/u', $html), 'select-all checkbox has a label');
+lmp_check((bool) preg_match('/id="chkAll"[^>]*aria-label="[^"]+"/u', $html), 'the select every row checkbox has a label');
 lmp_check(str_contains($html, 'aria-live="polite"'), 'progress / toasts announce through aria-live');
 lmp_check(str_contains($html, 'role="progressbar"'), 'link check progress is a progressbar');
 lmp_check(str_contains($html, '<dialog') && substr_count($html, '<dialog') >= 2, 'drawer and import modal are native <dialog>s');
