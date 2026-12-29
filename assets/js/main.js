@@ -119,6 +119,9 @@
     }
   }
 
+  // Shared with page scripts (single-product.js) so every modal uses one focus trap.
+  window.esFocusTrap = { enable: enableModalFocusTrap, disable: disableModalFocusTrap };
+
   function prefersReducedMotion() {
     return typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;

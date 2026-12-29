@@ -824,6 +824,7 @@ document.addEventListener('DOMContentLoaded', function() {
             inquiryModal.classList.add('flex', 'is-open');
             inquiryModal.setAttribute('aria-hidden', 'false');
             document.body.style.overflow = 'hidden';
+            if (window.esFocusTrap) window.esFocusTrap.enable(inquiryModal, { initialFocus: '#ese-inq-name' });
         }
 
         function closeInquiryModal() {
@@ -831,6 +832,7 @@ document.addEventListener('DOMContentLoaded', function() {
             inquiryModal.classList.remove('flex', 'is-open');
             inquiryModal.setAttribute('aria-hidden', 'true');
             document.body.style.overflow = '';
+            if (window.esFocusTrap) window.esFocusTrap.disable(inquiryModal);
         }
 
         function validateStep1() {

@@ -50,6 +50,15 @@ fe_check(str_contains($close, '.focus()'), 'closeLightbox restores focus to the 
 fe_check(fe_js_fn($sp, 'getLightboxFocusables') !== '' && (bool) preg_match("/e\.key === 'Tab'[\s\S]{0,400}getLightboxFocusables\(\)/", $sp), 'Tab is trapped inside the lightbox');
 fe_check(fe_min_has('assets/js/single-product.min.js', '"Tab"'), 'minified bundle rebuilt');
 
+// -----------------------------------------------------------------------------
+fe_goal('FE-2', 'RFQ (inquiry) modal traps Tab while open and returns focus to the opener on close, via the shared main.js focus trap.');
+$main = fe_src('assets/js/main.js');
+fe_check((bool) preg_match('/window\.esFocusTrap\s*=\s*\{[^}]*enable:\s*enableModalFocusTrap[^}]*disable:\s*disableModalFocusTrap/', $main), 'main.js exposes enableModalFocusTrap/disableModalFocusTrap as window.esFocusTrap');
+$sp = fe_src('assets/js/single-product.js');
+fe_check(str_contains(fe_js_fn($sp, 'openInquiryModal'), 'esFocusTrap.enable(inquiryModal'), 'openInquiryModal enables the trap');
+fe_check(str_contains(fe_js_fn($sp, 'closeInquiryModal'), 'esFocusTrap.disable(inquiryModal'), 'closeInquiryModal disables it (restores focus)');
+fe_check(fe_min_has('assets/js/main.min.js', 'esFocusTrap') && fe_min_has('assets/js/single-product.min.js', 'esFocusTrap'), 'minified bundles rebuilt');
+
 //@@NEXT@@
 
 echo "\nResult: {$passed} passed, {$failed} failed\n";
