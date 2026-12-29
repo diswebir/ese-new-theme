@@ -750,6 +750,11 @@ class ThemeOptions {
 
             case 'number':
             case 'range':
+                // Fields marked empty_as_default (e.g. warranty days) keep their default when the
+                // input is submitted empty, so clearing the field never silently stores 0.
+                if (!empty($field['empty_as_default']) && isset($field['default']) && (!is_scalar($val) || trim((string) $val) === '')) {
+                    return (int) $field['default'];
+                }
                 $num = is_scalar($val) ? (int) $val : (isset($field['default']) ? (int) $field['default'] : 0);
                 if (isset($field['min'])) {
                     $num = max((int) $field['min'], $num);
