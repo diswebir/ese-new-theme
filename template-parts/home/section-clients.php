@@ -139,15 +139,15 @@ $lgColsClass = match ($cliCols) {
             $hrefAt = $cHref !== '' ? ' href="' . esc_url($cHref) . '"' : '';
             $logoHtml = $cLogo !== '' ? $renderClientLogo($cLogo, $cTitle) : '';
         ?>
-        <<?php echo $tag . $hrefAt; ?> class="card-light flex flex-col items-start justify-between rounded-2xl p-4 text-right no-underline transition-all hover:border-emerald-300">
+        <<?php echo $tag . $hrefAt; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed tag name ('a'/'div') and href built with esc_url() ?> class="card-light flex flex-col items-start justify-between rounded-2xl p-4 text-right no-underline transition-all hover:border-emerald-300">
             <div class="flex w-full items-center justify-between">
                 <?php if ($logoHtml !== '') : ?>
                 <span data-client-logo="true" class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200/80 bg-white p-1.5 shadow-2xs">
-                    <?php echo $logoHtml; ?>
+                    <?php echo $logoHtml; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- logo markup built by $renderClientLogo() with esc_url()/esc_attr() ?>
                 </span>
                 <?php else : ?>
                 <span class="grid h-9 w-9 place-items-center rounded-xl border border-emerald-100 bg-emerald-50/70 text-emerald-700">
-                    <?php echo $renderClientIcon($cIcon); ?>
+                    <?php echo $renderClientIcon($cIcon); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed inline SVG from $renderClientIcon() ?>
                 </span>
                 <?php endif; ?>
                 <span class="font-mono text-[11px] font-bold text-slate-500 tabular-nums"><?php echo esc_html($cNum); ?></span>
@@ -160,7 +160,7 @@ $lgColsClass = match ($cliCols) {
                 <div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html($cSub); ?></div>
                 <?php endif; ?>
             </div>
-        </<?php echo $tag; ?>>
+        </<?php echo $tag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed tag name ('a'/'div') and href built with esc_url() ?>>
         <?php endforeach; ?>
     </div>
     <?php endif; ?>

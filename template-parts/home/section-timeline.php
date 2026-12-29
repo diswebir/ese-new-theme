@@ -360,7 +360,7 @@ $arcDashInit  = number_format($arcDashTotal * (1 - ($totalMilestones > 1 ? 0 : 1
                                     ?>
                                     <div class="es-tl-gallery" data-tl-gallery-count="1">
                                         <div class="es-tl-img-main relative h-44 w-full overflow-hidden rounded-2xl bg-slate-900 sm:h-48 lg:h-[172px]">
-                                            <?php echo $renderImg($onlyImg['src'], $onlyImg['alt'], 640, 420, 'h-full w-full object-cover', 'large', $deferPanelImgs); ?>
+                                            <?php echo $renderImg($onlyImg['src'], $onlyImg['alt'], 640, 420, 'h-full w-full object-cover', 'large', $deferPanelImgs); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- image markup from $renderImg(), built with esc_url()/esc_attr() ?>
                                             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/10 to-transparent"></div>
                                             <?php if ($mCaption !== '') : ?>
                                             <div class="es-tl-caption absolute right-3 bottom-3 rounded-xl px-3 py-1.5 text-[11px] font-bold text-white"><?php echo esc_html($mCaption); ?></div>
@@ -370,20 +370,20 @@ $arcDashInit  = number_format($arcDashTotal * (1 - ($totalMilestones > 1 ? 0 : 1
                                     <?php elseif ($imgCount === 2) : ?>
                                     <div class="es-tl-gallery grid grid-cols-12 gap-2.5" data-tl-gallery-count="2">
                                         <div class="es-tl-img-main relative col-span-7 h-40 overflow-hidden rounded-2xl bg-slate-900 sm:h-44 lg:h-[164px]">
-                                            <?php echo $renderImg($milestoneImgs[0]['src'], $milestoneImgs[0]['alt'], 640, 420, 'h-full w-full object-cover', 'medium_large', $deferPanelImgs); ?>
+                                            <?php echo $renderImg($milestoneImgs[0]['src'], $milestoneImgs[0]['alt'], 640, 420, 'h-full w-full object-cover', 'medium_large', $deferPanelImgs); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- image markup from $renderImg(), built with esc_url()/esc_attr() ?>
                                             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/10 to-transparent"></div>
                                             <?php if ($mCaption !== '') : ?>
                                             <div class="es-tl-caption absolute right-2.5 bottom-2.5 rounded-xl px-2.5 py-1 text-[10.5px] font-bold text-white"><?php echo esc_html($mCaption); ?></div>
                                             <?php endif; ?>
                                         </div>
                                         <div class="es-tl-img-sub relative col-span-5 h-40 overflow-hidden rounded-2xl bg-slate-900 sm:h-44 lg:h-[164px]">
-                                            <?php echo $renderImg($milestoneImgs[1]['src'], $milestoneImgs[1]['alt'], 420, 420, 'h-full w-full object-cover', 'medium_large', $deferPanelImgs); ?>
+                                            <?php echo $renderImg($milestoneImgs[1]['src'], $milestoneImgs[1]['alt'], 420, 420, 'h-full w-full object-cover', 'medium_large', $deferPanelImgs); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- image markup from $renderImg(), built with esc_url()/esc_attr() ?>
                                         </div>
                                     </div>
                                     <?php else : ?>
                                     <div class="es-tl-gallery grid grid-cols-12 gap-2.5" data-tl-gallery-count="3">
                                         <div class="es-tl-img-main relative col-span-7 h-40 overflow-hidden rounded-2xl bg-slate-900 sm:h-44 lg:h-[164px]">
-                                            <?php echo $renderImg($milestoneImgs[0]['src'], $milestoneImgs[0]['alt'], 640, 420, 'h-full w-full object-cover', 'medium_large', $deferPanelImgs); ?>
+                                            <?php echo $renderImg($milestoneImgs[0]['src'], $milestoneImgs[0]['alt'], 640, 420, 'h-full w-full object-cover', 'medium_large', $deferPanelImgs); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- image markup from $renderImg(), built with esc_url()/esc_attr() ?>
                                             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/10 to-transparent"></div>
                                             <?php if ($mCaption !== '') : ?>
                                             <div class="es-tl-caption absolute right-2.5 bottom-2.5 rounded-xl px-2.5 py-1 text-[10.5px] font-bold text-white"><?php echo esc_html($mCaption); ?></div>
@@ -391,10 +391,10 @@ $arcDashInit  = number_format($arcDashTotal * (1 - ($totalMilestones > 1 ? 0 : 1
                                         </div>
                                         <div class="col-span-5 flex flex-col gap-2.5">
                                             <div class="es-tl-img-sub h-[75px] overflow-hidden rounded-2xl bg-slate-900 sm:h-[83px] lg:h-[77px]">
-                                                <?php echo $renderImg($milestoneImgs[1]['src'], $milestoneImgs[1]['alt'], 320, 240, 'h-full w-full object-cover', 'medium_large', $deferPanelImgs); ?>
+                                                <?php echo $renderImg($milestoneImgs[1]['src'], $milestoneImgs[1]['alt'], 320, 240, 'h-full w-full object-cover', 'medium_large', $deferPanelImgs); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- image markup from $renderImg(), built with esc_url()/esc_attr() ?>
                                             </div>
                                             <div class="es-tl-img-sub h-[75px] overflow-hidden rounded-2xl bg-slate-900 sm:h-[83px] lg:h-[77px]">
-                                                <?php echo $renderImg($milestoneImgs[2]['src'], $milestoneImgs[2]['alt'], 320, 240, 'h-full w-full object-cover', 'medium_large', $deferPanelImgs); ?>
+                                                <?php echo $renderImg($milestoneImgs[2]['src'], $milestoneImgs[2]['alt'], 320, 240, 'h-full w-full object-cover', 'medium_large', $deferPanelImgs); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- image markup from $renderImg(), built with esc_url()/esc_attr() ?>
                                             </div>
                                         </div>
                                     </div>

@@ -36,6 +36,8 @@
         <properties>
             <property name="customEscapingFunctions" type="array">
                 <element value="es_render_image"/>
+                <element value="es_render_theme_image"/>
+                <element value="es_image_size_attributes"/>
                 <element value="wc_price"/>
                 <element value="paginate_links"/>
             </property>

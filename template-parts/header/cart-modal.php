@@ -37,7 +37,7 @@ $shopUrl = es_get_page_url('shop');
                     <div class="flex items-center gap-2">
                         <p class="text-sm font-black text-slate-900 sm:text-base"><?php esc_html_e('سبد خرید و لیست پیش‌فاکتور', 'erfansanat'); ?></p>
                         <span data-cart-modal-count="true" class="rounded-lg bg-emerald-100 px-2 py-0.5 text-[11px] font-black text-emerald-900 tabular-nums">
-                            <?php echo function_exists('es_to_persian_digits') ? es_to_persian_digits($cartCount) : $cartCount; ?> <?php esc_html_e('کالا', 'erfansanat'); ?>
+                            <?php echo esc_html(function_exists('es_to_persian_digits') ? es_to_persian_digits($cartCount) : $cartCount); ?> <?php esc_html_e('کالا', 'erfansanat'); ?>
 
                         </span>
                     </div>
@@ -82,7 +82,7 @@ $shopUrl = es_get_page_url('shop');
                              class="items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/60 p-3 transition-all hover:border-emerald-200 hover:bg-white sm:gap-4 sm:p-3.5 flex flex-col sm:flex-row">
                             <div class="flex w-full items-center gap-3 sm:w-auto sm:min-w-0 sm:flex-1">
                                 <a href="<?php echo esc_url($productUrl); ?>" class="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-slate-200/80 bg-white">
-                                    <?php echo $thumbnail; ?>
+                                    <?php echo $thumbnail; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WC_Product::get_image() HTML, escaped by WooCommerce ?>
                                 </a>
                                 <div class="min-w-0 flex-1">
                                     <a href="<?php echo esc_url($productUrl); ?>" class="truncate block text-xs font-black text-slate-900 hover:text-emerald-700 sm:text-[13.5px]">
@@ -103,7 +103,7 @@ $shopUrl = es_get_page_url('shop');
                                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-minus h-3.5 w-3.5" aria-hidden="true"><path d="M5 12h14"></path></svg>
                                     </button>
                                     <span data-cart-modal-qty="<?php echo esc_attr($cartItemKey); ?>" class="min-w-9 px-1.5 text-center font-mono text-xs font-black text-slate-900 tabular-nums">
-                                        <?php echo function_exists('es_to_persian_digits') ? es_to_persian_digits($cartItem['quantity']) : $cartItem['quantity']; ?>
+                                        <?php echo esc_html(function_exists('es_to_persian_digits') ? es_to_persian_digits($cartItem['quantity']) : (string) $cartItem['quantity']); ?>
                                     </span>
                                     <button type="button" data-cart-modal-inc="<?php echo esc_attr($cartItemKey); ?>" aria-label="<?php esc_attr_e('افزایش تعداد', 'erfansanat'); ?>" class="grid h-7 w-7 place-items-center rounded-lg text-slate-600 transition-colors hover:bg-emerald-50 hover:text-emerald-700 cursor-pointer">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus h-3.5 w-3.5" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>

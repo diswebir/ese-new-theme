@@ -220,8 +220,8 @@ $reviewsCountDisplayFa = function_exists('es_fa_num') ? es_fa_num((string) max($
                     <!-- Star Rating Picker -->
                     <div id="es-review-rating-picker" class="mb-4 rounded-2xl border border-emerald-200/70 bg-white p-3.5">
                         <div class="flex items-center justify-between text-xs">
-                            <span class="font-extrabold text-slate-700"><?php echo $ratingRequired ? __('امتیاز شما: *', 'erfansanat') : __('امتیاز شما:', 'erfansanat'); ?></span>
-                            <span id="es-review-rating-label" class="font-bold text-slate-500 tabular-nums"><?php echo $ratingRequired ? __('الزامی (انتخاب ستاره)', 'erfansanat') : __('اختیاری (انتخاب ستاره)', 'erfansanat'); ?></span>
+                            <span class="font-extrabold text-slate-700"><?php echo $ratingRequired ? esc_html__('امتیاز شما: *', 'erfansanat') : esc_html__('امتیاز شما:', 'erfansanat'); ?></span>
+                            <span id="es-review-rating-label" class="font-bold text-slate-500 tabular-nums"><?php echo $ratingRequired ? esc_html__('الزامی (انتخاب ستاره)', 'erfansanat') : esc_html__('اختیاری (انتخاب ستاره)', 'erfansanat'); ?></span>
                         </div>
                         <input type="hidden" id="es-review-rating-input" name="rating" value="" />
                         <div class="mt-2.5 flex items-center justify-center gap-2" role="radiogroup" aria-label="<?php esc_attr_e('انتخاب تعداد ستاره از ۱ تا ۵', 'erfansanat'); ?>"<?php echo $ratingRequired ? ' aria-required="true"' : ''; ?>>
@@ -236,7 +236,7 @@ $reviewsCountDisplayFa = function_exists('es_fa_num') ? es_fa_num((string) max($
                             for ($r = 1; $r <= 5; $r++) :
                                 $rFa = function_exists('es_fa_num') ? es_fa_num($r) : (string) $r;
                             ?>
-                                <button type="button" role="radio" aria-checked="false" class="group/star flex flex-col items-center gap-1 rounded-xl border border-slate-200 bg-slate-50/60 px-2.5 py-2 transition-all hover:border-amber-300 hover:bg-amber-50/60 cursor-pointer es-review-star-btn" data-star-value="<?php echo $r; ?>" data-star-label="<?php echo esc_attr($ratingLabels[$r]); ?>" aria-label="<?php echo esc_attr($ratingLabels[$r]); ?>">
+                                <button type="button" role="radio" aria-checked="false" class="group/star flex flex-col items-center gap-1 rounded-xl border border-slate-200 bg-slate-50/60 px-2.5 py-2 transition-all hover:border-amber-300 hover:bg-amber-50/60 cursor-pointer es-review-star-btn" data-star-value="<?php echo (int) $r; ?>" data-star-label="<?php echo esc_attr($ratingLabels[$r]); ?>" aria-label="<?php echo esc_attr($ratingLabels[$r]); ?>">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 transition-transform group-hover/star:scale-110 text-slate-300 es-star-icon" aria-hidden="true">
                                         <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
                                     </svg>

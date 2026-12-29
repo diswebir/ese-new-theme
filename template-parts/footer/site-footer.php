@@ -177,7 +177,7 @@ $salesLineText = $salesPrefix !== '' ? sprintf('%s: %s', $salesPrefix, $phoneSal
                     <?php if ($footerLogoUrl !== '') :
                         $footerLogoSizeAttrs = function_exists('es_image_size_attributes') ? es_image_size_attributes($footerLogoUrl) : '';
                     ?>
-                        <img src="<?php echo esc_url($footerLogoUrl); ?>" alt="<?php echo esc_attr($footerBrandTitle); ?>" loading="lazy" decoding="async"<?php echo $footerLogoSizeAttrs; ?> class="h-11 w-auto max-w-[140px] shrink-0 rounded-xl object-contain" />
+                        <img src="<?php echo esc_url($footerLogoUrl); ?>" alt="<?php echo esc_attr($footerBrandTitle); ?>" loading="lazy" decoding="async"<?php echo $footerLogoSizeAttrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- es_image_size_attributes() output (integer width/height only) ?> class="h-11 w-auto max-w-[140px] shrink-0 rounded-xl object-contain" />
                     <?php else : ?>
                         <div class="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-emerald-200 bg-emerald-50">
                             <span class="text-sm font-black text-emerald-700"><?php echo esc_html($footerLogoText); ?></span>
@@ -250,9 +250,9 @@ $salesLineText = $salesPrefix !== '' ? sprintf('%s: %s', $salesPrefix, $phoneSal
                 <div class="flex items-center gap-2.5">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-phone h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"></path></svg>
                     <?php if ($phoneFactoryHref !== '') : ?>
-                        <a href="tel:<?php echo esc_attr((string) $phoneFactoryHref); ?>" class="font-bold text-slate-800 hover:text-emerald-700"><?php echo $phoneFactoryDisplay; ?></a>
+                        <a href="tel:<?php echo esc_attr((string) $phoneFactoryHref); ?>" class="font-bold text-slate-800 hover:text-emerald-700"><?php echo $phoneFactoryDisplay; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built above with esc_html() inside a fixed <bdi> wrapper ?></a>
                     <?php else : ?>
-                        <span class="font-bold text-slate-800"><?php echo $phoneFactoryDisplay; ?></span>
+                        <span class="font-bold text-slate-800"><?php echo $phoneFactoryDisplay; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built above with esc_html() inside a fixed <bdi> wrapper ?></span>
                     <?php endif; ?>
                 </div>
                 <?php endif; ?>

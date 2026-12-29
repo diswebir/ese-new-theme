@@ -355,7 +355,7 @@ if ($initSliderActive) {
             $initOrderVal  = ($activeTabKey !== '' && array_key_exists($activeTabKey, $itemOrderMap)) ? (int) $itemOrderMap[$activeTabKey] : 999;
             $isInitVisible = ($activeTabKey === '' || in_array($activeTabKey, $itemCats, true));
             $visClass      = $isInitVisible ? 'flex' : 'hidden';
-            echo '<div data-home2-port-item="' . esc_attr($catAttr) . '" data-home2-port-order="' . esc_attr($orderJson ?: '{}') . '" style="order:' . esc_attr((string) $initOrderVal) . '" class="' . $visClass . ' flex-col [&>*]:h-full">';
+            echo '<div data-home2-port-item="' . esc_attr($catAttr) . '" data-home2-port-order="' . esc_attr($orderJson ?: '{}') . '" style="order:' . esc_attr((string) $initOrderVal) . '" class="' . esc_attr($visClass) . ' flex-col [&>*]:h-full">';
             if ((int) ($pItem['id'] ?? 0) > 0) {
                 $itemPost = get_post((int) $pItem['id']);
                 if ($itemPost instanceof \WP_Post) {

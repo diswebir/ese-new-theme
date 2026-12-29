@@ -311,7 +311,7 @@ if ($showTopbarCta || !empty($topbarQuickItems)) :
     foreach ($topbarQuickItems as $tbIdx => $tbQuickItem) :
         $tbCls = !empty($tbQuickItem['highlight']) ? $topbarUserLink : ('font-bold transition-colors ' . $topbarLinkHover);
         $tbTargetAttr = !empty($tbQuickItem['new_tab']) ? ' target="_blank" rel="noopener noreferrer"' : '';
-        ?><a href="<?php echo esc_url($tbQuickItem['url']); ?>" class="<?php echo esc_attr($tbCls); ?>"<?php echo $tbTargetAttr; ?>><?php echo esc_html($tbQuickItem['title']); ?></a><?php
+        ?><a href="<?php echo esc_url($tbQuickItem['url']); ?>" class="<?php echo esc_attr($tbCls); ?>"<?php echo $tbTargetAttr; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed target/rel attribute literal ?>><?php echo esc_html($tbQuickItem['title']); ?></a><?php
         if ($tbIdx < $tbQuickCount - 1) :
             ?><span class="text-slate-300">·</span><?php
         endif;
@@ -322,13 +322,13 @@ if ($showTopbarCta || !empty($topbarQuickItems)) :
 $siteLogoSizeAttrs    = ($siteLogo !== '' && function_exists('es_image_size_attributes')) ? es_image_size_attributes($siteLogo) : '';
 $siteLogoMobSizeAttrs = ($siteLogoMob !== '' && $siteLogoMob !== $siteLogo && function_exists('es_image_size_attributes')) ? es_image_size_attributes($siteLogoMob) : $siteLogoSizeAttrs;
 if ($siteLogo !== '' && $siteLogo === $siteLogoMob) : ?>
-    <img src="<?php echo esc_url($siteLogo); ?>" alt="<?php echo esc_attr($siteTitle); ?>" decoding="async"<?php echo $siteLogoSizeAttrs; ?> class="es-header-logo-img h-auto shrink-0 object-contain" />
+    <img src="<?php echo esc_url($siteLogo); ?>" alt="<?php echo esc_attr($siteTitle); ?>" decoding="async"<?php echo $siteLogoSizeAttrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- es_image_size_attributes() output (integer width/height only) ?> class="es-header-logo-img h-auto shrink-0 object-contain" />
 <?php elseif ($siteLogo !== '' || $siteLogoMob !== '') : ?>
     <?php if ($siteLogoMob !== '') : ?>
-        <img src="<?php echo esc_url($siteLogoMob); ?>" alt="<?php echo esc_attr($siteTitle); ?>" decoding="async"<?php echo $siteLogoMobSizeAttrs; ?> class="es-header-logo-img es-header-logo-img--mobile h-auto shrink-0 object-contain" />
+        <img src="<?php echo esc_url($siteLogoMob); ?>" alt="<?php echo esc_attr($siteTitle); ?>" decoding="async"<?php echo $siteLogoMobSizeAttrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- es_image_size_attributes() output (integer width/height only) ?> class="es-header-logo-img es-header-logo-img--mobile h-auto shrink-0 object-contain" />
     <?php endif; ?>
     <?php if ($siteLogo !== '') : ?>
-        <img src="<?php echo esc_url($siteLogo); ?>" alt="<?php echo esc_attr($siteTitle); ?>" decoding="async"<?php echo $siteLogoSizeAttrs; ?> class="es-header-logo-img es-header-logo-img--desktop h-auto shrink-0 object-contain" />
+        <img src="<?php echo esc_url($siteLogo); ?>" alt="<?php echo esc_attr($siteTitle); ?>" decoding="async"<?php echo $siteLogoSizeAttrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- es_image_size_attributes() output (integer width/height only) ?> class="es-header-logo-img es-header-logo-img--desktop h-auto shrink-0 object-contain" />
     <?php else : ?>
         <div class="hidden lg:grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-emerald-200 bg-emerald-50/90 text-sm font-black tracking-tighter text-emerald-800 transition-colors group-hover:bg-emerald-700 group-hover:text-white"><?php echo esc_html($logoText); ?></div>
     <?php endif; ?>
@@ -483,7 +483,7 @@ $renderHeaderAction = static function (string $actionKey, string $context) use (
     elseif ($actionKey === 'cart') :
         $cartDisplayCls = ($hideEmptyCart && $cartCount <= 0) ? 'hidden' : 'inline-flex';
 ?>
-<button type="button" data-cart-modal-open="true" aria-label="<?php esc_attr_e('سبد خرید و پیش‌فاکتور', 'erfansanat'); ?>"<?php echo $hideEmptyCart ? ' data-hide-when-empty="true"' : ''; ?> class="relative <?php echo esc_attr($cartDisplayCls); ?> h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50/70 text-emerald-900 transition-colors hover:bg-emerald-100 cursor-pointer whitespace-nowrap"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shopping-bag h-4 w-4 sm:h-4.5 sm:w-4.5 shrink-0 text-emerald-700" aria-hidden="true"><use href="#es-ico-shopping-bag"></use></svg><span data-header-cart-badge="true" data-cart-count="<?php echo (int) $cartCount; ?>" class="absolute -top-1.5 -right-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-emerald-700 px-1 text-[10.5px] font-black text-white shadow-xs ring-2 ring-white tabular-nums"><?php echo function_exists('es_to_persian_digits') ? es_to_persian_digits($cartCount) : $cartCount; ?></span></button>
+<button type="button" data-cart-modal-open="true" aria-label="<?php esc_attr_e('سبد خرید و پیش‌فاکتور', 'erfansanat'); ?>"<?php echo $hideEmptyCart ? ' data-hide-when-empty="true"' : ''; ?> class="relative <?php echo esc_attr($cartDisplayCls); ?> h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50/70 text-emerald-900 transition-colors hover:bg-emerald-100 cursor-pointer whitespace-nowrap"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shopping-bag h-4 w-4 sm:h-4.5 sm:w-4.5 shrink-0 text-emerald-700" aria-hidden="true"><use href="#es-ico-shopping-bag"></use></svg><span data-header-cart-badge="true" data-cart-count="<?php echo (int) $cartCount; ?>" class="absolute -top-1.5 -right-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-emerald-700 px-1 text-[10.5px] font-black text-white shadow-xs ring-2 ring-white tabular-nums"><?php echo function_exists('es_to_persian_digits') ? es_to_persian_digits($cartCount) : $cartCount; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed data attribute literal ?></span></button>
 <?php
     elseif ($actionKey === 'account') :
         if ($isMobile) :
@@ -706,7 +706,7 @@ endforeach;
     $logoMob = $siteLogoMob !== '' ? $siteLogoMob : $siteLogo;
     if (!empty($logoMob)) :
 ?>
-        <img src="<?php echo esc_url($logoMob); ?>" alt="<?php echo esc_attr(function_exists('es_opt') ? es_opt('site_title', __('عرفان صنعت اصفهان', 'erfansanat')) : __('عرفان صنعت اصفهان', 'erfansanat')); ?>" loading="lazy" decoding="async"<?php echo $siteLogoMobSizeAttrs; ?> class="h-8 max-h-8 w-auto max-w-[96px] shrink-0 object-contain" />
+        <img src="<?php echo esc_url($logoMob); ?>" alt="<?php echo esc_attr(function_exists('es_opt') ? es_opt('site_title', __('عرفان صنعت اصفهان', 'erfansanat')) : __('عرفان صنعت اصفهان', 'erfansanat')); ?>" loading="lazy" decoding="async"<?php echo $siteLogoMobSizeAttrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- es_image_size_attributes() output (integer width/height only) ?> class="h-8 max-h-8 w-auto max-w-[96px] shrink-0 object-contain" />
 <?php else : ?>
         <div class="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-emerald-200 bg-emerald-50 text-xs font-black text-emerald-800"><?php echo esc_html(function_exists('es_opt') ? es_opt('logo_text', 'ESE') : 'ESE'); ?></div>
 <?php endif; ?>
@@ -795,7 +795,7 @@ if (!empty($mobCustomButtons)) :
             default         => 'border-slate-200 bg-white text-slate-800 hover:border-emerald-300 hover:text-emerald-900',
         };
         $mcTarget = $mcBtn['new_tab'] ? ' target="_blank" rel="noopener noreferrer"' : '';
-        ?><a href="<?php echo esc_url($mcBtn['url']); ?>" class="flex w-full items-center justify-center gap-1.5 rounded-xl border py-2.5 px-3 text-xs font-black shadow-2xs transition-colors <?php echo esc_attr($mcBtnCls); ?>"<?php echo $mcTarget; ?>><span><?php echo esc_html($mcBtn['title']); ?></span></a><?php
+        ?><a href="<?php echo esc_url($mcBtn['url']); ?>" class="flex w-full items-center justify-center gap-1.5 rounded-xl border py-2.5 px-3 text-xs font-black shadow-2xs transition-colors <?php echo esc_attr($mcBtnCls); ?>"<?php echo $mcTarget; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed target/rel attribute literal ?>><span><?php echo esc_html($mcBtn['title']); ?></span></a><?php
     endforeach;
 ?></div><?php
 endif;

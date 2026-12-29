@@ -63,7 +63,7 @@ $openContainer    = static function () use (&$inContainer, &$hasRenderedFirst): 
     if (!$inContainer) {
         $padCls = $hasRenderedFirst ? 'py-12 lg:py-16' : 'pt-28 pb-12 lg:pt-36 lg:pb-16';
         $hasRenderedFirst = true;
-        echo '<section class="mx-auto max-w-7xl px-5 ' . $padCls . ' lg:px-8 space-y-12">';
+        echo '<section class="mx-auto max-w-7xl px-5 ' . esc_attr($padCls) . ' lg:px-8 space-y-12">';
         $inContainer = true;
     }
 };

@@ -150,7 +150,7 @@ $toFaNum = static fn (int $n): string => function_exists('es_fa_num') ? es_fa_nu
                     <div>
                         <div class="flex items-center justify-between gap-2">
                             <span class="grid h-11 w-11 place-items-center rounded-xl border border-emerald-100 bg-emerald-50/70 text-emerald-700">
-                                <?php echo $renderStdIcon($cIcon, 'h-5.5 w-5.5'); ?>
+                                <?php echo $renderStdIcon($cIcon, 'h-5.5 w-5.5'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed inline SVG from $renderStdIcon() ?>
                             </span>
                             <?php if ($cCode !== '') : ?>
                             <span class="font-mono text-xs font-extrabold text-emerald-700 tabular-nums"><?php echo esc_html($cCode); ?></span>
@@ -200,7 +200,7 @@ $toFaNum = static fn (int $n): string => function_exists('es_fa_num') ? es_fa_nu
                     <div class="flex items-center gap-3.5 rounded-2xl border border-slate-100 bg-[#f6f8f7]/80 p-3.5 lg:flex-col lg:items-start lg:p-4">
                         <div class="flex w-full items-center justify-between">
                             <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-emerald-700 shadow-2xs">
-                                <?php echo $renderStdIcon($sIcon, 'h-5 w-5'); ?>
+                                <?php echo $renderStdIcon($sIcon, 'h-5 w-5'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed inline SVG from $renderStdIcon() ?>
                             </span>
                             <span class="text-xs font-black text-emerald-700/70 tabular-nums"><?php echo esc_html($sLabel); ?></span>
                         </div>

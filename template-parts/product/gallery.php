@@ -178,7 +178,7 @@ if (!empty($rawFeatures)) {
                         $tNumFa = function_exists('es_fa_num') ? es_fa_num((string) ($tIdx + 1)) : (string) ($tIdx + 1);
                         $tAlt   = $mainTitleAttr . ' - ' . sprintf(__('تصویر %s', 'erfansanat'), $tNumFa);
                     ?>
-                        <button type="button" class="es-thumb-btn es-prod-gallery-thumb" data-img-url="<?php echo esc_url($item['display_url']); ?>" data-index="<?php echo $tIdx; ?>" aria-label="<?php echo esc_attr(sprintf(__('تصویر %s', 'erfansanat'), $tNumFa)); ?>">
+                        <button type="button" class="es-thumb-btn es-prod-gallery-thumb" data-img-url="<?php echo esc_url($item['display_url']); ?>" data-index="<?php echo (int) $tIdx; ?>" aria-label="<?php echo esc_attr(sprintf(__('تصویر %s', 'erfansanat'), $tNumFa)); ?>">
                             <?php
                             if (function_exists('es_render_image')) {
                                 echo es_render_image((int) $item['id'], (string) $item['thumb_url'], 'medium', [

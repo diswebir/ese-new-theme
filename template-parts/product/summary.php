@@ -111,7 +111,7 @@ $cartUrl             = function_exists('wc_get_cart_url') ? wc_get_cart_url() : 
                 </div>
 
                 <div class="ese-pdp-hero-price">
-                    <?php echo $product->get_price_html(); ?>
+                    <?php echo $product->get_price_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WooCommerce price HTML from get_price_html() ?>
                 </div>
             </div>
         <?php elseif ($product && !$hidePrices && !$isOnlinePurchasable) : ?>
@@ -159,7 +159,7 @@ $cartUrl             = function_exists('wc_get_cart_url') ? wc_get_cart_url() : 
                     $qtyInputId = 'ese-pdp-qty-' . (int) $product->get_id();
                     $qtyMin     = apply_filters('woocommerce_quantity_input_min', $product->get_min_purchase_quantity(), $product);
                     $qtyMax     = apply_filters('woocommerce_quantity_input_max', $product->get_max_purchase_quantity(), $product);
-                    $qtyVal     = isset($_POST['quantity']) && is_scalar($_POST['quantity']) ? wc_stock_amount(wp_unslash((string) $_POST['quantity'])) : $qtyMin;
+                    $qtyVal     = isset($_POST['quantity']) && is_scalar($_POST['quantity']) ? wc_stock_amount(wp_unslash((string) $_POST['quantity'])) : $qtyMin; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- re-display of the posted quantity like WooCommerce core; wc_stock_amount() casts it to a number
                     $hideQtyRow = $product->is_sold_individually() || ((int) $qtyMax > 0 && (int) $qtyMax === (int) $qtyMin);
                     ?>
                     <?php if ($hideQtyRow) : ?>

@@ -298,7 +298,7 @@ $renderHeroIcon = static function(string $iconName): string {
               $sTitle      = (string) ($scene['title'] ?? '');
               $sceneNCls   = 'pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center transition-all duration-700 ease-out z-0 scale-100 opacity-0';
               $transparentPx = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-              echo '<img src="' . $transparentPx . '" data-scene-src="' . esc_url($sImg) . '" alt="' . esc_attr($sTitle) . '" decoding="async" width="1600" height="900" data-home1-scene-img="' . esc_attr((string) ($sIdx + 1)) . '" class="' . esc_attr($sceneNCls) . '"/>';
+              echo '<img src="' . $transparentPx . '" data-scene-src="' . esc_url($sImg) . '" alt="' . esc_attr($sTitle) . '" decoding="async" width="1600" height="900" data-home1-scene-img="' . esc_attr((string) ($sIdx + 1)) . '" class="' . esc_attr($sceneNCls) . '"/>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed transparent-pixel data URI literal
           endforeach; ?>
 
           <!-- Inline Background Video -->
@@ -395,9 +395,9 @@ $renderHeroIcon = static function(string $iconName): string {
                     if (empty($tLabel)) continue;
                 ?>
                   <?php $tagElement = $tUrl !== '' ? 'a' : 'span'; ?>
-                  <<?php echo $tagElement; ?><?php if ($tUrl !== '') : ?> href="<?php echo esc_url($tUrl); ?>"<?php endif; ?> class="rounded-xl border border-white/30 bg-slate-950/35 px-3.5 py-1.5 text-[11.5px] font-bold text-white backdrop-blur-md transition-all duration-200 hover:border-white hover:bg-white hover:text-slate-950">
+                  <<?php echo $tagElement; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed tag name ('a'/'span') ?><?php if ($tUrl !== '') : ?> href="<?php echo esc_url($tUrl); ?>"<?php endif; ?> class="rounded-xl border border-white/30 bg-slate-950/35 px-3.5 py-1.5 text-[11.5px] font-bold text-white backdrop-blur-md transition-all duration-200 hover:border-white hover:bg-white hover:text-slate-950">
                     <?php echo esc_html($tLabel); ?>
-                  </<?php echo $tagElement; ?>>
+                  </<?php echo $tagElement; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed tag name ('a'/'span') ?>>
                 <?php endforeach; ?>
               </div>
             <?php endforeach; ?>
@@ -506,7 +506,7 @@ $renderHeroIcon = static function(string $iconName): string {
         ?>
           <a href="<?php echo esc_url($cUrl); ?>" class="card-light group relative flex flex-col items-center justify-between rounded-2xl px-3 py-5 text-center col-span-1 last:col-span-2 sm:last:col-span-1">
             <div class="grid h-13 w-13 place-items-center rounded-2xl border border-emerald-100 bg-emerald-50/60 text-emerald-700 transition-colors duration-300 group-hover:bg-emerald-600 group-hover:text-white">
-              <?php echo $renderHeroIcon($cIcon); ?>
+              <?php echo $renderHeroIcon($cIcon); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed inline SVG from $renderHeroIcon() ?>
             </div>
             <div class="mt-3.5">
               <h3 class="text-[12.5px] font-extrabold text-slate-900 transition-colors group-hover:text-emerald-700">

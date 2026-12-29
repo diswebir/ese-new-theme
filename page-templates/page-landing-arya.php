@@ -118,7 +118,7 @@ foreach ($sectionOrder as $sectionSlug) :
                             ]);
                         } else {
                             $aryaSizeAttrs = function_exists('es_image_size_attributes') ? es_image_size_attributes((string) $aryaImage) : '';
-                            echo '<img src="' . esc_url((string) $aryaImage) . '" alt="' . esc_attr($aryaAlt) . '" class="h-full w-full object-contain"' . $aryaSizeAttrs . ' />';
+                            echo '<img src="' . esc_url((string) $aryaImage) . '" alt="' . esc_attr($aryaAlt) . '" class="h-full w-full object-contain"' . $aryaSizeAttrs . ' />'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- es_image_size_attributes() output (integer width/height only)
                         }
                         ?>
                         <span class="absolute top-4 right-4 rounded-xl bg-emerald-800 px-3 py-1 font-mono text-[11px] font-bold text-white shadow-xs">

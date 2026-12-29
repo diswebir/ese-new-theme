@@ -164,7 +164,7 @@ $textColClass = $galleryCount > 0 ? 'lg:col-span-6' : 'lg:col-span-12';
                             </div>
                             <?php if ($sBadge !== '') : ?>
                             <span class="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-emerald-500/25 px-2.5 py-1 text-[11px] font-black text-emerald-200" data-feat-badge="true">
-                                <?php echo $renderSpecIcon($sIcon); ?>
+                                <?php echo $renderSpecIcon($sIcon); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed inline SVG from $renderSpecIcon() ?>
                                 <span><?php echo esc_html($sBadge); ?></span>
                             </span>
                             <?php endif; ?>
@@ -184,7 +184,7 @@ $textColClass = $galleryCount > 0 ? 'lg:col-span-6' : 'lg:col-span-12';
                     $gAttr   = $gHref !== '' ? ' href="' . esc_url($gHref) . '"' : '';
                 ?>
                 <div class="flex items-center justify-center lg:col-span-6" data-features-showcase="true">
-                    <<?php echo $gTag . $gAttr; ?> class="group relative block h-52 w-full max-w-md overflow-hidden rounded-3xl bg-emerald-950/40 no-underline shadow-xl sm:h-64 lg:h-[290px]">
+                    <<?php echo $gTag . $gAttr; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed tag name ('a'/'div') and href built with esc_url() ?> class="group relative block h-52 w-full max-w-md overflow-hidden rounded-3xl bg-emerald-950/40 no-underline shadow-xl sm:h-64 lg:h-[290px]">
                         <?php
                         if (function_exists('es_render_theme_image')) {
                             echo es_render_theme_image((string) ($gCard['image'] ?? ''), 'images/light-tunnel.webp', 'large', [
@@ -211,7 +211,7 @@ $textColClass = $galleryCount > 0 ? 'lg:col-span-6' : 'lg:col-span-12';
                             <div class="mt-0.5 text-sm font-black text-white sm:text-base"><?php echo esc_html($gTitle); ?></div>
                             <?php endif; ?>
                         </div>
-                    </<?php echo $gTag; ?>>
+                    </<?php echo $gTag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed tag name ('a'/'div') and href built with esc_url() ?>>
                 </div>
                 <?php endif; ?>
             </div>
