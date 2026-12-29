@@ -267,7 +267,7 @@ class FilterHandler {
 
         $sku = ($product && method_exists($product, 'get_sku')) ? (string) $product->get_sku() : '';
         if ($sku === '') {
-            $sku = (string) (get_post_meta($productId, 'gs1_id', true) ?: get_post_meta($productId, 'product_id', true) ?: ('ESE-' . str_pad((string) $productId, 4, '0', STR_PAD_LEFT)));
+            $sku = (string) (get_post_meta($productId, 'gs1_id', true) ?: get_post_meta($productId, 'product_id', true)); // #49: empty, never an invented ESE-{ID}.
         }
 
         $terms      = wp_get_post_terms($productId, 'product_cat');

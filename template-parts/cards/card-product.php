@@ -111,8 +111,10 @@ if ($product) {
 // SKU / Code
 $sku = ($product && method_exists($product, 'get_sku')) ? $product->get_sku() : '';
 if (empty($sku)) {
-    $sku = get_post_meta($productId, 'gs1_id', true) ?: get_post_meta($productId, 'product_id', true) ?: ('ESE-' . str_pad((string)$productId, 4, '0', STR_PAD_LEFT));
+    $sku = (string) (get_post_meta($productId, 'gs1_id', true) ?: get_post_meta($productId, 'product_id', true));
 }
+// #49: no invented ESE-{ID}; with no real code the SKU label/row is hidden.
+$cardShowSku = $cardShowSku && $sku !== '';
 
 // Rating & Reviews/Views (genuine data only — never fabricate 4.9 or synthetic views)
 $avgRating = ($product && method_exists($product, 'get_average_rating')) ? (float) $product->get_average_rating() : 0.0;
