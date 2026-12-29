@@ -204,7 +204,8 @@ class ThemeUpdater {
                 $zipPackageUrl = $selectedUrl;
             }
 
-            if ($name === $expectedZipName . '.sha256' || ($sha256Url === '' && str_ends_with(strtolower($name), '.sha256'))) {
+            // #29.4: only the checksum of the named package counts; any other .sha256 is ignored.
+            if ($name === $expectedZipName . '.sha256') {
                 $sha256Url = $selectedUrl;
             }
         }
@@ -268,7 +269,6 @@ class ThemeUpdater {
         $repoPath = self::REPO_OWNER . '/' . self::REPO_NAME;
         $prefixes = [
             'https://api.github.com/repos/' . $repoPath . '/releases/assets/',
-            'https://api.github.com/repos/' . $repoPath . '/zipball/',
             'https://github.com/' . $repoPath . '/releases/download/',
         ];
         foreach ($prefixes as $prefix) {

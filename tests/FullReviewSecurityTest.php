@@ -146,6 +146,16 @@ $other = ['name' => 'something-else.zip', 'url' => '', 'browser_download_url' =>
 $p = ThemeUpdater::parseReleasePayload($rel + ['assets' => [$other, $sha]], false);
 sec_check($p === null || ($p['package'] ?? '') !== $base . 'something-else.zip', 'an arbitrary .zip asset is never used as the package', var_export($p['package'] ?? null, true));
 
+// #29.4: the source zipball is no longer a managed package URL, and only the exact
+// erfansanat-theme-{ver}.zip.sha256 asset is taken as the checksum.
+sec_check(!ThemeUpdater::isManagedPackageUrl('https://api.github.com/repos/diswebir/ese-new-theme/zipball/v2.8.0'), '#29.4 zipball URL is not a managed package URL');
+sec_check(ThemeUpdater::isManagedPackageUrl($base . 'erfansanat-theme-2.8.0.zip'), '#29.4 release download URL still managed');
+$otherSha = ['name' => 'other.sha256', 'url' => '', 'browser_download_url' => $base . 'other.sha256'];
+$p = ThemeUpdater::parseReleasePayload($rel + ['assets' => [$zip, $otherSha]], false);
+sec_check($p === null || ($p['sha256_url'] ?? '') === '', '#29.4 a release with only other.sha256 has no checksum (install refused)', var_export($p['sha256_url'] ?? null, true));
+$p = ThemeUpdater::parseReleasePayload($rel + ['assets' => [$zip, $otherSha, $sha]], false);
+sec_check(($p['sha256_url'] ?? '') === $base . 'erfansanat-theme-2.8.0.zip.sha256', '#29.4 exact .zip.sha256 wins even when listed after another .sha256', var_export($p['sha256_url'] ?? null, true));
+
 // Release cached as verified but without a checksum asset → download handler must refuse.
 $GLOBALS['__sec']['transients'][ThemeUpdater::CACHE_TRANSIENT] = [
     'ok' => true, 'error' => '', 'status_code' => 200, 'checked_at' => time(),
