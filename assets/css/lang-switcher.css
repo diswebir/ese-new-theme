@@ -95,8 +95,16 @@
     margin-inline-start: 8px;
 }
 
+/* transparent outline: invisible normally, drawn in forced-colors mode where box-shadow is removed (B-9) */
 .es-lsw__item:focus {
-    outline: none;
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+    .es-lsw__item:focus-visible {
+        outline-color: Highlight;
+    }
 }
 
 .es-lsw__item:focus-visible {
