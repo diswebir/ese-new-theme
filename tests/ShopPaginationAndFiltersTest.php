@@ -49,16 +49,25 @@ $check(
     'archive-product.php marks data-filters-ready="true" in HTML and uses data-products-pagination="true" instead of data-pagination-root="true"'
 );
 
-// 2. main.js defensively skips hiding server-rendered .navigation.pagination
+// 2. Server-rendered WP pagination is never hidden by client code (#50: the dead main.js
+//    initProductsArchive — skipped on the archive via data-filters-ready — is removed, so the
+//    guard is checked where the shop really paginates: live-filters.js; main.js keeps its
+//    updatePaginationUI guard for the other archives).
+$mainMinPath = $rootDir . '/assets/js/main.min.js';
+$mainMin     = file_exists($mainMinPath) ? (string) file_get_contents($mainMinPath) : '';
 $hasMainGuard = str_contains($mainJs, "paginationRoot.querySelector('.navigation.pagination')")
     || str_contains($mainJs, 'paginationRoot.querySelector(".navigation.pagination")');
-$hasArchiveGuard = str_contains($mainJs, 'archive.querySelector(".navigation.pagination")')
-    || str_contains($mainJs, "archive.querySelector('.navigation.pagination')");
+$noDeadArchive = !str_contains($mainJs, 'initProductsArchive')
+    && !str_contains($mainMin, 'data-product-active-purch-badge');
+$liveGuard = str_contains($liveJs, "paginationContainer.classList.toggle('hidden', pagNodes.length === 0)")
+    && str_contains($liveJs, 'paginationContainer.replaceChildren(...initialPaginationNodes.map(n => n.cloneNode(true)))')
+    && str_contains($liveJs, "paginationContainer.classList.remove('hidden')")
+    && !str_contains($liveJs, 'data-pagination-root');
 
 $check(
-    $hasMainGuard && $hasArchiveGuard,
+    $hasMainGuard && $noDeadArchive && $liveGuard,
     'SHOP-PAG-2',
-    'main.js guards updatePaginationUI and initProductsArchive against hiding WP .navigation.pagination'
+    'main.js has no dead initProductsArchive (main.min.js rebuilt) and keeps its updatePaginationUI guard; live-filters.js hides the shop pagination only when the AJAX result has none and restores the server pagination on reset'
 );
 
 // 3. FilterHandler.php supports full catalog filtering (purchase_mode, max_price, ip, voltage, sort, per_page) & theme pagination markup
