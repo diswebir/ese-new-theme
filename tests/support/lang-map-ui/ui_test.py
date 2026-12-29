@@ -935,7 +935,7 @@ def t_b2_3(b):
 def t_b2_5(b):
     for w, tag in ((1440, 'd'), (420, 'm')):
         c, p = fresh(b, w)
-        for sel in ('.es-lm-crumb', '.es-lm-head p'):
+        for sel in ('.es-lm-crumb', '.es-lm-head p', '.es-lm-howto p'):
             r = p.evaluate(CONTRAST_JS, sel)
             check(r is not None and r >= 4.5, f'B2-5 [{tag}] {sel} on the WP admin background reaches 4.5:1', r)
         c.close()
