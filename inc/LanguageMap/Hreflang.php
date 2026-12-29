@@ -103,8 +103,25 @@ class Hreflang {
     }
 
     /**
-     * A page noindexed per post / term in Rank Math or Yoast (A-11). The theme's own rules
-     * do not see those settings, and an hreflang cluster on a noindex page is noise.
+     * A page the active SEO plugin noindexes (A-11, A2-3). The theme's own rules do not see
+     * those settings, and an hreflang cluster on a noindex page is noise. Each plugin's
+     * settings are read only while that plugin is active, in the plugin's own order: the
+     * page's own robots setting, then the post-type / taxonomy default, then (Rank Math)
+     * the global default.
+     *
+     * - Rank Math: `rank_math_robots` meta; `rank-math-options-titles` →
+     *   `pt_{type}_custom_robots` + `pt_{type}_robots`, `tax_{tax}_custom_robots` +
+     *   `tax_{tax}_robots`, `robots_global`.
+     * - Yoast: `_yoast_wpseo_meta-robots-noindex` (1 noindex, 2 index) and
+     *   `wpseo_taxonomy_meta` (noindex / index / default); `wpseo_titles` → `noindex-{type}`,
+     *   `noindex-tax-{tax}`.
+     * - SEOPress: `_seopress_robots_index` = yes (post and term meta);
+     *   `seopress_titles_option_name` → `seopress_titles_single_titles[type][noindex]`,
+     *   `seopress_titles_tax_titles[tax][noindex]`.
+     * - All in One SEO keeps robots in its own `aioseo_posts` / `aioseo_terms` tables, not
+     *   in options or meta; reading them here would guess at a private schema, so AIOSEO
+     *   (and The SEO Framework) are not read. With those plugins the theme's own noindex
+     *   rules still apply.
      */
     private function isPluginNoindex(): bool {
         if (!MetaManager::isExternalSeoActive()) {
@@ -112,19 +129,74 @@ class Hreflang {
         }
         $qo = function_exists('get_queried_object') ? get_queried_object() : null;
         if ($qo instanceof \WP_Post) {
-            $rm = get_post_meta((int) $qo->ID, 'rank_math_robots', true);
-            return (is_array($rm) && in_array('noindex', $rm, true))
-                || (string) get_post_meta((int) $qo->ID, '_yoast_wpseo_meta-robots-noindex', true) === '1';
+            $meta = static fn(string $key) => get_post_meta((int) $qo->ID, $key, true);
+            $kind = 'pt';
+            $name = (string) $qo->post_type;
+        } elseif ($qo instanceof \WP_Term) {
+            $meta = static fn(string $key) => get_term_meta((int) $qo->term_id, $key, true);
+            $kind = 'tax';
+            $name = (string) $qo->taxonomy;
+        } else {
+            return false;
         }
-        if ($qo instanceof \WP_Term) {
-            $rm = get_term_meta((int) $qo->term_id, 'rank_math_robots', true);
-            if (is_array($rm) && in_array('noindex', $rm, true)) {
-                return true;
-            }
-            $yoast = get_option('wpseo_taxonomy_meta', []);
-            return is_array($yoast) && (string) ($yoast[$qo->taxonomy][$qo->term_id]['wpseo_noindex'] ?? '') === 'noindex';
+        if (defined('RANK_MATH_VERSION') && $this->rankMathNoindex($meta('rank_math_robots'), $kind, $name)) {
+            return true;
+        }
+        if (defined('WPSEO_VERSION') && $this->yoastNoindex($qo, $kind, $name)) {
+            return true;
+        }
+        if ((defined('SEOPRESS_VERSION') || defined('SEOPRESS_PRO_VERSION')) && $this->seopressNoindex((string) $meta('_seopress_robots_index'), $kind, $name)) {
+            return true;
         }
         return false;
+    }
+
+    /**
+     * @param mixed $own The object's rank_math_robots meta.
+     */
+    private function rankMathNoindex($own, string $kind, string $name): bool {
+        if (is_array($own) && $own !== []) {
+            return in_array('noindex', $own, true);
+        }
+        $titles = get_option('rank-math-options-titles', []);
+        if (!is_array($titles)) {
+            return false;
+        }
+        $prefix = $kind . '_' . $name;
+        $robots = ($titles[$prefix . '_custom_robots'] ?? '') === 'on'
+            ? ($titles[$prefix . '_robots'] ?? [])
+            : ($titles['robots_global'] ?? []);
+        return is_array($robots) && in_array('noindex', $robots, true);
+    }
+
+    /**
+     * @param \WP_Post|\WP_Term $qo
+     */
+    private function yoastNoindex($qo, string $kind, string $name): bool {
+        if ($qo instanceof \WP_Post) {
+            $own = (string) get_post_meta((int) $qo->ID, '_yoast_wpseo_meta-robots-noindex', true);
+            if ($own === '1' || $own === '2') {
+                return $own === '1';
+            }
+        } else {
+            $tm  = get_option('wpseo_taxonomy_meta', []);
+            $own = is_array($tm) ? (string) ($tm[$name][$qo->term_id]['wpseo_noindex'] ?? '') : '';
+            if ($own === 'noindex' || $own === 'index') {
+                return $own === 'noindex';
+            }
+        }
+        $titles = get_option('wpseo_titles', []);
+        $key    = $kind === 'pt' ? 'noindex-' . $name : 'noindex-tax-' . $name;
+        return is_array($titles) && !empty($titles[$key]);
+    }
+
+    private function seopressNoindex(string $own, string $kind, string $name): bool {
+        if ($own === 'yes') {
+            return true;
+        }
+        $titles = get_option('seopress_titles_option_name', []);
+        $group  = $kind === 'pt' ? 'seopress_titles_single_titles' : 'seopress_titles_tax_titles';
+        return is_array($titles) && !empty($titles[$group][$name]['noindex']);
     }
 
     private function isExcludedRequest(): bool {
