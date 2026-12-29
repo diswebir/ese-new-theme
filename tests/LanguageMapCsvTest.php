@@ -1,0 +1,146 @@
+<?php
+/**
+ * #33 slice (f): CSV export / import with a preview diff.
+ *
+ * GOAL: the map round-trips through Excel-friendly CSV (UTF-8 BOM, formula injection
+ * neutralized); an import first shows new / changed / invalid / unchanged cells, keeps the
+ * plan for the uploading user only, and applies only valid cells the user may edit; an
+ * empty cell never deletes anything.
+ *
+ * @package ErfanSanat\Theme\Tests
+ */
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/support-lang-map-shims.php';
+function get_term_by($field, $value, $taxonomy = '', $output = OBJECT, $filter = 'raw') {
+    foreach ($GLOBALS['__lm']['terms'] as $t) {
+        if ($field === 'slug' && $t->slug === $value && ($taxonomy === '' || $t->taxonomy === $taxonomy)) {
+            return $t;
+        }
+    }
+    return false;
+}
+require_once __DIR__ . '/bootstrap.php';
+
+use ErfanSanat\Theme\LanguageMap\CsvTransfer;
+use ErfanSanat\Theme\LanguageMap\LanguageMap;
+
+$passed = 0;
+$failed = 0;
+function lmv_check(bool $ok, string $label, string $detail = ''): void {
+    global $passed, $failed;
+    $ok ? $passed++ : $failed++;
+    echo ($ok ? ' [PASS] ' : ' [FAIL] ') . $label . (!$ok && $detail !== '' ? " — {$detail}" : '') . "\n";
+}
+
+echo "=== #33 (f) CSV export / import ===\n";
+
+if (!class_exists(CsvTransfer::class)) {
+    lmv_check(false, 'CsvTransfer class exists');
+    echo "\nResult: {$passed} passed, {$failed} failed\n";
+    exit(1);
+}
+
+$H = 'http://ese-new-theme.test/';
+lm_post(10, 'product', 'نگین', 'negin', $H . 'product/negin/');
+lm_post(11, 'product', '=HYPERLINK("http://x")', 'ava', $H . 'product/ava/');
+lm_post(12, 'page', 'درباره ما', 'about', $H . 'about/');
+lm_term(20, 'product_cat', 'چراغ پارکی', 'park', $H . 'product-category/park/');
+LanguageMap::setUrl('post', 10, 'en', $H . 'en/product/negin/');
+LanguageMap::setUrl('post', 12, 'ar', $H . 'ar/about/');
+
+// ---- export ----
+$csv = (new CsvTransfer())->buildCsv([
+    ['key' => 'p:10', 'type' => 'product', 'title' => 'نگین', 'fa' => $H . 'product/negin/', 'en' => ['url' => $H . 'en/product/negin/', 'health' => 'ok'], 'ar' => ['url' => '', 'health' => 'unchecked']],
+    ['key' => 'p:11', 'type' => 'product', 'title' => '=HYPERLINK("http://x")', 'fa' => $H . 'product/ava/', 'en' => ['url' => '', 'health' => 'unchecked'], 'ar' => ['url' => '', 'health' => 'unchecked']],
+]);
+lmv_check(str_starts_with($csv, "\xEF\xBB\xBF"), 'export starts with a UTF-8 BOM (Excel)');
+$lines = preg_split('/\r?\n/', trim(substr($csv, 3)));
+lmv_check(($lines[0] ?? '') === 'key,type,title,fa_url,en_url,ar_url,en_status,ar_status', 'header columns', $lines[0] ?? '');
+lmv_check(str_contains($csv, "\"'=HYPERLINK"), 'cells starting with = are neutralized (no formula injection)');
+lmv_check(str_contains($lines[1] ?? '', 'نگین') && str_contains($lines[1] ?? '', $H . 'en/product/negin/'), 'row carries title and URLs');
+
+$GLOBALS['__lm']['caps'] = ['manage_options' => false];
+$_GET = ['_wpnonce' => wp_create_nonce('es_lang_map')];
+$died = '';
+try {
+    (new CsvTransfer())->handleExport();
+} catch (LmJsonSent $e) {
+    $died = $e->getMessage();
+}
+lmv_check(str_starts_with($died, 'die:'), 'export without manage_options dies');
+$GLOBALS['__lm']['caps'] = ['manage_options' => true];
+$_GET = ['_wpnonce' => 'bad'];
+$died = '';
+try {
+    (new CsvTransfer())->handleExport();
+} catch (LmJsonSent $e) {
+    $died = $e->getMessage();
+}
+lmv_check(str_starts_with($died, 'die:'), 'export with a bad nonce dies');
+
+final class LmCsvProbe extends CsvTransfer {
+    public string $sent = '';
+    public string $filename = '';
+    protected function send(string $filename, string $csv): void { $this->filename = $filename; $this->sent = $csv; }
+    protected function finish(): void {}
+}
+$_GET = ['_wpnonce' => wp_create_nonce('es_lang_map'), 'keys' => 'p:10,p:12,bad'];
+$probe = new LmCsvProbe();
+$probe->handleExport();
+lmv_check(str_contains($probe->sent, 'p:10') && str_contains($probe->sent, 'p:12') && !str_contains($probe->sent, 'bad,'), 'export of selected keys only', $probe->sent);
+lmv_check(str_ends_with($probe->filename, '.csv') && preg_match('/^[a-z0-9._-]+$/', $probe->filename) === 1, 'safe download filename', $probe->filename);
+
+// ---- import preview ----
+$GLOBALS['__lm']['caps'] = ['manage_options' => true, 'edit_post' => true, 'manage_categories' => true, 'edit_post:12' => false];
+$in = "\xEF\xBB\xBF" . "fa_url,en_url,ar_url,key\n"
+    . "{$H}product/negin/,{$H}en/product/negin/,{$H}ar/product/negin/,\n"   // en same, ar new
+    . ",{$H}en/product/ava-2/,,p:11\n"                                       // by key: en new
+    . "{$H}product-category/park/,{$H}en/c/park/,https://evil.example/ar/x/,\n" // term: en new, ar bad host
+    . "{$H}about/,{$H}en/about/,,\n"                                          // forbidden row
+    . "{$H}does-not-exist/,{$H}en/x/,,\n"                                     // unknown fa page
+    . "{$H}product/ava/,{$H}en/product/negin/,,\n";                           // duplicate en url (owned by p:10)
+$prev = (new CsvTransfer())->preview($in, 7);
+lmv_check(is_array($prev) && isset($prev['token']) && preg_match('/^[a-zA-Z0-9]{12,}$/', (string) $prev['token']) === 1, 'preview returns a token', json_encode($prev, JSON_UNESCAPED_UNICODE));
+$byCell = [];
+foreach ((array) ($prev['rows'] ?? []) as $r) {
+    $byCell[$r['key'] . '|' . $r['lang']] ??= $r; // first occurrence per cell
+}
+lmv_check(($byCell['p:10|en']['state'] ?? '') === 'same', 'unchanged cell → same');
+lmv_check(($byCell['p:10|ar']['state'] ?? '') === 'new', 'new cell → new');
+lmv_check(($byCell['p:11|en']['state'] ?? '') === 'new', 'rows resolve by key when given');
+lmv_check(($byCell['t:20|en']['state'] ?? '') === 'new', 'term rows resolve by their Persian URL');
+lmv_check(($byCell['t:20|ar']['state'] ?? '') === 'bad' && ($byCell['t:20|ar']['why'] ?? '') !== '', 'invalid URL → bad with a reason');
+lmv_check(($byCell['p:12|en']['state'] ?? '') === 'bad', 'a row the user cannot edit → bad');
+$unknown = array_values(array_filter((array) $prev['rows'], static fn($r) => ($r['fa'] ?? '') === $H . 'does-not-exist/'));
+lmv_check(($unknown[0]['state'] ?? '') === 'bad', 'an unknown Persian page → bad');
+lmv_check(($byCell['p:11|en']['state'] ?? '') === 'new' && count(array_filter((array) $prev['rows'], static fn($r) => ($r['state'] ?? '') === 'bad' && str_contains((string) ($r['url'] ?? ''), 'en/product/negin/'))) === 1, 'a URL already used by another row → bad (duplicate)');
+$sum = (array) ($prev['summary'] ?? []);
+lmv_check(($sum['new'] ?? 0) === 3 && ($sum['same'] ?? 0) === 1 && ($sum['bad'] ?? 0) === 4, 'summary counts new / same / bad', json_encode($sum));
+lmv_check(LanguageMap::getUrl('post', 10, 'ar') === '', 'preview writes nothing');
+
+// ---- apply ----
+$res = (new CsvTransfer())->apply((string) $prev['token'], 8);
+lmv_check(is_wp_error($res), 'another user cannot apply the plan');
+$res = (new CsvTransfer())->apply((string) $prev['token'], 7);
+lmv_check(is_array($res) && ($res['applied'] ?? 0) === 3, 'apply writes the 3 valid new cells', json_encode($res));
+lmv_check(LanguageMap::getUrl('post', 10, 'ar') === $H . 'ar/product/negin/' && get_term_meta(20, 'hrefmeta_en', true) === $H . 'en/c/park/', 'values are stored');
+lmv_check(LanguageMap::getUrl('post', 12, 'en') === '' && LanguageMap::getUrl('post', 12, 'ar') === $H . 'ar/about/', 'forbidden row and empty cells are untouched');
+$res = (new CsvTransfer())->apply((string) $prev['token'], 7);
+lmv_check(is_wp_error($res), 'a plan applies once (token is consumed)');
+
+$bad = (new CsvTransfer())->preview("title,foo\nx,y\n", 7);
+lmv_check(is_wp_error($bad), 'a CSV without fa_url/key columns is rejected');
+$big = (new CsvTransfer())->preview("fa_url\n" . str_repeat($H . "x/\n", 5001), 7);
+lmv_check(is_wp_error($big), 'more than 5000 rows is rejected');
+$up = CsvTransfer::readUpload(['tmp_name' => __FILE__, 'size' => 100, 'error' => 0, 'name' => 'x.csv']);
+lmv_check(is_wp_error($up), 'a path that was not uploaded through PHP is refused');
+$up = CsvTransfer::readUpload(['tmp_name' => '', 'size' => 3 * 1024 * 1024, 'error' => 0, 'name' => 'x.csv']);
+lmv_check(is_wp_error($up), 'files over 2 MB are refused');
+
+$src = (string) file_get_contents(dirname(__DIR__) . '/inc/LanguageMap/CsvTransfer.php');
+lmv_check(str_contains($src, "'admin_post_es_lm_export'"), 'export is an admin-post download');
+
+echo "\nResult: {$passed} passed, {$failed} failed\n";
+exit($failed > 0 ? 1 : 0);
