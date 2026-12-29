@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-29 07:47+0000\n"
+"POT-Creation-Date: 2026-12-29 08:35+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: Erfan Sanat POT Generator (scripts/make-pot.php)\n"
 "X-Domain: erfansanat\n"
@@ -68,6 +68,10 @@ msgstr ""
 
 #: inc/Core/ScriptStrings.php:89
 msgid " نتیجه مرتبط یافت شد"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:3864
+msgid "%1$s از %2$s"
 msgstr ""
 
 #: single-projects.php:86
@@ -154,6 +158,10 @@ msgstr ""
 msgid "%s بازدید"
 msgstr ""
 
+#: inc/Admin/ThemeOptions.php:4027
+msgid "%s ثانیه"
+msgstr ""
+
 #: home.php:195 template-parts/cards/card-post.php:58
 msgid "%s دقیقه مطالعه"
 msgstr ""
@@ -174,11 +182,19 @@ msgstr ""
 msgid "%s مورد انتخاب شده"
 msgstr ""
 
+#: inc/Admin/ThemeOptions.php:3867
+msgid "%s هشدار"
+msgstr ""
+
 #: woocommerce/cart/cart.php:62
 msgid "%s کالا"
 msgid_plural "%s کالا"
 msgstr[0] ""
 msgstr[1] ""
+
+#: inc/Admin/ThemeOptions.php:4045
+msgid "%s گزینه"
+msgstr ""
 
 #: inc/Admin/SubmissionsManager.php:1057
 msgid "&laquo; قبلی"
@@ -324,6 +340,10 @@ msgstr ""
 msgid "Log In"
 msgstr ""
 
+#: inc/Admin/ThemeOptions.php:4033
+msgid "WP_DEBUG روی سایت زنده خاموش باشد"
+msgstr ""
+
 #: inc/Admin/OptionsSchema.php:714
 msgid "block — انتظار کوتاه برای لود کامل فونت"
 msgstr ""
@@ -372,6 +392,10 @@ msgstr ""
 msgid "آبی / اطلاع‌رسانی"
 msgstr ""
 
+#: inc/Admin/ThemeOptions.php:4085
+msgid "آخرین بررسی:"
+msgstr ""
+
 #: inc/Admin/OptionsSchema.php:2532
 msgid "آخرین بروزرسانی"
 msgstr ""
@@ -388,11 +412,11 @@ msgstr ""
 msgid "آخرین مقالات و اخبار"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3927
-msgid "آخرین نسخه در GitHub:"
+#: inc/Admin/ThemeOptions.php:4117
+msgid "آخرین نسخه در GitHub"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3807
+#: inc/Admin/ThemeOptions.php:3729
 msgid "آدرس (نامک)"
 msgstr ""
 
@@ -572,7 +596,7 @@ msgstr ""
 msgid "آماده و فعال"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3776
+#: inc/Admin/ThemeOptions.php:3698
 msgid "آماده و متصل"
 msgstr ""
 
@@ -600,7 +624,7 @@ msgstr ""
 msgid "آپلود فونت‌های سفارشی (متغیر تک‌فایلی یا چندوزنی مجزا با فرمت‌های WOFF2 / WOFF / TTF) و ذخیره مستقیم در پوشه قالب با مسیر ۱۰۰٪ قابل‌حمل."
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4364
+#: inc/Admin/ThemeOptions.php:4528
 msgid "آپلود و ذخیره فونت در پوشه قالب"
 msgstr ""
 
@@ -668,7 +692,7 @@ msgstr ""
 msgid "آی‌پی:"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3290
+#: inc/Admin/ThemeOptions.php:3286
 msgid "ابزارهای رسمی دریافت نسخه پشتیبان، برون‌ریزی و درون‌ریزی تمامی تنظیمات، گزینه‌ها و پیکربندی‌های قالب با فرمت استاندارد JSON."
 msgstr ""
 
@@ -680,8 +704,16 @@ msgstr ""
 msgid "ابعاد، رفتار و ظاهر هدر (Layout & Behavior)"
 msgstr ""
 
+#: inc/Admin/ThemeOptions.php:4030
+msgid "اتصال امن HTTPS"
+msgstr ""
+
 #: woocommerce/myaccount/form-login.php:269 woocommerce/myaccount/form-lost-password.php:173 woocommerce/myaccount/form-reset-password.php:191 woocommerce/myaccount/lost-password-confirmation.php:113
 msgid "اتصال امن پرتال مشتریان"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:4145
+msgid "اتصال به مخزن خصوصی GitHub (توکن دسترسی)"
 msgstr ""
 
 #: inc/Admin/SiteBugFixer.php:321
@@ -696,7 +728,7 @@ msgstr ""
 msgid "اجرا، نصب و پشتیبانی سراسری"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3860
+#: inc/Admin/ThemeOptions.php:3782
 msgid "اجرای باگ فیکسر و رفع خودکار همه موارد"
 msgstr ""
 
@@ -718,10 +750,6 @@ msgstr ""
 
 #: inc/Admin/OptionsSchema.php:4196
 msgid "احراز صلاحیت دانش‌بنیان در زمینه طراحی و تولید سیستم‌های کنترل هوشمند نورپردازی شهری، پوینت لایت‌های پیکسلی قابل آدرس‌دهی و المان‌های نوری مالتی‌مدیا."
-msgstr ""
-
-#: inc/Admin/ThemeOptions.php:3987
-msgid "احراز هویت مخزن خصوصی (GitHub Personal Access Token)"
 msgstr ""
 
 #: home.php:91 inc/Admin/OptionsSchema.php:302
@@ -1180,11 +1208,11 @@ msgstr ""
 msgid "اسکن تکمیل شد: هیچ باگ یا لینک شکسته‌ای یافت نشد ✓"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3864
+#: inc/Admin/ThemeOptions.php:3786
 msgid "اسکن مجدد سایت و دیتابیس"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3796
+#: inc/Admin/ThemeOptions.php:3718
 msgid "اسکن مجدد وضعیت برگه‌ها"
 msgstr ""
 
@@ -1220,11 +1248,11 @@ msgstr ""
 msgid "اصلاح با موفقیت انجام شد (با امکان بازگردانی)."
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3613 inc/Admin/ThemeOptions.php:3652
+#: inc/Admin/ThemeOptions.php:3535 inc/Admin/ThemeOptions.php:3574
 msgid "اصلاح خودکار"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3876
+#: inc/Admin/ThemeOptions.php:3798
 msgid "اصلاح خودکار پیشنهادی"
 msgstr ""
 
@@ -1280,10 +1308,6 @@ msgstr ""
 msgid "اطلاعات ثبت‌شده متقاضی و محصول"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3387
-msgid "اطلاعات محیط فنی و سیستم"
-msgstr ""
-
 #: woocommerce/myaccount/form-edit-account.php:38
 msgid "اطلاعات هویتی و ارتباطی"
 msgstr ""
@@ -1304,7 +1328,7 @@ msgstr ""
 msgid "اعتبارسنجی امنیتی SHA-256 بسته دانلودشده ناموفق بود؛ عملیات به‌روزرسانی متوقف شد."
 msgstr ""
 
-#: inc/Admin/SubmissionsManager.php:420 inc/Admin/SubmissionsManager.php:472 inc/Admin/SubmissionsManager.php:653 inc/Admin/ThemeOptions.php:1107 inc/Admin/ThemeOptions.php:1136 inc/Admin/ThemeOptions.php:1171 inc/Admin/ThemeOptions.php:1204 inc/Admin/ThemeOptions.php:1499 inc/Admin/ThemeOptions.php:1556 inc/Admin/ThemeOptions.php:1616 inc/Admin/ThemeOptions.php:1681 inc/Admin/ThemeOptions.php:2106 inc/Admin/ThemeOptions.php:2133 inc/Admin/ThemeOptions.php:2240 inc/Admin/ThemeOptions.php:2271 inc/Admin/ThemeOptions.php:2324 inc/Admin/ThemeOptions.php:2368 inc/Admin/ThemeOptions.php:2406 inc/Admin/ThemeOptions.php:2434 inc/Admin/ThemeOptions.php:4040 inc/Admin/ThemeOptions.php:4384 inc/Admin/ThemeOptions.php:4419
+#: inc/Admin/SubmissionsManager.php:420 inc/Admin/SubmissionsManager.php:472 inc/Admin/SubmissionsManager.php:653 inc/Admin/ThemeOptions.php:1107 inc/Admin/ThemeOptions.php:1136 inc/Admin/ThemeOptions.php:1171 inc/Admin/ThemeOptions.php:1204 inc/Admin/ThemeOptions.php:1499 inc/Admin/ThemeOptions.php:1556 inc/Admin/ThemeOptions.php:1616 inc/Admin/ThemeOptions.php:1681 inc/Admin/ThemeOptions.php:2106 inc/Admin/ThemeOptions.php:2133 inc/Admin/ThemeOptions.php:2240 inc/Admin/ThemeOptions.php:2271 inc/Admin/ThemeOptions.php:2324 inc/Admin/ThemeOptions.php:2368 inc/Admin/ThemeOptions.php:2406 inc/Admin/ThemeOptions.php:2434 inc/Admin/ThemeOptions.php:4204 inc/Admin/ThemeOptions.php:4548 inc/Admin/ThemeOptions.php:4583
 msgid "اعتبارسنجی امنیتی نامعتبر است."
 msgstr ""
 
@@ -1320,7 +1344,7 @@ msgstr ""
 msgid "اعتبارسنجی امنیتی ناموفق بود. لطفاً صفحه را مجدداً بارگذاری کنید."
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3324
+#: inc/Admin/ThemeOptions.php:3320
 msgid "اعتبارسنجی خودکار"
 msgstr ""
 
@@ -1500,7 +1524,7 @@ msgstr ""
 msgid "افزودن نکته جدید"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4278
+#: inc/Admin/ThemeOptions.php:4442
 msgid "افزودن و آپلود فونت جدید در پوشه قالب (assets/fonts/custom/)"
 msgstr ""
 
@@ -1764,7 +1788,7 @@ msgstr ""
 msgid "انتخاب و ارسال رزومه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3337
+#: inc/Admin/ThemeOptions.php:3333
 msgid "انتخاب و بارگذاری فایل JSON"
 msgstr ""
 
@@ -1788,7 +1812,7 @@ msgstr ""
 msgid "انتقال به بالا"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3735
+#: inc/Admin/ThemeOptions.php:3657
 msgid "انتقال به قالب بومی"
 msgstr ""
 
@@ -2061,31 +2085,27 @@ msgstr ""
 msgid "بازدید"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4163
+#: inc/Admin/ThemeOptions.php:4327
 msgid "بازسازی ساختار استاندارد مگامنو"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4153
+#: inc/Admin/ThemeOptions.php:4317
 msgid "بازسازی کامل ساختار پیش‌فرض مگامنو"
 msgstr ""
 
-#: archive-projects.php:420 inc/Admin/FieldRenderer.php:335
+#: archive-projects.php:420 inc/Admin/FieldRenderer.php:335 inc/Admin/ThemeOptions.php:3962 inc/Admin/ThemeOptions.php:3968
 msgid "بازنشانی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3362
-msgid "بازنشانی به تنظیمات پیش‌فرض کارخانه"
+#: inc/Admin/ThemeOptions.php:3936
+msgid "بازنشانی به پیش‌فرض کارخانه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3375
-msgid "بازنشانی تمام تنظیمات به پیش‌فرض کارخانه"
-msgstr ""
-
-#: inc/Admin/ThemeOptions.php:3349
+#: inc/Admin/ThemeOptions.php:3875
 msgid "بازنشانی تنظیمات، به‌روزرسانی و نگهداری سیستم"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4154
+#: inc/Admin/ThemeOptions.php:4318
 msgid "بازنشانی فهرست اصلی"
 msgstr ""
 
@@ -2095,6 +2115,10 @@ msgstr ""
 
 #: inc/Admin/OptionsSchema.php:4648
 msgid "بازنشانی مقادیر به پیش‌فرض‌های اولیه کارخانه و مشخصات فنی سرور و هاستینگ."
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:3971
+msgid "بازنشانی همه تنظیمات"
 msgstr ""
 
 #: inc/Admin/OptionsSchema.php:4646
@@ -2265,7 +2289,7 @@ msgstr ""
 msgid "باگ فیکسر"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3834
+#: inc/Admin/ThemeOptions.php:3756
 msgid "باگ فیکسر هوشمند (قالب، منوها و دیتابیس)"
 msgstr ""
 
@@ -2337,7 +2361,7 @@ msgstr ""
 msgid "برای استفاده از رنگ‌های اختصاصی زیر، گزینه «پالت دلخواه» را انتخاب کنید."
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4084
+#: inc/Admin/ThemeOptions.php:4248
 msgid "برای استفاده از فهرست‌های وردپرس، از زیرتب «ساخت و همگام‌سازی خودکار» دکمه راه‌اندازی را بزنید یا از تب هدر گزینه منبع ناوبری را روی فهرست وردپرس بگذارید."
 msgstr ""
 
@@ -2359,10 +2383,6 @@ msgstr ""
 
 #: template-parts/header/site-header.php:638
 msgid "برای جستجوی زنده، حداقل ۳ حرف تایپ کنید..."
-msgstr ""
-
-#: inc/Admin/ThemeOptions.php:4002
-msgid "برای دسترسی به Releases مخزن خصوصی، یک Fine-grained Personal Access Token با دسترسی صرفاً Contents (Read-only) روی مخزن diswebir/ese-new-theme بسازید و وارد کنید. این توکن جدا از تنظیمات قالب ذخیره می‌شود و در فایل Export (JSON) قرار نمی‌گیرد."
 msgstr ""
 
 #: page-templates/page-warranty.php:118
@@ -2393,6 +2413,10 @@ msgstr ""
 msgid "برای هر مجوز می‌توانید تصویر اسکن‌شده گواهینامه، توضیحات کوتاه و کامل، وضعیت اعتبار و لینک PDF را تنظیم کنید. آیتمی که گزینه «گواهی شاخص» آن روشن باشد در باکس ویژه زمردی بالای لیست نمایش داده می‌شود."
 msgstr ""
 
+#: inc/Admin/ThemeOptions.php:4023
+msgid "برای ویدیو و کاتالوگ کم است"
+msgstr ""
+
 #: inc/Admin/OptionsSchema.php:3797 page-templates/page-warranty.php:139
 msgid "برای پروژه‌های بزرگ شهری و شهرداری‌ها آیا خدمات پشتیبانی در محل هم ارائه می‌شود؟"
 msgstr ""
@@ -2417,19 +2441,15 @@ msgstr ""
 msgid "بررسی فنی اولیه و صدور کد پذیرش"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3977
-msgid "بررسی هم‌اکنون نسخه جدید"
+#: inc/Admin/ThemeOptions.php:4094
+msgid "بررسی نسخه جدید"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4660 inc/Admin/ThemeOptions.php:3766
+#: inc/Admin/OptionsSchema.php:4660 inc/Admin/ThemeOptions.php:3688
 msgid "بررسی و ساخت خودکار برگه‌های قالب"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3350
-msgid "بررسی و نصب خودکار نسخه‌های جدید قالب از GitHub Releases، بازگردانی تنظیمات به پیش‌فرض کارخانه و مشخصات فنی سرور."
-msgstr ""
-
-#: inc/Admin/ThemeOptions.php:3792
+#: inc/Admin/ThemeOptions.php:3714
 msgid "بررسی و همگام‌سازی مجدد برگه‌ها"
 msgstr ""
 
@@ -2453,7 +2473,7 @@ msgstr ""
 msgid "بروزرسانی سبد خرید"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3301
+#: inc/Admin/ThemeOptions.php:3297
 msgid "برون‌ریزی تنظیمات (تهیه فایل پشتیبان)"
 msgstr ""
 
@@ -2689,11 +2709,11 @@ msgstr ""
 msgid "برگه گارانتی و خدمات پس از فروش (Warranty)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3481
+#: inc/Admin/ThemeOptions.php:3403
 msgid "برگه‌های اختصاصی دارای _elementor_edit_mode:"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3586
+#: inc/Admin/ThemeOptions.php:3508
 msgid "برگه‌های اختصاصی دارای متادیتای المنتور:"
 msgstr ""
 
@@ -2857,16 +2877,16 @@ msgstr ""
 msgid "به‌جای فیلتر سنگین blur-[130px] در پس‌زمینه فوتر، از گرادیان شعاعی سبک و کم‌مصرف استفاده می‌کند."
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3970
+#: inc/Admin/ThemeOptions.php:3837
+msgid "به‌روز است"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:4104
 msgid "به‌روزرسانی خودکار به نسخه %s"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3970
+#: inc/Admin/ThemeOptions.php:4104
 msgid "به‌روزرسانی خودکار قالب"
-msgstr ""
-
-#: inc/Admin/ThemeOptions.php:3914
-msgid "به‌روزرسانی خودکار قالب (GitHub Releases)"
 msgstr ""
 
 #: inc/Admin/SubmissionsManager.php:580
@@ -2875,6 +2895,10 @@ msgstr ""
 
 #: inc/Taxonomies/ProjectTaxonomies.php:72
 msgid "به‌روزرسانی شهر"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:4081
+msgid "به‌روزرسانی قالب"
 msgstr ""
 
 #: inc/Admin/SiteBugFixer.php:399
@@ -2891,6 +2915,10 @@ msgstr ""
 
 #: woocommerce/myaccount/dashboard.php:514
 msgid "به‌روزرسانی:"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:4088
+msgid "به‌روزرسانی‌های وردپرس"
 msgstr ""
 
 #: inc/Admin/OptionsSchema.php:890
@@ -2929,6 +2957,10 @@ msgstr ""
 msgid "تأمین و ارسال"
 msgstr ""
 
+#: inc/Admin/ThemeOptions.php:3956
+msgid "تأیید و بازنشانی"
+msgstr ""
+
 #: inc/Admin/OptionsSchema.php:4222
 msgid "تأییدیه مقاومت کامل پوینت لایت‌های پیکسلی و ریسه‌های سوزنی و بلوطی عرفان صنعت در برابر غوطه‌وری در آب، نفوذ ریزگردها و شوک حرارتی."
 msgstr ""
@@ -2945,12 +2977,8 @@ msgstr ""
 msgid "تاریخ اتمام"
 msgstr ""
 
-#: template-parts/cards/card-post.php:195
+#: inc/Admin/ThemeOptions.php:4121 template-parts/cards/card-post.php:195
 msgid "تاریخ انتشار"
-msgstr ""
-
-#: inc/Admin/ThemeOptions.php:3933
-msgid "تاریخ انتشار:"
 msgstr ""
 
 #: inc/PostTypes/Projects.php:119 inc/PostTypes/Projects.php:133
@@ -3009,7 +3037,7 @@ msgstr ""
 msgid "تایید پرداخت رسمی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3693
+#: inc/Admin/ThemeOptions.php:3615
 msgid "تبدیل به قالب بومی"
 msgstr ""
 
@@ -3081,11 +3109,11 @@ msgstr ""
 msgid "تحویل در محل پروژه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4110
+#: inc/Admin/ThemeOptions.php:4274
 msgid "تخصیص فهرست"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3556
+#: inc/Admin/ThemeOptions.php:3478
 msgid "تداخل بالقوه شناسایی شد (محافظت غیرتخریبی)"
 msgstr ""
 
@@ -3465,10 +3493,6 @@ msgstr ""
 msgid "تعداد پروژه‌های این تب (شمارش خودکار)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3413
-msgid "تعداد کل تنظیمات فعال:"
-msgstr ""
-
 #: inc/PostTypes/SiteReports.php:232
 msgid "تعداد گزارش‌های ارسالی شما در دقایق اخیر زیاد است. لطفاً چند دقیقه دیگر دوباره تلاش کنید."
 msgstr ""
@@ -3553,8 +3577,8 @@ msgstr ""
 msgid "تغییر کلمه عبور (اختیاری)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3955
-msgid "تغییرات آخرین نسخه:"
+#: inc/Admin/ThemeOptions.php:4137
+msgid "تغییرات آخرین نسخه"
 msgstr ""
 
 #: inc/Admin/ProductMetaboxes.php:161
@@ -3677,7 +3701,7 @@ msgstr ""
 msgid "تمام وقت"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3767
+#: inc/Admin/ThemeOptions.php:3689
 msgid "تمامی برگه‌های تعریف‌شده در قالب (مانند شرایط گارانتی، سوالات متداول، مجوزها، خدمات، استخدام، درباره ما و...) را به‌صورت خودکار بررسی می‌کند و در صورت نبود هر برگه، آن را ساخته، قالب اختصاصی‌اش را متصل و تنظیمات پیش‌فرضش را درون‌ریزی می‌کند."
 msgstr ""
 
@@ -3693,7 +3717,7 @@ msgstr ""
 msgid "تمامی سکشن‌های صفحه اصلی در حال حاضر غیرفعال هستند."
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3306
+#: inc/Admin/ThemeOptions.php:3302
 msgid "تمامی متغیرها، رنگ‌بندی‌ها، محتواهای سکشن‌ها، فونت‌ها و تنظیمات عمومی سایت در قالب یک فایل JSON دانلود می‌شوند. این فایل به عنوان نسخه پشتیبان ایمن یا جهت انتقال تنظیمات به دامنه و وب‌سایت دیگر قابل استفاده است."
 msgstr ""
 
@@ -3703,10 +3727,6 @@ msgstr ""
 
 #: template-parts/licenses/section-tenders.php:16
 msgid "تمامی محصولات تولیدی شرکت دانش‌بنیان عرفان صنعت اصفهان دارای کد ملی کالا، کد بین‌المللی GS1 (GTIN)، کد HS گمرکی و کد ISIC صنعتی بوده و مستندات آزمایشگاهی آن‌ها جهت پیوست در اسناد مناقصه و خریدهای دولتی آماده ارائه به کارفرمایان محترم است."
-msgstr ""
-
-#: inc/Admin/ThemeOptions.php:3369
-msgid "تمامی مقادیر، رنگ‌ها، سکشن‌ها و کدهای سفارشی این پیشخوان به تنظیمات اولیه و استاندارد نسخه %s قالب عرفان صنعت بازگردانده می‌شوند. این عملیات برگشت‌پذیر نیست."
 msgstr ""
 
 #: inc/Admin/OptionsSchema.php:824
@@ -3737,7 +3757,7 @@ msgstr ""
 msgid "تنظیم عرض لوگوی نمایشی در نمای موبایل و تبلت (کوچک‌تر از ۱۰۲۴ پیکسل)."
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3466 inc/Admin/ThemeOptions.php:3995
+#: inc/Admin/ThemeOptions.php:3388 inc/Admin/ThemeOptions.php:4154
 msgid "تنظیم نشده"
 msgstr ""
 
@@ -3801,6 +3821,10 @@ msgstr ""
 msgid "تنظیمات صفحه تک‌پروژه (Single Project)"
 msgstr ""
 
+#: inc/Admin/ThemeOptions.php:4045
+msgid "تنظیمات فعال قالب"
+msgstr ""
+
 #: inc/Admin/ThemeOptions.php:657 inc/Admin/ThemeOptions.php:677
 msgid "تنظیمات قالب عرفان صنعت"
 msgstr ""
@@ -3845,7 +3869,7 @@ msgstr ""
 msgid "تنظیمات کارت معرفی سازمانی (ستون سمت راست مگامنو)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3991
+#: inc/Admin/ThemeOptions.php:4150
 msgid "تنظیم‌شده از طریق wp-config.php (ES_GITHUB_UPDATE_TOKEN)"
 msgstr ""
 
@@ -4225,7 +4249,7 @@ msgstr ""
 msgid "توکن با موفقیت ذخیره شد و اتصال به مخزن GitHub Releases برقرار گردید."
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4007
+#: inc/Admin/ThemeOptions.php:4167
 msgid "توکن دسترسی گیت‌هاب"
 msgstr ""
 
@@ -4545,7 +4569,7 @@ msgstr ""
 msgid "ثبت سفارش اختصاصی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3472
+#: inc/Admin/ThemeOptions.php:3394
 msgid "ثبت شده (header, footer, single, archive)"
 msgstr ""
 
@@ -4605,7 +4629,7 @@ msgstr ""
 msgid "جادار و باز (ارتفاع بیشتر)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3711
+#: inc/Admin/ThemeOptions.php:3633
 msgid "جایگاه"
 msgstr ""
 
@@ -4857,12 +4881,24 @@ msgstr ""
 msgid "حاشیه و سایه پایینی هدر"
 msgstr ""
 
+#: inc/Admin/ThemeOptions.php:4016
+msgid "حافظه PHP"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:4019
+msgid "حافظه وردپرس"
+msgstr ""
+
 #: inc/Admin/OptionsSchema.php:1318
 msgid "حالت باز شدن آکاردئون‌های منوی موبایل"
 msgstr ""
 
 #: inc/Admin/OptionsSchema.php:4405
 msgid "حالت تک‌آکاردئون (با باز شدن هر سوال، بقیه بسته شوند)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:4033
+msgid "حالت دیباگ"
 msgstr ""
 
 #: inc/Admin/OptionsSchema.php:4347
@@ -4881,6 +4917,22 @@ msgstr ""
 msgid "حجم فایل رزومه نمی‌تواند بیشتر از ۵ مگابایت باشد."
 msgstr ""
 
+#: inc/Admin/ThemeOptions.php:4016
+msgid "حداقل 256M برای memory_limit پیشنهاد می‌شود"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:4008
+msgid "حداقل 6.4 پیشنهاد می‌شود"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:4027
+msgid "حداقل 60 ثانیه پیشنهاد می‌شود"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:4011
+msgid "حداقل 8.1 پیشنهاد می‌شود"
+msgstr ""
+
 #: page-templates/page-recruitment.php:56
 msgid "حداقل ۱ سال سابقه فنی"
 msgstr ""
@@ -4897,8 +4949,12 @@ msgstr ""
 msgid "حداقل ۳ حرف بنویسید (در حال حاضر "
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3409
-msgid "حداکثر حجم مجاز آپلود:"
+#: inc/Admin/ThemeOptions.php:4023
+msgid "حداکثر حجم آپلود"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:4027
+msgid "حداکثر زمان اجرا"
 msgstr ""
 
 #: inc/Ajax/CartHandler.php:293
@@ -4937,7 +4993,7 @@ msgstr ""
 msgid "حذف تصویر شاخص"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4020
+#: inc/Admin/ThemeOptions.php:4182
 msgid "حذف توکن"
 msgstr ""
 
@@ -4953,7 +5009,7 @@ msgstr ""
 msgid "حذف شرط‌های نمایش Theme Builder"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4246
+#: inc/Admin/ThemeOptions.php:4410
 msgid "حذف فونت"
 msgstr ""
 
@@ -5041,6 +5097,10 @@ msgstr ""
 msgid "حوزه فعالیت عرفان صنعت شامل طراحی و ساخت المان‌های نوری تزئینی، اجرای پروژه‌های نورپردازی محوطه‌ای، پارکی، خیابانی و میدانی، تولید تجهیزات تعاملی نوری و ارائه راهکارهای خلاقانه برای زیباسازی محیط‌های عمومی است."
 msgstr ""
 
+#: inc/Admin/ThemeOptions.php:4033
+msgid "خاموش"
+msgstr ""
+
 #: template-parts/header/site-header.php:399
 msgid "خدمات"
 msgstr ""
@@ -5093,7 +5153,7 @@ msgstr ""
 msgid "خروجی HTML مگامنوی اصلی را در کش حافظه (Redis / Memcached) نگهداری می‌کند و هنگام تغییر فهرست یا دسته‌بندی‌ها به‌طور خودکار پاکسازی می‌شود."
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3302
+#: inc/Admin/ThemeOptions.php:3298
 msgid "خروجی JSON استاندارد"
 msgstr ""
 
@@ -5137,7 +5197,7 @@ msgstr ""
 msgid "خطا در آپلود فایل رزومه: %s"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4395
+#: inc/Admin/ThemeOptions.php:4559
 msgid "خطا در آپلود فونت."
 msgstr ""
 
@@ -5185,7 +5245,7 @@ msgstr ""
 msgid "خطا در ثبت اطلاعات."
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4431
+#: inc/Admin/ThemeOptions.php:4595
 msgid "خطا در حذف فونت."
 msgstr ""
 
@@ -5717,7 +5777,7 @@ msgstr ""
 msgid "درصد تخفیف واقعی محصولات ساده و متغیر به‌صورت خودکار محاسبه و روی کارت نمایش داده می‌شود."
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3323
+#: inc/Admin/ThemeOptions.php:3319
 msgid "درون‌ریزی تنظیمات (بازیابی فایل پشتیبان)"
 msgstr ""
 
@@ -5729,7 +5789,7 @@ msgstr ""
 msgid "دریافت استعلام فنی و پیش‌فاکتور رسمی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3311
+#: inc/Admin/ThemeOptions.php:3307
 msgid "دریافت فایل پشتیبان تنظیمات (JSON)"
 msgstr ""
 
@@ -5761,7 +5821,7 @@ msgstr ""
 msgid "دسترسی به نقشه‌های فونداسیون، دیاگرام سیم‌کشی و مدارک مناقصات"
 msgstr ""
 
-#: inc/Admin/SubmissionsManager.php:410 inc/Admin/SubmissionsManager.php:508 inc/Admin/SubmissionsManager.php:646 inc/Admin/SubmissionsManager.php:692 inc/Admin/SubmissionsManager.php:764 inc/Admin/ThemeOptions.php:1062 inc/Admin/ThemeOptions.php:1102 inc/Admin/ThemeOptions.php:1130 inc/Admin/ThemeOptions.php:1165 inc/Admin/ThemeOptions.php:1198 inc/Admin/ThemeOptions.php:1490 inc/Admin/ThemeOptions.php:1547 inc/Admin/ThemeOptions.php:1607 inc/Admin/ThemeOptions.php:1672 inc/Admin/ThemeOptions.php:2100 inc/Admin/ThemeOptions.php:2127 inc/Admin/ThemeOptions.php:2234 inc/Admin/ThemeOptions.php:2265 inc/Admin/ThemeOptions.php:2318 inc/Admin/ThemeOptions.php:2362 inc/Admin/ThemeOptions.php:2400 inc/Admin/ThemeOptions.php:2428 inc/Admin/ThemeOptions.php:2899 inc/Admin/ThemeOptions.php:4034 inc/Admin/ThemeOptions.php:4378 inc/Admin/ThemeOptions.php:4413 inc/Integrations/Elementor.php:795 inc/PostTypes/SiteReports.php:345
+#: inc/Admin/SubmissionsManager.php:410 inc/Admin/SubmissionsManager.php:508 inc/Admin/SubmissionsManager.php:646 inc/Admin/SubmissionsManager.php:692 inc/Admin/SubmissionsManager.php:764 inc/Admin/ThemeOptions.php:1062 inc/Admin/ThemeOptions.php:1102 inc/Admin/ThemeOptions.php:1130 inc/Admin/ThemeOptions.php:1165 inc/Admin/ThemeOptions.php:1198 inc/Admin/ThemeOptions.php:1490 inc/Admin/ThemeOptions.php:1547 inc/Admin/ThemeOptions.php:1607 inc/Admin/ThemeOptions.php:1672 inc/Admin/ThemeOptions.php:2100 inc/Admin/ThemeOptions.php:2127 inc/Admin/ThemeOptions.php:2234 inc/Admin/ThemeOptions.php:2265 inc/Admin/ThemeOptions.php:2318 inc/Admin/ThemeOptions.php:2362 inc/Admin/ThemeOptions.php:2400 inc/Admin/ThemeOptions.php:2428 inc/Admin/ThemeOptions.php:2899 inc/Admin/ThemeOptions.php:4198 inc/Admin/ThemeOptions.php:4542 inc/Admin/ThemeOptions.php:4577 inc/Integrations/Elementor.php:795 inc/PostTypes/SiteReports.php:345
 msgid "دسترسی غیرمجاز."
 msgstr ""
 
@@ -5841,7 +5901,7 @@ msgstr ""
 msgid "دسته‌بندی‌های پرکاربرد برای مسیریابی سریع:"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3848
+#: inc/Admin/ThemeOptions.php:3770
 msgid "دسته‌های تکراری خالی"
 msgstr ""
 
@@ -5921,10 +5981,6 @@ msgstr ""
 msgid "ذخیره تغییرات حساب کاربری"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4017
-msgid "ذخیره توکن و بررسی اتصال"
-msgstr ""
-
 #: inc/Admin/SubmissionsManager.php:1158
 msgid "ذخیره فوری نتیجه"
 msgstr ""
@@ -5933,7 +5989,11 @@ msgstr ""
 msgid "ذخیره نام و ایمیل من در مرورگر برای دفعات بعد"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3993
+#: inc/Admin/ThemeOptions.php:4179
+msgid "ذخیره و بررسی اتصال"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:4152
 msgid "ذخیره‌شده (%s)"
 msgstr ""
 
@@ -5977,7 +6037,7 @@ msgstr ""
 msgid "راهنمای خریداران و کارفرمایان"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4174
+#: inc/Admin/ThemeOptions.php:4338
 msgid "راهنمای ویرایش در فهرست‌های وردپرس"
 msgstr ""
 
@@ -6037,6 +6097,10 @@ msgstr ""
 msgid "رفتار کلیک روی حساب کاربری"
 msgstr ""
 
+#: inc/Admin/ThemeOptions.php:3950
+msgid "رفتن به پشتیبان‌گیری"
+msgstr ""
+
 #: inc/Admin/ThemeOptions.php:2221
 msgid "رفع این دسته"
 msgstr ""
@@ -6085,6 +6149,10 @@ msgstr ""
 msgid "رنگ‌ها و پالت هویت برند"
 msgstr ""
 
+#: inc/Admin/ThemeOptions.php:3937
+msgid "رنگ‌ها، سکشن‌ها، متن‌ها و کدهای سفارشی این پیشخوان به پیش‌فرض نسخه %s برمی‌گردند. برگه‌ها، محصولات و رسانه دست نمی‌خورند. این کار برگشت‌پذیر نیست."
+msgstr ""
+
 #: woocommerce/myaccount/dashboard.php:226
 msgid "رهگیری لحظه‌ای آخرین سفارش در کارخانه"
 msgstr ""
@@ -6107,6 +6175,10 @@ msgstr ""
 
 #: inc/Admin/OptionsSchema.php:3426
 msgid "روزهای کاری و پشتیبانی"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:4033
+msgid "روشن"
 msgstr ""
 
 #: inc/Admin/OptionsSchema.php:2308
@@ -6337,7 +6409,7 @@ msgstr ""
 msgid "سابقه کار مورد نیاز"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4132
+#: inc/Admin/ThemeOptions.php:4296
 msgid "ساخت / همگام‌سازی خودکار مگامنو"
 msgstr ""
 
@@ -6353,7 +6425,7 @@ msgstr ""
 msgid "ساخت خودکار از دسته‌بندی‌های سوالات متداول (پیشنهادی)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3792
+#: inc/Admin/ThemeOptions.php:3714
 msgid "ساخت خودکار برگه‌های مفقود و درون‌ریزی همه"
 msgstr ""
 
@@ -6369,7 +6441,7 @@ msgstr ""
 msgid "ساخت و درون‌ریزی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4142
+#: inc/Admin/ThemeOptions.php:4306
 msgid "ساخت و فعال‌سازی فهرست مگامنو"
 msgstr ""
 
@@ -6389,11 +6461,11 @@ msgstr ""
 msgid "ساختار فایل رزومه نامعتبر است."
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4300
+#: inc/Admin/ThemeOptions.php:4464
 msgid "ساختار فایل‌های فونت:"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4056
+#: inc/Admin/ThemeOptions.php:4220
 msgid "ساختار پیش‌فرض مگامنوها با موفقیت بازسازی و به جایگاه‌های هدر متصل شد."
 msgstr ""
 
@@ -6429,7 +6501,7 @@ msgstr ""
 msgid "سازگاری با المنتور و عیب‌یابی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3511
+#: inc/Admin/ThemeOptions.php:3433
 msgid "سازگاری با المنتور و عیب‌یابی غیرتخریبی دیتابیس"
 msgstr ""
 
@@ -6501,6 +6573,10 @@ msgstr ""
 msgid "سال قبل"
 msgstr ""
 
+#: inc/Admin/ThemeOptions.php:3852
+msgid "سالم"
+msgstr ""
+
 #: template-parts/home/section-timeline.php:245
 msgid "سال‌های شاخص تاریخچه شرکت"
 msgstr ""
@@ -6517,11 +6593,11 @@ msgstr ""
 msgid "سایر بخش‌ها"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3495
+#: inc/Admin/ThemeOptions.php:3417
 msgid "سایر برگه‌ها، نوشته‌ها و پروژه‌های المنتوری:"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3666
+#: inc/Admin/ThemeOptions.php:3588
 msgid "سایر برگه‌ها، نوشته‌ها و پروژه‌های ساخته‌شده با المنتور:"
 msgstr ""
 
@@ -6789,6 +6865,10 @@ msgstr ""
 msgid "سقف قیمت"
 msgstr ""
 
+#: inc/Admin/ThemeOptions.php:3863
+msgid "سلامت سرور"
+msgstr ""
+
 #: inc/Admin/OptionsSchema.php:2730
 msgid "سمت / عنوان شغلی (اختیاری)"
 msgstr ""
@@ -6997,11 +7077,11 @@ msgstr ""
 msgid "شرح وظایف کلیدی (هر مورد در یک خط)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3714
+#: inc/Admin/ThemeOptions.php:3636
 msgid "شرط‌ها"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3707
+#: inc/Admin/ThemeOptions.php:3629
 msgid "شرط‌های فعال Elementor Pro Theme Builder:"
 msgstr ""
 
@@ -7165,7 +7245,7 @@ msgstr ""
 msgid "شناسایی و رفع خودکار باگ‌های دیتابیس، دسته‌بندی‌های تکراری خالی پروژه‌ها/شهرها، لینک‌های شکسته یا مسطح منوها، قالب‌های قدیمی برگه‌ها و همگام‌سازی پیوندهای یکتا."
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3835
+#: inc/Admin/ThemeOptions.php:3757
 msgid "شناسایی و رفع خودکار دسته‌بندی‌های تکراری و خالی پروژه‌ها و شهرها (مانند square-lighting در برابر field-lighting)، لینک‌های شکسته یا مسطح در منوها، قالب‌های قدیمی برگه‌ها و همگام‌سازی کش‌ها و پیوندهای یکتا با یک کلیک."
 msgstr ""
 
@@ -7353,10 +7433,6 @@ msgstr ""
 
 #: woocommerce/myaccount/orders.php:285
 msgid "صفحه بعدی"
-msgstr ""
-
-#: inc/Admin/ThemeOptions.php:3981
-msgid "صفحه به‌روزرسانی‌های وردپرس"
 msgstr ""
 
 #: woocommerce/myaccount/orders.php:278
@@ -7731,12 +7807,8 @@ msgstr ""
 msgid "علامت‌گذاری: نیاز به بررسی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3594 inc/Admin/ThemeOptions.php:3634 inc/Admin/ThemeOptions.php:3674 inc/Admin/ThemeOptions.php:3715 inc/Admin/ThemeOptions.php:3810 inc/Admin/ThemeOptions.php:3877
+#: inc/Admin/ThemeOptions.php:3516 inc/Admin/ThemeOptions.php:3556 inc/Admin/ThemeOptions.php:3596 inc/Admin/ThemeOptions.php:3637 inc/Admin/ThemeOptions.php:3732 inc/Admin/ThemeOptions.php:3799
 msgid "عملیات"
-msgstr ""
-
-#: inc/Admin/ThemeOptions.php:3363
-msgid "عملیات حساس"
 msgstr ""
 
 #: inc/Admin/SubmissionsManager.php:464
@@ -7751,7 +7823,7 @@ msgstr ""
 msgid "عناوین و فروش"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:4031 inc/Admin/OptionsSchema.php:4154 inc/Admin/ProductMetaboxes.php:645 inc/Admin/ThemeOptions.php:3671
+#: inc/Admin/OptionsSchema.php:4031 inc/Admin/OptionsSchema.php:4154 inc/Admin/ProductMetaboxes.php:645 inc/Admin/ThemeOptions.php:3593
 msgid "عنوان"
 msgstr ""
 
@@ -7831,7 +7903,7 @@ msgstr ""
 msgid "عنوان برچسب"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3591 inc/Admin/ThemeOptions.php:3806
+#: inc/Admin/ThemeOptions.php:3513 inc/Admin/ThemeOptions.php:3728
 msgid "عنوان برگه"
 msgstr ""
 
@@ -7935,7 +8007,7 @@ msgstr ""
 msgid "عنوان صفحه:"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3713
+#: inc/Admin/ThemeOptions.php:3635
 msgid "عنوان قالب"
 msgstr ""
 
@@ -7947,7 +8019,7 @@ msgstr ""
 msgid "عنوان مجوز یا افتخار"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3632
+#: inc/Admin/ThemeOptions.php:3554
 msgid "عنوان محصول"
 msgstr ""
 
@@ -8035,7 +8107,7 @@ msgstr ""
 msgid "عنوان گزینه رزومه آزاد در فرم"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3452 inc/Admin/ThemeOptions.php:3460
+#: inc/Admin/ThemeOptions.php:3374 inc/Admin/ThemeOptions.php:3382 inc/Admin/ThemeOptions.php:4030 inc/Admin/ThemeOptions.php:4036
 msgid "غیرفعال"
 msgstr ""
 
@@ -8063,7 +8135,7 @@ msgstr ""
 msgid "غیرفعال‌سازی کامل پروتکل XML-RPC و پینگ‌بک"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4133
+#: inc/Admin/ThemeOptions.php:4297
 msgid "غیرمخرب (ایمن)"
 msgstr ""
 
@@ -8227,7 +8299,7 @@ msgstr ""
 msgid "فایل JSON نامعتبر است."
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3328
+#: inc/Admin/ThemeOptions.php:3324
 msgid "فایل JSON پشتیبان قبلی خود را انتخاب کنید تا تنظیمات به صورت آنی بارگذاری، اعتبارسنجی و ذخیره شوند. ساختار فایل قبل از ذخیره‌سازی از نظر امنیتی فیلتر و ضدعفونی می‌شود."
 msgstr ""
 
@@ -8251,7 +8323,7 @@ msgstr ""
 msgid "فایل رزومه یافت نشد."
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4315
+#: inc/Admin/ThemeOptions.php:4479
 msgid "فایل فونت متغیر (100–900)"
 msgstr ""
 
@@ -8283,7 +8355,7 @@ msgstr ""
 msgid "فایل‌های فنی، کاتالوگ و نقشه‌های اجرایی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4281
+#: inc/Admin/ThemeOptions.php:4445
 msgid "فایل‌های فونت با فرمت‌های استاندارد WOFF2 (پیشنهادی)، WOFF، TTF یا OTF مستقیماً درون پوشه قالب ذخیره می‌شوند تا با انتقال قالب روی هر هاست یا دامنه‌ای بدون نیاز به تنظیمات مجدد کار کنند."
 msgstr ""
 
@@ -8363,7 +8435,7 @@ msgstr ""
 msgid "فضای سبز / درخت (Trees)"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:790 inc/Admin/OptionsSchema.php:4484 inc/Admin/OptionsSchema.php:4503 inc/Admin/ThemeOptions.php:3451 inc/Admin/ThemeOptions.php:3459
+#: inc/Admin/OptionsSchema.php:790 inc/Admin/OptionsSchema.php:4484 inc/Admin/OptionsSchema.php:4503 inc/Admin/ThemeOptions.php:3373 inc/Admin/ThemeOptions.php:3381 inc/Admin/ThemeOptions.php:4030 inc/Admin/ThemeOptions.php:4036
 msgid "فعال"
 msgstr ""
 
@@ -8443,7 +8515,7 @@ msgstr ""
 msgid "فهرست شعب و مراکز استقرار"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4103
+#: inc/Admin/ThemeOptions.php:4267
 msgid "فهرست متصل: %s (%d آیتم)"
 msgstr ""
 
@@ -8483,7 +8555,7 @@ msgstr ""
 msgid "فهرست موبایل چندسطحی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4057
+#: inc/Admin/ThemeOptions.php:4221
 msgid "فهرست مگامنو ساخته / همگام‌سازی شد و حالت داینامیک فعال گردید."
 msgstr ""
 
@@ -8511,7 +8583,7 @@ msgstr ""
 msgid "فهرست کارشناسان و نیروهای فروش (کارت‌های پرسنلی)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4105
+#: inc/Admin/ThemeOptions.php:4269
 msgid "فهرستی به این جایگاه متصل نیست (از همگام‌سازی یا پیش‌فرض استفاده می‌شود)"
 msgstr ""
 
@@ -8535,7 +8607,7 @@ msgstr ""
 msgid "فونت بخش‌های مختلف سایت"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4224
+#: inc/Admin/ThemeOptions.php:4388
 msgid "فونت توکار قالب"
 msgstr ""
 
@@ -8547,7 +8619,7 @@ msgstr ""
 msgid "فونت دکمه‌ها و فراخوان‌ها (Buttons & CTA)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4224
+#: inc/Admin/ThemeOptions.php:4388
 msgid "فونت سفارشی"
 msgstr ""
 
@@ -8563,7 +8635,7 @@ msgstr ""
 msgid "فونت قیمت‌ها و مبالغ مالی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4304
+#: inc/Admin/ThemeOptions.php:4468
 msgid "فونت متغیر تک‌فایلی (Variable Font — پوشش تمام وزن‌ها ۱۰۰ تا ۹۰۰)"
 msgstr ""
 
@@ -8583,7 +8655,7 @@ msgstr ""
 msgid "فونت پیش‌فرض و پایه کل سایت (Body)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4308
+#: inc/Admin/ThemeOptions.php:4472
 msgid "فونت چندوزنی مجزا (آپلود فایل جداگانه برای هر وزن)"
 msgstr ""
 
@@ -8671,11 +8743,11 @@ msgstr ""
 msgid "قالب %d برگه متصل شد"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3852
+#: inc/Admin/ThemeOptions.php:3774
 msgid "قالب / آدرس قدیمی برگه‌ها"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3808
+#: inc/Admin/ThemeOptions.php:3730
 msgid "قالب اختصاصی"
 msgstr ""
 
@@ -8683,11 +8755,11 @@ msgstr ""
 msgid "قالب اختصاصی برگه «%s» متصل شد."
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3593 inc/Admin/ThemeOptions.php:3633 inc/Admin/ThemeOptions.php:3673
+#: inc/Admin/ThemeOptions.php:3515 inc/Admin/ThemeOptions.php:3555 inc/Admin/ThemeOptions.php:3595
 msgid "قالب برگه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3903
+#: inc/Admin/ThemeOptions.php:4066
 msgid "قالب به‌روز است"
 msgstr ""
 
@@ -8715,7 +8787,7 @@ msgstr ""
 msgid "قالب پیش‌فرض (Default)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3502
+#: inc/Admin/ThemeOptions.php:3424
 msgid "قالب‌های فعال Elementor Pro Theme Builder:"
 msgstr ""
 
@@ -9075,7 +9147,7 @@ msgstr ""
 msgid "لینک‌های سفارشی همین پنل"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3844
+#: inc/Admin/ThemeOptions.php:3766
 msgid "لینک‌های شکسته / ناهماهنگ منو"
 msgstr ""
 
@@ -9099,11 +9171,11 @@ msgstr ""
 msgid "ماه گارانتی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4389 inc/Admin/ThemeOptions.php:4425
+#: inc/Admin/ThemeOptions.php:4553 inc/Admin/ThemeOptions.php:4589
 msgid "ماژول FontManager در دسترس نیست."
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4048
+#: inc/Admin/ThemeOptions.php:4212
 msgid "ماژول MenuSeeder یافت نشد."
 msgstr ""
 
@@ -9607,10 +9679,6 @@ msgstr ""
 msgid "محدوده پوشش گارانتی؛ چه مواردی شامل و چه مواردی خارج از شمول است؟"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3405
-msgid "محدودیت حافظه PHP:"
-msgstr ""
-
 #: inc/Core/ThemeUpdater.php:378
 msgid "محدودیت نرخ درخواست گیت‌هاب یا عدم دسترسی توکن (کد ۴۰۳)."
 msgstr ""
@@ -9679,11 +9747,11 @@ msgstr ""
 msgid "محصولات تخفیف‌دار"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3488
+#: inc/Admin/ThemeOptions.php:3410
 msgid "محصولات دارای _elementor_edit_mode / قالب المنتور:"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3627
+#: inc/Admin/ThemeOptions.php:3549
 msgid "محصولات دارای متادیتا یا قالب المنتور:"
 msgstr ""
 
@@ -9727,6 +9795,10 @@ msgstr ""
 msgid "محور تخصصی"
 msgstr ""
 
+#: inc/Admin/ThemeOptions.php:3902
+msgid "محیط سرور و هاستینگ"
+msgstr ""
+
 #: page-templates/page-recruitment.php:22
 msgid "محیط پویا، دانش‌بنیان و امکان ارتقای شغلی"
 msgstr ""
@@ -9735,8 +9807,8 @@ msgstr ""
 msgid "مخدوش بودن، کنده شدن یا ناخوانا بودن برچسب گارانتی، شماره سریال یا کد رهگیری محصول"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3939
-msgid "مخزن انتشار (Releases):"
+#: inc/Admin/ThemeOptions.php:4125
+msgid "مخزن انتشار"
 msgstr ""
 
 #: inc/Core/ThemeUpdater.php:389
@@ -9855,7 +9927,7 @@ msgstr ""
 msgid "مدیریت حساب و سفارش‌ها"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4089
+#: inc/Admin/ThemeOptions.php:4253
 msgid "مدیریت فهرست‌های وردپرس"
 msgstr ""
 
@@ -10363,8 +10435,12 @@ msgstr ""
 msgid "معرفی، تاریخچه و آمار کارخانه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3780
+#: inc/Admin/ThemeOptions.php:3702
 msgid "مفقود (نیاز به ساخت)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:3903
+msgid "مقادیر زرد یعنی بهتر است با هاستینگ هماهنگ کنید؛ برای پشتیبانی، گزارش را کپی و ارسال کنید."
 msgstr ""
 
 #: home.php:97
@@ -10511,7 +10587,7 @@ msgstr ""
 msgid "منوی تولیدات شرکت (کلید سنتی)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4083
+#: inc/Admin/ThemeOptions.php:4247
 msgid "منوی دسکتاپ و موبایل مستقیماً از بخش «نمایش ← فهرست‌ها» خوانده می‌شوند."
 msgstr ""
 
@@ -10591,7 +10667,7 @@ msgstr ""
 msgid "مورد جدیدی برای اصلاح وجود نداشت؛ کش‌ها و پیوندهای یکتا بازسازی شدند ✓"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3875
+#: inc/Admin/ThemeOptions.php:3797
 msgid "مورد فعلی (مشکل‌دار)"
 msgstr ""
 
@@ -10675,7 +10751,7 @@ msgstr ""
 msgid "نام برند در فوتر (اختیاری)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4293
+#: inc/Admin/ThemeOptions.php:4457
 msgid "نام خانواده فونت در CSS (انگلیسی)"
 msgstr ""
 
@@ -10723,7 +10799,7 @@ msgstr ""
 msgid "نام مرکز / شعبه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4287
+#: inc/Admin/ThemeOptions.php:4451
 msgid "نام نمایشی فونت (فارسی)"
 msgstr ""
 
@@ -10777,6 +10853,10 @@ msgstr ""
 
 #: inc/Admin/SubmissionsManager.php:1092
 msgid "نام:"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:4016 inc/Admin/ThemeOptions.php:4027
+msgid "نامحدود"
 msgstr ""
 
 #: inc/Core/ScriptStrings.php:76 template-parts/cards/card-product.php:162 template-parts/cards/card-product.php:170 template-parts/cards/card-product.php:384 template-parts/product/summary.php:67
@@ -10847,15 +10927,15 @@ msgstr ""
 msgid "نسبت ستون تب / محتوا"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3394
-msgid "نسخه %s (ESE Core)"
+#: inc/Admin/ThemeOptions.php:3836
+msgid "نسخه %s آماده است"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3401
-msgid "نسخه PHP:"
+#: inc/Admin/ThemeOptions.php:3859 inc/Admin/ThemeOptions.php:4011
+msgid "نسخه PHP"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3900
+#: inc/Admin/ThemeOptions.php:4063
 msgid "نسخه جدید %s آماده نصب است"
 msgstr ""
 
@@ -10863,16 +10943,16 @@ msgstr ""
 msgid "نسخه جدید %s روی گیت‌هاب یافت شد و آماده نصب است."
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3393
-msgid "نسخه قالب:"
+#: inc/Admin/ThemeOptions.php:3857 inc/Admin/ThemeOptions.php:4005
+msgid "نسخه قالب"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3923
-msgid "نسخه نصب‌شده فعلی:"
+#: inc/Admin/ThemeOptions.php:4113
+msgid "نسخه نصب‌شده"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3397
-msgid "نسخه وردپرس:"
+#: inc/Admin/ThemeOptions.php:4008
+msgid "نسخه وردپرس"
 msgstr ""
 
 #: inc/Admin/ElementorDiagnosticsFixer.php:148
@@ -11031,7 +11111,7 @@ msgstr ""
 msgid "نفوذ آب، رطوبت یا گردوغبار به داخل محفظه در محصولات دارای استاندارد آب‌بندی IP67 و IP68"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3592
+#: inc/Admin/ThemeOptions.php:3514
 msgid "نقش در قالب"
 msgstr ""
 
@@ -11587,11 +11667,11 @@ msgstr ""
 msgid "نوشته‌ها و مقالات"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3672 inc/PostTypes/SiteReports.php:368
+#: inc/Admin/ThemeOptions.php:3594 inc/PostTypes/SiteReports.php:368
 msgid "نوع"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3874
+#: inc/Admin/ThemeOptions.php:3796
 msgid "نوع باگ"
 msgstr ""
 
@@ -11672,12 +11752,16 @@ msgstr ""
 msgid "نکات کلیدی طراحی، استانداردها و تکنولوژی اجرای مستقیم"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3332
+#: inc/Admin/ThemeOptions.php:3328
 msgid "نکته: درون‌ریزی تنظیمات، فقط کلیدهای موجود در فایل را با مقادیر جاری ادغام و به‌روزرسانی می‌کند و سایر تنظیمات دست‌نخورده می‌مانند. در صورت نیاز ابتدا نسخه پشتیبان تهیه کنید."
 msgstr ""
 
 #: woocommerce/single-product.php:495
 msgid "نگهداری و سرویس دوره‌ای"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:3852
+msgid "نیاز به ارتقا"
 msgstr ""
 
 #: inc/PostTypes/SiteReports.php:121
@@ -11692,11 +11776,15 @@ msgstr ""
 msgid "نیازمند اتصال قالب"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3784
+#: inc/Admin/ThemeOptions.php:3706
 msgid "نیازمند اتصال یا بازیابی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3902
+#: inc/Admin/ThemeOptions.php:3837
+msgid "نیازمند بررسی اتصال"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:4065
 msgid "نیازمند بررسی اتصال / توکن"
 msgstr ""
 
@@ -11798,6 +11886,10 @@ msgstr ""
 
 #: template-parts/header/site-header.php:399
 msgid "همه خدمات ←"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:3867
+msgid "همه سالم"
 msgstr ""
 
 #: archive-projects.php:917 inc/Taxonomies/ProjectTaxonomies.php:68
@@ -12036,8 +12128,16 @@ msgstr ""
 msgid "وبلاگ و مقالات تخصصی"
 msgstr ""
 
+#: inc/Admin/ThemeOptions.php:4039
+msgid "وب‌سرور"
+msgstr ""
+
 #: inc/Admin/ThemeOptions.php:2035
 msgid "وجود ندارد"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:3858
+msgid "وردپرس"
 msgstr ""
 
 #: template-parts/header/site-header.php:419 template-parts/product/reviews.php:196
@@ -12048,7 +12148,7 @@ msgstr ""
 msgid "ورود از طریق صفحه حساب کاربری"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4184
+#: inc/Admin/ThemeOptions.php:4348
 msgid "ورود به بخش فهرست‌های وردپرس"
 msgstr ""
 
@@ -12100,7 +12200,7 @@ msgstr ""
 msgid "وصل صدای ویدیو"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3809
+#: inc/Admin/ThemeOptions.php:3731
 msgid "وضعیت"
 msgstr ""
 
@@ -12112,11 +12212,11 @@ msgstr ""
 msgid "وضعیت / تاریخ اعتبار (اختیاری)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3449
+#: inc/Admin/ThemeOptions.php:3371
 msgid "وضعیت Elementor Core:"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3457
+#: inc/Admin/ThemeOptions.php:3379
 msgid "وضعیت Elementor Pro:"
 msgstr ""
 
@@ -12160,11 +12260,11 @@ msgstr ""
 msgid "وضعیت فعلی سفارش:"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4078
+#: inc/Admin/ThemeOptions.php:4242
 msgid "وضعیت فعلی هدر: فهرست داینامیک وردپرس فعال است"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4079
+#: inc/Admin/ThemeOptions.php:4243
 msgid "وضعیت فعلی هدر: مگامنوی استاتیک قالب فعال است"
 msgstr ""
 
@@ -12174,6 +12274,10 @@ msgstr ""
 
 #: template-parts/product/summary.php:118
 msgid "وضعیت موجودی"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:3876
+msgid "وضعیت نسخه قالب، به‌روزرسانی از GitHub Releases، گزارش محیط سرور و بازگردانی تنظیمات به پیش‌فرض کارخانه، همه در یک نگاه."
 msgstr ""
 
 #: inc/Admin/SubmissionsManager.php:817
@@ -12224,11 +12328,11 @@ msgstr ""
 msgid "ویدیوی اصلی پس‌زمینه هیرو را از کتابخانه رسانه انتخاب کنید یا آدرس مستقیم وارد نمایید."
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:2085 inc/Admin/ThemeOptions.php:3615 inc/Admin/ThemeOptions.php:3654 inc/Admin/ThemeOptions.php:3695 inc/Admin/ThemeOptions.php:3737
+#: inc/Admin/ThemeOptions.php:2085 inc/Admin/ThemeOptions.php:3537 inc/Admin/ThemeOptions.php:3576 inc/Admin/ThemeOptions.php:3617 inc/Admin/ThemeOptions.php:3659
 msgid "ویرایش"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4110
+#: inc/Admin/ThemeOptions.php:4274
 msgid "ویرایش آیتم‌ها"
 msgstr ""
 
@@ -12428,7 +12532,7 @@ msgstr ""
 msgid "پالت: رنگ پس‌زمینه دکمه CTA"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3557
+#: inc/Admin/ThemeOptions.php:3479
 msgid "پاک و بدون تداخل"
 msgstr ""
 
@@ -12482,6 +12586,10 @@ msgstr ""
 
 #: single-projects.php:595
 msgid "پایداری کامل سازه فلزی در برابر وزش باد شدید و تنش‌های ارتعاشی"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:4043
+msgid "پایگاه داده"
 msgstr ""
 
 #: template-parts/faq/section-hero.php:108
@@ -12778,11 +12886,15 @@ msgstr ""
 msgid "پشتوانه بیش از دو دهه تولید صنعتی؛ از گواهی دانش‌بنیان معاونت علمی ریاست جمهوری و استاندارد مدیریت کیفیت ISO 9001:2015 تا گواهی‌های آزمایشگاهی IP67 / IP68 و کدهای بین‌المللی GS1"
 msgstr ""
 
+#: inc/Admin/ThemeOptions.php:3945
+msgid "پشتیبان بگیرید"
+msgstr ""
+
 #: inc/Admin/OptionsSchema.php:2393
 msgid "پشتیبانی / روشنایی (Lightbulb)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3471
+#: inc/Admin/ThemeOptions.php:3393
 msgid "پشتیبانی Theme Builder Locations:"
 msgstr ""
 
@@ -12842,7 +12954,7 @@ msgstr ""
 msgid "پشتیبان‌گیری و انتقال تنظیمات"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3289
+#: inc/Admin/ThemeOptions.php:3285
 msgid "پشتیبان‌گیری و انتقال تنظیمات قالب"
 msgstr ""
 
@@ -12958,7 +13070,7 @@ msgstr ""
 msgid "پیش‌فاکتور رسمی / ستاد"
 msgstr ""
 
-#: archive-projects.php:423 woocommerce/archive-product.php:719
+#: archive-projects.php:423 inc/Admin/ThemeOptions.php:4019 woocommerce/archive-product.php:719
 msgid "پیش‌فرض"
 msgstr ""
 
@@ -13018,7 +13130,7 @@ msgstr ""
 msgid "چسبان هوشمند (پنهان با اسکرول پایین، ظاهر با اسکرول بالا)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4158
+#: inc/Admin/ThemeOptions.php:4322
 msgid "چنانچه فهرست «مگامنوی اصلی عرفان صنعت» را تغییر داده‌اید و می‌خواهید تمام آیتم‌ها، زیرمنوها و تنظیمات مگامنوی آن به ساختار استاندارد کارخانه برگردد، از این گزینه استفاده کنید."
 msgstr ""
 
@@ -13478,6 +13590,10 @@ msgstr ""
 msgid "کش جستجوی زنده هدر در Object Cache (Redis / Memcached)"
 msgstr ""
 
+#: inc/Admin/ThemeOptions.php:4036
+msgid "کش شیء"
+msgstr ""
+
 #: inc/Admin/OptionsSchema.php:4610
 msgid "کش مگامنوی دسکتاپ در Object Cache (Redis / Memcached)"
 msgstr ""
@@ -13486,11 +13602,11 @@ msgstr ""
 msgid "کشویی فشرده تک‌ستونه (مدل خدمات)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3772
+#: inc/Admin/ThemeOptions.php:3694
 msgid "کل برگه‌های قالب"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3840
+#: inc/Admin/ThemeOptions.php:3762
 msgid "کل موارد قابل اصلاح"
 msgstr ""
 
@@ -13512,6 +13628,10 @@ msgstr ""
 
 #: inc/Admin/OptionsSchema.php:1032
 msgid "کلمات کلیدی جستجوهای پرطرفدار"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:3961
+msgid "کلمه %s را تایپ کنید تا دکمه فعال شود."
 msgstr ""
 
 #: inc/Admin/OptionsSchema.php:1492
@@ -13582,7 +13702,7 @@ msgstr ""
 msgid "کنترل جداسازی CSS، محافظت غیرتخریبی از برگه‌های اختصاصی قالب و گزارش زنده وضعیت متادیتای المنتور در دیتابیس."
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3512
+#: inc/Admin/ThemeOptions.php:3434
 msgid "کنترل جداسازی CSS، محافظت غیرتخریبی از برگه‌های اختصاصی قالب، گزارش زنده وضعیت متادیتای المنتور و اصلاح خودکار تک‌به‌تک هر مورد (همراه با پشتیبان‌گیری و دکمه بازگردانی بدون حذف _elementor_data)."
 msgstr ""
 
@@ -13634,7 +13754,7 @@ msgstr ""
 msgid "کپی از %s"
 msgstr ""
 
-#: inc/Admin/ProductMetaboxes.php:157 inc/Core/ScriptStrings.php:74
+#: inc/Admin/ProductMetaboxes.php:157 inc/Admin/ThemeOptions.php:3906 inc/Core/ScriptStrings.php:74
 msgid "کپی شد"
 msgstr ""
 
@@ -13666,7 +13786,11 @@ msgstr ""
 msgid "کپی کلید متا"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3465
+#: inc/Admin/ThemeOptions.php:3908
+msgid "کپی گزارش سیستم"
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:3387
 msgid "کیت فعال المنتور (Active Kit):"
 msgstr ""
 
@@ -13774,7 +13898,7 @@ msgstr ""
 msgid "گزارش خطا یا پیشنهاد بهبود سایت"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3552
+#: inc/Admin/ThemeOptions.php:3474
 msgid "گزارش خواندنی وضعیت دیتابیس المنتور"
 msgstr ""
 
@@ -13816,10 +13940,6 @@ msgstr ""
 
 #: inc/PostTypes/SiteReports.php:154
 msgid "گزارش‌های سایت"
-msgstr ""
-
-#: inc/Admin/ThemeOptions.php:3414
-msgid "گزینه"
 msgstr ""
 
 #: inc/Admin/OptionsSchema.php:3531
@@ -13898,6 +14018,10 @@ msgstr ""
 msgid "یافت شد: "
 msgstr ""
 
+#: inc/Admin/ThemeOptions.php:4162
+msgid "یک Fine-grained Personal Access Token فقط با دسترسی Contents (Read-only) روی مخزن diswebir/ese-new-theme بسازید و این‌جا وارد کنید. توکن جدا از تنظیمات قالب ذخیره می‌شود و در فایل پشتیبان JSON نمی‌آید."
+msgstr ""
+
 #: inc/SEO/MetaManager.php:106
 msgid "یک افزونه سئو فعال است؛ سئوی داخلی قالب (متا، Open Graph، اسکیما، robots و نقشه سایت) خاموش شده و همه این‌ها به عهده آن افزونه است. قالب عنوان و توضیحات نوشته‌شده در Rank Math یا Yoast را بدون فعال بودن افزونه هم می‌خواند؛ اگر افزونه را فقط برای این فیلدها فعال کرده‌اید، غیرفعالش کنید."
 msgstr ""
@@ -13910,7 +14034,11 @@ msgstr ""
 msgid "یک تصویر بزرگ در ستون سمت چپ بخش ویژگی‌ها نمایش داده می‌شود (در صورت وجود بیش از یک ردیف، تنها تصویر نخست نمایش داده می‌شود)."
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4137
+#: inc/Admin/ThemeOptions.php:3946
+msgid "یک فایل JSON از تنظیمات فعلی دانلود کنید تا در صورت نیاز برگردانید."
+msgstr ""
+
+#: inc/Admin/ThemeOptions.php:4301
 msgid "یک فهرست تمیز و استاندارد شامل ۴ مگامنو (محصولات تب‌دار، پروژه‌ها بر اساس سازه/شهر، خدمات و کارت‌های درباره شرکت) به همراه منوی نوار بالا ساخته، به جایگاه‌ها متصل و حالت داینامیک را فعال می‌کند. فهرست‌های قدیمی شما دست‌نخورده باقی می‌مانند."
 msgstr ""
 
@@ -13962,7 +14090,7 @@ msgstr ""
 msgid "۱. بنر هیرو، تصویر کارخانه و آمارهای کلیدی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4179
+#: inc/Admin/ThemeOptions.php:4343
 msgid "۱. به «نمایش ← فهرست‌ها» بروید و فهرست «مگامنوی اصلی عرفان صنعت» را باز کنید. ۲. روی هر سرمنو (سطح اول) باکس «تنظیمات مگامنو و آیکون عرفان صنعت» را باز کرده و چیدمان (تب‌دار، سازمانی، کشویی یا خودکار از دسته‌بندی‌ها) را انتخاب کنید. ۳. برای تب‌های سطح دوم، آیکون و عنوان کوتاه موبایل تعیین کنید و ذخیره بزنید."
 msgstr ""
 
@@ -14242,7 +14370,7 @@ msgstr ""
 msgid "۳ ستونه (مناسب شهرها و لیست‌های بلند)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:4175
+#: inc/Admin/ThemeOptions.php:4339
 msgid "۳ گام ساده"
 msgstr ""
 
