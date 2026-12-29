@@ -676,6 +676,66 @@ def t_b2_7(b):
         c.close()
 
 
+@case('B2-17')
+def t_b2_17(b):
+    # Touch: sighted users must be able to learn what the orange dot means.
+    for w in (360, 420):
+        c, p = fresh(b, w, 700, url=HEADER, is_mobile=True, has_touch=True)
+        p.evaluate("() => { const m = document.querySelector('[data-mobile-menu]'); m.classList.remove('hidden'); m.setAttribute('aria-hidden', 'false'); }")
+        p.wait_for_timeout(150)
+        r = p.evaluate("""() => { const n = document.querySelector('.es-lsw-drawer .es-lsw__legend');
+          const vis = (e) => !!e && getComputedStyle(e).opacity !== '0' && getComputedStyle(e).visibility !== 'hidden' && e.getBoundingClientRect().height > 0;
+          const items = [...document.querySelectorAll('[data-es-lsw=drawer] .es-lsw__item')].map(i => [i.scrollWidth, i.clientWidth]);
+          return {text: vis(n) ? n.textContent : '', hidden: n ? n.getAttribute('aria-hidden') : null, items}; }""")
+        check('صفحه اصلی' in r['text'] and 'العربية' in r['text'], f'B2-17 [{w}px] the drawer shows what the dot on العربية means as visible text (a legend line)', r)
+        check(r['hidden'] == 'true', f'B2-17 [{w}px] that visible text is aria-hidden (the link name already carries it)', r)
+        check(all(sw <= cw + 1 for sw, cw in r['items']), f'B2-17 [{w}px] and no drawer item overflows', r)
+        shot(p, f'switcher-drawer-note-m{w}.png', clip={'x': 0, 'y': 0, 'width': w, 'height': 260})
+        c.close()
+    c, p = fresh(b, 768, 700, url=HEADER, is_mobile=True, has_touch=True)
+    hits = []
+    p.route('http://ese-new-theme.test/**', lambda r: (hits.append(r.request.url), r.fulfill(status=200, body='<html><body>ok</body></html>', content_type='text/html')))
+    p.tap('[data-es-lsw=mobile] a[hreflang=ar]')
+    p.wait_for_timeout(400)
+    st = p.evaluate("() => { const h = document.querySelector('[data-es-lsw=mobile] a[hreflang=ar] .es-lsw__hint'); return h ? [getComputedStyle(h).opacity, getComputedStyle(h).visibility] : null; }")
+    check(not hits and st == ['1', 'visible'], 'B2-17 [768 touch] the first tap on a fallback flag in the bar shows what the dot means instead of leaving', (hits, st))
+    shot(p, 'switcher-tablet-tap-ar-768.png', clip={'x': 0, 'y': 0, 'width': 768, 'height': 110})
+    p.tap('[data-es-lsw=mobile] a[hreflang=ar]')
+    p.wait_for_timeout(600)
+    check(any(h.rstrip('/').endswith('/ar') for h in hits), 'B2-17 [768 touch] a second tap follows the link', hits)
+    c.close()
+    c, p = fresh(b, 768, 700, url=HEADER, is_mobile=True, has_touch=True)
+    hits = []
+    p.route('http://ese-new-theme.test/**', lambda r: (hits.append(r.request.url), r.fulfill(status=200, body='ok', content_type='text/html')))
+    p.tap('[data-es-lsw=mobile] a[hreflang=en]')
+    p.wait_for_timeout(600)
+    check(len(hits) == 1, 'B2-17 [768 touch] a flag with a real twin page still navigates on the first tap', hits)
+    c.close()
+
+
+@case('B2-18')
+def t_b2_18(b):
+    c, p = fresh(b, url=HEADER, forced_colors='active')
+    p.add_style_tag(content=HIDE_NAV)
+    r = p.evaluate("""() => { const d = document.querySelector('[data-es-lsw=desktop] .es-lsw__dot'); const n = d.closest('nav');
+      const cs = getComputedStyle(d); return {dot: cs.backgroundColor, pill: getComputedStyle(n).backgroundColor, w: d.getBoundingClientRect().width}; }""")
+    check(r['dot'] != r['pill'] and r['dot'] not in ('rgba(0, 0, 0, 0)', 'transparent') and r['w'] >= 8, 'B2-18 forced colors: the fallback dot keeps a colour distinct from the pill', r)
+    shot(p, 'switcher-forced-colors-d.png', clip={'x': 0, 'y': 0, 'width': 1440, 'height': 140})
+    c.close()
+
+
+@case('B2-23')
+def t_b2_23(b):
+    c, p = fresh(b, url=HEADER)
+    p.add_style_tag(content=HIDE_NAV)
+    snap = p.locator('[data-es-lsw=desktop]').aria_snapshot()
+    ar = [ln for ln in snap.splitlines() if 'لینک' in ln]
+    check(ar and 'العربية،' in ar[0] and 'العربية ،' not in ar[0], 'B2-23 the fallback link\'s name reads «العربية، …» with no space before the comma', snap)
+    en = [ln for ln in snap.splitlines() if 'English' in ln]
+    check(bool(en), 'B2-23 every link keeps its language name in its accessible name', snap)
+    c.close()
+
+
 @case('B-22')
 def t_b22(b):
     c, p = fresh(b)
