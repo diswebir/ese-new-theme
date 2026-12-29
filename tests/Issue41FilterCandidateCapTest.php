@@ -3,7 +3,7 @@
  * Issue #41: the PHP-side product filter path must not read an unbounded number of
  * candidate IDs with get_posts() (memory/timeout risk on shared cPanel hosting).
  *
- * GOAL: when PHP filters are active (ip / voltage / search / price / sort), queryProducts()
+ * GOAL: when PHP filters are active (search / price / sort; ip / voltage are SQL since #48), queryProducts()
  *       stops after a fixed cap of candidate batches/IDs, still uses bounded 200-ID batches
  *       with no_found_rows, and small catalogs are read completely as before.
  *
@@ -84,8 +84,8 @@ $cap = defined(\ErfanSanat\Theme\Ajax\FilterHandler::class . '::MAX_FILTER_CANDI
     : 0;
 i41_check($cap > 0 && $cap <= 10000, 'FilterHandler::MAX_FILTER_CANDIDATES is a sane positive cap (<= 10000)', 'cap=' . $cap);
 
-// Huge catalog (1,000,000 products) with an IP filter → PHP filtering path.
-$r = i41_run(1000000, ['ip' => 'IP67']);
+// Huge catalog (1,000,000 products) with a PHP sort → PHP filtering path (#48: IP/voltage now filter in SQL).
+$r = i41_run(1000000, ['sort' => 'rating']);
 i41_check($r['error'] === '', 'huge catalog: loop terminates on its own', $r['error']);
 i41_check($cap > 0 && $r['seen'] <= $cap, 'huge catalog: candidate IDs held in memory never exceed the cap', 'seen=' . $r['seen'] . ' cap=' . $cap);
 i41_check($cap > 0 && $r['calls'] <= (int) ceil($cap / 200), 'huge catalog: get_posts() batches bounded by cap/200', 'calls=' . $r['calls']);
@@ -96,7 +96,7 @@ $r = i41_run(450, ['s' => 'lamp']);
 i41_check($r['error'] === '' && $r['seen'] === 450 && $r['calls'] === 3, 'small catalog (450) is read completely in 3 batches', json_encode(['seen' => $r['seen'], 'calls' => $r['calls']]));
 
 // Exactly a multiple of 200 below the cap still terminates normally.
-$r = i41_run(400, ['voltage' => '220V']);
+$r = i41_run(400, ['sort' => 'popular']);
 i41_check($r['error'] === '' && $r['seen'] === 400, 'catalog of exactly 400 read completely', json_encode(['seen' => $r['seen'], 'calls' => $r['calls']]));
 
 echo "\nResult: {$passed} passed, {$failed} failed\n";

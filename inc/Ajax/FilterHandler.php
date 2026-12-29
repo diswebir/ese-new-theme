@@ -20,6 +20,9 @@ class FilterHandler {
      */
     public const MAX_FILTER_CANDIDATES = 5000;
 
+    /** #48: upper bound for one IP/voltage ID lookup (ids only, one indexed query, no loop). */
+    public const MAX_ATTRIBUTE_FILTER_IDS = 50000;
+
     /**
      * Request-level dedup guard so multi-hook product saves only delete the index transient once.
      */
@@ -519,6 +522,77 @@ class FilterHandler {
         return in_array($taxonomy, ['product_cat', 'product_tag'], true) || str_starts_with($taxonomy, 'pa_');
     }
 
+    /**
+     * #48: IDs of the products whose IP / voltage value contains $value, resolved in the
+     * database with the same precedence as extractProductFilterMeta(): the first attribute
+     * taxonomy that has terms wins (pa_ip-rating, then pa_ip; pa_voltage), else the legacy
+     * post meta (ip_rating / voltage), else the theme default (badge text / "12V/24V DC").
+     *
+     * @return list<int>
+     */
+    protected function resolveAttributeFilterIds(string $kind, string $value): array {
+        $taxonomies = $kind === 'ip' ? ['pa_ip-rating', 'pa_ip'] : ['pa_voltage'];
+        $metaKey    = $kind === 'ip' ? 'ip_rating' : 'voltage';
+        if ($kind === 'ip') {
+            $default = function_exists('es_opt') ? (string) (es_opt('badge_ip68_text') ?: __('استاندارد عایق IP68', 'erfansanat')) : __('استاندارد عایق IP68', 'erfansanat');
+        } else {
+            $default = '12V/24V DC';
+        }
+        $normalize = static function (string $raw) use ($kind): string {
+            if ($kind === 'ip' && preg_match('/(IP\s*\d{2})/i', $raw, $m)) {
+                return strtoupper(str_replace(' ', '', $m[1]));
+            }
+            return strtoupper(wp_strip_all_tags($raw));
+        };
+
+        $base = [
+            'post_type'              => 'product',
+            'post_status'            => 'publish',
+            'has_password'           => false,
+            'fields'                 => 'ids',
+            'posts_per_page'         => self::MAX_ATTRIBUTE_FILTER_IDS,
+            'no_found_rows'          => true,
+            'update_post_meta_cache' => false,
+            'update_post_term_cache' => false,
+        ];
+        $noAttribute = ['relation' => 'AND'];
+        $attrBranch  = ['relation' => 'OR'];
+        foreach ($taxonomies as $taxonomy) {
+            $terms   = get_terms(['taxonomy' => $taxonomy, 'hide_empty' => false, 'fields' => 'id=>name']);
+            $termIds = [];
+            foreach (is_array($terms) ? $terms : [] as $termId => $name) {
+                if (str_contains($normalize((string) $name), $value)) {
+                    $termIds[] = (int) $termId;
+                }
+            }
+            if ($termIds !== []) {
+                $attrBranch[] = array_merge($noAttribute, [['taxonomy' => $taxonomy, 'field' => 'term_id', 'terms' => $termIds]]);
+            }
+            $noAttribute[] = ['taxonomy' => $taxonomy, 'operator' => 'NOT EXISTS'];
+        }
+
+        $ids = [];
+        if (count($attrBranch) > 1) {
+            $ids = array_merge($ids, get_posts($base + ['tax_query' => $attrBranch]));
+        }
+        $metaMatch = $kind === 'ip'
+            ? ['key' => $metaKey, 'value' => 'IP[[:space:]]*' . substr($value, 2), 'compare' => 'REGEXP']
+            : ['key' => $metaKey, 'value' => $value, 'compare' => 'LIKE'];
+        $ids = array_merge($ids, get_posts($base + ['tax_query' => $noAttribute, 'meta_query' => [$metaMatch]]));
+        if (str_contains(strtoupper($default), $value)) {
+            $ids = array_merge($ids, get_posts($base + [
+                'tax_query'  => $noAttribute,
+                'meta_query' => [
+                    'relation' => 'OR',
+                    ['key' => $metaKey, 'compare' => 'NOT EXISTS'],
+                    ['key' => $metaKey, 'value' => '', 'compare' => '='],
+                ],
+            ]));
+        }
+
+        return array_values(array_unique(array_map('intval', $ids)));
+    }
+
     /** Resolve product IDs for both AJAX and normal archive requests. */
     public function queryProducts(array $request, bool $allMatches = false): array {
         $request = array_filter($request, 'is_scalar');
@@ -616,12 +690,23 @@ class FilterHandler {
             $queryArgs['meta_query'] = $metaQuery;
         }
 
+        // #48: IP / voltage are matched in the database (indexed attribute terms + legacy meta),
+        // so they no longer force the capped PHP candidate loop.
+        foreach (['ip' => $ipFilter, 'voltage' => $voltageFilter] as $kind => $value) {
+            if ($value === 'ALL') {
+                continue;
+            }
+            $ids = $this->resolveAttributeFilterIds($kind, $value);
+            if (isset($queryArgs['post__in'])) {
+                $ids = array_values(array_intersect($queryArgs['post__in'], $ids));
+            }
+            $queryArgs['post__in'] = $ids === [] ? [0] : $ids;
+        }
+
         $isCatalogMode = function_exists('es_is_on') ? es_is_on('shop_catalog_mode', false) : false;
         $searchLower   = $search !== '' ? mb_strtolower($search, 'UTF-8') : '';
         $hasPhpFilters = ($purchaseMode !== 'all'
             || $maxPrice > 0
-            || $ipFilter !== 'ALL'
-            || $voltageFilter !== 'ALL'
             || $searchLower !== ''
             || $sort !== 'default');
 
@@ -671,12 +756,6 @@ class FilterHandler {
                     continue;
                 }
                 if ($maxPrice > 0 && (!$meta['purchasable'] || $meta['price'] > $maxPrice)) {
-                    continue;
-                }
-                if ($ipFilter !== 'ALL' && !str_contains((string) $meta['ip'], $ipFilter)) {
-                    continue;
-                }
-                if ($voltageFilter !== 'ALL' && !str_contains((string) $meta['voltage'], $voltageFilter)) {
                     continue;
                 }
                 if ($searchLower !== '' && mb_strpos((string) $meta['search_text'], $searchLower, 0, 'UTF-8') === false) {
