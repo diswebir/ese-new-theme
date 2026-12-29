@@ -869,7 +869,7 @@
       imp.close(); toast(fmt(T.impApplied, n(d.applied), n(d.rejected))); load({ quiet: true });
     }).catch(function (e) {
       // The server consumed the plan: back to the file picker, keeping the message (B-20).
-      // Focus goes to the file picker: the focused «اعمال» is now disabled and hidden (B2-13).
+      // Focus goes to the file picker: the focused apply button (impApply) is now disabled and hidden (B2-13).
       impReset(); impMessage(fmt(T.error, e.message), true); $('#impFile').focus();
     });
   });
