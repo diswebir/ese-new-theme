@@ -3,7 +3,9 @@
  * Language switcher, model 2 «قرص پرچم‌ها» (#33).
  *
  * Three round flags in a pill. The current language is expanded with its name; the
- * others widen on hover (hover devices) or keyboard focus. An orange dot + «صفحه اصلی»
+ * others show theirs on hover (hover devices) or keyboard focus as an overlay that opens
+ * over the neighbouring element, so nothing in the header row moves and no space is
+ * reserved at rest (B-17, B2-7, B2-8). An orange dot + «صفحه اصلی»
  * marks a language whose twin of this page is missing or broken: that link goes to the
  * language home. Rendered by ErfanSanat\Theme\LanguageMap\Switcher.
  *
@@ -19,14 +21,15 @@ $esLswItems   = isset($args['items']) && is_array($args['items']) ? $args['items
 if (count($esLswItems) === 0) {
     return;
 }
-$esLswClass = 'es-lsw es-lsw--' . $esLswVariant . ($esLswVariant === 'mobile' ? ' es-lsw--sm' : '');
 $esLswAnchor = isset($args['anchor']) && $args['anchor'] === 'start' ? 'start' : 'end';
+// The overlay opens away from the container edge: at the end of the actions toward the start
+// (over the neighbouring action), at the start toward the end. The bar pill sits between the
+// bar actions and the menu button and opens toward the actions.
+$esLswGrow  = $esLswVariant === 'desktop' && $esLswAnchor === 'start' ? 'end' : 'start';
+$esLswClass = 'es-lsw es-lsw--' . $esLswVariant . ($esLswVariant === 'mobile' ? ' es-lsw--sm' : '') . ($esLswVariant !== 'drawer' ? ' es-lsw--grow-' . $esLswGrow : '');
+$esLswPageDir = function_exists('is_rtl') && is_rtl() ? 'rtl' : 'ltr';
 if ($esLswVariant === 'drawer') :
     ?><div class="es-lsw-drawer"><?php
-elseif ($esLswVariant === 'desktop') :
-    // B-17: a slot as wide as the pill with its widest inactive name open, so a flag can widen
-    // on hover / focus without moving anything else in the header row.
-    ?><div class="es-lsw-slot es-lsw-slot--at-<?php echo esc_attr($esLswAnchor); ?>"><?php
 endif;
 ?>
 <nav class="<?php echo esc_attr($esLswClass); ?>" aria-label="<?php esc_attr_e('زبان سایت', 'erfansanat'); ?>" data-es-lsw="<?php echo esc_attr($esLswVariant); ?>">
@@ -34,8 +37,11 @@ endif;
     $esLswLang     = (string) ($esLswItem['lang'] ?? '');
     $esLswFallback = !empty($esLswItem['fallback']);
     $esLswFlag     = \ErfanSanat\Theme\LanguageMap\Flags::inline((string) ($esLswItem['flag'] ?? 'none'));
-    $esLswItemCls  = 'es-lsw__item' . ($esLswFallback ? ' is-fallback' : '') . (!empty($esLswItem['current']) ? ' is-current' : '');
-    ?><a class="<?php echo esc_attr($esLswItemCls); ?>" href="<?php echo esc_url((string) ($esLswItem['url'] ?? '')); ?>" hreflang="<?php echo esc_attr($esLswLang); ?>" lang="<?php echo esc_attr($esLswLang); ?>" dir="<?php echo esc_attr((string) ($esLswItem['dir'] ?? 'rtl')); ?>"<?php echo !empty($esLswItem['current']) ? ' aria-current="page"' : ''; ?><?php echo $esLswFallback ? ' data-fallback="' . esc_attr((string) ($esLswItem['reason'] ?? '')) . '"' : ''; ?>><?php
+    $esLswItemDir  = (string) ($esLswItem['dir'] ?? 'rtl');
+    // is-flip: the item's dir differs from the page, so its logical sides are mirrored; the CSS
+    // mirrors the overlay back so every name opens on the same side.
+    $esLswItemCls  = 'es-lsw__item' . ($esLswFallback ? ' is-fallback' : '') . (!empty($esLswItem['current']) ? ' is-current' : '') . ($esLswItemDir !== $esLswPageDir ? ' is-flip' : '');
+    ?><a class="<?php echo esc_attr($esLswItemCls); ?>" href="<?php echo esc_url((string) ($esLswItem['url'] ?? '')); ?>" hreflang="<?php echo esc_attr($esLswLang); ?>" lang="<?php echo esc_attr($esLswLang); ?>" dir="<?php echo esc_attr($esLswItemDir); ?>"<?php echo !empty($esLswItem['current']) ? ' aria-current="page"' : ''; ?><?php echo $esLswFallback ? ' data-fallback="' . esc_attr((string) ($esLswItem['reason'] ?? '')) . '"' : ''; ?>><?php
     if ($esLswFlag !== '') :
         ?><span class="es-lsw__flag" aria-hidden="true"><?php echo $esLswFlag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG flag built from constants in Flags::body() ?></span><?php
     else :
@@ -66,21 +72,6 @@ endif;
     ?></a><?php
 endforeach; ?>
 </nav><?php
-if ($esLswVariant === 'desktop') :
-    ?><span class="es-lsw-slot__sizer" aria-hidden="true"><?php
-    foreach ($esLswItems as $esLswItem) :
-        if (!empty($esLswItem['current'])) :
-            ?><span class="es-lsw-slot__cur" dir="<?php echo esc_attr((string) ($esLswItem['dir'] ?? 'rtl')); ?>"><?php echo esc_html((string) ($esLswItem['name'] ?? '')); ?></span><?php
-        endif;
-    endforeach;
-    ?><span class="es-lsw-slot__max"><?php
-    foreach ($esLswItems as $esLswItem) :
-        if (empty($esLswItem['current'])) :
-            ?><span dir="<?php echo esc_attr((string) ($esLswItem['dir'] ?? 'rtl')); ?>"><?php echo esc_html((string) ($esLswItem['name'] ?? '')); ?></span><?php
-        endif;
-    endforeach;
-    ?></span></span><?php
-endif;
-if ($esLswVariant === 'drawer' || $esLswVariant === 'desktop') :
+if ($esLswVariant === 'drawer') :
     ?></div><?php
 endif;
