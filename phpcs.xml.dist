@@ -18,9 +18,8 @@
     <arg name="extensions" value="php"/>
     <arg name="colors"/>
     <arg value="sp"/>
-    <!-- #46: security warnings are always reported (no warning-severity 0). Existing warnings
-         do not fail the run yet; promote the security sniffs to errors once they are cleaned up. -->
-    <config name="ignore_warnings_on_exit" value="1"/>
+    <!-- #46/#47: security warnings are always reported and fail the run (0 left; CI runs phpcs
+         through scripts/gate.sh full). A true false positive gets a phpcs:ignore comment with the sniff and the reason. -->
 
     <config name="minimum_wp_version" value="6.5"/>
     <config name="testVersion" value="8.2-"/>

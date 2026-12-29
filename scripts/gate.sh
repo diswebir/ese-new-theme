@@ -8,7 +8,7 @@
 #       only when assets/js or assets/css changed.
 #   scripts/gate.sh full
 #       Before every push and on CI: whole suite (0 failed), php -l on every file,
-#       full PHPStan, POT check, minified assets up to date.
+#       full PHPStan, POT check, phpcs (warnings fail), minified assets up to date.
 #
 # GATE_BASE defaults to origin/hark-edite-version.
 set -uo pipefail
@@ -128,6 +128,9 @@ full)
 
     step "pot"
     php scripts/make-pot.php --check || fail "make-pot --check"
+
+    step "phpcs (security sniffs, warnings fail)"
+    vendor/bin/phpcs --standard=phpcs.xml.dist -q --report=summary --no-colors && echo "phpcs: 0 findings" || fail "phpcs"
 
     step "assets up to date"
     BEFORE="$(min_hash)"
