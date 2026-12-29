@@ -31,18 +31,6 @@ parameters:
 			path: inc/Admin/SiteBugFixer.php
 
 		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 3
-			path: inc/Admin/SubmissionsManager.php
-
-		-
-			message: '#^Callback expects 1 parameter, \$accepted_args is set to 2\.$#'
-			identifier: phpstanWP.hookCallback.acceptedArgs
-			count: 1
-			path: inc/Admin/TaxonomyMetaboxes.php
-
-		-
 			message: '#^Call to function is_array\(\) with array\<mixed, mixed\> will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
@@ -79,18 +67,6 @@ parameters:
 			path: inc/Admin/ThemeOptions.php
 
 		-
-			message: '#^Parameter \#1 \$parent_slug of function add_submenu_page expects string, null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: inc/Admin/ThemeOptions.php
-
-		-
-			message: '#^Property ErfanSanat\\Theme\\Admin\\ThemeOptions\:\:\$sanitizeChoiceCache \(array\<string, array\<string, string\>\>\) does not accept array\<string, array\<int\|string, string\>\>\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: inc/Admin/ThemeOptions.php
-
-		-
 			message: '#^Property WP_Post\:\:\$post_type \(string\) on left side of \?\? is not nullable\.$#'
 			identifier: nullCoalesce.property
 			count: 1
@@ -115,40 +91,10 @@ parameters:
 			path: inc/Admin/ThemeOptions.php
 
 		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 57
-			path: inc/Admin/ThemeOptions.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 5
-			path: inc/Ajax/CartHandler.php
-
-		-
 			message: '#^Property WP_Comment\:\:\$comment_post_ID \(int\|string\) in isset\(\) is not nullable\.$#'
 			identifier: isset.property
 			count: 1
 			path: inc/Ajax/FilterHandler.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: inc/Ajax/FilterHandler.php
-
-		-
-			message: '#^Callback expects 0 parameters, \$accepted_args is set to 2\.$#'
-			identifier: phpstanWP.hookCallback.acceptedArgs
-			count: 1
-			path: inc/Core/DeBloat.php
-
-		-
-			message: '#^Function remove_action invoked with 4 parameters, 2\-3 required\.$#'
-			identifier: arguments.count
-			count: 1
-			path: inc/Core/DeBloat.php
 
 		-
 			message: '#^Match arm comparison between ''otf'' and ''otf'' is always true\.$#'
@@ -157,34 +103,10 @@ parameters:
 			path: inc/Core/FontManager.php
 
 		-
-			message: '#^Parameter \#1 \$string of function rtrim expects string, null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: inc/Core/FontManager.php
-
-		-
 			message: '#^Call to function method_exists\(\) with ''\\\\WC_Comments'' and ''clear_transients'' will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
 			path: inc/Core/Theme.php
-
-		-
-			message: '#^Found usage of constant DOING_CRON\. Use wp_doing_cron\(\) instead\.$#'
-			identifier: phpstanWP.wpConstant.fetch
-			count: 1
-			path: inc/Core/ThemeUpdater.php
-
-		-
-			message: '#^Parameter \#2 \$args of function register_post_type expects array\{label\?\: string, labels\?\: array\<string\>, description\?\: string, public\?\: bool, hierarchical\?\: bool, exclude_from_search\?\: bool, publicly_queryable\?\: bool, randomable\?\: bool, \.\.\.\}, array\{labels\: array\{name\: string, singular_name\: string\}, public\: false, publicly_queryable\: false, show_ui\: false, show_in_menu\: false, query_var\: false, rewrite\: false, capability_type\: ''post'', \.\.\.\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: inc/Forms/FormHandler.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 22
-			path: inc/Forms/FormHandler.php
 
 		-
 			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
@@ -219,18 +141,6 @@ parameters:
 		-
 			message: '#^Call to function method_exists\(\) with ''\\\\ErfanSanat\\\\Theme…'' and ''collectPreloadResou…'' will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
-			count: 1
-			path: inc/Helpers.php
-
-		-
-			message: '#^Parameter \#1 \$args of function get_pages expects array\{child_of\?\: int, sort_order\?\: string, sort_column\?\: string, hierarchical\?\: bool, exclude\?\: array\<int\>, include\?\: array\<int\>, meta_key\?\: string, meta_value\?\: string, \.\.\.\}, array\{meta_key\: ''_wp_page_template'', meta_value\: ''page\-templates…''\|''page\-templates/page…'', number\: 1, post_status\: ''publish'', hierarchical\: 0\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: inc/Helpers.php
-
-		-
-			message: '#^Parameter \#1 \$args of function get_pages expects array\{child_of\?\: int, sort_order\?\: string, sort_column\?\: string, hierarchical\?\: bool, exclude\?\: array\<int\>, include\?\: array\<int\>, meta_key\?\: string, meta_value\?\: string, \.\.\.\}, array\{meta_key\: ''_wp_page_template'', meta_value\: non\-empty\-string, number\: 1, post_status\: ''publish'', hierarchical\: 0\} given\.$#'
-			identifier: argument.type
 			count: 1
 			path: inc/Helpers.php
 
@@ -301,24 +211,6 @@ parameters:
 			path: inc/Integrations/Elementor.php
 
 		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: inc/Integrations/Elementor.php
-
-		-
-			message: '#^Parameter \$args of method ErfanSanat\\Theme\\Navigation\\MegaMenuWalker\:\:start_lvl\(\) has invalid type ErfanSanat\\Theme\\Navigation\\stdClass\.$#'
-			identifier: class.notFound
-			count: 1
-			path: inc/Navigation/MegaMenuWalker.php
-
-		-
-			message: '#^Parameter \$args of method ErfanSanat\\Theme\\Navigation\\MobileMenuWalker\:\:start_lvl\(\) has invalid type ErfanSanat\\Theme\\Navigation\\stdClass\.$#'
-			identifier: class.notFound
-			count: 1
-			path: inc/Navigation/MobileMenuWalker.php
-
-		-
 			message: '#^Property WP_Post\:\:\$post_parent \(int\<0, max\>\) on left side of \?\? is not nullable\.$#'
 			identifier: nullCoalesce.property
 			count: 1
@@ -329,12 +221,6 @@ parameters:
 			identifier: identical.alwaysFalse
 			count: 1
 			path: inc/SEO/LegacyLanguageRedirects.php
-
-		-
-			message: '#^Call to an undefined method WC_Product\:\:get_variation_price\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: inc/SEO/SchemaManager.php
 
 		-
 			message: '#^Call to function is_array\(\) with non\-empty\-array will always evaluate to true\.$#'
@@ -361,12 +247,6 @@ parameters:
 			path: inc/SEO/SchemaManager.php
 
 		-
-			message: '#^Parameter \#1 \$attachment_id of function wp_get_attachment_image_url expects int, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: inc/SEO/SchemaManager.php
-
-		-
 			message: '#^Property WP_Term\:\:\$name \(string\) in isset\(\) is not nullable\.$#'
 			identifier: isset.property
 			count: 2
@@ -389,12 +269,6 @@ parameters:
 			identifier: isset.property
 			count: 1
 			path: inc/WooCommerce/ShopManager.php
-
-		-
-			message: '#^Action callback returns bool but should not return anything\.$#'
-			identifier: phpstanWP.hookCallback.actionReturnValue
-			count: 1
-			path: inc/WooCommerce/TransactionalPageGuard.php
 
 		-
 			message: '#^Property WP_Post\:\:\$post_content \(string\) on left side of \?\? is not nullable\.$#'

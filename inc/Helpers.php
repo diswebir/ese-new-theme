@@ -1579,7 +1579,7 @@ if (!function_exists('es_get_page_url_by_template')) {
                 'meta_value'   => $template,
                 'number'       => 1,
                 'post_status'  => 'publish',
-                'hierarchical' => 0,
+                'hierarchical' => false,
             ]);
             if (!empty($pages) && isset($pages[0]->ID)) {
                 $url = get_permalink((int) $pages[0]->ID);
@@ -1855,7 +1855,7 @@ if (!function_exists('es_get_page_url')) {
                         'meta_value'   => $tpl,
                         'number'       => 1,
                         'post_status'  => 'publish',
-                        'hierarchical' => 0,
+                        'hierarchical' => false,
                     ]);
                     if (!empty($pages) && isset($pages[0]->ID)) {
                         $url = get_permalink((int) $pages[0]->ID);

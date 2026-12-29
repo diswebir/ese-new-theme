@@ -1050,7 +1050,7 @@ class FontManager {
         $display = self::getFontDisplayMode($options);
         $baseUri = function_exists('get_theme_file_uri')
             ? rtrim((string) get_theme_file_uri('assets/fonts/'), '/')
-            : (defined('ERFAN_SANAT_URI') ? rtrim(ERFAN_SANAT_URI, '/') . '/assets/fonts' : 'assets/fonts');
+            : (defined('ERFAN_SANAT_URI') ? rtrim((string) ERFAN_SANAT_URI, '/') . '/assets/fonts' : 'assets/fonts');
 
         $useCache = ($options === null) && function_exists('get_transient') && function_exists('set_transient');
         $cacheSig = md5($display . '|' . $baseUri);
@@ -1433,7 +1433,7 @@ class FontManager {
             if ($fontKey === 'Vazirmatn') {
                 $baseUri = function_exists('get_theme_file_uri')
                     ? get_theme_file_uri('assets/fonts/')
-                    : (defined('ERFAN_SANAT_URI') ? rtrim(ERFAN_SANAT_URI, '/') . '/assets/fonts/' : 'assets/fonts/');
+                    : (defined('ERFAN_SANAT_URI') ? rtrim((string) ERFAN_SANAT_URI, '/') . '/assets/fonts/' : 'assets/fonts/');
                 $urls[] = rtrim($baseUri, '/') . '/vazirmatn-arabic.woff2';
                 if ($preloadLatin) {
                     $urls[] = rtrim($baseUri, '/') . '/vazirmatn-latin.woff2';

@@ -35,7 +35,7 @@ class ThemeUpdater {
      */
     public static function init(): void {
         $isAdmin = function_exists('is_admin') && is_admin();
-        $isCron  = defined('DOING_CRON') && DOING_CRON;
+        $isCron  = function_exists('wp_doing_cron') && wp_doing_cron();
         $isCli   = defined('WP_CLI') && WP_CLI;
 
         if (!$isAdmin && !$isCron && !$isCli) {

@@ -66,7 +66,7 @@ class TaxonomyMetaboxes {
     public function registerHooks(): void {
         add_action('admin_enqueue_scripts', [$this, 'enqueueMediaAssets']);
         add_action('product_cat_add_form_fields', [$this, 'renderAddFields'], 20);
-        add_action('product_cat_edit_form_fields', [$this, 'renderEditFields'], 20, 2);
+        add_action('product_cat_edit_form_fields', [$this, 'renderEditFields'], 20);
         add_action('created_product_cat', [$this, 'saveCategoryMeta'], 20);
         add_action('edited_product_cat', [$this, 'saveCategoryMeta'], 20);
     }

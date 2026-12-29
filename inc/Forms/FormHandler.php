@@ -91,7 +91,6 @@ class FormHandler {
             'capability_type'     => 'post',
             'has_archive'         => false,
             'hierarchical'        => false,
-            'menu_position'       => null,
             'supports'            => ['title'],
             'exclude_from_search' => true,
         ]);

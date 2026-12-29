@@ -495,7 +495,7 @@ class DeBloat {
     public function disableXmlRpc(): void {
         add_filter('xmlrpc_enabled', '__return_false');
         add_filter('wp_headers', [$this, 'removePingbackHeader']);
-        add_filter('pings_open', '__return_false', 20, 2);
+        add_filter('pings_open', '__return_false', 20);
     }
 
     /**
@@ -596,7 +596,7 @@ class DeBloat {
         remove_action('wp_head', 'rest_output_link_wp_head', 10);
         remove_action('template_redirect', 'rest_output_link_header', 11);
         remove_action('wp_head', 'wp_oembed_add_discovery_links', 10);
-        remove_action('wp_head', 'adjacent_posts_rel_link_wp_head', 10, 0);
+        remove_action('wp_head', 'adjacent_posts_rel_link_wp_head', 10);
         remove_action('wp_head', 'feed_links_extra', 3);
         remove_action('template_redirect', 'wp_shortlink_header', 11);
     }

@@ -22,7 +22,7 @@ class ThemeOptions {
     /**
      * Request-scoped choice cache during sanitizeOptionsBySchema().
      *
-     * @var array<string, array<string, string>>
+     * @var array<string, array<int|string, string>>
      */
     private array $sanitizeChoiceCache = [];
 
@@ -673,7 +673,7 @@ class ThemeOptions {
         );
 
         add_submenu_page(
-            null,
+            '',
             __('تنظیمات قالب عرفان صنعت', 'erfansanat'),
             '',
             'manage_options',

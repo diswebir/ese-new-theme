@@ -596,7 +596,7 @@ class SchemaManager {
         $images = [];
         $imgId = $product->get_image_id();
         if ($imgId) {
-            $primaryUrl = wp_get_attachment_image_url($imgId, 'full');
+            $primaryUrl = wp_get_attachment_image_url((int) $imgId, 'full');
             if ($primaryUrl) {
                 $images[] = $primaryUrl;
             }
@@ -693,7 +693,7 @@ class SchemaManager {
         $priceValidUntil = is_object($saleTo) && method_exists($saleTo, 'date') ? (string) $saleTo->date('Y-m-d') : '';
 
         if (!$hidePrices && !$catalogMode && !$isInquiryOnly) {
-            if ($product->is_type('variable')) {
+            if ($product->is_type('variable') && is_callable([$product, 'get_variation_price'])) {
                 $minPrice = $product->get_variation_price('min');
                 $maxPrice = $product->get_variation_price('max');
                 if ($minPrice !== '' && $minPrice !== false && (float) $minPrice > 0) {

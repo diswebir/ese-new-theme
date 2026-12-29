@@ -25,7 +25,7 @@ class MegaMenuWalker extends \Walker_Nav_Menu {
      *
      * @param string   $output Used to append additional content.
      * @param int      $depth  Depth of menu item.
-     * @param stdClass $args   An object of wp_nav_menu() arguments.
+     * @param \stdClass $args   An object of wp_nav_menu() arguments.
      */
     public function start_lvl(&$output, $depth = 0, $args = null): void {
         $indent = str_repeat("\t", $depth);
