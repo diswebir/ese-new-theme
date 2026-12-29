@@ -44,7 +44,12 @@ final class Settings {
      * An empty or invalid option falls back to home_url('/{lang}/').
      */
     public static function base(string $lang): string {
-        $default = trailingslashit(home_url('/' . $lang . '/'));
+        // From the host only (A-15): with WordPress in a sub-path (home = https://x.com/fa/)
+        // home_url('/en/') would give /fa/en/, but the other installs sit at the domain root.
+        $h       = wp_parse_url(home_url('/'));
+        $h       = is_array($h) ? $h : [];
+        $default = strtolower((string) ($h['scheme'] ?? 'https')) . '://' . strtolower((string) ($h['host'] ?? ''))
+            . (isset($h['port']) ? ':' . (int) $h['port'] : '') . '/' . $lang . '/';
         if (!in_array($lang, self::LANGS, true)) {
             return $default;
         }
