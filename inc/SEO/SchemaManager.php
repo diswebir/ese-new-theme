@@ -1034,7 +1034,8 @@ class SchemaManager {
             }
 
             if (empty($rawFaq)) {
-                $postFaq = get_post_meta($postId, 'faq', true);
+                // #29.3: decode like product/category (JSON / serialized legacy meta).
+                $postFaq = \ErfanSanat\Theme\Admin\ProductMetaboxes::decodeMeta(get_post_meta($postId, 'faq', true));
                 if (is_array($postFaq) && !empty($postFaq)) {
                     $rawFaq = $postFaq;
                 }

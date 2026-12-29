@@ -300,6 +300,21 @@ $GLOBALS['__rv']['tax'] = 'product_cat'; $GLOBALS['__rv']['qid'] = 32;
 $GLOBALS['__es_term_meta'][32]['faq'] = serialize([['question' => 'س', 'answer' => 'ج']]);
 $faq = rv_safe(fn() => $sm->getFaqSchema());
 rv_check(is_array($faq) && count($faq['mainEntity'] ?? []) === 1, 'category FAQ serialized string');
+// #29.3: the FAQ page's legacy `faq` post-meta fallback decodes JSON like product/category.
+rv_reset();
+$GLOBALS['__rv']['opts']['faq_page_accordions_enabled'] = true;
+// No usable option rows (one blank row, so the option defaults are not used) → the meta fallback is reached.
+$__savedThemeOpts = $GLOBALS['__es_options']['ese_theme_options'] ?? null;
+$GLOBALS['__es_options']['ese_theme_options'] = ['faq_page_items' => [['question' => '', 'answer' => '']]];
+es_option('__CLEAR_CACHE__');
+$faqPagePost = new WP_Post(['ID' => 55, 'post_type' => 'page', 'post_name' => 'faq']);
+$GLOBALS['__rv']['posts'][55] = $faqPagePost;
+$GLOBALS['__es_post_meta'][55]['faq'] = json_encode([['question' => 'سؤال قدیمی صفحه', 'answer' => 'پاسخ قدیمی صفحه']], JSON_UNESCAPED_UNICODE);
+$faq = rv_safe(fn() => $sm->getFaqSchema($faqPagePost));
+$names = is_array($faq) ? array_column((array) ($faq['mainEntity'] ?? []), 'name') : [];
+rv_check(($faq['@type'] ?? '') === 'FAQPage' && in_array('سؤال قدیمی صفحه', $names, true), '#29.3 FAQ page legacy JSON faq meta → FAQPage node', json_encode($faq, JSON_UNESCAPED_UNICODE));
+if ($__savedThemeOpts === null) { unset($GLOBALS['__es_options']['ese_theme_options']); } else { $GLOBALS['__es_options']['ese_theme_options'] = $__savedThemeOpts; }
+es_option('__CLEAR_CACHE__');
 
 // -----------------------------------------------------------------------------
 rv_goal('SEO-R9', 'Product.category is the primary (deepest) category, same as the breadcrumb.');
