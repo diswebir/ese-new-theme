@@ -67,6 +67,7 @@ class AdminPage {
             'nonce'       => wp_create_nonce(AjaxController::NONCE),
             'exportUrl'   => add_query_arg(['action' => 'es_lm_export', '_wpnonce' => wp_create_nonce(AjaxController::NONCE)], admin_url('admin-post.php')),
             'settingsUrl' => admin_url('admin.php?page=es-options&tab=seo_scripts'),
+            'home'        => self::origin(home_url('/')),
             'enabled'     => Settings::mapEnabled(),
             'bases'       => $bases,
             'flags'       => ['fa' => Settings::flag('fa'), 'en' => Settings::flag('en'), 'ar' => Settings::flag('ar')],
@@ -74,6 +75,17 @@ class AdminPage {
             'natives'     => ['fa' => __('فارسی', 'erfansanat'), 'en' => 'English', 'ar' => __('العربية', 'erfansanat')],
             'strings'     => self::strings(),
         ];
+    }
+
+    /**
+     * scheme://host[:port] of a URL: the JS shows only the path of URLs on this origin.
+     */
+    private static function origin(string $url): string {
+        $p = wp_parse_url($url);
+        if (!is_array($p) || empty($p['host'])) {
+            return '';
+        }
+        return strtolower((string) ($p['scheme'] ?? 'https')) . '://' . strtolower((string) $p['host']) . (isset($p['port']) ? ':' . (int) $p['port'] : '');
     }
 
     /**

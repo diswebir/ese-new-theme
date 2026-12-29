@@ -46,6 +46,17 @@
     });
   }
   function dec(u) { try { return decodeURI(u); } catch (e) { return u; } }
+  /**
+   * Display form of a URL (B-2): the path (decoded) when it sits on that language's own
+   * host, which the column header already names; otherwise the full URL. Display only:
+   * names, tips and the editor keep the full URL.
+   */
+  function rel(u, l) {
+    if (!u) { return ''; }
+    var x; try { x = new URL(u); } catch (e) { return dec(u); }
+    var b = l === 'fa' ? CFG.home : (CFG.bases[l] ? CFG.bases[l].scheme + '://' + CFG.bases[l].host : '');
+    return b && x.origin.toLowerCase() === String(b).toLowerCase() ? dec(x.pathname + x.search + x.hash) : dec(u);
+  }
   function svg(id, cls) { return '<svg class="' + (cls || '') + '" aria-hidden="true"><use href="#' + id + '"/></svg>'; }
   function flag(l, size) {
     var code = (CFG.flags || {})[l] || 'none';
@@ -278,11 +289,11 @@
       if (pending) { chip = '<span class="skel" role="img" aria-label="' + esc(T.checking) + '"></span>'; }
       else if (S.flash === key) { chip = '<span class="chip s-saved">' + esc(T.saved) + '</span>'; }
       else { var c = chipOf(cell); chip = '<span class="chip s-' + c.cls + '" tabindex="0" data-tip="' + esc(chipTip(cell, l)) + '" aria-label="' + esc(fmt(T.status, c.txt)) + '">' + esc(c.txt) + '</span>'; }
-      return '<div class="lc">' + lab + '<button type="button" class="lc-url" data-act="edit" data-key="' + esc(r.key) + '" data-l="' + l + '" aria-label="' + esc(fmt(T.editLink, FANAME[l], dec(cell.url))) + '"><span class="u" dir="ltr">' + esc(dec(cell.url)) + '</span>' + svg('i-pen', 'pen') + '</button>' + chip + '</div>';
+      return '<div class="lc">' + lab + '<button type="button" class="lc-url" data-act="edit" data-key="' + esc(r.key) + '" data-l="' + l + '" aria-label="' + esc(fmt(T.editLink, FANAME[l], dec(cell.url))) + '" data-tip="' + esc(dec(cell.url)) + '"><span class="u" dir="ltr">' + esc(rel(cell.url, l)) + '</span>' + svg('i-pen', 'pen') + '</button>' + chip + '</div>';
     }
     var s = S.showSug && S.sug[r.key] && S.sug[r.key][l];
     if (s) {
-      return '<div class="lc">' + lab + '<div class="sug"><button type="button" class="lc-url" data-act="edit" data-key="' + esc(r.key) + '" data-l="' + l + '" aria-label="' + esc(fmt(T.sugAria, FANAME[l], dec(s.url))) + '"><span class="u" dir="ltr">' + esc(dec(s.url)) + '</span></button>'
+      return '<div class="lc">' + lab + '<div class="sug"><button type="button" class="lc-url" data-act="edit" data-key="' + esc(r.key) + '" data-l="' + l + '" aria-label="' + esc(fmt(T.sugAria, FANAME[l], dec(s.url))) + '" data-tip="' + esc(dec(s.url)) + '"><span class="u" dir="ltr">' + esc(rel(s.url, l)) + '</span></button>'
         + '<span class="m tnum" data-tip="' + esc(fmt(T.sugTip, NATIVE[l])) + '" tabindex="0">' + pct(s.score) + '</span>'
         + '<button type="button" class="acc" data-act="accept" data-key="' + esc(r.key) + '" data-l="' + l + '" aria-label="' + esc(fmt(T.acceptAria, dec(s.url))) + '">' + esc(T.accept) + '</button>'
         + '<button type="button" class="x" data-act="dismiss" data-key="' + esc(r.key) + '" data-l="' + l + '" aria-label="' + esc(T.dismissAria) + '">' + svg('i-x') + '</button></div></div>';
@@ -295,7 +306,7 @@
     var tl = (CFG.types || {})[r.type] || r.type;
     return '<tr data-key="' + esc(r.key) + '" class="' + (sel ? 'is-sel' : '') + '">'
       + '<td class="c-chk"><input type="checkbox" data-act="sel" ' + (sel ? 'checked' : '') + ' aria-label="' + esc(fmt(T.select, r.title)) + '"></td>'
-      + '<td class="c-title"><button type="button" class="t-link" data-act="drawer" aria-haspopup="dialog">' + esc(r.title) + '</button><bdi class="slug" dir="ltr">' + esc(dec(r.fa)) + '</bdi><span class="type type-inline ty-' + esc(r.type) + '"><i></i>' + esc(tl) + '</span></td>'
+      + '<td class="c-title"><button type="button" class="t-link" data-act="drawer" aria-haspopup="dialog">' + esc(r.title) + '</button><bdi class="slug" dir="ltr" title="' + esc(dec(r.fa)) + '">' + esc(rel(r.fa, 'fa')) + '</bdi><span class="type type-inline ty-' + esc(r.type) + '"><i></i>' + esc(tl) + '</span></td>'
       + '<td class="c-type"><span class="type ty-' + esc(r.type) + '"><i></i>' + esc(tl) + '</span></td>'
       + '<td class="c-en">' + cellHTML(r, 'en') + '</td>'
       + '<td class="c-ar">' + cellHTML(r, 'ar') + '</td>'
@@ -569,7 +580,7 @@
           chip += '<button type="button" class="es-lm-btn es-lm-btn--sm" data-final="' + esc(d.state[l].final) + '" data-l="' + l + '">' + esc(T.useFinal) + '</button>';
         }
         return '<div class="urlrow"><span>' + flag(l, 20) + '</span><span class="ln" lang="' + l + '">' + esc(NATIVE[l]) + '</span><span class="act">' + chip + '</span>'
-          + (u ? '<bdi class="uu" dir="ltr">' + esc(dec(u)) + '</bdi>' : '<span class="uu none">' + esc(T.noLink) + '</span>') + '</div>';
+          + (u ? '<bdi class="uu" dir="ltr" title="' + esc(dec(u)) + '">' + esc(rel(u, l)) + '</bdi>' : '<span class="uu none">' + esc(T.noLink) + '</span>') + '</div>';
       }).join('');
       var hl = Object.keys(d.hreflang || {});
       var pre = hl.length > 1 ? hl.map(function (l) {
@@ -630,10 +641,10 @@
       $('#impDrop').hidden = true;
       var tags = { new: T.impNew, chg: T.impChg, bad: T.impBad, same: T.impSame };
       var rows = (d.rows || []).filter(function (r) { return r.state !== 'same'; }).slice(0, 300).map(function (r) {
-        return '<tr><td><span class="tag ' + esc(r.state) + '">' + esc(tags[r.state] || r.state) + '</span></td><td>' + esc(r.title || r.fa) + '<bdi class="u" dir="ltr">' + esc(dec(r.fa)) + '</bdi></td>'
+        return '<tr><td><span class="tag ' + esc(r.state) + '">' + esc(tags[r.state] || r.state) + '</span></td><td>' + esc(r.title || r.fa) + '<bdi class="u" dir="ltr">' + esc(rel(r.fa, 'fa')) + '</bdi></td>'
           + '<td lang="' + esc(r.lang) + '">' + esc(NATIVE[r.lang] || '') + '</td>'
-          + '<td class="c-old">' + (r.old ? '<del class="u" dir="ltr">' + esc(dec(r.old)) + '</del>' : '—') + '</td>'
-          + '<td>' + (r.url ? '<ins class="u" dir="ltr">' + esc(dec(r.url)) + '</ins>' : '') + (r.why ? '<span class="why">' + esc(r.why) + '</span>' : '') + '</td></tr>';
+          + '<td class="c-old">' + (r.old ? '<del class="u" dir="ltr">' + esc(rel(r.old, r.lang)) + '</del>' : '—') + '</td>'
+          + '<td>' + (r.url ? '<ins class="u" dir="ltr">' + esc(rel(r.url, r.lang)) + '</ins>' : '') + (r.why ? '<span class="why">' + esc(r.why) + '</span>' : '') + '</td></tr>';
       }).join('');
       $('#impDiff').innerHTML = '<div class="dsum">' + ['new', 'chg', 'bad', 'same'].map(function (k) {
         return '<span class="chipf" aria-pressed="false"><span class="d ' + k + '"></span>' + esc(tags[k]) + '<span class="n tnum">' + n(s[k]) + '</span></span>';
