@@ -261,9 +261,10 @@ class SeoOverrides {
         ];
 
         $out = strtr($template, $map);
-        if (defined('RANK_MATH_VERSION') && class_exists('\\RankMath\\Helper') && method_exists('\\RankMath\\Helper', 'replace_vars')) {
+        $rankMathHelper = 'RankMath\\Helper';
+        if (defined('RANK_MATH_VERSION') && class_exists($rankMathHelper) && method_exists($rankMathHelper, 'replace_vars')) {
             $postOrTerm = $type === 'term' ? get_term($id) : get_post($id);
-            $replaced   = call_user_func(['\\RankMath\\Helper', 'replace_vars'], $out, $postOrTerm);
+            $replaced   = call_user_func([$rankMathHelper, 'replace_vars'], $out, $postOrTerm);
             if (is_string($replaced)) {
                 $out = $replaced;
             }
