@@ -181,6 +181,52 @@ def t_b5(b):
         c.close()
 
 
+# ------------------------------------------------------------------ B-6
+@case('B-6')
+def t_b6(b):
+    c, p = fresh(b)
+    fake.STATE['delay'] = 0.4
+    p.evaluate("() => { const b = document.getElementById('btnCheck'); b.click(); b.click(); }")
+    p.wait_for_selector('#prog:not([hidden])', timeout=3000)
+    seen = []
+    for _ in range(6):
+        p.wait_for_timeout(60)
+        seen.append((p.is_visible('#prog'), p.is_disabled('#btnCheck')))
+        if not seen[-1][0]:
+            break
+    done_while_running = p.evaluate("() => /\u062a\u0645\u0627\u0645/.test(document.getElementById('toasts').innerText) && !document.getElementById('prog').hidden")
+    check(all(d for v, d in seen if v) and not done_while_running, 'B-6 while the progress bar shows the button stays disabled and no «done» toast appears', seen)
+    p.wait_for_timeout(5000)
+    calls = fake.STATE['calls']
+    check(calls.count('es_lm_check_queue') == 1, 'B-6 a double click on «بررسی لینک‌ها» starts one run', calls.count('es_lm_check_queue'))
+    toasts = p.inner_text('#toasts')
+    check(toasts.count('\n') <= 1 and p.inner_text('#btnCheck').strip() != '', 'B-6 one «done» toast, and the button is back to its label', repr(toasts))
+    check(not p.is_disabled('#btnCheck'), 'B-6 the button is enabled again after the run')
+    c.close()
+    for sel, setup in (('#acceptHigh', None), ('#bulkSug', 'sel'), ('#bulkClear', 'sel')):
+        c, p = fresh(b)
+        if setup == 'sel':
+            p.check('#rows tr:nth-child(7) [data-act=sel]')
+            p.wait_for_timeout(100)
+        fake.STATE['delay'] = 0.4
+        fake.STATE['calls'].clear()
+        p.evaluate("(s) => { const b = document.querySelector(s); b.click(); b.click(); }", sel)
+        p.wait_for_timeout(2500)
+        n = fake.STATE['calls'].count('es_lm_bulk')
+        check(n == 1, f'B-6 a double click on {sel} sends one es_lm_bulk', n)
+        c.close()
+    c, p = fresh(b)
+    p.click('#btnImport')
+    p.set_input_files('#impFile', files=[{'name': 'x.csv', 'mimeType': 'text/csv', 'buffer': b'key,fa_url,en_url,ar_url\n'}])
+    p.wait_for_selector('#impDiff:not([hidden])', timeout=3000)
+    fake.STATE['delay'] = 0.4
+    p.evaluate("() => { const b = document.getElementById('impApply'); b.click(); b.click(); }")
+    p.wait_for_timeout(1500)
+    n = fake.STATE['calls'].count('es_lm_import_apply')
+    check(n == 1, 'B-6 a double click on «اعمال» applies the import once', n)
+    c.close()
+
+
 def main():
     with sync_playwright() as pw:
         b = pw.chromium.launch()
