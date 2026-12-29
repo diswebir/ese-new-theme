@@ -172,6 +172,20 @@ class AdminPage {
             'rejectedN'      => __('%s مورد رد شد (دسترسی یا آدرس نامعتبر)', 'erfansanat'),
             'exported'       => __('فایل CSV ساخته شد', 'erfansanat'),
             'drawerType'     => __('نوع: %s', 'erfansanat'),
+            'drUrls'         => __('آدرس در سه زبان', 'erfansanat'),
+            'drHreflang'     => __('پیش‌نمایش hreflang در head این صفحه', 'erfansanat'),
+            'drHistory'      => __('تاریخچه بررسی', 'erfansanat'),
+            /* translators: %s: WordPress post or term id */
+            'drId'           => __('شناسه %s', 'erfansanat'),
+            /* translators: %s: date and time of the last edit */
+            'drModified'     => __('آخرین ویرایش: %s', 'erfansanat'),
+            /* translators: %s: language name in Persian, e.g. انگلیسی */
+            'copyAria'       => __('کپی آدرس %s', 'erfansanat'),
+            /* translators: %s: language name in Persian, e.g. انگلیسی */
+            'editAria'       => __('ویرایش لینک %s', 'erfansanat'),
+            'copied'         => __('آدرس کپی شد', 'erfansanat'),
+            'copyFailed'     => __('کپی انجام نشد', 'erfansanat'),
+            'notSet'         => __('ثبت نشده', 'erfansanat'),
             'openSite'       => __('باز کردن در سایت', 'erfansanat'),
             'editWp'         => __('ویرایش در وردپرس', 'erfansanat'),
             'noLink'         => __('ثبت نشده؛ سوییچر صفحه اصلی این زبان را نشان می‌دهد', 'erfansanat'),
@@ -311,7 +325,7 @@ class AdminPage {
 <dialog class="es-lm-drawer" id="drawer" aria-labelledby="drTitle">
     <div class="dr-h"><h2><?php esc_html_e('جزئیات صفحه', 'erfansanat'); ?></h2><button class="es-lm-icon-btn" type="button" data-close aria-label="<?php esc_attr_e('بستن', 'erfansanat'); ?>"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <div class="dr-b" id="drBody"><h3 class="dr-title" id="drTitle"></h3></div>
-    <div class="dr-f"><a class="es-lm-btn" id="drOpen" href="#" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-ext"/></svg><?php esc_html_e('باز کردن در سایت', 'erfansanat'); ?></a><a class="es-lm-btn" id="drEdit" href="#"><svg aria-hidden="true"><use href="#i-pen"/></svg><?php esc_html_e('ویرایش در وردپرس', 'erfansanat'); ?></a></div>
+    <div class="dr-f"><a class="es-lm-btn es-lm-btn--primary" id="drOpen" href="#" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-ext"/></svg><?php esc_html_e('باز کردن در سایت', 'erfansanat'); ?></a><a class="es-lm-btn" id="drEdit" href="#"><svg aria-hidden="true"><use href="#i-pen"/></svg><?php esc_html_e('ویرایش در وردپرس', 'erfansanat'); ?></a></div>
 </dialog>
 
 <dialog class="es-lm-modal" id="importDlg" aria-labelledby="impTitle">
@@ -353,6 +367,7 @@ p:123,https://example.com/product/x/,https://example.com/en/product/x/,</pre></d
             'down'    => '<path d="M12 4v12M7 11l5 5 5-5M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
             'refresh' => '<path d="M20 11a8 8 0 00-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0014.3 4.9L20 16M20 20v-4h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
             'trash'   => '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+            'copy'    => '<rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3" fill="none" stroke="currentColor" stroke-width="1.8"/>',
             'ext'     => '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
             'empty'   => '<circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M20 20l-4-4M8.5 11h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
         ];

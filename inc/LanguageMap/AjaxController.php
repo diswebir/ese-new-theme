@@ -173,8 +173,22 @@ class AjaxController {
             $edit = (string) (get_edit_term_link((int) $id) ?: '');
         }
         $hreflang = ['fa' => LanguageMap::faUrl($kind, $id)] + LanguageMap::hreflangUrls([$kind, $id]);
+        $type     = 'static';
+        $modified = 0;
+        if ($kind === 'post') {
+            $post     = get_post((int) $id);
+            $type     = $post instanceof \WP_Post ? (Settings::postTypes()[$post->post_type] ?? $post->post_type) : '';
+            $gmt      = $post instanceof \WP_Post ? (string) $post->post_modified_gmt : '';
+            $modified = $gmt !== '' && !str_starts_with($gmt, '0000') ? (int) strtotime($gmt . ' UTC') : 0;
+        } elseif ($kind === 'term') {
+            $term = get_term((int) $id);
+            $type = $term instanceof \WP_Term ? (Settings::taxonomies()[$term->taxonomy] ?? $term->taxonomy) : '';
+        }
         wp_send_json_success([
             'key'      => $key,
+            'type'     => $type,
+            'id'       => $kind === 'static' ? null : (int) $id,
+            'modified' => $modified,
             'title'    => LanguageMap::titleFor($key),
             'fa'       => LanguageMap::faUrl($kind, $id),
             'thumb'    => $thumb,

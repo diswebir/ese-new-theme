@@ -574,27 +574,58 @@
       var thumb = d.thumb ? '<div class="thumb"><img src="' + esc(d.thumb) + '" alt=""></div>' : '';
       var urls = ['fa'].concat(LANGS).map(function (l) {
         var u = l === 'fa' ? d.fa : d.state[l].url;
-        var chip = '';
-        if (l !== 'fa' && u) { var c = chipOf(d.state[l]); chip = '<span class="chip s-' + c.cls + '">' + esc(c.txt) + '</span>'; }
+        var act = '';
+        if (l !== 'fa' && u) { var c = chipOf(d.state[l]); act = '<span class="chip s-' + c.cls + '">' + esc(c.txt) + '</span>'; }
+        if (l !== 'fa' && !u) { act = '<span class="fb-badge">' + esc(T.notSet) + '</span>'; }
         if (l !== 'fa' && d.state[l].health === 'redirect' && d.state[l].final) {
-          chip += '<button type="button" class="es-lm-btn es-lm-btn--sm" data-final="' + esc(d.state[l].final) + '" data-l="' + l + '">' + esc(T.useFinal) + '</button>';
+          act += '<button type="button" class="es-lm-btn es-lm-btn--sm" data-final="' + esc(d.state[l].final) + '" data-l="' + l + '">' + esc(T.useFinal) + '</button>';
         }
-        return '<div class="urlrow"><span>' + flag(l, 20) + '</span><span class="ln" lang="' + l + '">' + esc(NATIVE[l]) + '</span><span class="act">' + chip + '</span>'
+        if (l !== 'fa') { act += '<button type="button" class="es-lm-icon-btn" data-dedit="' + l + '" aria-label="' + esc(fmt(T.editAria, FANAME[l])) + '">' + svg('i-pen') + '</button>'; }
+        if (u) { act += '<button type="button" class="es-lm-icon-btn" data-copy="' + esc(dec(u)) + '" aria-label="' + esc(fmt(T.copyAria, FANAME[l])) + '">' + svg('i-copy') + '</button>'; }
+        return '<div class="urlrow"><span>' + flag(l, 20) + '</span><span class="ln" lang="' + l + '">' + esc(NATIVE[l]) + '</span><span class="act">' + act + '</span>'
           + (u ? '<bdi class="uu" dir="ltr" title="' + esc(dec(u)) + '">' + esc(rel(u, l)) + '</bdi>' : '<span class="uu none">' + esc(T.noLink) + '</span>') + '</div>';
       }).join('');
-      var hl = Object.keys(d.hreflang || {});
-      var pre = hl.length > 1 ? hl.map(function (l) {
-        return '<span class="t">&lt;link</span> <span class="a">rel</span>=<span class="v">"alternate"</span> <span class="a">hreflang</span>=<span class="v">"' + esc(l) + '"</span> <span class="a">href</span>=<span class="v">"' + esc(dec(d.hreflang[l])) + '"</span><span class="t">/&gt;</span>';
-      }).join('\n') + '\n<span class="t">&lt;link</span> <span class="a">rel</span>=<span class="v">"alternate"</span> <span class="a">hreflang</span>=<span class="v">"x-default"</span> <span class="a">href</span>=<span class="v">"' + esc(dec(d.hreflang.fa)) + '"</span><span class="t">/&gt;</span>' : '';
+      var tag = function (code, u) {
+        return '<span class="t">&lt;link</span> <span class="a">rel</span>=<span class="v">"alternate"</span> <span class="a">hreflang</span>=<span class="v">"' + esc(code) + '"</span> <span class="a">href</span>=<span class="v">"' + esc(dec(u)) + '"</span><span class="t">/&gt;</span>';
+      };
+      var hl = d.hreflang || {};
+      var alt = LANGS.filter(function (l) { return hl[l]; });
+      var pre = '';
+      if (alt.length) {
+        pre = [tag('fa', hl.fa)].concat(LANGS.map(function (l) {
+          if (hl[l]) { return tag(l, hl[l]); }
+          var st = d.state[l]; var why = !st.url ? 'no link' : (st.code ? String(st.code) : st.health);
+          return '<span class="c">&lt;!-- ' + l + ': ' + esc(why) + ' → omitted --&gt;</span>';
+        })).concat([tag('x-default', hl.fa)]).join('\n');
+      }
       var hist = (d.history || []).map(function (h) {
         var c = chipOf({ health: h.code >= 200 && h.code < 300 ? 'ok' : (h.code >= 300 && h.code < 400 ? 'redirect' : 'broken'), code: h.code });
-        return '<li><span lang="' + esc(h.l) + '">' + esc(NATIVE[h.l] || h.l) + '</span><time>' + esc(DTF.format(h.t * 1000)) + '</time><span class="chip s-' + c.cls + '">' + esc(c.txt) + '</span></li>';
+        return '<li>' + flag(h.l, 18) + '<span lang="' + esc(h.l) + '">' + esc(NATIVE[h.l] || h.l) + '</span><time>' + esc(DTF.format(h.t * 1000)) + '</time><span class="chip s-' + c.cls + '">' + esc(c.txt) + '</span></li>';
       }).join('');
-      body.innerHTML = thumb + '<h3 class="dr-title" id="drTitle">' + esc(d.title) + '</h3>'
-        + '<div class="dr-meta"><span>' + esc(fmt(T.drawerType, (CFG.types || {})[(byKey(key) || {}).type] || '')) + '</span></div>'
-        + '<section class="dr-sec">' + urls + '</section>'
-        + '<section class="dr-sec"><h3>hreflang</h3>' + (pre ? '<pre class="code" dir="ltr">' + pre + '</pre>' : '<p>' + esc(T.hreflangNone) + '</p>') + '</section>'
-        + '<section class="dr-sec"><ul class="hist">' + (hist || '<li>' + esc(T.noHistory) + '</li>') + '</ul></section>';
+      var type = d.type || (byKey(key) || {}).type || '';
+      var meta = [];
+      if (d.id) { meta.push(fmt(T.drId, n(d.id))); }
+      if (d.modified) { meta.push(fmt(T.drModified, DTF.format(d.modified * 1000))); }
+      body.innerHTML = thumb
+        + (type ? '<span class="type ty-' + esc(type) + '"><i></i>' + esc((CFG.types || {})[type] || type) + '</span>' : '')
+        + '<h3 class="dr-title" id="drTitle">' + esc(d.title) + '</h3>'
+        + '<div class="dr-meta tnum">' + meta.map(function (m) { return '<span>' + esc(m) + '</span>'; }).join('') + '</div>'
+        + '<section class="dr-sec"><h3>' + esc(T.drUrls) + '</h3>' + urls + '</section>'
+        + '<section class="dr-sec"><h3>' + esc(T.drHreflang) + '</h3>' + (pre ? '<pre class="code" dir="ltr">' + pre + '</pre>' : '<p>' + esc(T.hreflangNone) + '</p>') + '</section>'
+        + '<section class="dr-sec"><h3>' + esc(T.drHistory) + '</h3><ul class="hist">' + (hist || '<li>' + esc(T.noHistory) + '</li>') + '</ul></section>';
+      $$('[data-copy]', body).forEach(function (b) {
+        b.addEventListener('click', function () {
+          var t = b.getAttribute('data-copy');
+          var done = function () { toast(T.copied); };
+          if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(done, function () { toast(fmt(T.error, T.copyFailed), null, 'error'); }); }
+        });
+      });
+      $$('[data-dedit]', body).forEach(function (b) {
+        b.addEventListener('click', function () {
+          var l = b.getAttribute('data-dedit'); drawerKey = ''; drawerOpener = null;
+          drawer.close(); startEdit(key, l);
+        });
+      });
       $('#drOpen').href = d.fa || '#';
       var ed = $('#drEdit'); ed.hidden = !d.edit; ed.href = d.edit || '#';
       $$('[data-final]', body).forEach(function (b) {

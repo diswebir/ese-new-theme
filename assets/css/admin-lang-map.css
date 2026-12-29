@@ -326,6 +326,7 @@
 .es-lm .urlrow .uu.none{direction:rtl;text-align:right;color:var(--muted)}
 .es-lm .urlrow .act{display:flex;gap:4px;align-items:center}
 .es-lm pre.code{margin:0;background:var(--ink);color:#e2e8f0;border-radius:10px;padding:12px 14px;font:12px/1.8 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;direction:ltr;text-align:left;overflow:auto;white-space:pre}
+.es-lm .dr-b pre.code{white-space:pre-wrap;word-break:break-all}
 .es-lm pre.code .t{color:#94a3b8}
 .es-lm pre.code .a{color:#86efac}
 .es-lm pre.code .v{color:#fde68a}
@@ -409,3 +410,5 @@
 .es-lm .toast.is-error{background:#7f1d1d}
 .es-lm .toast.is-error svg{color:#fecaca}
 .es-lm .es-lm-loaderr .ei{background:var(--danger-soft);color:var(--danger)}
+.es-lm .es-lm-drawer .dr-b>.type{margin-bottom:4px}
+.es-lm .fb-badge{font-size:11.5px;font-weight:600;color:var(--muted);background:#eef2f6;border-radius:99px;padding:2px 8px}
