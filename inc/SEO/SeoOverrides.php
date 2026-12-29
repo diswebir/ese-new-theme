@@ -178,7 +178,18 @@ class SeoOverrides {
             return $title;
         }
         $custom = self::currentValue('title');
-        return $custom !== '' ? $custom : $title;
+        if ($custom === '') {
+            return $title;
+        }
+        // SEO-R4: this short-circuits document_title_parts, so keep the "صفحه N" part
+        // here unless the template already placed it with %page%.
+        $paged = max(1, (int) get_query_var('paged'), (int) get_query_var('page'));
+        $obj   = self::currentObject();
+        $raw   = $obj !== null ? self::rawValue('title', $obj['type'], $obj['id']) : '';
+        if ($paged > 1 && !str_contains($raw, '%page%')) {
+            $custom .= ' | ' . sprintf('صفحه %s', function_exists('es_fa_num') ? es_fa_num((string) $paged) : (string) $paged);
+        }
+        return $custom;
     }
 
     public function registerMetabox(): void {
