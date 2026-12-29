@@ -106,7 +106,7 @@ sh_assert(
 // 3. SchemaManager::getCollectionPageSchema() includes /page/N/ when paged > 1
 $schemaSrc = (string) file_get_contents($themeDir . '/inc/SEO/SchemaManager.php');
 $colMethodStart = strpos($schemaSrc, 'public function getCollectionPageSchema');
-$colMethodEnd   = strpos($schemaSrc, 'public function getJobPostingSchemas');
+$colMethodEnd   = strpos($schemaSrc, 'public function getWebsiteSchema');
 $colMethodBody  = ($colMethodStart !== false && $colMethodEnd !== false)
     ? substr($schemaSrc, $colMethodStart, $colMethodEnd - $colMethodStart)
     : '';

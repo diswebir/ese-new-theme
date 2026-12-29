@@ -170,8 +170,8 @@ seo_assert(
     '#15 SchemaManager emits WebSite node on all indexable pages (no dangling #website @id)'
 );
 seo_assert(
-    str_contains($schemaSrc, 'AboutPage') && str_contains($schemaSrc, 'CollectionPage') && str_contains($schemaSrc, 'JobPosting'),
-    '#17 SchemaManager includes AboutPage, CollectionPage, and JobPosting schemas'
+    str_contains($schemaSrc, 'AboutPage') && str_contains($schemaSrc, 'CollectionPage') && !str_contains($schemaSrc, "'JobPosting'"),
+    '#17 SchemaManager includes AboutPage and CollectionPage schemas (JobPosting removed from the listing page, SEO-R2)'
 );
 seo_assert(
     str_contains($schemaSrc, 'faq_page_accordions_enabled'),

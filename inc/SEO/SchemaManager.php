@@ -132,13 +132,8 @@ class SchemaManager {
             $graph[] = $this->getAboutPageSchema();
         }
 
-        // 10. JobPosting Schemas on Recruitment template (only with a visible jobs list)
-        if ((is_page_template('page-templates/page-recruitment.php') || is_page('recruitment'))
-            && (!function_exists('es_is_on') || es_is_on('recruit_jobs_enabled', true))) {
-            foreach ($this->getJobPostingSchemas() as $jobNode) {
-                $graph[] = $jobNode;
-            }
-        }
+        // 10. No JobPosting on the recruitment page: it is a listing, and Google allows
+        // JobPosting only on a single job's own page with real dates (SEO-R2).
 
         // 11. CollectionPage Schema on Archives (Shop, Categories, Projects, Blog)
         if (!is_front_page() && (
@@ -479,73 +474,6 @@ class SchemaManager {
             'isPartOf'   => ['@id' => home_url('/#website')],
             'inLanguage' => 'fa-IR',
         ];
-    }
-
-    /**
-     * Get JobPosting Schemas for the Recruitment template.
-     *
-     * @return array<int, array<string, mixed>>
-     */
-    public function getJobPostingSchemas(): array {
-        if (function_exists('es_is_on') && !es_is_on('recruit_jobs_enabled', true)) {
-            return [];
-        }
-        $defaultJobs = [
-            [
-                'title' => 'مهندس الکترونیک و میکروکنترلر (R&D)',
-                'desc'  => 'تسلط بر طراحی مدارهای دیجیتال، برنامه‌نویسی STM32 / ARM و پروتکل‌های نوری DMX512 و SPI.',
-            ],
-            [
-                'title' => 'کارشناس فروش سازمانی و مناقصات',
-                'desc'  => 'آشنا با سامانه تدارکات الکترونیکی دولت (ستاد)، فرآیندهای مناقصات شهرداری‌ها و روابط عمومی قوی.',
-            ],
-            [
-                'title' => 'تکنسین مونتاژ و کنترل کیفیت (QC)',
-                'desc'  => 'آشنا با مونتاژ بردهای الکترونیکی، آزمون‌های تست عایق IP68 و استانداردسازی صنعتی.',
-            ],
-        ];
-        $jobs = function_exists('es_resolve_repeater_rows')
-            ? es_resolve_repeater_rows('recruit_jobs', $defaultJobs)
-            : (function_exists('es_rows') ? es_rows('recruit_jobs') : []);
-        if (empty($jobs)) {
-            return [];
-        }
-
-        $postedDate = is_singular() ? get_the_date('Y-m-d') : gmdate('Y-m-d');
-        $out = [];
-        foreach ($jobs as $job) {
-            $title = trim((string) ($job['title'] ?? ''));
-            $desc  = trim((string) ($job['desc'] ?? ''));
-            if ($title === '' || $desc === '') {
-                continue;
-            }
-            $out[] = [
-                '@type'              => 'JobPosting',
-                'title'              => wp_strip_all_tags($title),
-                'description'        => wp_strip_all_tags($desc),
-                'datePosted'         => $postedDate,
-                // SEO-13: Google expects validThrough on JobPosting; keep a rolling window.
-                'validThrough'       => gmdate('Y-m-d', strtotime('+90 days')),
-                'employmentType'     => 'FULL_TIME',
-                'identifier'         => [
-                    '@type' => 'PropertyValue',
-                    'name'  => 'ErfanSanat',
-                    'value' => md5($title . $postedDate),
-                ],
-                'hiringOrganization' => ['@id' => home_url('/#organization')],
-                'jobLocation'        => [
-                    '@type'   => 'Place',
-                    'address' => [
-                        '@type'           => 'PostalAddress',
-                        'addressLocality' => 'Isfahan',
-                        'addressRegion'   => 'Isfahan',
-                        'addressCountry'  => 'IR',
-                    ],
-                ],
-            ];
-        }
-
-        return $out;
     }
 
     /**
