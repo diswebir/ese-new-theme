@@ -834,6 +834,63 @@ def t_b2_13(b):
     c.close()
 
 
+
+FOCUS_JS = """() => { const a = document.activeElement; const s = getComputedStyle(a);
+  const oc = (s.outlineColor.match(/[\\d.]+/g) || []).map(Number);
+  const outline = s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 1 && !(oc.length === 4 && oc[3] === 0);
+  return {id: a.id, tag: a.tagName, cls: String(a.className || ''), shadow: s.boxShadow, ok: outline || (s.boxShadow !== 'none' && s.boxShadow !== '')}; }"""
+
+
+@case('B2-3')
+def t_b2_3(b):
+    c, p = fresh(b)
+    for sel in ('#sugToggle', '#pgSize', '#rows tr:nth-child(2) [data-act=sel]'):
+        p.focus(sel)
+        p.keyboard.press('Shift+Tab')
+        p.keyboard.press('Tab')
+        f = p.evaluate(FOCUS_JS)
+        check('4, 120, 87' in f['shadow'], f'B2-3 keyboard focus on {sel} draws the screen\'s green focus ring', f)
+    shot(p, 'admin-focus-switch-d.png', clip={'x': 160, 'y': 380, 'width': 1280, 'height': 260})
+    p.focus('#btnImport')
+    missing = []
+    for _ in range(45):
+        p.keyboard.press('Tab')
+        f = p.evaluate(FOCUS_JS)
+        if not f['ok']:
+            missing.append(f)
+    check(not missing, 'B2-3 every tab stop on the screen shows a focus indicator (box-shadow or an opaque outline)', missing[:4])
+    c.close()
+
+
+@case('B2-5')
+def t_b2_5(b):
+    for w, tag in ((1440, 'd'), (420, 'm')):
+        c, p = fresh(b, w)
+        for sel in ('.es-lm-crumb', '.es-lm-head p'):
+            r = p.evaluate(CONTRAST_JS, sel)
+            check(r is not None and r >= 4.5, f'B2-5 [{tag}] {sel} on the WP admin background reaches 4.5:1', r)
+        c.close()
+
+
+BORDER_JS = """(sel) => { const el = document.querySelector(sel); if (!el) return null;
+  const rgb = (c) => (c.match(/[\\d.]+/g) || []).map(Number);
+  const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+  let bg = null, n = el.parentElement;
+  while (n && n.nodeType === 1) { const c = rgb(getComputedStyle(n).backgroundColor); if (c.length >= 3 && (c.length < 4 || c[3] > 0.5)) { bg = c; break; } n = n.parentElement; }
+  bg = bg || [255, 255, 255];
+  const a = lum(rgb(getComputedStyle(el).borderTopColor)), b = lum(bg);
+  return Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100; }"""
+
+
+@case('B2-24')
+def t_b2_24(b):
+    c, p = fresh(b)
+    for sel in ('#q', '#pgSize', '#rows .lc-url.add'):
+        r = p.evaluate(BORDER_JS, sel)
+        check(r is not None and r >= 3, f'B2-24 the border of {sel} reaches 3:1 against what is around it (WCAG 1.4.11)', r)
+    c.close()
+
+
 @case('B-22')
 def t_b22(b):
     c, p = fresh(b)
