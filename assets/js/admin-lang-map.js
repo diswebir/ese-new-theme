@@ -63,7 +63,7 @@
     sort: { key: params.get('lm_sort') || '', dir: params.get('lm_dir') === 'desc' ? -1 : 1 },
     page: Math.max(1, parseInt(params.get('lm_page') || '1', 10) || 1),
     per: [10, 25, 50].indexOf(perParam) >= 0 ? perParam : 10,
-    sel: new Set(), edit: null, flash: null, check: null, showSug: true, loading: true,
+    sel: new Set(), edit: null, editSeq: 0, flash: null, check: null, showSug: true, loading: true,
     rows: [], total: 0, counts: { types: {}, statuses: {} }, coverage: null, sug: {}, lastCheck: 0
   };
   var listCtl = null;
@@ -260,7 +260,9 @@
     var key = r.key + ':' + l; var cell = r[l];
     var lab = '<span class="lc-lab">' + flag(l, 16) + '<span lang="' + l + '">' + esc(NATIVE[l]) + '</span></span>';
     if (S.edit && S.edit.key === r.key && S.edit.l === l) {
-      return '<div class="lc">' + lab + '<div class="lc-edit"><input type="url" dir="ltr" spellcheck="false" data-editor value="' + esc(cell.url ? dec(cell.url) : '') + '" placeholder="' + esc(CFG.bases[l].url) + '…" aria-label="' + esc(fmt(T.linkFor, FANAME[l], r.title)) + '" aria-describedby="edMsg"><div class="ef"><span id="edMsg" aria-live="polite"></span><span class="keys"><kbd>Enter</kbd>' + esc(T.enterSave) + ' <kbd>Esc</kbd>' + esc(T.escCancel) + '</span></div></div></div>';
+      var ev = S.edit.value != null ? S.edit.value : (cell.url ? dec(cell.url) : '');
+      var bad = S.edit.failed ? ' aria-invalid="true"' : '';
+      return '<div class="lc">' + lab + '<div class="lc-edit"><input type="url" dir="ltr" spellcheck="false" data-editor value="' + esc(ev) + '"' + bad + ' placeholder="' + esc(CFG.bases[l].url) + '…" aria-label="' + esc(fmt(T.linkFor, FANAME[l], r.title)) + '" aria-describedby="edMsg"><div class="ef"><span id="edMsg" aria-live="polite"' + (S.edit.failed ? ' class="err"' : '') + '>' + (S.edit.failed ? esc(S.edit.msg || '') : '') + '</span><span class="keys"><kbd>Enter</kbd>' + esc(T.enterSave) + ' <kbd>Esc</kbd>' + esc(T.escCancel) + '</span></div></div></div>';
     }
     var pending = S.check && S.check.pending.has(key);
     if (cell.url) {
@@ -305,6 +307,8 @@
       return;
     }
     tb.setAttribute('aria-busy', S.loading ? 'true' : 'false');
+    var ae = document.activeElement;
+    if (S.edit && ae && ae.matches && ae.matches('[data-editor]')) { S.edit.focus = true; }
     tb.innerHTML = S.rows.map(rowHTML).join('');
     $('#emptyState').hidden = !!S.rows.length;
     $('#lmTable').hidden = !S.rows.length;
@@ -346,18 +350,28 @@
     if (dotSeg || path.toLowerCase().indexOf(dec(b.path).toLowerCase()) !== 0) { return { err: fmt(T.errPrefix, b.path, FANAME[l]) }; }
     return { ok: true, url: v.trim() };
   }
+  /**
+   * Mount the editor after a render. Each mount gets its own token, so a blur timer of an
+   * input that a later render replaced can never act (B-1). Focus moves into the editor
+   * only when it was opened by the user or already had focus before this render.
+   */
   function mountEditor() {
-    var inp = $('[data-editor]'); if (!inp) { return; }
-    var key = S.edit.key; var l = S.edit.l; var msg = $('#edMsg');
-    inp.focus(); inp.select();
+    var inp = $('[data-editor]'); if (!inp || !S.edit) { return; }
+    var ed = S.edit; var mount = ++S.editSeq; ed.mount = mount;
+    var key = ed.key; var l = ed.l; var msg = $('#edMsg');
+    if (ed.focus) {
+      inp.focus();
+      if (ed.value == null) { inp.select(); } else { inp.setSelectionRange(inp.value.length, inp.value.length); }
+      ed.focus = false;
+    }
     var live = function () {
       var v = inp.value.trim(); var res = validate(v, l);
       inp.setAttribute('aria-invalid', res.err ? 'true' : 'false');
       msg.className = res.err ? 'err' : (v ? 'ok' : '');
       msg.textContent = res.err || (v ? T.urlLooksOk : T.emptyRemoves);
     };
-    if (inp.value) { live(); }
-    inp.addEventListener('input', live);
+    if (inp.value && !ed.failed) { live(); }
+    inp.addEventListener('input', function () { ed.value = inp.value; ed.failed = false; live(); });
     inp.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancelEdit(true); }
       if (e.key === 'Enter') {
@@ -369,38 +383,53 @@
     });
     inp.addEventListener('blur', function () {
       setTimeout(function () {
-        if (!S.edit || S.edit.key !== key || S.edit.l !== l) { return; }
+        // A stale input (replaced by a render) or a newer editor: nothing to do.
+        if (!S.edit || S.edit.mount !== mount || !document.contains(inp) || document.activeElement === inp) { return; }
+        // A failed save is retried only by an explicit Enter, never by leaving the field.
+        if (S.edit.failed) { return; }
         var r = byKey(key); var res = validate(inp.value.trim(), l);
         if (!res.err && r && res.url !== dec(r[l].url || '') && res.url !== (r[l].url || '')) { commit(key, l, res.url, false); } else { cancelEdit(false); }
       }, 140);
     });
   }
-  function startEdit(key, l) { S.edit = { key: key, l: l }; hideTip(); render(); }
+  function startEdit(key, l) { S.edit = { key: key, l: l, focus: true }; hideTip(); render(); }
   function focusCell(key, l) {
     var b = l === 't' ? $('#rows tr[data-key="' + cssEsc(key) + '"] .t-link') : $('#rows [data-act="edit"][data-key="' + cssEsc(key) + '"][data-l="' + l + '"]');
     if (b) { b.focus(); }
   }
   function cssEsc(s) { return window.CSS && CSS.escape ? CSS.escape(s) : String(s).replace(/["\\]/g, '\\$&'); }
   function cancelEdit(refocus) { var e = S.edit; S.edit = null; render(); if (refocus && e) { focusCell(e.key, e.l); } }
+  function noop() {}
   function commit(key, l, url, refocus) {
     var r = byKey(key); S.edit = null;
     if (!r || url === (r[l].url || '')) { render(); if (refocus) { focusCell(key, l); } return; }
-    saveCell(key, l, url, true).then(function () { if (refocus) { focusCell(key, l); } });
+    saveCell(key, l, url, true, { focusOnError: refocus }).then(function () { if (refocus) { focusCell(key, l); } }, noop);
   }
-  function saveCell(key, l, url, withUndo) {
+  /**
+   * Save one cell. Resolves after the quiet table reload; rejects on error (B-19) after
+   * showing it: by default in the cell's editor (inline), else as an error toast.
+   * opts: focusOnError (move focus into the failed editor), inlineError=false, silent.
+   */
+  function saveCell(key, l, url, withUndo, opts) {
+    opts = opts || {};
     return post('es_lm_save', { key: key, lang: l, url: url }).then(function (d) {
       replaceRow(d.row); flashCell(key, l);
       var r = byKey(key); var title = r ? r.title : '';
       if (withUndo) {
         var prev = d.previous || '';
         toast(fmt(url ? T.savedToast : T.removedToast, FANAME[l], title), function () {
-          saveCell(key, l, prev, false).then(function () { toast(T.undone); });
+          saveCell(key, l, prev, false, { inlineError: false }).then(function () { toast(T.undone); }, noop);
         });
       }
-      load({ quiet: true });
-    }).catch(function (e) {
-      render(); toast(fmt(T.error, e.message));
-      if (S.edit === null) { S.edit = { key: key, l: l }; render(); var inp = $('[data-editor]'); if (inp) { inp.value = url; inp.setAttribute('aria-invalid', 'true'); $('#edMsg').className = 'err'; $('#edMsg').textContent = e.message; } }
+      return load({ quiet: true });
+    }, function (e) {
+      if (opts.inlineError !== false) {
+        S.edit = { key: key, l: l, failed: true, value: url ? dec(url) : '', msg: e.message, focus: !!opts.focusOnError };
+        render();
+      } else if (!opts.silent) {
+        toast(fmt(T.error, e.message), null, 'error');
+      }
+      throw e;
     });
   }
   function flashCell(key, l) {
@@ -507,12 +536,19 @@
       var ed = $('#drEdit'); ed.hidden = !d.edit; ed.href = d.edit || '#';
       $$('[data-final]', body).forEach(function (b) {
         b.addEventListener('click', function () {
-          saveCell(key, b.getAttribute('data-l'), b.getAttribute('data-final'), true).then(function () { drawer.close(); });
+          saveCell(key, b.getAttribute('data-l'), b.getAttribute('data-final'), true, { inlineError: false, silent: true })
+            .then(function () { drawer.close(); }, function (e) { drawerError(e.message); });
         });
       });
       if (!drawer.open) { drawer.showModal(); }
       var closeBtn = $('[data-close]', drawer); if (closeBtn) { closeBtn.focus(); }
     }).catch(function (e) { toast(fmt(T.error, e.message)); });
+  }
+  /** An error inside the open drawer (B-19), announced assertively. */
+  function drawerError(msg) {
+    var body = $('#drBody'); var el = $('.dr-err', body);
+    if (!el) { el = document.createElement('p'); el.className = 'dr-err'; el.setAttribute('role', 'alert'); body.insertBefore(el, body.firstChild); }
+    el.textContent = fmt(T.error, msg);
   }
   $$('dialog [data-close]').forEach(function (b) { b.addEventListener('click', function () { b.closest('dialog').close(); }); });
   drawer.addEventListener('close', function () { if (drawerOpener) { drawerOpener.focus(); } });
@@ -578,7 +614,7 @@
     if (act === 'drawer') { openDrawer(key, b); }
     if (act === 'accept') {
       var s = S.sug[key] && S.sug[key][l];
-      if (s) { saveCell(key, l, s.url, true).then(function () { focusCell(key, l); }); }
+      if (s) { saveCell(key, l, s.url, true, { focusOnError: true }).then(function () { focusCell(key, l); }, noop); }
     }
     if (act === 'dismiss') {
       var sd = S.sug[key] && S.sug[key][l];
