@@ -55,13 +55,14 @@
 
   // ------------------------------------------------------------------ state
   var params = new URLSearchParams(window.location.search);
+  var perParam = parseInt(params.get('lm_per') || '10', 10);
   var S = {
     type: params.get('lm_type') || 'all',
     status: params.get('lm_status') || 'all',
     q: params.get('lm_q') || '',
     sort: { key: params.get('lm_sort') || '', dir: params.get('lm_dir') === 'desc' ? -1 : 1 },
     page: Math.max(1, parseInt(params.get('lm_page') || '1', 10) || 1),
-    per: [10, 25, 50].indexOf(parseInt(params.get('lm_per') || '10', 10)) >= 0 ? parseInt(params.get('lm_per'), 10) : 10,
+    per: [10, 25, 50].indexOf(perParam) >= 0 ? perParam : 10,
     sel: new Set(), edit: null, flash: null, check: null, showSug: true, loading: true,
     rows: [], total: 0, counts: { types: {}, statuses: {} }, coverage: null, sug: {}, lastCheck: 0
   };
@@ -667,6 +668,11 @@
       if (tipEl) { hideTip(); }
       if (!typing && S.sel.size && !document.querySelector('dialog[open]')) { S.sel.clear(); render(); }
     }
+  });
+
+  LANGS.forEach(function (l) {
+    var h = $(l === 'en' ? '#hEn' : '#hAr');
+    if (h) { h.innerHTML = flag(l, 22) + '<span><span class="nm" lang="' + l + '">' + esc(NATIVE[l]) + '</span><span class="dm">' + esc(CFG.bases[l].host + CFG.bases[l].path) + '</span></span>'; }
   });
 
   load();
