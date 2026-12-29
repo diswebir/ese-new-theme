@@ -297,7 +297,6 @@
   function render() {
     renderSummary(); renderFilters();
     var tb = $('#rows');
-    $('#q').value = S.q;
     if (S.loading && !S.rows.length) {
       var sk = '';
       for (var i = 0; i < 6; i++) {
@@ -695,7 +694,7 @@
   var qTimer = null;
   $('#q').addEventListener('input', function (e) {
     clearTimeout(qTimer);
-    var v = e.target.value.trim();
+    var v = e.target.value.trim(); // trimmed for the server only; the input keeps what was typed
     qTimer = setTimeout(function () { S.q = v; S.page = 1; load({ quiet: true }); }, 250);
   });
   $('#sugToggle').addEventListener('change', function (e) { S.showSug = e.target.checked; load({ quiet: true }); });
@@ -705,7 +704,7 @@
     S.page = parseInt(b.getAttribute('data-pg'), 10) || 1;
     load().then(function () { var c = $('#pgBtns [aria-current=page]'); if (c) { c.focus(); } });
   });
-  $('#clearFilters').addEventListener('click', function () { S.q = ''; S.status = 'all'; S.type = 'all'; S.page = 1; load().then(function () { $('#q').focus(); }); });
+  $('#clearFilters').addEventListener('click', function () { S.q = ''; $('#q').value = ''; S.status = 'all'; S.type = 'all'; S.page = 1; load().then(function () { $('#q').focus(); }); });
   $('#showBad').addEventListener('click', function () {
     S.status = 'bad'; S.type = 'all'; S.page = 1;
     load().then(function () { $('#panel').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }); });
@@ -750,5 +749,8 @@
     if (h) { h.innerHTML = flag(l, 22) + '<span><span class="nm" lang="' + l + '">' + esc(NATIVE[l]) + '</span><span class="dm">' + esc(CFG.bases[l].host + CFG.bases[l].path) + '</span></span>'; }
   });
 
+  // The search box is written only here and by «clear filters»: render() never writes it
+  // back, so a slow response cannot overwrite what is being typed (B-5).
+  $('#q').value = S.q;
   load();
 })();
