@@ -4,8 +4,9 @@
  *
  * - Sitemaps: {base}sitemap_index.xml (Rank Math / Yoast), then {base}wp-sitemap.xml
  *   (core), then {base}sitemap.xml. Child sitemaps only on the language base; at most
- *   30 files and 10,000 URLs; 8 s timeout per file and 20 s in total per request, no
- *   off-base redirects, 5 MB cap; cached a day (an hour on failure, 5 min while fetching).
+ *   30 files and 10,000 URLs; 8 s timeout per file and 20 s in total per request, split
+ *   evenly between the languages; no off-base redirects, 5 MB cap; cached a day (an hour
+ *   on failure, 5 min while fetching or when the time budget cut the run short).
  * - Matching: same content type only (type read from the child sitemap's name), score =
  *   best of token Jaccard and normalized edit distance on the last path segment, keys =
  *   slug, english_titl (projects) and a simple Persian transliteration.
@@ -34,6 +35,9 @@ class SitemapSuggester {
 
     private ?float $deadline = null;
 
+    /** Set when load() refused a request because the budget was spent (A2-1). */
+    private bool $budgetHit = false;
+
     /**
      * Counterpart URLs of a language grouped by row type key.
      *
@@ -53,7 +57,10 @@ class SitemapSuggester {
         }
         $out   = [];
         $count = 0;
-        $this->deadline ??= $this->now() + self::BUDGET;
+        // Each language gets its own share of the request budget (A2-1), so a slow English
+        // site can never leave Arabic with no request at all.
+        $this->deadline  = $this->now() + self::BUDGET / max(1, count(Settings::LANGS));
+        $this->budgetHit = false;
         set_transient($cacheKey, [], self::PENDING_TTL);
         foreach (['sitemap_index.xml', 'wp-sitemap.xml', 'sitemap.xml'] as $file) {
             $xml = $this->load($base . $file, $lang);
@@ -84,6 +91,12 @@ class SitemapSuggester {
             if ($out !== []) {
                 break;
             }
+        }
+        if ($this->budgetHit) {
+            // Cut short (A2-1): keep what was read only as long as the pending entry, so the
+            // types it never reached are fetched again soon instead of missing for a day.
+            set_transient($cacheKey, $out, self::PENDING_TTL);
+            return $out;
         }
         set_transient($cacheKey, $out, $out === [] ? HOUR_IN_SECONDS : DAY_IN_SECONDS);
         return $out;
@@ -256,6 +269,7 @@ class SitemapSuggester {
     private function load(string $url, string $lang, int $hops = 0): ?\SimpleXMLElement {
         $left = ($this->deadline ?? ($this->now() + self::BUDGET)) - $this->now();
         if ($left < 1) {
+            $this->budgetHit = true;
             return null;
         }
         $res = wp_safe_remote_get($url, [
