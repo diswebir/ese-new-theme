@@ -561,9 +561,9 @@ class SchemaManager {
 
         $node = [
             '@type'       => 'ContactPage',
-            '@id'         => trailingslashit($url) . '#webpage',
+            '@id'         => self::nodeId($url, 'webpage'),
             'url'         => $url,
-            'name'        => $name,
+            'name'        => self::cleanText($name),
             'isPartOf'    => ['@id' => home_url('/#website')],
             'about'       => ['@id' => home_url('/#organization')],
             'inLanguage'  => 'fa-IR',
@@ -591,9 +591,9 @@ class SchemaManager {
 
         $node = [
             '@type'      => 'AboutPage',
-            '@id'        => trailingslashit($url) . '#webpage',
+            '@id'        => self::nodeId($url, 'webpage'),
             'url'        => $url,
-            'name'       => wp_strip_all_tags($name),
+            'name'       => self::cleanText($name),
             'isPartOf'   => ['@id' => home_url('/#website')],
             'about'      => ['@id' => home_url('/#organization')],
             'inLanguage' => 'fa-IR',
@@ -648,7 +648,7 @@ class SchemaManager {
 
         return [
             '@type'      => 'CollectionPage',
-            '@id'        => trailingslashit($url) . '#collection',
+            '@id'        => self::nodeId($url, 'collection'),
             'url'        => $url,
             'name'       => wp_strip_all_tags($name),
             'isPartOf'   => ['@id' => home_url('/#website')],
@@ -1276,12 +1276,15 @@ class SchemaManager {
 
         $faqNode = [
             '@type'      => 'FAQPage',
-            '@id'        => trailingslashit((string) $currentUrl) . '#faq',
+            '@id'        => self::nodeId((string) $currentUrl, 'faq'),
             'mainEntity' => $questions,
         ];
         // SEO-R10: on a product the FAQ belongs to the product's ItemPage.
         if (!$isFaqPage && function_exists('is_product') && is_product()) {
-            $faqNode['isPartOf'] = ['@id' => get_permalink() . '#webpage'];
+            $prodUrl = get_permalink();
+            if (is_string($prodUrl) && $prodUrl !== '') {
+                $faqNode['isPartOf'] = ['@id' => self::nodeId($prodUrl, 'webpage')];
+            }
         }
         return $faqNode;
     }
@@ -1379,7 +1382,7 @@ class SchemaManager {
 
         return [
             '@type'           => 'BreadcrumbList',
-            '@id'             => trailingslashit($currentUrl) . '#breadcrumb',
+            '@id'             => self::nodeId($currentUrl, 'breadcrumb'),
             'itemListElement' => $itemList,
         ];
     }
