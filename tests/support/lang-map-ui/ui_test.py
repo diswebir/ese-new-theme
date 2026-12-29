@@ -535,6 +535,70 @@ def t_b18(b):
     c.close()
 
 
+# ------------------------------------------------------------------ switcher: B-3 / B-8 / B-17
+HIDE_NAV = 'nav[aria-label="منوی اصلی"]{display:none!important}'
+BRAND_JS = """() => { const t = document.querySelector('[data-header-brand] .es-header-brand-text .truncate');
+  const vis = (s) => { const e = document.querySelector(s); return !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0; };
+  const inDrawer = document.querySelector('[data-mobile-menu] [data-es-lsw]');
+  return {sw: t.scrollWidth, cw: t.clientWidth, bar: vis('[data-mobile-header-actions] ~ [data-es-lsw=mobile], [data-es-lsw=mobile]'),
+          drawer: !!inDrawer, drawerShown: !!inDrawer && getComputedStyle(inDrawer.closest('.es-lsw-drawer') || inDrawer).display !== 'none'}; }"""
+
+
+@case('B-3')
+def t_b3(b):
+    for w in (360, 390, 420, 480):
+        c, p = fresh(b, w, 700, url=HEADER, is_mobile=True, has_touch=True)
+        r = p.evaluate(BRAND_JS)
+        check(r['sw'] <= r['cw'] + 1, f'B-3 [{w}px] the brand name is not truncated with the switcher on', r)
+        check(r['bar'] or (r['drawer'] and r['drawerShown']), f'B-3 [{w}px] the switcher is still reachable (bar or mobile menu)', r)
+        shot(p, f'switcher-m{w}.png', clip={'x': 0, 'y': 0, 'width': w, 'height': 120})
+        c.close()
+    c, p = fresh(b, 768, 700, url=HEADER, is_mobile=True, has_touch=True)
+    r = p.evaluate(BRAND_JS)
+    check(r['bar'] and r['sw'] <= r['cw'] + 1, 'B-3 [768px] tablet keeps the pill in the bar next to the full brand name', r)
+    c.close()
+
+
+@case('B-8')
+def t_b8(b):
+    c, p = fresh(b, url=HEADER)
+    p.add_style_tag(content=HIDE_NAV)
+    snap = p.locator('[data-es-lsw=desktop]').aria_snapshot()
+    ar = [ln for ln in snap.splitlines() if 'العربية' in ln]
+    check(ar and 'صفحه اصلی' in ar[0] and 'موجود نیست' in ar[0] or (ar and 'صفحه اصلی' in ar[0] and 'خراب' in ar[0]), 'B-8 the fallback link\'s accessible name says why and that it goes to the home page', snap)
+    hid = p.evaluate("() => [...document.querySelectorAll('[data-es-lsw=desktop] .es-lsw__hint, [data-es-lsw=desktop] .es-lsw__tip')].every(h => h.getAttribute('aria-hidden') === 'true')")
+    check(hid, 'B-8 the visual hint is aria-hidden (no double reading)')
+    ring = p.evaluate("getComputedStyle(document.querySelector('[data-es-lsw=desktop] .es-lsw__dot')).boxShadow")
+    check('180, 83, 9' in ring, 'B-8 the orange dot has a dark ring for 3:1 against the pill', ring)
+    c.close()
+
+
+@case('B-17')
+def t_b17(b):
+    c, p = fresh(b, url=HEADER)
+    p.add_style_tag(content=HIDE_NAV)
+    xs = "() => [...document.querySelector('[data-desktop-header-actions]').children].filter(e => !e.matches('[data-es-lsw]')).map(e => Math.round(e.getBoundingClientRect().x))"
+    before = p.evaluate(xs)
+    p.hover('[data-es-lsw=desktop] a[hreflang=en]')
+    p.wait_for_timeout(450)
+    after = p.evaluate(xs)
+    check(before == after, 'B-17 hovering a flag does not move the other header actions', (before, after))
+    tip = p.evaluate("() => { const t = document.querySelector('[data-es-lsw=desktop] a[hreflang=en] .es-lsw__tip'); return t ? [getComputedStyle(t).visibility, t.textContent] : null; }")
+    check(tip and tip[0] == 'visible' and 'English' in tip[1], 'B-17 the hovered language name shows as a label instead', tip)
+    shot(p, 'switcher-hover-en-d.png', clip={'x': 0, 'y': 0, 'width': 1440, 'height': 140})
+    p.hover('[data-es-lsw=desktop] a[hreflang=ar]')
+    p.wait_for_timeout(450)
+    shot(p, 'switcher-hover-ar-d.png', clip={'x': 0, 'y': 0, 'width': 1440, 'height': 140})
+    p.mouse.move(700, 500)
+    p.focus('[data-es-lsw=desktop] a[hreflang=fa]')
+    p.keyboard.press('ArrowLeft')
+    p.wait_for_timeout(450)
+    after2 = p.evaluate(xs)
+    check(before == after2, 'B-17 keyboard focus on a flag does not move them either', (before, after2))
+    shot(p, 'switcher-focus-d.png', clip={'x': 0, 'y': 0, 'width': 1440, 'height': 140})
+    c.close()
+
+
 def main():
     with sync_playwright() as pw:
         b = pw.chromium.launch()
