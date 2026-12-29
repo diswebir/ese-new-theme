@@ -14,13 +14,15 @@ $productId    = get_the_ID();
 $product      = function_exists('wc_get_product') ? wc_get_product($productId) : null;
 $productTitle = get_the_title($productId);
 
-// Fetch approved product reviews (fallback to all approved comments for compatibility)
+// Fetch the newest approved product reviews (fallback to all approved comments for compatibility).
+$reviewsLimit = 20;
 $comments = get_comments([
     'post_id' => $productId,
     'status'  => 'approve',
     'type'    => 'review',
     'orderby' => 'comment_date_gmt',
     'order'   => 'DESC',
+    'number'  => $reviewsLimit,
 ]);
 
 if (empty($comments)) {
@@ -29,6 +31,7 @@ if (empty($comments)) {
         'status'  => 'approve',
         'orderby' => 'comment_date_gmt',
         'order'   => 'DESC',
+        'number'  => $reviewsLimit,
     ]);
 }
 
@@ -54,7 +57,9 @@ $averageRating = ($wcRatingCount > 0 && $wcAvgRating > 0)
     : ($ratedCountRaw > 0 ? ($ratedSum / $ratedCountRaw) : 0.0);
 $hasRatings    = $ratingCount > 0 && $averageRating > 0;
 
-$totalVisibleComments  = !empty($comments) ? count($comments) : $ratingCount;
+// The list is capped, so the total comes from WooCommerce's stored review count when it is larger.
+$wcReviewCount         = ($product && method_exists($product, 'get_review_count')) ? (int) $product->get_review_count() : 0;
+$totalVisibleComments  = !empty($comments) ? max(count($comments), $wcReviewCount) : $ratingCount;
 $ratingDisplay         = $hasRatings ? number_format($averageRating, 1) : '-';
 $ratingDisplayFa       = ($hasRatings && function_exists('es_fa_num')) ? es_fa_num($ratingDisplay) : ($hasRatings ? $ratingDisplay : '-');
 $reviewsCountDisplayFa = function_exists('es_fa_num') ? es_fa_num((string) max($ratingCount, $totalVisibleComments)) : (string) max($ratingCount, $totalVisibleComments);
