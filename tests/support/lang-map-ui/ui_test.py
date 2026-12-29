@@ -628,6 +628,14 @@ def t_b22(b):
     c.close()
 
 
+@case('B-23')
+def t_b23(b):
+    c, p = fresh(b)
+    r = p.evaluate("""() => [...document.querySelectorAll('#typeSeg button')].map(x => x.childNodes[0].textContent.trim())""")
+    check('محصولات' in r and 'برگه‌ها' in r and 'محصول' not in r and 'برگه' not in r, 'B-23 the type segment reads in plural as in the mockup', r)
+    c.close()
+
+
 def main():
     with sync_playwright() as pw:
         b = pw.chromium.launch()

@@ -72,5 +72,16 @@ lmn_check(!preg_match('/(?:id="|href="#)(?:i|f)-/', $apSrc), 'B-22 AdminPage.php
 lmn_check(str_contains($flSrc, "'<g id=\"es-lm-f-'") && str_contains($flSrc, "'es-lm-ukc'") && str_contains($flSrc, "'es-lm-ukd'"), 'B-22 Flags: sprite groups es-lm-f-xx and UK clip paths es-lm-ukc / es-lm-ukd');
 lmn_check(str_contains($jsSrc, '<use href="#es-lm-\' + id') && str_contains($jsSrc, '<use href="#es-lm-f-'), 'B-22 admin JS points its <use> at the es-lm-* ids');
 
+// ---- B-23: the type segment uses the mockup's plural labels ----
+$rrSrc = (string) file_get_contents($root . '/inc/LanguageMap/RowRepository.php');
+$plural = ['page' => 'برگه‌ها', 'product' => 'محصولات', 'cat' => 'دسته‌ها', 'project' => 'پروژه‌ها', 'post' => 'مقالات', 'job' => 'فرصت‌های شغلی'];
+$okPl = str_contains($rrSrc, 'function typeLabelsPlural(');
+foreach ($plural as $k => $v) {
+    $okPl = $okPl && (bool) preg_match("/'" . $k . "'\s*=>\s*(?:__|_x)\('" . preg_quote($v, '/') . "'/u", $rrSrc);
+}
+lmn_check($okPl, 'B-23 RowRepository::typeLabelsPlural() carries the mockup plurals (برگه‌ها، محصولات، دسته‌ها، پروژه‌ها، مقالات، فرصت‌های شغلی)');
+lmn_check(str_contains($apSrc, "'typesPlural'") && str_contains($apSrc, 'RowRepository::typeLabelsPlural()'), 'B-23 the admin config passes typesPlural to the JS');
+lmn_check((bool) preg_match('/function renderFilters\(\)[\s\S]{0,300}CFG\.typesPlural/', $jsSrc), 'B-23 renderFilters() labels the segment with the plurals');
+
 echo "\nResult: {$passed} passed, {$failed} failed\n";
 exit($failed > 0 ? 1 : 0);
