@@ -175,6 +175,15 @@ fe_check((bool) preg_match('/<label for="coupon_code" class="sr-only"><\?php esc
 fe_check(str_contains($cart, 'placeholder="<?php esc_attr_e(\'کد تخفیف یا هدیه...\', \'erfansanat\'); ?>"'), 'placeholder translatable');
 fe_check(str_contains($cart, "<?php esc_html_e('اعمال کد', 'erfansanat'); ?>"), 'apply button text translatable');
 
+// -----------------------------------------------------------------------------
+fe_goal('FE-10', 'Mobile drawer is announced as a modal dialog, and the hamburger toggle label says "open" or "close" to match its state; both strings translatable.');
+$hdr = fe_src('template-parts/header/site-header.php');
+fe_check((bool) preg_match('/<aside data-mobile-sidebar="true" role="dialog" aria-modal="true" aria-label="<\?php esc_attr_e\(\'منوی موبایل\', \'erfansanat\'\); \?>"/u', $hdr), 'drawer <aside> has role=dialog aria-modal=true and a translatable label');
+fe_check((bool) preg_match('/data-mobile-toggle="true"[^>]*aria-label="<\?php esc_attr_e\(\'باز کردن منوی موبایل\', \'erfansanat\'\); \?>"[^>]*data-label-open="<\?php esc_attr_e\(\'باز کردن منوی موبایل\', \'erfansanat\'\); \?>" data-label-close="<\?php esc_attr_e\(\'بستن منوی موبایل\', \'erfansanat\'\); \?>"/u', $hdr), 'toggle carries translatable open/close labels');
+$main = fe_src('assets/js/main.js');
+fe_check((bool) preg_match('/isOpen \? toggleBtn\.getAttribute\("data-label-close"\) : toggleBtn\.getAttribute\("data-label-open"\);\s*if \(toggleLabel\) toggleBtn\.setAttribute\("aria-label", toggleLabel\)/', $main), 'main.js swaps the toggle label on open/close');
+fe_check(str_contains(fe_src('assets/js/main.min.js'), 'data-label-close'), 'main.min.js rebuilt');
+
 //@@NEXT@@
 
 echo "\nResult: {$passed} passed, {$failed} failed\n";

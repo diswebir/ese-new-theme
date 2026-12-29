@@ -301,6 +301,8 @@
       var setMenuOpen = function (next) {
         isOpen = next;
         toggleBtn.setAttribute("aria-expanded", String(isOpen));
+        var toggleLabel = isOpen ? toggleBtn.getAttribute("data-label-close") : toggleBtn.getAttribute("data-label-open");
+        if (toggleLabel) toggleBtn.setAttribute("aria-label", toggleLabel);
         mobileMenu.setAttribute("aria-hidden", String(!isOpen));
         if (isOpen) {
           if (typeof ensureMobileNavHydrated === "function") {
