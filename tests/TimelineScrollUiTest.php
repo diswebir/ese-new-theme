@@ -26,11 +26,11 @@ $check = function (bool $cond, string $tag, string $desc) use (&$pass, &$fail): 
 
 $themeRoot    = dirname(__DIR__);
 $templateFile = $themeRoot . '/template-parts/home/section-timeline.php';
-$cssFile      = $themeRoot . '/assets/css/styles.css';
+$cssFile      = $themeRoot . '/assets/css/home-timeline.css'; // FE-19d: timeline styles split out of styles.css (front page only)
 $jsFile       = $themeRoot . '/assets/js/home-timeline.js'; // FE-19b: split out of main.js (front page only)
 
 $check(file_exists($templateFile), 'TL-01', 'section-timeline.php exists');
-$check(file_exists($cssFile), 'TL-02', 'assets/css/styles.css exists');
+$check(file_exists($cssFile), 'TL-02', 'assets/css/home-timeline.css exists');
 $check(file_exists($jsFile), 'TL-03', 'assets/js/home-timeline.js exists');
 
 $tpl = (string) file_get_contents($templateFile);

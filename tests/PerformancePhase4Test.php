@@ -93,7 +93,7 @@ p4_assert(
         && str_contains($timelineJs, 'h2HistRailFill.style.transform = "scaleX("')
         && str_contains($timelineJs, 'h2HistProgBar.style.transform = "scaleX("')
         && str_contains($timelineTpl, 'data-history-orbit-arc="true"')
-        && str_contains($customCss, 'transform-origin: right center'),
+        && str_contains((string) file_get_contents($root . '/assets/css/home-timeline.css'), 'transform-origin: right center'), // FE-19d
     'P4-05',
     'Timeline scroll handler is gated by IntersectionObserver and animates GPU-composited scaleX() / orbital SVG arc'
 );

@@ -441,6 +441,26 @@ fe_check_split_js('FE-19c', 'home-hero', ['data-home1-scene-btn', 'warmHeroVideo
 $main = fe_src('assets/js/main.js');
 fe_check(str_contains($main, 'function initCarvedCornerCards()') && str_contains($main, 'window.esSyncUnifiedTabs = bindTabs') && str_contains($main, '/* Home 2: Portfolio Category Filter Tabs'), 'FE-19c: carved cards, unified tabs and the portfolio block stay in main.js');
 
+// -----------------------------------------------------------------------------
+fe_goal('FE-19d', 'The home history timeline CSS (.es-tl-*, data-history-*; ~945 lines of custom-theme.css) ships in its own stylesheet loaded only on the front page, after erfansanat-styles; no rule is lost or duplicated.');
+require_once __DIR__ . '/css-fixtures.php';
+$stylesCss = fe_src('assets/css/styles.css');
+$tlCss = fe_src('assets/css/home-timeline.css');
+fe_check(!str_contains($stylesCss, '.es-tl-deck') && !str_contains($stylesCss, '@keyframes esTlOrbitHaloSpin') && !str_contains(fe_src('assets/css/src/custom-theme.css'), '.es-tl-deck'), 'FE-19d: styles.css / custom-theme.css no longer carry the timeline rules');
+fe_check(str_contains($tlCss, '.es-tl-deck') && str_contains($tlCss, '@keyframes esTlOrbitHaloSpin') && str_contains($tlCss, '.es-tl-section [data-history-reveal]'), 'FE-19d: assets/css/home-timeline.css holds them');
+fe_check(str_contains(fe_src('assets/css/home-timeline.min.css'), 'es-tl-deck'), 'FE-19d: home-timeline.min.css built');
+$baseCustom = (string) shell_exec('git -C ' . escapeshellarg($root) . ' show ed04e05:assets/css/src/custom-theme.css 2>/dev/null');
+if ($baseCustom !== '') {
+    $before = es_test_css_selectors($baseCustom);
+    $after = array_merge(es_test_css_selectors(fe_src('assets/css/src/custom-theme.css')), es_test_css_selectors($tlCss));
+    sort($before);
+    sort($after);
+    fe_check($before === $after, 'FE-19d: custom-theme.css + home-timeline.css have exactly the selectors custom-theme.css had (nothing lost or duplicated)', count($before) . ' vs ' . count($after));
+}
+$onFront = fe_enqueued(['is_front_page' => true], '')['styles'];
+fe_check(isset($onFront['erfansanat-home-timeline']) && in_array('erfansanat-styles', $onFront['erfansanat-home-timeline']['deps'], true), 'FE-19d: enqueued (after erfansanat-styles) on the front page');
+fe_check(!isset(fe_enqueued([], '')['styles']['erfansanat-home-timeline']) && !isset(fe_enqueued([], 'page-templates/page-licenses.php')['styles']['erfansanat-home-timeline']), 'FE-19d: not enqueued on other pages');
+
 //@@NEXT@@
 
 echo "\nResult: {$passed} passed, {$failed} failed\n";
