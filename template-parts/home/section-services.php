@@ -13,9 +13,9 @@
 
 defined('ABSPATH') || exit;
 
-$svc_kicker   = function_exists('es_opt') ? (string) es_opt('services_kicker', 'زنجیره ارزش کامل') : 'زنجیره ارزش کامل';
-$svc_title    = function_exists('es_opt') ? (string) es_opt('services_title', 'خدمات مهندسی، مشاوره، طراحی و اجرای پروژه‌ها') : 'خدمات مهندسی، مشاوره، طراحی و اجرای پروژه‌ها';
-$svc_desc     = function_exists('es_opt') ? (string) es_opt('services_desc', 'از طراحی اولیه و محاسبات لوکس نوری تا تامین اقلام، نصب در محل و گارانتی بلندمدت.') : 'از طراحی اولیه و محاسبات لوکس نوری تا تامین اقلام، نصب در محل و گارانتی بلندمدت.';
+$svc_kicker   = function_exists('es_opt') ? (string) es_opt('services_kicker', __('زنجیره ارزش کامل', 'erfansanat')) : __('زنجیره ارزش کامل', 'erfansanat');
+$svc_title    = function_exists('es_opt') ? (string) es_opt('services_title', __('خدمات مهندسی، مشاوره، طراحی و اجرای پروژه‌ها', 'erfansanat')) : __('خدمات مهندسی، مشاوره، طراحی و اجرای پروژه‌ها', 'erfansanat');
+$svc_desc     = function_exists('es_opt') ? (string) es_opt('services_desc', __('از طراحی اولیه و محاسبات لوکس نوری تا تامین اقلام، نصب در محل و گارانتی بلندمدت.', 'erfansanat')) : __('از طراحی اولیه و محاسبات لوکس نوری تا تامین اقلام، نصب در محل و گارانتی بلندمدت.', 'erfansanat');
 $svc_rawitems = function_exists('es_opt') ? es_opt('services_items', null) : null;
 
 $svc_autoplay = function_exists('es_opt') ? es_opt('services_autoplay', '1') : '1';
@@ -50,11 +50,11 @@ $svc_icon_svg = static function (string $key, string $classes) use ($svc_icons):
 };
 
 $defaultServices = [
-	['title' => 'نورپردازی میادین شهری', 'icon' => 'landmark', 'desc' => 'خلق نقطه کانونی بصری در قلب شهر با المان‌های حجمی و سازه‌های نوری شاخص', 'image' => 'images/light-sphere.jpg'],
-	['title' => 'نورپردازی خیابان و بلوار', 'icon' => 'milestone', 'desc' => 'آذین‌بندی و روشنایی یکنواخت مسیرهای شهری با لوسترهای ستون و ریسه‌های IP68', 'image' => 'images/hero.jpg'],
-	['title' => 'نورپردازی پل و تقاطع‌ها', 'icon' => 'waypoints', 'desc' => 'نمای نورانی پل‌های سواره و پیاده با پوینت‌لایت‌های پیکسلی و والواشرهای خطی', 'image' => 'images/string-lights.jpg'],
-	['title' => 'طراحی و ساخت المان‌های شهری', 'icon' => 'sparkles', 'desc' => 'ساخت تونل‌های نوری و درختان هوشمند با هویت بصری اختصاصی برای هر شهر', 'image' => 'images/light-element.jpg'],
-	['title' => 'نورپردازی نمای ابنیه و ساختمان', 'icon' => 'building', 'desc' => 'روشنایی معماری نمای ساختمان‌های اداری، تاریخی و مراکز عمومی شهر', 'image' => 'images/chandelier.jpg'],
+	['title' => __('نورپردازی میادین شهری', 'erfansanat'), 'icon' => 'landmark', 'desc' => __('خلق نقطه کانونی بصری در قلب شهر با المان‌های حجمی و سازه‌های نوری شاخص', 'erfansanat'), 'image' => 'images/light-sphere.jpg'],
+	['title' => __('نورپردازی خیابان و بلوار', 'erfansanat'), 'icon' => 'milestone', 'desc' => __('آذین‌بندی و روشنایی یکنواخت مسیرهای شهری با لوسترهای ستون و ریسه‌های IP68', 'erfansanat'), 'image' => 'images/hero.jpg'],
+	['title' => __('نورپردازی پل و تقاطع‌ها', 'erfansanat'), 'icon' => 'waypoints', 'desc' => __('نمای نورانی پل‌های سواره و پیاده با پوینت‌لایت‌های پیکسلی و والواشرهای خطی', 'erfansanat'), 'image' => 'images/string-lights.jpg'],
+	['title' => __('طراحی و ساخت المان‌های شهری', 'erfansanat'), 'icon' => 'sparkles', 'desc' => __('ساخت تونل‌های نوری و درختان هوشمند با هویت بصری اختصاصی برای هر شهر', 'erfansanat'), 'image' => 'images/light-element.jpg'],
+	['title' => __('نورپردازی نمای ابنیه و ساختمان', 'erfansanat'), 'icon' => 'building', 'desc' => __('روشنایی معماری نمای ساختمان‌های اداری، تاریخی و مراکز عمومی شهر', 'erfansanat'), 'image' => 'images/chandelier.jpg'],
 ];
 
 /* Normalize repeater rows into a predictable shape */

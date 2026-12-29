@@ -76,7 +76,7 @@ $reviewsCountDisplayFa = function_exists('es_fa_num') ? es_fa_num((string) max($
                 </div>
                 <div>
                     <h2 id="es-reviews-section-title" class="text-sm font-black text-slate-900">
-                        <?php echo esc_html(sprintf('دیدگاه‌ها و امتیاز خریداران %s', $productTitle)); ?>
+                        <?php echo esc_html(sprintf(__('دیدگاه‌ها و امتیاز خریداران %s', 'erfansanat'), $productTitle)); ?>
                     </h2>
                     <div class="mt-1 flex items-center gap-1" role="img" aria-label="<?php echo $hasRatings ? sprintf(esc_attr__('میانگین امتیاز %s از ۵', 'erfansanat'), esc_attr($ratingDisplayFa)) : esc_attr__('بدون امتیاز ثبت‌شده', 'erfansanat'); ?>">
                         <?php
@@ -91,7 +91,7 @@ $reviewsCountDisplayFa = function_exists('es_fa_num') ? es_fa_num((string) max($
                     </div>
                     <p class="mt-1 text-xs font-bold text-slate-600">
                         <?php if ($hasRatings) : ?>
-                            <?php echo esc_html(sprintf('میانگین %s از ۵ بر اساس دیدگاه‌های ثبت‌شده خریداران', $ratingDisplayFa)); ?>
+                            <?php echo esc_html(sprintf(__('میانگین %s از ۵ بر اساس دیدگاه‌های ثبت‌شده خریداران', 'erfansanat'), $ratingDisplayFa)); ?>
                         <?php else : ?>
                             <?php esc_html_e('نخستین امتیاز کیفی این محصول هنوز ثبت نشده است.', 'erfansanat'); ?>
 
@@ -100,7 +100,7 @@ $reviewsCountDisplayFa = function_exists('es_fa_num') ? es_fa_num((string) max($
                 </div>
             </div>
             <span class="rounded-xl border border-emerald-200 bg-white px-3 py-1.5 text-xs font-extrabold text-emerald-800 tabular-nums">
-                <?php echo esc_html($reviewsCountDisplayFa . ' دیدگاه ثبت‌شده'); ?>
+                <?php echo esc_html($reviewsCountDisplayFa . __(' دیدگاه ثبت‌شده', 'erfansanat')); ?>
             </span>
         </header>
 
@@ -123,7 +123,7 @@ $reviewsCountDisplayFa = function_exists('es_fa_num') ? es_fa_num((string) max($
                                     $isVerifiedOwner = function_exists('wc_review_is_from_verified_owner') && wc_review_is_from_verified_owner((int) $comment->comment_ID);
                                     $authorLabel = !empty($commentOrg)
                                         ? $commentOrg
-                                        : ($isVerifiedOwner ? 'خریدار تأییدشده' : 'دیدگاه کاربر');
+                                        : ($isVerifiedOwner ? __('خریدار تأییدشده', 'erfansanat') : __('دیدگاه کاربر', 'erfansanat'));
                                     echo esc_html($authorLabel);
                                     ?>
                                 </div>
@@ -220,18 +220,18 @@ $reviewsCountDisplayFa = function_exists('es_fa_num') ? es_fa_num((string) max($
                     <!-- Star Rating Picker -->
                     <div id="es-review-rating-picker" class="mb-4 rounded-2xl border border-emerald-200/70 bg-white p-3.5">
                         <div class="flex items-center justify-between text-xs">
-                            <span class="font-extrabold text-slate-700"><?php echo $ratingRequired ? 'امتیاز شما: *' : 'امتیاز شما:'; ?></span>
-                            <span id="es-review-rating-label" class="font-bold text-slate-500 tabular-nums"><?php echo $ratingRequired ? 'الزامی (انتخاب ستاره)' : 'اختیاری (انتخاب ستاره)'; ?></span>
+                            <span class="font-extrabold text-slate-700"><?php echo $ratingRequired ? __('امتیاز شما: *', 'erfansanat') : __('امتیاز شما:', 'erfansanat'); ?></span>
+                            <span id="es-review-rating-label" class="font-bold text-slate-500 tabular-nums"><?php echo $ratingRequired ? __('الزامی (انتخاب ستاره)', 'erfansanat') : __('اختیاری (انتخاب ستاره)', 'erfansanat'); ?></span>
                         </div>
                         <input type="hidden" id="es-review-rating-input" name="rating" value="" />
                         <div class="mt-2.5 flex items-center justify-center gap-2" role="radiogroup" aria-label="<?php esc_attr_e('انتخاب تعداد ستاره از ۱ تا ۵', 'erfansanat'); ?>"<?php echo $ratingRequired ? ' aria-required="true"' : ''; ?>>
                             <?php
                             $ratingLabels = [
-                                1 => '۱ از ۵ ستاره (ضعیف)',
-                                2 => '۲ از ۵ ستاره (متوسط)',
-                                3 => '۳ از ۵ ستاره (خوب)',
-                                4 => '۴ از ۵ ستاره (خیلی خوب)',
-                                5 => '۵ از ۵ ستاره (عالی و درجه یک)',
+                                1 => __('۱ از ۵ ستاره (ضعیف)', 'erfansanat'),
+                                2 => __('۲ از ۵ ستاره (متوسط)', 'erfansanat'),
+                                3 => __('۳ از ۵ ستاره (خوب)', 'erfansanat'),
+                                4 => __('۴ از ۵ ستاره (خیلی خوب)', 'erfansanat'),
+                                5 => __('۵ از ۵ ستاره (عالی و درجه یک)', 'erfansanat'),
                             ];
                             for ($r = 1; $r <= 5; $r++) :
                                 $rFa = function_exists('es_fa_num') ? es_fa_num($r) : (string) $r;

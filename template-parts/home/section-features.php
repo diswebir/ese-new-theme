@@ -17,29 +17,29 @@ defined('ABSPATH') || exit;
 $defaultSpecs = [
     [
         'title' => 'ISO 9001:2015',
-        'desc'  => 'سیستم بین‌المللی مدیریت کیفیت و تضمین استاندارد',
-        'badge' => 'تایید شده',
+        'desc'  => __('سیستم بین‌المللی مدیریت کیفیت و تضمین استاندارد', 'erfansanat'),
+        'badge' => __('تایید شده', 'erfansanat'),
         'icon'  => 'shield-check',
     ],
     [
-        'title' => 'درجه حفاظت IP68',
-        'desc'  => 'تزریق مستقیم رزین پلیمری و آب‌بندی مادام‌العمر',
-        'badge' => 'ضدآب کامل',
+        'title' => __('درجه حفاظت IP68', 'erfansanat'),
+        'desc'  => __('تزریق مستقیم رزین پلیمری و آب‌بندی مادام‌العمر', 'erfansanat'),
+        'badge' => __('ضدآب کامل', 'erfansanat'),
         'icon'  => 'droplets',
     ],
     [
-        'title' => 'ایران‌کد GS1',
-        'desc'  => 'ثبت رسمی در سامانه تدارکات الکترونیکی دولت (ستاد)',
-        'badge' => 'سامانه ستاد',
+        'title' => __('ایران‌کد GS1', 'erfansanat'),
+        'desc'  => __('ثبت رسمی در سامانه تدارکات الکترونیکی دولت (ستاد)', 'erfansanat'),
+        'badge' => __('سامانه ستاد', 'erfansanat'),
         'icon'  => 'file-badge',
     ],
 ];
 
 $defaultGalleryCards = [
     [
-        'kicker' => 'سازه و المان شهری',
-        'title'  => 'تونل‌های نوری پیکسلی و کمانی',
-        'alt'    => 'پروژه‌های تونل نوری عرفان صنعت',
+        'kicker' => __('سازه و المان شهری', 'erfansanat'),
+        'title'  => __('تونل‌های نوری پیکسلی و کمانی', 'erfansanat'),
+        'alt'    => __('پروژه‌های تونل نوری عرفان صنعت', 'erfansanat'),
         'url'    => '',
         'image'  => 'images/light-tunnel.webp',
     ],
@@ -61,11 +61,11 @@ $galleryCards = array_slice(array_values(array_filter($rawGalleryCards, static f
         || trim((string) ($row['image'] ?? '')) !== '';
 })), 0, 1);
 
-$featKicker      = (string) es_opt('features_kicker', 'چرا عرفان صنعت اصفهان؟');
+$featKicker      = (string) es_opt('features_kicker', __('چرا عرفان صنعت اصفهان؟', 'erfansanat'));
 $featBrandCode   = trim((string) es_opt('features_brand_code', 'ESE'));
 $featBrandNote   = trim((string) es_opt('features_brand_note', 'تاسیس کارخانه از سال ۱۳۷۸ خورشیدی'));
-$featTitle       = (string) es_opt('features_title', 'استانداردهای مهندسی و ارزش‌آفرینی در خط تولید');
-$featDesc        = (string) es_opt('features_desc', 'کیفیت قطعات صنعتی، ایزولاسیون کامل ضدآب و خدمات متعهدانه وجه تمایز عرفان صنعت است.');
+$featTitle       = (string) es_opt('features_title', __('استانداردهای مهندسی و ارزش‌آفرینی در خط تولید', 'erfansanat'));
+$featDesc        = (string) es_opt('features_desc', __('کیفیت قطعات صنعتی، ایزولاسیون کامل ضدآب و خدمات متعهدانه وجه تمایز عرفان صنعت است.', 'erfansanat'));
 $featBgImage     = (string) es_opt('features_bg_image', 'images/hero.webp');
 $featCtaText     = trim((string) es_opt('features_cta_text', 'ارتباط مستقیم با کارخانه'));
 $featCtaMobText  = trim((string) es_opt('features_cta_mobile_text', 'ارتباط مستقیم با کارخانه مرکزی'));
@@ -93,14 +93,14 @@ $textColClass = $galleryCount > 0 ? 'lg:col-span-6' : 'lg:col-span-12';
                 <?php
                 if (function_exists('es_render_theme_image')) {
                     echo es_render_theme_image($featBgImage, 'images/hero.webp', 'medium_large', [
-                        'alt'      => 'کارخانه دانش‌بنیان عرفان صنعت اصفهان',
+                        'alt'      => __('کارخانه دانش‌بنیان عرفان صنعت اصفهان', 'erfansanat'),
                         'loading'  => 'lazy',
                         'decoding' => 'async',
                         'class'    => 'pointer-events-none absolute inset-0 h-full w-full object-cover opacity-14 mix-blend-luminosity',
                     ]);
                 } else {
                     echo es_render_image(0, es_asset('images/hero.webp'), 'medium_large', [
-                        'alt'      => 'کارخانه دانش‌بنیان عرفان صنعت اصفهان',
+                        'alt'      => __('کارخانه دانش‌بنیان عرفان صنعت اصفهان', 'erfansanat'),
                         'loading'  => 'lazy',
                         'decoding' => 'async',
                         'class'    => 'pointer-events-none absolute inset-0 h-full w-full object-cover opacity-14 mix-blend-luminosity',
@@ -177,7 +177,7 @@ $textColClass = $galleryCount > 0 ? 'lg:col-span-6' : 'lg:col-span-12';
                     $gCard   = $galleryCards[0];
                     $gKicker = trim((string) ($gCard['kicker'] ?? ''));
                     $gTitle  = trim((string) ($gCard['title'] ?? ''));
-                    $gAlt    = trim((string) ($gCard['alt'] ?? '')) ?: ($gTitle ?: ($gKicker ?: 'گالری عرفان صنعت'));
+                    $gAlt    = trim((string) ($gCard['alt'] ?? '')) ?: ($gTitle ?: ($gKicker ?: __('گالری عرفان صنعت', 'erfansanat')));
                     $gUrl    = trim((string) ($gCard['url'] ?? ''));
                     $gHref   = ($gUrl !== '' && function_exists('es_resolve_url')) ? es_resolve_url($gUrl, '') : '';
                     $gTag    = $gHref !== '' ? 'a' : 'div';

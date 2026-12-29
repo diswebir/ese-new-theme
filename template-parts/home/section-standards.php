@@ -13,34 +13,34 @@
 
 defined('ABSPATH') || exit;
 
-$stdKicker  = function_exists('es_opt') ? trim((string) es_opt('standards_kicker', 'کنترل کیفیت تضمین‌شده')) : 'کنترل کیفیت تضمین‌شده';
-$stdTitle   = function_exists('es_opt') ? trim((string) es_opt('standards_title', 'گواهینامه‌های ملی و استانداردهای بین‌المللی IP68')) : 'گواهینامه‌های ملی و استانداردهای بین‌المللی IP68';
-$stdDesc    = function_exists('es_opt') ? trim((string) es_opt('standards_desc', 'تمام تجهیزات تولیدی در آزمایشگاه مجهز کارخانه تحت تست نفوذ آب، گرد و غبار و شوک حرارتی قرار می‌گیرند.')) : 'تمام تجهیزات تولیدی در آزمایشگاه مجهز کارخانه تحت تست نفوذ آب، گرد و غبار و شوک حرارتی قرار می‌گیرند.';
+$stdKicker  = function_exists('es_opt') ? trim((string) es_opt('standards_kicker', 'کنترل کیفیت تضمین‌شده')) : __('کنترل کیفیت تضمین‌شده', 'erfansanat');
+$stdTitle   = function_exists('es_opt') ? trim((string) es_opt('standards_title', 'گواهینامه‌های ملی و استانداردهای بین‌المللی IP68')) : __('گواهینامه‌های ملی و استانداردهای بین‌المللی IP68', 'erfansanat');
+$stdDesc    = function_exists('es_opt') ? trim((string) es_opt('standards_desc', 'تمام تجهیزات تولیدی در آزمایشگاه مجهز کارخانه تحت تست نفوذ آب، گرد و غبار و شوک حرارتی قرار می‌گیرند.')) : __('تمام تجهیزات تولیدی در آزمایشگاه مجهز کارخانه تحت تست نفوذ آب، گرد و غبار و شوک حرارتی قرار می‌گیرند.', 'erfansanat');
 
 $defaultStandardCards = [
     [
         'code'  => 'ISO 9001:2015',
         'icon'  => 'badge-check',
-        'title' => 'مدیریت کیفیت بین‌المللی',
-        'desc'  => 'کنترل کیفیت دقیق در تمامی مراحل قالب‌سازی، تزریق پلیمر و مونتاژ بردهای الکترونیکی',
+        'title' => __('مدیریت کیفیت بین‌المللی', 'erfansanat'),
+        'desc'  => __('کنترل کیفیت دقیق در تمامی مراحل قالب‌سازی، تزریق پلیمر و مونتاژ بردهای الکترونیکی', 'erfansanat'),
     ],
     [
         'code'  => 'IP67 / IP68',
         'icon'  => 'cloud-rain',
-        'title' => 'عایق‌بندی تزریق مستقیم',
-        'desc'  => 'مقاومت کامل در برابر نفوذ آب، رطوبت شدید، گرد و غبار و تابش مستقیم UV خورشید',
+        'title' => __('عایق‌بندی تزریق مستقیم', 'erfansanat'),
+        'desc'  => __('مقاومت کامل در برابر نفوذ آب، رطوبت شدید، گرد و غبار و تابش مستقیم UV خورشید', 'erfansanat'),
     ],
     [
         'code'  => 'NRF + WiFi',
         'icon'  => 'radio-tower',
-        'title' => 'کنترل و همگام‌سازی هوشمند',
-        'desc'  => 'مدیریت بی‌سیم افکت‌های نوری و طیف ۱۶ میلیون رنگ بدون نیاز به سیم‌کشی دیتا بین المان‌ها',
+        'title' => __('کنترل و همگام‌سازی هوشمند', 'erfansanat'),
+        'desc'  => __('مدیریت بی‌سیم افکت‌های نوری و طیف ۱۶ میلیون رنگ بدون نیاز به سیم‌کشی دیتا بین المان‌ها', 'erfansanat'),
     ],
     [
-        'code'  => '۲۴ ماه گارانتی',
+        'code'  => __('۲۴ ماه گارانتی', 'erfansanat'),
         'icon'  => 'shield-check',
-        'title' => 'گارانتی تعویض + ۵ سال خدمات',
-        'desc'  => 'ضمانت رسمی تعویض کارخانه و تامین پایدار قطعات یدکی برای شهرداری‌ها و پیمانکاران',
+        'title' => __('گارانتی تعویض + ۵ سال خدمات', 'erfansanat'),
+        'desc'  => __('ضمانت رسمی تعویض کارخانه و تامین پایدار قطعات یدکی برای شهرداری‌ها و پیمانکاران', 'erfansanat'),
     ],
 ];
 
@@ -54,16 +54,16 @@ $stdCards = array_values(array_filter($rawStdCards, static function (array $row)
 }));
 
 $processEnable    = function_exists('es_is_on') ? es_is_on('standards_process_enable', true) : true;
-$processTitle     = function_exists('es_opt') ? trim((string) es_opt('standards_process_title', 'فرآیند اجرای پروژه در عرفان صنعت؛')) : 'فرآیند اجرای پروژه در عرفان صنعت؛';
-$processHighlight = function_exists('es_opt') ? trim((string) es_opt('standards_process_highlight', 'از ایده تا درخشش در شهر')) : 'از ایده تا درخشش در شهر';
-$processSubtitle  = function_exists('es_opt') ? trim((string) es_opt('standards_process_subtitle', '۵ گام استاندارد مهندسی و اجرایی')) : '۵ گام استاندارد مهندسی و اجرایی';
+$processTitle     = function_exists('es_opt') ? trim((string) es_opt('standards_process_title', 'فرآیند اجرای پروژه در عرفان صنعت؛')) : __('فرآیند اجرای پروژه در عرفان صنعت؛', 'erfansanat');
+$processHighlight = function_exists('es_opt') ? trim((string) es_opt('standards_process_highlight', 'از ایده تا درخشش در شهر')) : __('از ایده تا درخشش در شهر', 'erfansanat');
+$processSubtitle  = function_exists('es_opt') ? trim((string) es_opt('standards_process_subtitle', '۵ گام استاندارد مهندسی و اجرایی')) : __('۵ گام استاندارد مهندسی و اجرایی', 'erfansanat');
 
 $defaultProcessSteps = [
-    ['step' => 'گام ۱', 'icon' => 'search', 'title' => 'مشاوره و نیازسنجی', 'desc' => 'بررسی ابعاد و اقلیم پروژه'],
-    ['step' => 'گام ۲', 'icon' => 'pencil-ruler', 'title' => 'طراحی سه‌بعدی اختصاصی', 'desc' => 'شبیه‌سازی قبل از ساخت'],
-    ['step' => 'گام ۳', 'icon' => 'wrench', 'title' => 'تولید صنعتی در کارخانه', 'desc' => 'متریال پلی‌کربنات و IP68'],
-    ['step' => 'گام ۴', 'icon' => 'hard-hat', 'title' => 'نصب و اجرای ایمن', 'desc' => 'توسط تیم فنی مجرب'],
-    ['step' => 'گام ۵', 'icon' => 'lightbulb', 'title' => 'پشتیبانی و گارانتی', 'desc' => '۲۴ ماه ضمانت تعویض'],
+    ['step' => __('گام ۱', 'erfansanat'), 'icon' => 'search', 'title' => __('مشاوره و نیازسنجی', 'erfansanat'), 'desc' => __('بررسی ابعاد و اقلیم پروژه', 'erfansanat')],
+    ['step' => __('گام ۲', 'erfansanat'), 'icon' => 'pencil-ruler', 'title' => __('طراحی سه‌بعدی اختصاصی', 'erfansanat'), 'desc' => __('شبیه‌سازی قبل از ساخت', 'erfansanat')],
+    ['step' => __('گام ۳', 'erfansanat'), 'icon' => 'wrench', 'title' => __('تولید صنعتی در کارخانه', 'erfansanat'), 'desc' => __('متریال پلی‌کربنات و IP68', 'erfansanat')],
+    ['step' => __('گام ۴', 'erfansanat'), 'icon' => 'hard-hat', 'title' => __('نصب و اجرای ایمن', 'erfansanat'), 'desc' => __('توسط تیم فنی مجرب', 'erfansanat')],
+    ['step' => __('گام ۵', 'erfansanat'), 'icon' => 'lightbulb', 'title' => __('پشتیبانی و گارانتی', 'erfansanat'), 'desc' => __('۲۴ ماه ضمانت تعویض', 'erfansanat')],
 ];
 
 $rawSteps = function_exists('es_resolve_repeater_rows')
@@ -192,7 +192,7 @@ $toFaNum = static fn (int $n): string => function_exists('es_fa_num') ? es_fa_nu
                 <?php if ($stepCount > 0) : ?>
                 <div class="mt-6 grid grid-cols-1 gap-4 <?php echo esc_attr($stepGridCols); ?>">
                     <?php foreach ($processSteps as $sIdx => $pStep) :
-                        $sLabel = trim((string) ($pStep['step'] ?? '')) ?: ('گام ' . $toFaNum($sIdx + 1));
+                        $sLabel = trim((string) ($pStep['step'] ?? '')) ?: (__('گام ', 'erfansanat') . $toFaNum($sIdx + 1));
                         $sIcon  = trim((string) ($pStep['icon'] ?? 'search'));
                         $sTitle = trim((string) ($pStep['title'] ?? ''));
                         $sDesc  = trim((string) ($pStep['desc'] ?? ''));

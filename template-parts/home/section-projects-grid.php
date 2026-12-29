@@ -19,9 +19,9 @@ $homeProjCardStyle = function_exists('es_resolve_card_style')
     : 'card-1';
 
 $showAllTab  = function_exists('es_is_on') ? es_is_on('urban_show_all_tab', true) : true;
-$allTabLabel = function_exists('es_opt') ? trim((string) es_opt('urban_all_tab_label', 'همه سازه‌های نوری')) : 'همه سازه‌های نوری';
+$allTabLabel = function_exists('es_opt') ? trim((string) es_opt('urban_all_tab_label', 'همه سازه‌های نوری')) : __('همه سازه‌های نوری', 'erfansanat');
 if ($allTabLabel === '') {
-    $allTabLabel = 'همه سازه‌های نوری';
+    $allTabLabel = __('همه سازه‌های نوری', 'erfansanat');
 }
 $allLimitRaw = function_exists('es_opt') ? (int) es_opt('urban_projects_limit', 0) : 0;
 $allLimit    = max(0, $allLimitRaw); // Auto-counted from categories + slugs + manual IDs (kept referenced for schema parity).
@@ -30,18 +30,18 @@ $orderbyOpt = function_exists('es_opt') ? (string) es_opt('urban_orderby', 'date
 
 $defaultTabs = [
     [
-        'label'       => 'تونل و درخت نوری',
+        'label'       => __('تونل و درخت نوری', 'erfansanat'),
         'term_id'     => '0',
-        'term_slugs'  => 'light-tunnel,تونل-نوری,تونل-کمانی,تونل-نوری-قلبی,تونل-نیم-ارک,light-tree,درخت-نوری',
+        'term_slugs'  => __('light-tunnel,تونل-نوری,تونل-کمانی,تونل-نوری-قلبی,تونل-نیم-ارک,light-tree,درخت-نوری', 'erfansanat'),
         'project_ids' => '',
         'orderby'     => 'inherit',
         'limit'       => 0,
         'empty_hide'  => '0',
     ],
     [
-        'label'       => 'میادین و بلوار',
+        'label'       => __('میادین و بلوار', 'erfansanat'),
         'term_id'     => '0',
-        'term_slugs'  => 'square-lighting,field-lighting,urban-lighting,luminous-elements,street-lighting,bridge-lighting,illuminated-ceiling,pole-lighting,sun-facing,نورپردازی-المان-شهری,نورپردازی-پارک,نورپردازی-معابر',
+        'term_slugs'  => __('square-lighting,field-lighting,urban-lighting,luminous-elements,street-lighting,bridge-lighting,illuminated-ceiling,pole-lighting,sun-facing,نورپردازی-المان-شهری,نورپردازی-پارک,نورپردازی-معابر', 'erfansanat'),
         'project_ids' => '',
         'orderby'     => 'inherit',
         'limit'       => 0,
@@ -152,19 +152,19 @@ if ($hasLiveProjects) {
 } else {
     $fallbackPool = [
         [
-            'id' => 0, 'slugs' => ['urban', 'square-lighting', 'luminous-elements'], 'title' => 'اجرای پروژه نیم هرم نوری اهواز', 'type' => 'المان‌های نورانی', 'city' => 'اهواز', 'finish_time' => '۱۴۰۳', 'image' => es_asset('images/light-element.webp'), 'permalink' => home_url('/projects/ahvaz-semi-pyramid-light/'),
+            'id' => 0, 'slugs' => ['urban', 'square-lighting', 'luminous-elements'], 'title' => __('اجرای پروژه نیم هرم نوری اهواز', 'erfansanat'), 'type' => __('المان‌های نورانی', 'erfansanat'), 'city' => __('اهواز', 'erfansanat'), 'finish_time' => '۱۴۰۳', 'image' => es_asset('images/light-element.webp'), 'permalink' => home_url('/projects/ahvaz-semi-pyramid-light/'),
         ],
         [
-            'id' => 0, 'slugs' => ['urban', 'field-lighting', 'square-lighting'], 'title' => 'نورپردازی میدان شهدای جهان اسلام اصفهان', 'type' => 'نورپردازی میدان', 'city' => 'اصفهان', 'finish_time' => '۱۴۰۱', 'image' => es_asset('images/light-sphere.webp'), 'permalink' => home_url('/projects/esfahan-shohada-square/'),
+            'id' => 0, 'slugs' => ['urban', 'field-lighting', 'square-lighting'], 'title' => __('نورپردازی میدان شهدای جهان اسلام اصفهان', 'erfansanat'), 'type' => __('نورپردازی میدان', 'erfansanat'), 'city' => __('اصفهان', 'erfansanat'), 'finish_time' => '۱۴۰۱', 'image' => es_asset('images/light-sphere.webp'), 'permalink' => home_url('/projects/esfahan-shohada-square/'),
         ],
         [
-            'id' => 0, 'slugs' => ['tunnel', 'light-tunnel', 'تونل-نوری'], 'title' => 'تونل نوری نیم‌آرک استان البرز', 'type' => 'تونل نوری', 'city' => 'استان البرز', 'finish_time' => '۱۴۰۲', 'image' => es_asset('images/light-tunnel.webp'), 'permalink' => home_url('/projects/half-arch-tunnel-alborz/'),
+            'id' => 0, 'slugs' => ['tunnel', 'light-tunnel', 'تونل-نوری'], 'title' => __('تونل نوری نیم‌آرک استان البرز', 'erfansanat'), 'type' => __('تونل نوری', 'erfansanat'), 'city' => __('استان البرز', 'erfansanat'), 'finish_time' => '۱۴۰۲', 'image' => es_asset('images/light-tunnel.webp'), 'permalink' => home_url('/projects/half-arch-tunnel-alborz/'),
         ],
         [
-            'id' => 0, 'slugs' => ['tunnel', 'light-tunnel', 'تونل-نوری'], 'title' => 'تونل نوری ۹۰ درجه استان البرز', 'type' => 'تونل نوری', 'city' => 'استان البرز', 'finish_time' => '۱۴۰۲', 'image' => es_asset('images/light-tunnel.webp'), 'permalink' => home_url('/projects/tunnel-90-alborz/'),
+            'id' => 0, 'slugs' => ['tunnel', 'light-tunnel', 'تونل-نوری'], 'title' => __('تونل نوری ۹۰ درجه استان البرز', 'erfansanat'), 'type' => __('تونل نوری', 'erfansanat'), 'city' => __('استان البرز', 'erfansanat'), 'finish_time' => '۱۴۰۲', 'image' => es_asset('images/light-tunnel.webp'), 'permalink' => home_url('/projects/tunnel-90-alborz/'),
         ],
         [
-            'id' => 0, 'slugs' => ['tunnel', 'light-tree', 'درخت-نوری'], 'title' => 'المان درخت نوری آرتام دو طبقه', 'type' => 'درخت نوری', 'city' => 'اصفهان', 'finish_time' => '۱۴۰۴', 'image' => es_asset('images/light-tree.webp'), 'permalink' => home_url('/projects/artam-tree-midan/'),
+            'id' => 0, 'slugs' => ['tunnel', 'light-tree', 'درخت-نوری'], 'title' => __('المان درخت نوری آرتام دو طبقه', 'erfansanat'), 'type' => __('درخت نوری', 'erfansanat'), 'city' => __('اصفهان', 'erfansanat'), 'finish_time' => '۱۴۰۴', 'image' => es_asset('images/light-tree.webp'), 'permalink' => home_url('/projects/artam-tree-midan/'),
         ],
     ];
 
@@ -270,12 +270,12 @@ if ($initSliderActive) {
         <div class="min-w-0 flex-1">
             <div class="inline-flex items-center gap-2 text-xs font-extrabold text-emerald-700">
                 <span aria-hidden="true" class="h-3 w-1 rounded-full bg-emerald-600"></span>
-                <span><?php echo esc_html(function_exists('es_opt') ? es_opt('urban_kicker') : 'المان‌های نمادین میادین'); ?></span>
+                <span><?php echo esc_html(function_exists('es_opt') ? es_opt('urban_kicker') : __('المان‌های نمادین میادین', 'erfansanat')); ?></span>
             </div>
             <h2 class="mt-1 text-lg font-black text-slate-900 sm:text-xl">
-                <?php echo wp_kses_post(function_exists('es_opt') ? es_opt('urban_title') : 'طراحی و ساخت المان‌های نوری حجمی، خورشیدنما و درختان نوری هوشمند'); ?>
+                <?php echo wp_kses_post(function_exists('es_opt') ? es_opt('urban_title') : __('طراحی و ساخت المان‌های نوری حجمی، خورشیدنما و درختان نوری هوشمند', 'erfansanat')); ?>
             </h2>
-            <?php $urbanDesc = function_exists('es_opt') ? es_opt('urban_desc') : 'المان‌های نوری عرفان صنعت با مقاومت در برابر شرایط سخت اقلیمی، باد شدید و بارندگی با رنگ پودری الکترواستاتیک کوره ساخته می‌شوند.'; if (!empty($urbanDesc)) : ?>
+            <?php $urbanDesc = function_exists('es_opt') ? es_opt('urban_desc') : __('المان‌های نوری عرفان صنعت با مقاومت در برابر شرایط سخت اقلیمی، باد شدید و بارندگی با رنگ پودری الکترواستاتیک کوره ساخته می‌شوند.', 'erfansanat'); if (!empty($urbanDesc)) : ?>
             <p class="mt-1 text-xs font-medium text-slate-600"><?php echo esc_html($urbanDesc); ?></p>
             <?php endif; ?>
         </div>

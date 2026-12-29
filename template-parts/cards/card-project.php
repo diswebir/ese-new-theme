@@ -54,9 +54,9 @@ $toFa = static function ($str): string {
 };
 
 $jalaliMonths = [
-    1 => 'فروردین', 2 => 'اردیبهشت', 3 => 'خرداد', 4 => 'تیر',
-    5 => 'مرداد', 6 => 'شهریور', 7 => 'مهر', 8 => 'آبان',
-    9 => 'آذر', 10 => 'دی', 11 => 'بهمن', 12 => 'اسفند'
+    1 => __('فروردین', 'erfansanat'), 2 => __('اردیبهشت', 'erfansanat'), 3 => __('خرداد', 'erfansanat'), 4 => __('تیر', 'erfansanat'),
+    5 => __('مرداد', 'erfansanat'), 6 => __('شهریور', 'erfansanat'), 7 => __('مهر', 'erfansanat'), 8 => __('آبان', 'erfansanat'),
+    9 => __('آذر', 'erfansanat'), 10 => __('دی', 'erfansanat'), 11 => __('بهمن', 'erfansanat'), 12 => __('اسفند', 'erfansanat')
 ];
 
 $dateLabel   = '';

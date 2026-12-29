@@ -60,6 +60,9 @@ if (!function_exists('esc_html_e')) {
 if (!function_exists('esc_attr_e')) {
     function esc_attr_e($text, $domain = 'default') { echo esc_attr($text); }
 }
+if (!function_exists('__')) {
+    function __($text, $domain = 'default') { return $text; }
+}
 ob_start();
 include $templateFile;
 $rendered = (string) ob_get_clean();

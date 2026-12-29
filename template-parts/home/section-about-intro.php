@@ -15,17 +15,17 @@
 defined('ABSPATH') || exit;
 
 $defaultHighlights = [
-    ['text' => 'طراحی، تولید و اجرای صفر تا صد پروژه‌های روشنایی شهری و میادین'],
-    ['text' => 'دارای گواهینامه بین‌المللی ISO 9001:2015 و ثبت رسمی در سامانه ستاد'],
-    ['text' => '۲۴ ماه گارانتی تعویض بی‌قیدوشرط کارخانه + ۵ سال خدمات پس از فروش'],
+    ['text' => __('طراحی، تولید و اجرای صفر تا صد پروژه‌های روشنایی شهری و میادین', 'erfansanat')],
+    ['text' => __('دارای گواهینامه بین‌المللی ISO 9001:2015 و ثبت رسمی در سامانه ستاد', 'erfansanat')],
+    ['text' => __('۲۴ ماه گارانتی تعویض بی‌قیدوشرط کارخانه + ۵ سال خدمات پس از فروش', 'erfansanat')],
 ];
 
 // Official E-E-A-T default stats: ۸۵۰+, ۱۴۰+, ۲۸۹+, ۹۰+
 $defaultStats = [
-    ['value' => '۸۵۰', 'suffix' => '+', 'label' => 'پروژه تکمیل‌شده', 'sublabel' => 'در کلان‌شهرهای ایران و عراق'],
-    ['value' => '۱۴۰', 'suffix' => '+', 'label' => 'نیروی متخصص', 'sublabel' => 'واحد طراحی، قالب‌سازی و مونتاژ'],
-    ['value' => '۲۸۹', 'suffix' => '+', 'label' => 'کارفرمای سازمانی', 'sublabel' => 'شهرداری‌ها و سازمان‌های عمرانی'],
-    ['value' => '۹۰', 'suffix' => '+', 'label' => 'محصول تخصصی', 'sublabel' => 'دارای کد ملی کالا GS1'],
+    ['value' => '۸۵۰', 'suffix' => '+', 'label' => __('پروژه تکمیل‌شده', 'erfansanat'), 'sublabel' => __('در کلان‌شهرهای ایران و عراق', 'erfansanat')],
+    ['value' => '۱۴۰', 'suffix' => '+', 'label' => __('نیروی متخصص', 'erfansanat'), 'sublabel' => __('واحد طراحی، قالب‌سازی و مونتاژ', 'erfansanat')],
+    ['value' => '۲۸۹', 'suffix' => '+', 'label' => __('کارفرمای سازمانی', 'erfansanat'), 'sublabel' => __('شهرداری‌ها و سازمان‌های عمرانی', 'erfansanat')],
+    ['value' => '۹۰', 'suffix' => '+', 'label' => __('محصول تخصصی', 'erfansanat'), 'sublabel' => __('دارای کد ملی کالا GS1', 'erfansanat')],
 ];
 
 $rawHighlights = function_exists('es_resolve_repeater_rows')
@@ -42,10 +42,10 @@ $statsRows = array_values(array_filter($rawStats, static function (array $row): 
     return trim((string) ($row['value'] ?? '')) !== '' || trim((string) ($row['label'] ?? '')) !== '';
 }));
 
-$storyKicker   = (string) es_opt('story_kicker', 'بیش از دو دهه تجربه تخصصی');
-$storyTitle    = (string) es_opt('story_title', 'عرفان صنعت؛ پیشگام در مهندسی روشنایی و زیبایی شب‌های ایران');
-$storyP1       = (string) es_opt('story_desc_p1', 'شرکت دانش‌بنیان عرفان صنعت اصفهان از سال ۱۳۸۲ فعالیت خود را در زمینه الکترونیک، سیستم‌های کنترل دیجیتال و ادوات نورپردازی مدرن آغاز نمود.');
-$storyP2       = (string) es_opt('story_desc_p2', 'امروز با تکیه بر تخصص مهندسان جوان و خطوط تولید تمام‌اتوماتیک، بیش از ۵۰ قلم محصول روشنایی مدرن را به شهرداری‌ها و سازمان‌های کشور عرضه می‌نماید.');
+$storyKicker   = (string) es_opt('story_kicker', __('بیش از دو دهه تجربه تخصصی', 'erfansanat'));
+$storyTitle    = (string) es_opt('story_title', __('عرفان صنعت؛ پیشگام در مهندسی روشنایی و زیبایی شب‌های ایران', 'erfansanat'));
+$storyP1       = (string) es_opt('story_desc_p1', __('شرکت دانش‌بنیان عرفان صنعت اصفهان از سال ۱۳۸۲ فعالیت خود را در زمینه الکترونیک، سیستم‌های کنترل دیجیتال و ادوات نورپردازی مدرن آغاز نمود.', 'erfansanat'));
+$storyP2       = (string) es_opt('story_desc_p2', __('امروز با تکیه بر تخصص مهندسان جوان و خطوط تولید تمام‌اتوماتیک، بیش از ۵۰ قلم محصول روشنایی مدرن را به شهرداری‌ها و سازمان‌های کشور عرضه می‌نماید.', 'erfansanat'));
 $btnText       = trim((string) es_opt('story_btn_text', 'آشنایی با خط تولید کارخانه'));
 $btnRawUrl     = trim((string) es_opt('story_btn_url', '/about/'));
 $btnUrl        = function_exists('es_resolve_url') ? es_resolve_url($btnRawUrl, es_get_page_url('about')) : es_get_page_url('about');
@@ -53,7 +53,7 @@ $badgeTitle    = trim((string) es_opt('story_badge_title', 'ISO 9001:2015'));
 $badgeSubtitle = trim((string) es_opt('story_badge_subtitle', 'تضمین کیفیت بین‌المللی'));
 
 $storyImgRaw   = (string) es_opt('story_image', '');
-$storyImgAlt   = (string) es_opt('story_image_alt', 'تولیدات تخصصی و المان‌های نوری عرفان صنعت اصفهان');
+$storyImgAlt   = (string) es_opt('story_image_alt', __('تولیدات تخصصی و المان‌های نوری عرفان صنعت اصفهان', 'erfansanat'));
 $storyImgTag   = trim((string) es_opt('story_image_tag', 'ESE ENGINEERING'));
 $storyImgKick  = trim((string) es_opt('story_image_kicker', 'طراحی مهندسی و تولید صنعتی · شهرک صنعتی اصفهان'));
 $storyImgTitle = trim((string) es_opt('story_image_title', 'سازه‌های نوری مدرن و المان‌های شهری سفارشی'));

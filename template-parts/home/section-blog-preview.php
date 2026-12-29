@@ -68,17 +68,17 @@ $layoutClasses = function_exists('es_blog_layout_classes')
             <div data-custom="0">
                 <div class="inline-flex items-center gap-2 text-xs font-extrabold tracking-wide text-emerald-700 sm:text-[13px]">
                     <span aria-hidden="true" class="h-3.5 w-1 rounded-full bg-emerald-600"></span>
-                    <span><?php echo esc_html(function_exists('es_opt') ? es_opt('blog_kicker') : 'دانش مهندسی روشنایی'); ?></span>
+                    <span><?php echo esc_html(function_exists('es_opt') ? es_opt('blog_kicker') : __('دانش مهندسی روشنایی', 'erfansanat')); ?></span>
                 </div>
             </div>
             <div data-custom="0.06">
                 <h2 class="text-2xl font-black leading-[1.32] tracking-tight text-slate-900 [text-wrap:balance] sm:text-3xl lg:text-[2.25rem]">
-                    <?php echo wp_kses_post(function_exists('es_opt') ? es_opt('blog_title') : 'جدیدترین مقالات و راهنماهای نورپردازی شهری'); ?>
+                    <?php echo wp_kses_post(function_exists('es_opt') ? es_opt('blog_title') : __('جدیدترین مقالات و راهنماهای نورپردازی شهری', 'erfansanat')); ?>
                 </h2>
             </div>
             <div data-custom="0.12">
                 <p class="text-sm leading-7 font-medium text-slate-600 sm:text-[15px] sm:leading-8">
-                    <?php echo esc_html(function_exists('es_opt') ? es_opt('blog_desc') : 'اصول طراحی نورپردازی، استانداردهای لوکس و بررسی تازه‌ترین فناوری‌های LED در جهان.'); ?>
+                    <?php echo esc_html(function_exists('es_opt') ? es_opt('blog_desc') : __('اصول طراحی نورپردازی، استانداردهای لوکس و بررسی تازه‌ترین فناوری‌های LED در جهان.', 'erfansanat')); ?>
                 </p>
             </div>
         </div>
@@ -127,29 +127,29 @@ $layoutClasses = function_exists('es_blog_layout_classes')
             $fallbacks = [
                 [
                     'id'        => 0,
-                    'title'     => 'آشنایی جامع با انواع تونل نوری و راهنمای انتخاب بهترین تونل نوری شهری',
-                    'excerpt'   => 'تونل نوری یکی از جذاب‌ترین سازه‌های نورپردازی شهری است. در این راهنما انواع تونل نوری شامل کمانی، نیم‌آرک، ۹۰ درجه، مربعی و قلبی را با کاربردها و مزایای هر کدام بررسی می‌کنیم.',
+                    'title'     => __('آشنایی جامع با انواع تونل نوری و راهنمای انتخاب بهترین تونل نوری شهری', 'erfansanat'),
+                    'excerpt'   => __('تونل نوری یکی از جذاب‌ترین سازه‌های نورپردازی شهری است. در این راهنما انواع تونل نوری شامل کمانی، نیم‌آرک، ۹۰ درجه، مربعی و قلبی را با کاربردها و مزایای هر کدام بررسی می‌کنیم.', 'erfansanat'),
                     'image'     => es_asset('images/light-tunnel.jpg'),
                     'permalink' => home_url('/blog/types-of-light-tunnel/'),
                 ],
                 [
                     'id'        => 0,
-                    'title'     => 'المان‌های نورپردازی شهری | راهنمای جامع خرید و استانداردهای فنی',
-                    'excerpt'   => 'المان‌های نورپردازی شهری بخشی از هویت بصری شهر هستند. در این مقاله ویژگی‌های کلیدی المان‌های نوری، استانداردهای IP67/IP68 و انواع محصولات درخت نوری، لوستر، خورشیدنما و ریسه را بررسی می‌کنیم.',
+                    'title'     => __('المان‌های نورپردازی شهری | راهنمای جامع خرید و استانداردهای فنی', 'erfansanat'),
+                    'excerpt'   => __('المان‌های نورپردازی شهری بخشی از هویت بصری شهر هستند. در این مقاله ویژگی‌های کلیدی المان‌های نوری، استانداردهای IP67/IP68 و انواع محصولات درخت نوری، لوستر، خورشیدنما و ریسه را بررسی می‌کنیم.', 'erfansanat'),
                     'image'     => es_asset('images/light-element.jpg'),
                     'permalink' => home_url('/blog/urban-lighting-elements/'),
                 ],
                 [
                     'id'        => 0,
-                    'title'     => 'ریسه بلوطی هفت رنگ | مشخصات فنی، قیمت و کاربردها در نورپردازی شهری',
-                    'excerpt'   => 'ریسه بلوطی هفت رنگ با مصرف تنها ۱ وات در ساعت برای هر شعله، طول عمر ۵۰ هزار ساعت و مقاومت IP67؛ از پرطرفدارترین محصولات نورپردازی شهری. مشخصات کامل و کاربردها را بخوانید.',
+                    'title'     => __('ریسه بلوطی هفت رنگ | مشخصات فنی، قیمت و کاربردها در نورپردازی شهری', 'erfansanat'),
+                    'excerpt'   => __('ریسه بلوطی هفت رنگ با مصرف تنها ۱ وات در ساعت برای هر شعله، طول عمر ۵۰ هزار ساعت و مقاومت IP67؛ از پرطرفدارترین محصولات نورپردازی شهری. مشخصات کامل و کاربردها را بخوانید.', 'erfansanat'),
                     'image'     => es_asset('images/string-lights.jpg'),
                     'permalink' => home_url('/blog/baloti-seven-color-string/'),
                 ],
                 [
                     'id'        => 0,
-                    'title'     => 'بررسی و مقایسه خورشیدنما ۳۲ و ۴۸ پره | کدام گزینه برای پروژه شما مناسب‌تر است؟',
-                    'excerpt'   => 'خورشیدنما یکی از ماندگارترین المان‌های نورپردازی شهری است. در این مقاله مدل‌های ۳۲ و ۴۸ پره را از نظر قطر، تراکم پیکسلی، کنترل و کاربرد با هم مقایسه می‌کنیم.',
+                    'title'     => __('بررسی و مقایسه خورشیدنما ۳۲ و ۴۸ پره | کدام گزینه برای پروژه شما مناسب‌تر است؟', 'erfansanat'),
+                    'excerpt'   => __('خورشیدنما یکی از ماندگارترین المان‌های نورپردازی شهری است. در این مقاله مدل‌های ۳۲ و ۴۸ پره را از نظر قطر، تراکم پیکسلی، کنترل و کاربرد با هم مقایسه می‌کنیم.', 'erfansanat'),
                     'image'     => es_asset('images/sun-light.jpg'),
                     'permalink' => home_url('/blog/sun-display-32-vs-48/'),
                 ],

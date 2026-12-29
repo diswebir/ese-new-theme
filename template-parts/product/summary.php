@@ -21,7 +21,7 @@ $isTrueSale = class_exists(\ErfanSanat\Theme\Admin\ProductMetaboxes::class)
     ? \ErfanSanat\Theme\Admin\ProductMetaboxes::isSaleEnabled($productId)
     : ($trueSale === '' || $trueSale === 'true' || $trueSale === '1');
 $beforeSale   = get_post_meta($productId, 'before-sale-c', true);
-$featuresTitle = function_exists('es_opt') ? es_opt('spd_features', 'ویژگی‌های کلیدی و مزیت‌های رقابتی') : 'ویژگی‌های کلیدی و مزیت‌های رقابتی';
+$featuresTitle = function_exists('es_opt') ? es_opt('spd_features', __('ویژگی‌های کلیدی و مزیت‌های رقابتی', 'erfansanat')) : __('ویژگی‌های کلیدی و مزیت‌های رقابتی', 'erfansanat');
 
 $sku        = $product ? $product->get_sku() : '';
 // #29.2: show only a real code (product_id meta or SKU); never an invented ESE-{ID}.
@@ -49,7 +49,7 @@ $discountDisplay = $discountPct > 0
 $isInStock           = !$product || !method_exists($product, 'is_in_stock') || $product->is_in_stock();
 $isOutOfStock        = ($isTrueSale && $product && !$isInStock);
 $isOnlinePurchasable = (!$hidePrices && $isTrueSale && $product && $product->is_purchasable() && $isInStock);
-$warrantyBadgeText   = function_exists('es_opt') ? (es_opt('badge_warranty_text') ?: '۲۴ ماه گارانتی تعویض') : '۲۴ ماه گارانتی تعویض';
+$warrantyBadgeText   = function_exists('es_opt') ? (es_opt('badge_warranty_text') ?: __('۲۴ ماه گارانتی تعویض', 'erfansanat')) : __('۲۴ ماه گارانتی تعویض', 'erfansanat');
 $cartUrl             = function_exists('wc_get_cart_url') ? wc_get_cart_url() : home_url('/cart/');
 ?>
 
@@ -77,14 +77,14 @@ $cartUrl             = function_exists('wc_get_cart_url') ? wc_get_cart_url() : 
 
             <div class="ese-pdp-top-meta">
                 <?php if ($hasRatings) : ?>
-                    <span class="ese-pdp-rating-chip" title="<?php echo esc_attr($reviewsCountDisplay . ' نظر ثبت‌شده'); ?>">
+                    <span class="ese-pdp-rating-chip" title="<?php echo esc_attr($reviewsCountDisplay . __(' نظر ثبت‌شده', 'erfansanat')); ?>">
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                         <span><?php echo esc_html($ratingDisplay); ?></span>
                     </span>
                 <?php endif; ?>
 
                 <?php if ($officialId !== '') : ?>
-                <button type="button" class="ese-sku-copy-btn" data-copy-sku="<?php echo esc_attr($officialId); ?>" aria-label="<?php echo esc_attr('کپی کد کالا ' . $officialId); ?>" title="<?php esc_attr_e('کپی کد کالا', 'erfansanat'); ?>">
+                <button type="button" class="ese-sku-copy-btn" data-copy-sku="<?php echo esc_attr($officialId); ?>" aria-label="<?php echo esc_attr(__('کپی کد کالا ', 'erfansanat') . $officialId); ?>" title="<?php esc_attr_e('کپی کد کالا', 'erfansanat'); ?>">
                     <svg class="icon-copy" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
                     <svg class="icon-check" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
                     <span class="sr-only"><?php esc_html_e('کد:', 'erfansanat'); ?> </span>
@@ -195,7 +195,7 @@ $cartUrl             = function_exists('wc_get_cart_url') ? wc_get_cart_url() : 
                         <span class="ese-pdp-cta-badge">
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></svg>
                         </span>
-                        <span><?php echo esc_html(function_exists('es_buy_button_text') ? es_buy_button_text() : 'افزودن به سبد خرید'); ?></span>
+                        <span><?php echo esc_html(function_exists('es_buy_button_text') ? es_buy_button_text() : __('افزودن به سبد خرید', 'erfansanat')); ?></span>
                         <svg class="ese-pdp-cta-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
                     </button>
 

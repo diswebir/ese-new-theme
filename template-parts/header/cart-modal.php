@@ -10,7 +10,7 @@ defined('ABSPATH') || exit;
 $hasWc = function_exists('WC') && WC()->cart;
 $cart = $hasWc ? WC()->cart : null;
 $cartCount = $cart ? $cart->get_cart_contents_count() : 0;
-$cartSubtotal = $cart ? $cart->get_cart_subtotal() : '۰ تومان';
+$cartSubtotal = $cart ? $cart->get_cart_subtotal() : __('۰ تومان', 'erfansanat');
 $cartUrl = function_exists('wc_get_cart_url') ? wc_get_cart_url() : home_url('/cart/');
 $checkoutUrl = function_exists('wc_get_checkout_url') ? wc_get_checkout_url() : home_url('/checkout/');
 $shopUrl = es_get_page_url('shop');

@@ -62,23 +62,23 @@ if ($footerLogoRaw !== '') {
 }
 
 $footerLogoText     = $optWithFallback('footer_logo_text', 'logo_text', 'ESE');
-$footerBrandTitle   = $optWithFallback('footer_brand_title', 'site_title', 'عرفان صنعت اصفهان');
-$footerBrandTagline = $optWithFallback('footer_brand_tagline', 'site_tagline', 'شرکت دانش‌بنیان نورپردازی شهری و صنعتی');
-$footerAbout        = (string) es_option('footer_about', 'طراح و تولیدکننده تجهیزات نورپردازی پیشرفته، المان‌های نوری تزئینی، درختان نوری هوشمند، خورشیدنماها، ریسه‌های LED (بلوطی، فندقی، سوزنی IP68) و پوینت لایت پیکسل با ۲۴ ماه گارانتی تعویض و ۵ سال خدمات پس از فروش.');
-$footerCopyright    = (string) es_option('footer_copyright', '© تمامی حقوق این وب‌سایت متعلق به شرکت دانش‌بنیان عرفان صنعت اصفهان است.');
+$footerBrandTitle   = $optWithFallback('footer_brand_title', 'site_title', __('عرفان صنعت اصفهان', 'erfansanat'));
+$footerBrandTagline = $optWithFallback('footer_brand_tagline', 'site_tagline', __('شرکت دانش‌بنیان نورپردازی شهری و صنعتی', 'erfansanat'));
+$footerAbout        = (string) es_option('footer_about', __('طراح و تولیدکننده تجهیزات نورپردازی پیشرفته، المان‌های نوری تزئینی، درختان نوری هوشمند، خورشیدنماها، ریسه‌های LED (بلوطی، فندقی، سوزنی IP68) و پوینت لایت پیکسل با ۲۴ ماه گارانتی تعویض و ۵ سال خدمات پس از فروش.', 'erfansanat'));
+$footerCopyright    = (string) es_option('footer_copyright', __('© تمامی حقوق این وب‌سایت متعلق به شرکت دانش‌بنیان عرفان صنعت اصفهان است.', 'erfansanat'));
 
-$address = $optWithFallback('footer_address', 'address_factory', 'اصفهان، شهرستان خمینی‌شهر، شهرک صنعتی برق و الکترونیک، بلوار الکترونیک، فرعی دوم، پلاک ۱۱۹');
+$address = $optWithFallback('footer_address', 'address_factory', __('اصفهان، شهرستان خمینی‌شهر، شهرک صنعتی برق و الکترونیک، بلوار الکترونیک، فرعی دوم، پلاک ۱۱۹', 'erfansanat'));
 if ($address === '') {
     $address = trim((string) es_option('address_office', ''));
 }
 
-$phoneFactory     = $optWithFallback('footer_phone_factory', 'phone_factory', '۰۳۱ - ۹۱۰۹۱۰۱۱ (۱۰ خط ویژه)');
+$phoneFactory     = $optWithFallback('footer_phone_factory', 'phone_factory', __('۰۳۱ - ۹۱۰۹۱۰۱۱ (۱۰ خط ویژه)', 'erfansanat'));
 $phoneSales       = $optWithFallback('footer_phone_sales', 'phone_sales', '۰۹۱۳۷۹۷۶۹۱۵');
 $salesLabel       = trim((string) es_option('footer_sales_label', 'مدیر فروش'));
 $salesManagerName = trim((string) es_option('sales_manager_name', 'آقای محمدعلی قربانی'));
 $email            = $optWithFallback('footer_email', 'email_contact', 'info@erfansanat.com');
 $workingHours     = trim((string) es_option('working_hours', 'شنبه تا پنجشنبه — ۷ صبح تا ۴:۳۰ بعدازظهر'));
-$backToTopText    = (string) es_option('footer_back_to_top_text', 'بازگشت به بالا');
+$backToTopText    = (string) es_option('footer_back_to_top_text', __('بازگشت به بالا', 'erfansanat'));
 
 $showBadges     = !function_exists('es_is_on') || es_is_on('footer_badges_enabled', true);
 $showQuickLinks = !function_exists('es_is_on') || es_is_on('footer_quick_links_enabled', true);
@@ -102,7 +102,7 @@ foreach ($badgeRows as $badgeRow) {
     }
 }
 
-$quickLinksTitle = (string) es_option('footer_quick_links_title', 'دسترسی سریع');
+$quickLinksTitle = (string) es_option('footer_quick_links_title', __('دسترسی سریع', 'erfansanat'));
 $defaultQuickLinks = function_exists('es_default_footer_quick_links')
     ? es_default_footer_quick_links()
     : [];
@@ -114,7 +114,7 @@ $visibleQuickLinks = $collectFooterLinks($quickLinkRows, static function (string
     return function_exists('es_resolve_url') ? es_resolve_url($rawUrl, '#') : ($rawUrl !== '' ? $rawUrl : '#');
 });
 
-$catsTitle = (string) es_option('footer_cats_title', 'دسته‌بندی محصولات');
+$catsTitle = (string) es_option('footer_cats_title', __('دسته‌بندی محصولات', 'erfansanat'));
 $defaultCats = function_exists('es_default_footer_categories')
     ? es_default_footer_categories()
     : [];
@@ -146,7 +146,7 @@ $visibleCats = $collectFooterLinks($catRows, static function (string $rawCatUrl)
     return $resolved !== '' ? $resolved : $shopFallbackUrl;
 });
 
-$contactTitle = (string) es_option('footer_contact_title', 'اطلاعات تماس کارخانه');
+$contactTitle = (string) es_option('footer_contact_title', __('اطلاعات تماس کارخانه', 'erfansanat'));
 $salesPrefix  = ($salesLabel !== '' && $salesManagerName !== '')
     ? sprintf('%s (%s)', $salesLabel, $salesManagerName)
     : ($salesLabel !== '' ? $salesLabel : $salesManagerName);

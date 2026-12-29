@@ -51,7 +51,7 @@ if (empty($cleanIp) && $product) {
     }
 }
 if (empty($cleanIp)) {
-    $cleanIp = function_exists('es_opt') ? (es_opt('badge_ip68_text') ?: 'استاندارد عایق IP68') : 'استاندارد عایق IP68';
+    $cleanIp = function_exists('es_opt') ? (es_opt('badge_ip68_text') ?: __('استاندارد عایق IP68', 'erfansanat')) : __('استاندارد عایق IP68', 'erfansanat');
 }
 
 // Voltage attribute or meta
@@ -69,7 +69,7 @@ if (empty($cleanVoltage)) {
 // Shop Theme Options for card behavior & visibility
 $isCatalogMode     = function_exists('es_is_on') ? es_is_on('shop_catalog_mode', false) : false;
 $hidePrices        = function_exists('es_is_on') ? es_is_on('shop_hide_prices', false) : false;
-$hidePriceText     = function_exists('es_opt') ? (string) es_opt('shop_hide_price_text', 'تماس برای قیمت') : 'تماس برای قیمت';
+$hidePriceText     = function_exists('es_opt') ? (string) es_opt('shop_hide_price_text', __('تماس برای قیمت', 'erfansanat')) : __('تماس برای قیمت', 'erfansanat');
 $showDiscountBadge = function_exists('es_is_on') ? es_is_on('shop_show_discount_badge', true) : true;
 $showOosBadge      = function_exists('es_is_on') ? es_is_on('shop_out_of_stock_badge', true) : true;
 $cardShowSku       = function_exists('es_is_on') ? es_is_on('shop_card_show_sku', true) : true;
@@ -150,7 +150,7 @@ $searchText = trim($title . ' ' . $excerpt . ' ' . implode(' ', $catNames) . ' '
 
 // Footer Badge Text
 $minOrder = get_post_meta($productId, 'min_order', true);
-$footerBadgeText = !empty($minOrder) ? ('حداقل: ' . $minOrder) : ($isPurchasable ? 'حداقل: ۵۰ عدد' : 'گارانتی ۲۴ ماهه');
+$footerBadgeText = !empty($minOrder) ? (__('حداقل: ', 'erfansanat') . $minOrder) : ($isPurchasable ? __('حداقل: ۵۰ عدد', 'erfansanat') : __('گارانتی ۲۴ ماهه', 'erfansanat'));
 
 $colSpan     = $args['col_span'] ?? '';
 $customDelay = $args['delay'] ?? '0.04';
@@ -396,7 +396,7 @@ if ($hidePrices) {
 
                 <?php if ($discountPct > 0) : ?>
                     <span class="absolute bottom-3 right-3.5 rounded-lg bg-rose-600 px-2.5 py-0.5 text-[10.5px] font-black text-white shadow-md">
-                        <?php echo esc_html($discountPct . '٪ تخفیف'); ?>
+                        <?php echo esc_html($discountPct . __('٪ تخفیف', 'erfansanat')); ?>
                     </span>
                 <?php endif; ?>
 
@@ -454,7 +454,7 @@ if ($hidePrices) {
                         <div class="min-w-0">
                             <?php if ($hidePrices) : ?>
                                 <div class="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-1 text-[12px] font-extrabold text-slate-700">
-                                    <span><?php echo esc_html($hidePriceText ?: 'تماس برای قیمت'); ?></span>
+                                    <span><?php echo esc_html($hidePriceText ?: __('تماس برای قیمت', 'erfansanat')); ?></span>
                                 </div>
                             <?php elseif ($regularPrice > 0 && $salePrice > 0 && $regularPrice > $salePrice && function_exists('wc_price')) : ?>
                                 <div class="text-[11px] font-semibold text-slate-500 line-through">

@@ -81,12 +81,12 @@ $hsId         = $cleanMeta('hs_id');
 $isicId       = $cleanMeta('isic_id');
 $cpcId        = $cleanMeta('cpc_id');
 $identifierRows = array_filter([
-    ['label' => 'شناسه فنی محصول در کارخانه', 'value' => $officialId, 'accent' => false],
-    ['label' => 'کد بین‌الملل GS1 (GTIN)', 'value' => $gs1Id, 'accent' => true],
-    ['label' => 'کد ملی کالا (ایران‌کد)', 'value' => $nationalCode, 'accent' => false],
-    ['label' => 'کد تعرفه هماهنگ گمرکی (HS Code)', 'value' => $hsId, 'accent' => false],
-    ['label' => 'کد آیسیک صنعتی (ISIC)', 'value' => $isicId, 'accent' => false],
-    ['label' => 'کد طبقه‌بندی مرکزی محصول (CPC)', 'value' => $cpcId, 'accent' => false],
+    ['label' => __('شناسه فنی محصول در کارخانه', 'erfansanat'), 'value' => $officialId, 'accent' => false],
+    ['label' => __('کد بین‌الملل GS1 (GTIN)', 'erfansanat'), 'value' => $gs1Id, 'accent' => true],
+    ['label' => __('کد ملی کالا (ایران‌کد)', 'erfansanat'), 'value' => $nationalCode, 'accent' => false],
+    ['label' => __('کد تعرفه هماهنگ گمرکی (HS Code)', 'erfansanat'), 'value' => $hsId, 'accent' => false],
+    ['label' => __('کد آیسیک صنعتی (ISIC)', 'erfansanat'), 'value' => $isicId, 'accent' => false],
+    ['label' => __('کد طبقه‌بندی مرکزی محصول (CPC)', 'erfansanat'), 'value' => $cpcId, 'accent' => false],
 ], static fn(array $r): bool => $r['value'] !== '');
 ?>
 

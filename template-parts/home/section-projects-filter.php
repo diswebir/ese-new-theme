@@ -10,25 +10,25 @@ defined('ABSPATH') || exit;
 $defaultShowcaseCards = [
     [
         'num'   => '۰۱',
-        'badge' => 'کمانی · نیم‌آرک · ۹۰ درجه · مربعی',
-        'title' => 'تونل نوری شهری',
-        'desc'  => 'مسیرهای عبوری با جلوه‌ای چشم‌نواز؛ از ورودی بوستان‌ها تا جشنواره‌های شهری با سازه‌های فولادی و پلی‌کربنات ضدضربه',
+        'badge' => __('کمانی · نیم‌آرک · ۹۰ درجه · مربعی', 'erfansanat'),
+        'title' => __('تونل نوری شهری', 'erfansanat'),
+        'desc'  => __('مسیرهای عبوری با جلوه‌ای چشم‌نواز؛ از ورودی بوستان‌ها تا جشنواره‌های شهری با سازه‌های فولادی و پلی‌کربنات ضدضربه', 'erfansanat'),
         'url'   => '/projects/half-arch-tunnel-alborz/',
         'image' => 'images/light-tunnel.jpg',
     ],
     [
         'num'   => '۰۲',
-        'badge' => 'المان حجمی سه‌بعدی · فول‌کالر',
-        'title' => 'گوی و المان حجمی نورانی',
-        'desc'  => 'کره‌ها و حجم‌های نوری درخشان در نقطه کانونی میادین و فضاهای باز شهری',
+        'badge' => __('المان حجمی سه‌بعدی · فول‌کالر', 'erfansanat'),
+        'title' => __('گوی و المان حجمی نورانی', 'erfansanat'),
+        'desc'  => __('کره‌ها و حجم‌های نوری درخشان در نقطه کانونی میادین و فضاهای باز شهری', 'erfansanat'),
         'url'   => '/projects/esfahan-shohada-square/',
         'image' => 'images/light-sphere.jpg',
     ],
     [
         'num'   => '۰۳',
-        'badge' => 'سازه‌های نوری اختصاصی · استاندارد IP68',
-        'title' => 'درخت و المان نوری هوشمند',
-        'desc'  => 'طراحی و ساخت المان‌های نوری منحصربه‌فرد با هویت بصری ماندگار برای شهرداری‌ها',
+        'badge' => __('سازه‌های نوری اختصاصی · استاندارد IP68', 'erfansanat'),
+        'title' => __('درخت و المان نوری هوشمند', 'erfansanat'),
+        'desc'  => __('طراحی و ساخت المان‌های نوری منحصربه‌فرد با هویت بصری ماندگار برای شهرداری‌ها', 'erfansanat'),
         'url'   => '/projects/artam-tree-midan/',
         'image' => 'images/light-element.jpg',
     ],
@@ -187,9 +187,9 @@ $formatAnimDelay = static function (int $idx): string {
     return str_contains($delay, '.') ? rtrim(rtrim($delay, '0'), '.') : $delay;
 };
 
-$kickerText = function_exists('es_opt') ? (string) es_opt('projects_filter_kicker', 'کارنامه اجرایی در سراسر ایران') : 'کارنامه اجرایی در سراسر ایران';
-$titleText  = function_exists('es_opt') ? (string) es_opt('projects_filter_title', 'پروژه‌های شاخص نورپردازی شهری و المان‌های نوری') : 'پروژه‌های شاخص نورپردازی شهری و المان‌های نوری';
-$descText   = function_exists('es_opt') ? (string) es_opt('projects_filter_desc', 'اجرای بیش از ۵۰۰ پروژه شاخص نورپردازی پل‌ها، میادین، بوستان‌ها و معابر در کلان‌شهرهای کشور.') : 'اجرای بیش از ۵۰۰ پروژه شاخص نورپردازی پل‌ها، میادین، بوستان‌ها و معابر در کلان‌شهرهای کشور.';
+$kickerText = function_exists('es_opt') ? (string) es_opt('projects_filter_kicker', __('کارنامه اجرایی در سراسر ایران', 'erfansanat')) : __('کارنامه اجرایی در سراسر ایران', 'erfansanat');
+$titleText  = function_exists('es_opt') ? (string) es_opt('projects_filter_title', __('پروژه‌های شاخص نورپردازی شهری و المان‌های نوری', 'erfansanat')) : __('پروژه‌های شاخص نورپردازی شهری و المان‌های نوری', 'erfansanat');
+$descText   = function_exists('es_opt') ? (string) es_opt('projects_filter_desc', __('اجرای بیش از ۵۰۰ پروژه شاخص نورپردازی پل‌ها، میادین، بوستان‌ها و معابر در کلان‌شهرهای کشور.', 'erfansanat')) : __('اجرای بیش از ۵۰۰ پروژه شاخص نورپردازی پل‌ها، میادین، بوستان‌ها و معابر در کلان‌شهرهای کشور.', 'erfansanat');
 $validCards = array_values(array_filter($showcaseCards, 'is_array'));
 $cardCount  = count($validCards);
 ?>
