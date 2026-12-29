@@ -253,7 +253,7 @@ class SiteBugFixer {
                         'taxonomy'        => $taxonomy,
                         'term_id'         => (int) $term->term_id,
                         'target_term_id'  => (int) $best->term_id,
-                        'current_label'   => sprintf('%s (%s — %d مورد)', $term->name, $tSlug, (int) $term->count),
+                        'current_label'   => sprintf(__('%s (%s — %d مورد)', 'erfansanat'), $term->name, $tSlug, (int) $term->count),
                         'current_url'     => is_string($oldLink) ? $oldLink : '',
                         'suggested_label' => sprintf(
                             __('حذف ترم خالی و جایگزینی با «%s» (%s — %d پروژه)', 'erfansanat'),

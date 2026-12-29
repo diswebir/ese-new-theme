@@ -197,7 +197,7 @@ class SeoOverrides {
         $excerpt = MetaManager::truncateDescription(strip_shortcodes($excerpt), 155);
 
         $paged = max(1, (int) get_query_var('paged'), (int) get_query_var('page'));
-        $page  = $paged > 1 ? sprintf('صفحه %s', function_exists('es_fa_num') ? es_fa_num((string) $paged) : (string) $paged) : '';
+        $page  = $paged > 1 ? sprintf(__('صفحه %s', 'erfansanat'), function_exists('es_fa_num') ? es_fa_num((string) $paged) : (string) $paged) : '';
 
         $map = [
             '%%title%%'           => $title,
@@ -244,7 +244,7 @@ class SeoOverrides {
         $obj   = self::currentObject();
         $raw   = $obj !== null ? self::rawValue('title', $obj['type'], $obj['id']) : '';
         if ($paged > 1 && !str_contains($raw, '%page%')) {
-            $custom .= ' | ' . sprintf('صفحه %s', function_exists('es_fa_num') ? es_fa_num((string) $paged) : (string) $paged);
+            $custom .= ' | ' . sprintf(__('صفحه %s', 'erfansanat'), function_exists('es_fa_num') ? es_fa_num((string) $paged) : (string) $paged);
         }
         return $custom;
     }
@@ -254,7 +254,7 @@ class SeoOverrides {
             return;
         }
         foreach (self::POST_TYPES as $postType) {
-            add_meta_box('es-seo-overrides', 'سئو: عنوان و توضیحات متا', [$this, 'renderMetabox'], $postType, 'normal', 'high');
+            add_meta_box('es-seo-overrides', __('سئو: عنوان و توضیحات متا', 'erfansanat'), [$this, 'renderMetabox'], $postType, 'normal', 'high');
         }
     }
 
@@ -265,19 +265,19 @@ class SeoOverrides {
         $legacyDesc  = $desc === '' ? self::rawValue('description', 'post', (int) $post->ID) : '';
         wp_nonce_field('es_seo_overrides_save', 'es_seo_overrides_nonce');
 
-        echo '<p><label for="es-seo-title"><strong>عنوان سئو</strong> (حدود ۶۰ کاراکتر؛ خالی = عنوان خودکار)</label><br />';
+        echo __('<p><label for="es-seo-title"><strong>عنوان سئو</strong> (حدود ۶۰ کاراکتر؛ خالی = عنوان خودکار)</label><br />', 'erfansanat');
         printf('<input type="text" id="es-seo-title" name="es_seo_title" class="widefat" value="%s" placeholder="%s" /></p>', esc_attr($title), esc_attr($legacyTitle));
-        echo '<p><label for="es-seo-desc"><strong>توضیحات متا</strong> (حدود ۱۵۰ کاراکتر؛ خالی = خلاصه خودکار)</label><br />';
+        echo __('<p><label for="es-seo-desc"><strong>توضیحات متا</strong> (حدود ۱۵۰ کاراکتر؛ خالی = خلاصه خودکار)</label><br />', 'erfansanat');
         printf('<textarea id="es-seo-desc" name="es_seo_description" class="widefat" rows="3" placeholder="%s">%s</textarea></p>', esc_attr($legacyDesc), esc_textarea($desc));
         if ($legacyTitle !== '' || $legacyDesc !== '') {
-            echo '<p class="description">مقدار کم‌رنگ از سایت قبلی (Rank Math) آمده و همین الان روی سایت استفاده می‌شود؛ برای تغییرش، مقدار جدید را بنویسید.</p>';
+            echo __('<p class="description">مقدار کم‌رنگ از سایت قبلی (Rank Math) آمده و همین الان روی سایت استفاده می‌شود؛ برای تغییرش، مقدار جدید را بنویسید.</p>', 'erfansanat');
         }
 
         $noindex   = self::noindexFor('post', (int) $post->ID);
         $canonical = (string) get_post_meta($post->ID, self::META_CANONICAL, true);
         $legacyCanonical = $canonical === '' ? self::canonicalFor('post', (int) $post->ID) : '';
-        printf('<p><label><input type="checkbox" name="es_seo_noindex" value="1"%s /> <strong>noindex</strong> (این صفحه در نتایج گوگل نیاید)</label></p>', $noindex ? ' checked="checked"' : '');
-        echo '<p><label for="es-seo-canonical"><strong>آدرس canonical</strong> (خالی = آدرس خود صفحه)</label><br />';
+        printf(__('<p><label><input type="checkbox" name="es_seo_noindex" value="1"%s /> <strong>noindex</strong> (این صفحه در نتایج گوگل نیاید)</label></p>', 'erfansanat'), $noindex ? ' checked="checked"' : '');
+        echo __('<p><label for="es-seo-canonical"><strong>آدرس canonical</strong> (خالی = آدرس خود صفحه)</label><br />', 'erfansanat');
         printf('<input type="url" id="es-seo-canonical" name="es_seo_canonical" class="widefat" dir="ltr" value="%s" placeholder="%s" /></p>', esc_attr($canonical), esc_attr($legacyCanonical));
     }
 

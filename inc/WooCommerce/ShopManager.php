@@ -107,7 +107,7 @@ class ShopManager {
      * Resolve the configured replacement label used when store prices are hidden.
      */
     public static function getHiddenPriceText(): string {
-        $hideText = function_exists('es_opt') ? (string) es_opt('shop_hide_price_text', 'تماس برای قیمت') : 'تماس برای قیمت';
+        $hideText = function_exists('es_opt') ? (string) es_opt('shop_hide_price_text', __('تماس برای قیمت', 'erfansanat')) : __('تماس برای قیمت', 'erfansanat');
         $hideText = trim($hideText);
         return $hideText !== '' ? $hideText : __('تماس برای قیمت', 'erfansanat');
     }
@@ -231,9 +231,9 @@ class ShopManager {
             }
             $formattedMin = $formatAmount($minPrice);
             if ($maxPrice > $minPrice) {
-                $prefix = function_exists('es_opt') ? (string) es_opt('shop_variable_price_prefix', 'از ') : 'از ';
+                $prefix = function_exists('es_opt') ? (string) es_opt('shop_variable_price_prefix', __('از ', 'erfansanat')) : __('از ', 'erfansanat');
                 if ($prefix === '') {
-                    $prefix = 'از ';
+                    $prefix = __('از ', 'erfansanat');
                 }
                 return $prefix . $formattedMin;
             }
@@ -256,7 +256,7 @@ class ShopManager {
             return (string) wc_price($amount);
         }
         $formatted = number_format($amount, 0, '.', ',');
-        return '<span class="woocommerce-Price-amount amount">' . esc_html($formatted) . ' تومان</span>';
+        return '<span class="woocommerce-Price-amount amount">' . esc_html($formatted) . __(' تومان</span>', 'erfansanat');
     }
 
     /**
@@ -288,7 +288,7 @@ class ShopManager {
         }
 
         if ($maxPrice > $minPrice) {
-            $prefix = function_exists('es_opt') ? (string) es_opt('shop_variable_price_prefix', 'از ') : 'از ';
+            $prefix = function_exists('es_opt') ? (string) es_opt('shop_variable_price_prefix', __('از ', 'erfansanat')) : __('از ', 'erfansanat');
             return '<span class="es-short-var-price"><span class="es-price-prefix">' . esc_html($prefix) . '</span>' . self::formatPrice($minPrice) . '</span>';
         }
 

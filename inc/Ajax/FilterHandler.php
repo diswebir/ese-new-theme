@@ -220,7 +220,7 @@ class FilterHandler {
             }
         }
         if ($cleanIp === '') {
-            $cleanIp = function_exists('es_opt') ? (string) (es_opt('badge_ip68_text') ?: 'استاندارد عایق IP68') : 'استاندارد عایق IP68';
+            $cleanIp = function_exists('es_opt') ? (string) (es_opt('badge_ip68_text') ?: __('استاندارد عایق IP68', 'erfansanat')) : __('استاندارد عایق IP68', 'erfansanat');
         }
 
         $cleanVoltage = '';
@@ -407,8 +407,8 @@ class FilterHandler {
             'current'   => $currentPage,
             'type'      => 'plain',
             'mid_size'  => 2,
-            'prev_text' => '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 inline"><polyline points="9 18 15 12 9 6"></polyline></svg> <span>قبلی</span>',
-            'next_text' => '<span>بعدی</span> <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 inline"><polyline points="15 18 9 12 15 6"></polyline></svg>',
+            'prev_text' => __('<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 inline"><polyline points="9 18 15 12 9 6"></polyline></svg> <span>قبلی</span>', 'erfansanat'),
+            'next_text' => __('<span>بعدی</span> <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 inline"><polyline points="15 18 9 12 15 6"></polyline></svg>', 'erfansanat'),
         ]);
 
         if (empty($links)) {

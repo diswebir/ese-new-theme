@@ -353,11 +353,11 @@ class FormHandler {
         update_post_meta($postId, '_es_ip', function_exists('es_get_client_ip') ? es_get_client_ip() : sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? '')));
 
         $contactEmailFields = [
-            'نوع فرم'           => 'تماس و مشاوره',
+            'نوع فرم'           => __('تماس و مشاوره', 'erfansanat'),
             'نام و نام‌خانوادگی' => $name,
             'شماره تماس'        => $phone,
-            'سازمان / شهرداری'  => $organization ?: 'ثبت نشده',
-            'پست الکترونیکی'     => $email ?: 'ثبت نشده',
+            'سازمان / شهرداری'  => $organization ?: __('ثبت نشده', 'erfansanat'),
+            'پست الکترونیکی'     => $email ?: __('ثبت نشده', 'erfansanat'),
             'موضوع'             => $subject,
             'متن پیام'           => $message,
         ];
@@ -369,7 +369,7 @@ class FormHandler {
             true,
             200,
             function () use ($contactEmailFields): void {
-                $this->sendNotificationEmail('پیام تماس و مشاوره جدید', $contactEmailFields);
+                $this->sendNotificationEmail(__('پیام تماس و مشاوره جدید', 'erfansanat'), $contactEmailFields);
             }
         );
     }
@@ -476,7 +476,7 @@ class FormHandler {
                 $resumePath = (string) $movefile['file'];
                 $resumeName = $rawName;
             } else {
-                wp_send_json_error(['message' => sprintf(__('خطا در آپلود فایل رزومه: %s', 'erfansanat'), esc_html($movefile['error'] ?? 'فرمت فایل مجاز نیست'))], 400);
+                wp_send_json_error(['message' => sprintf(__('خطا در آپلود فایل رزومه: %s', 'erfansanat'), esc_html($movefile['error'] ?? __('فرمت فایل مجاز نیست', 'erfansanat')))], 400);
                 return;
             }
         }
@@ -484,7 +484,7 @@ class FormHandler {
         $postId = wp_insert_post([
             'post_type'   => self::POST_TYPE,
             'post_status' => 'publish',
-            'post_title'  => sprintf('رزومه: %s - %s (%s)', $name, $position, current_time('Y-m-d H:i')),
+            'post_title'  => sprintf(__('رزومه: %s - %s (%s)', 'erfansanat'), $name, $position, current_time('Y-m-d H:i')),
         ]);
 
         if (is_wp_error($postId) || !$postId) {
@@ -509,13 +509,13 @@ class FormHandler {
         update_post_meta($postId, '_es_ip', function_exists('es_get_client_ip') ? es_get_client_ip() : sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? '')));
 
         $recruitEmailFields = [
-            'نوع فرم'           => 'فرصت‌های شغلی و استخدام',
+            'نوع فرم'           => __('فرصت‌های شغلی و استخدام', 'erfansanat'),
             'نام و نام‌خانوادگی' => $name,
             'شماره تماس'        => $phone,
-            'پست الکترونیکی'    => $email ?: 'ثبت نشده',
+            'پست الکترونیکی'    => $email ?: __('ثبت نشده', 'erfansanat'),
             'موقعیت شغلی'       => $position,
-            'توضیحات'           => $notes ?: 'ندارد',
-            'فایل رزومه'        => $resumeName !== '' ? sprintf('فایل %s پیوست شده و از بخش پیام‌ها در پیشخوان قابل دانلود است.', $resumeName) : 'پیوست نشده',
+            'توضیحات'           => $notes ?: __('ندارد', 'erfansanat'),
+            'فایل رزومه'        => $resumeName !== '' ? sprintf(__('فایل %s پیوست شده و از بخش پیام‌ها در پیشخوان قابل دانلود است.', 'erfansanat'), $resumeName) : __('پیوست نشده', 'erfansanat'),
         ];
 
         self::flushJsonAndRun(
@@ -525,7 +525,7 @@ class FormHandler {
             true,
             200,
             function () use ($recruitEmailFields): void {
-                $this->sendNotificationEmail('درخواست همکاری و ارسال رزومه جدید', $recruitEmailFields);
+                $this->sendNotificationEmail(__('درخواست همکاری و ارسال رزومه جدید', 'erfansanat'), $recruitEmailFields);
             }
         );
     }
@@ -620,7 +620,7 @@ class FormHandler {
         $postId = wp_insert_post([
             'post_type'   => self::POST_TYPE,
             'post_status' => 'publish',
-            'post_title'  => sprintf('استعلام: %s - %s (%s)', $name, $product, current_time('Y-m-d H:i')),
+            'post_title'  => sprintf(__('استعلام: %s - %s (%s)', 'erfansanat'), $name, $product, current_time('Y-m-d H:i')),
             'meta_input'  => $metaInput,
         ]);
 
@@ -630,24 +630,24 @@ class FormHandler {
         }
 
         $emailFields = [
-            'نوع فرم'    => $inquiryType !== '' ? ('استعلام محصول · ' . $inquiryType) : 'استعلام محصول',
+            'نوع فرم'    => $inquiryType !== '' ? (__('استعلام محصول · ', 'erfansanat') . $inquiryType) : __('استعلام محصول', 'erfansanat'),
             'نام'        => $name,
             'شماره تماس' => $phone,
         ];
         if ($city !== '') {
-            $emailFields['استان / شهر'] = $city;
+            $emailFields[__('استان / شهر', 'erfansanat')] = $city;
         }
         if ($organization !== '') {
-            $emailFields['مجموعه / سازمان'] = $organization;
+            $emailFields[__('مجموعه / سازمان', 'erfansanat')] = $organization;
         }
-        $emailFields['محصول'] = $product;
+        $emailFields[__('محصول', 'erfansanat')] = $product;
         if ($quantity !== '') {
-            $emailFields['تعداد / متراژ'] = $quantity;
+            $emailFields[__('تعداد / متراژ', 'erfansanat')] = $quantity;
         }
         if ($pageUrl !== '') {
-            $emailFields['آدرس صفحه مبدأ'] = $pageUrl;
+            $emailFields[__('آدرس صفحه مبدأ', 'erfansanat')] = $pageUrl;
         }
-        $emailFields['توضیحات'] = $message ?: 'ندارد';
+        $emailFields[__('توضیحات', 'erfansanat')] = $message ?: __('ندارد', 'erfansanat');
 
         self::flushJsonAndRun(
             [
@@ -657,7 +657,7 @@ class FormHandler {
             true,
             200,
             function () use ($emailFields): void {
-                $this->sendNotificationEmail('استعلام قیمت جدید', $emailFields);
+                $this->sendNotificationEmail(__('استعلام قیمت جدید', 'erfansanat'), $emailFields);
             }
         );
     }
@@ -689,7 +689,7 @@ class FormHandler {
             );
         }
 
-        $body = sprintf('
+        $body = sprintf(__('
             <div dir="rtl" style="font-family: Tahoma, Arial, sans-serif; font-size: 14px; line-height: 1.8; color: #1e293b; background: #f1f5f9; padding: 24px;">
                 <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 12px; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
                     <div style="background: #047857; color: #ffffff; padding: 20px 24px;">
@@ -711,7 +711,7 @@ class FormHandler {
                     </div>
                 </div>
             </div>
-        ', esc_html($cleanSubj), $bodyRows, esc_url(admin_url('admin.php?page=es-submissions')));
+        ', 'erfansanat'), esc_html($cleanSubj), $bodyRows, esc_url(admin_url('admin.php?page=es-submissions')));
 
         $siteHost = preg_replace('/[^a-zA-Z0-9.-]/', '', (string) wp_parse_url(home_url(), PHP_URL_HOST)) ?: 'localhost';
         $fromAddr = is_email($adminEmail) ? $adminEmail : ('noreply@' . $siteHost);

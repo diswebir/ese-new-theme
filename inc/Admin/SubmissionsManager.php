@@ -590,14 +590,14 @@ class SubmissionsManager {
         $siteHost   = preg_replace('/[^a-zA-Z0-9.-]/', '', (string) wp_parse_url(home_url(), PHP_URL_HOST)) ?: 'localhost';
         $fromAddr   = is_email($adminEmail) ? $adminEmail : ('noreply@' . $siteHost);
 
-        $subject = sprintf('[%s] به‌روزرسانی نتیجه استعلام %s', $siteTitle, $trackCode);
+        $subject = sprintf(__('[%s] به‌روزرسانی نتیجه استعلام %s', 'erfansanat'), $siteTitle, $trackCode);
 
         $noteHtml = $adminNote !== ''
-            ? '<tr><td style="padding:10px;font-weight:bold;border-bottom:1px solid #e2e8f0;width:140px;background:#f8fafc;">توضیحات کارشناس:</td><td style="padding:10px;border-bottom:1px solid #e2e8f0;">' . nl2br(esc_html($adminNote)) . '</td></tr>'
+            ? __('<tr><td style="padding:10px;font-weight:bold;border-bottom:1px solid #e2e8f0;width:140px;background:#f8fafc;">توضیحات کارشناس:</td><td style="padding:10px;border-bottom:1px solid #e2e8f0;">', 'erfansanat') . nl2br(esc_html($adminNote)) . '</td></tr>'
             : '';
 
         $body = sprintf(
-            '<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;font-size:14px;line-height:1.8;color:#1e293b;background:#f1f5f9;padding:24px;">
+            __('<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;font-size:14px;line-height:1.8;color:#1e293b;background:#f1f5f9;padding:24px;">
                 <div style="max-width:600px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;">
                     <div style="background:#047857;color:#fff;padding:20px 24px;">
                         <h2 style="margin:0;font-size:18px;font-weight:bold;">نتیجه استعلام قیمت شما به‌روزرسانی شد</h2>
@@ -617,7 +617,7 @@ class SubmissionsManager {
                         </div>
                     </div>
                 </div>
-            </div>',
+            </div>', 'erfansanat'),
             esc_html($trackCode),
             esc_html($name),
             esc_html($product),
@@ -735,12 +735,12 @@ class SubmissionsManager {
         $out = fopen('php://output', 'w');
         fprintf($out, chr(0xEF) . chr(0xBB) . chr(0xBF));
 
-        fputcsv($out, ['شناسه', 'تاریخ ثبت', 'نوع فرم', 'نام و نام‌خانوادگی', 'سازمان / شرکت', 'شماره تماس', 'ایمیل', 'موضوع / موقعیت', 'فایل رزومه', 'وضعیت', 'وضعیت استعلام', 'نتیجه / توضیحات ادمین', 'متن پیام']);
+        fputcsv($out, [__('شناسه', 'erfansanat'), __('تاریخ ثبت', 'erfansanat'), __('نوع فرم', 'erfansanat'), __('نام و نام‌خانوادگی', 'erfansanat'), __('سازمان / شرکت', 'erfansanat'), __('شماره تماس', 'erfansanat'), __('ایمیل', 'erfansanat'), __('موضوع / موقعیت', 'erfansanat'), __('فایل رزومه', 'erfansanat'), __('وضعیت', 'erfansanat'), __('وضعیت استعلام', 'erfansanat'), __('نتیجه / توضیحات ادمین', 'erfansanat'), __('متن پیام', 'erfansanat')]);
 
         $inquiryStatuses = self::getInquiryStatuses();
 
         foreach ($submissions as $post) {
-            $formType     = get_post_meta($post->ID, '_es_form_type', true) ?: 'تماس';
+            $formType     = get_post_meta($post->ID, '_es_form_type', true) ?: __('تماس', 'erfansanat');
             $name         = get_post_meta($post->ID, '_es_name', true);
             $organization = get_post_meta($post->ID, '_es_organization', true);
             $phone        = get_post_meta($post->ID, '_es_phone', true);
@@ -748,7 +748,7 @@ class SubmissionsManager {
             $subject      = get_post_meta($post->ID, '_es_subject', true);
             $resumeName   = get_post_meta($post->ID, '_es_resume_name', true)
                 ?: ($this->resolveProtectedResumePath($post->ID) !== '' ? wp_basename((string) get_post_meta($post->ID, '_es_resume_path', true)) : '');
-            $status       = get_post_meta($post->ID, '_es_status', true) === 'read' ? 'خوانده شده' : 'جدید';
+            $status       = get_post_meta($post->ID, '_es_status', true) === 'read' ? __('خوانده شده', 'erfansanat') : __('جدید', 'erfansanat');
             $inqStatusKey = (string) get_post_meta($post->ID, '_es_inquiry_status', true) ?: 'pending';
             $inqStatusLbl = $formType === 'inquiry' ? ($inquiryStatuses[$inqStatusKey]['label'] ?? $inqStatusKey) : '—';
             $adminNote    = $formType === 'inquiry' ? (string) get_post_meta($post->ID, '_es_admin_note', true) : '';
@@ -905,14 +905,14 @@ class SubmissionsManager {
                             $status        = get_post_meta($id, '_es_status', true) ?: 'unread';
 
                             $typeBadge = match ($formType) {
-                                'recruitment' => '<span style="background: #e0f2fe; color: #0284c7; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: bold;">استخدام</span>',
-                                'inquiry'     => '<span style="background: #fef3c7; color: #b45309; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: bold;">استعلام</span>',
-                                default       => '<span style="background: #ecfdf5; color: #047857; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: bold;">تماس</span>',
+                                'recruitment' => __('<span style="background: #e0f2fe; color: #0284c7; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: bold;">استخدام</span>', 'erfansanat'),
+                                'inquiry'     => __('<span style="background: #fef3c7; color: #b45309; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: bold;">استعلام</span>', 'erfansanat'),
+                                default       => __('<span style="background: #ecfdf5; color: #047857; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: bold;">تماس</span>', 'erfansanat'),
                             };
 
                             $statusBadge = $status === 'read'
-                                ? '<span style="color: #64748b; font-size: 11px;">خوانده شده</span>'
-                                : '<span style="background: #ef4444; color: #fff; padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: bold;">جدید</span>';
+                                ? __('<span style="color: #64748b; font-size: 11px;">خوانده شده</span>', 'erfansanat')
+                                : __('<span style="background: #ef4444; color: #fff; padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: bold;">جدید</span>', 'erfansanat');
 
                             $inquiryPayload = ($formType === 'inquiry') ? [
                                 'id'            => $id,

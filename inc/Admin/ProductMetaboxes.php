@@ -555,7 +555,7 @@ class ProductMetaboxes {
                 'control'     => 'text',
                 'sanitize'    => 'code',
                 'dir'         => 'ltr',
-                'placeholder' => '۱۳ رقم',
+                'placeholder' => __('۱۳ رقم', 'erfansanat'),
                 'desc'        => __('شناسه کالای ایران‌کد؛ مقدار «0» به معنی ثبت‌نشده است.', 'erfansanat'),
             ],
             'hs_id' => [

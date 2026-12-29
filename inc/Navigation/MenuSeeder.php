@@ -183,74 +183,74 @@ class MenuSeeder {
 
         // 1. صفحه اصلی
         self::addMenuItem($menuId, [
-            'menu-item-title' => 'صفحه اصلی',
+            'menu-item-title' => __('صفحه اصلی', 'erfansanat'),
             'menu-item-url'   => home_url('/'),
         ]);
 
         // 2. محصولات (Tabbed Mega Menu)
         $prodParentId = self::addMenuItem($menuId, [
-            'menu-item-title' => 'محصولات',
+            'menu-item-title' => __('محصولات', 'erfansanat'),
             'menu-item-url'   => $shopUrl,
         ], [
             MenuRegistry::META_LAYOUT       => 'tabbed_mega',
-            MenuRegistry::META_BADGE        => 'ویژه',
+            MenuRegistry::META_BADGE        => __('ویژه', 'erfansanat'),
             MenuRegistry::META_BADGE_COLOR  => 'emerald',
             MenuRegistry::META_WIDTH        => '780',
             MenuRegistry::META_SIDEBAR_COLS => '5_7',
-            MenuRegistry::META_PANEL_TITLE  => 'دسته‌بندی تولیدات (۱۵ گروه)',
-            MenuRegistry::META_CTA1_TEXT    => 'فروشگاه آنلاین (ارسال سریع)',
+            MenuRegistry::META_PANEL_TITLE  => __('دسته‌بندی تولیدات (۱۵ گروه)', 'erfansanat'),
+            MenuRegistry::META_CTA1_TEXT    => __('فروشگاه آنلاین (ارسال سریع)', 'erfansanat'),
             MenuRegistry::META_CTA1_URL     => add_query_arg('purchasable', 'true', $shopUrl),
-            MenuRegistry::META_CTA2_TEXT    => 'کاتالوگ کامل (۲۰ محصول)',
+            MenuRegistry::META_CTA2_TEXT    => __('کاتالوگ کامل (۲۰ محصول)', 'erfansanat'),
             MenuRegistry::META_CTA2_URL     => $shopUrl,
         ]);
 
         $productGroups = [
             [
-                'title'        => 'پوینت لایت و تجهیزات پیکسلی',
-                'mobile_label' => 'پیکسل و برد',
+                'title'        => __('پوینت لایت و تجهیزات پیکسلی', 'erfansanat'),
+                'mobile_label' => __('پیکسل و برد', 'erfansanat'),
                 'icon'         => 'cpu',
                 'url'          => self::resolveTermUrl('product_cat', 'point-light', '/product_cat/point-light/'),
                 'children'     => [
-                    ['title' => 'پوینت لایت پیکسل LED (۴ و ۶ سانتی)', 'slug' => 'point-light'],
-                    ['title' => 'ریسه پوینت لایت پیکسلی هوشمند', 'slug' => 'rise-point-lite-pixel'],
-                    ['title' => 'باکس و برد کنترلی مرکزی (NRF / WiFi)', 'slug' => 'control-box'],
+                    ['title' => __('پوینت لایت پیکسل LED (۴ و ۶ سانتی)', 'erfansanat'), 'slug' => 'point-light'],
+                    ['title' => __('ریسه پوینت لایت پیکسلی هوشمند', 'erfansanat'), 'slug' => 'rise-point-lite-pixel'],
+                    ['title' => __('باکس و برد کنترلی مرکزی (NRF / WiFi)', 'erfansanat'), 'slug' => 'control-box'],
                 ],
             ],
             [
-                'title'        => 'ریسه‌ها و تزئینات نوری شهری',
-                'mobile_label' => 'ریسه‌های LED',
+                'title'        => __('ریسه‌ها و تزئینات نوری شهری', 'erfansanat'),
+                'mobile_label' => __('ریسه‌های LED', 'erfansanat'),
                 'icon'         => 'sparkles',
                 'url'          => self::resolveTermUrl('product_cat', 'strings-and-lighting-decorations', '/product_cat/strings-and-lighting-decorations/'),
                 'children'     => [
-                    ['title' => 'ریسه ال ای دی مدل سوزنی (IP68)', 'slug' => 'needle-thread'],
-                    ['title' => 'ریسه بلوطی LED (هفت‌رنگ و تک‌رنگ)', 'slug' => 'ریسه-بلوطی'],
-                    ['title' => 'ریسه فندقی فول‌کالر هوشمند', 'slug' => 'hazelnut-thread'],
-                    ['title' => 'ریسه LED انگشتی ضدآب', 'slug' => 'led-string-finger-model'],
-                    ['title' => 'ریسه لامپ ستاره‌ای دکوراتیو', 'slug' => 'star-lamp-thread'],
-                    ['title' => 'ریسه پوینت لایت پیکسلی', 'slug' => 'rise-point-lite-pixel'],
+                    ['title' => __('ریسه ال ای دی مدل سوزنی (IP68)', 'erfansanat'), 'slug' => 'needle-thread'],
+                    ['title' => __('ریسه بلوطی LED (هفت‌رنگ و تک‌رنگ)', 'erfansanat'), 'slug' => 'ریسه-بلوطی'],
+                    ['title' => __('ریسه فندقی فول‌کالر هوشمند', 'erfansanat'), 'slug' => 'hazelnut-thread'],
+                    ['title' => __('ریسه LED انگشتی ضدآب', 'erfansanat'), 'slug' => 'led-string-finger-model'],
+                    ['title' => __('ریسه لامپ ستاره‌ای دکوراتیو', 'erfansanat'), 'slug' => 'star-lamp-thread'],
+                    ['title' => __('ریسه پوینت لایت پیکسلی', 'erfansanat'), 'slug' => 'rise-point-lite-pixel'],
                 ],
             ],
             [
-                'title'        => 'درخت نوری و المان‌های حجمی',
-                'mobile_label' => 'درخت و المان',
+                'title'        => __('درخت نوری و المان‌های حجمی', 'erfansanat'),
+                'mobile_label' => __('درخت و المان', 'erfansanat'),
                 'icon'         => 'trees',
                 'url'          => self::resolveTermUrl('product_cat', 'urban-lighting-elements', '/product_cat/urban-lighting-elements/'),
                 'children'     => [
-                    ['title' => 'درخت نوری هوشمند (دلسا و آرتام)', 'slug' => 'light-tree'],
-                    ['title' => 'المان‌های نوری شهری و گوی نورانی', 'slug' => 'urban-lighting-elements'],
-                    ['title' => 'المان نوری خورشیدنما (۳۲ و ۴۸ پره)', 'slug' => 'volumetric-elements'],
-                    ['title' => 'لوستر نوری فضای باز (فروغ و شمسه)', 'slug' => 'light-chandelier'],
+                    ['title' => __('درخت نوری هوشمند (دلسا و آرتام)', 'erfansanat'), 'slug' => 'light-tree'],
+                    ['title' => __('المان‌های نوری شهری و گوی نورانی', 'erfansanat'), 'slug' => 'urban-lighting-elements'],
+                    ['title' => __('المان نوری خورشیدنما (۳۲ و ۴۸ پره)', 'erfansanat'), 'slug' => 'volumetric-elements'],
+                    ['title' => __('لوستر نوری فضای باز (فروغ و شمسه)', 'erfansanat'), 'slug' => 'light-chandelier'],
                 ],
             ],
             [
-                'title'        => 'والواشر، لینیرلایت و لامپ صنعتی',
-                'mobile_label' => 'والواشر و نما',
+                'title'        => __('والواشر، لینیرلایت و لامپ صنعتی', 'erfansanat'),
+                'mobile_label' => __('والواشر و نما', 'erfansanat'),
                 'icon'         => 'waves',
-                'url'          => self::resolveTermUrl('product_cat', 'wall-washer-inear-light', '/product_cat/wall-washer-inear-light/', 'لینیرلایت و والواشر'),
+                'url'          => self::resolveTermUrl('product_cat', 'wall-washer-inear-light', '/product_cat/wall-washer-inear-light/', __('لینیرلایت و والواشر', 'erfansanat')),
                 'children'     => [
-                    ['title' => 'والواشر ال ای دی نما (IP67/IP68)', 'slug' => 'wall-washer-inear-light'],
-                    ['title' => 'لینیرلایت (چراغ خطی دفنی و روکار)', 'slug' => 'wall-washer-inear-light'],
-                    ['title' => 'لامپ ال ای دی صنعتی و دکوراتیو', 'slug' => 'led-lamp'],
+                    ['title' => __('والواشر ال ای دی نما (IP67/IP68)', 'erfansanat'), 'slug' => 'wall-washer-inear-light'],
+                    ['title' => __('لینیرلایت (چراغ خطی دفنی و روکار)', 'erfansanat'), 'slug' => 'wall-washer-inear-light'],
+                    ['title' => __('لامپ ال ای دی صنعتی و دکوراتیو', 'erfansanat'), 'slug' => 'led-lamp'],
                 ],
             ],
         ];
@@ -276,36 +276,36 @@ class MenuSeeder {
 
         // 3. پروژه‌ها (Tabbed Mega Menu 4:8)
         $projParentId = self::addMenuItem($menuId, [
-            'menu-item-title' => 'پروژه‌ها',
+            'menu-item-title' => __('پروژه‌ها', 'erfansanat'),
             'menu-item-url'   => $projectsUrl,
         ], [
             MenuRegistry::META_LAYOUT       => 'tabbed_mega',
             MenuRegistry::META_WIDTH        => '740',
             MenuRegistry::META_SIDEBAR_COLS => '4_8',
-            MenuRegistry::META_PANEL_TITLE  => 'تفکیک پروژه‌ها',
-            MenuRegistry::META_CTA2_TEXT    => 'همه پروژه‌ها',
+            MenuRegistry::META_PANEL_TITLE  => __('تفکیک پروژه‌ها', 'erfansanat'),
+            MenuRegistry::META_CTA2_TEXT    => __('همه پروژه‌ها', 'erfansanat'),
             MenuRegistry::META_CTA2_URL     => $projectsUrl,
         ]);
 
         $projTypeGroupId = self::addMenuItem($menuId, [
-            'menu-item-title'     => 'بر اساس نوع سازه',
+            'menu-item-title'     => __('بر اساس نوع سازه', 'erfansanat'),
             'menu-item-url'       => $projectsUrl,
             'menu-item-parent-id' => $projParentId,
         ], [
             MenuRegistry::META_ICON         => 'layers',
-            MenuRegistry::META_MOBILE_LABEL => 'بر اساس نوع سازه',
-            MenuRegistry::META_SUBTITLE     => 'آرشیو پروژه‌ها بر اساس نوع سازه نوری',
+            MenuRegistry::META_MOBILE_LABEL => __('بر اساس نوع سازه', 'erfansanat'),
+            MenuRegistry::META_SUBTITLE     => __('آرشیو پروژه‌ها بر اساس نوع سازه نوری', 'erfansanat'),
         ]);
 
         $projTypes = [
-            ['title' => 'نورپردازی میدان', 'slug' => 'field-lighting'],
-            ['title' => 'تونل نوری', 'slug' => 'تونل-نوری'],
-            ['title' => 'المان‌های نورانی', 'slug' => 'luminous-elements'],
-            ['title' => 'نورپردازی پل', 'slug' => 'bridge-lighting'],
-            ['title' => 'نورپردازی ساختمان', 'slug' => 'lighting-building'],
-            ['title' => 'نورپردازی شهری', 'slug' => 'urban-lighting'],
-            ['title' => 'درخت نوری', 'slug' => 'درخت-نوری'],
-            ['title' => 'گوی نورانی', 'slug' => 'ball-of-light'],
+            ['title' => __('نورپردازی میدان', 'erfansanat'), 'slug' => 'field-lighting'],
+            ['title' => __('تونل نوری', 'erfansanat'), 'slug' => 'تونل-نوری'],
+            ['title' => __('المان‌های نورانی', 'erfansanat'), 'slug' => 'luminous-elements'],
+            ['title' => __('نورپردازی پل', 'erfansanat'), 'slug' => 'bridge-lighting'],
+            ['title' => __('نورپردازی ساختمان', 'erfansanat'), 'slug' => 'lighting-building'],
+            ['title' => __('نورپردازی شهری', 'erfansanat'), 'slug' => 'urban-lighting'],
+            ['title' => __('درخت نوری', 'erfansanat'), 'slug' => 'درخت-نوری'],
+            ['title' => __('گوی نورانی', 'erfansanat'), 'slug' => 'ball-of-light'],
         ];
         foreach ($projTypes as $pt) {
             self::addMenuItem($menuId, [
@@ -316,27 +316,27 @@ class MenuSeeder {
         }
 
         $projCityGroupId = self::addMenuItem($menuId, [
-            'menu-item-title'     => 'بر اساس شهر اجرا',
+            'menu-item-title'     => __('بر اساس شهر اجرا', 'erfansanat'),
             'menu-item-url'       => $projectsUrl,
             'menu-item-parent-id' => $projParentId,
         ], [
             MenuRegistry::META_ICON         => 'map-pin',
-            MenuRegistry::META_MOBILE_LABEL => 'بر اساس شهر اجرا',
-            MenuRegistry::META_SUBTITLE     => 'آرشیو پروژه‌ها بر اساس شهر محل اجرا',
+            MenuRegistry::META_MOBILE_LABEL => __('بر اساس شهر اجرا', 'erfansanat'),
+            MenuRegistry::META_SUBTITLE     => __('آرشیو پروژه‌ها بر اساس شهر محل اجرا', 'erfansanat'),
             MenuRegistry::META_GRID_COLS    => '3',
         ]);
 
         $cities = [
-            ['title' => 'اصفهان', 'slug' => 'اصفهان'],
-            ['title' => 'استان البرز', 'slug' => 'alborz'],
-            ['title' => 'اهواز', 'slug' => 'اهواز'],
-            ['title' => 'تهران', 'slug' => 'tehran'],
-            ['title' => 'مشهد', 'slug' => 'mashhad'],
-            ['title' => 'قم', 'slug' => 'قم-iran'],
-            ['title' => 'کرمان', 'slug' => 'کرمان'],
-            ['title' => 'بیرجند', 'slug' => 'birjand'],
-            ['title' => 'گلستان', 'slug' => 'گلستان'],
-            ['title' => 'عراق', 'slug' => 'iraq'],
+            ['title' => __('اصفهان', 'erfansanat'), 'slug' => 'اصفهان'],
+            ['title' => __('استان البرز', 'erfansanat'), 'slug' => 'alborz'],
+            ['title' => __('اهواز', 'erfansanat'), 'slug' => 'اهواز'],
+            ['title' => __('تهران', 'erfansanat'), 'slug' => 'tehran'],
+            ['title' => __('مشهد', 'erfansanat'), 'slug' => 'mashhad'],
+            ['title' => __('قم', 'erfansanat'), 'slug' => 'قم-iran'],
+            ['title' => __('کرمان', 'erfansanat'), 'slug' => 'کرمان'],
+            ['title' => __('بیرجند', 'erfansanat'), 'slug' => 'birjand'],
+            ['title' => __('گلستان', 'erfansanat'), 'slug' => 'گلستان'],
+            ['title' => __('عراق', 'erfansanat'), 'slug' => 'iraq'],
         ];
         foreach ($cities as $c) {
             self::addMenuItem($menuId, [
@@ -348,22 +348,22 @@ class MenuSeeder {
 
         // 4. خدمات (Compact Dropdown)
         $srvParentId = self::addMenuItem($menuId, [
-            'menu-item-title' => 'خدمات',
+            'menu-item-title' => __('خدمات', 'erfansanat'),
             'menu-item-url'   => $servicesUrl,
         ], [
             MenuRegistry::META_LAYOUT      => 'compact_dropdown',
             MenuRegistry::META_WIDTH       => '340',
-            MenuRegistry::META_PANEL_TITLE => 'خدمات مهندسی و اجرایی',
-            MenuRegistry::META_CTA1_TEXT   => 'همه خدمات ←',
+            MenuRegistry::META_PANEL_TITLE => __('خدمات مهندسی و اجرایی', 'erfansanat'),
+            MenuRegistry::META_CTA1_TEXT   => __('همه خدمات ←', 'erfansanat'),
             MenuRegistry::META_CTA1_URL    => $servicesUrl,
         ]);
 
         $services = [
-            ['title' => 'نورپردازی میدان', 'url' => self::resolveTermUrl('project_type', 'field-lighting', '/services/', 'نورپردازی میدان')],
-            ['title' => 'نورپردازی خیابان و بلوار', 'url' => self::resolveTermUrl('project_type', 'street-lighting', '/services/', 'نورپردازی خیابان')],
-            ['title' => 'نورپردازی پل', 'url' => self::resolveTermUrl('project_type', 'bridge-lighting', '/services/', 'نورپردازی پل')],
-            ['title' => 'نورپردازی المان‌های شهری', 'url' => self::resolveTermUrl('project_type', 'luminous-elements', '/services/', 'المان های نورانی')],
-            ['title' => 'نورپردازی ساختمان', 'url' => self::resolveTermUrl('project_type', 'lighting-building', '/services/', 'نورپردازی ساختمان')],
+            ['title' => __('نورپردازی میدان', 'erfansanat'), 'url' => self::resolveTermUrl('project_type', 'field-lighting', '/services/', __('نورپردازی میدان', 'erfansanat'))],
+            ['title' => __('نورپردازی خیابان و بلوار', 'erfansanat'), 'url' => self::resolveTermUrl('project_type', 'street-lighting', '/services/', __('نورپردازی خیابان', 'erfansanat'))],
+            ['title' => __('نورپردازی پل', 'erfansanat'), 'url' => self::resolveTermUrl('project_type', 'bridge-lighting', '/services/', __('نورپردازی پل', 'erfansanat'))],
+            ['title' => __('نورپردازی المان‌های شهری', 'erfansanat'), 'url' => self::resolveTermUrl('project_type', 'luminous-elements', '/services/', __('المان های نورانی', 'erfansanat'))],
+            ['title' => __('نورپردازی ساختمان', 'erfansanat'), 'url' => self::resolveTermUrl('project_type', 'lighting-building', '/services/', __('نورپردازی ساختمان', 'erfansanat'))],
         ];
         foreach ($services as $srv) {
             self::addMenuItem($menuId, [
@@ -375,32 +375,32 @@ class MenuSeeder {
 
         // 5. درباره شرکت (Featured Cards Mega Menu)
         $corpParentId = self::addMenuItem($menuId, [
-            'menu-item-title' => 'درباره شرکت',
+            'menu-item-title' => __('درباره شرکت', 'erfansanat'),
             'menu-item-url'   => $aboutUrl,
         ], [
             MenuRegistry::META_LAYOUT          => 'featured_cards',
             MenuRegistry::META_WIDTH           => '740',
             MenuRegistry::META_SIDEBAR_COLS    => '5_7',
-            MenuRegistry::META_PANEL_TITLE     => 'بخش‌های سازمانی، مجوزها و پشتیبانی',
+            MenuRegistry::META_PANEL_TITLE     => __('بخش‌های سازمانی، مجوزها و پشتیبانی', 'erfansanat'),
             MenuRegistry::META_PANEL_META      => 'ISO 9001:2015 · GS1',
-            MenuRegistry::META_PROMO_BADGE     => 'تاسیس ۱۳۸۰ · شرکت دانش‌بنیان',
-            MenuRegistry::META_PROMO_TITLE     => 'شرکت دانش‌بنیان عرفان صنعت اصفهان',
-            MenuRegistry::META_PROMO_DESC      => 'طراح و تولیدکننده تخصصی المان‌های نوری شهری، درختان هوشمند، ریسه‌های ضدآب IP68 و سازه‌های خورشیدی در ایران.',
+            MenuRegistry::META_PROMO_BADGE     => __('تاسیس ۱۳۸۰ · شرکت دانش‌بنیان', 'erfansanat'),
+            MenuRegistry::META_PROMO_TITLE     => __('شرکت دانش‌بنیان عرفان صنعت اصفهان', 'erfansanat'),
+            MenuRegistry::META_PROMO_DESC      => __('طراح و تولیدکننده تخصصی المان‌های نوری شهری، درختان هوشمند، ریسه‌های ضدآب IP68 و سازه‌های خورشیدی در ایران.', 'erfansanat'),
             MenuRegistry::META_PROMO_STAT1_VAL => '+۸۵۰',
-            MenuRegistry::META_PROMO_STAT1_LBL => 'پروژه شهری',
-            MenuRegistry::META_PROMO_STAT2_VAL => '۲۴ ماه',
-            MenuRegistry::META_PROMO_STAT2_LBL => 'گارانتی تعویض',
-            MenuRegistry::META_PROMO_CTA_TEXT  => 'معرفی کامل کارخانه و خطوط تولید',
+            MenuRegistry::META_PROMO_STAT1_LBL => __('پروژه شهری', 'erfansanat'),
+            MenuRegistry::META_PROMO_STAT2_VAL => __('۲۴ ماه', 'erfansanat'),
+            MenuRegistry::META_PROMO_STAT2_LBL => __('گارانتی تعویض', 'erfansanat'),
+            MenuRegistry::META_PROMO_CTA_TEXT  => __('معرفی کامل کارخانه و خطوط تولید', 'erfansanat'),
             MenuRegistry::META_PROMO_CTA_URL   => $aboutUrl,
         ]);
 
         $corpCards = [
-            ['title' => 'درباره کارخانه عرفان صنعت', 'url' => $aboutUrl, 'icon' => 'file-check-2', 'sub' => 'بیش از ۲۵ سال تجربه دانش‌بنیان در صنعت روشنایی'],
-            ['title' => 'مجوزها و افتخارات رسمی', 'url' => $licensesUrl, 'icon' => 'award', 'sub' => 'گواهینامه ISO 9001:2015، کد ستاد و GS1'],
-            ['title' => 'شرایط گارانتی ۲۴ ماهه', 'url' => $warrantyUrl, 'icon' => 'shield-check', 'sub' => 'ضمانت تعویض کارخانه و ۵ سال خدمات پس از فروش'],
-            ['title' => 'سوالات متداول (FAQ)', 'url' => $faqUrl, 'icon' => 'help-circle', 'sub' => 'پاسخ به پرسش‌های فنی، خرید آنلاین و نصب'],
-            ['title' => 'فرصت‌های شغلی و استخدام', 'url' => $recruitUrl, 'icon' => 'building-2', 'sub' => 'جذب نیروی متخصص در واحدهای فنی و فروش'],
-            ['title' => 'تماس با کارخانه و دفتر مرکزی', 'url' => $contactUrl, 'icon' => 'phone-call', 'sub' => 'مشاوره رایگان مهندسی و استعلام قیمت روز'],
+            ['title' => __('درباره کارخانه عرفان صنعت', 'erfansanat'), 'url' => $aboutUrl, 'icon' => 'file-check-2', 'sub' => __('بیش از ۲۵ سال تجربه دانش‌بنیان در صنعت روشنایی', 'erfansanat')],
+            ['title' => __('مجوزها و افتخارات رسمی', 'erfansanat'), 'url' => $licensesUrl, 'icon' => 'award', 'sub' => __('گواهینامه ISO 9001:2015، کد ستاد و GS1', 'erfansanat')],
+            ['title' => __('شرایط گارانتی ۲۴ ماهه', 'erfansanat'), 'url' => $warrantyUrl, 'icon' => 'shield-check', 'sub' => __('ضمانت تعویض کارخانه و ۵ سال خدمات پس از فروش', 'erfansanat')],
+            ['title' => __('سوالات متداول (FAQ)', 'erfansanat'), 'url' => $faqUrl, 'icon' => 'help-circle', 'sub' => __('پاسخ به پرسش‌های فنی، خرید آنلاین و نصب', 'erfansanat')],
+            ['title' => __('فرصت‌های شغلی و استخدام', 'erfansanat'), 'url' => $recruitUrl, 'icon' => 'building-2', 'sub' => __('جذب نیروی متخصص در واحدهای فنی و فروش', 'erfansanat')],
+            ['title' => __('تماس با کارخانه و دفتر مرکزی', 'erfansanat'), 'url' => $contactUrl, 'icon' => 'phone-call', 'sub' => __('مشاوره رایگان مهندسی و استعلام قیمت روز', 'erfansanat')],
         ];
         foreach ($corpCards as $card) {
             self::addMenuItem($menuId, [
@@ -415,13 +415,13 @@ class MenuSeeder {
 
         // 6. وبلاگ
         self::addMenuItem($menuId, [
-            'menu-item-title' => 'وبلاگ',
+            'menu-item-title' => __('وبلاگ', 'erfansanat'),
             'menu-item-url'   => $blogUrl,
         ]);
 
         // 7. تماس با ما
         self::addMenuItem($menuId, [
-            'menu-item-title' => 'تماس با ما',
+            'menu-item-title' => __('تماس با ما', 'erfansanat'),
             'menu-item-url'   => $contactUrl,
         ]);
     }
@@ -431,10 +431,10 @@ class MenuSeeder {
      */
     protected static function populateTopbarMenu(int $menuId): void {
         $items = [
-            ['title' => 'مجوزها و افتخارات', 'url' => function_exists('es_get_page_url') ? es_get_page_url('licenses') : home_url('/licenses-and-honors/')],
-            ['title' => 'گارانتی ۲۴ ماهه', 'url' => function_exists('es_get_page_url') ? es_get_page_url('warranty') : home_url('/refund_returns/')],
-            ['title' => 'استخدام', 'url' => function_exists('es_get_page_url') ? es_get_page_url('recruitment') : home_url('/recruitment/')],
-            ['title' => 'پنل کاربری و سفارشات', 'url' => function_exists('es_get_page_url') ? es_get_page_url('myaccount') : home_url('/my-account/')],
+            ['title' => __('مجوزها و افتخارات', 'erfansanat'), 'url' => function_exists('es_get_page_url') ? es_get_page_url('licenses') : home_url('/licenses-and-honors/')],
+            ['title' => __('گارانتی ۲۴ ماهه', 'erfansanat'), 'url' => function_exists('es_get_page_url') ? es_get_page_url('warranty') : home_url('/refund_returns/')],
+            ['title' => __('استخدام', 'erfansanat'), 'url' => function_exists('es_get_page_url') ? es_get_page_url('recruitment') : home_url('/recruitment/')],
+            ['title' => __('پنل کاربری و سفارشات', 'erfansanat'), 'url' => function_exists('es_get_page_url') ? es_get_page_url('myaccount') : home_url('/my-account/')],
         ];
         foreach ($items as $it) {
             self::addMenuItem($menuId, [

@@ -375,39 +375,39 @@ class MetaManager {
             if (empty($desc)) {
                 $termName = single_term_title('', false);
                 $desc = $termName !== ''
-                    ? sprintf('خرید و استعلام قیمت %s از کارخانه عرفان صنعت اصفهان؛ مشخصات فنی، تصاویر و مشاوره انتخاب.', $termName)
-                    : (function_exists('es_opt') ? (string) es_opt('shop_archive_desc') : 'خرید آنلاین انواع ریسه ال‌ای‌دی، پوینت لایت، درختان نوری و کنترلرهای صنعتی با ارسال به سراسر کشور.');
+                    ? sprintf(__('خرید و استعلام قیمت %s از کارخانه عرفان صنعت اصفهان؛ مشخصات فنی، تصاویر و مشاوره انتخاب.', 'erfansanat'), $termName)
+                    : (function_exists('es_opt') ? (string) es_opt('shop_archive_desc') : __('خرید آنلاین انواع ریسه ال‌ای‌دی، پوینت لایت، درختان نوری و کنترلرهای صنعتی با ارسال به سراسر کشور.', 'erfansanat'));
             }
         } elseif (is_tax('city')) {
             $desc = term_description();
             if (empty($desc)) {
                 $termName = single_term_title('', false);
-                $desc = sprintf('نمونه‌کارها و پروژه‌های نورپردازی شهری، المان‌های نوری و آذین‌بندی اجراشده در %s توسط عرفان صنعت اصفهان.', $termName);
+                $desc = sprintf(__('نمونه‌کارها و پروژه‌های نورپردازی شهری، المان‌های نوری و آذین‌بندی اجراشده در %s توسط عرفان صنعت اصفهان.', 'erfansanat'), $termName);
             }
         } elseif (is_tax('project_type')) {
             $desc = term_description();
             if (empty($desc)) {
                 $termName = single_term_title('', false);
-                $desc = sprintf('گزارش پروژه‌ها، تصاویر و مشخصات فنی اجرای %s توسط شرکت مهندسی عرفان صنعت اصفهان.', $termName);
+                $desc = sprintf(__('گزارش پروژه‌ها، تصاویر و مشخصات فنی اجرای %s توسط شرکت مهندسی عرفان صنعت اصفهان.', 'erfansanat'), $termName);
             }
         } elseif (is_tax('product_brand')) {
             $desc = term_description();
             if (empty($desc)) {
                 $termName = single_term_title('', false);
-                $desc = sprintf('لیست محصولات و تجهیزات نورپردازی برند %s همراه با مشخصات فنی و قیمت کارخانه.', $termName);
+                $desc = sprintf(__('لیست محصولات و تجهیزات نورپردازی برند %s همراه با مشخصات فنی و قیمت کارخانه.', 'erfansanat'), $termName);
             }
         } elseif (is_category()) {
             $desc = category_description();
             if (empty($desc)) {
                 $catName = single_cat_title('', false);
-                $desc = sprintf('مقالات تخصصی، راهنمای خرید و آموزش‌های فنی دسته‌بندی %s در مجله علمی عرفان صنعت اصفهان.', $catName);
+                $desc = sprintf(__('مقالات تخصصی، راهنمای خرید و آموزش‌های فنی دسته‌بندی %s در مجله علمی عرفان صنعت اصفهان.', 'erfansanat'), $catName);
             }
         } elseif (is_tag() || is_tax()) {
             $desc = term_description();
             if (empty($desc)) {
                 $termName = single_term_title('', false);
                 $desc = $termName !== ''
-                    ? sprintf('مجموعه مطالب و محصولات مرتبط با %s در وب‌سایت عرفان صنعت اصفهان.', $termName)
+                    ? sprintf(__('مجموعه مطالب و محصولات مرتبط با %s در وب‌سایت عرفان صنعت اصفهان.', 'erfansanat'), $termName)
                     : '';
             }
         } elseif (function_exists('is_shop') && is_shop()) {
@@ -418,14 +418,14 @@ class MetaManager {
                 $desc = get_the_archive_description();
             }
             if (empty($desc)) {
-                $desc = 'فروشگاه مستقیم تجهیزات نورپردازی شهری و صنعتی عرفان صنعت اصفهان؛ پوینت لایت، ریسه IP68، درخت نوری و والواشر با گارانتی ۲۴ ماهه.';
+                $desc = __('فروشگاه مستقیم تجهیزات نورپردازی شهری و صنعتی عرفان صنعت اصفهان؛ پوینت لایت، ریسه IP68، درخت نوری و والواشر با گارانتی ۲۴ ماهه.', 'erfansanat');
             }
         } elseif (is_post_type_archive('projects')) {
             if (function_exists('es_opt')) {
                 $desc = (string) es_opt('arc_prj_desc', '');
             }
             if (empty($desc)) {
-                $desc = 'کارنامه پروژه‌ها و تجهیزات نورپردازی شهری و صنعتی اجراشده توسط شرکت دانش‌بنیان عرفان صنعت اصفهان در سراسر کشور.';
+                $desc = __('کارنامه پروژه‌ها و تجهیزات نورپردازی شهری و صنعتی اجراشده توسط شرکت دانش‌بنیان عرفان صنعت اصفهان در سراسر کشور.', 'erfansanat');
             }
         } elseif (is_home()) {
             $postsPageId = (int) get_option('page_for_posts');
@@ -443,12 +443,12 @@ class MetaManager {
                 $desc = (string) es_opt('blog_archive_desc');
             }
             if (empty($desc)) {
-                $desc = 'مقالات تخصصی، راهنماهای خرید، اخبار و دانش فنی صنعت روشنایی شهری و صنعتی شرکت دانش‌بنیان عرفان صنعت اصفهان.';
+                $desc = __('مقالات تخصصی، راهنماهای خرید، اخبار و دانش فنی صنعت روشنایی شهری و صنعتی شرکت دانش‌بنیان عرفان صنعت اصفهان.', 'erfansanat');
             }
         } elseif (is_archive()) {
             $desc = get_the_archive_description();
             if (empty($desc)) {
-                $desc = sprintf('آرشیو %s در وب‌سایت رسمی شرکت دانش‌بنیان عرفان صنعت اصفهان.', wp_strip_all_tags(get_the_archive_title()));
+                $desc = sprintf(__('آرشیو %s در وب‌سایت رسمی شرکت دانش‌بنیان عرفان صنعت اصفهان.', 'erfansanat'), wp_strip_all_tags(get_the_archive_title()));
             }
         }
 
@@ -457,7 +457,7 @@ class MetaManager {
             $fallbackPost  = get_post((int) get_the_ID());
             $fallbackTitle = $fallbackPost ? trim(wp_strip_all_tags((string) $fallbackPost->post_title)) : '';
             if ($fallbackTitle !== '') {
-                $desc = sprintf('%s — %s', $fallbackTitle, get_bloginfo('name') ?: 'عرفان صنعت اصفهان');
+                $desc = sprintf('%s — %s', $fallbackTitle, get_bloginfo('name') ?: __('عرفان صنعت اصفهان', 'erfansanat'));
             }
         }
 
@@ -467,7 +467,7 @@ class MetaManager {
                 $desc = (string) es_opt('site_tagline', '');
             }
             if (empty($desc)) {
-                $desc = get_bloginfo('description') ?: 'شرکت دانش‌بنیان عرفان صنعت اصفهان - طراحی و تولید تجهیزات نورپردازی شهری و صنعتی';
+                $desc = get_bloginfo('description') ?: __('شرکت دانش‌بنیان عرفان صنعت اصفهان - طراحی و تولید تجهیزات نورپردازی شهری و صنعتی', 'erfansanat');
             }
         }
 
@@ -481,7 +481,7 @@ class MetaManager {
     private static function finishDescription(string $desc): string {
         $paged = max(1, (int) get_query_var('paged'), (int) get_query_var('page'));
         if ($paged > 1 && !is_singular()) {
-            $suffix = ' — ' . sprintf('صفحه %s', function_exists('es_fa_num') ? es_fa_num((string) $paged) : (string) $paged);
+            $suffix = ' — ' . sprintf(__('صفحه %s', 'erfansanat'), function_exists('es_fa_num') ? es_fa_num((string) $paged) : (string) $paged);
             return self::truncateDescription($desc, 160 - mb_strlen($suffix, 'UTF-8')) . $suffix;
         }
         return self::truncateDescription($desc, 160);
@@ -854,21 +854,21 @@ class MetaManager {
         $paged = max((int) get_query_var('paged'), (int) get_query_var('page'));
         if ($paged > 1) {
             $faPage = function_exists('es_fa_num') ? es_fa_num((string) $paged) : (string) $paged;
-            $parts['page'] = sprintf('صفحه %s', $faPage);
+            $parts['page'] = sprintf(__('صفحه %s', 'erfansanat'), $faPage);
         }
 
         if (is_post_type_archive('projects')) {
             $customTitle = function_exists('es_opt') ? trim((string) es_opt('arc_prj_title', '')) : '';
-            $parts['title'] = $customTitle !== '' ? wp_strip_all_tags($customTitle) : 'پروژه‌های نورپردازی شهری و صنعتی';
+            $parts['title'] = $customTitle !== '' ? wp_strip_all_tags($customTitle) : __('پروژه‌های نورپردازی شهری و صنعتی', 'erfansanat');
         } elseif (is_tax('city')) {
             $term = single_term_title('', false);
             if ($term !== '') {
-                $parts['title'] = sprintf('پروژه‌های نورپردازی در %s', $term);
+                $parts['title'] = sprintf(__('پروژه‌های نورپردازی در %s', 'erfansanat'), $term);
             }
         } elseif (is_tax('project_type')) {
             $term = single_term_title('', false);
             if ($term !== '') {
-                $parts['title'] = sprintf('پروژه‌های %s', $term);
+                $parts['title'] = sprintf(__('پروژه‌های %s', 'erfansanat'), $term);
             }
         }
 

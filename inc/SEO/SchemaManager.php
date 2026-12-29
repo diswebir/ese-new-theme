@@ -216,10 +216,10 @@ class SchemaManager {
      */
     public function getOrganizationSchema(): array {
         $name = function_exists('es_option')
-            ? (es_option('schema_org_name') ?: es_option('site_title', 'شرکت دانش‌بنیان عرفان صنعت اصفهان'))
+            ? (es_option('schema_org_name') ?: es_option('site_title', __('شرکت دانش‌بنیان عرفان صنعت اصفهان', 'erfansanat')))
             : get_bloginfo('name');
         if (empty($name)) {
-            $name = 'شرکت دانش‌بنیان عرفان صنعت اصفهان';
+            $name = __('شرکت دانش‌بنیان عرفان صنعت اصفهان', 'erfansanat');
         }
 
         $phone = es_clean_phone((string) (es_opt('schema_factory_phone') ?: es_opt('phone_sales')));
@@ -233,10 +233,10 @@ class SchemaManager {
         }
 
         $email   = function_exists('es_option') ? (string) es_option('email_contact', 'info@erfansanat.com') : 'info@erfansanat.com';
-        $address = function_exists('es_option') ? (string) es_option('address_factory', 'اصفهان، شهرک صنعتی برق و الکترونیک') : 'اصفهان، شهرک صنعتی برق و الکترونیک';
+        $address = function_exists('es_option') ? (string) es_option('address_factory', __('اصفهان، شهرک صنعتی برق و الکترونیک', 'erfansanat')) : __('اصفهان، شهرک صنعتی برق و الکترونیک', 'erfansanat');
         $desc    = function_exists('es_option') ? (string) es_option('site_tagline', '') : '';
         if ($desc === '') {
-            $desc = 'شرکت دانش‌بنیان عرفان صنعت اصفهان؛ طراح و تولیدکننده تجهیزات نورپردازی شهری، درخت نوری هوشمند، پوینت لایت و ریسه‌های صنعتی IP68 از سال ۱۳۷۸.';
+            $desc = __('شرکت دانش‌بنیان عرفان صنعت اصفهان؛ طراح و تولیدکننده تجهیزات نورپردازی شهری، درخت نوری هوشمند، پوینت لایت و ریسه‌های صنعتی IP68 از سال ۱۳۷۸.', 'erfansanat');
         }
 
         // Raster logo required by Google Search Central (SVG is rejected for Organization.logo).
@@ -312,12 +312,12 @@ class SchemaManager {
             'foundingDate' => '1999', // 1378 SH
             'areaServed'   => 'IR',
             'knowsAbout'   => [
-                'نورپردازی شهری',
-                'المان‌های نوری',
-                'درخت نوری هوشمند',
-                'پوینت لایت پیکسل',
-                'ریسه LED ضدآب IP68',
-                'والواشر نمای ساختمان',
+                __('نورپردازی شهری', 'erfansanat'),
+                __('المان‌های نوری', 'erfansanat'),
+                __('درخت نوری هوشمند', 'erfansanat'),
+                __('پوینت لایت پیکسل', 'erfansanat'),
+                __('ریسه LED ضدآب IP68', 'erfansanat'),
+                __('والواشر نمای ساختمان', 'erfansanat'),
             ],
         ];
 
@@ -413,8 +413,8 @@ class SchemaManager {
     public function getContactPageSchema(): array {
         $url = is_singular() ? (get_permalink() ?: home_url('/contact/')) : home_url('/contact/');
         $name = function_exists('es_option')
-            ? ((string) es_option('contact_hero_title', '') ?: 'تماس با ما')
-            : 'تماس با ما';
+            ? ((string) es_option('contact_hero_title', '') ?: __('تماس با ما', 'erfansanat'))
+            : __('تماس با ما', 'erfansanat');
         $desc = function_exists('es_option')
             ? (string) es_option('contact_hero_desc', '')
             : '';
@@ -443,8 +443,8 @@ class SchemaManager {
     public function getAboutPageSchema(): array {
         $url = is_singular() ? (get_permalink() ?: home_url('/about/')) : home_url('/about/');
         $name = function_exists('es_option')
-            ? ((string) es_option('about_hero_title', '') ?: 'درباره شرکت دانش‌بنیان عرفان صنعت اصفهان')
-            : 'درباره شرکت دانش‌بنیان عرفان صنعت اصفهان';
+            ? ((string) es_option('about_hero_title', '') ?: __('درباره شرکت دانش‌بنیان عرفان صنعت اصفهان', 'erfansanat'))
+            : __('درباره شرکت دانش‌بنیان عرفان صنعت اصفهان', 'erfansanat');
         $desc = function_exists('es_option')
             ? (string) es_option('about_hero_desc', '')
             : '';
@@ -477,10 +477,10 @@ class SchemaManager {
         if (function_exists('is_shop') && is_shop()) {
             $shopId = function_exists('wc_get_page_id') ? wc_get_page_id('shop') : 0;
             $url    = $shopId > 0 ? (get_permalink($shopId) ?: home_url('/shop/')) : home_url('/shop/');
-            $name   = 'فروشگاه تجهیزات نورپردازی شهری و صنعتی';
+            $name   = __('فروشگاه تجهیزات نورپردازی شهری و صنعتی', 'erfansanat');
         } elseif (is_post_type_archive('projects')) {
             $url  = get_post_type_archive_link('projects') ?: home_url('/projects/');
-            $name = 'پروژه‌های نورپردازی شهری و صنعتی';
+            $name = __('پروژه‌های نورپردازی شهری و صنعتی', 'erfansanat');
         } elseif (is_tax() || is_category()) {
             $term = get_queried_object();
             if ($term && !is_wp_error($term)) {
@@ -492,7 +492,7 @@ class SchemaManager {
             }
         } elseif (is_home()) {
             $url  = function_exists('es_get_blog_url') ? es_get_blog_url() : home_url('/blog/');
-            $name = 'وبلاگ و مقالات تخصصی عرفان صنعت';
+            $name = __('وبلاگ و مقالات تخصصی عرفان صنعت', 'erfansanat');
         }
 
         if ($name === '') {
@@ -526,7 +526,7 @@ class SchemaManager {
             ? (es_option('site_title') ?: get_bloginfo('name'))
             : get_bloginfo('name');
         if (empty($name)) {
-            $name = 'عرفان صنعت اصفهان';
+            $name = __('عرفان صنعت اصفهان', 'erfansanat');
         }
 
         return [
@@ -589,8 +589,8 @@ class SchemaManager {
 
         $currency = 'IRR';
         $orgName  = function_exists('es_option')
-            ? (es_option('schema_org_name') ?: es_option('site_title', 'عرفان صنعت اصفهان'))
-            : 'عرفان صنعت اصفهان';
+            ? (es_option('schema_org_name') ?: es_option('site_title', __('عرفان صنعت اصفهان', 'erfansanat')))
+            : __('عرفان صنعت اصفهان', 'erfansanat');
 
         // Collect primary + gallery images
         $images = [];
@@ -774,7 +774,7 @@ class SchemaManager {
                     continue;
                 }
 
-                $authorName = trim((string) $commentObj->comment_author) ?: 'خریدار محصول';
+                $authorName = trim((string) $commentObj->comment_author) ?: __('خریدار محصول', 'erfansanat');
                 $reviewNode = [
                     '@type'         => 'Review',
                     '@id'           => $permalink . '#review-' . (int) $commentObj->comment_ID,
@@ -1164,7 +1164,7 @@ class SchemaManager {
             [
                 '@type'    => 'ListItem',
                 'position' => 1,
-                'name'     => 'صفحه اصلی',
+                'name'     => __('صفحه اصلی', 'erfansanat'),
                 'item'     => home_url('/'),
             ],
         ];

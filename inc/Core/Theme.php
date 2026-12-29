@@ -432,7 +432,7 @@ class Theme {
      * @return string
      */
     public function filterSingleAddToCartText(): string {
-        return function_exists('es_buy_button_text') ? es_buy_button_text() : 'افزودن به سبد خرید';
+        return function_exists('es_buy_button_text') ? es_buy_button_text() : __('افزودن به سبد خرید', 'erfansanat');
     }
 
     /**
@@ -550,7 +550,7 @@ class Theme {
             $strokeAttr = $isFilled ? '#f59e0b' : '#cbd5e1';
             $starsHtml .= '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="' . $fillAttr . '" stroke="' . $strokeAttr . '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
         }
-        $starsHtml .= '<span class="mr-1 text-[11px] font-extrabold text-amber-600 tabular-nums">' . esc_html($faRating . ' از ۵') . '</span></div>';
+        $starsHtml .= '<span class="mr-1 text-[11px] font-extrabold text-amber-600 tabular-nums">' . esc_html($faRating . __(' از ۵', 'erfansanat')) . '</span></div>';
 
         return $starsHtml . "\n" . $text;
     }
@@ -602,11 +602,11 @@ class Theme {
      */
     public function filterAccountOrdersColumns(array $columns = []): array {
         return [
-            'order-number'  => 'شماره سفارش',
-            'order-date'    => 'تاریخ ثبت',
-            'order-status'  => 'وضعیت',
-            'order-total'   => 'مبلغ کل',
-            'order-actions' => 'عملیات',
+            'order-number'  => __('شماره سفارش', 'erfansanat'),
+            'order-date'    => __('تاریخ ثبت', 'erfansanat'),
+            'order-status'  => __('وضعیت', 'erfansanat'),
+            'order-total'   => __('مبلغ کل', 'erfansanat'),
+            'order-actions' => __('عملیات', 'erfansanat'),
         ];
     }
 
@@ -619,9 +619,9 @@ class Theme {
      */
     public function filterAccountOrdersActions(array $actions, $order = null): array {
         $labels = [
-            'view'   => 'مشاهده فاکتور',
-            'pay'    => 'پرداخت سفارش',
-            'cancel' => 'لغو سفارش',
+            'view'   => __('مشاهده فاکتور', 'erfansanat'),
+            'pay'    => __('پرداخت سفارش', 'erfansanat'),
+            'cancel' => __('لغو سفارش', 'erfansanat'),
         ];
         foreach ($actions as $key => &$action) {
             if (isset($labels[$key])) {

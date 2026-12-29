@@ -53,7 +53,7 @@ class CartHandler {
         $hasWc = function_exists('WC') && WC()->cart;
         $cart  = $hasWc ? WC()->cart : null;
         $count = $cart ? (int) $cart->get_cart_contents_count() : 0;
-        $subtotal = $cart ? $cart->get_cart_subtotal() : '۰ تومان';
+        $subtotal = $cart ? $cart->get_cart_subtotal() : __('۰ تومان', 'erfansanat');
         $isEmpty  = !$cart || $cart->is_empty();
 
         $formattedCount = function_exists('es_to_persian_digits')
@@ -64,7 +64,7 @@ class CartHandler {
         $badgeHtml = '<span data-header-cart-badge="true" data-cart-count="' . $count . '" class="absolute -top-1.5 -right-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-emerald-700 px-1 text-[10.5px] font-black text-white shadow-xs ring-2 ring-white tabular-nums">' . $formattedCount . '</span>';
 
         // 2. Modal Count
-        $modalCountHtml = '<span data-cart-modal-count="true" class="rounded-lg bg-emerald-100 px-2 py-0.5 text-[11px] font-black text-emerald-900 tabular-nums">' . $formattedCount . ' کالا</span>';
+        $modalCountHtml = '<span data-cart-modal-count="true" class="rounded-lg bg-emerald-100 px-2 py-0.5 text-[11px] font-black text-emerald-900 tabular-nums">' . $formattedCount . __(' کالا</span>', 'erfansanat');
 
         // 3. Modal Subtotal
         $modalTotalHtml = '<div data-cart-modal-total="true" class="text-base font-black text-emerald-800 sm:text-lg tabular-nums">' . wp_kses_post($subtotal) . '</div>';

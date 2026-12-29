@@ -7,6 +7,9 @@ if (!defined('ABSPATH')) {
     define('ABSPATH', __DIR__ . '/');
 }
 
+if (!function_exists('__')) {
+    function __($text, $domain = 'default') { return $text; }
+}
 require_once __DIR__ . '/../inc/Core/Theme.php';
 
 $theme = new \ErfanSanat\Theme\Core\Theme();

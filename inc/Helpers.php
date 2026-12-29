@@ -1006,9 +1006,9 @@ if (!function_exists('es_persian_date')) {
         [$jy, $jm, $jd] = es_gregorian_to_jalali($gy, $gm, $gd);
 
         $months = [
-            1 => 'فروردین', 2 => 'اردیبهشت', 3 => 'خرداد', 4 => 'تیر',
-            5 => 'مرداد', 6 => 'شهریور', 7 => 'مهر', 8 => 'آبان',
-            9 => 'آذر', 10 => 'دی', 11 => 'بهمن', 12 => 'اسفند',
+            1 => __('فروردین', 'erfansanat'), 2 => __('اردیبهشت', 'erfansanat'), 3 => __('خرداد', 'erfansanat'), 4 => __('تیر', 'erfansanat'),
+            5 => __('مرداد', 'erfansanat'), 6 => __('شهریور', 'erfansanat'), 7 => __('مهر', 'erfansanat'), 8 => __('آبان', 'erfansanat'),
+            9 => __('آذر', 'erfansanat'), 10 => __('دی', 'erfansanat'), 11 => __('بهمن', 'erfansanat'), 12 => __('اسفند', 'erfansanat'),
         ];
 
         $faDay     = es_fa_num($jd);
@@ -1180,10 +1180,10 @@ if (!function_exists('es_build_llms_txt')) {
      * Contents of /llms.txt (llmstxt.org format): site name, summary, main sections.
      */
     function es_build_llms_txt(): string {
-        $name    = trim((string) get_bloginfo('name')) ?: 'عرفان صنعت اصفهان';
+        $name    = trim((string) get_bloginfo('name')) ?: __('عرفان صنعت اصفهان', 'erfansanat');
         $summary = function_exists('es_opt') ? trim((string) es_opt('site_tagline', '')) : '';
         if ($summary === '') {
-            $summary = trim((string) get_bloginfo('description')) ?: 'طراحی و تولید تجهیزات نورپردازی شهری و صنعتی';
+            $summary = trim((string) get_bloginfo('description')) ?: __('طراحی و تولید تجهیزات نورپردازی شهری و صنعتی', 'erfansanat');
         }
         $shopUrl = function_exists('wc_get_page_id') && (int) wc_get_page_id('shop') > 0
             ? (string) get_permalink((int) wc_get_page_id('shop'))
@@ -1196,12 +1196,12 @@ if (!function_exists('es_build_llms_txt')) {
             'تماس'          => home_url('/contact/'),
             'سوالات متداول' => home_url('/faq/'),
         ];
-        $lines = ['# ' . $name, '', '> ' . $summary, '', '## بخش‌های اصلی', ''];
+        $lines = ['# ' . $name, '', '> ' . $summary, '', __('## بخش‌های اصلی', 'erfansanat'), ''];
         foreach ((array) apply_filters('erfansanat_llms_txt_sections', $sections) as $label => $url) {
             $lines[] = '- [' . $label . '](' . $url . ')';
         }
         $lines[] = '';
-        $lines[] = '## نقشه سایت';
+        $lines[] = __('## نقشه سایت', 'erfansanat');
         $lines[] = '';
         $lines[] = '- [Sitemap](' . home_url('/wp-sitemap.xml') . ')';
         return implode("\n", $lines) . "\n";
@@ -1234,7 +1234,7 @@ if (!function_exists('es_buy_button_text')) {
     function es_buy_button_text(): string {
         $label = function_exists('es_opt') ? trim((string) (es_opt('spd_btn', '') ?: es_opt('btn_buy_text', ''))) : '';
         if ($label === '' || $label === 'افزودن به سبد خرید و ' . 'پیش‌فاکتور') {
-            $label = 'افزودن به سبد خرید';
+            $label = __('افزودن به سبد خرید', 'erfansanat');
         }
         return $label;
     }
@@ -2360,24 +2360,24 @@ if (!function_exists('es_extract_production_year')) {
 
         if ($normalized !== '') {
             if (preg_match('/(13|14)\d{2}/', $normalized, $m)) {
-                return 'سال تولید ' . es_fa_num($m[0]);
+                return __('سال تولید ', 'erfansanat') . es_fa_num($m[0]);
             }
             if (preg_match('/(19|20)\d{2}/', $normalized, $m)) {
                 [$jy] = es_gregorian_to_jalali((int) $m[0], 6, 15);
-                return 'سال تولید ' . es_fa_num($jy);
+                return __('سال تولید ', 'erfansanat') . es_fa_num($jy);
             }
-            return 'سال تولید ' . es_fa_num($trimmed);
+            return __('سال تولید ', 'erfansanat') . es_fa_num($trimmed);
         }
 
         if ($gy > 0) {
             if ($gy < 1700) {
-                return 'سال تولید ' . es_fa_num($gy);
+                return __('سال تولید ', 'erfansanat') . es_fa_num($gy);
             }
             [$jy] = es_gregorian_to_jalali($gy, $gm > 0 ? $gm : 6, $gd > 0 ? $gd : 15);
-            return 'سال تولید ' . es_fa_num($jy);
+            return __('سال تولید ', 'erfansanat') . es_fa_num($jy);
         }
 
-        return 'خط تولید صنعتی اصفهان';
+        return __('خط تولید صنعتی اصفهان', 'erfansanat');
     }
 }
 

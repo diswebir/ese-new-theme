@@ -30,6 +30,51 @@ function i18nlit_assert(bool $condition, string $label): void {
 $allow = [
     // Matched against the stored option value to hide the old default copy.
     'woocommerce/myaccount/my-account.php' => ["'پیگیری برخط سفارشات، پیش‌فاکتورها، استعلام‌های فنی و اسناد مهندسی'"],
+    // Term names/slugs matched against existing DB terms when repairing legacy menus and terms.
+    'inc/Admin/SiteBugFixer.php' => [
+        "'نورپردازی میدان'",
+        "'تونل نوری'",
+        "'درخت نوری'",
+        "'توپ نورانی | گوی نورانی'",
+        "'نورپردازی پل'",
+        "'نورپردازی ساختمان'",
+        "'نورپردازی شهری'",
+        "'المان های نورانی'",
+        "'نورپردازی خیابان'",
+        "'اصفهان'",
+        "'اهواز'",
+        "'قم'",
+        "'کرمان'",
+        "'تهران'",
+        "'البرز'",
+        "'مشهد'",
+        "'بیرجند'",
+        "'عراق'",
+        "'خورسند'",
+        "'ریسه بلوطی LED'",
+        "'ریسه LED انگشتی'",
+        "'لینیرلایت و والواشر'",
+        "'المان های نوری حجمی'",
+        "'لوستر نوری'",
+        "'ریسه ال ای دی مدل سوزنی'",
+        "'ریسه فندقی'",
+        "'ریسه لامپ ستاره ای'",
+        "'ریسه پوینت لایت پیکسل'",
+        "'پوینت لایت پیکسل LED'",
+        "'باکس کنترل هوشمند نورپردازی'",
+        "'لامپ LED'",
+    ],
+    // Arabic→Persian character normalisation and آ/ا search variants.
+    'inc/Ajax/SearchHandler.php' => [
+        "'ی'",
+        "'ک'",
+        "'ه'",
+        "'ا'",
+        "'و'",
+        "'آ'",
+    ],
+    // Half of the old stored default compared in es_buy_button_text().
+    'inc/Helpers.php' => ["'پیش‌فاکتور'"],
 ];
 
 // Scanner sanity: catches a raw literal, ignores wrapped/key/comparison/logic/slug ones.
