@@ -159,6 +159,28 @@ def t_b4(b):
     c.close()
 
 
+# ------------------------------------------------------------------ B-5
+@case('B-5')
+def t_b5(b):
+    for trial in range(3):
+        c, p = fresh(b)
+        fake.STATE['delay'] = 0.8
+        p.click('#q')
+        p.keyboard.type('چراغ')
+        p.wait_for_timeout(350)
+        p.keyboard.type(' پار', delay=150)
+        p.wait_for_timeout(100)
+        p.keyboard.type('کی', delay=150)
+        p.wait_for_timeout(3000)
+        v = p.input_value('#q')
+        check(v == 'چراغ پارکی', f'B-5 trial {trial + 1}: the search box keeps exactly what was typed under 0.8 s latency', repr(v))
+        if trial == 0:
+            p.wait_for_timeout(2500)
+            n = p.locator('#rows tr[data-key]').count()
+            check(n >= 1, 'B-5 and the rows filter to «چراغ پارکی»', n)
+        c.close()
+
+
 def main():
     with sync_playwright() as pw:
         b = pw.chromium.launch()

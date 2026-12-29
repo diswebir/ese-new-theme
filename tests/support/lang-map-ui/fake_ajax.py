@@ -61,7 +61,8 @@ def parse(req):
     for part in msg.iter_parts():
         name=part.get_param('name',header='content-disposition')
         fn=part.get_filename()
-        out[name]= part.get_payload(decode=True) if fn else part.get_content()
+        raw=part.get_payload(decode=True) or b''
+        out[name]= raw if fn else raw.decode('utf-8')  # the browser sends UTF-8 without a charset
     return out
 def lst(d):
     typ=d.get('type','all'); s=d.get('status','all'); q=d.get('q',''); per=int(d.get('per',10)); page=int(d.get('page',1))
