@@ -98,6 +98,13 @@ function get_queried_object_id(): int {
     return 0;
 }
 function get_the_ID() { return get_queried_object_id(); }
+function is_search(): bool { return !empty($GLOBALS['__lm']['search']); }
+if (!function_exists('__return_false')) {
+    function __return_false(): bool { return false; }
+}
+if (!function_exists('__return_true')) {
+    function __return_true(): bool { return true; }
+}
 function is_shop(): bool { return (bool) $GLOBALS['__lm']['is_shop']; }
 function wc_get_page_id(string $page): int { return $page === 'shop' ? 50 : 0; }
 function is_tax($taxonomy = '', $term = ''): bool {
