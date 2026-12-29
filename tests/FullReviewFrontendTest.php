@@ -168,6 +168,13 @@ foreach (['animate-ping', 'animate-pulse', 'animate-spin', 'animate-bounce', 'an
 }
 fe_check(str_contains(fe_src('assets/css/styles.min.css'), 'animation-iteration-count:1!important'), 'styles.min.css rebuilt');
 
+// -----------------------------------------------------------------------------
+fe_goal('FE-9', 'Cart coupon field has a real (visually hidden) label; its placeholder and button text are translatable.');
+$cart = fe_src('woocommerce/cart/cart.php');
+fe_check((bool) preg_match('/<label for="coupon_code" class="sr-only"><\?php esc_html_e\(\'کد تخفیف\', \'erfansanat\'\); \?><\/label>/u', $cart), 'visually hidden <label for="coupon_code">');
+fe_check(str_contains($cart, 'placeholder="<?php esc_attr_e(\'کد تخفیف یا هدیه...\', \'erfansanat\'); ?>"'), 'placeholder translatable');
+fe_check(str_contains($cart, "<?php esc_html_e('اعمال کد', 'erfansanat'); ?>"), 'apply button text translatable');
+
 //@@NEXT@@
 
 echo "\nResult: {$passed} passed, {$failed} failed\n";

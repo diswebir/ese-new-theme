@@ -160,9 +160,10 @@ do_action('woocommerce_before_cart');
                 <div class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs">
                     <?php if (wc_coupons_enabled()) : ?>
                         <div class="coupon flex items-center gap-2">
-                            <input type="text" name="coupon_code" id="coupon_code" value="" placeholder="کد تخفیف یا هدیه..." class="h-10 rounded-xl border border-slate-200 px-3 text-xs font-bold text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:outline-none" />
+                            <label for="coupon_code" class="sr-only"><?php esc_html_e('کد تخفیف', 'erfansanat'); ?></label>
+                            <input type="text" name="coupon_code" id="coupon_code" value="" placeholder="<?php esc_attr_e('کد تخفیف یا هدیه...', 'erfansanat'); ?>" class="h-10 rounded-xl border border-slate-200 px-3 text-xs font-bold text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:outline-none" />
                             <button type="submit" name="apply_coupon" value="اعمال" class="h-10 rounded-xl bg-slate-800 px-4 text-xs font-bold text-white transition-colors hover:bg-slate-900 cursor-pointer">
-                                اعمال کد
+                                <?php esc_html_e('اعمال کد', 'erfansanat'); ?>
                             </button>
                             <?php do_action('woocommerce_cart_coupon'); ?>
                         </div>
