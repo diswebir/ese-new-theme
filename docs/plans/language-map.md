@@ -49,7 +49,7 @@ assets/css/lang-switcher.css   assets/js/lang-switcher.js
 
 تغییرات حداقلی در فایل‌های موجود:
 - `inc/Core/Theme.php`: یک خط `\ErfanSanat\Theme\LanguageMap\Module::init();`.
-- `template-parts/header/site-header.php`: سه `do_action` (ابتدای/انتهای اکشن‌های دسکتاپ، کنار دکمه منوی موبایل) تا سوییچر بدون دست بردن در منطق هدر تزریق شود.
+- `template-parts/header/site-header.php`: چهار `do_action` (ابتدای/انتهای اکشن‌های دسکتاپ، کنار دکمه منوی موبایل، و `erfansanat_mobile_menu_top` درست زیر سربرگ کشوی منوی موبایل) تا سوییچر بدون دست بردن در منطق هدر تزریق شود.
 - `inc/Admin/OptionsSchema.php`: فیلدهای تنظیمات (بخش ۹).
 - `languages/erfansanat.pot`: بازتولید.
 
@@ -67,7 +67,7 @@ assets/css/lang-switcher.css   assets/js/lang-switcher.js
 | فیلتر `erfansanat_enable_hreflang` | Hreflang | وقتی نقشه روشن است `false` (مسیر قدیمی header.php خاموش) |
 | فیلتر `erfansanat_has_live_translations` | Hreflang | وقتی نقشه روشن است `true` (تا `filterHreflangTarget` آدرس‌های /en/ و /ar/ را بپذیرد و `availableLanguage` اسکیما درست شود) |
 | فیلتر `erfansanat_legacy_language_redirects` | Hreflang | وقتی نقشه روشن است `false`، مگر گزینه «نگه‌داشتن ریدایرکت قدیمی» روشن باشد |
-| `erfansanat_header_desktop_actions` / `erfansanat_header_mobile_actions` | Switcher | رندر سوییچر |
+| `erfansanat_header_desktop_actions` / `erfansanat_header_mobile_actions` / `erfansanat_mobile_menu_top` | Switcher | رندر سوییچر (دسکتاپ، نوار موبایل ≥۵۴۰px، کشوی منو <۵۴۰px) |
 | `wp_enqueue_scripts` | Switcher | CSS/JS سوییچر فقط وقتی سوییچر روشن است |
 
 ## ۴. endpointهای AJAX (همه POST به `admin-ajax.php`)
@@ -153,10 +153,11 @@ assets/css/lang-switcher.css   assets/js/lang-switcher.js
 
 - markup: `<nav class="es-lsw" aria-label="زبان سایت">` با سه `<a>`: فارسی (`aria-current="page"`، باز با نامش)، English، العربية. هر لینک `hreflang`، `lang` و `dir` درست دارد؛ نام هر زبان به خط خودش.
 - پرچم‌ها SVG درون‌خطی گرد (IR / UK / SA از طرح؛ US / AE / کره زمین قابل انتخاب؛ «بدون پرچم» = کد زبان FA/EN/AR).
-- لینک: اگر لینک سالم (یا بررسی‌نشده/ریدایرکت) ثبت شده → همان؛ اگر ثبت نشده یا آخرین بررسی خراب → صفحه اصلی آن زبان + نقطه نارنجی + راهنمای «صفحه اصلی» (هم در `aria-label` هم tooltip قابل‌دیدن با hover/focus).
+- لینک: اگر لینک سالم (یا بررسی‌نشده/ریدایرکت) ثبت شده → همان؛ اگر ثبت نشده یا آخرین بررسی خراب → صفحه اصلی آن زبان + نقطه نارنجی (حلقه سفید + `#b45309`، کنتراست ≥۳:۱) + دلیل. دلیل («ترجمه این صفحه موجود نیست» / «لینک ثبت‌شده خراب است» / «نامعتبر است») همیشه در یک `span` مخفی برای صفحه‌خوان جزو نام لینک است (`، {دلیل}؛ صفحه اصلی`)؛ راهنمای دیداری «{دلیل}؛ صفحه اصلی» با hover/focus دیده می‌شود و `aria-hidden` است (دور ۱، B-8).
 - بقیه پرچم‌ها با hover (فقط `(hover:hover)`) یا `:focus-visible` باز می‌شوند. JS کوچک: فلش‌های چپ/راست (با در نظر گرفتن RTL)، Home/End بین سه لینک.
+- بدون جابه‌جایی (B-17، تصمیم رضا): قرص دسکتاپ داخل `.es-lsw-slot` است که با یک sizer مخفی (`aria-hidden`، نام زبان فعلی + بلندترین نام زبان دیگر) عرض حالت باز را از اول رزرو می‌کند؛ قرص به سمت اکشن‌های همسایه چسبیده (`--at-end` / `--at-start`) و به سمت فضای رزرو باز می‌شود، پس دکمه‌های دیگر هدر هرگز جابه‌جا نمی‌شوند.
 - `prefers-reduced-motion: reduce` → بدون transition.
-- موبایل: نسخه کوچک (`--sm`) کنار دکمه منو؛ زیر ۴۸۰px فقط پرچم زبان‌های دیگر (نام فقط برای زبان فعلی).
+- موبایل: از ۵۴۰px تا ۱۰۲۳px نسخه کوچک (`--sm`) کنار دکمه منو؛ زیر ۵۴۰px نوار هدر جای آن را ندارد (برند، جستجو، حساب، سبد)، پس سوییچر در بالای کشوی منوی موبایل (`erfansanat_mobile_menu_top`، نسخه `drawer`: تمام‌عرض، نام کامل هر سه زبان) نمایش داده می‌شود و نام برند در ۳۶۰/۳۹۰/۴۲۰ کامل می‌ماند (دور ۱، B-3).
 - محل دسکتاپ: انتهای/ابتدای اکشن‌های هدر. CSS/JS فقط وقتی سوییچر روشن است بارگذاری می‌شود؛ markup سمت سرور است پس با کش صفحه کامل سازگار است.
 
 ## ۱۲. hreflang و SEO-5
