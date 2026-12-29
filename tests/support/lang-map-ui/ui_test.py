@@ -492,6 +492,32 @@ def t_b14(b):
     c.close()
 
 
+# ------------------------------------------------------------------ B-10 / B-11
+@case('B-10')
+def t_b10(b):
+    c, p = fresh(b)
+    p.evaluate('document.fonts.ready')
+    p.wait_for_timeout(300)
+    ok = p.evaluate("() => [...document.fonts].some(f => f.family.replace(/\"/g, '') === 'Vazirmatn' && f.status === 'loaded')")
+    check(ok, 'B-10 the screen loads Vazirmatn itself (not only on the theme options screen)')
+    c.close()
+
+
+@case('B-11')
+def t_b11(b):
+    c, p = fresh(b)
+    before = p.evaluate("getComputedStyle(document.getElementById('sugToggle'), '::before').content")
+    check(before in ('none', 'normal', '""'), 'B-11 WP core forms.css draws no checkmark inside the «پیشنهاد خودکار» switch', before)
+    sel = p.evaluate("() => { const s = getComputedStyle(document.getElementById('pgSize')); return [s.backgroundImage, s.height]; }")
+    check(sel[0] != 'none' and abs(float(sel[1].replace('px', '')) - 30) <= 2, 'B-11 the page-size select keeps a chevron at 30 px', sel)
+    p.check('#rows tr:nth-child(2) [data-act=sel]')
+    p.wait_for_timeout(100)
+    bg = p.evaluate("getComputedStyle(document.querySelector('#rows tr:nth-child(2) [data-act=sel]')).backgroundColor")
+    check(bg == 'rgb(4, 120, 87)', 'B-11 a checked row checkbox is the screen\'s green, not WP blue', bg)
+    shot(p, 'admin-wpforms-d.png', clip={'x': 160, 'y': 300, 'width': 1280, 'height': 420})
+    c.close()
+
+
 def main():
     with sync_playwright() as pw:
         b = pw.chromium.launch()
