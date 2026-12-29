@@ -82,8 +82,8 @@ seo_assert(
 );
 
 seo_assert(
-    str_contains($metaSrc, 'wp_sitemaps_add_provider') && str_contains($metaSrc, 'wp_sitemaps_taxonomies') && str_contains($metaSrc, 'wp_sitemaps_posts_query_args') && str_contains($metaSrc, 'robots_txt'),
-    '#4/#78 MetaManager filters wp_sitemaps (users/tags/cart) and robots_txt'
+    str_contains($metaSrc, 'wp_sitemaps_add_provider') && str_contains($metaSrc, 'wp_sitemaps_taxonomies') && str_contains($metaSrc, 'wp_sitemaps_posts_query_args') && !str_contains($metaSrc, "'robots_txt'"),
+    '#4/#78 MetaManager filters wp_sitemaps (users/tags/cart); no robots_txt Disallow rules (SEO-R5)'
 );
 
 // #5 is_front_page() before is_singular()

@@ -2,7 +2,7 @@
 /**
  * SEO & Meta Manager Module.
  * Generates dynamic meta descriptions, canonical URLs, OpenGraph, Twitter Cards,
- * rel=prev/next, document titles, XML sitemap hygiene, robots.txt rules,
+ * rel=prev/next, document titles, XML sitemap hygiene
  * and wp_robots directives when no external SEO plugin is active.
  *
  * @package ErfanSanat\Theme\SEO
@@ -15,8 +15,13 @@ defined('ABSPATH') || exit;
 class MetaManager {
 
     /**
-     * Query parameters that make a listing a filtered/duplicate view: noindex on the page,
-     * and disallowed in robots.txt (one list, so both always agree). filter_* is a prefix rule.
+     * Query parameters that make a listing a filtered/duplicate view: noindex,follow on the
+     * page. filter_* is a prefix rule.
+     *
+     * SEO-02 / SEO-R5: these URLs are NOT disallowed in robots.txt. A Disallow stops
+     * crawlers from ever fetching the page and seeing its noindex (robots/noindex
+     * conflict), so linked parameter URLs could stay indexed as URL-only results.
+     * noindex,follow is the single mechanism; the same holds for cart/checkout/account.
      */
     public const FILTER_QUERY_KEYS = [
         'orderby', 'min_price', 'max_price', 's', 'purchasable', 'city', 'project_type', 'cat',
@@ -48,7 +53,6 @@ class MetaManager {
         add_filter('wp_sitemaps_taxonomies', [$this, 'filterSitemapsTaxonomies'], 20, 1);
         add_filter('wp_sitemaps_taxonomies_query_args', [$this, 'filterSitemapTermArgs'], 20, 2);
         add_filter('wp_sitemaps_posts_query_args', [$this, 'filterSitemapsPostsArgs'], 20, 2);
-        add_filter('robots_txt', [$this, 'filterRobotsTxt'], 20, 2);
         add_filter('rest_endpoints', [$this, 'filterRestUserEndpoints'], 20, 1);
     }
 
@@ -988,49 +992,5 @@ class MetaManager {
             'amount'   => (string) $amount,
             'currency' => $currency,
         ];
-    }
-
-    /**
-     * Append crawl-budget protection rules to virtual robots.txt when theme SEO is active.
-     */
-    public function filterRobotsTxt(string $output, bool $public): string {
-        if (!$this->isMetaEnabled() || !$public) {
-            return $output;
-        }
-
-        // SEO-02: transaction pages are handled with a noindex meta tag. Disallowing
-        // them here prevents crawlers from ever seeing that tag (robots/noindex
-        // conflict) and hard-coded English slugs break localized stores.
-        // Only genuinely infinite parameter spaces stay disallowed, matching both
-        // first (?param=) and subsequent (&param=) query parameters.
-        $params = array_merge(array_map(static fn(string $k): string => $k . '=', self::FILTER_QUERY_KEYS), ['filter_']);
-        $rules  = [];
-        foreach ($params as $param) {
-            $rules[] = 'Disallow: /*?' . $param;
-            $rules[] = 'Disallow: /*&' . $param;
-        }
-
-        $missing = [];
-        foreach ($rules as $rule) {
-            if (!str_contains($output, $rule)) {
-                $missing[] = $rule;
-            }
-        }
-
-        if (empty($missing)) {
-            return $output;
-        }
-
-        $block = implode("\n", $missing) . "\n";
-
-        if (preg_match('/^Sitemap:/mi', $output, $match, PREG_OFFSET_CAPTURE)) {
-            $offset = (int) $match[0][1];
-            $before = rtrim(substr($output, 0, $offset), "\r\n");
-            $after  = ltrim(substr($output, $offset), "\r\n");
-            return ($before !== '' ? $before . "\n" : '') . $block . "\n" . $after;
-        }
-
-        $output = rtrim($output, "\r\n");
-        return ($output !== '' ? $output . "\n" : '') . $block;
     }
 }

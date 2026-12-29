@@ -84,19 +84,11 @@ if ($hasAr) {
 }
 
 // -----------------------------------------------------------------------------
-w2_goal('W2-4', 'Every query parameter the theme treats as a noindex filter is also disallowed in robots.txt (no crawl budget spent on them).');
+w2_goal('W2-4', 'Every query parameter the theme treats as a filter is noindex,follow from one shared list. SEO-R5: they are no longer also disallowed in robots.txt, which hid that noindex from crawlers.');
 w2_check(defined("$M::FILTER_QUERY_KEYS"), 'shared MetaManager::FILTER_QUERY_KEYS list');
 if (defined("$M::FILTER_QUERY_KEYS")) {
-    $robots = (new $M())->filterRobotsTxt("User-agent: *\nDisallow: /wp-admin/\n\nSitemap: https://x/wp-sitemap.xml\n", true);
-    $missing = [];
-    foreach ($M::FILTER_QUERY_KEYS as $key) {
-        if (!str_contains($robots, 'Disallow: /*?' . $key . '=') || !str_contains($robots, 'Disallow: /*&' . $key . '=')) {
-            $missing[] = $key;
-        }
-    }
-    w2_check($missing === [], 'robots.txt covers every noindex filter key', implode(',', $missing));
+    w2_check(!method_exists($M, 'filterRobotsTxt'), 'no robots.txt Disallow for noindex parameters (SEO-R5)');
     w2_check(in_array('voltage', $M::FILTER_QUERY_KEYS, true) && in_array('es_q', $M::FILTER_QUERY_KEYS, true), 'shop filter-form keys are in the list');
-    w2_check(str_contains($robots, 'Disallow: /*?filter_'), 'filter_* prefix still covered');
     w2_check(str_contains($mm, 'self::FILTER_QUERY_KEYS as $key'), 'noindex check uses the same list');
 }
 
