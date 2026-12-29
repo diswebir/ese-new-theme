@@ -1768,10 +1768,34 @@
       });
     }
 
-    // Close mega menu on Escape key or clicking outside header
+    // Close mega menu on Escape; when focus was in the menu, hand it back to the trigger (FE-12).
+    function closeDesktopMegaMenuOnEscape() {
+      var openTrigger = null;
+      for (var ot = 0; ot < desktopTriggers.length; ot++) {
+        if (desktopTriggers[ot].getAttribute("aria-expanded") === "true") {
+          openTrigger = desktopTriggers[ot];
+          break;
+        }
+      }
+      var openPanel = null;
+      if (openTrigger) {
+        var openKey = openTrigger.getAttribute("data-desktop-mega-trigger");
+        for (var op = 0; op < desktopPanels.length; op++) {
+          if (desktopPanels[op].getAttribute("data-desktop-mega-panel") === openKey) {
+            openPanel = desktopPanels[op];
+            break;
+          }
+        }
+      }
+      var focusWasInside = !!openTrigger && (document.activeElement === openTrigger || (openPanel && openPanel.contains(document.activeElement)));
+      setDesktopMegaMenu(null);
+      if (focusWasInside && typeof openTrigger.focus === "function") {
+        openTrigger.focus();
+      }
+    }
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" || e.keyCode === 27) {
-        setDesktopMegaMenu(null);
+        closeDesktopMegaMenuOnEscape();
       }
     });
     document.addEventListener("click", function (e) {
@@ -1844,6 +1868,7 @@
       for (var i = 0; i < prodTabs.length; i++) {
         var btn = prodTabs[i];
         var isActive = btn.getAttribute("data-mega-prod-tab") === slug;
+        btn.setAttribute("aria-selected", String(isActive));
         var tabIcon = btn.querySelector("[data-mega-tab-icon]");
         var tabChev = btn.querySelector(".lucide-chevron-left");
         if (isActive) {
@@ -1878,6 +1903,21 @@
         } else {
           panel.classList.add("hidden");
           panel.classList.remove("block");
+        }
+      }
+    }
+    // FE-12: tab semantics — each tab names its panel and reports its selected state.
+    for (var i = 0; i < prodTabs.length; i++) {
+      prodTabs[i].setAttribute("role", "tab");
+      if (prodTabs[i].parentElement) prodTabs[i].parentElement.setAttribute("role", "tablist");
+      var tabSlug = prodTabs[i].getAttribute("data-mega-prod-tab");
+      for (var pp = 0; pp < prodPanels.length; pp++) {
+        if (prodPanels[pp].getAttribute("data-mega-prod-panel") === tabSlug) {
+          if (!prodPanels[pp].id) prodPanels[pp].id = "es-mega-prod-panel-" + pp;
+          prodPanels[pp].setAttribute("role", "tabpanel");
+          prodTabs[i].setAttribute("aria-controls", prodPanels[pp].id);
+          prodTabs[i].setAttribute("aria-selected", String(!prodPanels[pp].classList.contains("hidden")));
+          break;
         }
       }
     }

@@ -190,6 +190,16 @@ $main = fe_src('assets/js/main.js');
 fe_check((bool) preg_match("/licenseModal\.classList\.add\('flex'\);\s*document\.body\.style\.overflow = 'hidden';\s*enableModalFocusTrap\(licenseModal, \{ initialFocus: '#ese-license-lightbox-close' \}\);/", $main), 'openLicenseItem enables the focus trap');
 fe_check((bool) preg_match("/var closeLicenseModal = function \(\) \{[^}]*disableModalFocusTrap\(licenseModal\);/", $main), 'closeLicenseModal disables it (restores focus)');
 
+// -----------------------------------------------------------------------------
+fe_goal('FE-12', 'Escape on an open desktop mega menu returns focus to its trigger when focus was inside it; product mega-menu tabs expose role=tab, aria-selected and aria-controls tied to their panels.');
+$main = fe_src('assets/js/main.js');
+fe_check((bool) preg_match('/function closeDesktopMegaMenuOnEscape\(\)[\s\S]{0,900}aria-expanded"\) === "true"[\s\S]{0,900}\.focus\(\)/', $main), 'Escape handler finds the open trigger and focuses it');
+fe_check((bool) preg_match('/\(e\.key === "Escape" \|\| e\.keyCode === 27\)\s*\{\s*closeDesktopMegaMenuOnEscape\(\);/', $main), 'keydown Escape uses it');
+$act = fe_js_fn($main, 'activateProdTab');
+fe_check(str_contains($act, 'btn.setAttribute("aria-selected", String(isActive))'), 'activateProdTab keeps aria-selected in sync');
+fe_check((bool) preg_match('/prodTabs\[i\]\.setAttribute\("role", "tab"\);[\s\S]{0,600}setAttribute\("aria-controls", /', $main) && str_contains($main, 'setAttribute("role", "tabpanel")'), 'tabs wired to panels with role=tab/tabpanel and aria-controls');
+fe_check(str_contains(fe_src('assets/js/main.min.js'), 'tabpanel'), 'main.min.js rebuilt');
+
 //@@NEXT@@
 
 echo "\nResult: {$passed} passed, {$failed} failed\n";
