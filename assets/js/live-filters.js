@@ -8,7 +8,8 @@
     'use strict';
 
     const ajaxUrl = window.es_ajax_object ? window.es_ajax_object.ajax_url : '/wp-admin/admin-ajax.php';
-    const nonce   = window.es_ajax_object ? window.es_ajax_object.nonce : '';
+    // WOO-R1: read the nonce per request; main.js may refresh it on cached pages.
+    const currentNonce = () => (window.es_ajax_object && window.es_ajax_object.nonce) || '';
 
     function parseJsonResponse(res) {
         const ct = res.headers && typeof res.headers.get === 'function'
@@ -217,14 +218,22 @@
             if (currentIp !== 'all') formData.append('ip', currentIp);
             if (currentVoltage !== 'all') formData.append('voltage', currentVoltage);
             formData.append('sort', currentSort);
-            if (nonce) formData.append('nonce', nonce);
+            const send = () => {
+                formData.delete('nonce');
+                if (currentNonce()) formData.append('nonce', currentNonce());
+                return fetch(ajaxUrl, {
+                    method: 'POST',
+                    body: formData,
+                });
+            };
 
             if (gridContainer) gridContainer.style.opacity = '0.5';
 
-            fetch(ajaxUrl, {
-                method: 'POST',
-                body: formData,
-            })
+            // Retry once with refreshed nonces when a cached page's nonce has expired (403).
+            send()
+            .then(res => (res.status === 403 && typeof window.esRefreshAjaxNonces === 'function')
+                ? window.esRefreshAjaxNonces().then(send, () => res)
+                : res)
             .then(parseJsonResponse)
             .then(data => {
                 if (seq !== requestSeq) return;
