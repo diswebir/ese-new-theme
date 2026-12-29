@@ -53,7 +53,7 @@ if (!$shipToBillingOnly && $shippingEnabled) {
             <div>
                 <h2 class="text-base font-black text-slate-900 sm:text-lg"><?php esc_html_e('نشانی‌ها و اطلاعات ارسال بار', 'erfansanat'); ?></h2>
                 <p class="text-xs text-slate-500">
-                    <?php echo apply_filters('woocommerce_my_account_my_address_description', esc_html__('نشانی‌های ثبت‌شده پیش‌فرض برای صدور فاکتور رسمی و ارسال قطعات به کارگاه‌های شهری', 'woocommerce')); ?>
+                    <?php echo apply_filters('woocommerce_my_account_my_address_description', esc_html__('نشانی‌های ثبت‌شده پیش‌فرض برای صدور فاکتور رسمی و ارسال قطعات به کارگاه‌های شهری', 'woocommerce')); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WooCommerce core filter over an esc_html__() string, as in core my-address.php ?>
                 </p>
             </div>
         </div>
@@ -134,7 +134,7 @@ if (!$shipToBillingOnly && $shippingEnabled) {
 
                 <div class="pt-2">
                     <a href="<?php echo esc_url($editUrl); ?>" class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 py-2.5 text-xs font-black text-slate-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800">
-                        <span><?php echo $address ? __('تغییر و ویرایش این نشانی', 'erfansanat') : __('ثبت نشانی جدید', 'erfansanat'); ?></span>
+                        <span><?php echo $address ? esc_html__('تغییر و ویرایش این نشانی', 'erfansanat') : esc_html__('ثبت نشانی جدید', 'erfansanat'); ?></span>
                     </a>
                 </div>
             </div>

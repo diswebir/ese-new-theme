@@ -102,7 +102,7 @@ $dateReadMeta = implode(' · ', array_filter([
 
 <?php if ($cardStyle === 'card-2') : ?>
     <a href="<?php echo esc_url($permalink); ?>" data-post-card-style="card-2" class="ese-card ese-card--2<?php echo esc_attr($featuredClass); ?>">
-        <?php echo $renderImg('ese-card--2__bg'); ?>
+        <?php echo $renderImg('ese-card--2__bg'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- image markup from es_render_image() or esc_url()/esc_attr() in the closure above ?>
         <div class="ese-card--2__scrim" aria-hidden="true"></div>
         <div class="ese-card--2__top">
             <?php if ($showCategory) : ?>
@@ -131,7 +131,7 @@ $dateReadMeta = implode(' · ', array_filter([
             <?php endif; ?>
             <div class="ese-card--2__foot">
                 <span><?php echo esc_html($ctaLabel); ?></span>
-                <span class="ese-card--2__btn"><?php echo $arrowSvg; ?></span>
+                <span class="ese-card--2__btn"><?php echo $arrowSvg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed inline SVG literal ?></span>
             </div>
         </div>
     </a>
@@ -140,7 +140,7 @@ $dateReadMeta = implode(' · ', array_filter([
     <a href="<?php echo esc_url($permalink); ?>" data-post-card-style="card-3" class="ese-card ese-card--3<?php echo esc_attr($featuredClass); ?>">
         <div class="ese-card--3__media">
             <div class="ese-card--3__img-wrap">
-                <?php echo $renderImg(); ?>
+                <?php echo $renderImg(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- image markup from es_render_image() or esc_url()/esc_attr() in the closure above ?>
             </div>
             <?php if ($showCategory) : ?>
                 <span class="ese-card--3__notch"><?php echo esc_html($catName); ?></span>
@@ -164,10 +164,10 @@ $dateReadMeta = implode(' · ', array_filter([
                     ?>
                 </div>
             <?php endif; ?>
-            <?php echo $isFeatured ? $excerptHtml : ''; ?>
+            <?php echo $isFeatured ? $excerptHtml : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built with esc_html() above ?>
             <div class="ese-card--3__cta">
                 <span class="ese-card--3__sub"><?php echo esc_html($badgeOrCode); ?></span>
-                <span class="ese-card--3__pill"><?php echo esc_html($ctaLabel); ?> <?php echo $arrowSvg; ?></span>
+                <span class="ese-card--3__pill"><?php echo esc_html($ctaLabel); ?> <?php echo $arrowSvg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed inline SVG literal ?></span>
             </div>
         </div>
     </a>
@@ -183,10 +183,10 @@ $dateReadMeta = implode(' · ', array_filter([
             <span class="ese-card--6__id"><?php echo esc_html($badgeOrCode); ?></span>
         </div>
         <div class="ese-card--6__media">
-            <?php echo $renderImg(); ?>
+            <?php echo $renderImg(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- image markup from es_render_image() or esc_url()/esc_attr() in the closure above ?>
         </div>
         <h3 class="ese-card--6__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></h3>
-        <?php echo $isFeatured ? $excerptHtml : ''; ?>
+        <?php echo $isFeatured ? $excerptHtml : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built with esc_html() above ?>
         <?php if ($showDate || $showReadTime) :
             $specCount = ($showDate ? 1 : 0) + ($showReadTime ? 1 : 0);
         ?>
@@ -203,10 +203,10 @@ $dateReadMeta = implode(' · ', array_filter([
             <div class="ese-card--6__btn">
                 <?php if ($showAuthor) : ?>
                     <span><?php echo esc_html($authorName); ?></span>
-                    <span style="display:inline-flex;align-items:center;gap:4px;"><?php echo esc_html($ctaLabel); ?> <?php echo $arrowSvg; ?></span>
+                    <span style="display:inline-flex;align-items:center;gap:4px;"><?php echo esc_html($ctaLabel); ?> <?php echo $arrowSvg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed inline SVG literal ?></span>
                 <?php else : ?>
                     <span><?php echo esc_html($ctaLabel); ?></span>
-                    <?php echo $arrowSvg; ?>
+                    <?php echo $arrowSvg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed inline SVG literal ?>
                 <?php endif; ?>
             </div>
         </div>
@@ -215,7 +215,7 @@ $dateReadMeta = implode(' · ', array_filter([
 <?php elseif ($cardStyle === 'card-9') : ?>
     <a href="<?php echo esc_url($permalink); ?>" data-post-card-style="card-9" class="ese-card ese-card--9<?php echo esc_attr($featuredClass); ?>">
         <div class="ese-card--9__media">
-            <?php echo $renderImg(); ?>
+            <?php echo $renderImg(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- image markup from es_render_image() or esc_url()/esc_attr() in the closure above ?>
             <?php if ($showCategory) : ?>
                 <span class="ese-card--9__pill-top"><?php echo esc_html($catName); ?></span>
             <?php endif; ?>
@@ -225,10 +225,10 @@ $dateReadMeta = implode(' · ', array_filter([
             <?php if ($dateReadMeta !== '') : ?>
                 <div class="ese-card--9__sub"><?php echo esc_html($dateReadMeta); ?></div>
             <?php endif; ?>
-            <?php echo $isFeatured ? $excerptHtml : ''; ?>
+            <?php echo $isFeatured ? $excerptHtml : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built with esc_html() above ?>
             <div class="ese-card--9__foot">
                 <span class="ese-card--9__chip"><?php echo esc_html($showAuthor ? $authorName : $ctaLabel); ?></span>
-                <span class="ese-card--9__orb"><?php echo $arrowSvg; ?></span>
+                <span class="ese-card--9__orb"><?php echo $arrowSvg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed inline SVG literal ?></span>
             </div>
         </div>
     </a>
@@ -236,9 +236,9 @@ $dateReadMeta = implode(' · ', array_filter([
 <?php elseif ($cardStyle === 'card-10') : ?>
     <a href="<?php echo esc_url($permalink); ?>" data-post-card-style="card-10" class="ese-card ese-card--10<?php echo esc_attr($featuredClass); ?>">
         <div class="ese-card--10__media">
-            <?php echo $renderImg(); ?>
+            <?php echo $renderImg(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- image markup from es_render_image() or esc_url()/esc_attr() in the closure above ?>
             <div class="ese-card--10__curtain">
-                <div class="ese-card--10__curtain-cta"><?php esc_html_e('مطالعه مقاله', 'erfansanat'); ?> <?php echo $arrowSvg; ?></div>
+                <div class="ese-card--10__curtain-cta"><?php esc_html_e('مطالعه مقاله', 'erfansanat'); ?> <?php echo $arrowSvg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed inline SVG literal ?></div>
             </div>
         </div>
         <div class="ese-card--10__body">
@@ -249,7 +249,7 @@ $dateReadMeta = implode(' · ', array_filter([
                 </div>
             <?php endif; ?>
             <h3 class="ese-card--10__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></h3>
-            <?php echo $isFeatured ? $excerptHtml : ''; ?>
+            <?php echo $isFeatured ? $excerptHtml : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built with esc_html() above ?>
             <div class="ese-card--10__foot">
                 <span><?php echo $showAuthor ? esc_html($authorName) : esc_html($ctaLabel); ?></span>
                 <?php if ($showDate) : ?>
@@ -262,7 +262,7 @@ $dateReadMeta = implode(' · ', array_filter([
 <?php elseif ($cardStyle === 'card-1') : ?>
     <a href="<?php echo esc_url($permalink); ?>" data-post-card-style="card-1" class="ese-card ese-card--1<?php echo esc_attr($featuredClass); ?>">
         <div class="ese-card--1__media">
-            <?php echo $renderImg(); ?>
+            <?php echo $renderImg(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- image markup from es_render_image() or esc_url()/esc_attr() in the closure above ?>
             <?php if ($showCategory) : ?>
                 <span class="ese-card--1__badge-br ese-card__truncate"><?php echo esc_html($catName); ?></span>
             <?php endif; ?>
@@ -278,10 +278,10 @@ $dateReadMeta = implode(' · ', array_filter([
                 </div>
             <?php endif; ?>
             <h3 class="ese-card--1__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></h3>
-            <?php echo $excerptHtml; ?>
+            <?php echo $excerptHtml; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built with esc_html() above ?>
             <div class="ese-card--1__foot">
                 <span><?php echo $showAuthor ? esc_html($authorName) : ''; ?></span>
-                <span style="display:inline-flex;align-items:center;gap:4px;"><?php echo esc_html($ctaLabel); ?> <?php echo $arrowSvg; ?></span>
+                <span style="display:inline-flex;align-items:center;gap:4px;"><?php echo esc_html($ctaLabel); ?> <?php echo $arrowSvg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed inline SVG literal ?></span>
             </div>
         </div>
     </a>
@@ -290,7 +290,7 @@ $dateReadMeta = implode(' · ', array_filter([
     <!-- Classic Style (default): Reference Light Blog Card -->
     <article data-post-card-style="classic" class="card-light group relative flex h-full flex-col overflow-hidden rounded-[1.5rem]<?php echo esc_attr($featuredClass); ?>">
         <div class="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-slate-900">
-            <?php echo $renderImg('absolute inset-0 h-full w-full object-cover object-center transition-transform duration-[1.1s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110'); ?>
+            <?php echo $renderImg('absolute inset-0 h-full w-full object-cover object-center transition-transform duration-[1.1s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- image markup from es_render_image() or esc_url()/esc_attr() in the closure above ?>
             <?php if ($showCategory) : ?>
                 <span class="absolute right-4 top-4 rounded-full bg-emerald-950/80 px-3.5 py-1.5 text-[11px] font-bold text-emerald-100 backdrop-blur-md">
                     <?php echo esc_html($catName); ?>

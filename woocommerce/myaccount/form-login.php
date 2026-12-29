@@ -12,7 +12,7 @@
 defined('ABSPATH') || exit;
 
 $enableRegistration = ('yes' === get_option('woocommerce_enable_myaccount_registration'));
-$activeTab          = ($enableRegistration && isset($_POST['register'])) ? 'register' : 'login';
+$activeTab          = ($enableRegistration && isset($_POST['register'])) ? 'register' : 'login'; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- only selects the visible tab; WooCommerce verifies the login/register nonce
 $buttonClass        = function_exists('wc_wp_theme_get_element_class_name') ? wc_wp_theme_get_element_class_name('button') : '';
 $siteTitle          = get_bloginfo('name') ?: __('عرفان صنعت اصفهان', 'erfansanat');
 $shopUrl            = function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/');
@@ -188,7 +188,7 @@ if ($supportDesc === '') {
                                             autocomplete="username"
                                             placeholder="example@company.ir"
                                             dir="auto"
-                                            value="<?php echo (!empty($_POST['username']) && is_string($_POST['username'])) ? esc_attr(wp_unslash($_POST['username'])) : ''; ?>"
+                                            value="<?php echo (!empty($_POST['username']) && is_string($_POST['username'])) ? esc_attr(wp_unslash($_POST['username'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- re-display of the posted value like WooCommerce core form-login.php; esc_attr() on output ?>"
                                             required
                                             aria-required="true"
                                         />
@@ -308,7 +308,7 @@ if ($supportDesc === '') {
                                                     autocomplete="username"
                                                     placeholder="company_username"
                                                     dir="auto"
-                                                    value="<?php echo (!empty($_POST['username']) && is_string($_POST['username'])) ? esc_attr(wp_unslash($_POST['username'])) : ''; ?>"
+                                                    value="<?php echo (!empty($_POST['username']) && is_string($_POST['username'])) ? esc_attr(wp_unslash($_POST['username'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- re-display of the posted value like WooCommerce core form-login.php; esc_attr() on output ?>"
                                                     required
                                                     aria-required="true"
                                                 />
@@ -332,7 +332,7 @@ if ($supportDesc === '') {
                                                 autocomplete="email"
                                                 placeholder="name@company.ir"
                                                 dir="ltr"
-                                                value="<?php echo (!empty($_POST['email']) && is_string($_POST['email'])) ? esc_attr(wp_unslash($_POST['email'])) : ''; ?>"
+                                                value="<?php echo (!empty($_POST['email']) && is_string($_POST['email'])) ? esc_attr(wp_unslash($_POST['email'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- re-display of the posted value like WooCommerce core form-login.php; esc_attr() on output ?>"
                                                 required
                                                 aria-required="true"
                                             />

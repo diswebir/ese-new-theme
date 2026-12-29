@@ -27,7 +27,7 @@ $accountUrl    = function_exists('es_wc_account_url') ? es_wc_account_url() : ho
 $isAccountPage = function_exists('is_account_page') ? is_account_page() : false;
 $hasEndpoint   = function_exists('is_wc_endpoint_url') ? is_wc_endpoint_url() : false;
 $isDashboard   = ($isAccountPage && !$hasEndpoint) || (!$isAccountPage && !$hasEndpoint);
-$activeTabQ    = isset($_GET['tab']) ? sanitize_key((string) $_GET['tab']) : 'overview';
+$activeTabQ    = isset($_GET['tab']) ? sanitize_key(wp_unslash((string) $_GET['tab'])) : 'overview'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only tab parameter, no state change
 if (!in_array($activeTabQ, ['overview', 'inquiries', 'warranty'], true)) {
     $activeTabQ = 'overview';
 }
@@ -150,7 +150,7 @@ if (is_array($menuItems) && !empty($menuItems)) {
         <?php if ($item['is_tab']) : ?>
             <button type="button" data-account-tab-btn="<?php echo esc_attr($item['key']); ?>" class="<?php echo esc_attr($cls); ?>">
                 <span class="flex min-w-0 items-center gap-2 lg:gap-3">
-                    <?php echo $iconHtml; ?>
+                    <?php echo $iconHtml; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed inline SVG icon from the menu definition ?>
                     <span class="truncate lg:whitespace-normal lg:leading-5"><?php echo esc_html($item['label']); ?></span>
                 </span>
                 <?php if ($item['badge'] !== null) : ?>
@@ -160,7 +160,7 @@ if (is_array($menuItems) && !empty($menuItems)) {
         <?php else : ?>
             <a href="<?php echo esc_url($item['url']); ?>" class="<?php echo esc_attr($cls); ?>">
                 <span class="flex min-w-0 items-center gap-2 lg:gap-3">
-                    <?php echo $iconHtml; ?>
+                    <?php echo $iconHtml; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed inline SVG icon from the menu definition ?>
                     <span class="truncate lg:whitespace-normal lg:leading-5"><?php echo esc_html($item['label']); ?></span>
                 </span>
                 <?php if ($item['badge'] !== null) : ?>

@@ -26,7 +26,7 @@ $faNum = static function ($value): string {
 };
 
 // Active tab from query param (?tab=inquiries | warranty)
-$activeTab = isset($_GET['tab']) ? sanitize_key((string) $_GET['tab']) : 'overview';
+$activeTab = isset($_GET['tab']) ? sanitize_key(wp_unslash((string) $_GET['tab'])) : 'overview'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only tab parameter, no state change
 if (!in_array($activeTab, ['overview', 'inquiries', 'warranty'], true)) {
     $activeTab = 'overview';
 }
@@ -162,7 +162,7 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
             <div class="mt-5">
                 <div data-account-kpi-orders="true" class="text-2xl font-black text-slate-950 tabular-nums"><?php echo esc_html($faNum($totalOrderCount)); ?> <?php esc_html_e('سفارش', 'erfansanat'); ?></div>
                 <div class="mt-1.5 text-xs font-medium text-slate-500">
-                    <?php echo $activeOrderCount > 0 ? esc_html($faNum($activeOrderCount) . __(' مرسوله در جریان', 'erfansanat')) : __('آماده ثبت سفارش جدید', 'erfansanat'); ?>
+                    <?php echo $activeOrderCount > 0 ? esc_html($faNum($activeOrderCount) . __(' مرسوله در جریان', 'erfansanat')) : esc_html__('آماده ثبت سفارش جدید', 'erfansanat'); ?>
                 </div>
             </div>
         </a>
@@ -176,16 +176,16 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
             </div>
             <div class="mt-5">
                 <div data-account-kpi-inquiries="true" class="text-2xl font-black text-slate-950 tabular-nums">
-                    <?php echo $inquiryTotalCount > 0 ? esc_html($faNum($inquiryTotalCount) . __(' استعلام', 'erfansanat')) : __('سامانه RFQ', 'erfansanat'); ?>
+                    <?php echo $inquiryTotalCount > 0 ? esc_html($faNum($inquiryTotalCount) . __(' استعلام', 'erfansanat')) : esc_html__('سامانه RFQ', 'erfansanat'); ?>
                 </div>
                 <div class="mt-1.5 text-xs font-medium text-slate-500">
                     <?php
                     if ($inquiryTotalCount > 0) {
                         echo $inquiryRespondedCount > 0
                             ? esc_html($faNum($inquiryRespondedCount) . __(' درخواست پاسخ‌داده‌شده', 'erfansanat'))
-                            : __('در انتظار بررسی کارشناس فروش', 'erfansanat');
+                            : esc_html__('در انتظار بررسی کارشناس فروش', 'erfansanat');
                     } else {
-                        echo __('پاسخگویی کارشناس زیر ۳۰ دقیقه', 'erfansanat');
+                        echo esc_html__('پاسخگویی کارشناس زیر ۳۰ دقیقه', 'erfansanat');
                     }
                     ?>
                 </div>
@@ -238,7 +238,7 @@ if ($currentUserId > 0 && class_exists('\ErfanSanat\Theme\Forms\FormHandler')) {
                 <?php endif; ?>
             </div>
             <a href="<?php echo esc_url($latestOrder ? $latestOrder->get_view_order_url() : $ordersUrl); ?>" class="inline-flex items-center gap-2 self-start rounded-xl bg-slate-50 px-4 py-2.5 text-xs font-extrabold text-emerald-800 transition-colors hover:bg-emerald-50 sm:self-auto">
-                <span><?php echo $latestOrder ? __('مشاهده جزئیات سفارش', 'erfansanat') : __('مشاهده سفارش‌ها', 'erfansanat'); ?></span>
+                <span><?php echo $latestOrder ? esc_html__('مشاهده جزئیات سفارش', 'erfansanat') : esc_html__('مشاهده سفارش‌ها', 'erfansanat'); ?></span>
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
             </a>
         </div>

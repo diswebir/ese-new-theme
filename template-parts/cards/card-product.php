@@ -211,7 +211,7 @@ if ($hidePrices) {
 
         <?php if ($cardStyle === 'card-2') : ?>
             <a href="<?php echo esc_url($permalink); ?>" class="ese-card ese-card--2">
-                <?php echo $renderProdImg('ese-card--2__bg'); ?>
+                <?php echo $renderProdImg('ese-card--2__bg'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- image markup from es_render_image() or esc_url()/esc_attr() in the closure above ?>
                 <div class="ese-card--2__scrim" aria-hidden="true"></div>
                 <div class="ese-card--2__top">
                     <span class="ese-card--2__chip-glass"><?php echo esc_html($prodStatusLabel); ?></span>
@@ -226,10 +226,10 @@ if ($hidePrices) {
                             <span dir="ltr"><?php echo esc_html($sku); ?></span>
                         <?php endif; ?>
                     </div>
-                    <<?php echo $prodHeadingTag; ?> class="ese-card--2__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></<?php echo $prodHeadingTag; ?>>
+                    <<?php echo $prodHeadingTag; ?> class="ese-card--2__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></<?php echo $prodHeadingTag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- heading tag whitelisted to h2/h3/h4 above ?>>
                     <div class="ese-card--2__foot">
                         <span><?php echo esc_html($prodPriceText); ?></span>
-                        <span class="ese-card--2__btn"><?php echo $prodArrowSvg; ?></span>
+                        <span class="ese-card--2__btn"><?php echo $prodArrowSvg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed inline SVG literal ?></span>
                     </div>
                 </div>
             </a>
@@ -238,7 +238,7 @@ if ($hidePrices) {
             <a href="<?php echo esc_url($permalink); ?>" class="ese-card ese-card--3">
                 <div class="ese-card--3__media">
                     <div class="ese-card--3__img-wrap">
-                        <?php echo $renderProdImg(); ?>
+                        <?php echo $renderProdImg(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- image markup from es_render_image() or esc_url()/esc_attr() in the closure above ?>
                     </div>
                     <span class="ese-card--3__notch"><?php echo esc_html($prodStatusLabel); ?></span>
                     <?php if ($cardShowIp || $cardShowSku) :
@@ -248,11 +248,11 @@ if ($hidePrices) {
                     endif; ?>
                 </div>
                 <div class="ese-card--3__body">
-                    <<?php echo $prodHeadingTag; ?> class="ese-card--3__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></<?php echo $prodHeadingTag; ?>>
+                    <<?php echo $prodHeadingTag; ?> class="ese-card--3__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></<?php echo $prodHeadingTag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- heading tag whitelisted to h2/h3/h4 above ?>>
                     <div class="ese-card--3__sub"><?php echo esc_html($prodCatLabel); ?><?php echo $cardShowMoq ? esc_html(' · ' . $footerBadgeText) : ''; ?></div>
                     <div class="ese-card--3__cta">
                         <strong class="ese-card--3__price"><?php echo esc_html($prodPriceText); ?></strong>
-                        <span class="ese-card--3__pill"><?php esc_html_e('مشاهده', 'erfansanat'); ?> <?php echo $prodArrowSvg; ?></span>
+                        <span class="ese-card--3__pill"><?php esc_html_e('مشاهده', 'erfansanat'); ?> <?php echo $prodArrowSvg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed inline SVG literal ?></span>
                     </div>
                 </div>
             </a>
@@ -266,9 +266,9 @@ if ($hidePrices) {
                     <?php endif; ?>
                 </div>
                 <div class="ese-card--6__media">
-                    <?php echo $renderProdImg(); ?>
+                    <?php echo $renderProdImg(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- image markup from es_render_image() or esc_url()/esc_attr() in the closure above ?>
                 </div>
-                <<?php echo $prodHeadingTag; ?> class="ese-card--6__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></<?php echo $prodHeadingTag; ?>>
+                <<?php echo $prodHeadingTag; ?> class="ese-card--6__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></<?php echo $prodHeadingTag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- heading tag whitelisted to h2/h3/h4 above ?>>
                 <div class="ese-card--6__specs">
                     <div class="ese-card--6__cell"><span><?php esc_html_e('حفاظت محیطی', 'erfansanat'); ?></span><strong dir="ltr"><?php echo esc_html($cleanIp); ?></strong></div>
                     <div class="ese-card--6__cell"><span><?php esc_html_e('شرایط سفارش', 'erfansanat'); ?></span><strong><?php echo esc_html($footerBadgeText); ?></strong></div>
@@ -276,7 +276,7 @@ if ($hidePrices) {
                 <div class="ese-card--6__cta">
                     <div class="ese-card--6__btn">
                         <span><?php echo esc_html($prodPriceText); ?></span>
-                        <span style="display:inline-flex;align-items:center;gap:4px;"><?php esc_html_e('بررسی فنی', 'erfansanat'); ?> <?php echo $prodArrowSvg; ?></span>
+                        <span style="display:inline-flex;align-items:center;gap:4px;"><?php esc_html_e('بررسی فنی', 'erfansanat'); ?> <?php echo $prodArrowSvg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed inline SVG literal ?></span>
                     </div>
                 </div>
             </a>
@@ -284,15 +284,15 @@ if ($hidePrices) {
         <?php elseif ($cardStyle === 'card-9') : ?>
             <a href="<?php echo esc_url($permalink); ?>" class="ese-card ese-card--9">
                 <div class="ese-card--9__media">
-                    <?php echo $renderProdImg(); ?>
+                    <?php echo $renderProdImg(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- image markup from es_render_image() or esc_url()/esc_attr() in the closure above ?>
                     <span class="ese-card--9__pill-top"><?php echo esc_html($prodStatusLabel); ?><?php echo ($cardShowIp && !empty($cleanIp)) ? esc_html(' · ' . $cleanIp) : ''; ?></span>
                 </div>
                 <div class="ese-card--9__body">
-                    <<?php echo $prodHeadingTag; ?> class="ese-card--9__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></<?php echo $prodHeadingTag; ?>>
+                    <<?php echo $prodHeadingTag; ?> class="ese-card--9__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></<?php echo $prodHeadingTag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- heading tag whitelisted to h2/h3/h4 above ?>>
                     <div class="ese-card--9__sub"><?php echo esc_html($prodCatLabel); ?></div>
                     <div class="ese-card--9__foot">
                         <span class="ese-card--9__chip"><?php echo esc_html($prodPriceText); ?></span>
-                        <span class="ese-card--9__orb"><?php echo $prodArrowSvg; ?></span>
+                        <span class="ese-card--9__orb"><?php echo $prodArrowSvg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed inline SVG literal ?></span>
                     </div>
                 </div>
             </a>
@@ -300,9 +300,9 @@ if ($hidePrices) {
         <?php elseif ($cardStyle === 'card-10') : ?>
             <a href="<?php echo esc_url($permalink); ?>" class="ese-card ese-card--10">
                 <div class="ese-card--10__media">
-                    <?php echo $renderProdImg(); ?>
+                    <?php echo $renderProdImg(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- image markup from es_render_image() or esc_url()/esc_attr() in the closure above ?>
                     <div class="ese-card--10__curtain">
-                        <div class="ese-card--10__curtain-cta"><?php echo esc_html($prodStatusLabel); ?> <?php echo $prodArrowSvg; ?></div>
+                        <div class="ese-card--10__curtain-cta"><?php echo esc_html($prodStatusLabel); ?> <?php echo $prodArrowSvg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed inline SVG literal ?></div>
                     </div>
                 </div>
                 <div class="ese-card--10__body">
@@ -312,7 +312,7 @@ if ($hidePrices) {
                             <span dir="ltr"><?php echo esc_html($cleanIp); ?></span>
                         <?php endif; ?>
                     </div>
-                    <<?php echo $prodHeadingTag; ?> class="ese-card--10__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></<?php echo $prodHeadingTag; ?>>
+                    <<?php echo $prodHeadingTag; ?> class="ese-card--10__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></<?php echo $prodHeadingTag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- heading tag whitelisted to h2/h3/h4 above ?>>
                     <div class="ese-card--10__foot">
                         <span><?php echo $cardShowSku ? esc_html($sku) : esc_html($footerBadgeText); ?></span>
                         <strong><?php echo esc_html($prodPriceText); ?></strong>
@@ -324,7 +324,7 @@ if ($hidePrices) {
             <!-- Style 1 (card-1): Architectural Clean -->
             <a href="<?php echo esc_url($permalink); ?>" class="ese-card ese-card--1">
                 <div class="ese-card--1__media">
-                    <?php echo $renderProdImg(); ?>
+                    <?php echo $renderProdImg(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- image markup from es_render_image() or esc_url()/esc_attr() in the closure above ?>
                     <span class="ese-card--1__badge-tl"><?php echo esc_html($prodStatusLabel); ?></span>
                     <?php if (!empty($prodCatLabel)) : ?>
                         <span class="ese-card--1__badge-br ese-card__truncate"><?php echo esc_html($prodCatLabel); ?></span>
@@ -340,13 +340,13 @@ if ($hidePrices) {
                             <span>★ <?php echo esc_html($ratingFormatted); ?></span>
                         <?php endif; ?>
                     </div>
-                    <<?php echo $prodHeadingTag; ?> class="ese-card--1__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></<?php echo $prodHeadingTag; ?>>
+                    <<?php echo $prodHeadingTag; ?> class="ese-card--1__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></<?php echo $prodHeadingTag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- heading tag whitelisted to h2/h3/h4 above ?>>
                     <?php if ($cardShowExcerpt && $excerpt !== '') : ?>
                         <p class="ese-card--1__desc ese-card__line-clamp-2"><?php echo esc_html($excerpt); ?></p>
                     <?php endif; ?>
                     <div class="ese-card--1__foot">
                         <span class="ese-card--1__price"><?php echo esc_html($prodPriceText); ?></span>
-                        <span style="display:inline-flex;align-items:center;gap:4px;"><?php esc_html_e('جزئیات', 'erfansanat'); ?> <?php echo $prodArrowSvg; ?></span>
+                        <span style="display:inline-flex;align-items:center;gap:4px;"><?php esc_html_e('جزئیات', 'erfansanat'); ?> <?php echo $prodArrowSvg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed inline SVG literal ?></span>
                     </div>
                 </div>
             </a>
@@ -370,7 +370,7 @@ if ($hidePrices) {
         
         <a href="<?php echo esc_url($permalink); ?>" class="card-light group flex h-full flex-col overflow-hidden rounded-[1.5rem] hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
             <div class="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-slate-100">
-                <?php echo $renderProdImg('absolute inset-0 h-full w-full object-cover object-center transition-transform duration-[1.2s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110 ' . (($showOosBadge && $isOutOfStock) ? 'opacity-65 grayscale-[40%]' : '')); ?>
+                <?php echo $renderProdImg('absolute inset-0 h-full w-full object-cover object-center transition-transform duration-[1.2s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110 ' . (($showOosBadge && $isOutOfStock) ? 'opacity-65 grayscale-[40%]' : '')); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- image markup from es_render_image() or esc_url()/esc_attr() in the closure above ?>
                 
                 <div class="absolute inset-x-3.5 top-3.5 flex items-start justify-between gap-2 pointer-events-none">
                     <?php if (!empty($primaryCatName)) : ?>
@@ -437,9 +437,9 @@ if ($hidePrices) {
                 <?php endif; ?>
 
                 <div class="flex items-start justify-between gap-2">
-                    <<?php echo $prodHeadingTag; ?> class="line-clamp-2 min-h-[3.5rem] text-[15.5px] leading-7 font-extrabold text-slate-900 group-hover:text-emerald-700 transition-colors">
+                    <<?php echo $prodHeadingTag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- heading tag whitelisted to h2/h3/h4 above ?> class="line-clamp-2 min-h-[3.5rem] text-[15.5px] leading-7 font-extrabold text-slate-900 group-hover:text-emerald-700 transition-colors">
                         <?php echo esc_html($title); ?>
-                    </<?php echo $prodHeadingTag; ?>>
+                    </<?php echo $prodHeadingTag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- heading tag whitelisted to h2/h3/h4 above ?>>
                     <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700 transition-all duration-400 group-hover:rotate-45 group-hover:bg-emerald-600 group-hover:text-white">
                         <svg class="lucide lucide-arrow-up-left h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 17V7h10M17 17 7 7"></path></svg>
                     </span>
@@ -491,7 +491,7 @@ if ($hidePrices) {
     <!-- Style 2: Modern Minimal Glass Layout -->
     <div class="<?php echo esc_attr($colSpan); ?>" data-custom="<?php echo esc_attr($customDelay); ?>">
         <a href="<?php echo esc_url($permalink); ?>" class="card-glow group relative flex h-full min-h-[260px] sm:min-h-[295px] flex-col justify-between overflow-hidden rounded-3xl border border-slate-200/80 bg-slate-950 p-3.5 sm:p-4 card-product--style-2 <?php echo $colSpan ? 'min-h-[320px] sm:min-h-[380px]' : ''; ?>">
-            <?php echo $renderProdImg('absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105'); ?>
+            <?php echo $renderProdImg('absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- image markup from es_render_image() or esc_url()/esc_attr() in the closure above ?>
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent"></div>
             
             <?php if ($isPurchasable) : ?>
@@ -511,9 +511,9 @@ if ($hidePrices) {
                                 <span class="font-extrabold text-emerald-300 text-xs tabular-nums"><?php echo wp_kses_post($priceHtml); ?></span>
                             <?php endif; ?>
                         </div>
-                        <<?php echo $prodHeadingTag; ?> class="mt-0.5 text-base font-black tracking-tight text-white sm:text-lg truncate block whitespace-nowrap overflow-hidden text-ellipsis" title="<?php echo esc_attr($title); ?>">
+                        <<?php echo $prodHeadingTag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- heading tag whitelisted to h2/h3/h4 above ?> class="mt-0.5 text-base font-black tracking-tight text-white sm:text-lg truncate block whitespace-nowrap overflow-hidden text-ellipsis" title="<?php echo esc_attr($title); ?>">
                             <?php echo esc_html($title); ?>
-                        </<?php echo $prodHeadingTag; ?>>
+                        </<?php echo $prodHeadingTag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- heading tag whitelisted to h2/h3/h4 above ?>>
                     </div>
                     <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-white/20 bg-white/10 text-white backdrop-blur-md transition-all duration-300 group-hover:scale-105 group-hover:border-emerald-400 group-hover:bg-emerald-600">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-left h-4 w-4" aria-hidden="true"><path d="M7 17V7h10"></path><path d="M17 17 7 7"></path></svg>
@@ -527,7 +527,7 @@ if ($hidePrices) {
     <!-- Style 1: Industrial Dark Card Layout -->
     <div class="<?php echo esc_attr($colSpan); ?>" data-custom="<?php echo esc_attr($customDelay); ?>">
         <a href="<?php echo esc_url($permalink); ?>" class="card-glow group relative flex h-full min-h-[260px] sm:min-h-[295px] flex-col justify-between overflow-hidden rounded-3xl border border-slate-200/80 bg-slate-950 p-5 sm:p-6 card-product--style-1 <?php echo $colSpan ? 'min-h-[320px] sm:min-h-[380px]' : ''; ?>">
-            <?php echo $renderProdImg('absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105'); ?>
+            <?php echo $renderProdImg('absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- image markup from es_render_image() or esc_url()/esc_attr() in the closure above ?>
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/45 to-slate-950/20"></div>
             
             <div class="relative z-10 flex items-center justify-between gap-2">
@@ -555,7 +555,7 @@ if ($hidePrices) {
             ?>
             <div class="relative z-10 mt-auto pt-12">
                 <div class="text-[11.5px] font-bold text-emerald-300"><?php echo esc_html($subtitle); ?></div>
-                <<?php echo $prodHeadingTag; ?> class="mt-1 text-lg font-black tracking-tight text-white sm:text-xl"><?php echo esc_html($title); ?></<?php echo $prodHeadingTag; ?>>
+                <<?php echo $prodHeadingTag; ?> class="mt-1 text-lg font-black tracking-tight text-white sm:text-xl"><?php echo esc_html($title); ?></<?php echo $prodHeadingTag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- heading tag whitelisted to h2/h3/h4 above ?>>
                 <div class="mt-2.5 flex items-center justify-between gap-2 border-t border-white/15 pt-2.5 text-[11.5px] font-medium text-slate-300">
                     <span class="truncate" title="<?php echo esc_attr($cardDesc); ?>"><?php echo esc_html($cardDesc); ?></span>
                     <?php if ($priceHtml) : ?>

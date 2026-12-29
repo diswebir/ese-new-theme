@@ -592,7 +592,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                                     <?php echo $isActiveSlide ? '' : 'aria-hidden="true" tabindex="-1"'; ?>
                                 >
                                     <img
-                                        src="<?php echo $isActiveSlide ? esc_url($slide['image']) : $shopTransparentPx; ?>"
+                                        src="<?php echo $isActiveSlide ? esc_url($slide['image']) : $shopTransparentPx; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed transparent-pixel data URI literal; the real URL uses esc_url() ?>"
                                         <?php echo $isActiveSlide ? '' : 'data-src="' . esc_url($slide['image']) . '"'; ?>
                                         alt="<?php echo esc_attr($slide['title']); ?>"
                                         class="es-shop-hero__img es-shop-slider__img"
@@ -674,7 +674,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
     $shopFilterUrl = $isTaxCategory && $currentTerm ? get_term_link($currentTerm) : wc_get_page_permalink('shop');
     $shopFilterUrl = is_wp_error($shopFilterUrl) ? wc_get_page_permalink('shop') : $shopFilterUrl;
     $shopFilterQuery = wp_parse_url($shopFilterUrl, PHP_URL_QUERY);
-    $shopFilterValue = static fn(string $key, string $default = ''): string => isset($_GET[$key]) && is_scalar($_GET[$key]) ? sanitize_text_field(wp_unslash((string) $_GET[$key])) : $default;
+    $shopFilterValue = static fn(string $key, string $default = ''): string => isset($_GET[$key]) && is_scalar($_GET[$key]) ? sanitize_text_field(wp_unslash((string) $_GET[$key])) : $default; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only shop filter values for the no-JS form, no state change
     $archiveTaxonomy = (!$isProductCat && $isTaxCategory && $currentTerm && !empty($currentTerm->taxonomy)) ? (string) $currentTerm->taxonomy : '';
     $archiveTerm     = (!$isProductCat && $isTaxCategory && $currentTerm && !empty($currentTerm->slug)) ? (string) $currentTerm->slug : '';
     ?>
@@ -906,7 +906,7 @@ $sliderMaxLabel  = $sliderMaxPrice >= 1000000000
                 <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-3.5 shadow-2xs sm:px-5">
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="text-[13.5px] font-black text-slate-900">
-                            <?php echo $isTaxCategory ? (__('محصولات دسته ', 'erfansanat') . esc_html($pageTitle)) : __('همه محصولات تولیدی عرفان صنعت', 'erfansanat'); ?>
+                            <?php echo $isTaxCategory ? (esc_html__('محصولات دسته ', 'erfansanat') . esc_html($pageTitle)) : esc_html__('همه محصولات تولیدی عرفان صنعت', 'erfansanat'); ?>
                         </span>
                         <span class="rounded-lg bg-emerald-50 px-2.5 py-1 text-[11.5px] font-extrabold text-emerald-800">
                             <span data-product-count="true"><?php echo esc_html(es_fa_num((int) $productCount)); ?></span> <?php esc_html_e('محصول', 'erfansanat'); ?>
