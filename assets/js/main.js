@@ -6278,6 +6278,7 @@
         licenseModal.classList.remove('flex');
         document.body.style.overflow = '';
         if (lImgEl) lImgEl.src = TRANSPARENT_PIXEL;
+        disableModalFocusTrap(licenseModal);
       };
 
       var openLicenseItem = function (item) {
@@ -6343,7 +6344,7 @@
         licenseModal.classList.remove('hidden');
         licenseModal.classList.add('flex');
         document.body.style.overflow = 'hidden';
-        if (lCloseBtn) lCloseBtn.focus();
+        enableModalFocusTrap(licenseModal, { initialFocus: '#ese-license-lightbox-close' });
       };
 
       document.querySelectorAll('[data-license-modal]').forEach(function (btn) {

@@ -184,6 +184,12 @@ $main = fe_src('assets/js/main.js');
 fe_check((bool) preg_match('/isOpen \? toggleBtn\.getAttribute\("data-label-close"\) : toggleBtn\.getAttribute\("data-label-open"\);\s*if \(toggleLabel\) toggleBtn\.setAttribute\("aria-label", toggleLabel\)/', $main), 'main.js swaps the toggle label on open/close');
 fe_check(str_contains(fe_src('assets/js/main.min.js'), 'data-label-close'), 'main.min.js rebuilt');
 
+// -----------------------------------------------------------------------------
+fe_goal('FE-11', 'License lightbox traps Tab while open and returns focus to the card that opened it.');
+$main = fe_src('assets/js/main.js');
+fe_check((bool) preg_match("/licenseModal\.classList\.add\('flex'\);\s*document\.body\.style\.overflow = 'hidden';\s*enableModalFocusTrap\(licenseModal, \{ initialFocus: '#ese-license-lightbox-close' \}\);/", $main), 'openLicenseItem enables the focus trap');
+fe_check((bool) preg_match("/var closeLicenseModal = function \(\) \{[^}]*disableModalFocusTrap\(licenseModal\);/", $main), 'closeLicenseModal disables it (restores focus)');
+
 //@@NEXT@@
 
 echo "\nResult: {$passed} passed, {$failed} failed\n";
