@@ -201,15 +201,48 @@
     margin-inline-start: 6px;
 }
 
-@media (max-width: 479.98px) {
-    .es-lsw__item:not([aria-current="page"]) .es-lsw__name {
+/* drawer variant (B-3): top of the mobile menu, full width, every name shown (touch) */
+.es-lsw-drawer {
+    display: none;
+    padding-block: 10px;
+    padding-inline: 16px;
+    border-block-end: 1px solid #f1f5f9;
+}
+
+.es-lsw--drawer {
+    display: flex;
+    inline-size: 100%;
+    box-sizing: border-box;
+}
+
+.es-lsw--drawer .es-lsw__item {
+    flex: 1 1 0;
+    justify-content: center;
+    min-inline-size: 0;
+    block-size: 38px;
+    padding-inline: 6px 10px;
+}
+
+.es-lsw--drawer .es-lsw__item .es-lsw__name {
+    max-inline-size: none;
+    opacity: 1;
+    margin-inline-start: 8px;
+    overflow: visible;
+}
+
+.es-lsw--drawer .es-lsw__item:not([aria-current="page"]) {
+    color: var(--es-lsw-ink);
+}
+
+/* below 540px the bar has no room next to the brand: the drawer carries the switcher */
+@media (max-width: 539.98px) {
+    .es-lsw--mobile {
         display: none;
     }
 
-    .es-lsw__item:not([aria-current="page"]) {
-        padding-inline-end: 4px;
+    .es-lsw-drawer {
+        display: block;
     }
-
 }
 
 @media (min-width: 1024px) {

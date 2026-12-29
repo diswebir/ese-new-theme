@@ -720,7 +720,7 @@ endforeach;
     </a>
 <?php endif; ?>
     <button type="button" data-mobile-close="true" aria-label="<?php esc_attr_e('بستن منو', 'erfansanat'); ?>" class="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 cursor-pointer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x h-4.5 w-4.5" aria-hidden="true"><use href="#es-ico-x"></use></svg></button>
-</div><?php if ($mobShowSearch) : ?>
+</div><?php do_action('erfansanat_mobile_menu_top'); ?><?php if ($mobShowSearch) : ?>
 <div class="shrink-0 border-b border-slate-100 px-4 py-2.5">
     <?php if ($searchMode === 'inline') :
         $inlineScopePostType = ($searchScope === 'products') ? 'product' : (($searchScope === 'projects') ? 'projects' : '');

@@ -14,12 +14,15 @@
 
 defined('ABSPATH') || exit;
 
-$esLswVariant = isset($args['variant']) && $args['variant'] === 'mobile' ? 'mobile' : 'desktop';
+$esLswVariant = isset($args['variant']) && in_array($args['variant'], ['mobile', 'drawer'], true) ? (string) $args['variant'] : 'desktop';
 $esLswItems   = isset($args['items']) && is_array($args['items']) ? $args['items'] : [];
 if (count($esLswItems) === 0) {
     return;
 }
 $esLswClass = 'es-lsw es-lsw--' . $esLswVariant . ($esLswVariant === 'mobile' ? ' es-lsw--sm' : '');
+if ($esLswVariant === 'drawer') :
+    ?><div class="es-lsw-drawer"><?php
+endif;
 ?>
 <nav class="<?php echo esc_attr($esLswClass); ?>" aria-label="<?php esc_attr_e('زبان سایت', 'erfansanat'); ?>" data-es-lsw="<?php echo esc_attr($esLswVariant); ?>">
 <?php foreach ($esLswItems as $esLswItem) :
@@ -44,4 +47,7 @@ $esLswClass = 'es-lsw es-lsw--' . $esLswVariant . ($esLswVariant === 'mobile' ? 
     endif;
     ?></a><?php
 endforeach; ?>
-</nav>
+</nav><?php
+if ($esLswVariant === 'drawer') :
+    ?></div><?php
+endif;

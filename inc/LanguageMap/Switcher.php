@@ -21,6 +21,7 @@ final class Switcher {
     public static function init(): void {
         add_action('erfansanat_header_desktop_actions', [self::class, 'renderDesktop'], 10, 1);
         add_action('erfansanat_header_mobile_actions', [self::class, 'renderMobile'], 10, 0);
+        add_action('erfansanat_mobile_menu_top', [self::class, 'renderDrawer'], 10, 0);
         add_action('wp_enqueue_scripts', [self::class, 'enqueue']);
     }
 
@@ -40,6 +41,18 @@ final class Switcher {
             return;
         }
         self::render('mobile');
+    }
+
+    /**
+     * Narrow phones (< 540px): the bar has no room next to the brand, search, account and
+     * cart, so the switcher is shown at the top of the mobile menu drawer instead (B-3).
+     * CSS shows exactly one of the two (bar pill ≥ 540px, drawer < 540px).
+     */
+    public static function renderDrawer(): void {
+        if (!Settings::switcherEnabled() || !Settings::switcherMobile()) {
+            return;
+        }
+        self::render('drawer');
     }
 
     public static function enqueue(): void {
