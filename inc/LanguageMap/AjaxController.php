@@ -87,8 +87,8 @@ class AjaxController {
                 if (!is_array($item)) {
                     continue;
                 }
-                $key  = sanitize_text_field((string) ($item['key'] ?? ''));
-                $lang = (string) ($item['lang'] ?? '');
+                $key  = sanitize_text_field(self::field($item, 'key'));
+                $lang = self::field($item, 'lang');
                 $row  = $this->resolveWritable($key, $rejected);
                 if ($row === null) {
                     continue;
@@ -97,7 +97,10 @@ class AjaxController {
                     $rejected[] = ['key' => $key, 'lang' => $lang, 'code' => 'bad_lang', 'message' => __('زبان نامعتبر است.', 'erfansanat')];
                     continue;
                 }
-                $check = UrlValidator::validate($lang, trim((string) ($item['url'] ?? '')), $key);
+                // An array url is crafted input, not an empty cell (which undo legitimately sends).
+                $check = isset($item['url']) && !is_scalar($item['url'])
+                    ? ['ok' => false, 'code' => 'invalid_url', 'message' => __('آدرس معتبر نیست.', 'erfansanat')]
+                    : UrlValidator::validate($lang, trim(self::field($item, 'url')), $key);
                 if (!$check['ok']) {
                     $rejected[] = ['key' => $key, 'lang' => $lang, 'code' => (string) ($check['code'] ?? ''), 'message' => (string) ($check['message'] ?? '')];
                     continue;
@@ -221,8 +224,8 @@ class AjaxController {
             if (!is_array($job)) {
                 continue;
             }
-            $key  = sanitize_text_field((string) ($job['key'] ?? ''));
-            $lang = (string) ($job['lang'] ?? '');
+            $key  = sanitize_text_field(self::field($job, 'key'));
+            $lang = self::field($job, 'lang');
             $row  = LanguageMap::parseKey($key);
             if ($row === null || !in_array($lang, Settings::LANGS, true) || !LanguageMap::exists($row[0], $row[1])) {
                 $results[] = ['key' => $key, 'lang' => $lang, 'skipped' => 'bad_job'];
@@ -343,6 +346,17 @@ class AjaxController {
         // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- guard() (check_ajax_referer) runs first; the value is sanitized on the next line
         $val = isset($_POST[$name]) ? wp_unslash($_POST[$name]) : '';
         return is_scalar($val) ? trim(sanitize_text_field((string) $val)) : '';
+    }
+
+    /**
+     * A scalar field of a decoded items/jobs entry; '' for an array or object, so crafted
+     * JSON is rejected by the normal checks instead of raising "Array to string" (A2-6).
+     *
+     * @param array<mixed> $entry
+     */
+    private static function field(array $entry, string $name): string {
+        $val = $entry[$name] ?? '';
+        return is_scalar($val) ? (string) $val : '';
     }
 
     /**
