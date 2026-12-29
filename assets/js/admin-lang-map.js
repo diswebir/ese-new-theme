@@ -657,10 +657,40 @@
   // ------------------------------------------------------------------ CSV import
   var imp = $('#importDlg'); var impToken = ''; var impOpener = null;
   function impReset() {
-    impToken = ''; $('#impDiff').hidden = true; $('#impDiff').innerHTML = ''; $('#impDrop').hidden = false;
+    impToken = ''; impRows = []; impSum = null; impFilter = 'all';
+    $('#impDiff').hidden = true; $('#impDiff').innerHTML = ''; $('#impDrop').hidden = false;
+    $('#importDlg .fmt').hidden = false; $('#impBack').hidden = true;
     $('#impApply').disabled = true; $('#impMsg').textContent = ''; $('#impFile').value = '';
     $('#impStep1').className = 'on'; $('#impStep2').className = '';
   }
+  var impRows = []; var impSum = null; var impFilter = 'all';
+  /** Diff table in the mockup's column order, filtered by the summary chips (B-13). */
+  function impRender() {
+    var s = impSum || { new: 0, chg: 0, bad: 0, same: 0 };
+    var tags = { new: T.impNew, chg: T.impChg, bad: T.impBad, same: T.impSame };
+    var counts = { all: impRows.length, new: s.new, chg: s.chg, bad: s.bad, same: s.same };
+    var list = impRows.filter(function (r) { return impFilter === 'all' || r.state === impFilter; }).slice(0, 300);
+    var rows = list.map(function (r) {
+      var lang = r.lang && NATIVE[r.lang] ? flag(r.lang, 18) + '<span class="es-lm-sr" lang="' + esc(r.lang) + '">' + esc(NATIVE[r.lang]) + '</span>' : '—';
+      return '<tr data-state="' + esc(r.state) + '"><td><b>' + esc(r.title || '') + '</b><bdi class="u" dir="ltr">' + esc(rel(r.fa, 'fa')) + '</bdi></td>'
+        + '<td>' + lang + '</td>'
+        + '<td class="c-old">' + (r.old ? '<del class="u" dir="ltr">' + esc(rel(r.old, r.lang)) + '</del>' : '<span class="none">—</span>') + '</td>'
+        + '<td>' + (r.state === 'chg' && r.old ? '<del class="u old-m" dir="ltr">' + esc(rel(r.old, r.lang)) + '</del>' : '')
+        + (r.url ? (r.state === 'new' || r.state === 'chg' ? '<ins class="u" dir="ltr">' + esc(rel(r.url, r.lang)) + '</ins>' : '<bdi class="u" dir="ltr">' + esc(rel(r.url, r.lang)) + '</bdi>') : '')
+        + (r.why ? '<span class="why">' + esc(r.why) + '</span>' : '') + '</td>'
+        + '<td><span class="tag ' + esc(r.state) + '">' + esc(tags[r.state] || r.state) + '</span></td></tr>';
+    }).join('');
+    $('#impDiff').innerHTML = '<div class="dsum" role="group" aria-label="' + esc(T.impFilter) + '">' + ['all', 'new', 'chg', 'bad', 'same'].map(function (k) {
+      return '<button type="button" class="chipf" aria-pressed="' + (impFilter === k) + '" data-if="' + k + '">' + (k !== 'all' ? '<span class="d ' + k + '"></span>' : '') + esc(k === 'all' ? T.all : tags[k]) + '<span class="n tnum">' + n(counts[k]) + '</span></button>';
+    }).join('') + '</div>' + (impRows.length ? '<div class="diff-wrap"><table class="diff"><thead><tr>'
+      + '<th scope="col">' + esc(T.impThPage) + '</th><th scope="col">' + esc(T.impThLang) + '</th><th scope="col" class="c-old">' + esc(T.impThOld) + '</th><th scope="col">' + esc(T.impThNew) + '</th><th scope="col">' + esc(T.impThResult) + '</th>'
+      + '</tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p>' + esc(T.impNoChanges) + '</p>');
+  }
+  $('#impDiff').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-if]'); if (!b) { return; }
+    impFilter = b.getAttribute('data-if'); impRender();
+    var nb = $('#impDiff [data-if="' + impFilter + '"]'); if (nb) { nb.focus(); }
+  });
   function impUpload(file) {
     if (!file) { return; }
     $('#impMsg').textContent = T.impReading;
@@ -670,16 +700,9 @@
       var s = d.summary || { new: 0, chg: 0, bad: 0, same: 0 };
       $('#impStep1').className = 'done'; $('#impStep2').className = 'on';
       $('#impDrop').hidden = true;
-      var tags = { new: T.impNew, chg: T.impChg, bad: T.impBad, same: T.impSame };
-      var rows = (d.rows || []).filter(function (r) { return r.state !== 'same'; }).slice(0, 300).map(function (r) {
-        return '<tr><td><span class="tag ' + esc(r.state) + '">' + esc(tags[r.state] || r.state) + '</span></td><td>' + esc(r.title || r.fa) + '<bdi class="u" dir="ltr">' + esc(rel(r.fa, 'fa')) + '</bdi></td>'
-          + '<td lang="' + esc(r.lang) + '">' + esc(NATIVE[r.lang] || '') + '</td>'
-          + '<td class="c-old">' + (r.old ? '<del class="u" dir="ltr">' + esc(rel(r.old, r.lang)) + '</del>' : '—') + '</td>'
-          + '<td>' + (r.url ? '<ins class="u" dir="ltr">' + esc(rel(r.url, r.lang)) + '</ins>' : '') + (r.why ? '<span class="why">' + esc(r.why) + '</span>' : '') + '</td></tr>';
-      }).join('');
-      $('#impDiff').innerHTML = '<div class="dsum">' + ['new', 'chg', 'bad', 'same'].map(function (k) {
-        return '<span class="chipf" aria-pressed="false"><span class="d ' + k + '"></span>' + esc(tags[k]) + '<span class="n tnum">' + n(s[k]) + '</span></span>';
-      }).join('') + '</div>' + (rows ? '<div class="diff-wrap"><table class="diff"><tbody>' + rows + '</tbody></table></div>' : '<p>' + esc(T.impNoChanges) + '</p>');
+      impRows = d.rows || []; impSum = s; impFilter = 'all';
+      impRender();
+      $('#importDlg .fmt').hidden = true; $('#impBack').hidden = false;
       $('#impDiff').hidden = false;
       $('#impMsg').textContent = fmt(T.impSummary, n(s.new), n(s.chg), n(s.bad), n(s.same));
       var applyN = (s.new || 0) + (s.chg || 0);
@@ -689,6 +712,7 @@
   }
   $('#btnImport').addEventListener('click', function () { impOpener = this; impReset(); imp.showModal(); });
   imp.addEventListener('close', function () { if (impOpener) { impOpener.focus(); } });
+  $('#impBack').addEventListener('click', function () { impReset(); $('#impFile').focus(); });
   $('#impFile').addEventListener('change', function () { impUpload(this.files && this.files[0]); });
   var drop = $('#impDrop');
   ['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); }); });

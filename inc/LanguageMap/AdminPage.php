@@ -197,6 +197,12 @@ class AdminPage {
             'impApply'       => __('اعمال %s تغییر', 'erfansanat'),
             'impApplied'     => __('%1$s لینک اعمال شد، %2$s رد شد', 'erfansanat'),
             'impNew'         => __('جدید', 'erfansanat'),
+            'impFilter'      => __('فیلتر تغییرها', 'erfansanat'),
+            'impThPage'      => __('صفحه فارسی', 'erfansanat'),
+            'impThLang'      => __('زبان', 'erfansanat'),
+            'impThOld'       => __('فعلی', 'erfansanat'),
+            'impThNew'       => __('تازه', 'erfansanat'),
+            'impThResult'    => __('نتیجه', 'erfansanat'),
             'impChg'         => __('تغییر', 'erfansanat'),
             'impBad'         => __('نامعتبر', 'erfansanat'),
             'impSame'        => __('بدون تغییر', 'erfansanat'),
@@ -338,7 +344,7 @@ class AdminPage {
 p:123,https://example.com/product/x/,https://example.com/en/product/x/,</pre></div>
         <div id="impDiff" hidden></div>
     </div>
-    <div class="mo-f"><span class="sp" id="impMsg" aria-live="polite"></span><button class="es-lm-btn" type="button" data-close><?php esc_html_e('انصراف', 'erfansanat'); ?></button><button class="es-lm-btn es-lm-btn--primary" type="button" id="impApply" disabled><?php esc_html_e('اعمال تغییرات', 'erfansanat'); ?></button></div>
+    <div class="mo-f"><span class="sp" id="impMsg" aria-live="polite"></span><button class="es-lm-btn" type="button" id="impBack" hidden><?php esc_html_e('بازگشت', 'erfansanat'); ?></button><button class="es-lm-btn" type="button" data-close><?php esc_html_e('انصراف', 'erfansanat'); ?></button><button class="es-lm-btn es-lm-btn--primary" type="button" id="impApply" disabled><?php esc_html_e('اعمال تغییرات', 'erfansanat'); ?></button></div>
 </dialog>
 
 <div class="es-lm-toasts" id="toasts"><div class="es-lm-toast-live" id="toastsPolite" role="status" aria-live="polite"></div><div class="es-lm-toast-live" id="toastsAlert" role="alert"></div></div>
