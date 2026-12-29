@@ -4,6 +4,10 @@
  * nothing leaks into wp-admin or plugin screens; layout reacts to the panel width with
  * container queries (the WP sidebar folds and unfolds), not to the viewport.
  */
+/* The screen's own font (B-10): admin-options.css (and its @font-face) loads only on the
+   theme options screens, not on this one. */
+@font-face{font-family:'Vazirmatn';src:url('../fonts/vazirmatn-arabic.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:'Vazirmatn';src:url('../fonts/vazirmatn-latin.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 .es-lm{--ink:#0f172a; --ink-2:#334155; --muted:#64748b; --border:#e2e8f0; --border-strong:#cbd5e1;
   --soft:#f8fafc; --surface:#fff; --accent:#047857; --accent-hover:#065f46; --accent-soft:#ecfdf5; --accent-line:#a7f3d0;
   --warn:#b45309; --warn-soft:#fffbeb; --warn-line:#fde68a;
@@ -133,7 +137,9 @@
 }
 .es-lm .es-lm-tb2 .es-lm-end{margin-inline-start:auto;display:flex;gap:10px;align-items:center}
 .es-lm .es-lm-switch{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2);font-weight:600;cursor:pointer;user-select:none}
-.es-lm .es-lm-switch input{appearance:none;width:32px;height:18px;border-radius:99px;background:#cbd5e1;position:relative;margin:0;cursor:pointer;transition:background .15s}
+.es-lm .es-lm-switch input{appearance:none;width:32px;height:18px;min-width:0;min-height:0;border:0;box-shadow:none;border-radius:99px;background:#cbd5e1;position:relative;margin:0;cursor:pointer;transition:background .15s}
+/* WP core forms.css draws a checkmark in input:checked::before; the switch has none (B-11) */
+.es-lm .es-lm-switch input::before,.es-lm .es-lm-switch input:checked::before{content:none!important;display:none!important}
 .es-lm .es-lm-switch input::after{content:"";position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:right .15s var(--ease)}
 .es-lm .es-lm-switch input:checked{background:var(--accent)}
 .es-lm .es-lm-switch input:checked::after{right:16px}
@@ -164,6 +170,8 @@
 .es-lm .es-lm-table col.c-st{width:108px}
 .es-lm .es-lm-table td.c-chk, .es-lm .es-lm-table th.c-chk{padding-inline:14px 6px}
 .es-lm .es-lm-table input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);margin:0;vertical-align:middle;cursor:pointer}
+/* WP core sets appearance:none on checkboxes, so accent-color alone is ignored (B-11) */
+.es-lm .es-lm-table input[type=checkbox]:checked{background-color:var(--accent);border-color:var(--accent)}
 .es-lm .sortb{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:4px 6px;margin-inline-start:-6px;border-radius:6px;color:inherit;font-weight:600;font-size:12.5px}
 .es-lm .sortb>svg{width:12px;height:12px;opacity:.45}
 .es-lm th[aria-sort="ascending"] .sortb, .es-lm th[aria-sort="descending"] .sortb{color:var(--ink)}
@@ -252,7 +260,7 @@
 .es-lm .es-lm-empty p{margin:0 0 14px;color:var(--muted);font-size:13px}
 .es-lm .es-lm-pg{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--border);background:var(--soft);font-size:12.5px;color:var(--muted)}
 .es-lm .es-lm-pg .size{display:flex;align-items:center;gap:6px}
-.es-lm .es-lm-pg select{height:30px;border:1px solid var(--border-strong);border-radius:7px;background:#fff;padding:0 8px}
+.es-lm .es-lm-pg select{height:30px;min-height:30px;line-height:28px;border:1px solid var(--border-strong);border-radius:7px;-webkit-appearance:none;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%2364748b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat left 8px center/12px;padding-block:0;padding-inline:8px 28px;box-shadow:none}
 .es-lm .es-lm-pg .pages{display:flex;gap:4px;margin-inline-start:auto}
 .es-lm .es-lm-pg .pages button{min-width:30px;height:30px;border:1px solid var(--border-strong);background:#fff;border-radius:7px;font-size:12.5px;font-weight:600;color:var(--ink-2)}
 .es-lm .es-lm-pg .pages button[aria-current="page"]{background:var(--ink);border-color:var(--ink);color:#fff}
