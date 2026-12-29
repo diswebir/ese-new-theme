@@ -139,7 +139,8 @@
     block-size: 10px;
     border-radius: 50%;
     background: var(--es-lsw-dot);
-    box-shadow: 0 0 0 2px #f1f5f9;
+    /* white gap + dark amber ring: ≥ 3:1 against the pill and the flag (WCAG 1.4.11, B-8) */
+    box-shadow: 0 0 0 2px #fff, 0 0 0 3px #b45309;
 }
 
 .es-lsw__hint {

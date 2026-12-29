@@ -43,7 +43,20 @@ endif;
         ?><span class="es-lsw__sr"><?php echo esc_html((string) ($esLswItem['name'] ?? '')); ?></span><?php
     endif;
     if ($esLswFallback) :
-        ?><span class="es-lsw__dot" aria-hidden="true"></span><span class="es-lsw__hint" lang="fa" dir="rtl"><?php esc_html_e('صفحه اصلی', 'erfansanat'); ?></span><?php
+        $esLswReason = (string) ($esLswItem['reason'] ?? '');
+        if ($esLswReason === 'broken') {
+            $esLswWhy = __('لینک ثبت‌شده خراب است', 'erfansanat');
+        } elseif ($esLswReason === 'invalid') {
+            $esLswWhy = __('لینک ثبت‌شده نامعتبر است', 'erfansanat');
+        } else {
+            $esLswWhy = __('ترجمه این صفحه موجود نیست', 'erfansanat');
+        }
+        /* translators: %s: why the translated page is not linked, e.g. «ترجمه این صفحه موجود نیست». Read by screen readers after the language name. */
+        $esLswSr = sprintf(__('، %s؛ صفحه اصلی', 'erfansanat'), $esLswWhy);
+        /* translators: %s: why the translated page is not linked. Visual hint under the flag on hover/focus; the link goes to that language's home page. */
+        $esLswHint = sprintf(__('%s؛ صفحه اصلی', 'erfansanat'), $esLswWhy);
+        // B-8: the reason is always in the accessible name; the dot and the hover/focus hint are visual only.
+        ?><span class="es-lsw__sr" lang="fa" dir="rtl"><?php echo esc_html($esLswSr); ?></span><span class="es-lsw__dot" aria-hidden="true"></span><span class="es-lsw__hint" lang="fa" dir="rtl" aria-hidden="true"><?php echo esc_html($esLswHint); ?></span><?php
     endif;
     ?></a><?php
 endforeach; ?>
