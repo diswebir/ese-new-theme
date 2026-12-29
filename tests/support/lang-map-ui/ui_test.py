@@ -194,7 +194,8 @@ def t_b6(b):
     seen = []
     for _ in range(6):
         p.wait_for_timeout(60)
-        seen.append((p.is_visible('#prog'), p.is_disabled('#btnCheck')))
+        # one evaluate, so the pair is read at a single moment (B2-19 resets the button with the toast)
+        seen.append(tuple(p.evaluate("() => [!document.getElementById('prog').hidden, document.getElementById('btnCheck').disabled]")))
         if not seen[-1][0]:
             break
     done_while_running = p.evaluate("() => /\u062a\u0645\u0627\u0645/.test(document.getElementById('toasts').innerText) && !document.getElementById('prog').hidden")

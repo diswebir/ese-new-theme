@@ -668,6 +668,7 @@
   }
   function finishCheck() {
     var c = S.check; S.check = null; $('#prog').hidden = true;
+    render(); // the button is back at the same moment as the «done» toast, not after the reload (B2-19)
     toast(c.stop ? fmt(T.checkStopped, n(c.done), n(c.total)) : fmt(T.checkDone, n(c.ok), n(c.bad)));
     load({ quiet: true });
   }
@@ -931,11 +932,18 @@
     S.status = b.getAttribute('data-status'); S.page = 1;
     load().then(function () { var nb = $('#statusChips [data-status="' + S.status + '"]'); if (nb) { nb.focus(); } });
   });
-  var qTimer = null;
-  $('#q').addEventListener('input', function (e) {
+  var qTimer = null; var composing = false;
+  function searchSoon(input) {
     clearTimeout(qTimer);
-    var v = e.target.value.trim(); // trimmed for the server only; the input keeps what was typed
+    var v = input.value.trim(); // trimmed for the server only; the input keeps what was typed
     qTimer = setTimeout(function () { S.q = v; S.page = 1; load({ quiet: true }); }, 250);
+  }
+  // An IME composition (Persian / Arabic keyboards on some systems) searches once, when committed (B2-25).
+  $('#q').addEventListener('compositionstart', function () { composing = true; clearTimeout(qTimer); });
+  $('#q').addEventListener('compositionend', function (e) { composing = false; searchSoon(e.target); });
+  $('#q').addEventListener('input', function (e) {
+    if (composing || e.isComposing) { return; }
+    searchSoon(e.target);
   });
   $('#loadRetry').addEventListener('click', function () { S.error = null; load().then(function () { var f = $('#rows .t-link'); if (f) { f.focus(); } }); });
   $('#sugToggle').addEventListener('change', function (e) { S.showSug = e.target.checked; load({ quiet: true }); });
