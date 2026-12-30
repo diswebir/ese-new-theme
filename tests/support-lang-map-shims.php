@@ -174,7 +174,13 @@ function lm_meta_match(array $args, array $store, int $id): bool {
             return false;
         }
         $want = array_map('strval', (array) ($c['value'] ?? []));
-        return strtoupper((string) ($c['compare'] ?? '=')) === 'IN' ? in_array((string) $v, $want, true) : (string) $v === ($want[0] ?? '');
+        $v    = (string) $v;
+        if (!empty($GLOBALS['__lm']['meta_ci'])) {
+            // Like MySQL's utf8mb4_unicode_ci collation, which compares meta_value case-insensitively.
+            $want = array_map('mb_strtolower', $want);
+            $v    = mb_strtolower($v);
+        }
+        return strtoupper((string) ($c['compare'] ?? '=')) === 'IN' ? in_array($v, $want, true) : $v === ($want[0] ?? '');
     }
     if (isset($args['meta_key'])) {
         $v = $store[$id][$args['meta_key']] ?? null;
@@ -185,7 +191,13 @@ function lm_meta_match(array $args, array $store, int $id): bool {
 function get_posts(array $args = []): array {
     $GLOBALS['__lm']['n_get_posts'] = ($GLOBALS['__lm']['n_get_posts'] ?? 0) + 1;
     $out = [];
+    $status = $args['post_status'] ?? 'publish';
     foreach ($GLOBALS['__lm']['posts'] as $id => $p) {
+        $st = (string) ($p->post_status ?? 'publish');
+        // 'any' leaves out the statuses registered with exclude_from_search: trash, auto-draft.
+        if ($status === 'any' ? in_array($st, ['trash', 'auto-draft'], true) : !in_array($st, (array) $status, true)) {
+            continue;
+        }
         if (!lm_meta_match($args, $GLOBALS['__es_post_meta'] ?? [], (int) $id)) {
             continue;
         }

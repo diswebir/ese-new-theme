@@ -257,6 +257,95 @@ $metaQ = $GLOBALS['__lm']['n_get_posts'] + $GLOBALS['__lm']['n_get_terms'] + cou
 lmv_check($metaQ <= 4, 'A2-5 applying 40 cells runs O(1) meta queries for the duplicate check', $metaQ . ' queries');
 lmv_check(is_array($res6) && ($res6['applied'] ?? 0) === 39 && ($res6['rejected'] ?? 0) === 1, 'A2-5 apply re-reads the owners: a URL taken since the preview is still refused', json_encode($res6));
 
+// ---- A3-4 (audit round 3): findOwner() and the preloaded owner index agree on every URL ----
+final class LmOwnerStatusDb {
+    public string $posts = 'wp_posts';
+    public string $postmeta = 'wp_postmeta';
+    public string $terms = 'wp_terms';
+    public string $term_taxonomy = 'wp_term_taxonomy';
+    public string $termmeta = 'wp_termmeta';
+    public array $queries = [];
+    public function prepare($query, ...$args) {
+        $args = (count($args) === 1 && is_array($args[0])) ? $args[0] : $args;
+        $i = 0;
+        return preg_replace_callback('/%[dsf]/', static function ($m) use (&$i, $args) {
+            $v = $args[$i++] ?? '';
+            return $m[0] === '%d' ? (string) (int) $v : "'" . addslashes((string) $v) . "'";
+        }, $query);
+    }
+    public function get_results($sql, $output = OBJECT) {
+        $this->queries[] = $sql;
+        $term    = str_contains($sql, 'wp_termmeta');
+        $store   = $term ? ($GLOBALS['__es_term_meta'] ?? []) : ($GLOBALS['__es_post_meta'] ?? []);
+        // Honour a post_status NOT IN (...) / IN (...) filter the way MySQL would.
+        $notIn = preg_match("/post_status NOT IN \(([^)]*)\)/", $sql, $m) ? array_map(static fn($s) => trim($s, " '"), explode(',', $m[1])) : null;
+        $in    = preg_match("/post_status IN \(([^)]*)\)/", $sql, $m2) ? array_map(static fn($s) => trim($s, " '"), explode(',', $m2[1])) : null;
+        $out = [];
+        foreach ($store as $id => $meta) {
+            if (!$term) {
+                $st = (string) ($GLOBALS['__lm']['posts'][$id]->post_status ?? 'publish');
+                if (($notIn !== null && in_array($st, $notIn, true)) || ($in !== null && !in_array($st, $in, true))) {
+                    continue;
+                }
+            }
+            foreach (['hrefmeta_en', 'hrefmeta_ar'] as $k) {
+                if (isset($meta[$k]) && $meta[$k] !== '') {
+                    $out[] = ['id' => (string) $id, 'meta_key' => $k, 'meta_value' => (string) $meta[$k]];
+                }
+            }
+        }
+        return $out;
+    }
+}
+$GLOBALS['__es_post_meta'] = [];
+$GLOBALS['__es_term_meta'] = [];
+lm_post(300, 'product', 'Alpha', 'alpha', $H . 'product/alpha/');
+lm_post(301, 'product', 'Trashed', 'trashed', $H . 'product/trashed/')->post_status = 'trash';
+lm_post(302, 'product', 'Draft', 'draft', $H . 'product/draft/')->post_status = 'auto-draft';
+lm_post(303, 'product', 'Legacy', 'legacy', $H . 'product/legacy/');
+lm_post(304, 'product', 'Meem', 'meem', $H . 'product/meem/');
+lm_post(305, 'product', 'Private', 'private', $H . 'product/private/')->post_status = 'private';
+update_post_meta(300, 'hrefmeta_en', $H . 'en/product/Alpha/');
+update_post_meta(301, 'hrefmeta_en', $H . 'en/product/trashed/');
+update_post_meta(302, 'hrefmeta_en', $H . 'en/product/draft/');
+update_post_meta(303, 'hrefmeta_en', 'http://ESE-NEW-THEME.test/en/product/legacy'); // legacy metabox value: host in capitals, no slash
+update_post_meta(304, 'hrefmeta_en', $H . 'en/product/%d9%85/');                      // lowercase hex
+update_post_meta(305, 'hrefmeta_en', $H . 'en/product/private/');
+$expect34 = [
+    $H . 'en/product/Alpha/'   => 'p:300',
+    $H . 'en/product/Alpha'    => 'p:300',
+    $H . 'en/product/alpha/'   => null,    // the path keeps its case: /alpha is another page than /Alpha
+    $H . 'en/product/trashed/' => null,    // a trashed post owns nothing
+    $H . 'en/product/draft/'   => null,    // nor does an auto-draft
+    $H . 'en/product/legacy/'  => 'p:303', // the host is case-insensitive
+    $H . 'en/product/%D9%85/'  => 'p:304', // percent-hex case does not matter
+    $H . 'en/product/م/'       => 'p:304',
+    $H . 'en/product/private/' => 'p:305', // a private post still owns its URL
+];
+$GLOBALS['__lm']['meta_ci'] = true; // findOwner() queries run under MySQL's case-insensitive collation
+$direct34 = [];
+$GLOBALS['wpdb'] = null;
+foreach (array_keys($expect34) as $u) {
+    $direct34[$u] = LanguageMap::findOwner('en', $u, null);
+}
+$GLOBALS['wpdb'] = new LmOwnerStatusDb();
+$indexed34 = LanguageMap::withOwnerIndex(static function () use ($expect34): array {
+    $out = [];
+    foreach (array_keys($expect34) as $u) {
+        $out[$u] = LanguageMap::findOwner('en', $u, null);
+    }
+    return $out;
+});
+$GLOBALS['__lm']['meta_ci'] = false;
+lmv_check($direct34 === $indexed34, 'A3-4 findOwner() and the CSV owner index return the same owner for the same URLs', json_encode(['direct' => $direct34, 'index' => $indexed34], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+foreach ($expect34 as $u => $want) {
+    lmv_check($direct34[$u] === $want && $indexed34[$u] === $want, 'A3-4 ' . rawurldecode(substr($u, strlen($H))) . ' → ' . ($want ?? 'no owner') . ' in both paths', json_encode([$direct34[$u], $indexed34[$u]]));
+}
+foreach ([300, 301, 302, 303, 304, 305] as $id34) {
+    delete_post_meta($id34, 'hrefmeta_en');
+    unset($GLOBALS['__lm']['posts'][$id34]);
+}
+
 // ---- A2-7 (audit round 2): an export cut at the row cap says so in the file ----
 $GLOBALS['wpdb'] = new LmCsvKeysetDb();
 add_filter('erfansanat_lang_map_export_max', static fn() => 5);
