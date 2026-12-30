@@ -290,7 +290,10 @@ class AjaxController {
     }
 
     protected function guard(): void {
-        if (!check_ajax_referer(self::NONCE, 'nonce', false)) {
+        // wp_verify_nonce() casts the nonce to a string, so ?nonce[]= would raise a PHP
+        // warning before it is refused (A2-6): a non-scalar nonce is refused up front.
+        $raw = $_REQUEST['nonce'] ?? ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.MissingUnslash,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only its type is read; check_ajax_referer() verifies it next
+        if (!is_scalar($raw) || !check_ajax_referer(self::NONCE, 'nonce', false)) {
             $this->error('bad_nonce', __('نشست منقضی شده است؛ صفحه را دوباره بارگذاری کنید.', 'erfansanat'), 403);
         }
         if (!current_user_can('manage_options')) {
