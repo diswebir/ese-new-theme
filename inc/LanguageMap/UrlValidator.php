@@ -74,6 +74,10 @@ final class UrlValidator {
 
         if ($checkDuplicate) {
             $owner = LanguageMap::findOwner($lang, $url, $selfKey);
+            if ($owner === LanguageMap::OWNER_UNKNOWN) {
+                // The database could not be asked (A6-3): refuse rather than risk a duplicate.
+                return self::fail('unverified', __('بررسی تکراری بودن ممکن نشد؛ دوباره تلاش کنید.', 'erfansanat'));
+            }
             if ($owner !== null) {
                 $title = LanguageMap::titleFor($owner);
                 /* translators: %s: title of the page that already uses this URL */

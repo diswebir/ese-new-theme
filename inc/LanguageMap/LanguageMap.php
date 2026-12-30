@@ -35,6 +35,11 @@ final class LanguageMap {
     public const OWNER_REGEXP_MAX = 600;
     /** REGEXP pattern size in bytes above which findOwner() uses the owner index too (A6-2). */
     public const OWNER_REGEXP_BYTES = 8000;
+    /**
+     * What findOwner() returns when neither its REGEXP query nor the owner index could be
+     * read (A6-3): not a row key, and never "no owner". Callers refuse the URL.
+     */
+    public const OWNER_UNKNOWN = '?unknown';
 
     /** @var array{0: string, 1: int|string}|null|false false = not resolved yet */
     private static array|null|false $current = false;
@@ -364,7 +369,7 @@ final class LanguageMap {
     /**
      * Run $fn with every stored en/ar URL loaded once (two SQL queries), so a 5,000-row
      * CSV does not run two meta queries per cell and spelling variant (A2-5). Without
-     * $wpdb the per-URL queries are used.
+     * $wpdb, or when one of its queries fails (A6-3), the per-URL queries are used.
      *
      * @template T
      * @param callable(): T $fn
@@ -508,6 +513,9 @@ final class LanguageMap {
                 . 'AND p.post_status ' . (self::ownerStatuses() === null ? 'NOT ' : '') . 'IN (' . implode(', ', array_fill(0, count($stati), '%s')) . ')',
                 $args
             ), ARRAY_A);
+            if (self::ownerQueryFailed()) {
+                return null; // a partial index would read as "no owner" (A6-3)
+            }
             foreach ((array) $rows as $r) {
                 $lang = $byKey[(string) ($r['meta_key'] ?? '')] ?? null;
                 if ($lang !== null) {
@@ -524,6 +532,9 @@ final class LanguageMap {
                 . 'AND tt.taxonomy IN (' . implode(', ', array_fill(0, count($taxes), '%s')) . ')',
                 $args
             ), ARRAY_A);
+            if (self::ownerQueryFailed()) {
+                return null;
+            }
             foreach ((array) $rows as $r) {
                 $lang = $byKey[(string) ($r['meta_key'] ?? '')] ?? null;
                 if ($lang !== null) {
@@ -561,7 +572,9 @@ final class LanguageMap {
      * and skip trashed / auto-draft posts (A3-4). The query is an ownerPattern() REGEXP,
      * so it also finds older, non-canonical spellings no fixed list of variants could
      * cover (A4-1); it may match more loosely (MySQL's collation ignores case), so each
-     * hit is re-checked against its stored value.
+     * hit is re-checked against its stored value. When a query fails the owner index
+     * answers (A5-2), and when that cannot be loaded either, OWNER_UNKNOWN is returned
+     * (A6-3) so the caller refuses the URL instead of accepting a possible duplicate.
      */
     public static function findOwner(string $lang, string $url, ?string $exceptKey = null): ?string {
         if (!isset(self::META[$lang]) || $url === '') {
@@ -606,10 +619,10 @@ final class LanguageMap {
                 'cache_results'    => false,
             ]);
             if (self::ownerQueryFailed()) {
+                // The query failed: the index decides, and when it cannot be read either the
+                // answer is unknown, never "no owner" (A6-3).
                 $hit = self::findOwnerInIndex($lang, $url, $exceptKey);
-                if ($hit !== false) {
-                    return $hit;
-                }
+                return $hit !== false ? $hit : self::OWNER_UNKNOWN;
             }
             foreach ((array) $ids as $pid) {
                 $key = self::rowKey('post', (int) $pid);
@@ -629,10 +642,10 @@ final class LanguageMap {
                 'cache_results' => false, // WP_Term_Query caches a failed [] too (A6-1)
             ]);
             if (self::ownerQueryFailed()) {
+                // The query failed: the index decides, and when it cannot be read either the
+                // answer is unknown, never "no owner" (A6-3).
                 $hit = self::findOwnerInIndex($lang, $url, $exceptKey);
-                if ($hit !== false) {
-                    return $hit;
-                }
+                return $hit !== false ? $hit : self::OWNER_UNKNOWN;
             }
             if (is_array($tids)) {
                 foreach ($tids as $tid) {
@@ -667,7 +680,8 @@ final class LanguageMap {
 
     /**
      * The owner from a freshly loaded owner index (the same ownerNorm() comparison the CSV
-     * import uses), or false when the index cannot be loaded (A5-2).
+     * import uses), or false when the index cannot be loaded: no $wpdb, or one of its
+     * queries failed (A5-2, A6-3).
      */
     private static function findOwnerInIndex(string $lang, string $url, ?string $exceptKey): string|false|null {
         $index = self::loadOwnerIndex();
