@@ -651,7 +651,8 @@
       // The user has moved on: a failure is an alert toast naming the row (title taken
       // before the save) with the user's value, not a reopened editor (B6-3, B6-4). A held
       // search runs once the save has settled, never before (B6-1).
-      trackSave(saveCell(key, l, res.url, true, { inlineError: false, title: title, reedit: true })).then(function () { settle(done); });
+      // orig: the value before this edit, kept by T.reEdit after a timeout for undo (B11-2).
+      trackSave(saveCell(key, l, res.url, true, { inlineError: false, title: title, reedit: true, orig: r[l].url || '' })).then(function () { settle(done); });
     } else {
       settle(done);
     }
@@ -817,16 +818,17 @@
     if ($('#rows tr[data-key="' + cssEsc(key) + '"]')) { focusCell(key, l); } else { var q = $('#q'); if (q) { q.focus(); } }
   }
   /** A failed save the inline editor cannot show: an alert with the row title and the user's value. */
-  function failToast(key, l, url, title, message, reedit) {
+  function failToast(key, l, url, title, message, reedit, orig) {
     var msg = fmt(T.saveFailedRow, FANAME[l], title, message, url ? dec(url) : '—');
-    toast(msg, reedit ? function () { return reEdit(key, l, url); } : null, 'error', reedit ? T.reEdit : null);
+    toast(msg, reedit ? function () { return reEdit(key, l, url, orig); } : null, 'error', reedit ? T.reEdit : null);
   }
   /**
    * T.reEdit: reopen the row's editor with the value that failed; false when the row is not
    * listed, 'held' when an open editor must be settled first (the button stays, B9-1), or one
-   * is already open on this cell with a newer value (B10-1).
+   * is already open on this cell with a newer value (B10-1). orig: the value before a timed-out
+   * save, kept for undo so Enter saves with it as undo's target (B11-2).
    */
-  function reEdit(key, l, url) {
+  function reEdit(key, l, url, orig) {
     var r = byKey(key);
     if (!r) { return false; }
     // Another cell's failed edit is settled only by the user (B7-2, B7-6): focus goes back into
@@ -848,7 +850,7 @@
     // An invalid open editor keeps its text, error and focus (flushEdit() put focus back in it):
     // blocked, not "row gone", so the button stays (B9-2).
     if (!flushEdit()) { return 'held'; }
-    S.edit = { key: key, l: l, focus: true, value: url ? dec(url) : '', title: r.title }; hideTip(); render();
+    S.edit = { key: key, l: l, focus: true, value: url ? dec(url) : '', title: r.title, orig: orig }; hideTip(); render();
     return true;
   }
   /** Close an editor whose row a reload took away (B6-3); its value is said, never lost silently. */
@@ -901,13 +903,15 @@
       // the user opened while the save ran (B8-1): then it is an alert with the value and
       // the T.reEdit button, and the open editor keeps its value and focus.
       var other = S.edit && !(S.edit.key === key && S.edit.l === l && S.edit.value == null && !S.edit.failed);
+      // The pre-edit value goes with a timed-out (or retried) save into its editor or alert (B10-2, B11-2).
+      var keepOrig = e.code === 'timeout' || opts.undoTo !== undefined ? opts.orig : undefined;
       if (opts.inlineError !== false && r && other) {
-        failToast(key, l, url, opts.title !== undefined ? (opts.title || r.title) : r.title, e.message, true);
+        failToast(key, l, url, opts.title !== undefined ? (opts.title || r.title) : r.title, e.message, true, keepOrig);
       } else if (opts.inlineError !== false && r) {
         // A queued list action (a chip, a page) takes focus next (B7-3): the editor does not grab
         // it on the way, so focus never visits the field and jumps back (B10-3).
         S.edit = { key: key, l: l, failed: true, value: url ? dec(url) : '', msg: e.message, focus: !!opts.focusOnError && !S.listQueued, title: r.title,
-          orig: e.code === 'timeout' || opts.undoTo !== undefined ? opts.orig : undefined };
+          orig: keepOrig };
         render();
         // The user already left the field (blur): the inline message is not announced, so say it (B2-12).
         // The same when focus is not in the reopened editor after all: something else took it, or a
@@ -915,7 +919,7 @@
         var edIn = $('[data-editor]');
         if (!opts.focusOnError || S.listQueued || !edIn || document.activeElement !== edIn) { toast(fmt(T.error, e.message), null, 'error'); }
       } else if (opts.title !== undefined) {
-        failToast(key, l, url, opts.title || (r ? r.title : ''), e.message, !!opts.reedit && !!r);
+        failToast(key, l, url, opts.title || (r ? r.title : ''), e.message, !!opts.reedit && !!r, keepOrig);
       } else if (!opts.silent) {
         toast(fmt(T.error, e.message), null, 'error');
       }
