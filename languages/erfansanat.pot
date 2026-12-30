@@ -2,7 +2,7 @@
 # This file is distributed under the GNU General Public License v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Erfan Sanat 2.13.0\n"
+"Project-Id-Version: Erfan Sanat 2.14.0\n"
 "Report-Msgid-Bugs-To: https://erfansanat.com\n"
 "Last-Translator: Erfan Sanat <info@erfansanat.com>\n"
 "Language-Team: Persian <info@erfansanat.com>\n"
