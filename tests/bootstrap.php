@@ -133,6 +133,7 @@ if (!class_exists('WP_Post')) {
         public string $post_type = 'post';
         public string $post_status = 'publish';
         public string $post_password = '';
+        public string $post_modified_gmt = '0000-00-00 00:00:00'; // as in WordPress; set by tests (LanguageMapAjaxTest B-12)
         public function __construct(array|object $props = []) {
             $vars = is_object($props) ? get_object_vars($props) : $props;
             foreach ($vars as $k => $v) {
