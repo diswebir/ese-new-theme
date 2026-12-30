@@ -825,11 +825,19 @@
     $('#impStep1').className = 'on'; $('#impStep2').className = '';
   }
   var impRows = []; var impSum = null; var impFilter = 'all';
-  /** Import status line; an error is announced assertively (B2-13). */
+  /**
+   * Import status line. The visible line is not live; the same words go to one of two
+   * screen-reader regions that are in the page from the start (B3-6), so nothing gets a
+   * role at the moment its text appears: an error to role=alert (B2-13), the rest to
+   * role=status. The region is emptied first, so the same error twice is read twice.
+   */
+  var impSay = null;
   function impMessage(text, isError) {
-    var m = $('#impMsg');
-    if (isError) { m.setAttribute('role', 'alert'); } else { m.removeAttribute('role'); }
+    var m = $('#impMsg'); var live = $('#impLive'); var alert = $('#impAlert');
     m.innerHTML = ltrHtml(text);
+    var said = m.textContent;
+    clearTimeout(impSay); live.textContent = ''; alert.textContent = '';
+    if (said) { impSay = setTimeout(function () { (isError ? alert : live).textContent = said; }, 30); }
   }
   /** Diff table in the mockup's column order, filtered by the summary chips (B-13). */
   function impRender() {

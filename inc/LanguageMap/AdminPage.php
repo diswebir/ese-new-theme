@@ -395,7 +395,7 @@ class AdminPage {
 p:123,https://example.com/product/x/,https://example.com/en/product/x/,</pre></div>
         <div id="impDiff" hidden></div>
     </div>
-    <div class="mo-f"><span class="sp" id="impMsg" aria-live="polite"></span><button class="es-lm-btn" type="button" id="impBack" hidden><?php esc_html_e('بازگشت', 'erfansanat'); ?></button><button class="es-lm-btn" type="button" data-close><?php esc_html_e('انصراف', 'erfansanat'); ?></button><button class="es-lm-btn es-lm-btn--primary" type="button" id="impApply" disabled><?php esc_html_e('اعمال تغییرات', 'erfansanat'); ?></button></div>
+    <div class="mo-f"><span class="sp" id="impMsg"></span><span class="es-lm-sr" id="impLive" role="status"></span><span class="es-lm-sr" id="impAlert" role="alert"></span><button class="es-lm-btn" type="button" id="impBack" hidden><?php esc_html_e('بازگشت', 'erfansanat'); ?></button><button class="es-lm-btn" type="button" data-close><?php esc_html_e('انصراف', 'erfansanat'); ?></button><button class="es-lm-btn es-lm-btn--primary" type="button" id="impApply" disabled><?php esc_html_e('اعمال تغییرات', 'erfansanat'); ?></button></div>
 </dialog>
 
 <div class="es-lm-toasts" id="toasts"><div class="es-lm-toast-live" id="toastsPolite" role="status" aria-live="polite"></div><div class="es-lm-toast-live" id="toastsAlert" role="alert"></div></div>
