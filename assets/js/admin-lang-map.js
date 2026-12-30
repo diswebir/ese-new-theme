@@ -805,7 +805,8 @@
   }
   /**
    * T.reEdit: reopen the row's editor with the value that failed; false when the row is not
-   * listed, 'held' when an open editor must be settled first (the button stays, B9-1).
+   * listed, 'held' when an open editor must be settled first (the button stays, B9-1), or one
+   * is already open on this cell with a newer value (B10-1).
    */
   function reEdit(key, l, url) {
     var r = byKey(key);
@@ -813,6 +814,15 @@
     // Another cell's failed edit is settled only by the user (B7-2, B7-6): focus goes back into
     // it and its error is said again, never replaced silently (B9-1). Off screen, its value is said.
     var e = S.edit;
+    // An editor already open on this same cell holds a newer value than the alert (B10-1): it is
+    // never flushed nor replaced by the older one. Focus goes into it, a failed one says its error again.
+    if (e && e.key === key && e.l === l) {
+      var cur = $('[data-editor]');
+      if (cur) {
+        if (e.failed) { holdFailedEdit(); } else { cur.focus(); cur.setSelectionRange(cur.value.length, cur.value.length); }
+        return 'held';
+      }
+    }
     if (e && e.failed && !(e.key === key && e.l === l)) {
       if (holdFailedEdit()) { return 'held'; }
       dropStaleEdit();
