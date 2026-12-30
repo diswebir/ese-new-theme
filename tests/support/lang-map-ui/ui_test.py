@@ -1994,6 +1994,105 @@ def t_b7_6(b):
     c.close()
 
 
+ROW5_TITLE = 'گواهینامه‌ها و استانداردها'
+ROW2_AR = "#rows tr[data-key='p:1214'] td.c-ar [data-act=edit]"
+TYPED_AR = 'http://ese-new-theme.test/ar/zzz-typed/'
+REEDIT_JS = """() => [...document.querySelectorAll('#toasts .toast.is-error')].map(t => ({text: t.textContent, btn: (t.querySelector('button.undo') || {}).textContent || ''}))"""
+
+
+def _slow_fail(p, ms=1200):
+    # Every es_lm_save waits ms and then fails with «ذخیره ناموفق بود».
+    p.evaluate(SLOW_SAVE_JS, ms)
+    fake.STATE.update({'fail': 'msg', 'fail_actions': ['es_lm_save'], 'fail_msg': 'ذخیره ناموفق بود'})
+
+
+def _no_fail(p):
+    fake.STATE.update({'fail': None, 'fail_actions': None})
+    p.evaluate(SLOW_SAVE_JS, 0)
+
+
+@case('B8-1')
+def t_b8_1(b):
+    # A failing commit save never replaces an editor the user opened while it ran: that editor
+    # keeps its value and focus, and the failure is an alert naming row 5 and its value with
+    # «ویرایش دوباره» (B8-1).
+    for how in ('Enter', 'Tab'):
+        c, p = fresh(b)
+        _slow_fail(p)
+        p.click(FIX_ROW5)
+        p.keyboard.press('Control+A')
+        p.keyboard.type(FIXED)
+        if how == 'Enter':
+            p.keyboard.press('Enter')
+            p.wait_for_timeout(150)
+            p.click(ROW2_AR)
+        else:
+            p.keyboard.press('Tab')  # the blur commits it
+            p.wait_for_timeout(300)
+            p.focus(ROW2_AR)
+            p.keyboard.press('Enter')
+        p.wait_for_timeout(100)
+        p.keyboard.type(TYPED_AR)
+        mid = p.evaluate(EDIT_STATE)
+        check(mid['editor'] and mid['edKey'] == 'p:1214' and mid['edVal'] == TYPED_AR, f'B8-1 [{how}] setup: during the slow save another row\'s editor is open and typed into', mid)
+        p.wait_for_timeout(1700)
+        st = p.evaluate(EDIT_STATE)
+        check(st['editor'] and st['edKey'] == 'p:1214' and st['edVal'] == TYPED_AR and st['act'] == 'INPUT' and st['actKey'] == 'p:1214',
+              f'B8-1 [{how}] after the save fails the open editor still has the typed value and focus', st)
+        p.keyboard.type('z')
+        v = p.evaluate("() => (document.querySelector('[data-editor]') || {}).value")
+        check(v == TYPED_AR + 'z', f'B8-1 [{how}] further typing still goes into that editor', v)
+        al = p.evaluate(REEDIT_JS)
+        hit = [t for t in al if ROW5_TITLE in t['text'] and FIXED in t['text'] and t['btn'] == 'ویرایش دوباره']
+        check(bool(hit), f'B8-1 [{how}] an alert names row 5 and the value that failed, with «ویرایش دوباره»', al)
+        _no_fail(p)
+        if hit:
+            p.locator('#toastsAlert .toast.is-error button.undo').last.click()
+            p.wait_for_timeout(1200)
+            st2 = p.evaluate(EDIT_STATE)
+            check(st2['editor'] and st2['edKey'] == ROW5_KEY and st2['edVal'] == FIXED, f'B8-1 [{how}] «ویرایش دوباره» reopens row 5 with the value that failed', st2)
+            check(fake.ROWS['p:1214']['ar']['url'] == TYPED_AR + 'z', f'B8-1 [{how}] and the other editor\'s value was saved, not dropped', fake.ROWS['p:1214']['ar']['url'])
+        check(not p.errs, f'B8-1 [{how}] no page errors', p.errs)
+        c.close()
+    # Enter on the same cell while its save runs: no editor opens until the save settles, focus stays
+    # on the cell, and the failed value comes back in the inline editor (nothing typed is lost).
+    c, p = fresh(b)
+    _slow_fail(p)
+    p.click(FIX_ROW5)
+    p.keyboard.press('Control+A')
+    p.keyboard.type(FIXED)
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(150)
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(150)
+    mid = p.evaluate(EDIT_STATE)
+    check(not mid['editor'] and mid['actKey'] == ROW5_KEY and mid['actL'] == 'en', 'B8-1 [same cell] Enter on the cell while its save runs opens no editor; focus stays on the cell', mid)
+    p.wait_for_timeout(1500)
+    st = p.evaluate(EDIT_STATE)
+    check(st['editor'] and st['edKey'] == ROW5_KEY and st['edVal'] == FIXED and st['inv'] == 'true' and st['act'] == 'INPUT',
+          'B8-1 [same cell] after the failure the inline editor holds the value that failed, focused', st)
+    check(len(p.evaluate('window.__lmSaves')) == 1, 'B8-1 [same cell] one save only', p.evaluate('window.__lmSaves'))
+    c.close()
+    # control: the same with a save that succeeds, then Enter opens the editor on the saved value
+    c, p = fresh(b)
+    p.evaluate(SLOW_SAVE_JS, 1200)
+    p.click(FIX_ROW5)
+    p.keyboard.press('Control+A')
+    p.keyboard.type(FIXED)
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(150)
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(1800)
+    st = p.evaluate(EDIT_STATE)
+    check(not st['editor'] and fake.ROWS[ROW5_KEY]['en']['url'] == FIXED, 'B8-1 [same cell, save ok] nothing opened during the save; the value is saved', st)
+    p.focus(FIX_ROW5)
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(300)
+    st = p.evaluate(EDIT_STATE)
+    check(st['editor'] and st['edKey'] == ROW5_KEY and st['edVal'] == FIXED and st['act'] == 'INPUT', 'B8-1 [same cell, save ok] after the save Enter opens the editor on the saved value', st)
+    c.close()
+
+
 COVER_JS = """([nav, lang]) => { const n = document.querySelector(nav); const name = n.querySelector('a[hreflang=' + lang + '] .es-lsw__name').getBoundingClientRect();
   const out = []; for (const a of n.querySelectorAll('.es-lsw__item')) { if (a.getAttribute('hreflang') === lang) continue;
     const f = (a.querySelector('.es-lsw__flag') || a.querySelector('.es-lsw__code')).getBoundingClientRect();
