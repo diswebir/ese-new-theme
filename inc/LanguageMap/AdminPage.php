@@ -318,6 +318,7 @@ class AdminPage {
     </div>
     <div class="es-lm-tb2" id="filterBar">
         <label class="es-lm-search"><svg aria-hidden="true"><use href="#es-lm-i-search"/></svg><span class="es-lm-sr"><?php esc_html_e('جستجو در عنوان یا آدرس', 'erfansanat'); ?></span><input type="search" id="q" placeholder="<?php esc_attr_e('جستجوی عنوان یا آدرس…', 'erfansanat'); ?>" autocomplete="off"><kbd aria-hidden="true">/</kbd></label>
+        <span class="es-lm-qheld" id="qHeld" hidden><?php esc_html_e('جستجو پس از اصلاح یا لغو ویرایش باز انجام می‌شود.', 'erfansanat'); ?></span>
         <div class="es-lm-chips" role="group" aria-label="<?php esc_attr_e('وضعیت', 'erfansanat'); ?>" id="statusChips"></div>
         <div class="es-lm-end"><label class="es-lm-switch"><input type="checkbox" id="sugToggle" checked> <?php esc_html_e('پیشنهاد خودکار', 'erfansanat'); ?></label></div>
     </div>

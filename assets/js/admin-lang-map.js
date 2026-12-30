@@ -414,6 +414,7 @@
   }
 
   function render() {
+    if (!S.edit) { setHeldHint(false); }
     renderSummary(); renderFilters();
     var tb = $('#rows');
     if (S.loading && !S.rows.length && !S.error) {
@@ -517,8 +518,7 @@
     var live = function () {
       var v = inp.value.trim(); var res = validate(v, l);
       inp.setAttribute('aria-invalid', res.err ? 'true' : 'false');
-      msg.className = res.err ? 'err' : (v ? 'ok' : '');
-      msg.innerHTML = ltrHtml(res.err || (v ? T.urlLooksOk : T.emptyRemoves));
+      setEdMsg(msg, res.err ? 'err' : (v ? 'ok' : ''), ltrHtml(res.err || (v ? T.urlLooksOk : T.emptyRemoves)));
     };
     if (inp.value && !ed.failed) { live(); }
     inp.addEventListener('focus', function () { ed.held = false; });
@@ -557,11 +557,11 @@
     var res = validate(inp.value.trim(), ed.l);
     if (res.err) {
       inp.setAttribute('aria-invalid', 'true');
-      var msg = $('#edMsg'); if (msg) { msg.className = 'err'; msg.innerHTML = ltrHtml(res.err); }
-      if (keepFocus === true) { ed.held = true; } else { inp.focus(); }
+      setEdMsg($('#edMsg'), 'err', ltrHtml(res.err));
+      if (keepFocus === true) { ed.held = true; setHeldHint(true); } else { inp.focus(); }
       return false;
     }
-    var r = byKey(ed.key); S.edit = null;
+    var r = byKey(ed.key); S.edit = null; setHeldHint(false);
     // A search the held edit was blocking runs now (B5-1).
     if (ed.held) { settleSearch(); }
     if (r && res.url !== dec(r[ed.l].url || '') && res.url !== (r[ed.l].url || '')) {
@@ -569,6 +569,26 @@
       saveCell(ed.key, ed.l, res.url, true, { inlineError: false }).catch(noop);
     }
     return true;
+  }
+  /**
+   * Write the editor's live message only when it changes (B5-3): the region is polite, and
+   * a rewrite of the same error on every pause in the search box re-announces it.
+   */
+  function setEdMsg(msg, cls, html) {
+    if (!msg || (msg.className === cls && msg.lmHtml === html)) { return; }
+    msg.className = cls; msg.innerHTML = html; msg.lmHtml = html;
+  }
+  /**
+   * While an invalid edit holds the search back (B4-1), the search box says so: a short
+   * visible hint tied to #q by aria-describedby, gone once the edit is settled (B5-3).
+   */
+  function setHeldHint(on) {
+    var h = $('#qHeld'); var q = $('#q'); if (!h || !q) { return; }
+    if (h.hidden === !on) { return; }
+    h.hidden = !on;
+    var ids = (q.getAttribute('aria-describedby') || '').split(/\s+/).filter(function (x) { return x && x !== 'qHeld'; });
+    if (on) { ids.push('qHeld'); }
+    if (ids.length) { q.setAttribute('aria-describedby', ids.join(' ')); } else { q.removeAttribute('aria-describedby'); }
   }
   function startEdit(key, l) {
     if (S.edit && S.edit.key === key && S.edit.l === l) { return; }
@@ -603,6 +623,7 @@
    * S.q is set at once, so the quiet reload after a save asks for the same search.
    */
   function settleSearch() {
+    setHeldHint(false);
     var q = $('#q'); if (!q || composing) { return; }
     var v = q.value.trim(); if (v === S.q) { return; }
     clearTimeout(qTimer); S.q = v; S.page = 1; load({ quiet: true });
