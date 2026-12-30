@@ -1230,6 +1230,25 @@ def t_b23(b):
     c.close()
 
 
+# ------------------------------------------------------------------ round 3
+@case('B3-1')
+def t_b3_1(b):
+    # hover:none: only a finger tap gets the «what does the dot mean» stop; keyboard and AT activation navigate at once.
+    for how in ('enter', 'click0'):
+        c, p = fresh(b, 768, 700, url=HEADER, is_mobile=True, has_touch=True)
+        hits = []
+        p.route('http://ese-new-theme.test/**', lambda r: (hits.append(r.request.url), r.fulfill(status=200, body='ok', content_type='text/html')))
+        if how == 'enter':
+            p.focus('[data-es-lsw=mobile] a[hreflang=ar]')
+            p.keyboard.press('Enter')
+        else:
+            p.evaluate("() => document.querySelector('[data-es-lsw=mobile] a[hreflang=ar]').click()")
+        p.wait_for_timeout(600)
+        label = 'keyboard Enter' if how == 'enter' else 'a screen-reader activation (click with detail 0)'
+        check(any(h.rstrip('/').endswith('/ar') for h in hits), f'B3-1 [768 hover:none] {label} on a fallback flag follows the link at once', hits)
+        c.close()
+
+
 def main():
     with sync_playwright() as pw:
         b = pw.chromium.launch()
