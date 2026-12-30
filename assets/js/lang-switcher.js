@@ -79,8 +79,14 @@
     };
     a.removeAttribute('data-grow');
     if (fits()) { return; }
+    // Physical sides first, then mapped to the item's own inline direction for the CSS.
+    var rtl = window.getComputedStyle(a).direction === 'rtl';
+    var anchor = function (side) { return (side === 'right') === rtl ? 'from-start' : 'from-end'; };
     var item = a.getBoundingClientRect();
-    var tries = name.getBoundingClientRect().left < item.left - 1 ? ['right', 'below-left', 'below-right'] : ['left', 'below-right', 'below-left'];
+    var opensLeft = name.getBoundingClientRect().left < item.left - 1;
+    var tries = opensLeft
+      ? [anchor('left'), 'below-' + anchor('right'), 'below-' + anchor('left')]
+      : [anchor('right'), 'below-' + anchor('left'), 'below-' + anchor('right')];
     for (var t = 0; t < tries.length; t++) {
       a.setAttribute('data-grow', tries[t]);
       if (fits()) { return; }

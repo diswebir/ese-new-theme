@@ -238,42 +238,42 @@
 
 /*
  * B3-5: the side the name opens toward is chosen per item by lang-switcher.js when the
- * default side would hide another flag of the pill or leave the screen: data-grow="left"
- * or "right" (physical, so a mirrored is-flip item needs no extra rule), or "below-left" /
- * "below-right" when neither side has room (a label under the flag; a fallback's hint
- * then moves below it).
+ * default side would hide another flag of the pill or leave the screen. data-grow names
+ * the edge of the item the capsule is anchored to, in the item's own direction (so a
+ * mirrored is-flip item needs no extra rule): "from-start" opens toward the inline end,
+ * "from-end" toward the inline start; "below-from-start" / "below-from-end" put a label
+ * under the flag when neither side has room (a fallback's hint then moves below it).
  */
-.es-lsw.es-lsw .es-lsw__item[data-grow="left"]:not([aria-current="page"]) .es-lsw__name {
-    left: auto;
-    right: 0;
-    padding-left: 12px;
-    padding-right: var(--es-lsw-flag-zone);
+.es-lsw.es-lsw .es-lsw__item[data-grow="from-start"]:not([aria-current="page"]) .es-lsw__name {
+    inset-inline-start: 0;
+    inset-inline-end: auto;
+    padding-inline-start: var(--es-lsw-flag-zone);
+    padding-inline-end: 12px;
 }
 
-.es-lsw.es-lsw .es-lsw__item[data-grow="right"]:not([aria-current="page"]) .es-lsw__name {
-    left: 0;
-    right: auto;
-    padding-left: var(--es-lsw-flag-zone);
-    padding-right: 12px;
+.es-lsw.es-lsw .es-lsw__item[data-grow="from-end"]:not([aria-current="page"]) .es-lsw__name {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+    padding-inline-start: 12px;
+    padding-inline-end: var(--es-lsw-flag-zone);
 }
 
 .es-lsw.es-lsw .es-lsw__item[data-grow^="below"]:not([aria-current="page"]) .es-lsw__name {
-    top: calc(100% + 4px);
-    bottom: auto;
+    inset-block-start: calc(100% + 4px);
+    inset-block-end: auto;
     block-size: 30px;
     line-height: 30px;
-    padding-left: 12px;
-    padding-right: 12px;
+    padding-inline: 12px;
 }
 
-.es-lsw.es-lsw .es-lsw__item[data-grow="below-left"]:not([aria-current="page"]) .es-lsw__name {
-    left: auto;
-    right: 0;
+.es-lsw.es-lsw .es-lsw__item[data-grow="below-from-start"]:not([aria-current="page"]) .es-lsw__name {
+    inset-inline-start: 0;
+    inset-inline-end: auto;
 }
 
-.es-lsw.es-lsw .es-lsw__item[data-grow="below-right"]:not([aria-current="page"]) .es-lsw__name {
-    left: 0;
-    right: auto;
+.es-lsw.es-lsw .es-lsw__item[data-grow="below-from-end"]:not([aria-current="page"]) .es-lsw__name {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
 }
 
 .es-lsw__item[data-grow^="below"] .es-lsw__hint {
