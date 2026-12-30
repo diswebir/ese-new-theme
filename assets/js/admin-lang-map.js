@@ -282,9 +282,14 @@
     // A stack taller than its 40vh scrolls: bring the new toast itself into view (it is not
     // always the last one: the polite region comes before the alerts, B5-2), unless the
     // user is inside the stack, where moving it would shift what they are on (B4-2).
+    // Measured from layout (offsetTop / offsetHeight), not getBoundingClientRect(): the
+    // entrance animation's translateY counts in the painted box and made the scroll stop
+    // 8 px short of a toast above the visible part of a scrolled stack (B6-5).
     if (!host.contains(document.activeElement)) {
-      var hr = host.getBoundingClientRect(); var er = el.getBoundingClientRect();
-      if (er.top < hr.top) { host.scrollTop -= hr.top - er.top; } else if (er.bottom > hr.bottom) { host.scrollTop += Math.min(er.bottom - hr.bottom, er.top - hr.top); }
+      // The host is position:fixed and the live regions are display:contents, so it is the toast's offsetParent.
+      var top = el.offsetParent === host ? el.offsetTop : el.getBoundingClientRect().top - host.getBoundingClientRect().top - host.clientTop + host.scrollTop;
+      var pad = parseFloat(getComputedStyle(host).paddingTop) || 0; var bot = top + el.offsetHeight;
+      if (top - pad < host.scrollTop) { host.scrollTop = Math.max(0, top - pad); } else if (bot + pad > host.scrollTop + host.clientHeight) { host.scrollTop = Math.min(top - pad, bot + pad - host.clientHeight); }
     }
   }
   function closeToast(x) {
