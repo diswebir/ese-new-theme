@@ -280,6 +280,16 @@ $ajaxSrc = (string) file_get_contents($root . '/inc/LanguageMap/AjaxController.p
 lmp_check(preg_match("/'q'\s*=>\s*\\\$this->str\('q'\)/", $ajaxSrc) === 0, 'A2-2 es_lm_list does not read q through sanitize_text_field (it strips %XX)');
 $csvSrc = (string) file_get_contents($root . '/inc/LanguageMap/CsvTransfer.php');
 lmp_check(!str_contains($csvSrc, "sanitize_text_field(wp_unslash(\$_GET['q']))"), 'A2-2 nor does the CSV export');
+// ---- A3-3 (audit round 3): a search whose decoded form is not UTF-8 (a cut %XX) never sends invalid bytes to SQL ----
+foreach (['%D9', '%D9%8', '%FF', '%D9%85%D9'] as $q33) {
+    $forms33 = RowRepository::searchForms($q33);
+    $bad33   = array_values(array_filter($forms33, static fn(string $f): bool => !mb_check_encoding($f, 'UTF-8')));
+    lmp_check($bad33 === [] && in_array($q33, $forms33, true), "A3-3 q={$q33}: every search form is valid UTF-8 and the text as typed is kept", json_encode(array_map('bin2hex', $forms33)));
+    $db33 = new LmFakeWpdb();
+    (new RowRepository($db33))->page(RowRepository::normalizeQuery(['type' => 'all', 'q' => $q33]));
+    lmp_check(mb_check_encoding(implode("\n", $db33->queries), 'UTF-8'), "A3-3 q={$q33}: the SQL sent is valid UTF-8 (MySQL would refuse the whole query)");
+}
+lmp_check($found('%D9') === ['s:home'], 'A3-3 a cut-off encoded search still finds the row by the text as typed', json_encode($found('%D9')));
 LanguageMap::setUrl('static', 'home', 'ar', '');
 
 echo "\nResult: {$passed} passed, {$failed} failed\n";
