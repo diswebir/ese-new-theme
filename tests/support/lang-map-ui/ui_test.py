@@ -2157,6 +2157,40 @@ def t_b9_1(b):
     c.close()
 
 
+@case('B9-2')
+def t_b9_2(b):
+    # «ویرایش دوباره» while another editor holds an invalid value: that editor stays open with its
+    # text, invalid and focused, and the button stays (blocked, not "row gone") (B9-2).
+    bad = 'http://other.example/zz/'
+    c, p = fresh(b)
+    _ctl(p, 'en:' + FIXED, delay=1000, fail='A-fail')
+    _type_cell(p, FIX_ROW5, FIXED)
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(150)
+    _type_cell(p, ROW2_AR, bad)
+    p.wait_for_timeout(1300)
+    st0 = p.evaluate(EDIT_STATE)
+    btn = _reedit_btn(p, ROW5_TITLE)
+    check(st0['editor'] and st0['edKey'] == 'p:1214' and st0['edVal'] == bad and btn.count() == 1,
+          'B9-2 setup: row 2\'s editor holds an invalid value; row 5\'s save failed as an alert with «ویرایش دوباره»', (st0, btn.count()))
+    btn.click()
+    p.wait_for_timeout(500)
+    st = p.evaluate(EDIT_STATE)
+    check(st['editor'] and st['edKey'] == 'p:1214' and st['edVal'] == bad and st['inv'] == 'true' and st['act'] == 'INPUT',
+          'B9-2 the invalid editor stays open with its text, marked invalid and focused', st)
+    check(_reedit_btn(p, ROW5_TITLE).count() == 1, 'B9-2 the «ویرایش دوباره» button stays', st['toasts'])
+    p.keyboard.press('Escape')
+    p.wait_for_timeout(400)
+    if _reedit_btn(p, ROW5_TITLE).count():
+        _reedit_btn(p, ROW5_TITLE).click()
+        p.wait_for_timeout(500)
+    st2 = p.evaluate(EDIT_STATE)
+    check(st2['editor'] and st2['edKey'] == ROW5_KEY and st2['edVal'] == FIXED and st2['act'] == 'INPUT',
+          'B9-2 after Esc, «ویرایش دوباره» reopens row 5 with the value that failed', st2)
+    check(not p.errs, 'B9-2 no page errors', p.errs)
+    c.close()
+
+
 COVER_JS = """([nav, lang]) => { const n = document.querySelector(nav); const name = n.querySelector('a[hreflang=' + lang + '] .es-lsw__name').getBoundingClientRect();
   const out = []; for (const a of n.querySelectorAll('.es-lsw__item')) { if (a.getAttribute('hreflang') === lang) continue;
     const f = (a.querySelector('.es-lsw__flag') || a.querySelector('.es-lsw__code')).getBoundingClientRect();
