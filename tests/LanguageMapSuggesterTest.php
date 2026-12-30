@@ -210,5 +210,39 @@ $ttlE = $GLOBALS['__es_transient_ttl'];
 lmg_check(!in_array(HOUR_IN_SECONDS, $ttlE, true), 'A2-1 a run that hit the budget is never cached as a one-hour failure', json_encode($ttlE));
 $GLOBALS['__lm']['on_http'] = null;
 
+// ---- A3-1 (audit round 3): a child sitemap that fails on a timeout the budget cut short is cached briefly ----
+$GLOBALS['lmg_clock'] = 9000.0;
+$GLOBALS['__lm']['http'] = [
+    $H . 'en/sitemap_index.xml' => ['code' => 200, 'body' => $idx([$H . 'en/page-sitemap.xml', $H . 'en/product-sitemap.xml', $H . 'en/post-sitemap.xml'])],
+    $H . 'en/page-sitemap.xml' => ['code' => 200, 'body' => $set([$H . 'en/about/'])],
+    $H . 'en/product-sitemap.xml' => ['code' => 200, 'body' => $set([$H . 'en/product/negin/'])],
+    $H . 'en/post-sitemap.xml' => 'error',
+];
+$GLOBALS['lmg_a31_timeouts'] = [];
+$GLOBALS['__lm']['on_http'] = static function (string $url, array $args) {
+    $t = (int) ($args['timeout'] ?? 0);
+    $GLOBALS['lmg_a31_timeouts'][basename($url)] = $t;
+    // the page sitemap is slow (4 s), the post sitemap times out after its whole timeout
+    $GLOBALS['lmg_clock'] += str_contains($url, 'post-sitemap') ? (float) $t : (str_contains($url, 'page-sitemap') ? 4.0 : 0.5);
+};
+$GLOBALS['__es_transients'] = [];
+$GLOBALS['__es_transient_ttl'] = [];
+$GLOBALS['__lm']['http_log'] = [];
+$en31 = (new LmgClockSuggester())->fetchUrls('en', true);
+$key31 = $lmgKey('en');
+lmg_check(($GLOBALS['lmg_a31_timeouts']['post-sitemap.xml'] ?? 99) < SitemapSuggester::TIMEOUT && !isset($en31['post']) && isset($en31['product']), 'A3-1 setup: the post sitemap was asked with a timeout the budget cut and failed', json_encode($GLOBALS['lmg_a31_timeouts']));
+$ttl31 = (int) ($GLOBALS['__es_transient_ttl'][$key31] ?? -1);
+lmg_check($ttl31 > 0 && $ttl31 <= SitemapSuggester::PENDING_TTL, 'A3-1 a child that failed on a budget-shortened timeout leaves the result cached for minutes, not a day', (string) $ttl31);
+// the same failure with the full timeout is a real failure of that file: the rest is cached for the day
+$GLOBALS['lmg_clock'] = 9500.0;
+$GLOBALS['__lm']['on_http'] = static function (string $url, array $args) {
+    $GLOBALS['lmg_clock'] += str_contains($url, 'post-sitemap') ? (float) ($args['timeout'] ?? 0) : 0.2;
+};
+$GLOBALS['__es_transients'] = [];
+$GLOBALS['__es_transient_ttl'] = [];
+(new LmgClockSuggester())->fetchUrls('en', true);
+lmg_check((int) ($GLOBALS['__es_transient_ttl'][$key31] ?? 0) === DAY_IN_SECONDS, 'A3-1 a child that fails with its full 8 s timeout does not shorten the cache');
+$GLOBALS['__lm']['on_http'] = null;
+
 echo "\nResult: {$passed} passed, {$failed} failed\n";
 exit($failed > 0 ? 1 : 0);
