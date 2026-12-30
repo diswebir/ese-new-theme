@@ -1300,6 +1300,46 @@ def t_b3_3(b):
     c.close()
 
 
+
+@case('B3-4')
+def t_b3_4(b):
+    # An open edit survives a row-checkbox click and is saved before any action re-renders the table.
+    url = 'http://ese-new-theme.test/en/certificates/'
+    for then in ('search', 'bulkClear', 'bulkCheck', 'chkAll', 'accept'):
+        c, p = fresh(b)
+        k5 = p.get_attribute(ROW5, 'data-key')
+        p.click(ROW5 + ' td.c-en [data-act=edit]')
+        p.keyboard.type(url)
+        p.click('#rows tr:nth-child(7) [data-act=sel]')
+        p.wait_for_timeout(300)
+        if then == 'search':
+            if p.is_visible('#bulkNone'):
+                p.click('#bulkNone')
+            p.fill('#q', 'چراغ')
+            p.wait_for_timeout(900)
+        elif then == 'chkAll':
+            p.click('#chkAll')
+            p.wait_for_timeout(700)
+        elif then == 'accept':
+            p.click('#rows tr:nth-child(3) [data-act=accept]')
+            p.wait_for_timeout(1200)
+        else:
+            p.click('#' + then)
+            p.wait_for_timeout(1500)
+        en5 = fake.ROWS[k5]['en']['url']
+        ed = p.evaluate("() => { const i = document.querySelector('[data-editor]'); return i ? i.value : null; }")
+        check(en5.endswith('/en/certificates/') or ed == url, f'B3-4 an edit open when a row checkbox is clicked is not lost by «{then}» (saved, or still open with the typed value)', (en5, ed, fake.STATE['calls']))
+        c.close()
+    c, p = fresh(b)
+    p.click(ROW5 + ' td.c-en [data-act=edit]')
+    p.keyboard.type('http://other.example/x/')
+    p.click('#rows tr:nth-child(7) [data-act=sel]')
+    p.wait_for_timeout(400)
+    r = p.evaluate("() => { const i = document.querySelector('[data-editor]'); return i ? [i.value, i.getAttribute('aria-invalid')] : null; }")
+    check(r and r[0] == 'http://other.example/x/' and r[1] == 'true', 'B3-4 an invalid edit stays open with its error after a checkbox click', r)
+    c.close()
+
+
 def main():
     with sync_playwright() as pw:
         b = pw.chromium.launch()
