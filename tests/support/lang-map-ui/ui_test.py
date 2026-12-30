@@ -1356,6 +1356,24 @@ def t_b3_4(b):
 
 
 
+@case('B4-1')
+def t_b4_1(b):
+    # Moving to the search box with an invalid edit open never pulls focus back into the editor.
+    c, p = fresh(b)
+    p.click(ROW5 + ' td.c-en [data-act=edit]')
+    p.keyboard.type('http://other.example/x/')
+    p.click('#rows tr:nth-child(7) [data-act=sel]')
+    p.wait_for_timeout(400)
+    p.click('#q')
+    p.keyboard.type('abc')
+    p.wait_for_timeout(900)
+    r = p.evaluate("""() => { const i = document.querySelector('[data-editor]'); const m = document.getElementById('edMsg');
+      return {ed: i ? i.value : null, inv: i ? i.getAttribute('aria-invalid') : null, err: !!(m && m.className === 'err'), q: document.getElementById('q').value, act: document.activeElement.id}; }""")
+    check(r['q'] == 'abc' and r['act'] == 'q', 'B4-1 typing in the search box with an invalid edit open goes to the search box (focus stays there)', r)
+    check(r['ed'] == 'http://other.example/x/' and r['inv'] == 'true' and r['err'], 'B4-1 the invalid edit keeps its value and shows its error, untouched by the typing', r)
+    c.close()
+
+
 COVER_JS = """([nav, lang]) => { const n = document.querySelector(nav); const name = n.querySelector('a[hreflang=' + lang + '] .es-lsw__name').getBoundingClientRect();
   const out = []; for (const a of n.querySelectorAll('.es-lsw__item')) { if (a.getAttribute('hreflang') === lang) continue;
     const f = (a.querySelector('.es-lsw__flag') || a.querySelector('.es-lsw__code')).getBoundingClientRect();
