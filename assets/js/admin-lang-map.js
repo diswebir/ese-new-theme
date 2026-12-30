@@ -193,6 +193,9 @@
       // An editor whose row this list no longer has is closed here, with the user's value
       // said in an alert, so it can never remount later and take focus (B6-3).
       if (S.edit && !byKey(S.edit.key)) { dropStaleEdit(); }
+      // An IME composing in the editor keeps its input (B12-2): rebuilding it mid-composition makes the
+      // IME insert the word again. The data is stored now; compositionend renders it.
+      if (opts.quiet && S.composing && S.edit) { S.composeHeld = true; return; }
       render();
     }).catch(function (e) {
       if (e && e.name === 'AbortError') { return; }
@@ -464,6 +467,7 @@
   }
 
   function render() {
+    S.composing = false; S.composeHeld = false; // a rebuilt editor is not composing (B12-2)
     if (!S.edit) { setHeldHint(false); }
     var ctl = ctlFocusKey();
     renderSummary(); renderFilters(); restoreCtlFocus(ctl);
@@ -607,6 +611,14 @@
     };
     if (inp.value && !ed.failed) { live(); }
     inp.addEventListener('focus', function () { ed.held = false; });
+    // A quiet reload that lands during an IME composition waits for its end (B12-2); render() then
+    // keeps the caret (restoreCaret), as it does for any reload while the editor has focus.
+    inp.addEventListener('compositionstart', function () { if (S.edit && S.edit.mount === mount) { S.composing = true; } });
+    inp.addEventListener('compositionend', function () {
+      if (!S.edit || S.edit.mount !== mount) { return; }
+      S.composing = false;
+      if (S.composeHeld) { S.composeHeld = false; setTimeout(function () { if (!S.composing) { render(); } }, 0); }
+    });
     inp.addEventListener('input', function () { ed.value = inp.value; ed.failed = false; live(); });
     inp.addEventListener('keydown', function (e) {
       // An input whose edit has been committed (its save is in flight) or replaced acts on
