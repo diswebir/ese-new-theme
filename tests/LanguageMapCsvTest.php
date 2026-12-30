@@ -411,6 +411,28 @@ lmv_check(($GLOBALS['__lm']['args_get_posts']['cache_results'] ?? null) === fals
 lmv_check(!isset($GLOBALS['__lm']['args_get_terms']) || ($GLOBALS['__lm']['args_get_terms']['cache_results'] ?? null) === false, 'A6-1 the owner get_terms() runs with cache_results => false', json_encode($GLOBALS['__lm']['args_get_terms'] ?? null));
 lmv_check(isset($GLOBALS['__lm']['args_get_terms']), 'A6-1 the term lookup ran (taxonomies are configured in this test)');
 
+// ---- A6-2 (audit round 6): the length cap reads the query part decoded once ----
+// %2541 in a query is the pattern-side text %41 (3 characters); decoding it twice counted 1, so a
+// long query slipped under the cap and its REGEXP overflowed MySQL 8.4's backtrack stack.
+$q62 = $H . 'en/product/x?q=' . str_repeat('%2541', 400);
+lm_post(431, 'product', 'Query', 'query', $H . 'product/query/');
+update_post_meta(431, 'hrefmeta_en', $q62);
+$GLOBALS['__lm']['meta_ci'] = true;
+$GLOBALS['__lm']['n_get_posts'] = 0;
+$GLOBALS['__lm']['n_get_terms'] = 0;
+$db62 = new LmOwnerStatusDb();
+$GLOBALS['wpdb'] = $db62;
+$own62 = LanguageMap::findOwner('en', $q62, null);
+lmv_check($own62 === 'p:431' && $GLOBALS['__lm']['n_get_posts'] === 0 && $GLOBALS['__lm']['n_get_terms'] === 0 && count($db62->queries) > 0, 'A6-2 x?q=%2541×400 is answered from the owner index, no REGEXP issued', json_encode(['owner' => $own62, 'get_posts' => $GLOBALS['__lm']['n_get_posts'], 'index_queries' => count($db62->queries)]));
+// A short path whose pattern is still huge (multi-byte letters) also goes to the index.
+$big62 = $H . 'en/product/' . str_repeat('م', 570) . '/';
+lm_post(432, 'product', 'Big pattern', 'big-pattern', $H . 'product/big-pattern/');
+update_post_meta(432, 'hrefmeta_en', UrlValidator::canonicalUrl($big62));
+$GLOBALS['__lm']['n_get_posts'] = 0;
+$own62b = LanguageMap::findOwner('en', $big62, null);
+lmv_check($own62b === 'p:432' && $GLOBALS['__lm']['n_get_posts'] === 0, 'A6-2 a REGEXP pattern above the byte cap (570 Persian letters) is answered from the owner index', json_encode(['owner' => $own62b, 'get_posts' => $GLOBALS['__lm']['n_get_posts']]));
+$GLOBALS['__lm']['meta_ci'] = false;
+
 unset($GLOBALS['__lm']['regexp_max']);
 $GLOBALS['wpdb'] = null;
 foreach ([430, 431, 432, 433] as $id6) {
