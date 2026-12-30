@@ -793,7 +793,9 @@
       if (holdFailedEdit()) { return 'held'; }
       dropStaleEdit();
     }
-    if (!flushEdit()) { return false; }
+    // An invalid open editor keeps its text, error and focus (flushEdit() put focus back in it):
+    // blocked, not "row gone", so the button stays (B9-2).
+    if (!flushEdit()) { return 'held'; }
     S.edit = { key: key, l: l, focus: true, value: url ? dec(url) : '', title: r.title }; hideTip(); render();
     return true;
   }
