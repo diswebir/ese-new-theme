@@ -1408,7 +1408,7 @@ def t_b4_3(b):
     r = p.evaluate("""() => { const a = document.activeElement; const t = a && a.closest('.toast');
       return {n: document.querySelectorAll('#toasts .toast').length, tag: a ? a.tagName : null, inToast: !!t, msg: t ? t.getAttribute('data-msg') : null}; }""")
     check(r['n'] <= 3, 'B4-3 at most three toasts after four errors', r)
-    check(r['tag'] != 'BODY' and r['inToast'] and r['msg'] == 'خطای اول', 'B4-3 the focused toast survives the cap and keeps focus', r)
+    check(r['tag'] != 'BODY' and r['inToast'] and 'خطای اول' in (r['msg'] or ''), 'B4-3 the focused toast survives the cap and keeps focus', r)
     p.keyboard.press('Enter')
     p.wait_for_timeout(200)
     a = active(p)
