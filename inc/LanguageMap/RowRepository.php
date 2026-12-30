@@ -84,7 +84,10 @@ class RowRepository {
         $dec   = rawurldecode($q);
         $enc   = UrlValidator::canonicalPath($dec);
         $lower = (string) preg_replace_callback('/%[0-9A-F]{2}/', static fn(array $m): string => strtolower($m[0]), $enc);
-        return array_values(array_unique([$q, $dec, $enc, $lower]));
+        // A cut-off escape (%D9, %D9%8, %FF) decodes to bytes that are not UTF-8; MySQL
+        // refuses the whole query for them (A3-3), so such a form is dropped.
+        $forms = array_filter([$q, $dec, $enc, $lower], static fn(string $f): bool => $f !== '' && mb_check_encoding($f, 'UTF-8'));
+        return array_values(array_unique($forms));
     }
 
     /**
@@ -623,9 +626,12 @@ class RowRepository {
      */
     private static function staticMatches(array $row, string $q): bool {
         $low = static fn(string $s): string => function_exists('mb_strtolower') ? mb_strtolower($s) : strtolower($s);
-        $hay = $row['title'] . ' ' . rawurldecode($row['fa'] . ' ' . $row['en']['url'] . ' ' . $row['ar']['url']);
-        $hay = $low($hay);
-        foreach ([$q, rawurldecode($q)] as $needle) {
+        $urls = $row['fa'] . ' ' . $row['en']['url'] . ' ' . $row['ar']['url'];
+        $hay  = $row['title'] . ' ' . $urls . ' ' . rawurldecode($urls);
+        $hay  = $low($hay);
+        // The same valid-UTF-8 spellings as the SQL search (A3-3): a cut-off escape is
+        // matched as typed, never as a stray byte inside another row's Persian text.
+        foreach (self::searchForms($q) as $needle) {
             if ($needle !== '' && str_contains($hay, $low($needle))) {
                 return true;
             }
