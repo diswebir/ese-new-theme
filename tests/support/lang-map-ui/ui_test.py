@@ -1697,6 +1697,23 @@ def t_b6_3(b):
     c.close()
 
 
+@case('B6-4')
+def t_b6_4(b):
+    # The undo toast names the row even when the held search removes it from the list (B6-4).
+    for how in ('Enter', 'Tab', 'chip'):
+        c, p = fresh(b)
+        _fix_held(p)
+        if how == 'chip':
+            p.click("#statusChips button[aria-pressed=false]")
+        else:
+            p.keyboard.press(how)
+        p.wait_for_timeout(1400)
+        st = p.evaluate(EDIT_STATE)
+        pol = [t['text'] for t in st['toasts'] if not t['err']]
+        check(any(ROW5_TITLE in t for t in pol), f'B6-4 {how}: the save toast names the row («{ROW5_TITLE}»), not «»', pol)
+        c.close()
+
+
 COVER_JS = """([nav, lang]) => { const n = document.querySelector(nav); const name = n.querySelector('a[hreflang=' + lang + '] .es-lsw__name').getBoundingClientRect();
   const out = []; for (const a of n.querySelectorAll('.es-lsw__item')) { if (a.getAttribute('hreflang') === lang) continue;
     const f = (a.querySelector('.es-lsw__flag') || a.querySelector('.es-lsw__code')).getBoundingClientRect();
