@@ -1374,6 +1374,30 @@ def t_b4_1(b):
     c.close()
 
 
+def _err_toasts(p, msgs):
+    fake.STATE['fail'] = 'msg'
+    fake.STATE['fail_actions'] = ['es_lm_dismiss']
+    for m in msgs:
+        fake.STATE['fail_msg'] = m
+        p.evaluate("document.querySelector('#rows tr:nth-child(3) [data-act=dismiss]').click()")
+        p.wait_for_timeout(450)
+
+
+@case('B4-2')
+def t_b4_2(b):
+    # When the toast stack overflows (landscape phone), the newest toast is in view.
+    c, p = fresh(b, 800, 360)
+    _err_toasts(p, [f'پیام خطای شماره {i + 1}: این یک پیام طولانی برای آزمودن شکستن خط در صفحه کوچک موبایل است و باید کامل خوانده شود.' for i in range(3)])
+    r = p.evaluate("""() => { const box = document.getElementById('toasts'); const all = box.querySelectorAll('.toast'); const last = all[all.length - 1];
+      const b = box.getBoundingClientRect(), t = last.getBoundingClientRect();
+      return {n: all.length, sh: box.scrollHeight, ch: box.clientHeight, st: box.scrollTop, inView: t.top >= b.top - 1 && t.bottom <= b.bottom + 1,
+              newest: last.textContent.includes('شماره 3')}; }""")
+    shot(p, 'admin-toasts-overflow-800x360.png')
+    check(r['sh'] > r['ch'], 'B4-2 [800x360] three long errors overflow the 40vh stack (the case under test)', r)
+    check(r['newest'] and r['inView'], 'B4-2 [800x360] the newest toast is scrolled fully into view', r)
+    c.close()
+
+
 COVER_JS = """([nav, lang]) => { const n = document.querySelector(nav); const name = n.querySelector('a[hreflang=' + lang + '] .es-lsw__name').getBoundingClientRect();
   const out = []; for (const a of n.querySelectorAll('.es-lsw__item')) { if (a.getAttribute('hreflang') === lang) continue;
     const f = (a.querySelector('.es-lsw__flag') || a.querySelector('.es-lsw__code')).getBoundingClientRect();

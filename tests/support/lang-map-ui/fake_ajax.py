@@ -102,6 +102,7 @@ def handle(req):
     if STATE['fail_actions'] and a not in STATE['fail_actions']: pass
     elif STATE['fail']=='nonce': return (403,{'success':False,'data':{'code':'bad_nonce','message':'نشست منقضی شده است؛ صفحه را دوباره بارگذاری کنید.'}})
     elif STATE['fail']=='html': return (500,'<html>Fatal error</html>')
+    elif STATE['fail']=='msg': return (400,{'success':False,'data':{'code':'x','message':STATE.get('fail_msg') or 'خطا'}})
     if a=='es_lm_list': return (200,{'success':True,'data':lst(d)})
     if a=='es_lm_save':
         r=ROWS[d['key']]; l=d['lang']; prev=r[l]['url']; u=d['url']
