@@ -889,7 +889,9 @@
       if (opts.inlineError !== false && r && other) {
         failToast(key, l, url, opts.title !== undefined ? (opts.title || r.title) : r.title, e.message, true);
       } else if (opts.inlineError !== false && r) {
-        S.edit = { key: key, l: l, failed: true, value: url ? dec(url) : '', msg: e.message, focus: !!opts.focusOnError, title: r.title,
+        // A queued list action (a chip, a page) takes focus next (B7-3): the editor does not grab
+        // it on the way, so focus never visits the field and jumps back (B10-3).
+        S.edit = { key: key, l: l, failed: true, value: url ? dec(url) : '', msg: e.message, focus: !!opts.focusOnError && !S.listQueued, title: r.title,
           orig: e.code === 'timeout' || opts.undoTo !== undefined ? opts.orig : undefined };
         render();
         // The user already left the field (blur): the inline message is not announced, so say it (B2-12).
