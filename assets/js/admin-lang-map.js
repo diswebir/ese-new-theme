@@ -616,6 +616,10 @@
   }
   function startEdit(key, l) {
     if (S.edit && S.edit.key === key && S.edit.l === l) { return; }
+    // A failed edit is settled only by the user: Enter retries it, Esc discards it. Another
+    // cell never replaces it silently, nor leaves focus on a destroyed button: focus goes
+    // back into it and its error is said again (B7-2, B7-6).
+    if (S.edit && S.edit.failed && holdFailedEdit()) { return; }
     if (!flushEdit()) { return; }
     var open = function () { var r = byKey(key); S.edit = { key: key, l: l, focus: true, title: r ? r.title : '' }; hideTip(); render(); };
     if (!S.pendingSearch) { open(); return; }
@@ -627,6 +631,15 @@
         if (byKey(key)) { open(); } else { var q = $('#q'); if (q) { q.focus(); } }
       });
     });
+  }
+  /** Focus the open failed editor and announce its error; false when it is not on screen. */
+  function holdFailedEdit() {
+    var inp = $('[data-editor]'); var ed = S.edit;
+    if (!inp || !ed) { return false; }
+    inp.focus();
+    inp.setSelectionRange(inp.value.length, inp.value.length);
+    toast(fmt(T.error, ed.msg || T.netError), null, 'error');
+    return true;
   }
   /**
    * Focus a row's title ('t') or a language cell. When the row has left the list (a save
