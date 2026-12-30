@@ -2093,6 +2093,70 @@ def t_b8_1(b):
     c.close()
 
 
+# Per-save control keyed by "lang:url": {delay: ms, fail: message, hang: true (never answers, ignores abort)} (round 9).
+CTL_JS = """() => { if (window.__ctl) { return; } window.__ctl = {}; window.__ctlSaves = []; const of = window.fetch;
+  window.fetch = async function (u, o) {
+    if (o && o.body instanceof FormData && o.body.get('action') === 'es_lm_save') {
+      const k = o.body.get('lang') + ':' + o.body.get('url'); window.__ctlSaves.push(k); const c = window.__ctl[k] || {};
+      if (c.hang) { return new Promise(() => {}); }
+      if (c.delay) { await new Promise(r => setTimeout(r, c.delay)); }
+      if (c.fail) { return new Response(JSON.stringify({success: false, data: {message: c.fail}}), {status: 200, headers: {'Content-Type': 'application/json'}}); }
+    }
+    return of.apply(this, arguments); }; }"""
+B_URL = 'http://ese-new-theme.test/ar/b-value/'
+
+
+def _ctl(p, key, **kw):
+    p.evaluate(CTL_JS)
+    p.evaluate('([k, v]) => { window.__ctl[k] = v; }', [key, kw])
+
+
+def _type_cell(p, sel, val):
+    p.click(sel)
+    p.keyboard.press('Control+A')
+    p.keyboard.type(val)
+
+
+def _reedit_btn(p, title):
+    return p.locator('#toastsAlert .toast.is-error', has_text=title).locator('button.undo')
+
+
+@case('B9-1')
+def t_b9_1(b):
+    # «ویرایش دوباره» never discards another cell's open failed editor: it focuses that editor and
+    # says its error again, and the button stays until the failed edit is settled (B9-1).
+    c, p = fresh(b)
+    _ctl(p, 'en:' + FIXED, delay=1500, fail='A-fail')
+    _ctl(p, 'ar:' + B_URL, delay=600, fail='B-fail')
+    _type_cell(p, FIX_ROW5, FIXED)
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(150)
+    _type_cell(p, ROW2_AR, B_URL)
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(2000)
+    st0 = p.evaluate(EDIT_STATE)
+    btn = _reedit_btn(p, ROW5_TITLE)
+    check(st0['editor'] and st0['edKey'] == 'p:1214' and st0['edVal'] == B_URL and st0['inv'] == 'true' and btn.count() == 1,
+          'B9-1 setup: row 2\'s save failed inline, then row 5\'s failed as an alert with «ویرایش دوباره»', (st0, btn.count()))
+    btn.click()
+    p.wait_for_timeout(500)
+    st = p.evaluate(EDIT_STATE)
+    check(st['editor'] and st['edKey'] == 'p:1214' and st['edVal'] == B_URL and st['act'] == 'INPUT' and st['actKey'] == 'p:1214',
+          'B9-1 «ویرایش دوباره» keeps row 2\'s failed editor with its value and focuses it', st)
+    check(any(t['err'] and 'B-fail' in t['text'] for t in st['toasts']), 'B9-1 the failed editor\'s error is said again', st['toasts'])
+    check(_reedit_btn(p, ROW5_TITLE).count() == 1, 'B9-1 row 5\'s alert still offers «ویرایش دوباره»', st['toasts'])
+    p.keyboard.press('Escape')
+    p.wait_for_timeout(400)
+    if _reedit_btn(p, ROW5_TITLE).count():
+        _reedit_btn(p, ROW5_TITLE).click()
+        p.wait_for_timeout(500)
+    st2 = p.evaluate(EDIT_STATE)
+    check(st2['editor'] and st2['edKey'] == ROW5_KEY and st2['edVal'] == FIXED and st2['act'] == 'INPUT',
+          'B9-1 after Esc on row 2, «ویرایش دوباره» reopens row 5 with the value that failed', st2)
+    check(not p.errs, 'B9-1 no page errors', p.errs)
+    c.close()
+
+
 COVER_JS = """([nav, lang]) => { const n = document.querySelector(nav); const name = n.querySelector('a[hreflang=' + lang + '] .es-lsw__name').getBoundingClientRect();
   const out = []; for (const a of n.querySelectorAll('.es-lsw__item')) { if (a.getAttribute('hreflang') === lang) continue;
     const f = (a.querySelector('.es-lsw__flag') || a.querySelector('.es-lsw__code')).getBoundingClientRect();
