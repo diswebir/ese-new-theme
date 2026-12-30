@@ -117,7 +117,13 @@
   }
 
   // ------------------------------------------------------------------ server
-  function post(action, data, signal) {
+  /** How long a cell save may take before it counts as a network error (B9-3); CFG.saveTimeout is a test hook. */
+  function saveTimeout() { var ms = parseInt(CFG.saveTimeout, 10); return ms > 0 ? ms : 30000; }
+  /**
+   * POST to admin-ajax. With timeout (ms) a request that neither answers nor fails is
+   * aborted and rejects as T.netError with code 'timeout', never the browser's AbortError (B9-3).
+   */
+  function post(action, data, signal, timeout) {
     var fd = data instanceof FormData ? data : new FormData();
     if (!(data instanceof FormData)) {
       Object.keys(data || {}).forEach(function (k) {
@@ -127,7 +133,9 @@
     }
     fd.append('action', action);
     fd.append('nonce', CFG.nonce);
-    return fetch(CFG.ajaxUrl, { method: 'POST', body: fd, credentials: 'same-origin', signal: signal })
+    var ctl = null;
+    if (timeout > 0 && !signal && window.AbortController) { ctl = new AbortController(); signal = ctl.signal; }
+    var req = fetch(CFG.ajaxUrl, { method: 'POST', body: fd, credentials: 'same-origin', signal: signal })
       .catch(function (e) {
         // fetch() rejects with the browser's English TypeError: never show that (B-7).
         if (e && e.name === 'AbortError') { throw e; }
@@ -143,6 +151,17 @@
         }
         return j.data;
       });
+    if (!(timeout > 0)) { return req; }
+    var timer = null; var timedOut = false;
+    var timeoutErr = function () { var err = new Error(T.netError); err.code = 'timeout'; return err; };
+    // A race, not only the abort: a request that ignores the abort still settles here.
+    var guard = new Promise(function (resolve, reject) {
+      timer = setTimeout(function () { timedOut = true; if (ctl) { ctl.abort(); } reject(timeoutErr()); }, timeout);
+    });
+    return Promise.race([req, guard]).then(function (v) { clearTimeout(timer); return v; }, function (e) {
+      clearTimeout(timer);
+      throw timedOut ? timeoutErr() : e;
+    });
   }
 
   function load(opts) {
@@ -645,7 +664,12 @@
     // The cell whose committed save is still in flight opens no editor until that save has
     // settled (B8-1): a failure brings its value back inline, a success shows the saved value,
     // and nothing typed into an editor opened meanwhile can be lost. Focus stays on the cell.
-    if (S.editSave && S.savingCell === key + ':' + l) { return; }
+    // The press is not a silent no-op: it says the cell is saving (B9-3).
+    if (S.editSave && S.savingCell === key + ':' + l) {
+      var sr = byKey(key);
+      toast(fmt(T.savingCell, FANAME[l], sr ? sr.title : ''), null);
+      return;
+    }
     // A failed edit is settled only by the user: Enter retries it, Esc discards it. Another
     // cell never replaces it silently, nor leaves focus on a destroyed button: focus goes
     // back into it and its error is said again (B7-2, B7-6).
@@ -828,7 +852,7 @@
    */
   function saveCell(key, l, url, withUndo, opts) {
     opts = opts || {};
-    return post('es_lm_save', { key: key, lang: l, url: url }).then(function (d) {
+    return post('es_lm_save', { key: key, lang: l, url: url }, undefined, saveTimeout()).then(function (d) {
       replaceRow(d.row); flashCell(key, l);
       var r = byKey(key); var title = r ? r.title : (opts.title || '');
       if (withUndo) {
