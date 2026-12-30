@@ -236,6 +236,50 @@
     visibility: visible;
 }
 
+/*
+ * B3-5: the side the name opens toward is chosen per item by lang-switcher.js when the
+ * default side would hide another flag of the pill or leave the screen: data-grow="left"
+ * or "right" (physical, so a mirrored is-flip item needs no extra rule), or "below-left" /
+ * "below-right" when neither side has room (a label under the flag; a fallback's hint
+ * then moves below it).
+ */
+.es-lsw.es-lsw .es-lsw__item[data-grow="left"]:not([aria-current="page"]) .es-lsw__name {
+    left: auto;
+    right: 0;
+    padding-left: 12px;
+    padding-right: var(--es-lsw-flag-zone);
+}
+
+.es-lsw.es-lsw .es-lsw__item[data-grow="right"]:not([aria-current="page"]) .es-lsw__name {
+    left: 0;
+    right: auto;
+    padding-left: var(--es-lsw-flag-zone);
+    padding-right: 12px;
+}
+
+.es-lsw.es-lsw .es-lsw__item[data-grow^="below"]:not([aria-current="page"]) .es-lsw__name {
+    top: calc(100% + 4px);
+    bottom: auto;
+    block-size: 30px;
+    line-height: 30px;
+    padding-left: 12px;
+    padding-right: 12px;
+}
+
+.es-lsw.es-lsw .es-lsw__item[data-grow="below-left"]:not([aria-current="page"]) .es-lsw__name {
+    left: auto;
+    right: 0;
+}
+
+.es-lsw.es-lsw .es-lsw__item[data-grow="below-right"]:not([aria-current="page"]) .es-lsw__name {
+    left: 0;
+    right: auto;
+}
+
+.es-lsw__item[data-grow^="below"] .es-lsw__hint {
+    inset-block-start: calc(100% + 40px);
+}
+
 /* the «،» between the name and the reason: read, not seen (B2-23) */
 .es-lsw__comma {
     opacity: 0;

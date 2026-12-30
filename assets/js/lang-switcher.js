@@ -47,8 +47,49 @@
     e.preventDefault();
     closeHint();
     openItem = a;
+    place(a);
     a.classList.add('is-hint-open');
     openTimer = setTimeout(closeHint, 5000);
+  }
+
+  /**
+   * B3-5: the inactive flag's name is an overlay capsule that opens toward one side of the
+   * flag (the CSS default for the pill's place). When that side would hide another flag of
+   * the same pill or run off the screen, open it toward the other side, or under the flag
+   * when neither side has room. Measured on each hover / focus / tap, so it follows the
+   * current width; only an absolutely placed capsule is touched (never the drawer).
+   */
+  function place(a) {
+    if (!a || a.getAttribute('aria-current') === 'page') { return; }
+    var nav = a.closest('[data-es-lsw]');
+    var name = a.querySelector('.es-lsw__name');
+    if (!nav || !name || window.getComputedStyle(name).position !== 'absolute') { return; }
+    var flags = Array.prototype.slice.call(nav.querySelectorAll('.es-lsw__item')).filter(function (x) { return x !== a; }).map(function (x) {
+      return (x.querySelector('.es-lsw__flag') || x.querySelector('.es-lsw__code') || x).getBoundingClientRect();
+    });
+    var vw = document.documentElement.clientWidth || window.innerWidth;
+    var fits = function () {
+      var r = name.getBoundingClientRect();
+      if (r.left < 0 || r.right > vw) { return false; }
+      for (var i = 0; i < flags.length; i++) {
+        var f = flags[i];
+        if (Math.min(r.right, f.right) - Math.max(r.left, f.left) > 1 && Math.min(r.bottom, f.bottom) - Math.max(r.top, f.top) > 1) { return false; }
+      }
+      return true;
+    };
+    a.removeAttribute('data-grow');
+    if (fits()) { return; }
+    var item = a.getBoundingClientRect();
+    var tries = name.getBoundingClientRect().left < item.left - 1 ? ['right', 'below-left', 'below-right'] : ['left', 'below-right', 'below-left'];
+    for (var t = 0; t < tries.length; t++) {
+      a.setAttribute('data-grow', tries[t]);
+      if (fits()) { return; }
+    }
+    a.removeAttribute('data-grow');
+  }
+  function onEnter(e) {
+    var a = e.target.closest ? e.target.closest('.es-lsw__item') : null;
+    if (a && !(e.relatedTarget && a.contains(e.relatedTarget))) { place(a); }
   }
 
   function init() {
@@ -57,6 +98,8 @@
       navs[k].addEventListener('keydown', onKey);
       if (navs[k].getAttribute('data-es-lsw') !== 'drawer') {
         navs[k].addEventListener('pointerdown', onPointerDown);
+        navs[k].addEventListener('mouseover', onEnter);
+        navs[k].addEventListener('focusin', onEnter);
         navs[k].addEventListener('click', onClick);
       }
     }
