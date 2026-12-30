@@ -6,7 +6,8 @@
  *   (core), then {base}sitemap.xml. Child sitemaps only on the language base; at most
  *   30 files and 10,000 URLs; 8 s timeout per file and 20 s in total per request, split
  *   evenly between the languages; no off-base redirects, 5 MB cap; cached a day (an hour
- *   on failure, 5 min while fetching or when the time budget cut the run short).
+ *   on failure, 5 min while fetching, when the time budget cut the run short, or when a
+ *   request the budget had given less than 8 s failed).
  * - Matching: same content type only (type read from the child sitemap's name), score =
  *   best of token Jaccard and normalized edit distance on the last path segment, keys =
  *   slug, english_titl (projects) and a simple Persian transliteration.
@@ -272,13 +273,19 @@ class SitemapSuggester {
             $this->budgetHit = true;
             return null;
         }
-        $res = wp_safe_remote_get($url, [
-            'timeout'             => max(1, min(self::TIMEOUT, (int) $left)),
+        $timeout = max(1, min(self::TIMEOUT, (int) $left));
+        $res     = wp_safe_remote_get($url, [
+            'timeout'             => $timeout,
             'redirection'         => 0,
             'limit_response_size' => self::MAX_BYTES,
             'user-agent'          => 'ErfanSanat-LangMap/1.0; ' . home_url('/'),
         ]);
         if (is_wp_error($res)) {
+            if ($timeout < self::TIMEOUT) {
+                // The budget shortened this request (A3-1): the file may be fine, so the run
+                // counts as cut short and its result is cached only as long as the pending entry.
+                $this->budgetHit = true;
+            }
             return null;
         }
         $code = (int) wp_remote_retrieve_response_code($res);
