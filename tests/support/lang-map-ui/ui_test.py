@@ -1714,6 +1714,30 @@ def t_b6_4(b):
         c.close()
 
 
+@case('B6-5')
+def t_b6_5(b):
+    # The new toast is fully in view when it lands above the visible part of an already-scrolled stack (B6-5).
+    long_ = 'پیام خطای شماره {}: این یک پیام طولانی برای آزمودن شکستن خط در صفحه کوچک موبایل است و باید کامل خوانده شود.'
+    for motion in ('no-preference', 'reduce'):
+        c, p = fresh(b, 800, 360, reduced_motion=motion)
+        _err_toasts(p, [long_.format(i + 1) for i in range(3)])
+        st0 = p.evaluate("() => document.getElementById('toasts').scrollTop")
+        fake.STATE['fail'] = None
+        fake.STATE['fail_actions'] = None
+        p.click(ROW5 + ' td.c-en [data-act=edit]')
+        p.keyboard.press('Control+A')
+        p.keyboard.type(FIXED)
+        p.keyboard.press('Enter')
+        p.wait_for_timeout(900)
+        p.focus('#rows tr:nth-child(2) .t-link')
+        r = p.evaluate("""() => { const box = document.getElementById('toasts'); const b = box.getBoundingClientRect(); const t = box.querySelector('#toastsPolite .toast:last-child');
+          if (!t) return {found: false}; const r = t.getBoundingClientRect();
+          return {found: true, st: box.scrollTop, top: Math.round(r.top - b.top), bottom: Math.round(b.bottom - r.bottom), inView: r.top >= b.top - 1 && r.bottom <= b.bottom + 1}; }""")
+        shot(p, f'admin-toasts-scrolled-stack-{motion}-800x360.png')
+        check(st0 > 0 and r.get('found') and r['inView'], f'B6-5 [{motion}] from a scrolled stack (scrollTop {st0}), the new undo toast lands fully in view', r)
+        c.close()
+
+
 COVER_JS = """([nav, lang]) => { const n = document.querySelector(nav); const name = n.querySelector('a[hreflang=' + lang + '] .es-lsw__name').getBoundingClientRect();
   const out = []; for (const a of n.querySelectorAll('.es-lsw__item')) { if (a.getAttribute('hreflang') === lang) continue;
     const f = (a.querySelector('.es-lsw__flag') || a.querySelector('.es-lsw__code')).getBoundingClientRect();
