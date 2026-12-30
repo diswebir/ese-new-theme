@@ -215,7 +215,7 @@
     if (box.parentNode !== host) { host.appendChild(box); }
     return box;
   }
-  /** actLabel: the action button says this instead of «بازگردانی», has no Ctrl+Z, and may return false to keep the toast (round 6). */
+  /** actLabel: the action button says this instead of T.undo, has no Ctrl+Z, and may return false to keep the toast (round 6). */
   function toast(msg, undo, kind, actLabel) {
     var isErr = kind === 'error';
     var host = toastHost();
@@ -720,7 +720,7 @@
     var msg = fmt(T.saveFailedRow, FANAME[l], title, message, url ? dec(url) : '—');
     toast(msg, reedit ? function () { return reEdit(key, l, url); } : null, 'error', reedit ? T.reEdit : null);
   }
-  /** «ویرایش دوباره»: reopen the row's editor with the value that failed; false when the row is not listed. */
+  /** T.reEdit: reopen the row's editor with the value that failed; false when the row is not listed. */
   function reEdit(key, l, url) {
     var r = byKey(key);
     if (!r || !flushEdit()) { return false; }
