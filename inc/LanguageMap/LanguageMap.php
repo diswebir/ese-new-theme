@@ -434,7 +434,11 @@ final class LanguageMap {
         return $out . '/*$';
     }
 
-    /** Each character of $s as (literal|%XX…), or only %XX… where a literal would change the URL. */
+    /**
+     * Each character of $s as (literal|%XX…), or only %XX… where a literal would change the
+     * URL (/ ? # in the path). A % may be literal too: older values keep a bare % that
+     * canonicalPath() reads as %25 (A5-1); a looser hit is re-checked with ownerNorm().
+     */
     private static function regexChars(string $s, bool $inQuery): string {
         $chars = $s === '' ? [] : (mb_check_encoding($s, 'UTF-8') ? (array) preg_split('//u', $s, -1, PREG_SPLIT_NO_EMPTY) : str_split($s));
         $out   = '';
@@ -448,7 +452,7 @@ final class LanguageMap {
                 }
             }
             $literalOk = mb_check_encoding($c, 'UTF-8') && ord($c[0]) >= 0x20 && ord($c[0]) !== 0x7F
-                && ($inQuery || !in_array($c, ['/', '?', '#', '%'], true));
+                && ($inQuery || !in_array($c, ['/', '?', '#'], true));
             $out .= $literalOk ? '(' . self::regexChar($c) . '|' . $enc . ')' : $enc;
         }
         return $out;
