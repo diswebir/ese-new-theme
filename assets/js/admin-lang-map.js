@@ -213,7 +213,15 @@
     var isErr = kind === 'error';
     toastHost();
     var box = $(isErr ? '#toastsAlert' : '#toastsPolite');
+    // The same message again replaces the older toast instead of stacking a copy (B3-3);
+    // one the user is on (focus inside) stays as it is.
+    var same = $$('.toast', box).filter(function (x) { return x.getAttribute('data-msg') === String(msg); });
+    for (var si = 0; si < same.length; si++) {
+      if (same[si].contains(document.activeElement)) { return; }
+      same[si].remove(); if (S.undo && S.undo.el === same[si]) { S.undo = null; }
+    }
     var el = document.createElement('div');
+    el.setAttribute('data-msg', String(msg));
     el.className = 'toast' + (isErr ? ' is-error' : '');
     el.innerHTML = svg(isErr ? 'i-warn' : 'i-check') + '<span></span>' + (undo ? '<button class="undo" type="button" aria-keyshortcuts="Control+Z Meta+Z"></button><kbd aria-hidden="true">' + (IS_MAC ? '\u2318Z' : 'Ctrl+Z') + '</kbd>' : '')
       + (isErr ? '<button class="close" type="button" aria-label="' + esc(T.closeMsg) + '">' + svg('i-x') + '</button>' : '');
