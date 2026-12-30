@@ -103,7 +103,7 @@
     per: [10, 25, 50].indexOf(perParam) >= 0 ? perParam : 10,
     sel: new Set(), edit: null, editSeq: 0, flash: null, check: null, showSug: true, loading: true,
     rows: [], total: 0, counts: { types: {}, statuses: {} }, coverage: null, sug: {}, lastCheck: 0,
-    pendingSearch: false, editSave: null, listP: null, listQueued: 0
+    pendingSearch: false, editSave: null, listP: null, listQueued: 0, shownQ: null
   };
   var listCtl = null;
 
@@ -151,11 +151,12 @@
     listCtl = window.AbortController ? new AbortController() : null;
     if (!opts.quiet) { S.loading = true; render(); }
     syncUrl();
+    var reqQ = S.q;
     var pr = post('es_lm_list', {
       type: S.type, status: S.status, q: S.q, sort: S.sort.key, dir: S.sort.dir < 0 ? 'desc' : 'asc',
       page: S.page, per: S.per, sug: S.showSug ? '1' : '0'
     }, listCtl ? listCtl.signal : undefined).then(function (d) {
-      S.loading = false; S.error = null;
+      S.loading = false; S.error = null; S.shownQ = reqQ;
       S.rows = d.rows || []; S.total = d.total || 0; S.counts = d.counts || S.counts;
       S.coverage = d.coverage || null; S.sug = d.suggestions || {}; S.lastCheck = d.lastCheck || 0;
       var pages = Math.max(1, Math.ceil(S.total / S.per));
@@ -1224,11 +1225,14 @@
   $('#sugToggle').addEventListener('change', function (e) { if (!flushEdit()) { e.target.checked = !e.target.checked; return; } var on = e.target.checked; listAction(function () { S.showSug = on; return load({ quiet: true }); }); });
   $('#pgSize').addEventListener('change', function (e) { if (!flushEdit()) { e.target.value = String(S.per); return; } var per = parseInt(e.target.value, 10) || 10; listAction(function () { S.per = per; S.page = 1; return load(); }); });
   $('#pgBtns').addEventListener('click', function (e) {
+    // The page numbers belong to the list on screen (S.shownQ): when the search changes
+    // before this page loads (applied here, or by the held edit settling first) it starts at
+    // page 1 (B7-4).
+    var shown = S.shownQ;
     var b = e.target.closest('button'); if (!b || b.disabled || !flushEdit()) { return; }
     var pg = parseInt(b.getAttribute('data-pg'), 10) || 1;
-    // A new search makes the old page numbers meaningless: it starts at page 1.
     listAction(function (changed) {
-      S.page = changed ? 1 : pg;
+      S.page = changed || S.q !== shown ? 1 : pg;
       return load().then(function () { var c = $('#pgBtns [aria-current=page]'); if (c) { c.focus(); } });
     });
   });
