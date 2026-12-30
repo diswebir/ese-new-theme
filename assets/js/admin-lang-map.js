@@ -557,6 +557,8 @@
       return false;
     }
     var r = byKey(ed.key); S.edit = null;
+    // A search the held edit was blocking runs now (B5-1).
+    if (ed.held) { settleSearch(); }
     if (r && res.url !== dec(r[ed.l].url || '') && res.url !== (r[ed.l].url || '')) {
       // The user has moved on: a failure is reported as an alert toast, not by reopening this editor.
       saveCell(ed.key, ed.l, res.url, true, { inlineError: false }).catch(noop);
@@ -588,10 +590,20 @@
   }
   function rowIdx(key) { return S.rows.findIndex(function (r) { return r.key === key; }); }
   function cssEsc(s) { return window.CSS && CSS.escape ? CSS.escape(s) : String(s).replace(/["\\]/g, '\\$&'); }
-  function cancelEdit(refocus) { var e = S.edit; S.edit = null; render(); if (refocus && e) { focusCell(e.key, e.l); } }
+  function cancelEdit(refocus) { var e = S.edit; S.edit = null; render(); settleSearch(); if (refocus && e) { focusCell(e.key, e.l); } }
   function noop() {}
+  /**
+   * Once an edit is settled (saved, cancelled or flushed), run the search the user typed
+   * while it was held back (B4-1), so the search box and the table never disagree (B5-1).
+   * S.q is set at once, so the quiet reload after a save asks for the same search.
+   */
+  function settleSearch() {
+    var q = $('#q'); if (!q || composing) { return; }
+    var v = q.value.trim(); if (v === S.q) { return; }
+    clearTimeout(qTimer); S.q = v; S.page = 1; load({ quiet: true });
+  }
   function commit(key, l, url, refocus) {
-    var r = byKey(key); var idx = rowIdx(key); S.edit = null;
+    var r = byKey(key); var idx = rowIdx(key); S.edit = null; settleSearch();
     if (!r || url === (r[l].url || '')) { render(); if (refocus) { focusCell(key, l, idx); } return; }
     saveCell(key, l, url, true, { focusOnError: refocus }).then(function () { if (refocus) { focusCell(key, l, idx); } }, noop);
   }
@@ -994,7 +1006,7 @@
   // An IME composition (Persian / Arabic keyboards on some systems) searches once, when committed (B2-25).
   // Moving to the search box settles an open edit like moving to another cell (B3-4); an
   // invalid one shows its error without taking focus back from the search box (B4-1).
-  $('#q').addEventListener('focus', function () { flushEdit(true); });
+  $('#q').addEventListener('focus', function () { if (flushEdit(true)) { settleSearch(); } });
   $('#q').addEventListener('compositionstart', function () { composing = true; clearTimeout(qTimer); });
   $('#q').addEventListener('compositionend', function (e) { composing = false; searchSoon(e.target); });
   $('#q').addEventListener('input', function (e) {
