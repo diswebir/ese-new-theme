@@ -269,7 +269,10 @@
       b.textContent = actLabel || T.undo;
       var run = actLabel ? function () {
         // The action could not run (its row has left the list): the button goes, the message stays.
-        if (undo() === false) { var cl = el.querySelector('.close'); b.remove(); if (cl) { cl.focus(); } return; }
+        // 'held': an open editor must be settled first; the button and the toast stay (B9-1).
+        var res = undo();
+        if (res === 'held') { return; }
+        if (res === false) { var cl = el.querySelector('.close'); b.remove(); if (cl) { cl.focus(); } return; }
         stop(); drop();
       } : function () { stop(); drop(); undo(); };
       b.addEventListener('click', run);
@@ -776,10 +779,21 @@
     var msg = fmt(T.saveFailedRow, FANAME[l], title, message, url ? dec(url) : '—');
     toast(msg, reedit ? function () { return reEdit(key, l, url); } : null, 'error', reedit ? T.reEdit : null);
   }
-  /** T.reEdit: reopen the row's editor with the value that failed; false when the row is not listed. */
+  /**
+   * T.reEdit: reopen the row's editor with the value that failed; false when the row is not
+   * listed, 'held' when an open editor must be settled first (the button stays, B9-1).
+   */
   function reEdit(key, l, url) {
     var r = byKey(key);
-    if (!r || !flushEdit()) { return false; }
+    if (!r) { return false; }
+    // Another cell's failed edit is settled only by the user (B7-2, B7-6): focus goes back into
+    // it and its error is said again, never replaced silently (B9-1). Off screen, its value is said.
+    var e = S.edit;
+    if (e && e.failed && !(e.key === key && e.l === l)) {
+      if (holdFailedEdit()) { return 'held'; }
+      dropStaleEdit();
+    }
+    if (!flushEdit()) { return false; }
     S.edit = { key: key, l: l, focus: true, value: url ? dec(url) : '', title: r.title }; hideTip(); render();
     return true;
   }
