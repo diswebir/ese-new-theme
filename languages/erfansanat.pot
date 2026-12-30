@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-30 04:42+0000\n"
+"POT-Creation-Date: 2026-12-30 05:07+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: Erfan Sanat POT Generator (scripts/make-pot.php)\n"
 "X-Domain: erfansanat\n"
@@ -518,7 +518,7 @@ msgstr ""
 msgid "Log In"
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:392
+#: inc/LanguageMap/AdminPage.php:393
 msgid "UTF-8، حداکثر ۲ مگابایت"
 msgstr ""
 
@@ -838,7 +838,7 @@ msgstr ""
 msgid "آرشیو دسته‌بندی‌ها:"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:2571 inc/LanguageMap/LanguageMap.php:87 inc/PostTypes/Projects.php:46
+#: inc/Admin/ThemeOptions.php:2571 inc/LanguageMap/LanguageMap.php:89 inc/PostTypes/Projects.php:46
 msgid "آرشیو پروژه‌ها"
 msgstr ""
 
@@ -1991,7 +1991,7 @@ msgstr ""
 msgid "اعمال اولویت (!important)"
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:398
+#: inc/LanguageMap/AdminPage.php:399
 msgid "اعمال تغییرات"
 msgstr ""
 
@@ -2261,7 +2261,7 @@ msgstr ""
 msgid "الزامی (انتخاب ستاره)"
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:90 inc/LanguageMap/AdminPage.php:412 inc/LanguageMap/AdminPage.php:429 inc/LanguageMap/Switcher.php:88
+#: inc/LanguageMap/AdminPage.php:90 inc/LanguageMap/AdminPage.php:413 inc/LanguageMap/AdminPage.php:430 inc/LanguageMap/Switcher.php:88
 msgid "العربية"
 msgstr ""
 
@@ -2514,7 +2514,7 @@ msgstr ""
 msgid "انتخاب سبک پیش‌فرض و سبک اختصاصی کارت‌های محصول و پروژه در فروشگاه، صفحه اصلی، آرشیوها و جستجو."
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:390
+#: inc/LanguageMap/AdminPage.php:391
 msgid "انتخاب فایل"
 msgstr ""
 
@@ -2522,7 +2522,7 @@ msgstr ""
 msgid "انتخاب میان طرح فعلی (نوتچ شیشه‌ای روشن و دکمه چرخان) یا طرح شیشه مایع (Liquid Glass) با دنباله‌دار نور و دکمه موجی."
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:343
+#: inc/LanguageMap/AdminPage.php:344
 msgid "انتخاب همه ردیف‌های این صفحه"
 msgstr ""
 
@@ -2606,7 +2606,7 @@ msgstr ""
 msgid "انرژی و برق"
 msgstr ""
 
-#: inc/Admin/SubmissionsManager.php:1175 inc/LanguageMap/AdminPage.php:398 template-parts/global/site-report-widget.php:166 woocommerce/myaccount/form-edit-address.php:59
+#: inc/Admin/SubmissionsManager.php:1175 inc/LanguageMap/AdminPage.php:399 template-parts/global/site-report-widget.php:166 woocommerce/myaccount/form-edit-address.php:59
 msgid "انصراف"
 msgstr ""
 
@@ -2636,7 +2636,7 @@ msgstr ""
 msgid "انواع پروژه‌ها:"
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:126 inc/LanguageMap/AdminPage.php:430 inc/LanguageMap/UrlValidator.php:63
+#: inc/LanguageMap/AdminPage.php:126 inc/LanguageMap/AdminPage.php:431 inc/LanguageMap/UrlValidator.php:63
 msgid "انگلیسی"
 msgstr ""
 
@@ -2920,7 +2920,7 @@ msgstr ""
 msgid "بارگذاری با تأخیر jQuery در صفحات فروشگاه"
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:354
+#: inc/LanguageMap/AdminPage.php:355
 msgid "بارگذاری جدول انجام نشد"
 msgstr ""
 
@@ -2952,7 +2952,7 @@ msgstr ""
 msgid "باز و بسته کردن پنل مگامنو"
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:385
+#: inc/LanguageMap/AdminPage.php:386
 msgid "باز کردن در سایت"
 msgstr ""
 
@@ -3032,7 +3032,7 @@ msgstr ""
 msgid "بازگردانی قالب برگه به default"
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:398 template-parts/product/inquiry-modal.php:229
+#: inc/LanguageMap/AdminPage.php:399 template-parts/product/inquiry-modal.php:229
 msgid "بازگشت"
 msgstr ""
 
@@ -3422,7 +3422,7 @@ msgstr ""
 msgid "بررسی ابعاد و اقلیم پروژه"
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:390
+#: inc/LanguageMap/AdminPage.php:391
 msgid "بررسی تفاوت‌ها"
 msgstr ""
 
@@ -3447,7 +3447,7 @@ msgstr ""
 msgid "بررسی فنی اولیه و صدور کد پذیرش"
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:198 inc/LanguageMap/AdminPage.php:286 inc/LanguageMap/AdminPage.php:326
+#: inc/LanguageMap/AdminPage.php:198 inc/LanguageMap/AdminPage.php:286 inc/LanguageMap/AdminPage.php:327
 msgid "بررسی لینک‌ها"
 msgstr ""
 
@@ -3476,7 +3476,7 @@ msgstr ""
 msgid "بررسی و ویرایش گزارش"
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:118 inc/LanguageMap/AdminPage.php:123 inc/LanguageMap/AdminPage.php:179 inc/LanguageMap/AdminPage.php:444
+#: inc/LanguageMap/AdminPage.php:118 inc/LanguageMap/AdminPage.php:123 inc/LanguageMap/AdminPage.php:179 inc/LanguageMap/AdminPage.php:445
 msgid "بررسی‌نشده"
 msgstr ""
 
@@ -3798,7 +3798,7 @@ msgstr ""
 msgid "بزرگ‌نمایی و جزئیات %s"
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:383 inc/LanguageMap/AdminPage.php:389 single-projects.php:890 template-parts/licenses/section-grid.php:454 template-parts/product/gallery.php:241
+#: inc/LanguageMap/AdminPage.php:384 inc/LanguageMap/AdminPage.php:390 single-projects.php:890 template-parts/licenses/section-grid.php:454 template-parts/product/gallery.php:241
 msgid "بستن"
 msgstr ""
 
@@ -4699,7 +4699,7 @@ msgstr ""
 msgid "تعداد تجهیزات:"
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:367
+#: inc/LanguageMap/AdminPage.php:368
 msgid "تعداد در صفحه"
 msgstr ""
 
@@ -4907,7 +4907,7 @@ msgstr ""
 msgid "تقدیر به‌پاس طراحی، ساخت و اجرای به موقع بیش از ۸۵۰ پروژه شاخص میدانگاهی، تونل نوری و نورپردازی پل در استان‌های اصفهان، البرز، خوزستان، خراسان و قم."
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:356
+#: inc/LanguageMap/AdminPage.php:357
 msgid "تلاش دوباره"
 msgstr ""
 
@@ -5547,7 +5547,7 @@ msgstr ""
 msgid "توضیحات گواهینامه"
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:336
+#: inc/LanguageMap/AdminPage.php:337
 msgid "توقف"
 msgstr ""
 
@@ -6095,7 +6095,7 @@ msgstr ""
 msgid "جابه‌جایی برای تغییر اولویت"
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:370
+#: inc/LanguageMap/AdminPage.php:371
 msgid "جابه‌جایی بین خانه‌ها"
 msgstr ""
 
@@ -6143,7 +6143,7 @@ msgstr ""
 msgid "جدول مشخصات فنی"
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:340
+#: inc/LanguageMap/AdminPage.php:341
 msgid "جدول نقشه زبان‌ها: هر ردیف یک صفحه فارسی و لینک معادل آن در سایت انگلیسی و عربی"
 msgstr ""
 
@@ -6203,7 +6203,7 @@ msgstr ""
 msgid "جزئیات سند"
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:383
+#: inc/LanguageMap/AdminPage.php:384
 msgid "جزئیات صفحه"
 msgstr ""
 
@@ -6219,7 +6219,7 @@ msgstr ""
 msgid "جزئیات پروژه و ارسال"
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:370 template-parts/header/site-header.php:579 template-parts/header/site-header.php:592 template-parts/header/site-header.php:735
+#: inc/LanguageMap/AdminPage.php:371 template-parts/header/site-header.php:579 template-parts/header/site-header.php:592 template-parts/header/site-header.php:735
 msgid "جستجو"
 msgstr ""
 
@@ -6293,6 +6293,10 @@ msgstr ""
 
 #: inc/PostTypes/SiteReports.php:162
 msgid "جستجو در گزارش‌ها"
+msgstr ""
+
+#: inc/LanguageMap/AdminPage.php:321
+msgid "جستجو پس از اصلاح یا لغو ویرایش باز انجام می‌شود."
 msgstr ""
 
 #: archive-projects.php:584
@@ -6691,7 +6695,7 @@ msgstr ""
 msgid "حوزه فعالیت عرفان صنعت شامل طراحی و ساخت المان‌های نوری تزئینی، اجرای پروژه‌های نورپردازی محوطه‌ای، پارکی، خیابانی و میدانی، تولید تجهیزات تعاملی نوری و ارائه راهکارهای خلاقانه برای زیباسازی محیط‌های عمومی است."
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:181 inc/LanguageMap/AdminPage.php:444
+#: inc/LanguageMap/AdminPage.php:181 inc/LanguageMap/AdminPage.php:445
 msgid "خالی"
 msgstr ""
 
@@ -6720,7 +6724,7 @@ msgstr ""
 msgid "خانم قربانی"
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:377
+#: inc/LanguageMap/AdminPage.php:378
 msgid "خانه‌های خالی با سایت‌مپ سایت انگلیسی و عربی مقایسه می‌شوند. درصد، شباهت نامک است؛ قبل از پذیرش نگاه کنید."
 msgstr ""
 
@@ -6780,7 +6784,7 @@ msgstr ""
 msgid "خدمات پس از فروش عرفان صنعت در سراسر ایران"
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:117 inc/LanguageMap/AdminPage.php:122 inc/LanguageMap/AdminPage.php:180 inc/LanguageMap/AdminPage.php:444
+#: inc/LanguageMap/AdminPage.php:117 inc/LanguageMap/AdminPage.php:122 inc/LanguageMap/AdminPage.php:180 inc/LanguageMap/AdminPage.php:445
 msgid "خراب"
 msgstr ""
 
@@ -6808,7 +6812,7 @@ msgstr ""
 msgid "خروجی CSV"
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:328
+#: inc/LanguageMap/AdminPage.php:329
 msgid "خروجی CSV انتخاب‌شده"
 msgstr ""
 
@@ -7219,7 +7223,7 @@ msgstr ""
 msgid "در حال بررسی ("
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:333
+#: inc/LanguageMap/AdminPage.php:334
 msgid "در حال بررسی لینک‌ها"
 msgstr ""
 
@@ -8256,7 +8260,7 @@ msgstr ""
 msgid "روش‌های خرید، صدور پیش‌فاکتور و ثبت سفارش پروژه‌های سفارشی"
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:376
+#: inc/LanguageMap/AdminPage.php:377
 msgid "روی هر خانه کلیک کنید یا Enter بزنید. فقط آدرس روی دامنه سایت همان زبان با پیشوند آن (مثل /en/ یا /ar/) پذیرفته می‌شود."
 msgstr ""
 
@@ -8765,7 +8769,7 @@ msgstr ""
 msgid "سال قبل"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3857 inc/LanguageMap/AdminPage.php:178 inc/LanguageMap/AdminPage.php:444
+#: inc/Admin/ThemeOptions.php:3857 inc/LanguageMap/AdminPage.php:178 inc/LanguageMap/AdminPage.php:445
 msgid "سالم"
 msgstr ""
 
@@ -9037,7 +9041,7 @@ msgstr ""
 msgid "ستون دسته‌بندی محصولات فوتر"
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:393
+#: inc/LanguageMap/AdminPage.php:394
 msgid "ستون‌ها: key (اختیاری)، fa_url، en_url، ar_url. همان فایل «خروجی CSV» را می‌توانید ویرایش و دوباره وارد کنید."
 msgstr ""
 
@@ -9856,7 +9860,7 @@ msgstr ""
 msgid "صفحه <span class=\"font-black text-emerald-800\">%1$s</span> از <span class=\"font-black text-slate-900\">%2$s</span>"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:2733 inc/Admin/ThemeOptions.php:2783 inc/Integrations/Elementor.php:405 inc/LanguageMap/LanguageMap.php:69 inc/Navigation/MenuSeeder.php:186 inc/SEO/SchemaManager.php:1340 template-parts/common/breadcrumb.php:29 template-parts/common/breadcrumb.php:34 template-parts/header/site-header.php:389 woocommerce/myaccount/form-login.php:38
+#: inc/Admin/ThemeOptions.php:2733 inc/Admin/ThemeOptions.php:2783 inc/Integrations/Elementor.php:405 inc/LanguageMap/LanguageMap.php:71 inc/Navigation/MenuSeeder.php:186 inc/SEO/SchemaManager.php:1340 template-parts/common/breadcrumb.php:29 template-parts/common/breadcrumb.php:34 template-parts/header/site-header.php:389 woocommerce/myaccount/form-login.php:38
 msgid "صفحه اصلی"
 msgstr ""
 
@@ -9889,7 +9893,7 @@ msgstr ""
 msgid "صفحه در دسترس نیست (کد %1$s). سوییچر به‌جای آن صفحه اصلی %2$s را نشان می‌دهد."
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:253 inc/LanguageMap/AdminPage.php:344
+#: inc/LanguageMap/AdminPage.php:253 inc/LanguageMap/AdminPage.php:345
 msgid "صفحه فارسی"
 msgstr ""
 
@@ -9921,7 +9925,7 @@ msgstr ""
 msgid "صفحه‌ای که به دنبال آن بودید حذف شده، تغییر نام داده یا موقتاً در دسترس نیست. می‌توانید از مسیرهای سریع زیر به بخش‌های اصلی سایت برگردید."
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:371
+#: inc/LanguageMap/AdminPage.php:372
 msgid "صفحه‌بندی"
 msgstr ""
 
@@ -10260,7 +10264,7 @@ msgstr ""
 msgid "عربستان"
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:127 inc/LanguageMap/AdminPage.php:430 inc/LanguageMap/UrlValidator.php:63
+#: inc/LanguageMap/AdminPage.php:127 inc/LanguageMap/AdminPage.php:431 inc/LanguageMap/UrlValidator.php:63
 msgid "عربی"
 msgstr ""
 
@@ -10372,7 +10376,7 @@ msgstr ""
 msgid "عملیات نامعتبر است."
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:324
+#: inc/LanguageMap/AdminPage.php:325
 msgid "عملیات گروهی"
 msgstr ""
 
@@ -10890,7 +10894,7 @@ msgstr ""
 msgid "فایل %s پیوست شده و از بخش پیام‌ها در پیشخوان قابل دانلود است."
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:392
+#: inc/LanguageMap/AdminPage.php:393
 msgid "فایل CSV را انتخاب کنید یا اینجا رها کنید"
 msgstr ""
 
@@ -11067,7 +11071,7 @@ msgstr ""
 msgid "فروش سازمانی و مناقصات"
 msgstr ""
 
-#: inc/Admin/OptionsSchema.php:3276 inc/Admin/OptionsSchema.php:3277 inc/LanguageMap/LanguageMap.php:74 woocommerce/myaccount/my-account.php:100
+#: inc/Admin/OptionsSchema.php:3276 inc/Admin/OptionsSchema.php:3277 inc/LanguageMap/LanguageMap.php:76 woocommerce/myaccount/my-account.php:100
 msgid "فروشگاه"
 msgstr ""
 
@@ -11535,7 +11539,7 @@ msgstr ""
 msgid "قالب‌های فعال Elementor Pro Theme Builder:"
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:389
+#: inc/LanguageMap/AdminPage.php:390
 msgid "قبل از اعمال، تفاوت‌ها را می‌بینید؛ ردیف‌های نامعتبر رد می‌شوند و خانه خالی یعنی «دست نزن»."
 msgstr ""
 
@@ -11711,7 +11715,7 @@ msgstr ""
 msgid "لغو"
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:330
+#: inc/LanguageMap/AdminPage.php:331
 msgid "لغو انتخاب"
 msgstr ""
 
@@ -14963,7 +14967,7 @@ msgstr ""
 msgid "نوشته‌ها و مقالات"
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:3599 inc/LanguageMap/AdminPage.php:345 inc/PostTypes/SiteReports.php:368
+#: inc/Admin/ThemeOptions.php:3599 inc/LanguageMap/AdminPage.php:346 inc/PostTypes/SiteReports.php:368
 msgid "نوع"
 msgstr ""
 
@@ -15448,7 +15452,7 @@ msgstr ""
 msgid "هیچ دسته‌ای برای نوع پروژه ساخته نشده است."
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:360
+#: inc/LanguageMap/AdminPage.php:361
 msgid "هیچ ردیفی با این فیلترها پیدا نشد"
 msgstr ""
 
@@ -15556,7 +15560,7 @@ msgstr ""
 msgid "وبلاگ و آرشیو مقالات"
 msgstr ""
 
-#: inc/LanguageMap/LanguageMap.php:83 single.php:90
+#: inc/LanguageMap/LanguageMap.php:85 single.php:90
 msgid "وبلاگ و مقالات"
 msgstr ""
 
@@ -15616,7 +15620,7 @@ msgstr ""
 msgid "ورود سریع"
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:389
+#: inc/LanguageMap/AdminPage.php:390
 msgid "ورود لینک‌ها از CSV"
 msgstr ""
 
@@ -15660,7 +15664,7 @@ msgstr ""
 msgid "وصل صدای ویدیو"
 msgstr ""
 
-#: inc/Admin/SubmissionsManager.php:738 inc/Admin/ThemeOptions.php:3736 inc/Core/Theme.php:610 inc/LanguageMap/AdminPage.php:321 inc/LanguageMap/AdminPage.php:348 woocommerce/myaccount/orders.php:51
+#: inc/Admin/SubmissionsManager.php:738 inc/Admin/ThemeOptions.php:3736 inc/Core/Theme.php:610 inc/LanguageMap/AdminPage.php:322 inc/LanguageMap/AdminPage.php:349 woocommerce/myaccount/orders.php:51
 msgid "وضعیت"
 msgstr ""
 
@@ -15744,7 +15748,7 @@ msgstr ""
 msgid "وضعیت قبلی آیتم با موفقیت بازگردانی شد."
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:378
+#: inc/LanguageMap/AdminPage.php:379
 msgid "وضعیت لینک"
 msgstr ""
 
@@ -15813,7 +15817,7 @@ msgstr ""
 msgid "ویدیوی اصلی پس‌زمینه هیرو را از کتابخانه رسانه انتخاب کنید یا آدرس مستقیم وارد نمایید."
 msgstr ""
 
-#: inc/Admin/ThemeOptions.php:2090 inc/Admin/ThemeOptions.php:3542 inc/Admin/ThemeOptions.php:3581 inc/Admin/ThemeOptions.php:3622 inc/Admin/ThemeOptions.php:3664 inc/LanguageMap/AdminPage.php:370
+#: inc/Admin/ThemeOptions.php:2090 inc/Admin/ThemeOptions.php:3542 inc/Admin/ThemeOptions.php:3581 inc/Admin/ThemeOptions.php:3622 inc/Admin/ThemeOptions.php:3664 inc/LanguageMap/AdminPage.php:371
 msgid "ویرایش"
 msgstr ""
 
@@ -15821,11 +15825,11 @@ msgstr ""
 msgid "ویرایش آیتم‌ها"
 msgstr ""
 
-#: inc/Admin/FieldRenderer.php:694 inc/Admin/FieldRenderer.php:705 inc/LanguageMap/AdminPage.php:385
+#: inc/Admin/FieldRenderer.php:694 inc/Admin/FieldRenderer.php:705 inc/LanguageMap/AdminPage.php:386
 msgid "ویرایش در وردپرس"
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:376
+#: inc/LanguageMap/AdminPage.php:377
 msgid "ویرایش درجا"
 msgstr ""
 
@@ -16084,11 +16088,11 @@ msgstr ""
 msgid "پاک کردن جستجو و نمایش همه سوالات"
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:362
+#: inc/LanguageMap/AdminPage.php:363
 msgid "پاک کردن فیلترها"
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:329
+#: inc/LanguageMap/AdminPage.php:330
 msgid "پاک کردن لینک‌ها"
 msgstr ""
 
@@ -16163,7 +16167,7 @@ msgstr ""
 msgid "پذیرش پیشنهاد %1$s (شباهت نامک %2$s)"
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:327
+#: inc/LanguageMap/AdminPage.php:328
 msgid "پذیرش پیشنهادها"
 msgstr ""
 
@@ -16728,7 +16732,7 @@ msgstr ""
 msgid "پیشخوان کاربری"
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:334
+#: inc/LanguageMap/AdminPage.php:335
 msgid "پیشرفت بررسی لینک‌ها"
 msgstr ""
 
@@ -16744,7 +16748,7 @@ msgstr ""
 msgid "پیشنهاد بهبود سایت"
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:322 inc/LanguageMap/AdminPage.php:377
+#: inc/LanguageMap/AdminPage.php:323 inc/LanguageMap/AdminPage.php:378
 msgid "پیشنهاد خودکار"
 msgstr ""
 
@@ -18334,7 +18338,7 @@ msgctxt "link status chip: HTTP 200 OK"
 msgid "۲۰۰"
 msgstr ""
 
-#: inc/LanguageMap/AdminPage.php:378
+#: inc/LanguageMap/AdminPage.php:379
 msgid "۲۰۰ یعنی سالم. ۴۰۴ و ریدایرکت خراب حساب می‌شوند و سوییچر به‌جای لینک خراب صفحه اصلی آن زبان را نشان می‌دهد."
 msgstr ""
 
