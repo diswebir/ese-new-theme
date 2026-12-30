@@ -1452,6 +1452,43 @@ def t_b5_1(b):
         c.close()
 
 
+@case('B5-2')
+def t_b5_2(b):
+    # The newest toast is in view in an overflowing stack whichever live region it is in.
+    long_ = 'پیام خطای شماره {}: این یک پیام طولانی برای آزمودن شکستن خط در صفحه کوچک موبایل است و باید کامل خوانده شود.'
+    vis = """(needle) => { const box = document.getElementById('toasts'); const b = box.getBoundingClientRect();
+      const t = [...box.querySelectorAll('.toast')].find(x => (x.getAttribute('data-msg') || '').includes(needle));
+      if (!t) return {found: false, n: box.querySelectorAll('.toast').length};
+      const r = t.getBoundingClientRect(); return {found: true, sh: box.scrollHeight, ch: box.clientHeight, inView: r.top >= b.top - 1 && r.bottom <= b.bottom + 1}; }"""
+
+    def save5(p):
+        fake.STATE['fail'] = None
+        fake.STATE['fail_actions'] = None
+        p.click(ROW5 + ' td.c-en [data-act=edit]')
+        p.keyboard.press('Control+A')
+        p.keyboard.type('http://ese-new-theme.test/en/certificates/')
+        p.keyboard.press('Enter')
+        p.wait_for_timeout(800)
+        p.focus('#rows tr:nth-child(2) .t-link')
+
+    # errors first, then a successful save: the newest is the polite undo toast
+    c, p = fresh(b, 800, 360)
+    _err_toasts(p, [long_.format(1), long_.format(2)])
+    save5(p)
+    r = p.evaluate("""() => { const box = document.getElementById('toasts'); const b = box.getBoundingClientRect(); const t = box.querySelector('#toastsPolite .toast:last-child');
+      if (!t) return {found: false}; const r = t.getBoundingClientRect(); return {found: true, sh: box.scrollHeight, ch: box.clientHeight, inView: r.top >= b.top - 1 && r.bottom <= b.bottom + 1, undo: !!t.querySelector('.undo')}; }""")
+    shot(p, 'admin-toasts-mixed-polite-newest-800x360.png')
+    check(r.get('found') and r['sh'] > r['ch'] and r['inView'] and r['undo'], 'B5-2 [800x360] errors then a save: the newest (undo) toast is fully in view', r)
+    c.close()
+    # a save first, then errors: the newest is the last error
+    c, p = fresh(b, 800, 360)
+    save5(p)
+    _err_toasts(p, [long_.format(1), long_.format(2)])
+    r = p.evaluate(vis, 'شماره 2')
+    check(r.get('found') and r['sh'] > r['ch'] and r['inView'], 'B5-2 [800x360] a save then errors: the newest error toast is fully in view', r)
+    c.close()
+
+
 COVER_JS = """([nav, lang]) => { const n = document.querySelector(nav); const name = n.querySelector('a[hreflang=' + lang + '] .es-lsw__name').getBoundingClientRect();
   const out = []; for (const a of n.querySelectorAll('.es-lsw__item')) { if (a.getAttribute('hreflang') === lang) continue;
     const f = (a.querySelector('.es-lsw__flag') || a.querySelector('.es-lsw__code')).getBoundingClientRect();
