@@ -11,7 +11,8 @@
  *    with lang_map_keep_legacy_redirects for a transition period;
  *  - wp_head prints fa + x-default (the Persian page) and only stored, valid, healthy or
  *    unchecked en / ar alternates; noindex pages (theme rules, or per page in Rank Math /
- *    Yoast) and archive page 2+ get none.
+ *    Yoast), a site that discourages search engines or is noindexed as a whole in
+ *    SEOPress, password-protected posts and archive page 2+ get none.
  * MetaManager and SchemaManager are only read, never changed.
  *
  * @package ErfanSanat\Theme\LanguageMap
@@ -199,6 +200,24 @@ class Hreflang {
         return is_array($titles) && !empty($titles[$group][$name]['noindex']);
     }
 
+    /**
+     * The whole site is noindex (A3-2): Settings → Reading «Discourage search engines»
+     * (blog_public = 0), or SEOPress's global «noindex» (seopress_titles_option_name →
+     * seopress_titles_noindex) while SEOPress is active.
+     */
+    private function isSiteNoindex(): bool {
+        if ((string) get_option('blog_public', '1') === '0') {
+            return true;
+        }
+        if (defined('SEOPRESS_VERSION') || defined('SEOPRESS_PRO_VERSION')) {
+            $titles = get_option('seopress_titles_option_name', []);
+            if (is_array($titles) && !empty($titles['seopress_titles_noindex'])) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private function isExcludedRequest(): bool {
         if ((function_exists('is_404') && is_404())
             || (function_exists('is_search') && is_search())
@@ -207,7 +226,13 @@ class Hreflang {
             || (function_exists('is_account_page') && is_account_page())) {
             return true;
         }
-        if (MetaManager::isNoindexRequest() || $this->isPluginNoindex()) {
+        if (MetaManager::isNoindexRequest() || $this->isSiteNoindex() || $this->isPluginNoindex()) {
+            return true;
+        }
+        // A password-protected post (A3-2): its content is not public, and Rank Math's
+        // «Noindex Password Protected Pages» (rank-math-options-titles →
+        // noindex_password_protected) may noindex it; no cluster either way.
+        if (is_singular() && function_exists('post_password_required') && post_password_required()) {
             return true;
         }
         $paged = max((int) get_query_var('paged'), (int) get_query_var('page'));
