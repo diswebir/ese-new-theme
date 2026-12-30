@@ -505,6 +505,33 @@ foreach ([440, 441] as $id71) {
     unset($GLOBALS['__lm']['posts'][$id71]);
 }
 
+// ---- A8-1 (audit round 8): whitespace around a stored URL does not hide its owner ----
+// ownerParts() trims the URL, so ' …/en/ws/ ' compares as …/en/ws; the REGEXP anchors must allow
+// the surrounding whitespace too, or the normal (REGEXP) path says "no owner" while the CSV index
+// calls it a duplicate. Only values written outside the theme (an import, a plugin) can look like this.
+$GLOBALS['wpdb'] = null;
+$GLOBALS['__lm']['meta_ci'] = true;
+lm_post(443, 'product', 'Space path', 'space-path', $H . 'product/space-path/');
+update_post_meta(443, 'hrefmeta_en', ' ' . $H . 'en/ws/ ');
+lm_post(444, 'product', 'Tab query', 'tab-query', $H . 'product/tab-query/');
+update_post_meta(444, 'hrefmeta_en', $H . "en/ws2?q=a\t");
+foreach ([[$H . 'en/ws', 'p:443'], [$H . 'en/ws/', 'p:443'], [$H . 'en/ws2?q=a', 'p:444'], [$H . 'en/ws2?q=a/', 'p:444']] as [$u81, $want81]) {
+    $GLOBALS['__lm']['n_get_posts'] = 0;
+    $own81 = LanguageMap::findOwner('en', $u81, null);
+    lmv_check($own81 === $want81 && $GLOBALS['__lm']['n_get_posts'] > 0, "A8-1 findOwner({$u81}) finds the row stored with surrounding whitespace through the REGEXP path", json_encode(['owner' => $own81, 'get_posts' => $GLOBALS['__lm']['n_get_posts']]));
+}
+$own81c = LanguageMap::findOwner('en', $H . 'en/ws/x', null);
+lmv_check($own81c === null, 'A8-1 control: en/ws/x is another URL (no owner)', var_export($own81c, true));
+$v81 = UrlValidator::validate('en', $H . 'en/ws/', 'p:445');
+lmv_check(($v81['ok'] ?? true) === false && ($v81['code'] ?? '') === 'duplicate' && ($v81['owner'] ?? '') === 'p:443', 'A8-1 validate() for another row with en/ws/ is refused as a duplicate of the row stored as \' …/en/ws/ \'', json_encode($v81, JSON_UNESCAPED_UNICODE));
+$v81q = UrlValidator::validate('en', $H . 'en/ws2?q=a', 'p:445');
+lmv_check(($v81q['ok'] ?? true) === false && ($v81q['code'] ?? '') === 'duplicate' && ($v81q['owner'] ?? '') === 'p:444', 'A8-1 validate() for another row with en/ws2?q=a is refused as a duplicate of the row stored with a trailing tab', json_encode($v81q, JSON_UNESCAPED_UNICODE));
+$GLOBALS['__lm']['meta_ci'] = false;
+foreach ([443, 444] as $id81) {
+    delete_post_meta($id81, 'hrefmeta_en');
+    unset($GLOBALS['__lm']['posts'][$id81]);
+}
+
 // ---- A4-1 (audit round 4): every save path stores the canonical spelling ----
 lmv_check(method_exists(UrlValidator::class, 'canonicalUrl'), 'A4-1 UrlValidator::canonicalUrl() exists');
 if (method_exists(UrlValidator::class, 'canonicalUrl')) {
