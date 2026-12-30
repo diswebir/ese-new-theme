@@ -2385,6 +2385,57 @@ def t_b10_3(b):
     c.close()
 
 
+CARET_JS = """(s) => { const e = document.querySelector(s); return e ? [e.value, e.selectionStart, document.activeElement === e] : null; }"""
+
+
+def _type_mid(p, chars, gap):
+    seq = []
+    for ch in chars:
+        p.keyboard.type(ch)
+        p.wait_for_timeout(gap)
+        seq.append(p.evaluate(CARET_JS, '[data-editor]'))
+    return seq
+
+
+@case('B11-3')
+def t_b11_3(b):
+    # A quiet reload (after a timed-out save, its settle, or a successful save) while the user
+    # types mid-string never moves the caret: each key lands where the caret was, in a failed
+    # editor and in a plain one, so the saved URL is never garbled (B11-3).
+    for var in ('failed', 'other', 'success'):
+        c, p = fresh(b)
+        if var == 'success':
+            _ctl(p, 'en:' + FIXED, delay=1500)
+        else:
+            p.evaluate('() => { window.esLangMap.saveTimeout = 1500; }')
+            _ctl(p, 'en:' + FIXED, late=2500)
+        _type_cell(p, FIX_ROW5, FIXED)
+        if var == 'failed':
+            p.keyboard.press('Enter')
+            p.wait_for_timeout(1700)
+            p.click('[data-editor]')
+            base, at, chars = FIXED, 4, 'WXYZabcd'
+        else:
+            p.click(ROW2_AR)
+            p.wait_for_timeout(200)
+            p.keyboard.press('Control+A')
+            p.keyboard.type(B_URL)
+            base, at, chars = B_URL, 10, 'abcdefghijkl'
+        p.keyboard.press('Home')
+        for _ in range(at):
+            p.keyboard.press('ArrowRight')
+        n0 = len(fake.STATE['lists'])
+        seq = _type_mid(p, chars, 250)
+        reloads = len(fake.STATE['lists']) - n0
+        want = base[:at] + chars + base[at:]
+        carets = [x[1] if x else None for x in seq]
+        check(reloads >= 1, f'B11-3 [{var}] setup: a quiet list reload ran while the user typed', reloads)
+        check(seq[-1] is not None and seq[-1][0] == want and seq[-1][2], f'B11-3 [{var}] every key is inserted at the caret across the reload', (seq[-1], want))
+        check(carets == [at + i + 1 for i in range(len(chars))], f'B11-3 [{var}] the caret advances by one per key, never jumps to the end', carets)
+        check(not p.errs, f'B11-3 [{var}] no page errors', p.errs)
+        c.close()
+
+
 COVER_JS = """([nav, lang]) => { const n = document.querySelector(nav); const name = n.querySelector('a[hreflang=' + lang + '] .es-lsw__name').getBoundingClientRect();
   const out = []; for (const a of n.querySelectorAll('.es-lsw__item')) { if (a.getAttribute('hreflang') === lang) continue;
     const f = (a.querySelector('.es-lsw__flag') || a.querySelector('.es-lsw__code')).getBoundingClientRect();
