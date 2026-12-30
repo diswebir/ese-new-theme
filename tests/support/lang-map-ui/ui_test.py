@@ -2520,6 +2520,80 @@ def t_b11_1(b):
         c.close()
 
 
+@case('B12-1')
+def t_b12_1(b):
+    # A retry of a timed-out save that sets the cell back to its pre-edit value is always sent:
+    # the row's value is stale (the server may already hold the timed-out value), so the no-change
+    # shortcut never drops it. Click-away (T.reEdit) and Enter (inline failed editor) paths;
+    # timeoutReloads shortened via the test hook (B12-1).
+    for var in ('flush', 'enter'):
+        c, p = fresh(b)
+        orig = fake.ROWS[ROW5_KEY]['en']['url'] or ''
+        p.evaluate('() => { window.esLangMap.saveTimeout = 1500; window.esLangMap.timeoutReloads = [3000, 4500]; }')
+        _ctl(p, 'en:' + FIXED, srvLate=1800)
+        _type_cell(p, FIX_ROW5, FIXED)
+        if var == 'flush':
+            p.click(ROW3_EN)
+            p.keyboard.press('Escape')
+        else:
+            p.keyboard.press('Enter')
+        p.wait_for_timeout(1950)
+        check(fake.ROWS[ROW5_KEY]['en']['url'] == FIXED, f'B12-1 [{var}] setup: the server applied the timed-out save before the retry', fake.ROWS[ROW5_KEY]['en']['url'])
+        if var == 'flush':
+            btn = _reedit_btn(p, ROW5_TITLE)
+            if btn.count():
+                btn.first.click()
+                p.wait_for_timeout(300)
+        st = p.evaluate(EDIT_STATE)
+        check(st['editor'] and st['edKey'] == ROW5_KEY and st['act'] == 'INPUT', f'B12-1 [{var}] setup: the re-edit editor is open with focus', st)
+        n0 = len(p.evaluate('window.__ctlSaves'))
+        p.keyboard.press('Control+A')
+        p.keyboard.press('Backspace')
+        if orig:
+            p.keyboard.type(orig)
+        p.keyboard.press('Enter')
+        p.wait_for_timeout(1200)
+        later = p.evaluate('window.__ctlSaves')[n0:]
+        pol = p.evaluate("() => document.getElementById('toastsPolite').textContent")
+        check(later == ['en:' + orig], f'B12-1 [{var}] Enter back to the original value sends exactly one save', later)
+        check(('حذف شد' if not orig else 'ذخیره شد') in pol, f'B12-1 [{var}] the save is confirmed in a toast', pol)
+        p.wait_for_timeout(3600)
+        tip = p.evaluate(SAVED_TIP_JS, ROW5_KEY)
+        check((fake.ROWS[ROW5_KEY]['en']['url'] or '') == orig, f'B12-1 [{var}] the server ends at the original value', (fake.ROWS[ROW5_KEY]['en']['url'], orig))
+        check((tip or '') == orig, f'B12-1 [{var}] after the timer reloads the row shows the original value', (tip, orig))
+        check(not p.errs, f'B12-1 [{var}] no page errors', p.errs)
+        c.close()
+    # A8b: the timed-out save reaches the server only after the retry: the retry is still sent once,
+    # and the timer reloads then show what the server really holds.
+    c, p = fresh(b)
+    orig = fake.ROWS[ROW5_KEY]['en']['url'] or ''
+    p.evaluate('() => { window.esLangMap.saveTimeout = 1500; window.esLangMap.timeoutReloads = [1500, 4500]; }')
+    _ctl(p, 'en:' + FIXED, srvLate=3500)
+    _type_cell(p, FIX_ROW5, FIXED)
+    p.click(ROW3_EN)
+    p.keyboard.press('Escape')
+    p.wait_for_timeout(1700)
+    btn = _reedit_btn(p, ROW5_TITLE)
+    if btn.count():
+        btn.first.click()
+        p.wait_for_timeout(300)
+    n0 = len(p.evaluate('window.__ctlSaves'))
+    p.keyboard.press('Control+A')
+    p.keyboard.press('Backspace')
+    if orig:
+        p.keyboard.type(orig)
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(600)
+    later = p.evaluate('window.__ctlSaves')[n0:]
+    check(later == ['en:' + orig], 'B12-1 [A8b] Enter back to the original value sends exactly one save', later)
+    p.wait_for_timeout(5000)
+    tip = p.evaluate(SAVED_TIP_JS, ROW5_KEY)
+    srv = fake.ROWS[ROW5_KEY]['en']['url'] or ''
+    check((tip or '') == srv, 'B12-1 [A8b] after the late apply the row shows what the server holds', (tip, srv))
+    check(not p.errs, 'B12-1 [A8b] no page errors', p.errs)
+    c.close()
+
+
 COVER_JS = """([nav, lang]) => { const n = document.querySelector(nav); const name = n.querySelector('a[hreflang=' + lang + '] .es-lsw__name').getBoundingClientRect();
   const out = []; for (const a of n.querySelectorAll('.es-lsw__item')) { if (a.getAttribute('hreflang') === lang) continue;
     const f = (a.querySelector('.es-lsw__flag') || a.querySelector('.es-lsw__code')).getBoundingClientRect();
