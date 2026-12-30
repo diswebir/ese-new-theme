@@ -171,22 +171,40 @@ function delete_term_meta(int $termId, string $key, $value = ''): bool {
     lm_meta_hook('term', 'deleted', $termId, $key, $value);
     return true;
 }
-/** meta_key/meta_value or a one-clause meta_query (= or IN), like WP_Meta_Query for these args. */
+/** One meta_query clause (=, IN or REGEXP), like WP_Meta_Query / MySQL for these args. */
+function lm_meta_clause(array $c, array $store, int $id): bool {
+    $v = $store[$id][$c['key']] ?? null;
+    if ($v === null) {
+        return false;
+    }
+    if (strtoupper((string) ($c['compare'] ?? '=')) === 'REGEXP') {
+        // MySQL's REGEXP follows the column collation: case-insensitive under *_ci.
+        return preg_match("\x01" . (string) $c['value'] . "\x01u" . (!empty($GLOBALS['__lm']['meta_ci']) ? 'i' : ''), (string) $v) === 1;
+    }
+    $want = array_map('strval', (array) ($c['value'] ?? []));
+    $v    = (string) $v;
+    if (!empty($GLOBALS['__lm']['meta_ci'])) {
+        $want = array_map('mb_strtolower', $want);
+        $v    = mb_strtolower($v);
+    }
+    return strtoupper((string) ($c['compare'] ?? '=')) === 'IN' ? in_array($v, $want, true) : $v === ($want[0] ?? '');
+}
+/** meta_key/meta_value or a meta_query (clauses joined by its relation), like WP_Meta_Query for these args. */
 function lm_meta_match(array $args, array $store, int $id): bool {
-    if (isset($args['meta_query'][0]['key'])) {
-        $c = $args['meta_query'][0];
-        $v = $store[$id][$c['key']] ?? null;
-        if ($v === null) {
-            return false;
+    if (isset($args['meta_query']) && is_array($args['meta_query']) && $args['meta_query'] !== []) {
+        $q  = $args['meta_query'];
+        $or = strtoupper((string) ($q['relation'] ?? 'AND')) === 'OR';
+        unset($q['relation']);
+        foreach ($q as $c) {
+            $hit = is_array($c) && isset($c['key']) && lm_meta_clause($c, $store, $id);
+            if ($or && $hit) {
+                return true;
+            }
+            if (!$or && !$hit) {
+                return false;
+            }
         }
-        $want = array_map('strval', (array) ($c['value'] ?? []));
-        $v    = (string) $v;
-        if (!empty($GLOBALS['__lm']['meta_ci'])) {
-            // Like MySQL's utf8mb4_unicode_ci collation, which compares meta_value case-insensitively.
-            $want = array_map('mb_strtolower', $want);
-            $v    = mb_strtolower($v);
-        }
-        return strtoupper((string) ($c['compare'] ?? '=')) === 'IN' ? in_array($v, $want, true) : $v === ($want[0] ?? '');
+        return !$or;
     }
     if (isset($args['meta_key'])) {
         $v = $store[$id][$args['meta_key']] ?? null;

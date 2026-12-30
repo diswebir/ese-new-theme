@@ -25,6 +25,7 @@ require_once __DIR__ . '/bootstrap.php';
 
 use ErfanSanat\Theme\LanguageMap\CsvTransfer;
 use ErfanSanat\Theme\LanguageMap\LanguageMap;
+use ErfanSanat\Theme\LanguageMap\UrlValidator;
 
 $passed = 0;
 $failed = 0;
@@ -305,12 +306,21 @@ lm_post(302, 'product', 'Draft', 'draft', $H . 'product/draft/')->post_status = 
 lm_post(303, 'product', 'Legacy', 'legacy', $H . 'product/legacy/');
 lm_post(304, 'product', 'Meem', 'meem', $H . 'product/meem/');
 lm_post(305, 'product', 'Private', 'private', $H . 'product/private/')->post_status = 'private';
+// A4-1: non-canonical spellings left by older saves (metabox, pre-canonical imports).
+lm_post(400, 'product', 'Hex letter', 'hex-letter', $H . 'product/hex-letter/');
+lm_post(401, 'product', 'Half decoded', 'half-decoded', $H . 'product/half-decoded/');
+lm_post(402, 'product', 'Encoded slash', 'encoded-slash', $H . 'product/encoded-slash/');
+lm_post(404, 'product', 'Encoded parens', 'encoded-parens', $H . 'product/encoded-parens/');
 update_post_meta(300, 'hrefmeta_en', $H . 'en/product/Alpha/');
 update_post_meta(301, 'hrefmeta_en', $H . 'en/product/trashed/');
 update_post_meta(302, 'hrefmeta_en', $H . 'en/product/draft/');
 update_post_meta(303, 'hrefmeta_en', 'http://ESE-NEW-THEME.test/en/product/legacy'); // legacy metabox value: host in capitals, no slash
 update_post_meta(304, 'hrefmeta_en', $H . 'en/product/%d9%85/');                      // lowercase hex
 update_post_meta(305, 'hrefmeta_en', $H . 'en/product/private/');
+update_post_meta(400, 'hrefmeta_en', $H . 'en/product/%41bc/');        // an unreserved letter percent-encoded
+update_post_meta(401, 'hrefmeta_en', $H . 'en/product/محصول%20x/');    // legacy: half decoded
+update_post_meta(402, 'hrefmeta_en', $H . 'en/product/a%2Fb/');        // %2F is part of the segment, not a separator
+update_post_meta(404, 'hrefmeta_en', $H . 'en/product/x%28y%29/');     // sub-delims percent-encoded
 $expect34 = [
     $H . 'en/product/Alpha/'   => 'p:300',
     $H . 'en/product/Alpha'    => 'p:300',
@@ -321,6 +331,12 @@ $expect34 = [
     $H . 'en/product/%D9%85/'  => 'p:304', // percent-hex case does not matter
     $H . 'en/product/م/'       => 'p:304',
     $H . 'en/product/private/' => 'p:305', // a private post still owns its URL
+    // A4-1: both paths compare canonicalPath() per segment, so any spelling of the same path matches
+    $H . 'en/product/Abc/'     => 'p:400',
+    $H . 'en/product/%D9%85%D8%AD%D8%B5%D9%88%D9%84%20x/' => 'p:401',
+    $H . 'en/product/a/b/'     => null,    // two segments: another path than a%2Fb
+    $H . 'en/product/a%2fb/'   => 'p:402',
+    $H . 'en/product/x(y)/'    => 'p:404',
 ];
 $GLOBALS['__lm']['meta_ci'] = true; // findOwner() queries run under MySQL's case-insensitive collation
 $direct34 = [];
@@ -341,10 +357,23 @@ lmv_check($direct34 === $indexed34, 'A3-4 findOwner() and the CSV owner index re
 foreach ($expect34 as $u => $want) {
     lmv_check($direct34[$u] === $want && $indexed34[$u] === $want, 'A3-4 ' . rawurldecode(substr($u, strlen($H))) . ' → ' . ($want ?? 'no owner') . ' in both paths', json_encode([$direct34[$u], $indexed34[$u]]));
 }
-foreach ([300, 301, 302, 303, 304, 305] as $id34) {
+foreach ([300, 301, 302, 303, 304, 305, 400, 401, 402, 404] as $id34) {
     delete_post_meta($id34, 'hrefmeta_en');
     unset($GLOBALS['__lm']['posts'][$id34]);
 }
+
+// ---- A4-1 (audit round 4): every save path stores the canonical spelling ----
+lmv_check(method_exists(UrlValidator::class, 'canonicalUrl'), 'A4-1 UrlValidator::canonicalUrl() exists');
+if (method_exists(UrlValidator::class, 'canonicalUrl')) {
+    lmv_check(UrlValidator::canonicalUrl('HTTP://ESE-New-Theme.TEST/en/product/%41bc/x%28y%29/%d9%85%2fb/?q=1') === 'http://ese-new-theme.test/en/product/Abc/x(y)/%D9%85%2Fb/?q=1', 'A4-1 canonicalUrl(): host lowercased, path canonical per segment, %2F kept, query untouched', UrlValidator::canonicalUrl('HTTP://ESE-New-Theme.TEST/en/product/%41bc/x%28y%29/%d9%85%2fb/?q=1'));
+}
+lm_post(410, 'product', 'Canon', 'canon', $H . 'product/canon/');
+LanguageMap::setUrl('post', 410, 'en', $H . 'en/product/%41bc/محصول%20x/');
+lmv_check(get_post_meta(410, 'hrefmeta_en', true) === $H . 'en/product/Abc/%D9%85%D8%AD%D8%B5%D9%88%D9%84%20x/', 'A4-1 setUrl() stores the canonical spelling', (string) get_post_meta(410, 'hrefmeta_en', true));
+delete_post_meta(410, 'hrefmeta_en');
+unset($GLOBALS['__lm']['posts'][410]);
+$pmb41 = (string) file_get_contents(__DIR__ . '/../inc/Admin/ProjectMetaboxes.php');
+lmv_check(str_contains($pmb41, 'UrlValidator::canonicalUrl('), 'A4-1 the project metabox saves hrefmeta_* in the canonical spelling');
 
 // ---- A2-7 (audit round 2): an export cut at the row cap says so in the file ----
 $GLOBALS['wpdb'] = new LmCsvKeysetDb();
