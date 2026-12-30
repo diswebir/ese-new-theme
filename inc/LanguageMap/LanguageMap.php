@@ -33,6 +33,8 @@ final class LanguageMap {
     public const DISMISSED_MAX  = 20;
     /** Decoded path + query length above which findOwner() skips the REGEXP and uses the owner index (A5-2). */
     public const OWNER_REGEXP_MAX = 600;
+    /** REGEXP pattern size in bytes above which findOwner() uses the owner index too (A6-2). */
+    public const OWNER_REGEXP_BYTES = 8000;
 
     /** @var array{0: string, 1: int|string}|null|false false = not resolved yet */
     private static array|null|false $current = false;
@@ -574,16 +576,21 @@ final class LanguageMap {
             return null;
         }
         // A pattern this long can exceed the engine's limits (MySQL 8 backtrack stack,
-        // MariaDB "too large"); the index answers without a REGEXP (A5-2).
+        // MariaDB "too large"); the index answers without a REGEXP (A5-2). ownerParts()
+        // already decoded the query once, so only the path is decoded here (A6-2: decoding
+        // the query twice let %2541… count a third of its pattern length), and the pattern's
+        // own size is capped as well.
         [, $path52, $rest52] = self::ownerParts($url);
-        if (mb_strlen(rawurldecode($path52 . $rest52), 'UTF-8') > self::OWNER_REGEXP_MAX) {
+        $pattern = self::ownerPattern($url);
+        if (mb_strlen(rawurldecode($path52), 'UTF-8') + mb_strlen($rest52, 'UTF-8') > self::OWNER_REGEXP_MAX
+            || strlen($pattern) > self::OWNER_REGEXP_BYTES) {
             $hit = self::findOwnerInIndex($lang, $url, $exceptKey);
             if ($hit !== false) {
                 return $hit;
             }
         }
         $norm  = self::ownerNorm($lang, $url);
-        $match = [['key' => self::META[$lang], 'value' => self::ownerPattern($url), 'compare' => 'REGEXP']];
+        $match = [['key' => self::META[$lang], 'value' => $pattern, 'compare' => 'REGEXP']];
         $types = array_keys(Settings::postTypes());
         if ($types !== []) {
             $ids = get_posts([
