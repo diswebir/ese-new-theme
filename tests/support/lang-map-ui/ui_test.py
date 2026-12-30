@@ -1969,6 +1969,30 @@ def t_b7_5(b):
         c.close()
 
 
+
+@case('B7-6')
+def t_b7_6(b):
+    # A failed inline editor (no search), then a click on another cell: the failed value is never
+    # thrown away silently. The failed editor keeps it and takes focus; Esc discards it (B7-6).
+    c, p = fresh(b)
+    st0 = _failed_editor(p)
+    check(st0['editor'] and st0['inv'] == 'true', 'B7-6 setup: the save failed and the inline editor is open', st0)
+    p.click('#rows tr:nth-child(2) td.c-ar [data-act=edit]')
+    p.wait_for_timeout(600)
+    st = p.evaluate(EDIT_STATE)
+    check(st['editor'] and st['edKey'] == ROW5_KEY and st['edVal'] == FIXED and st['act'] == 'INPUT', 'B7-6 the failed editor keeps the value and takes focus back', st)
+    check(any(t['err'] and 'ذخیره ناموفق بود' in t['text'] for t in st['toasts']), 'B7-6 the reason is announced (an alert with the save error)', st['toasts'])
+    p.keyboard.press('Escape')
+    p.wait_for_timeout(400)
+    key2 = p.get_attribute('#rows tr:nth-child(2)', 'data-key')
+    p.click('#rows tr:nth-child(2) td.c-ar [data-act=edit]')
+    p.wait_for_timeout(500)
+    st = p.evaluate(EDIT_STATE)
+    check(st['editor'] and st['edKey'] == key2 and st['act'] == 'INPUT', 'B7-6 after Esc (an explicit cancel) the other cell opens normally', st)
+    check(saves() == 1, 'B7-6 nothing was saved again on the way', saves())
+    c.close()
+
+
 COVER_JS = """([nav, lang]) => { const n = document.querySelector(nav); const name = n.querySelector('a[hreflang=' + lang + '] .es-lsw__name').getBoundingClientRect();
   const out = []; for (const a of n.querySelectorAll('.es-lsw__item')) { if (a.getAttribute('hreflang') === lang) continue;
     const f = (a.querySelector('.es-lsw__flag') || a.querySelector('.es-lsw__code')).getBoundingClientRect();
