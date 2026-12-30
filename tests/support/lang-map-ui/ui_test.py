@@ -1489,6 +1489,43 @@ def t_b5_2(b):
     c.close()
 
 
+@case('B5-3')
+def t_b5_3(b):
+    # While the search is held, the error is written once and the search box says why it waits.
+    c, p = fresh(b)
+    p.click(ROW5 + ' td.c-en [data-act=edit]')
+    p.keyboard.type('http://other.example/x/')
+    p.evaluate("() => { window.__mut = 0; new MutationObserver(m => { window.__mut += m.length; }).observe(document.getElementById('edMsg'), {childList: true, subtree: true, characterData: true, attributes: true}); }")
+    p.click('#q')
+    for ch in 'پارک':
+        p.keyboard.type(ch)
+        p.wait_for_timeout(400)
+    mut = p.evaluate('window.__mut')
+    check(mut <= 1, 'B5-3 typing four paused keys in the held search rewrites the edit error at most once', mut)
+    hint = """() => { const q = document.getElementById('q'); const ids = (q.getAttribute('aria-describedby') || '').split(/\\s+/).filter(Boolean);
+      const els = ids.map(i => document.getElementById(i)).filter(Boolean); const vis = els.filter(e => !e.hidden && e.getClientRects().length > 0);
+      return {ids: ids, text: vis.map(e => e.textContent.trim()).join(' | ')}; }"""
+    h = p.evaluate(hint)
+    check(h['text'] != '', 'B5-3 while the search is held, the search box is described by a visible hint', h)
+    p.click('[data-editor]')
+    p.keyboard.press('Escape')
+    p.wait_for_timeout(600)
+    h2 = p.evaluate(hint)
+    check(h2['text'] == '', 'B5-3 once the edit is cancelled, the hint is gone from the search box', h2)
+    c.close()
+    # the hint also goes when the edit is fixed and saved
+    c, p = fresh(b)
+    _held_search(p)
+    p.click('[data-editor]')
+    p.keyboard.press('Control+A')
+    p.keyboard.type('http://ese-new-theme.test/en/certificates/')
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(1000)
+    h3 = p.evaluate(hint)
+    check(h3['text'] == '', 'B5-3 once the edit is fixed and saved, the hint is gone from the search box', h3)
+    c.close()
+
+
 COVER_JS = """([nav, lang]) => { const n = document.querySelector(nav); const name = n.querySelector('a[hreflang=' + lang + '] .es-lsw__name').getBoundingClientRect();
   const out = []; for (const a of n.querySelectorAll('.es-lsw__item')) { if (a.getAttribute('hreflang') === lang) continue;
     const f = (a.querySelector('.es-lsw__flag') || a.querySelector('.es-lsw__code')).getBoundingClientRect();
