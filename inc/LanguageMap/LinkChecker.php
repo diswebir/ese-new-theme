@@ -7,7 +7,8 @@
  * - Only URLs that pass UrlValidator (host = language base) are ever requested.
  * - Results cached 24 h per URL (transient); the admin button forces a fresh check.
  * - Batches of at most 20 per AJAX request; a daily cron re-checks a bounded slice
- *   under an atomic lock (add_option), moving a cursor through the map; the cron always
+ *   under an atomic lock (one INSERT IGNORE on the options table, taken over after 10
+ *   minutes), moving a cursor through the map; the cron always
  *   requests fresh (it never re-stamps a cached answer as a new check).
  *
  * @package ErfanSanat\Theme\LanguageMap
