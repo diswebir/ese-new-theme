@@ -1738,6 +1738,73 @@ def t_b6_5(b):
         c.close()
 
 
+
+# ------------------------------------------------------------------ round 7
+# Slow saves are a delay inside the page's fetch (the route handler would block the test's own
+# clicks), so the user can act while a save is in flight. Every es_lm_save the page sends is kept.
+SLOW_SAVE_JS = """(ms) => { if (!window.__lmSlow) { const of = window.fetch; window.__lmSlow = {ms: 0}; window.__lmSaves = [];
+  window.fetch = async function (u, o) {
+    if (o && o.body instanceof FormData && o.body.get('action') === 'es_lm_save') { window.__lmSaves.push(o.body.get('url')); if (window.__lmSlow.ms) { await new Promise(r => setTimeout(r, window.__lmSlow.ms)); } }
+    return of.apply(this, arguments); }; } window.__lmSlow.ms = ms; }"""
+# Samples document.activeElement every 10 ms: [ms, 'BODY' | '#id' | 'TAG@rows[...]' | 'TAG[status/type/pg/act]'].
+FOCUS_TL_JS = """() => { clearInterval(window.__tlI); window.__tl = []; const t0 = performance.now(); const f = () => { const a = document.activeElement;
+  const d = !a || a === document.body ? 'BODY' : (a.id ? '#' + a.id : a.tagName + (a.closest('#rows') ? '@rows' : '') + '[' + (a.getAttribute('data-status') || a.getAttribute('data-type') || a.getAttribute('data-pg') || a.getAttribute('data-act') || '') + ']');
+  const l = window.__tl; if (!l.length || l[l.length - 1][1] !== d) { l.push([Math.round(performance.now() - t0), d]); } }; f(); window.__tlI = setInterval(f, 10); }"""
+FIX_ROW5 = "#rows tr[data-key='p:1235'] td.c-en [data-act=edit]"
+
+
+def _undo_save(p):
+    # Press the undo of the newest save toast (the polite one with «بازگردانی»).
+    u = p.locator('#toastsPolite .toast button.undo')
+    if not u.count():
+        return False
+    u.last.click()
+    p.wait_for_timeout(900)
+    return True
+
+
+@case('B7-1')
+def t_b7_1(b):
+    # A second Enter while the save is in flight never sends a second save, and undo restores the original (B7-1).
+    for variant in ('held search', 'no search'):
+        c, p = fresh(b)
+        orig = fake.ROWS[ROW5_KEY]['en']['url']
+        if variant == 'held search':
+            _fix_held(p)
+        else:
+            p.click(ROW5 + ' td.c-en [data-act=edit]')
+            p.keyboard.press('Control+A')
+            p.keyboard.type(FIXED)
+        before = saves()
+        p.keyboard.press('Enter')
+        p.keyboard.press('Enter')
+        p.wait_for_timeout(1500)
+        check(saves() - before == 1 and fake.ROWS[ROW5_KEY]['en']['url'] == FIXED, f'B7-1 [{variant}] Enter, Enter: exactly one es_lm_save', (saves() - before, fake.ROWS[ROW5_KEY]['en']['url']))
+        undone = _undo_save(p)
+        check(undone and fake.ROWS[ROW5_KEY]['en']['url'] == orig, f'B7-1 [{variant}] then «بازگردانی» restores the original value', (undone, orig, fake.ROWS[ROW5_KEY]['en']['url']))
+        check(not p.errs, f'B7-1 [{variant}] no page errors', p.errs)
+        c.close()
+    # a slow save (1.5 s): the editor is closed at once, typing and Enter during the save send nothing
+    c, p = fresh(b)
+    p.evaluate(SLOW_SAVE_JS, 1500)
+    orig = fake.ROWS[ROW5_KEY]['en']['url']
+    _fix_held(p, 'استاندارد')
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(200)
+    mid = p.evaluate(EDIT_STATE)
+    check(not mid['editor'] and mid['act'] != 'BODY', 'B7-1 [slow] after Enter the editor is closed at once while the save runs, focus not on <body>', mid)
+    p.keyboard.type('x')
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(2600)
+    sent = p.evaluate('window.__lmSaves')
+    check(sent == [FIXED] and fake.ROWS[ROW5_KEY]['en']['url'] == FIXED, 'B7-1 [slow] typing and Enter during the save send no second save', sent)
+    p.keyboard.press('Escape')
+    p.wait_for_timeout(300)
+    undone = _undo_save(p)
+    check(undone and fake.ROWS[ROW5_KEY]['en']['url'] == orig, 'B7-1 [slow] «بازگردانی» restores the original value', (undone, fake.ROWS[ROW5_KEY]['en']['url']))
+    c.close()
+
+
 COVER_JS = """([nav, lang]) => { const n = document.querySelector(nav); const name = n.querySelector('a[hreflang=' + lang + '] .es-lsw__name').getBoundingClientRect();
   const out = []; for (const a of n.querySelectorAll('.es-lsw__item')) { if (a.getAttribute('hreflang') === lang) continue;
     const f = (a.querySelector('.es-lsw__flag') || a.querySelector('.es-lsw__code')).getBoundingClientRect();
