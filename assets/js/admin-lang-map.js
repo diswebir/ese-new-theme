@@ -221,7 +221,17 @@
     box.appendChild(el);
     // An error is an instruction the user has to read and act on: it stays until closed (B2-16).
     var ttl = isErr ? 0 : (undo ? 10000 : 4200); var t = null;
-    var drop = function () { el.remove(); if (S.undo && S.undo.el === el) { S.undo = null; } };
+    // Where focus came from when it entered this toast, so closing it never drops focus to <body> (B3-2).
+    var back = null;
+    el.addEventListener('focusin', function (e) {
+      var from = e.relatedTarget;
+      if (from && from.nodeType === 1 && !from.closest('#toasts')) { back = from; }
+    });
+    var drop = function () {
+      var had = el.contains(document.activeElement);
+      el.remove(); if (S.undo && S.undo.el === el) { S.undo = null; }
+      if (had) { focusAfterToast(back); }
+    };
     var start = function () { clearTimeout(t); if (ttl) { t = setTimeout(drop, ttl); } };
     if (isErr) {
       el.querySelector('.close').addEventListener('click', drop);
@@ -242,6 +252,12 @@
     }
     var all = $$('#toasts .toast');
     for (var i = 0; i < all.length - 3; i++) { all[i].remove(); }
+  }
+  /** Focus after a focused toast closes (B3-2): where it came from, else another toast, else the table. */
+  function focusAfterToast(back) {
+    var ok = function (x) { return x && document.contains(x) && !x.disabled && x.getClientRects().length > 0; };
+    var t = ok(back) ? back : ($('#toasts .toast button') || $('#rows .t-link') || $('#q'));
+    if (ok(t)) { t.focus(); }
   }
   var tip = $('#tip'); var tipEl = null;
   function showTip(el) {
