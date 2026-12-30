@@ -2229,6 +2229,35 @@ def t_b9_3(b):
     c.close()
 
 
+@case('B9-4')
+def t_b9_4(b):
+    # An Enter-committed save fails while a status chip took focus: the failure is said in the
+    # alert region, since the reopened editor does not keep focus (B9-4).
+    c, p = fresh(b)
+    _ctl(p, 'en:' + FIXED, delay=1200, fail='A-fail')
+    _type_cell(p, FIX_ROW5, FIXED)
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(150)
+    p.click("[data-focus-key='st:miss']")
+    p.wait_for_timeout(1900)
+    st = p.evaluate(EDIT_STATE)
+    al = p.evaluate("() => document.getElementById('toastsAlert').textContent")
+    check('A-fail' in al, 'B9-4 the failed save is announced in the alert region', (al, st))
+    check(st['editor'] and st['edVal'] == FIXED, 'B9-4 the failed editor still holds the value', st)
+    check(not p.errs, 'B9-4 no page errors', p.errs)
+    c.close()
+    # control: no chip, the failed editor keeps focus and its inline message is enough (no extra alert)
+    c, p = fresh(b)
+    _ctl(p, 'en:' + FIXED, delay=600, fail='A-fail')
+    _type_cell(p, FIX_ROW5, FIXED)
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(1300)
+    st = p.evaluate(EDIT_STATE)
+    al = p.evaluate("() => document.getElementById('toastsAlert').textContent")
+    check(st['editor'] and st['act'] == 'INPUT' and 'A-fail' not in al, 'B9-4 control: focus in the failed editor, no extra alert', (al, st))
+    c.close()
+
+
 COVER_JS = """([nav, lang]) => { const n = document.querySelector(nav); const name = n.querySelector('a[hreflang=' + lang + '] .es-lsw__name').getBoundingClientRect();
   const out = []; for (const a of n.querySelectorAll('.es-lsw__item')) { if (a.getAttribute('hreflang') === lang) continue;
     const f = (a.querySelector('.es-lsw__flag') || a.querySelector('.es-lsw__code')).getBoundingClientRect();
