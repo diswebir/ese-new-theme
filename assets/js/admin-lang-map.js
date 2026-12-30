@@ -472,7 +472,13 @@
     }
     tb.setAttribute('aria-busy', S.loading ? 'true' : 'false');
     var ae = document.activeElement;
-    if (S.edit && ae && ae.matches && ae.matches('[data-editor]')) { S.edit.focus = true; }
+    // A rebuild while the user types in the editor keeps their caret, selection and scroll (B11-3):
+    // a quiet reload between keystrokes never moves the caret to the end of the URL.
+    var caret = null;
+    if (S.edit && ae && ae.matches && ae.matches('[data-editor]')) {
+      S.edit.focus = true;
+      caret = { key: S.edit.key, l: S.edit.l, s: ae.selectionStart, e: ae.selectionEnd, d: ae.selectionDirection, x: ae.scrollLeft };
+    }
     var keep = focusDesc();
     tb.innerHTML = S.error ? '' : S.rows.map(rowHTML).join('');
     // A failed load is an error state with a retry, never «no rows match these filters» (B-7).
@@ -499,9 +505,18 @@
     $('#pgBtns').innerHTML = pb;
     $('#pgSize').value = String(S.per);
     var cb = $('#btnCheck'); cb.disabled = !!S.check || !!S.checkStarting; cb.querySelector('span').textContent = S.check ? T.checkingBtn : T.checkBtn;
-    if (S.edit) { mountEditor(); }
+    if (S.edit) { mountEditor(); restoreCaret(caret); }
     restoreFocus(keep);
     restoreCtlFocus(ctl);
+  }
+
+  /** Put back the caret an editor had before a render (B11-3), when the same cell's editor still has focus. */
+  function restoreCaret(c) {
+    var inp = $('[data-editor]');
+    if (!c || !inp || !S.edit || S.edit.key !== c.key || S.edit.l !== c.l || document.activeElement !== inp) { return; }
+    var len = inp.value.length;
+    try { inp.setSelectionRange(Math.min(c.s, len), Math.min(c.e, len), c.d || 'none'); } catch (e) { /* not a text input */ }
+    inp.scrollLeft = c.x;
   }
 
   /**
