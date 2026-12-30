@@ -305,5 +305,9 @@ lmc_check($runs[0] === array_slice($order, 0, 5) && $runs[1] === array_slice($or
 lmc_check($runs[2] === array_merge(array_slice($order, 10, 2), array_slice($order, 0, 3)), 'A2-8 the end of the list wraps to the start in the same run', json_encode($runs[2]));
 lmc_check(!preg_match('/LIMIT 5000/', $jobSql), 'A2-8 rows beyond a fixed 5000 are reachable (the cron reads a slice after the cursor)', $jobSql);
 
+// ---- A3 nit (audit round 3): the file header describes the lock that is really used ----
+$lcHead = (string) strstr((string) file_get_contents(dirname(__DIR__) . '/inc/LanguageMap/LinkChecker.php'), 'namespace ', true);
+lmc_check(!str_contains($lcHead, 'add_option') && str_contains($lcHead, 'INSERT IGNORE'), 'A3 nit: the LinkChecker header names the INSERT IGNORE lock, not add_option');
+
 echo "\nResult: {$passed} passed, {$failed} failed\n";
 exit($failed > 0 ? 1 : 0);
