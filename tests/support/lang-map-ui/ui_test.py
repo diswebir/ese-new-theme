@@ -1936,6 +1936,39 @@ def t_b7_4(b):
     c.close()
 
 
+
+MOUNTS_JS = """() => { window.__mounts = 0; new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => {
+  if (n.nodeType === 1 && (n.matches('[data-editor]') || n.querySelector('[data-editor]'))) window.__mounts++; }))).observe(document.getElementById('rows'), {childList: true, subtree: true}); }"""
+
+
+@case('B7-5')
+def t_b7_5(b):
+    # A held edit put back to its original value, then a click on another cell: the search runs
+    # first and that editor opens only if its row is still listed, never mounted and dropped (B7-5).
+    for word, stays in ((WORD, False), ('درباره', True)):
+        c, p = fresh(b)
+        p.click(ROW5 + ' td.c-en [data-act=edit]')
+        p.keyboard.type('http://other.example/x/')
+        p.click('#q')
+        p.keyboard.type(word)
+        p.wait_for_timeout(800)
+        p.click('[data-editor]')
+        p.keyboard.press('Control+A')
+        p.keyboard.press('Backspace')
+        p.evaluate(MOUNTS_JS)
+        key2 = p.get_attribute('#rows tr:nth-child(2)', 'data-key')
+        p.click('#rows tr:nth-child(2) td.c-ar [data-act=edit]')
+        p.wait_for_timeout(1200)
+        st = p.evaluate(EDIT_STATE)
+        mounts = p.evaluate('window.__mounts')
+        ok, det = _agrees(p, word)
+        if stays:
+            check(ok and st['editor'] and st['edKey'] == key2 and st['act'] == 'INPUT' and mounts == 1, f'B7-5 [row stays in «{word}»] the search runs, then the clicked cell\'s editor opens once, focused', (st, mounts, det))
+        else:
+            check(ok and not st['editor'] and mounts == 0 and st['act'] == 'INPUT#q', f'B7-5 [row leaves «{word}»] the search runs, no editor is ever mounted for that row, focus on #q', (st, mounts, det))
+        c.close()
+
+
 COVER_JS = """([nav, lang]) => { const n = document.querySelector(nav); const name = n.querySelector('a[hreflang=' + lang + '] .es-lsw__name').getBoundingClientRect();
   const out = []; for (const a of n.querySelectorAll('.es-lsw__item')) { if (a.getAttribute('hreflang') === lang) continue;
     const f = (a.querySelector('.es-lsw__flag') || a.querySelector('.es-lsw__code')).getBoundingClientRect();
