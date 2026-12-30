@@ -172,7 +172,8 @@ final class LanguageMap {
         if (!isset(self::META[$lang])) {
             return;
         }
-        $url = trim($url);
+        // Every save stores the one canonical spelling (A4-1).
+        $url = trim($url) === '' ? '' : UrlValidator::canonicalUrl($url);
         $old = self::getUrl($kind, $id, $lang);
         if ($url === $old) {
             return;
@@ -377,19 +378,84 @@ final class LanguageMap {
 
     /**
      * The form two stored URLs are compared in, the same for findOwner() and the
-     * preloaded index (A3-4): scheme and host lowercased (they are case-insensitive),
-     * the rest decoded once (so %d9 and %D9 are the same byte) and without a trailing
-     * slash. The path keeps its case: /en/Alpha and /en/alpha are different pages on
-     * the other site, as RFC 3986 has it.
+     * preloaded index (A3-4, A4-1): scheme and host lowercased (they are
+     * case-insensitive), the path in UrlValidator::canonicalPath() form, compared per
+     * segment (so %41bc equals Abc and %d9 equals %D9, but a%2Fb stays another path than
+     * a/b), the query decoded once, and no trailing slash. The path keeps its case:
+     * /en/Alpha and /en/alpha are different pages on the other site, as RFC 3986 has it.
      */
     private static function ownerNorm(string $lang, string $url): string {
-        $url  = trim($url);
-        $head = '';
-        if (preg_match('#^([a-z][a-z0-9+.-]*://[^/?\#]*)(.*)$#is', $url, $m)) {
-            $head = strtolower($m[1]);
-            $url  = $m[2];
+        [$head, $path, $rest] = self::ownerParts($url);
+        return $lang . '|' . $head . $path . $rest;
+    }
+
+    /**
+     * The three parts ownerNorm() joins: lowercased head, canonical path, decoded
+     * query/fragment, with the trailing slashes of the whole taken off.
+     *
+     * @return array{0: string, 1: string, 2: string}
+     */
+    private static function ownerParts(string $url): array {
+        $url = trim($url);
+        preg_match('#^([a-z][a-z0-9+.-]*://[^/?\#]*)?([^?\#]*)(.*)$#is', $url, $m);
+        $head = strtolower((string) ($m[1] ?? ''));
+        $path = UrlValidator::canonicalPath((string) ($m[2] ?? ''));
+        $rest = rawurldecode((string) ($m[3] ?? ''));
+        if ($rest === '') {
+            $path = rtrim($path, '/');
+        } else {
+            $rest = rtrim($rest, '/');
         }
-        return $lang . '|' . $head . rtrim(rawurldecode($url), '/');
+        return [$head, $path, $rest];
+    }
+
+    /**
+     * A MySQL REGEXP that matches every stored spelling whose ownerNorm() equals that of
+     * $url (A4-1): each character of the path either literal or percent-encoded in
+     * either hex case (an encoded / only encoded, so a%2Fb never meets a/b), the host in
+     * either case, any trailing slashes. It only uses syntax that MySQL 5.7, MySQL 8
+     * (ICU) and MariaDB (PCRE) read the same way. Hits are re-checked with ownerNorm(),
+     * so a looser match can never make a wrong owner.
+     */
+    private static function ownerPattern(string $url): string {
+        [$head, $path, $rest] = self::ownerParts($url);
+        $out = '^';
+        foreach (str_split($head) as $c) {
+            $out .= ctype_alpha($c) ? '[' . strtolower($c) . strtoupper($c) . ']' : self::regexChar($c);
+        }
+        $segments = [];
+        foreach (explode('/', $path) as $segment) {
+            $segments[] = self::regexChars(rawurldecode($segment), false);
+        }
+        $out .= implode('/', $segments);
+        if ($rest !== '') {
+            $out .= self::regexChar($rest[0]) . self::regexChars(substr($rest, 1), true);
+        }
+        return $out . '/*$';
+    }
+
+    /** Each character of $s as (literal|%XX…), or only %XX… where a literal would change the URL. */
+    private static function regexChars(string $s, bool $inQuery): string {
+        $chars = $s === '' ? [] : (mb_check_encoding($s, 'UTF-8') ? (array) preg_split('//u', $s, -1, PREG_SPLIT_NO_EMPTY) : str_split($s));
+        $out   = '';
+        foreach ($chars as $c) {
+            $c   = (string) $c;
+            $enc = '';
+            foreach (str_split(strtoupper(bin2hex($c)), 2) as $hex) {
+                $enc .= '%';
+                foreach (str_split($hex) as $h) {
+                    $enc .= ctype_alpha($h) ? '[' . $h . strtolower($h) . ']' : $h;
+                }
+            }
+            $literalOk = mb_check_encoding($c, 'UTF-8') && ord($c[0]) >= 0x20 && ord($c[0]) !== 0x7F
+                && ($inQuery || !in_array($c, ['/', '?', '#', '%'], true));
+            $out .= $literalOk ? '(' . self::regexChar($c) . '|' . $enc . ')' : $enc;
+        }
+        return $out;
+    }
+
+    private static function regexChar(string $c): string {
+        return strpbrk($c, '.[]()*+?{}|^$\\') !== false && strlen($c) === 1 ? '\\' . $c : $c;
     }
 
     /**
@@ -483,10 +549,11 @@ final class LanguageMap {
 
     /**
      * The row that already owns this URL for the language, or null. One query per object
-     * type for every spelling variant at once (A2-5), or a lookup in the preloaded index.
-     * Both paths compare with ownerNorm() and skip trashed / auto-draft posts (A3-4): the
-     * query may match more loosely (MySQL's collation ignores case), so each hit is
-     * re-checked against its stored value.
+     * type (A2-5), or a lookup in the preloaded index. Both paths compare with ownerNorm()
+     * and skip trashed / auto-draft posts (A3-4). The query is an ownerPattern() REGEXP,
+     * so it also finds older, non-canonical spellings no fixed list of variants could
+     * cover (A4-1); it may match more loosely (MySQL's collation ignores case), so each
+     * hit is re-checked against its stored value.
      */
     public static function findOwner(string $lang, string $url, ?string $exceptKey = null): ?string {
         if (!isset(self::META[$lang]) || $url === '') {
@@ -500,10 +567,9 @@ final class LanguageMap {
             }
             return null;
         }
-        $norm     = self::ownerNorm($lang, $url);
-        $variants = UrlValidator::variants($url);
-        $match    = [['key' => self::META[$lang], 'value' => $variants, 'compare' => 'IN']];
-        $types    = array_keys(Settings::postTypes());
+        $norm  = self::ownerNorm($lang, $url);
+        $match = [['key' => self::META[$lang], 'value' => self::ownerPattern($url), 'compare' => 'REGEXP']];
+        $types = array_keys(Settings::postTypes());
         if ($types !== []) {
             $ids = get_posts([
                 'post_type'        => $types,

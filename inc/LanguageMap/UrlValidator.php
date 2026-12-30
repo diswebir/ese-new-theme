@@ -102,28 +102,17 @@ final class UrlValidator {
     }
 
     /**
-     * The spellings under which an already stored copy of $url may sit: as given, the
-     * canonical (uppercase-hex) form, the lowercase-hex form, the decoded form (legacy
-     * metabox values), each with the host lowercased, and each with or without the
-     * trailing slash. Used by the duplicate check only, which re-checks every hit
-     * (A3-4), so a loose spelling here can never make a wrong owner.
-     *
-     * @return list<string>
+     * The one stored spelling of a URL (A4-1): scheme and host lowercased, the path in
+     * canonicalPath() form (each segment decoded once and re-encoded, so %41 and A or
+     * %d9 and %D9 are the same and an encoded %2F stays apart from a real /), the query
+     * and fragment as given. Every save path stores this form.
      */
-    public static function variants(string $url): array {
-        $forms = [$url];
-        if (preg_match('#^([a-z][a-z0-9+.-]*://[^/?\#]*)([^?\#]*)(.*)$#is', $url, $m)) {
-            $head    = strtolower($m[1]);
-            $encoded = self::canonicalPath($m[2]);
-            $lower   = (string) preg_replace_callback('/%[0-9A-F]{2}/', static fn(array $h): string => strtolower($h[0]), $encoded);
-            array_push($forms, $head . $m[2] . $m[3], $head . $encoded . $m[3], $head . $lower . $m[3]);
+    public static function canonicalUrl(string $url): string {
+        $url = trim($url);
+        if (!preg_match('#^([a-z][a-z0-9+.-]*://[^/?\#]*)?([^?\#]*)(.*)$#is', $url, $m)) {
+            return $url;
         }
-        $out = [];
-        foreach (array_unique(array_merge($forms, array_map('rawurldecode', $forms))) as $u) {
-            $out[] = $u;
-            $out[] = str_ends_with($u, '/') ? rtrim($u, '/') : $u . '/';
-        }
-        return array_values(array_unique(array_filter($out, static fn(string $u): bool => $u !== '' && $u !== '/')));
+        return strtolower($m[1]) . self::canonicalPath($m[2]) . $m[3];
     }
 
     /**

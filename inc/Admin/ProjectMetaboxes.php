@@ -289,6 +289,8 @@ class ProjectMetaboxes {
             } elseif (in_array($key, ['hrefmeta_en', 'hrefmeta_ar'], true)) {
                 // Empty contract matches the product metabox: empty means delete (MBX-04).
                 $cleanHref = esc_url_raw(trim($value));
+                // The same canonical spelling the language map stores (A4-1), so its duplicate check matches it.
+                $cleanHref = $cleanHref !== '' ? \ErfanSanat\Theme\LanguageMap\UrlValidator::canonicalUrl($cleanHref) : '';
                 if ($cleanHref !== '') {
                     update_post_meta($postId, $key, $cleanHref);
                 } elseif (metadata_exists('post', $postId, $key)) {
