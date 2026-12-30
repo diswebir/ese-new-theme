@@ -484,7 +484,7 @@
 /* Price del and ins formatting */
 .woocommerce-account table del,
 .woocommerce-table del {
-    color: #94a3b8 !important;
+    color: #64748b !important;
     font-size: 0.75rem !important;
     text-decoration: line-through !important;
     margin-left: 0.375rem !important;
@@ -967,7 +967,7 @@ input[type="number"] {
 .ese-variable-product-wrap button.single_add_to_cart_button.disabled,
 .ese-variable-product-wrap button.single_add_to_cart_button:disabled {
     background: #e2e8f0 !important;
-    color: #94a3b8 !important;
+    color: #475569 !important;
     box-shadow: none !important;
     cursor: not-allowed !important;
     transform: none !important;
@@ -998,6 +998,11 @@ input[type="number"] {
     flex-shrink: 0 !important;
     transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
     outline: none !important;
+}
+
+.ese-prod-thumbs-track .es-thumb-btn:focus-visible {
+    outline: 2px solid #047857 !important;
+    outline-offset: 2px !important;
 }
 
 .ese-prod-thumbs-track .es-thumb-btn:hover {
@@ -1216,7 +1221,7 @@ input[type="number"] {
     width: 100%;
     font-size: 0.9rem;
     font-weight: 700;
-    color: #94a3b8;
+    color: #64748b;
     text-decoration: line-through;
     font-variant-numeric: tabular-nums;
 }
@@ -1240,7 +1245,7 @@ input[type="number"] {
 .ese-pdp-hero-price del .woocommerce-Price-amount {
     font-size: 0.9rem;
     font-weight: 700;
-    color: #94a3b8;
+    color: #64748b;
     letter-spacing: 0;
 }
 
@@ -1798,7 +1803,7 @@ input[type="number"] {
 
 .woocommerce #customer_login.ese-auth-card input.ese-auth-input::placeholder,
 .ese-auth-card input.ese-auth-input::placeholder {
-    color: #94a3b8 !important;
+    color: #64748b !important;
     font-weight: 400 !important;
 }
 

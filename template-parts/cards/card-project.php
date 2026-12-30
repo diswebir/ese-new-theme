@@ -54,9 +54,9 @@ $toFa = static function ($str): string {
 };
 
 $jalaliMonths = [
-    1 => 'فروردین', 2 => 'اردیبهشت', 3 => 'خرداد', 4 => 'تیر',
-    5 => 'مرداد', 6 => 'شهریور', 7 => 'مهر', 8 => 'آبان',
-    9 => 'آذر', 10 => 'دی', 11 => 'بهمن', 12 => 'اسفند'
+    1 => __('فروردین', 'erfansanat'), 2 => __('اردیبهشت', 'erfansanat'), 3 => __('خرداد', 'erfansanat'), 4 => __('تیر', 'erfansanat'),
+    5 => __('مرداد', 'erfansanat'), 6 => __('شهریور', 'erfansanat'), 7 => __('مهر', 'erfansanat'), 8 => __('آبان', 'erfansanat'),
+    9 => __('آذر', 'erfansanat'), 10 => __('دی', 'erfansanat'), 11 => __('بهمن', 'erfansanat'), 12 => __('اسفند', 'erfansanat')
 ];
 
 $dateLabel   = '';
@@ -140,13 +140,13 @@ $renderProjImg = static function (string $extraClass = '') use ($thumbId, $imgUr
         return es_render_image($thumbId, (string) $imgUrl, 'medium_large', $attrs);
     }
     $clsAttr = $extraClass !== '' ? ' class="' . esc_attr($extraClass) . '"' : '';
-    return '<img src="' . esc_url((string) $imgUrl) . '" alt="' . esc_attr((string) $title) . '" loading="lazy" decoding="async"' . $clsAttr . ' />';
+    return '<img src="' . esc_url((string) $imgUrl) . '"' . (function_exists('es_image_size_attributes') ? es_image_size_attributes((string) $imgUrl) : '') . ' alt="' . esc_attr((string) $title) . '" loading="lazy" decoding="async"' . $clsAttr . ' />';
 };
 ?>
 
 <?php if ($cardStyle === 'card-2') : ?>
     <a href="<?php echo esc_url($permalink); ?>" class="ese-card ese-card--2">
-        <?php echo $renderProjImg('ese-card--2__bg'); ?>
+        <?php echo $renderProjImg('ese-card--2__bg'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- image markup from es_render_image() or esc_url()/esc_attr() in the closure above ?>
         <div class="ese-card--2__scrim" aria-hidden="true"></div>
         <div class="ese-card--2__top">
             <span class="ese-card--2__chip-glass"><?php echo esc_html($city); ?></span>
@@ -156,10 +156,10 @@ $renderProjImg = static function (string $extraClass = '') use ($thumbId, $imgUr
             <div class="ese-card--2__meta">
                 <span><?php echo esc_html($projectType); ?></span>
             </div>
-            <<?php echo $projHeadingTag; ?> class="ese-card--2__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></<?php echo $projHeadingTag; ?>>
+            <<?php echo $projHeadingTag; ?> class="ese-card--2__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></<?php echo $projHeadingTag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- heading tag whitelisted to h2/h3/h4 above ?>>
             <div class="ese-card--2__foot">
                 <span><?php echo esc_html($ctaLabel); ?></span>
-                <span class="ese-card--2__btn"><?php echo $arrowSvg; ?></span>
+                <span class="ese-card--2__btn"><?php echo $arrowSvg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed inline SVG literal ?></span>
             </div>
         </div>
     </a>
@@ -168,7 +168,7 @@ $renderProjImg = static function (string $extraClass = '') use ($thumbId, $imgUr
     <a href="<?php echo esc_url($permalink); ?>" class="ese-card ese-card--3">
         <div class="ese-card--3__media">
             <div class="ese-card--3__img-wrap">
-                <?php echo $renderProjImg(); ?>
+                <?php echo $renderProjImg(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- image markup from es_render_image() or esc_url()/esc_attr() in the closure above ?>
             </div>
             <span class="ese-card--3__notch"><?php echo esc_html($city); ?></span>
             <?php
@@ -178,11 +178,11 @@ $renderProjImg = static function (string $extraClass = '') use ($thumbId, $imgUr
             ?>
         </div>
         <div class="ese-card--3__body">
-            <<?php echo $projHeadingTag; ?> class="ese-card--3__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></<?php echo $projHeadingTag; ?>>
+            <<?php echo $projHeadingTag; ?> class="ese-card--3__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></<?php echo $projHeadingTag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- heading tag whitelisted to h2/h3/h4 above ?>>
             <div class="ese-card--3__sub"><?php echo esc_html($projectType); ?></div>
             <div class="ese-card--3__cta">
                 <span class="ese-card--3__sub"><?php echo esc_html($projectCode); ?></span>
-                <span class="ese-card--3__pill"><?php echo esc_html($ctaLabel); ?> <?php echo $arrowSvg; ?></span>
+                <span class="ese-card--3__pill"><?php echo esc_html($ctaLabel); ?> <?php echo $arrowSvg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed inline SVG literal ?></span>
             </div>
         </div>
     </a>
@@ -194,9 +194,9 @@ $renderProjImg = static function (string $extraClass = '') use ($thumbId, $imgUr
             <span class="ese-card--6__id"><?php echo esc_html($projectCode); ?></span>
         </div>
         <div class="ese-card--6__media">
-            <?php echo $renderProjImg(); ?>
+            <?php echo $renderProjImg(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- image markup from es_render_image() or esc_url()/esc_attr() in the closure above ?>
         </div>
-        <<?php echo $projHeadingTag; ?> class="ese-card--6__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></<?php echo $projHeadingTag; ?>>
+        <<?php echo $projHeadingTag; ?> class="ese-card--6__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></<?php echo $projHeadingTag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- heading tag whitelisted to h2/h3/h4 above ?>>
         <div class="ese-card--6__specs">
             <div class="ese-card--6__cell"><span><?php esc_html_e('شهر اجرا', 'erfansanat'); ?></span><strong><?php echo esc_html($city); ?></strong></div>
             <div class="ese-card--6__cell"><span><?php esc_html_e('تاریخ اتمام', 'erfansanat'); ?></span><strong><?php echo esc_html($dateLabel); ?></strong></div>
@@ -204,7 +204,7 @@ $renderProjImg = static function (string $extraClass = '') use ($thumbId, $imgUr
         <div class="ese-card--6__cta">
             <div class="ese-card--6__btn">
                 <span><?php echo esc_html($ctaLabel); ?></span>
-                <?php echo $arrowSvg; ?>
+                <?php echo $arrowSvg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed inline SVG literal ?>
             </div>
         </div>
     </a>
@@ -212,15 +212,15 @@ $renderProjImg = static function (string $extraClass = '') use ($thumbId, $imgUr
 <?php elseif ($cardStyle === 'card-9') : ?>
     <a href="<?php echo esc_url($permalink); ?>" class="ese-card ese-card--9">
         <div class="ese-card--9__media">
-            <?php echo $renderProjImg(); ?>
+            <?php echo $renderProjImg(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- image markup from es_render_image() or esc_url()/esc_attr() in the closure above ?>
             <span class="ese-card--9__pill-top"><?php echo esc_html($city); ?></span>
         </div>
         <div class="ese-card--9__body">
-            <<?php echo $projHeadingTag; ?> class="ese-card--9__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></<?php echo $projHeadingTag; ?>>
+            <<?php echo $projHeadingTag; ?> class="ese-card--9__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></<?php echo $projHeadingTag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- heading tag whitelisted to h2/h3/h4 above ?>>
             <div class="ese-card--9__sub"><?php echo esc_html($projectType); ?> · <?php echo esc_html($dateLabel); ?></div>
             <div class="ese-card--9__foot">
                 <span class="ese-card--9__chip"><?php echo esc_html($ctaLabel); ?></span>
-                <span class="ese-card--9__orb"><?php echo $arrowSvg; ?></span>
+                <span class="ese-card--9__orb"><?php echo $arrowSvg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed inline SVG literal ?></span>
             </div>
         </div>
     </a>
@@ -228,9 +228,9 @@ $renderProjImg = static function (string $extraClass = '') use ($thumbId, $imgUr
 <?php elseif ($cardStyle === 'card-10') : ?>
     <a href="<?php echo esc_url($permalink); ?>" class="ese-card ese-card--10">
         <div class="ese-card--10__media">
-            <?php echo $renderProjImg(); ?>
+            <?php echo $renderProjImg(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- image markup from es_render_image() or esc_url()/esc_attr() in the closure above ?>
             <div class="ese-card--10__curtain">
-                <div class="ese-card--10__curtain-cta"><?php echo esc_html($ctaLabel); ?> <?php echo $arrowSvg; ?></div>
+                <div class="ese-card--10__curtain-cta"><?php echo esc_html($ctaLabel); ?> <?php echo $arrowSvg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed inline SVG literal ?></div>
             </div>
         </div>
         <div class="ese-card--10__body">
@@ -238,7 +238,7 @@ $renderProjImg = static function (string $extraClass = '') use ($thumbId, $imgUr
                 <span><?php echo esc_html($projectType); ?></span>
                 <span><?php echo esc_html($city); ?></span>
             </div>
-            <<?php echo $projHeadingTag; ?> class="ese-card--10__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></<?php echo $projHeadingTag; ?>>
+            <<?php echo $projHeadingTag; ?> class="ese-card--10__title ese-card__line-clamp-2"><?php echo esc_html($title); ?></<?php echo $projHeadingTag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- heading tag whitelisted to h2/h3/h4 above ?>>
             <div class="ese-card--10__foot">
                 <span><?php esc_html_e('تاریخ اتمام', 'erfansanat'); ?></span>
                 <strong><?php echo esc_html($dateLabel); ?></strong>
@@ -250,18 +250,18 @@ $renderProjImg = static function (string $extraClass = '') use ($thumbId, $imgUr
     <!-- Style 1 (card-1): Architectural Clean -->
     <article class="ese-card ese-card--1 relative">
         <div class="ese-card--1__media">
-            <?php echo $renderProjImg(); ?>
+            <?php echo $renderProjImg(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- image markup from es_render_image() or esc_url()/esc_attr() in the closure above ?>
             <span class="ese-card--1__badge-br"><?php echo esc_html($city); ?></span>
         </div>
         <div class="ese-card--1__body">
             <div class="ese-card--1__meta">
                 <span><?php echo esc_html($projectType); ?> · <?php if ($dateIso !== '') : ?><time datetime="<?php echo esc_attr($dateIso); ?>"><?php echo esc_html($dateLabel); ?></time><?php else : ?><?php echo esc_html($dateLabel); ?><?php endif; ?></span>
             </div>
-            <<?php echo $projHeadingTag; ?> class="ese-card--1__title ese-card__line-clamp-2"><a href="<?php echo esc_url($permalink); ?>" class="after:absolute after:inset-0 after:z-10"><?php echo esc_html($title); ?></a></<?php echo $projHeadingTag; ?>>
+            <<?php echo $projHeadingTag; ?> class="ese-card--1__title ese-card__line-clamp-2"><a href="<?php echo esc_url($permalink); ?>" class="after:absolute after:inset-0 after:z-10"><?php echo esc_html($title); ?></a></<?php echo $projHeadingTag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- heading tag whitelisted to h2/h3/h4 above ?>>
             <p class="ese-card--1__desc ese-card__line-clamp-2"><?php echo esc_html($excerpt); ?></p>
             <div class="ese-card--1__foot">
                 <span><?php echo esc_html($ctaLabel); ?></span>
-                <?php echo $arrowSvg; ?>
+                <?php echo $arrowSvg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed inline SVG literal ?>
             </div>
         </div>
     </article>

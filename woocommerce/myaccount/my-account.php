@@ -26,7 +26,7 @@ $displayName   = trim((string) ($currentUser->display_name ?: $currentUser->user
 $billingOrg    = $currentUserId > 0 ? trim((string) get_user_meta($currentUserId, 'billing_company', true)) : '';
 $rawTitleOpt   = function_exists('es_opt') ? trim((string) es_opt('myaccount_title')) : '';
 if ($rawTitleOpt === '' || $rawTitleOpt === 'میز کار مهندسی و مدیریت سفارشات') {
-    $rawTitleOpt = 'حساب کاربری';
+    $rawTitleOpt = __('حساب کاربری', 'erfansanat');
 }
 $orgLabel      = $billingOrg !== '' ? $billingOrg : $rawTitleOpt;
 $customerCode  = 'ESE-C-' . ($currentUserId > 0 ? (4000 + $currentUserId) : 4000);
@@ -45,7 +45,7 @@ $logoutUrl         = function_exists('wc_logout_url') ? wc_logout_url() : wp_log
 $resolvedExpert     = class_exists('\ErfanSanat\Theme\Admin\SalesExpertManager') ? \ErfanSanat\Theme\Admin\SalesExpertManager::resolveForUser($currentUserId) : [];
 $supportPhone      = (string) ($resolvedExpert['phone'] ?? (function_exists('es_opt') ? (es_opt('myaccount_support_phone', '') ?: es_opt('phone_factory', '۰۳۱-۹۱۰۹۱۰۱۱')) : '۰۳۱-۹۱۰۹۱۰۱۱'));
 $supportPhoneClean = (string) ($resolvedExpert['phone_clean'] ?? (function_exists('es_clean_phone') ? es_clean_phone($supportPhone) : preg_replace('/[^0-9+]/', '', $supportPhone)));
-$salesExpertName   = (string) ($resolvedExpert['name'] ?? (function_exists('es_opt') ? es_opt('sales_manager_name', 'آقای محمدعلی قربانی') : 'آقای محمدعلی قربانی'));
+$salesExpertName   = (string) ($resolvedExpert['name'] ?? (function_exists('es_opt') ? es_opt('sales_manager_name', __('آقای محمدعلی قربانی', 'erfansanat')) : __('آقای محمدعلی قربانی', 'erfansanat')));
 $salesExpertRole   = (string) ($resolvedExpert['role'] ?? '');
 
 $isEndpoint = function_exists('is_wc_endpoint_url') ? is_wc_endpoint_url() : false;
@@ -61,8 +61,8 @@ $isEndpoint = function_exists('is_wc_endpoint_url') ? is_wc_endpoint_url() : fal
                 <?php
                 get_template_part('template-parts/common/breadcrumb', null, [
                     'items' => [
-                        ['label' => 'فروشگاه تجهیزات', 'url' => $shopUrl],
-                        ['label' => 'حساب کاربری و سفارشات'],
+                        ['label' => __('فروشگاه تجهیزات', 'erfansanat'), 'url' => $shopUrl],
+                        ['label' => __('حساب کاربری و سفارشات', 'erfansanat')],
                     ],
                 ]);
                 ?>
@@ -97,15 +97,15 @@ $isEndpoint = function_exists('is_wc_endpoint_url') ? is_wc_endpoint_url() : fal
                 <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
                     <a href="<?php echo esc_url($shopUrl); ?>" class="inline-flex flex-1 sm:flex-initial items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 sm:px-5 sm:py-3 text-xs font-extrabold text-slate-700 transition-all hover:border-emerald-300 hover:text-emerald-800 whitespace-nowrap">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-emerald-700" aria-hidden="true"><path d="M16 10a4 4 0 0 1-8 0"></path><path d="M3.103 6.034h17.794"></path><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"></path></svg>
-                        <span>فروشگاه</span>
+                        <span><?php esc_html_e('فروشگاه', 'erfansanat'); ?></span>
                     </a>
                     <a href="<?php echo esc_url($inquiryUrl); ?>" class="inline-flex flex-1 sm:flex-initial items-center justify-center gap-2 rounded-2xl bg-emerald-700 px-4 py-2.5 sm:px-5 sm:py-3 text-xs font-extrabold text-white shadow-xs transition-all hover:bg-emerald-800 whitespace-nowrap">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
-                        <span>استعلام جدید</span>
+                        <span><?php esc_html_e('استعلام جدید', 'erfansanat'); ?></span>
                     </a>
-                    <a href="<?php echo esc_url($logoutUrl); ?>" class="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-rose-200/80 bg-rose-50/50 px-4 py-2.5 sm:py-3 text-xs font-extrabold text-rose-700 transition-colors hover:bg-rose-100 whitespace-nowrap" title="خروج از حساب کاربری">
+                    <a href="<?php echo esc_url($logoutUrl); ?>" class="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-rose-200/80 bg-rose-50/50 px-4 py-2.5 sm:py-3 text-xs font-extrabold text-rose-700 transition-colors hover:bg-rose-100 whitespace-nowrap" title="<?php esc_attr_e('خروج از حساب کاربری', 'erfansanat'); ?>">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-                        <span>خروج</span>
+                        <span><?php esc_html_e('خروج', 'erfansanat'); ?></span>
                     </a>
                 </div>
             </div>
@@ -119,8 +119,9 @@ $isEndpoint = function_exists('is_wc_endpoint_url') ? is_wc_endpoint_url() : fal
             <!-- Sidebar Navigation (Col 4 on lg, Col 3 on xl) -->
             <aside class="min-w-0 lg:col-span-4 xl:col-span-3 lg:sticky lg:top-28">
                 <div class="rounded-3xl border border-slate-200/80 bg-white p-3 sm:p-4 lg:p-5 shadow-2xs">
-                    <div class="mb-2.5 px-2 text-[11px] font-extrabold text-slate-400 lg:mb-3 lg:px-3">
-                        مدیریت حساب و سفارش‌ها
+                    <div class="mb-2.5 px-2 text-[11px] font-extrabold text-slate-500 lg:mb-3 lg:px-3">
+                        <?php esc_html_e('مدیریت حساب و سفارش‌ها', 'erfansanat'); ?>
+
                     </div>
 
                     <?php do_action('woocommerce_account_navigation'); ?>
@@ -128,7 +129,7 @@ $isEndpoint = function_exists('is_wc_endpoint_url') ? is_wc_endpoint_url() : fal
                     <!-- Dedicated Sales Expert Card -->
                     <div class="mt-6 hidden border-t border-slate-100 pt-6 lg:block">
                         <div class="rounded-2xl bg-[#f8faf9] p-5">
-                            <div class="text-[11px] font-bold text-slate-400">کارشناس فروش اختصاصی شما</div>
+                            <div class="text-[11px] font-bold text-slate-500"><?php esc_html_e('کارشناس فروش اختصاصی شما', 'erfansanat'); ?></div>
                             <div class="mt-1.5 text-xs font-black text-slate-900"><?php echo esc_html($salesExpertName); ?></div>
                             <?php if ($salesExpertRole !== '') : ?>
                                 <div class="mt-0.5 text-[11px] font-medium text-slate-500"><?php echo esc_html($salesExpertRole); ?></div>
@@ -139,7 +140,7 @@ $isEndpoint = function_exists('is_wc_endpoint_url') ? is_wc_endpoint_url() : fal
                             <?php if ($supportPhoneClean !== '') : ?>
                                 <a href="tel:<?php echo esc_attr($supportPhoneClean); ?>" class="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-extrabold text-emerald-800 transition-colors hover:border-emerald-300 hover:bg-emerald-50/50">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 text-emerald-600" aria-hidden="true"><path d="M13 2a9 9 0 0 1 9 9"></path><path d="M13 6a5 5 0 0 1 5 5"></path><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"></path></svg>
-                                    <span>تماس مستقیم با کارخانه</span>
+                                    <span><?php esc_html_e('تماس مستقیم با کارخانه', 'erfansanat'); ?></span>
                                 </a>
                             <?php endif; ?>
                         </div>

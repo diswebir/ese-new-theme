@@ -11,7 +11,10 @@ namespace ErfanSanat\Theme\SEO;
 defined('ABSPATH') || exit;
 
 class SchemaManager {
-
+    /**
+     * Memoized result of isThemeSchemaEnabled() for the current request.
+     */
+    private static ?bool $themeSchemaEnabledCache = null;
     /**
      * Initialize SchemaManager hooks.
      */
@@ -25,6 +28,9 @@ class SchemaManager {
      */
     public function registerHooks(): void {
         add_action('wp_head', [$this, 'outputJsonLdSchemas'], 20);
+        if (self::isRankMathActive() && function_exists('add_filter')) {
+            add_filter('rank_math/json_ld', [$this, 'suppressRankMathJsonLd'], 999, 1);
+        }
     }
 
     /**
@@ -41,16 +47,122 @@ class SchemaManager {
     }
 
     /**
+     * Detect if Rank Math is active.
+     */
+    public static function isRankMathActive(): bool {
+        return defined('RANK_MATH_VERSION');
+    }
+
+    /**
+     * Detect if any external SEO plugin other than Rank Math is active.
+     */
+    public static function hasOtherExternalSeoPlugin(): bool {
+        return defined('SEOPRESS_VERSION')
+            || defined('SEOPRESS_PRO_VERSION')
+            || defined('WPSEO_VERSION')
+            || defined('AIOSEO_VERSION')
+            || defined('THE_SEO_FRAMEWORK_VERSION')
+            || function_exists('seopress_get_service');
+    }
+
+    /**
+     * Whether the theme's own JSON-LD schema engine should run.
+     * Hybrid mode (Option 3): stays on with Rank Math alone, off with other/multi SEO plugins.
+     */
+    public static function isThemeSchemaEnabled(): bool {
+        if (self::$themeSchemaEnabledCache !== null) {
+            return self::$themeSchemaEnabledCache;
+        }
+        if (function_exists('es_is_on') && !es_is_on('schema_enable', true)) {
+            self::$themeSchemaEnabledCache = false;
+            return false;
+        }
+        $default = !self::isExternalSeoActive()
+            || (self::isRankMathActive() && !self::hasOtherExternalSeoPlugin());
+        self::$themeSchemaEnabledCache = (bool) (function_exists('apply_filters')
+            ? apply_filters('erfansanat_enable_schema', $default)
+            : $default);
+        return self::$themeSchemaEnabledCache;
+    }
+
+    /**
+     * Clear the memoized isThemeSchemaEnabled() value (for unit tests).
+     */
+    public static function resetSchemaEnabledCache(): void {
+        self::$themeSchemaEnabledCache = null;
+    }
+
+    /**
+     * Suppress Rank Math's JSON-LD graph while the theme's schema engine is active.
+     *
+     * @param mixed $data
+     * @return mixed
+     */
+    public function suppressRankMathJsonLd($data) {
+        return self::isThemeSchemaEnabled() ? [] : $data;
+    }
+
+    /**
+     * Whether the current request should skip schema output due to noindex.
+     * Always evaluates MetaManager::isNoindexRequest() first so Rank Math never overrides it.
+     */
+    public static function isCurrentRequestNoindex(): bool {
+        if (MetaManager::isNoindexRequest()) {
+            return true;
+        }
+        if (self::isRankMathActive()) {
+            $obj = SeoOverrides::currentObject();
+            if ($obj !== null && in_array('noindex', SeoOverrides::rankMathRobotsFor($obj['type'], $obj['id']), true)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Decode HTML entities, strip tags, normalize UTF-8 and whitespace, and optionally truncate.
+     */
+    public static function cleanText(string $text, int $maxLen = 0): string {
+        $clean = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $clean = wp_strip_all_tags($clean);
+        if (function_exists('wp_check_invalid_utf8')) {
+            $clean = (string) wp_check_invalid_utf8($clean);
+        }
+        $clean = trim((string) (preg_replace('/\s+/u', ' ', $clean) ?? $clean));
+        if ($maxLen > 0 && $clean !== '') {
+            $clean = mb_substr($clean, 0, $maxLen, 'UTF-8');
+        }
+        return $clean;
+    }
+
+    /**
+     * Build a canonical JSON-LD @id using a trailing-slashed URL and fragment.
+     */
+    public static function nodeId(string $url, string $fragment): string {
+        return trailingslashit($url) . '#' . ltrim($fragment, '#');
+    }
+
+    /**
+     * Resolve per-object SEO text override via SeoOverrides, falling back to $fallback.
+     */
+    public static function resolveSeoText(string $field, string $fallback): string {
+        $override = SeoOverrides::currentValue($field);
+        return $override !== '' ? self::cleanText($override) : self::cleanText($fallback);
+    }
+    
+    /**
      * Output JSON-LD Schemas in head.
      */
     public function outputJsonLdSchemas(): void {
-        if (function_exists('es_is_on') && !es_is_on('schema_enable', true)) {
+        if (!self::isThemeSchemaEnabled()) {
             return;
         }
 
-        $seoPluginActive = self::isExternalSeoActive();
-        if (!apply_filters('erfansanat_enable_schema', !$seoPluginActive)) {
-            return;
+        // Prevent duplicate WooCommerce WC_Structured_Data before any noindex early return.
+        if (function_exists('is_woocommerce') && is_woocommerce()) {
+            if (function_exists('WC') && WC() && isset(WC()->structured_data)) {
+                remove_action('wp_footer', [WC()->structured_data, 'output_structured_data'], 10);
+            }
         }
 
         // Never emit JSON-LD schemas on 404, search, WooCommerce transactional pages, or noindex requests
@@ -59,15 +171,8 @@ class SchemaManager {
             || (function_exists('is_cart') && is_cart())
             || (function_exists('is_checkout') && is_checkout())
             || (function_exists('is_account_page') && is_account_page())
-            || MetaManager::isNoindexRequest()) {
+            || self::isCurrentRequestNoindex()) {
             return;
-        }
-
-        // Prevent duplicate WooCommerce WC_Structured_Data on all WooCommerce pages (shop, category, product)
-        if (function_exists('is_woocommerce') && is_woocommerce()) {
-            if (function_exists('WC') && WC() && isset(WC()->structured_data)) {
-                remove_action('wp_footer', [WC()->structured_data, 'output_structured_data'], 10);
-            }
         }
 
         $graph = [];
@@ -84,6 +189,10 @@ class SchemaManager {
             $graph[] = $webSchema;
         }
 
+        $breadcrumbSchema = null;
+        $productSchema    = null;
+        $articleSchema    = null;
+
         // 3. BreadcrumbList Schema on all pages except front page
         if (!is_front_page()) {
             $breadcrumbSchema = $this->getBreadcrumbSchema();
@@ -92,53 +201,88 @@ class SchemaManager {
             }
         }
 
-        // 4. Product Schema on Single Product
-        if (function_exists('is_product') && is_product()) {
+        // 4-9. Mutually exclusive primary page / #webpage node so no URL emits two #webpage nodes.
+        $isContactPage = is_page_template(['page-templates/contact.php', 'page-templates/page-contact.php']) || is_page('contact');
+        $isAboutPage   = is_page_template('page-templates/page-about.php') || is_page('about');
+        if (is_front_page()) {
+            $frontUrl = home_url('/');
+            $graph[]  = $this->getWebPageSchema(
+                'WebPage',
+                $frontUrl,
+                self::resolveSeoText('title', (string) get_bloginfo('name')),
+                self::nodeId($frontUrl, 'organization')
+            );
+        } elseif ($isContactPage) {
+            $graph[] = $this->getContactPageSchema();
+        } elseif ($isAboutPage) {
+            $graph[] = $this->getAboutPageSchema();
+        } elseif (function_exists('is_product') && is_product()) {
             $productSchema = $this->getProductSchema();
             if ($productSchema) {
                 $graph[] = $productSchema;
             }
-        }
-
-        // 5. Article Schema on Single Post (no CreativeWorkSeries rating spam)
-        if (is_singular('post')) {
+            $permalink = get_permalink();
+            if (is_string($permalink) && $permalink !== '') {
+                $graph[] = $this->getWebPageSchema(
+                    'ItemPage',
+                    $permalink,
+                    (string) get_the_title(),
+                    (string) ($productSchema['@id'] ?? ''),
+                    (string) ($breadcrumbSchema['@id'] ?? '')
+                );
+            }
+        } elseif (is_singular('post')) {
             $articleSchema = $this->getArticleSchema();
             if ($articleSchema) {
                 $graph[] = $articleSchema;
             }
-        }
-
-        // 6. CreativeWork Schema on Single Projects
-        if (is_singular('projects')) {
+            $permalink = get_permalink();
+            if (is_string($permalink) && $permalink !== '') {
+                $graph[] = $this->getWebPageSchema(
+                    'WebPage',
+                    $permalink,
+                    (string) get_the_title(),
+                    (string) ($articleSchema['@id'] ?? ''),
+                    (string) ($breadcrumbSchema['@id'] ?? '')
+                );
+            }
+        } elseif (is_singular('projects')) {
             $creativeWorkSchema = $this->getCreativeWorkSchema();
             if ($creativeWorkSchema) {
                 $graph[] = $creativeWorkSchema;
+                $cwUrl   = (string) ($creativeWorkSchema['url'] ?? '');
+                if ($cwUrl !== '') {
+                    $graph[] = $this->getWebPageSchema(
+                        'WebPage',
+                        $cwUrl,
+                        (string) get_the_title(),
+                        (string) ($creativeWorkSchema['@id'] ?? ''),
+                        (string) ($breadcrumbSchema['@id'] ?? '')
+                    );
+                }
+            }
+        } elseif (is_page()) {
+            $permalink = get_permalink();
+            if (is_string($permalink) && $permalink !== '') {
+                $graph[] = $this->getWebPageSchema(
+                    'WebPage',
+                    $permalink,
+                    self::resolveSeoText('title', (string) get_the_title()),
+                    '',
+                    (string) ($breadcrumbSchema['@id'] ?? '')
+                );
             }
         }
 
-        // 7. FAQPage Schema (page-faq, product_cat, single-product)
+        // FAQPage Schema (page-faq, product_cat, single-product)
         $faqSchema = $this->getFaqSchema();
         if ($faqSchema) {
             $graph[] = $faqSchema;
         }
 
-        // 8. ContactPage Schema on Contact template
-        if (is_page_template(['page-templates/contact.php', 'page-templates/page-contact.php']) || is_page('contact')) {
-            $graph[] = $this->getContactPageSchema();
-        }
 
-        // 9. AboutPage Schema on About template
-        if (is_page_template('page-templates/page-about.php') || is_page('about')) {
-            $graph[] = $this->getAboutPageSchema();
-        }
-
-        // 10. JobPosting Schemas on Recruitment template (only with a visible jobs list)
-        if ((is_page_template('page-templates/page-recruitment.php') || is_page('recruitment'))
-            && (!function_exists('es_is_on') || es_is_on('recruit_jobs_enabled', true))) {
-            foreach ($this->getJobPostingSchemas() as $jobNode) {
-                $graph[] = $jobNode;
-            }
-        }
+        // 10. No JobPosting on the recruitment page: it is a listing, and Google allows
+        // JobPosting only on a single job's own page with real dates (SEO-R2).
 
         // 11. CollectionPage Schema on Archives (Shop, Categories, Projects, Blog)
         if (!is_front_page() && (
@@ -170,8 +314,39 @@ class SchemaManager {
 
         if (is_string($json) && $json !== '') {
             echo "\n<!-- JSON-LD Structured Data: Erfan Sanat -->\n";
-            echo '<script type="application/ld+json">' . $json . "</script>\n";
+            echo '<script type="application/ld+json">' . $json . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON-LD from wp_json_encode() with JSON_HEX_TAG
         }
+    }
+
+    /**
+     * SEO-R10: the page node ({url}#webpage) linking #website, the breadcrumb and the main entity.
+     *
+     * @return array<string, mixed>
+     */
+    public function getWebPageSchema(string $type, string $url, string $name, string $mainEntityId = '', string $breadcrumbId = ''): array {
+        $node = [
+            '@type'      => $type,
+            '@id'        => self::nodeId($url, 'webpage'),
+            'url'        => $url,
+            'name'       => self::cleanText($name),
+            'isPartOf'   => ['@id' => home_url('/#website')],
+            'inLanguage' => 'fa-IR',
+        ];
+        if ($breadcrumbId !== '') {
+            $node['breadcrumb'] = ['@id' => $breadcrumbId];
+        }
+        if ($mainEntityId !== '') {
+            $node['mainEntity'] = ['@id' => $mainEntityId];
+        }
+        return $node;
+    }
+
+    /**
+     * #45: whether a URL points at an SVG file, ignoring its ?query and #fragment.
+     */
+    private static function isSvgUrl(string $url): bool {
+        $path = parse_url($url, PHP_URL_PATH);
+        return str_ends_with(strtolower(is_string($path) ? $path : $url), '.svg');
     }
 
     /**
@@ -181,10 +356,10 @@ class SchemaManager {
      */
     public function getOrganizationSchema(): array {
         $name = function_exists('es_option')
-            ? (es_option('schema_org_name') ?: es_option('site_title', 'شرکت دانش‌بنیان عرفان صنعت اصفهان'))
+            ? (es_option('schema_org_name') ?: es_option('site_title', __('شرکت دانش‌بنیان عرفان صنعت اصفهان', 'erfansanat')))
             : get_bloginfo('name');
         if (empty($name)) {
-            $name = 'شرکت دانش‌بنیان عرفان صنعت اصفهان';
+            $name = __('شرکت دانش‌بنیان عرفان صنعت اصفهان', 'erfansanat');
         }
 
         $phone = es_clean_phone((string) (es_opt('schema_factory_phone') ?: es_opt('phone_sales')));
@@ -198,46 +373,53 @@ class SchemaManager {
         }
 
         $email   = function_exists('es_option') ? (string) es_option('email_contact', 'info@erfansanat.com') : 'info@erfansanat.com';
-        $address = function_exists('es_option') ? (string) es_option('address_factory', 'اصفهان، شهرک صنعتی برق و الکترونیک') : 'اصفهان، شهرک صنعتی برق و الکترونیک';
+        $address = function_exists('es_option') ? (string) es_option('address_factory', __('اصفهان، شهرک صنعتی برق و الکترونیک', 'erfansanat')) : __('اصفهان، شهرک صنعتی برق و الکترونیک', 'erfansanat');
         $desc    = function_exists('es_option') ? (string) es_option('site_tagline', '') : '';
         if ($desc === '') {
-            $desc = 'شرکت دانش‌بنیان عرفان صنعت اصفهان؛ طراح و تولیدکننده تجهیزات نورپردازی شهری، درخت نوری هوشمند، پوینت لایت و ریسه‌های صنعتی IP68 از سال ۱۳۷۸.';
+            $desc = __('شرکت دانش‌بنیان عرفان صنعت اصفهان؛ طراح و تولیدکننده تجهیزات نورپردازی شهری، درخت نوری هوشمند، پوینت لایت و ریسه‌های صنعتی IP68 از سال ۱۳۷۸.', 'erfansanat');
         }
 
-        // Raster logo required by Google Search Central (SVG is rejected for Organization.logo)
-        $logo = function_exists('es_option') ? (string) es_option('seo_default_og_image', '') : '';
-        $logoWidth  = 1200;
-        $logoHeight = 630;
-
-        if ($logo !== '' && is_numeric($logo)) {
-            $src = wp_get_attachment_image_src((int) $logo, 'full');
-            if (is_array($src) && !empty($src[0])) {
-                $logo       = (string) $src[0];
-                $logoWidth  = max(112, (int) ($src[1] ?? 1200));
-                $logoHeight = max(112, (int) ($src[2] ?? 630));
-            } else {
-                $logo = '';
-            }
-        }
+        // Raster logo required by Google Search Central (SVG is rejected for Organization.logo).
+        // The OG banner (1200x630 photo) is never a logo: theme logo option first, then the
+        // WordPress custom logo, then the site icon.
+        $logo       = '';
+        $logoWidth  = 512;
+        $logoHeight = 512;
 
         if ($logo === '') {
             $optLogo = function_exists('es_option') ? (string) es_option('logo_image', '') : '';
             if ($optLogo !== '' && is_numeric($optLogo)) {
-                $src = wp_get_attachment_image_src((int) $optLogo, 'full');
+                $src = function_exists('wp_get_attachment_image_src') ? wp_get_attachment_image_src((int) $optLogo, 'full') : false;
                 if (is_array($src) && !empty($src[0])) {
                     $candidateLogo = (string) $src[0];
-                    if (!str_contains($candidateLogo, 'logo.png') && !str_ends_with(strtolower((string) strtok($candidateLogo, '?')), '.svg')) {
+                    if (!str_contains($candidateLogo, 'logo.png') && !self::isSvgUrl($candidateLogo)) {
                         $logo       = $candidateLogo;
                         $logoWidth  = max(112, (int) ($src[1] ?? 1200));
                         $logoHeight = max(112, (int) ($src[2] ?? 630));
                     }
                 }
-            } elseif ($optLogo !== '' && !str_contains($optLogo, 'logo.png') && !str_ends_with(strtolower($optLogo), '.svg')) {
+            } elseif ($optLogo !== '' && !str_contains($optLogo, 'logo.png') && !self::isSvgUrl($optLogo)) {
                 $logo = $optLogo;
             }
         }
 
-        if ($logo !== '' && str_ends_with(strtolower((string) strtok($logo, '?')), '.svg')) {
+        if ($logo === '' && function_exists('get_theme_mod')) {
+            $customLogoId = (int) get_theme_mod('custom_logo', 0);
+            $src = ($customLogoId > 0 && function_exists('wp_get_attachment_image_src')) ? wp_get_attachment_image_src($customLogoId, 'full') : false;
+            if (is_array($src) && !empty($src[0]) && !self::isSvgUrl((string) $src[0])) {
+                $logo       = (string) $src[0];
+                $logoWidth  = max(112, (int) ($src[1] ?? 512));
+                $logoHeight = max(112, (int) ($src[2] ?? 512));
+            }
+        }
+        if ($logo === '' && function_exists('get_site_icon_url')) {
+            $icon = (string) get_site_icon_url(512);
+            if ($icon !== '') {
+                $logo = $icon;
+            }
+        }
+
+        if ($logo !== '' && self::isSvgUrl($logo)) {
             // Google rejects SVG logos; drop the node rather than substituting a photo.
             $logo = '';
         }
@@ -270,12 +452,12 @@ class SchemaManager {
             'foundingDate' => '1999', // 1378 SH
             'areaServed'   => 'IR',
             'knowsAbout'   => [
-                'نورپردازی شهری',
-                'المان‌های نوری',
-                'درخت نوری هوشمند',
-                'پوینت لایت پیکسل',
-                'ریسه LED ضدآب IP68',
-                'والواشر نمای ساختمان',
+                __('نورپردازی شهری', 'erfansanat'),
+                __('المان‌های نوری', 'erfansanat'),
+                __('درخت نوری هوشمند', 'erfansanat'),
+                __('پوینت لایت پیکسل', 'erfansanat'),
+                __('ریسه LED ضدآب IP68', 'erfansanat'),
+                __('والواشر نمای ساختمان', 'erfansanat'),
             ],
         ];
 
@@ -298,7 +480,9 @@ class SchemaManager {
                 'telephone'         => $phone,
                 'contactType'       => 'customer service',
                 'areaServed'        => 'IR',
-                'availableLanguage' => ['Persian', 'English', 'Arabic'],
+                'availableLanguage' => (bool) (function_exists('apply_filters') ? apply_filters('erfansanat_has_live_translations', MetaManager::isMultilingualActive()) : MetaManager::isMultilingualActive())
+                    ? ['Persian', 'English', 'Arabic']
+                    : ['Persian'],
             ];
         }
 
@@ -369,17 +553,17 @@ class SchemaManager {
     public function getContactPageSchema(): array {
         $url = is_singular() ? (get_permalink() ?: home_url('/contact/')) : home_url('/contact/');
         $name = function_exists('es_option')
-            ? ((string) es_option('contact_hero_title', '') ?: 'تماس با ما')
-            : 'تماس با ما';
+            ? ((string) es_option('contact_hero_title', '') ?: __('تماس با ما', 'erfansanat'))
+            : __('تماس با ما', 'erfansanat');
         $desc = function_exists('es_option')
             ? (string) es_option('contact_hero_desc', '')
             : '';
 
         $node = [
             '@type'       => 'ContactPage',
-            '@id'         => trailingslashit($url) . '#webpage',
+            '@id'         => self::nodeId($url, 'webpage'),
             'url'         => $url,
-            'name'        => $name,
+            'name'        => self::cleanText($name),
             'isPartOf'    => ['@id' => home_url('/#website')],
             'about'       => ['@id' => home_url('/#organization')],
             'inLanguage'  => 'fa-IR',
@@ -399,17 +583,17 @@ class SchemaManager {
     public function getAboutPageSchema(): array {
         $url = is_singular() ? (get_permalink() ?: home_url('/about/')) : home_url('/about/');
         $name = function_exists('es_option')
-            ? ((string) es_option('about_hero_title', '') ?: 'درباره شرکت دانش‌بنیان عرفان صنعت اصفهان')
-            : 'درباره شرکت دانش‌بنیان عرفان صنعت اصفهان';
+            ? ((string) es_option('about_hero_title', '') ?: __('درباره شرکت دانش‌بنیان عرفان صنعت اصفهان', 'erfansanat'))
+            : __('درباره شرکت دانش‌بنیان عرفان صنعت اصفهان', 'erfansanat');
         $desc = function_exists('es_option')
             ? (string) es_option('about_hero_desc', '')
             : '';
 
         $node = [
             '@type'      => 'AboutPage',
-            '@id'        => trailingslashit($url) . '#webpage',
+            '@id'        => self::nodeId($url, 'webpage'),
             'url'        => $url,
-            'name'       => wp_strip_all_tags($name),
+            'name'       => self::cleanText($name),
             'isPartOf'   => ['@id' => home_url('/#website')],
             'about'      => ['@id' => home_url('/#organization')],
             'inLanguage' => 'fa-IR',
@@ -433,10 +617,10 @@ class SchemaManager {
         if (function_exists('is_shop') && is_shop()) {
             $shopId = function_exists('wc_get_page_id') ? wc_get_page_id('shop') : 0;
             $url    = $shopId > 0 ? (get_permalink($shopId) ?: home_url('/shop/')) : home_url('/shop/');
-            $name   = 'فروشگاه تجهیزات نورپردازی شهری و صنعتی';
+            $name   = __('فروشگاه تجهیزات نورپردازی شهری و صنعتی', 'erfansanat');
         } elseif (is_post_type_archive('projects')) {
             $url  = get_post_type_archive_link('projects') ?: home_url('/projects/');
-            $name = 'پروژه‌های نورپردازی شهری و صنعتی';
+            $name = __('پروژه‌های نورپردازی شهری و صنعتی', 'erfansanat');
         } elseif (is_tax() || is_category()) {
             $term = get_queried_object();
             if ($term && !is_wp_error($term)) {
@@ -448,7 +632,7 @@ class SchemaManager {
             }
         } elseif (is_home()) {
             $url  = function_exists('es_get_blog_url') ? es_get_blog_url() : home_url('/blog/');
-            $name = 'وبلاگ و مقالات تخصصی عرفان صنعت';
+            $name = __('وبلاگ و مقالات تخصصی عرفان صنعت', 'erfansanat');
         }
 
         if ($name === '') {
@@ -464,79 +648,12 @@ class SchemaManager {
 
         return [
             '@type'      => 'CollectionPage',
-            '@id'        => trailingslashit($url) . '#collection',
+            '@id'        => self::nodeId($url, 'collection'),
             'url'        => $url,
             'name'       => wp_strip_all_tags($name),
             'isPartOf'   => ['@id' => home_url('/#website')],
             'inLanguage' => 'fa-IR',
         ];
-    }
-
-    /**
-     * Get JobPosting Schemas for the Recruitment template.
-     *
-     * @return array<int, array<string, mixed>>
-     */
-    public function getJobPostingSchemas(): array {
-        if (function_exists('es_is_on') && !es_is_on('recruit_jobs_enabled', true)) {
-            return [];
-        }
-        $defaultJobs = [
-            [
-                'title' => 'مهندس الکترونیک و میکروکنترلر (R&D)',
-                'desc'  => 'تسلط بر طراحی مدارهای دیجیتال، برنامه‌نویسی STM32 / ARM و پروتکل‌های نوری DMX512 و SPI.',
-            ],
-            [
-                'title' => 'کارشناس فروش سازمانی و مناقصات',
-                'desc'  => 'آشنا با سامانه تدارکات الکترونیکی دولت (ستاد)، فرآیندهای مناقصات شهرداری‌ها و روابط عمومی قوی.',
-            ],
-            [
-                'title' => 'تکنسین مونتاژ و کنترل کیفیت (QC)',
-                'desc'  => 'آشنا با مونتاژ بردهای الکترونیکی، آزمون‌های تست عایق IP68 و استانداردسازی صنعتی.',
-            ],
-        ];
-        $jobs = function_exists('es_resolve_repeater_rows')
-            ? es_resolve_repeater_rows('recruit_jobs', $defaultJobs)
-            : (function_exists('es_rows') ? es_rows('recruit_jobs') : []);
-        if (empty($jobs)) {
-            return [];
-        }
-
-        $postedDate = is_singular() ? get_the_date('Y-m-d') : gmdate('Y-m-d');
-        $out = [];
-        foreach ($jobs as $job) {
-            $title = trim((string) ($job['title'] ?? ''));
-            $desc  = trim((string) ($job['desc'] ?? ''));
-            if ($title === '' || $desc === '') {
-                continue;
-            }
-            $out[] = [
-                '@type'              => 'JobPosting',
-                'title'              => wp_strip_all_tags($title),
-                'description'        => wp_strip_all_tags($desc),
-                'datePosted'         => $postedDate,
-                // SEO-13: Google expects validThrough on JobPosting; keep a rolling window.
-                'validThrough'       => gmdate('Y-m-d', strtotime('+90 days')),
-                'employmentType'     => 'FULL_TIME',
-                'identifier'         => [
-                    '@type' => 'PropertyValue',
-                    'name'  => 'ErfanSanat',
-                    'value' => md5($title . $postedDate),
-                ],
-                'hiringOrganization' => ['@id' => home_url('/#organization')],
-                'jobLocation'        => [
-                    '@type'   => 'Place',
-                    'address' => [
-                        '@type'           => 'PostalAddress',
-                        'addressLocality' => 'Isfahan',
-                        'addressRegion'   => 'Isfahan',
-                        'addressCountry'  => 'IR',
-                    ],
-                ],
-            ];
-        }
-
-        return $out;
     }
 
     /**
@@ -549,7 +666,7 @@ class SchemaManager {
             ? (es_option('site_title') ?: get_bloginfo('name'))
             : get_bloginfo('name');
         if (empty($name)) {
-            $name = 'عرفان صنعت اصفهان';
+            $name = __('عرفان صنعت اصفهان', 'erfansanat');
         }
 
         return [
@@ -612,14 +729,14 @@ class SchemaManager {
 
         $currency = 'IRR';
         $orgName  = function_exists('es_option')
-            ? (es_option('schema_org_name') ?: es_option('site_title', 'عرفان صنعت اصفهان'))
-            : 'عرفان صنعت اصفهان';
+            ? (es_option('schema_org_name') ?: es_option('site_title', __('عرفان صنعت اصفهان', 'erfansanat')))
+            : __('عرفان صنعت اصفهان', 'erfansanat');
 
         // Collect primary + gallery images
         $images = [];
         $imgId = $product->get_image_id();
         if ($imgId) {
-            $primaryUrl = wp_get_attachment_image_url($imgId, 'full');
+            $primaryUrl = wp_get_attachment_image_url((int) $imgId, 'full');
             if ($primaryUrl) {
                 $images[] = $primaryUrl;
             }
@@ -644,7 +761,10 @@ class SchemaManager {
         $desc    = trim((string) preg_replace('/\s+/', ' ', wp_strip_all_tags(strip_shortcodes((string) $rawDesc))));
 
         $permalink = get_permalink($product->get_id());
-
+        if (!is_string($permalink) || $permalink === '') {
+            return null;
+        }
+        
         // SEO-12: prefer the product's real brand term; the organization name is
         // only a fallback for products without a brand taxonomy value.
         $brandName   = $orgName;
@@ -658,24 +778,31 @@ class SchemaManager {
 
         $schema = [
             '@type'      => 'Product',
-            '@id'        => $permalink . '#product',
-            'url'        => $permalink,
+            '@id'              => self::nodeId($permalink, 'product'),
+            'url'              => $permalink,
+            'mainEntityOfPage' => ['@id' => self::nodeId($permalink, 'webpage')],
             'inLanguage' => 'fa-IR',
             'name'       => $product->get_name(),
-            'sku'        => $product->get_sku() ?: ('ESE-' . $product->get_id()),
             'brand'      => [
                 '@type' => 'Brand',
                 'name'  => $brandName,
             ],
         ];
 
+        // SEO-R11: only a real SKU (no invented ESE-{ID}).
+        $sku = trim((string) $product->get_sku());
+        if ($sku !== '') {
+            $schema['sku'] = $sku;
+        }
+
         if ($desc !== '') {
             $schema['description'] = $desc;
         }
 
-        $catTerms = get_the_terms($product->get_id(), 'product_cat');
-        if (!empty($catTerms) && !is_wp_error($catTerms)) {
-            $schema['category'] = $catTerms[0]->name;
+        // SEO-R9: same category as the breadcrumb (primary, else deepest).
+        $primaryCat = BreadcrumbTrail::primaryTerm((int) $product->get_id(), 'product_cat');
+        if ($primaryCat) {
+            $schema['category'] = $primaryCat->name;
         }
 
         if (!empty($images)) {
@@ -704,10 +831,12 @@ class SchemaManager {
         $catalogMode   = function_exists('es_is_on') && es_is_on('shop_catalog_mode', false);
         $productId     = (int) $product->get_id();
         $isInquiryOnly = !\ErfanSanat\Theme\Admin\ProductMetaboxes::isSaleEnabled($productId, $product);
-        $priceValidUntil = gmdate('Y-m-d', strtotime('+1 year'));
+        // SEO-R11: priceValidUntil only from a real sale end date.
+        $saleTo          = is_callable([$product, 'get_date_on_sale_to']) ? $product->get_date_on_sale_to() : null;
+        $priceValidUntil = is_object($saleTo) && method_exists($saleTo, 'date') ? (string) $saleTo->date('Y-m-d') : '';
 
         if (!$hidePrices && !$catalogMode && !$isInquiryOnly) {
-            if ($product->is_type('variable')) {
+            if ($product->is_type('variable') && is_callable([$product, 'get_variation_price'])) {
                 $minPrice = $product->get_variation_price('min');
                 $maxPrice = $product->get_variation_price('max');
                 if ($minPrice !== '' && $minPrice !== false && (float) $minPrice > 0) {
@@ -720,7 +849,6 @@ class SchemaManager {
                         'priceCurrency'   => $lowOffer['currency'],
                         'lowPrice'        => $lowOffer['amount'],
                         'highPrice'       => $highOffer['amount'],
-                        'priceValidUntil' => $priceValidUntil,
                         'offerCount'      => count($children) ?: 1,
                         'availability'    => $product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
                         'itemCondition'   => 'https://schema.org/NewCondition',
@@ -736,17 +864,45 @@ class SchemaManager {
                         'url'             => $permalink,
                         'priceCurrency'   => $offer['currency'],
                         'price'           => $offer['amount'],
-                        'priceValidUntil' => $priceValidUntil,
                         'availability'    => $product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
                         'itemCondition'   => 'https://schema.org/NewCondition',
                         'seller'          => ['@id' => home_url('/#organization')],
                     ];
                 }
             }
+            if ($priceValidUntil !== '' && isset($schema['offers'])) {
+                $schema['offers']['priceValidUntil'] = $priceValidUntil;
+            }
+            // #12: returns are accepted during the whole warranty period, return shipping paid by
+            // the customer. Only with a real warranty length. No shippingDetails: shipping cost
+            // depends on size, weight and city, so there is no truthful fixed shippingRate.
+            // Per product `_es_warranty_days` overrides the theme default (730 = 24 months); empty
+            // falls back, 0 disables the policy.
+            $returnDays = trim((string) get_post_meta($productId, '_es_warranty_days', true));
+            if ($returnDays === '') {
+                $returnDays = function_exists('es_opt') ? trim((string) es_opt('schema_return_warranty_days')) : '';
+            }
+            $returnDays = $returnDays === '' ? 730 : (int) $returnDays;
+            if ($returnDays > 0 && isset($schema['offers'])) {
+                $schema['offers']['hasMerchantReturnPolicy'] = [
+                    '@type'                => 'MerchantReturnPolicy',
+                    'applicableCountry'    => 'IR',
+                    'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow',
+                    'merchantReturnDays'   => $returnDays,
+                    'returnFees'           => 'https://schema.org/ReturnFeesCustomerResponsibility',
+                ];
+            }
         }
 
+        // SEO-R7: reviews and the rating summary are only visible inside the reviews tab;
+        // never mark up what the page does not show.
+        $reviewsShown = !function_exists('es_is_on') || es_is_on('spd_reviews_tab_enabled', true);
+        $ratingsShown = $reviewsShown && (function_exists('wc_review_ratings_enabled')
+            ? wc_review_ratings_enabled()
+            : get_option('woocommerce_enable_review_rating', 'yes') !== 'no');
+
         // Collect genuine approved top-level reviews (capped & meta-primed to avoid N+1 commentmeta queries)
-        $approvedComments = $product->get_id() > 0 ? get_comments([
+        $approvedComments = $reviewsShown && $product->get_id() > 0 ? get_comments([
             'post_id' => $product->get_id(),
             'status'  => 'approve',
             'parent'  => 0,
@@ -780,10 +936,10 @@ class SchemaManager {
                     continue;
                 }
 
-                $authorName = trim((string) $commentObj->comment_author) ?: 'خریدار محصول';
+                $authorName = trim((string) $commentObj->comment_author) ?: __('خریدار محصول', 'erfansanat');
                 $reviewNode = [
                     '@type'         => 'Review',
-                    '@id'           => $permalink . '#review-' . (int) $commentObj->comment_ID,
+                    '@id'           => self::nodeId($permalink, 'review-' . (int) $commentObj->comment_ID),
                     'author'        => [
                         '@type' => 'Person',
                         'name'  => $authorName,
@@ -831,7 +987,7 @@ class SchemaManager {
             ? $wcAvgRating
             : ($ratedCountRaw > 0 ? ($ratedSum / $ratedCountRaw) : 0.0);
 
-        if ($finalRatingCount > 0 && $finalAvgRating > 0) {
+        if ($ratingsShown && $finalRatingCount > 0 && $finalAvgRating > 0) {
             $schema['aggregateRating'] = [
                 '@type'       => 'AggregateRating',
                 'ratingValue' => number_format($finalAvgRating, 1, '.', ''),
@@ -850,9 +1006,12 @@ class SchemaManager {
             $schema['review'] = $reviewNodes;
         }
 
-        // An inquiry-only product legitimately has no offer. The bare Product node
-        // still tells Google and AI engines name/brand/gtin/image, while a
-        // fabricated offer would be a structured-data violation (SEO-06).
+        // SEO-R3: Google rejects a Product snippet with none of offers / review /
+        // aggregateRating ("Invalid item"), and a fabricated offer is a violation (SEO-06).
+        // Inquiry-only products therefore get no Product node; Breadcrumb/FAQ stay.
+        if (!isset($schema['offers']) && !isset($schema['review']) && !isset($schema['aggregateRating'])) {
+            return null;
+        }
 
         return $schema;
     }
@@ -873,9 +1032,12 @@ class SchemaManager {
         }
 
         $permalink = get_permalink($post);
-        $title     = wp_strip_all_tags(html_entity_decode(get_the_title($post), ENT_QUOTES, 'UTF-8'));
-        $rawDesc   = has_excerpt($post) ? get_the_excerpt($post) : wp_strip_all_tags(strip_shortcodes($post->post_content));
-        $desc      = mb_substr(trim((string) preg_replace('/\s+/', ' ', $rawDesc)), 0, 200);
+        if (!is_string($permalink) || $permalink === '') {
+            return null;
+        }
+        $title     = self::cleanText((string) get_the_title($post));
+        $rawDesc   = has_excerpt($post) ? get_the_excerpt($post) : strip_shortcodes($post->post_content);
+        $desc      = self::cleanText((string) $rawDesc, 200);
         $wordCount = count(preg_split('/\s+/u', trim(wp_strip_all_tags(strip_shortcodes($post->post_content))), -1, PREG_SPLIT_NO_EMPTY) ?: []);
 
         $thumbId = get_post_thumbnail_id($post);
@@ -884,31 +1046,27 @@ class SchemaManager {
             $image = es_fallback_image();
         }
 
+        // SEO-R15: the real WP author as a Person; author archives are noindex (not public),
+        // so no url. No author → the Organization itself (never the About page).
         $authorId   = (int) $post->post_author;
-        $authorName = get_the_author_meta('display_name', $authorId) ?: 'عرفان صنعت اصفهان';
-        // SEO-16: author archives are noindex, so the entity links to the About page.
-        $authorUrl  = function_exists('es_get_page_url') ? es_get_page_url('about') : home_url('/about/');
+        $authorName = $authorId > 0 ? trim((string) get_the_author_meta('display_name', $authorId)) : '';
+        $author     = $authorName !== ''
+            ? ['@type' => 'Person', 'name' => $authorName]
+            : ['@id' => home_url('/#organization')];
 
         $schema = [
             '@type'            => 'Article',
-            '@id'              => $permalink . '#article',
+            '@id'              => self::nodeId($permalink, 'article'),
             'headline'         => $title,
             'description'      => $desc,
             'inLanguage'       => 'fa-IR',
-            'mainEntityOfPage' => [
-                '@type' => 'WebPage',
-                '@id'   => $permalink,
-            ],
+            'mainEntityOfPage' => ['@id' => self::nodeId($permalink, 'webpage')],
             'datePublished'    => get_the_date('c', $post),
             'dateModified'     => get_the_modified_date('c', $post),
             'publisher'        => [
                 '@id' => home_url('/#organization'),
             ],
-            'author'           => [
-                '@type' => 'Person',
-                'name'  => $authorName,
-                'url'   => $authorUrl ?: home_url('/about/'),
-            ],
+            'author'           => $author,
         ];
 
         if ($wordCount > 0) {
@@ -947,21 +1105,26 @@ class SchemaManager {
             return null;
         }
 
-        $title = wp_strip_all_tags(html_entity_decode(get_the_title($post), ENT_QUOTES, 'UTF-8'));
-        $rawDesc = has_excerpt($post) ? get_the_excerpt($post) : wp_strip_all_tags(strip_shortcodes($post->post_content));
-        $desc    = mb_substr(trim((string) preg_replace('/\s+/', ' ', $rawDesc)), 0, 200);
+        $permalink = get_permalink($post);
+        if (!is_string($permalink) || $permalink === '') {
+            return null;
+        }
+        $title     = self::cleanText((string) get_the_title($post));
+        $rawDesc   = has_excerpt($post) ? get_the_excerpt($post) : strip_shortcodes($post->post_content);
+        $desc      = self::cleanText((string) $rawDesc, 200);
 
         $thumbId = get_post_thumbnail_id($post);
         $image   = $thumbId ? wp_get_attachment_image_url($thumbId, 'full') : '';
 
         $schema = [
             '@type'         => 'CreativeWork',
-            '@id'           => get_permalink($post) . '#creativework',
-            'name'          => $title,
-            'headline'      => $title,
-            'description'   => $desc,
-            'inLanguage'    => 'fa-IR',
-            'url'           => get_permalink($post),
+            '@id'              => self::nodeId($permalink, 'creativework'),
+            'name'             => $title,
+            'headline'         => $title,
+            'description'      => $desc,
+            'inLanguage'       => 'fa-IR',
+            'mainEntityOfPage' => ['@id' => self::nodeId($permalink, 'webpage')],
+            'url'              => $permalink,
             'datePublished' => get_the_date('c', $post),
             'dateModified'  => get_the_modified_date('c', $post),
             'creator'       => [
@@ -1041,18 +1204,14 @@ class SchemaManager {
             }
 
             if (empty($rawFaq)) {
-                $postFaq = get_post_meta($postId, 'faq', true);
+                // #29.3: decode like product/category (JSON / serialized legacy meta).
+                $postFaq = \ErfanSanat\Theme\Admin\ProductMetaboxes::decodeMeta(get_post_meta($postId, 'faq', true));
                 if (is_array($postFaq) && !empty($postFaq)) {
                     $rawFaq = $postFaq;
                 }
             }
 
-            if (empty($rawFaq)) {
-                $rawFaq = [
-                    ['name_question' => 'شرکت دانش‌بنیان عرفان صنعت اصفهان در چه زمینه‌ای فعالیت می‌کند؟', 'answer_question' => 'طراحی، مهندسی و تولید تجهیزات نورپردازی پیشرفته شهری، صنعتی و سیستم‌های هوشمند کنترل روشنایی.'],
-                    ['name_question' => 'آیا محصولات شامل گارانتی تعویض هستند؟', 'answer_question' => 'بله، تمامی محصولات تولیدی عرفان صنعت دارای ۲۴ ماه گارانتی تعویض و ۵ سال خدمات پس از فروش می‌باشند.'],
-                ];
-            }
+            // No real FAQ data → no FAQPage (never invent questions the page does not show).
         } elseif (is_tax('product_cat')) {
             // SEO-10: the archive renders its FAQ block on page 1 only.
             if (function_exists('is_paged') && is_paged()) {
@@ -1060,7 +1219,8 @@ class SchemaManager {
             }
             $termId = get_queried_object_id();
             if ($termId) {
-                $catFaq = get_term_meta($termId, 'faq', true);
+                // SEO-R8: decode exactly like woocommerce/archive-product.php (JSON / serialized).
+                $catFaq = \ErfanSanat\Theme\Admin\TaxonomyMetaboxes::decodeMeta(get_term_meta($termId, 'faq', true));
                 if (is_array($catFaq) && !empty($catFaq)) {
                     $rawFaq = $catFaq;
                 }
@@ -1070,7 +1230,8 @@ class SchemaManager {
             if (function_exists('es_is_on') && !es_is_on('spd_faq_enabled', true)) {
                 return null;
             }
-            $prodFaq = get_post_meta($postId, 'faq', true);
+            // SEO-R8: decode exactly like template-parts/product/faq.php (JSON / serialized).
+            $prodFaq = \ErfanSanat\Theme\Admin\ProductMetaboxes::decodeMeta(get_post_meta($postId, 'faq', true));
             if (is_array($prodFaq) && !empty($prodFaq)) {
                 $rawFaq = $prodFaq;
             }
@@ -1082,15 +1243,12 @@ class SchemaManager {
 
         $questions = [];
         foreach ($rawFaq as $item) {
-            $q = '';
-            $a = '';
-            if (isset($item['name_question'])) {
-                $q = (string) $item['name_question'];
-                $a = (string) ($item['answer_question'] ?? '');
-            } elseif (isset($item['question'])) {
-                $q = (string) $item['question'];
-                $a = (string) ($item['answer'] ?? '');
+            if (!is_array($item)) {
+                continue;
             }
+            // Same key fallbacks as template-parts/product/faq.php.
+            $q = (string) ($item['name_question'] ?? ($item['question'] ?? ($item['title'] ?? '')));
+            $a = (string) ($item['answer_question'] ?? ($item['answer'] ?? ($item['desc'] ?? '')));
 
             $q = trim(wp_strip_all_tags($q));
             $a = trim(wp_strip_all_tags($a));
@@ -1116,11 +1274,19 @@ class SchemaManager {
             $currentUrl = home_url();
         }
 
-        return [
+        $faqNode = [
             '@type'      => 'FAQPage',
-            '@id'        => trailingslashit((string) $currentUrl) . '#faq',
+            '@id'        => self::nodeId((string) $currentUrl, 'faq'),
             'mainEntity' => $questions,
         ];
+        // SEO-R10: on a product the FAQ belongs to the product's ItemPage.
+        if (!$isFaqPage && function_exists('is_product') && is_product()) {
+            $prodUrl = get_permalink();
+            if (is_string($prodUrl) && $prodUrl !== '') {
+                $faqNode['isPartOf'] = ['@id' => self::nodeId($prodUrl, 'webpage')];
+            }
+        }
+        return $faqNode;
     }
 
     /**
@@ -1171,210 +1337,25 @@ class SchemaManager {
             [
                 '@type'    => 'ListItem',
                 'position' => 1,
-                'name'     => 'صفحه اصلی',
+                'name'     => __('صفحه اصلی', 'erfansanat'),
                 'item'     => home_url('/'),
             ],
         ];
 
-        $pos        = 2;
+        // One source with the visible breadcrumb (template-parts/common/breadcrumb.php).
         $currentUrl = '';
-
-        if (function_exists('is_product') && is_product()) {
-            $shopId  = function_exists('wc_get_page_id') ? wc_get_page_id('shop') : 0;
-            $shopUrl = $shopId > 0 ? get_permalink($shopId) : home_url('/shop/');
-            $itemList[] = [
+        $pos        = 2;
+        foreach (BreadcrumbTrail::forCurrentRequest() as $entry) {
+            $listItem = [
                 '@type'    => 'ListItem',
                 'position' => $pos++,
-                'name'     => 'فروشگاه محصولات',
-                'item'     => $shopUrl,
+                'name'     => $entry['label'],
             ];
-
-            $terms = get_the_terms(get_the_ID(), 'product_cat');
-            if (!empty($terms) && !is_wp_error($terms)) {
-                $mainTerm = reset($terms);
-                if ($mainTerm) {
-                    $this->appendTermHierarchyToBreadcrumb($itemList, $pos, $mainTerm, 'product_cat');
-                }
+            if ($entry['url'] !== '') {
+                $listItem['item'] = $entry['url'];
+                $currentUrl       = $entry['url'];
             }
-
-            $currentUrl = (string) get_permalink();
-            $itemList[] = [
-                '@type'    => 'ListItem',
-                'position' => $pos,
-                'name'     => wp_strip_all_tags(html_entity_decode(get_the_title(), ENT_QUOTES, 'UTF-8')),
-                'item'     => $currentUrl,
-            ];
-        } elseif (is_singular('projects')) {
-            $projArcUrl = get_post_type_archive_link('projects') ?: home_url('/projects/');
-            $itemList[] = [
-                '@type'    => 'ListItem',
-                'position' => $pos++,
-                'name'     => 'پروژه‌ها',
-                'item'     => $projArcUrl,
-            ];
-
-            $ptTerms = get_the_terms(get_the_ID(), 'project_type');
-            if (!empty($ptTerms) && !is_wp_error($ptTerms)) {
-                $pt = reset($ptTerms);
-                if ($pt) {
-                    $this->appendTermHierarchyToBreadcrumb($itemList, $pos, $pt, 'project_type');
-                }
-            }
-
-            $currentUrl = (string) get_permalink();
-            $itemList[] = [
-                '@type'    => 'ListItem',
-                'position' => $pos,
-                'name'     => wp_strip_all_tags(html_entity_decode(get_the_title(), ENT_QUOTES, 'UTF-8')),
-                'item'     => $currentUrl,
-            ];
-        } elseif (is_singular('post')) {
-            $blogUrl = function_exists('es_get_blog_url') ? es_get_blog_url() : home_url('/blog/');
-            $itemList[] = [
-                '@type'    => 'ListItem',
-                'position' => $pos++,
-                'name'     => 'وبلاگ',
-                'item'     => $blogUrl,
-            ];
-
-            $cats = get_the_category(get_the_ID());
-            if (!empty($cats) && !is_wp_error($cats)) {
-                $mainCat = reset($cats);
-                if ($mainCat) {
-                    $this->appendTermHierarchyToBreadcrumb($itemList, $pos, $mainCat, 'category');
-                }
-            }
-
-            $currentUrl = (string) get_permalink();
-            $itemList[] = [
-                '@type'    => 'ListItem',
-                'position' => $pos,
-                'name'     => wp_strip_all_tags(html_entity_decode(get_the_title(), ENT_QUOTES, 'UTF-8')),
-                'item'     => $currentUrl,
-            ];
-        } elseif (is_page()) {
-            $ancestors = get_post_ancestors(get_the_ID());
-            if (!empty($ancestors)) {
-                $ancestors = array_reverse($ancestors);
-                foreach ($ancestors as $ancestorId) {
-                    $itemList[] = [
-                        '@type'    => 'ListItem',
-                        'position' => $pos++,
-                        'name'     => wp_strip_all_tags(html_entity_decode(get_the_title($ancestorId), ENT_QUOTES, 'UTF-8')),
-                        'item'     => get_permalink($ancestorId),
-                    ];
-                }
-            }
-
-            $currentUrl = (string) get_permalink();
-            $itemList[] = [
-                '@type'    => 'ListItem',
-                'position' => $pos,
-                'name'     => wp_strip_all_tags(html_entity_decode(get_the_title(), ENT_QUOTES, 'UTF-8')),
-                'item'     => $currentUrl,
-            ];
-        } elseif (function_exists('is_shop') && is_shop()) {
-            $shopId     = function_exists('wc_get_page_id') ? wc_get_page_id('shop') : 0;
-            $currentUrl = $shopId > 0 ? (string) get_permalink($shopId) : home_url('/shop/');
-            $itemList[] = [
-                '@type'    => 'ListItem',
-                'position' => $pos,
-                'name'     => 'فروشگاه محصولات',
-                'item'     => $currentUrl,
-            ];
-        } elseif (is_tax('product_cat')) {
-            $shopId  = function_exists('wc_get_page_id') ? wc_get_page_id('shop') : 0;
-            $shopUrl = $shopId > 0 ? get_permalink($shopId) : home_url('/shop/');
-            $itemList[] = [
-                '@type'    => 'ListItem',
-                'position' => $pos++,
-                'name'     => 'فروشگاه محصولات',
-                'item'     => $shopUrl,
-            ];
-
-            $term = get_queried_object();
-            if ($term && !is_wp_error($term)) {
-                $this->appendTermHierarchyToBreadcrumb($itemList, $pos, $term, 'product_cat');
-                $tLink = get_term_link($term);
-                $currentUrl = !is_wp_error($tLink) ? (string) $tLink : $shopUrl;
-            }
-        } elseif (is_post_type_archive('projects')) {
-            $currentUrl = get_post_type_archive_link('projects') ?: home_url('/projects/');
-            $itemList[] = [
-                '@type'    => 'ListItem',
-                'position' => $pos,
-                'name'     => 'پروژه‌ها',
-                'item'     => $currentUrl,
-            ];
-        } elseif (is_tax('project_type') || is_tax('city')) {
-            $projUrl = get_post_type_archive_link('projects') ?: home_url('/projects/');
-            $itemList[] = [
-                '@type'    => 'ListItem',
-                'position' => $pos++,
-                'name'     => 'پروژه‌ها',
-                'item'     => $projUrl,
-            ];
-            $term = get_queried_object();
-            if ($term && !is_wp_error($term)) {
-                $taxName = is_tax('project_type') ? 'project_type' : 'city';
-                $this->appendTermHierarchyToBreadcrumb($itemList, $pos, $term, $taxName);
-                $tLink = get_term_link($term);
-                $currentUrl = !is_wp_error($tLink) ? (string) $tLink : $projUrl;
-            }
-        } elseif (is_home() && !is_front_page()) {
-            $currentUrl = function_exists('es_get_blog_url') ? es_get_blog_url() : home_url('/blog/');
-            $itemList[] = [
-                '@type'    => 'ListItem',
-                'position' => $pos,
-                'name'     => 'وبلاگ',
-                'item'     => $currentUrl,
-            ];
-        } elseif (is_category()) {
-            $blogUrl = function_exists('es_get_blog_url') ? es_get_blog_url() : home_url('/blog/');
-            $itemList[] = [
-                '@type'    => 'ListItem',
-                'position' => $pos++,
-                'name'     => 'وبلاگ',
-                'item'     => $blogUrl,
-            ];
-
-            $term = get_queried_object();
-            if ($term && !is_wp_error($term)) {
-                $this->appendTermHierarchyToBreadcrumb($itemList, $pos, $term, 'category');
-                $tLink = get_term_link($term);
-                $currentUrl = !is_wp_error($tLink) ? (string) $tLink : $blogUrl;
-            }
-        } elseif (is_tag()) {
-            $blogUrl = function_exists('es_get_blog_url') ? es_get_blog_url() : home_url('/blog/');
-            $itemList[] = [
-                '@type'    => 'ListItem',
-                'position' => $pos++,
-                'name'     => 'وبلاگ',
-                'item'     => $blogUrl,
-            ];
-            $term = get_queried_object();
-            if ($term && !is_wp_error($term)) {
-                $termLink = get_term_link($term);
-                if (!is_wp_error($termLink)) {
-                    $currentUrl = (string) $termLink;
-                    $itemList[] = [
-                        '@type'    => 'ListItem',
-                        'position' => $pos,
-                        'name'     => $term->name,
-                        'item'     => $currentUrl,
-                    ];
-                }
-            }
-        } elseif (is_archive()) {
-            $req = isset($GLOBALS['wp']->request) ? trim((string) $GLOBALS['wp']->request, '/') : '';
-            $req = (string) preg_replace('#(?:^|/)page/\d+$#', '', $req);
-            $currentUrl = home_url($req !== '' ? '/' . $req . '/' : '/');
-            $itemList[] = [
-                '@type'    => 'ListItem',
-                'position' => $pos,
-                'name'     => wp_strip_all_tags(get_the_archive_title()),
-                'item'     => $currentUrl,
-            ];
+            $itemList[] = $listItem;
         }
 
         if (count($itemList) <= 1) {
@@ -1401,7 +1382,7 @@ class SchemaManager {
 
         return [
             '@type'           => 'BreadcrumbList',
-            '@id'             => trailingslashit($currentUrl) . '#breadcrumb',
+            '@id'             => self::nodeId($currentUrl, 'breadcrumb'),
             'itemListElement' => $itemList,
         ];
     }

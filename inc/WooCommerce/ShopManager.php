@@ -56,7 +56,7 @@ class ShopManager {
             return;
         }
 
-        $filters = array_filter(array_intersect_key($_GET, array_flip(['es_q', 'purchase_mode', 'max_price', 'ip', 'voltage', 'es_sort'])), 'is_scalar');
+        $filters = array_filter(array_intersect_key($_GET, array_flip(['es_q', 'purchase_mode', 'max_price', 'ip', 'voltage', 'es_sort'])), 'is_scalar'); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only shop filter parameters, no state change
         foreach (['purchase_mode', 'ip', 'voltage', 'es_sort'] as $key) {
             if (in_array(strtolower((string) ($filters[$key] ?? '')), ['', 'all', 'default'], true)) {
                 unset($filters[$key]);
@@ -107,7 +107,7 @@ class ShopManager {
      * Resolve the configured replacement label used when store prices are hidden.
      */
     public static function getHiddenPriceText(): string {
-        $hideText = function_exists('es_opt') ? (string) es_opt('shop_hide_price_text', 'تماس برای قیمت') : 'تماس برای قیمت';
+        $hideText = function_exists('es_opt') ? (string) es_opt('shop_hide_price_text', __('تماس برای قیمت', 'erfansanat')) : __('تماس برای قیمت', 'erfansanat');
         $hideText = trim($hideText);
         return $hideText !== '' ? $hideText : __('تماس برای قیمت', 'erfansanat');
     }
@@ -201,9 +201,9 @@ class ShopManager {
             }
             $formattedMin = $formatAmount($minPrice);
             if ($maxPrice > $minPrice) {
-                $prefix = function_exists('es_opt') ? (string) es_opt('shop_variable_price_prefix', 'از ') : 'از ';
+                $prefix = function_exists('es_opt') ? (string) es_opt('shop_variable_price_prefix', __('از ', 'erfansanat')) : __('از ', 'erfansanat');
                 if ($prefix === '') {
-                    $prefix = 'از ';
+                    $prefix = __('از ', 'erfansanat');
                 }
                 return $prefix . $formattedMin;
             }
@@ -226,7 +226,7 @@ class ShopManager {
             return (string) wc_price($amount);
         }
         $formatted = number_format($amount, 0, '.', ',');
-        return '<span class="woocommerce-Price-amount amount">' . esc_html($formatted) . ' تومان</span>';
+        return '<span class="woocommerce-Price-amount amount">' . esc_html($formatted) . __(' تومان</span>', 'erfansanat');
     }
 
     /**
@@ -258,7 +258,7 @@ class ShopManager {
         }
 
         if ($maxPrice > $minPrice) {
-            $prefix = function_exists('es_opt') ? (string) es_opt('shop_variable_price_prefix', 'از ') : 'از ';
+            $prefix = function_exists('es_opt') ? (string) es_opt('shop_variable_price_prefix', __('از ', 'erfansanat')) : __('از ', 'erfansanat');
             return '<span class="es-short-var-price"><span class="es-price-prefix">' . esc_html($prefix) . '</span>' . self::formatPrice($minPrice) . '</span>';
         }
 
@@ -281,7 +281,7 @@ class ShopManager {
     }
 
     /**
-     * Disable online purchasing across the store when catalog mode is active.
+     * Disable online purchasing across the store when catalog mode or hide-prices is active.
      *
      * @param bool  $purchasable Current state.
      * @param mixed $product     WC_Product instance.
@@ -292,6 +292,10 @@ class ShopManager {
             return false;
         }
         if (function_exists('es_is_on') && es_is_on('shop_catalog_mode', false)) {
+            return false;
+        }
+        // Hidden prices must never reach a paid checkout (the cart shows them as inquiry items).
+        if (function_exists('es_is_on') && es_is_on('shop_hide_prices', false)) {
             return false;
         }
         if (is_object($product) && class_exists('\ErfanSanat\Theme\Admin\ProductMetaboxes')) {

@@ -132,6 +132,8 @@ if (!class_exists('WP_Post')) {
         public string $post_content = '';
         public string $post_type = 'post';
         public string $post_status = 'publish';
+        public string $post_password = '';
+        public string $post_modified_gmt = '0000-00-00 00:00:00'; // as in WordPress; set by tests (LanguageMapAjaxTest B-12)
         public function __construct(array|object $props = []) {
             $vars = is_object($props) ? get_object_vars($props) : $props;
             foreach ($vars as $k => $v) {
@@ -346,6 +348,21 @@ if (!function_exists('update_option')) {
         return true;
     }
 }
+if (!function_exists('add_option')) {
+    /**
+     * Returns false when the option exists, like core. Core add_option() is NOT atomic
+     * (it reads the option, then INSERT … ON DUPLICATE KEY UPDATE, which reports success
+     * even when a racing request inserted the row first), so never use it as a lock;
+     * LinkChecker takes its lock with its own INSERT IGNORE (A2-4).
+     */
+    function add_option(string $option, $value = '', $deprecated = '', $autoload = null): bool {
+        if (array_key_exists($option, $GLOBALS['__es_options'])) {
+            return false;
+        }
+        $GLOBALS['__es_options'][$option] = $value;
+        return true;
+    }
+}
 if (!function_exists('delete_option')) {
     function delete_option(string $option): bool {
         unset($GLOBALS['__es_options'][$option]);
@@ -469,6 +486,7 @@ if (!function_exists('get_transient')) {
 if (!function_exists('set_transient')) {
     function set_transient(string $key, $value, int $expiration = 0): bool {
         $GLOBALS['__es_transients'][$key] = $value;
+        $GLOBALS['__es_transient_ttl'][$key] = $expiration; // lets tests assert cache lifetimes
         return true;
     }
 }
@@ -484,6 +502,9 @@ if (!function_exists('delete_transient')) {
 // -----------------------------------------------------------------------------
 if (!function_exists('__')) {
     function __(string $text, string $domain = 'default'): string { return $text; }
+}
+if (!function_exists('_x')) {
+    function _x(string $text, string $context, string $domain = 'default'): string { return $text; }
 }
 if (!function_exists('_e')) {
     function _e(string $text, string $domain = 'default'): void { echo $text; }
@@ -545,7 +566,29 @@ if (!function_exists('sanitize_html_class')) {
     }
 }
 if (!function_exists('sanitize_text_field')) {
-    function sanitize_text_field($str): string { return trim(strip_tags((string) $str)); }
+    /** Mirrors WP core _sanitize_text_fields(): strip tags, collapse whitespace, strip every %XX octet. */
+    function sanitize_text_field($str): string {
+        $filtered = (string) $str;
+        if (str_contains($filtered, '<')) {
+            $filtered = strip_tags((string) preg_replace('@<(script|style)[^>]*?>.*?</\\1>@si', '', $filtered));
+        }
+        $filtered = trim((string) preg_replace('/[\r\n\t ]+/', ' ', $filtered));
+        $found    = false;
+        while (preg_match('/%[a-f0-9]{2}/i', $filtered, $match)) {
+            $filtered = str_replace($match[0], '', $filtered);
+            $found    = true;
+        }
+        return $found ? trim((string) preg_replace('/ +/', ' ', $filtered)) : $filtered;
+    }
+}
+if (!function_exists('wp_check_invalid_utf8')) {
+    function wp_check_invalid_utf8($text, bool $strip = false): string {
+        $text = (string) $text;
+        if ($text === '' || preg_match('//u', $text)) {
+            return $text;
+        }
+        return $strip && function_exists('mb_convert_encoding') ? (string) mb_convert_encoding($text, 'UTF-8', 'UTF-8') : '';
+    }
 }
 if (!function_exists('sanitize_textarea_field')) {
     function sanitize_textarea_field($str): string { return trim(strip_tags((string) $str)); }

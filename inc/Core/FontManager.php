@@ -91,7 +91,7 @@ class FontManager {
         return [
             'Vazirmatn' => [
                 'slug'   => 'vazirmatn',
-                'label'  => 'وزیرمتن (Vazirmatn - بارگذاری محلی سریع)',
+                'label'  => __('وزیرمتن (Vazirmatn - بارگذاری محلی سریع)', 'erfansanat'),
                 'family' => 'Vazirmatn',
                 'mode'   => 'variable',
                 'builtin'=> true,
@@ -102,7 +102,7 @@ class FontManager {
             ],
             'system' => [
                 'slug'   => 'system',
-                'label'  => 'فونت پیش‌فرض سیستم عامل',
+                'label'  => __('فونت پیش‌فرض سیستم عامل', 'erfansanat'),
                 'family' => 'system',
                 'mode'   => 'system',
                 'builtin'=> true,
@@ -167,13 +167,13 @@ class FontManager {
 
         $choices = [];
         if ($includeInherit) {
-            $choices['inherit'] = 'ارث‌بری از فونت پایه سایت';
+            $choices['inherit'] = __('ارث‌بری از فونت پایه سایت', 'erfansanat');
         }
 
         foreach (self::getAvailableFonts($options) as $key => $font) {
             $label = (string) ($font['label'] ?? $key);
             if (empty($font['builtin'])) {
-                $label .= ' (فونت آپلودی)';
+                $label .= __(' (فونت آپلودی)', 'erfansanat');
             }
             $choices[$key] = $label;
         }
@@ -422,14 +422,14 @@ class FontManager {
         if ($label === '' || $family === '') {
             return [
                 'success' => false,
-                'message' => 'لطفاً نام نمایشی فونت و نام انگلیسی CSS (font-family) را به درستی وارد نمایید.',
+                'message' => __('لطفاً نام نمایشی فونت و نام انگلیسی CSS (font-family) را به درستی وارد نمایید.', 'erfansanat'),
             ];
         }
 
         if (in_array(strtolower($family), ['vazirmatn', 'system', 'inherit', 'sans-serif', 'serif', 'monospace', 'dashicons'], true)) {
             return [
                 'success' => false,
-                'message' => 'این نام فونت رزرو شده است. لطفاً نام دیگری انتخاب کنید.',
+                'message' => __('این نام فونت رزرو شده است. لطفاً نام دیگری انتخاب کنید.', 'erfansanat'),
             ];
         }
 
@@ -438,7 +438,7 @@ class FontManager {
         if ($slug === '') {
             return [
                 'success' => false,
-                'message' => 'نام خانواده فونت معتبر نیست.',
+                'message' => __('نام خانواده فونت معتبر نیست.', 'erfansanat'),
             ];
         }
 
@@ -446,7 +446,7 @@ class FontManager {
         if ($baseDir === '') {
             return [
                 'success' => false,
-                'message' => 'پوشه پایدار فونت‌ها در uploads در دسترس نیست.',
+                'message' => __('پوشه پایدار فونت‌ها در uploads در دسترس نیست.', 'erfansanat'),
             ];
         }
         $fontDir = $baseDir . '/' . $slug;
@@ -502,7 +502,7 @@ class FontManager {
 
             return [
                 'success' => false,
-                'message' => 'حداقل یک فایل فونت معتبر (woff2، woff یا ttf) انتخاب کنید.',
+                'message' => __('حداقل یک فایل فونت معتبر (woff2، woff یا ttf) انتخاب کنید.', 'erfansanat'),
             ];
         }
 
@@ -518,7 +518,7 @@ class FontManager {
                 }
                 return [
                     'success' => false,
-                    'message' => 'انتقال نهایی فایل فونت به پوشه مقصد ناموفق بود.',
+                    'message' => __('انتقال نهایی فایل فونت به پوشه مقصد ناموفق بود.', 'erfansanat'),
                 ];
             }
         }
@@ -585,7 +585,7 @@ class FontManager {
 
         return [
             'success' => true,
-            'message' => sprintf('فونت «%s» با موفقیت در uploads ذخیره و فعال شد.', $label),
+            'message' => sprintf(__('فونت «%s» با موفقیت در uploads ذخیره و فعال شد.', 'erfansanat'), $label),
             'font'    => $savedEntry,
         ];
     }
@@ -626,7 +626,7 @@ class FontManager {
                 continue;
             }
             if ($errCode !== UPLOAD_ERR_OK) {
-                $errors[] = sprintf('خطا در آپلود فایل %s برای وزن %s.', strtoupper($ext), $weightSlot);
+                $errors[] = sprintf(__('خطا در آپلود فایل %s برای وزن %s.', 'erfansanat'), strtoupper($ext), $weightSlot);
                 continue;
             }
 
@@ -635,7 +635,7 @@ class FontManager {
             $origExt  = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
 
             if ($origExt !== $ext || !self::validateFontBinary($tmpName, $ext)) {
-                $errors[] = sprintf('فایل «%s» ساختار باینری معتبر %s ندارد.', esc_html($origName), strtoupper($ext));
+                $errors[] = sprintf(__('فایل «%s» ساختار باینری معتبر %s ندارد.', 'erfansanat'), esc_html($origName), strtoupper($ext));
                 continue;
             }
 
@@ -644,13 +644,13 @@ class FontManager {
             $stagePath    = $destPath . '.tmp';
 
             if (!is_uploaded_file($tmpName)) {
-                $errors[] = sprintf('فایل «%s» از مسیر آپلود معتبر دریافت نشد.', esc_html($destFilename));
+                $errors[] = sprintf(__('فایل «%s» از مسیر آپلود معتبر دریافت نشد.', 'erfansanat'), esc_html($destFilename));
                 continue;
             }
             $moved = @move_uploaded_file($tmpName, $stagePath);
 
             if (!$moved || !file_exists($stagePath)) {
-                $errors[] = sprintf('ذخیره فایل «%s» در پوشه قالب ناموفق بود.', esc_html($destFilename));
+                $errors[] = sprintf(__('ذخیره فایل «%s» در پوشه قالب ناموفق بود.', 'erfansanat'), esc_html($destFilename));
                 continue;
             }
 
@@ -672,7 +672,7 @@ class FontManager {
     public static function deleteCustomFont(string $slug): array {
         $cleanSlug = trim((string) preg_replace('/[^a-z0-9_-]/i', '', $slug));
         if ($cleanSlug === '') {
-            return ['success' => false, 'message' => 'شناسه فونت نامعتبر است.'];
+            return ['success' => false, 'message' => __('شناسه فونت نامعتبر است.', 'erfansanat')];
         }
 
         $existing  = self::getCustomFonts();
@@ -688,7 +688,7 @@ class FontManager {
         }
 
         if (!$found) {
-            return ['success' => false, 'message' => 'فونت مورد نظر یافت نشد.'];
+            return ['success' => false, 'message' => __('فونت مورد نظر یافت نشد.', 'erfansanat')];
         }
 
         // Delete only the dedicated slug folder, with canonical containment checks,
@@ -725,7 +725,7 @@ class FontManager {
 
         return [
             'success' => true,
-            'message' => 'فونت سفارشی با موفقیت حذف شد.',
+            'message' => __('فونت سفارشی با موفقیت حذف شد.', 'erfansanat'),
         ];
     }
 
@@ -1050,7 +1050,7 @@ class FontManager {
         $display = self::getFontDisplayMode($options);
         $baseUri = function_exists('get_theme_file_uri')
             ? rtrim((string) get_theme_file_uri('assets/fonts/'), '/')
-            : (defined('ERFAN_SANAT_URI') ? rtrim(ERFAN_SANAT_URI, '/') . '/assets/fonts' : 'assets/fonts');
+            : (defined('ERFAN_SANAT_URI') ? rtrim((string) ERFAN_SANAT_URI, '/') . '/assets/fonts' : 'assets/fonts');
 
         $useCache = ($options === null) && function_exists('get_transient') && function_exists('set_transient');
         $cacheSig = md5($display . '|' . $baseUri);
@@ -1342,7 +1342,7 @@ class FontManager {
     public static function outputAdminTypographyHead(): void {
         $css = self::buildAdminTypographyCss();
         if ($css !== '') {
-            echo "\n<style id=\"ese-admin-typography\">\n" . $css . "</style>\n";
+            echo "\n<style id=\"ese-admin-typography\">\n" . $css . "</style>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSS generated by the theme from sanitized font settings
         }
     }
 
@@ -1433,7 +1433,7 @@ class FontManager {
             if ($fontKey === 'Vazirmatn') {
                 $baseUri = function_exists('get_theme_file_uri')
                     ? get_theme_file_uri('assets/fonts/')
-                    : (defined('ERFAN_SANAT_URI') ? rtrim(ERFAN_SANAT_URI, '/') . '/assets/fonts/' : 'assets/fonts/');
+                    : (defined('ERFAN_SANAT_URI') ? rtrim((string) ERFAN_SANAT_URI, '/') . '/assets/fonts/' : 'assets/fonts/');
                 $urls[] = rtrim($baseUri, '/') . '/vazirmatn-arabic.woff2';
                 if ($preloadLatin) {
                     $urls[] = rtrim($baseUri, '/') . '/vazirmatn-latin.woff2';

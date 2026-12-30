@@ -37,11 +37,10 @@ $totalItemsFa      = function_exists('es_fa_num') ? es_fa_num((string) $totalIte
             <aside class="es-faq-nav-wrap" aria-label="<?php esc_attr_e('دسته‌بندی سوالات متداول', 'erfansanat'); ?>">
                 <div class="es-faq-nav-card">
                     <div class="es-faq-nav-title"><?php esc_html_e('دسته‌بندی موضوعی', 'erfansanat'); ?></div>
-                    <div class="es-faq-cat-list" role="tablist" aria-label="<?php esc_attr_e('فیلتر دسته‌بندی سوالات', 'erfansanat'); ?>">
+                    <div class="es-faq-cat-list" role="group" aria-label="<?php esc_attr_e('فیلتر دسته‌بندی سوالات', 'erfansanat'); ?>">
                         <button
                             type="button"
-                            role="tab"
-                            aria-selected="true"
+                            aria-pressed="true"
                             class="es-faq-cat-btn is-active"
                             data-faq-cat="all"
                         >
@@ -54,8 +53,7 @@ $totalItemsFa      = function_exists('es_fa_num') ? es_fa_num((string) $totalIte
                         ?>
                             <button
                                 type="button"
-                                role="tab"
-                                aria-selected="false"
+                                aria-pressed="false"
                                 class="es-faq-cat-btn"
                                 data-faq-cat="<?php echo esc_attr($catKey); ?>"
                             >

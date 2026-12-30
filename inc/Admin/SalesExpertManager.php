@@ -44,43 +44,43 @@ class SalesExpertManager {
     public static function defaultContactTeam(): array {
         return [
             [
-                'name'     => 'آقای مرتضی کامرانی',
-                'role'     => 'پشتیبانی فروش',
+                'name'     => __('آقای مرتضی کامرانی', 'erfansanat'),
+                'role'     => __('پشتیبانی فروش', 'erfansanat'),
                 'phone'    => '09139330097',
                 'avatar'   => 'assets/images/team/kamrani.jpg',
                 'whatsapp' => '09139330097',
             ],
             [
-                'name'     => 'آقای فرزین داستانیان',
-                'role'     => 'کارشناس فروش',
+                'name'     => __('آقای فرزین داستانیان', 'erfansanat'),
+                'role'     => __('کارشناس فروش', 'erfansanat'),
                 'phone'    => '09130559025',
                 'avatar'   => 'assets/images/team/dastanian.jpg',
                 'whatsapp' => '09130559025',
             ],
             [
-                'name'     => 'آقای علی حیدری',
-                'role'     => 'سرپرست فروش',
+                'name'     => __('آقای علی حیدری', 'erfansanat'),
+                'role'     => __('سرپرست فروش', 'erfansanat'),
                 'phone'    => '09130559026',
                 'avatar'   => 'assets/images/team/heidari.jpg',
                 'whatsapp' => '09130559026',
             ],
             [
-                'name'     => 'آقای مصطفی ابراهیم زاده',
-                'role'     => 'کارشناس فروش',
+                'name'     => __('آقای مصطفی ابراهیم زاده', 'erfansanat'),
+                'role'     => __('کارشناس فروش', 'erfansanat'),
                 'phone'    => '09137976918',
                 'avatar'   => 'assets/images/team/ebrahimzadeh.jpg',
                 'whatsapp' => '09137976918',
             ],
             [
-                'name'     => 'خانم حبیب الهی',
-                'role'     => 'پشتیبانی فروش',
+                'name'     => __('خانم حبیب الهی', 'erfansanat'),
+                'role'     => __('پشتیبانی فروش', 'erfansanat'),
                 'phone'    => '09130559024',
                 'avatar'   => 'assets/images/team/habibolahi.jpg',
                 'whatsapp' => '09130559024',
             ],
             [
-                'name'     => 'خانم قربانی',
-                'role'     => 'حسابدار فروش',
+                'name'     => __('خانم قربانی', 'erfansanat'),
+                'role'     => __('حسابدار فروش', 'erfansanat'),
                 'phone'    => '09137976916',
                 'avatar'   => 'assets/images/team/ghorbani.jpg',
                 'whatsapp' => '09137976916',
@@ -189,7 +189,7 @@ class SalesExpertManager {
         $list   = [];
         $usedId = [];
 
-        $appendFromRows = static function (array $rows, string $source, string $sourceLabel) use (&$list, &$usedId): void {
+        $appendFromRows = static function (array $rows, string $source, ?string $sourceLabel) use (&$list, &$usedId): void {
             foreach ($rows as $idx => $row) {
                 if (!is_array($row)) {
                     continue;
@@ -219,7 +219,7 @@ class SalesExpertManager {
                     'phone'         => $phone,
                     'response_time' => $responseTime,
                     'source'        => $source,
-                    'source_label'  => $sourceLabel,
+                    'source_label'  => (string) $sourceLabel,
                 ];
             }
         };
@@ -227,12 +227,12 @@ class SalesExpertManager {
         $customRows = isset($opts['myaccount_sales_experts']) && is_array($opts['myaccount_sales_experts'])
             ? $opts['myaccount_sales_experts']
             : [];
-        $appendFromRows($customRows, 'custom', 'اختصاصی پنل');
+        $appendFromRows($customRows, 'custom', __('اختصاصی پنل', 'erfansanat'));
 
         $contactRows = array_key_exists('contact_sales_team', $opts) && is_array($opts['contact_sales_team'])
             ? $opts['contact_sales_team']
             : self::defaultContactTeam();
-        $appendFromRows($contactRows, 'contact', 'تماس با ما');
+        $appendFromRows($contactRows, 'contact', __('تماس با ما', 'erfansanat'));
 
         if ($options === null) {
             self::$allExpertsCache = $list;
@@ -249,7 +249,7 @@ class SalesExpertManager {
     public static function getSelectChoices(bool $includeInheritOption = false, string $inheritLabel = '', ?array $options = null): array {
         $choices = [];
         if ($includeInheritOption) {
-            $choices[''] = $inheritLabel !== '' ? $inheritLabel : 'پیش‌فرض تنظیمات عمومی قالب';
+            $choices[''] = $inheritLabel !== '' ? $inheritLabel : __('پیش‌فرض تنظیمات عمومی قالب', 'erfansanat');
         }
 
         foreach (self::getAllExperts($options) as $expert) {
@@ -300,12 +300,12 @@ class SalesExpertManager {
             return $fallback;
         };
 
-        $expertLabel   = $optString('myaccount_inq_expert_label', 'کارشناس فروش مسئول');
-        $phoneLabel    = $optString('myaccount_inq_phone_label', 'تلفن مستقیم کارخانه');
-        $responseLabel = $optString('myaccount_inq_response_label', 'زمان پاسخگویی و صدور پیش‌فاکتور');
-        $responseTime  = $optString('myaccount_inq_response_value', 'حداکثر ۳۰ دقیقه کاری');
+        $expertLabel   = $optString('myaccount_inq_expert_label', __('کارشناس فروش مسئول', 'erfansanat'));
+        $phoneLabel    = $optString('myaccount_inq_phone_label', __('تلفن مستقیم کارخانه', 'erfansanat'));
+        $responseLabel = $optString('myaccount_inq_response_label', __('زمان پاسخگویی و صدور پیش‌فاکتور', 'erfansanat'));
+        $responseTime  = $optString('myaccount_inq_response_value', __('حداکثر ۳۰ دقیقه کاری', 'erfansanat'));
 
-        $legacyName  = $optString('sales_manager_name', 'آقای محمدعلی قربانی');
+        $legacyName  = $optString('sales_manager_name', __('آقای محمدعلی قربانی', 'erfansanat'));
         $legacyPhone = $optString('myaccount_support_phone', '');
         if ($legacyPhone === '') {
             $legacyPhone = $optString('phone_factory', '۰۳۱-۹۱۰۹۱۰۱۱');
@@ -385,7 +385,7 @@ class SalesExpertManager {
         $assignedId   = (string) get_user_meta((int) $user->ID, self::USER_META_EXPERT, true);
         $customPhone  = (string) get_user_meta((int) $user->ID, self::USER_META_PHONE, true);
         $customSla    = (string) get_user_meta((int) $user->ID, self::USER_META_RESPONSE, true);
-        $choices      = self::getSelectChoices(true, 'تبعیت از کارشناس پیش‌فرض تنظیمات قالب');
+        $choices      = self::getSelectChoices(true, __('تبعیت از کارشناس پیش‌فرض تنظیمات قالب', 'erfansanat'));
         $effective    = self::resolveForUser((int) $user->ID);
         ?>
         <h2><?php esc_html_e('کارشناس فروش اختصاصی مشتری (پنل کاربری)', 'erfansanat'); ?></h2>
@@ -441,7 +441,7 @@ class SalesExpertManager {
         if (!function_exists('current_user_can') || !current_user_can('edit_users')) {
             return;
         }
-        $nonce = isset($_POST[self::NONCE_NAME]) ? (string) wp_unslash($_POST[self::NONCE_NAME]) : '';
+        $nonce = isset($_POST[self::NONCE_NAME]) ? (string) wp_unslash($_POST[self::NONCE_NAME]) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce string only passed to wp_verify_nonce()
         if ($nonce === '' || !function_exists('wp_verify_nonce') || !wp_verify_nonce($nonce, self::NONCE_ACTION)) {
             return;
         }
@@ -491,7 +491,7 @@ class SalesExpertManager {
         $customPh   = trim((string) get_user_meta($userId, self::USER_META_PHONE, true));
         $customSla  = trim((string) get_user_meta($userId, self::USER_META_RESPONSE, true));
         $isCustom   = ($assignedId !== '' || $customPh !== '' || $customSla !== '');
-        $badge      = $isCustom ? 'اختصاصی' : 'پیش‌فرض';
+        $badge      = $isCustom ? __('اختصاصی', 'erfansanat') : __('پیش‌فرض', 'erfansanat');
         $phoneHtml  = $resolved['phone'] !== ''
             ? sprintf('<span style="color:#047857;font-family:monospace;direction:ltr;display:inline-block;">%s</span> ', esc_html($resolved['phone']))
             : '';

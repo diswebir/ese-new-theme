@@ -172,15 +172,16 @@ $check(
 
 $check(
     !str_contains($myAccountTpl, 'تاییدشده سامانه ستاد')
-    && str_contains($myAccountTpl, "\$rawTitleOpt = 'حساب کاربری'")
+    && str_contains($myAccountTpl, "\$rawTitleOpt = __('حساب کاربری', 'erfansanat')")
     && str_contains($myAccountTpl, '$legacyDesc'),
     'ACC-COPY-2',
     'my-account.php simplifies profile header metadata and suppresses verbose legacy default copy'
 );
 
 $check(
-    str_contains($myAccountTpl, '<span>فروشگاه</span>')
-    && str_contains($myAccountTpl, '<span>استعلام جدید</span>')
+    // FE-17: the labels now go through esc_html_e().
+    str_contains($myAccountTpl, "<span><?php esc_html_e('فروشگاه', 'erfansanat'); ?></span>")
+    && str_contains($myAccountTpl, "<span><?php esc_html_e('استعلام جدید', 'erfansanat'); ?></span>")
     && !str_contains($myAccountTpl, '<span>فروشگاه محصولات</span>')
     && !str_contains($myAccountTpl, '<span>ثبت استعلام قیمت جدید</span>'),
     'ACC-COPY-3',

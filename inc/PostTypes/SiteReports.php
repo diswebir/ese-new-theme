@@ -214,7 +214,7 @@ class SiteReports {
         }
 
         // Silent honeypot check for bots
-        $hp = isset($_POST[self::HONEYPOT_FIELD]) ? trim((string) wp_unslash($_POST[self::HONEYPOT_FIELD])) : '';
+        $hp = isset($_POST[self::HONEYPOT_FIELD]) ? trim((string) wp_unslash($_POST[self::HONEYPOT_FIELD])) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- honeypot value is only compared with '' and never stored
         if ($hp !== '') {
             wp_send_json_success([
                 'message' => __('گزارش شما با موفقیت ثبت شد. سپاس از همراهی شما!', 'erfansanat'),
@@ -302,7 +302,7 @@ class SiteReports {
         }
 
         $userAgent = isset($_SERVER['HTTP_USER_AGENT'])
-            ? sanitize_text_field(substr((string) wp_unslash($_SERVER['HTTP_USER_AGENT']), 0, 280))
+            ? sanitize_text_field(substr((string) wp_unslash($_SERVER['HTTP_USER_AGENT']), 0, 280)) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_text_field() wraps the truncated user agent
             : '';
 
         update_post_meta($postId, '_es_report_type', $type);
@@ -403,7 +403,7 @@ class SiteReports {
             if ($canEdit) {
                 printf(
                     '<select class="es-sr-status-select" data-post-id="%d" style="background:%s;color:%s;border-color:%s;" aria-label="%s">',
-                    $postId,
+                    (int) $postId,
                     esc_attr($meta['bg']),
                     esc_attr($meta['color']),
                     esc_attr($meta['border']),
@@ -480,8 +480,8 @@ class SiteReports {
             return;
         }
 
-        $selectedStatus = isset($_GET['es_report_status']) ? sanitize_key((string) wp_unslash($_GET['es_report_status'])) : '';
-        $selectedType   = isset($_GET['es_report_type']) ? sanitize_key((string) wp_unslash($_GET['es_report_type'])) : '';
+        $selectedStatus = isset($_GET['es_report_status']) ? sanitize_key((string) wp_unslash($_GET['es_report_status'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only admin list filter / notice flag, no state change
+        $selectedType   = isset($_GET['es_report_type']) ? sanitize_key((string) wp_unslash($_GET['es_report_type'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only admin list filter / notice flag, no state change
 
         echo '<select name="es_report_status">';
         echo '<option value="">' . esc_html__('همه وضعیت‌ها', 'erfansanat') . '</option>';
@@ -523,7 +523,7 @@ class SiteReports {
         $statuses  = self::getStatuses();
         $types     = self::getTypes();
 
-        $status = isset($_GET['es_report_status']) ? sanitize_key((string) wp_unslash($_GET['es_report_status'])) : '';
+        $status = isset($_GET['es_report_status']) ? sanitize_key((string) wp_unslash($_GET['es_report_status'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only admin list filter / notice flag, no state change
         if ($status !== '' && isset($statuses[$status])) {
             $metaQuery[] = [
                 'key'     => '_es_report_status',
@@ -532,7 +532,7 @@ class SiteReports {
             ];
         }
 
-        $type = isset($_GET['es_report_type']) ? sanitize_key((string) wp_unslash($_GET['es_report_type'])) : '';
+        $type = isset($_GET['es_report_type']) ? sanitize_key((string) wp_unslash($_GET['es_report_type'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only admin list filter / notice flag, no state change
         if ($type !== '' && isset($types[$type])) {
             $metaQuery[] = [
                 'key'     => '_es_report_type',
@@ -554,7 +554,7 @@ class SiteReports {
      */
     public function addStatusViews(array $views): array {
         $counts = $this->getStatusCounts();
-        $active = isset($_GET['es_report_status']) ? sanitize_key((string) wp_unslash($_GET['es_report_status'])) : '';
+        $active = isset($_GET['es_report_status']) ? sanitize_key((string) wp_unslash($_GET['es_report_status'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only admin list filter / notice flag, no state change
         $baseUrl = admin_url('edit.php?post_type=' . self::POST_TYPE);
 
         foreach (self::getStatuses() as $key => $info) {
@@ -629,15 +629,15 @@ class SiteReports {
      * Show admin confirmation notice after bulk status change.
      */
     public function renderBulkActionNotice(): void {
-        if (empty($_GET['es_sr_bulk_updated'])) {
+        if (empty($_GET['es_sr_bulk_updated'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only admin list filter / notice flag, no state change
             return;
         }
         $screen = function_exists('get_current_screen') ? get_current_screen() : null;
         if (!$screen || $screen->post_type !== self::POST_TYPE) {
             return;
         }
-        $count = absint($_GET['es_sr_bulk_updated']);
-        $statusKey = isset($_GET['es_sr_bulk_status']) ? sanitize_key((string) wp_unslash($_GET['es_sr_bulk_status'])) : '';
+        $count = absint($_GET['es_sr_bulk_updated']); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only admin list filter / notice flag, no state change
+        $statusKey = isset($_GET['es_sr_bulk_status']) ? sanitize_key((string) wp_unslash($_GET['es_sr_bulk_status'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only admin list filter / notice flag, no state change
         $statuses = self::getStatuses();
         $label = $statuses[$statusKey]['label'] ?? $statusKey;
 
@@ -1043,7 +1043,7 @@ class SiteReports {
      * Safely resolve client IP for rate limiting.
      */
     protected function getClientIp(): string {
-        $remote = isset($_SERVER['REMOTE_ADDR']) ? trim((string) wp_unslash($_SERVER['REMOTE_ADDR'])) : '';
+        $remote = isset($_SERVER['REMOTE_ADDR']) ? trim((string) wp_unslash($_SERVER['REMOTE_ADDR'])) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- validated with filter_var(FILTER_VALIDATE_IP) below
         if ($remote !== '' && filter_var($remote, FILTER_VALIDATE_IP)) {
             return $remote;
         }

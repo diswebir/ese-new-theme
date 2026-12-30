@@ -141,7 +141,7 @@ class FieldRenderer {
                 esc_attr($width),
                 esc_attr($depsHidden),
                 esc_attr($key),
-                $depsAttr
+                $depsAttr // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped attribute fragment (built with esc_attr() or a fixed literal)
             );
 
             if (!empty($label)) {
@@ -165,7 +165,7 @@ class FieldRenderer {
                 esc_attr($width),
                 esc_attr($depsHidden),
                 esc_attr($key),
-                $depsAttr
+                $depsAttr // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped attribute fragment (built with esc_attr() or a fixed literal)
             );
 
             if (!empty($label)) {
@@ -191,7 +191,7 @@ class FieldRenderer {
             esc_attr($width),
             esc_attr($depsHidden),
             esc_attr($key),
-            $depsAttr
+            $depsAttr // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped attribute fragment (built with esc_attr() or a fixed literal)
         );
 
         $hasTooltip = !empty($field['tooltip']);
@@ -276,8 +276,8 @@ class FieldRenderer {
                         esc_attr($name),
                         esc_attr(self::scalarString($displayVal)),
                         esc_attr($autoCount),
-                        $minAttr,
-                        $maxAttr,
+                        $minAttr, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped attribute fragment (built with esc_attr() or a fixed literal)
+                        $maxAttr, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped attribute fragment (built with esc_attr() or a fixed literal)
                         esc_html(self::tr('خودکار')),
                         esc_attr($autoCount),
                         esc_html($metaText)
@@ -289,9 +289,9 @@ class FieldRenderer {
                         esc_attr($id),
                         esc_attr($name),
                         esc_attr(self::scalarString($displayVal)),
-                        $minAttr,
-                        $maxAttr,
-                        $roAttr
+                        $minAttr, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped attribute fragment (built with esc_attr() or a fixed literal)
+                        $maxAttr, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped attribute fragment (built with esc_attr() or a fixed literal)
+                        $roAttr // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped attribute fragment (built with esc_attr() or a fixed literal)
                     );
                 }
                 break;
@@ -385,8 +385,8 @@ class FieldRenderer {
                     esc_attr($name),
                     esc_attr($scalarVal),
                     esc_attr($extraInputClass),
-                    $dirAttr,
-                    $placeholderAttr
+                    $dirAttr, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped attribute fragment (built with esc_attr() or a fixed literal)
+                    $placeholderAttr // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped attribute fragment (built with esc_attr() or a fixed literal)
                 );
                 break;
         }
@@ -630,12 +630,12 @@ class FieldRenderer {
             esc_attr($targetTemplate),
             esc_attr($targetType),
             esc_attr($targetTitle),
-            $slugsAttr
+            $slugsAttr // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped attribute fragment (built with esc_attr() or a fixed literal)
         );
         echo '<span class="es-page-url-field__spinner spinner" style="display:none;float:none;margin:0 6px;"></span>';
         echo '</div>';
         echo '<div class="es-page-url-status-wrap">';
-        echo self::renderPageStatusBadge($initialStatus);
+        echo self::renderPageStatusBadge($initialStatus); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- renderPageStatusBadge() escapes every value it prints
         echo '</div>';
         echo '</div>';
     }
@@ -776,7 +776,7 @@ class FieldRenderer {
                 <?php endif; ?>
 
                 <?php if ($summary !== ''): ?>
-                    <p class="es-help-tip__summary"><?php echo self::formatTooltipText($summary); ?></p>
+                    <p class="es-help-tip__summary"><?php echo self::formatTooltipText($summary); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- formatTooltipText() runs esc_html() first, then adds only <code>/<strong> ?></p>
                 <?php endif; ?>
 
                 <?php if (!empty($steps)): ?>
@@ -784,7 +784,7 @@ class FieldRenderer {
                         <div class="es-help-tip__section-title"><?php echo esc_html($stepsTitle); ?></div>
                         <ol class="es-help-tip__steps">
                             <?php foreach ($steps as $step): ?>
-                                <li><?php echo self::formatTooltipText($step); ?></li>
+                                <li><?php echo self::formatTooltipText($step); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- formatTooltipText() runs esc_html() first, then adds only <code>/<strong> ?></li>
                             <?php endforeach; ?>
                         </ol>
                     </div>
@@ -793,7 +793,7 @@ class FieldRenderer {
                 <?php if ($note !== ''): ?>
                     <div class="es-help-tip__note">
                         <span class="dashicons dashicons-info" aria-hidden="true"></span>
-                        <span><?php echo self::formatTooltipText($note); ?></span>
+                        <span><?php echo self::formatTooltipText($note); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- formatTooltipText() runs esc_html() first, then adds only <code>/<strong> ?></span>
                     </div>
                 <?php endif; ?>
             </div>

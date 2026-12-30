@@ -230,19 +230,33 @@ class CacheManager {
             return 1;
         }
 
+        // Without a persistent object cache every write is a wp_options row. Persist only
+        // one hit in $sample (adding $sample), so the stored count is an unbiased estimate of
+        // the real hits and a flood still trips the limit, at about 1/$sample of the writes.
+        $sample = function_exists('apply_filters') ? (int) apply_filters('es_rate_limit_write_sample', 4, $key) : 4;
+        $sample = max(1, $sample);
+
         $ttl = max(1, $ttl);
         $now = time();
         $raw = function_exists('get_transient') ? get_transient('es_oc_' . $key) : false;
         if (is_array($raw) && isset($raw['count'], $raw['exp']) && (int) $raw['exp'] > $now) {
-            $next = (int) $raw['count'] + 1;
-            $exp  = (int) $raw['exp'];
+            $stored = (int) $raw['count'];
+            $exp    = (int) $raw['exp'];
         } elseif (is_numeric($raw) && (int) $raw > 0) {
-            $next = (int) $raw + 1;
-            $exp  = $now + $ttl;
+            $stored = (int) $raw;
+            $exp    = $now + $ttl;
         } else {
-            $next = 1;
-            $exp  = $now + $ttl;
+            $stored = 0;
+            $exp    = $now + $ttl;
         }
+
+        if ($sample > 1 && mt_rand(1, $sample) !== 1) {
+            $estimate = $stored + 1;
+            self::$requestCache[$key] = $estimate;
+            return $estimate;
+        }
+
+        $next = $stored + $sample;
         if (function_exists('set_transient')) {
             set_transient('es_oc_' . $key, ['count' => $next, 'exp' => $exp], max(1, $exp - $now));
         }
@@ -359,7 +373,7 @@ class CacheManager {
         if ((defined('REST_REQUEST') && REST_REQUEST) || is_feed() || is_robots() || is_preview() || is_404()) {
             return;
         }
-        $method = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+        $method = strtoupper(sanitize_text_field(wp_unslash((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'))));
         if ($method !== 'GET' && $method !== 'HEAD') {
             return;
         }

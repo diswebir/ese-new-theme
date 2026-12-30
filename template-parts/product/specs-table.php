@@ -74,19 +74,19 @@ $cleanMeta = static function (string $key) use ($productId): string {
     return $val;
 };
 $sku          = $product ? $product->get_sku() : '';
-$officialId   = $cleanMeta('product_id') ?: ($sku ?: 'ESE-' . $productId);
+$officialId   = $cleanMeta('product_id') ?: (string) $sku; // #29.2: no invented ESE-{ID}; empty row is filtered out below.
 $gs1Id        = $cleanMeta('gs1_id');
 $nationalCode = $cleanMeta('national_code');
 $hsId         = $cleanMeta('hs_id');
 $isicId       = $cleanMeta('isic_id');
 $cpcId        = $cleanMeta('cpc_id');
 $identifierRows = array_filter([
-    ['label' => 'شناسه فنی محصول در کارخانه', 'value' => $officialId, 'accent' => false],
-    ['label' => 'کد بین‌الملل GS1 (GTIN)', 'value' => $gs1Id, 'accent' => true],
-    ['label' => 'کد ملی کالا (ایران‌کد)', 'value' => $nationalCode, 'accent' => false],
-    ['label' => 'کد تعرفه هماهنگ گمرکی (HS Code)', 'value' => $hsId, 'accent' => false],
-    ['label' => 'کد آیسیک صنعتی (ISIC)', 'value' => $isicId, 'accent' => false],
-    ['label' => 'کد طبقه‌بندی مرکزی محصول (CPC)', 'value' => $cpcId, 'accent' => false],
+    ['label' => __('شناسه فنی محصول در کارخانه', 'erfansanat'), 'value' => $officialId, 'accent' => false],
+    ['label' => __('کد بین‌الملل GS1 (GTIN)', 'erfansanat'), 'value' => $gs1Id, 'accent' => true],
+    ['label' => __('کد ملی کالا (ایران‌کد)', 'erfansanat'), 'value' => $nationalCode, 'accent' => false],
+    ['label' => __('کد تعرفه هماهنگ گمرکی (HS Code)', 'erfansanat'), 'value' => $hsId, 'accent' => false],
+    ['label' => __('کد آیسیک صنعتی (ISIC)', 'erfansanat'), 'value' => $isicId, 'accent' => false],
+    ['label' => __('کد طبقه‌بندی مرکزی محصول (CPC)', 'erfansanat'), 'value' => $cpcId, 'accent' => false],
 ], static fn(array $r): bool => $r['value'] !== '');
 ?>
 
@@ -97,10 +97,11 @@ $identifierRows = array_filter([
         <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
             <div>
                 <h2 class="text-xl font-extrabold text-slate-900">
-                    جدول کامل مشخصات فنی و مهندسی <?php the_title(); ?>
+                    <?php esc_html_e('جدول کامل مشخصات فنی و مهندسی', 'erfansanat'); ?> <?php the_title(); ?>
                 </h2>
                 <p class="mt-1 text-xs font-medium text-slate-500">
-                    تولید و تست‌شده مطابق استانداردهای کنترل کیفیت کارخانه عرفان صنعت اصفهان
+                    <?php esc_html_e('تولید و تست‌شده مطابق استانداردهای کنترل کیفیت کارخانه عرفان صنعت اصفهان', 'erfansanat'); ?>
+
                 </p>
             </div>
         </div>
@@ -128,10 +129,11 @@ $identifierRows = array_filter([
         <div class="mb-4">
             <h3 class="flex items-center gap-2 text-base font-black text-emerald-950">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-emerald-700" aria-hidden="true"><path d="M3 5v14"></path><path d="M8 5v14"></path><path d="M12 5v14"></path><path d="M17 5v14"></path><path d="M21 5v14"></path></svg>
-                <span>شناسه‌های رسمی کالا (ویژه سامانه ستاد، تدارکات دولتی و ایران‌کد)</span>
+                <span><?php esc_html_e('شناسه‌های رسمی کالا (ویژه سامانه ستاد، تدارکات دولتی و ایران‌کد)', 'erfansanat'); ?></span>
             </h3>
             <p class="mt-1 text-xs font-medium text-slate-600">
-                کدهای ثبت‌شده محصول جهت درج در اسناد مناقصات، فاکتور رسمی و سامانه تدارکات الکترونیکی دولت
+                <?php esc_html_e('کدهای ثبت‌شده محصول جهت درج در اسناد مناقصات، فاکتور رسمی و سامانه تدارکات الکترونیکی دولت', 'erfansanat'); ?>
+
             </p>
         </div>
 

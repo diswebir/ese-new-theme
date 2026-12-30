@@ -13,9 +13,9 @@
 
 defined('ABSPATH') || exit;
 
-$svc_kicker   = function_exists('es_opt') ? (string) es_opt('services_kicker', 'زنجیره ارزش کامل') : 'زنجیره ارزش کامل';
-$svc_title    = function_exists('es_opt') ? (string) es_opt('services_title', 'خدمات مهندسی، مشاوره، طراحی و اجرای پروژه‌ها') : 'خدمات مهندسی، مشاوره، طراحی و اجرای پروژه‌ها';
-$svc_desc     = function_exists('es_opt') ? (string) es_opt('services_desc', 'از طراحی اولیه و محاسبات لوکس نوری تا تامین اقلام، نصب در محل و گارانتی بلندمدت.') : 'از طراحی اولیه و محاسبات لوکس نوری تا تامین اقلام، نصب در محل و گارانتی بلندمدت.';
+$svc_kicker   = function_exists('es_opt') ? (string) es_opt('services_kicker', __('زنجیره ارزش کامل', 'erfansanat')) : __('زنجیره ارزش کامل', 'erfansanat');
+$svc_title    = function_exists('es_opt') ? (string) es_opt('services_title', __('خدمات مهندسی، مشاوره، طراحی و اجرای پروژه‌ها', 'erfansanat')) : __('خدمات مهندسی، مشاوره، طراحی و اجرای پروژه‌ها', 'erfansanat');
+$svc_desc     = function_exists('es_opt') ? (string) es_opt('services_desc', __('از طراحی اولیه و محاسبات لوکس نوری تا تامین اقلام، نصب در محل و گارانتی بلندمدت.', 'erfansanat')) : __('از طراحی اولیه و محاسبات لوکس نوری تا تامین اقلام، نصب در محل و گارانتی بلندمدت.', 'erfansanat');
 $svc_rawitems = function_exists('es_opt') ? es_opt('services_items', null) : null;
 
 $svc_autoplay = function_exists('es_opt') ? es_opt('services_autoplay', '1') : '1';
@@ -50,11 +50,11 @@ $svc_icon_svg = static function (string $key, string $classes) use ($svc_icons):
 };
 
 $defaultServices = [
-	['title' => 'نورپردازی میادین شهری', 'icon' => 'landmark', 'desc' => 'خلق نقطه کانونی بصری در قلب شهر با المان‌های حجمی و سازه‌های نوری شاخص', 'image' => 'images/light-sphere.jpg'],
-	['title' => 'نورپردازی خیابان و بلوار', 'icon' => 'milestone', 'desc' => 'آذین‌بندی و روشنایی یکنواخت مسیرهای شهری با لوسترهای ستون و ریسه‌های IP68', 'image' => 'images/hero.jpg'],
-	['title' => 'نورپردازی پل و تقاطع‌ها', 'icon' => 'waypoints', 'desc' => 'نمای نورانی پل‌های سواره و پیاده با پوینت‌لایت‌های پیکسلی و والواشرهای خطی', 'image' => 'images/string-lights.jpg'],
-	['title' => 'طراحی و ساخت المان‌های شهری', 'icon' => 'sparkles', 'desc' => 'ساخت تونل‌های نوری و درختان هوشمند با هویت بصری اختصاصی برای هر شهر', 'image' => 'images/light-element.jpg'],
-	['title' => 'نورپردازی نمای ابنیه و ساختمان', 'icon' => 'building', 'desc' => 'روشنایی معماری نمای ساختمان‌های اداری، تاریخی و مراکز عمومی شهر', 'image' => 'images/chandelier.jpg'],
+	['title' => __('نورپردازی میادین شهری', 'erfansanat'), 'icon' => 'landmark', 'desc' => __('خلق نقطه کانونی بصری در قلب شهر با المان‌های حجمی و سازه‌های نوری شاخص', 'erfansanat'), 'image' => 'images/light-sphere.jpg'],
+	['title' => __('نورپردازی خیابان و بلوار', 'erfansanat'), 'icon' => 'milestone', 'desc' => __('آذین‌بندی و روشنایی یکنواخت مسیرهای شهری با لوسترهای ستون و ریسه‌های IP68', 'erfansanat'), 'image' => 'images/hero.jpg'],
+	['title' => __('نورپردازی پل و تقاطع‌ها', 'erfansanat'), 'icon' => 'waypoints', 'desc' => __('نمای نورانی پل‌های سواره و پیاده با پوینت‌لایت‌های پیکسلی و والواشرهای خطی', 'erfansanat'), 'image' => 'images/string-lights.jpg'],
+	['title' => __('طراحی و ساخت المان‌های شهری', 'erfansanat'), 'icon' => 'sparkles', 'desc' => __('ساخت تونل‌های نوری و درختان هوشمند با هویت بصری اختصاصی برای هر شهر', 'erfansanat'), 'image' => 'images/light-element.jpg'],
+	['title' => __('نورپردازی نمای ابنیه و ساختمان', 'erfansanat'), 'icon' => 'building', 'desc' => __('روشنایی معماری نمای ساختمان‌های اداری، تاریخی و مراکز عمومی شهر', 'erfansanat'), 'image' => 'images/chandelier.jpg'],
 ];
 
 /* Normalize repeater rows into a predictable shape */
@@ -113,7 +113,7 @@ $svc_total = count($svc_items);
 			<div class="es-svc__body">
 				<div class="es-svc__tabs" data-services-tabs="true" role="tablist" aria-label="<?php echo esc_attr($svc_kicker); ?>">
 					<?php foreach ($svc_items as $i => $item) : ?>
-						<button type="button" class="es-svc__tab<?php echo 0 === $i ? ' is-active' : ''; ?>" data-service-tab="true" data-index="<?php echo esc_attr((string) $i); ?>" data-img="<?php echo esc_url($item['image']); ?>" data-title="<?php echo esc_attr($item['title']); ?>" data-desc="<?php echo esc_attr($item['desc']); ?>" role="tab" aria-selected="<?php echo 0 === $i ? 'true' : 'false'; ?>">
+						<button type="button" class="es-svc__tab<?php echo 0 === $i ? ' is-active' : ''; ?>" data-service-tab="true" aria-controls="es-svc-view" data-index="<?php echo esc_attr((string) $i); ?>" data-img="<?php echo esc_url($item['image']); ?>" data-title="<?php echo esc_attr($item['title']); ?>" data-desc="<?php echo esc_attr($item['desc']); ?>" role="tab" aria-selected="<?php echo 0 === $i ? 'true' : 'false'; ?>">
 							<span class="es-svc__num" aria-hidden="true"><?php echo esc_html($svc_fa($i + 1)); ?></span>
 							<span class="es-svc__tabmain">
 								<span class="es-svc__tt"><?php echo $svc_icon_svg($item['icon'], 'es-svc__ttico'); // phpcs:ignore WordPress.Security.EscapeOutput -- static SVG map ?><span><?php echo esc_html($item['title']); ?></span></span>
@@ -124,14 +124,14 @@ $svc_total = count($svc_items);
 					<?php endforeach; ?>
 				</div>
 
-				<div class="es-svc__view">
+				<div class="es-svc__view" id="es-svc-view">
 					<?php
 					$svcImgA          = (string) ($svc_items[0]['image'] ?? '');
 					$svcImgB          = (string) ($svc_items[min(1, $svc_total - 1)]['image'] ?? '');
 					$svcTransparentPx = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 					?>
 					<img class="es-svc__img<?php echo $svcImgA !== '' ? ' is-active' : ''; ?>" data-service-img-a="true"<?php echo $svcImgA !== '' ? ' src="' . esc_url($svcImgA) . '"' : ''; ?> alt="<?php echo esc_attr($svc_items[0]['title']); ?>" loading="lazy" decoding="async"<?php echo ($svcImgA !== '' && function_exists('es_image_size_attributes')) ? es_image_size_attributes($svcImgA) : ''; ?> />
-					<img class="es-svc__img" data-service-img-b="true" src="<?php echo $svcTransparentPx; ?>"<?php echo $svcImgB !== '' ? ' data-src="' . esc_url($svcImgB) . '"' : ''; ?> alt="" loading="lazy" decoding="async" />
+					<img class="es-svc__img" data-service-img-b="true" src="<?php echo $svcTransparentPx; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed transparent-pixel data URI literal ?>"<?php echo $svcImgB !== '' ? ' data-src="' . esc_url($svcImgB) . '"' : ''; ?> alt="" loading="lazy" decoding="async" />
 					<div class="es-svc__grad" aria-hidden="true"></div>
 					<span class="es-svc__count" data-service-count="true"><?php echo esc_html($svc_fa(1) . ' / ' . $svc_fa($svc_total)); ?></span>
 					<div class="es-svc__cap" data-service-cap="true">
@@ -150,7 +150,7 @@ $svc_total = count($svc_items);
 			<?php endif; ?>
 
 			<?php if ('1' === $svc_autoplay && $svc_total > 1) : ?>
-				<p class="es-svc__note"><span class="es-svc__pulse" aria-hidden="true"></span>اسلاید خودکار فعال است — با نگه‌داشتن ماوس روی بخش خدمات متوقف می‌شود</p>
+				<p class="es-svc__note"><span class="es-svc__pulse" aria-hidden="true"></span><?php esc_html_e('اسلاید خودکار فعال است — با نگه‌داشتن ماوس روی بخش خدمات متوقف می‌شود', 'erfansanat'); ?></p>
 			<?php endif; ?>
 		</div>
 	</div>

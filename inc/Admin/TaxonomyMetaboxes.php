@@ -66,7 +66,7 @@ class TaxonomyMetaboxes {
     public function registerHooks(): void {
         add_action('admin_enqueue_scripts', [$this, 'enqueueMediaAssets']);
         add_action('product_cat_add_form_fields', [$this, 'renderAddFields'], 20);
-        add_action('product_cat_edit_form_fields', [$this, 'renderEditFields'], 20, 2);
+        add_action('product_cat_edit_form_fields', [$this, 'renderEditFields'], 20);
         add_action('created_product_cat', [$this, 'saveCategoryMeta'], 20);
         add_action('edited_product_cat', [$this, 'saveCategoryMeta'], 20);
     }
@@ -78,7 +78,7 @@ class TaxonomyMetaboxes {
         if (!in_array($hook, ['edit-tags.php', 'term.php'], true)) {
             return;
         }
-        $taxonomy = isset($_GET['taxonomy']) ? sanitize_key(wp_unslash($_GET['taxonomy'])) : '';
+        $taxonomy = isset($_GET['taxonomy']) ? sanitize_key(wp_unslash($_GET['taxonomy'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only screen parameter, no state change
         if ($taxonomy === 'product_cat') {
             wp_enqueue_media();
         }
@@ -379,7 +379,7 @@ class TaxonomyMetaboxes {
             return;
         }
 
-        $isDirty = isset($_POST['es_tax_meta_thumb_dirty']) && (string) wp_unslash($_POST['es_tax_meta_thumb_dirty']) === '1';
+        $isDirty = isset($_POST['es_tax_meta_thumb_dirty']) && (string) wp_unslash($_POST['es_tax_meta_thumb_dirty']) === '1'; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only compared with the literal '1'
         if ($isDirty && isset($_POST['es_tax_meta']['thumbnail'])) {
             $thumbnailId = absint(wp_unslash($_POST['es_tax_meta']['thumbnail']));
             if ($thumbnailId > 0) {
@@ -408,7 +408,7 @@ class TaxonomyMetaboxes {
         if (isset($_POST['es_tax_faq_present']) || isset($_POST['es_tax_faq'])) {
             $cleanFaq = [];
             if (isset($_POST['es_tax_faq']) && is_array($_POST['es_tax_faq'])) {
-                $rawFaq = wp_unslash($_POST['es_tax_faq']);
+                $rawFaq = wp_unslash($_POST['es_tax_faq']); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- FAQ rows are sanitized field by field below
                 foreach ($rawFaq as $faqItem) {
                     if (!is_array($faqItem)) {
                         continue;

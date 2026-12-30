@@ -190,7 +190,7 @@
 
 .es-faq-search-icon {
     position: absolute;
-    right: 1rem;
+    inset-inline-start: 1rem;
     display: inline-flex;
     color: #047857;
     pointer-events: none;
@@ -208,13 +208,13 @@
 }
 
 .es-faq-search-input::placeholder {
-    color: #94a3b8;
+    color: #64748b;
     font-weight: 500;
 }
 
 .es-faq-search-clear {
     position: absolute;
-    left: 0.75rem;
+    inset-inline-end: 0.75rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -249,7 +249,7 @@
     font-size: 0.75rem;
     font-weight: 800;
     color: #64748b;
-    margin-left: 0.15rem;
+    margin-inline-end: 0.15rem;
 }
 
 .es-faq-quick-chip {
@@ -307,7 +307,7 @@
     justify-content: space-between;
     gap: 0.85rem;
     width: 100%;
-    text-align: right;
+    text-align: start;
     border-radius: 1.35rem;
     border: 1px solid rgba(226, 232, 240, 0.95);
     background: #ffffff;
@@ -476,7 +476,7 @@
     padding: 0.7rem 0.95rem;
     font-size: 0.82rem;
     font-weight: 800;
-    text-align: right;
+    text-align: start;
     cursor: pointer;
     transition: all 0.18s ease;
 }
@@ -517,7 +517,7 @@
     border-radius: 1.1rem;
     border: 1px solid rgba(16, 185, 129, 0.2);
     background: linear-gradient(160deg, #f0fdf4 0%, #ffffff 100%);
-    text-align: right;
+    text-align: start;
 }
 
 .es-faq-nav-support__title {
@@ -671,7 +671,7 @@
     box-shadow: 0 6px 20px -16px rgba(15, 23, 42, 0.16);
     transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
     scroll-margin-top: 7rem;
-    text-align: right;
+    text-align: start;
 }
 
 .es-faq-item[hidden] {
@@ -684,7 +684,7 @@
 
 .es-faq-item.is-open {
     border-color: rgba(4, 120, 87, 0.5);
-    border-right: 3.5px solid var(--es-faq-emerald);
+    border-inline-start: 3.5px solid var(--es-faq-emerald);
     box-shadow: 0 16px 36px -24px rgba(4, 120, 87, 0.28);
 }
 
@@ -707,7 +707,7 @@
     border: 0;
     background: transparent;
     padding: 1.1rem 1.25rem;
-    text-align: right;
+    text-align: start;
     cursor: pointer;
 }
 
@@ -716,7 +716,7 @@
     align-items: center;
     gap: 0.8rem;
     min-width: 0;
-    text-align: right;
+    text-align: start;
 }
 
 .es-faq-q-num {
@@ -742,7 +742,7 @@
     font-weight: 800;
     line-height: 1.65;
     color: #1e293b;
-    text-align: right;
+    text-align: start;
     transition: color 0.18s ease;
 }
 
@@ -805,12 +805,12 @@
     font-size: 0.9rem;
     line-height: 2;
     color: #334155;
-    text-align: right;
+    text-align: start;
 }
 
 .es-faq-answer p {
     margin: 0;
-    text-align: right;
+    text-align: start;
 }
 
 .es-faq-item-actions {

@@ -88,7 +88,7 @@ if ($cardImgUrl === '') {
                 <a href="<?php echo esc_url($cardHref); ?>" class="es-home-catalog-card">
                     <div class="es-home-catalog-card__viewport">
                         <img
-                            src="<?php echo esc_url($cardImgUrl); ?>"
+                            src="<?php echo esc_url($cardImgUrl); ?>"<?php echo es_image_size_attributes($cardImgUrl); ?>
                             alt="<?php echo esc_attr($catalogCardTitle); ?>"
                             loading="lazy"
                             decoding="async"

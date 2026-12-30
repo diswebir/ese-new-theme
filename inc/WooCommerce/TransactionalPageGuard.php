@@ -54,7 +54,7 @@ class TransactionalPageGuard {
         }
 
         // One-time idempotent DB repair on init, theme switch, upgrade, or WC page reassignment
-        add_action('init', [__CLASS__, 'maybeRepairTransactionalPages'], 6);
+        add_action('init', [__CLASS__, 'repairOnInit'], 6);
         add_action('after_switch_theme', [__CLASS__, 'forceRepairTransactionalPages']);
         add_action('upgrader_process_complete', [__CLASS__, 'forceRepairTransactionalPages']);
         add_action('update_option_woocommerce_myaccount_page_id', [__CLASS__, 'forceRepairTransactionalPages']);
@@ -562,6 +562,13 @@ class TransactionalPageGuard {
     /**
      * Trigger immediate DB repair (used on theme activation, upgrade, or WC page option change).
      */
+    /**
+     * init callback: actions must not return a value, so drop the bool result.
+     */
+    public static function repairOnInit(): void {
+        self::maybeRepairTransactionalPages();
+    }
+
     public static function forceRepairTransactionalPages(): void {
         self::maybeRepairTransactionalPages(true);
     }

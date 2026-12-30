@@ -46,3 +46,9 @@ static-mirror/
 # E2E Runtime Artifacts (locks, fixtures snapshots)
 tests/e2e/.e2e.lock
 tests/e2e/.runtime/
+
+# PHPStan result cache (scripts/gate.sh)
+.phpstan-cache/
+
+# Browser-suite leftovers (B3-7: the suite writes to a temp dir; this covers older runs)
+.lm-ui-http-*.html

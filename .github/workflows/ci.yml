@@ -1,0 +1,53 @@
+name: CI Gate
+
+on:
+  push:
+    branches:
+      - hark-edite-version
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    name: scripts/gate.sh full
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: mbstring, json, dom, xml, zip, gd, exif, intl
+          coverage: none
+          tools: composer:v2
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Composer install
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: npm ci
+        run: npm ci --ignore-scripts
+
+      - name: PHPStan result cache
+        uses: actions/cache@v4
+        with:
+          path: .phpstan-cache
+          key: phpstan-${{ runner.os }}-${{ hashFiles('composer.lock', 'phpstan.neon.dist', 'phpstan-baseline.neon') }}-${{ github.sha }}
+          restore-keys: phpstan-${{ runner.os }}-${{ hashFiles('composer.lock', 'phpstan.neon.dist', 'phpstan-baseline.neon') }}-
+
+      - name: Full gate
+        run: bash scripts/gate.sh full

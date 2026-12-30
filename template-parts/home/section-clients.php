@@ -12,24 +12,24 @@
 
 defined('ABSPATH') || exit;
 
-$cliKicker = function_exists('es_opt') ? trim((string) es_opt('clients_kicker', 'مورد اعتماد مدیران شهری')) : 'مورد اعتماد مدیران شهری';
-$cliTitle  = function_exists('es_opt') ? trim((string) es_opt('clients_title', 'همکاری افتخارآمیز با بیش از ۶۰ شهرداری و سازمان دولتی')) : 'همکاری افتخارآمیز با بیش از ۶۰ شهرداری و سازمان دولتی';
-$cliDesc   = function_exists('es_opt') ? trim((string) es_opt('clients_desc', 'عرفان صنعت اصفهان افتخار تجهیز نورپردازی شاخص‌ترین میادین و پل‌های میهن عزیزمان را در کارنامه دارد.')) : 'عرفان صنعت اصفهان افتخار تجهیز نورپردازی شاخص‌ترین میادین و پل‌های میهن عزیزمان را در کارنامه دارد.';
+$cliKicker = function_exists('es_opt') ? trim((string) es_opt('clients_kicker', 'مورد اعتماد مدیران شهری')) : __('مورد اعتماد مدیران شهری', 'erfansanat');
+$cliTitle  = function_exists('es_opt') ? trim((string) es_opt('clients_title', 'همکاری افتخارآمیز با بیش از ۶۰ شهرداری و سازمان دولتی')) : __('همکاری افتخارآمیز با بیش از ۶۰ شهرداری و سازمان دولتی', 'erfansanat');
+$cliDesc   = function_exists('es_opt') ? trim((string) es_opt('clients_desc', 'عرفان صنعت اصفهان افتخار تجهیز نورپردازی شاخص‌ترین میادین و پل‌های میهن عزیزمان را در کارنامه دارد.')) : __('عرفان صنعت اصفهان افتخار تجهیز نورپردازی شاخص‌ترین میادین و پل‌های میهن عزیزمان را در کارنامه دارد.', 'erfansanat');
 $cliCols   = function_exists('es_opt') ? (string) es_opt('clients_cols_desktop', '6') : '6';
 
 $defaultClients = [
-    ['num' => '۰۱', 'icon' => 'landmark', 'logo' => '', 'title' => 'شهرداری اصفهان', 'subtitle' => 'پروژه‌های تونل و المان نوری', 'url' => ''],
-    ['num' => '۰۲', 'icon' => 'trees', 'logo' => '', 'title' => 'شهرداری شیراز', 'subtitle' => 'نورپردازی بلوار و بوستان‌ها', 'url' => ''],
-    ['num' => '۰۳', 'icon' => 'sparkles', 'logo' => '', 'title' => 'شهرداری مشهد', 'subtitle' => 'درختان نوری و ریسه IP68', 'url' => ''],
-    ['num' => '۰۴', 'icon' => 'building-2', 'logo' => '', 'title' => 'شهرداری کرج', 'subtitle' => 'تامین تجهیزات روشنایی', 'url' => ''],
-    ['num' => '۰۵', 'icon' => 'waves', 'logo' => '', 'title' => 'شهرداری اهواز', 'subtitle' => 'پروژه‌های ساحلی و پل‌ها', 'url' => ''],
-    ['num' => '۰۶', 'icon' => 'sun', 'logo' => '', 'title' => 'شهرداری یزد', 'subtitle' => 'المان‌های نوری بافت تاریخی', 'url' => ''],
-    ['num' => '۰۷', 'icon' => 'shield-check', 'logo' => '', 'title' => 'شهرداری تبریز', 'subtitle' => 'سازه‌های نوری مقاوم به سرما', 'url' => ''],
-    ['num' => '۰۸', 'icon' => 'file-badge-2', 'logo' => '', 'title' => 'سامانه ستاد دولت', 'subtitle' => 'تامین‌کننده رسمی ثبت‌شده', 'url' => ''],
-    ['num' => '۰۹', 'icon' => 'barcode', 'logo' => '', 'title' => 'مرکز ملی ایران‌کد', 'subtitle' => 'دارای کد ملی کالا GS1', 'url' => ''],
-    ['num' => '۱۰', 'icon' => 'columns-3', 'logo' => '', 'title' => 'شهرداری ورامین', 'subtitle' => 'لوسترهای ستون و بلوار', 'url' => ''],
-    ['num' => '۱۱', 'icon' => 'compass', 'logo' => '', 'title' => 'شهرداری ارومیه', 'subtitle' => 'نورپردازی پارک‌ها و معابر', 'url' => ''],
-    ['num' => '۱۲', 'icon' => 'palette', 'logo' => '', 'title' => 'سازمان زیباسازی', 'subtitle' => 'طراحی و ساخت المان حجمی', 'url' => ''],
+    ['num' => '۰۱', 'icon' => 'landmark', 'logo' => '', 'title' => __('شهرداری اصفهان', 'erfansanat'), 'subtitle' => __('پروژه‌های تونل و المان نوری', 'erfansanat'), 'url' => ''],
+    ['num' => '۰۲', 'icon' => 'trees', 'logo' => '', 'title' => __('شهرداری شیراز', 'erfansanat'), 'subtitle' => __('نورپردازی بلوار و بوستان‌ها', 'erfansanat'), 'url' => ''],
+    ['num' => '۰۳', 'icon' => 'sparkles', 'logo' => '', 'title' => __('شهرداری مشهد', 'erfansanat'), 'subtitle' => __('درختان نوری و ریسه IP68', 'erfansanat'), 'url' => ''],
+    ['num' => '۰۴', 'icon' => 'building-2', 'logo' => '', 'title' => __('شهرداری کرج', 'erfansanat'), 'subtitle' => __('تامین تجهیزات روشنایی', 'erfansanat'), 'url' => ''],
+    ['num' => '۰۵', 'icon' => 'waves', 'logo' => '', 'title' => __('شهرداری اهواز', 'erfansanat'), 'subtitle' => __('پروژه‌های ساحلی و پل‌ها', 'erfansanat'), 'url' => ''],
+    ['num' => '۰۶', 'icon' => 'sun', 'logo' => '', 'title' => __('شهرداری یزد', 'erfansanat'), 'subtitle' => __('المان‌های نوری بافت تاریخی', 'erfansanat'), 'url' => ''],
+    ['num' => '۰۷', 'icon' => 'shield-check', 'logo' => '', 'title' => __('شهرداری تبریز', 'erfansanat'), 'subtitle' => __('سازه‌های نوری مقاوم به سرما', 'erfansanat'), 'url' => ''],
+    ['num' => '۰۸', 'icon' => 'file-badge-2', 'logo' => '', 'title' => __('سامانه ستاد دولت', 'erfansanat'), 'subtitle' => __('تامین‌کننده رسمی ثبت‌شده', 'erfansanat'), 'url' => ''],
+    ['num' => '۰۹', 'icon' => 'barcode', 'logo' => '', 'title' => __('مرکز ملی ایران‌کد', 'erfansanat'), 'subtitle' => __('دارای کد ملی کالا GS1', 'erfansanat'), 'url' => ''],
+    ['num' => '۱۰', 'icon' => 'columns-3', 'logo' => '', 'title' => __('شهرداری ورامین', 'erfansanat'), 'subtitle' => __('لوسترهای ستون و بلوار', 'erfansanat'), 'url' => ''],
+    ['num' => '۱۱', 'icon' => 'compass', 'logo' => '', 'title' => __('شهرداری ارومیه', 'erfansanat'), 'subtitle' => __('نورپردازی پارک‌ها و معابر', 'erfansanat'), 'url' => ''],
+    ['num' => '۱۲', 'icon' => 'palette', 'logo' => '', 'title' => __('سازمان زیباسازی', 'erfansanat'), 'subtitle' => __('طراحی و ساخت المان حجمی', 'erfansanat'), 'url' => ''],
 ];
 
 $rawClients = function_exists('es_resolve_repeater_rows')
@@ -44,7 +44,7 @@ $renderClientLogo = static function (string $rawLogo, string $alt): string {
     if ($src === '' || preg_match('/^(javascript|vbscript|data):/i', $src)) {
         return '';
     }
-    $altText = $alt !== '' ? $alt : 'لوگو سازمان همکار';
+    $altText = $alt !== '' ? $alt : __('لوگو سازمان همکار', 'erfansanat');
     if (ctype_digit($src) && (int) $src > 0) {
         $attId = (int) $src;
         if (function_exists('es_render_image')) {
@@ -98,7 +98,7 @@ $lgColsClass = match ($cliCols) {
     default => 'lg:grid-cols-6',
 };
 ?>
-<section aria-label="مشتریان و سازمان‌های همکار عرفان صنعت" class="mx-auto max-w-[1300px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+<section aria-label="<?php esc_attr_e('مشتریان و سازمان‌های همکار عرفان صنعت', 'erfansanat'); ?>" class="mx-auto max-w-[1300px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
     <?php if ($cliKicker !== '' || $cliTitle !== '' || $cliDesc !== '') : ?>
     <div class="mx-auto flex max-w-2xl flex-col items-center gap-3 text-center">
         <?php if ($cliKicker !== '') : ?>
@@ -139,18 +139,18 @@ $lgColsClass = match ($cliCols) {
             $hrefAt = $cHref !== '' ? ' href="' . esc_url($cHref) . '"' : '';
             $logoHtml = $cLogo !== '' ? $renderClientLogo($cLogo, $cTitle) : '';
         ?>
-        <<?php echo $tag . $hrefAt; ?> class="card-light flex flex-col items-start justify-between rounded-2xl p-4 text-right no-underline transition-all hover:border-emerald-300">
+        <<?php echo $tag . $hrefAt; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed tag name ('a'/'div') and href built with esc_url() ?> class="card-light flex flex-col items-start justify-between rounded-2xl p-4 text-right no-underline transition-all hover:border-emerald-300">
             <div class="flex w-full items-center justify-between">
                 <?php if ($logoHtml !== '') : ?>
                 <span data-client-logo="true" class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200/80 bg-white p-1.5 shadow-2xs">
-                    <?php echo $logoHtml; ?>
+                    <?php echo $logoHtml; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- logo markup built by $renderClientLogo() with esc_url()/esc_attr() ?>
                 </span>
                 <?php else : ?>
                 <span class="grid h-9 w-9 place-items-center rounded-xl border border-emerald-100 bg-emerald-50/70 text-emerald-700">
-                    <?php echo $renderClientIcon($cIcon); ?>
+                    <?php echo $renderClientIcon($cIcon); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed inline SVG from $renderClientIcon() ?>
                 </span>
                 <?php endif; ?>
-                <span class="font-mono text-[11px] font-bold text-slate-400 tabular-nums"><?php echo esc_html($cNum); ?></span>
+                <span class="font-mono text-[11px] font-bold text-slate-500 tabular-nums"><?php echo esc_html($cNum); ?></span>
             </div>
             <div class="mt-3">
                 <?php if ($cTitle !== '') : ?>
@@ -160,7 +160,7 @@ $lgColsClass = match ($cliCols) {
                 <div class="mt-0.5 line-clamp-1 text-[10.5px] font-medium text-slate-500"><?php echo esc_html($cSub); ?></div>
                 <?php endif; ?>
             </div>
-        </<?php echo $tag; ?>>
+        </<?php echo $tag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed tag name ('a'/'div') and href built with esc_url() ?>>
         <?php endforeach; ?>
     </div>
     <?php endif; ?>

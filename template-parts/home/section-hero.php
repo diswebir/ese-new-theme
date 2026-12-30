@@ -97,14 +97,14 @@ $resolveHeroLink = static function (string $url): string {
 // 3. Quick Tags (Top-Left of Hero)
 $heroTermUrl = static fn(string $taxonomy, string $slug): string => '/' . $taxonomy . '/' . $slug . '/';
 $defaultQuickTags = [
-    ['label' => 'نورپردازی شهری', 'url' => get_post_type_archive_link('projects') ?: home_url('/projects/')],
-    ['label' => 'تونل نوری', 'url' => $heroTermUrl('project_type', 'light-tunnel')],
-    ['label' => 'درخت نوری', 'url' => $heroTermUrl('product_cat', 'light-tree')],
-    ['label' => 'المان میادین', 'url' => $heroTermUrl('product_cat', 'urban-lighting-elements')],
-    ['label' => 'ریسه ضدآب IP68', 'url' => $heroTermUrl('product_cat', 'needle-thread')],
-    ['label' => 'پوینت لایت پیکسل', 'url' => $heroTermUrl('product_cat', 'point-light')],
-    ['label' => 'والواشر خطی', 'url' => $heroTermUrl('product_cat', 'wall-washer')],
-    ['label' => 'فول‌کالر هوشمند', 'url' => $heroTermUrl('product_cat', 'hazelnut-thread')],
+    ['label' => __('نورپردازی شهری', 'erfansanat'), 'url' => get_post_type_archive_link('projects') ?: home_url('/projects/')],
+    ['label' => __('تونل نوری', 'erfansanat'), 'url' => $heroTermUrl('project_type', 'light-tunnel')],
+    ['label' => __('درخت نوری', 'erfansanat'), 'url' => $heroTermUrl('product_cat', 'light-tree')],
+    ['label' => __('المان میادین', 'erfansanat'), 'url' => $heroTermUrl('product_cat', 'urban-lighting-elements')],
+    ['label' => __('ریسه ضدآب IP68', 'erfansanat'), 'url' => $heroTermUrl('product_cat', 'needle-thread')],
+    ['label' => __('پوینت لایت پیکسل', 'erfansanat'), 'url' => $heroTermUrl('product_cat', 'point-light')],
+    ['label' => __('والواشر خطی', 'erfansanat'), 'url' => $heroTermUrl('product_cat', 'wall-washer')],
+    ['label' => __('فول‌کالر هوشمند', 'erfansanat'), 'url' => $heroTermUrl('product_cat', 'hazelnut-thread')],
 ];
 $quickTags = function_exists('es_resolve_repeater_rows')
     ? es_resolve_repeater_rows('hero_quick_tags', $defaultQuickTags)
@@ -117,8 +117,8 @@ if ($videoUrl === 'images/hero-video.mp4' && !file_exists(get_theme_file_path('a
     $videoUrl = '';
 }
 $videoPoster   = (string) es_opt('hero_video_poster', 'images/hero.jpg');
-$teaserTitle          = (string) es_opt('hero_teaser_title', 'تیزر رسمی خط تولید و پروژه‌های عرفان صنعت اصفهان');
-$teaserBtnText        = (string) es_opt('hero_teaser_btn_text', 'درباره کارخانه');
+$teaserTitle          = (string) es_opt('hero_teaser_title', __('تیزر رسمی خط تولید و پروژه‌های عرفان صنعت اصفهان', 'erfansanat'));
+$teaserBtnText        = (string) es_opt('hero_teaser_btn_text', __('درباره کارخانه', 'erfansanat'));
 $teaserBtnUrl         = (string) es_opt('hero_teaser_btn_url', '/about/');
 $resolvedTeaserBtnUrl = function_exists('es_resolve_url') ? es_resolve_url($teaserBtnUrl, '/about/') : $teaserBtnUrl;
 
@@ -135,30 +135,30 @@ if (!is_array($scenes)) {
 if (!$scenesExplicitlySet && empty($scenes)) {
     $scenes = [
         [
-            'tab_label' => 'البرز',
-            'title'     => 'تونل نوری نیم‌آرک پارک جهان‌نما',
-            'cta_text'  => 'مشاهده پروژه',
+            'tab_label' => __('البرز', 'erfansanat'),
+            'title'     => __('تونل نوری نیم‌آرک پارک جهان‌نما', 'erfansanat'),
+            'cta_text'  => __('مشاهده پروژه', 'erfansanat'),
             'url'       => '/projects/half-arch-tunnel-alborz/',
             'image'     => 'images/light-tunnel.jpg',
         ],
         [
-            'tab_label' => 'اصفهان',
-            'title'     => 'آذین‌بندی نوری میدان و بلوار شهدا اصفهان',
-            'cta_text'  => 'مشاهده پروژه',
+            'tab_label' => __('اصفهان', 'erfansanat'),
+            'title'     => __('آذین‌بندی نوری میدان و بلوار شهدا اصفهان', 'erfansanat'),
+            'cta_text'  => __('مشاهده پروژه', 'erfansanat'),
             'url'       => '/projects/esfahan-shohada-square/',
             'image'     => 'images/sun-light.jpg',
         ],
         [
-            'tab_label' => 'خراسان رضوی',
-            'title'     => 'درختان نوری هوشمند آرتام مشهد',
-            'cta_text'  => 'مشاهده پروژه',
+            'tab_label' => __('خراسان رضوی', 'erfansanat'),
+            'title'     => __('درختان نوری هوشمند آرتام مشهد', 'erfansanat'),
+            'cta_text'  => __('مشاهده پروژه', 'erfansanat'),
             'url'       => '/projects/artam-tree-midan/',
             'image'     => 'images/light-tree.jpg',
         ],
         [
-            'tab_label' => 'خوزستان',
-            'title'     => 'المان حجمی و نیم‌هرم نوری اهواز',
-            'cta_text'  => 'مشاهده پروژه',
+            'tab_label' => __('خوزستان', 'erfansanat'),
+            'title'     => __('المان حجمی و نیم‌هرم نوری اهواز', 'erfansanat'),
+            'cta_text'  => __('مشاهده پروژه', 'erfansanat'),
             'url'       => '/projects/ahvaz-semi-pyramid-light/',
             'image'     => 'images/light-sphere.jpg',
         ],
@@ -166,7 +166,7 @@ if (!$scenesExplicitlySet && empty($scenes)) {
 }
 
 // 6. Bottom Showcase Tab Title
-$showcaseTitle = (string) es_opt('showcase_title', 'محصولات نورپردازی شهری');
+$showcaseTitle = (string) es_opt('showcase_title', __('محصولات نورپردازی شهری', 'erfansanat'));
 
 // 7. Category Shortcut Cards
 $heroCatUrl = static function (string $slug): string {
@@ -176,51 +176,51 @@ $heroCatUrl = static function (string $slug): string {
 $defaultCategoryCards = [
     [
         'icon'     => 'cpu',
-        'title'    => 'پوینت لایت پیکسل',
-        'subtitle' => '۴ و ۶ سانتی پلی‌کربنات',
-        'badge'    => '۱۲ مدل',
+        'title'    => __('پوینت لایت پیکسل', 'erfansanat'),
+        'subtitle' => __('۴ و ۶ سانتی پلی‌کربنات', 'erfansanat'),
+        'badge'    => __('۱۲ مدل', 'erfansanat'),
         'url'      => $heroCatUrl('point-light'),
     ],
     [
         'icon'     => 'sparkles',
-        'title'    => 'ریسه سوزنی IP68',
-        'subtitle' => 'تزریق مستقیم ضدآب',
-        'badge'    => '۸ رنگ',
+        'title'    => __('ریسه سوزنی IP68', 'erfansanat'),
+        'subtitle' => __('تزریق مستقیم ضدآب', 'erfansanat'),
+        'badge'    => __('۸ رنگ', 'erfansanat'),
         'url'      => $heroCatUrl('needle-thread'),
     ],
     [
         'icon'     => 'trees',
-        'title'    => 'درخت نوری هوشمند',
-        'subtitle' => 'مدل‌های دلسا و آرتام',
-        'badge'    => '۱۰ مدل',
+        'title'    => __('درخت نوری هوشمند', 'erfansanat'),
+        'subtitle' => __('مدل‌های دلسا و آرتام', 'erfansanat'),
+        'badge'    => __('۱۰ مدل', 'erfansanat'),
         'url'      => $heroCatUrl('light-tree'),
     ],
     [
         'icon'     => 'lightbulb',
-        'title'    => 'ریسه بلوطی و فندقی',
-        'subtitle' => 'هفت‌رنگ و فول‌کالر',
-        'badge'    => '۱۴ مدل',
+        'title'    => __('ریسه بلوطی و فندقی', 'erfansanat'),
+        'subtitle' => __('هفت‌رنگ و فول‌کالر', 'erfansanat'),
+        'badge'    => __('۱۴ مدل', 'erfansanat'),
         'url'      => $heroCatUrl('acorn-thread'),
     ],
     [
         'icon'     => 'waves',
-        'title'    => 'والواشر و لینیرلایت',
-        'subtitle' => 'نورپردازی نمای ساختمان و پل',
-        'badge'    => '۱۸ مدل',
+        'title'    => __('والواشر و لینیرلایت', 'erfansanat'),
+        'subtitle' => __('نورپردازی نمای ساختمان و پل', 'erfansanat'),
+        'badge'    => __('۱۸ مدل', 'erfansanat'),
         'url'      => $heroCatUrl('wall-washer'),
     ],
     [
         'icon'     => 'sun',
-        'title'    => 'المان خورشیدنما',
-        'subtitle' => '۳۲ و ۴۸ پره فول‌کالر',
-        'badge'    => '۶ مدل',
+        'title'    => __('المان خورشیدنما', 'erfansanat'),
+        'subtitle' => __('۳۲ و ۴۸ پره فول‌کالر', 'erfansanat'),
+        'badge'    => __('۶ مدل', 'erfansanat'),
         'url'      => $heroCatUrl('sun-light-elements'),
     ],
     [
         'icon'     => 'flame',
-        'title'    => 'لوستر و المان شهری',
-        'subtitle' => 'آذین‌بندی بلوار و میادین',
-        'badge'    => '۱۵ مدل',
+        'title'    => __('لوستر و المان شهری', 'erfansanat'),
+        'subtitle' => __('آذین‌بندی بلوار و میادین', 'erfansanat'),
+        'badge'    => __('۱۵ مدل', 'erfansanat'),
         'url'      => $heroCatUrl('light-chandelier'),
     ],
 ];
@@ -254,7 +254,7 @@ $renderHeroIcon = static function(string $iconName): string {
       <div class="relative h-[470px] w-full rounded-[2.25rem] sm:h-[540px] sm:rounded-[2.75rem] lg:h-[590px]">
 
         <!-- Background Scenes Images & Video -->
-        <div class="pointer-events-none absolute inset-0 overflow-hidden rounded-[2.25rem] bg-slate-950 sm:rounded-[2.75rem]">
+        <div id="es-home1-scene-stage" class="pointer-events-none absolute inset-0 overflow-hidden rounded-[2.25rem] bg-slate-950 sm:rounded-[2.75rem]">
           <!-- Scene 0: Master Teaser Poster -->
           <?php
           $posterId  = is_numeric($videoPoster) ? (int) $videoPoster : 0;
@@ -298,7 +298,7 @@ $renderHeroIcon = static function(string $iconName): string {
               $sTitle      = (string) ($scene['title'] ?? '');
               $sceneNCls   = 'pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center transition-all duration-700 ease-out z-0 scale-100 opacity-0';
               $transparentPx = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-              echo '<img src="' . $transparentPx . '" data-scene-src="' . esc_url($sImg) . '" alt="' . esc_attr($sTitle) . '" decoding="async" width="1600" height="900" data-home1-scene-img="' . esc_attr((string) ($sIdx + 1)) . '" class="' . esc_attr($sceneNCls) . '"/>';
+              echo '<img src="' . $transparentPx . '" data-scene-src="' . esc_url($sImg) . '" alt="' . esc_attr($sTitle) . '" decoding="async" width="1600" height="900" data-home1-scene-img="' . esc_attr((string) ($sIdx + 1)) . '" class="' . esc_attr($sceneNCls) . '"/>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed transparent-pixel data URI literal
           endforeach; ?>
 
           <!-- Inline Background Video -->
@@ -395,9 +395,9 @@ $renderHeroIcon = static function(string $iconName): string {
                     if (empty($tLabel)) continue;
                 ?>
                   <?php $tagElement = $tUrl !== '' ? 'a' : 'span'; ?>
-                  <<?php echo $tagElement; ?><?php if ($tUrl !== '') : ?> href="<?php echo esc_url($tUrl); ?>"<?php endif; ?> class="rounded-xl border border-white/30 bg-slate-950/35 px-3.5 py-1.5 text-[11.5px] font-bold text-white backdrop-blur-md transition-all duration-200 hover:border-white hover:bg-white hover:text-slate-950">
+                  <<?php echo $tagElement; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed tag name ('a'/'span') ?><?php if ($tUrl !== '') : ?> href="<?php echo esc_url($tUrl); ?>"<?php endif; ?> class="rounded-xl border border-white/30 bg-slate-950/35 px-3.5 py-1.5 text-[11.5px] font-bold text-white backdrop-blur-md transition-all duration-200 hover:border-white hover:bg-white hover:text-slate-950">
                     <?php echo esc_html($tLabel); ?>
-                  </<?php echo $tagElement; ?>>
+                  </<?php echo $tagElement; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed tag name ('a'/'span') ?>>
                 <?php endforeach; ?>
               </div>
             <?php endforeach; ?>
@@ -453,7 +453,7 @@ $renderHeroIcon = static function(string $iconName): string {
         <?php if (!empty($scenes)) : ?>
         <div data-home1-overlay-item="true" class="absolute inset-x-2 bottom-12 z-20 flex items-center justify-start sm:justify-center gap-1 overflow-x-auto no-scrollbar rounded-2xl border border-white/25 bg-slate-950/70 p-1.5 backdrop-blur-xl transition-all duration-500 lg:inset-x-auto lg:bottom-16 lg:left-5 lg:justify-start lg:gap-1.5 translate-y-0 opacity-100" role="tablist" aria-label="<?php esc_attr_e('انتخاب تیزر معرفی شرکت یا پروژه‌های استانی', 'erfansanat'); ?>">
           <!-- Button 0: Master Company Teaser -->
-          <a href="<?php echo esc_url($resolvedTeaserBtnUrl); ?>" role="tab" aria-selected="true" data-home1-scene-btn="0" data-scene-title="<?php echo esc_attr($teaserTitle); ?>" data-scene-href="<?php echo esc_url($resolvedTeaserBtnUrl); ?>" data-scene-cta="<?php echo esc_attr($teaserBtnText); ?>" data-scene-video="<?php echo esc_url($resolvedHeroVideo); ?>" data-scene-poster="<?php echo esc_url($resolveMedia($videoPoster, 'images/hero.webp')); ?>" data-scene-is-video="<?php echo $resolvedHeroVideo !== '' ? 'true' : 'false'; ?>" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold no-underline transition-all cursor-pointer whitespace-nowrap bg-emerald-500 text-slate-950 shadow-xs">
+          <a href="<?php echo esc_url($resolvedTeaserBtnUrl); ?>" role="tab" aria-controls="es-home1-scene-stage" aria-selected="true" data-home1-scene-btn="0" data-scene-title="<?php echo esc_attr($teaserTitle); ?>" data-scene-href="<?php echo esc_url($resolvedTeaserBtnUrl); ?>" data-scene-cta="<?php echo esc_attr($teaserBtnText); ?>" data-scene-video="<?php echo esc_url($resolvedHeroVideo); ?>" data-scene-poster="<?php echo esc_url($resolveMedia($videoPoster, 'images/hero.webp')); ?>" data-scene-is-video="<?php echo $resolvedHeroVideo !== '' ? 'true' : 'false'; ?>" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold no-underline transition-all cursor-pointer whitespace-nowrap bg-emerald-500 text-slate-950 shadow-xs">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-play h-3 w-3 fill-current" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"></path></svg>
             <span><?php esc_html_e('معرفی شرکت', 'erfansanat'); ?></span>
           </a>
@@ -469,7 +469,7 @@ $renderHeroIcon = static function(string $iconName): string {
               $sVid     = $resolveMedia((string) ($scene['video'] ?? ''), '');
               $sPoster  = $resolveMedia((string) ($scene['image'] ?? ''), '');
           ?>
-            <button type="button" role="tab" aria-selected="false" data-home1-scene-btn="<?php echo esc_attr($sIdx + 1); ?>" data-scene-title="<?php echo esc_attr($sTitle); ?>" data-scene-href="<?php echo esc_url($sUrl); ?>" data-scene-cta="<?php echo esc_attr($sCta); ?>" data-scene-video="<?php echo esc_url($sVid); ?>" data-scene-poster="<?php echo esc_url($sPoster); ?>" data-scene-is-video="<?php echo $sVid !== '' ? 'true' : 'false'; ?>" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold no-underline transition-all cursor-pointer whitespace-nowrap text-white/85 hover:bg-white/10 hover:text-white">
+            <button type="button" role="tab" aria-controls="es-home1-scene-stage" aria-selected="false" data-home1-scene-btn="<?php echo esc_attr($sIdx + 1); ?>" data-scene-title="<?php echo esc_attr($sTitle); ?>" data-scene-href="<?php echo esc_url($sUrl); ?>" data-scene-cta="<?php echo esc_attr($sCta); ?>" data-scene-video="<?php echo esc_url($sVid); ?>" data-scene-poster="<?php echo esc_url($sPoster); ?>" data-scene-is-video="<?php echo $sVid !== '' ? 'true' : 'false'; ?>" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold no-underline transition-all cursor-pointer whitespace-nowrap text-white/85 hover:bg-white/10 hover:text-white">
               <span><?php echo esc_html($tabLabel); ?></span>
             </button>
           <?php endforeach; ?>
@@ -506,7 +506,7 @@ $renderHeroIcon = static function(string $iconName): string {
         ?>
           <a href="<?php echo esc_url($cUrl); ?>" class="card-light group relative flex flex-col items-center justify-between rounded-2xl px-3 py-5 text-center col-span-1 last:col-span-2 sm:last:col-span-1">
             <div class="grid h-13 w-13 place-items-center rounded-2xl border border-emerald-100 bg-emerald-50/60 text-emerald-700 transition-colors duration-300 group-hover:bg-emerald-600 group-hover:text-white">
-              <?php echo $renderHeroIcon($cIcon); ?>
+              <?php echo $renderHeroIcon($cIcon); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed inline SVG from $renderHeroIcon() ?>
             </div>
             <div class="mt-3.5">
               <h3 class="text-[12.5px] font-extrabold text-slate-900 transition-colors group-hover:text-emerald-700">

@@ -29,7 +29,8 @@ $rootDir = dirname(__DIR__);
 // -----------------------------------------------------------------------------
 $formHandlerSrc = file_get_contents($rootDir . '/inc/Forms/FormHandler.php') ?: '';
 $assertCore(
-    str_contains($formHandlerSrc, '$requiresAuthAndCity = ($productId > 0 || $inquirySource === \'product_modal\');')
+    // #40: the rule also applies when a product is named; both original conditions must remain.
+    str_contains($formHandlerSrc, '$requiresAuthAndCity = ($productId > 0 || $inquirySource === \'product_modal\' || $this->getPostText(\'product\') !== \'\');')
     && str_contains($formHandlerSrc, 'if ($requiresAuthAndCity && !is_user_logged_in())')
     && str_contains($formHandlerSrc, 'if ($requiresAuthAndCity && empty($city))'),
     'CORE-01',
@@ -76,8 +77,9 @@ unset($_SERVER['REMOTE_ADDR'], $_SERVER['HTTP_CF_CONNECTING_IP'], $_SERVER['HTTP
 $updaterSrc = str_replace("\r\n", "\n", file_get_contents($rootDir . '/inc/Core/ThemeUpdater.php') ?: '');
 $assertCore(
     str_contains($updaterSrc, "new \\WP_Error(\n                'es_package_mismatch'")
-    && str_contains($updaterSrc, "new \\WP_Error(\n                    'es_checksum_fetch_failed'")
-    && str_contains($updaterSrc, "new \\WP_Error(\n                    'es_checksum_invalid'"),
+    && str_contains($updaterSrc, "new \\WP_Error(\n                'es_checksum_missing'")
+    && str_contains($updaterSrc, "new \\WP_Error(\n                'es_checksum_fetch_failed'")
+    && str_contains($updaterSrc, "new \\WP_Error(\n                'es_checksum_invalid'"),
     'CORE-03',
     'ThemeUpdater::handlePrivatePackageDownload() fails closed on package mismatch, checksum fetch failure, and invalid checksum'
 );

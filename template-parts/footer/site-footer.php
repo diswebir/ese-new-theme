@@ -62,23 +62,23 @@ if ($footerLogoRaw !== '') {
 }
 
 $footerLogoText     = $optWithFallback('footer_logo_text', 'logo_text', 'ESE');
-$footerBrandTitle   = $optWithFallback('footer_brand_title', 'site_title', 'عرفان صنعت اصفهان');
-$footerBrandTagline = $optWithFallback('footer_brand_tagline', 'site_tagline', 'شرکت دانش‌بنیان نورپردازی شهری و صنعتی');
-$footerAbout        = (string) es_option('footer_about', 'طراح و تولیدکننده تجهیزات نورپردازی پیشرفته، المان‌های نوری تزئینی، درختان نوری هوشمند، خورشیدنماها، ریسه‌های LED (بلوطی، فندقی، سوزنی IP68) و پوینت لایت پیکسل با ۲۴ ماه گارانتی تعویض و ۵ سال خدمات پس از فروش.');
-$footerCopyright    = (string) es_option('footer_copyright', '© تمامی حقوق این وب‌سایت متعلق به شرکت دانش‌بنیان عرفان صنعت اصفهان است.');
+$footerBrandTitle   = $optWithFallback('footer_brand_title', 'site_title', __('عرفان صنعت اصفهان', 'erfansanat'));
+$footerBrandTagline = $optWithFallback('footer_brand_tagline', 'site_tagline', __('شرکت دانش‌بنیان نورپردازی شهری و صنعتی', 'erfansanat'));
+$footerAbout        = (string) es_option('footer_about', __('طراح و تولیدکننده تجهیزات نورپردازی پیشرفته، المان‌های نوری تزئینی، درختان نوری هوشمند، خورشیدنماها، ریسه‌های LED (بلوطی، فندقی، سوزنی IP68) و پوینت لایت پیکسل با ۲۴ ماه گارانتی تعویض و ۵ سال خدمات پس از فروش.', 'erfansanat'));
+$footerCopyright    = (string) es_option('footer_copyright', __('© تمامی حقوق این وب‌سایت متعلق به شرکت دانش‌بنیان عرفان صنعت اصفهان است.', 'erfansanat'));
 
-$address = $optWithFallback('footer_address', 'address_factory', 'اصفهان، شهرستان خمینی‌شهر، شهرک صنعتی برق و الکترونیک، بلوار الکترونیک، فرعی دوم، پلاک ۱۱۹');
+$address = $optWithFallback('footer_address', 'address_factory', __('اصفهان، شهرستان خمینی‌شهر، شهرک صنعتی برق و الکترونیک، بلوار الکترونیک، فرعی دوم، پلاک ۱۱۹', 'erfansanat'));
 if ($address === '') {
     $address = trim((string) es_option('address_office', ''));
 }
 
-$phoneFactory     = $optWithFallback('footer_phone_factory', 'phone_factory', '۰۳۱ - ۹۱۰۹۱۰۱۱ (۱۰ خط ویژه)');
+$phoneFactory     = $optWithFallback('footer_phone_factory', 'phone_factory', __('۰۳۱ - ۹۱۰۹۱۰۱۱ (۱۰ خط ویژه)', 'erfansanat'));
 $phoneSales       = $optWithFallback('footer_phone_sales', 'phone_sales', '۰۹۱۳۷۹۷۶۹۱۵');
 $salesLabel       = trim((string) es_option('footer_sales_label', 'مدیر فروش'));
 $salesManagerName = trim((string) es_option('sales_manager_name', 'آقای محمدعلی قربانی'));
 $email            = $optWithFallback('footer_email', 'email_contact', 'info@erfansanat.com');
 $workingHours     = trim((string) es_option('working_hours', 'شنبه تا پنجشنبه — ۷ صبح تا ۴:۳۰ بعدازظهر'));
-$backToTopText    = (string) es_option('footer_back_to_top_text', 'بازگشت به بالا');
+$backToTopText    = (string) es_option('footer_back_to_top_text', __('بازگشت به بالا', 'erfansanat'));
 
 $showBadges     = !function_exists('es_is_on') || es_is_on('footer_badges_enabled', true);
 $showQuickLinks = !function_exists('es_is_on') || es_is_on('footer_quick_links_enabled', true);
@@ -102,7 +102,7 @@ foreach ($badgeRows as $badgeRow) {
     }
 }
 
-$quickLinksTitle = (string) es_option('footer_quick_links_title', 'دسترسی سریع');
+$quickLinksTitle = (string) es_option('footer_quick_links_title', __('دسترسی سریع', 'erfansanat'));
 $defaultQuickLinks = function_exists('es_default_footer_quick_links')
     ? es_default_footer_quick_links()
     : [];
@@ -114,7 +114,7 @@ $visibleQuickLinks = $collectFooterLinks($quickLinkRows, static function (string
     return function_exists('es_resolve_url') ? es_resolve_url($rawUrl, '#') : ($rawUrl !== '' ? $rawUrl : '#');
 });
 
-$catsTitle = (string) es_option('footer_cats_title', 'دسته‌بندی محصولات');
+$catsTitle = (string) es_option('footer_cats_title', __('دسته‌بندی محصولات', 'erfansanat'));
 $defaultCats = function_exists('es_default_footer_categories')
     ? es_default_footer_categories()
     : [];
@@ -146,7 +146,7 @@ $visibleCats = $collectFooterLinks($catRows, static function (string $rawCatUrl)
     return $resolved !== '' ? $resolved : $shopFallbackUrl;
 });
 
-$contactTitle = (string) es_option('footer_contact_title', 'اطلاعات تماس کارخانه');
+$contactTitle = (string) es_option('footer_contact_title', __('اطلاعات تماس کارخانه', 'erfansanat'));
 $salesPrefix  = ($salesLabel !== '' && $salesManagerName !== '')
     ? sprintf('%s (%s)', $salesLabel, $salesManagerName)
     : ($salesLabel !== '' ? $salesLabel : $salesManagerName);
@@ -177,7 +177,7 @@ $salesLineText = $salesPrefix !== '' ? sprintf('%s: %s', $salesPrefix, $phoneSal
                     <?php if ($footerLogoUrl !== '') :
                         $footerLogoSizeAttrs = function_exists('es_image_size_attributes') ? es_image_size_attributes($footerLogoUrl) : '';
                     ?>
-                        <img src="<?php echo esc_url($footerLogoUrl); ?>" alt="<?php echo esc_attr($footerBrandTitle); ?>" loading="lazy" decoding="async"<?php echo $footerLogoSizeAttrs; ?> class="h-11 w-auto max-w-[140px] shrink-0 rounded-xl object-contain" />
+                        <img src="<?php echo esc_url($footerLogoUrl); ?>" alt="<?php echo esc_attr($footerBrandTitle); ?>" loading="lazy" decoding="async"<?php echo $footerLogoSizeAttrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- es_image_size_attributes() output (integer width/height only) ?> class="h-11 w-auto max-w-[140px] shrink-0 rounded-xl object-contain" />
                     <?php else : ?>
                         <div class="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-emerald-200 bg-emerald-50">
                             <span class="text-sm font-black text-emerald-700"><?php echo esc_html($footerLogoText); ?></span>
@@ -250,9 +250,9 @@ $salesLineText = $salesPrefix !== '' ? sprintf('%s: %s', $salesPrefix, $phoneSal
                 <div class="flex items-center gap-2.5">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-phone h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"></path></svg>
                     <?php if ($phoneFactoryHref !== '') : ?>
-                        <a href="tel:<?php echo esc_attr((string) $phoneFactoryHref); ?>" class="font-bold text-slate-800 hover:text-emerald-700"><?php echo $phoneFactoryDisplay; ?></a>
+                        <a href="tel:<?php echo esc_attr((string) $phoneFactoryHref); ?>" class="font-bold text-slate-800 hover:text-emerald-700"><?php echo $phoneFactoryDisplay; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built above with esc_html() inside a fixed <bdi> wrapper ?></a>
                     <?php else : ?>
-                        <span class="font-bold text-slate-800"><?php echo $phoneFactoryDisplay; ?></span>
+                        <span class="font-bold text-slate-800"><?php echo $phoneFactoryDisplay; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built above with esc_html() inside a fixed <bdi> wrapper ?></span>
                     <?php endif; ?>
                 </div>
                 <?php endif; ?>

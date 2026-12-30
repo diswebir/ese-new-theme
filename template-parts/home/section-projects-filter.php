@@ -10,25 +10,25 @@ defined('ABSPATH') || exit;
 $defaultShowcaseCards = [
     [
         'num'   => '۰۱',
-        'badge' => 'کمانی · نیم‌آرک · ۹۰ درجه · مربعی',
-        'title' => 'تونل نوری شهری',
-        'desc'  => 'مسیرهای عبوری با جلوه‌ای چشم‌نواز؛ از ورودی بوستان‌ها تا جشنواره‌های شهری با سازه‌های فولادی و پلی‌کربنات ضدضربه',
+        'badge' => __('کمانی · نیم‌آرک · ۹۰ درجه · مربعی', 'erfansanat'),
+        'title' => __('تونل نوری شهری', 'erfansanat'),
+        'desc'  => __('مسیرهای عبوری با جلوه‌ای چشم‌نواز؛ از ورودی بوستان‌ها تا جشنواره‌های شهری با سازه‌های فولادی و پلی‌کربنات ضدضربه', 'erfansanat'),
         'url'   => '/projects/half-arch-tunnel-alborz/',
         'image' => 'images/light-tunnel.jpg',
     ],
     [
         'num'   => '۰۲',
-        'badge' => 'المان حجمی سه‌بعدی · فول‌کالر',
-        'title' => 'گوی و المان حجمی نورانی',
-        'desc'  => 'کره‌ها و حجم‌های نوری درخشان در نقطه کانونی میادین و فضاهای باز شهری',
+        'badge' => __('المان حجمی سه‌بعدی · فول‌کالر', 'erfansanat'),
+        'title' => __('گوی و المان حجمی نورانی', 'erfansanat'),
+        'desc'  => __('کره‌ها و حجم‌های نوری درخشان در نقطه کانونی میادین و فضاهای باز شهری', 'erfansanat'),
         'url'   => '/projects/esfahan-shohada-square/',
         'image' => 'images/light-sphere.jpg',
     ],
     [
         'num'   => '۰۳',
-        'badge' => 'سازه‌های نوری اختصاصی · استاندارد IP68',
-        'title' => 'درخت و المان نوری هوشمند',
-        'desc'  => 'طراحی و ساخت المان‌های نوری منحصربه‌فرد با هویت بصری ماندگار برای شهرداری‌ها',
+        'badge' => __('سازه‌های نوری اختصاصی · استاندارد IP68', 'erfansanat'),
+        'title' => __('درخت و المان نوری هوشمند', 'erfansanat'),
+        'desc'  => __('طراحی و ساخت المان‌های نوری منحصربه‌فرد با هویت بصری ماندگار برای شهرداری‌ها', 'erfansanat'),
         'url'   => '/projects/artam-tree-midan/',
         'image' => 'images/light-element.jpg',
     ],
@@ -79,7 +79,7 @@ $renderShowcaseImage = static function (string $rawImage, string $alt, string $f
         if (function_exists('wp_get_attachment_image_url')) {
             $attUrl = (string) wp_get_attachment_image_url($attId, 'large');
             if ($attUrl !== '') {
-                return '<img src="' . esc_url($attUrl) . '" alt="' . esc_attr($alt) . '" loading="lazy" class="' . esc_attr($imgAttrs['class']) . '"/>';
+                return '<img src="' . esc_url($attUrl) . '"' . es_image_size_attributes($attUrl) . ' alt="' . esc_attr($alt) . '" loading="lazy" class="' . esc_attr($imgAttrs['class']) . '"/>';
             }
         }
     }
@@ -98,7 +98,7 @@ $renderShowcaseImage = static function (string $rawImage, string $alt, string $f
         }
     }
 
-    return '<img src="' . esc_url($resolvedUrl) . '" alt="' . esc_attr($alt) . '" loading="lazy" class="' . esc_attr($imgAttrs['class']) . '"/>';
+    return '<img src="' . esc_url($resolvedUrl) . '"' . es_image_size_attributes($resolvedUrl) . ' alt="' . esc_attr($alt) . '" loading="lazy" class="' . esc_attr($imgAttrs['class']) . '"/>';
 };
 
 $renderShowcaseCard = static function (array $card, int $idx, string $variant = 'grid') use ($resolveShowcaseUrl, $renderShowcaseImage, $defaultShowcaseCards): string {
@@ -153,8 +153,8 @@ $renderShowcaseCard = static function (array $card, int $idx, string $variant = 
 
     ob_start();
     ?>
-    <<?php echo $tagName . $hrefAttr; ?> class="<?php echo esc_attr($cardCls); ?>">
-        <?php echo $imgHtml; ?>
+    <<?php echo $tagName . $hrefAttr; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed tag name ('a'/'div') and href built with esc_url() ?> class="<?php echo esc_attr($cardCls); ?>">
+        <?php echo $imgHtml; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- image markup from $renderShowcaseImage() (es_render_image/esc_url/esc_attr) ?>
         <div class="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/35 to-slate-950/15"></div>
         <div class="absolute inset-x-0 top-0 flex items-center justify-between p-5 sm:p-6">
             <?php if ($href !== '') : ?>
@@ -177,7 +177,7 @@ $renderShowcaseCard = static function (array $card, int $idx, string $variant = 
             <p class="<?php echo esc_attr($descCls); ?>"><?php echo esc_html($desc); ?></p>
             <?php endif; ?>
         </div>
-    </<?php echo $tagName; ?>>
+    </<?php echo $tagName; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed tag name ('a'/'div') and href built with esc_url() ?>>
     <?php
     return trim((string) ob_get_clean());
 };
@@ -187,9 +187,9 @@ $formatAnimDelay = static function (int $idx): string {
     return str_contains($delay, '.') ? rtrim(rtrim($delay, '0'), '.') : $delay;
 };
 
-$kickerText = function_exists('es_opt') ? (string) es_opt('projects_filter_kicker', 'کارنامه اجرایی در سراسر ایران') : 'کارنامه اجرایی در سراسر ایران';
-$titleText  = function_exists('es_opt') ? (string) es_opt('projects_filter_title', 'پروژه‌های شاخص نورپردازی شهری و المان‌های نوری') : 'پروژه‌های شاخص نورپردازی شهری و المان‌های نوری';
-$descText   = function_exists('es_opt') ? (string) es_opt('projects_filter_desc', 'اجرای بیش از ۵۰۰ پروژه شاخص نورپردازی پل‌ها، میادین، بوستان‌ها و معابر در کلان‌شهرهای کشور.') : 'اجرای بیش از ۵۰۰ پروژه شاخص نورپردازی پل‌ها، میادین، بوستان‌ها و معابر در کلان‌شهرهای کشور.';
+$kickerText = function_exists('es_opt') ? (string) es_opt('projects_filter_kicker', __('کارنامه اجرایی در سراسر ایران', 'erfansanat')) : __('کارنامه اجرایی در سراسر ایران', 'erfansanat');
+$titleText  = function_exists('es_opt') ? (string) es_opt('projects_filter_title', __('پروژه‌های شاخص نورپردازی شهری و المان‌های نوری', 'erfansanat')) : __('پروژه‌های شاخص نورپردازی شهری و المان‌های نوری', 'erfansanat');
+$descText   = function_exists('es_opt') ? (string) es_opt('projects_filter_desc', __('اجرای بیش از ۵۰۰ پروژه شاخص نورپردازی پل‌ها، میادین، بوستان‌ها و معابر در کلان‌شهرهای کشور.', 'erfansanat')) : __('اجرای بیش از ۵۰۰ پروژه شاخص نورپردازی پل‌ها، میادین، بوستان‌ها و معابر در کلان‌شهرهای کشور.', 'erfansanat');
 $validCards = array_values(array_filter($showcaseCards, 'is_array'));
 $cardCount  = count($validCards);
 ?>
@@ -217,26 +217,26 @@ $cardCount  = count($validCards);
     <?php if ($cardCount === 1) : ?>
     <div data-projects-layout="single" data-projects-count="1" class="mt-8 sm:mt-10 grid gap-4 sm:gap-5 lg:grid-cols-5 lg:items-stretch">
         <div class="flex h-full flex-col lg:col-span-5" data-custom="0.05">
-            <?php echo $renderShowcaseCard($validCards[0], 0, 'lead'); ?>
+            <?php echo $renderShowcaseCard($validCards[0], 0, 'lead'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- card markup from $renderShowcaseCard(), which escapes every value ?>
         </div>
     </div>
     <?php elseif ($cardCount === 2) : ?>
     <div data-projects-layout="duo" data-projects-count="2" class="mt-8 sm:mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:items-stretch">
         <?php foreach ($validCards as $cIdx => $cardItem) : ?>
         <div class="flex h-full flex-col" data-custom="<?php echo esc_attr($formatAnimDelay($cIdx)); ?>">
-            <?php echo $renderShowcaseCard($cardItem, $cIdx, 'medium'); ?>
+            <?php echo $renderShowcaseCard($cardItem, $cIdx, 'medium'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- card markup from $renderShowcaseCard(), which escapes every value ?>
         </div>
         <?php endforeach; ?>
     </div>
     <?php elseif ($cardCount === 3) : ?>
     <div data-projects-layout="bento-3" data-projects-count="3" class="mt-8 sm:mt-10 grid gap-4 sm:gap-5 lg:grid-cols-5 lg:items-stretch">
         <div class="flex h-full flex-col lg:col-span-3" data-custom="0.05">
-            <?php echo $renderShowcaseCard($validCards[0], 0, 'lead'); ?>
+            <?php echo $renderShowcaseCard($validCards[0], 0, 'lead'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- card markup from $renderShowcaseCard(), which escapes every value ?>
         </div>
         <div class="flex h-full flex-col gap-4 sm:gap-5 lg:col-span-2">
             <?php for ($i = 1; $i < 3; $i++) : ?>
             <div class="flex flex-1 flex-col" data-custom="<?php echo esc_attr($formatAnimDelay($i)); ?>">
-                <?php echo $renderShowcaseCard($validCards[$i], $i, 'side'); ?>
+                <?php echo $renderShowcaseCard($validCards[$i], $i, 'side'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- card markup from $renderShowcaseCard(), which escapes every value ?>
             </div>
             <?php endfor; ?>
         </div>
@@ -246,11 +246,11 @@ $cardCount  = count($validCards);
     ?>
     <div data-projects-layout="<?php echo esc_attr($layoutTag); ?>" data-projects-count="<?php echo esc_attr((string) $cardCount); ?>" class="mt-8 sm:mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:items-stretch">
         <div class="flex h-full flex-col sm:col-span-2 lg:col-span-3" data-custom="0.05">
-            <?php echo $renderShowcaseCard($validCards[0], 0, 'panoramic'); ?>
+            <?php echo $renderShowcaseCard($validCards[0], 0, 'panoramic'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- card markup from $renderShowcaseCard(), which escapes every value ?>
         </div>
         <?php for ($i = 1; $i < $cardCount; $i++) : ?>
         <div class="flex h-full flex-col" data-custom="<?php echo esc_attr($formatAnimDelay($i)); ?>">
-            <?php echo $renderShowcaseCard($validCards[$i], $i, 'grid'); ?>
+            <?php echo $renderShowcaseCard($validCards[$i], $i, 'grid'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- card markup from $renderShowcaseCard(), which escapes every value ?>
         </div>
         <?php endfor; ?>
     </div>
@@ -260,12 +260,12 @@ $cardCount  = count($validCards);
     <div data-projects-layout="<?php echo esc_attr($layoutTag); ?>" data-projects-count="<?php echo esc_attr((string) $cardCount); ?>" class="mt-8 sm:mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-6 lg:items-stretch">
         <?php for ($i = 0; $i < 2; $i++) : ?>
         <div class="flex h-full flex-col lg:col-span-3" data-custom="<?php echo esc_attr($formatAnimDelay($i)); ?>">
-            <?php echo $renderShowcaseCard($validCards[$i], $i, 'medium'); ?>
+            <?php echo $renderShowcaseCard($validCards[$i], $i, 'medium'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- card markup from $renderShowcaseCard(), which escapes every value ?>
         </div>
         <?php endfor; ?>
         <?php for ($i = 2; $i < $cardCount; $i++) : ?>
         <div class="flex h-full flex-col lg:col-span-2" data-custom="<?php echo esc_attr($formatAnimDelay($i)); ?>">
-            <?php echo $renderShowcaseCard($validCards[$i], $i, 'grid'); ?>
+            <?php echo $renderShowcaseCard($validCards[$i], $i, 'grid'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- card markup from $renderShowcaseCard(), which escapes every value ?>
         </div>
         <?php endfor; ?>
     </div>
@@ -273,7 +273,7 @@ $cardCount  = count($validCards);
     <div data-projects-layout="grid-3n" data-projects-count="<?php echo esc_attr((string) $cardCount); ?>" class="mt-8 sm:mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:items-stretch">
         <?php foreach ($validCards as $cIdx => $cardItem) : ?>
         <div class="flex h-full flex-col" data-custom="<?php echo esc_attr($formatAnimDelay($cIdx)); ?>">
-            <?php echo $renderShowcaseCard($cardItem, $cIdx, 'grid'); ?>
+            <?php echo $renderShowcaseCard($cardItem, $cIdx, 'grid'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- card markup from $renderShowcaseCard(), which escapes every value ?>
         </div>
         <?php endforeach; ?>
     </div>

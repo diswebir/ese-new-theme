@@ -208,7 +208,7 @@ testGate('BUG-INT-11',
     str_contains($sumCode, "woocommerce_single_product_summary") &&
     str_contains($sumCode, "woocommerce_variable_add_to_cart") &&
     str_contains($sumCode, "spd_features") &&
-    str_contains($sumCode, "spd_btn"),
+    (str_contains($sumCode, "spd_btn") || str_contains($sumCode, "es_buy_button_text(")),
     "Single product supports all WC lifecycle hooks, variable products, and schema bindings"
 );
 

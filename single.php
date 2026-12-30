@@ -220,7 +220,7 @@ while (have_posts()) :
 
                 <?php
                 wp_link_pages([
-                    'before'      => '<nav class="mt-6 flex flex-wrap items-center gap-2 border-t border-slate-200 pt-5 text-xs font-bold text-slate-600" aria-label="' . esc_attr__('صفحه‌بندی مقاله', 'erfansanat') . '"><span class="text-slate-400">' . esc_html__('صفحات:', 'erfansanat') . '</span>',
+                    'before'      => '<nav class="mt-6 flex flex-wrap items-center gap-2 border-t border-slate-200 pt-5 text-xs font-bold text-slate-600" aria-label="' . esc_attr__('صفحه‌بندی مقاله', 'erfansanat') . '"><span class="text-slate-500">' . esc_html__('صفحات:', 'erfansanat') . '</span>',
                     'after'       => '</nav>',
                     'link_before' => '<span class="rounded-lg border border-slate-200 bg-white px-3 py-1 hover:border-emerald-400 hover:text-emerald-700">',
                     'link_after'  => '</span>',

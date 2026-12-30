@@ -7,6 +7,9 @@ if (!defined('ABSPATH')) {
     define('ABSPATH', __DIR__ . '/');
 }
 
+if (!function_exists('__')) {
+    function __($text, $domain = 'default') { return $text; }
+}
 require_once __DIR__ . '/../inc/Core/Theme.php';
 
 $theme = new \ErfanSanat\Theme\Core\Theme();
@@ -33,7 +36,7 @@ $t1 = $theme->translateWooCommerceStrings('Add to cart', 'Add to cart', 'woocomm
 $t2 = $theme->translateWooCommerceStrings('Clear', 'Clear', 'woocommerce');
 $t3 = $theme->translateWooCommerceStrings('Choose an option', 'Choose an option', 'woocommerce');
 
-if ($t1 !== 'افزودن به سبد خرید و پیش‌فاکتور' || $t2 !== 'پاک کردن گزینه‌ها' || $t3 !== 'انتخاب گزینه...') {
+if ($t1 !== 'افزودن به سبد خرید' || $t2 !== 'پاک کردن گزینه‌ها' || $t3 !== 'انتخاب گزینه...') {
     echo "FAIL: Translation map failed: t1={$t1}, t2={$t2}, t3={$t3}\n";
     exit(1);
 }

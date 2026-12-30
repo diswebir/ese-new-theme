@@ -29,23 +29,18 @@ defined('ABSPATH') || exit;
 
         if (is_singular()) {
             $postId = get_the_ID();
-            $hrefFa = (string) get_post_meta($postId, 'hrefmeta_fa', true);
+            // SEO-R14: the fa/x-default entry is the page itself (= canonical), never hrefmeta_fa.
+            $hrefFa = get_permalink($postId) ?: '';
             $hrefEn = (string) get_post_meta($postId, 'hrefmeta_en', true);
             $hrefAr = (string) get_post_meta($postId, 'hrefmeta_ar', true);
-            if (empty($hrefFa)) {
-                $hrefFa = get_permalink($postId) ?: '';
-            }
         } elseif (is_tax() || is_category() || is_tag()) {
             $termId = get_queried_object_id();
             if ($termId) {
-                $hrefFa = (string) get_term_meta($termId, 'hrefmeta_fa', true);
                 $hrefEn = (string) get_term_meta($termId, 'hrefmeta_en', true);
                 $hrefAr = (string) get_term_meta($termId, 'hrefmeta_ar', true);
-                if (empty($hrefFa)) {
-                    $termLink = get_term_link($termId);
-                    if (!is_wp_error($termLink)) {
-                        $hrefFa = $termLink;
-                    }
+                $termLink = get_term_link($termId);
+                if (!is_wp_error($termLink)) {
+                    $hrefFa = $termLink;
                 }
             }
         } elseif (is_front_page()) {
@@ -71,19 +66,17 @@ defined('ABSPATH') || exit;
             }
         }
 
-        // SEO-01: only absolute http(s) URLs are valid hreflang targets, and a
-        // target that the theme itself marks noindex must not be advertised.
-        $filterAlternate = static function (string $url): string {
-            $url = trim($url);
-            if ($url === '' || !preg_match('#^https?://#i', $url)) {
-                return '';
-            }
-            $path = (string) parse_url($url, PHP_URL_PATH);
-            if (preg_match('#^/(en|ar)(/|$)#i', $path)) {
-                return '';
-            }
+        // SEO-R14: a hand-written / legacy canonical (SEO-R6) is the canonical, so fa follows it.
+        $canonicalOverride = class_exists('\ErfanSanat\Theme\SEO\SeoOverrides')
+            ? \ErfanSanat\Theme\SEO\SeoOverrides::currentCanonical()
+            : '';
+        if ($canonicalOverride !== '') {
+            $hrefFa = $canonicalOverride;
+        }
 
-            return $url;
+        // SEO-01: only absolute http(s) URLs, and /en/ /ar/ only while those pages are live.
+        $filterAlternate = static function (string $url): string {
+            return \ErfanSanat\Theme\SEO\MetaManager::filterHreflangTarget($url);
         };
 
         $hrefFa = $filterAlternate($hrefFa);

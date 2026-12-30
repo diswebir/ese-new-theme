@@ -35,7 +35,7 @@ class ThemeUpdater {
      */
     public static function init(): void {
         $isAdmin = function_exists('is_admin') && is_admin();
-        $isCron  = defined('DOING_CRON') && DOING_CRON;
+        $isCron  = function_exists('wp_doing_cron') && wp_doing_cron();
         $isCli   = defined('WP_CLI') && WP_CLI;
 
         if (!$isAdmin && !$isCron && !$isCli) {
@@ -184,7 +184,6 @@ class ThemeUpdater {
 
         $expectedZipName = 'erfansanat-theme-' . $version . '.zip';
         $zipPackageUrl   = '';
-        $fallbackZipUrl  = '';
         $sha256Url       = '';
 
         $assets = isset($payload['assets']) && is_array($payload['assets']) ? $payload['assets'] : [];
@@ -203,21 +202,15 @@ class ThemeUpdater {
 
             if ($name === $expectedZipName) {
                 $zipPackageUrl = $selectedUrl;
-            } elseif ($fallbackZipUrl === '' && str_ends_with(strtolower($name), '.zip')) {
-                $fallbackZipUrl = $selectedUrl;
             }
 
-            if ($name === $expectedZipName . '.sha256' || ($sha256Url === '' && str_ends_with(strtolower($name), '.sha256'))) {
+            // #29.4: only the checksum of the named package counts; any other .sha256 is ignored.
+            if ($name === $expectedZipName . '.sha256') {
                 $sha256Url = $selectedUrl;
             }
         }
 
-        if ($zipPackageUrl === '') {
-            $zipPackageUrl = $fallbackZipUrl;
-        }
-        if ($zipPackageUrl === '' && !empty($payload['zipball_url'])) {
-            $zipPackageUrl = (string) $payload['zipball_url'];
-        }
+        // Only the named release asset is installable (it has a published .sha256); never a zipball or other zip.
         if ($zipPackageUrl === '') {
             return null;
         }
@@ -276,7 +269,6 @@ class ThemeUpdater {
         $repoPath = self::REPO_OWNER . '/' . self::REPO_NAME;
         $prefixes = [
             'https://api.github.com/repos/' . $repoPath . '/releases/assets/',
-            'https://api.github.com/repos/' . $repoPath . '/zipball/',
             'https://github.com/' . $repoPath . '/releases/download/',
         ];
         foreach ($prefixes as $prefix) {
@@ -533,8 +525,10 @@ class ThemeUpdater {
      * Detect whether the current admin request is executing `update.php?action=upgrade-theme` for this theme.
      */
     private static function isDirectThemeUpgradeRequest(string $slug): bool {
-        $action = isset($_GET['action']) && is_string($_GET['action']) ? trim($_GET['action']) : '';
-        $theme  = isset($_GET['theme']) && is_string($_GET['theme']) ? trim($_GET['theme']) : '';
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only check of core's update.php request; core verifies its own nonce.
+        $action = isset($_GET['action']) && is_string($_GET['action']) ? sanitize_text_field(wp_unslash($_GET['action'])) : '';
+        $theme  = isset($_GET['theme']) && is_string($_GET['theme']) ? sanitize_text_field(wp_unslash($_GET['theme'])) : '';
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
         return $action === 'upgrade-theme' && $theme === $slug;
     }
 
@@ -604,7 +598,7 @@ class ThemeUpdater {
             return new \WP_Error('es_download_failed', __('دانلود فایل بسته به‌روزرسانی از گیت‌هاب ناموفق بود.', 'erfansanat'));
         }
 
-        // Verify package matches the active verified release and validate SHA-256 fail-closed whenever provided
+        // Verify package matches the active verified release and validate SHA-256 fail-closed (required)
         $check           = self::getLatestRelease(false);
         $expectedPackage = ($check['ok'] && !empty($check['release']['package']))
             ? (string) $check['release']['package']
@@ -621,40 +615,46 @@ class ThemeUpdater {
             ? (string) $check['release']['sha256_url']
             : '';
 
-        if ($sha256Url !== '') {
-            if (!self::isManagedPackageUrl($sha256Url)) {
-                @unlink($tmpFile);
-                return new \WP_Error(
-                    'es_checksum_unmanaged',
-                    __('آدرس فایل چک‌سام SHA-256 معتبر نیست؛ عملیات به‌روزرسانی متوقف شد.', 'erfansanat')
-                );
-            }
+        if ($sha256Url === '') {
+            @unlink($tmpFile);
+            return new \WP_Error(
+                'es_checksum_missing',
+                __('این نسخه فایل چک‌سام SHA-256 ندارد و بدون اعتبارسنجی نصب نمی‌شود؛ عملیات به‌روزرسانی متوقف شد.', 'erfansanat')
+            );
+        }
 
-            $shaText = self::fetchManagedAssetText($sha256Url);
-            if ($shaText === '') {
-                @unlink($tmpFile);
-                return new \WP_Error(
-                    'es_checksum_fetch_failed',
-                    __('دریافت فایل چک‌سام SHA-256 ناموفق بود؛ عملیات به‌روزرسانی متوقف شد.', 'erfansanat')
-                );
-            }
+        if (!self::isManagedPackageUrl($sha256Url)) {
+            @unlink($tmpFile);
+            return new \WP_Error(
+                'es_checksum_unmanaged',
+                __('آدرس فایل چک‌سام SHA-256 معتبر نیست؛ عملیات به‌روزرسانی متوقف شد.', 'erfansanat')
+            );
+        }
 
-            $expectedHash = self::parseSha256Text($shaText);
-            if ($expectedHash === '') {
-                @unlink($tmpFile);
-                return new \WP_Error(
-                    'es_checksum_invalid',
-                    __('فرمت فایل چک‌سام SHA-256 نامعتبر است؛ عملیات به‌روزرسانی متوقف شد.', 'erfansanat')
-                );
-            }
+        $shaText = self::fetchManagedAssetText($sha256Url);
+        if ($shaText === '') {
+            @unlink($tmpFile);
+            return new \WP_Error(
+                'es_checksum_fetch_failed',
+                __('دریافت فایل چک‌سام SHA-256 ناموفق بود؛ عملیات به‌روزرسانی متوقف شد.', 'erfansanat')
+            );
+        }
 
-            if (!self::verifyFileChecksum($tmpFile, $expectedHash)) {
-                @unlink($tmpFile);
-                return new \WP_Error(
-                    'es_checksum_mismatch',
-                    __('اعتبارسنجی امنیتی SHA-256 بسته دانلودشده ناموفق بود؛ عملیات به‌روزرسانی متوقف شد.', 'erfansanat')
-                );
-            }
+        $expectedHash = self::parseSha256Text($shaText);
+        if ($expectedHash === '') {
+            @unlink($tmpFile);
+            return new \WP_Error(
+                'es_checksum_invalid',
+                __('فرمت فایل چک‌سام SHA-256 نامعتبر است؛ عملیات به‌روزرسانی متوقف شد.', 'erfansanat')
+            );
+        }
+
+        if (!self::verifyFileChecksum($tmpFile, $expectedHash)) {
+            @unlink($tmpFile);
+            return new \WP_Error(
+                'es_checksum_mismatch',
+                __('اعتبارسنجی امنیتی SHA-256 بسته دانلودشده ناموفق بود؛ عملیات به‌روزرسانی متوقف شد.', 'erfansanat')
+            );
         }
 
         return $tmpFile;

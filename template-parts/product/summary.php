@@ -21,10 +21,11 @@ $isTrueSale = class_exists(\ErfanSanat\Theme\Admin\ProductMetaboxes::class)
     ? \ErfanSanat\Theme\Admin\ProductMetaboxes::isSaleEnabled($productId)
     : ($trueSale === '' || $trueSale === 'true' || $trueSale === '1');
 $beforeSale   = get_post_meta($productId, 'before-sale-c', true);
-$featuresTitle = function_exists('es_opt') ? es_opt('spd_features', 'ویژگی‌های کلیدی و مزیت‌های رقابتی') : 'ویژگی‌های کلیدی و مزیت‌های رقابتی';
+$featuresTitle = function_exists('es_opt') ? es_opt('spd_features', __('ویژگی‌های کلیدی و مزیت‌های رقابتی', 'erfansanat')) : __('ویژگی‌های کلیدی و مزیت‌های رقابتی', 'erfansanat');
 
 $sku        = $product ? $product->get_sku() : '';
-$officialId = get_post_meta($productId, 'product_id', true) ?: ($sku ?: 'ESE-' . $productId);
+// #29.2: show only a real code (product_id meta or SKU); never an invented ESE-{ID}.
+$officialId = (string) (get_post_meta($productId, 'product_id', true) ?: $sku);
 
 $phoneSales = function_exists('es_option') ? es_option('phone_sales', '۰۹۱۳۷۹۷۶۹۱۵') : '۰۹۱۳۷۹۷۶۹۱۵';
 $phoneClean = function_exists('es_clean_phone') ? es_clean_phone($phoneSales) : preg_replace('/[^0-9+]/', '', $phoneSales);
@@ -47,8 +48,8 @@ $discountDisplay = $discountPct > 0
 
 $isInStock           = !$product || !method_exists($product, 'is_in_stock') || $product->is_in_stock();
 $isOutOfStock        = ($isTrueSale && $product && !$isInStock);
-$isOnlinePurchasable = ($isTrueSale && $product && $product->is_purchasable() && $isInStock);
-$warrantyBadgeText   = function_exists('es_opt') ? (es_opt('badge_warranty_text') ?: '۲۴ ماه گارانتی تعویض') : '۲۴ ماه گارانتی تعویض';
+$isOnlinePurchasable = (!$hidePrices && $isTrueSale && $product && $product->is_purchasable() && $isInStock);
+$warrantyBadgeText   = function_exists('es_opt') ? (es_opt('badge_warranty_text') ?: __('۲۴ ماه گارانتی تعویض', 'erfansanat')) : __('۲۴ ماه گارانتی تعویض', 'erfansanat');
 $cartUrl             = function_exists('wc_get_cart_url') ? wc_get_cart_url() : home_url('/cart/');
 ?>
 
@@ -76,18 +77,20 @@ $cartUrl             = function_exists('wc_get_cart_url') ? wc_get_cart_url() : 
 
             <div class="ese-pdp-top-meta">
                 <?php if ($hasRatings) : ?>
-                    <span class="ese-pdp-rating-chip" title="<?php echo esc_attr($reviewsCountDisplay . ' نظر ثبت‌شده'); ?>">
+                    <span class="ese-pdp-rating-chip" title="<?php echo esc_attr($reviewsCountDisplay . __(' نظر ثبت‌شده', 'erfansanat')); ?>">
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                         <span><?php echo esc_html($ratingDisplay); ?></span>
                     </span>
                 <?php endif; ?>
 
-                <button type="button" class="ese-sku-copy-btn" data-copy-sku="<?php echo esc_attr($officialId); ?>" aria-label="<?php echo esc_attr('کپی کد کالا ' . $officialId); ?>" title="کپی کد کالا">
+                <?php if ($officialId !== '') : ?>
+                <button type="button" class="ese-sku-copy-btn" data-copy-sku="<?php echo esc_attr($officialId); ?>" aria-label="<?php echo esc_attr(__('کپی کد کالا ', 'erfansanat') . $officialId); ?>" title="<?php esc_attr_e('کپی کد کالا', 'erfansanat'); ?>">
                     <svg class="icon-copy" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
                     <svg class="icon-check" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                    <span class="sr-only">کد: </span>
+                    <span class="sr-only"><?php esc_html_e('کد:', 'erfansanat'); ?> </span>
                     <span class="sku-label sku-code"><?php echo esc_html($officialId); ?></span>
                 </button>
+                <?php endif; ?>
             </div>
         </div>
 
@@ -96,19 +99,19 @@ $cartUrl             = function_exists('wc_get_cart_url') ? wc_get_cart_url() : 
             <div class="ese-pdp-price-stage">
                 <div class="ese-pdp-price-meta">
                     <?php if ($discountDisplay !== '') : ?>
-                        <span class="ese-pdp-discount-chip">٪<?php echo esc_html($discountDisplay); ?>- تخفیف</span>
+                        <span class="ese-pdp-discount-chip"><?php esc_html_e('٪', 'erfansanat'); ?><?php echo esc_html($discountDisplay); ?><?php esc_html_e('- تخفیف', 'erfansanat'); ?></span>
                     <?php else : ?>
-                        <span class="ese-pdp-price-kicker">قیمت و شرایط فروش</span>
+                        <span class="ese-pdp-price-kicker"><?php esc_html_e('قیمت و شرایط فروش', 'erfansanat'); ?></span>
                     <?php endif; ?>
 
                     <span class="ese-pdp-factory-seal">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
-                        <span>قیمت مصوب کارخانه</span>
+                        <span><?php esc_html_e('قیمت مصوب کارخانه', 'erfansanat'); ?></span>
                     </span>
                 </div>
 
                 <div class="ese-pdp-hero-price">
-                    <?php echo $product->get_price_html(); ?>
+                    <?php echo $product->get_price_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WooCommerce price HTML from get_price_html() ?>
                 </div>
             </div>
         <?php elseif ($product && !$hidePrices && !$isOnlinePurchasable) : ?>
@@ -127,7 +130,7 @@ $cartUrl             = function_exists('wc_get_cart_url') ? wc_get_cart_url() : 
             <div class="rounded-2xl border border-amber-200/90 bg-amber-50/75 p-3.5 relative z-[1]">
                 <div class="flex items-center gap-2 text-[12px] font-black text-amber-950">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0 text-amber-600" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg>
-                    <span>اطلاعیه قبل از خرید:</span>
+                    <span><?php esc_html_e('اطلاعیه قبل از خرید:', 'erfansanat'); ?></span>
                 </div>
                 <p class="mt-1 text-[12px] leading-6 text-amber-900/90">
                     <?php echo esc_html($beforeSale); ?>
@@ -156,7 +159,7 @@ $cartUrl             = function_exists('wc_get_cart_url') ? wc_get_cart_url() : 
                     $qtyInputId = 'ese-pdp-qty-' . (int) $product->get_id();
                     $qtyMin     = apply_filters('woocommerce_quantity_input_min', $product->get_min_purchase_quantity(), $product);
                     $qtyMax     = apply_filters('woocommerce_quantity_input_max', $product->get_max_purchase_quantity(), $product);
-                    $qtyVal     = isset($_POST['quantity']) && is_scalar($_POST['quantity']) ? wc_stock_amount(wp_unslash((string) $_POST['quantity'])) : $qtyMin;
+                    $qtyVal     = isset($_POST['quantity']) && is_scalar($_POST['quantity']) ? wc_stock_amount(wp_unslash((string) $_POST['quantity'])) : $qtyMin; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- re-display of the posted quantity like WooCommerce core; wc_stock_amount() casts it to a number
                     $hideQtyRow = $product->is_sold_individually() || ((int) $qtyMax > 0 && (int) $qtyMax === (int) $qtyMin);
                     ?>
                     <?php if ($hideQtyRow) : ?>
@@ -192,7 +195,7 @@ $cartUrl             = function_exists('wc_get_cart_url') ? wc_get_cart_url() : 
                         <span class="ese-pdp-cta-badge">
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></svg>
                         </span>
-                        <span><?php echo esc_html(function_exists('es_opt') ? (es_opt('spd_btn', '') ?: es_opt('btn_buy_text', 'افزودن به سبد خرید و پیش‌فاکتور')) : 'افزودن به سبد خرید و پیش‌فاکتور'); ?></span>
+                        <span><?php echo esc_html(function_exists('es_buy_button_text') ? es_buy_button_text() : __('افزودن به سبد خرید', 'erfansanat')); ?></span>
                         <svg class="ese-pdp-cta-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
                     </button>
 
@@ -207,18 +210,25 @@ $cartUrl             = function_exists('wc_get_cart_url') ? wc_get_cart_url() : 
                 </div>
             <?php else : ?>
                 <!-- Engineering Spec Matrix (t2-spec-matrix) + Primary Inquiry CTA -->
-                <div class="ese-pdp-spec-matrix" aria-label="مشخصات سفارش پروژه‌ای">
+                <?php
+                // FE-7: only what this product declares (IP attribute + certifications); no fixed claims.
+                $compliance     = function_exists('es_product_compliance') ? es_product_compliance((int) $productId, $product) : ['ip' => '', 'certs' => ''];
+                $complianceText = implode(' · ', array_filter([$compliance['ip'], $compliance['certs']], static fn(string $v): bool => $v !== ''));
+                ?>
+                <div class="ese-pdp-spec-matrix" aria-label="<?php esc_attr_e('مشخصات سفارش پروژه‌ای', 'erfansanat'); ?>"<?php echo $complianceText === '' ? ' style="grid-template-columns:repeat(2,minmax(0,1fr))"' : ''; ?>>
                     <div class="ese-pdp-spec-cell">
-                        <span>نوع فروش</span>
-                        <strong>تیراژ و پروژه‌ای</strong>
+                        <span><?php esc_html_e('نوع فروش', 'erfansanat'); ?></span>
+                        <strong><?php esc_html_e('تیراژ و پروژه‌ای', 'erfansanat'); ?></strong>
                     </div>
+                    <?php if ($complianceText !== '') : ?>
                     <div class="ese-pdp-spec-cell">
-                        <span>استاندارد</span>
-                        <strong>IP67 · ISO 9001</strong>
+                        <span><?php esc_html_e('استاندارد', 'erfansanat'); ?></span>
+                        <strong dir="ltr"><?php echo esc_html($complianceText); ?></strong>
                     </div>
+                    <?php endif; ?>
                     <div class="ese-pdp-spec-cell">
-                        <span>اسناد مناقصه</span>
-                        <strong>ستاد و فاکتور رسمی</strong>
+                        <span><?php esc_html_e('اسناد مناقصه', 'erfansanat'); ?></span>
+                        <strong><?php esc_html_e('ستاد و فاکتور رسمی', 'erfansanat'); ?></strong>
                     </div>
                 </div>
             <?php endif; ?>
@@ -250,12 +260,12 @@ $cartUrl             = function_exists('wc_get_cart_url') ? wc_get_cart_url() : 
         <div class="ese-pdp-split-capsule">
             <a href="tel:<?php echo esc_attr($phoneClean); ?>" class="ese-pdp-split-link ese-pdp-split-phone">
                 <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                <span>مشاوره: <?php echo esc_html($phoneSales); ?></span>
+                <span><?php esc_html_e('مشاوره:', 'erfansanat'); ?> <?php echo esc_html($phoneSales); ?></span>
             </a>
             <span class="ese-pdp-split-divider" aria-hidden="true"></span>
             <a href="<?php echo esc_url($cartUrl); ?>" class="ese-pdp-split-link ese-pdp-split-cart">
                 <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></svg>
-                <span>سبد خرید</span>
+                <span><?php esc_html_e('سبد خرید', 'erfansanat'); ?></span>
             </a>
         </div>
     </div>
@@ -268,21 +278,21 @@ $cartUrl             = function_exists('wc_get_cart_url') ? wc_get_cart_url() : 
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
             </span>
             <span class="ese-pdp-dock-title"><?php echo esc_html($warrantyBadgeText); ?></span>
-            <span class="ese-pdp-dock-sub">تضمین کیفیت</span>
+            <span class="ese-pdp-dock-sub"><?php esc_html_e('تضمین کیفیت', 'erfansanat'); ?></span>
         </div>
         <div class="ese-pdp-dock-item">
             <span class="ese-pdp-dock-ico">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/></svg>
             </span>
-            <span class="ese-pdp-dock-title">۵ سال خدمات</span>
-            <span class="ese-pdp-dock-sub">پشتیبانی فنی</span>
+            <span class="ese-pdp-dock-title"><?php esc_html_e('۵ سال خدمات', 'erfansanat'); ?></span>
+            <span class="ese-pdp-dock-sub"><?php esc_html_e('پشتیبانی فنی', 'erfansanat'); ?></span>
         </div>
         <div class="ese-pdp-dock-item">
             <span class="ese-pdp-dock-ico">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
             </span>
-            <span class="ese-pdp-dock-title">ارسال سراسری</span>
-            <span class="ese-pdp-dock-sub">تحویل به پروژه</span>
+            <span class="ese-pdp-dock-title"><?php esc_html_e('ارسال سراسری', 'erfansanat'); ?></span>
+            <span class="ese-pdp-dock-sub"><?php esc_html_e('تحویل به پروژه', 'erfansanat'); ?></span>
         </div>
     </div>
     <?php endif; ?>

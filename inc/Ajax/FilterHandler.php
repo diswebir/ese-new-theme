@@ -15,6 +15,15 @@ class FilterHandler {
     private const PRODUCT_INDEX_LOCK      = 'es_prod_flt_idx_lock_v1';
 
     /**
+     * #41: most candidate product IDs the PHP-side filter path reads (25 batches of 200),
+     * so a growing catalog cannot exhaust memory or time out on shared hosting.
+     */
+    public const MAX_FILTER_CANDIDATES = 5000;
+
+    /** #48: upper bound for one IP/voltage ID lookup (ids only, one indexed query, no loop). */
+    public const MAX_ATTRIBUTE_FILTER_IDS = 50000;
+
+    /**
      * Request-level dedup guard so multi-hook product saves only delete the index transient once.
      */
     private static bool $invalidatedThisRequest = false;
@@ -78,6 +87,8 @@ class FilterHandler {
         self::$invalidatedThisRequest = true;
         if (function_exists('delete_transient')) {
             delete_transient(self::PRODUCT_INDEX_TRANSIENT);
+            // Price slider max (woocommerce/archive-product.php) follows product changes too.
+            delete_transient('es_shop_max_price_v1');
         }
     }
 
@@ -174,7 +185,7 @@ class FilterHandler {
      * Verify AJAX nonce and apply lightweight IP rate limiting.
      */
     protected function verifyRequest(): void {
-        $nonce = isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+        $nonce = isset($_POST['nonce']) && is_string($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
         if ($nonce === '' || (!wp_verify_nonce($nonce, 'es_ajax_nonce') && !wp_verify_nonce($nonce, 'erfansanat_nonce'))) {
             wp_send_json_error(['message' => __('نشست امنیتی نامعتبر است. لطفاً صفحه را نوسازی کنید.', 'erfansanat')], 403);
         }
@@ -218,7 +229,7 @@ class FilterHandler {
             }
         }
         if ($cleanIp === '') {
-            $cleanIp = function_exists('es_opt') ? (string) (es_opt('badge_ip68_text') ?: 'استاندارد عایق IP68') : 'استاندارد عایق IP68';
+            $cleanIp = function_exists('es_opt') ? (string) (es_opt('badge_ip68_text') ?: __('استاندارد عایق IP68', 'erfansanat')) : __('استاندارد عایق IP68', 'erfansanat');
         }
 
         $cleanVoltage = '';
@@ -259,7 +270,7 @@ class FilterHandler {
 
         $sku = ($product && method_exists($product, 'get_sku')) ? (string) $product->get_sku() : '';
         if ($sku === '') {
-            $sku = (string) (get_post_meta($productId, 'gs1_id', true) ?: get_post_meta($productId, 'product_id', true) ?: ('ESE-' . str_pad((string) $productId, 4, '0', STR_PAD_LEFT)));
+            $sku = (string) (get_post_meta($productId, 'gs1_id', true) ?: get_post_meta($productId, 'product_id', true)); // #49: empty, never an invented ESE-{ID}.
         }
 
         $terms      = wp_get_post_terms($productId, 'product_cat');
@@ -405,8 +416,8 @@ class FilterHandler {
             'current'   => $currentPage,
             'type'      => 'plain',
             'mid_size'  => 2,
-            'prev_text' => '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 inline"><polyline points="9 18 15 12 9 6"></polyline></svg> <span>قبلی</span>',
-            'next_text' => '<span>بعدی</span> <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 inline"><polyline points="15 18 9 12 15 6"></polyline></svg>',
+            'prev_text' => __('<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 inline"><polyline points="9 18 15 12 9 6"></polyline></svg> <span>قبلی</span>', 'erfansanat'),
+            'next_text' => __('<span>بعدی</span> <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 inline"><polyline points="15 18 9 12 15 6"></polyline></svg>', 'erfansanat'),
         ]);
 
         if (empty($links)) {
@@ -435,7 +446,7 @@ class FilterHandler {
             return;
         }
 
-        [$pageSlice, $totalFound, $maxPages, $safePage] = $this->queryProducts($_POST);
+        [$pageSlice, $totalFound, $maxPages, $safePage] = $this->queryProducts($_POST); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by verifyRequest(); queryProducts() sanitizes each field
 
         $html = '';
         if (!empty($pageSlice)) {
@@ -464,7 +475,7 @@ class FilterHandler {
             $html = (string) ob_get_clean();
         }
 
-        $paginationBase = self::resolvePaginationBaseUrl($_POST);
+        $paginationBase = self::resolvePaginationBaseUrl($_POST); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by verifyRequest(); queryProducts() sanitizes each field
         $pagination     = $this->buildThemePaginationHtml($maxPages, $safePage, __('صفحه‌بندی محصولات', 'erfansanat'), $paginationBase);
 
         wp_send_json_success([
@@ -509,6 +520,77 @@ class FilterHandler {
             return (bool) is_object_in_taxonomy('product', $taxonomy);
         }
         return in_array($taxonomy, ['product_cat', 'product_tag'], true) || str_starts_with($taxonomy, 'pa_');
+    }
+
+    /**
+     * #48: IDs of the products whose IP / voltage value contains $value, resolved in the
+     * database with the same precedence as extractProductFilterMeta(): the first attribute
+     * taxonomy that has terms wins (pa_ip-rating, then pa_ip; pa_voltage), else the legacy
+     * post meta (ip_rating / voltage), else the theme default (badge text / "12V/24V DC").
+     *
+     * @return list<int>
+     */
+    protected function resolveAttributeFilterIds(string $kind, string $value): array {
+        $taxonomies = $kind === 'ip' ? ['pa_ip-rating', 'pa_ip'] : ['pa_voltage'];
+        $metaKey    = $kind === 'ip' ? 'ip_rating' : 'voltage';
+        if ($kind === 'ip') {
+            $default = function_exists('es_opt') ? (string) (es_opt('badge_ip68_text') ?: __('استاندارد عایق IP68', 'erfansanat')) : __('استاندارد عایق IP68', 'erfansanat');
+        } else {
+            $default = '12V/24V DC';
+        }
+        $normalize = static function (string $raw) use ($kind): string {
+            if ($kind === 'ip' && preg_match('/(IP\s*\d{2})/i', $raw, $m)) {
+                return strtoupper(str_replace(' ', '', $m[1]));
+            }
+            return strtoupper(wp_strip_all_tags($raw));
+        };
+
+        $base = [
+            'post_type'              => 'product',
+            'post_status'            => 'publish',
+            'has_password'           => false,
+            'fields'                 => 'ids',
+            'posts_per_page'         => self::MAX_ATTRIBUTE_FILTER_IDS,
+            'no_found_rows'          => true,
+            'update_post_meta_cache' => false,
+            'update_post_term_cache' => false,
+        ];
+        $noAttribute = ['relation' => 'AND'];
+        $attrBranch  = ['relation' => 'OR'];
+        foreach ($taxonomies as $taxonomy) {
+            $terms   = get_terms(['taxonomy' => $taxonomy, 'hide_empty' => false, 'fields' => 'id=>name']);
+            $termIds = [];
+            foreach (is_array($terms) ? $terms : [] as $termId => $name) {
+                if (str_contains($normalize((string) $name), $value)) {
+                    $termIds[] = (int) $termId;
+                }
+            }
+            if ($termIds !== []) {
+                $attrBranch[] = array_merge($noAttribute, [['taxonomy' => $taxonomy, 'field' => 'term_id', 'terms' => $termIds]]);
+            }
+            $noAttribute[] = ['taxonomy' => $taxonomy, 'operator' => 'NOT EXISTS'];
+        }
+
+        $ids = [];
+        if (count($attrBranch) > 1) {
+            $ids = array_merge($ids, get_posts($base + ['tax_query' => $attrBranch]));
+        }
+        $metaMatch = $kind === 'ip'
+            ? ['key' => $metaKey, 'value' => 'IP[[:space:]]*' . substr($value, 2), 'compare' => 'REGEXP']
+            : ['key' => $metaKey, 'value' => $value, 'compare' => 'LIKE'];
+        $ids = array_merge($ids, get_posts($base + ['tax_query' => $noAttribute, 'meta_query' => [$metaMatch]]));
+        if (str_contains(strtoupper($default), $value)) {
+            $ids = array_merge($ids, get_posts($base + [
+                'tax_query'  => $noAttribute,
+                'meta_query' => [
+                    'relation' => 'OR',
+                    ['key' => $metaKey, 'compare' => 'NOT EXISTS'],
+                    ['key' => $metaKey, 'value' => '', 'compare' => '='],
+                ],
+            ]));
+        }
+
+        return array_values(array_unique(array_map('intval', $ids)));
     }
 
     /** Resolve product IDs for both AJAX and normal archive requests. */
@@ -565,7 +647,7 @@ class FilterHandler {
             $taxQuery[] = [
                 'taxonomy' => 'product_cat',
                 'field'    => $field,
-                'terms'    => $category,
+                'terms'    => is_numeric($category) ? (int) $category : $category,
             ];
         } elseif ($taxonomy !== '' && $term !== '' && $term !== 'all' && self::isAllowedProductTaxonomy($taxonomy)) {
             $field = is_numeric($term) ? 'term_id' : 'slug';
@@ -608,12 +690,23 @@ class FilterHandler {
             $queryArgs['meta_query'] = $metaQuery;
         }
 
+        // #48: IP / voltage are matched in the database (indexed attribute terms + legacy meta),
+        // so they no longer force the capped PHP candidate loop.
+        foreach (['ip' => $ipFilter, 'voltage' => $voltageFilter] as $kind => $value) {
+            if ($value === 'ALL') {
+                continue;
+            }
+            $ids = $this->resolveAttributeFilterIds($kind, $value);
+            if (isset($queryArgs['post__in'])) {
+                $ids = array_values(array_intersect($queryArgs['post__in'], $ids));
+            }
+            $queryArgs['post__in'] = $ids === [] ? [0] : $ids;
+        }
+
         $isCatalogMode = function_exists('es_is_on') ? es_is_on('shop_catalog_mode', false) : false;
         $searchLower   = $search !== '' ? mb_strtolower($search, 'UTF-8') : '';
         $hasPhpFilters = ($purchaseMode !== 'all'
             || $maxPrice > 0
-            || $ipFilter !== 'ALL'
-            || $voltageFilter !== 'ALL'
             || $searchLower !== ''
             || $sort !== 'default');
 
@@ -643,7 +736,8 @@ class FilterHandler {
             $queryArgs['update_post_meta_cache'] = false;
             $queryArgs['update_post_term_cache'] = false;
             $candidateIds = [];
-            for ($candidatePage = 1; ; $candidatePage++) {
+            $maxCandidatePages = (int) ceil(self::MAX_FILTER_CANDIDATES / $queryArgs['posts_per_page']);
+            for ($candidatePage = 1; $candidatePage <= $maxCandidatePages; $candidatePage++) {
                 $queryArgs['paged'] = $candidatePage;
                 $batch = get_posts($queryArgs);
                 $candidateIds = array_merge($candidateIds, $batch);
@@ -662,12 +756,6 @@ class FilterHandler {
                     continue;
                 }
                 if ($maxPrice > 0 && (!$meta['purchasable'] || $meta['price'] > $maxPrice)) {
-                    continue;
-                }
-                if ($ipFilter !== 'ALL' && !str_contains((string) $meta['ip'], $ipFilter)) {
-                    continue;
-                }
-                if ($voltageFilter !== 'ALL' && !str_contains((string) $meta['voltage'], $voltageFilter)) {
                     continue;
                 }
                 if ($searchLower !== '' && mb_strpos((string) $meta['search_text'], $searchLower, 0, 'UTF-8') === false) {

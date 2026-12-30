@@ -765,6 +765,57 @@ if (!function_exists('es_set_option')) {
     }
 }
 
+if (!function_exists('es_product_compliance')) {
+    /**
+     * IP rating and certifications a product actually declares (no theme-wide defaults).
+     *
+     * IP: attribute pa_ip-rating / pa_ip, else meta ip_rating (same order as the shop filter index).
+     * Certifications: attribute pa_certification / pa_certifications / pa_standard, else meta
+     * certifications / _es_certifications. Comma, pipe, slash or Persian comma separated lists are
+     * joined with " · ". Each value is '' when the product has none, so callers hide the UI.
+     *
+     * @param object|null $product WC_Product (anything with get_attribute()).
+     * @return array{ip: string, certs: string}
+     */
+    function es_product_compliance(int $productId, ?object $product = null): array {
+        $attr = static function (array $keys) use ($product): string {
+            if (!$product || !method_exists($product, 'get_attribute')) {
+                return '';
+            }
+            foreach ($keys as $key) {
+                $val = (string) $product->get_attribute($key);
+                if (trim($val) !== '') {
+                    return $val;
+                }
+            }
+            return '';
+        };
+        $meta = static function (array $keys) use ($productId): string {
+            if ($productId <= 0 || !function_exists('get_post_meta')) {
+                return '';
+            }
+            foreach ($keys as $key) {
+                $val = get_post_meta($productId, $key, true);
+                if (is_scalar($val) && trim((string) $val) !== '') {
+                    return (string) $val;
+                }
+            }
+            return '';
+        };
+        $clean = static function (string $raw): string {
+            $raw   = function_exists('wp_strip_all_tags') ? wp_strip_all_tags($raw) : strip_tags($raw);
+            $parts = preg_split('/\s*(?:[,|،]|\s\/\s)\s*/u', trim($raw)) ?: [];
+            $parts = array_values(array_filter(array_map('trim', $parts), static fn(string $p): bool => $p !== ''));
+            return implode(' · ', $parts);
+        };
+
+        $ip    = $attr(['pa_ip-rating', 'pa_ip']) ?: $meta(['ip_rating']);
+        $certs = $attr(['pa_certification', 'pa_certifications', 'pa_standard']) ?: $meta(['certifications', '_es_certifications']);
+
+        return ['ip' => $clean($ip), 'certs' => $clean($certs)];
+    }
+}
+
 if (!function_exists('es_fa_num')) {
     /**
      * Convert Latin or Arabic digits in string/number to Persian digits.
@@ -860,45 +911,6 @@ if (!function_exists('es_is_wc_active')) {
     }
 }
 
-if (!function_exists('es_wc_cart_count')) {
-    /**
-     * Safely get current WooCommerce cart items count.
-     */
-    function es_wc_cart_count(): int {
-        return (function_exists('WC') && WC()->cart) ? (int) WC()->cart->get_cart_contents_count() : 0;
-    }
-}
-
-if (!function_exists('es_wc_cart_subtotal')) {
-    /**
-     * Safely get formatted WooCommerce cart subtotal.
-     */
-    function es_wc_cart_subtotal(): string {
-        if (function_exists('WC') && WC()->cart) {
-            return (string) WC()->cart->get_cart_subtotal();
-        }
-        return '۰ تومان';
-    }
-}
-
-if (!function_exists('es_wc_cart_url')) {
-    /**
-     * Safely get WooCommerce cart URL.
-     */
-    function es_wc_cart_url(): string {
-        return function_exists('wc_get_cart_url') ? wc_get_cart_url() : (function_exists('home_url') ? home_url('/cart/') : '/cart/');
-    }
-}
-
-if (!function_exists('es_wc_checkout_url')) {
-    /**
-     * Safely get WooCommerce checkout URL.
-     */
-    function es_wc_checkout_url(): string {
-        return function_exists('wc_get_checkout_url') ? wc_get_checkout_url() : (function_exists('home_url') ? home_url('/checkout/') : '/checkout/');
-    }
-}
-
 if (!function_exists('es_wc_account_url')) {
     /**
      * Safely get WooCommerce My Account URL or specific endpoint URL.
@@ -931,68 +943,6 @@ if (!function_exists('es_wc_page_url')) {
             return $fallback;
         }
         return function_exists('home_url') ? home_url('/' . ltrim($page, '/') . '/') : '/' . ltrim($page, '/');
-    }
-}
-
-if (!function_exists('es_wc_product')) {
-    /**
-     * Safely get a WooCommerce product instance.
-     */
-    function es_wc_product(int|WP_Post|null $product = null): mixed {
-        if (function_exists('wc_get_product')) {
-            return wc_get_product($product);
-        }
-        return null;
-    }
-}
-
-if (!function_exists('es_wc_endpoint_url')) {
-    /**
-     * Safely get endpoint URL for WooCommerce endpoints.
-     */
-    function es_wc_endpoint_url(string $endpoint, string $value = '', string $permalink = ''): string {
-        if (function_exists('wc_get_endpoint_url')) {
-            return wc_get_endpoint_url($endpoint, $value, $permalink);
-        }
-        if ($permalink === '') {
-            $permalink = function_exists('home_url') ? home_url('/my-account/') : '/my-account/';
-        }
-        return rtrim($permalink, '/') . '/' . trim($endpoint, '/') . ($value !== '' ? '/' . trim($value, '/') : '');
-    }
-}
-
-if (!function_exists('es_wc_format_price')) {
-    /**
-     * Safely format price using WooCommerce or fallback.
-     */
-    function es_wc_format_price(float|int|string $price, array $args = []): string {
-        if (function_exists('wc_price') && is_numeric($price)) {
-            return wc_price((float) $price, $args);
-        }
-        $val = is_numeric($price) ? number_format((float) $price) : (string) $price;
-        return (function_exists('es_to_persian_digits') ? es_to_persian_digits($val) : $val) . ' تومان';
-    }
-}
-
-if (!function_exists('es_wc_order_status_name')) {
-    /**
-     * Safely get localized order status name.
-     */
-    function es_wc_order_status_name(string $status): string {
-        if (function_exists('wc_get_order_status_name')) {
-            return wc_get_order_status_name($status);
-        }
-        $map = [
-            'completed'  => 'تکمیل شده',
-            'processing' => 'در حال انجام',
-            'on-hold'    => 'در انتظار بررسی',
-            'pending'    => 'در انتظار پرداخت',
-            'cancelled'  => 'لغو شده',
-            'refunded'   => 'مسترد شده',
-            'failed'     => 'ناموفق',
-        ];
-        $clean = str_replace('wc-', '', $status);
-        return $map[$clean] ?? $status;
     }
 }
 
@@ -1056,9 +1006,9 @@ if (!function_exists('es_persian_date')) {
         [$jy, $jm, $jd] = es_gregorian_to_jalali($gy, $gm, $gd);
 
         $months = [
-            1 => 'فروردین', 2 => 'اردیبهشت', 3 => 'خرداد', 4 => 'تیر',
-            5 => 'مرداد', 6 => 'شهریور', 7 => 'مهر', 8 => 'آبان',
-            9 => 'آذر', 10 => 'دی', 11 => 'بهمن', 12 => 'اسفند',
+            1 => __('فروردین', 'erfansanat'), 2 => __('اردیبهشت', 'erfansanat'), 3 => __('خرداد', 'erfansanat'), 4 => __('تیر', 'erfansanat'),
+            5 => __('مرداد', 'erfansanat'), 6 => __('شهریور', 'erfansanat'), 7 => __('مهر', 'erfansanat'), 8 => __('آبان', 'erfansanat'),
+            9 => __('آذر', 'erfansanat'), 10 => __('دی', 'erfansanat'), 11 => __('بهمن', 'erfansanat'), 12 => __('اسفند', 'erfansanat'),
         ];
 
         $faDay     = es_fa_num($jd);
@@ -1154,7 +1104,7 @@ if (!function_exists('es_resolve_url')) {
             return '';
         }
 
-        if (str_starts_with($trimmed, '#') || str_starts_with($trimmed, 'tel:') || str_starts_with($trimmed, 'mailto:')) {
+        if (str_starts_with($trimmed, '#') || preg_match('/^(tel|mailto|sms|geo|whatsapp|tg):/i', $trimmed)) {
             return $trimmed;
         }
 
@@ -1164,6 +1114,17 @@ if (!function_exists('es_resolve_url')) {
 
         if (str_starts_with($trimmed, '/')) {
             return function_exists('home_url') ? home_url($trimmed) : $trimmed;
+        }
+
+        // A full address typed without its scheme (new.erfansanat.com/product_cat/...)
+        // must not be glued onto home_url(), which produced /new.erfansanat.com/... 404s.
+        if (
+            preg_match('#^((?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+([a-z]{2,}))(?::\d+)?(?:[/?\#]|$)#i', $trimmed, $hostMatch)
+            && !preg_match('/^(html?|php|jpe?g|png|webp|avif|gif|svg|ico|mp4|webm|pdf|woff2?|ttf|otf|css|js|json|txt|xml|zip|rar|dwg)$/i', $hostMatch[2])
+        ) {
+            $homeParts = function_exists('home_url') ? (array) parse_url((string) home_url('/')) : [];
+            $sameSite  = strcasecmp(preg_replace('/^www\./i', '', $hostMatch[1]), preg_replace('/^www\./i', '', (string) ($homeParts['host'] ?? ''))) === 0;
+            return (($sameSite && !empty($homeParts['scheme'])) ? $homeParts['scheme'] : 'https') . '://' . $trimmed;
         }
 
         // Asset files inside assets/, fonts/, or images/
@@ -1187,6 +1148,148 @@ if (!function_exists('es_resolve_url')) {
         }
 
         return function_exists('home_url') ? home_url('/' . ltrim($trimmed, '/')) : '/' . ltrim($trimmed, '/');
+    }
+}
+
+if (!function_exists('es_filter_upload_output_format')) {
+    /**
+     * Save JPEG/PNG uploads (and their sub-sizes) as WebP when the server's image editor supports it.
+     * Turn off with the theme option img_webp_on_upload or the erfansanat_webp_uploads filter.
+     *
+     * @param array<string, string> $formats
+     * @return array<string, string>
+     */
+    function es_filter_upload_output_format(array $formats): array {
+        $enabled = function_exists('es_is_on') ? es_is_on('img_webp_on_upload', true) : true;
+        if (!apply_filters('erfansanat_webp_uploads', $enabled)
+            || !function_exists('wp_image_editor_supports')
+            || !wp_image_editor_supports(['mime_type' => 'image/webp'])) {
+            return $formats;
+        }
+        $formats['image/jpeg'] = 'image/webp';
+        $formats['image/png']  = 'image/webp';
+        return $formats;
+    }
+    if (function_exists('add_filter')) {
+        add_filter('image_editor_output_format', 'es_filter_upload_output_format');
+    }
+}
+
+if (!function_exists('es_build_llms_txt')) {
+    /**
+     * Contents of /llms.txt (llmstxt.org format): site name, summary, main sections.
+     */
+    function es_build_llms_txt(): string {
+        $name    = trim((string) get_bloginfo('name')) ?: __('عرفان صنعت اصفهان', 'erfansanat');
+        $summary = function_exists('es_opt') ? trim((string) es_opt('site_tagline', '')) : '';
+        if ($summary === '') {
+            $summary = trim((string) get_bloginfo('description')) ?: __('طراحی و تولید تجهیزات نورپردازی شهری و صنعتی', 'erfansanat');
+        }
+        $shopUrl = function_exists('wc_get_page_id') && (int) wc_get_page_id('shop') > 0
+            ? (string) get_permalink((int) wc_get_page_id('shop'))
+            : home_url('/shop/');
+        $sections = [
+            'محصولات'       => $shopUrl,
+            'پروژه‌ها'       => (function_exists('get_post_type_archive_link') ? (string) get_post_type_archive_link('projects') : '') ?: home_url('/projects/'),
+            'مقالات'        => ((int) get_option('page_for_posts') > 0 ? (string) get_permalink((int) get_option('page_for_posts')) : '') ?: home_url('/blog/'),
+            'درباره ما'     => home_url('/about/'),
+            'تماس'          => home_url('/contact/'),
+            'سوالات متداول' => home_url('/faq/'),
+        ];
+        $lines = ['# ' . $name, '', '> ' . $summary, '', __('## بخش‌های اصلی', 'erfansanat'), ''];
+        foreach ((array) apply_filters('erfansanat_llms_txt_sections', $sections) as $label => $url) {
+            $lines[] = '- [' . $label . '](' . $url . ')';
+        }
+        $lines[] = '';
+        $lines[] = __('## نقشه سایت', 'erfansanat');
+        $lines[] = '';
+        $lines[] = '- [Sitemap](' . home_url('/wp-sitemap.xml') . ')';
+        return implode("\n", $lines) . "\n";
+    }
+
+    /**
+     * Serve /llms.txt when no physical file exists in the web root.
+     */
+    function es_maybe_serve_llms_txt(): void {
+        $path = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- path only compared with known slugs, never output or stored
+        if ($path !== '/llms.txt') {
+            return;
+        }
+        status_header(200);
+        header('Content-Type: text/plain; charset=utf-8');
+        header('X-Robots-Tag: noindex');
+        echo es_build_llms_txt(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- plain text.
+        exit;
+    }
+    if (function_exists('add_action')) {
+        add_action('parse_request', 'es_maybe_serve_llms_txt', 0);
+    }
+}
+
+if (!function_exists('es_buy_button_text')) {
+    /**
+     * Label of the online add-to-cart button. One meaning only: it adds to the cart.
+     * The old default (which mixed cart and pro-forma) is upgraded even when it was saved.
+     */
+    function es_buy_button_text(): string {
+        $label = function_exists('es_opt') ? trim((string) (es_opt('spd_btn', '') ?: es_opt('btn_buy_text', ''))) : '';
+        if ($label === '' || $label === 'افزودن به سبد خرید و ' . 'پیش‌فاکتور') {
+            $label = __('افزودن به سبد خرید', 'erfansanat');
+        }
+        return $label;
+    }
+}
+
+if (!function_exists('es_repair_doubled_host_urls')) {
+    /**
+     * Repair URLs saved with a domain glued after another one
+     * (https://site.com/new.erfansanat.com/shop/ → https://new.erfansanat.com/shop/), recursively.
+     *
+     * @param mixed $value Option value (string or nested array).
+     * @return mixed
+     */
+    function es_repair_doubled_host_urls(mixed $value): mixed {
+        if (is_array($value)) {
+            foreach ($value as $k => $v) {
+                $value[$k] = es_repair_doubled_host_urls($v);
+            }
+            return $value;
+        }
+        if (!is_string($value) || !preg_match('#^https?://[^/\s]+/((?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+([a-z]{2,}))(/\S*)?$#i', $value, $m)) {
+            return $value;
+        }
+        if (preg_match('/^(html?|php|jpe?g|png|webp|avif|gif|svg|ico|mp4|webm|pdf|woff2?|ttf|otf|css|js|json|txt|xml|zip|rar|dwg)$/i', $m[2])) {
+            return $value;
+        }
+        return 'https://' . $m[1] . ($m[3] ?? '');
+    }
+}
+
+if (!function_exists('es_repair_saved_doubled_host_urls')) {
+    /**
+     * One-time repair of theme options saved with doubled-host links (runs once, then flags itself done).
+     */
+    function es_repair_saved_doubled_host_urls(): void {
+        if (get_option('ese_doubled_host_repair') === '1') {
+            return;
+        }
+        foreach (['ese_theme_options', 'erfansanat_theme_options', ES_OPTIONS_HOME_KEY, ES_OPTIONS_SUBPAGES_KEY] as $optionKey) {
+            $saved = get_option($optionKey, null);
+            if (!is_array($saved)) {
+                continue;
+            }
+            $repaired = es_repair_doubled_host_urls($saved);
+            if ($repaired !== $saved) {
+                update_option($optionKey, $repaired);
+            }
+        }
+        update_option('ese_doubled_host_repair', '1', false);
+        if (function_exists('es_option')) {
+            es_option('__CLEAR_CACHE__');
+        }
+    }
+    if (function_exists('add_action')) {
+        add_action('admin_init', 'es_repair_saved_doubled_host_urls');
     }
 }
 
@@ -1404,7 +1507,7 @@ if (!function_exists('es_render_project_video')) {
             }
 
             return sprintf(
-                '<div class="flex h-full w-full items-center justify-center p-4 text-center text-xs text-slate-400"><a href="%s" target="_blank" rel="noopener noreferrer" class="text-emerald-400 underline">%s</a></div>',
+                '<div class="flex h-full w-full items-center justify-center p-4 text-center text-xs text-slate-500"><a href="%s" target="_blank" rel="noopener noreferrer" class="text-emerald-400 underline">%s</a></div>',
                 esc_url($safeUrl),
                 esc_html__('مشاهده ویدیو در سرویس اشتراک ویدیو', 'erfansanat')
             );
@@ -1476,7 +1579,7 @@ if (!function_exists('es_get_page_url_by_template')) {
                 'meta_value'   => $template,
                 'number'       => 1,
                 'post_status'  => 'publish',
-                'hierarchical' => 0,
+                'hierarchical' => false,
             ]);
             if (!empty($pages) && isset($pages[0]->ID)) {
                 $url = get_permalink((int) $pages[0]->ID);
@@ -1752,7 +1855,7 @@ if (!function_exists('es_get_page_url')) {
                         'meta_value'   => $tpl,
                         'number'       => 1,
                         'post_status'  => 'publish',
-                        'hierarchical' => 0,
+                        'hierarchical' => false,
                     ]);
                     if (!empty($pages) && isset($pages[0]->ID)) {
                         $url = get_permalink((int) $pages[0]->ID);
@@ -2257,24 +2360,24 @@ if (!function_exists('es_extract_production_year')) {
 
         if ($normalized !== '') {
             if (preg_match('/(13|14)\d{2}/', $normalized, $m)) {
-                return 'سال تولید ' . es_fa_num($m[0]);
+                return __('سال تولید ', 'erfansanat') . es_fa_num($m[0]);
             }
             if (preg_match('/(19|20)\d{2}/', $normalized, $m)) {
                 [$jy] = es_gregorian_to_jalali((int) $m[0], 6, 15);
-                return 'سال تولید ' . es_fa_num($jy);
+                return __('سال تولید ', 'erfansanat') . es_fa_num($jy);
             }
-            return 'سال تولید ' . es_fa_num($trimmed);
+            return __('سال تولید ', 'erfansanat') . es_fa_num($trimmed);
         }
 
         if ($gy > 0) {
             if ($gy < 1700) {
-                return 'سال تولید ' . es_fa_num($gy);
+                return __('سال تولید ', 'erfansanat') . es_fa_num($gy);
             }
             [$jy] = es_gregorian_to_jalali($gy, $gm > 0 ? $gm : 6, $gd > 0 ? $gd : 15);
-            return 'سال تولید ' . es_fa_num($jy);
+            return __('سال تولید ', 'erfansanat') . es_fa_num($jy);
         }
 
-        return 'خط تولید صنعتی اصفهان';
+        return __('خط تولید صنعتی اصفهان', 'erfansanat');
     }
 }
 
@@ -2609,7 +2712,7 @@ if (!function_exists('es_get_client_ip')) {
      */
     function es_get_client_ip(): string {
         $rawRemote = isset($_SERVER['REMOTE_ADDR']) && is_string($_SERVER['REMOTE_ADDR'])
-            ? trim((string) wp_unslash($_SERVER['REMOTE_ADDR']))
+            ? trim((string) wp_unslash($_SERVER['REMOTE_ADDR'])) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- validated with filter_var(FILTER_VALIDATE_IP) before use
             : '';
         $remoteIp  = filter_var($rawRemote, FILTER_VALIDATE_IP) ? $rawRemote : '';
 
@@ -2631,21 +2734,21 @@ if (!function_exists('es_get_client_ip')) {
                 : false);
 
             if ($trustCloudflare && !empty($_SERVER['HTTP_CF_CONNECTING_IP']) && is_string($_SERVER['HTTP_CF_CONNECTING_IP'])) {
-                $cfIp = trim((string) wp_unslash($_SERVER['HTTP_CF_CONNECTING_IP']));
+                $cfIp = trim((string) wp_unslash($_SERVER['HTTP_CF_CONNECTING_IP'])); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- validated with filter_var(FILTER_VALIDATE_IP) before use
                 if (filter_var($cfIp, FILTER_VALIDATE_IP)) {
                     return $cfIp;
                 }
             }
 
             if (!empty($_SERVER['HTTP_X_REAL_IP']) && is_string($_SERVER['HTTP_X_REAL_IP'])) {
-                $realIp = trim((string) wp_unslash($_SERVER['HTTP_X_REAL_IP']));
+                $realIp = trim((string) wp_unslash($_SERVER['HTTP_X_REAL_IP'])); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- validated with filter_var(FILTER_VALIDATE_IP) before use
                 if (filter_var($realIp, FILTER_VALIDATE_IP)) {
                     return $realIp;
                 }
             }
 
             if (!empty($_SERVER['HTTP_X_FORWARDED_FOR']) && is_string($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-                $parts = array_reverse(explode(',', (string) wp_unslash($_SERVER['HTTP_X_FORWARDED_FOR'])));
+                $parts = array_reverse(explode(',', (string) wp_unslash($_SERVER['HTTP_X_FORWARDED_FOR']))); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- validated with filter_var(FILTER_VALIDATE_IP) before use
                 foreach ($parts as $candidate) {
                     $candidate = trim($candidate);
                     if (
@@ -3010,6 +3113,16 @@ if (!function_exists('es_resolve_urban_order_args')) {
     }
 }
 
+if (!function_exists('es_urban_projects_query_cap')) {
+    /**
+     * Upper bound for the urban-projects id queries (they were unbounded); far above any real tab size.
+     */
+    function es_urban_projects_query_cap(): int {
+        $cap = function_exists('apply_filters') ? (int) apply_filters('es_urban_projects_query_cap', 500) : 500;
+        return max(1, $cap);
+    }
+}
+
 if (!function_exists('es_resolve_urban_tab_project_ids')) {
     /**
      * Resolve ALL unique published project IDs for one urban portfolio tab by combining:
@@ -3060,7 +3173,7 @@ if (!function_exists('es_resolve_urban_tab_project_ids')) {
                 'post_type'              => 'projects',
                 'post_status'            => 'publish',
                 'fields'                 => 'ids',
-                'posts_per_page'         => -1,
+                'posts_per_page'         => es_urban_projects_query_cap(),
                 'no_found_rows'          => true,
                 'update_post_meta_cache' => false,
                 'update_post_term_cache' => false,
@@ -3218,7 +3331,7 @@ if (!function_exists('es_compute_urban_projects_counts')) {
                 'post_type'              => 'projects',
                 'post_status'            => 'publish',
                 'fields'                 => 'ids',
-                'posts_per_page'         => -1,
+                'posts_per_page'         => es_urban_projects_query_cap(),
                 'no_found_rows'          => true,
                 'update_post_meta_cache' => false,
                 'update_post_term_cache' => false,

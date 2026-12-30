@@ -54,6 +54,9 @@ if (!function_exists('update_option')) {
 if (!function_exists('esc_attr')) {
     function esc_attr($str) { return htmlspecialchars((string)$str, ENT_QUOTES, 'UTF-8'); }
 }
+if (!function_exists('__')) {
+    function __($text, $domain = 'default') { return $text; }
+}
 if (!function_exists('esc_html')) {
     function esc_html($str) { return htmlspecialchars((string)$str, ENT_QUOTES, 'UTF-8'); }
 }

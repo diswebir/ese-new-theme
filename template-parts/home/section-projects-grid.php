@@ -19,9 +19,9 @@ $homeProjCardStyle = function_exists('es_resolve_card_style')
     : 'card-1';
 
 $showAllTab  = function_exists('es_is_on') ? es_is_on('urban_show_all_tab', true) : true;
-$allTabLabel = function_exists('es_opt') ? trim((string) es_opt('urban_all_tab_label', 'همه سازه‌های نوری')) : 'همه سازه‌های نوری';
+$allTabLabel = function_exists('es_opt') ? trim((string) es_opt('urban_all_tab_label', 'همه سازه‌های نوری')) : __('همه سازه‌های نوری', 'erfansanat');
 if ($allTabLabel === '') {
-    $allTabLabel = 'همه سازه‌های نوری';
+    $allTabLabel = __('همه سازه‌های نوری', 'erfansanat');
 }
 $allLimitRaw = function_exists('es_opt') ? (int) es_opt('urban_projects_limit', 0) : 0;
 $allLimit    = max(0, $allLimitRaw); // Auto-counted from categories + slugs + manual IDs (kept referenced for schema parity).
@@ -30,18 +30,18 @@ $orderbyOpt = function_exists('es_opt') ? (string) es_opt('urban_orderby', 'date
 
 $defaultTabs = [
     [
-        'label'       => 'تونل و درخت نوری',
+        'label'       => __('تونل و درخت نوری', 'erfansanat'),
         'term_id'     => '0',
-        'term_slugs'  => 'light-tunnel,تونل-نوری,تونل-کمانی,تونل-نوری-قلبی,تونل-نیم-ارک,light-tree,درخت-نوری',
+        'term_slugs'  => __('light-tunnel,تونل-نوری,تونل-کمانی,تونل-نوری-قلبی,تونل-نیم-ارک,light-tree,درخت-نوری', 'erfansanat'),
         'project_ids' => '',
         'orderby'     => 'inherit',
         'limit'       => 0,
         'empty_hide'  => '0',
     ],
     [
-        'label'       => 'میادین و بلوار',
+        'label'       => __('میادین و بلوار', 'erfansanat'),
         'term_id'     => '0',
-        'term_slugs'  => 'square-lighting,field-lighting,urban-lighting,luminous-elements,street-lighting,bridge-lighting,illuminated-ceiling,pole-lighting,sun-facing,نورپردازی-المان-شهری,نورپردازی-پارک,نورپردازی-معابر',
+        'term_slugs'  => __('square-lighting,field-lighting,urban-lighting,luminous-elements,street-lighting,bridge-lighting,illuminated-ceiling,pole-lighting,sun-facing,نورپردازی-المان-شهری,نورپردازی-پارک,نورپردازی-معابر', 'erfansanat'),
         'project_ids' => '',
         'orderby'     => 'inherit',
         'limit'       => 0,
@@ -152,19 +152,19 @@ if ($hasLiveProjects) {
 } else {
     $fallbackPool = [
         [
-            'id' => 0, 'slugs' => ['urban', 'square-lighting', 'luminous-elements'], 'title' => 'اجرای پروژه نیم هرم نوری اهواز', 'type' => 'المان‌های نورانی', 'city' => 'اهواز', 'finish_time' => '۱۴۰۳', 'image' => es_asset('images/light-element.webp'), 'permalink' => home_url('/projects/ahvaz-semi-pyramid-light/'),
+            'id' => 0, 'slugs' => ['urban', 'square-lighting', 'luminous-elements'], 'title' => __('اجرای پروژه نیم هرم نوری اهواز', 'erfansanat'), 'type' => __('المان‌های نورانی', 'erfansanat'), 'city' => __('اهواز', 'erfansanat'), 'finish_time' => '۱۴۰۳', 'image' => es_asset('images/light-element.webp'), 'permalink' => home_url('/projects/ahvaz-semi-pyramid-light/'),
         ],
         [
-            'id' => 0, 'slugs' => ['urban', 'field-lighting', 'square-lighting'], 'title' => 'نورپردازی میدان شهدای جهان اسلام اصفهان', 'type' => 'نورپردازی میدان', 'city' => 'اصفهان', 'finish_time' => '۱۴۰۱', 'image' => es_asset('images/light-sphere.webp'), 'permalink' => home_url('/projects/esfahan-shohada-square/'),
+            'id' => 0, 'slugs' => ['urban', 'field-lighting', 'square-lighting'], 'title' => __('نورپردازی میدان شهدای جهان اسلام اصفهان', 'erfansanat'), 'type' => __('نورپردازی میدان', 'erfansanat'), 'city' => __('اصفهان', 'erfansanat'), 'finish_time' => '۱۴۰۱', 'image' => es_asset('images/light-sphere.webp'), 'permalink' => home_url('/projects/esfahan-shohada-square/'),
         ],
         [
-            'id' => 0, 'slugs' => ['tunnel', 'light-tunnel', 'تونل-نوری'], 'title' => 'تونل نوری نیم‌آرک استان البرز', 'type' => 'تونل نوری', 'city' => 'استان البرز', 'finish_time' => '۱۴۰۲', 'image' => es_asset('images/light-tunnel.webp'), 'permalink' => home_url('/projects/half-arch-tunnel-alborz/'),
+            'id' => 0, 'slugs' => ['tunnel', 'light-tunnel', 'تونل-نوری'], 'title' => __('تونل نوری نیم‌آرک استان البرز', 'erfansanat'), 'type' => __('تونل نوری', 'erfansanat'), 'city' => __('استان البرز', 'erfansanat'), 'finish_time' => '۱۴۰۲', 'image' => es_asset('images/light-tunnel.webp'), 'permalink' => home_url('/projects/half-arch-tunnel-alborz/'),
         ],
         [
-            'id' => 0, 'slugs' => ['tunnel', 'light-tunnel', 'تونل-نوری'], 'title' => 'تونل نوری ۹۰ درجه استان البرز', 'type' => 'تونل نوری', 'city' => 'استان البرز', 'finish_time' => '۱۴۰۲', 'image' => es_asset('images/light-tunnel.webp'), 'permalink' => home_url('/projects/tunnel-90-alborz/'),
+            'id' => 0, 'slugs' => ['tunnel', 'light-tunnel', 'تونل-نوری'], 'title' => __('تونل نوری ۹۰ درجه استان البرز', 'erfansanat'), 'type' => __('تونل نوری', 'erfansanat'), 'city' => __('استان البرز', 'erfansanat'), 'finish_time' => '۱۴۰۲', 'image' => es_asset('images/light-tunnel.webp'), 'permalink' => home_url('/projects/tunnel-90-alborz/'),
         ],
         [
-            'id' => 0, 'slugs' => ['tunnel', 'light-tree', 'درخت-نوری'], 'title' => 'المان درخت نوری آرتام دو طبقه', 'type' => 'درخت نوری', 'city' => 'اصفهان', 'finish_time' => '۱۴۰۴', 'image' => es_asset('images/light-tree.webp'), 'permalink' => home_url('/projects/artam-tree-midan/'),
+            'id' => 0, 'slugs' => ['tunnel', 'light-tree', 'درخت-نوری'], 'title' => __('المان درخت نوری آرتام دو طبقه', 'erfansanat'), 'type' => __('درخت نوری', 'erfansanat'), 'city' => __('اصفهان', 'erfansanat'), 'finish_time' => '۱۴۰۴', 'image' => es_asset('images/light-tree.webp'), 'permalink' => home_url('/projects/artam-tree-midan/'),
         ],
     ];
 
@@ -257,7 +257,7 @@ if ($initSliderActive) {
 }
 ?>
 <section
-    aria-label="گالری نمونه‌کارها و پروژه‌های اجراشده عرفان صنعت"
+    aria-label="<?php esc_attr_e('گالری نمونه‌کارها و پروژه‌های اجراشده عرفان صنعت', 'erfansanat'); ?>"
     class="<?php echo esc_attr($sectionClasses); ?>"
     data-urban-slider-root="true"
     data-urban-slider-style="<?php echo esc_attr($sliderStyle); ?>"
@@ -270,20 +270,20 @@ if ($initSliderActive) {
         <div class="min-w-0 flex-1">
             <div class="inline-flex items-center gap-2 text-xs font-extrabold text-emerald-700">
                 <span aria-hidden="true" class="h-3 w-1 rounded-full bg-emerald-600"></span>
-                <span><?php echo esc_html(function_exists('es_opt') ? es_opt('urban_kicker') : 'المان‌های نمادین میادین'); ?></span>
+                <span><?php echo esc_html(function_exists('es_opt') ? es_opt('urban_kicker') : __('المان‌های نمادین میادین', 'erfansanat')); ?></span>
             </div>
             <h2 class="mt-1 text-lg font-black text-slate-900 sm:text-xl">
-                <?php echo wp_kses_post(function_exists('es_opt') ? es_opt('urban_title') : 'طراحی و ساخت المان‌های نوری حجمی، خورشیدنما و درختان نوری هوشمند'); ?>
+                <?php echo wp_kses_post(function_exists('es_opt') ? es_opt('urban_title') : __('طراحی و ساخت المان‌های نوری حجمی، خورشیدنما و درختان نوری هوشمند', 'erfansanat')); ?>
             </h2>
-            <?php $urbanDesc = function_exists('es_opt') ? es_opt('urban_desc') : 'المان‌های نوری عرفان صنعت با مقاومت در برابر شرایط سخت اقلیمی، باد شدید و بارندگی با رنگ پودری الکترواستاتیک کوره ساخته می‌شوند.'; if (!empty($urbanDesc)) : ?>
+            <?php $urbanDesc = function_exists('es_opt') ? es_opt('urban_desc') : __('المان‌های نوری عرفان صنعت با مقاومت در برابر شرایط سخت اقلیمی، باد شدید و بارندگی با رنگ پودری الکترواستاتیک کوره ساخته می‌شوند.', 'erfansanat'); if (!empty($urbanDesc)) : ?>
             <p class="mt-1 text-xs font-medium text-slate-600"><?php echo esc_html($urbanDesc); ?></p>
             <?php endif; ?>
         </div>
         <div class="flex w-full flex-col items-stretch gap-2.5 max-w-full sm:w-auto sm:flex-row sm:flex-nowrap sm:items-center lg:shrink-0">
             <?php if ($showAllTab || !empty($renderedTabs)) : ?>
-            <div role="tablist" aria-label="دسته‌بندی نمونه‌کارها" class="inline-flex min-w-0 flex-nowrap items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar scroll-px-1.5 rounded-2xl border border-slate-200/85 bg-[#f6f8f7] p-1 sm:p-1.5 w-full sm:w-auto max-w-full after:content-[''] after:block after:w-0 after:shrink-0 sm:after:hidden">
+            <div role="tablist" aria-label="<?php esc_attr_e('دسته‌بندی نمونه‌کارها', 'erfansanat'); ?>" class="inline-flex min-w-0 flex-nowrap items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar scroll-px-1.5 rounded-2xl border border-slate-200/85 bg-[#f6f8f7] p-1 sm:p-1.5 w-full sm:w-auto max-w-full after:content-[''] after:block after:w-0 after:shrink-0 sm:after:hidden">
                 <?php if ($showAllTab) : ?>
-                <button type="button" role="tab" aria-selected="<?php echo $activeTabKey === 'all' ? 'true' : 'false'; ?>" data-home2-port-tab="all" class="inline-flex shrink-0 items-center gap-1 sm:gap-1.5 rounded-xl px-2.5 sm:px-3 lg:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-extrabold transition-colors duration-150 cursor-pointer whitespace-nowrap <?php echo $activeTabKey === 'all' ? 'bg-emerald-700 text-white shadow-xs' : 'text-slate-600 hover:bg-white/80 hover:text-slate-900'; ?>">
+                <button type="button" role="tab" aria-controls="es-home2-port-grid" aria-selected="<?php echo $activeTabKey === 'all' ? 'true' : 'false'; ?>" data-home2-port-tab="all" class="inline-flex shrink-0 items-center gap-1 sm:gap-1.5 rounded-xl px-2.5 sm:px-3 lg:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-extrabold transition-colors duration-150 cursor-pointer whitespace-nowrap <?php echo $activeTabKey === 'all' ? 'bg-emerald-700 text-white shadow-xs' : 'text-slate-600 hover:bg-white/80 hover:text-slate-900'; ?>">
                     <span><?php echo esc_html($allTabLabel); ?></span>
                     <span class="rounded-md px-1.5 py-0.5 text-[9.5px] sm:text-[10px] font-black tabular-nums <?php echo $activeTabKey === 'all' ? 'bg-white/20 text-white' : 'bg-slate-200/75 text-slate-600'; ?>"><?php echo esc_html($toFaDigits($countAll)); ?></span>
                 </button>
@@ -291,7 +291,7 @@ if ($initSliderActive) {
                 <?php foreach ($renderedTabs as $rTab) :
                     $isActiveTab = ($activeTabKey === $rTab['key']);
                 ?>
-                <button type="button" role="tab" aria-selected="<?php echo $isActiveTab ? 'true' : 'false'; ?>" data-home2-port-tab="<?php echo esc_attr($rTab['key']); ?>" class="inline-flex shrink-0 items-center gap-1 sm:gap-1.5 rounded-xl px-2.5 sm:px-3 lg:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-extrabold transition-colors duration-150 cursor-pointer whitespace-nowrap <?php echo $isActiveTab ? 'bg-emerald-700 text-white shadow-xs' : 'text-slate-600 hover:bg-white/80 hover:text-slate-900'; ?>">
+                <button type="button" role="tab" aria-controls="es-home2-port-grid" aria-selected="<?php echo $isActiveTab ? 'true' : 'false'; ?>" data-home2-port-tab="<?php echo esc_attr($rTab['key']); ?>" class="inline-flex shrink-0 items-center gap-1 sm:gap-1.5 rounded-xl px-2.5 sm:px-3 lg:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-extrabold transition-colors duration-150 cursor-pointer whitespace-nowrap <?php echo $isActiveTab ? 'bg-emerald-700 text-white shadow-xs' : 'text-slate-600 hover:bg-white/80 hover:text-slate-900'; ?>">
                     <span><?php echo esc_html($rTab['label']); ?></span>
                     <span class="rounded-md px-1.5 py-0.5 text-[9.5px] sm:text-[10px] font-black tabular-nums <?php echo $isActiveTab ? 'bg-white/20 text-white' : 'bg-slate-200/75 text-slate-600'; ?>"><?php echo esc_html($toFaDigits((int) $rTab['count'])); ?></span>
                 </button>
@@ -300,17 +300,17 @@ if ($initSliderActive) {
             <?php endif; ?>
 
             <div class="es-urban-matrix-ctrl self-center sm:self-auto<?php echo ($initSliderActive && $sliderStyle === 'matrix_2row') ? '' : ' hidden'; ?>" data-urban-matrix-ctrl="true">
-                <span class="es-urban-counter tabular-nums" data-urban-counter="matrix"><?php echo esc_html($toFaDigits($initVisibleCount)); ?> پروژه</span>
+                <span class="es-urban-counter tabular-nums" data-urban-counter="matrix"><?php echo esc_html($toFaDigits($initVisibleCount)); ?> <?php esc_html_e('پروژه', 'erfansanat'); ?></span>
                 <?php if ($sliderAutoplay) : ?>
-                <button type="button" class="es-urban-nav-btn es-urban-nav-btn--sq" data-urban-autoplay-toggle="true" aria-label="توقف یا پخش خودکار اسلایدر" aria-pressed="false" title="توقف / پخش خودکار">
+                <button type="button" class="es-urban-nav-btn es-urban-nav-btn--sq" data-urban-autoplay-toggle="true" aria-label="<?php esc_attr_e('توقف یا پخش خودکار اسلایدر', 'erfansanat'); ?>" aria-pressed="false" title="<?php esc_attr_e('توقف / پخش خودکار', 'erfansanat'); ?>">
                     <svg class="es-urban-ico-pause" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
                     <svg class="es-urban-ico-play" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
                 </button>
                 <?php endif; ?>
-                <button type="button" class="es-urban-nav-btn es-urban-nav-btn--sq" data-urban-prev="true" aria-label="پروژه‌های قبلی">
+                <button type="button" class="es-urban-nav-btn es-urban-nav-btn--sq" data-urban-prev="true" aria-label="<?php esc_attr_e('پروژه‌های قبلی', 'erfansanat'); ?>">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
                 </button>
-                <button type="button" class="es-urban-nav-btn es-urban-nav-btn--sq" data-urban-next="true" aria-label="پروژه‌های بعدی">
+                <button type="button" class="es-urban-nav-btn es-urban-nav-btn--sq" data-urban-next="true" aria-label="<?php esc_attr_e('پروژه‌های بعدی', 'erfansanat'); ?>">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
                 </button>
             </div>
@@ -319,7 +319,7 @@ if ($initSliderActive) {
 
     <!-- Single Deduplicated Filterable Projects Grid / Slider Viewport -->
     <div class="es-urban-viewport" data-urban-viewport="true">
-        <div data-home2-port-grid="true" class="es-urban-track grid mt-5 grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+        <div id="es-home2-port-grid" data-home2-port-grid="true" class="es-urban-track grid mt-5 grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
         <?php
         // Bulk-prime all project posts, postmeta, taxonomy terms (city/project_type), and featured thumbnails
         // before rendering cards to eliminate ~340 per-card N+1 SQL queries on the homepage.
@@ -355,7 +355,7 @@ if ($initSliderActive) {
             $initOrderVal  = ($activeTabKey !== '' && array_key_exists($activeTabKey, $itemOrderMap)) ? (int) $itemOrderMap[$activeTabKey] : 999;
             $isInitVisible = ($activeTabKey === '' || in_array($activeTabKey, $itemCats, true));
             $visClass      = $isInitVisible ? 'flex' : 'hidden';
-            echo '<div data-home2-port-item="' . esc_attr($catAttr) . '" data-home2-port-order="' . esc_attr($orderJson ?: '{}') . '" style="order:' . esc_attr((string) $initOrderVal) . '" class="' . $visClass . ' flex-col [&>*]:h-full">';
+            echo '<div data-home2-port-item="' . esc_attr($catAttr) . '" data-home2-port-order="' . esc_attr($orderJson ?: '{}') . '" style="order:' . esc_attr((string) $initOrderVal) . '" class="' . esc_attr($visClass) . ' flex-col [&>*]:h-full">';
             if ((int) ($pItem['id'] ?? 0) > 0) {
                 $itemPost = get_post((int) $pItem['id']);
                 if ($itemPost instanceof \WP_Post) {
@@ -385,20 +385,20 @@ if ($initSliderActive) {
     <!-- Model 6: Floating Glass Control Dock (shown automatically when visible projects > 5 & style=glass_dock) -->
     <div class="es-urban-dock-wrap<?php echo ($initSliderActive && $sliderStyle === 'glass_dock') ? '' : ' hidden'; ?>" data-urban-dock="true">
         <div class="es-urban-glass-dock">
-            <button type="button" class="es-urban-nav-btn" data-urban-prev="true" aria-label="پروژه‌های قبلی">
+            <button type="button" class="es-urban-nav-btn" data-urban-prev="true" aria-label="<?php esc_attr_e('پروژه‌های قبلی', 'erfansanat'); ?>">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
             </button>
-            <span class="es-urban-counter tabular-nums" data-urban-counter="dock">۱–۵ از <?php echo esc_html($toFaDigits($initVisibleCount)); ?></span>
+            <span class="es-urban-counter tabular-nums" data-urban-counter="dock"><?php esc_html_e('۱–۵ از', 'erfansanat'); ?> <?php echo esc_html($toFaDigits($initVisibleCount)); ?></span>
             <div class="es-urban-dock-track" aria-hidden="true">
                 <div class="es-urban-dock-fill" data-urban-progress="true"></div>
             </div>
             <?php if ($sliderAutoplay) : ?>
-            <button type="button" class="es-urban-nav-btn" data-urban-autoplay-toggle="true" aria-label="توقف یا پخش خودکار اسلایدر" aria-pressed="false" title="توقف / پخش خودکار">
+            <button type="button" class="es-urban-nav-btn" data-urban-autoplay-toggle="true" aria-label="<?php esc_attr_e('توقف یا پخش خودکار اسلایدر', 'erfansanat'); ?>" aria-pressed="false" title="<?php esc_attr_e('توقف / پخش خودکار', 'erfansanat'); ?>">
                 <svg class="es-urban-ico-pause" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
                 <svg class="es-urban-ico-play" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
             </button>
             <?php endif; ?>
-            <button type="button" class="es-urban-nav-btn" data-urban-next="true" aria-label="پروژه‌های بعدی">
+            <button type="button" class="es-urban-nav-btn" data-urban-next="true" aria-label="<?php esc_attr_e('پروژه‌های بعدی', 'erfansanat'); ?>">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
             </button>
         </div>

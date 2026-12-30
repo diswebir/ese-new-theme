@@ -225,7 +225,22 @@ class DeBloat {
             return;
         }
 
-        foreach (self::collectScriptDependents($dependencies, $roots) as $handle) {
+        $handles = self::collectScriptDependents($dependencies, $roots);
+        if (self::hasInlineJqueryCode($scripts, $handles)) {
+            return;
+        }
+
+        // #35: handles that need jQuery synchronously (e.g. a plugin that also prints raw
+        // jQuery(...) <script> tags the theme cannot detect). If any is registered on this
+        // request, jQuery stays undeferred.
+        $exclude = (array) apply_filters('erfansanat_jquery_defer_exclude', []);
+        foreach ($exclude as $excluded) {
+            if (is_string($excluded) && isset($scripts->registered[$excluded])) {
+                return;
+            }
+        }
+
+        foreach ($handles as $handle) {
             // Aliases belong to the dependency graph but have no script tag to defer.
             if (empty($scripts->registered[$handle]->src)) {
                 continue;
@@ -237,6 +252,38 @@ class DeBloat {
             }
             $scripts->add_data($handle, 'strategy', 'defer');
         }
+    }
+
+    /**
+     * Inline code that calls jQuery as soon as it is parsed would run before a deferred
+     * jQuery exists: the theme's header/footer scripts options, or inline before/after
+     * scripts attached to jQuery or one of its dependents.
+     *
+     * @param array<int, string> $handles jQuery and its dependents.
+     */
+    protected static function hasInlineJqueryCode(object $scripts, array $handles): bool {
+        if (function_exists('es_opt')) {
+            foreach (['header_scripts', 'footer_scripts'] as $key) {
+                $code = (string) es_opt($key, '');
+                if ($code !== '' && (stripos($code, 'jQuery') !== false || str_contains($code, '$('))) {
+                    return true;
+                }
+            }
+        }
+
+        if (!method_exists($scripts, 'get_data')) {
+            return false;
+        }
+        foreach ($handles as $handle) {
+            foreach (['before', 'after'] as $position) {
+                $inline = $scripts->get_data($handle, $position);
+                if (is_array($inline) ? array_filter($inline) !== [] : (string) $inline !== '') {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -448,7 +495,7 @@ class DeBloat {
     public function disableXmlRpc(): void {
         add_filter('xmlrpc_enabled', '__return_false');
         add_filter('wp_headers', [$this, 'removePingbackHeader']);
-        add_filter('pings_open', '__return_false', 20, 2);
+        add_filter('pings_open', '__return_false', 20);
     }
 
     /**
@@ -549,7 +596,7 @@ class DeBloat {
         remove_action('wp_head', 'rest_output_link_wp_head', 10);
         remove_action('template_redirect', 'rest_output_link_header', 11);
         remove_action('wp_head', 'wp_oembed_add_discovery_links', 10);
-        remove_action('wp_head', 'adjacent_posts_rel_link_wp_head', 10, 0);
+        remove_action('wp_head', 'adjacent_posts_rel_link_wp_head', 10);
         remove_action('wp_head', 'feed_links_extra', 3);
         remove_action('template_redirect', 'wp_shortlink_header', 11);
     }

@@ -27,7 +27,7 @@ $accountUrl    = function_exists('es_wc_account_url') ? es_wc_account_url() : ho
 $isAccountPage = function_exists('is_account_page') ? is_account_page() : false;
 $hasEndpoint   = function_exists('is_wc_endpoint_url') ? is_wc_endpoint_url() : false;
 $isDashboard   = ($isAccountPage && !$hasEndpoint) || (!$isAccountPage && !$hasEndpoint);
-$activeTabQ    = isset($_GET['tab']) ? sanitize_key((string) $_GET['tab']) : 'overview';
+$activeTabQ    = isset($_GET['tab']) ? sanitize_key(wp_unslash((string) $_GET['tab'])) : 'overview'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only tab parameter, no state change
 if (!in_array($activeTabQ, ['overview', 'inquiries', 'warranty'], true)) {
     $activeTabQ = 'overview';
 }
@@ -42,7 +42,7 @@ $navItems = [
     [
         'key'      => 'overview',
         'endpoint' => 'dashboard',
-        'label'    => 'پیشخوان کاربری',
+        'label'    => __('پیشخوان کاربری', 'erfansanat'),
         'url'      => $accountUrl,
         'active'   => ($isDashboard && $activeTabQ === 'overview'),
         'is_tab'   => $isDashboard,
@@ -52,7 +52,7 @@ $navItems = [
     [
         'key'      => 'orders',
         'endpoint' => 'orders',
-        'label'    => 'لیست سفارشات',
+        'label'    => __('لیست سفارشات', 'erfansanat'),
         'url'      => function_exists('wc_get_account_endpoint_url') ? wc_get_account_endpoint_url('orders') : add_query_arg('orders', '', $accountUrl),
         'active'   => function_exists('is_wc_endpoint_url') && (is_wc_endpoint_url('orders') || is_wc_endpoint_url('view-order')),
         'is_tab'   => false,
@@ -62,7 +62,7 @@ $navItems = [
     [
         'key'      => 'inquiries',
         'endpoint' => 'inquiries',
-        'label'    => 'استعلام‌ها و پیش‌فاکتور',
+        'label'    => __('استعلام‌ها و پیش‌فاکتور', 'erfansanat'),
         'url'      => add_query_arg('tab', 'inquiries', $accountUrl),
         'active'   => ($isDashboard && $activeTabQ === 'inquiries'),
         'is_tab'   => $isDashboard,
@@ -72,7 +72,7 @@ $navItems = [
     [
         'key'      => 'warranty',
         'endpoint' => 'warranty',
-        'label'    => 'گارانتی و خدمات پس از فروش',
+        'label'    => __('گارانتی و خدمات پس از فروش', 'erfansanat'),
         'url'      => add_query_arg('tab', 'warranty', $accountUrl),
         'active'   => ($isDashboard && $activeTabQ === 'warranty'),
         'is_tab'   => $isDashboard,
@@ -82,7 +82,7 @@ $navItems = [
     [
         'key'      => 'downloads',
         'endpoint' => 'downloads',
-        'label'    => 'نقشه‌های فنی و مستندات',
+        'label'    => __('نقشه‌های فنی و مستندات', 'erfansanat'),
         'url'      => function_exists('wc_get_account_endpoint_url') ? wc_get_account_endpoint_url('downloads') : add_query_arg('downloads', '', $accountUrl),
         'active'   => function_exists('is_wc_endpoint_url') && is_wc_endpoint_url('downloads'),
         'is_tab'   => false,
@@ -92,7 +92,7 @@ $navItems = [
     [
         'key'      => 'edit-address',
         'endpoint' => 'edit-address',
-        'label'    => 'آدرس‌ها',
+        'label'    => __('آدرس‌ها', 'erfansanat'),
         'url'      => function_exists('wc_get_account_endpoint_url') ? wc_get_account_endpoint_url('edit-address') : add_query_arg('edit-address', '', $accountUrl),
         'active'   => function_exists('is_wc_endpoint_url') && is_wc_endpoint_url('edit-address'),
         'is_tab'   => false,
@@ -102,7 +102,7 @@ $navItems = [
     [
         'key'      => 'edit-account',
         'endpoint' => 'edit-account',
-        'label'    => 'حساب کاربری',
+        'label'    => __('حساب کاربری', 'erfansanat'),
         'url'      => function_exists('wc_get_account_endpoint_url') ? wc_get_account_endpoint_url('edit-account') : add_query_arg('edit-account', '', $accountUrl),
         'active'   => function_exists('is_wc_endpoint_url') && is_wc_endpoint_url('edit-account'),
         'is_tab'   => false,
@@ -133,7 +133,7 @@ if (is_array($menuItems) && !empty($menuItems)) {
 }
 ?>
 
-<nav class="woocommerce-MyAccount-navigation grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap sm:gap-2 lg:flex lg:flex-col lg:gap-1.5" aria-label="منوی پنل کاربری">
+<nav class="woocommerce-MyAccount-navigation grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap sm:gap-2 lg:flex lg:flex-col lg:gap-1.5" aria-label="<?php esc_attr_e('منوی پنل کاربری', 'erfansanat'); ?>">
     <?php foreach ($navItems as $item) :
         $isActive = (bool) $item['active'];
         $cls = 'woocommerce-MyAccount-navigation-link woocommerce-MyAccount-navigation-link--' . esc_attr($item['endpoint']) . ' flex min-w-0 items-center justify-between gap-2 rounded-2xl px-3 py-2.5 sm:px-3.5 lg:px-4 lg:py-3.5 text-right text-[11px] sm:text-xs font-extrabold transition-all cursor-pointer lg:w-full ' . (
@@ -143,28 +143,28 @@ if (is_array($menuItems) && !empty($menuItems)) {
         );
         $iconHtml = str_replace(
             'class="',
-            'class="' . ($isActive ? 'text-white ' : 'text-slate-400 '),
+            'class="' . ($isActive ? 'text-white ' : 'text-slate-500 '),
             $item['icon']
         );
     ?>
         <?php if ($item['is_tab']) : ?>
             <button type="button" data-account-tab-btn="<?php echo esc_attr($item['key']); ?>" class="<?php echo esc_attr($cls); ?>">
                 <span class="flex min-w-0 items-center gap-2 lg:gap-3">
-                    <?php echo $iconHtml; ?>
+                    <?php echo $iconHtml; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed inline SVG icon from the menu definition ?>
                     <span class="truncate lg:whitespace-normal lg:leading-5"><?php echo esc_html($item['label']); ?></span>
                 </span>
                 <?php if ($item['badge'] !== null) : ?>
-                    <span data-account-tab-badge="true" class="shrink-0 font-mono text-[10.5px] sm:text-xs font-black tabular-nums <?php echo $isActive ? 'text-white/90' : 'text-slate-400'; ?>"><?php echo esc_html($item['badge']); ?></span>
+                    <span data-account-tab-badge="true" class="shrink-0 font-mono text-[10.5px] sm:text-xs font-black tabular-nums <?php echo $isActive ? 'text-white/90' : 'text-slate-500'; ?>"><?php echo esc_html($item['badge']); ?></span>
                 <?php endif; ?>
             </button>
         <?php else : ?>
             <a href="<?php echo esc_url($item['url']); ?>" class="<?php echo esc_attr($cls); ?>">
                 <span class="flex min-w-0 items-center gap-2 lg:gap-3">
-                    <?php echo $iconHtml; ?>
+                    <?php echo $iconHtml; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed inline SVG icon from the menu definition ?>
                     <span class="truncate lg:whitespace-normal lg:leading-5"><?php echo esc_html($item['label']); ?></span>
                 </span>
                 <?php if ($item['badge'] !== null) : ?>
-                    <span data-account-tab-badge="true" class="shrink-0 font-mono text-[10.5px] sm:text-xs font-black tabular-nums <?php echo $isActive ? 'text-white/90' : 'text-slate-400'; ?>"><?php echo esc_html($item['badge']); ?></span>
+                    <span data-account-tab-badge="true" class="shrink-0 font-mono text-[10.5px] sm:text-xs font-black tabular-nums <?php echo $isActive ? 'text-white/90' : 'text-slate-500'; ?>"><?php echo esc_html($item['badge']); ?></span>
                 <?php endif; ?>
             </a>
         <?php endif; ?>

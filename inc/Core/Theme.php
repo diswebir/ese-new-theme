@@ -66,6 +66,12 @@ class Theme {
         // Boot SEO & Schemas
         \ErfanSanat\Theme\SEO\SchemaManager::init();
         \ErfanSanat\Theme\SEO\MetaManager::init();
+        \ErfanSanat\Theme\SEO\SeoOverrides::init();
+        \ErfanSanat\Theme\SEO\LegacyLanguageRedirects::init();
+        \ErfanSanat\Theme\SEO\AttachmentRedirects::init();
+
+        // Language map: /en and /ar twins, header switcher, hreflang (#33)
+        \ErfanSanat\Theme\LanguageMap\Module::init();
 
         // Boot WooCommerce Shop Manager (pricing, catalog mode, stock & ordering options)
         \ErfanSanat\Theme\WooCommerce\ShopManager::init();
@@ -144,7 +150,7 @@ class Theme {
             if ($liveStyleVersion !== '') {
                 define('ERFAN_SANAT_VERSION', $liveStyleVersion);
             } else {
-                define('ERFAN_SANAT_VERSION', '2.13.0');
+                define('ERFAN_SANAT_VERSION', '2.14.0');
             }
         }
         if (!defined('ERFAN_SANAT_URI')) {
@@ -429,9 +435,7 @@ class Theme {
      * @return string
      */
     public function filterSingleAddToCartText(): string {
-        return function_exists('es_opt')
-            ? (es_opt('spd_btn', '') ?: es_opt('btn_buy_text', 'افزودن به سبد خرید و پیش‌فاکتور'))
-            : 'افزودن به سبد خرید و پیش‌فاکتور';
+        return function_exists('es_buy_button_text') ? es_buy_button_text() : __('افزودن به سبد خرید', 'erfansanat');
     }
 
     /**
@@ -473,14 +477,14 @@ class Theme {
         if (!in_array($postType, ['product', 'post', 'projects'], true)) {
             return;
         }
-        if ($postType === 'product' && isset($_POST['comment_org']) && is_string($_POST['comment_org'])) {
-            $org = sanitize_text_field(wp_unslash($_POST['comment_org']));
+        if ($postType === 'product' && isset($_POST['comment_org']) && is_string($_POST['comment_org'])) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- comment_post hook: core comment submissions carry no nonce; values are sanitized
+            $org = sanitize_text_field(wp_unslash($_POST['comment_org'])); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- comment_post hook: core comment submissions carry no nonce; values are sanitized
             if (!empty($org)) {
                 update_comment_meta($commentId, 'comment_org', $org);
             }
         }
-        if (isset($_POST['rating']) && is_numeric($_POST['rating'])) {
-            $rating = (int) $_POST['rating'];
+        if (isset($_POST['rating']) && is_numeric($_POST['rating'])) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- comment_post hook: core comment submissions carry no nonce; values are sanitized
+            $rating = (int) $_POST['rating']; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- comment_post hook: core comment submissions carry no nonce; values are sanitized
             if ($rating >= 1 && $rating <= 5) {
                 update_comment_meta($commentId, 'rating', $rating);
                 if ($postType === 'product') {
@@ -542,14 +546,14 @@ class Theme {
         }
 
         $faRating = function_exists('es_fa_num') ? es_fa_num((string) $rating) : (string) $rating;
-        $starsHtml = '<div class="es-comment-rating mb-2 inline-flex items-center gap-1" aria-label="' . esc_attr(sprintf('امتیاز %s از ۵', $faRating)) . '">';
+        $starsHtml = '<div class="es-comment-rating mb-2 inline-flex items-center gap-1" role="img" aria-label="' . sprintf(esc_attr__('امتیاز %s از ۵', 'erfansanat'), esc_attr($faRating)) . '">';
         for ($i = 1; $i <= 5; $i++) {
             $isFilled = ($i <= $rating);
             $fillAttr = $isFilled ? '#f59e0b' : 'none';
             $strokeAttr = $isFilled ? '#f59e0b' : '#cbd5e1';
             $starsHtml .= '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="' . $fillAttr . '" stroke="' . $strokeAttr . '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
         }
-        $starsHtml .= '<span class="mr-1 text-[11px] font-extrabold text-amber-600 tabular-nums">' . esc_html($faRating . ' از ۵') . '</span></div>';
+        $starsHtml .= '<span class="mr-1 text-[11px] font-extrabold text-amber-600 tabular-nums">' . esc_html($faRating . __(' از ۵', 'erfansanat')) . '</span></div>';
 
         return $starsHtml . "\n" . $text;
     }
@@ -601,11 +605,11 @@ class Theme {
      */
     public function filterAccountOrdersColumns(array $columns = []): array {
         return [
-            'order-number'  => 'شماره سفارش',
-            'order-date'    => 'تاریخ ثبت',
-            'order-status'  => 'وضعیت',
-            'order-total'   => 'مبلغ کل',
-            'order-actions' => 'عملیات',
+            'order-number'  => __('شماره سفارش', 'erfansanat'),
+            'order-date'    => __('تاریخ ثبت', 'erfansanat'),
+            'order-status'  => __('وضعیت', 'erfansanat'),
+            'order-total'   => __('مبلغ کل', 'erfansanat'),
+            'order-actions' => __('عملیات', 'erfansanat'),
         ];
     }
 
@@ -618,9 +622,9 @@ class Theme {
      */
     public function filterAccountOrdersActions(array $actions, $order = null): array {
         $labels = [
-            'view'   => 'مشاهده فاکتور',
-            'pay'    => 'پرداخت سفارش',
-            'cancel' => 'لغو سفارش',
+            'view'   => __('مشاهده فاکتور', 'erfansanat'),
+            'pay'    => __('پرداخت سفارش', 'erfansanat'),
+            'cancel' => __('لغو سفارش', 'erfansanat'),
         ];
         foreach ($actions as $key => &$action) {
             if (isset($labels[$key])) {
@@ -682,7 +686,7 @@ class Theme {
             'Note:' => 'یادداشت:',
             'Order again' => 'سفارش مجدد',
             'Reset password' => 'بازنشانی کلمه عبور',
-            'Add to cart' => 'افزودن به سبد خرید و پیش‌فاکتور',
+            'Add to cart' => 'افزودن به سبد خرید',
             'Clear' => 'پاک کردن گزینه‌ها',
             'Choose an option' => 'انتخاب گزینه...',
             'A password reset email has been sent.' => 'لینک بازنشانی کلمه عبور به ایمیل شما ارسال گردید.',

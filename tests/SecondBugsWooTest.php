@@ -219,9 +219,10 @@ woo_bug_assert(
 // ---------------------------------------------------------------------------
 $archiveProductPhp = file_get_contents($themeDir . '/woocommerce/archive-product.php') ?: '';
 woo_bug_assert(
-    str_contains($archiveProductPhp, "if (\$shopSidebarMode === 'hidden')")
-        && str_contains($archiveProductPhp, '$isActiveMobile = ($isProductCat && $currentTermId === $cat->term_id);'),
-    'WOO-19: archive-product.php renders mobile drawer categories directly when sidebar is hidden'
+    !str_contains($archiveProductPhp, "<?php if (\$shopSidebarMode !== 'hidden') : ?>")
+        && str_contains($archiveProductPhp, 'data-archive-drawer-body="true"')
+        && substr_count($archiveProductPhp, 'data-archive-filters="true"') === 1,
+    'WOO-19: filter panel is always rendered once (also in hidden sidebar mode) and the mobile drawer borrows it'
 );
 
 // ---------------------------------------------------------------------------
@@ -273,11 +274,8 @@ $archiveProductPhp = file_get_contents($themeDir . '/woocommerce/archive-product
 woo_bug_assert(
     str_contains($archiveProductPhp, 'id="es-shop-price-range"')
         && str_contains($archiveProductPhp, 'for="es-shop-ip-filter"')
-        && str_contains($archiveProductPhp, 'for="es-shop-voltage-filter"')
-        && str_contains($archiveProductPhp, 'id="es-shop-mobile-price-range"')
-        && str_contains($archiveProductPhp, 'for="es-shop-mobile-ip-filter"')
-        && str_contains($archiveProductPhp, 'for="es-shop-mobile-voltage-filter"'),
-    'WOO-23: archive-product.php connects label for/id and aria-label on desktop and mobile filters'
+        && str_contains($archiveProductPhp, 'for="es-shop-voltage-filter"'),
+    'WOO-23: archive-product.php connects label for/id and aria-label on the single (shared desktop/mobile) filter panel'
 );
 
 // ---------------------------------------------------------------------------

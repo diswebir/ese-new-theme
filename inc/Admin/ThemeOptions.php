@@ -22,7 +22,7 @@ class ThemeOptions {
     /**
      * Request-scoped choice cache during sanitizeOptionsBySchema().
      *
-     * @var array<string, array<string, string>>
+     * @var array<string, array<int|string, string>>
      */
     private array $sanitizeChoiceCache = [];
 
@@ -110,55 +110,55 @@ class ThemeOptions {
         return [
             'elementor_preserve_theme_styles' => [
                 'type'    => 'toggle',
-                'label'   => 'محافظت از استایل‌های قالب در برابر کیت المنتور',
-                'desc'    => 'جلوگیری از بازنویسی رنگ‌ها، فونت‌ها، لینک‌ها و کلاس‌های Tailwind قالب توسط استایل‌های عمومی Kit المنتور (.elementor-kit-*).',
+                'label'   => __('محافظت از استایل‌های قالب در برابر کیت المنتور', 'erfansanat'),
+                'desc'    => __('جلوگیری از بازنویسی رنگ‌ها، فونت‌ها، لینک‌ها و کلاس‌های Tailwind قالب توسط استایل‌های عمومی Kit المنتور (.elementor-kit-*).', 'erfansanat'),
                 'default' => 1,
                 'tooltip' => [
-                    'title'       => 'محافظت از استایل‌های قالب در برابر کیت المنتور',
-                    'summary'     => 'کلاس `es-preserve-theme-styles` را به تگ `<body>` اضافه می‌کند تا فایل `elementor-compat.css` از بازنویسی فونت وزیرمتن، رنگ لینک‌ها و استایل‌های پایه قالب توسط `.elementor-kit-*` جلوگیری کند.',
-                    'steps_title' => 'نحوه استفاده و رفع تداخل استایل:',
+                    'title'       => __('محافظت از استایل‌های قالب در برابر کیت المنتور', 'erfansanat'),
+                    'summary'     => __('کلاس `es-preserve-theme-styles` را به تگ `<body>` اضافه می‌کند تا فایل `elementor-compat.css` از بازنویسی فونت وزیرمتن، رنگ لینک‌ها و استایل‌های پایه قالب توسط `.elementor-kit-*` جلوگیری کند.', 'erfansanat'),
+                    'steps_title' => __('نحوه استفاده و رفع تداخل استایل:', 'erfansanat'),
                     'steps'       => [
-                        'در حالت عادی این سوییچ را **روشن** نگه دارید تا هدر، فوتر، دکمه‌ها و کارت‌های قالب ظاهر اصلی خود را حفظ کنند.',
-                        'وارد `المنتور ← تنظیمات ← عمومی` شوید و دو گزینه «غیرفعال کردن رنگ‌های پیش‌فرض» و «غیرفعال کردن فونت‌های پیش‌فرض» را تیک بزنید.',
-                        'اگر صفحه‌ای را با قالب `Elementor Canvas` طراحی می‌کنید، قالب به‌طور خودکار این ایزوله‌سازی را برمی‌دارد تا طراحی بوم خالی بدون محدودیت اجرا شود.',
-                        'اگر دکمه یا متن یک ویجت المنتور از استایل دلخواه شما پیروی نمی‌کند، در همان ویجت تب «استایل» رنگ و تایپوگرافی را مستقیماً مقداردهی کرده و سپس از `المنتور ← ابزارها ← بازسازی فایل‌ها و داده‌ها` کش CSS را بازسازی کنید.',
+                        __('در حالت عادی این سوییچ را **روشن** نگه دارید تا هدر، فوتر، دکمه‌ها و کارت‌های قالب ظاهر اصلی خود را حفظ کنند.', 'erfansanat'),
+                        __('وارد `المنتور ← تنظیمات ← عمومی` شوید و دو گزینه «غیرفعال کردن رنگ‌های پیش‌فرض» و «غیرفعال کردن فونت‌های پیش‌فرض» را تیک بزنید.', 'erfansanat'),
+                        __('اگر صفحه‌ای را با قالب `Elementor Canvas` طراحی می‌کنید، قالب به‌طور خودکار این ایزوله‌سازی را برمی‌دارد تا طراحی بوم خالی بدون محدودیت اجرا شود.', 'erfansanat'),
+                        __('اگر دکمه یا متن یک ویجت المنتور از استایل دلخواه شما پیروی نمی‌کند، در همان ویجت تب «استایل» رنگ و تایپوگرافی را مستقیماً مقداردهی کرده و سپس از `المنتور ← ابزارها ← بازسازی فایل‌ها و داده‌ها` کش CSS را بازسازی کنید.', 'erfansanat'),
                     ],
-                    'note'        => 'غیرفعال کردن این گزینه فقط در صورتی توصیه می‌شود که کل طراحی سایت را یکپارچه با Site Settings المنتور مدیریت می‌کنید.',
+                    'note'        => __('غیرفعال کردن این گزینه فقط در صورتی توصیه می‌شود که کل طراحی سایت را یکپارچه با Site Settings المنتور مدیریت می‌کنید.', 'erfansanat'),
                 ],
             ],
             'elementor_protect_managed_pages' => [
                 'type'    => 'toggle',
-                'label'   => 'محافظت غیرتخریبی از برگه‌های اختصاصی قالب',
-                'desc'    => 'محافظت از صفحه اصلی، درباره ما، مجوزها، برگه‌های دارای قالب اختصاصی و صفحات ووکامرس (سبد خرید/تسویه‌حساب/حساب کاربری) در برابر داده‌های قدیمی _elementor_edit_mode و شرط‌های قدیمی Theme Builder بدون حذف داده‌های دیتابیس.',
+                'label'   => __('محافظت غیرتخریبی از برگه‌های اختصاصی قالب', 'erfansanat'),
+                'desc'    => __('محافظت از صفحه اصلی، درباره ما، مجوزها، برگه‌های دارای قالب اختصاصی و صفحات ووکامرس (سبد خرید/تسویه‌حساب/حساب کاربری) در برابر داده‌های قدیمی _elementor_edit_mode و شرط‌های قدیمی Theme Builder بدون حذف داده‌های دیتابیس.', 'erfansanat'),
                 'default' => 1,
                 'tooltip' => [
-                    'title'       => 'محافظت غیرتخریبی از برگه‌های اختصاصی قالب',
-                    'summary'     => 'هنگام بارگذاری صفحه اصلی، برگه‌های ماژولار (`about`، `licenses-and-honors`، `faq`)، برگه‌های `page-templates/*` و صفحات اصلی ووکامرس، مانع از جایگزینی قالب توسط `_elementor_edit_mode` قدیمی یا شرط‌های `single`/`archive` سازنده قالب می‌شود.',
-                    'steps_title' => 'نحوه عیب‌یابی و برطرف کردن تداخل برگه‌ها:',
+                    'title'       => __('محافظت غیرتخریبی از برگه‌های اختصاصی قالب', 'erfansanat'),
+                    'summary'     => __('هنگام بارگذاری صفحه اصلی، برگه‌های ماژولار (`about`، `licenses-and-honors`، `faq`)، برگه‌های `page-templates/*` و صفحات اصلی ووکامرس، مانع از جایگزینی قالب توسط `_elementor_edit_mode` قدیمی یا شرط‌های `single`/`archive` سازنده قالب می‌شود.', 'erfansanat'),
+                    'steps_title' => __('نحوه عیب‌یابی و برطرف کردن تداخل برگه‌ها:', 'erfansanat'),
                     'steps'       => [
-                        'این گزینه هیچ رکوردی را از دیتابیس حذف نمی‌کند؛ برای محافظت فوری برگه‌های قالب آن را **روشن** نگه دارید.',
-                        'اگر برگه اصلی یا یکی از برگه‌های اختصاصی با ظاهر المنتور باز می‌شود، مطمئن شوید این سوییچ فعال است و کش افزونه‌های کش (مانند WP Rocket / LiteSpeed) را پاک کنید.',
-                        'اگر می‌خواهید یک برگه جدید را کاملاً با المنتور بسازید، از یک برگه مجزا با قالب «پیش‌فرض» یا «تمام‌عرض المنتور» استفاده کنید و به برگه‌های سیستمی قالب دست نزنید.',
-                        'برای پاکسازی ریشه‌ای هشدارها، موارد لیست‌شده در جدول «گزارش خواندنی وضعیت دیتابیس المنتور» در پایین همین صفحه را بررسی و اصلاح کنید.',
+                        __('این گزینه هیچ رکوردی را از دیتابیس حذف نمی‌کند؛ برای محافظت فوری برگه‌های قالب آن را **روشن** نگه دارید.', 'erfansanat'),
+                        __('اگر برگه اصلی یا یکی از برگه‌های اختصاصی با ظاهر المنتور باز می‌شود، مطمئن شوید این سوییچ فعال است و کش افزونه‌های کش (مانند WP Rocket / LiteSpeed) را پاک کنید.', 'erfansanat'),
+                        __('اگر می‌خواهید یک برگه جدید را کاملاً با المنتور بسازید، از یک برگه مجزا با قالب «پیش‌فرض» یا «تمام‌عرض المنتور» استفاده کنید و به برگه‌های سیستمی قالب دست نزنید.', 'erfansanat'),
+                        __('برای پاکسازی ریشه‌ای هشدارها، موارد لیست‌شده در جدول «گزارش خواندنی وضعیت دیتابیس المنتور» در پایین همین صفحه را بررسی و اصلاح کنید.', 'erfansanat'),
                     ],
-                    'note'        => 'در حالت پیش‌نمایش/ویرایشگر المنتور (`es_is_elementor_preview`) این محافظت موقتاً متوقف می‌شود تا ویرایشگر بدون مانع کار کند.',
+                    'note'        => __('در حالت پیش‌نمایش/ویرایشگر المنتور (`es_is_elementor_preview`) این محافظت موقتاً متوقف می‌شود تا ویرایشگر بدون مانع کار کند.', 'erfansanat'),
                 ],
             ],
             'elementor_show_legacy_diagnostics' => [
                 'type'    => 'toggle',
-                'label'   => 'نمایش هشدار تشخیصی داده‌های قدیمی المنتور در پیشخوان',
-                'desc'    => 'نمایش اعلان غیرتخریبی در پیشخوان وردپرس هنگام شناسایی متادیتای قدیمی المنتور یا شرط‌های Theme Builder فعال روی برگه‌های قالب.',
+                'label'   => __('نمایش هشدار تشخیصی داده‌های قدیمی المنتور در پیشخوان', 'erfansanat'),
+                'desc'    => __('نمایش اعلان غیرتخریبی در پیشخوان وردپرس هنگام شناسایی متادیتای قدیمی المنتور یا شرط‌های Theme Builder فعال روی برگه‌های قالب.', 'erfansanat'),
                 'default' => 1,
                 'tooltip' => [
-                    'title'       => 'هشدار تشخیصی داده‌های قدیمی المنتور در پیشخوان',
-                    'summary'     => 'هر زمان المنتور فعال باشد و در دیتابیس متادیتای `_elementor_edit_mode` روی برگه‌های اختصاصی یا شرط فعال Theme Builder وجود داشته باشد، یک اعلان غیرتخریبی در بالای پیشخوان نمایش می‌دهد.',
-                    'steps_title' => 'نحوه مدیریت و رفع هشدار پیشخوان:',
+                    'title'       => __('هشدار تشخیصی داده‌های قدیمی المنتور در پیشخوان', 'erfansanat'),
+                    'summary'     => __('هر زمان المنتور فعال باشد و در دیتابیس متادیتای `_elementor_edit_mode` روی برگه‌های اختصاصی یا شرط فعال Theme Builder وجود داشته باشد، یک اعلان غیرتخریبی در بالای پیشخوان نمایش می‌دهد.', 'erfansanat'),
+                    'steps_title' => __('نحوه مدیریت و رفع هشدار پیشخوان:', 'erfansanat'),
                     'steps'       => [
-                        'اگر روی ضربدر بستن اعلان در پیشخوان کلیک کنید، اعلان فقط برای حساب کاربری فعلی شما مخفی می‌شود.',
-                        'برای پنهان‌کردن سراسری اعلان برای تمام مدیران سایت، این سوییچ را خاموش و تنظیمات را ذخیره کنید.',
-                        'بهترین و اصولی‌ترین راه‌حل این است که سوییچ روشن بماند و تداخل‌های ثبت‌شده در کارت گزارش پایین را برطرف کنید تا اعلان به‌طور خودکار ناپدید شود.',
+                        __('اگر روی ضربدر بستن اعلان در پیشخوان کلیک کنید، اعلان فقط برای حساب کاربری فعلی شما مخفی می‌شود.', 'erfansanat'),
+                        __('برای پنهان‌کردن سراسری اعلان برای تمام مدیران سایت، این سوییچ را خاموش و تنظیمات را ذخیره کنید.', 'erfansanat'),
+                        __('بهترین و اصولی‌ترین راه‌حل این است که سوییچ روشن بماند و تداخل‌های ثبت‌شده در کارت گزارش پایین را برطرف کنید تا اعلان به‌طور خودکار ناپدید شود.', 'erfansanat'),
                     ],
-                    'note'        => 'این ابزار صرفاً حالت خواندنی (Read-Only) دارد و هیچ تغییری در جدول‌های دیتابیس ایجاد نمی‌کند.',
+                    'note'        => __('این ابزار صرفاً حالت خواندنی (Read-Only) دارد و هیچ تغییری در جدول‌های دیتابیس ایجاد نمی‌کند.', 'erfansanat'),
                 ],
             ],
         ];
@@ -172,95 +172,95 @@ class ThemeOptions {
     public static function getElementorDiagnosticsTooltips(): array {
         return [
             'el_core_status' => [
-                'title'       => 'وضعیت Elementor Core',
-                'summary'     => 'نشان می‌دهد هسته اصلی افزونه Elementor هم‌اکنون در وردپرس بارگذاری و فعال است یا خیر.',
-                'steps_title' => 'آموزش بررسی و رفع مشکل:',
+                'title'       => __('وضعیت Elementor Core', 'erfansanat'),
+                'summary'     => __('نشان می‌دهد هسته اصلی افزونه Elementor هم‌اکنون در وردپرس بارگذاری و فعال است یا خیر.', 'erfansanat'),
+                'steps_title' => __('آموزش بررسی و رفع مشکل:', 'erfansanat'),
                 'steps'       => [
-                    'اگر صفحات سایت را با تنظیمات خود قالب مدیریت می‌کنید و به المنتور نیازی ندارید، وضعیت «غیرفعال» بهترین حالت برای سرعت سایت است.',
-                    'اگر قصد ویرایش برگه‌ها با المنتور را دارید ولی وضعیت «غیرفعال» است، به مسیر `افزونه‌ها ← افزونه‌های نصب‌شده` بروید و افزونه `Elementor` را فعال کنید.',
-                    'در صورت مشاهده به‌هم‌ریختگی استایل بعد از آپدیت المنتور، به `المنتور ← ابزارها ← عمومی` رفته و دکمه `Regenerate Files & Data` را بزنید.',
+                    __('اگر صفحات سایت را با تنظیمات خود قالب مدیریت می‌کنید و به المنتور نیازی ندارید، وضعیت «غیرفعال» بهترین حالت برای سرعت سایت است.', 'erfansanat'),
+                    __('اگر قصد ویرایش برگه‌ها با المنتور را دارید ولی وضعیت «غیرفعال» است، به مسیر `افزونه‌ها ← افزونه‌های نصب‌شده` بروید و افزونه `Elementor` را فعال کنید.', 'erfansanat'),
+                    __('در صورت مشاهده به‌هم‌ریختگی استایل بعد از آپدیت المنتور، به `المنتور ← ابزارها ← عمومی` رفته و دکمه `Regenerate Files & Data` را بزنید.', 'erfansanat'),
                 ],
-                'note'        => 'وقتی Elementor غیرفعال باشد، فایل‌های سازگاری المنتور هیچ سربار اضافه‌ای روی صفحات سایت تحمیل نمی‌کنند.',
+                'note'        => __('وقتی Elementor غیرفعال باشد، فایل‌های سازگاری المنتور هیچ سربار اضافه‌ای روی صفحات سایت تحمیل نمی‌کنند.', 'erfansanat'),
             ],
             'el_pro_status' => [
-                'title'       => 'وضعیت Elementor Pro',
-                'summary'     => 'فعال بودن نسخه حرفه‌ای Elementor Pro و ماژول سازنده قالب (Theme Builder) را بررسی می‌کند.',
-                'steps_title' => 'آموزش بررسی و رفع تداخل:',
+                'title'       => __('وضعیت Elementor Pro', 'erfansanat'),
+                'summary'     => __('فعال بودن نسخه حرفه‌ای Elementor Pro و ماژول سازنده قالب (Theme Builder) را بررسی می‌کند.', 'erfansanat'),
+                'steps_title' => __('آموزش بررسی و رفع تداخل:', 'erfansanat'),
                 'steps'       => [
-                    'قالب عرفان صنعت برای هدر، فوتر، صفحه اصلی، محصولات و وبلاگ نیازی به Elementor Pro ندارد و «غیرفعال» بودن آن کاملاً طبیعی است.',
-                    'اگر Elementor Pro فعال است و بخش‌هایی از سایت ناگهان تغییر شکل داده‌اند، وارد `قالب‌ها ← سازنده قالب (Theme Builder)` شوید و قالب‌های منتشرشده را بررسی کنید.',
-                    'اطمینان حاصل کنید سوییچ «محافظت غیرتخریبی از برگه‌های اختصاصی قالب» روشن باشد تا شرط‌های سراسری نسخه Pro برگه‌های اصلی قالب را بازنویسی نکنند.',
+                    __('قالب عرفان صنعت برای هدر، فوتر، صفحه اصلی، محصولات و وبلاگ نیازی به Elementor Pro ندارد و «غیرفعال» بودن آن کاملاً طبیعی است.', 'erfansanat'),
+                    __('اگر Elementor Pro فعال است و بخش‌هایی از سایت ناگهان تغییر شکل داده‌اند، وارد `قالب‌ها ← سازنده قالب (Theme Builder)` شوید و قالب‌های منتشرشده را بررسی کنید.', 'erfansanat'),
+                    __('اطمینان حاصل کنید سوییچ «محافظت غیرتخریبی از برگه‌های اختصاصی قالب» روشن باشد تا شرط‌های سراسری نسخه Pro برگه‌های اصلی قالب را بازنویسی نکنند.', 'erfansanat'),
                 ],
             ],
             'el_active_kit' => [
-                'title'       => 'کیت فعال المنتور (Active Kit)',
-                'summary'     => 'شناسه تنظیمات سراسری کیت المنتور (`elementor_active_kit`) است که رنگ‌ها، فونت‌ها و متغیرهای عمومی ویجت‌های المنتور در آن ذخیره می‌شوند.',
-                'steps_title' => 'آموزش ساخت یا اصلاح Active Kit:',
+                'title'       => __('کیت فعال المنتور (Active Kit)', 'erfansanat'),
+                'summary'     => __('شناسه تنظیمات سراسری کیت المنتور (`elementor_active_kit`) است که رنگ‌ها، فونت‌ها و متغیرهای عمومی ویجت‌های المنتور در آن ذخیره می‌شوند.', 'erfansanat'),
+                'steps_title' => __('آموزش ساخت یا اصلاح Active Kit:', 'erfansanat'),
                 'steps'       => [
-                    'اگر المنتور فعال است اما مقدار «تنظیم نشده» نمایش داده می‌شود، از پیشخوان وارد `المنتور ← ابزارها ← عمومی` شوید و گزینه **بازسازی کیت (Recreate Kit)** را اجرا کنید.',
-                    'اگر پس از نصب کیت جدید رنگ یا فونت کل سایت تغییر کرده، در `المنتور ← تنظیمات ← عمومی` گزینه‌های غیرفعال‌سازی رنگ‌ها و فونت‌های پیش‌فرض را فعال کنید.',
-                    'روشن بودن سوییچ «محافظت از استایل‌های قالب در برابر کیت المنتور» از تداخل `.elementor-kit-*` با ظاهر قالب جلوگیری می‌کند.',
+                    __('اگر المنتور فعال است اما مقدار «تنظیم نشده» نمایش داده می‌شود، از پیشخوان وارد `المنتور ← ابزارها ← عمومی` شوید و گزینه **بازسازی کیت (Recreate Kit)** را اجرا کنید.', 'erfansanat'),
+                    __('اگر پس از نصب کیت جدید رنگ یا فونت کل سایت تغییر کرده، در `المنتور ← تنظیمات ← عمومی` گزینه‌های غیرفعال‌سازی رنگ‌ها و فونت‌های پیش‌فرض را فعال کنید.', 'erfansanat'),
+                    __('روشن بودن سوییچ «محافظت از استایل‌های قالب در برابر کیت المنتور» از تداخل `.elementor-kit-*` با ظاهر قالب جلوگیری می‌کند.', 'erfansanat'),
                 ],
-                'note'        => 'فونت `Vazirmatn` و فونت‌های سفارشی آپلودشده قالب به‌صورت خودکار در گروه `فونت‌های قالب عرفان صنعت` داخل تنظیمات تایپوگرافی المنتور ثبت می‌شوند.',
+                'note'        => __('فونت `Vazirmatn` و فونت‌های سفارشی آپلودشده قالب به‌صورت خودکار در گروه `فونت‌های قالب عرفان صنعت` داخل تنظیمات تایپوگرافی المنتور ثبت می‌شوند.', 'erfansanat'),
             ],
             'el_tb_locations' => [
-                'title'       => 'پشتیبانی Theme Builder Locations',
-                'summary'     => 'قالب عرفان صنعت هر ۴ جایگاه اصلی (`header`، `footer`، `single`، `archive`) را از طریق `register_all_core_location` برای المنتور ثبت کرده است.',
-                'steps_title' => 'آموزش کنترل و برطرف کردن تداخل جایگاه‌ها:',
+                'title'       => __('پشتیبانی Theme Builder Locations', 'erfansanat'),
+                'summary'     => __('قالب عرفان صنعت هر ۴ جایگاه اصلی (`header`، `footer`، `single`، `archive`) را از طریق `register_all_core_location` برای المنتور ثبت کرده است.', 'erfansanat'),
+                'steps_title' => __('آموزش کنترل و برطرف کردن تداخل جایگاه‌ها:', 'erfansanat'),
                 'steps'       => [
-                    'اگر قصد استفاده از هدر یا فوتر اختصاصی قالب را دارید، هیچ قالب فعالِ دارای شرط روی جایگاه `Header` یا `Footer` در سازنده قالب المنتور نداشته باشید.',
-                    'در صورت ساخت هدر با المنتور، کلاس هدر ثابت قالب (`es-has-fixed-header`) به‌صورت خودکار غیرفعال می‌شود تا دو هدر هم‌زمان نمایش داده نشوند.',
-                    'اگر هدر یا فوتر المنتور به‌اشتباه جایگزین قالب شده، در `قالب‌ها ← سازنده قالب` قالب مربوطه را ویرایش کرده و `Display Conditions` آن را حذف کنید یا قالب را به پیش‌نویس ببرید.',
+                    __('اگر قصد استفاده از هدر یا فوتر اختصاصی قالب را دارید، هیچ قالب فعالِ دارای شرط روی جایگاه `Header` یا `Footer` در سازنده قالب المنتور نداشته باشید.', 'erfansanat'),
+                    __('در صورت ساخت هدر با المنتور، کلاس هدر ثابت قالب (`es-has-fixed-header`) به‌صورت خودکار غیرفعال می‌شود تا دو هدر هم‌زمان نمایش داده نشوند.', 'erfansanat'),
+                    __('اگر هدر یا فوتر المنتور به‌اشتباه جایگزین قالب شده، در `قالب‌ها ← سازنده قالب` قالب مربوطه را ویرایش کرده و `Display Conditions` آن را حذف کنید یا قالب را به پیش‌نویس ببرید.', 'erfansanat'),
                 ],
             ],
             'diag_stale_pages' => [
-                'title'       => 'رفع تداخل برگه‌های اختصاصی دارای _elementor_edit_mode',
-                'summary'     => 'تعداد برگه‌های اختصاصی قالب (صفحه اصلی، برگه نوشته‌ها، سبد خرید/تسویه‌حساب/حساب کاربری، درباره ما، مجوزها، سوالات متداول یا برگه‌های `page-templates/*`) که در دیتابیس هنوز متادیتای `_elementor_edit_mode = builder` دارند.',
-                'steps_title' => 'آموزش کامل و گام‌به‌گام برطرف کردن:',
+                'title'       => __('رفع تداخل برگه‌های اختصاصی دارای _elementor_edit_mode', 'erfansanat'),
+                'summary'     => __('تعداد برگه‌های اختصاصی قالب (صفحه اصلی، برگه نوشته‌ها، سبد خرید/تسویه‌حساب/حساب کاربری، درباره ما، مجوزها، سوالات متداول یا برگه‌های `page-templates/*`) که در دیتابیس هنوز متادیتای `_elementor_edit_mode = builder` دارند.', 'erfansanat'),
+                'steps_title' => __('آموزش کامل و گام‌به‌گام برطرف کردن:', 'erfansanat'),
                 'steps'       => [
-                    'از جدول «برگه‌های اختصاصی دارای متادیتای المنتور» در پایین همین کارت، روی لینک **ویرایش** کنار برگه موردنظر کلیک کنید.',
-                    'در ستون تنظیمات سمت چپ برگه (بخش **قالب / Template**)، بررسی کنید قالب برگه روی قالب اختصاصی صحیح (یا `Default Template`) قرار داشته باشد و روی `Elementor Canvas` یا `Elementor Full Width` نباشد.',
-                    'اگر ویرایشگر المنتور فعال است، در نوار بالای ویرایشگر کلاسیک/گوتنبرگ روی دکمه **«بازگشت به ویرایشگر وردپرس» (Back to WordPress Editor)** کلیک کنید و سپس برگه را **به‌روزرسانی (Update)** نمایید.',
-                    'اگر برگه قبلاً با المنتور بوده و پس از خروج هنوز در این فهرست دیده می‌شود (متادیتای یتیم قدیمی)، ابتدا از دیتابیس بکاپ بگیرید؛ سپس در ابزار دیتابیس (مانند phpMyAdmin) در جدول `wp_postmeta` رکورد با `post_id` همان برگه و `meta_key = _elementor_edit_mode` (و در صورت عدم نیاز `_elementor_data`) را حذف کنید.',
-                    'در پایان صفحه تنظیمات قالب را رفرش کنید تا شمارنده این مورد به `0` برسد.',
+                    __('از جدول «برگه‌های اختصاصی دارای متادیتای المنتور» در پایین همین کارت، روی لینک **ویرایش** کنار برگه موردنظر کلیک کنید.', 'erfansanat'),
+                    __('در ستون تنظیمات سمت چپ برگه (بخش **قالب / Template**)، بررسی کنید قالب برگه روی قالب اختصاصی صحیح (یا `Default Template`) قرار داشته باشد و روی `Elementor Canvas` یا `Elementor Full Width` نباشد.', 'erfansanat'),
+                    __('اگر ویرایشگر المنتور فعال است، در نوار بالای ویرایشگر کلاسیک/گوتنبرگ روی دکمه **«بازگشت به ویرایشگر وردپرس» (Back to WordPress Editor)** کلیک کنید و سپس برگه را **به‌روزرسانی (Update)** نمایید.', 'erfansanat'),
+                    __('اگر برگه قبلاً با المنتور بوده و پس از خروج هنوز در این فهرست دیده می‌شود (متادیتای یتیم قدیمی)، ابتدا از دیتابیس بکاپ بگیرید؛ سپس در ابزار دیتابیس (مانند phpMyAdmin) در جدول `wp_postmeta` رکورد با `post_id` همان برگه و `meta_key = _elementor_edit_mode` (و در صورت عدم نیاز `_elementor_data`) را حذف کنید.', 'erfansanat'),
+                    __('در پایان صفحه تنظیمات قالب را رفرش کنید تا شمارنده این مورد به `0` برسد.', 'erfansanat'),
                 ],
-                'note'        => 'تا زمانی که سوییچ «محافظت غیرتخریبی از برگه‌های اختصاصی قالب» روشن است، سایت بدون نیاز به حذف فوری دیتابیس به‌درستی نمایش داده می‌شود.',
+                'note'        => __('تا زمانی که سوییچ «محافظت غیرتخریبی از برگه‌های اختصاصی قالب» روشن است، سایت بدون نیاز به حذف فوری دیتابیس به‌درستی نمایش داده می‌شود.', 'erfansanat'),
             ],
             'diag_stale_products' => [
-                'title'       => 'رفع تداخل محصولات دارای _elementor_edit_mode / قالب المنتور',
-                'summary'     => 'تعداد محصولات ووکامرسی که با المنتور ویرایش شده‌اند (`_elementor_edit_mode = builder`) یا قالب صفحه آن‌ها روی `elementor_header_footer` / `elementor_canvas` تنظیم شده و ممکن است چیدمان اختصاصی محصول قالب را دور بزنند.',
-                'steps_title' => 'آموزش کامل و گام‌به‌گام برطرف کردن:',
+                'title'       => __('رفع تداخل محصولات دارای _elementor_edit_mode / قالب المنتور', 'erfansanat'),
+                'summary'     => __('تعداد محصولات ووکامرسی که با المنتور ویرایش شده‌اند (`_elementor_edit_mode = builder`) یا قالب صفحه آن‌ها روی `elementor_header_footer` / `elementor_canvas` تنظیم شده و ممکن است چیدمان اختصاصی محصول قالب را دور بزنند.', 'erfansanat'),
+                'steps_title' => __('آموزش کامل و گام‌به‌گام برطرف کردن:', 'erfansanat'),
                 'steps'       => [
-                    'در جدول «محصولات دارای متادیتا یا قالب المنتور» پایین، روی لینک **ویرایش** کنار محصول کلیک کنید.',
-                    'در صفحه ویرایش محصول، پنل کناری **تنظیمات برگه / Template** را باز کرده و در صورت انتخاب بودن `Elementor Canvas` یا `Elementor Full Width`، آن را به **قالب پیش‌فرض (`Default Template`)** تغییر دهید.',
-                    'اگر محصول نباید با المنتور رندر شود، روی دکمه **«بازگشت به ویرایشگر وردپرس» (Back to WordPress Editor)** کلیک کرده و محصول را **به‌روزرسانی** کنید.',
-                    'اگر همچنان متادیتای قدیمی باقی مانده است، پس از تهیه نسخه پشتیبان از دیتابیس، در جدول `wp_postmeta` برای `post_id` آن محصول کلیدهای `_elementor_edit_mode` و `_elementor_template_type` را بررسی و پاکسازی کنید و قالب `_wp_page_template` را روی `default` قرار دهید.',
+                    __('در جدول «محصولات دارای متادیتا یا قالب المنتور» پایین، روی لینک **ویرایش** کنار محصول کلیک کنید.', 'erfansanat'),
+                    __('در صفحه ویرایش محصول، پنل کناری **تنظیمات برگه / Template** را باز کرده و در صورت انتخاب بودن `Elementor Canvas` یا `Elementor Full Width`، آن را به **قالب پیش‌فرض (`Default Template`)** تغییر دهید.', 'erfansanat'),
+                    __('اگر محصول نباید با المنتور رندر شود، روی دکمه **«بازگشت به ویرایشگر وردپرس» (Back to WordPress Editor)** کلیک کرده و محصول را **به‌روزرسانی** کنید.', 'erfansanat'),
+                    __('اگر همچنان متادیتای قدیمی باقی مانده است، پس از تهیه نسخه پشتیبان از دیتابیس، در جدول `wp_postmeta` برای `post_id` آن محصول کلیدهای `_elementor_edit_mode` و `_elementor_template_type` را بررسی و پاکسازی کنید و قالب `_wp_page_template` را روی `default` قرار دهید.', 'erfansanat'),
                 ],
-                'note'        => 'اگر عمداً توضیحات یک محصول را با المنتور ساخته‌اید، تنها تغییر قالب از Canvas به `Default Template` کافیست تا هدر، گالری و باکس خرید استاندارد قالب حفظ شود.',
+                'note'        => __('اگر عمداً توضیحات یک محصول را با المنتور ساخته‌اید، تنها تغییر قالب از Canvas به `Default Template` کافیست تا هدر، گالری و باکس خرید استاندارد قالب حفظ شود.', 'erfansanat'),
             ],
             'diag_tb_conditions' => [
-                'title'       => 'رفع تداخل قالب‌های فعال Elementor Pro Theme Builder',
-                'summary'     => 'تعداد قالب‌های منتشرشده در `elementor_library` که در گزینه `elementor_pro_theme_builder_conditions` دارای شرط نمایش فعال هستند و می‌توانند روی صفحات، نوشته‌ها، محصولات یا هدر و فوتر قالب اعمال شوند.',
-                'steps_title' => 'آموزش کامل و گام‌به‌گام برطرف کردن:',
+                'title'       => __('رفع تداخل قالب‌های فعال Elementor Pro Theme Builder', 'erfansanat'),
+                'summary'     => __('تعداد قالب‌های منتشرشده در `elementor_library` که در گزینه `elementor_pro_theme_builder_conditions` دارای شرط نمایش فعال هستند و می‌توانند روی صفحات، نوشته‌ها، محصولات یا هدر و فوتر قالب اعمال شوند.', 'erfansanat'),
+                'steps_title' => __('آموزش کامل و گام‌به‌گام برطرف کردن:', 'erfansanat'),
                 'steps'       => [
-                    'از پیشخوان وردپرس وارد `قالب‌ها ← سازنده قالب (Theme Builder)` شوید یا از جدول «شرط‌های فعال Elementor Pro Theme Builder» در پایین روی لینک **ویرایش** کلیک کنید.',
-                    'روی گزینه **Display Conditions** (شرایط نمایش) آن قالب کلیک کنید.',
-                    'شرط‌های کلی و تداخل‌ساز مانند `Entire Site`، `All Singular`، `All Pages` یا `All Products` را حذف کنید یا با افزودن شرط `Exclude` برگه‌های اختصاصی قالب را از آن مستثنی نمایید.',
-                    'اگر قصد دارید از طراحی بومی قالب عرفان صنعت استفاده کنید، قالب اضافی المنتور را به حالت **پیش‌نویس (Draft)** تغییر دهید یا به زباله‌دان منتقل کنید.',
-                    'پس از اصلاح شرط‌ها، در مسیر `المنتور ← ابزارها` فایل‌های CSS را بازسازی کرده و کش سایت را پاک نمایید.',
+                    __('از پیشخوان وردپرس وارد `قالب‌ها ← سازنده قالب (Theme Builder)` شوید یا از جدول «شرط‌های فعال Elementor Pro Theme Builder» در پایین روی لینک **ویرایش** کلیک کنید.', 'erfansanat'),
+                    __('روی گزینه **Display Conditions** (شرایط نمایش) آن قالب کلیک کنید.', 'erfansanat'),
+                    __('شرط‌های کلی و تداخل‌ساز مانند `Entire Site`، `All Singular`، `All Pages` یا `All Products` را حذف کنید یا با افزودن شرط `Exclude` برگه‌های اختصاصی قالب را از آن مستثنی نمایید.', 'erfansanat'),
+                    __('اگر قصد دارید از طراحی بومی قالب عرفان صنعت استفاده کنید، قالب اضافی المنتور را به حالت **پیش‌نویس (Draft)** تغییر دهید یا به زباله‌دان منتقل کنید.', 'erfansanat'),
+                    __('پس از اصلاح شرط‌ها، در مسیر `المنتور ← ابزارها` فایل‌های CSS را بازسازی کرده و کش سایت را پاک نمایید.', 'erfansanat'),
                 ],
-                'note'        => 'حذف یا محدودکردن Display Conditions کاملاً برگشت‌پذیر است و محتوای خود قالب المنتور را پاک نمی‌کند.',
+                'note'        => __('حذف یا محدودکردن Display Conditions کاملاً برگشت‌پذیر است و محتوای خود قالب المنتور را پاک نمی‌کند.', 'erfansanat'),
             ],
             'diag_stale_content_posts' => [
-                'title'       => 'تبدیل برگه‌ها، نوشته‌ها و پروژه‌های ساخته‌شده با المنتور',
-                'summary'     => 'برگه‌های آزاد (غیر از برگه‌های سیستمی قالب)، نوشته‌های وبلاگ و پروژه‌هایی که با المنتور ساخته شده‌اند و محتوای آن‌ها در `_elementor_data` نگهداری می‌شود.',
-                'steps_title' => 'نحوه انتقال ایمن به قالب بومی:',
+                'title'       => __('تبدیل برگه‌ها، نوشته‌ها و پروژه‌های ساخته‌شده با المنتور', 'erfansanat'),
+                'summary'     => __('برگه‌های آزاد (غیر از برگه‌های سیستمی قالب)، نوشته‌های وبلاگ و پروژه‌هایی که با المنتور ساخته شده‌اند و محتوای آن‌ها در `_elementor_data` نگهداری می‌شود.', 'erfansanat'),
+                'steps_title' => __('نحوه انتقال ایمن به قالب بومی:', 'erfansanat'),
                 'steps'       => [
-                    'با کلیک روی دکمه **«تبدیل به قالب بومی»** کنار هر ردیف، متن، تیترها، تصاویر، لیست‌ها و آکاردئون‌ها از `_elementor_data` به HTML استاندارد وردپرس داخل `post_content` منتقل می‌شوند.',
-                    'قالب صفحه از `Canvas` / `Full Width` به حالت پیش‌فرض قالب برمی‌گردد و پرچم `_elementor_edit_mode` برداشته می‌شود.',
-                    'داده‌های خام `_elementor_data` در دیتابیس دست‌نخورده باقی می‌مانند و در هر لحظه می‌توانید با دکمه **«بازگردانی»** به حالت قبل برگردید.',
+                    __('با کلیک روی دکمه **«تبدیل به قالب بومی»** کنار هر ردیف، متن، تیترها، تصاویر، لیست‌ها و آکاردئون‌ها از `_elementor_data` به HTML استاندارد وردپرس داخل `post_content` منتقل می‌شوند.', 'erfansanat'),
+                    __('قالب صفحه از `Canvas` / `Full Width` به حالت پیش‌فرض قالب برمی‌گردد و پرچم `_elementor_edit_mode` برداشته می‌شود.', 'erfansanat'),
+                    __('داده‌های خام `_elementor_data` در دیتابیس دست‌نخورده باقی می‌مانند و در هر لحظه می‌توانید با دکمه **«بازگردانی»** به حالت قبل برگردید.', 'erfansanat'),
                 ],
-                'note'        => 'پس از تبدیل هر مورد، صفحه را در سایت بررسی کنید تا از ظاهر نهایی آن مطمئن شوید.',
+                'note'        => __('پس از تبدیل هر مورد، صفحه را در سایت بررسی کنید تا از ظاهر نهایی آن مطمئن شوید.', 'erfansanat'),
             ],
         ];
     }
@@ -407,7 +407,7 @@ class ThemeOptions {
         if (function_exists('get_transient')) {
             $cached = get_transient($cacheKey);
             if (is_string($cached) && $cached !== '') {
-                echo "\n<style id=\"ese-theme-tokens\">" . $cached . "</style>\n";
+                echo "\n<style id=\"ese-theme-tokens\">" . $cached . "</style>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- design-token CSS generated by the theme from sanitized options
                 return;
             }
         }
@@ -554,7 +554,7 @@ class ThemeOptions {
             set_transient($cacheKey, $minifiedCss, DAY_IN_SECONDS);
         }
 
-        echo "\n<style id=\"ese-theme-tokens\">" . $minifiedCss . "</style>\n";
+        echo "\n<style id=\"ese-theme-tokens\">" . $minifiedCss . "</style>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- design-token CSS generated by the theme from sanitized options
     }
 
     /**
@@ -601,13 +601,13 @@ class ThemeOptions {
                 $sanitizedCss = \ErfanSanat\Theme\Core\FontManager::normalizeLegacyFontUrlsInCss($sanitizedCss);
             }
             if ($sanitizedCss !== '') {
-                echo "\n<style id=\"ese-custom-css\">\n" . $sanitizedCss . "\n</style>\n";
+                echo "\n<style id=\"ese-custom-css\">\n" . $sanitizedCss . "\n</style>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- custom CSS already sanitized (tags stripped) before output
             }
         }
 
         $headerScripts = function_exists('es_opt') ? (string) es_opt('header_scripts', '') : '';
         if ($headerScripts !== '') {
-            echo "\n<!-- ESE Custom Header Scripts -->\n" . $headerScripts . "\n";
+            echo "\n<!-- ESE Custom Header Scripts -->\n" . $headerScripts . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- admin-entered header/footer scripts are raw HTML by design (manage_options only)
         }
     }
 
@@ -617,7 +617,7 @@ class ThemeOptions {
     public function outputFooterScripts(): void {
         $footerScripts = function_exists('es_opt') ? (string) es_opt('footer_scripts', '') : '';
         if ($footerScripts !== '') {
-            echo "\n<!-- ESE Custom Footer Scripts -->\n" . $footerScripts . "\n";
+            echo "\n<!-- ESE Custom Footer Scripts -->\n" . $footerScripts . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- admin-entered header/footer scripts are raw HTML by design (manage_options only)
         }
     }
 
@@ -626,9 +626,9 @@ class ThemeOptions {
      */
     public function handleLegacyDashboardRedirect(bool $doExit = true): void {
         global $pagenow;
-        if ($pagenow === 'admin.php' && isset($_GET['page']) && sanitize_key(wp_unslash($_GET['page'])) === 'erfansanat-dashboard') {
+        if ($pagenow === 'admin.php' && isset($_GET['page']) && sanitize_key(wp_unslash($_GET['page'])) === 'erfansanat-dashboard') { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only admin screen parameter, no state change
             $params = [];
-            foreach ($_GET as $k => $v) {
+            foreach ($_GET as $k => $v) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only admin screen parameter, no state change
                 if (is_scalar($v)) {
                     $params[sanitize_key((string) $k)] = sanitize_text_field(wp_unslash((string) $v));
                 }
@@ -673,7 +673,7 @@ class ThemeOptions {
         );
 
         add_submenu_page(
-            null,
+            '',
             __('تنظیمات قالب عرفان صنعت', 'erfansanat'),
             '',
             'manage_options',
@@ -750,6 +750,11 @@ class ThemeOptions {
 
             case 'number':
             case 'range':
+                // Fields marked empty_as_default (e.g. warranty days) keep their default when the
+                // input is submitted empty, so clearing the field never silently stores 0.
+                if (!empty($field['empty_as_default']) && isset($field['default']) && (!is_scalar($val) || trim((string) $val) === '')) {
+                    return (int) $field['default'];
+                }
                 $num = is_scalar($val) ? (int) $val : (isset($field['default']) ? (int) $field['default'] : 0);
                 if (isset($field['min'])) {
                     $num = max((int) $field['min'], $num);
@@ -795,7 +800,7 @@ class ThemeOptions {
                 }
                 if ($key === 'home_blog_category' && function_exists('get_categories')) {
                     if (!isset($this->sanitizeChoiceCache['blog_categories'])) {
-                        $catChoices = ['0' => 'همه دسته‌بندی‌ها (بدون فیلتر)'];
+                        $catChoices = ['0' => __('همه دسته‌بندی‌ها (بدون فیلتر)', 'erfansanat')];
                         $cats       = get_categories(['hide_empty' => false]);
                         if (is_array($cats)) {
                             foreach ($cats as $cat) {
@@ -1038,17 +1043,17 @@ class ThemeOptions {
      * exceed 1,000 inputs. Returns null only when an invalid JSON payload is sent.
      */
     protected function extractRawOptionsFromRequest(): ?array {
-        if (isset($_POST['es_options_json'])) {
-            $decoded = json_decode((string) wp_unslash($_POST['es_options_json']), true);
+        if (isset($_POST['es_options_json'])) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- only called by save handlers after wp_verify_nonce(self::NONCE_ACTION)
+            $decoded = json_decode((string) wp_unslash($_POST['es_options_json']), true); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only called after wp_verify_nonce(); every option is sanitized by sanitizeOptionsBySchema()
             return is_array($decoded) ? $decoded : null;
         }
 
-        if (isset($_POST['es_options'])) {
-            return (array) wp_unslash($_POST['es_options']);
+        if (isset($_POST['es_options'])) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- only called by save handlers after wp_verify_nonce(self::NONCE_ACTION)
+            return (array) wp_unslash($_POST['es_options']); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only called after wp_verify_nonce(); every option is sanitized by sanitizeOptionsBySchema()
         }
 
-        if (isset($_POST['options'])) {
-            return (array) wp_unslash($_POST['options']);
+        if (isset($_POST['options'])) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- only called by save handlers after wp_verify_nonce(self::NONCE_ACTION)
+            return (array) wp_unslash($_POST['options']); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only called after wp_verify_nonce(); every option is sanitized by sanitizeOptionsBySchema()
         }
 
         return [];
@@ -1084,7 +1089,7 @@ class ThemeOptions {
             'message' => __('تنظیمات پوسته عرفان صنعت اصفهان با موفقیت ذخیره شد.', 'erfansanat'),
         ];
         if (class_exists(SalesExpertManager::class)) {
-            $response['sales_expert_choices']    = SalesExpertManager::getSelectChoices(true, 'پیش‌فرض عمومی (تنظیمات بخش تماس و پشتیبانی)', $merged);
+            $response['sales_expert_choices']    = SalesExpertManager::getSelectChoices(true, __('پیش‌فرض عمومی (تنظیمات بخش تماس و پشتیبانی)', 'erfansanat'), $merged);
             $response['sales_expert_default']    = (string) ($merged['myaccount_default_sales_expert'] ?? '');
             $response['myaccount_sales_experts'] = is_array($merged['myaccount_sales_experts'] ?? null)
                 ? array_values($merged['myaccount_sales_experts'])
@@ -1099,12 +1104,12 @@ class ThemeOptions {
      */
     public function handleNonAjaxSave(): void {
         if (!current_user_can('manage_options')) {
-            wp_die(__('دسترسی غیرمجاز.', 'erfansanat'), '', ['response' => 403]);
+            wp_die(esc_html__('دسترسی غیرمجاز.', 'erfansanat'), '', ['response' => 403]);
         }
 
         $nonce = isset($_POST['es_nonce']) ? sanitize_text_field(wp_unslash($_POST['es_nonce'])) : '';
         if (!wp_verify_nonce($nonce, self::NONCE_ACTION)) {
-            wp_die(__('اعتبارسنجی امنیتی نامعتبر است.', 'erfansanat'), '', ['response' => 403]);
+            wp_die(esc_html__('اعتبارسنجی امنیتی نامعتبر است.', 'erfansanat'), '', ['response' => 403]);
         }
 
         $rawOptions = $this->extractRawOptionsFromRequest() ?? [];
@@ -1205,7 +1210,7 @@ class ThemeOptions {
             return;
         }
 
-        $rawJson = isset($_POST['import_json']) ? (string) wp_unslash($_POST['import_json']) : '';
+        $rawJson = isset($_POST['import_json']) ? (string) wp_unslash($_POST['import_json']) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON payload decoded and sanitized key by key below (nonce verified above)
         $decoded = json_decode($rawJson, true);
         if (json_last_error() !== JSON_ERROR_NONE || !is_array($decoded)) {
             wp_send_json_error(['message' => __('فایل JSON نامعتبر است.', 'erfansanat')], 400);
@@ -1500,7 +1505,7 @@ class ThemeOptions {
             return;
         }
 
-        $rawJson = isset($_POST['tabs_json']) ? (string) wp_unslash($_POST['tabs_json']) : '[]';
+        $rawJson = isset($_POST['tabs_json']) ? (string) wp_unslash($_POST['tabs_json']) : '[]'; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON payload decoded and sanitized key by key below (nonce verified above)
         $tabs    = json_decode($rawJson, true);
         if (!is_array($tabs)) {
             $tabs = [];
@@ -1564,7 +1569,7 @@ class ThemeOptions {
 
         $fallbackSlugs  = [];
         if (isset($_POST['fallback_slugs'])) {
-            $decodedFallback = json_decode((string) wp_unslash($_POST['fallback_slugs']), true);
+            $decodedFallback = json_decode((string) wp_unslash($_POST['fallback_slugs']), true); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON payload decoded and sanitized key by key below (nonce verified above)
             if (is_array($decodedFallback)) {
                 $fallbackSlugs = array_map('sanitize_title', array_filter(array_map('strval', $decodedFallback)));
             }
@@ -1682,7 +1687,7 @@ class ThemeOptions {
             return;
         }
 
-        $pageId         = isset($_POST['page_id']) ? (int) wp_unslash($_POST['page_id']) : 0;
+        $pageId         = isset($_POST['page_id']) ? (int) wp_unslash($_POST['page_id']) : 0; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- (int) cast of the page id
         $targetTemplate = isset($_POST['target_template']) ? sanitize_text_field(wp_unslash($_POST['target_template'])) : '';
         $existingPage   = $pageId > 0 ? get_post($pageId) : null;
 
@@ -2514,119 +2519,119 @@ class ThemeOptions {
     protected static function formatSidebarPanelLabel(string $tabKey, string $panelId, string $fullTitle): array {
         $map = [
             'general' => [
-                'brand'    => 'هویت برند و لوگو',
-                'behavior' => 'رفتار عمومی صفحات',
-                'colors'   => 'رنگ‌ها و پالت برند',
+                'brand'    => __('هویت برند و لوگو', 'erfansanat'),
+                'behavior' => __('رفتار عمومی صفحات', 'erfansanat'),
+                'colors'   => __('رنگ‌ها و پالت برند', 'erfansanat'),
             ],
             'typography' => [
-                'font_library'       => 'کتابخانه و آپلود فونت‌ها',
-                'section_typography' => 'فونت بخش‌های سایت',
-                'custom_selectors'   => 'سلکتورهای خاص CSS',
-                'font_performance'   => 'بهینه‌سازی و ارقام',
+                'font_library'       => __('کتابخانه و آپلود فونت‌ها', 'erfansanat'),
+                'section_typography' => __('فونت بخش‌های سایت', 'erfansanat'),
+                'custom_selectors'   => __('سلکتورهای خاص CSS', 'erfansanat'),
+                'font_performance'   => __('بهینه‌سازی و ارقام', 'erfansanat'),
             ],
             'header' => [
-                'topbar'  => 'نوار اعلان بالایی',
-                'layout'  => 'ابعاد، رفتار و ظاهر هدر',
-                'actions' => 'دکمه‌ها و اکشن‌های هدر',
-                'search'  => 'جستجوی زنده هدر',
-                'mega'    => 'ناوبری و مگامنو',
-                'mobile'  => 'منوی کشویی موبایل',
+                'topbar'  => __('نوار اعلان بالایی', 'erfansanat'),
+                'layout'  => __('ابعاد، رفتار و ظاهر هدر', 'erfansanat'),
+                'actions' => __('دکمه‌ها و اکشن‌های هدر', 'erfansanat'),
+                'search'  => __('جستجوی زنده هدر', 'erfansanat'),
+                'mega'    => __('ناوبری و مگامنو', 'erfansanat'),
+                'mobile'  => __('منوی کشویی موبایل', 'erfansanat'),
             ],
             'menus_mega' => [
-                'menu_locations'     => 'منبع و جایگاه فهرست‌ها',
-                'mega_appearance'    => 'ظاهر و رفتار مگامنو',
-                'menu_mobile_topbar' => 'منوی موبایل و نوار بالایی',
-                'menu_seeder_tools'  => 'ساخت و همگام‌سازی خودکار',
+                'menu_locations'     => __('منبع و جایگاه فهرست‌ها', 'erfansanat'),
+                'mega_appearance'    => __('ظاهر و رفتار مگامنو', 'erfansanat'),
+                'menu_mobile_topbar' => __('منوی موبایل و نوار بالایی', 'erfansanat'),
+                'menu_seeder_tools'  => __('ساخت و همگام‌سازی خودکار', 'erfansanat'),
             ],
             'sections_order' => [
-                'panel-0'                   => 'چیدمان و فعال‌سازی ۱۵ سکشن',
-                'home-sections-spacing'     => 'فاصله‌گذاری سکشن‌ها',
-                'home-sections-dot-pattern' => 'بافت نقطه‌ای پس‌زمینه',
+                'panel-0'                   => __('چیدمان و فعال‌سازی ۱۵ سکشن', 'erfansanat'),
+                'home-sections-spacing'     => __('فاصله‌گذاری سکشن‌ها', 'erfansanat'),
+                'home-sections-dot-pattern' => __('بافت نقطه‌ای پس‌زمینه', 'erfansanat'),
             ],
             'home_content' => [
-                'hero'              => ['۱', 'هیرو و اسلایدر اصلی'],
-                'projects-filter'   => ['۲', 'فیلتر و گالری پروژه‌ها'],
-                'projects-grid'     => ['۳', 'المان‌های شهری و خورشیدنما'],
-                'about-intro'       => ['۴', 'داستان برند و کارخانه'],
-                'features'          => ['۵', 'ویژگی‌ها و مزایای رقابتی'],
-                'timeline'          => ['۶', 'تاریخچه و تایم‌لاین'],
-                'products-featured' => ['۷', 'محصولات پرچمدار'],
-                'products-catalog'  => ['۸', 'کاتالوگ جامع محصولات'],
-                'services'          => ['۹', 'خدمات تخصصی نورپردازی'],
-                'standards'         => ['۱۰', 'استانداردهای کیفیت و آب‌بندی'],
-                'warranty-support'  => ['۱۱', 'گارانتی و خدمات سراسری'],
-                'clients'           => ['۱۲', 'مشتریان و کارفرمایان'],
-                'blog-preview'      => ['۱۳', 'پیش‌نمایش وبلاگ'],
-                'contact-cta'       => ['۱۴', 'فراخوان اقدام و استعلام'],
-                'branches-info'     => ['۱۵', 'اطلاعات تماس و شعب'],
+                'hero'              => ['۱', __('هیرو و اسلایدر اصلی', 'erfansanat')],
+                'projects-filter'   => ['۲', __('فیلتر و گالری پروژه‌ها', 'erfansanat')],
+                'projects-grid'     => ['۳', __('المان‌های شهری و خورشیدنما', 'erfansanat')],
+                'about-intro'       => ['۴', __('داستان برند و کارخانه', 'erfansanat')],
+                'features'          => ['۵', __('ویژگی‌ها و مزایای رقابتی', 'erfansanat')],
+                'timeline'          => ['۶', __('تاریخچه و تایم‌لاین', 'erfansanat')],
+                'products-featured' => ['۷', __('محصولات پرچمدار', 'erfansanat')],
+                'products-catalog'  => ['۸', __('کاتالوگ جامع محصولات', 'erfansanat')],
+                'services'          => ['۹', __('خدمات تخصصی نورپردازی', 'erfansanat')],
+                'standards'         => ['۱۰', __('استانداردهای کیفیت و آب‌بندی', 'erfansanat')],
+                'warranty-support'  => ['۱۱', __('گارانتی و خدمات سراسری', 'erfansanat')],
+                'clients'           => ['۱۲', __('مشتریان و کارفرمایان', 'erfansanat')],
+                'blog-preview'      => ['۱۳', __('پیش‌نمایش وبلاگ', 'erfansanat')],
+                'contact-cta'       => ['۱۴', __('فراخوان اقدام و استعلام', 'erfansanat')],
+                'branches-info'     => ['۱۵', __('اطلاعات تماس و شعب', 'erfansanat')],
             ],
             'singles' => [
-                'panel-0' => 'صفحه تک‌محصول',
-                'panel-1' => 'صفحه تک‌پروژه',
-                'panel-2' => 'آرشیو پروژه‌ها',
-                'panel-3' => 'حساب کاربری مشتریان',
-                'panel-4' => 'وبلاگ و آرشیو مقالات',
-                'panel-5' => 'بخش‌های مقالات تکی',
+                'panel-0' => __('صفحه تک‌محصول', 'erfansanat'),
+                'panel-1' => __('صفحه تک‌پروژه', 'erfansanat'),
+                'panel-2' => __('آرشیو پروژه‌ها', 'erfansanat'),
+                'panel-3' => __('حساب کاربری مشتریان', 'erfansanat'),
+                'panel-4' => __('وبلاگ و آرشیو مقالات', 'erfansanat'),
+                'panel-5' => __('بخش‌های مقالات تکی', 'erfansanat'),
             ],
             'woocommerce' => [
-                'panel-0'           => 'برچسب‌ها و دکمه‌های فروشگاهی',
-                'panel-1'           => 'استایل کارت‌های محصول و پروژه',
-                'panel-2'           => 'هدر و بنر دسته‌بندی‌ها',
-                'shop_pricing'      => 'قیمت‌گذاری، تخفیف و کاتالوگ',
-                'shop_query'        => 'موجودی، کوئری و مرتب‌سازی',
-                'shop_layout_cards' => 'چیدمان آرشیو و اجزای کارت',
+                'panel-0'           => __('برچسب‌ها و دکمه‌های فروشگاهی', 'erfansanat'),
+                'panel-1'           => __('استایل کارت‌های محصول و پروژه', 'erfansanat'),
+                'panel-2'           => __('هدر و بنر دسته‌بندی‌ها', 'erfansanat'),
+                'shop_pricing'      => __('قیمت‌گذاری، تخفیف و کاتالوگ', 'erfansanat'),
+                'shop_query'        => __('موجودی، کوئری و مرتب‌سازی', 'erfansanat'),
+                'shop_layout_cards' => __('چیدمان آرشیو و اجزای کارت', 'erfansanat'),
             ],
             'pages' => [
-                'page_urls' => 'تنظیم آدرس صفحات داخلی',
-                'panel-1'   => 'برگه تماس با ما',
-                'panel-2'   => 'فرصت‌های شغلی و استخدام',
-                'panel-3'   => 'گارانتی و خدمات پس از فروش',
-                'panel-4'   => 'لندینگ درب‌بازکن آریا',
-                'panel-5'   => 'خدمات نورپردازی و مهندسی',
-                'panel-6'   => 'برگه خطای ۴۰۴',
-                'panel-7'   => 'باکس مشاوره مقالات تکی',
+                'page_urls' => __('تنظیم آدرس صفحات داخلی', 'erfansanat'),
+                'panel-1'   => __('برگه تماس با ما', 'erfansanat'),
+                'panel-2'   => __('فرصت‌های شغلی و استخدام', 'erfansanat'),
+                'panel-3'   => __('گارانتی و خدمات پس از فروش', 'erfansanat'),
+                'panel-4'   => __('لندینگ درب‌بازکن آریا', 'erfansanat'),
+                'panel-5'   => __('خدمات نورپردازی و مهندسی', 'erfansanat'),
+                'panel-6'   => __('برگه خطای ۴۰۴', 'erfansanat'),
+                'panel-7'   => __('باکس مشاوره مقالات تکی', 'erfansanat'),
             ],
             'about_page' => [
-                'about_order' => 'چیدمان و نمایش سکشن‌ها',
-                'hero'        => ['۱', 'هیرو و آمارهای کلیدی'],
-                'overview'    => ['۲', 'معرفی و تاریخچه کارخانه'],
-                'iso'         => ['۳', 'گواهینامه ISO 9001:2015'],
-                'principles'  => ['۴', 'اصول بنیادین و پروژه‌ها'],
-                'cta'         => ['۵', 'فراخوان مشاوره و تماس'],
+                'about_order' => __('چیدمان و نمایش سکشن‌ها', 'erfansanat'),
+                'hero'        => ['۱', __('هیرو و آمارهای کلیدی', 'erfansanat')],
+                'overview'    => ['۲', __('معرفی و تاریخچه کارخانه', 'erfansanat')],
+                'iso'         => ['۳', __('گواهینامه ISO 9001:2015', 'erfansanat')],
+                'principles'  => ['۴', __('اصول بنیادین و پروژه‌ها', 'erfansanat')],
+                'cta'         => ['۵', __('فراخوان مشاوره و تماس', 'erfansanat')],
             ],
             'licenses_page' => [
-                'licenses_order' => 'چیدمان و نمایش سکشن‌ها',
-                'hero'           => ['۱', 'هیرو صفحه مجوزها'],
-                'highlights'     => ['۲', 'نوار ۴ تاییدیه کلیدی'],
-                'grid'           => ['۳', 'کارت‌ها و تصاویر مجوزها'],
-                'tenders'        => ['۴', 'باکس ویژه مناقصات و ستاد'],
+                'licenses_order' => __('چیدمان و نمایش سکشن‌ها', 'erfansanat'),
+                'hero'           => ['۱', __('هیرو صفحه مجوزها', 'erfansanat')],
+                'highlights'     => ['۲', __('نوار ۴ تاییدیه کلیدی', 'erfansanat')],
+                'grid'           => ['۳', __('کارت‌ها و تصاویر مجوزها', 'erfansanat')],
+                'tenders'        => ['۴', __('باکس ویژه مناقصات و ستاد', 'erfansanat')],
             ],
             'faq_page' => [
-                'faq_order'  => 'چیدمان و نمایش سکشن‌ها',
-                'hero'       => ['۱', 'هیرو و جستجوی زنده'],
-                'highlights' => ['۲', 'کارت‌های موضوعی سریع'],
-                'accordions' => ['۳', 'پرسش و پاسخ‌ها و فیلترها'],
-                'cta'        => ['۴', 'باکس فراخوان مشاوره'],
+                'faq_order'  => __('چیدمان و نمایش سکشن‌ها', 'erfansanat'),
+                'hero'       => ['۱', __('هیرو و جستجوی زنده', 'erfansanat')],
+                'highlights' => ['۲', __('کارت‌های موضوعی سریع', 'erfansanat')],
+                'accordions' => ['۳', __('پرسش و پاسخ‌ها و فیلترها', 'erfansanat')],
+                'cta'        => ['۴', __('باکس فراخوان مشاوره', 'erfansanat')],
             ],
             'footer' => [
-                'panel-0' => 'نمایش و چیدمان فوتر',
-                'panel-1' => 'هویت برند و نشان‌های فوتر',
-                'panel-2' => 'ستون دسترسی سریع',
-                'panel-3' => 'ستون دسته‌بندی محصولات',
-                'panel-4' => 'تماس، کپی‌رایت و شبکه‌ها',
+                'panel-0' => __('نمایش و چیدمان فوتر', 'erfansanat'),
+                'panel-1' => __('هویت برند و نشان‌های فوتر', 'erfansanat'),
+                'panel-2' => __('ستون دسترسی سریع', 'erfansanat'),
+                'panel-3' => __('ستون دسته‌بندی محصولات', 'erfansanat'),
+                'panel-4' => __('تماس، کپی‌رایت و شبکه‌ها', 'erfansanat'),
             ],
             'seo_scripts' => [
-                'panel-0' => 'داده‌های ساختاریافته Schema',
-                'panel-1' => 'متادیتا، شبکه‌ها و زبان‌ها',
-                'panel-2' => 'بهینه‌سازی سرعت و DeBloat',
-                'panel-3' => 'کدهای سفارشی CSS و JS',
+                'panel-0' => __('داده‌های ساختاریافته Schema', 'erfansanat'),
+                'panel-1' => __('متادیتا، شبکه‌ها و زبان‌ها', 'erfansanat'),
+                'panel-2' => __('بهینه‌سازی سرعت و DeBloat', 'erfansanat'),
+                'panel-3' => __('کدهای سفارشی CSS و JS', 'erfansanat'),
             ],
             'more_settings' => [
-                'panel-backup-restore'    => 'پشتیبان‌گیری و انتقال',
-                'panel-reset-maintenance' => 'بازنشانی، آپدیت و سرور',
-                'panel-elementor-compat'  => 'سازگاری و عیب‌یابی المنتور',
-                'panel-theme-pages'       => 'ساخت خودکار برگه‌های قالب',
-                'panel-bug-fixer'         => 'باگ فیکسر هوشمند',
+                'panel-backup-restore'    => __('پشتیبان‌گیری و انتقال', 'erfansanat'),
+                'panel-reset-maintenance' => __('بازنشانی، آپدیت و سرور', 'erfansanat'),
+                'panel-elementor-compat'  => __('سازگاری و عیب‌یابی المنتور', 'erfansanat'),
+                'panel-theme-pages'       => __('ساخت خودکار برگه‌های قالب', 'erfansanat'),
+                'panel-bug-fixer'         => __('باگ فیکسر هوشمند', 'erfansanat'),
             ],
         ];
 
@@ -2896,7 +2901,7 @@ class ThemeOptions {
      */
     public function renderDashboardView(): void {
         if (!current_user_can('manage_options')) {
-            wp_die(__('دسترسی غیرمجاز.', 'erfansanat'), '', ['response' => 403]);
+            wp_die(esc_html__('دسترسی غیرمجاز.', 'erfansanat'), '', ['response' => 403]);
         }
 
         $schema        = OptionsSchema::getSchema();
@@ -2909,11 +2914,11 @@ class ThemeOptions {
         }
 
         $nonce       = wp_create_nonce(self::NONCE_ACTION);
-        $activeTab   = isset($_GET['tab']) ? sanitize_key(wp_unslash($_GET['tab'])) : (string) array_key_first($schema);
+        $activeTab   = isset($_GET['tab']) ? sanitize_key(wp_unslash($_GET['tab'])) : (string) array_key_first($schema); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only admin screen parameter, no state change
         if (!isset($schema[$activeTab])) {
             $activeTab = (string) array_key_first($schema);
         }
-        $requestedSub = isset($_GET['subpanel']) ? sanitize_text_field(wp_unslash($_GET['subpanel'])) : '';
+        $requestedSub = isset($_GET['subpanel']) ? sanitize_text_field(wp_unslash($_GET['subpanel'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only admin screen parameter, no state change
 
         $navGroups = self::getNavigationStructure($schema, $storedOptions, true);
 
@@ -2976,7 +2981,7 @@ class ThemeOptions {
         }
         ?>
         <div class="wrap" id="es-theme-options-wrap">
-            <?php if (isset($_GET['saved'])) : ?>
+            <?php if (isset($_GET['saved'])) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only admin screen parameter, no state change ?>
                 <div class="notice notice-success is-dismissible"><p><?php esc_html_e('تنظیمات با موفقیت ذخیره شد.', 'erfansanat'); ?></p></div>
             <?php endif; ?>
 
@@ -3278,10 +3283,6 @@ class ThemeOptions {
         // instead of showing "0 options" while 560 keys are in effect.
         $schemaDefaults    = \ErfanSanat\Theme\Admin\OptionsSchema::getDefaults();
         $totalOptionsCount = count($storedOptions) > 0 ? count($storedOptions) : count($schemaDefaults);
-        $phpVersion        = PHP_VERSION;
-        $wpVersion         = get_bloginfo('version');
-        $uploadMax         = size_format(wp_max_upload_size());
-        $memoryLimit       = defined('WP_MEMORY_LIMIT') ? WP_MEMORY_LIMIT : 'N/A';
         ?>
         <!-- Subpanel 1: Backup & Migration -->
         <div id="panel-more_settings-panel-backup-restore" role="tabpanel" class="es-panel es-subpanel <?php echo $activeSubpanel === 'panel-backup-restore' ? 'is-active' : 'is-hidden'; ?>" data-subpanel-id="panel-backup-restore">
@@ -3343,81 +3344,7 @@ class ThemeOptions {
             </div>
         </div>
 
-        <!-- Subpanel 2: Reset & Maintenance -->
-        <div id="panel-more_settings-panel-reset-maintenance" role="tabpanel" class="es-panel es-subpanel <?php echo $activeSubpanel === 'panel-reset-maintenance' ? 'is-active' : 'is-hidden'; ?>" data-subpanel-id="panel-reset-maintenance">
-            <div class="es-panel__header">
-                <h3 class="es-panel__title"><?php esc_html_e('بازنشانی تنظیمات، به‌روزرسانی و نگهداری سیستم', 'erfansanat'); ?></h3>
-                <p class="es-panel__desc"><?php esc_html_e('بررسی و نصب خودکار نسخه‌های جدید قالب از GitHub Releases، بازگردانی تنظیمات به پیش‌فرض کارخانه و مشخصات فنی سرور.', 'erfansanat'); ?></p>
-            </div>
-            <div class="es-panel__body">
-                <?php $this->renderThemeUpdaterCard(); ?>
-                <div class="es-tools-grid">
-                    <!-- Factory Reset Card -->
-                    <div class="es-tool-card es-tool-card--danger">
-                        <div class="es-tool-card__header">
-                            <div class="es-tool-card__icon es-tool-card__icon--danger">
-                                <span class="dashicons dashicons-image-rotate"></span>
-                            </div>
-                            <div>
-                                <h4 class="es-tool-card__title"><?php esc_html_e('بازنشانی به تنظیمات پیش‌فرض کارخانه', 'erfansanat'); ?></h4>
-                                <span class="es-tool-card__badge es-tool-card__badge--danger"><?php esc_html_e('عملیات حساس', 'erfansanat'); ?></span>
-                            </div>
-                        </div>
-                        <p class="es-tool-card__desc">
-                            <?php
-                            $liveThemeVer = function_exists('es_theme_version') ? es_theme_version() : (defined('ERFAN_SANAT_VERSION') ? ERFAN_SANAT_VERSION : '');
-                            echo esc_html(sprintf(__('تمامی مقادیر، رنگ‌ها، سکشن‌ها و کدهای سفارشی این پیشخوان به تنظیمات اولیه و استاندارد نسخه %s قالب عرفان صنعت بازگردانده می‌شوند. این عملیات برگشت‌پذیر نیست.', 'erfansanat'), $liveThemeVer));
-                            ?>
-                        </p>
-                        <div class="es-tool-card__action">
-                            <button type="button" class="button es-tool-btn es-tool-btn--danger es-btn-reset-trigger">
-                                <span class="dashicons dashicons-trash" aria-hidden="true"></span>
-                                <span><?php esc_html_e('بازنشانی تمام تنظیمات به پیش‌فرض کارخانه', 'erfansanat'); ?></span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- System Info Card -->
-                    <div class="es-tool-card es-tool-card--info">
-                        <div class="es-tool-card__header">
-                            <div class="es-tool-card__icon es-tool-card__icon--slate">
-                                <span class="dashicons dashicons-admin-site-alt3"></span>
-                            </div>
-                            <div>
-                                <h4 class="es-tool-card__title"><?php esc_html_e('اطلاعات محیط فنی و سیستم', 'erfansanat'); ?></h4>
-                                <span class="es-tool-card__badge es-tool-card__badge--slate"><?php echo esc_html('ESE Core v' . $liveThemeVer); ?></span>
-                            </div>
-                        </div>
-                        <div class="es-sys-info-list">
-                            <div class="es-sys-info-item">
-                                <span class="es-sys-info-item__label"><?php esc_html_e('نسخه قالب:', 'erfansanat'); ?></span>
-                                <span class="es-sys-info-item__val"><?php echo esc_html(sprintf(__('نسخه %s (ESE Core)', 'erfansanat'), $liveThemeVer)); ?></span>
-                            </div>
-                            <div class="es-sys-info-item">
-                                <span class="es-sys-info-item__label"><?php esc_html_e('نسخه وردپرس:', 'erfansanat'); ?></span>
-                                <span class="es-sys-info-item__val"><?php echo esc_html($wpVersion); ?></span>
-                            </div>
-                            <div class="es-sys-info-item">
-                                <span class="es-sys-info-item__label"><?php esc_html_e('نسخه PHP:', 'erfansanat'); ?></span>
-                                <span class="es-sys-info-item__val"><?php echo esc_html($phpVersion); ?></span>
-                            </div>
-                            <div class="es-sys-info-item">
-                                <span class="es-sys-info-item__label"><?php esc_html_e('محدودیت حافظه PHP:', 'erfansanat'); ?></span>
-                                <span class="es-sys-info-item__val"><?php echo esc_html($memoryLimit); ?></span>
-                            </div>
-                            <div class="es-sys-info-item">
-                                <span class="es-sys-info-item__label"><?php esc_html_e('حداکثر حجم مجاز آپلود:', 'erfansanat'); ?></span>
-                                <span class="es-sys-info-item__val"><?php echo esc_html($uploadMax); ?></span>
-                            </div>
-                            <div class="es-sys-info-item">
-                                <span class="es-sys-info-item__label"><?php esc_html_e('تعداد کل تنظیمات فعال:', 'erfansanat'); ?></span>
-                                <span class="es-sys-info-item__val"><?php echo esc_html(number_format_i18n($totalOptionsCount)); ?> <?php esc_html_e('گزینه', 'erfansanat'); ?></span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <?php $this->renderResetMaintenancePanel($activeSubpanel, (int) $totalOptionsCount); ?>
 
         <!-- Elementor Compatibility & Legacy DB Diagnostics -->
         <?php
@@ -3888,12 +3815,253 @@ class ThemeOptions {
     }
 
     /**
-     * Render GitHub Releases Theme Auto-Updater card inside More Settings -> Reset & Maintenance.
+     * Render the "بازنشانی، آپدیت و سرور" subpanel.
+     *
+     * Layout (top to bottom): status overview strip, theme updater, server
+     * environment report, and a separated danger zone for the factory reset.
+     * Every id/class used by admin-options.js for the updater and reset flows
+     * is preserved.
      */
-    protected function renderThemeUpdaterCard(): void {
-        $upd             = \ErfanSanat\Theme\Core\ThemeUpdater::getStatusSummary(false);
+    protected function renderResetMaintenancePanel(string $activeSubpanel, int $totalOptionsCount): void {
+        $upd          = \ErfanSanat\Theme\Core\ThemeUpdater::getStatusSummary(false);
+        $hasUpdate    = !empty($upd['update_available']);
+        $hasError     = !empty($upd['error']);
+        $env          = self::collectSystemEnvironment($totalOptionsCount);
+        $checkedRows  = array_filter($env, static fn(array $r): bool => $r['status'] !== 'neutral');
+        $okRows       = array_filter($checkedRows, static fn(array $r): bool => $r['status'] === 'ok');
+        $warnCount    = count($checkedRows) - count($okRows);
+        $liveThemeVer = (string) ($upd['current_version'] ?? '');
+        if ($liveThemeVer === '') {
+            $liveThemeVer = function_exists('es_theme_version') ? es_theme_version() : (defined('ERFAN_SANAT_VERSION') ? ERFAN_SANAT_VERSION : '');
+        }
+        $backupUrl = admin_url('admin.php?page=' . self::MENU_SLUG . '&tab=more_settings&subpanel=panel-backup-restore');
+
+        $updState = $hasUpdate ? 'available' : ($hasError ? 'error' : 'ok');
+        $updText  = $hasUpdate
+            ? sprintf(__('نسخه %s آماده است', 'erfansanat'), (string) $upd['latest_version'])
+            : ($hasError ? __('نیازمند بررسی اتصال', 'erfansanat') : __('به‌روز است', 'erfansanat'));
+
+        $reportLines = [
+            'ESE Theme System Report',
+            'Generated: ' . gmdate('Y-m-d H:i') . ' UTC',
+        ];
+        foreach ($env as $row) {
+            $reportLines[] = $row['label'] . ': ' . $row['value'] . ($row['status'] === 'warn' ? '  [!] ' . $row['hint'] : '');
+        }
+        $envByKey = [];
+        foreach ($env as $row) {
+            $envByKey[$row['key']] = $row;
+        }
+        $pillFor = static function (string $key) use ($envByKey): array {
+            $st = $envByKey[$key]['status'] ?? 'neutral';
+            return $st === 'warn' ? ['warn', __('نیاز به ارتقا', 'erfansanat')] : ['ok', __('سالم', 'erfansanat')];
+        };
+        [$wpState, $wpPill]   = $pillFor('wp');
+        [$phpState, $phpPill] = $pillFor('php');
+        $overview = [
+            ['icon' => 'admin-appearance', 'tone' => 'emerald', 'label' => __('نسخه قالب', 'erfansanat'), 'value' => 'v' . $liveThemeVer, 'ltr' => true, 'state' => $updState, 'pill' => $updText, 'id' => 'es-maint-overview-update'],
+            ['icon' => 'wordpress', 'tone' => 'blue', 'label' => __('وردپرس', 'erfansanat'), 'value' => (string) get_bloginfo('version'), 'ltr' => true, 'state' => $wpState, 'pill' => $wpPill, 'id' => ''],
+            ['icon' => 'editor-code', 'tone' => 'violet', 'label' => __('نسخه PHP', 'erfansanat'), 'value' => PHP_VERSION, 'ltr' => true, 'state' => $phpState, 'pill' => $phpPill, 'id' => ''],
+            [
+                'icon'  => $warnCount > 0 ? 'warning' : 'heart',
+                'tone'  => $warnCount > 0 ? 'amber' : 'emerald',
+                'label' => __('سلامت سرور', 'erfansanat'),
+                'value' => sprintf(__('%1$s از %2$s', 'erfansanat'), number_format_i18n(count($okRows)), number_format_i18n(count($checkedRows))),
+                'ltr'   => false,
+                'state' => $warnCount > 0 ? 'warn' : 'ok',
+                'pill'  => $warnCount > 0 ? sprintf(__('%s هشدار', 'erfansanat'), number_format_i18n($warnCount)) : __('همه سالم', 'erfansanat'),
+                'id'    => '',
+            ],
+        ];
+        ?>
+        <!-- Subpanel 2: Reset, Update & Server -->
+        <div id="panel-more_settings-panel-reset-maintenance" role="tabpanel" class="es-panel es-subpanel es-maint <?php echo $activeSubpanel === 'panel-reset-maintenance' ? 'is-active' : 'is-hidden'; ?>" data-subpanel-id="panel-reset-maintenance">
+            <div class="es-panel__header">
+                <h3 class="es-panel__title"><?php esc_html_e('بازنشانی تنظیمات، به‌روزرسانی و نگهداری سیستم', 'erfansanat'); ?></h3>
+                <p class="es-panel__desc"><?php esc_html_e('وضعیت نسخه قالب، به‌روزرسانی از GitHub Releases، گزارش محیط سرور و بازگردانی تنظیمات به پیش‌فرض کارخانه، همه در یک نگاه.', 'erfansanat'); ?></p>
+            </div>
+            <div class="es-panel__body">
+
+                <!-- Overview strip -->
+                <div class="es-maint-overview" role="list">
+                    <?php foreach ($overview as $tile) : ?>
+                        <div class="es-maint-stat" role="listitem">
+                            <span class="es-maint-stat__icon es-maint-stat__icon--<?php echo esc_attr($tile['tone']); ?>"><span class="dashicons dashicons-<?php echo esc_attr($tile['icon']); ?>" aria-hidden="true"></span></span>
+                            <span class="es-maint-stat__body">
+                                <span class="es-maint-stat__label"><?php echo esc_html($tile['label']); ?></span>
+                                <span class="es-maint-stat__value"<?php echo $tile['ltr'] ? ' dir="ltr"' : ''; ?>><?php echo esc_html($tile['value']); ?></span>
+                            </span>
+                            <span<?php echo $tile['id'] !== '' ? ' id="' . esc_attr($tile['id']) . '"' : ''; ?> class="es-maint-pill es-maint-pill--<?php echo esc_attr($tile['state']); ?>"><?php echo esc_html($tile['pill']); ?></span>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+
+                <!-- Section 1: theme updater -->
+                <?php $this->renderThemeUpdaterCard($upd); ?>
+
+                <!-- Section 2: server environment -->
+                <section class="es-maint-card" aria-labelledby="es-maint-env-title">
+                    <header class="es-maint-card__head">
+                        <span class="es-tool-card__icon es-tool-card__icon--slate"><span class="dashicons dashicons-admin-site-alt3" aria-hidden="true"></span></span>
+                        <div class="es-maint-card__heading">
+                            <h4 id="es-maint-env-title" class="es-maint-card__title"><?php esc_html_e('محیط سرور و هاستینگ', 'erfansanat'); ?></h4>
+                            <p class="es-maint-card__sub"><?php esc_html_e('مقادیر زرد یعنی بهتر است با هاستینگ هماهنگ کنید؛ برای پشتیبانی، گزارش را کپی و ارسال کنید.', 'erfansanat'); ?></p>
+                        </div>
+                        <div class="es-maint-card__tools">
+                            <button type="button" id="es-btn-copy-sysreport" class="button es-maint-btn es-maint-btn--ghost" data-done="<?php esc_attr_e('کپی شد', 'erfansanat'); ?>">
+                                <span class="dashicons dashicons-clipboard" aria-hidden="true"></span>
+                                <span><?php esc_html_e('کپی گزارش سیستم', 'erfansanat'); ?></span>
+                            </button>
+                        </div>
+                    </header>
+                    <dl class="es-maint-env">
+                        <?php foreach ($env as $row) : ?>
+                            <div class="es-maint-env__row is-<?php echo esc_attr($row['status']); ?>"<?php echo $row['hint'] !== '' ? ' title="' . esc_attr($row['hint']) . '"' : ''; ?>>
+                                <dt class="es-maint-env__label">
+                                    <span class="es-maint-env__dot" aria-hidden="true"></span>
+                                    <span><?php echo esc_html($row['label']); ?></span>
+                                </dt>
+                                <dd class="es-maint-env__val">
+                                    <span class="es-maint-env__text"><?php echo esc_html($row['value']); ?></span>
+                                    <?php if ($row['hint'] !== '') : ?>
+                                        <span class="screen-reader-text"><?php echo esc_html($row['hint']); ?></span>
+                                    <?php endif; ?>
+                                </dd>
+                            </div>
+                        <?php endforeach; ?>
+                    </dl>
+                    <textarea id="es-sysreport-text" class="screen-reader-text" readonly tabindex="-1" aria-hidden="true"><?php echo esc_textarea(implode("\n", $reportLines)); ?></textarea>
+                </section>
+
+                <!-- Section 3: danger zone -->
+                <section class="es-maint-card es-maint-card--danger" aria-labelledby="es-maint-danger-title">
+                    <header class="es-maint-card__head">
+                        <span class="es-tool-card__icon es-tool-card__icon--danger"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></span>
+                        <div class="es-maint-card__heading">
+                            <h4 id="es-maint-danger-title" class="es-maint-card__title"><?php esc_html_e('بازنشانی به پیش‌فرض کارخانه', 'erfansanat'); ?></h4>
+                            <p class="es-maint-card__sub"><?php echo esc_html(sprintf(__('رنگ‌ها، سکشن‌ها، متن‌ها و کدهای سفارشی این پیشخوان به پیش‌فرض نسخه %s برمی‌گردند. برگه‌ها، محصولات و رسانه دست نمی‌خورند. این کار برگشت‌پذیر نیست.', 'erfansanat'), $liveThemeVer)); ?></p>
+                        </div>
+                    </header>
+
+                    <div class="es-maint-danger">
+                        <div class="es-maint-step">
+                            <span class="es-maint-step__num">۱</span>
+                            <div class="es-maint-step__body">
+                                <span class="es-maint-step__title"><?php esc_html_e('پشتیبان بگیرید', 'erfansanat'); ?></span>
+                                <span class="es-maint-step__desc"><?php esc_html_e('یک فایل JSON از تنظیمات فعلی دانلود کنید تا در صورت نیاز برگردانید.', 'erfansanat'); ?></span>
+                            </div>
+                            <a class="button es-maint-btn es-maint-btn--ghost" href="<?php echo esc_url($backupUrl); ?>">
+                                <span class="dashicons dashicons-database-export" aria-hidden="true"></span>
+                                <span><?php esc_html_e('رفتن به پشتیبان‌گیری', 'erfansanat'); ?></span>
+                            </a>
+                        </div>
+                        <div class="es-maint-step">
+                            <span class="es-maint-step__num">۲</span>
+                            <div class="es-maint-step__body">
+                                <label class="es-maint-step__title" for="es-reset-confirm-input"><?php esc_html_e('تأیید و بازنشانی', 'erfansanat'); ?></label>
+                                <span class="es-maint-step__desc">
+                                    <?php
+                                    printf(
+                                        /* translators: %s: confirmation word */
+                                        esc_html__('کلمه %s را تایپ کنید تا دکمه فعال شود.', 'erfansanat'),
+                                        '<code>' . esc_html__('بازنشانی', 'erfansanat') . '</code>'
+                                    );
+                                    ?>
+                                </span>
+                            </div>
+                            <div class="es-maint-step__controls">
+                                <input type="text" id="es-reset-confirm-input" class="es-maint-confirm" autocomplete="off" data-word="<?php esc_attr_e('بازنشانی', 'erfansanat'); ?>" placeholder="<?php esc_attr_e('بازنشانی', 'erfansanat'); ?>" />
+                                <button type="button" class="button es-maint-btn es-maint-btn--danger es-btn-reset-trigger" disabled aria-disabled="true">
+                                    <span class="dashicons dashicons-trash" aria-hidden="true"></span>
+                                    <span><?php esc_html_e('بازنشانی همه تنظیمات', 'erfansanat'); ?></span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+        <?php
+    }
+
+    /**
+     * Server/hosting facts for the maintenance panel, each with a health status.
+     *
+     * @return array<int, array{key:string,label:string,value:string,status:string,hint:string}>
+     */
+    public static function collectSystemEnvironment(int $totalOptionsCount): array {
+        $toBytes = static function ($val): int {
+            $val = trim((string) $val);
+            if ($val === '' || $val === '-1') {
+                return -1;
+            }
+            $num  = (float) $val;
+            $unit = strtolower(substr($val, -1));
+            $mult = ['g' => 1073741824, 'm' => 1048576, 'k' => 1024][$unit] ?? 1;
+            return (int) ($num * $mult);
+        };
+        $mb = 1048576;
+        $rows = [];
+        $add = static function (string $key, string $label, string $value, string $status = 'neutral', string $hint = '') use (&$rows): void {
+            $rows[] = ['key' => $key, 'label' => $label, 'value' => $value, 'status' => $status, 'hint' => $hint];
+        };
+
+        $themeVer = function_exists('es_theme_version') ? es_theme_version() : (defined('ERFAN_SANAT_VERSION') ? ERFAN_SANAT_VERSION : '');
+        $add('theme', __('نسخه قالب', 'erfansanat'), 'ESE Core ' . $themeVer);
+
+        $wpVer = (string) get_bloginfo('version');
+        $add('wp', __('نسخه وردپرس', 'erfansanat'), $wpVer, version_compare($wpVer, '6.4', '>=') ? 'ok' : 'warn', version_compare($wpVer, '6.4', '>=') ? '' : __('حداقل 6.4 پیشنهاد می‌شود', 'erfansanat'));
+
+        $phpOk = version_compare(PHP_VERSION, '8.1', '>=');
+        $add('php', __('نسخه PHP', 'erfansanat'), PHP_VERSION, $phpOk ? 'ok' : 'warn', $phpOk ? '' : __('حداقل 8.1 پیشنهاد می‌شود', 'erfansanat'));
+
+        $phpMem   = (string) ini_get('memory_limit');
+        $phpMemB  = $toBytes($phpMem);
+        $phpMemOk = $phpMemB === -1 || $phpMemB >= 256 * $mb;
+        $add('php_memory', __('حافظه PHP', 'erfansanat'), $phpMem === '-1' ? __('نامحدود', 'erfansanat') : $phpMem, $phpMemOk ? 'ok' : 'warn', $phpMemOk ? '' : __('حداقل 256M برای memory_limit پیشنهاد می‌شود', 'erfansanat'));
+
+        $wpMem = defined('WP_MEMORY_LIMIT') ? (string) WP_MEMORY_LIMIT : '';
+        $add('wp_memory', __('حافظه وردپرس', 'erfansanat'), $wpMem !== '' ? $wpMem : __('پیش‌فرض', 'erfansanat'));
+
+        $upload   = (int) wp_max_upload_size();
+        $uploadOk = $upload >= 32 * $mb;
+        $add('upload', __('حداکثر حجم آپلود', 'erfansanat'), (string) size_format($upload), $uploadOk ? 'ok' : 'warn', $uploadOk ? '' : __('برای ویدیو و کاتالوگ کم است', 'erfansanat'));
+
+        $exec   = (int) ini_get('max_execution_time');
+        $execOk = $exec === 0 || $exec >= 60;
+        $add('exec', __('حداکثر زمان اجرا', 'erfansanat'), $exec === 0 ? __('نامحدود', 'erfansanat') : sprintf(__('%s ثانیه', 'erfansanat'), number_format_i18n($exec)), $execOk ? 'ok' : 'warn', $execOk ? '' : __('حداقل 60 ثانیه پیشنهاد می‌شود', 'erfansanat'));
+
+        $https = function_exists('is_ssl') ? (bool) is_ssl() : (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+        $add('https', __('اتصال امن HTTPS', 'erfansanat'), $https ? __('فعال', 'erfansanat') : __('غیرفعال', 'erfansanat'), $https ? 'ok' : 'warn');
+
+        $debug = defined('WP_DEBUG') && WP_DEBUG;
+        $add('debug', __('حالت دیباگ', 'erfansanat'), $debug ? __('روشن', 'erfansanat') : __('خاموش', 'erfansanat'), $debug ? 'warn' : 'ok', $debug ? __('WP_DEBUG روی سایت زنده خاموش باشد', 'erfansanat') : '');
+
+        $objCache = function_exists('wp_using_ext_object_cache') && wp_using_ext_object_cache();
+        $add('object_cache', __('کش شیء', 'erfansanat'), $objCache ? __('فعال', 'erfansanat') : __('غیرفعال', 'erfansanat'));
+
+        $server = isset($_SERVER['SERVER_SOFTWARE']) ? sanitize_text_field(wp_unslash((string) $_SERVER['SERVER_SOFTWARE'])) : '';
+        $add('server', __('وب‌سرور', 'erfansanat'), $server !== '' ? $server : '—');
+
+        global $wpdb;
+        $dbVer = (is_object($wpdb) && method_exists($wpdb, 'db_server_info')) ? (string) $wpdb->db_server_info() : ((is_object($wpdb) && method_exists($wpdb, 'db_version')) ? (string) $wpdb->db_version() : '');
+        $add('db', __('پایگاه داده', 'erfansanat'), $dbVer !== '' ? $dbVer : '—');
+
+        $add('options', __('تنظیمات فعال قالب', 'erfansanat'), sprintf(__('%s گزینه', 'erfansanat'), number_format_i18n($totalOptionsCount)));
+
+        return $rows;
+    }
+
+    /**
+     * Render the GitHub Releases theme updater section.
+     *
+     * Keeps every id/class that admin-options.js (renderThemeUpdaterState) reads.
+     */
+    protected function renderThemeUpdaterCard(?array $upd = null): void {
+        $upd             = $upd ?? \ErfanSanat\Theme\Core\ThemeUpdater::getStatusSummary(false);
         $hasUpdate       = !empty($upd['update_available']);
         $hasError        = !empty($upd['error']);
+        $hasToken        = !empty($upd['has_token']);
         $canUpdateThemes = current_user_can('update_themes');
 
         $badgeText = $hasUpdate
@@ -3904,125 +4072,126 @@ class ThemeOptions {
 
         $iconVariant = $hasUpdate ? 'emerald' : ($hasError ? 'danger' : 'blue');
         $iconClass   = $hasUpdate ? 'update' : ($hasError ? 'warning' : 'yes-alt');
+        $checkedFa   = (string) ($upd['checked_at_fa'] ?? '');
+        $latestLabel = ($upd['latest_version'] ?? '') !== '' ? ('v' . (string) $upd['latest_version']) : '—';
+        $notesHtml   = (string) ($upd['notes_html'] ?? '');
+        $tokenOpen   = !$hasToken && empty($upd['token_via_constant']) || $hasError;
         ?>
-        <div id="es-theme-updater" class="es-tool-card es-updater-card <?php echo $hasUpdate ? 'es-updater-card--available' : ($hasError ? 'es-updater-card--error' : 'es-updater-card--uptodate'); ?>" style="margin-bottom: 20px;">
-            <div class="es-tool-card__header">
+        <section id="es-theme-updater" class="es-maint-card es-updater-card <?php echo $hasUpdate ? 'es-updater-card--available' : ($hasError ? 'es-updater-card--error' : 'es-updater-card--uptodate'); ?>" aria-labelledby="es-updater-title">
+            <header class="es-maint-card__head">
                 <div id="es-updater-icon" class="es-tool-card__icon es-tool-card__icon--<?php echo esc_attr($iconVariant); ?>">
-                    <span class="dashicons dashicons-<?php echo esc_attr($iconClass); ?>"></span>
+                    <span class="dashicons dashicons-<?php echo esc_attr($iconClass); ?>" aria-hidden="true"></span>
                 </div>
-                <div>
-                    <h4 class="es-tool-card__title"><?php esc_html_e('به‌روزرسانی خودکار قالب (GitHub Releases)', 'erfansanat'); ?></h4>
-                    <span id="es-updater-badge" class="es-tool-card__badge <?php echo $hasError ? 'es-tool-card__badge--danger' : ($hasUpdate ? '' : 'es-tool-card__badge--blue'); ?>">
-                        <?php echo esc_html($badgeText); ?>
-                    </span>
-                </div>
-            </div>
-
-            <div class="es-sys-info-list es-updater-meta-grid">
-                <div class="es-sys-info-item">
-                    <span class="es-sys-info-item__label"><?php esc_html_e('نسخه نصب‌شده فعلی:', 'erfansanat'); ?></span>
-                    <span class="es-sys-info-item__val" id="es-updater-current-ver"><?php echo esc_html((string) $upd['current_version']); ?></span>
-                </div>
-                <div class="es-sys-info-item">
-                    <span class="es-sys-info-item__label"><?php esc_html_e('آخرین نسخه در GitHub:', 'erfansanat'); ?></span>
-                    <span class="es-sys-info-item__val" id="es-updater-latest-ver">
-                        <?php echo esc_html($upd['latest_version'] !== '' ? ('v' . (string) $upd['latest_version']) : '—'); ?>
-                    </span>
-                </div>
-                <div class="es-sys-info-item">
-                    <span class="es-sys-info-item__label"><?php esc_html_e('تاریخ انتشار:', 'erfansanat'); ?></span>
-                    <span class="es-sys-info-item__val" id="es-updater-published-at">
-                        <?php echo esc_html($upd['published_fa'] !== '' ? (string) $upd['published_fa'] : '—'); ?>
-                    </span>
-                </div>
-                <div class="es-sys-info-item">
-                    <span class="es-sys-info-item__label"><?php esc_html_e('مخزن انتشار (Releases):', 'erfansanat'); ?></span>
-                    <span class="es-sys-info-item__val">
-                        <a id="es-updater-release-link" href="<?php echo esc_url((string) $upd['release_url']); ?>" target="_blank" rel="noopener">
-                            <code>diswebir/ese-new-theme</code>
-                        </a>
-                    </span>
-                </div>
-            </div>
-
-            <div id="es-updater-message" class="es-updater-alert <?php echo $hasError ? 'is-error' : 'is-hidden'; ?>" role="status" aria-live="polite">
-                <?php if ($hasError) : ?>
-                    <?php echo esc_html((string) $upd['error']); ?>
-                <?php endif; ?>
-            </div>
-
-            <div id="es-updater-notes-wrap" class="es-updater-notes <?php echo $upd['notes_html'] === '' ? 'is-hidden' : ''; ?>">
-                <div class="es-updater-notes__title"><?php esc_html_e('تغییرات آخرین نسخه:', 'erfansanat'); ?></div>
-                <div id="es-updater-notes-body" class="es-updater-notes__body">
-                    <?php echo wp_kses_post((string) $upd['notes_html']); ?>
-                </div>
-            </div>
-
-            <div class="es-updater-actions">
-                <?php if ($canUpdateThemes) : ?>
-                    <a
-                        id="es-btn-upgrade-theme"
-                        href="<?php echo esc_url($hasUpdate ? (string) $upd['upgrade_url'] : '#'); ?>"
-                        class="button es-tool-btn es-tool-btn--emerald <?php echo $hasUpdate ? '' : 'is-hidden'; ?>"
-                    >
-                        <span class="dashicons dashicons-download" aria-hidden="true"></span>
-                        <span id="es-btn-upgrade-theme-label">
-                            <?php echo esc_html($hasUpdate ? sprintf(__('به‌روزرسانی خودکار به نسخه %s', 'erfansanat'), (string) $upd['latest_version']) : __('به‌روزرسانی خودکار قالب', 'erfansanat')); ?>
+                <div class="es-maint-card__heading">
+                    <h4 id="es-updater-title" class="es-maint-card__title"><?php esc_html_e('به‌روزرسانی قالب', 'erfansanat'); ?></h4>
+                    <p class="es-maint-card__sub">
+                        <span id="es-updater-badge" class="es-tool-card__badge <?php echo $hasError ? 'es-tool-card__badge--danger' : ($hasUpdate ? '' : 'es-tool-card__badge--blue'); ?>"><?php echo esc_html($badgeText); ?></span>
+                        <span class="es-maint-card__meta">
+                            <?php esc_html_e('آخرین بررسی:', 'erfansanat'); ?>
+                            <span id="es-updater-checked-at"><?php echo esc_html($checkedFa !== '' ? $checkedFa : '—'); ?></span>
                         </span>
-                    </a>
-                <?php endif; ?>
+                        <a href="<?php echo esc_url(admin_url('update-core.php')); ?>" class="es-maint-link"><?php esc_html_e('به‌روزرسانی‌های وردپرس', 'erfansanat'); ?></a>
+                    </p>
+                </div>
+                <div class="es-maint-card__tools es-updater-actions">
+                    <button type="button" id="es-btn-check-theme-update" class="button es-maint-btn es-maint-btn--ghost">
+                        <span class="dashicons dashicons-update" aria-hidden="true"></span>
+                        <span><?php esc_html_e('بررسی نسخه جدید', 'erfansanat'); ?></span>
+                    </button>
+                    <?php if ($canUpdateThemes) : ?>
+                        <a
+                            id="es-btn-upgrade-theme"
+                            href="<?php echo esc_url($hasUpdate ? (string) $upd['upgrade_url'] : '#'); ?>"
+                            class="button es-maint-btn es-maint-btn--primary <?php echo $hasUpdate ? '' : 'is-hidden'; ?>"
+                        >
+                            <span class="dashicons dashicons-download" aria-hidden="true"></span>
+                            <span id="es-btn-upgrade-theme-label">
+                                <?php echo esc_html($hasUpdate ? sprintf(__('به‌روزرسانی خودکار به نسخه %s', 'erfansanat'), (string) $upd['latest_version']) : __('به‌روزرسانی خودکار قالب', 'erfansanat')); ?>
+                            </span>
+                        </a>
+                    <?php endif; ?>
+                </div>
+            </header>
 
-                <button type="button" id="es-btn-check-theme-update" class="button es-tool-btn es-tool-btn--blue">
-                    <span class="dashicons dashicons-update" aria-hidden="true"></span>
-                    <span><?php esc_html_e('بررسی هم‌اکنون نسخه جدید', 'erfansanat'); ?></span>
-                </button>
+            <dl class="es-updater-versions">
+                <div class="es-updater-ver">
+                    <dt class="es-updater-ver__label"><?php esc_html_e('نسخه نصب‌شده', 'erfansanat'); ?></dt>
+                    <dd class="es-updater-ver__num" id="es-updater-current-ver" dir="ltr"><?php echo esc_html((string) $upd['current_version']); ?></dd>
+                </div>
+                <div class="es-updater-ver es-updater-ver--latest">
+                    <dt class="es-updater-ver__label"><?php esc_html_e('آخرین نسخه در GitHub', 'erfansanat'); ?></dt>
+                    <dd class="es-updater-ver__num" id="es-updater-latest-ver" dir="ltr"><?php echo esc_html($latestLabel); ?></dd>
+                </div>
+                <div class="es-updater-ver">
+                    <dt class="es-updater-ver__label"><?php esc_html_e('تاریخ انتشار', 'erfansanat'); ?></dt>
+                    <dd class="es-updater-ver__num es-updater-ver__num--sm" id="es-updater-published-at"><?php echo esc_html(($upd['published_fa'] ?? '') !== '' ? (string) $upd['published_fa'] : '—'); ?></dd>
+                </div>
+                <div class="es-updater-ver">
+                    <dt class="es-updater-ver__label"><?php esc_html_e('مخزن انتشار', 'erfansanat'); ?></dt>
+                    <dd class="es-updater-ver__num es-updater-ver__num--sm">
+                        <a id="es-updater-release-link" href="<?php echo esc_url((string) $upd['release_url']); ?>" target="_blank" rel="noopener" dir="ltr">
+                            ese-new-theme <span class="dashicons dashicons-external" aria-hidden="true"></span>
+                        </a>
+                    </dd>
+                </div>
+            </dl>
 
-                <a href="<?php echo esc_url(admin_url('update-core.php')); ?>" class="button button-secondary">
-                    <?php esc_html_e('صفحه به‌روزرسانی‌های وردپرس', 'erfansanat'); ?>
-                </a>
+            <div id="es-updater-message" class="es-updater-alert <?php echo $hasError ? 'is-error' : 'is-hidden'; ?>" role="status" aria-live="polite"><?php if ($hasError) : ?><?php echo esc_html((string) $upd['error']); ?><?php endif; ?></div>
+
+            <div id="es-updater-notes-wrap" class="es-updater-notes is-collapsed <?php echo $notesHtml === '' ? 'is-hidden' : ''; ?>">
+                <div class="es-updater-notes__title"><button type="button" class="es-updater-notes__toggle" aria-expanded="false" aria-controls="es-updater-notes-body"><span class="dashicons dashicons-media-text" aria-hidden="true"></span><?php esc_html_e('تغییرات آخرین نسخه', 'erfansanat'); ?><span class="es-updater-notes__chev dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span></button></div>
+                <div id="es-updater-notes-body" class="es-updater-notes__body"><?php echo wp_kses_post($notesHtml); ?></div>
             </div>
 
-            <div class="es-updater-token-box">
-                <div class="es-updater-token-box__head">
-                    <strong><?php esc_html_e('احراز هویت مخزن خصوصی (GitHub Personal Access Token)', 'erfansanat'); ?></strong>
-                    <span id="es-updater-token-status" class="es-updater-token-status <?php echo !empty($upd['has_token']) ? 'is-set' : 'is-empty'; ?>">
+            <details class="es-updater-token-box es-maint-details" <?php echo $tokenOpen ? 'open' : ''; ?>>
+                <summary class="es-updater-token-box__head">
+                    <span class="es-maint-details__title">
+                        <span class="dashicons dashicons-lock" aria-hidden="true"></span>
+                        <?php esc_html_e('اتصال به مخزن خصوصی GitHub (توکن دسترسی)', 'erfansanat'); ?>
+                    </span>
+                    <span id="es-updater-token-status" class="es-updater-token-status <?php echo $hasToken ? 'is-set' : 'is-empty'; ?>">
                         <?php
                         if (!empty($upd['token_via_constant'])) {
                             esc_html_e('تنظیم‌شده از طریق wp-config.php (ES_GITHUB_UPDATE_TOKEN)', 'erfansanat');
-                        } elseif (!empty($upd['has_token'])) {
+                        } elseif ($hasToken) {
                             echo esc_html(sprintf(__('ذخیره‌شده (%s)', 'erfansanat'), (string) $upd['masked_token']));
                         } else {
                             esc_html_e('تنظیم نشده', 'erfansanat');
                         }
                         ?>
                     </span>
+                </summary>
+
+                <div class="es-maint-details__body">
+                    <p class="es-updater-token-box__desc">
+                        <?php esc_html_e('یک Fine-grained Personal Access Token فقط با دسترسی Contents (Read-only) روی مخزن diswebir/ese-new-theme بسازید و این‌جا وارد کنید. توکن جدا از تنظیمات قالب ذخیره می‌شود و در فایل پشتیبان JSON نمی‌آید.', 'erfansanat'); ?>
+                    </p>
+
+                    <?php if (empty($upd['token_via_constant'])) : ?>
+                        <div class="es-updater-token-box__controls">
+                            <label for="es-github-token-input" class="screen-reader-text"><?php esc_html_e('توکن دسترسی گیت‌هاب', 'erfansanat'); ?></label>
+                            <input
+                                type="password"
+                                id="es-github-token-input"
+                                class="regular-text es-input--ltr es-maint-input"
+                                dir="ltr"
+                                value=""
+                                autocomplete="new-password"
+                                placeholder="<?php echo esc_attr($hasToken ? (string) $upd['masked_token'] : 'github_pat_...'); ?>"
+                            />
+                            <button type="button" id="es-btn-save-github-token" class="button es-maint-btn es-maint-btn--dark">
+                                <span class="dashicons dashicons-yes" aria-hidden="true"></span>
+                                <span><?php esc_html_e('ذخیره و بررسی اتصال', 'erfansanat'); ?></span>
+                            </button>
+                            <button type="button" id="es-btn-delete-github-token" class="button es-maint-btn es-maint-btn--text-danger <?php echo $hasToken ? '' : 'is-hidden'; ?>">
+                                <?php esc_html_e('حذف توکن', 'erfansanat'); ?>
+                            </button>
+                        </div>
+                    <?php endif; ?>
                 </div>
+            </details>
 
-                <p class="es-updater-token-box__desc">
-                    <?php esc_html_e('برای دسترسی به Releases مخزن خصوصی، یک Fine-grained Personal Access Token با دسترسی صرفاً Contents (Read-only) روی مخزن diswebir/ese-new-theme بسازید و وارد کنید. این توکن جدا از تنظیمات قالب ذخیره می‌شود و در فایل Export (JSON) قرار نمی‌گیرد.', 'erfansanat'); ?>
-                </p>
-
-                <?php if (empty($upd['token_via_constant'])) : ?>
-                    <div class="es-updater-token-box__controls">
-                        <label for="es-github-token-input" class="screen-reader-text"><?php esc_html_e('توکن دسترسی گیت‌هاب', 'erfansanat'); ?></label>
-                        <input
-                            type="password"
-                            id="es-github-token-input"
-                            class="regular-text es-input--ltr"
-                            value=""
-                            autocomplete="new-password"
-                            placeholder="<?php echo esc_attr(!empty($upd['has_token']) ? (string) $upd['masked_token'] : 'github_pat_...'); ?>"
-                        />
-                        <button type="button" id="es-btn-save-github-token" class="button button-primary">
-                            <?php esc_html_e('ذخیره توکن و بررسی اتصال', 'erfansanat'); ?>
-                        </button>
-                        <button type="button" id="es-btn-delete-github-token" class="button link-delete <?php echo !empty($upd['has_token']) ? '' : 'is-hidden'; ?>" style="color: #dc2626;">
-                            <?php esc_html_e('حذف توکن', 'erfansanat'); ?>
-                        </button>
-                    </div>
-                <?php endif; ?>
-            </div>
-        </div>
+        </section>
         <?php
     }
 
@@ -4207,9 +4376,9 @@ class ThemeOptions {
             : '"' . $family . '", "Vazirmatn", Tahoma, sans-serif';
 
         $modeLabel = match ($mode) {
-            'variable' => 'فونت متغیر (100–900)',
-            'static'   => 'چندوزنی مجزا',
-            default    => 'سیستمی',
+            'variable' => __('فونت متغیر (100–900)', 'erfansanat'),
+            'static'   => __('چندوزنی مجزا', 'erfansanat'),
+            default    => __('سیستمی', 'erfansanat'),
         };
 
         ob_start();

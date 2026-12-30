@@ -6,6 +6,12 @@
  */
 (function () {
     'use strict';
+    // FE-18: UI strings are gettext msgids; translations come from window.erfanSanatI18n (only entries that differ).
+    function esT(s) {
+        var m = window.erfanSanatI18n;
+        return m && typeof m[s] === 'string' && m[s] !== '' ? m[s] : s;
+    }
+
 
     function switchAuthTab(tab, options) {
         var opts = options || {};
@@ -130,7 +136,7 @@
                 input.type = nextVisible ? 'text' : 'password';
                 this.classList.toggle('is-visible', nextVisible);
                 this.setAttribute('aria-pressed', nextVisible ? 'true' : 'false');
-                this.setAttribute('aria-label', nextVisible ? 'مخفی‌سازی کلمه عبور' : 'نمایش کلمه عبور');
+                this.setAttribute('aria-label', nextVisible ? esT('مخفی‌سازی کلمه عبور') : esT('نمایش کلمه عبور'));
             });
         }
     }

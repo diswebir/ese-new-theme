@@ -30,6 +30,19 @@ class AssetManager {
         add_action('elementor/frontend/after_enqueue_post_styles', [$this, 'enqueueElementorCompatAssets'], 20);
         add_action('elementor/preview/enqueue_styles', [$this, 'enqueueElementorPreviewAssets'], 20);
         add_action('wp_head', [$this, 'outputPreloadHints'], 1);
+        add_action('init', [$this, 'registerLiteSpeedNonces']);
+    }
+
+    /**
+     * Guest nonces are printed into pages LiteSpeed caches; registering their actions
+     * lets LiteSpeed serve them through ESI so cached pages never carry an expired nonce.
+     */
+    public function registerLiteSpeedNonces(): void {
+        if (!defined('LSCWP_V') && !has_action('litespeed_nonce')) {
+            return;
+        }
+        do_action('litespeed_nonce', 'erfansanat_nonce');
+        do_action('litespeed_nonce', 'es_ajax_nonce');
     }
 
     /**
@@ -153,6 +166,9 @@ class AssetManager {
             ]);
         }
 
+        // FE-18: translated JS UI strings (only those a translation changes; empty on the Persian site).
+        wp_localize_script('erfansanat-main', 'erfanSanatI18n', \ErfanSanat\Theme\Core\ScriptStrings::forBrowser());
+
         // Localize script data for AJAX and theme configuration
         wp_localize_script('erfansanat-main', 'erfanSanatData', [
             'ajaxUrl'   => admin_url('admin-ajax.php'),
@@ -175,6 +191,48 @@ class AssetManager {
                     'in_footer' => true,
                 ]
             );
+        }
+
+        // FE-19a: licenses & honors lightbox (template-parts/licenses/section-grid.php) only on the licenses page.
+        $isLicensesPage = (function_exists('is_page_template') && is_page_template('page-templates/page-licenses.php'))
+            || (function_exists('is_page') && is_page('licenses-and-honors'));
+        if ($isLicensesPage) {
+            $licenseJsAsset = $this->resolveAsset('assets/js/license-lightbox.js');
+            if ($licenseJsAsset['exists']) {
+                wp_enqueue_script(
+                    'erfansanat-license-lightbox',
+                    $licenseJsAsset['uri'],
+                    ['erfansanat-main'],
+                    $licenseJsAsset['ver'],
+                    [
+                        'strategy'  => 'defer',
+                        'in_footer' => true,
+                    ]
+                );
+            }
+        }
+
+        // FE-19e: auth modal JS only where template-parts/header/site-header.php renders auth-modal.php (same conditions).
+        $needAuthModal = !is_user_logged_in() && (
+            (function_exists('es_opt') && es_opt('header_account_action', 'direct_link') === 'modal_login')
+            || (function_exists('is_product') && is_product())
+            || (function_exists('is_page_template') && is_page_template('page-templates/page-recruitment.php'))
+            || (function_exists('is_page') && is_page('recruitment'))
+        );
+        if ($needAuthModal) {
+            $authJsAsset = $this->resolveAsset('assets/js/auth-modal.js');
+            if ($authJsAsset['exists']) {
+                wp_enqueue_script(
+                    'erfansanat-auth-modal',
+                    $authJsAsset['uri'],
+                    ['erfansanat-main'],
+                    $authJsAsset['ver'],
+                    [
+                        'strategy'  => 'defer',
+                        'in_footer' => true,
+                    ]
+                );
+            }
         }
 
         // Keep WooCommerce-only styles off pages that only use shared components.
@@ -201,6 +259,21 @@ class AssetManager {
         if ($isWc) {
             $wcCssAsset = $this->resolveAsset('assets/css/woocommerce-custom.css');
             wp_enqueue_style('erfansanat-woocommerce-custom', $wcCssAsset['uri'], ['erfansanat-components'], $wcCssAsset['ver']);
+        }
+
+        // FE-19f: price range slider styles (split out of styles.css) only where woocommerce/archive-product.php renders it.
+        $isShopArchive = (function_exists('is_shop') && is_shop())
+            || (function_exists('is_product_taxonomy') && is_product_taxonomy());
+        if ($isShopArchive) {
+            $priceRangeCssAsset = $this->resolveAsset('assets/css/shop-price-range.css');
+            if ($priceRangeCssAsset['exists']) {
+                wp_enqueue_style(
+                    'erfansanat-shop-price-range',
+                    $priceRangeCssAsset['uri'],
+                    ['erfansanat-styles'],
+                    $priceRangeCssAsset['ver']
+                );
+            }
         }
 
         // Enqueue dedicated guest My Account auth script conditionally
@@ -259,6 +332,47 @@ class AssetManager {
                     $homeServicesAsset['uri'],
                     ['erfansanat-styles'],
                     $homeServicesAsset['ver']
+                );
+            }
+
+            // FE-19d: history timeline styles (split out of styles.css) for the front-page timeline section.
+            $timelineCssAsset = $this->resolveAsset('assets/css/home-timeline.css');
+            if ($timelineCssAsset['exists']) {
+                wp_enqueue_style(
+                    'erfansanat-home-timeline',
+                    $timelineCssAsset['uri'],
+                    ['erfansanat-styles'],
+                    $timelineCssAsset['ver']
+                );
+            }
+
+            // FE-19c: home hero scene switcher / inline video / LED matrix (template-parts/home/section-hero.php) is a front-page section only.
+            $heroJsAsset = $this->resolveAsset('assets/js/home-hero.js');
+            if ($heroJsAsset['exists']) {
+                wp_enqueue_script(
+                    'erfansanat-home-hero',
+                    $heroJsAsset['uri'],
+                    ['erfansanat-main'],
+                    $heroJsAsset['ver'],
+                    [
+                        'strategy'  => 'defer',
+                        'in_footer' => true,
+                    ]
+                );
+            }
+
+            // FE-19b: history timeline (template-parts/home/section-timeline.php) is a front-page section only.
+            $timelineJsAsset = $this->resolveAsset('assets/js/home-timeline.js');
+            if ($timelineJsAsset['exists']) {
+                wp_enqueue_script(
+                    'erfansanat-home-timeline',
+                    $timelineJsAsset['uri'],
+                    ['erfansanat-main'],
+                    $timelineJsAsset['ver'],
+                    [
+                        'strategy'  => 'defer',
+                        'in_footer' => true,
+                    ]
                 );
             }
 
@@ -506,7 +620,10 @@ class AssetManager {
             ? (string) es_opt('hero_video_poster', 'images/hero.webp')
             : '';
 
-        $sig = ($preloadFonts ? '1' : '0') . ($preloadLcp ? '1' : '0') . ($heroShown ? '1' : '0') . ($isFront ? '1' : '0') . '|' . $posterOpt;
+        $singularId = (!$isFront && function_exists('is_singular') && function_exists('get_queried_object_id') && is_singular(['product', 'post', 'projects']))
+            ? (int) get_queried_object_id()
+            : 0;
+        $sig = ($preloadFonts ? '1' : '0') . ($preloadLcp ? '1' : '0') . ($heroShown ? '1' : '0') . ($isFront ? '1' : '0') . '|' . $posterOpt . '|' . $singularId;
         if ($cachedVal !== null && $cachedSig === $sig) {
             return $cachedVal;
         }
@@ -590,6 +707,23 @@ class AssetManager {
             }
         }
 
+        // Product / post / project pages: their featured image is the LCP element.
+        if ($preloadLcp && $lcpImage === null && $singularId > 0 && function_exists('get_post_thumbnail_id') && is_singular(['product', 'post', 'projects'])) {
+            $featuredId = (int) get_post_thumbnail_id($singularId);
+            $featured   = $featuredId > 0 && function_exists('wp_get_attachment_image_url')
+                ? (string) wp_get_attachment_image_url($featuredId, 'large')
+                : '';
+            if ($featured !== '') {
+                $srcset = function_exists('wp_get_attachment_image_srcset') ? (string) wp_get_attachment_image_srcset($featuredId, 'large') : '';
+                $sizes  = function_exists('wp_get_attachment_image_sizes') ? (string) wp_get_attachment_image_sizes($featuredId, 'large') : '';
+                $lcpImage = [
+                    'url'    => $featured,
+                    'srcset' => ($srcset !== '' && $sizes !== '') ? $srcset : '',
+                    'sizes'  => ($srcset !== '' && $sizes !== '') ? $sizes : '',
+                ];
+            }
+        }
+
         $cachedSig = $sig;
         $cachedVal = [
             'fonts'     => array_values(array_unique($fonts)),
@@ -615,7 +749,7 @@ class AssetManager {
             if (!empty($lcp['srcset'])) {
                 $attrs .= ' imagesrcset="' . esc_attr($lcp['srcset']) . '" imagesizes="' . esc_attr($lcp['sizes']) . '"';
             }
-            echo '<link ' . $attrs . '>' . "\n";
+            echo '<link ' . $attrs . '>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- attributes built with esc_url()/esc_attr() above
         }
     }
 }

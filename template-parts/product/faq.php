@@ -42,17 +42,17 @@ if (!empty($faqItems)) :
                 <div>
                     <div class="flex items-center gap-2">
                         <span class="inline-block h-2 w-2 rounded-full bg-emerald-600"></span>
-                        <span class="text-xs font-black tracking-wide text-emerald-800">راهنمای خریداران و کارفرمایان</span>
+                        <span class="text-xs font-black tracking-wide text-emerald-800"><?php esc_html_e('راهنمای خریداران و کارفرمایان', 'erfansanat'); ?></span>
                     </div>
                     <h2 class="mt-1 text-xl font-black text-slate-900 sm:text-2xl">
-                        سوالات متداول درباره <?php the_title(); ?>
+                        <?php esc_html_e('سوالات متداول درباره', 'erfansanat'); ?> <?php the_title(); ?>
                     </h2>
-                    <p class="mt-1 text-xs text-slate-500 sm:text-[13px]">پاسخ به پرتکرارترین پرسش‌های فنی، شرایط استعلام و ضمانت کارخانه</p>
+                    <p class="mt-1 text-xs text-slate-500 sm:text-[13px]"><?php esc_html_e('پاسخ به پرتکرارترین پرسش‌های فنی، شرایط استعلام و ضمانت کارخانه', 'erfansanat'); ?></p>
                 </div>
             </div>
             <div class="inline-flex items-center gap-2 rounded-full border border-emerald-100 bg-emerald-50/70 px-3.5 py-1.5 text-xs font-bold text-emerald-900">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-emerald-700" aria-hidden="true"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4c0-1.1.9-2 2-2h12a2 2 0 0 1 2 2v5Z"></path><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"></path></svg>
-                <span><?php echo esc_html(count($faqItems)); ?> سوال پاسخ داده شده</span>
+                <span><?php echo esc_html(count($faqItems)); ?> <?php esc_html_e('سوال پاسخ داده شده', 'erfansanat'); ?></span>
             </div>
         </div>
 

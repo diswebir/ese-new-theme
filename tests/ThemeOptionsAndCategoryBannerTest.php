@@ -20,6 +20,9 @@ function esc_url_raw($v) {
     return 'http://' . filter_var($url, FILTER_SANITIZE_URL);
 }
 function esc_html($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
+if (!function_exists('__')) {
+    function __($text, $domain = 'default') { return $text; }
+}
 function esc_attr($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
 function esc_textarea($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
 function absint($v) { return abs((int)$v); }

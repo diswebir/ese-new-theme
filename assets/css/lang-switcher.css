@@ -1,0 +1,421 @@
+/**
+ * Header language switcher, model 2 "flag pill" (#33).
+ * Logical properties only (RTL-safe); motion off for prefers-reduced-motion.
+ */
+.es-lsw {
+    --es-lsw-ink: #0f172a;
+    --es-lsw-ink-2: #334155;
+    --es-lsw-accent: #047857;
+    --es-lsw-dot: #f59e0b;
+    --es-lsw-ease: cubic-bezier(.2, .8, .2, 1);
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 99px;
+    background: #f1f5f9;
+    box-shadow: inset 0 0 0 1px #e2e8f0;
+    font-family: inherit;
+    line-height: 1;
+}
+
+.es-lsw__item {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    block-size: 34px;
+    padding-block: 0;
+    padding-inline: 4px;
+    border-radius: 99px;
+    color: var(--es-lsw-ink-2);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color .2s, box-shadow .2s;
+}
+
+.es-lsw__flag,
+.es-lsw__code {
+    position: relative;
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    inline-size: 26px;
+    block-size: 26px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #e2e8f0;
+}
+
+.es-lsw__flag svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+}
+
+.es-lsw__flag::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgba(15, 23, 42, .14);
+}
+
+.es-lsw__code {
+    color: var(--es-lsw-ink);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .02em;
+    direction: ltr;
+}
+
+.es-lsw__name {
+    display: inline-block;
+    max-inline-size: 0;
+    overflow: hidden;
+    opacity: 0;
+    white-space: nowrap;
+    transition: max-inline-size .28s var(--es-lsw-ease), opacity .2s, margin .28s var(--es-lsw-ease);
+}
+
+.es-lsw__item[aria-current="page"] {
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .14);
+    padding-inline-end: 12px;
+    color: var(--es-lsw-ink);
+}
+
+.es-lsw__item[aria-current="page"] .es-lsw__name {
+    max-inline-size: 90px;
+    opacity: 1;
+    margin-inline-start: 8px;
+}
+
+/* transparent outline: invisible normally, drawn in forced-colors mode where box-shadow is removed (B-9) */
+.es-lsw__item:focus {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+    .es-lsw__item:focus-visible {
+        outline-color: Highlight;
+    }
+}
+
+.es-lsw__item:focus-visible {
+    box-shadow: 0 0 0 2px var(--es-lsw-accent);
+}
+
+/*
+ * Inactive flags (B-17, B2-7, B2-8): the name opens as an overlay capsule, absolutely
+ * positioned from the flag over the neighbouring element, with a solid background and a
+ * shadow. The pill keeps its resting width, so nothing in the header row moves and no space
+ * is reserved at rest. The capsule sits behind the flag (z-index -1 inside the item's own
+ * stacking context) and lets the pointer through, so the next flag can still be hovered.
+ */
+.es-lsw--grow-start .es-lsw__item,
+.es-lsw--grow-end .es-lsw__item {
+    z-index: 0;
+}
+
+.es-lsw--grow-start .es-lsw__item:not([aria-current="page"]) .es-lsw__name,
+.es-lsw--grow-end .es-lsw__item:not([aria-current="page"]) .es-lsw__name {
+    --es-lsw-flag-zone: 34px;
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    /* block + line-height, not flex: flex would blockify the «،» span and put a space before it in the name (B2-23) */
+    display: block;
+    line-height: 34px;
+    box-sizing: border-box;
+    max-inline-size: none;
+    margin: 0;
+    border-radius: 99px;
+    background: #fff;
+    box-shadow: 0 0 0 1px #e2e8f0, 0 8px 18px -6px rgba(15, 23, 42, .32);
+    color: var(--es-lsw-ink);
+    pointer-events: none;
+    /* opacity only, never visibility:hidden: the name stays in the link's accessible name */
+    transition: opacity .16s;
+}
+
+/* grow toward the inline start: anchored at the flag's inline-end edge */
+.es-lsw--grow-start .es-lsw__item:not([aria-current="page"]):not(.is-flip) .es-lsw__name,
+.es-lsw--grow-end .es-lsw__item.is-flip:not([aria-current="page"]) .es-lsw__name {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+    padding-inline-start: 12px;
+    padding-inline-end: var(--es-lsw-flag-zone);
+}
+
+/* grow toward the inline end: anchored at the flag's inline-start edge */
+.es-lsw--grow-end .es-lsw__item:not([aria-current="page"]):not(.is-flip) .es-lsw__name,
+.es-lsw--grow-start .es-lsw__item.is-flip:not([aria-current="page"]) .es-lsw__name {
+    inset-inline-start: 0;
+    inset-inline-end: auto;
+    padding-inline-start: var(--es-lsw-flag-zone);
+    padding-inline-end: 12px;
+}
+
+.es-lsw--sm .es-lsw__item:not([aria-current="page"]) .es-lsw__name {
+    --es-lsw-flag-zone: 28px;
+    line-height: 30px;
+}
+
+.es-lsw--grow-start .es-lsw__item:not([aria-current="page"]):focus-visible,
+.es-lsw--grow-end .es-lsw__item:not([aria-current="page"]):focus-visible {
+    z-index: 70;
+    box-shadow: none;
+}
+
+.es-lsw--grow-start .es-lsw__item:not([aria-current="page"]):focus-visible .es-lsw__name,
+.es-lsw--grow-end .es-lsw__item:not([aria-current="page"]):focus-visible .es-lsw__name {
+    opacity: 1;
+    box-shadow: 0 0 0 2px var(--es-lsw-accent), 0 8px 18px -6px rgba(15, 23, 42, .32);
+}
+
+@media (hover: hover) {
+    .es-lsw__item:not([aria-current="page"]):hover {
+        z-index: 70;
+        color: var(--es-lsw-ink);
+    }
+
+    .es-lsw__item:not([aria-current="page"]):hover .es-lsw__name {
+        opacity: 1;
+    }
+
+    .es-lsw__item.is-fallback:hover .es-lsw__hint {
+        opacity: 1;
+        visibility: visible;
+    }
+}
+
+.es-lsw__dot {
+    position: absolute;
+    inset-block-start: 3px;
+    inset-inline-start: 1px;
+    inline-size: 10px;
+    block-size: 10px;
+    border-radius: 50%;
+    background: var(--es-lsw-dot);
+    /* white gap + dark amber ring: ≥ 3:1 against the pill and the flag (WCAG 1.4.11, B-8) */
+    box-shadow: 0 0 0 2px #fff, 0 0 0 3px #b45309;
+}
+
+.es-lsw__hint {
+    position: absolute;
+    z-index: 60;
+    inset-block-start: calc(100% + 6px);
+    inset-inline-start: 0;
+    padding-block: 4px;
+    padding-inline: 8px;
+    border-radius: 7px;
+    background: var(--es-lsw-ink);
+    color: #f8fafc;
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .15s, visibility .15s;
+}
+
+/* the last (inline-end most) flag opens its hint toward the inline-start side, so it stays on screen */
+.es-lsw__item:last-child .es-lsw__hint {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+}
+
+.es-lsw__item.is-fallback:focus-visible .es-lsw__hint {
+    opacity: 1;
+    visibility: visible;
+}
+
+/*
+ * B3-5: the side the name opens toward is chosen per item by lang-switcher.js when the
+ * default side would hide another flag of the pill or leave the screen. data-grow names
+ * the edge of the item the capsule is anchored to, in the item's own direction (so a
+ * mirrored is-flip item needs no extra rule): "from-start" opens toward the inline end,
+ * "from-end" toward the inline start; "below-from-start" / "below-from-end" put a label
+ * under the flag when neither side has room (a fallback's hint then moves below it).
+ */
+.es-lsw.es-lsw .es-lsw__item[data-grow="from-start"]:not([aria-current="page"]) .es-lsw__name {
+    inset-inline-start: 0;
+    inset-inline-end: auto;
+    padding-inline-start: var(--es-lsw-flag-zone);
+    padding-inline-end: 12px;
+}
+
+.es-lsw.es-lsw .es-lsw__item[data-grow="from-end"]:not([aria-current="page"]) .es-lsw__name {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+    padding-inline-start: 12px;
+    padding-inline-end: var(--es-lsw-flag-zone);
+}
+
+.es-lsw.es-lsw .es-lsw__item[data-grow^="below"]:not([aria-current="page"]) .es-lsw__name {
+    inset-block-start: calc(100% + 4px);
+    inset-block-end: auto;
+    block-size: 30px;
+    line-height: 30px;
+    padding-inline: 12px;
+}
+
+.es-lsw.es-lsw .es-lsw__item[data-grow="below-from-start"]:not([aria-current="page"]) .es-lsw__name {
+    inset-inline-start: 0;
+    inset-inline-end: auto;
+}
+
+.es-lsw.es-lsw .es-lsw__item[data-grow="below-from-end"]:not([aria-current="page"]) .es-lsw__name {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+}
+
+.es-lsw__item[data-grow^="below"] .es-lsw__hint {
+    inset-block-start: calc(100% + 40px);
+}
+
+/* the «،» between the name and the reason: read, not seen (B2-23) */
+.es-lsw__comma {
+    opacity: 0;
+}
+
+/* first tap on a fallback flag on touch (B2-17): show the name and what the dot means */
+.es-lsw__item.is-hint-open {
+    z-index: 70;
+}
+
+.es-lsw__item.is-hint-open .es-lsw__name,
+.es-lsw__item.is-hint-open .es-lsw__hint {
+    opacity: 1;
+    visibility: visible;
+}
+
+@media (forced-colors: active) {
+    /* B2-18: keep the dot (its background would be forced to Canvas, the ring dropped) */
+    .es-lsw__dot,
+    .es-lsw__legend-dot {
+        forced-color-adjust: none;
+        background: Mark;
+        box-shadow: 0 0 0 2px CanvasText;
+    }
+}
+
+/* visually hidden full language name (mobile shows a short label) */
+.es-lsw__sr {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* compact mobile pill, next to the menu button */
+.es-lsw--sm {
+    padding: 2px;
+}
+
+.es-lsw--sm .es-lsw__item {
+    block-size: 30px;
+    padding-inline: 3px;
+}
+
+.es-lsw--sm .es-lsw__flag,
+.es-lsw--sm .es-lsw__code {
+    inline-size: 22px;
+    block-size: 22px;
+}
+
+.es-lsw--sm .es-lsw__item[aria-current="page"] {
+    padding-inline-end: 10px;
+}
+
+.es-lsw--sm .es-lsw__item[aria-current="page"] .es-lsw__name {
+    margin-inline-start: 6px;
+}
+
+/* drawer variant (B-3): top of the mobile menu, full width, every name shown (touch) */
+.es-lsw-drawer {
+    display: none;
+    padding-block: 10px;
+    padding-inline: 16px;
+    border-block-end: 1px solid #f1f5f9;
+}
+
+.es-lsw--drawer {
+    display: flex;
+    inline-size: 100%;
+    box-sizing: border-box;
+}
+
+.es-lsw--drawer .es-lsw__item {
+    flex: 1 1 0;
+    justify-content: center;
+    min-inline-size: 0;
+    block-size: 38px;
+    padding-inline: 6px 10px;
+}
+
+.es-lsw--drawer .es-lsw__item .es-lsw__name {
+    max-inline-size: none;
+    opacity: 1;
+    margin-inline-start: 8px;
+    overflow: visible;
+}
+
+.es-lsw--drawer .es-lsw__item:not([aria-current="page"]) {
+    color: var(--es-lsw-ink);
+}
+
+/* B2-17: what the orange dot means, spelled out under the drawer pill (touch has no hover) */
+.es-lsw__legend {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 8px 0 0;
+    color: #92400e;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.es-lsw__legend-dot {
+    flex: none;
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 50%;
+    background: var(--es-lsw-dot, #f59e0b);
+    box-shadow: 0 0 0 1px #b45309;
+}
+
+/* below 540px the bar has no room next to the brand: the drawer carries the switcher */
+@media (max-width: 539.98px) {
+    .es-lsw--mobile {
+        display: none;
+    }
+
+    .es-lsw-drawer {
+        display: block;
+    }
+}
+
+@media (min-width: 1024px) {
+    .es-lsw--mobile {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .es-lsw__item,
+    .es-lsw__name,
+    .es-lsw__hint {
+        transition: none;
+    }
+}

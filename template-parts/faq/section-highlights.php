@@ -95,7 +95,7 @@ $topicIcons = [
             <button type="button" class="es-faq-topic-card" data-faq-jump-cat="<?php echo esc_attr($card['cat_key']); ?>">
                 <span class="es-faq-topic-top">
                     <span class="es-faq-topic-icon" aria-hidden="true">
-                        <?php echo $iconSvg; ?>
+                        <?php echo $iconSvg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed inline SVG icon from the template's own list ?>
                     </span>
                     <?php if ($countFa !== '') : ?>
                         <span class="es-faq-topic-count tabular-nums"><?php echo esc_html($countFa); ?> <?php esc_html_e('سوال', 'erfansanat'); ?></span>

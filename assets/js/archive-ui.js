@@ -3,6 +3,12 @@
  * Unifies shop (archive-product.php) and projects (archive-projects.php) archive interactions.
  */
 document.addEventListener('DOMContentLoaded', function () {
+    // FE-18: UI strings are gettext msgids; translations come from window.erfanSanatI18n (only entries that differ).
+    function esT(s) {
+        var m = window.erfanSanatI18n;
+        return m && typeof m[s] === 'string' && m[s] !== '' ? m[s] : s;
+    }
+
     // 0. Archive Hero Showcase Slider (Shop categories & Featured projects)
     var sliderRoots = document.querySelectorAll('[data-es-shop-slider="true"]');
     sliderRoots.forEach(function (root) {
@@ -86,6 +92,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 dots[current].setAttribute('aria-selected', 'true');
             }
 
+            if (dotSync) dotSync();
             updateCaption(slides[current]);
         }
 
@@ -122,6 +129,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 startAutoplay();
             });
         });
+        // #30: ARIA tabs keyboard pattern on the dots (roving tabindex, Arrow/Home/End, RTL-aware).
+        var dotSync = (window.esTabKeyNav && dots.length) ? window.esTabKeyNav(dots, function (d) { d.click(); }) : null;
 
         root.addEventListener('mouseenter', function () { paused = true; stopAutoplay(); });
         root.addEventListener('mouseleave', function () { paused = false; startAutoplay(); });
@@ -192,14 +201,14 @@ document.addEventListener('DOMContentLoaded', function () {
                         wrapper.style.maxHeight = (content.scrollHeight + 80) + 'px';
                         if (fade) fade.style.opacity = '0';
                         if (btnWrap) btnWrap.classList.add('is-expanded');
-                        if (toggleText) toggleText.textContent = 'بستن و نمایش کمتر';
+                        if (toggleText) toggleText.textContent = esT('بستن و نمایش کمتر');
                         if (toggleIcon) toggleIcon.classList.add('rotate-180');
                         toggleBtn.setAttribute('aria-expanded', 'true');
                     } else {
                         wrapper.style.maxHeight = COLLAPSED_HEIGHT + 'px';
                         if (fade) fade.style.opacity = '1';
                         if (btnWrap) btnWrap.classList.remove('is-expanded');
-                        if (toggleText) toggleText.textContent = 'مشاهده بیشتر و مطالعه راهنما';
+                        if (toggleText) toggleText.textContent = esT('مشاهده بیشتر و مطالعه راهنما');
                         if (toggleIcon) toggleIcon.classList.remove('rotate-180');
                         toggleBtn.setAttribute('aria-expanded', 'false');
                         descCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -365,12 +374,37 @@ document.addEventListener('DOMContentLoaded', function () {
         drawer.setAttribute('data-drawer-ready', 'true');
 
         var isDrawerClosing = false;
+        var drawerOpener = null; // #42: focus goes back here on close
 
-        function openDrawer() {
+        // #42: keyboard-reachable controls inside the open drawer (for the focus trap).
+        function drawerFocusables() {
+            return Array.prototype.filter.call(
+                drawer.querySelectorAll('a[href], button, input, select, textarea, [tabindex]'),
+                function (el) {
+                    return !el.disabled && el.type !== 'hidden' && el.getAttribute('tabindex') !== '-1' && el.getClientRects().length > 0;
+                }
+            );
+        }
+
+        // #42: aria-expanded / aria-hidden follow the drawer however it was opened or closed.
+        function syncDrawerAria() {
+            var isOpen = !drawer.classList.contains('hidden');
+            drawer.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+            openBtns.forEach(function (btn) { btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false'); });
+        }
+        syncDrawerAria();
+        if (typeof MutationObserver !== 'undefined') {
+            new MutationObserver(syncDrawerAria).observe(drawer, { attributes: true, attributeFilter: ['class'] });
+        }
+
+        function openDrawer(e) {
             isDrawerClosing = false;
+            drawerOpener = (e && e.currentTarget) || document.activeElement || null;
             drawer.classList.remove('hidden');
             drawer.classList.add('flex');
             document.body.style.overflow = 'hidden';
+            var first = drawerFocusables()[0];
+            if (first) first.focus();
 
             requestAnimationFrame(function () {
                 if (backdrop) {
@@ -397,6 +431,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 panel.classList.add('translate-y-full', 'sm:translate-y-6', 'sm:scale-95');
             }
             document.body.style.overflow = '';
+            if (drawerOpener && drawerOpener.focus) drawerOpener.focus();
+            drawerOpener = null;
 
             setTimeout(function () {
                 if (isDrawerClosing) {
@@ -415,7 +451,32 @@ document.addEventListener('DOMContentLoaded', function () {
             if (e.key === 'Escape' && !drawer.classList.contains('hidden')) {
                 closeDrawer();
             }
+            // #42: keep Tab / Shift+Tab inside the open drawer.
+            if (e.key === 'Tab' && !drawer.classList.contains('hidden') && !isDrawerClosing) {
+                var items = drawerFocusables();
+                if (!items.length) return;
+                var first = items[0];
+                var last = items[items.length - 1];
+                var active = document.activeElement;
+                if (e.shiftKey && (active === first || !drawer.contains(active))) {
+                    e.preventDefault();
+                    last.focus();
+                } else if (!e.shiftKey && (active === last || !drawer.contains(active))) {
+                    e.preventDefault();
+                    first.focus();
+                }
+            }
         });
+
+        // #42: growing the window to desktop width closes the mobile drawer.
+        var drawerDesktopMq = window.matchMedia ? window.matchMedia('(min-width: 1024px)') : null;
+        if (drawerDesktopMq) {
+            var onDrawerDesktop = function (ev) {
+                if (ev.matches && !drawer.classList.contains('hidden')) closeDrawer();
+            };
+            if (drawerDesktopMq.addEventListener) drawerDesktopMq.addEventListener('change', onDrawerDesktop);
+            else if (drawerDesktopMq.addListener) drawerDesktopMq.addListener(onDrawerDesktop);
+        }
     }
 
     // 5. Sidebar Extra Categories Toggle
@@ -430,7 +491,7 @@ document.addEventListener('DOMContentLoaded', function () {
             toggleCatsBtn.setAttribute('data-expanded', isExpanded ? 'false' : 'true');
             var span = toggleCatsBtn.querySelector('span');
             var svg = toggleCatsBtn.querySelector('svg');
-            if (span) span.textContent = isExpanded ? 'نمایش همه دسته‌بندی‌ها (' + (extraCats.length + 8) + ')' : 'نمایش کمتر';
+            if (span) span.textContent = isExpanded ? esT('نمایش همه دسته‌بندی‌ها (') + (extraCats.length + 8) + ')' : esT('نمایش کمتر');
             if (svg) svg.classList.toggle('rotate-180', !isExpanded);
         });
     }
@@ -455,3 +516,54 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 });
+
+/*
+ * One copy of the shop filters in the HTML (SEO W4-2): the mobile drawer borrows the
+ * sidebar's filter panel while it is open and hands it back when it closes.
+ */
+(function () {
+    function initFilterPanelMove() {
+        var panel = document.querySelector('[data-archive-filters="true"]');
+        var drawer = document.querySelector('[data-archive-drawer="true"]');
+        var slot = drawer ? drawer.querySelector('[data-archive-drawer-body="true"]') : null;
+        if (!panel || !drawer || !slot || panel.getAttribute('data-move-ready') === 'true') return;
+        panel.setAttribute('data-move-ready', 'true');
+
+        var home = document.createComment('archive-filters-home');
+        panel.parentNode.insertBefore(home, panel);
+
+        function moveIn() {
+            if (panel.parentNode !== slot) slot.appendChild(panel);
+        }
+        function moveBack() {
+            if (home.parentNode && panel.parentNode !== home.parentNode) {
+                home.parentNode.insertBefore(panel, home.nextSibling);
+            }
+        }
+
+        document.addEventListener('click', function (e) {
+            var opener = e.target && e.target.closest ? e.target.closest('[data-archive-drawer-open="true"]') : null;
+            if (opener) moveIn();
+        }, true);
+
+        // #42: also move in when the drawer is opened by code, not only by a click.
+        new MutationObserver(function () {
+            if (drawer.classList.contains('hidden')) moveBack();
+            else moveIn();
+        }).observe(drawer, { attributes: true, attributeFilter: ['class'] });
+
+        // #42: at desktop width the sidebar <aside> gets its panel back at once.
+        var desktopMq = window.matchMedia ? window.matchMedia('(min-width: 1024px)') : null;
+        if (desktopMq) {
+            var onDesktop = function (ev) { if (ev.matches) moveBack(); };
+            if (desktopMq.addEventListener) desktopMq.addEventListener('change', onDesktop);
+            else if (desktopMq.addListener) desktopMq.addListener(onDesktop);
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initFilterPanelMove);
+    } else {
+        initFilterPanelMove();
+    }
+})();

@@ -18,7 +18,8 @@
     <arg name="extensions" value="php"/>
     <arg name="colors"/>
     <arg value="sp"/>
-    <arg name="warning-severity" value="0"/>
+    <!-- #46/#47: security warnings are always reported and fail the run (0 left; CI runs phpcs
+         through scripts/gate.sh full). A true false positive gets a phpcs:ignore comment with the sniff and the reason. -->
 
     <config name="minimum_wp_version" value="6.5"/>
     <config name="testVersion" value="8.2-"/>
@@ -34,8 +35,9 @@
         <properties>
             <property name="customEscapingFunctions" type="array">
                 <element value="es_render_image"/>
+                <element value="es_render_theme_image"/>
+                <element value="es_image_size_attributes"/>
                 <element value="wc_price"/>
-                <element value="es_wc_cart_subtotal"/>
                 <element value="paginate_links"/>
             </property>
         </properties>

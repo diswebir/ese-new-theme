@@ -91,7 +91,6 @@ class FormHandler {
             'capability_type'     => 'post',
             'has_archive'         => false,
             'hierarchical'        => false,
-            'menu_position'       => null,
             'supports'            => ['title'],
             'exclude_from_search' => true,
         ]);
@@ -141,7 +140,7 @@ class FormHandler {
             header('Content-Length: ' . strlen($json));
         }
 
-        echo $json;
+        echo $json; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON body from wp_json_encode(), sent as application/json
 
         if (function_exists('fastcgi_finish_request')) {
             @fastcgi_finish_request();
@@ -226,7 +225,7 @@ class FormHandler {
      * Validate security strictly via POST nonce & honeypot.
      */
     protected function validateSecurity(bool $allowAjaxNonce = false): bool {
-        if (strtoupper($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+        if (strtoupper(sanitize_text_field(wp_unslash($_SERVER['REQUEST_METHOD'] ?? ''))) !== 'POST') {
             return false;
         }
 
@@ -291,7 +290,10 @@ class FormHandler {
         $htaccess = trailingslashit($dir) . '.htaccess';
         if (!file_exists($htaccess)) {
             $rules = "<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nOrder deny,allow\nDeny from all\n</IfModule>\n";
-            @file_put_contents($htaccess, $rules);
+            if (@file_put_contents($htaccess, $rules) === false) {
+                // Files stay unguessable (random names), but surface the missing deny rule to the site owner.
+                error_log(sprintf('[erfansanat] Could not write résumé .htaccess guard: %s', $htaccess));
+            }
         }
 
         $indexFile = trailingslashit($dir) . 'index.php';
@@ -351,11 +353,11 @@ class FormHandler {
         update_post_meta($postId, '_es_ip', function_exists('es_get_client_ip') ? es_get_client_ip() : sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? '')));
 
         $contactEmailFields = [
-            'نوع فرم'           => 'تماس و مشاوره',
+            'نوع فرم'           => __('تماس و مشاوره', 'erfansanat'),
             'نام و نام‌خانوادگی' => $name,
             'شماره تماس'        => $phone,
-            'سازمان / شهرداری'  => $organization ?: 'ثبت نشده',
-            'پست الکترونیکی'     => $email ?: 'ثبت نشده',
+            'سازمان / شهرداری'  => $organization ?: __('ثبت نشده', 'erfansanat'),
+            'پست الکترونیکی'     => $email ?: __('ثبت نشده', 'erfansanat'),
             'موضوع'             => $subject,
             'متن پیام'           => $message,
         ];
@@ -367,7 +369,7 @@ class FormHandler {
             true,
             200,
             function () use ($contactEmailFields): void {
-                $this->sendNotificationEmail('پیام تماس و مشاوره جدید', $contactEmailFields);
+                $this->sendNotificationEmail(__('پیام تماس و مشاوره جدید', 'erfansanat'), $contactEmailFields);
             }
         );
     }
@@ -377,7 +379,6 @@ class FormHandler {
      */
     public function handleRecruitmentSubmit(): void {
         if (!function_exists('is_user_logged_in') || !is_user_logged_in() || (int) get_current_user_id() <= 0) {
-            // @phpstan-ignore function.notFound
             wp_send_json_error([
                 'message'       => __('برای ارسال رزومه و ثبت درخواست استخدام، ابتدا باید در سایت ثبت‌نام کنید یا وارد حساب کاربری خود شوید.', 'erfansanat'),
                 'auth_required' => true,
@@ -409,25 +410,25 @@ class FormHandler {
         $resumePath = '';
         $resumeName = '';
 
-        if (isset($_FILES['resume']) && is_array($_FILES['resume']) && !empty($_FILES['resume']['name'])) {
+        if (isset($_FILES['resume']) && is_array($_FILES['resume']) && !empty($_FILES['resume']['name'])) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by validateSecurity() at the top of the handler
             if (
-                !is_string($_FILES['resume']['name'] ?? null)
-                || !is_string($_FILES['resume']['tmp_name'] ?? null)
-                || !is_scalar($_FILES['resume']['error'] ?? null)
-                || !is_scalar($_FILES['resume']['size'] ?? null)
+                !is_string($_FILES['resume']['name'] ?? null) // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by validateSecurity() at the top of the handler
+                || !is_string($_FILES['resume']['tmp_name'] ?? null) // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by validateSecurity() at the top of the handler
+                || !is_scalar($_FILES['resume']['error'] ?? null) // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by validateSecurity() at the top of the handler
+                || !is_scalar($_FILES['resume']['size'] ?? null) // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by validateSecurity() at the top of the handler
             ) {
                 wp_send_json_error(['message' => __('ساختار فایل رزومه نامعتبر است.', 'erfansanat')], 400);
                 return;
             }
             require_once ABSPATH . 'wp-admin/includes/file.php';
 
-            $fileErr = (int) ($_FILES['resume']['error'] ?? UPLOAD_ERR_NO_FILE);
+            $fileErr = (int) ($_FILES['resume']['error'] ?? UPLOAD_ERR_NO_FILE); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce verified by validateSecurity(); (int) cast of the upload error/size
             if ($fileErr !== UPLOAD_ERR_OK) {
                 wp_send_json_error(['message' => __('خطا در دریافت فایل رزومه.', 'erfansanat')], 400);
                 return;
             }
 
-            if ((int) ($_FILES['resume']['size'] ?? 0) > 5 * 1024 * 1024) {
+            if ((int) ($_FILES['resume']['size'] ?? 0) > 5 * 1024 * 1024) { // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce verified by validateSecurity(); (int) cast of the upload error/size
                 wp_send_json_error(['message' => __('حجم فایل رزومه نمی‌تواند بیشتر از ۵ مگابایت باشد.', 'erfansanat')], 400);
                 return;
             }
@@ -438,8 +439,8 @@ class FormHandler {
                 'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
             ];
 
-            $tmpName  = $_FILES['resume']['tmp_name'] ?? '';
-            $rawName  = sanitize_file_name((string) ($_FILES['resume']['name'] ?? ''));
+            $tmpName  = $_FILES['resume']['tmp_name'] ?? ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce verified by validateSecurity(); PHP upload tmp path, checked by wp_check_filetype_and_ext()/wp_handle_upload()
+            $rawName  = sanitize_file_name((string) ($_FILES['resume']['name'] ?? '')); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by validateSecurity() at the top of the handler
             $checked  = wp_check_filetype_and_ext($tmpName, $rawName, $allowedMimes);
             if (empty($checked['ext']) || empty($checked['type']) || !isset($allowedMimes[strtolower($checked['ext'])])) {
                 wp_send_json_error(['message' => __('فرمت فایل رزومه مجاز نیست. فقط PDF، DOC و DOCX پذیرفته می‌شود.', 'erfansanat')], 400);
@@ -461,9 +462,11 @@ class FormHandler {
 
             add_filter('upload_dir', $dirFilter);
             try {
-                $movefile = wp_handle_upload($_FILES['resume'], [
-                    'test_form' => false,
-                    'mimes'     => $allowedMimes,
+                $movefile = wp_handle_upload($_FILES['resume'], [ // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by validateSecurity() at the top of the handler
+                    'test_form'                => false,
+                    'mimes'                    => $allowedMimes,
+                    // Unguessable stored name; the applicant's name is kept only in submission meta.
+                    'unique_filename_callback' => static fn(string $dir, string $name, string $ext): string => wp_generate_password(32, false) . strtolower($ext),
                 ]);
             } finally {
                 remove_filter('upload_dir', $dirFilter);
@@ -471,9 +474,9 @@ class FormHandler {
 
             if ($movefile && !isset($movefile['error']) && !empty($movefile['file'])) {
                 $resumePath = (string) $movefile['file'];
-                $resumeName = wp_basename($resumePath);
+                $resumeName = $rawName;
             } else {
-                wp_send_json_error(['message' => sprintf(__('خطا در آپلود فایل رزومه: %s', 'erfansanat'), esc_html($movefile['error'] ?? 'فرمت فایل مجاز نیست'))], 400);
+                wp_send_json_error(['message' => sprintf(__('خطا در آپلود فایل رزومه: %s', 'erfansanat'), esc_html($movefile['error'] ?? __('فرمت فایل مجاز نیست', 'erfansanat')))], 400);
                 return;
             }
         }
@@ -481,7 +484,7 @@ class FormHandler {
         $postId = wp_insert_post([
             'post_type'   => self::POST_TYPE,
             'post_status' => 'publish',
-            'post_title'  => sprintf('رزومه: %s - %s (%s)', $name, $position, current_time('Y-m-d H:i')),
+            'post_title'  => sprintf(__('رزومه: %s - %s (%s)', 'erfansanat'), $name, $position, current_time('Y-m-d H:i')),
         ]);
 
         if (is_wp_error($postId) || !$postId) {
@@ -506,13 +509,13 @@ class FormHandler {
         update_post_meta($postId, '_es_ip', function_exists('es_get_client_ip') ? es_get_client_ip() : sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? '')));
 
         $recruitEmailFields = [
-            'نوع فرم'           => 'فرصت‌های شغلی و استخدام',
+            'نوع فرم'           => __('فرصت‌های شغلی و استخدام', 'erfansanat'),
             'نام و نام‌خانوادگی' => $name,
             'شماره تماس'        => $phone,
-            'پست الکترونیکی'    => $email ?: 'ثبت نشده',
+            'پست الکترونیکی'    => $email ?: __('ثبت نشده', 'erfansanat'),
             'موقعیت شغلی'       => $position,
-            'توضیحات'           => $notes ?: 'ندارد',
-            'فایل رزومه'        => $resumeName !== '' ? sprintf('فایل %s پیوست شده و از بخش پیام‌ها در پیشخوان قابل دانلود است.', $resumeName) : 'پیوست نشده',
+            'توضیحات'           => $notes ?: __('ندارد', 'erfansanat'),
+            'فایل رزومه'        => $resumeName !== '' ? sprintf(__('فایل %s پیوست شده و از بخش پیام‌ها در پیشخوان قابل دانلود است.', 'erfansanat'), $resumeName) : __('پیوست نشده', 'erfansanat'),
         ];
 
         self::flushJsonAndRun(
@@ -522,7 +525,7 @@ class FormHandler {
             true,
             200,
             function () use ($recruitEmailFields): void {
-                $this->sendNotificationEmail('درخواست همکاری و ارسال رزومه جدید', $recruitEmailFields);
+                $this->sendNotificationEmail(__('درخواست همکاری و ارسال رزومه جدید', 'erfansanat'), $recruitEmailFields);
             }
         );
     }
@@ -541,13 +544,15 @@ class FormHandler {
             return;
         }
 
-        $inquirySource = isset($_POST['inquiry_source']) && is_string($_POST['inquiry_source'])
-            ? sanitize_key(wp_unslash($_POST['inquiry_source']))
+        $inquirySource = isset($_POST['inquiry_source']) && is_string($_POST['inquiry_source']) // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by validateSecurity() at the top of the handler
+            ? sanitize_key(wp_unslash($_POST['inquiry_source'])) // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by validateSecurity() at the top of the handler
             : '';
-        $productId = isset($_POST['product_id']) && is_scalar($_POST['product_id'])
-            ? absint(wp_unslash($_POST['product_id']))
+        $productId = isset($_POST['product_id']) && is_scalar($_POST['product_id']) // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by validateSecurity() at the top of the handler
+            ? absint(wp_unslash($_POST['product_id'])) // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by validateSecurity() at the top of the handler
             : 0;
-        $requiresAuthAndCity = ($productId > 0 || $inquirySource === 'product_modal');
+        // #40: a named product makes this a product inquiry whatever product_id/inquiry_source say,
+        // so a guest cannot skip the login and city rule by forging those two hints.
+        $requiresAuthAndCity = ($productId > 0 || $inquirySource === 'product_modal' || $this->getPostText('product') !== '');
 
         if ($requiresAuthAndCity && !is_user_logged_in()) {
             wp_send_json_error(['message' => __('برای ثبت استعلام رسمی محصول ابتدا وارد حساب کاربری خود شوید.', 'erfansanat')], 401);
@@ -562,6 +567,10 @@ class FormHandler {
         $inquiryType  = $this->getPostText('inquiry_type');
         $product      = $this->getPostText('product', __('استعلام قیمت', 'erfansanat'));
         $rawPageUrl   = $this->getPostUrl('page_url');
+        // #44: keep only a page of this site; an external link is never stored or emailed to the admin.
+        if ($rawPageUrl !== '' && strtolower((string) wp_parse_url($rawPageUrl, PHP_URL_HOST)) !== strtolower((string) wp_parse_url(home_url(), PHP_URL_HOST))) {
+            $rawPageUrl = '';
+        }
         $pageUrl      = ($rawPageUrl !== '') ? $rawPageUrl : ($productId > 0 ? (string) get_permalink($productId) : '');
         $message      = $this->getPostTextarea('message');
 
@@ -617,7 +626,7 @@ class FormHandler {
         $postId = wp_insert_post([
             'post_type'   => self::POST_TYPE,
             'post_status' => 'publish',
-            'post_title'  => sprintf('استعلام: %s - %s (%s)', $name, $product, current_time('Y-m-d H:i')),
+            'post_title'  => sprintf(__('استعلام: %s - %s (%s)', 'erfansanat'), $name, $product, current_time('Y-m-d H:i')),
             'meta_input'  => $metaInput,
         ]);
 
@@ -627,24 +636,24 @@ class FormHandler {
         }
 
         $emailFields = [
-            'نوع فرم'    => $inquiryType !== '' ? ('استعلام محصول · ' . $inquiryType) : 'استعلام محصول',
+            'نوع فرم'    => $inquiryType !== '' ? (__('استعلام محصول · ', 'erfansanat') . $inquiryType) : __('استعلام محصول', 'erfansanat'),
             'نام'        => $name,
             'شماره تماس' => $phone,
         ];
         if ($city !== '') {
-            $emailFields['استان / شهر'] = $city;
+            $emailFields[__('استان / شهر', 'erfansanat')] = $city;
         }
         if ($organization !== '') {
-            $emailFields['مجموعه / سازمان'] = $organization;
+            $emailFields[__('مجموعه / سازمان', 'erfansanat')] = $organization;
         }
-        $emailFields['محصول'] = $product;
+        $emailFields[__('محصول', 'erfansanat')] = $product;
         if ($quantity !== '') {
-            $emailFields['تعداد / متراژ'] = $quantity;
+            $emailFields[__('تعداد / متراژ', 'erfansanat')] = $quantity;
         }
         if ($pageUrl !== '') {
-            $emailFields['آدرس صفحه مبدأ'] = $pageUrl;
+            $emailFields[__('آدرس صفحه مبدأ', 'erfansanat')] = $pageUrl;
         }
-        $emailFields['توضیحات'] = $message ?: 'ندارد';
+        $emailFields[__('توضیحات', 'erfansanat')] = $message ?: __('ندارد', 'erfansanat');
 
         self::flushJsonAndRun(
             [
@@ -654,7 +663,7 @@ class FormHandler {
             true,
             200,
             function () use ($emailFields): void {
-                $this->sendNotificationEmail('استعلام قیمت جدید', $emailFields);
+                $this->sendNotificationEmail(__('استعلام قیمت جدید', 'erfansanat'), $emailFields);
             }
         );
     }
@@ -686,7 +695,7 @@ class FormHandler {
             );
         }
 
-        $body = sprintf('
+        $body = sprintf(__('
             <div dir="rtl" style="font-family: Tahoma, Arial, sans-serif; font-size: 14px; line-height: 1.8; color: #1e293b; background: #f1f5f9; padding: 24px;">
                 <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 12px; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
                     <div style="background: #047857; color: #ffffff; padding: 20px 24px;">
@@ -708,7 +717,7 @@ class FormHandler {
                     </div>
                 </div>
             </div>
-        ', esc_html($cleanSubj), $bodyRows, esc_url(admin_url('admin.php?page=es-submissions')));
+        ', 'erfansanat'), esc_html($cleanSubj), $bodyRows, esc_url(admin_url('admin.php?page=es-submissions')));
 
         $siteHost = preg_replace('/[^a-zA-Z0-9.-]/', '', (string) wp_parse_url(home_url(), PHP_URL_HOST)) ?: 'localhost';
         $fromAddr = is_email($adminEmail) ? $adminEmail : ('noreply@' . $siteHost);
@@ -729,39 +738,39 @@ class FormHandler {
      * Safely read and sanitize a single-line string POST field, ignoring array/non-string payloads.
      */
     private function getPostText(string $key, string $default = ''): string {
-        if (!isset($_POST[$key]) || !is_string($_POST[$key])) {
+        if (!isset($_POST[$key]) || !is_string($_POST[$key])) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- private reader, only called after validateSecurity() verified the nonce
             return $default;
         }
-        return sanitize_text_field(wp_unslash($_POST[$key]));
+        return sanitize_text_field(wp_unslash($_POST[$key])); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- private reader, only called after validateSecurity() verified the nonce
     }
 
     /**
      * Safely read and sanitize a multiline string POST field, ignoring array/non-string payloads.
      */
     private function getPostTextarea(string $key, string $default = ''): string {
-        if (!isset($_POST[$key]) || !is_string($_POST[$key])) {
+        if (!isset($_POST[$key]) || !is_string($_POST[$key])) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- private reader, only called after validateSecurity() verified the nonce
             return $default;
         }
-        return sanitize_textarea_field(wp_unslash($_POST[$key]));
+        return sanitize_textarea_field(wp_unslash($_POST[$key])); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- private reader, only called after validateSecurity() verified the nonce
     }
 
     /**
      * Safely read and sanitize an email POST field, ignoring array/non-string payloads.
      */
     private function getPostEmail(string $key): string {
-        if (!isset($_POST[$key]) || !is_string($_POST[$key])) {
+        if (!isset($_POST[$key]) || !is_string($_POST[$key])) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- private reader, only called after validateSecurity() verified the nonce
             return '';
         }
-        return sanitize_email(wp_unslash($_POST[$key]));
+        return sanitize_email(wp_unslash($_POST[$key])); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- private reader, only called after validateSecurity() verified the nonce
     }
 
     /**
      * Safely read and sanitize a URL POST field, ignoring array/non-string payloads.
      */
     private function getPostUrl(string $key): string {
-        if (!isset($_POST[$key]) || !is_string($_POST[$key])) {
+        if (!isset($_POST[$key]) || !is_string($_POST[$key])) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- private reader, only called after validateSecurity() verified the nonce
             return '';
         }
-        return esc_url_raw(trim((string) wp_unslash($_POST[$key])));
+        return esc_url_raw(trim((string) wp_unslash($_POST[$key]))); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only called after validateSecurity(); esc_url_raw() sanitizes the URL
     }
 }

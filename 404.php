@@ -71,7 +71,8 @@ $blogUrl     = function_exists('es_get_page_url') ? es_get_page_url('blog') : (f
             <!-- Big 404 Typography with Emerald Metallic Gradient -->
             <div class="relative z-10 flex items-center justify-center gap-1.5" dir="ltr" aria-hidden="true">
                 <span class="text-6xl sm:text-7xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-br from-emerald-800 via-emerald-600 to-teal-700 drop-shadow-sm font-sans">
-                    ۴
+                    <?php esc_html_e('۴', 'erfansanat'); ?>
+
                 </span>
                 
                 <!-- Disconnected Signal Icon instead of zero -->
@@ -86,7 +87,8 @@ $blogUrl     = function_exists('es_get_page_url') ? es_get_page_url('blog') : (f
                 </div>
 
                 <span class="text-6xl sm:text-7xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-br from-emerald-800 via-emerald-600 to-teal-700 drop-shadow-sm font-sans">
-                    ۴
+                    <?php esc_html_e('۴', 'erfansanat'); ?>
+
                 </span>
             </div>
         </div>
@@ -133,7 +135,7 @@ $blogUrl     = function_exists('es_get_page_url') ? es_get_page_url('blog') : (f
         <?php if (!function_exists('es_is_on') || es_is_on('p404_quick_links_enabled', true)) : ?>
         <!-- Quick Navigation Links (مسیریابی سریع) -->
         <div class="ese-quick-links pt-6 border-t border-slate-200/70 max-w-md mx-auto">
-            <span class="block text-[11px] font-bold text-slate-400 mb-3">
+            <span class="block text-[11px] font-bold text-slate-500 mb-3">
                 <?php esc_html_e('دسته‌بندی‌های پرکاربرد برای مسیریابی سریع:', 'erfansanat'); ?>
             </span>
             <div class="flex flex-wrap items-center justify-center gap-2">

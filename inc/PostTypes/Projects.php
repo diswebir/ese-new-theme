@@ -169,7 +169,7 @@ class Projects {
                 if (!$views) {
                     $views = get_post_meta($postId, 'number-viewc', true);
                 }
-                echo number_format_i18n((int) $views);
+                echo esc_html(number_format_i18n((int) $views));
                 break;
         }
     }
@@ -186,7 +186,7 @@ class Projects {
 
         $taxonomies = ['project_type', 'city'];
         foreach ($taxonomies as $taxonomy) {
-            $selected = isset($_GET[$taxonomy]) ? sanitize_text_field(wp_unslash($_GET[$taxonomy])) : '';
+            $selected = isset($_GET[$taxonomy]) ? sanitize_text_field(wp_unslash($_GET[$taxonomy])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only admin list filter, no state change
             $info = get_taxonomy($taxonomy);
             if (!$info) {
                 continue;

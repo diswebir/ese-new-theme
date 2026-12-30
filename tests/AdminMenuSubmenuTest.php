@@ -176,7 +176,7 @@ class AdminMenuSubmenuTest {
     }
 
     /**
-     * BUG-MENU-02: Ensure 'erfansanat-dashboard' is registered with parent null (hidden from sidebar menu).
+     * BUG-MENU-02: Ensure 'erfansanat-dashboard' is registered with an empty parent (hidden from sidebar menu).
      */
     protected function testBugMenu02LegacyDashboardSlugNotParentedToEsOptions(): void {
         global $mock_admin_submenus;
@@ -187,7 +187,7 @@ class AdminMenuSubmenuTest {
 
         $isProperlyHidden = false;
         foreach ($legacyItems as $item) {
-            if ($item['parent_slug'] === null) {
+            if ($item['parent_slug'] === '') {
                 $isProperlyHidden = true;
                 break;
             }
@@ -196,7 +196,7 @@ class AdminMenuSubmenuTest {
         $this->assert(
             $isProperlyHidden,
             'BUG-MENU-02',
-            'erfansanat-dashboard is registered with parent null so it does not appear in admin submenu'
+            'erfansanat-dashboard is registered with an empty parent so it does not appear in admin submenu'
         );
     }
 

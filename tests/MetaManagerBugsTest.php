@@ -1,7 +1,7 @@
 <?php
 /**
  * TDD Regression Tests for MetaManager Bugs:
- * 1. filterRobotsTxt() query-param matching (?param= and &param=) + placement before Sitemap:
+ * 1. robots.txt: no parameter Disallow rules (SEO-R5; noindex,follow is the single mechanism)
  * 2. outputRelPrevNext() & outputMetaAndOpenGraph() suppressing canonical/prev/next on noindex requests
  * 3. Product OG price currency normalization (IRT/IRHT/IRR -> IRR, foreign currencies preserved)
  * 4. getCanonicalUrl() array post_type guard on post type archives
@@ -35,43 +35,12 @@ $meta = new \ErfanSanat\Theme\SEO\MetaManager();
 add_filter('erfansanat_enable_meta', '__return_true', 999);
 
 // -----------------------------------------------------------------------------
-// 1. filterRobotsTxt(): both ?param= and &param= rules, inserted before Sitemap:
+// 1. SEO-R5: robots.txt no longer Disallows the noindex parameter URLs
+//    (a Disallow would hide their noindex from crawlers); the filter is gone.
 // -----------------------------------------------------------------------------
-$sampleRobots = "User-agent: *\nDisallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php\n\nSitemap: http://ese-new-theme.test/wp-sitemap.xml\n";
-$filteredRobots = $meta->filterRobotsTxt($sampleRobots, true);
-
-$expectedParams = ['s=', 'orderby=', 'min_price=', 'max_price=', 'purchasable=', 'filter_'];
-$allFirstAndNextPresent = true;
-$missingRules = [];
-foreach ($expectedParams as $param) {
-    $qRule = 'Disallow: /*?' . $param;
-    $aRule = 'Disallow: /*&' . $param;
-    if (!str_contains($filteredRobots, $qRule)) {
-        $allFirstAndNextPresent = false;
-        $missingRules[] = $qRule;
-    }
-    if (!str_contains($filteredRobots, $aRule)) {
-        $allFirstAndNextPresent = false;
-        $missingRules[] = $aRule;
-    }
-}
 mm_assert(
-    $allFirstAndNextPresent,
-    'filterRobotsTxt() emits both /*?param and /*&param Disallow rules',
-    $missingRules ? ('Missing: ' . implode(', ', $missingRules)) : ''
-);
-
-$sitemapPos = strpos($filteredRobots, 'Sitemap:');
-$lastDisallowPos = strrpos($filteredRobots, 'Disallow:');
-mm_assert(
-    $sitemapPos !== false && $lastDisallowPos !== false && $lastDisallowPos < $sitemapPos,
-    'filterRobotsTxt() places all Disallow rules before Sitemap:',
-    "lastDisallowPos={$lastDisallowPos}, sitemapPos={$sitemapPos}"
-);
-
-mm_assert(
-    $meta->filterRobotsTxt($sampleRobots, false) === $sampleRobots,
-    'filterRobotsTxt() does not modify output when blog_public is false'
+    !method_exists($meta, 'filterRobotsTxt'),
+    'MetaManager adds no parameter Disallow rules to robots.txt (noindex,follow only, SEO-R5)'
 );
 
 // -----------------------------------------------------------------------------

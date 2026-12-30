@@ -6,9 +6,21 @@
 
 (function() {
     'use strict';
+    // FE-18: UI strings are gettext msgids; translations come from window.erfanSanatI18n (only entries that differ).
+    function esT(s) {
+        var m = window.erfanSanatI18n;
+        return m && typeof m[s] === 'string' && m[s] !== '' ? m[s] : s;
+    }
+
 
     const ajaxUrl = window.es_ajax_object ? window.es_ajax_object.ajax_url : '/wp-admin/admin-ajax.php';
-    const nonce   = window.es_ajax_object ? window.es_ajax_object.nonce : '';
+    // WOO-R1: read the nonce per request; main.js may refresh it on cached pages.
+    const currentNonce = () => (window.es_ajax_object && window.es_ajax_object.nonce) || '';
+
+    const FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+    function toFa(val) {
+        return String(val).replace(/\d/g, d => FA_DIGITS[Number(d)]);
+    }
 
     function parseJsonResponse(res) {
         const ct = res.headers && typeof res.headers.get === 'function'
@@ -114,14 +126,14 @@
             || /\/page\/\d+\/?$/.test(window.location.pathname);
 
         function formatPriceText(val) {
-            if (val >= sliderMax) return 'همه قیمت‌ها';
+            if (val >= sliderMax) return esT('همه قیمت‌ها');
             if (val >= 1000000000) {
                 const billion = val / 1000000000;
-                return 'تا ' + (Number.isInteger(billion) ? billion : billion.toFixed(1)) + ' میلیارد تومان';
+                return esT('تا ') + (Number.isInteger(billion) ? billion : billion.toFixed(1)) + esT(' میلیارد تومان');
             }
             const million = val / 1000000;
             const formatted = Number.isInteger(million) ? million : million.toFixed(1);
-            return 'تا ' + formatted + ' میلیون تومان';
+            return esT('تا ') + formatted + esT(' میلیون تومان');
         }
 
         function hasActiveFilters() {
@@ -164,7 +176,7 @@
                 emptyState.classList.add('hidden');
             }
             countBadges.forEach(badge => {
-                badge.textContent = initialCountValue;
+                badge.textContent = toFa(initialCountValue);
             });
             if (window.history && window.history.replaceState) {
                 const cleanUrl = new URL(window.location.href);
@@ -217,14 +229,22 @@
             if (currentIp !== 'all') formData.append('ip', currentIp);
             if (currentVoltage !== 'all') formData.append('voltage', currentVoltage);
             formData.append('sort', currentSort);
-            if (nonce) formData.append('nonce', nonce);
+            const send = () => {
+                formData.delete('nonce');
+                if (currentNonce()) formData.append('nonce', currentNonce());
+                return fetch(ajaxUrl, {
+                    method: 'POST',
+                    body: formData,
+                });
+            };
 
             if (gridContainer) gridContainer.style.opacity = '0.5';
 
-            fetch(ajaxUrl, {
-                method: 'POST',
-                body: formData,
-            })
+            // Retry once with refreshed nonces when a cached page's nonce has expired (403).
+            send()
+            .then(res => (res.status === 403 && typeof window.esRefreshAjaxNonces === 'function')
+                ? window.esRefreshAjaxNonces().then(send, () => res)
+                : res)
             .then(parseJsonResponse)
             .then(data => {
                 if (seq !== requestSeq) return;
@@ -233,7 +253,7 @@
 
                 const totalCount = parseInt(data.data.count || 0, 10);
                 countBadges.forEach(badge => {
-                    badge.textContent = String(totalCount);
+                    badge.textContent = toFa(totalCount);
                 });
 
                 if (gridContainer) {
@@ -372,7 +392,7 @@
 
                 searchInputs.forEach(input => { input.value = ''; });
                 priceSliders.forEach(slider => { slider.value = String(sliderMax); });
-                priceLabels.forEach(label => { label.textContent = 'همه قیمت‌ها'; });
+                priceLabels.forEach(label => { label.textContent = esT('همه قیمت‌ها'); });
                 ipSelects.forEach(select => { select.value = 'all'; });
                 voltageSelects.forEach(select => { select.value = 'all'; });
                 if (sortSelect) sortSelect.value = 'default';
@@ -436,7 +456,7 @@
 
                 if (feedbackEl) {
                     feedbackEl.className = 'text-xs font-bold p-3 rounded-xl bg-blue-50 text-blue-700';
-                    feedbackEl.textContent = 'در حال ارسال اطلاعات، لطفاً شکیبا باشید...';
+                    feedbackEl.textContent = esT('در حال ارسال اطلاعات، لطفاً شکیبا باشید...');
                     feedbackEl.classList.remove('hidden');
                 }
 
@@ -452,7 +472,7 @@
                     if (data && data.success) {
                         const container = form.parentElement || document;
                         const successBox = container.querySelector('[data-contact-success="true"]');
-                        const msgText = (data.data && data.data.message) ? data.data.message : 'درخواست شما با موفقیت ثبت شد.';
+                        const msgText = (data.data && data.data.message) ? data.data.message : esT('درخواست شما با موفقیت ثبت شد.');
                         if (feedbackEl) {
                             feedbackEl.className = 'text-xs font-bold p-3 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200';
                             feedbackEl.textContent = msgText;
@@ -466,14 +486,14 @@
                     } else {
                         if (feedbackEl) {
                             feedbackEl.className = 'text-xs font-bold p-3 rounded-xl bg-red-50 text-red-800 border border-red-200';
-                            feedbackEl.textContent = (data && data.data && data.data.message) ? data.data.message : 'خطا در ارسال فرم. لطفاً مجدداً تلاش کنید.';
+                            feedbackEl.textContent = (data && data.data && data.data.message) ? data.data.message : esT('خطا در ارسال فرم. لطفاً مجدداً تلاش کنید.');
                         }
                     }
                 })
                 .catch(err => {
                     if (feedbackEl) {
                         feedbackEl.className = 'text-xs font-bold p-3 rounded-xl bg-red-50 text-red-800 border border-red-200';
-                        feedbackEl.textContent = 'خطای ارتباط با سرور. لطفاً اتصال اینترنت خود را بررسی نمایید.';
+                        feedbackEl.textContent = esT('خطای ارتباط با سرور. لطفاً اتصال اینترنت خود را بررسی نمایید.');
                     }
                 })
                 .finally(() => {

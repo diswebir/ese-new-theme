@@ -53,7 +53,7 @@ class CartHandler {
         $hasWc = function_exists('WC') && WC()->cart;
         $cart  = $hasWc ? WC()->cart : null;
         $count = $cart ? (int) $cart->get_cart_contents_count() : 0;
-        $subtotal = $cart ? $cart->get_cart_subtotal() : '۰ تومان';
+        $subtotal = $cart ? $cart->get_cart_subtotal() : __('۰ تومان', 'erfansanat');
         $isEmpty  = !$cart || $cart->is_empty();
 
         $formattedCount = function_exists('es_to_persian_digits')
@@ -64,7 +64,7 @@ class CartHandler {
         $badgeHtml = '<span data-header-cart-badge="true" data-cart-count="' . $count . '" class="absolute -top-1.5 -right-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-emerald-700 px-1 text-[10.5px] font-black text-white shadow-xs ring-2 ring-white tabular-nums">' . $formattedCount . '</span>';
 
         // 2. Modal Count
-        $modalCountHtml = '<span data-cart-modal-count="true" class="rounded-lg bg-emerald-100 px-2 py-0.5 text-[11px] font-black text-emerald-900 tabular-nums">' . $formattedCount . ' کالا</span>';
+        $modalCountHtml = '<span data-cart-modal-count="true" class="rounded-lg bg-emerald-100 px-2 py-0.5 text-[11px] font-black text-emerald-900 tabular-nums">' . $formattedCount . __(' کالا</span>', 'erfansanat');
 
         // 3. Modal Subtotal
         $modalTotalHtml = '<div data-cart-modal-total="true" class="text-base font-black text-emerald-800 sm:text-lg tabular-nums">' . wp_kses_post($subtotal) . '</div>';
@@ -146,7 +146,7 @@ class CartHandler {
                                 <div class="mt-0.5 truncate text-[11px] font-medium text-slate-500"><?php echo esc_html($catName); ?></div>
                             <?php endif; ?>
                             <div class="mt-1 flex items-center gap-2 text-[11px]">
-                                <span class="font-semibold text-slate-400"><?php esc_html_e('فی واحد:', 'erfansanat'); ?></span>
+                                <span class="font-semibold text-slate-500"><?php esc_html_e('فی واحد:', 'erfansanat'); ?></span>
                                 <span class="font-bold text-slate-700 tabular-nums"><?php echo wp_kses_post($productPrice); ?></span>
                             </div>
                         </div>
@@ -254,8 +254,8 @@ class CartHandler {
             return;
         }
 
-        $cartItemKey = isset($_POST['cart_item_key']) ? sanitize_text_field(wp_unslash($_POST['cart_item_key'])) : '';
-        $quantity    = isset($_POST['quantity']) ? (int) $_POST['quantity'] : 1;
+        $cartItemKey = isset($_POST['cart_item_key']) ? sanitize_text_field(wp_unslash($_POST['cart_item_key'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by verifyNonce() at the top of the handler
+        $quantity    = isset($_POST['quantity']) ? (int) $_POST['quantity'] : 1; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by verifyNonce() at the top of the handler
 
         if ($cartItemKey === '') {
             self::sendCartErrorResponse(__('شناسه کالا ارسال نشده است.', 'erfansanat'), 400, false);
@@ -338,7 +338,7 @@ class CartHandler {
             return;
         }
 
-        $cartItemKey = isset($_POST['cart_item_key']) ? sanitize_text_field(wp_unslash($_POST['cart_item_key'])) : '';
+        $cartItemKey = isset($_POST['cart_item_key']) ? sanitize_text_field(wp_unslash($_POST['cart_item_key'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by verifyNonce() at the top of the handler
 
         if ($cartItemKey === '') {
             wp_send_json_error(['message' => __('شناسه کالا ارسال نشده است.', 'erfansanat')], 400);
@@ -361,6 +361,19 @@ class CartHandler {
         wp_send_json_success([
             'fragments' => self::getCartFragments(),
             'cart_hash' => (function_exists('WC') && WC()->cart) ? WC()->cart->get_cart_hash() : '',
+            'nonces'    => self::freshNonces(),
         ]);
+    }
+
+    /**
+     * Fresh AJAX nonces for pages served from a full-page cache, whose printed nonces may have expired.
+     *
+     * @return array<string, string>
+     */
+    public static function freshNonces(): array {
+        return [
+            'erfansanat_nonce' => wp_create_nonce('erfansanat_nonce'),
+            'es_ajax_nonce'    => wp_create_nonce('es_ajax_nonce'),
+        ];
     }
 }

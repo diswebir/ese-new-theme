@@ -346,7 +346,7 @@ class NavMenuMetaBox {
         if (isset($_POST['es_menu_meta_json']) && is_string($_POST['es_menu_meta_json'])) {
             static $decodedJsonMap = null;
             static $lastRawJson    = null;
-            $rawJsonStr            = (string) wp_unslash($_POST['es_menu_meta_json']);
+            $rawJsonStr            = (string) wp_unslash($_POST['es_menu_meta_json']); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- menu meta decoded and sanitized field by field below (nonce verified above)
             if ($rawJsonStr !== $lastRawJson) {
                 $decoded        = json_decode($rawJsonStr, true);
                 $decodedJsonMap = is_array($decoded) ? $decoded : [];
@@ -363,7 +363,7 @@ class NavMenuMetaBox {
             if (!isset($_POST['es_menu_meta'][$menuItemDbId]) || !is_array($_POST['es_menu_meta'][$menuItemDbId])) {
                 return;
             }
-            $raw = (array) wp_unslash($_POST['es_menu_meta'][$menuItemDbId]);
+            $raw = (array) wp_unslash($_POST['es_menu_meta'][$menuItemDbId]); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- menu meta decoded and sanitized field by field below (nonce verified above)
         }
 
         $clean = self::sanitizeMeta($raw);

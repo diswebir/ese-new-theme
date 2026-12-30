@@ -156,17 +156,17 @@ if (!empty($prodQuery->posts) && function_exists('_prime_post_caches')) {
                 <div data-custom="0">
                     <div class="inline-flex items-center gap-2 text-xs font-extrabold tracking-wide text-emerald-700 sm:text-[13px]">
                         <span aria-hidden="true" class="h-3.5 w-1 rounded-full bg-emerald-600"></span>
-                        <span><?php echo esc_html(function_exists('es_opt') ? es_opt('featured_kicker') : 'تولیدات برتر کارخانه'); ?></span>
+                        <span><?php echo esc_html(function_exists('es_opt') ? es_opt('featured_kicker') : __('تولیدات برتر کارخانه', 'erfansanat')); ?></span>
                     </div>
                 </div>
                 <div data-custom="0.06">
                     <h2 class="text-2xl font-black leading-[1.32] tracking-tight text-slate-900 [text-wrap:balance] sm:text-3xl lg:text-[2.25rem]">
-                        <?php echo wp_kses_post(function_exists('es_opt') ? es_opt('featured_title') : 'تجهیزات نوری ممتاز با گارانتی طلایی ۲۴ ماهه'); ?>
+                        <?php echo wp_kses_post(function_exists('es_opt') ? es_opt('featured_title') : __('تجهیزات نوری ممتاز با گارانتی طلایی ۲۴ ماهه', 'erfansanat')); ?>
                     </h2>
                 </div>
                 <div data-custom="0.12">
                     <p class="text-sm leading-7 font-medium text-slate-600 sm:text-[15px] sm:leading-8">
-                        <?php echo esc_html(function_exists('es_opt') ? es_opt('featured_desc') : 'محصولاتی که بالاترین تیراژ نصب و بیشترین رضایت کارفرمایان را به همراه داشته‌اند.'); ?>
+                        <?php echo esc_html(function_exists('es_opt') ? es_opt('featured_desc') : __('محصولاتی که بالاترین تیراژ نصب و بیشترین رضایت کارفرمایان را به همراه داشته‌اند.', 'erfansanat')); ?>
                     </p>
                 </div>
             </div>
@@ -209,8 +209,8 @@ if (!empty($prodQuery->posts) && function_exists('_prime_post_caches')) {
                 get_template_part('template-parts/cards/card-product', null, [
                     'id'        => 0,
                     'style'     => $homeProdCardStyle,
-                    'title'     => 'درختان نوری هوشمند',
-                    'subtitle'  => 'مدل‌های دلسا · آرتام · آتریسا · ایلومینا',
+                    'title'     => __('درختان نوری هوشمند', 'erfansanat'),
+                    'subtitle'  => __('مدل‌های دلسا · آرتام · آتریسا · ایلومینا', 'erfansanat'),
                     'image'     => es_asset('images/light-tree.jpg'),
                     'permalink' => home_url('/product/artam-light-tree/'),
                     'col_span'  => 'sm:col-span-2',

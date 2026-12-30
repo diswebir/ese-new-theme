@@ -82,5 +82,22 @@ $GLOBALS['fixtureScripts']->registered['async-thing'] = (object) ['deps' => ['jq
 $debloat->deferStorefrontJquery($GLOBALS['fixtureScripts']);
 defer_assert($GLOBALS['fixtureScripts']->strategy('async-thing') === 'async', 'SEO-28 async scripts are never downgraded to defer');
 
+// #35: a site can name handles that need jQuery synchronously (e.g. a plugin that also prints
+// raw inline jQuery(...) tags the theme cannot see) via `erfansanat_jquery_defer_exclude`;
+// when such a handle is registered, jQuery and its dependents are left undeferred.
+$GLOBALS['fixtureIsWc'] = true;
+$excludeDeps = $deps + ['plugin-x' => ['jquery']];
+$fx = new ScriptsFixture($excludeDeps);
+add_filter('erfansanat_jquery_defer_exclude', static fn(array $h): array => array_merge($h, ['plugin-x']));
+$debloat->deferStorefrontJquery($fx);
+defer_assert($fx->strategy('jquery-core') === '' && $fx->strategy('plugin-x') === '' && $fx->strategy('wc-cart') === '', '#35 excluded registered handle → jQuery and dependents are not deferred');
+$fx2 = new ScriptsFixture($deps); // plugin-x not registered on this request
+$debloat->deferStorefrontJquery($fx2);
+defer_assert($fx2->strategy('jquery-core') === 'defer', '#35 exclusion of a handle that is not registered does not block defer');
+remove_all_filters('erfansanat_jquery_defer_exclude');
+$fx3 = new ScriptsFixture($excludeDeps);
+$debloat->deferStorefrontJquery($fx3);
+defer_assert($fx3->strategy('jquery-core') === 'defer' && $fx3->strategy('plugin-x') === 'defer', '#35 without the filter the same graph is deferred (default unchanged)');
+
 echo "\nTotal Passed: {$passed}, Failed: {$failed}\n";
 exit($failed === 0 ? 0 : 1);

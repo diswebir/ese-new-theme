@@ -1,4 +1,5 @@
 includes:
+    - vendor/szepeviktor/phpstan-wordpress/extension.neon
     - phpstan-baseline.neon
 
 parameters:
@@ -9,7 +10,23 @@ parameters:
         - inc/Admin/OptionsSchema.php
     bootstrapFiles:
         - phpstan-bootstrap.php
+    scanFiles:
+        - vendor/php-stubs/woocommerce-stubs/woocommerce-stubs.php
     parallel:
         maximumNumberOfProcesses: 1
     treatPhpDocTypesAsCertain: false
-    reportUnmatchedIgnoredErrors: false
+    reportUnmatchedIgnoredErrors: true
+    ignoreErrors:
+        # #27: every match is a `return;` kept right after wp_send_json_*().
+        # Core exits there, but wp_die_ajax_handler can be filtered to return
+        # (WP's own tests and tests/CartQuantityUpdateHandlerTest.php do), so the
+        # return stays as a guard. Scoped to these AJAX handlers only.
+        -
+            identifier: deadCode.unreachable
+            paths:
+                - inc/Admin/SubmissionsManager.php
+                - inc/Admin/ThemeOptions.php
+                - inc/Ajax/CartHandler.php
+                - inc/Ajax/FilterHandler.php
+                - inc/Forms/FormHandler.php
+                - inc/Integrations/Elementor.php
