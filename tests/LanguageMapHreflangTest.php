@@ -174,6 +174,26 @@ lmh_check(lmh_head() === '', 'A2-3 SEOPress: a post type set to noindex gets no 
 delete_option('seopress_titles_option_name');
 lmh_check(str_contains(lmh_head(), 'hreflang="en"'), 'A2-3 and without it the page keeps its alternates');
 
+// ---- A3-2 (audit round 3): site-wide noindex and password-protected posts get no cluster ----
+$GLOBALS['__lm']['qo'] = get_post(10);
+lmh_check(str_contains(lmh_head(), 'hreflang="en"'), 'A3-2 setup: the page has its alternates');
+update_option('blog_public', '0');
+lmh_check(lmh_head() === '', 'A3-2 «Discourage search engines» (blog_public = 0) → no hreflang cluster');
+update_option('blog_public', '1');
+lmh_check(str_contains(lmh_head(), 'hreflang="en"'), 'A3-2 blog_public = 1 keeps the alternates');
+update_option('seopress_titles_option_name', ['seopress_titles_noindex' => '1']);
+lmh_check(lmh_head() === '', 'A3-2 SEOPress global «noindex» (seopress_titles_noindex) → no hreflang cluster');
+delete_option('seopress_titles_option_name');
+lmh_check(str_contains(lmh_head(), 'hreflang="en"'), 'A3-2 without the SEOPress global noindex the page keeps its alternates');
+get_post(10)->post_password = 'secret';
+update_option('rank-math-options-titles', ['noindex_password_protected' => 'on']);
+lmh_check(lmh_head() === '', 'A3-2 Rank Math «Noindex Password Protected Pages» + a password-protected post → no hreflang cluster');
+update_option('rank-math-options-titles', ['noindex_password_protected' => 'off']);
+lmh_check(lmh_head() === '', 'A3-2 a password-protected post never gets a cluster (its content is not public), whatever the plugin says');
+get_post(10)->post_password = '';
+delete_option('rank-math-options-titles');
+lmh_check(str_contains(lmh_head(), 'hreflang="en"'), 'A3-2 without a password the page keeps its alternates');
+
 define('ICL_SITEPRESS_VERSION', '4.6');
 lmh_check(lmh_head() === '', 'a multilingual plugin active → the map prints nothing');
 
