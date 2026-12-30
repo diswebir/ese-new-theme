@@ -1398,6 +1398,24 @@ def t_b4_2(b):
     c.close()
 
 
+@case('B4-3')
+def t_b4_3(b):
+    # The three-toast cap never removes the toast the user is on, and focus never drops to <body>.
+    c, p = fresh(b, 420, 800)
+    _err_toasts(p, ['خطای اول'])
+    p.focus('#toastsAlert .toast button.close')
+    _err_toasts(p, ['خطای دوم', 'خطای سوم', 'خطای چهارم'])
+    r = p.evaluate("""() => { const a = document.activeElement; const t = a && a.closest('.toast');
+      return {n: document.querySelectorAll('#toasts .toast').length, tag: a ? a.tagName : null, inToast: !!t, msg: t ? t.getAttribute('data-msg') : null}; }""")
+    check(r['n'] <= 3, 'B4-3 at most three toasts after four errors', r)
+    check(r['tag'] != 'BODY' and r['inToast'] and r['msg'] == 'خطای اول', 'B4-3 the focused toast survives the cap and keeps focus', r)
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(200)
+    a = active(p)
+    check(a and a['tag'] != 'BODY', 'B4-3 closing it afterwards still returns focus (not <body>)', a)
+    c.close()
+
+
 COVER_JS = """([nav, lang]) => { const n = document.querySelector(nav); const name = n.querySelector('a[hreflang=' + lang + '] .es-lsw__name').getBoundingClientRect();
   const out = []; for (const a of n.querySelectorAll('.es-lsw__item')) { if (a.getAttribute('hreflang') === lang) continue;
     const f = (a.querySelector('.es-lsw__flag') || a.querySelector('.es-lsw__code')).getBoundingClientRect();
