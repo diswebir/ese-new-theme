@@ -1901,6 +1901,41 @@ def t_b7_3(b):
     c.close()
 
 
+
+@case('B7-4')
+def t_b7_4(b):
+    # A page button pressed right after a held search applies that search from page 1 (B7-4).
+    word = 'ا'
+    for path in ('save', 'no save'):
+        c, p = fresh(b)
+        if path == 'save':
+            _fix_held(p, word)
+        else:
+            p.click(ROW5 + ' td.c-en [data-act=edit]')
+            p.keyboard.type('http://other.example/x/')
+            p.click('#q')
+            p.keyboard.type(word)
+            p.wait_for_timeout(800)
+            p.click('[data-editor]')
+            p.keyboard.press('Control+A')
+            p.keyboard.press('Backspace')  # back to its original (empty) value: nothing to save
+        p.click("#pgBtns button[data-pg='3']")
+        p.wait_for_timeout(1500)
+        last = fake.STATE['pages'][-1] if fake.STATE['pages'] else None
+        cur = p.evaluate("() => (document.querySelector('#pgBtns [aria-current=page]') || {}).textContent")
+        check(last == (word, 1) and cur == '۱', f'B7-4 [{path}] page 3 pressed right after the held search: the search is shown from page 1', (fake.STATE['pages'][-3:], cur))
+        c.close()
+    # control: with the search already applied, a page button goes to that page
+    c, p = fresh(b)
+    p.click('#q')
+    p.keyboard.type(word)
+    p.wait_for_timeout(900)
+    p.click("#pgBtns button[data-pg='3']")
+    p.wait_for_timeout(900)
+    check(fake.STATE['pages'][-1] == (word, 3), 'B7-4 control: an applied search, then page 3 → page 3', fake.STATE['pages'][-3:])
+    c.close()
+
+
 COVER_JS = """([nav, lang]) => { const n = document.querySelector(nav); const name = n.querySelector('a[hreflang=' + lang + '] .es-lsw__name').getBoundingClientRect();
   const out = []; for (const a of n.querySelectorAll('.es-lsw__item')) { if (a.getAttribute('hreflang') === lang) continue;
     const f = (a.querySelector('.es-lsw__flag') || a.querySelector('.es-lsw__code')).getBoundingClientRect();

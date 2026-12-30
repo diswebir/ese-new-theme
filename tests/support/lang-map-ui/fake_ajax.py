@@ -3,7 +3,8 @@
 Serves es_lm_list / save / row / check_queue / check / bulk / dismiss / import_preview /
 import_apply with the response shapes of inc/LanguageMap/AjaxController.php over the
 mockup's 26 sample rows. STATE controls latency ('delay', only for 'delay_actions' when set), failures ('fail': 'net' |
-'nonce' | 'html', or 'fail_actions' to fail only some actions) and records 'calls'.
+'nonce' | 'html', or 'fail_actions' to fail only some actions) and records 'calls', each list
+request's q ('lists') and its (q, page) ('pages').
 """
 import json, time, re, urllib.parse
 from email.parser import BytesParser
@@ -47,7 +48,7 @@ for i,t,ti,fa,en,es,ar,as_ in RAW:
         h,c,f=H[s]
         r[l]={'url':B+u if u else '','health':h,'code':c,'final':f,'checked':(NOW-3*3600) if s not in ('unk','') else 0}
     ROWS[r['key']]=r
-STATE={'delay':0,'delay_actions':None,'fail':None,'fail_actions':None,'lastCheck':NOW-3*3600,'calls':[],'lists':[]}
+STATE={'delay':0,'delay_actions':None,'fail':None,'fail_actions':None,'lastCheck':NOW-3*3600,'calls':[],'lists':[],'pages':[]}
 def st(r):
     bad=any(r[l]['url'] and r[l]['health'] in('broken','redirect') for l in('en','ar'))
     miss=any(not r[l]['url'] for l in('en','ar'))
@@ -98,6 +99,7 @@ def lst(d):
 def handle(req):
     d=parse(req); a=d.get('action'); STATE['calls'].append(a)
     if a=='es_lm_list': STATE['lists'].append(d.get('q',''))
+    if a=='es_lm_list': STATE['pages'].append((d.get('q',''),int(d.get('page',1))))
     if STATE['fail'] and STATE['fail_actions'] and a not in STATE['fail_actions']: pass
     elif STATE['fail']=='net': return None
     if STATE['fail_actions'] and a not in STATE['fail_actions']: pass
