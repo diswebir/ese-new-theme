@@ -2094,13 +2094,18 @@ def t_b8_1(b):
 
 
 # Per-save control keyed by "lang:url": {delay: ms, fail: message, hang: true (never answers, ignores abort),
-# late: ms (the server applies the save at once, its answer arrives ms later)} (rounds 9, 10).
+# late: ms (the server applies the save at once, its answer arrives ms later), srvLate: ms (real browser
+# abort: fetch rejects with AbortError as soon as the save times out, the server applies it ms after it
+# was sent and its answer is dropped)} (rounds 9, 10, 11).
 CTL_JS = """() => { if (window.__ctl) { return; } window.__ctl = {}; window.__ctlSaves = []; const of = window.fetch;
   window.fetch = async function (u, o) {
     if (o && o.body instanceof FormData && o.body.get('action') === 'es_lm_save') {
       const k = o.body.get('lang') + ':' + o.body.get('url'); window.__ctlSaves.push(k); const c = window.__ctl[k] || {};
       if (c.hang) { return new Promise(() => {}); }
       if (c.late) { const r = await of.apply(this, arguments); await new Promise(res => setTimeout(res, c.late)); return r; }
+      if (c.srvLate) { const args = [u, Object.assign({}, o, { signal: undefined })]; const sig = o.signal;
+        const srv = new Promise(res => setTimeout(() => { window.__srvApplied = (window.__srvApplied || 0) + 1; res(of.apply(window, args)); }, c.srvLate));
+        return new Promise((res, rej) => { if (sig) { sig.addEventListener('abort', () => { window.__aborted = (window.__aborted || 0) + 1; rej(new DOMException('aborted', 'AbortError')); }); } srv.then(res, rej); }); }
       if (c.delay) { await new Promise(r => setTimeout(r, c.delay)); }
       if (c.fail) { return new Response(JSON.stringify({success: false, data: {message: c.fail}}), {status: 200, headers: {'Content-Type': 'application/json'}}); }
     }
@@ -2471,6 +2476,48 @@ def t_b11_2(b):
     check(fake.ROWS[ROW5_KEY]['en']['url'] == orig, 'B11-2 undo restores the value from before the timed-out edit', (fake.ROWS[ROW5_KEY]['en']['url'], orig))
     check(not p.errs, 'B11-2 no page errors', p.errs)
     c.close()
+
+
+@case('B11-1')
+def t_b11_1(b):
+    # A timed-out save the server applies after the browser aborted it (srvLate): follow-up quiet
+    # reloads on timers (CFG.timeoutReloads, a test hook; 5 s and 15 s by default) show the applied
+    # value without any user action, and the click-away retry's undo restores the original (B11-1).
+    for var in ('flush', 'enter'):
+        c, p = fresh(b)
+        orig = fake.ROWS[ROW5_KEY]['en']['url']
+        p.evaluate('() => { window.esLangMap.saveTimeout = 1500; window.esLangMap.timeoutReloads = [1500, 3000]; }')
+        _ctl(p, 'en:' + FIXED, srvLate=2500)
+        _type_cell(p, FIX_ROW5, FIXED)
+        if var == 'flush':
+            p.click(ROW3_EN)
+            p.keyboard.press('Escape')
+        else:
+            p.keyboard.press('Enter')
+        p.wait_for_timeout(3900)
+        ab = p.evaluate('[window.__srvApplied || 0, window.__aborted || 0]')
+        check(ab == [1, 1] and fake.ROWS[ROW5_KEY]['en']['url'] == FIXED, f'B11-1 [{var}] setup: the save was aborted at the timeout and the server applied it later', (ab, fake.ROWS[ROW5_KEY]['en']['url']))
+        if var == 'enter':
+            p.keyboard.press('Escape')
+            p.wait_for_timeout(400)
+        tip = p.evaluate(SAVED_TIP_JS, ROW5_KEY)
+        check(tip == FIXED, f'B11-1 [{var}] the row shows the value the server applied without any user action', (tip, FIXED))
+        if var == 'flush':
+            _ctl(p, 'en:' + FIXED)
+            btn = _reedit_btn(p, ROW5_TITLE)
+            if btn.count():
+                btn.first.click()
+                p.wait_for_timeout(300)
+                p.keyboard.press('Enter')
+                p.wait_for_timeout(1500)
+            und = p.locator('#toastsPolite .toast button.undo')
+            check(und.count() == 1, 'B11-1 [flush] «ویرایش دوباره» + Enter saves and offers undo', und.count())
+            if und.count():
+                und.first.click()
+                p.wait_for_timeout(1500)
+            check(fake.ROWS[ROW5_KEY]['en']['url'] == orig, 'B11-1 [flush] undo after the retry restores the original value', (fake.ROWS[ROW5_KEY]['en']['url'], orig))
+        check(not p.errs, f'B11-1 [{var}] no page errors', p.errs)
+        c.close()
 
 
 COVER_JS = """([nav, lang]) => { const n = document.querySelector(nav); const name = n.querySelector('a[hreflang=' + lang + '] .es-lsw__name').getBoundingClientRect();
