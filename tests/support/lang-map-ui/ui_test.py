@@ -2358,6 +2358,33 @@ def t_b10_2(b):
     c.close()
 
 
+B10_FOCUS_TL_JS = """() => { window.__ftl = []; let last = null; const tick = () => { const a = document.activeElement;
+  const d = !a || a === document.body ? 'BODY' : (a.matches('[data-editor]') ? 'EDITOR' : a.tagName + (a.getAttribute('data-focus-key') ? '[' + a.getAttribute('data-focus-key') + ']' : ''));
+  if (d !== last) { last = d; window.__ftl.push(d); } }; tick(); window.__ftlT = setInterval(tick, 4);
+  document.addEventListener('focusin', tick, true); }"""
+
+
+@case('B10-3')
+def t_b10_3(b):
+    # An Enter-committed save fails while a status chip took focus: focus never jumps into the
+    # failed editor and back to the chip (a screen reader would announce the field, then the chip);
+    # the failure is still said in the alert region (B10-3).
+    c, p = fresh(b)
+    _ctl(p, 'en:' + FIXED, delay=1200, fail='A-fail')
+    _type_cell(p, FIX_ROW5, FIXED)
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(150)
+    p.click("[data-focus-key='st:miss']")
+    p.evaluate(B10_FOCUS_TL_JS)
+    p.wait_for_timeout(1900)
+    tl = p.evaluate('window.__ftl')
+    al = p.evaluate("() => document.getElementById('toastsAlert').textContent")
+    check('EDITOR' not in tl, 'B10-3 after the chip press focus never visits the failed editor', tl)
+    check('A-fail' in al, 'B10-3 the failed save is still announced in the alert region', al)
+    check(not p.errs, 'B10-3 no page errors', p.errs)
+    c.close()
+
+
 COVER_JS = """([nav, lang]) => { const n = document.querySelector(nav); const name = n.querySelector('a[hreflang=' + lang + '] .es-lsw__name').getBoundingClientRect();
   const out = []; for (const a of n.querySelectorAll('.es-lsw__item')) { if (a.getAttribute('hreflang') === lang) continue;
     const f = (a.querySelector('.es-lsw__flag') || a.querySelector('.es-lsw__code')).getBoundingClientRect();
