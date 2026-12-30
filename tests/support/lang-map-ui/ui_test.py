@@ -2191,6 +2191,44 @@ def t_b9_2(b):
     c.close()
 
 
+@case('B9-3')
+def t_b9_3(b):
+    # A commit save that never answers times out (CFG.saveTimeout, 30 s by default): the network
+    # error comes back inline with the value, the cell is editable again, and a press on the cell
+    # while it saves says it is saving instead of doing nothing (B9-3).
+    c, p = fresh(b)
+    p.evaluate('() => { window.esLangMap.saveTimeout = 1500; }')
+    _ctl(p, 'en:' + FIXED, hang=True)
+    _type_cell(p, FIX_ROW5, FIXED)
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(200)
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(200)
+    mid = p.evaluate(EDIT_STATE)
+    pol = p.evaluate("() => document.getElementById('toastsPolite').textContent")
+    check(not mid['editor'] and mid['actKey'] == ROW5_KEY and 'در حال ذخیره' in pol, 'B9-3 Enter on the saving cell opens nothing and says it is saving', (mid, pol))
+    p.click('#q')
+    p.keyboard.type('گواهی')
+    p.wait_for_timeout(1600)
+    st = p.evaluate(EDIT_STATE)
+    check(st['editor'] and st['edKey'] == ROW5_KEY and st['edVal'] == FIXED and st['inv'] == 'true' and 'ارتباط با سرور' in st['msg'],
+          'B9-3 after the timeout the failed editor holds the value with the network error', st)
+    check('abort' not in (st['msg'] + json.dumps(st['toasts'], ensure_ascii=False)).lower(), 'B9-3 no raw AbortError text is shown', st)
+    if p.locator('[data-editor]').count():
+        p.click('[data-editor]')
+    p.keyboard.press('Escape')
+    p.wait_for_timeout(800)
+    check('گواهی' in fake.STATE['lists'], 'B9-3 the search typed during the save runs once the failed edit is settled', fake.STATE['lists'])
+    p.evaluate('() => { window.__ctl = {}; }')
+    p.focus(FIX_ROW5)
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(300)
+    st2 = p.evaluate(EDIT_STATE)
+    check(st2['editor'] and st2['edKey'] == ROW5_KEY and st2['act'] == 'INPUT', 'B9-3 the cell is editable again', st2)
+    check(not p.errs, 'B9-3 no page errors', p.errs)
+    c.close()
+
+
 COVER_JS = """([nav, lang]) => { const n = document.querySelector(nav); const name = n.querySelector('a[hreflang=' + lang + '] .es-lsw__name').getBoundingClientRect();
   const out = []; for (const a of n.querySelectorAll('.es-lsw__item')) { if (a.getAttribute('hreflang') === lang) continue;
     const f = (a.querySelector('.es-lsw__flag') || a.querySelector('.es-lsw__code')).getBoundingClientRect();
