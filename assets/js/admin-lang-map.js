@@ -103,7 +103,7 @@
     per: [10, 25, 50].indexOf(perParam) >= 0 ? perParam : 10,
     sel: new Set(), edit: null, editSeq: 0, flash: null, check: null, showSug: true, loading: true,
     rows: [], total: 0, counts: { types: {}, statuses: {} }, coverage: null, sug: {}, lastCheck: 0,
-    pendingSearch: false, editSave: null, listP: null
+    pendingSearch: false, editSave: null, listP: null, listQueued: 0
   };
   var listCtl = null;
 
@@ -381,11 +381,11 @@
     var keys = ['all'].concat(Object.keys(tc).filter(function (k) { return k !== 'all' && tc[k] > 0; }));
     if (keys.indexOf(S.type) < 0) { keys.push(S.type); }
     $('#typeSeg').innerHTML = keys.map(function (k) {
-      return '<button type="button" aria-pressed="' + (S.type === k) + '" data-type="' + esc(k) + '">' + esc(k === 'all' ? T.all : (labels[k] || k)) + '<span class="c tnum">' + n(tc[k] || 0) + '</span></button>';
+      return '<button type="button" aria-pressed="' + (S.type === k) + '" data-type="' + esc(k) + '" data-focus-key="ty:' + esc(k) + '">' + esc(k === 'all' ? T.all : (labels[k] || k)) + '<span class="c tnum">' + n(tc[k] || 0) + '</span></button>';
     }).join('');
     var dots = { ok: 'var(--accent)', miss: 'var(--warn)', bad: 'var(--danger)', unk: '#94a3b8' };
     $('#statusChips').innerHTML = ['all', 'ok', 'miss', 'bad', 'unk'].map(function (k) {
-      return '<button type="button" class="chipf" aria-pressed="' + (S.status === k) + '" data-status="' + k + '">'
+      return '<button type="button" class="chipf" aria-pressed="' + (S.status === k) + '" data-status="' + k + '" data-focus-key="st:' + k + '">'
         + (k !== 'all' ? '<span class="d" style="background:' + dots[k] + '"></span>' : '')
         + esc(k === 'all' ? T.allStatuses : STATUS_TXT[k]) + '<span class="n tnum">' + n(sc[k] || 0) + '</span></button>';
     }).join('');
@@ -431,7 +431,8 @@
 
   function render() {
     if (!S.edit) { setHeldHint(false); }
-    renderSummary(); renderFilters();
+    var ctl = ctlFocusKey();
+    renderSummary(); renderFilters(); restoreCtlFocus(ctl);
     var tb = $('#rows');
     if (S.loading && !S.rows.length && !S.error) {
       var sk = '';
@@ -461,17 +462,36 @@
     var pages = Math.max(1, Math.ceil(S.total / S.per));
     var from = S.total ? (S.page - 1) * S.per + 1 : 0; var to = Math.min(S.total, S.page * S.per);
     $('#pgInfo').textContent = fmt(T.showing, n(from), n(to), n(S.total));
-    var pb = '<button type="button" data-pg="' + (S.page - 1) + '" ' + (S.page <= 1 ? 'disabled' : '') + ' aria-label="' + esc(T.pagePrev) + '">' + svg('i-chev-r') + '</button>';
+    var pb = '<button type="button" data-pg="' + (S.page - 1) + '" data-focus-key="pg:prev" ' + (S.page <= 1 ? 'disabled' : '') + ' aria-label="' + esc(T.pagePrev) + '">' + svg('i-chev-r') + '</button>';
     var lo = Math.max(1, S.page - 3); var hi = Math.min(pages, lo + 6); lo = Math.max(1, hi - 6);
     for (var p = lo; p <= hi; p++) {
-      pb += '<button type="button" class="tnum" data-pg="' + p + '" ' + (p === S.page ? 'aria-current="page"' : '') + ' aria-label="' + esc(fmt(T.pageN, n(p))) + '">' + n(p) + '</button>';
+      pb += '<button type="button" class="tnum" data-pg="' + p + '" data-focus-key="pg:' + p + '" ' + (p === S.page ? 'aria-current="page"' : '') + ' aria-label="' + esc(fmt(T.pageN, n(p))) + '">' + n(p) + '</button>';
     }
-    pb += '<button type="button" data-pg="' + (S.page + 1) + '" ' + (S.page >= pages ? 'disabled' : '') + ' aria-label="' + esc(T.pageNext) + '">' + svg('i-chev-l') + '</button>';
+    pb += '<button type="button" data-pg="' + (S.page + 1) + '" data-focus-key="pg:next" ' + (S.page >= pages ? 'disabled' : '') + ' aria-label="' + esc(T.pageNext) + '">' + svg('i-chev-l') + '</button>';
     $('#pgBtns').innerHTML = pb;
     $('#pgSize').value = String(S.per);
     var cb = $('#btnCheck'); cb.disabled = !!S.check || !!S.checkStarting; cb.querySelector('span').textContent = S.check ? T.checkingBtn : T.checkBtn;
     if (S.edit) { mountEditor(); }
     restoreFocus(keep);
+    restoreCtlFocus(ctl);
+  }
+
+  /**
+   * Focus on a filter or pagination control survives the re-render that rebuilds it (B7-3):
+   * each carries a stable data-focus-key (ty:<type>, st:<status>, pg:<n|prev|next>), read
+   * before the rebuild and focused again after, when focus was lost with the old button. A
+   * page button that is gone (or disabled) falls back to the current page.
+   */
+  function ctlFocusKey() {
+    var a = document.activeElement;
+    return a && a.getAttribute && a.getAttribute('data-focus-key') ? a.getAttribute('data-focus-key') : null;
+  }
+  function restoreCtlFocus(k) {
+    var a = document.activeElement;
+    if (!k || (a && a !== document.body && document.contains(a))) { return; }
+    var el = $('[data-focus-key="' + cssEsc(k) + '"]');
+    if ((!el || el.disabled) && k.indexOf('pg:') === 0) { el = $('#pgBtns [aria-current=page]'); }
+    if (el && !el.disabled) { el.focus({ preventScroll: true }); }
   }
 
   /**
@@ -700,7 +720,15 @@
   function runSearch() { return applyQ() ? load({ quiet: true }) : null; }
   /** A list action runs after an edit's save has settled and always with the box's search. */
   function listAction(fn) {
-    var go = function () { return fn(applyQ()); };
+    // While a list action is queued or loading it owns focus: focusSettled() leaves it alone (B7-3).
+    S.listQueued = (S.listQueued || 0) + 1;
+    var end = function () { S.listQueued--; };
+    var go = function () {
+      var out;
+      try { out = fn(applyQ()); } catch (e) { end(); throw e; }
+      Promise.resolve(out).then(end, end);
+      return out;
+    };
     return S.editSave ? S.editSave.then(go) : go();
   }
   /** The in-flight save of a closed edit; resolves true / false once it is done either way. */
@@ -725,7 +753,8 @@
    * listed, else #q (B6-2). Without one: the cell, or the row now at its index (B2-2).
    */
   function focusSettled(key, l, idx, searched, refocus) {
-    if (S.edit) { return; }
+    // An open editor keeps focus; a queued list action (chip, segment, page …) sets its own (B7-3).
+    if (S.edit || S.listQueued) { return; }
     var a = document.activeElement; var lost = !a || a === document.body || !document.contains(a);
     if (!lost && !(refocus && a.closest && a.closest('#rows'))) { return; }
     if (!searched) { if (refocus) { focusCell(key, l, idx); } return; }
@@ -797,7 +826,18 @@
   function flashCell(key, l) {
     S.flash = key + ':' + l; render();
     clearTimeout(flashCell.t);
-    flashCell.t = setTimeout(function () { S.flash = null; if (!S.edit) { render(); } }, 1400);
+    // Clearing the highlight redraws only that cell, never the whole screen, so focus on a
+    // filter, a page button or another row is left where it is (B7-3).
+    flashCell.t = setTimeout(function () { S.flash = null; renderCell(key, l); }, 1400);
+  }
+  /** Redraw one language cell in place (not while its own editor is open), keeping focus inside it. */
+  function renderCell(key, l) {
+    var r = byKey(key); var tr = $('#rows tr[data-key="' + cssEsc(key) + '"]');
+    if (!r || !tr || (S.edit && S.edit.key === key && S.edit.l === l)) { return; }
+    var td = $('td.c-' + l, tr); if (!td) { return; }
+    var keep = focusDesc();
+    td.innerHTML = cellHTML(r, l);
+    restoreFocus(keep);
   }
 
   // ------------------------------------------------------------------ suggestions
