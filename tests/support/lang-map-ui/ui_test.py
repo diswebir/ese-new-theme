@@ -1629,6 +1629,74 @@ def t_b6_2(b):
     c.close()
 
 
+@case('B6-3')
+def t_b6_3(b):
+    # A save that fails while a search is held is never invisible and never comes back later (B6-3).
+    for delay in (0, 0.4):
+        c, p = fresh(b)
+        _fix_held(p)
+        fake.STATE.update({'fail': 'msg', 'fail_actions': ['es_lm_save'], 'fail_msg': 'ذخیره ناموفق بود', 'delay': delay, 'delay_actions': ['es_lm_save']})
+        p.keyboard.press('Enter')
+        p.wait_for_timeout(1400 + int(delay * 1000))
+        st = p.evaluate(EDIT_STATE)
+        shown = (st['editor'] and st['edKey'] == ROW5_KEY and st['inv'] == 'true' and 'ذخیره ناموفق بود' in st['msg']) \
+            or any(t['err'] and 'ذخیره ناموفق بود' in t['text'] for t in st['toasts'])
+        check(shown and st['act'] != 'BODY', f'B6-3 [delay {delay}] Enter, save fails: the error is shown (inline editor or alert toast), focus not on <body>', st)
+        check(st['editor'] and st['edVal'] == FIXED, f'B6-3 [delay {delay}] the user\'s value stays in the reopened editor (row still listed: the search waited)', st)
+        check(p.evaluate("() => document.querySelectorAll('#rows tr[data-key]').length") > 3 and fake.STATE['lists'].count(WORD) == 0,
+              f'B6-3 [delay {delay}] the held search did not run before the save failed', fake.STATE['lists'])
+        fake.STATE.update({'fail': None, 'fail_actions': None, 'delay': 0})
+        p.keyboard.press('Escape')
+        p.wait_for_timeout(1300)
+        st = p.evaluate(EDIT_STATE)
+        ok, det = _agrees(p)
+        check(ok and not st['editor'] and st['act'] == 'INPUT#q', f'B6-3 [delay {delay}] Esc on the failed editor: the search runs, no editor, focus on #q', (st, det))
+        p.keyboard.press('Control+A')
+        p.keyboard.press('Backspace')
+        p.wait_for_timeout(1000)
+        st = p.evaluate(EDIT_STATE)
+        check(not st['editor'] and st['act'] == 'INPUT#q', f'B6-3 [delay {delay}] clearing the search later never reopens a stale editor or steals focus', st)
+        c.close()
+    # a failure whose row has left the list (the user moved on with a chip that filters it out)
+    c, p = fresh(b)
+    _fix_held(p)
+    fake.STATE.update({'fail': 'msg', 'fail_actions': ['es_lm_save'], 'fail_msg': 'ذخیره ناموفق بود'})
+    p.click("#statusChips button[aria-pressed=false]")
+    p.wait_for_timeout(1400)
+    st = p.evaluate(EDIT_STATE)
+    errs = [t['text'] for t in st['toasts'] if t['err']]
+    check(any('ذخیره ناموفق بود' in t and ROW5_TITLE in t and 'certificates' in t for t in errs), 'B6-3 a failed save of a row no longer listed is an alert toast with the row title and the user\'s value', st)
+    check(not st['editor'] and st['act'] != 'BODY', 'B6-3 no stale editor is opened for it, focus not on <body>', st)
+    fake.STATE.update({'fail': None, 'fail_actions': None})
+    p.click('#q')
+    p.keyboard.press('Control+A')
+    p.keyboard.press('Backspace')
+    p.wait_for_timeout(1000)
+    st = p.evaluate(EDIT_STATE)
+    check(not st['editor'] and st['act'] == 'INPUT#q', 'B6-3 clearing the search afterwards never reopens that editor', st)
+    c.close()
+    # the failure toast offers «ویرایش دوباره» when the row is listed, reopening the editor with the value
+    c, p = fresh(b)
+    p.click(ROW5 + ' td.c-en [data-act=edit]')
+    p.keyboard.press('Control+A')
+    p.keyboard.type(FIXED)
+    fake.STATE.update({'fail': 'msg', 'fail_actions': ['es_lm_save'], 'fail_msg': 'ذخیره ناموفق بود'})
+    p.click('#rows tr:nth-child(2) [data-act=drawer]')
+    p.wait_for_timeout(900)
+    p.keyboard.press('Escape')
+    p.wait_for_timeout(400)
+    fake.STATE.update({'fail': None, 'fail_actions': None})
+    re = p.locator('#toastsAlert .toast button.undo')
+    has = re.count() > 0 and 'ویرایش دوباره' in (re.first.text_content() or '')
+    check(has, 'B6-3 the failure toast of a listed row offers «ویرایش دوباره»', p.evaluate(EDIT_STATE))
+    if has:
+        re.first.click()
+        p.wait_for_timeout(400)
+        st = p.evaluate(EDIT_STATE)
+        check(st['editor'] and st['edKey'] == ROW5_KEY and st['edVal'] == FIXED and st['act'] == 'INPUT', 'B6-3 «ویرایش دوباره» reopens the row\'s editor with the user\'s value, focused', st)
+    c.close()
+
+
 COVER_JS = """([nav, lang]) => { const n = document.querySelector(nav); const name = n.querySelector('a[hreflang=' + lang + '] .es-lsw__name').getBoundingClientRect();
   const out = []; for (const a of n.querySelectorAll('.es-lsw__item')) { if (a.getAttribute('hreflang') === lang) continue;
     const f = (a.querySelector('.es-lsw__flag') || a.querySelector('.es-lsw__code')).getBoundingClientRect();
