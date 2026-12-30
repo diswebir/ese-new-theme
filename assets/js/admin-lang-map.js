@@ -211,7 +211,7 @@
   }
   function toast(msg, undo, kind) {
     var isErr = kind === 'error';
-    toastHost();
+    var host = toastHost();
     var box = $(isErr ? '#toastsAlert' : '#toastsPolite');
     // The same message again replaces the older toast instead of stacking a copy (B3-3);
     // one the user is on (focus inside) stays as it is.
@@ -260,6 +260,9 @@
     }
     var all = $$('#toasts .toast');
     for (var i = 0; i < all.length - 3; i++) { all[i].remove(); }
+    // A stack taller than its 40vh scrolls: bring the newest toast into view, unless the
+    // user is inside the stack, where moving it would shift what they are on (B4-2).
+    if (!host.contains(document.activeElement)) { host.scrollTop = host.scrollHeight; }
   }
   /** Focus after a focused toast closes (B3-2): where it came from, else another toast, else the table. */
   function focusAfterToast(back) {
