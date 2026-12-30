@@ -1840,6 +1840,67 @@ def t_b7_2(b):
     c.close()
 
 
+
+def _tl_ok(tl, want):
+    # After the press: never <body>, never a table cell, and the last sample is the pressed control.
+    bad = [x for x in tl if x[1] == 'BODY' or '@rows' in x[1]]
+    return not bad and bool(tl) and want(tl[-1][1]), bad
+
+
+@case('B7-3')
+def t_b7_3(b):
+    # Focus on a status chip, type segment or page button survives the re-renders that follow a
+    # save: the flush render, the list reload and the 1400 ms highlight clear (B7-3).
+    ctl = {
+        'status chip': ("#statusChips button[data-status=miss]", lambda d: d == 'BUTTON[miss]'),
+        'type segment': ("#typeSeg button[data-type=product]", lambda d: d == 'BUTTON[product]'),
+        'page button': ("#pgBtns button[data-pg='2']", lambda d: d.startswith('BUTTON[') and d[7:-1].isdigit()),
+    }
+    for name, (sel, want) in ctl.items():
+        for how in ('mouse', 'keyboard'):
+            for delay in (0, 1000):
+                c, p = fresh(b)
+                p.evaluate(SLOW_SAVE_JS, delay)
+                _fix_held(p)
+                p.evaluate(FOCUS_TL_JS)
+                if how == 'mouse':
+                    p.click(sel)
+                else:
+                    p.focus(sel)
+                    p.keyboard.press('Enter')
+                p.wait_for_timeout(2000 + delay)
+                tl = p.evaluate('window.__tl')
+                ok, bad = _tl_ok(tl[1:], want)
+                check(ok and saves() == 1, f'B7-3 held edit fixed, then {name} by {how}, save {delay} ms: focus stays on the control (never <body>, never the table)', (bad, tl))
+                c.close()
+    # control: no held search, a save, then a chip within the 1400 ms highlight
+    for name, (sel, want) in ctl.items():
+        c, p = fresh(b)
+        p.click(ROW5 + ' td.c-en [data-act=edit]')
+        p.keyboard.press('Control+A')
+        p.keyboard.type(FIXED)
+        p.keyboard.press('Enter')
+        p.wait_for_timeout(300)
+        p.evaluate(FOCUS_TL_JS)
+        p.click(sel)
+        p.wait_for_timeout(1900)
+        tl = p.evaluate('window.__tl')
+        ok, bad = _tl_ok(tl[1:], want)
+        check(ok, f'B7-3 a save, then {name} during the highlight: the highlight clear does not drop focus', (bad, tl))
+        c.close()
+    # the page-size select keeps focus too
+    c, p = fresh(b)
+    _fix_held(p)
+    p.focus('#pgSize')
+    p.evaluate(FOCUS_TL_JS)
+    p.select_option('#pgSize', '25')
+    p.wait_for_timeout(1900)
+    tl = p.evaluate('window.__tl')
+    ok, bad = _tl_ok(tl, lambda d: d == '#pgSize')
+    check(ok, 'B7-3 held edit fixed, then the page size: focus stays on the select', (bad, tl))
+    c.close()
+
+
 COVER_JS = """([nav, lang]) => { const n = document.querySelector(nav); const name = n.querySelector('a[hreflang=' + lang + '] .es-lsw__name').getBoundingClientRect();
   const out = []; for (const a of n.querySelectorAll('.es-lsw__item')) { if (a.getAttribute('hreflang') === lang) continue;
     const f = (a.querySelector('.es-lsw__flag') || a.querySelector('.es-lsw__code')).getBoundingClientRect();
