@@ -261,15 +261,20 @@
       b.addEventListener('click', run);
       S.undo = { el: el, run: run };
     }
-    // At most three: the oldest go first, but never the new one or the one the user is on (B4-3).
+    // At most three, in DOM order (polite toasts before alerts), so an older error outlives
+    // newer polite toasts (B2-16); never the new one or the one the user is on (B4-3).
     var all = $$('#toasts .toast'); var extra = all.length - 3;
     for (var i = 0; i < all.length && extra > 0; i++) {
       if (all[i] === el || all[i].contains(document.activeElement)) { continue; }
       closeToast(all[i]); extra--;
     }
-    // A stack taller than its 40vh scrolls: bring the newest toast into view, unless the
+    // A stack taller than its 40vh scrolls: bring the new toast itself into view (it is not
+    // always the last one: the polite region comes before the alerts, B5-2), unless the
     // user is inside the stack, where moving it would shift what they are on (B4-2).
-    if (!host.contains(document.activeElement)) { host.scrollTop = host.scrollHeight; }
+    if (!host.contains(document.activeElement)) {
+      var hr = host.getBoundingClientRect(); var er = el.getBoundingClientRect();
+      if (er.top < hr.top) { host.scrollTop -= hr.top - er.top; } else if (er.bottom > hr.bottom) { host.scrollTop += Math.min(er.bottom - hr.bottom, er.top - hr.top); }
+    }
   }
   function closeToast(x) {
     if (typeof x.lmClose === 'function') { x.lmClose(); } else { x.remove(); if (S.undo && S.undo.el === x) { S.undo = null; } }
