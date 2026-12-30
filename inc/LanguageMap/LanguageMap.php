@@ -31,6 +31,8 @@ final class LanguageMap {
     public const LAST_CHECK     = 'es_lang_map_last_check';
     public const HISTORY_MAX    = 10;
     public const DISMISSED_MAX  = 20;
+    /** Decoded path + query length above which findOwner() skips the REGEXP and uses the owner index (A5-2). */
+    public const OWNER_REGEXP_MAX = 600;
 
     /** @var array{0: string, 1: int|string}|null|false false = not resolved yet */
     private static array|null|false $current = false;
@@ -571,6 +573,15 @@ final class LanguageMap {
             }
             return null;
         }
+        // A pattern this long can exceed the engine's limits (MySQL 8 backtrack stack,
+        // MariaDB "too large"); the index answers without a REGEXP (A5-2).
+        [, $path52, $rest52] = self::ownerParts($url);
+        if (mb_strlen(rawurldecode($path52 . $rest52), 'UTF-8') > self::OWNER_REGEXP_MAX) {
+            $hit = self::findOwnerInIndex($lang, $url, $exceptKey);
+            if ($hit !== false) {
+                return $hit;
+            }
+        }
         $norm  = self::ownerNorm($lang, $url);
         $match = [['key' => self::META[$lang], 'value' => self::ownerPattern($url), 'compare' => 'REGEXP']];
         $types = array_keys(Settings::postTypes());
@@ -584,6 +595,12 @@ final class LanguageMap {
                 'no_found_rows'    => true,
                 'suppress_filters' => true,
             ]);
+            if (self::ownerQueryFailed()) {
+                $hit = self::findOwnerInIndex($lang, $url, $exceptKey);
+                if ($hit !== false) {
+                    return $hit;
+                }
+            }
             foreach ((array) $ids as $pid) {
                 $key = self::rowKey('post', (int) $pid);
                 if ($key !== $exceptKey && self::ownerNorm($lang, (string) get_post_meta((int) $pid, self::META[$lang], true)) === $norm) {
@@ -600,6 +617,12 @@ final class LanguageMap {
                 'fields'     => 'ids',
                 'number'     => 10,
             ]);
+            if (self::ownerQueryFailed()) {
+                $hit = self::findOwnerInIndex($lang, $url, $exceptKey);
+                if ($hit !== false) {
+                    return $hit;
+                }
+            }
             if (is_array($tids)) {
                 foreach ($tids as $tid) {
                     $key = self::rowKey('term', (int) $tid);
@@ -612,6 +635,33 @@ final class LanguageMap {
         foreach (self::staticData() as $sKey => $row) {
             $key = self::rowKey('static', (string) $sKey);
             if (is_array($row) && is_string($row[$lang] ?? null) && $row[$lang] !== '' && self::ownerNorm($lang, $row[$lang]) === $norm && $key !== $exceptKey) {
+                return $key;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Whether the last database query failed (A5-2). WordPress keeps the error in
+     * $wpdb->last_error and get_posts() / get_terms() return nothing, which must not be
+     * read as "no owner". A stale error only costs one index load, never a wrong answer.
+     */
+    private static function ownerQueryFailed(): bool {
+        global $wpdb;
+        return is_object($wpdb) && isset($wpdb->last_error) && (string) $wpdb->last_error !== '';
+    }
+
+    /**
+     * The owner from a freshly loaded owner index (the same ownerNorm() comparison the CSV
+     * import uses), or false when the index cannot be loaded (A5-2).
+     */
+    private static function findOwnerInIndex(string $lang, string $url, ?string $exceptKey): string|false|null {
+        $index = self::loadOwnerIndex();
+        if ($index === null) {
+            return false;
+        }
+        foreach ($index[self::ownerNorm($lang, $url)] ?? [] as $key) {
+            if ($key !== $exceptKey) {
                 return $key;
             }
         }
