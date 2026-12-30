@@ -1249,6 +1249,29 @@ def t_b3_1(b):
         c.close()
 
 
+
+@case('B3-2')
+def t_b3_2(b):
+    # Closing an error toast (button or Esc) never drops focus to <body>.
+    for how in ('button', 'esc'):
+        c, p = fresh(b)
+        fake.STATE['fail'] = 'nonce'
+        fake.STATE['fail_actions'] = ['es_lm_dismiss']
+        p.click('#rows tr:nth-child(3) [data-act=dismiss]')
+        p.wait_for_selector('#toastsAlert .toast.is-error', timeout=3000)
+        before = active(p)
+        p.focus('#toastsAlert .toast.is-error button.close')
+        if how == 'button':
+            p.keyboard.press('Enter')
+        else:
+            p.keyboard.press('Escape')
+        p.wait_for_timeout(200)
+        a = active(p)
+        gone = p.locator('#toastsAlert .toast.is-error').count() == 0
+        check(gone and a and a['tag'] != 'BODY' and a == before, f'B3-2 closing an error toast ({how}) returns focus to where it was before the toast', (before, a))
+        c.close()
+
+
 def main():
     with sync_playwright() as pw:
         b = pw.chromium.launch()
