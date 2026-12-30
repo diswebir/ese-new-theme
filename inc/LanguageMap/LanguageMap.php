@@ -594,6 +594,9 @@ final class LanguageMap {
                 'posts_per_page'   => 10,
                 'no_found_rows'    => true,
                 'suppress_filters' => true,
+                // WP_Query caches the ids even when the SQL failed; a cached [] would read as
+                // "no owner" with an empty last_error on the next lookup (A6-1).
+                'cache_results'    => false,
             ]);
             if (self::ownerQueryFailed()) {
                 $hit = self::findOwnerInIndex($lang, $url, $exceptKey);
@@ -614,8 +617,9 @@ final class LanguageMap {
                 'taxonomy'   => $taxes,
                 'hide_empty' => false,
                 'meta_query' => $match, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- exact-match duplicate check on save only
-                'fields'     => 'ids',
-                'number'     => 10,
+                'fields'        => 'ids',
+                'number'        => 10,
+                'cache_results' => false, // WP_Term_Query caches a failed [] too (A6-1)
             ]);
             if (self::ownerQueryFailed()) {
                 $hit = self::findOwnerInIndex($lang, $url, $exceptKey);
@@ -644,7 +648,10 @@ final class LanguageMap {
     /**
      * Whether the last database query failed (A5-2). WordPress keeps the error in
      * $wpdb->last_error and get_posts() / get_terms() return nothing, which must not be
-     * read as "no owner". A stale error only costs one index load, never a wrong answer.
+     * read as "no owner". Both owner queries run with cache_results => false (A6-1): WP's
+     * query caches store the empty result of a failed query, and a later identical lookup
+     * served from that cache runs no SQL, so last_error would be '' and the cached [] would
+     * look like "no owner". A stale error from an earlier query only costs one index load.
      */
     private static function ownerQueryFailed(): bool {
         global $wpdb;
