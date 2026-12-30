@@ -1272,6 +1272,34 @@ def t_b3_2(b):
         c.close()
 
 
+
+TOASTS_JS = """() => { const box = document.getElementById('toasts'); const r = box.getBoundingClientRect(); const cs = getComputedStyle(box);
+  return {n: box.querySelectorAll('.toast').length, err: box.querySelectorAll('#toastsAlert .toast').length, h: r.height, vh: innerHeight,
+          oy: cs.overflowY, sh: box.scrollHeight, ch: box.clientHeight, texts: [...box.querySelectorAll('.toast span')].map(x => x.textContent)}; }"""
+
+
+@case('B3-3')
+def t_b3_3(b):
+    # Persistent error toasts never pile up over the table on a phone.
+    c, p = fresh(b, 420, 800)
+    fake.STATE['fail_actions'] = ['es_lm_dismiss']
+    fake.STATE['fail'] = 'nonce'
+    for _ in range(4):
+        p.click('#rows tr:nth-child(3) [data-act=dismiss]', force=True)
+        p.wait_for_timeout(350)
+    r = p.evaluate(TOASTS_JS)
+    check(r['err'] == 1, 'B3-3 [420] the same error four times shows one toast, not four', r)
+    for mode in ('net', 'html'):
+        fake.STATE['fail'] = mode
+        p.click('#rows tr:nth-child(3) [data-act=dismiss]', force=True)
+        p.wait_for_timeout(350)
+    r = p.evaluate(TOASTS_JS)
+    shot(p, 'admin-error-toasts-m420.png')
+    check(r['err'] == 2 and len(set(r['texts'])) == len(r['texts']) and r['n'] <= 3, 'B3-3 [420] each different error stays once (no duplicates, at most three toasts)', r)
+    check(r['h'] <= 0.4 * r['vh'] + 1 and r['oy'] in ('auto', 'scroll'), 'B3-3 [420] the toast stack takes at most 40% of the screen height and scrolls beyond that', r)
+    c.close()
+
+
 def main():
     with sync_playwright() as pw:
         b = pw.chromium.launch()
