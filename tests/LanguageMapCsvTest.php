@@ -397,6 +397,27 @@ foreach ([420, 421] as $id52) {
     unset($GLOBALS['__lm']['posts'][$id52]);
 }
 
+// ---- A6-1 (audit round 6): the owner lookup never reads a cached (failed) query ----
+// WP_Query and WP_Term_Query cache an empty result even when the SQL failed; the next identical
+// lookup would read it as "no owner" with an empty last_error. findOwner() turns the cache off.
+lm_post(430, 'product', 'Cache', 'cache', $H . 'product/cache/');
+update_post_meta(430, 'hrefmeta_en', $H . 'en/product/cache-61/');
+$GLOBALS['wpdb'] = new LmOwnerStatusDb();
+unset($GLOBALS['__lm']['args_get_posts'], $GLOBALS['__lm']['args_get_terms']);
+add_filter('erfansanat_lang_map_taxonomies', static fn() => ['product_cat' => 'product_cat']);
+LanguageMap::findOwner('en', $H . 'en/product/cache-unused/', null); // no owner: both queries run
+remove_all_filters('erfansanat_lang_map_taxonomies');
+lmv_check(($GLOBALS['__lm']['args_get_posts']['cache_results'] ?? null) === false, 'A6-1 the owner get_posts() runs with cache_results => false', json_encode($GLOBALS['__lm']['args_get_posts'] ?? null));
+lmv_check(!isset($GLOBALS['__lm']['args_get_terms']) || ($GLOBALS['__lm']['args_get_terms']['cache_results'] ?? null) === false, 'A6-1 the owner get_terms() runs with cache_results => false', json_encode($GLOBALS['__lm']['args_get_terms'] ?? null));
+lmv_check(isset($GLOBALS['__lm']['args_get_terms']), 'A6-1 the term lookup ran (taxonomies are configured in this test)');
+
+unset($GLOBALS['__lm']['regexp_max']);
+$GLOBALS['wpdb'] = null;
+foreach ([430, 431, 432, 433] as $id6) {
+    delete_post_meta($id6, 'hrefmeta_en');
+    unset($GLOBALS['__lm']['posts'][$id6]);
+}
+
 // ---- A4-1 (audit round 4): every save path stores the canonical spelling ----
 lmv_check(method_exists(UrlValidator::class, 'canonicalUrl'), 'A4-1 UrlValidator::canonicalUrl() exists');
 if (method_exists(UrlValidator::class, 'canonicalUrl')) {

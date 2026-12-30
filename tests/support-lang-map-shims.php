@@ -222,6 +222,7 @@ function lm_meta_match(array $args, array $store, int $id): bool {
 }
 function get_posts(array $args = []): array {
     $GLOBALS['__lm']['n_get_posts'] = ($GLOBALS['__lm']['n_get_posts'] ?? 0) + 1;
+    $GLOBALS['__lm']['args_get_posts'] = $args; // the last call's args (A6-1)
     $out = [];
     $status = $args['post_status'] ?? 'publish';
     foreach ($GLOBALS['__lm']['posts'] as $id => $p) {
@@ -239,6 +240,7 @@ function get_posts(array $args = []): array {
 }
 function get_terms($args = []) {
     $GLOBALS['__lm']['n_get_terms'] = ($GLOBALS['__lm']['n_get_terms'] ?? 0) + 1;
+    $GLOBALS['__lm']['args_get_terms'] = $args; // the last call's args (A6-1)
     $out = [];
     foreach ($GLOBALS['__lm']['terms'] as $id => $t) {
         if (!empty($args['taxonomy']) && !in_array($t->taxonomy, (array) $args['taxonomy'], true)) {
