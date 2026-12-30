@@ -407,8 +407,24 @@ LanguageMap::setUrl('post', 410, 'en', $H . 'en/product/%41bc/محصول%20x/');
 lmv_check(get_post_meta(410, 'hrefmeta_en', true) === $H . 'en/product/Abc/%D9%85%D8%AD%D8%B5%D9%88%D9%84%20x/', 'A4-1 setUrl() stores the canonical spelling', (string) get_post_meta(410, 'hrefmeta_en', true));
 delete_post_meta(410, 'hrefmeta_en');
 unset($GLOBALS['__lm']['posts'][410]);
-$pmb41 = (string) file_get_contents(__DIR__ . '/../inc/Admin/ProjectMetaboxes.php');
-lmv_check(str_contains($pmb41, 'UrlValidator::canonicalUrl('), 'A4-1 the project metabox saves hrefmeta_* in the canonical spelling');
+// A5-3: drive the project metabox save itself and read back what it stored.
+lm_post(411, 'projects', 'Project canon', 'project-canon', $H . 'projects/project-canon/');
+$caps53 = $GLOBALS['__lm']['caps'];
+$GLOBALS['__lm']['caps']['edit_post:411'] = true;
+$_POST = [
+    \ErfanSanat\Theme\Admin\ProjectMetaboxes::NONCE_NAME => wp_create_nonce(\ErfanSanat\Theme\Admin\ProjectMetaboxes::NONCE_ACTION),
+    'es_project_meta' => [
+        'hrefmeta_en' => 'HTTP://ESE-New-Theme.TEST/en/project/%41bc/x%28y%29/%d9%85%20x/',
+        'hrefmeta_ar' => ' ',
+    ],
+];
+(new \ErfanSanat\Theme\Admin\ProjectMetaboxes())->saveProjectMeta(411);
+lmv_check(get_post_meta(411, 'hrefmeta_en', true) === 'http://ese-new-theme.test/en/project/Abc/x(y)/%D9%85%20x/', 'A4-1 the project metabox save stores hrefmeta_en in the canonical spelling', (string) get_post_meta(411, 'hrefmeta_en', true));
+lmv_check(!metadata_exists('post', 411, 'hrefmeta_ar'), 'A4-1 an empty hrefmeta_ar in the project metabox stores nothing');
+$_POST = [];
+$GLOBALS['__lm']['caps'] = $caps53;
+delete_post_meta(411, 'hrefmeta_en');
+unset($GLOBALS['__lm']['posts'][411]);
 
 // ---- A2-7 (audit round 2): an export cut at the row cap says so in the file ----
 $GLOBALS['wpdb'] = new LmCsvKeysetDb();
