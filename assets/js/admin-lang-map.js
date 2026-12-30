@@ -103,7 +103,7 @@
     per: [10, 25, 50].indexOf(perParam) >= 0 ? perParam : 10,
     sel: new Set(), edit: null, editSeq: 0, flash: null, check: null, showSug: true, loading: true,
     rows: [], total: 0, counts: { types: {}, statuses: {} }, coverage: null, sug: {}, lastCheck: 0,
-    pendingSearch: false, editSave: null, listP: null, listQueued: 0, shownQ: null, listBusy: false
+    pendingSearch: false, editSave: null, savingCell: null, listP: null, listQueued: 0, shownQ: null, listBusy: false
   };
   var listCtl = null;
 
@@ -639,6 +639,10 @@
   }
   function startEdit(key, l) {
     if (S.edit && S.edit.key === key && S.edit.l === l) { return; }
+    // The cell whose committed save is still in flight opens no editor until that save has
+    // settled (B8-1): a failure brings its value back inline, a success shows the saved value,
+    // and nothing typed into an editor opened meanwhile can be lost. Focus stays on the cell.
+    if (S.editSave && S.savingCell === key + ':' + l) { return; }
     // A failed edit is settled only by the user: Enter retries it, Esc discards it. Another
     // cell never replaces it silently, nor leaves focus on a destroyed button: focus goes
     // back into it and its error is said again (B7-2, B7-6).
@@ -791,7 +795,11 @@
     if (!r || url === (r[l].url || '')) { render(); settle(done); return; }
     // The search waits for the save (B6-3): a failure reopens this editor on a row that is
     // still listed, and the toast names the row from the title taken now (B6-4).
-    trackSave(saveCell(key, l, url, true, { focusOnError: refocus, title: title })).then(function () { settle(done); });
+    var cell = key + ':' + l; S.savingCell = cell;
+    trackSave(saveCell(key, l, url, true, { focusOnError: refocus, title: title })).then(function () {
+      if (S.savingCell === cell) { S.savingCell = null; }
+      settle(done);
+    });
     // The editor goes now, not when the save answers (B7-1): with nothing left to type into,
     // a second Enter or more typing cannot send a second save whose «previous» would make
     // undo restore the first save instead of the original. Focus stays on the cell (restoreFocus).
@@ -816,8 +824,13 @@
       return load({ quiet: true });
     }, function (e) {
       var r = byKey(key);
-      // Never an editor on a row that is not rendered (B6-3): then it is an alert instead.
-      if (opts.inlineError !== false && r) {
+      // Never an editor on a row that is not rendered (B6-3), nor one that replaces an editor
+      // the user opened while the save ran (B8-1): then it is an alert with the value and
+      // the T.reEdit button, and the open editor keeps its value and focus.
+      var other = S.edit && !(S.edit.key === key && S.edit.l === l && S.edit.value == null && !S.edit.failed);
+      if (opts.inlineError !== false && r && other) {
+        failToast(key, l, url, opts.title !== undefined ? (opts.title || r.title) : r.title, e.message, true);
+      } else if (opts.inlineError !== false && r) {
         S.edit = { key: key, l: l, failed: true, value: url ? dec(url) : '', msg: e.message, focus: !!opts.focusOnError, title: r.title };
         render();
         // The user already left the field (blur): the inline message is not announced, so say it (B2-12).
