@@ -503,6 +503,7 @@
       msg.innerHTML = ltrHtml(res.err || (v ? T.urlLooksOk : T.emptyRemoves));
     };
     if (inp.value && !ed.failed) { live(); }
+    inp.addEventListener('focus', function () { ed.held = false; });
     inp.addEventListener('input', function () { ed.value = inp.value; ed.failed = false; live(); });
     inp.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancelEdit(true); }
@@ -517,8 +518,9 @@
       setTimeout(function () {
         // A stale input (replaced by a render) or a newer editor: nothing to do.
         if (!S.edit || S.edit.mount !== mount || !document.contains(inp) || document.activeElement === inp) { return; }
-        // A failed save is retried only by an explicit Enter, never by leaving the field.
-        if (S.edit.failed) { return; }
+        // A failed save is retried only by an explicit Enter, never by leaving the field;
+        // an invalid edit held open by the search box (B4-1) waits for the user too.
+        if (S.edit.failed || S.edit.held) { return; }
         var r = byKey(key); var res = validate(inp.value.trim(), l);
         if (!res.err && r && res.url !== dec(r[l].url || '') && res.url !== (r[l].url || '')) { commit(key, l, res.url, false); } else { cancelEdit(false); }
       }, 140);
@@ -528,15 +530,17 @@
    * Settle an open editor before the user acts elsewhere (B2-1): a valid changed value is
    * saved, an unchanged one is closed, an invalid one keeps its editor and error open and
    * returns false so the caller does nothing. A failed editor is left for an explicit Enter.
+   * With keepFocus (the search box, B4-1) the error is shown without moving focus, and the
+   * editor is held open when it loses focus, so typing goes where the user put it.
    */
-  function flushEdit() {
+  function flushEdit(keepFocus) {
     var ed = S.edit; var inp = $('[data-editor]');
     if (!ed || !inp || ed.failed) { return true; }
     var res = validate(inp.value.trim(), ed.l);
     if (res.err) {
       inp.setAttribute('aria-invalid', 'true');
       var msg = $('#edMsg'); if (msg) { msg.className = 'err'; msg.innerHTML = ltrHtml(res.err); }
-      inp.focus();
+      if (keepFocus === true) { ed.held = true; } else { inp.focus(); }
       return false;
     }
     var r = byKey(ed.key); S.edit = null;
@@ -971,11 +975,13 @@
   function searchSoon(input) {
     clearTimeout(qTimer);
     var v = input.value.trim(); // trimmed for the server only; the input keeps what was typed
-    qTimer = setTimeout(function () { if (!flushEdit()) { return; } S.q = v; S.page = 1; load({ quiet: true }); }, 250);
+    // An invalid open edit blocks the search, but focus stays in the search box (B4-1).
+    qTimer = setTimeout(function () { if (!flushEdit(true)) { return; } S.q = v; S.page = 1; load({ quiet: true }); }, 250);
   }
   // An IME composition (Persian / Arabic keyboards on some systems) searches once, when committed (B2-25).
-  // Moving to the search box settles an open edit like moving to another cell (B3-4).
-  $('#q').addEventListener('focus', function () { flushEdit(); });
+  // Moving to the search box settles an open edit like moving to another cell (B3-4); an
+  // invalid one shows its error without taking focus back from the search box (B4-1).
+  $('#q').addEventListener('focus', function () { flushEdit(true); });
   $('#q').addEventListener('compositionstart', function () { composing = true; clearTimeout(qTimer); });
   $('#q').addEventListener('compositionend', function (e) { composing = false; searchSoon(e.target); });
   $('#q').addEventListener('input', function (e) {
