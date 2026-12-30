@@ -532,6 +532,32 @@ foreach ([443, 444] as $id81) {
     unset($GLOBALS['__lm']['posts'][$id81]);
 }
 
+// ---- A9-1 (audit round 9): a NUL (control character) around a stored URL does not hide its owner ----
+// ownerParts() uses trim(), which strips \0 too, but [[:space:]] does not match NUL on MariaDB, MySQL 8.4
+// or in PCRE: the anchors must allow control characters as well, at both ends, path and query endings.
+$GLOBALS['wpdb'] = null;
+$GLOBALS['__lm']['meta_ci'] = true;
+lm_post(446, 'product', 'Nul path', 'nul-path', $H . 'product/nul-path/');
+update_post_meta(446, 'hrefmeta_en', $H . 'en/nul/' . "\0");
+lm_post(447, 'product', 'Nul query', 'nul-query', $H . 'product/nul-query/');
+update_post_meta(447, 'hrefmeta_en', "\0" . $H . 'en/nul2?q=a');
+foreach ([[$H . 'en/nul', 'p:446'], [$H . 'en/nul/', 'p:446'], [$H . 'en/nul2?q=a', 'p:447'], [$H . 'en/nul2?q=a/', 'p:447']] as [$u91, $want91]) {
+    $GLOBALS['__lm']['n_get_posts'] = 0;
+    $own91 = LanguageMap::findOwner('en', $u91, null);
+    lmv_check($own91 === $want91 && $GLOBALS['__lm']['n_get_posts'] > 0, "A9-1 findOwner({$u91}) finds the row stored with a NUL around it through the REGEXP path", json_encode(['owner' => $own91, 'get_posts' => $GLOBALS['__lm']['n_get_posts']]));
+}
+$own91c = LanguageMap::findOwner('en', $H . 'en/nul/x', null);
+lmv_check($own91c === null, 'A9-1 control: en/nul/x is another URL (no owner)', var_export($own91c, true));
+$v91 = UrlValidator::validate('en', $H . 'en/nul/', 'p:448');
+lmv_check(($v91['ok'] ?? true) === false && ($v91['code'] ?? '') === 'duplicate' && ($v91['owner'] ?? '') === 'p:446', 'A9-1 validate() for another row with en/nul/ is refused as a duplicate of the row stored with a trailing NUL', json_encode($v91, JSON_UNESCAPED_UNICODE));
+$v91q = UrlValidator::validate('en', $H . 'en/nul2?q=a', 'p:448');
+lmv_check(($v91q['ok'] ?? true) === false && ($v91q['code'] ?? '') === 'duplicate' && ($v91q['owner'] ?? '') === 'p:447', 'A9-1 validate() for another row with en/nul2?q=a is refused as a duplicate of the row stored with a leading NUL', json_encode($v91q, JSON_UNESCAPED_UNICODE));
+$GLOBALS['__lm']['meta_ci'] = false;
+foreach ([446, 447] as $id91) {
+    delete_post_meta($id91, 'hrefmeta_en');
+    unset($GLOBALS['__lm']['posts'][$id91]);
+}
+
 // ---- A4-1 (audit round 4): every save path stores the canonical spelling ----
 lmv_check(method_exists(UrlValidator::class, 'canonicalUrl'), 'A4-1 UrlValidator::canonicalUrl() exists');
 if (method_exists(UrlValidator::class, 'canonicalUrl')) {
