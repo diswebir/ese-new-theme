@@ -2436,6 +2436,43 @@ def t_b11_3(b):
         c.close()
 
 
+@case('B11-2')
+def t_b11_2(b):
+    # A click-away (flush) save that times out while the server still applies it: «ویرایش دوباره»
+    # reopens the editor with the pre-edit value kept for undo, so Enter saves once, says «ذخیره شد»
+    # with undo, and undo restores the original value (B11-2, like the Enter path of B10-2).
+    c, p = fresh(b)
+    orig = fake.ROWS[ROW5_KEY]['en']['url']
+    p.evaluate('() => { window.esLangMap.saveTimeout = 1500; }')
+    _ctl(p, 'en:' + FIXED, late=2500)
+    _type_cell(p, FIX_ROW5, FIXED)
+    p.click(ROW3_EN)
+    p.keyboard.press('Escape')
+    p.wait_for_timeout(3300)
+    _ctl(p, 'en:' + FIXED)
+    btn = _reedit_btn(p, ROW5_TITLE)
+    check(btn.count() == 1 and fake.ROWS[ROW5_KEY]['en']['url'] == FIXED, 'B11-2 setup: the timed-out flush save left an alert with «ویرایش دوباره»; the server applied it', (btn.count(), fake.ROWS[ROW5_KEY]['en']['url']))
+    if btn.count():
+        btn.first.click()
+        p.wait_for_timeout(400)
+    st = p.evaluate(EDIT_STATE)
+    check(st['editor'] and st['edKey'] == ROW5_KEY and st['edVal'] == FIXED and st['act'] == 'INPUT', 'B11-2 «ویرایش دوباره» opens the editor with the value, focused', st)
+    n0 = len(p.evaluate('window.__ctlSaves'))
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(1500)
+    later = p.evaluate('window.__ctlSaves')[n0:]
+    pol = p.evaluate("() => document.getElementById('toastsPolite').textContent")
+    und = p.locator('#toastsPolite .toast button.undo')
+    check(later == ['en:' + FIXED], 'B11-2 Enter sends exactly one save', later)
+    check('ذخیره شد' in pol and und.count() == 1, 'B11-2 the save says «ذخیره شد» and offers undo', (pol, und.count()))
+    if und.count():
+        und.first.click()
+        p.wait_for_timeout(1500)
+    check(fake.ROWS[ROW5_KEY]['en']['url'] == orig, 'B11-2 undo restores the value from before the timed-out edit', (fake.ROWS[ROW5_KEY]['en']['url'], orig))
+    check(not p.errs, 'B11-2 no page errors', p.errs)
+    c.close()
+
+
 COVER_JS = """([nav, lang]) => { const n = document.querySelector(nav); const name = n.querySelector('a[hreflang=' + lang + '] .es-lsw__name').getBoundingClientRect();
   const out = []; for (const a of n.querySelectorAll('.es-lsw__item')) { if (a.getAttribute('hreflang') === lang) continue;
     const f = (a.querySelector('.es-lsw__flag') || a.querySelector('.es-lsw__code')).getBoundingClientRect();
