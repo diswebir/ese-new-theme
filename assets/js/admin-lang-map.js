@@ -218,7 +218,7 @@
     var same = $$('.toast', box).filter(function (x) { return x.getAttribute('data-msg') === String(msg); });
     for (var si = 0; si < same.length; si++) {
       if (same[si].contains(document.activeElement)) { return; }
-      same[si].remove(); if (S.undo && S.undo.el === same[si]) { S.undo = null; }
+      closeToast(same[si]);
     }
     var el = document.createElement('div');
     el.setAttribute('data-msg', String(msg));
@@ -236,10 +236,13 @@
       if (from && from.nodeType === 1 && !from.closest('#toasts')) { back = from; }
     });
     var drop = function () {
+      clearTimeout(t);
       var had = el.contains(document.activeElement);
       el.remove(); if (S.undo && S.undo.el === el) { S.undo = null; }
       if (had) { focusAfterToast(back); }
     };
+    // Every way a toast goes (close, Esc, timeout, dedupe, the cap) runs this one close (B4-3).
+    el.lmClose = drop;
     var start = function () { clearTimeout(t); if (ttl) { t = setTimeout(drop, ttl); } };
     if (isErr) {
       el.querySelector('.close').addEventListener('click', drop);
@@ -258,11 +261,18 @@
       b.addEventListener('click', run);
       S.undo = { el: el, run: run };
     }
-    var all = $$('#toasts .toast');
-    for (var i = 0; i < all.length - 3; i++) { all[i].remove(); }
+    // At most three: the oldest go first, but never the new one or the one the user is on (B4-3).
+    var all = $$('#toasts .toast'); var extra = all.length - 3;
+    for (var i = 0; i < all.length && extra > 0; i++) {
+      if (all[i] === el || all[i].contains(document.activeElement)) { continue; }
+      closeToast(all[i]); extra--;
+    }
     // A stack taller than its 40vh scrolls: bring the newest toast into view, unless the
     // user is inside the stack, where moving it would shift what they are on (B4-2).
     if (!host.contains(document.activeElement)) { host.scrollTop = host.scrollHeight; }
+  }
+  function closeToast(x) {
+    if (typeof x.lmClose === 'function') { x.lmClose(); } else { x.remove(); if (S.undo && S.undo.el === x) { S.undo = null; } }
   }
   /** Focus after a focused toast closes (B3-2): where it came from, else another toast, else the table. */
   function focusAfterToast(back) {
