@@ -47,7 +47,7 @@ for i,t,ti,fa,en,es,ar,as_ in RAW:
         h,c,f=H[s]
         r[l]={'url':B+u if u else '','health':h,'code':c,'final':f,'checked':(NOW-3*3600) if s not in ('unk','') else 0}
     ROWS[r['key']]=r
-STATE={'delay':0,'delay_actions':None,'fail':None,'fail_actions':None,'lastCheck':NOW-3*3600,'calls':[]}
+STATE={'delay':0,'delay_actions':None,'fail':None,'fail_actions':None,'lastCheck':NOW-3*3600,'calls':[],'lists':[]}
 def st(r):
     bad=any(r[l]['url'] and r[l]['health'] in('broken','redirect') for l in('en','ar'))
     miss=any(not r[l]['url'] for l in('en','ar'))
@@ -97,6 +97,7 @@ def lst(d):
     return {'rows':clean,'total':tot,'counts':{'types':tcounts,'statuses':sc},'coverage':cov,'suggestions':sug,'lastCheck':STATE['lastCheck']}
 def handle(req):
     d=parse(req); a=d.get('action'); STATE['calls'].append(a)
+    if a=='es_lm_list': STATE['lists'].append(d.get('q',''))
     if STATE['fail'] and STATE['fail_actions'] and a not in STATE['fail_actions']: pass
     elif STATE['fail']=='net': return None
     if STATE['fail_actions'] and a not in STATE['fail_actions']: pass

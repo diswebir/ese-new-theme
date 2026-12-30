@@ -1526,6 +1526,80 @@ def t_b5_3(b):
     c.close()
 
 
+# ------------------------------------------------------------------ round 6: one pending search
+WORD = 'پارک'
+FIXED = 'http://ese-new-theme.test/en/certificates/'
+ROW5_KEY = 'p:1235'
+ROW5_TITLE = 'گواهینامه\u200cها و استانداردها'
+EDIT_STATE = """() => { const ed = document.querySelector('[data-editor]'); const a = document.activeElement; const tr = ed && ed.closest('tr');
+  return {editor: !!ed, edKey: tr ? tr.getAttribute('data-key') : null, edVal: ed ? ed.value : null, inv: ed ? ed.getAttribute('aria-invalid') : null,
+          msg: (document.getElementById('edMsg') || {}).textContent || '', act: a ? a.tagName + (a.id ? '#' + a.id : '') : null,
+          actKey: a && a.closest('tr') ? a.closest('tr').getAttribute('data-key') : null, actL: a ? a.getAttribute('data-l') : null,
+          toasts: [...document.querySelectorAll('#toasts .toast')].map(t => ({text: t.textContent, err: t.classList.contains('is-error')})),
+          q: document.getElementById('q').value, hint: !document.getElementById('qHeld').hidden}; }"""
+
+
+def _match(word):
+    return sorted(r['title'] for r in fake.ROWS.values() if word in r['title'] or word in r['fa'])
+
+
+def _fix_held(p, word=WORD):
+    # Held search (invalid edit + typed search), then the user goes back and fixes the edit.
+    _held_search(p, word)
+    p.click('[data-editor]')
+    p.keyboard.press('Control+A')
+    p.keyboard.type(FIXED)
+
+
+def _agrees(p, word=WORD):
+    # The box, the last list request and the table say the same search.
+    titles = _titles(p)
+    lists = fake.STATE['lists']
+    return p.input_value('#q') == word and bool(lists) and lists[-1] == word and all(t in _match(word) for t in titles), {'q': p.input_value('#q'), 'lists': lists[-3:], 'titles': titles}
+
+
+@case('B6-1')
+def t_b6_1(b):
+    # A held search survives the edit being fixed and the user then acting on the list (B6-1).
+    acts = {
+        'status chip': "#statusChips button[aria-pressed=false]",
+        'type segment': "#typeSeg button[data-type=page]",
+        'pagination': "#pgBtns button[data-pg='2']",
+        'sort': "#lmTable thead th[data-sort] .sortb",
+        'another cell': "#rows tr:nth-child(2) td.c-en [data-act=edit]",
+    }
+    for name, sel in acts.items():
+        c, p = fresh(b)
+        _fix_held(p)
+        before = saves()
+        p.click(sel)
+        p.wait_for_timeout(1400)
+        ok, det = _agrees(p)
+        st = p.evaluate(EDIT_STATE)
+        check(ok and saves() - before == 1, f'B6-1 fix the held edit, then {name}: the edit is saved once and the typed search is applied (box, request, table agree)', (det, saves() - before))
+        check(not st['editor'] or st['edKey'] in [r['key'] for r in fake.ROWS.values() if WORD in r['title'] or WORD in r['fa']],
+              f'B6-1 {name}: no editor is left on a row outside the search', st)
+        check(not p.errs, f'B6-1 {name}: no page errors', p.errs)
+        c.close()
+    # page size too
+    c, p = fresh(b)
+    _fix_held(p)
+    p.select_option('#pgSize', '25')
+    p.wait_for_timeout(1400)
+    ok, det = _agrees(p)
+    check(ok, 'B6-1 fix the held edit, then page size: the typed search is applied', det)
+    c.close()
+    # typed text is never dropped silently: no edit at all, type and click a chip before the debounce
+    c, p = fresh(b)
+    p.click('#q')
+    p.keyboard.type(WORD)
+    p.click("#statusChips button[aria-pressed=false]")
+    p.wait_for_timeout(1200)
+    ok, det = _agrees(p)
+    check(ok, 'B6-1 a chip clicked before the search debounce fires applies the typed search too', det)
+    c.close()
+
+
 COVER_JS = """([nav, lang]) => { const n = document.querySelector(nav); const name = n.querySelector('a[hreflang=' + lang + '] .es-lsw__name').getBoundingClientRect();
   const out = []; for (const a of n.querySelectorAll('.es-lsw__item')) { if (a.getAttribute('hreflang') === lang) continue;
     const f = (a.querySelector('.es-lsw__flag') || a.querySelector('.es-lsw__code')).getBoundingClientRect();
@@ -1602,7 +1676,7 @@ def main():
     with sync_playwright() as pw:
         b = pw.chromium.launch()
         for cid, fn in CASES:
-            if ONLY and cid not in ONLY:
+            if ONLY and cid not in ONLY and not any(o.endswith('*') and cid.startswith(o[:-1]) for o in ONLY):
                 continue
             try:
                 fn(b)
