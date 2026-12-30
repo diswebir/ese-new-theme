@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-29 16:25+0000\n"
+"POT-Creation-Date: 2026-12-30 04:08+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: Erfan Sanat POT Generator (scripts/make-pot.php)\n"
 "X-Domain: erfansanat\n"
@@ -1150,11 +1150,11 @@ msgstr ""
 msgid "اجازه دسترسی به این صفحه را ندارید."
 msgstr ""
 
-#: inc/LanguageMap/AjaxController.php:297
+#: inc/LanguageMap/AjaxController.php:300
 msgid "اجازه دسترسی به نقشه زبان‌ها را ندارید."
 msgstr ""
 
-#: inc/LanguageMap/AjaxController.php:42 inc/LanguageMap/AjaxController.php:134 inc/LanguageMap/AjaxController.php:339 inc/LanguageMap/CsvTransfer.php:232
+#: inc/LanguageMap/AjaxController.php:42 inc/LanguageMap/AjaxController.php:134 inc/LanguageMap/AjaxController.php:342 inc/LanguageMap/CsvTransfer.php:232
 msgid "اجازه ویرایش این ردیف را ندارید."
 msgstr ""
 
@@ -2622,7 +2622,7 @@ msgstr ""
 msgid "انواع پروژه"
 msgstr ""
 
-#: inc/LanguageMap/RowRepository.php:130
+#: inc/LanguageMap/RowRepository.php:133
 msgctxt "language map type filter, plural"
 msgid "انواع پروژه"
 msgstr ""
@@ -2808,7 +2808,7 @@ msgstr ""
 msgid "این خانه در فایل تکراری است."
 msgstr ""
 
-#: inc/LanguageMap/AjaxController.php:311 inc/LanguageMap/AjaxController.php:335
+#: inc/LanguageMap/AjaxController.php:314 inc/LanguageMap/AjaxController.php:338
 msgid "این ردیف پیدا نشد."
 msgstr ""
 
@@ -3488,7 +3488,7 @@ msgstr ""
 msgid "برنامه‌ریزی افکت‌ها و تقویم مناسبتی"
 msgstr ""
 
-#: inc/LanguageMap/RowRepository.php:100
+#: inc/LanguageMap/RowRepository.php:103
 msgid "برند"
 msgstr ""
 
@@ -3500,7 +3500,7 @@ msgstr ""
 msgid "برند سانیرما (Sunirma)"
 msgstr ""
 
-#: inc/LanguageMap/RowRepository.php:128
+#: inc/LanguageMap/RowRepository.php:131
 msgctxt "language map type filter, plural"
 msgid "برندها"
 msgstr ""
@@ -3665,7 +3665,7 @@ msgstr ""
 msgid "برگزیده / ستاره (Star)"
 msgstr ""
 
-#: inc/Integrations/Elementor.php:574 inc/LanguageMap/RowRepository.php:97
+#: inc/Integrations/Elementor.php:574 inc/LanguageMap/RowRepository.php:100
 msgid "برگه"
 msgstr ""
 
@@ -3757,7 +3757,7 @@ msgstr ""
 msgid "برگه گارانتی و خدمات پس از فروش (Warranty)"
 msgstr ""
 
-#: inc/LanguageMap/RowRepository.php:125
+#: inc/LanguageMap/RowRepository.php:128
 msgctxt "language map type filter, plural"
 msgid "برگه‌ها"
 msgstr ""
@@ -4715,7 +4715,7 @@ msgstr ""
 msgid "تعداد درخواست‌های ارسالی بیش از حد مجاز است. لطفاً چند دقیقه دیگر تلاش کنید."
 msgstr ""
 
-#: inc/LanguageMap/AjaxController.php:387
+#: inc/LanguageMap/AjaxController.php:390
 msgid "تعداد ردیف‌ها در یک درخواست زیاد است."
 msgstr ""
 
@@ -7779,7 +7779,7 @@ msgstr ""
 msgid "دسته تکراری خالی"
 msgstr ""
 
-#: inc/LanguageMap/RowRepository.php:99
+#: inc/LanguageMap/RowRepository.php:102
 msgid "دسته محصول"
 msgstr ""
 
@@ -7859,7 +7859,7 @@ msgstr ""
 msgid "دسته‌بندی‌های پرکاربرد برای مسیریابی سریع:"
 msgstr ""
 
-#: inc/LanguageMap/RowRepository.php:127
+#: inc/LanguageMap/RowRepository.php:130
 msgctxt "language map type filter, plural: product categories"
 msgid "دسته‌ها"
 msgstr ""
@@ -8076,7 +8076,7 @@ msgstr ""
 msgid "ردیف جدید"
 msgstr ""
 
-#: inc/LanguageMap/AjaxController.php:308 inc/LanguageMap/AjaxController.php:331
+#: inc/LanguageMap/AjaxController.php:311 inc/LanguageMap/AjaxController.php:334
 msgid "ردیف نامعتبر است."
 msgstr ""
 
@@ -8397,7 +8397,7 @@ msgstr ""
 msgid "زبان سایت"
 msgstr ""
 
-#: inc/LanguageMap/AjaxController.php:97 inc/LanguageMap/AjaxController.php:319 inc/LanguageMap/UrlValidator.php:27
+#: inc/LanguageMap/AjaxController.php:97 inc/LanguageMap/AjaxController.php:322 inc/LanguageMap/UrlValidator.php:27
 msgid "زبان نامعتبر است."
 msgstr ""
 
@@ -9695,7 +9695,7 @@ msgstr ""
 msgid "شنبه تا پنجشنبه — ۷ صبح تا ۴:۳۰ بعدازظهر"
 msgstr ""
 
-#: archive-projects.php:532 archive-projects.php:920 inc/LanguageMap/RowRepository.php:103
+#: archive-projects.php:532 archive-projects.php:920 inc/LanguageMap/RowRepository.php:106
 msgid "شهر"
 msgstr ""
 
@@ -9788,7 +9788,7 @@ msgstr ""
 msgid "شهرداری‌ها و سازمان‌های عمرانی"
 msgstr ""
 
-#: inc/LanguageMap/RowRepository.php:131
+#: inc/LanguageMap/RowRepository.php:134
 msgctxt "language map type filter, plural"
 msgid "شهرها"
 msgstr ""
@@ -9880,7 +9880,7 @@ msgstr ""
 msgid "صفحه تک‌پروژه"
 msgstr ""
 
-#: inc/LanguageMap/RowRepository.php:106
+#: inc/LanguageMap/RowRepository.php:109
 msgid "صفحه ثابت"
 msgstr ""
 
@@ -9965,7 +9965,7 @@ msgstr ""
 msgid "صفحه‌بندی پروژه‌ها"
 msgstr ""
 
-#: inc/LanguageMap/RowRepository.php:134
+#: inc/LanguageMap/RowRepository.php:137
 msgctxt "language map type filter, plural"
 msgid "صفحه‌های ثابت"
 msgstr ""
@@ -11014,7 +11014,7 @@ msgstr ""
 msgid "فراموشی رمز عبور؟"
 msgstr ""
 
-#: inc/LanguageMap/RowRepository.php:105
+#: inc/LanguageMap/RowRepository.php:108
 msgid "فرصت شغلی"
 msgstr ""
 
@@ -11022,7 +11022,7 @@ msgstr ""
 msgid "فرصت‌های شغلی"
 msgstr ""
 
-#: inc/LanguageMap/RowRepository.php:133
+#: inc/LanguageMap/RowRepository.php:136
 msgctxt "language map type filter, plural"
 msgid "فرصت‌های شغلی"
 msgstr ""
@@ -12599,7 +12599,7 @@ msgstr ""
 msgid "محدودیت نرخ درخواست گیت‌هاب یا عدم دسترسی توکن (کد ۴۰۳)."
 msgstr ""
 
-#: inc/Forms/FormHandler.php:649 inc/LanguageMap/RowRepository.php:98 woocommerce/archive-product.php:912
+#: inc/Forms/FormHandler.php:649 inc/LanguageMap/RowRepository.php:101 woocommerce/archive-product.php:912
 msgid "محصول"
 msgstr ""
 
@@ -12651,7 +12651,7 @@ msgstr ""
 msgid "محصولات"
 msgstr ""
 
-#: inc/LanguageMap/RowRepository.php:126
+#: inc/LanguageMap/RowRepository.php:129
 msgctxt "language map type filter, plural"
 msgid "محصولات"
 msgstr ""
@@ -13529,7 +13529,7 @@ msgstr ""
 msgid "مقادیر زرد یعنی بهتر است با هاستینگ هماهنگ کنید؛ برای پشتیبانی، گزارش را کپی و ارسال کنید."
 msgstr ""
 
-#: inc/LanguageMap/RowRepository.php:132
+#: inc/LanguageMap/RowRepository.php:135
 msgctxt "language map type filter, plural"
 msgid "مقالات"
 msgstr ""
@@ -13558,7 +13558,7 @@ msgstr ""
 msgid "مقالات و وبلاگ"
 msgstr ""
 
-#: home.php:243 inc/LanguageMap/RowRepository.php:104
+#: home.php:243 inc/LanguageMap/RowRepository.php:107
 msgid "مقاله"
 msgstr ""
 
@@ -14286,7 +14286,7 @@ msgstr ""
 msgid "نشست امنیتی نامعتبر است. لطفاً صفحه را نوسازی کنید."
 msgstr ""
 
-#: inc/LanguageMap/AjaxController.php:294 inc/LanguageMap/CsvTransfer.php:37
+#: inc/LanguageMap/AjaxController.php:297 inc/LanguageMap/CsvTransfer.php:37
 msgid "نشست منقضی شده است؛ صفحه را دوباره بارگذاری کنید."
 msgstr ""
 
@@ -15007,7 +15007,7 @@ msgstr ""
 msgid "نوع همکاری"
 msgstr ""
 
-#: inc/LanguageMap/RowRepository.php:102 inc/PostTypes/Projects.php:117
+#: inc/LanguageMap/RowRepository.php:105 inc/PostTypes/Projects.php:117
 msgid "نوع پروژه"
 msgstr ""
 
@@ -16251,7 +16251,7 @@ msgstr ""
 msgid "پرفروش‌ترین‌ها"
 msgstr ""
 
-#: archive-projects.php:602 archive-projects.php:723 inc/Integrations/Elementor.php:576 inc/LanguageMap/RowRepository.php:101 inc/PostTypes/Projects.php:45 template-parts/home/section-projects-grid.php:303
+#: archive-projects.php:602 archive-projects.php:723 inc/Integrations/Elementor.php:576 inc/LanguageMap/RowRepository.php:104 inc/PostTypes/Projects.php:45 template-parts/home/section-projects-grid.php:303
 msgid "پروژه"
 msgstr ""
 
@@ -16345,7 +16345,7 @@ msgctxt "Post Type General Name"
 msgid "پروژه‌ها"
 msgstr ""
 
-#: inc/LanguageMap/RowRepository.php:129
+#: inc/LanguageMap/RowRepository.php:132
 msgctxt "language map type filter, plural"
 msgid "پروژه‌ها"
 msgstr ""
