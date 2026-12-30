@@ -2258,6 +2258,57 @@ def t_b9_4(b):
     c.close()
 
 
+ROW3_EN = "#rows tr:nth-child(3) td.c-en [data-act=edit]"
+A2_URL = 'http://ese-new-theme.test/en/newer-typed/'
+
+
+@case('B10-1')
+def t_b10_1(b):
+    # «ویرایش دوباره» from an older alert on the SAME cell whose newer save failed inline: the open
+    # editor is kept (never flushed, never replaced by the alert's older value) and focused, its
+    # error said again, no save is sent, and leaving it never writes the older value (B10-1).
+    for var, extra in (('T4b', ''), ('T4c', 'x')):
+        c, p = fresh(b)
+        orig = fake.ROWS[ROW5_KEY]['en']['url']
+        _ctl(p, 'en:' + FIXED, delay=300, fail='A-fail')
+        _ctl(p, 'en:' + A2_URL, delay=300, fail='A2-fail')
+        _type_cell(p, FIX_ROW5, FIXED)
+        p.click(ROW3_EN)
+        p.keyboard.press('Escape')
+        p.wait_for_timeout(900)
+        _type_cell(p, FIX_ROW5, A2_URL)
+        p.keyboard.press('Enter')
+        p.wait_for_timeout(900)
+        if extra:
+            p.keyboard.type(extra)
+        newer = A2_URL + extra
+        st0 = p.evaluate(EDIT_STATE)
+        btn = _reedit_btn(p, ROW5_TITLE)
+        check(st0['editor'] and st0['edKey'] == ROW5_KEY and st0['edVal'] == newer and btn.count() >= 1,
+              f'B10-1 [{var}] setup: an alert for row 5 with «ویرایش دوباره», and row 5\'s newer save failed inline', (st0, btn.count()))
+        _ctl(p, 'en:' + FIXED)
+        _ctl(p, 'en:' + A2_URL)
+        _ctl(p, 'en:' + newer)
+        n0 = len(p.evaluate('window.__ctlSaves'))
+        if btn.count():
+            btn.first.click()
+        p.wait_for_timeout(500)
+        st = p.evaluate(EDIT_STATE)
+        check(st['editor'] and st['edKey'] == ROW5_KEY and st['edVal'] == newer and st['act'] == 'INPUT' and st['actKey'] == ROW5_KEY,
+              f'B10-1 [{var}] «ویرایش دوباره» keeps the open editor with the newer value and focuses it', st)
+        check(p.evaluate('window.__ctlSaves').__len__() == n0, f'B10-1 [{var}] «ویرایش دوباره» sends no save', p.evaluate('window.__ctlSaves'))
+        if not extra:
+            check(any(t['err'] and 'A2-fail' in t['text'] for t in st['toasts']), f'B10-1 [{var}] the failed editor\'s error is said again', st['toasts'])
+        p.click('#q')
+        p.wait_for_timeout(1200)
+        later = p.evaluate('window.__ctlSaves')[n0:]
+        srv = fake.ROWS[ROW5_KEY]['en']['url']
+        check(('en:' + FIXED) not in later and srv != FIXED, f'B10-1 [{var}] clicking the search box never writes the alert\'s older value', (later, srv))
+        check(srv == (newer if extra else orig), f'B10-1 [{var}] the server holds the newer value (or nothing new for an untouched failed editor)', (srv, newer, orig))
+        check(not p.errs, f'B10-1 [{var}] no page errors', p.errs)
+        c.close()
+
+
 COVER_JS = """([nav, lang]) => { const n = document.querySelector(nav); const name = n.querySelector('a[hreflang=' + lang + '] .es-lsw__name').getBoundingClientRect();
   const out = []; for (const a of n.querySelectorAll('.es-lsw__item')) { if (a.getAttribute('hreflang') === lang) continue;
     const f = (a.querySelector('.es-lsw__flag') || a.querySelector('.es-lsw__code')).getBoundingClientRect();
