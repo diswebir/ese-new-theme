@@ -1340,6 +1340,44 @@ def t_b3_4(b):
     c.close()
 
 
+
+COVER_JS = """([nav, lang]) => { const n = document.querySelector(nav); const name = n.querySelector('a[hreflang=' + lang + '] .es-lsw__name').getBoundingClientRect();
+  const out = []; for (const a of n.querySelectorAll('.es-lsw__item')) { if (a.getAttribute('hreflang') === lang) continue;
+    const f = (a.querySelector('.es-lsw__flag') || a.querySelector('.es-lsw__code')).getBoundingClientRect();
+    const ov = Math.min(name.right, f.right) - Math.max(name.left, f.left), oh = Math.min(name.bottom, f.bottom) - Math.max(name.top, f.top);
+    if (ov > 1 && oh > 1) out.push(a.getAttribute('hreflang') + ':' + Math.round(ov)); }
+  return {covered: out, inView: name.left >= 0 && name.right <= innerWidth, x: [...n.querySelectorAll('.es-lsw__item')].map(a => Math.round(a.getBoundingClientRect().x))}; }"""
+
+
+@case('B3-5')
+def t_b3_5(b):
+    # The name capsule of a hovered or focused flag never hides another flag of the same pill.
+    for url, tag, w, nav in ((HEADER, 'end 1440', 1440, '[data-es-lsw=desktop]'), (HEADER_START, 'start 1440', 1440, '[data-es-lsw=desktop]'),
+                             (HEADER, 'bar 768', 768, '[data-es-lsw=mobile]'), (HEADER, 'end 1024', 1024, '[data-es-lsw=desktop]')):
+        c, p = fresh(b, w, 700, url=url)
+        p.add_style_tag(content=HIDE_NAV)
+        if not p.is_visible(nav):
+            c.close()
+            continue
+        rest = p.evaluate(COVER_JS, [nav, 'en'])['x']
+        for lang in ('en', 'ar'):
+            p.hover(nav + ' a[hreflang=%s]' % lang)
+            p.wait_for_timeout(350)
+            r = p.evaluate(COVER_JS, [nav, lang])
+            check(not r['covered'] and r['inView'] and r['x'] == rest, f'B3-5 [{tag}] hovering {lang}: its name hides no other flag of the pill, stays on screen, moves nothing', r)
+            box = p.locator(nav).bounding_box()
+            shot(p, f'switcher-hover-{lang}-{tag.replace(" ", "-")}.png', clip={'x': max(0, box['x'] - 140), 'y': max(0, box['y'] - 8), 'width': min(w - max(0, box['x'] - 140), box['width'] + 280), 'height': box['height'] + 46})
+        p.mouse.move(5, 650)
+        p.wait_for_timeout(300)
+        p.focus(nav + ' a[hreflang=en]')
+        p.keyboard.press('ArrowLeft')
+        p.wait_for_timeout(350)
+        foc = p.evaluate("() => document.activeElement.getAttribute('hreflang')")
+        r = p.evaluate(COVER_JS, [nav, foc])
+        check(not r['covered'], f'B3-5 [{tag}] keyboard focus on {foc}: its name hides no other flag', r)
+        c.close()
+
+
 def main():
     with sync_playwright() as pw:
         b = pw.chromium.launch()
