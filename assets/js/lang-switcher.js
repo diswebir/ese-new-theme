@@ -2,9 +2,12 @@
  * Header language switcher (#33): arrow keys, Home and End move focus between the
  * three language links of a switcher; Tab still leaves it as usual.
  *
- * Touch (B2-17): a device without hover cannot see what the orange dot on a fallback
- * flag means, so in the bar pill the first tap on such a flag shows its name and hint
- * and a second tap follows the link. Flags with a real twin page navigate at once.
+ * Touch (B2-17): a finger cannot hover, so it cannot see what the orange dot on a
+ * fallback flag means; in the bar pill the first tap on such a flag shows its name and
+ * hint and a second tap follows the link. Only a tap that started with a touch
+ * pointerdown is stopped (B3-1): keyboard Enter and screen-reader activation (a click
+ * with no pointer, detail 0) navigate at once, since the reason is already in the link's
+ * accessible name. Flags with a real twin page always navigate at once.
  */
 (function () {
   'use strict';
@@ -34,10 +37,13 @@
     if (openItem) { openItem.classList.remove('is-hint-open'); openItem = null; }
     clearTimeout(openTimer);
   }
+  var touchAt = 0;
+  function onPointerDown(e) { touchAt = e.pointerType === 'touch' ? Date.now() : 0; }
   function onClick(e) {
     var a = e.target.closest ? e.target.closest('a.is-fallback') : null;
-    var noHover = window.matchMedia && window.matchMedia('(hover: none)').matches;
-    if (!a || !noHover || a === openItem) { closeHint(); return; }
+    var byTouch = e.detail > 0 && touchAt > 0 && Date.now() - touchAt < 1500;
+    touchAt = 0;
+    if (!a || !byTouch || a === openItem) { closeHint(); return; }
     e.preventDefault();
     closeHint();
     openItem = a;
@@ -49,7 +55,10 @@
     var navs = document.querySelectorAll('[data-es-lsw]');
     for (var k = 0; k < navs.length; k++) {
       navs[k].addEventListener('keydown', onKey);
-      if (navs[k].getAttribute('data-es-lsw') !== 'drawer') { navs[k].addEventListener('click', onClick); }
+      if (navs[k].getAttribute('data-es-lsw') !== 'drawer') {
+        navs[k].addEventListener('pointerdown', onPointerDown);
+        navs[k].addEventListener('click', onClick);
+      }
     }
     document.addEventListener('click', function (e) {
       if (openItem && !openItem.contains(e.target)) { closeHint(); }
