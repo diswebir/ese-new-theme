@@ -376,11 +376,35 @@ final class LanguageMap {
     }
 
     /**
-     * The spelling-independent form a URL is indexed under: decoded, no trailing slash.
-     * Covers every form UrlValidator::variants() lists (and lowercase hex).
+     * The form two stored URLs are compared in, the same for findOwner() and the
+     * preloaded index (A3-4): scheme and host lowercased (they are case-insensitive),
+     * the rest decoded once (so %d9 and %D9 are the same byte) and without a trailing
+     * slash. The path keeps its case: /en/Alpha and /en/alpha are different pages on
+     * the other site, as RFC 3986 has it.
      */
     private static function ownerNorm(string $lang, string $url): string {
-        return $lang . '|' . rtrim(rawurldecode($url), '/');
+        $url  = trim($url);
+        $head = '';
+        if (preg_match('#^([a-z][a-z0-9+.-]*://[^/?\#]*)(.*)$#is', $url, $m)) {
+            $head = strtolower($m[1]);
+            $url  = $m[2];
+        }
+        return $lang . '|' . $head . rtrim(rawurldecode($url), '/');
+    }
+
+    /**
+     * Post statuses that can own a URL (A3-4): every registered status but trash and
+     * auto-draft, the two that WP_Query's 'any' leaves out. Null when the status list is
+     * not available; both paths then use 'any' / NOT IN (trash, auto-draft).
+     *
+     * @return list<string>|null
+     */
+    private static function ownerStatuses(): ?array {
+        if (!function_exists('get_post_stati')) {
+            return null;
+        }
+        $all = array_values(array_diff(array_map('strval', array_keys((array) get_post_stati())), ['trash', 'auto-draft']));
+        return $all !== [] ? $all : null;
     }
 
     /**
@@ -400,11 +424,14 @@ final class LanguageMap {
         $byKey = array_flip(self::META);
         $types = array_keys(Settings::postTypes());
         if ($types !== []) {
-            $args = array_merge(array_values(self::META), $types);
-            $rows = $wpdb->get_results($wpdb->prepare(
+            // The same statuses findOwner() asks get_posts() for (A3-4).
+            $stati = self::ownerStatuses() ?? ['trash', 'auto-draft'];
+            $args  = array_merge(array_values(self::META), $types, $stati);
+            $rows  = $wpdb->get_results($wpdb->prepare(
                 "SELECT m.post_id AS id, m.meta_key, m.meta_value FROM {$wpdb->postmeta} m INNER JOIN {$wpdb->posts} p ON p.ID = m.post_id "
                 . 'WHERE m.meta_key IN (' . implode(', ', array_fill(0, count(self::META), '%s')) . ') '
-                . 'AND p.post_type IN (' . implode(', ', array_fill(0, count($types), '%s')) . ')',
+                . 'AND p.post_type IN (' . implode(', ', array_fill(0, count($types), '%s')) . ') '
+                . 'AND p.post_status ' . (self::ownerStatuses() === null ? 'NOT ' : '') . 'IN (' . implode(', ', array_fill(0, count($stati), '%s')) . ')',
                 $args
             ), ARRAY_A);
             foreach ((array) $rows as $r) {
@@ -457,6 +484,9 @@ final class LanguageMap {
     /**
      * The row that already owns this URL for the language, or null. One query per object
      * type for every spelling variant at once (A2-5), or a lookup in the preloaded index.
+     * Both paths compare with ownerNorm() and skip trashed / auto-draft posts (A3-4): the
+     * query may match more loosely (MySQL's collation ignores case), so each hit is
+     * re-checked against its stored value.
      */
     public static function findOwner(string $lang, string $url, ?string $exceptKey = null): ?string {
         if (!isset(self::META[$lang]) || $url === '') {
@@ -470,22 +500,23 @@ final class LanguageMap {
             }
             return null;
         }
+        $norm     = self::ownerNorm($lang, $url);
         $variants = UrlValidator::variants($url);
         $match    = [['key' => self::META[$lang], 'value' => $variants, 'compare' => 'IN']];
         $types    = array_keys(Settings::postTypes());
         if ($types !== []) {
             $ids = get_posts([
                 'post_type'        => $types,
-                'post_status'      => 'any',
+                'post_status'      => self::ownerStatuses() ?? 'any',
                 'meta_query'       => $match, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- exact-match duplicate check on save only
                 'fields'           => 'ids',
-                'posts_per_page'   => 3,
+                'posts_per_page'   => 10,
                 'no_found_rows'    => true,
                 'suppress_filters' => true,
             ]);
             foreach ((array) $ids as $pid) {
                 $key = self::rowKey('post', (int) $pid);
-                if ($key !== $exceptKey) {
+                if ($key !== $exceptKey && self::ownerNorm($lang, (string) get_post_meta((int) $pid, self::META[$lang], true)) === $norm) {
                     return $key;
                 }
             }
@@ -497,12 +528,12 @@ final class LanguageMap {
                 'hide_empty' => false,
                 'meta_query' => $match, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- exact-match duplicate check on save only
                 'fields'     => 'ids',
-                'number'     => 3,
+                'number'     => 10,
             ]);
             if (is_array($tids)) {
                 foreach ($tids as $tid) {
                     $key = self::rowKey('term', (int) $tid);
-                    if ($key !== $exceptKey) {
+                    if ($key !== $exceptKey && self::ownerNorm($lang, (string) get_term_meta((int) $tid, self::META[$lang], true)) === $norm) {
                         return $key;
                     }
                 }
@@ -510,7 +541,7 @@ final class LanguageMap {
         }
         foreach (self::staticData() as $sKey => $row) {
             $key = self::rowKey('static', (string) $sKey);
-            if (is_array($row) && in_array($row[$lang] ?? null, $variants, true) && $key !== $exceptKey) {
+            if (is_array($row) && is_string($row[$lang] ?? null) && $row[$lang] !== '' && self::ownerNorm($lang, $row[$lang]) === $norm && $key !== $exceptKey) {
                 return $key;
             }
         }

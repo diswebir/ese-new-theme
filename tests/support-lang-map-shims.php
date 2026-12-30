@@ -114,6 +114,12 @@ function is_tax($taxonomy = '', $term = ''): bool {
 }
 function is_category($category = ''): bool { $qo = $GLOBALS['__lm']['qo']; return $qo instanceof WP_Term && $qo->taxonomy === 'category'; }
 function is_tag($tag = ''): bool { $qo = $GLOBALS['__lm']['qo']; return $qo instanceof WP_Term && $qo->taxonomy === 'post_tag'; }
+if (!function_exists('get_post_stati')) {
+    function get_post_stati($args = [], $output = 'names', $operator = 'and'): array {
+        $all = ['publish', 'future', 'draft', 'pending', 'private', 'trash', 'auto-draft', 'inherit'];
+        return array_combine($all, $all);
+    }
+}
 if (!function_exists('post_password_required')) {
     function post_password_required($post = null): bool {
         $post = $post === null ? ($GLOBALS['__lm']['qo'] ?? null) : (is_object($post) ? $post : get_post((int) $post));
