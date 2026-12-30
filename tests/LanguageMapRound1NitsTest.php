@@ -87,5 +87,11 @@ lmn_check((bool) preg_match('/function renderFilters\(\)[\s\S]{0,300}CFG\.typesP
 lmn_check(!preg_match('/<option value="(?:10|25|50)"[^>]*>[۰-۹]+</u', $apSrc), 'B-24 no hard-coded Persian digits in the page-size options');
 lmn_check((bool) preg_match('/number_format_i18n\(\s*\$\w+\s*\)|number_format_i18n\(10\)/', $apSrc) && (bool) preg_match('/RowRepository::PER_PAGE|\[10,\s*25,\s*50\]/', $apSrc), 'B-24 the options are printed with number_format_i18n() from the allowed page sizes');
 
+// ---- B3-7 (audit round 3): the browser suite never writes into the theme tree ----
+$uiPy = (string) file_get_contents(dirname(__DIR__) . '/tests/support/lang-map-ui/ui_test.py');
+lmn_check(!preg_match("/os\.path\.join\(ROOT,\s*'\.lm-ui-http/", $uiPy) && str_contains($uiPy, 'tempfile'), 'B3-7 ui_test.py writes its http copy of the admin page to a temp dir, not the theme root');
+$gi = (string) file_get_contents(dirname(__DIR__) . '/.gitignore');
+lmn_check(str_contains($gi, '.lm-ui-http-*.html'), 'B3-7 .gitignore covers a leftover .lm-ui-http-*.html');
+
 echo "\nResult: {$passed} passed, {$failed} failed\n";
 exit($failed > 0 ? 1 : 0);
