@@ -1805,6 +1805,41 @@ def t_b7_1(b):
     c.close()
 
 
+
+def _failed_editor(p, word=None):
+    # A save that fails on Enter leaves the inline failed editor (with a held search when word is given).
+    fake.STATE.update({'fail': 'msg', 'fail_actions': ['es_lm_save'], 'fail_msg': 'ذخیره ناموفق بود'})
+    if word:
+        _fix_held(p, word)
+    else:
+        p.click(ROW5 + ' td.c-en [data-act=edit]')
+        p.keyboard.press('Control+A')
+        p.keyboard.type(FIXED)
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(700)
+    fake.STATE.update({'fail': None, 'fail_actions': None})
+    return p.evaluate(EDIT_STATE)
+
+
+@case('B7-2')
+def t_b7_2(b):
+    # A failed inline editor and a held search, then a click on another cell: focus goes back into
+    # the failed editor (its value kept) with its error said, never to <body> (B7-2).
+    c, p = fresh(b)
+    st0 = _failed_editor(p, 'استاندارد')
+    check(st0['editor'] and st0['inv'] == 'true' and st0['edVal'] == FIXED, 'B7-2 setup: the save failed and the inline editor holds the value', st0)
+    p.evaluate(FOCUS_TL_JS)
+    p.click('#rows tr:nth-child(2) td.c-ar [data-act=edit]')
+    p.wait_for_timeout(1000)
+    st = p.evaluate(EDIT_STATE)
+    tl = p.evaluate('window.__tl')
+    check(st['editor'] and st['edKey'] == ROW5_KEY and st['edVal'] == FIXED and st['act'] == 'INPUT', 'B7-2 the failed editor keeps its value and takes focus back', st)
+    check(not any(d == 'BODY' for _, d in tl), 'B7-2 focus is never on <body> after the click', tl)
+    check(any(t['err'] and 'ذخیره ناموفق بود' in t['text'] for t in st['toasts']), 'B7-2 the reason is announced (an alert with the save error)', st['toasts'])
+    check(fake.STATE['lists'].count('استاندارد') == 0, 'B7-2 the held search still waits for the failed edit', fake.STATE['lists'])
+    c.close()
+
+
 COVER_JS = """([nav, lang]) => { const n = document.querySelector(nav); const name = n.querySelector('a[hreflang=' + lang + '] .es-lsw__name').getBoundingClientRect();
   const out = []; for (const a of n.querySelectorAll('.es-lsw__item')) { if (a.getAttribute('hreflang') === lang) continue;
     const f = (a.querySelector('.es-lsw__flag') || a.querySelector('.es-lsw__code')).getBoundingClientRect();
