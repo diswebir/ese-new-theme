@@ -178,6 +178,14 @@ function lm_meta_clause(array $c, array $store, int $id): bool {
         return false;
     }
     if (strtoupper((string) ($c['compare'] ?? '=')) === 'REGEXP') {
+        // A pattern above the engine's limit errors out: $wpdb keeps last_error, the query finds nothing (A5-2).
+        $max = (int) ($GLOBALS['__lm']['regexp_max'] ?? 0);
+        if ($max > 0 && strlen((string) $c['value']) > $max) {
+            if (isset($GLOBALS['wpdb']) && is_object($GLOBALS['wpdb']) && property_exists($GLOBALS['wpdb'], 'last_error')) {
+                $GLOBALS['wpdb']->last_error = 'regular expression is too large';
+            }
+            return false;
+        }
         // MySQL's REGEXP follows the column collation: case-insensitive under *_ci.
         return preg_match("\x01" . (string) $c['value'] . "\x01u" . (!empty($GLOBALS['__lm']['meta_ci']) ? 'i' : ''), (string) $v) === 1;
     }

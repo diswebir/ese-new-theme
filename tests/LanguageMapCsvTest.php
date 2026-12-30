@@ -266,6 +266,7 @@ final class LmOwnerStatusDb {
     public string $term_taxonomy = 'wp_term_taxonomy';
     public string $termmeta = 'wp_termmeta';
     public array $queries = [];
+    public string $last_error = '';
     public function prepare($query, ...$args) {
         $args = (count($args) === 1 && is_array($args[0])) ? $args[0] : $args;
         $i = 0;
@@ -276,6 +277,7 @@ final class LmOwnerStatusDb {
     }
     public function get_results($sql, $output = OBJECT) {
         $this->queries[] = $sql;
+        $this->last_error = ''; // like wpdb::flush() before each query
         $term    = str_contains($sql, 'wp_termmeta');
         $store   = $term ? ($GLOBALS['__es_term_meta'] ?? []) : ($GLOBALS['__es_post_meta'] ?? []);
         // Honour a post_status NOT IN (...) / IN (...) filter the way MySQL would.
@@ -364,6 +366,35 @@ foreach ($expect34 as $u => $want) {
 foreach ([300, 301, 302, 303, 304, 305, 400, 401, 402, 404, 405] as $id34) {
     delete_post_meta($id34, 'hrefmeta_en');
     unset($GLOBALS['__lm']['posts'][$id34]);
+}
+
+// ---- A5-2 (audit round 5): a REGEXP the database cannot run never lets a duplicate through ----
+// MySQL 8 stops a long pattern with "backtrack stack overflow", MariaDB with "regular expression
+// is too large"; $wpdb only records last_error and get_posts() returns []. findOwner() must not
+// read that as "no owner".
+$long52  = $H . 'en/product/' . str_repeat('long-segment-', 70) . 'end/'; // ~950 chars
+$short52 = $H . 'en/product/short-' . str_repeat('x', 40) . '/';
+lm_post(420, 'product', 'Long', 'long', $H . 'product/long/');
+lm_post(421, 'product', 'Short', 'short', $H . 'product/short/');
+update_post_meta(420, 'hrefmeta_en', $long52);
+update_post_meta(421, 'hrefmeta_en', $short52);
+$db52 = new LmOwnerStatusDb();
+$GLOBALS['wpdb'] = $db52;
+$GLOBALS['__lm']['meta_ci'] = true;
+$GLOBALS['__lm']['regexp_max'] = 8000; // the shim's REGEXP fails above this many pattern bytes, like the engines' limits
+lmv_check(LanguageMap::findOwner('en', $long52, null) === 'p:420', 'A5-2 a ~950-char URL whose REGEXP the database cannot run still finds its owner (fail closed)');
+$GLOBALS['__lm']['regexp_max'] = 50;
+lmv_check(LanguageMap::findOwner('en', $short52, null) === 'p:421', 'A5-2 when the REGEXP query fails ($wpdb->last_error), findOwner() falls back to the owner index');
+lmv_check(LanguageMap::findOwner('en', $short52, 'p:421') === null, 'A5-2 the fallback still honours the row being edited (exceptKey)');
+unset($GLOBALS['__lm']['regexp_max']);
+$db52->last_error = '';
+$db52->queries    = [];
+lmv_check(LanguageMap::findOwner('en', $short52, null) === 'p:421' && $db52->queries === [], 'A5-2 a REGEXP that runs keeps the one-query lookup (no index load)', (string) count($db52->queries));
+$GLOBALS['__lm']['meta_ci'] = false;
+$GLOBALS['wpdb'] = null;
+foreach ([420, 421] as $id52) {
+    delete_post_meta($id52, 'hrefmeta_en');
+    unset($GLOBALS['__lm']['posts'][$id52]);
 }
 
 // ---- A4-1 (audit round 4): every save path stores the canonical spelling ----
