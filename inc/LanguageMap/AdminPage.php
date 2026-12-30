@@ -155,6 +155,11 @@ class AdminPage {
             /* translators: 1: language name in Persian, 2: Persian page title. */
             'removedToast'   => __('لینک %1$s «%2$s» حذف شد', 'erfansanat'),
             'undo'           => __('بازگردانی', 'erfansanat'),
+            /* translators: 1: language name in Persian, 2: Persian page title, 3: error message from the server, 4: the URL the user entered. */
+            'saveFailedRow'  => __('ذخیره لینک %1$s «%2$s» ناموفق بود: %3$s — مقدار شما: %4$s', 'erfansanat'),
+            'reEdit'         => __('ویرایش دوباره', 'erfansanat'),
+            /* translators: 1: language name in Persian, 2: Persian page title, 3: the URL the user entered. */
+            'editGone'       => __('ویرایش لینک %1$s «%2$s» بسته شد، چون این ردیف دیگر در فهرست نیست. مقدار شما: %3$s', 'erfansanat'),
             'undone'         => __('تغییر برگردانده شد', 'erfansanat'),
             /* translators: %s: error message returned by the server. */
             'error'          => __('خطا: %s', 'erfansanat'),

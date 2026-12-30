@@ -102,7 +102,8 @@
     page: Math.max(1, parseInt(params.get('lm_page') || '1', 10) || 1),
     per: [10, 25, 50].indexOf(perParam) >= 0 ? perParam : 10,
     sel: new Set(), edit: null, editSeq: 0, flash: null, check: null, showSug: true, loading: true,
-    rows: [], total: 0, counts: { types: {}, statuses: {} }, coverage: null, sug: {}, lastCheck: 0
+    rows: [], total: 0, counts: { types: {}, statuses: {} }, coverage: null, sug: {}, lastCheck: 0,
+    pendingSearch: false, editSave: null, listP: null
   };
   var listCtl = null;
 
@@ -150,7 +151,7 @@
     listCtl = window.AbortController ? new AbortController() : null;
     if (!opts.quiet) { S.loading = true; render(); }
     syncUrl();
-    return post('es_lm_list', {
+    var pr = post('es_lm_list', {
       type: S.type, status: S.status, q: S.q, sort: S.sort.key, dir: S.sort.dir < 0 ? 'desc' : 'asc',
       page: S.page, per: S.per, sug: S.showSug ? '1' : '0'
     }, listCtl ? listCtl.signal : undefined).then(function (d) {
@@ -159,11 +160,16 @@
       S.coverage = d.coverage || null; S.sug = d.suggestions || {}; S.lastCheck = d.lastCheck || 0;
       var pages = Math.max(1, Math.ceil(S.total / S.per));
       if (S.page > pages) { S.page = pages; return load(opts); }
+      // An editor whose row this list no longer has is closed here, with the user's value
+      // said in an alert, so it can never remount later and take focus (B6-3).
+      if (S.edit && !byKey(S.edit.key)) { dropStaleEdit(); }
       render();
     }).catch(function (e) {
       if (e && e.name === 'AbortError') { return; }
       S.loading = false; S.error = e.message || T.netError; render();
     });
+    S.listP = pr;
+    return pr;
   }
 
   function byKey(key) { for (var i = 0; i < S.rows.length; i++) { if (S.rows[i].key === key) { return S.rows[i]; } } return null; }
@@ -209,7 +215,8 @@
     if (box.parentNode !== host) { host.appendChild(box); }
     return box;
   }
-  function toast(msg, undo, kind) {
+  /** actLabel: the action button says this instead of «بازگردانی», has no Ctrl+Z, and may return false to keep the toast (round 6). */
+  function toast(msg, undo, kind, actLabel) {
     var isErr = kind === 'error';
     var host = toastHost();
     var box = $(isErr ? '#toastsAlert' : '#toastsPolite');
@@ -223,7 +230,7 @@
     var el = document.createElement('div');
     el.setAttribute('data-msg', String(msg));
     el.className = 'toast' + (isErr ? ' is-error' : '');
-    el.innerHTML = svg(isErr ? 'i-warn' : 'i-check') + '<span></span>' + (undo ? '<button class="undo" type="button" aria-keyshortcuts="Control+Z Meta+Z"></button><kbd aria-hidden="true">' + (IS_MAC ? '\u2318Z' : 'Ctrl+Z') + '</kbd>' : '')
+    el.innerHTML = svg(isErr ? 'i-warn' : 'i-check') + '<span></span>' + (undo ? (actLabel ? '<button class="undo" type="button"></button>' : '<button class="undo" type="button" aria-keyshortcuts="Control+Z Meta+Z"></button><kbd aria-hidden="true">' + (IS_MAC ? '\u2318Z' : 'Ctrl+Z') + '</kbd>') : '')
       + (isErr ? '<button class="close" type="button" aria-label="' + esc(T.closeMsg) + '">' + svg('i-x') + '</button>' : '');
     el.querySelector('span').innerHTML = ltrHtml(msg);
     box.appendChild(el);
@@ -256,10 +263,14 @@
     start();
     if (undo) {
       var b = el.querySelector('.undo');
-      b.textContent = T.undo;
-      var run = function () { stop(); drop(); undo(); };
+      b.textContent = actLabel || T.undo;
+      var run = actLabel ? function () {
+        // The action could not run (its row has left the list): the button goes, the message stays.
+        if (undo() === false) { var cl = el.querySelector('.close'); b.remove(); if (cl) { cl.focus(); } return; }
+        stop(); drop();
+      } : function () { stop(); drop(); undo(); };
       b.addEventListener('click', run);
-      S.undo = { el: el, run: run };
+      if (!actLabel) { S.undo = { el: el, run: run }; }
     }
     // At most three, in DOM order (polite toasts before alerts), so an older error outlives
     // newer polite toasts (B2-16); never the new one or the one the user is on (B4-3).
@@ -561,12 +572,17 @@
       if (keepFocus === true) { ed.held = true; setHeldHint(true); } else { inp.focus(); }
       return false;
     }
-    var r = byKey(ed.key); S.edit = null; setHeldHint(false);
-    // A search the held edit was blocking runs now (B5-1).
-    if (ed.held) { settleSearch(); }
-    if (r && res.url !== dec(r[ed.l].url || '') && res.url !== (r[ed.l].url || '')) {
-      // The user has moved on: a failure is reported as an alert toast, not by reopening this editor.
-      saveCell(ed.key, ed.l, res.url, true, { inlineError: false }).catch(noop);
+    var r = byKey(ed.key); var key = ed.key; var l = ed.l; var title = r ? r.title : (ed.title || '');
+    S.edit = null; setHeldHint(false);
+    render(); // the editor goes now, whatever its save does
+    var done = function (searched) { if (searched) { focusSettled(key, l, -1, true, false); } };
+    if (r && res.url !== dec(r[l].url || '') && res.url !== (r[l].url || '')) {
+      // The user has moved on: a failure is an alert toast naming the row (title taken
+      // before the save) with the user's value, not a reopened editor (B6-3, B6-4). A held
+      // search runs once the save has settled, never before (B6-1).
+      trackSave(saveCell(key, l, res.url, true, { inlineError: false, title: title, reedit: true })).then(function () { settle(done); });
+    } else {
+      settle(done);
     }
     return true;
   }
@@ -593,7 +609,16 @@
   function startEdit(key, l) {
     if (S.edit && S.edit.key === key && S.edit.l === l) { return; }
     if (!flushEdit()) { return; }
-    S.edit = { key: key, l: l, focus: true }; hideTip(); render();
+    var open = function () { var r = byKey(key); S.edit = { key: key, l: l, focus: true, title: r ? r.title : '' }; hideTip(); render(); };
+    if (!S.pendingSearch) { open(); return; }
+    // A search was waiting on the edit just settled: it runs first (after that edit's save),
+    // then this editor opens if its row is still listed, else focus goes to the search box (B6-1).
+    listAction(function (changed) {
+      return Promise.resolve(changed ? load({ quiet: true }) : S.listP).then(function () {
+        if (S.edit) { return; }
+        if (byKey(key)) { open(); } else { var q = $('#q'); if (q) { q.focus(); } }
+      });
+    });
   }
   /**
    * Focus a row's title ('t') or a language cell. When the row has left the list (a save
@@ -615,23 +640,101 @@
   }
   function rowIdx(key) { return S.rows.findIndex(function (r) { return r.key === key; }); }
   function cssEsc(s) { return window.CSS && CSS.escape ? CSS.escape(s) : String(s).replace(/["\\]/g, '\\$&'); }
-  function cancelEdit(refocus) { var e = S.edit; S.edit = null; render(); settleSearch(); if (refocus && e) { focusCell(e.key, e.l); } }
+  function cancelEdit(refocus) {
+    var e = S.edit; S.edit = null; render();
+    if (!e) { settle(); return; }
+    var idx = rowIdx(e.key);
+    settle(function (searched) { focusSettled(e.key, e.l, idx, searched, refocus); });
+  }
   function noop() {}
-  /**
-   * Once an edit is settled (saved, cancelled or flushed), run the search the user typed
-   * while it was held back (B4-1), so the search box and the table never disagree (B5-1).
-   * S.q is set at once, so the quiet reload after a save asks for the same search.
-   */
-  function settleSearch() {
+
+  // ------------------------------------------------------------------ the held search (round 6)
+  // One state, S.pendingSearch: true while #q says something the list does not (#q ≠ S.q)
+  // because an edit blocks the search. (1) No search runs while an edit is open (invalid,
+  // failed or not yet settled) or its save is in flight. (2) When the edit settles (its save
+  // done, ok or failed, or cancelled) the pending search runs, after the save. (3) Every
+  // list action (status, type, page, sort, page size) applies #q too, so typed text is
+  // never dropped. (4) Then focus goes to the edited row's cell if it is still listed, else
+  // to #q, unless the user already put focus somewhere else.
+  function qVal() { var q = $('#q'); return q ? q.value.trim() : ''; }
+  /** The search box asks for its search (debounce, focus, IME end): run it, or hold it. */
+  function requestSearch() {
+    clearTimeout(qTimer);
+    if (composing) { return; }
+    if (S.edit && !flushEdit(true)) { S.pendingSearch = qVal() !== S.q; return; }
+    if (S.edit || S.editSave) {
+      S.pendingSearch = qVal() !== S.q;
+      if (S.edit && S.pendingSearch) { setHeldHint(true); }
+      return;
+    }
+    runSearch();
+  }
+  /** Take #q into S.q; true when the search changed (page back to 1). */
+  function applyQ() {
+    clearTimeout(qTimer); S.pendingSearch = false; setHeldHint(false);
+    if (composing) { return false; }
+    var v = qVal(); if (v === S.q) { return false; }
+    S.q = v; S.page = 1; return true;
+  }
+  function runSearch() { return applyQ() ? load({ quiet: true }) : null; }
+  /** A list action runs after an edit's save has settled and always with the box's search. */
+  function listAction(fn) {
+    var go = function () { return fn(applyQ()); };
+    return S.editSave ? S.editSave.then(go) : go();
+  }
+  /** The in-flight save of a closed edit; resolves true / false once it is done either way. */
+  function trackSave(p) {
+    var t = p.then(function () { return true; }, function () { return false; });
+    S.editSave = t;
+    t.then(function () { if (S.editSave === t) { S.editSave = null; } });
+    return t;
+  }
+  /** An edit has settled: run the pending search unless another edit or save still blocks it. */
+  function settle(then) {
+    if (S.edit || S.editSave) { if (S.edit) { setHeldHint(S.pendingSearch); } if (then) { then(false); } return; }
     setHeldHint(false);
-    var q = $('#q'); if (!q || composing) { return; }
-    var v = q.value.trim(); if (v === S.q) { return; }
-    clearTimeout(qTimer); S.q = v; S.page = 1; load({ quiet: true });
+    var p = S.pendingSearch ? runSearch() : null;
+    S.pendingSearch = false;
+    if (!then) { return; }
+    if (p) { p.then(function () { then(true); }); } else { then(false); }
+  }
+  /**
+   * Focus once an edit has settled. Moved only when it was lost (<body>) or, for Enter /
+   * Esc, is still in the table; an open editor keeps it. After a search: the row's cell if
+   * listed, else #q (B6-2). Without one: the cell, or the row now at its index (B2-2).
+   */
+  function focusSettled(key, l, idx, searched, refocus) {
+    if (S.edit) { return; }
+    var a = document.activeElement; var lost = !a || a === document.body || !document.contains(a);
+    if (!lost && !(refocus && a.closest && a.closest('#rows'))) { return; }
+    if (!searched) { if (refocus) { focusCell(key, l, idx); } return; }
+    if ($('#rows tr[data-key="' + cssEsc(key) + '"]')) { focusCell(key, l); } else { var q = $('#q'); if (q) { q.focus(); } }
+  }
+  /** A failed save the inline editor cannot show: an alert with the row title and the user's value. */
+  function failToast(key, l, url, title, message, reedit) {
+    var msg = fmt(T.saveFailedRow, FANAME[l], title, message, url ? dec(url) : '—');
+    toast(msg, reedit ? function () { return reEdit(key, l, url); } : null, 'error', reedit ? T.reEdit : null);
+  }
+  /** «ویرایش دوباره»: reopen the row's editor with the value that failed; false when the row is not listed. */
+  function reEdit(key, l, url) {
+    var r = byKey(key);
+    if (!r || !flushEdit()) { return false; }
+    S.edit = { key: key, l: l, focus: true, value: url ? dec(url) : '', title: r.title }; hideTip(); render();
+    return true;
+  }
+  /** Close an editor whose row a reload took away (B6-3); its value is said, never lost silently. */
+  function dropStaleEdit() {
+    var e = S.edit; S.edit = null;
+    if (e.failed) { failToast(e.key, e.l, e.value || '', e.title || '', e.msg || '', false); return; }
+    if (e.value != null && e.value !== '') { toast(fmt(T.editGone, FANAME[e.l], e.title || '', e.value), null, 'error'); }
   }
   function commit(key, l, url, refocus) {
-    var r = byKey(key); var idx = rowIdx(key); S.edit = null; settleSearch();
-    if (!r || url === (r[l].url || '')) { render(); if (refocus) { focusCell(key, l, idx); } return; }
-    saveCell(key, l, url, true, { focusOnError: refocus }).then(function () { if (refocus) { focusCell(key, l, idx); } }, noop);
+    var r = byKey(key); var idx = rowIdx(key); var title = r ? r.title : ''; S.edit = null;
+    var done = function (searched) { focusSettled(key, l, idx, searched, refocus); };
+    if (!r || url === (r[l].url || '')) { render(); settle(done); return; }
+    // The search waits for the save (B6-3): a failure reopens this editor on a row that is
+    // still listed, and the toast names the row from the title taken now (B6-4).
+    trackSave(saveCell(key, l, url, true, { focusOnError: refocus, title: title })).then(function () { settle(done); });
   }
   /**
    * Save one cell. Resolves after the quiet table reload; rejects on error (B-19) after
@@ -642,7 +745,7 @@
     opts = opts || {};
     return post('es_lm_save', { key: key, lang: l, url: url }).then(function (d) {
       replaceRow(d.row); flashCell(key, l);
-      var r = byKey(key); var title = r ? r.title : '';
+      var r = byKey(key); var title = r ? r.title : (opts.title || '');
       if (withUndo) {
         var prev = d.previous || '';
         toast(fmt(url ? T.savedToast : T.removedToast, FANAME[l], title), function () {
@@ -651,11 +754,15 @@
       }
       return load({ quiet: true });
     }, function (e) {
-      if (opts.inlineError !== false) {
-        S.edit = { key: key, l: l, failed: true, value: url ? dec(url) : '', msg: e.message, focus: !!opts.focusOnError };
+      var r = byKey(key);
+      // Never an editor on a row that is not rendered (B6-3): then it is an alert instead.
+      if (opts.inlineError !== false && r) {
+        S.edit = { key: key, l: l, failed: true, value: url ? dec(url) : '', msg: e.message, focus: !!opts.focusOnError, title: r.title };
         render();
         // The user already left the field (blur): the inline message is not announced, so say it (B2-12).
         if (!opts.focusOnError) { toast(fmt(T.error, e.message), null, 'error'); }
+      } else if (opts.title !== undefined) {
+        failToast(key, l, url, opts.title || (r ? r.title : ''), e.message, !!opts.reedit && !!r);
       } else if (!opts.silent) {
         toast(fmt(T.error, e.message), null, 'error');
       }
@@ -1008,49 +1115,64 @@
     b.addEventListener('click', function () {
       if (!flushEdit()) { return; }
       var k = b.closest('th').getAttribute('data-sort');
-      S.sort = S.sort.key === k ? { key: k, dir: -S.sort.dir } : { key: k, dir: 1 };
-      S.page = 1; load().then(function () { var nb = $('#lmTable thead th[data-sort="' + k + '"] .sortb'); if (nb) { nb.focus(); } });
+      listAction(function () {
+        S.sort = S.sort.key === k ? { key: k, dir: -S.sort.dir } : { key: k, dir: 1 };
+        S.page = 1; return load().then(function () { var nb = $('#lmTable thead th[data-sort="' + k + '"] .sortb'); if (nb) { nb.focus(); } });
+      });
     });
   });
   $('#typeSeg').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || !flushEdit()) { return; }
-    S.type = b.getAttribute('data-type'); S.page = 1; S.sel.clear();
-    load().then(function () { var nb = $('#typeSeg [data-type="' + cssEsc(S.type) + '"]'); if (nb) { nb.focus(); } });
+    var ty = b.getAttribute('data-type');
+    listAction(function () {
+      S.type = ty; S.page = 1; S.sel.clear();
+      return load().then(function () { var nb = $('#typeSeg [data-type="' + cssEsc(S.type) + '"]'); if (nb) { nb.focus(); } });
+    });
   });
   $('#statusChips').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || !flushEdit()) { return; }
-    S.status = b.getAttribute('data-status'); S.page = 1;
-    load().then(function () { var nb = $('#statusChips [data-status="' + S.status + '"]'); if (nb) { nb.focus(); } });
+    var stv = b.getAttribute('data-status');
+    listAction(function () {
+      S.status = stv; S.page = 1;
+      return load().then(function () { var nb = $('#statusChips [data-status="' + S.status + '"]'); if (nb) { nb.focus(); } });
+    });
   });
   var qTimer = null; var composing = false;
-  function searchSoon(input) {
+  function searchSoon() {
+    // qVal() trims for the server only; the input keeps what was typed. An invalid open
+    // edit blocks the search but focus stays in the search box (B4-1); an open edit or its
+    // save holds it (S.pendingSearch) until the edit settles (round 6).
     clearTimeout(qTimer);
-    var v = input.value.trim(); // trimmed for the server only; the input keeps what was typed
-    // An invalid open edit blocks the search, but focus stays in the search box (B4-1).
-    qTimer = setTimeout(function () { if (!flushEdit(true)) { return; } S.q = v; S.page = 1; load({ quiet: true }); }, 250);
+    qTimer = setTimeout(requestSearch, 250);
   }
   // An IME composition (Persian / Arabic keyboards on some systems) searches once, when committed (B2-25).
   // Moving to the search box settles an open edit like moving to another cell (B3-4); an
   // invalid one shows its error without taking focus back from the search box (B4-1).
-  $('#q').addEventListener('focus', function () { if (flushEdit(true)) { settleSearch(); } });
+  $('#q').addEventListener('focus', requestSearch);
   $('#q').addEventListener('compositionstart', function () { composing = true; clearTimeout(qTimer); });
   $('#q').addEventListener('compositionend', function (e) { composing = false; searchSoon(e.target); });
   $('#q').addEventListener('input', function (e) {
     if (composing || e.isComposing) { return; }
     searchSoon(e.target);
   });
-  $('#loadRetry').addEventListener('click', function () { if (!flushEdit()) { return; } S.error = null; load().then(function () { var f = $('#rows .t-link'); if (f) { f.focus(); } }); });
-  $('#sugToggle').addEventListener('change', function (e) { if (!flushEdit()) { e.target.checked = !e.target.checked; return; } S.showSug = e.target.checked; load({ quiet: true }); });
-  $('#pgSize').addEventListener('change', function (e) { if (!flushEdit()) { e.target.value = String(S.per); return; } S.per = parseInt(e.target.value, 10) || 10; S.page = 1; load(); });
+  $('#loadRetry').addEventListener('click', function () { if (!flushEdit()) { return; } listAction(function () { S.error = null; return load().then(function () { var f = $('#rows .t-link'); if (f) { f.focus(); } }); }); });
+  $('#sugToggle').addEventListener('change', function (e) { if (!flushEdit()) { e.target.checked = !e.target.checked; return; } var on = e.target.checked; listAction(function () { S.showSug = on; return load({ quiet: true }); }); });
+  $('#pgSize').addEventListener('change', function (e) { if (!flushEdit()) { e.target.value = String(S.per); return; } var per = parseInt(e.target.value, 10) || 10; listAction(function () { S.per = per; S.page = 1; return load(); }); });
   $('#pgBtns').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || b.disabled || !flushEdit()) { return; }
-    S.page = parseInt(b.getAttribute('data-pg'), 10) || 1;
-    load().then(function () { var c = $('#pgBtns [aria-current=page]'); if (c) { c.focus(); } });
+    var pg = parseInt(b.getAttribute('data-pg'), 10) || 1;
+    // A new search makes the old page numbers meaningless: it starts at page 1.
+    listAction(function (changed) {
+      S.page = changed ? 1 : pg;
+      return load().then(function () { var c = $('#pgBtns [aria-current=page]'); if (c) { c.focus(); } });
+    });
   });
-  $('#clearFilters').addEventListener('click', function () { if (!flushEdit()) { return; } S.q = ''; $('#q').value = ''; S.status = 'all'; S.type = 'all'; S.page = 1; load().then(function () { $('#q').focus(); }); });
+  $('#clearFilters').addEventListener('click', function () { if (!flushEdit()) { return; } $('#q').value = ''; listAction(function () { S.q = ''; S.status = 'all'; S.type = 'all'; S.page = 1; return load().then(function () { $('#q').focus(); }); }); });
   $('#showBad').addEventListener('click', function () { if (!flushEdit()) { return; }
-    S.status = 'bad'; S.type = 'all'; S.page = 1;
-    load().then(function () { $('#panel').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }); });
+    listAction(function () {
+      S.status = 'bad'; S.type = 'all'; S.page = 1;
+      return load().then(function () { $('#panel').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }); });
+    });
   });
   $('#acceptHigh').addEventListener('click', function () { if (!flushEdit()) { return; } acceptMany(liveSugs().filter(function (s) { return s.score >= 0.9; })); });
   $('#btnCheck').addEventListener('click', function () { if (!flushEdit()) { return; } runCheck(null); });
