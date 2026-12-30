@@ -117,7 +117,19 @@
   }
 
   // ------------------------------------------------------------------ server
-  function post(action, data, signal) {
+  /** How long a cell save may take before it counts as a network error (B9-3); CFG.saveTimeout is a test hook. */
+  function saveTimeout() { var ms = parseInt(CFG.saveTimeout, 10); return ms > 0 ? ms : 30000; }
+  /**
+   * Quiet reloads after a timed-out save (B11-1), in ms after the timeout: the browser aborts the
+   * request at once, so its settling says nothing about when the server is done. CFG.timeoutReloads
+   * is a test hook.
+   */
+  function timeoutReloads() { return Array.isArray(CFG.timeoutReloads) ? CFG.timeoutReloads : [5000, 15000]; }
+  /**
+   * POST to admin-ajax. With timeout (ms) a request that neither answers nor fails is
+   * aborted and rejects as T.netError with code 'timeout', never the browser's AbortError (B9-3).
+   */
+  function post(action, data, signal, timeout) {
     var fd = data instanceof FormData ? data : new FormData();
     if (!(data instanceof FormData)) {
       Object.keys(data || {}).forEach(function (k) {
@@ -127,7 +139,9 @@
     }
     fd.append('action', action);
     fd.append('nonce', CFG.nonce);
-    return fetch(CFG.ajaxUrl, { method: 'POST', body: fd, credentials: 'same-origin', signal: signal })
+    var ctl = null;
+    if (timeout > 0 && !signal && window.AbortController) { ctl = new AbortController(); signal = ctl.signal; }
+    var req = fetch(CFG.ajaxUrl, { method: 'POST', body: fd, credentials: 'same-origin', signal: signal })
       .catch(function (e) {
         // fetch() rejects with the browser's English TypeError: never show that (B-7).
         if (e && e.name === 'AbortError') { throw e; }
@@ -143,6 +157,20 @@
         }
         return j.data;
       });
+    if (!(timeout > 0)) { return req; }
+    var timer = null; var timedOut = false;
+    // A timed-out save may still be applied by the server (B10-2): the message says so, and
+    // .settled resolves once the request itself is done, ok or not, so the list can be reloaded then.
+    var settled = req.then(noop, noop);
+    var timeoutErr = function () { var err = new Error(T.saveMaybe || T.netError); err.code = 'timeout'; err.settled = settled; return err; };
+    // A race, not only the abort: a request that ignores the abort still settles here.
+    var guard = new Promise(function (resolve, reject) {
+      timer = setTimeout(function () { timedOut = true; if (ctl) { ctl.abort(); } reject(timeoutErr()); }, timeout);
+    });
+    return Promise.race([req, guard]).then(function (v) { clearTimeout(timer); return v; }, function (e) {
+      clearTimeout(timer);
+      throw timedOut ? timeoutErr() : e;
+    });
   }
 
   function load(opts) {
@@ -165,6 +193,9 @@
       // An editor whose row this list no longer has is closed here, with the user's value
       // said in an alert, so it can never remount later and take focus (B6-3).
       if (S.edit && !byKey(S.edit.key)) { dropStaleEdit(); }
+      // An IME composing in the editor keeps its input (B12-2): rebuilding it mid-composition makes the
+      // IME insert the word again. The data is stored now; compositionend renders it.
+      if (opts.quiet && S.composing && S.edit) { S.composeHeld = true; return; }
       render();
     }).catch(function (e) {
       if (e && e.name === 'AbortError') { return; }
@@ -269,7 +300,10 @@
       b.textContent = actLabel || T.undo;
       var run = actLabel ? function () {
         // The action could not run (its row has left the list): the button goes, the message stays.
-        if (undo() === false) { var cl = el.querySelector('.close'); b.remove(); if (cl) { cl.focus(); } return; }
+        // 'held': an open editor must be settled first; the button and the toast stay (B9-1).
+        var res = undo();
+        if (res === 'held') { return; }
+        if (res === false) { var cl = el.querySelector('.close'); b.remove(); if (cl) { cl.focus(); } return; }
         stop(); drop();
       } : function () { stop(); drop(); undo(); };
       b.addEventListener('click', run);
@@ -433,6 +467,7 @@
   }
 
   function render() {
+    S.composing = false; S.composeHeld = false; // a rebuilt editor is not composing (B12-2)
     if (!S.edit) { setHeldHint(false); }
     var ctl = ctlFocusKey();
     renderSummary(); renderFilters(); restoreCtlFocus(ctl);
@@ -447,7 +482,13 @@
     }
     tb.setAttribute('aria-busy', S.loading ? 'true' : 'false');
     var ae = document.activeElement;
-    if (S.edit && ae && ae.matches && ae.matches('[data-editor]')) { S.edit.focus = true; }
+    // A rebuild while the user types in the editor keeps their caret, selection and scroll (B11-3):
+    // a quiet reload between keystrokes never moves the caret to the end of the URL.
+    var caret = null;
+    if (S.edit && ae && ae.matches && ae.matches('[data-editor]')) {
+      S.edit.focus = true;
+      caret = { key: S.edit.key, l: S.edit.l, s: ae.selectionStart, e: ae.selectionEnd, d: ae.selectionDirection, x: ae.scrollLeft };
+    }
     var keep = focusDesc();
     tb.innerHTML = S.error ? '' : S.rows.map(rowHTML).join('');
     // A failed load is an error state with a retry, never «no rows match these filters» (B-7).
@@ -474,9 +515,18 @@
     $('#pgBtns').innerHTML = pb;
     $('#pgSize').value = String(S.per);
     var cb = $('#btnCheck'); cb.disabled = !!S.check || !!S.checkStarting; cb.querySelector('span').textContent = S.check ? T.checkingBtn : T.checkBtn;
-    if (S.edit) { mountEditor(); }
+    if (S.edit) { mountEditor(); restoreCaret(caret); }
     restoreFocus(keep);
     restoreCtlFocus(ctl);
+  }
+
+  /** Put back the caret an editor had before a render (B11-3), when the same cell's editor still has focus. */
+  function restoreCaret(c) {
+    var inp = $('[data-editor]');
+    if (!c || !inp || !S.edit || S.edit.key !== c.key || S.edit.l !== c.l || document.activeElement !== inp) { return; }
+    var len = inp.value.length;
+    try { inp.setSelectionRange(Math.min(c.s, len), Math.min(c.e, len), c.d || 'none'); } catch (e) { /* not a text input */ }
+    inp.scrollLeft = c.x;
   }
 
   /**
@@ -561,6 +611,14 @@
     };
     if (inp.value && !ed.failed) { live(); }
     inp.addEventListener('focus', function () { ed.held = false; });
+    // A quiet reload that lands during an IME composition waits for its end (B12-2); render() then
+    // keeps the caret (restoreCaret), as it does for any reload while the editor has focus.
+    inp.addEventListener('compositionstart', function () { if (S.edit && S.edit.mount === mount) { S.composing = true; } });
+    inp.addEventListener('compositionend', function () {
+      if (!S.edit || S.edit.mount !== mount) { return; }
+      S.composing = false;
+      if (S.composeHeld) { S.composeHeld = false; setTimeout(function () { if (!S.composing) { render(); } }, 0); }
+    });
     inp.addEventListener('input', function () { ed.value = inp.value; ed.failed = false; live(); });
     inp.addEventListener('keydown', function (e) {
       // An input whose edit has been committed (its save is in flight) or replaced acts on
@@ -611,7 +669,8 @@
       // The user has moved on: a failure is an alert toast naming the row (title taken
       // before the save) with the user's value, not a reopened editor (B6-3, B6-4). A held
       // search runs once the save has settled, never before (B6-1).
-      trackSave(saveCell(key, l, res.url, true, { inlineError: false, title: title, reedit: true })).then(function () { settle(done); });
+      // orig: the value before this edit, kept by T.reEdit after a timeout for undo (B11-2).
+      trackSave(saveCell(key, l, res.url, true, { inlineError: false, title: title, reedit: true, orig: r[l].url || '' })).then(function () { settle(done); });
     } else {
       settle(done);
     }
@@ -642,7 +701,12 @@
     // The cell whose committed save is still in flight opens no editor until that save has
     // settled (B8-1): a failure brings its value back inline, a success shows the saved value,
     // and nothing typed into an editor opened meanwhile can be lost. Focus stays on the cell.
-    if (S.editSave && S.savingCell === key + ':' + l) { return; }
+    // The press is not a silent no-op: it says the cell is saving (B9-3).
+    if (S.editSave && S.savingCell === key + ':' + l) {
+      var sr = byKey(key);
+      toast(fmt(T.savingCell, FANAME[l], sr ? sr.title : ''), null);
+      return;
+    }
     // A failed edit is settled only by the user: Enter retries it, Esc discards it. Another
     // cell never replaces it silently, nor leaves focus on a destroyed button: focus goes
     // back into it and its error is said again (B7-2, B7-6).
@@ -772,15 +836,39 @@
     if ($('#rows tr[data-key="' + cssEsc(key) + '"]')) { focusCell(key, l); } else { var q = $('#q'); if (q) { q.focus(); } }
   }
   /** A failed save the inline editor cannot show: an alert with the row title and the user's value. */
-  function failToast(key, l, url, title, message, reedit) {
+  function failToast(key, l, url, title, message, reedit, orig) {
     var msg = fmt(T.saveFailedRow, FANAME[l], title, message, url ? dec(url) : '—');
-    toast(msg, reedit ? function () { return reEdit(key, l, url); } : null, 'error', reedit ? T.reEdit : null);
+    toast(msg, reedit ? function () { return reEdit(key, l, url, orig); } : null, 'error', reedit ? T.reEdit : null);
   }
-  /** T.reEdit: reopen the row's editor with the value that failed; false when the row is not listed. */
-  function reEdit(key, l, url) {
+  /**
+   * T.reEdit: reopen the row's editor with the value that failed; false when the row is not
+   * listed, 'held' when an open editor must be settled first (the button stays, B9-1), or one
+   * is already open on this cell with a newer value (B10-1). orig: the value before a timed-out
+   * save, kept for undo so Enter saves with it as undo's target (B11-2).
+   */
+  function reEdit(key, l, url, orig) {
     var r = byKey(key);
-    if (!r || !flushEdit()) { return false; }
-    S.edit = { key: key, l: l, focus: true, value: url ? dec(url) : '', title: r.title }; hideTip(); render();
+    if (!r) { return false; }
+    // Another cell's failed edit is settled only by the user (B7-2, B7-6): focus goes back into
+    // it and its error is said again, never replaced silently (B9-1). Off screen, its value is said.
+    var e = S.edit;
+    // An editor already open on this same cell holds a newer value than the alert (B10-1): it is
+    // never flushed nor replaced by the older one. Focus goes into it, a failed one says its error again.
+    if (e && e.key === key && e.l === l) {
+      var cur = $('[data-editor]');
+      if (cur) {
+        if (e.failed) { holdFailedEdit(); } else { cur.focus(); cur.setSelectionRange(cur.value.length, cur.value.length); }
+        return 'held';
+      }
+    }
+    if (e && e.failed && !(e.key === key && e.l === l)) {
+      if (holdFailedEdit()) { return 'held'; }
+      dropStaleEdit();
+    }
+    // An invalid open editor keeps its text, error and focus (flushEdit() put focus back in it):
+    // blocked, not "row gone", so the button stays (B9-2).
+    if (!flushEdit()) { return 'held'; }
+    S.edit = { key: key, l: l, focus: true, value: url ? dec(url) : '', title: r.title, orig: orig }; hideTip(); render();
     return true;
   }
   /** Close an editor whose row a reload took away (B6-3); its value is said, never lost silently. */
@@ -790,13 +878,19 @@
     if (e.value != null && e.value !== '') { toast(fmt(T.editGone, FANAME[e.l], e.title || '', e.value), null, 'error'); }
   }
   function commit(key, l, url, refocus) {
-    var r = byKey(key); var idx = rowIdx(key); var title = r ? r.title : ''; S.edit = null;
+    var r = byKey(key); var idx = rowIdx(key); var title = r ? r.title : ''; var ed = S.edit; S.edit = null;
+    // A retry of a save that timed out keeps the value from before that save for undo (B10-2):
+    // the server may already hold the timed-out value, which must not become undo's target.
+    var undoTo = ed && ed.key === key && ed.l === l && ed.orig !== undefined ? ed.orig : undefined;
     var done = function (searched) { focusSettled(key, l, idx, searched, refocus); };
-    if (!r || url === (r[l].url || '')) { render(); settle(done); return; }
+    // A retry (undoTo set) is always sent (B12-1): the row may be stale while the server already holds
+    // the timed-out value, so a value equal to the row (or to the original) is no reason to drop it.
+    if (!r || (undoTo === undefined && url === (r[l].url || ''))) { render(); settle(done); return; }
     // The search waits for the save (B6-3): a failure reopens this editor on a row that is
     // still listed, and the toast names the row from the title taken now (B6-4).
     var cell = key + ':' + l; S.savingCell = cell;
-    trackSave(saveCell(key, l, url, true, { focusOnError: refocus, title: title })).then(function () {
+    var orig = undoTo !== undefined ? undoTo : (r[l].url || '');
+    trackSave(saveCell(key, l, url, true, { focusOnError: refocus, title: title, orig: orig, undoTo: undoTo })).then(function () {
       if (S.savingCell === cell) { S.savingCell = null; }
       settle(done);
     });
@@ -808,15 +902,16 @@
   /**
    * Save one cell. Resolves after the quiet table reload; rejects on error (B-19) after
    * showing it: by default in the cell's editor (inline), else as an error toast.
-   * opts: focusOnError (move focus into the failed editor), inlineError=false, silent.
+   * opts: focusOnError (move focus into the failed editor), inlineError=false, silent, orig (the
+   * value before this edit, kept by a timed-out failed editor), undoTo (undo target of a retry, B10-2).
    */
   function saveCell(key, l, url, withUndo, opts) {
     opts = opts || {};
-    return post('es_lm_save', { key: key, lang: l, url: url }).then(function (d) {
+    return post('es_lm_save', { key: key, lang: l, url: url }, undefined, saveTimeout()).then(function (d) {
       replaceRow(d.row); flashCell(key, l);
       var r = byKey(key); var title = r ? r.title : (opts.title || '');
       if (withUndo) {
-        var prev = d.previous || '';
+        var prev = opts.undoTo !== undefined ? opts.undoTo : (d.previous || '');
         toast(fmt(url ? T.savedToast : T.removedToast, FANAME[l], title), function () {
           saveCell(key, l, prev, false, { inlineError: false }).then(function () { toast(T.undone); }, noop);
         });
@@ -828,17 +923,33 @@
       // the user opened while the save ran (B8-1): then it is an alert with the value and
       // the T.reEdit button, and the open editor keeps its value and focus.
       var other = S.edit && !(S.edit.key === key && S.edit.l === l && S.edit.value == null && !S.edit.failed);
+      // The pre-edit value goes with a timed-out (or retried) save into its editor or alert (B10-2, B11-2).
+      var keepOrig = e.code === 'timeout' || opts.undoTo !== undefined ? opts.orig : undefined;
       if (opts.inlineError !== false && r && other) {
-        failToast(key, l, url, opts.title !== undefined ? (opts.title || r.title) : r.title, e.message, true);
+        failToast(key, l, url, opts.title !== undefined ? (opts.title || r.title) : r.title, e.message, true, keepOrig);
       } else if (opts.inlineError !== false && r) {
-        S.edit = { key: key, l: l, failed: true, value: url ? dec(url) : '', msg: e.message, focus: !!opts.focusOnError, title: r.title };
+        // A queued list action (a chip, a page) takes focus next (B7-3): the editor does not grab
+        // it on the way, so focus never visits the field and jumps back (B10-3).
+        S.edit = { key: key, l: l, failed: true, value: url ? dec(url) : '', msg: e.message, focus: !!opts.focusOnError && !S.listQueued, title: r.title,
+          orig: keepOrig };
         render();
         // The user already left the field (blur): the inline message is not announced, so say it (B2-12).
-        if (!opts.focusOnError) { toast(fmt(T.error, e.message), null, 'error'); }
+        // The same when focus is not in the reopened editor after all: something else took it, or a
+        // queued list action (a chip, a page) is about to (B7-3), so the inline message goes unheard (B9-4).
+        var edIn = $('[data-editor]');
+        if (!opts.focusOnError || S.listQueued || !edIn || document.activeElement !== edIn) { toast(fmt(T.error, e.message), null, 'error'); }
       } else if (opts.title !== undefined) {
-        failToast(key, l, url, opts.title || (r ? r.title : ''), e.message, !!opts.reedit && !!r);
+        failToast(key, l, url, opts.title || (r ? r.title : ''), e.message, !!opts.reedit && !!r, keepOrig);
       } else if (!opts.silent) {
         toast(fmt(T.error, e.message), null, 'error');
+      }
+      // The server may have applied a timed-out save: the list is reloaded quietly now, once the
+      // request is done (B10-2), and again on timers, since an aborted request is "done" at once
+      // while the server may still apply it later (B11-1); the row shows what the server holds.
+      if (e && e.code === 'timeout') {
+        load({ quiet: true });
+        if (e.settled) { e.settled.then(function () { load({ quiet: true }); }); }
+        timeoutReloads().forEach(function (ms) { setTimeout(function () { load({ quiet: true }); }, ms); });
       }
       throw e;
     });

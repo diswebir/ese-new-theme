@@ -158,12 +158,15 @@ class AdminPage {
             /* translators: 1: language name in Persian, 2: Persian page title, 3: error message from the server, 4: the URL the user entered. */
             'saveFailedRow'  => __('ذخیره لینک %1$s «%2$s» ناموفق بود: %3$s — مقدار شما: %4$s', 'erfansanat'),
             'reEdit'         => __('ویرایش دوباره', 'erfansanat'),
+            /* translators: 1: language name in Persian, 2: Persian page title. */
+            'savingCell'     => __('لینک %1$s «%2$s» در حال ذخیره است؛ کمی صبر کنید.', 'erfansanat'),
             /* translators: 1: language name in Persian, 2: Persian page title, 3: the URL the user entered. */
             'editGone'       => __('ویرایش لینک %1$s «%2$s» بسته شد، چون این ردیف دیگر در فهرست نیست. مقدار شما: %3$s', 'erfansanat'),
             'undone'         => __('تغییر برگردانده شد', 'erfansanat'),
             /* translators: %s: error message returned by the server. */
             'error'          => __('خطا: %s', 'erfansanat'),
             'netError'       => __('ارتباط با سرور برقرار نشد. دوباره تلاش کنید.', 'erfansanat'),
+            'saveMaybe'      => __('ارتباط با سرور به‌موقع پاسخ نداد؛ شاید ذخیره انجام شده باشد. فهرست دوباره بارگذاری شد؛ پیش از تلاش دوباره، مقدار را بررسی کنید.', 'erfansanat'),
             /* translators: %s: relative time of the last check, e.g. «۵ دقیقه پیش». */
             'tipOk'          => __('پاسخ ۲۰۰؛ صفحه سالم است. آخرین بررسی: %s', 'erfansanat'),
             /* translators: 1: HTTP status code (or —), 2: language name in its own script, e.g. English. */

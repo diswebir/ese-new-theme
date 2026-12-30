@@ -2093,6 +2093,543 @@ def t_b8_1(b):
     c.close()
 
 
+# Per-save control keyed by "lang:url": {delay: ms, fail: message, hang: true (never answers, ignores abort),
+# late: ms (the server applies the save at once, its answer arrives ms later), srvLate: ms (real browser
+# abort: fetch rejects with AbortError as soon as the save times out, the server applies it ms after it
+# was sent and its answer is dropped)} (rounds 9, 10, 11).
+CTL_JS = """() => { if (window.__ctl) { return; } window.__ctl = {}; window.__ctlSaves = []; const of = window.fetch;
+  window.fetch = async function (u, o) {
+    if (o && o.body instanceof FormData && o.body.get('action') === 'es_lm_save') {
+      const k = o.body.get('lang') + ':' + o.body.get('url'); window.__ctlSaves.push(k); const c = window.__ctl[k] || {};
+      if (c.hang) { return new Promise(() => {}); }
+      if (c.late) { const r = await of.apply(this, arguments); await new Promise(res => setTimeout(res, c.late)); return r; }
+      if (c.srvLate) { const args = [u, Object.assign({}, o, { signal: undefined })]; const sig = o.signal;
+        const srv = new Promise(res => setTimeout(() => { window.__srvApplied = (window.__srvApplied || 0) + 1; res(of.apply(window, args)); }, c.srvLate));
+        return new Promise((res, rej) => { if (sig) { sig.addEventListener('abort', () => { window.__aborted = (window.__aborted || 0) + 1; rej(new DOMException('aborted', 'AbortError')); }); } srv.then(res, rej); }); }
+      if (c.delay) { await new Promise(r => setTimeout(r, c.delay)); }
+      if (c.fail) { return new Response(JSON.stringify({success: false, data: {message: c.fail}}), {status: 200, headers: {'Content-Type': 'application/json'}}); }
+    }
+    return of.apply(this, arguments); }; }"""
+B_URL = 'http://ese-new-theme.test/ar/b-value/'
+
+
+def _ctl(p, key, **kw):
+    p.evaluate(CTL_JS)
+    p.evaluate('([k, v]) => { window.__ctl[k] = v; }', [key, kw])
+
+
+def _type_cell(p, sel, val):
+    p.click(sel)
+    p.keyboard.press('Control+A')
+    p.keyboard.type(val)
+
+
+def _reedit_btn(p, title):
+    return p.locator('#toastsAlert .toast.is-error', has_text=title).locator('button.undo')
+
+
+@case('B9-1')
+def t_b9_1(b):
+    # «ویرایش دوباره» never discards another cell's open failed editor: it focuses that editor and
+    # says its error again, and the button stays until the failed edit is settled (B9-1).
+    c, p = fresh(b)
+    _ctl(p, 'en:' + FIXED, delay=1500, fail='A-fail')
+    _ctl(p, 'ar:' + B_URL, delay=600, fail='B-fail')
+    _type_cell(p, FIX_ROW5, FIXED)
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(150)
+    _type_cell(p, ROW2_AR, B_URL)
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(2000)
+    st0 = p.evaluate(EDIT_STATE)
+    btn = _reedit_btn(p, ROW5_TITLE)
+    check(st0['editor'] and st0['edKey'] == 'p:1214' and st0['edVal'] == B_URL and st0['inv'] == 'true' and btn.count() == 1,
+          'B9-1 setup: row 2\'s save failed inline, then row 5\'s failed as an alert with «ویرایش دوباره»', (st0, btn.count()))
+    btn.click()
+    p.wait_for_timeout(500)
+    st = p.evaluate(EDIT_STATE)
+    check(st['editor'] and st['edKey'] == 'p:1214' and st['edVal'] == B_URL and st['act'] == 'INPUT' and st['actKey'] == 'p:1214',
+          'B9-1 «ویرایش دوباره» keeps row 2\'s failed editor with its value and focuses it', st)
+    check(any(t['err'] and 'B-fail' in t['text'] for t in st['toasts']), 'B9-1 the failed editor\'s error is said again', st['toasts'])
+    check(_reedit_btn(p, ROW5_TITLE).count() == 1, 'B9-1 row 5\'s alert still offers «ویرایش دوباره»', st['toasts'])
+    p.keyboard.press('Escape')
+    p.wait_for_timeout(400)
+    if _reedit_btn(p, ROW5_TITLE).count():
+        _reedit_btn(p, ROW5_TITLE).click()
+        p.wait_for_timeout(500)
+    st2 = p.evaluate(EDIT_STATE)
+    check(st2['editor'] and st2['edKey'] == ROW5_KEY and st2['edVal'] == FIXED and st2['act'] == 'INPUT',
+          'B9-1 after Esc on row 2, «ویرایش دوباره» reopens row 5 with the value that failed', st2)
+    check(not p.errs, 'B9-1 no page errors', p.errs)
+    c.close()
+
+
+@case('B9-2')
+def t_b9_2(b):
+    # «ویرایش دوباره» while another editor holds an invalid value: that editor stays open with its
+    # text, invalid and focused, and the button stays (blocked, not "row gone") (B9-2).
+    bad = 'http://other.example/zz/'
+    c, p = fresh(b)
+    _ctl(p, 'en:' + FIXED, delay=1000, fail='A-fail')
+    _type_cell(p, FIX_ROW5, FIXED)
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(150)
+    _type_cell(p, ROW2_AR, bad)
+    p.wait_for_timeout(1300)
+    st0 = p.evaluate(EDIT_STATE)
+    btn = _reedit_btn(p, ROW5_TITLE)
+    check(st0['editor'] and st0['edKey'] == 'p:1214' and st0['edVal'] == bad and btn.count() == 1,
+          'B9-2 setup: row 2\'s editor holds an invalid value; row 5\'s save failed as an alert with «ویرایش دوباره»', (st0, btn.count()))
+    btn.click()
+    p.wait_for_timeout(500)
+    st = p.evaluate(EDIT_STATE)
+    check(st['editor'] and st['edKey'] == 'p:1214' and st['edVal'] == bad and st['inv'] == 'true' and st['act'] == 'INPUT',
+          'B9-2 the invalid editor stays open with its text, marked invalid and focused', st)
+    check(_reedit_btn(p, ROW5_TITLE).count() == 1, 'B9-2 the «ویرایش دوباره» button stays', st['toasts'])
+    p.keyboard.press('Escape')
+    p.wait_for_timeout(400)
+    if _reedit_btn(p, ROW5_TITLE).count():
+        _reedit_btn(p, ROW5_TITLE).click()
+        p.wait_for_timeout(500)
+    st2 = p.evaluate(EDIT_STATE)
+    check(st2['editor'] and st2['edKey'] == ROW5_KEY and st2['edVal'] == FIXED and st2['act'] == 'INPUT',
+          'B9-2 after Esc, «ویرایش دوباره» reopens row 5 with the value that failed', st2)
+    check(not p.errs, 'B9-2 no page errors', p.errs)
+    c.close()
+
+
+@case('B9-3')
+def t_b9_3(b):
+    # A commit save that never answers times out (CFG.saveTimeout, 30 s by default): the network
+    # error comes back inline with the value, the cell is editable again, and a press on the cell
+    # while it saves says it is saving instead of doing nothing (B9-3).
+    c, p = fresh(b)
+    p.evaluate('() => { window.esLangMap.saveTimeout = 1500; }')
+    _ctl(p, 'en:' + FIXED, hang=True)
+    _type_cell(p, FIX_ROW5, FIXED)
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(200)
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(200)
+    mid = p.evaluate(EDIT_STATE)
+    pol = p.evaluate("() => document.getElementById('toastsPolite').textContent")
+    check(not mid['editor'] and mid['actKey'] == ROW5_KEY and 'در حال ذخیره' in pol, 'B9-3 Enter on the saving cell opens nothing and says it is saving', (mid, pol))
+    p.click('#q')
+    p.keyboard.type('گواهی')
+    p.wait_for_timeout(1600)
+    st = p.evaluate(EDIT_STATE)
+    check(st['editor'] and st['edKey'] == ROW5_KEY and st['edVal'] == FIXED and st['inv'] == 'true' and 'ارتباط با سرور' in st['msg'],
+          'B9-3 after the timeout the failed editor holds the value with the network error', st)
+    check('abort' not in (st['msg'] + json.dumps(st['toasts'], ensure_ascii=False)).lower(), 'B9-3 no raw AbortError text is shown', st)
+    if p.locator('[data-editor]').count():
+        p.click('[data-editor]')
+    p.keyboard.press('Escape')
+    p.wait_for_timeout(800)
+    check('گواهی' in fake.STATE['lists'], 'B9-3 the search typed during the save runs once the failed edit is settled', fake.STATE['lists'])
+    p.evaluate('() => { window.__ctl = {}; }')
+    p.focus(FIX_ROW5)
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(300)
+    st2 = p.evaluate(EDIT_STATE)
+    check(st2['editor'] and st2['edKey'] == ROW5_KEY and st2['act'] == 'INPUT', 'B9-3 the cell is editable again', st2)
+    check(not p.errs, 'B9-3 no page errors', p.errs)
+    c.close()
+
+
+@case('B9-4')
+def t_b9_4(b):
+    # An Enter-committed save fails while a status chip took focus: the failure is said in the
+    # alert region, since the reopened editor does not keep focus (B9-4).
+    c, p = fresh(b)
+    _ctl(p, 'en:' + FIXED, delay=1200, fail='A-fail')
+    _type_cell(p, FIX_ROW5, FIXED)
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(150)
+    p.click("[data-focus-key='st:miss']")
+    p.wait_for_timeout(1900)
+    st = p.evaluate(EDIT_STATE)
+    al = p.evaluate("() => document.getElementById('toastsAlert').textContent")
+    check('A-fail' in al, 'B9-4 the failed save is announced in the alert region', (al, st))
+    check(st['editor'] and st['edVal'] == FIXED, 'B9-4 the failed editor still holds the value', st)
+    check(not p.errs, 'B9-4 no page errors', p.errs)
+    c.close()
+    # control: no chip, the failed editor keeps focus and its inline message is enough (no extra alert)
+    c, p = fresh(b)
+    _ctl(p, 'en:' + FIXED, delay=600, fail='A-fail')
+    _type_cell(p, FIX_ROW5, FIXED)
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(1300)
+    st = p.evaluate(EDIT_STATE)
+    al = p.evaluate("() => document.getElementById('toastsAlert').textContent")
+    check(st['editor'] and st['act'] == 'INPUT' and 'A-fail' not in al, 'B9-4 control: focus in the failed editor, no extra alert', (al, st))
+    c.close()
+
+
+ROW3_EN = "#rows tr:nth-child(3) td.c-en [data-act=edit]"
+A2_URL = 'http://ese-new-theme.test/en/newer-typed/'
+
+
+@case('B10-1')
+def t_b10_1(b):
+    # «ویرایش دوباره» from an older alert on the SAME cell whose newer save failed inline: the open
+    # editor is kept (never flushed, never replaced by the alert's older value) and focused, its
+    # error said again, no save is sent, and leaving it never writes the older value (B10-1).
+    for var, extra in (('T4b', ''), ('T4c', 'x')):
+        c, p = fresh(b)
+        orig = fake.ROWS[ROW5_KEY]['en']['url']
+        _ctl(p, 'en:' + FIXED, delay=300, fail='A-fail')
+        _ctl(p, 'en:' + A2_URL, delay=300, fail='A2-fail')
+        _type_cell(p, FIX_ROW5, FIXED)
+        p.click(ROW3_EN)
+        p.keyboard.press('Escape')
+        p.wait_for_timeout(900)
+        _type_cell(p, FIX_ROW5, A2_URL)
+        p.keyboard.press('Enter')
+        p.wait_for_timeout(900)
+        if extra:
+            p.keyboard.type(extra)
+        newer = A2_URL + extra
+        st0 = p.evaluate(EDIT_STATE)
+        btn = _reedit_btn(p, ROW5_TITLE)
+        check(st0['editor'] and st0['edKey'] == ROW5_KEY and st0['edVal'] == newer and btn.count() >= 1,
+              f'B10-1 [{var}] setup: an alert for row 5 with «ویرایش دوباره», and row 5\'s newer save failed inline', (st0, btn.count()))
+        _ctl(p, 'en:' + FIXED)
+        _ctl(p, 'en:' + A2_URL)
+        _ctl(p, 'en:' + newer)
+        n0 = len(p.evaluate('window.__ctlSaves'))
+        if btn.count():
+            btn.first.click()
+        p.wait_for_timeout(500)
+        st = p.evaluate(EDIT_STATE)
+        check(st['editor'] and st['edKey'] == ROW5_KEY and st['edVal'] == newer and st['act'] == 'INPUT' and st['actKey'] == ROW5_KEY,
+              f'B10-1 [{var}] «ویرایش دوباره» keeps the open editor with the newer value and focuses it', st)
+        check(p.evaluate('window.__ctlSaves').__len__() == n0, f'B10-1 [{var}] «ویرایش دوباره» sends no save', p.evaluate('window.__ctlSaves'))
+        if not extra:
+            check(any(t['err'] and 'A2-fail' in t['text'] for t in st['toasts']), f'B10-1 [{var}] the failed editor\'s error is said again', st['toasts'])
+        p.click('#q')
+        p.wait_for_timeout(1200)
+        later = p.evaluate('window.__ctlSaves')[n0:]
+        srv = fake.ROWS[ROW5_KEY]['en']['url']
+        check(('en:' + FIXED) not in later and srv != FIXED, f'B10-1 [{var}] clicking the search box never writes the alert\'s older value', (later, srv))
+        check(srv == (newer if extra else orig), f'B10-1 [{var}] the server holds the newer value (or nothing new for an untouched failed editor)', (srv, newer, orig))
+        check(not p.errs, f'B10-1 [{var}] no page errors', p.errs)
+        c.close()
+
+
+SAVED_TIP_JS = """(k) => { const b = document.querySelector("#rows tr[data-key='" + k + "'] td.c-en .lc > button.lc-url[data-act=edit]"); return b ? b.getAttribute('data-tip') : null; }"""
+
+
+@case('B10-2')
+def t_b10_2(b):
+    # A save that times out but which the server still applies: the message says it may have been
+    # saved, the list is reloaded quietly (Esc shows the server's value), and a retry keeps the
+    # pre-edit value for undo, so undo restores the original (B10-2).
+    c, p = fresh(b)
+    p.evaluate('() => { window.esLangMap.saveTimeout = 1500; }')
+    _ctl(p, 'en:' + FIXED, late=2500)
+    _type_cell(p, FIX_ROW5, FIXED)
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(1800)
+    st = p.evaluate(EDIT_STATE)
+    check(st['editor'] and st['edVal'] == FIXED and 'ذخیره انجام شده باشد' in st['msg'] and 'ارتباط با سرور' in st['msg'],
+          'B10-2 after the timeout the failed editor says the save may have been applied', st)
+    p.wait_for_timeout(1800)
+    p.keyboard.press('Escape')
+    p.wait_for_timeout(600)
+    tip = p.evaluate(SAVED_TIP_JS, ROW5_KEY)
+    check(fake.ROWS[ROW5_KEY]['en']['url'] == FIXED and tip == FIXED, 'B10-2 the list was reloaded: after Esc the cell shows the value the server applied', (tip, fake.ROWS[ROW5_KEY]['en']['url']))
+    check(not p.errs, 'B10-2 [esc] no page errors', p.errs)
+    c.close()
+    # retry + undo restores the original value, not the one the timed-out save applied
+    c, p = fresh(b)
+    orig = fake.ROWS[ROW5_KEY]['en']['url']
+    p.evaluate('() => { window.esLangMap.saveTimeout = 1500; }')
+    _ctl(p, 'en:' + FIXED, late=2500)
+    _type_cell(p, FIX_ROW5, FIXED)
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(3600)
+    _ctl(p, 'en:' + FIXED)
+    st = p.evaluate(EDIT_STATE)
+    check(st['editor'] and st['act'] == 'INPUT' and st['edVal'] == FIXED, 'B10-2 setup: the failed editor holds the value with focus', st)
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(1500)
+    und = p.locator('#toastsPolite .toast button.undo')
+    check(und.count() == 1 and fake.ROWS[ROW5_KEY]['en']['url'] == FIXED, 'B10-2 the retry saves and offers undo', (und.count(), fake.ROWS[ROW5_KEY]['en']['url']))
+    if und.count():
+        und.first.click()
+        p.wait_for_timeout(1500)
+    check(fake.ROWS[ROW5_KEY]['en']['url'] == orig, 'B10-2 undo after the retry restores the original value', (fake.ROWS[ROW5_KEY]['en']['url'], orig))
+    check(not p.errs, 'B10-2 [retry] no page errors', p.errs)
+    c.close()
+
+
+B10_FOCUS_TL_JS = """() => { window.__ftl = []; let last = null; const tick = () => { const a = document.activeElement;
+  const d = !a || a === document.body ? 'BODY' : (a.matches('[data-editor]') ? 'EDITOR' : a.tagName + (a.getAttribute('data-focus-key') ? '[' + a.getAttribute('data-focus-key') + ']' : ''));
+  if (d !== last) { last = d; window.__ftl.push(d); } }; tick(); window.__ftlT = setInterval(tick, 4);
+  document.addEventListener('focusin', tick, true); }"""
+
+
+@case('B10-3')
+def t_b10_3(b):
+    # An Enter-committed save fails while a status chip took focus: focus never jumps into the
+    # failed editor and back to the chip (a screen reader would announce the field, then the chip);
+    # the failure is still said in the alert region (B10-3).
+    c, p = fresh(b)
+    _ctl(p, 'en:' + FIXED, delay=1200, fail='A-fail')
+    _type_cell(p, FIX_ROW5, FIXED)
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(150)
+    p.click("[data-focus-key='st:miss']")
+    p.evaluate(B10_FOCUS_TL_JS)
+    p.wait_for_timeout(1900)
+    tl = p.evaluate('window.__ftl')
+    al = p.evaluate("() => document.getElementById('toastsAlert').textContent")
+    check('EDITOR' not in tl, 'B10-3 after the chip press focus never visits the failed editor', tl)
+    check('A-fail' in al, 'B10-3 the failed save is still announced in the alert region', al)
+    check(not p.errs, 'B10-3 no page errors', p.errs)
+    c.close()
+
+
+CARET_JS = """(s) => { const e = document.querySelector(s); return e ? [e.value, e.selectionStart, document.activeElement === e] : null; }"""
+
+
+def _type_mid(p, chars, gap):
+    seq = []
+    for ch in chars:
+        p.keyboard.type(ch)
+        p.wait_for_timeout(gap)
+        seq.append(p.evaluate(CARET_JS, '[data-editor]'))
+    return seq
+
+
+@case('B11-3')
+def t_b11_3(b):
+    # A quiet reload (after a timed-out save, its settle, or a successful save) while the user
+    # types mid-string never moves the caret: each key lands where the caret was, in a failed
+    # editor and in a plain one, so the saved URL is never garbled (B11-3).
+    for var in ('failed', 'other', 'success'):
+        c, p = fresh(b)
+        if var == 'success':
+            _ctl(p, 'en:' + FIXED, delay=1500)
+        else:
+            p.evaluate('() => { window.esLangMap.saveTimeout = 1500; }')
+            _ctl(p, 'en:' + FIXED, late=2500)
+        _type_cell(p, FIX_ROW5, FIXED)
+        if var == 'failed':
+            p.keyboard.press('Enter')
+            p.wait_for_timeout(1700)
+            p.click('[data-editor]')
+            base, at, chars = FIXED, 4, 'WXYZabcd'
+        else:
+            p.click(ROW2_AR)
+            p.wait_for_timeout(200)
+            p.keyboard.press('Control+A')
+            p.keyboard.type(B_URL)
+            base, at, chars = B_URL, 10, 'abcdefghijkl'
+        p.keyboard.press('Home')
+        for _ in range(at):
+            p.keyboard.press('ArrowRight')
+        n0 = len(fake.STATE['lists'])
+        seq = _type_mid(p, chars, 250)
+        reloads = len(fake.STATE['lists']) - n0
+        want = base[:at] + chars + base[at:]
+        carets = [x[1] if x else None for x in seq]
+        check(reloads >= 1, f'B11-3 [{var}] setup: a quiet list reload ran while the user typed', reloads)
+        check(seq[-1] is not None and seq[-1][0] == want and seq[-1][2], f'B11-3 [{var}] every key is inserted at the caret across the reload', (seq[-1], want))
+        check(carets == [at + i + 1 for i in range(len(chars))], f'B11-3 [{var}] the caret advances by one per key, never jumps to the end', carets)
+        check(not p.errs, f'B11-3 [{var}] no page errors', p.errs)
+        c.close()
+
+
+@case('B11-2')
+def t_b11_2(b):
+    # A click-away (flush) save that times out while the server still applies it: «ویرایش دوباره»
+    # reopens the editor with the pre-edit value kept for undo, so Enter saves once, says «ذخیره شد»
+    # with undo, and undo restores the original value (B11-2, like the Enter path of B10-2).
+    c, p = fresh(b)
+    orig = fake.ROWS[ROW5_KEY]['en']['url']
+    p.evaluate('() => { window.esLangMap.saveTimeout = 1500; }')
+    _ctl(p, 'en:' + FIXED, late=2500)
+    _type_cell(p, FIX_ROW5, FIXED)
+    p.click(ROW3_EN)
+    p.keyboard.press('Escape')
+    p.wait_for_timeout(3300)
+    _ctl(p, 'en:' + FIXED)
+    btn = _reedit_btn(p, ROW5_TITLE)
+    check(btn.count() == 1 and fake.ROWS[ROW5_KEY]['en']['url'] == FIXED, 'B11-2 setup: the timed-out flush save left an alert with «ویرایش دوباره»; the server applied it', (btn.count(), fake.ROWS[ROW5_KEY]['en']['url']))
+    if btn.count():
+        btn.first.click()
+        p.wait_for_timeout(400)
+    st = p.evaluate(EDIT_STATE)
+    check(st['editor'] and st['edKey'] == ROW5_KEY and st['edVal'] == FIXED and st['act'] == 'INPUT', 'B11-2 «ویرایش دوباره» opens the editor with the value, focused', st)
+    n0 = len(p.evaluate('window.__ctlSaves'))
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(1500)
+    later = p.evaluate('window.__ctlSaves')[n0:]
+    pol = p.evaluate("() => document.getElementById('toastsPolite').textContent")
+    und = p.locator('#toastsPolite .toast button.undo')
+    check(later == ['en:' + FIXED], 'B11-2 Enter sends exactly one save', later)
+    check('ذخیره شد' in pol and und.count() == 1, 'B11-2 the save says «ذخیره شد» and offers undo', (pol, und.count()))
+    if und.count():
+        und.first.click()
+        p.wait_for_timeout(1500)
+    check(fake.ROWS[ROW5_KEY]['en']['url'] == orig, 'B11-2 undo restores the value from before the timed-out edit', (fake.ROWS[ROW5_KEY]['en']['url'], orig))
+    check(not p.errs, 'B11-2 no page errors', p.errs)
+    c.close()
+
+
+@case('B11-1')
+def t_b11_1(b):
+    # A timed-out save the server applies after the browser aborted it (srvLate): follow-up quiet
+    # reloads on timers (CFG.timeoutReloads, a test hook; 5 s and 15 s by default) show the applied
+    # value without any user action, and the click-away retry's undo restores the original (B11-1).
+    for var in ('flush', 'enter'):
+        c, p = fresh(b)
+        orig = fake.ROWS[ROW5_KEY]['en']['url']
+        p.evaluate('() => { window.esLangMap.saveTimeout = 1500; window.esLangMap.timeoutReloads = [1500, 3000]; }')
+        _ctl(p, 'en:' + FIXED, srvLate=2500)
+        _type_cell(p, FIX_ROW5, FIXED)
+        if var == 'flush':
+            p.click(ROW3_EN)
+            p.keyboard.press('Escape')
+        else:
+            p.keyboard.press('Enter')
+        p.wait_for_timeout(3900)
+        ab = p.evaluate('[window.__srvApplied || 0, window.__aborted || 0]')
+        check(ab == [1, 1] and fake.ROWS[ROW5_KEY]['en']['url'] == FIXED, f'B11-1 [{var}] setup: the save was aborted at the timeout and the server applied it later', (ab, fake.ROWS[ROW5_KEY]['en']['url']))
+        if var == 'enter':
+            p.keyboard.press('Escape')
+            p.wait_for_timeout(400)
+        tip = p.evaluate(SAVED_TIP_JS, ROW5_KEY)
+        check(tip == FIXED, f'B11-1 [{var}] the row shows the value the server applied without any user action', (tip, FIXED))
+        if var == 'flush':
+            _ctl(p, 'en:' + FIXED)
+            btn = _reedit_btn(p, ROW5_TITLE)
+            if btn.count():
+                btn.first.click()
+                p.wait_for_timeout(300)
+                p.keyboard.press('Enter')
+                p.wait_for_timeout(1500)
+            und = p.locator('#toastsPolite .toast button.undo')
+            check(und.count() == 1, 'B11-1 [flush] «ویرایش دوباره» + Enter saves and offers undo', und.count())
+            if und.count():
+                und.first.click()
+                p.wait_for_timeout(1500)
+            check(fake.ROWS[ROW5_KEY]['en']['url'] == orig, 'B11-1 [flush] undo after the retry restores the original value', (fake.ROWS[ROW5_KEY]['en']['url'], orig))
+        check(not p.errs, f'B11-1 [{var}] no page errors', p.errs)
+        c.close()
+
+
+@case('B12-1')
+def t_b12_1(b):
+    # A retry of a timed-out save that sets the cell back to its pre-edit value is always sent:
+    # the row's value is stale (the server may already hold the timed-out value), so the no-change
+    # shortcut never drops it. Click-away (T.reEdit) and Enter (inline failed editor) paths;
+    # timeoutReloads shortened via the test hook (B12-1).
+    for var in ('flush', 'enter'):
+        c, p = fresh(b)
+        orig = fake.ROWS[ROW5_KEY]['en']['url'] or ''
+        p.evaluate('() => { window.esLangMap.saveTimeout = 1500; window.esLangMap.timeoutReloads = [3000, 4500]; }')
+        _ctl(p, 'en:' + FIXED, srvLate=1800)
+        _type_cell(p, FIX_ROW5, FIXED)
+        if var == 'flush':
+            p.click(ROW3_EN)
+            p.keyboard.press('Escape')
+        else:
+            p.keyboard.press('Enter')
+        p.wait_for_timeout(1950)
+        check(fake.ROWS[ROW5_KEY]['en']['url'] == FIXED, f'B12-1 [{var}] setup: the server applied the timed-out save before the retry', fake.ROWS[ROW5_KEY]['en']['url'])
+        if var == 'flush':
+            btn = _reedit_btn(p, ROW5_TITLE)
+            if btn.count():
+                btn.first.click()
+                p.wait_for_timeout(300)
+        st = p.evaluate(EDIT_STATE)
+        check(st['editor'] and st['edKey'] == ROW5_KEY and st['act'] == 'INPUT', f'B12-1 [{var}] setup: the re-edit editor is open with focus', st)
+        n0 = len(p.evaluate('window.__ctlSaves'))
+        p.keyboard.press('Control+A')
+        p.keyboard.press('Backspace')
+        if orig:
+            p.keyboard.type(orig)
+        p.keyboard.press('Enter')
+        p.wait_for_timeout(1200)
+        later = p.evaluate('window.__ctlSaves')[n0:]
+        pol = p.evaluate("() => document.getElementById('toastsPolite').textContent")
+        check(later == ['en:' + orig], f'B12-1 [{var}] Enter back to the original value sends exactly one save', later)
+        check(('حذف شد' if not orig else 'ذخیره شد') in pol, f'B12-1 [{var}] the save is confirmed in a toast', pol)
+        p.wait_for_timeout(3600)
+        tip = p.evaluate(SAVED_TIP_JS, ROW5_KEY)
+        check((fake.ROWS[ROW5_KEY]['en']['url'] or '') == orig, f'B12-1 [{var}] the server ends at the original value', (fake.ROWS[ROW5_KEY]['en']['url'], orig))
+        check((tip or '') == orig, f'B12-1 [{var}] after the timer reloads the row shows the original value', (tip, orig))
+        check(not p.errs, f'B12-1 [{var}] no page errors', p.errs)
+        c.close()
+    # A8b: the timed-out save reaches the server only after the retry: the retry is still sent once,
+    # and the timer reloads then show what the server really holds.
+    c, p = fresh(b)
+    orig = fake.ROWS[ROW5_KEY]['en']['url'] or ''
+    p.evaluate('() => { window.esLangMap.saveTimeout = 1500; window.esLangMap.timeoutReloads = [1500, 4500]; }')
+    _ctl(p, 'en:' + FIXED, srvLate=3500)
+    _type_cell(p, FIX_ROW5, FIXED)
+    p.click(ROW3_EN)
+    p.keyboard.press('Escape')
+    p.wait_for_timeout(1700)
+    btn = _reedit_btn(p, ROW5_TITLE)
+    if btn.count():
+        btn.first.click()
+        p.wait_for_timeout(300)
+    n0 = len(p.evaluate('window.__ctlSaves'))
+    p.keyboard.press('Control+A')
+    p.keyboard.press('Backspace')
+    if orig:
+        p.keyboard.type(orig)
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(600)
+    later = p.evaluate('window.__ctlSaves')[n0:]
+    check(later == ['en:' + orig], 'B12-1 [A8b] Enter back to the original value sends exactly one save', later)
+    p.wait_for_timeout(5000)
+    tip = p.evaluate(SAVED_TIP_JS, ROW5_KEY)
+    srv = fake.ROWS[ROW5_KEY]['en']['url'] or ''
+    check((tip or '') == srv, 'B12-1 [A8b] after the late apply the row shows what the server holds', (tip, srv))
+    check(not p.errs, 'B12-1 [A8b] no page errors', p.errs)
+    c.close()
+
+
+@case('B12-2')
+def t_b12_2(b):
+    # A quiet (timer) reload that lands while an IME composes in the editor waits for the
+    # composition to end: the composed word is inserted once, never duplicated, and focus and
+    # caret stay in the editor (B12-2; CDP Input.imeSetComposition).
+    c, p = fresh(b)
+    p.evaluate('() => { window.esLangMap.saveTimeout = 1500; window.esLangMap.timeoutReloads = [1500, 2200]; }')
+    _ctl(p, 'en:' + FIXED, srvLate=2000)
+    cdp = c.new_cdp_session(p)
+    _type_cell(p, FIX_ROW5, FIXED)
+    p.click(ROW3_EN)
+    p.keyboard.press('Escape')
+    prefix = 'http://ese-new-theme.test/ar/'
+    p.click(ROW2_AR)
+    p.wait_for_timeout(200)
+    p.keyboard.press('Control+A')
+    p.keyboard.type(prefix)
+    n0 = len(fake.STATE['lists'])
+    word = 'سلام-دنیا'
+    for i in range(1, len(word) + 1):
+        cdp.send('Input.imeSetComposition', {'text': word[:i], 'selectionStart': i, 'selectionEnd': i})
+        p.wait_for_timeout(250)
+    cdp.send('Input.insertText', {'text': word})
+    p.wait_for_timeout(400)
+    reloads = len(fake.STATE['lists']) - n0
+    fin = p.evaluate(CARET_JS, '[data-editor]')
+    check(reloads >= 1, 'B12-2 setup: a quiet list reload ran during the composition', reloads)
+    check(fin is not None and fin[0] == prefix + word, 'B12-2 the composed word is inserted once', (fin, prefix + word))
+    check(fin is not None and fin[2] and fin[1] == len(prefix + word), 'B12-2 focus and caret stay in the editor after the word', fin)
+    p.keyboard.type('/')
+    fin2 = p.evaluate(CARET_JS, '[data-editor]')
+    check(fin2 is not None and fin2[0] == prefix + word + '/', 'B12-2 typing after the composition continues at the caret', fin2)
+    check(not p.errs, 'B12-2 no page errors', p.errs)
+    c.close()
+
+
 COVER_JS = """([nav, lang]) => { const n = document.querySelector(nav); const name = n.querySelector('a[hreflang=' + lang + '] .es-lsw__name').getBoundingClientRect();
   const out = []; for (const a of n.querySelectorAll('.es-lsw__item')) { if (a.getAttribute('hreflang') === lang) continue;
     const f = (a.querySelector('.es-lsw__flag') || a.querySelector('.es-lsw__code')).getBoundingClientRect();
