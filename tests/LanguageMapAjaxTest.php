@@ -190,5 +190,18 @@ lma_check(count($codes) === 3 && LanguageMap::getUrl('post', 11, 'en') !== $H . 
 $sk = array_column((array) ($r2['data']['results'] ?? []), 'skipped');
 lma_check($sk === ['bad_job', 'bad_job'], 'A2-6 check jobs with array fields are skipped as bad_job', json_encode($r2['data'] ?? null));
 
+// ---- A2-6 follow-up (audit round 3 probe): an array-valued nonce is refused without a PHP warning ----
+// wp_verify_nonce() casts the nonce with (string), which warns «Array to string conversion» on ?nonce[]=.
+set_error_handler(static function (int $no, string $msg, string $file = '', int $line = 0) { throw new \ErrorException($msg . ' @' . basename($file) . ':' . $line, 0, $no); });
+$warn26n = '';
+try {
+    $r26n = lma_call('save', ['nonce' => [$nonce], 'key' => 'p:10', 'lang' => 'en', 'url' => $H . 'en/product/negin/']);
+} catch (\ErrorException $e) {
+    $warn26n = $e->getMessage();
+    $r26n = [];
+}
+restore_error_handler();
+lma_check($warn26n === '' && ($r26n['data']['code'] ?? '') === 'bad_nonce', 'A2-6 an array-valued nonce is answered bad_nonce without a PHP warning', $warn26n . ' ' . json_encode($r26n['data'] ?? null));
+
 echo "\nResult: {$passed} passed, {$failed} failed\n";
 exit($failed > 0 ? 1 : 0);
