@@ -1416,6 +1416,42 @@ def t_b4_3(b):
     c.close()
 
 
+def _titles(p):
+    return p.evaluate("() => Array.from(document.querySelectorAll('#rows .t-link')).map(x => x.textContent.trim())")
+
+
+def _held_search(p, word='پارک'):
+    # An invalid edit open, then the user moves to the search box and types: the search waits (B4-1).
+    p.click(ROW5 + ' td.c-en [data-act=edit]')
+    p.keyboard.type('http://other.example/x/')
+    p.click('#q')
+    p.keyboard.type(word)
+    p.wait_for_timeout(800)
+
+
+@case('B5-1')
+def t_b5_1(b):
+    # A search held back by an invalid edit runs once the edit is saved (Enter) or cancelled (Esc).
+    word = 'پارک'
+    want = sorted(r['title'] for r in fake.ROWS.values() if word in r['title'] or word in r['fa'])[:10]
+    for how in ('Enter', 'Escape'):
+        c, p = fresh(b)
+        _held_search(p, word)
+        before = saves()
+        p.click('[data-editor]')
+        if how == 'Enter':
+            p.keyboard.press('Control+A')
+            p.keyboard.type('http://ese-new-theme.test/en/certificates/')
+        p.keyboard.press(how)
+        p.wait_for_timeout(1300)
+        got = sorted(_titles(p))
+        q = p.input_value('#q')
+        check(q == word and got == want and saves() - before == (1 if how == 'Enter' else 0),
+              f'B5-1 after the held edit is settled by {how}, the typed search is applied (box and table agree)', (q, got, want, saves() - before))
+        check(not p.errs, f'B5-1 {how}: no page errors', p.errs)
+        c.close()
+
+
 COVER_JS = """([nav, lang]) => { const n = document.querySelector(nav); const name = n.querySelector('a[hreflang=' + lang + '] .es-lsw__name').getBoundingClientRect();
   const out = []; for (const a of n.querySelectorAll('.es-lsw__item')) { if (a.getAttribute('hreflang') === lang) continue;
     const f = (a.querySelector('.es-lsw__flag') || a.querySelector('.es-lsw__code')).getBoundingClientRect();
