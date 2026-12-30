@@ -1600,6 +1600,35 @@ def t_b6_1(b):
     c.close()
 
 
+@case('B6-2')
+def t_b6_2(b):
+    # Focus after a held search settles: the edited row's cell if still listed, else the search box (B6-2).
+    for how in ('Escape', 'Tab', 'Enter'):
+        for word, stays in ((WORD, False), ('استاندارد', True)):
+            c, p = fresh(b)
+            if how == 'Escape':
+                _held_search(p, word)
+                p.click('[data-editor]')
+            else:
+                _fix_held(p, word)
+            p.keyboard.press(how)
+            p.wait_for_timeout(1400)
+            st = p.evaluate(EDIT_STATE)
+            ok, det = _agrees(p, word)
+            # Tab goes where the user sent it when that is still there (the same row's next cell).
+            want = (st['actKey'] == ROW5_KEY and (st['actL'] == 'en' or how == 'Tab')) if stays else st['act'] == 'INPUT#q'
+            check(ok and st['act'] != 'BODY' and want, f'B6-2 {how} settles the held edit, row {"stays" if stays else "leaves"}: focus on {"its cell" if stays else "#q"}, never <body>', (st, det))
+            c.close()
+    # control: Esc without a typed search keeps focus on the cell (B2 behaviour)
+    c, p = fresh(b)
+    p.click(ROW5 + ' td.c-en [data-act=edit]')
+    p.keyboard.press('Escape')
+    p.wait_for_timeout(500)
+    st = p.evaluate(EDIT_STATE)
+    check(st['actKey'] == ROW5_KEY and st['actL'] == 'en', 'B6-2 control: Esc with no held search returns focus to the cell', st)
+    c.close()
+
+
 COVER_JS = """([nav, lang]) => { const n = document.querySelector(nav); const name = n.querySelector('a[hreflang=' + lang + '] .es-lsw__name').getBoundingClientRect();
   const out = []; for (const a of n.querySelectorAll('.es-lsw__item')) { if (a.getAttribute('hreflang') === lang) continue;
     const f = (a.querySelector('.es-lsw__flag') || a.querySelector('.es-lsw__code')).getBoundingClientRect();
