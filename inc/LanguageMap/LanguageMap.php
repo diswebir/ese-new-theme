@@ -422,8 +422,8 @@ final class LanguageMap {
      * A MySQL REGEXP that matches every stored spelling whose ownerNorm() equals that of
      * $url (A4-1): each character of the path either literal or percent-encoded in
      * either hex case (an encoded / only encoded, so a%2Fb never meets a/b), the host in
-     * either case, any trailing slashes. It only uses syntax that MySQL 5.7, MySQL 8
-     * (ICU) and MariaDB (PCRE) read the same way. Hits are re-checked with ownerNorm(),
+     * either case, any trailing slashes (after a query also %2F, A7-1). It only uses
+     * syntax that MySQL 5.7, MySQL 8 (ICU) and MariaDB (PCRE) read the same way. Hits are re-checked with ownerNorm(),
      * so a looser match can never make a wrong owner.
      */
     private static function ownerPattern(string $url): string {
@@ -439,6 +439,9 @@ final class LanguageMap {
         $out .= implode('/', $segments);
         if ($rest !== '') {
             $out .= self::regexChar($rest[0]) . self::regexChars(substr($rest, 1), true);
+            // ownerParts() took the query's trailing slashes off after decoding it, so a
+            // stored ?q=a%2F compares as ?q=a: the tail allows encoded slashes too (A7-1).
+            return $out . '(/|%2[Ff])*$';
         }
         return $out . '/*$';
     }
