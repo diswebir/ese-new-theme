@@ -2594,6 +2594,42 @@ def t_b12_1(b):
     c.close()
 
 
+@case('B12-2')
+def t_b12_2(b):
+    # A quiet (timer) reload that lands while an IME composes in the editor waits for the
+    # composition to end: the composed word is inserted once, never duplicated, and focus and
+    # caret stay in the editor (B12-2; CDP Input.imeSetComposition).
+    c, p = fresh(b)
+    p.evaluate('() => { window.esLangMap.saveTimeout = 1500; window.esLangMap.timeoutReloads = [1500, 2200]; }')
+    _ctl(p, 'en:' + FIXED, srvLate=2000)
+    cdp = c.new_cdp_session(p)
+    _type_cell(p, FIX_ROW5, FIXED)
+    p.click(ROW3_EN)
+    p.keyboard.press('Escape')
+    prefix = 'http://ese-new-theme.test/ar/'
+    p.click(ROW2_AR)
+    p.wait_for_timeout(200)
+    p.keyboard.press('Control+A')
+    p.keyboard.type(prefix)
+    n0 = len(fake.STATE['lists'])
+    word = 'سلام-دنیا'
+    for i in range(1, len(word) + 1):
+        cdp.send('Input.imeSetComposition', {'text': word[:i], 'selectionStart': i, 'selectionEnd': i})
+        p.wait_for_timeout(250)
+    cdp.send('Input.insertText', {'text': word})
+    p.wait_for_timeout(400)
+    reloads = len(fake.STATE['lists']) - n0
+    fin = p.evaluate(CARET_JS, '[data-editor]')
+    check(reloads >= 1, 'B12-2 setup: a quiet list reload ran during the composition', reloads)
+    check(fin is not None and fin[0] == prefix + word, 'B12-2 the composed word is inserted once', (fin, prefix + word))
+    check(fin is not None and fin[2] and fin[1] == len(prefix + word), 'B12-2 focus and caret stay in the editor after the word', fin)
+    p.keyboard.type('/')
+    fin2 = p.evaluate(CARET_JS, '[data-editor]')
+    check(fin2 is not None and fin2[0] == prefix + word + '/', 'B12-2 typing after the composition continues at the caret', fin2)
+    check(not p.errs, 'B12-2 no page errors', p.errs)
+    c.close()
+
+
 COVER_JS = """([nav, lang]) => { const n = document.querySelector(nav); const name = n.querySelector('a[hreflang=' + lang + '] .es-lsw__name').getBoundingClientRect();
   const out = []; for (const a of n.querySelectorAll('.es-lsw__item')) { if (a.getAttribute('hreflang') === lang) continue;
     const f = (a.querySelector('.es-lsw__flag') || a.querySelector('.es-lsw__code')).getBoundingClientRect();
