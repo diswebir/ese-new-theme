@@ -871,7 +871,9 @@
     // the server may already hold the timed-out value, which must not become undo's target.
     var undoTo = ed && ed.key === key && ed.l === l && ed.orig !== undefined ? ed.orig : undefined;
     var done = function (searched) { focusSettled(key, l, idx, searched, refocus); };
-    if (!r || (url === (r[l].url || '') && (undoTo === undefined || url === undoTo))) { render(); settle(done); return; }
+    // A retry (undoTo set) is always sent (B12-1): the row may be stale while the server already holds
+    // the timed-out value, so a value equal to the row (or to the original) is no reason to drop it.
+    if (!r || (undoTo === undefined && url === (r[l].url || ''))) { render(); settle(done); return; }
     // The search waits for the save (B6-3): a failure reopens this editor on a row that is
     // still listed, and the toast names the row from the title taken now (B6-4).
     var cell = key + ':' + l; S.savingCell = cell;
