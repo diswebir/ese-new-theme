@@ -2093,12 +2093,14 @@ def t_b8_1(b):
     c.close()
 
 
-# Per-save control keyed by "lang:url": {delay: ms, fail: message, hang: true (never answers, ignores abort)} (round 9).
+# Per-save control keyed by "lang:url": {delay: ms, fail: message, hang: true (never answers, ignores abort),
+# late: ms (the server applies the save at once, its answer arrives ms later)} (rounds 9, 10).
 CTL_JS = """() => { if (window.__ctl) { return; } window.__ctl = {}; window.__ctlSaves = []; const of = window.fetch;
   window.fetch = async function (u, o) {
     if (o && o.body instanceof FormData && o.body.get('action') === 'es_lm_save') {
       const k = o.body.get('lang') + ':' + o.body.get('url'); window.__ctlSaves.push(k); const c = window.__ctl[k] || {};
       if (c.hang) { return new Promise(() => {}); }
+      if (c.late) { const r = await of.apply(this, arguments); await new Promise(res => setTimeout(res, c.late)); return r; }
       if (c.delay) { await new Promise(r => setTimeout(r, c.delay)); }
       if (c.fail) { return new Response(JSON.stringify({success: false, data: {message: c.fail}}), {status: 200, headers: {'Content-Type': 'application/json'}}); }
     }
@@ -2307,6 +2309,53 @@ def t_b10_1(b):
         check(srv == (newer if extra else orig), f'B10-1 [{var}] the server holds the newer value (or nothing new for an untouched failed editor)', (srv, newer, orig))
         check(not p.errs, f'B10-1 [{var}] no page errors', p.errs)
         c.close()
+
+
+SAVED_TIP_JS = """(k) => { const b = document.querySelector("#rows tr[data-key='" + k + "'] td.c-en .lc > button.lc-url[data-act=edit]"); return b ? b.getAttribute('data-tip') : null; }"""
+
+
+@case('B10-2')
+def t_b10_2(b):
+    # A save that times out but which the server still applies: the message says it may have been
+    # saved, the list is reloaded quietly (Esc shows the server's value), and a retry keeps the
+    # pre-edit value for undo, so undo restores the original (B10-2).
+    c, p = fresh(b)
+    p.evaluate('() => { window.esLangMap.saveTimeout = 1500; }')
+    _ctl(p, 'en:' + FIXED, late=2500)
+    _type_cell(p, FIX_ROW5, FIXED)
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(1800)
+    st = p.evaluate(EDIT_STATE)
+    check(st['editor'] and st['edVal'] == FIXED and 'ذخیره انجام شده باشد' in st['msg'] and 'ارتباط با سرور' in st['msg'],
+          'B10-2 after the timeout the failed editor says the save may have been applied', st)
+    p.wait_for_timeout(1800)
+    p.keyboard.press('Escape')
+    p.wait_for_timeout(600)
+    tip = p.evaluate(SAVED_TIP_JS, ROW5_KEY)
+    check(fake.ROWS[ROW5_KEY]['en']['url'] == FIXED and tip == FIXED, 'B10-2 the list was reloaded: after Esc the cell shows the value the server applied', (tip, fake.ROWS[ROW5_KEY]['en']['url']))
+    check(not p.errs, 'B10-2 [esc] no page errors', p.errs)
+    c.close()
+    # retry + undo restores the original value, not the one the timed-out save applied
+    c, p = fresh(b)
+    orig = fake.ROWS[ROW5_KEY]['en']['url']
+    p.evaluate('() => { window.esLangMap.saveTimeout = 1500; }')
+    _ctl(p, 'en:' + FIXED, late=2500)
+    _type_cell(p, FIX_ROW5, FIXED)
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(3600)
+    _ctl(p, 'en:' + FIXED)
+    st = p.evaluate(EDIT_STATE)
+    check(st['editor'] and st['act'] == 'INPUT' and st['edVal'] == FIXED, 'B10-2 setup: the failed editor holds the value with focus', st)
+    p.keyboard.press('Enter')
+    p.wait_for_timeout(1500)
+    und = p.locator('#toastsPolite .toast button.undo')
+    check(und.count() == 1 and fake.ROWS[ROW5_KEY]['en']['url'] == FIXED, 'B10-2 the retry saves and offers undo', (und.count(), fake.ROWS[ROW5_KEY]['en']['url']))
+    if und.count():
+        und.first.click()
+        p.wait_for_timeout(1500)
+    check(fake.ROWS[ROW5_KEY]['en']['url'] == orig, 'B10-2 undo after the retry restores the original value', (fake.ROWS[ROW5_KEY]['en']['url'], orig))
+    check(not p.errs, 'B10-2 [retry] no page errors', p.errs)
+    c.close()
 
 
 COVER_JS = """([nav, lang]) => { const n = document.querySelector(nav); const name = n.querySelector('a[hreflang=' + lang + '] .es-lsw__name').getBoundingClientRect();
