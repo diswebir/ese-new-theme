@@ -103,7 +103,7 @@
     per: [10, 25, 50].indexOf(perParam) >= 0 ? perParam : 10,
     sel: new Set(), edit: null, editSeq: 0, flash: null, check: null, showSug: true, loading: true,
     rows: [], total: 0, counts: { types: {}, statuses: {} }, coverage: null, sug: {}, lastCheck: 0,
-    pendingSearch: false, editSave: null, listP: null, listQueued: 0, shownQ: null
+    pendingSearch: false, editSave: null, listP: null, listQueued: 0, shownQ: null, listBusy: false
   };
   var listCtl = null;
 
@@ -156,6 +156,7 @@
       type: S.type, status: S.status, q: S.q, sort: S.sort.key, dir: S.sort.dir < 0 ? 'desc' : 'asc',
       page: S.page, per: S.per, sug: S.showSug ? '1' : '0'
     }, listCtl ? listCtl.signal : undefined).then(function (d) {
+      if (S.listP === pr) { S.listBusy = false; }
       S.loading = false; S.error = null; S.shownQ = reqQ;
       S.rows = d.rows || []; S.total = d.total || 0; S.counts = d.counts || S.counts;
       S.coverage = d.coverage || null; S.sug = d.suggestions || {}; S.lastCheck = d.lastCheck || 0;
@@ -167,9 +168,10 @@
       render();
     }).catch(function (e) {
       if (e && e.name === 'AbortError') { return; }
+      if (S.listP === pr) { S.listBusy = false; }
       S.loading = false; S.error = e.message || T.netError; render();
     });
-    S.listP = pr;
+    S.listP = pr; S.listBusy = true;
     return pr;
   }
 
@@ -641,9 +643,13 @@
     // cell never replaces it silently, nor leaves focus on a destroyed button: focus goes
     // back into it and its error is said again (B7-2, B7-6).
     if (S.edit && S.edit.failed && holdFailedEdit()) { return; }
+    // Read before flushEdit(): settling an unchanged edit runs the held search at once and
+    // clears S.pendingSearch, and this editor must still wait for that list (B7-5). A search
+    // typed but not yet sent, or a list still loading, waits the same way.
+    var pending = S.pendingSearch || qVal() !== S.q || S.listBusy;
     if (!flushEdit()) { return; }
     var open = function () { var r = byKey(key); S.edit = { key: key, l: l, focus: true, title: r ? r.title : '' }; hideTip(); render(); };
-    if (!S.pendingSearch) { open(); return; }
+    if (!pending) { open(); return; }
     // A search was waiting on the edit just settled: it runs first (after that edit's save),
     // then this editor opens if its row is still listed, else focus goes to the search box (B6-1).
     listAction(function (changed) {
