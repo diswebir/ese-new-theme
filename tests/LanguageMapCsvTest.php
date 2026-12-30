@@ -311,6 +311,7 @@ lm_post(400, 'product', 'Hex letter', 'hex-letter', $H . 'product/hex-letter/');
 lm_post(401, 'product', 'Half decoded', 'half-decoded', $H . 'product/half-decoded/');
 lm_post(402, 'product', 'Encoded slash', 'encoded-slash', $H . 'product/encoded-slash/');
 lm_post(404, 'product', 'Encoded parens', 'encoded-parens', $H . 'product/encoded-parens/');
+lm_post(405, 'product', 'Lone percent', 'lone-percent', $H . 'product/lone-percent/');
 update_post_meta(300, 'hrefmeta_en', $H . 'en/product/Alpha/');
 update_post_meta(301, 'hrefmeta_en', $H . 'en/product/trashed/');
 update_post_meta(302, 'hrefmeta_en', $H . 'en/product/draft/');
@@ -321,6 +322,7 @@ update_post_meta(400, 'hrefmeta_en', $H . 'en/product/%41bc/');        // an unr
 update_post_meta(401, 'hrefmeta_en', $H . 'en/product/محصول%20x/');    // legacy: half decoded
 update_post_meta(402, 'hrefmeta_en', $H . 'en/product/a%2Fb/');        // %2F is part of the segment, not a separator
 update_post_meta(404, 'hrefmeta_en', $H . 'en/product/x%28y%29/');     // sub-delims percent-encoded
+update_post_meta(405, 'hrefmeta_en', $H . 'en/product/100%/');         // A5-1: legacy value with a bare % (esc_url_raw keeps it)
 $expect34 = [
     $H . 'en/product/Alpha/'   => 'p:300',
     $H . 'en/product/Alpha'    => 'p:300',
@@ -337,6 +339,8 @@ $expect34 = [
     $H . 'en/product/a/b/'     => null,    // two segments: another path than a%2Fb
     $H . 'en/product/a%2fb/'   => 'p:402',
     $H . 'en/product/x(y)/'    => 'p:404',
+    // A5-1: a stored bare % is the same path as %25, in both paths
+    $H . 'en/product/100%25/'  => 'p:405',
 ];
 $GLOBALS['__lm']['meta_ci'] = true; // findOwner() queries run under MySQL's case-insensitive collation
 $direct34 = [];
@@ -357,7 +361,7 @@ lmv_check($direct34 === $indexed34, 'A3-4 findOwner() and the CSV owner index re
 foreach ($expect34 as $u => $want) {
     lmv_check($direct34[$u] === $want && $indexed34[$u] === $want, 'A3-4 ' . rawurldecode(substr($u, strlen($H))) . ' → ' . ($want ?? 'no owner') . ' in both paths', json_encode([$direct34[$u], $indexed34[$u]]));
 }
-foreach ([300, 301, 302, 303, 304, 305, 400, 401, 402, 404] as $id34) {
+foreach ([300, 301, 302, 303, 304, 305, 400, 401, 402, 404, 405] as $id34) {
     delete_post_meta($id34, 'hrefmeta_en');
     unset($GLOBALS['__lm']['posts'][$id34]);
 }
