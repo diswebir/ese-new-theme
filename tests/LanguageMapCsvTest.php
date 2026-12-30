@@ -433,6 +433,42 @@ $own62b = LanguageMap::findOwner('en', $big62, null);
 lmv_check($own62b === 'p:432' && $GLOBALS['__lm']['n_get_posts'] === 0, 'A6-2 a REGEXP pattern above the byte cap (570 Persian letters) is answered from the owner index', json_encode(['owner' => $own62b, 'get_posts' => $GLOBALS['__lm']['n_get_posts']]));
 $GLOBALS['__lm']['meta_ci'] = false;
 
+// ---- A6-3 (audit round 6): when neither the REGEXP nor the index can be read, nothing is accepted ----
+final class LmOwnerDeadDb {
+    public string $posts = 'wp_posts';
+    public string $postmeta = 'wp_postmeta';
+    public string $terms = 'wp_terms';
+    public string $term_taxonomy = 'wp_term_taxonomy';
+    public string $termmeta = 'wp_termmeta';
+    public array $queries = [];
+    public string $last_error = '';
+    public function prepare($query, ...$args) { return (string) $query; }
+    public function get_results($sql, $output = OBJECT) {
+        $this->queries[] = $sql;
+        $this->last_error = 'Lost connection to server during query'; // flushed, then the query fails
+        return [];
+    }
+}
+$unknown63 = defined(LanguageMap::class . '::OWNER_UNKNOWN') ? constant(LanguageMap::class . '::OWNER_UNKNOWN') : '(no OWNER_UNKNOWN)';
+$short63 = $H . 'en/product/dead-' . str_repeat('y', 40) . '/';
+lm_post(433, 'product', 'Dead', 'dead', $H . 'product/dead/');
+update_post_meta(433, 'hrefmeta_en', $short63);
+$GLOBALS['wpdb'] = new LmOwnerDeadDb();
+$GLOBALS['__lm']['regexp_max'] = 50; // the REGEXP fails too
+$own63 = LanguageMap::findOwner('en', $short63, null);
+lmv_check($own63 !== null && $own63 === $unknown63, 'A6-3 REGEXP and owner index both failing → findOwner() returns the OWNER_UNKNOWN sentinel, not "no owner"', var_export($own63, true));
+$free63 = LanguageMap::findOwner('en', $H . 'en/product/free-' . str_repeat('z', 40) . '/', null);
+lmv_check($free63 === $unknown63, 'A6-3 an unused URL is "unknown" too while the database fails (never reported free)', var_export($free63, true));
+$long63 = $H . 'en/product/' . str_repeat('dead-segment-', 70) . 'end/';
+$own63l = LanguageMap::findOwner('en', $long63, null);
+lmv_check($own63l === $unknown63, 'A6-3 a long URL (index first) with both lookups failing is "unknown"', var_export($own63l, true));
+$GLOBALS['__lm']['regexp_max'] = 50;
+$v63 = UrlValidator::validate('en', $short63, 'p:999');
+lmv_check(($v63['ok'] ?? true) === false && ($v63['code'] ?? '') === 'unverified' && str_contains((string) ($v63['message'] ?? ''), 'بررسی تکراری بودن ممکن نشد') && !isset($v63['owner']), 'A6-3 UrlValidator refuses the save with the "cannot verify uniqueness" error', json_encode($v63, JSON_UNESCAPED_UNICODE));
+$GLOBALS['__lm']['caps'] = ['manage_options' => true, 'edit_post' => true, 'manage_categories' => true];
+$prev63 = (new CsvTransfer())->preview("key,en_url\np:433,{$short63}\n", 7);
+$row63 = array_values(array_filter((array) ($prev63['rows'] ?? []), static fn($r) => ($r['key'] ?? '') === 'p:433'));
+lmv_check(($row63[0]['state'] ?? '') === 'bad' && str_contains((string) ($row63[0]['why'] ?? ''), 'بررسی تکراری بودن ممکن نشد'), 'A6-3 the CSV preview marks such a row as an error with that message', json_encode($row63, JSON_UNESCAPED_UNICODE));
 unset($GLOBALS['__lm']['regexp_max']);
 $GLOBALS['wpdb'] = null;
 foreach ([430, 431, 432, 433] as $id6) {
