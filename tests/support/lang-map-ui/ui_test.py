@@ -896,8 +896,8 @@ def t_b2_13(b):
     p.wait_for_timeout(800)
     a = active(p)
     check(a and a['id'] == 'impFile', 'B2-13 after a failed import apply focus moves to the file picker, not <body>', a)
-    role = p.get_attribute('#impMsg', 'role')
-    check(role == 'alert', 'B2-13 and the error message is announced (role=alert)', role)
+    al = p.evaluate("() => { const a = document.querySelector('#importDlg [role=alert]'); return a ? a.textContent : null; }")
+    check(al and 'نشست' in al, 'B2-13 and the error message is announced (in the dialog\'s role=alert region)', al)
     c.close()
 
 
@@ -1376,6 +1376,41 @@ def t_b3_5(b):
         r = p.evaluate(COVER_JS, [nav, foc])
         check(not r['covered'], f'B3-5 [{tag}] keyboard focus on {foc}: its name hides no other flag', r)
         c.close()
+
+
+
+IMP_LIVE_JS = """() => { const d = document.getElementById('importDlg'); const a = d.querySelector('[role=alert]'); const st = d.querySelector('[role=status], [aria-live=polite]');
+  const m = document.getElementById('impMsg');
+  return {alert: a ? {id: a.id, text: a.textContent} : null, status: st ? {id: st.id, text: st.textContent} : null, msgRole: m.getAttribute('role'), msg: m.textContent}; }"""
+
+
+@case('B3-6')
+def t_b3_6(b):
+    # The import's live regions are in the DOM before anything is said; only their text changes.
+    c, p = fresh(b)
+    p.click('#btnImport')
+    p.wait_for_timeout(200)
+    before = p.evaluate(IMP_LIVE_JS)
+    check(before['alert'] is not None and before['alert']['text'] == '' and before['status'] is not None, 'B3-6 the import dialog has an empty role=alert region and a polite status region from the start', before)
+    fake.STATE['fail'] = 'nonce'
+    fake.STATE['fail_actions'] = ['es_lm_import_preview']
+    p.set_input_files('#impFile', files=[{'name': 'x.csv', 'mimeType': 'text/csv', 'buffer': b'key,fa_url,en_url,ar_url\n'}])
+    p.wait_for_timeout(800)
+    after = p.evaluate(IMP_LIVE_JS)
+    check(after['alert'] and after['alert']['id'] == before['alert']['id'] and 'نشست' in after['alert']['text'] and 'نشست' in after['msg'],
+          'B3-6 a failed preview puts its error into that same alert region (and on screen)', after)
+    check(after['msgRole'] is None, 'B3-6 no element gets role=alert at the moment its text is set', after)
+    fake.STATE['fail'] = None
+    p.set_input_files('#impFile', files=[{'name': 'x.csv', 'mimeType': 'text/csv', 'buffer': b'key,fa_url,en_url,ar_url\n'}])
+    p.wait_for_selector('#impDiff:not([hidden])', timeout=3000)
+    p.wait_for_timeout(200)
+    ok = p.evaluate(IMP_LIVE_JS)
+    check(ok['alert']['text'] == '' and ok['status']['text'] != '', 'B3-6 a later summary goes to the polite region and clears the alert', ok)
+    p.click('#impBack')
+    p.wait_for_timeout(200)
+    f = p.evaluate("() => { const a = document.activeElement; const d = document.getElementById('impDrop'); return {id: a.id, ring: getComputedStyle(d).boxShadow}; }")
+    check(f['id'] == 'impFile' and f['ring'] not in ('none', ''), 'B3-6 the file input focus target shows its focus ring on the drop zone', f)
+    c.close()
 
 
 def main():
