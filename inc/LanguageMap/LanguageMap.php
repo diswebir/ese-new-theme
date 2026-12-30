@@ -422,13 +422,16 @@ final class LanguageMap {
      * A MySQL REGEXP that matches every stored spelling whose ownerNorm() equals that of
      * $url (A4-1): each character of the path either literal or percent-encoded in
      * either hex case (an encoded / only encoded, so a%2Fb never meets a/b), the host in
-     * either case, any trailing slashes (after a query also %2F, A7-1). It only uses
+     * either case, any trailing slashes (after a query also %2F, A7-1), and any whitespace
+     * around the whole (A8-1). It only uses
      * syntax that MySQL 5.7, MySQL 8 (ICU) and MariaDB (PCRE) read the same way. Hits are re-checked with ownerNorm(),
      * so a looser match can never make a wrong owner.
      */
     private static function ownerPattern(string $url): string {
         [$head, $path, $rest] = self::ownerParts($url);
-        $out = '^';
+        // ownerParts() trims the URL, so whitespace stored around it (an import, a plugin
+        // write) is allowed at both ends too (A8-1). POSIX class: same in Spencer, ICU, PCRE.
+        $out = '^[[:space:]]*';
         foreach (str_split($head) as $c) {
             $out .= ctype_alpha($c) ? '[' . strtolower($c) . strtoupper($c) . ']' : self::regexChar($c);
         }
@@ -441,9 +444,9 @@ final class LanguageMap {
             $out .= self::regexChar($rest[0]) . self::regexChars(substr($rest, 1), true);
             // ownerParts() took the query's trailing slashes off after decoding it, so a
             // stored ?q=a%2F compares as ?q=a: the tail allows encoded slashes too (A7-1).
-            return $out . '(/|%2[Ff])*$';
+            return $out . '(/|%2[Ff])*[[:space:]]*$';
         }
-        return $out . '/*$';
+        return $out . '/*[[:space:]]*$';
     }
 
     /**
