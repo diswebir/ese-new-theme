@@ -878,7 +878,7 @@
       $('#impApply').textContent = fmt(T.impApply, n(applyN));
     }).catch(function (e) { impMessage(fmt(T.error, e.message), true); });
   }
-  $('#btnImport').addEventListener('click', function () { impOpener = this; impReset(); imp.showModal(); });
+  $('#btnImport').addEventListener('click', function () { if (!flushEdit()) { return; } impOpener = this; impReset(); imp.showModal(); });
   imp.addEventListener('close', function () { if (impOpener) { impOpener.focus(); } });
   $('#impBack').addEventListener('click', function () { impReset(); $('#impFile').focus(); });
   $('#impFile').addEventListener('change', function () { impUpload(this.files && this.files[0]); });
@@ -904,6 +904,8 @@
     var tr = b.closest('tr'); var key = b.getAttribute('data-key') || (tr && tr.getAttribute('data-key'));
     var act = b.getAttribute('data-act'); var l = b.getAttribute('data-l');
     if (act === 'edit') { startEdit(key, l); }
+    // Every action settles an open edit first (B2-1, B3-4); an invalid one keeps its editor and the action does not happen.
+    if (act !== 'edit' && act !== 'drawer' && !flushEdit()) { if (act === 'sel') { b.checked = !b.checked; } return; }
     if (act === 'sel') { if (b.checked) { S.sel.add(key); } else { S.sel.delete(key); } render(); var c = $('#rows tr[data-key="' + cssEsc(key) + '"] [data-act=sel]'); if (c) { c.focus(); } }
     if (act === 'drawer') { if (flushEdit()) { openDrawer(key, b); } }
     if (act === 'accept') {
@@ -935,6 +937,7 @@
     e.preventDefault(); focusCell(S.rows[ri].key, cols[ci]);
   });
   $('#chkAll').addEventListener('change', function (e) {
+    if (!flushEdit()) { e.target.checked = !e.target.checked; return; }
     S.rows.forEach(function (r) { if (e.target.checked) { S.sel.add(r.key); } else { S.sel.delete(r.key); } });
     render();
   });
@@ -960,36 +963,38 @@
   function searchSoon(input) {
     clearTimeout(qTimer);
     var v = input.value.trim(); // trimmed for the server only; the input keeps what was typed
-    qTimer = setTimeout(function () { S.q = v; S.page = 1; load({ quiet: true }); }, 250);
+    qTimer = setTimeout(function () { if (!flushEdit()) { return; } S.q = v; S.page = 1; load({ quiet: true }); }, 250);
   }
   // An IME composition (Persian / Arabic keyboards on some systems) searches once, when committed (B2-25).
+  // Moving to the search box settles an open edit like moving to another cell (B3-4).
+  $('#q').addEventListener('focus', function () { flushEdit(); });
   $('#q').addEventListener('compositionstart', function () { composing = true; clearTimeout(qTimer); });
   $('#q').addEventListener('compositionend', function (e) { composing = false; searchSoon(e.target); });
   $('#q').addEventListener('input', function (e) {
     if (composing || e.isComposing) { return; }
     searchSoon(e.target);
   });
-  $('#loadRetry').addEventListener('click', function () { S.error = null; load().then(function () { var f = $('#rows .t-link'); if (f) { f.focus(); } }); });
-  $('#sugToggle').addEventListener('change', function (e) { S.showSug = e.target.checked; load({ quiet: true }); });
+  $('#loadRetry').addEventListener('click', function () { if (!flushEdit()) { return; } S.error = null; load().then(function () { var f = $('#rows .t-link'); if (f) { f.focus(); } }); });
+  $('#sugToggle').addEventListener('change', function (e) { if (!flushEdit()) { e.target.checked = !e.target.checked; return; } S.showSug = e.target.checked; load({ quiet: true }); });
   $('#pgSize').addEventListener('change', function (e) { if (!flushEdit()) { e.target.value = String(S.per); return; } S.per = parseInt(e.target.value, 10) || 10; S.page = 1; load(); });
   $('#pgBtns').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || b.disabled || !flushEdit()) { return; }
     S.page = parseInt(b.getAttribute('data-pg'), 10) || 1;
     load().then(function () { var c = $('#pgBtns [aria-current=page]'); if (c) { c.focus(); } });
   });
-  $('#clearFilters').addEventListener('click', function () { S.q = ''; $('#q').value = ''; S.status = 'all'; S.type = 'all'; S.page = 1; load().then(function () { $('#q').focus(); }); });
-  $('#showBad').addEventListener('click', function () {
+  $('#clearFilters').addEventListener('click', function () { if (!flushEdit()) { return; } S.q = ''; $('#q').value = ''; S.status = 'all'; S.type = 'all'; S.page = 1; load().then(function () { $('#q').focus(); }); });
+  $('#showBad').addEventListener('click', function () { if (!flushEdit()) { return; }
     S.status = 'bad'; S.type = 'all'; S.page = 1;
     load().then(function () { $('#panel').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }); });
   });
-  $('#acceptHigh').addEventListener('click', function () { acceptMany(liveSugs().filter(function (s) { return s.score >= 0.9; })); });
-  $('#btnCheck').addEventListener('click', function () { runCheck(null); });
+  $('#acceptHigh').addEventListener('click', function () { if (!flushEdit()) { return; } acceptMany(liveSugs().filter(function (s) { return s.score >= 0.9; })); });
+  $('#btnCheck').addEventListener('click', function () { if (!flushEdit()) { return; } runCheck(null); });
   $('#progStop').addEventListener('click', function () { if (S.check) { S.check.stop = true; } });
-  $('#btnExport').addEventListener('click', function () { exportCSV(null); });
-  $('#bulkCheck').addEventListener('click', function () { runCheck(Array.from(S.sel)); });
-  $('#bulkSug').addEventListener('click', function () { acceptMany(liveSugs().filter(function (s) { return S.sel.has(s.row.key); })); });
-  $('#bulkExport').addEventListener('click', function () { exportCSV(Array.from(S.sel)); });
-  $('#bulkClear').addEventListener('click', function () {
+  $('#btnExport').addEventListener('click', function () { if (!flushEdit()) { return; } exportCSV(null); });
+  $('#bulkCheck').addEventListener('click', function () { if (!flushEdit()) { return; } runCheck(Array.from(S.sel)); });
+  $('#bulkSug').addEventListener('click', function () { if (!flushEdit()) { return; } acceptMany(liveSugs().filter(function (s) { return S.sel.has(s.row.key); })); });
+  $('#bulkExport').addEventListener('click', function () { if (!flushEdit()) { return; } exportCSV(Array.from(S.sel)); });
+  $('#bulkClear').addEventListener('click', function () { if (!flushEdit()) { return; }
     var keys = Array.from(S.sel);
     bulkOnce(function () { return bulkClearNow(keys); });
   });
@@ -1008,7 +1013,7 @@
   }
   // The bulk bar hides when the selection is cleared: focus moves to «select all» (B-4).
   function clearSelection() { S.sel.clear(); render(); $('#chkAll').focus(); }
-  $('#bulkNone').addEventListener('click', clearSelection);
+  $('#bulkNone').addEventListener('click', function () { if (flushEdit()) { clearSelection(); } });
   document.addEventListener('keydown', function (e) {
     var tag = (e.target.tagName || '').toLowerCase();
     var itype = tag === 'input' ? (e.target.type || '').toLowerCase() : '';
