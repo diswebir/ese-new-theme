@@ -1800,6 +1800,7 @@ def t_b7_1(b):
     check(sent == [FIXED] and fake.ROWS[ROW5_KEY]['en']['url'] == FIXED, 'B7-1 [slow] typing and Enter during the save send no second save', sent)
     p.keyboard.press('Escape')
     p.wait_for_timeout(300)
+    p.evaluate(SLOW_SAVE_JS, 0)  # the undo's own save answers at once
     undone = _undo_save(p)
     check(undone and fake.ROWS[ROW5_KEY]['en']['url'] == orig, 'B7-1 [slow] «بازگردانی» restores the original value', (undone, fake.ROWS[ROW5_KEY]['en']['url']))
     c.close()
