@@ -540,6 +540,9 @@
     inp.addEventListener('focus', function () { ed.held = false; });
     inp.addEventListener('input', function () { ed.value = inp.value; ed.failed = false; live(); });
     inp.addEventListener('keydown', function (e) {
+      // An input whose edit has been committed (its save is in flight) or replaced acts on
+      // nothing: a second Enter can never send a second save (B7-1).
+      if (!S.edit || S.edit.mount !== mount) { if (e.key === 'Enter') { e.preventDefault(); } return; }
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancelEdit(true); }
       if (e.key === 'Enter') {
         e.preventDefault();
@@ -740,6 +743,10 @@
     // The search waits for the save (B6-3): a failure reopens this editor on a row that is
     // still listed, and the toast names the row from the title taken now (B6-4).
     trackSave(saveCell(key, l, url, true, { focusOnError: refocus, title: title })).then(function () { settle(done); });
+    // The editor goes now, not when the save answers (B7-1): with nothing left to type into,
+    // a second Enter or more typing cannot send a second save whose «previous» would make
+    // undo restore the first save instead of the original. Focus stays on the cell (restoreFocus).
+    render();
   }
   /**
    * Save one cell. Resolves after the quiet table reload; rejects on error (B-19) after
