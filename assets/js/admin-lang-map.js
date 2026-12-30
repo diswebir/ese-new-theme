@@ -874,7 +874,10 @@
         S.edit = { key: key, l: l, failed: true, value: url ? dec(url) : '', msg: e.message, focus: !!opts.focusOnError, title: r.title };
         render();
         // The user already left the field (blur): the inline message is not announced, so say it (B2-12).
-        if (!opts.focusOnError) { toast(fmt(T.error, e.message), null, 'error'); }
+        // The same when focus is not in the reopened editor after all: something else took it, or a
+        // queued list action (a chip, a page) is about to (B7-3), so the inline message goes unheard (B9-4).
+        var edIn = $('[data-editor]');
+        if (!opts.focusOnError || S.listQueued || !edIn || document.activeElement !== edIn) { toast(fmt(T.error, e.message), null, 'error'); }
       } else if (opts.title !== undefined) {
         failToast(key, l, url, opts.title || (r ? r.title : ''), e.message, !!opts.reedit && !!r);
       } else if (!opts.silent) {
