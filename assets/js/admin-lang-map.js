@@ -120,6 +120,12 @@
   /** How long a cell save may take before it counts as a network error (B9-3); CFG.saveTimeout is a test hook. */
   function saveTimeout() { var ms = parseInt(CFG.saveTimeout, 10); return ms > 0 ? ms : 30000; }
   /**
+   * Quiet reloads after a timed-out save (B11-1), in ms after the timeout: the browser aborts the
+   * request at once, so its settling says nothing about when the server is done. CFG.timeoutReloads
+   * is a test hook.
+   */
+  function timeoutReloads() { return Array.isArray(CFG.timeoutReloads) ? CFG.timeoutReloads : [5000, 15000]; }
+  /**
    * POST to admin-ajax. With timeout (ms) a request that neither answers nor fails is
    * aborted and rejects as T.netError with code 'timeout', never the browser's AbortError (B9-3).
    */
@@ -923,11 +929,13 @@
       } else if (!opts.silent) {
         toast(fmt(T.error, e.message), null, 'error');
       }
-      // The server may have applied a timed-out save: the list is reloaded quietly now and again
-      // once the request is done, so the row (seen after Esc) shows what the server holds (B10-2).
+      // The server may have applied a timed-out save: the list is reloaded quietly now, once the
+      // request is done (B10-2), and again on timers, since an aborted request is "done" at once
+      // while the server may still apply it later (B11-1); the row shows what the server holds.
       if (e && e.code === 'timeout') {
         load({ quiet: true });
         if (e.settled) { e.settled.then(function () { load({ quiet: true }); }); }
+        timeoutReloads().forEach(function (ms) { setTimeout(function () { load({ quiet: true }); }, ms); });
       }
       throw e;
     });
