@@ -543,13 +543,23 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 
 
 def _serve_theme(font_delay):
-    """Serves the theme root over local http; .woff2 answers after font_delay seconds."""
+    """Serves the theme root over local http; .woff2 answers after font_delay seconds.
+    Pages registered in srv.pages (name -> file outside the theme) are served at /<name>."""
     import functools
     import http.server
     import threading
 
     class H(http.server.SimpleHTTPRequestHandler):
         def do_GET(self):
+            extra = self.server.pages.get(self.path.split('?')[0].lstrip('/'))
+            if extra:
+                body = open(extra, 'rb').read()
+                self.send_response(200)
+                self.send_header('Content-Type', 'text/html; charset=utf-8')
+                self.send_header('Content-Length', str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return None
             if self.path.split('?')[0].endswith('.woff2'):
                 time.sleep(font_delay)
             return super().do_GET()
@@ -558,15 +568,20 @@ def _serve_theme(font_delay):
             pass
 
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=ROOT))
+    srv.pages = {}
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv
 
 
-def _admin_over_http(port):
+def _admin_over_http(srv):
+    """The admin page with its theme URLs pointed at srv, written to a temp dir (never the theme tree, B3-7)."""
+    import tempfile
+    port = srv.server_address[1]
     html = open(os.path.abspath(sys.argv[1]), encoding='utf-8').read().replace('file://' + ROOT, 'http://127.0.0.1:%d' % port)
-    out = os.path.join(ROOT, '.lm-ui-http-%d.html' % os.getpid())
-    with open(out, 'w', encoding='utf-8') as f:
+    fd, out = tempfile.mkstemp(prefix='lm-ui-http-', suffix='.html')
+    with os.fdopen(fd, 'w', encoding='utf-8') as f:
         f.write(html)
+    srv.pages[os.path.basename(out)] = out
     return out
 
 
@@ -579,7 +594,7 @@ CLS_JS = ("window.__cls = 0; window.__sh = []; new PerformanceObserver(l => { fo
 def t_b2_6(b):
     srv = _serve_theme(0.8)
     port = srv.server_address[1]
-    page = _admin_over_http(port)
+    page = _admin_over_http(srv)
     url = 'http://127.0.0.1:%d/%s' % (port, os.path.basename(page))
     try:
         # the screen preloads the arabic subset it uses (served from the theme's own assets/fonts)
