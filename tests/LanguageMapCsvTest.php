@@ -476,6 +476,35 @@ foreach ([430, 431, 432, 433] as $id6) {
     unset($GLOBALS['__lm']['posts'][$id6]);
 }
 
+// ---- A7-1 (audit round 7): a query ending in an encoded slash is still a duplicate ----
+// ownerParts() decodes the query and strips its trailing slashes, so ?q=a%2F compares as ?q=a;
+// the REGEXP tail must also allow %2F there, or the normal (REGEXP) path says "no owner".
+$GLOBALS['wpdb'] = null;
+$GLOBALS['__lm']['meta_ci'] = true; // *_ci column: REGEXP case-insensitive, like MySQL
+lm_post(440, 'product', 'Slash query', 'slash-query', $H . 'product/slash-query/');
+LanguageMap::setUrl('post', 440, 'en', $H . 'en/x?q=a%2F');
+lmv_check(get_post_meta(440, 'hrefmeta_en', true) === $H . 'en/x?q=a%2F', 'A7-1 setup: the stored value keeps ?q=a%2F as typed', (string) get_post_meta(440, 'hrefmeta_en', true));
+foreach (['?q=a%2F', '?q=a%2f', '?q=a/', '?q=a', '?q=a%2F%2F'] as $q71) {
+    $GLOBALS['__lm']['n_get_posts'] = 0;
+    $own71 = LanguageMap::findOwner('en', $H . 'en/x' . $q71, null);
+    lmv_check($own71 === 'p:440' && $GLOBALS['__lm']['n_get_posts'] > 0, "A7-1 findOwner(en/x{$q71}) finds the row stored as ?q=a%2F through the REGEXP path", json_encode(['owner' => $own71, 'get_posts' => $GLOBALS['__lm']['n_get_posts']]));
+}
+lm_post(441, 'product', 'Slash r', 'slash-r', $H . 'product/slash-r/');
+update_post_meta(441, 'hrefmeta_en', $H . 'en/x?r=%2F%2F');
+$own71r = LanguageMap::findOwner('en', $H . 'en/x?r=%2F%2F', null);
+lmv_check($own71r === 'p:441', 'A7-1 a query that is only an encoded slash run (?r=%2F%2F) finds its row', var_export($own71r, true));
+$own71c = LanguageMap::findOwner('en', $H . 'en/x?q=a%2Fb', null);
+lmv_check($own71c === null, 'A7-1 control: ?q=a%2Fb is another URL (no owner)', var_export($own71c, true));
+$v71 = UrlValidator::validate('en', $H . 'en/x?q=a%2F', 'p:442');
+lmv_check(($v71['ok'] ?? true) === false && ($v71['code'] ?? '') === 'duplicate' && ($v71['owner'] ?? '') === 'p:440', 'A7-1 validate() for a second row with the same ?q=a%2F URL is refused as a duplicate of p:440', json_encode($v71, JSON_UNESCAPED_UNICODE));
+$v71b = UrlValidator::validate('en', $H . 'en/x?q=a/', 'p:442');
+lmv_check(($v71b['ok'] ?? true) === false && ($v71b['code'] ?? '') === 'duplicate', 'A7-1 validate() of ?q=a/ for another row is a duplicate too', json_encode($v71b, JSON_UNESCAPED_UNICODE));
+$GLOBALS['__lm']['meta_ci'] = false;
+foreach ([440, 441] as $id71) {
+    delete_post_meta($id71, 'hrefmeta_en');
+    unset($GLOBALS['__lm']['posts'][$id71]);
+}
+
 // ---- A4-1 (audit round 4): every save path stores the canonical spelling ----
 lmv_check(method_exists(UrlValidator::class, 'canonicalUrl'), 'A4-1 UrlValidator::canonicalUrl() exists');
 if (method_exists(UrlValidator::class, 'canonicalUrl')) {
