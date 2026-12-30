@@ -153,7 +153,10 @@
       });
     if (!(timeout > 0)) { return req; }
     var timer = null; var timedOut = false;
-    var timeoutErr = function () { var err = new Error(T.netError); err.code = 'timeout'; return err; };
+    // A timed-out save may still be applied by the server (B10-2): the message says so, and
+    // .settled resolves once the request itself is done, ok or not, so the list can be reloaded then.
+    var settled = req.then(noop, noop);
+    var timeoutErr = function () { var err = new Error(T.saveMaybe || T.netError); err.code = 'timeout'; err.settled = settled; return err; };
     // A race, not only the abort: a request that ignores the abort still settles here.
     var guard = new Promise(function (resolve, reject) {
       timer = setTimeout(function () { timedOut = true; if (ctl) { ctl.abort(); } reject(timeoutErr()); }, timeout);
@@ -840,13 +843,17 @@
     if (e.value != null && e.value !== '') { toast(fmt(T.editGone, FANAME[e.l], e.title || '', e.value), null, 'error'); }
   }
   function commit(key, l, url, refocus) {
-    var r = byKey(key); var idx = rowIdx(key); var title = r ? r.title : ''; S.edit = null;
+    var r = byKey(key); var idx = rowIdx(key); var title = r ? r.title : ''; var ed = S.edit; S.edit = null;
+    // A retry of a save that timed out keeps the value from before that save for undo (B10-2):
+    // the server may already hold the timed-out value, which must not become undo's target.
+    var undoTo = ed && ed.key === key && ed.l === l && ed.orig !== undefined ? ed.orig : undefined;
     var done = function (searched) { focusSettled(key, l, idx, searched, refocus); };
-    if (!r || url === (r[l].url || '')) { render(); settle(done); return; }
+    if (!r || (url === (r[l].url || '') && (undoTo === undefined || url === undoTo))) { render(); settle(done); return; }
     // The search waits for the save (B6-3): a failure reopens this editor on a row that is
     // still listed, and the toast names the row from the title taken now (B6-4).
     var cell = key + ':' + l; S.savingCell = cell;
-    trackSave(saveCell(key, l, url, true, { focusOnError: refocus, title: title })).then(function () {
+    var orig = undoTo !== undefined ? undoTo : (r[l].url || '');
+    trackSave(saveCell(key, l, url, true, { focusOnError: refocus, title: title, orig: orig, undoTo: undoTo })).then(function () {
       if (S.savingCell === cell) { S.savingCell = null; }
       settle(done);
     });
@@ -858,7 +865,8 @@
   /**
    * Save one cell. Resolves after the quiet table reload; rejects on error (B-19) after
    * showing it: by default in the cell's editor (inline), else as an error toast.
-   * opts: focusOnError (move focus into the failed editor), inlineError=false, silent.
+   * opts: focusOnError (move focus into the failed editor), inlineError=false, silent, orig (the
+   * value before this edit, kept by a timed-out failed editor), undoTo (undo target of a retry, B10-2).
    */
   function saveCell(key, l, url, withUndo, opts) {
     opts = opts || {};
@@ -866,7 +874,7 @@
       replaceRow(d.row); flashCell(key, l);
       var r = byKey(key); var title = r ? r.title : (opts.title || '');
       if (withUndo) {
-        var prev = d.previous || '';
+        var prev = opts.undoTo !== undefined ? opts.undoTo : (d.previous || '');
         toast(fmt(url ? T.savedToast : T.removedToast, FANAME[l], title), function () {
           saveCell(key, l, prev, false, { inlineError: false }).then(function () { toast(T.undone); }, noop);
         });
@@ -881,7 +889,8 @@
       if (opts.inlineError !== false && r && other) {
         failToast(key, l, url, opts.title !== undefined ? (opts.title || r.title) : r.title, e.message, true);
       } else if (opts.inlineError !== false && r) {
-        S.edit = { key: key, l: l, failed: true, value: url ? dec(url) : '', msg: e.message, focus: !!opts.focusOnError, title: r.title };
+        S.edit = { key: key, l: l, failed: true, value: url ? dec(url) : '', msg: e.message, focus: !!opts.focusOnError, title: r.title,
+          orig: e.code === 'timeout' || opts.undoTo !== undefined ? opts.orig : undefined };
         render();
         // The user already left the field (blur): the inline message is not announced, so say it (B2-12).
         // The same when focus is not in the reopened editor after all: something else took it, or a
@@ -892,6 +901,12 @@
         failToast(key, l, url, opts.title || (r ? r.title : ''), e.message, !!opts.reedit && !!r);
       } else if (!opts.silent) {
         toast(fmt(T.error, e.message), null, 'error');
+      }
+      // The server may have applied a timed-out save: the list is reloaded quietly now and again
+      // once the request is done, so the row (seen after Esc) shows what the server holds (B10-2).
+      if (e && e.code === 'timeout') {
+        load({ quiet: true });
+        if (e.settled) { e.settled.then(function () { load({ quiet: true }); }); }
       }
       throw e;
     });

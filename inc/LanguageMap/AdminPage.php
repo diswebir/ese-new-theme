@@ -166,6 +166,7 @@ class AdminPage {
             /* translators: %s: error message returned by the server. */
             'error'          => __('خطا: %s', 'erfansanat'),
             'netError'       => __('ارتباط با سرور برقرار نشد. دوباره تلاش کنید.', 'erfansanat'),
+            'saveMaybe'      => __('ارتباط با سرور به‌موقع پاسخ نداد؛ شاید ذخیره انجام شده باشد. فهرست دوباره بارگذاری شد؛ پیش از تلاش دوباره، مقدار را بررسی کنید.', 'erfansanat'),
             /* translators: %s: relative time of the last check, e.g. «۵ دقیقه پیش». */
             'tipOk'          => __('پاسخ ۲۰۰؛ صفحه سالم است. آخرین بررسی: %s', 'erfansanat'),
             /* translators: 1: HTTP status code (or —), 2: language name in its own script, e.g. English. */
